@@ -28,4 +28,8 @@ export const ASK_CASES: [string, string[], string | null, 'named' | string[]][] 
   ['#TeamRohan won', ['Rohan'], null, ['TeamRohan']], ['#शाबासरोहन', ['रोहन'], null, ['शाबासरोहन']], ['श्रीरोहन आले', ['रोहन'], null, ['श्रीरोहन']], ['Mohammad sang', ['Mohammed'], null, ['Mohammad']],
   // It begins with the child's own name, and is another child's in another spelling or script (P267).
   ['Ishan ran', ['Isha', 'Eeshan'], 'Isha', ['Ishan']], ['Ishan ran', ['Isha', 'ईशान'], 'Isha', ['Ishan']], ['Devansh ran', ['Dev', 'Devaansh'], 'Dev', ['Devansh']], ['Devansh ran', ['Dev', 'देवांश'], 'Dev', ['Devansh']], ['Aaryan ran', ['Aarya', 'Aryan'], 'Aarya', ['Aaryan']], ['Anushka ran', ['Anu', 'Anooshka'], 'Anu', ['Anushka']], ['Anushka ran', ['Anu', 'अनुष्का'], 'Anu', ['Anushka']], ['Devanshbhai ran', ['Dev', 'देवांश'], 'Dev', ['Devanshbhai']], ['Mohammad ran', ['Moh', 'Mohammed'], 'Moh', ['Mohammad']], ['Meeraji ran', ['Meera', 'मीरा'], 'Meera', []],
+  // A list in three scripts; a longer name that is as well this child's with an ending (P266).
+  ['अरुणा आली', ['Arun', 'அருணா'], 'Arun', ['अरुणा']], ['રિયાને રંગ આપ્યા', ['Riya', 'રિયાન'], 'Riya', ['રિયાને']], ['देवांश आला', ['Devansh', 'देव'], 'Devansh', []],
+  // Words with a longer ending are asked, not refused (P280).
+  ['தேவை இல்லை', ['தேவ்'], null, ['தேவை']], ['மலர்கள் வரைந்தோம்', ['மலர்'], null, ['மலர்கள்']], ['वीरों की कहानी', ['वीर'], null, ['वीरों']], ['अच्छी भावना', ['भाव'], null, ['भावना']], ['The rays of the sun', ['Ray'], null, ['rays']], ['ज्योत्सना आली', ['ज्योत्स्ना'], null, ['ज्योत्सना']], ['કનાએ સરસ ગાયું', ['કનો'], null, ['કનાએ']], ['அனைவரும் வந்தனர்', ['அனு'], null, []], ['We meet on Friday', ['Fria'], null, []],
 ];

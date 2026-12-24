@@ -65,7 +65,7 @@ type SheetProps = Props & { onClose: () => void };
 
 /** One key per opened sheet and text: a retry after a lost answer never sends twice, and changed words are a new message. */
 function MessageSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), clean = text.trim(), names = answers.of(clean, namesForGroup(clean, everyone(data))), named = names.stopped, gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length, still = useSettled(clean);
+  const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(true), refusal = useRefusal(), clean = text.trim(), names = answers.of(clean, namesForGroup(clean, everyone(data))), named = names.stopped, gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length, still = useSettled(clean);
   return <Sheet visible onClose={onClose} unsaved={!!clean} title={t('classes.send-broadcast-message')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{nobody ? t('classes.no-family-yet') : t('classes.goes-to-every-family', { name: c.name })}</Quiet>
     <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? refusal(t('classes.names-a-child'), names.named) : gap ? t('classes.fill-the-gap') : null} />
@@ -75,7 +75,7 @@ function MessageSheet({ c, data, onClose }: SheetProps) {
   </Sheet>;
 }
 function CancelSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), words = cancelWords(c, reason, data.timezone, data.now, work.say), about = words || reason.trim();
+  const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(true), refusal = useRefusal(), words = cancelWords(c, reason, data.timezone, data.now, work.say), about = words || reason.trim();
   // One question for a word that stands in the reason and in the message. A name in the reason has to go; one only in the message (the class's own name) stops the message, not the change.
   const inReason = namesForGroup(reason, everyone(data)), inWords = namesForGroup(words, everyone(data)), names = answers.of(about, { certain: inReason.certain || inWords.certain, word: inReason.word ?? inWords.word, ask: [...new Set([...inReason.ask, ...inWords.ask])] });
   const named = names.stopped && (inReason.certain || (!inWords.certain && inReason.ask.includes(names.named ?? ''))), stopped = names.stopped && !named, still = useSettled(reason), ok = reason.trim().length >= CANCEL_REASON_MIN && !named && !c.begun, tell = !!words && !stopped && !!c.students.length;
@@ -83,7 +83,7 @@ function CancelSheet({ c, data, onClose }: SheetProps) {
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, data.timezone) })}</Quiet>
     <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? refusal(t('classes.names-a-child'), names.named) : null} />
     {ok && tell && <Exactly text={words} />}{ok && stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}
-    {ok && still && <NameQuestion text={about} names={names} answers={answers} />}
+    {reason.trim().length >= CANCEL_REASON_MIN && !c.begun && still && <NameQuestion text={about} names={names} answers={answers} />}
     <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened, { status: 'cancelled' }, data.academyId, names.ordinary) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
   </Sheet>;
 }

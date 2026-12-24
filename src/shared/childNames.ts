@@ -35,7 +35,7 @@ export const ORDINARY: readonly string[] = ('नहीं नाही मीठ
 export const PLAIN_ENGLISH: readonly string[] = 'all ball bell big bow bright car card child day door face fair fall field fire free game god gold good green hall hand happy hard heart hill home hop ink jump kind king land light long love low man mark men mill moon new nice old one pen pet place play queen rain red ring rock rose run sand sea sing slow small son song star step stone sun sweet tall time ton town tree two wall water way week well win wind wise wood word work worth year young'.split(' ');
 const PLAIN = new Set(PLAIN_ENGLISH);
 /** Everyday English words that common names begin (Sai, Sam, Parth, Bala, Dev). None is a name; they are not asked about. Same list in the database. */
-export const EVERYDAY_ENGLISH: readonly string[] = 'said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices'.split(' ');
+export const EVERYDAY_ENGLISH: readonly string[] = 'said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices send sent bed monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december'.split(' ');
 const EVERYDAY = new Set(EVERYDAY_ENGLISH);
 /** The days of the week, as far as every form of the word begins the same: रविवार is no child called रवि. In Indian scripts only; "Sunday" holds no name. Same list in the database. */
 export const WEEKDAYS: readonly string[] = ('सोमवार मंगलवार मंगळवार बुधवार गुरुवार बृहस्पतिवार वीरवार शुक्रवार शनिवार रविवार इतवार सोमबार मंगलबार बुधबार बिहीबार शुक्रबार शनिबार आइतबार સોમવાર મંગળવાર બુધવાર ગુરુવાર શુક્રવાર શનિવાર રવિવાર '
@@ -107,6 +107,9 @@ type Parts = { /** An Urdu name's part as written: its key folds letters into on
 export const LIST_WORDS: readonly string[] = ['class', 'batch', 'group', 'new'];
 const NOT_NAMES = new Set(LIST_WORDS);
 const known = new Map<string, Parts>();
+const memories: (() => void)[] = [() => known.clear()];
+/** Signed out: no name stays in memory. */
+export const forgetNames = () => memories.forEach(f => f());
 function partsOf(name: string): Parts {
   const hit = known.get(name); if (hit) return hit;
   const plain = tidy(name), { order } = wordsOf(plain), closed = [...closedUp(plain), ...runsOf(order.filter(w => !NOT_NAMES.has(w)), 2)], isPart = (p: string) => letters(p) >= 2 && !/^[0-9]+$/.test(p), first = order.find(isPart);
@@ -145,9 +148,9 @@ function namesAt(text: string, children: readonly ChildName[], own: string | nul
     const words = new Set(list), indian = list.filter(w => INDIAN.test(w) && !WEEKDAYS.some(d => w.startsWith(d)));
     return (p: string) => SMALL.has(p) ? words.has(p) && capitals.has(p)
       // The longer name wins where it is as close; a shorter one only when it is closer, in Devanagari (ईशाने is ईशा, not ईशान; in Gujarati ઈશાને can be both). So a word that is this child's own name is not the other child's.
-      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); if (w === p) return true; if (theirs.includes(w)) return false; if (least === 2) return as === 2 && !isOrdinary(w) && !theirs.some(q => form(w, q) === 2); return as > 0 && !theirs.some(q => { const own = form(w, q); return own >= as && (letters(q) >= letters(p) || (own > as && DEVANAGARI.test(p))); }); })
+      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); if (w === p) return true; if (theirs.includes(w)) return false; if (least === 2) return form(w[0] === GLUED ? w : GLUED + w, p) === 2 && !isOrdinary(w) && !theirs.some(q => form(w, q) === 2); return as > 0 && !theirs.some(q => { const own = form(w, q); return own >= as && (letters(q) >= letters(p) || (own > as && DEVANAGARI.test(p))); }); })
       // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
-      : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`) && !(least === 2 && PLAIN.has(p)));
+      : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`) && least === 1);
   };
   // Side by side in capitals ("Sai Ram"), in small letters unless both are ordinary words ("a good win"), and in an Indian script only words of three letters or more.
   const theirs = [...(mine?.keys ?? [])], rest = mine && withoutOwn(order, mine.order), together = glue(runsOf(big(order), 3)).filter(w => least === 1 || !INDIAN.test(w)), here = { order, heard: hears([...order, ...joined, ...glue(closedUp(said)), ...together, ...(least === 1 ? lowRunsOf(order) : [])], theirs), alone: rest && hears(rest, []) };
@@ -174,7 +177,7 @@ const INDIAN_SOUNDS: [RegExp, string][] = [[/[़ऽःॱ]/g, ''], [/म्$/, 
 export const SOUNDS_FROM = 'ीूईऊॆऎॊऒॅऍॉऑैौऐऔँंशषणऩऱळऴ॰ৰৱ', SOUNDS_TO = 'िुइउेएोओेएोओेोएओंंससननरललंरव';
 /** Remembers what a word gives: the names of an academy come back in every text. Only for functions of the word alone. */
 function remembered<T>(work: (key: string) => T): (key: string) => T {
-  const kept = new Map<string, T>();
+  const kept = new Map<string, T>(); memories.push(() => kept.clear());
   return key => { const hit = kept.get(key); if (hit !== undefined || kept.has(key)) return hit as T; const made = work(key); if (kept.size >= 5000) kept.clear(); kept.set(key, made); return made; };
 }
 /** How a word sounds, written one way. `w`: a key of wordsOf. Same in the database (name_sound). */
@@ -186,28 +189,31 @@ function makeSound(w: string): string {
 }
 // ---------- The list in one script, the message in another (Rohan, रोहन) ----------
 // A rough form in Latin letters: consonants first, a short or long "a" left out, the ways to write one sound made one. Same in the database (name_rough and the functions around it).
-const LATIN_ROUGH: [RegExp, string][] = [[/^(.{3,})ah$/, '$1a'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
-const COMMON_ROUGH: [RegExp, string][] = [[/v/g, 'b'], [/yi/g, 'y'], [/m(?=[bp])/g, 'n'], [/([a-z])\1+/g, '$1']];
+const LATIN_ROUGH: [RegExp, string][] = [[/^(.{3,})ah$/, '$1a'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
+const COMMON_ROUGH: [RegExp, string][] = [[/yi/g, 'y'], [/ru/g, 'ri'], [/m(?=[bp])/g, 'n'], [/([a-z])\1+/g, '$1']];
 /** Devanagari to the rough form, sign by sign; the first letter of a word on its own, because a vowel letter later in it is a glide (साई, रिआ). `-`: left out. Must equal the strings in name_rough. */
-export const ROUGH_FROM = '\u095C\u095D\u095Fकखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसहिीुूेॆॅोॊॉैौंँाः़्ऽॱअआइईएऍऎऐउऊओऑऒऔ', ROUGH_TO = 'ddykkggnccjjnttddnttddnnppbbmyrrlllbssshiiuueeeoooybnn------yyyyyyyybbbbbb', FIRST_FROM = 'अआइईउऊएऍऎओऑऒऐऔ', FIRST_TO = 'aaiiuueeeoooEO';
+export const ROUGH_FROM = '\u095C\u095D\u095Fकखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसहिीुूेॆॅोॊॉैौंँाः़्ऽॱअआइईएऍऎऐउऊओऑऒऔ', ROUGH_TO = 'ddykkggnccjjnttddnttddnnppbbmyrrlllvssshiiuueeeoooyvnn------yyyyyyyyvvvvvv', FIRST_FROM = 'अआइईउऊएऍऎओऑऒऐऔ', FIRST_TO = 'aaiiuueeeoooEO';
 export const URDU_FROM = 'بپتٹثجچحخدڈذرڑزژسشصضطظعغفقکكگلمنںوؤہهھۃةیيىےئۓءاآأإlo', URDU_TO = 'bpttsjchkddjrrjjsssjtj-gpkkkglmnnbbhh-hhyyyyyy------h';
 type Script = 'indian' | 'latin' | 'urdu' | null;
 const scriptOf = remembered((k: string): Script => (INDIAN.test(k) ? 'indian' : ARABIC.test(k) ? 'urdu' : /^[a-z]+$/.test(k) ? 'latin' : null));
 const mapped = (w: string, from: string, to: string) => { let out = ''; for (const c of w) { const i = [...from].indexOf(c), t = i < 0 ? c : [...to][i]; out += t === '-' ? '' : t; } return out; };
 const devanagari = (w: string) => [...w.replace(/[ంಂം]$/, 'म')].map(c => { const n = c.codePointAt(0)!; return c === 'ৰ' ? 'र' : c === 'ৱ' ? 'व' : c === 'ੰ' ? 'ं' : BLOCKS.includes(n & ~0x7F) ? String.fromCodePoint(0x900 + (n & 0x7F)) : c; }).join('');
-/** `as`: the script it is compared with. Tamil has one letter for k, g and h and the like; Urdu writes long vowels with a consonant, and short ones ('bare') not at all. */
-type Way = 'indian' | 'tamil' | 'urdu' | 'bare';
-const ROUGH: Record<Way, (w: string) => string> = { indian: remembered(w => makeRough(w, 'indian')), tamil: remembered(w => makeRough(w, 'tamil')), urdu: remembered(w => makeRough(w, 'urdu')), bare: remembered(w => makeRough(w, 'bare')) };
+/** `as`: the script it is compared with. Tamil has one letter for k, g and h and the like, and a vowel inside kr and pr; Bengali reads y as j and writes no o; Urdu writes long vowels with a consonant, and short ones ('bare') not at all. */
+type Way = 'indian' | 'tamil' | 'bengali' | 'urdu' | 'bare';
+const ROUGH: Record<Way, (w: string) => string> = { indian: remembered(w => makeRough(w, 'indian')), tamil: remembered(w => makeRough(w, 'tamil')), bengali: remembered(w => makeRough(w, 'bengali')), urdu: remembered(w => makeRough(w, 'urdu')), bare: remembered(w => makeRough(w, 'bare')) };
 export const roughOf = (w: string, as: Way): string => ROUGH[as](w);
 function makeRough(w: string, as: Way): string {
   const script = scriptOf(w); let out = w;
-  if (script === 'indian') { out = devanagari(w).replace(/ज्ञ/g, 'ग्य').replace(/[ंँ]$/, '').replace(/ृ/g, '्रि').replace(/ऋ/g, 'रि'); out = mapped(mapped(out.slice(0, 1), FIRST_FROM, FIRST_TO) + out.slice(1), ROUGH_FROM, ROUGH_TO).replace('E', 'ay').replace('O', 'ab'); }
+  if (script === 'indian') { out = devanagari(w).replace(/ज्ञ/g, 'ग्य').replace(/ट्चु(?=[क-ह])/g, 'क्ष्').replace(/ट्च/g, 'क्ष').replace(/[ंँ]$/, '').replace(/ृ/g, '्रि').replace(/ऋ/g, 'रि'); out = mapped(mapped(out.slice(0, 1), FIRST_FROM, FIRST_TO) + out.slice(1), ROUGH_FROM, ROUGH_TO).replace('E', 'ay').replace('O', 'av'); }
   else if (script === 'urdu') out = (/^[اآأإعl]/.test(w) ? 'a' : '') + mapped(w.replace(/[ہهةۃo]$/, ''), URDU_FROM, URDU_TO);
   else out = LATIN_ROUGH.reduce((s, [from, to]) => s.replace(from, to), w);
   if (script === 'latin' && as === 'urdu') out = out.replace(/^[ou]/, 'ab').replace(/^[ie]/, 'ay').replace(/[ou]/g, 'b').replace(/[ie]/g, 'y'); else if (script === 'latin' && as === 'bare') out = out.replace(/^[aeiou]+/, 'A').replace(/[aeiou]/g, '').replace('A', 'a');
   if (as !== 'bare') out = out.replace(/([nml])h(?=[b-df-hj-np-tv-z])/g, '$1'); // जान्हवी, Jhanvi
+  if (as === 'bengali') out = out.replace(/^y/, 'j').replace(/o/g, '');
+  if (as !== 'tamil') out = out.replace(/gn/g, 'gy').replace(/v/g, 'b'); // Tamil writes v apart from p and b
+  if (as !== 'urdu' && as !== 'bare') out = out.replace(/^[eiy]+/, 'i');
   out = COMMON_ROUGH.reduce((s, [from, to]) => s.replace(from, to), out);
-  if (as === 'tamil') out = mapped(out, 'ghdbjc', 'kktpss').replace(/([a-z])\1+/g, '$1');
+  if (as === 'tamil') out = mapped(out, 'ghdbjc', 'kktpss').replace(/([ktps])[iu](?=r)/g, '$1').replace(/([a-z])\1+/g, '$1');
   return out;
 }
 /** Does it end in a long a? null: the script does not say. */
@@ -216,7 +222,7 @@ const ALL_ENDINGS = [...new Set([...ENDINGS, ...TAILS])];
 /** How well a word is this name in another script: 3, the name; 2, with a known ending; 1, it begins with it; 0, not. `big`: written with a capital. */
 export function acrossScripts(word: string, p: string, big: boolean): 0 | 1 | 2 | 3 {
   const a = scriptOf(word), b = scriptOf(p); if (!a || !b || a === b || (a !== 'latin' && b !== 'latin')) return 0;
-  const other = a === 'latin' ? p : word, ways = a === 'urdu' || b === 'urdu' ? (['urdu', 'bare'] as const) : /[\u0B80-\u0BFF]/.test(other) ? (['tamil'] as const) : (['indian'] as const); let best: 0 | 1 | 2 | 3 = 0;
+  const other = a === 'latin' ? p : word, ways = a === 'urdu' || b === 'urdu' ? (['urdu', 'bare'] as const) : /[\u0B80-\u0BFF]/.test(other) ? (['tamil'] as const) : /[\u0980-\u09FF]/.test(other) ? (['bengali'] as const) : (['indian'] as const); let best: 0 | 1 | 2 | 3 = 0;
   for (const way of ways) {
     const name = roughOf(p, way), n = name.length; if (n < 2) continue;
     const same = (w: string) => roughOf(w, way) === name && (n >= 3 || (endsInA(w) ?? endsInA(p) ?? true) === (endsInA(p) ?? endsInA(w) ?? true));
@@ -233,8 +239,8 @@ function looksLike(word: Said, p: string, first: boolean, whole: boolean, writte
   const { key } = word, indian = INDIAN.test(p);
   if (scriptOf(key) !== scriptOf(p)) {
     const level = acrossScripts(word.raw, written, word.big); if (whole) return level === 3 && letters(p) >= 5;
-    // A short last name is an everyday word in the other script (Das, दस). An ordinary word that only begins like it (अनुभव) is none.
-    if (!level || (!first && letters(p) < 4)) return false;
+    // A short last name only as it stands, and with a vowel written in it (दास, not दस, "ten"). An ordinary word that only begins like it (अनुभव) is none.
+    if (!level || (!first && letters(p) < 4 && !(level === 3 && (INDIAN.test(key) ? /[\u093E-\u094C\u09BE-\u09CC\u0A3E-\u0A4C\u0ABE-\u0ACC\u0B3E-\u0B4C\u0BBE-\u0BCC\u0C3E-\u0C4C\u0CBE-\u0CCC\u0D3E-\u0D4C]/.test(key) : word.big)))) return false;
     return level >= 2 || !isOrdinary(key);
   }
   if (indian !== INDIAN.test(key)) return false;
@@ -242,18 +248,18 @@ function looksLike(word: Said, p: string, first: boolean, whole: boolean, writte
   if (whole) return key === p || (indian && form(GLUED + key, p) === 2) || (a === b && n >= 3);
   if (indian) {
     if (isOrdinary(key)) return key !== p && form(key, p) === 2;
-    // Another vowel at its end (सीता, सीते). In a name of three letters only the Marathi one (ईशा, ईशे): what is left of அனு would begin அனைவரும், everyone.
-    const turned = n >= 3 && a.startsWith(b.slice(0, -1)) && (n >= 4 ? VOWEL_SIGN.test(b.slice(-1)) && VOWEL_SIGN.test(a[n - 1] ?? '') : b[2] === 'ा' && a[2] === 'े'), stem = n >= 4 ? b.replace(/ं$/, '') : b;
+    // Another vowel at its end (सीता, सीते). In a name of three letters only the Marathi one (ईशा, ईशे) or with a known ending (કનો, કનાએ): what is left of அனு would begin அனைவரும், everyone.
+    const turned = n >= 3 && a.startsWith(b.slice(0, -1)) && (n >= 4 ? VOWEL_SIGN.test(b.slice(-1)) && VOWEL_SIGN.test(a[n - 1] ?? '') : (b[2] === 'ा' && a[2] === 'े') || (letters(p) === 3 && VOWEL_SIGN.test(p[2]) && VOWEL_SIGN.test(key[2] ?? '') && key.length > 3 && joinedOn(key.slice(3)))), stem = n >= 4 ? b.replace(/ं$/, '') : b;
     // Whatever begins with the name as it is written, and in front of a name of four letters or more anything at all (#शाबासरोहन, श्रीरोहन).
-    return form(key, p) === 2 || turned || stemsOf(p).some(x => key.startsWith(x)) || (n >= 2 && a.startsWith(stem)) || (letters(p) >= 4 && key.includes(p.replace(/्$/, '')));
+    return form(key, p) === 2 || turned || stemsOf(p).some(x => key.startsWith(x)) || (n >= 2 && a.startsWith(stem)) || (letters(p) >= 4 && key.includes(p.replace(/्$/, ''))) || (roughOf(p, 'bare').length >= 5 && roughOf(p, 'bare') === roughOf(key, 'bare'));
   }
   if (!PLAIN_LETTERS.test(p)) return NO_SPACES.test(p) ? key.includes(p) : key.startsWith(p);
   // Short last names begin many everyday words (Sen, "send"; Das, "dash"): those only with a capital, as names of two letters.
   // Mohammad, Mohammed: the same consonants, four or more.
   const bare = roughOf(p, 'bare'); if (bare.length >= 4 && scriptOf(p) === 'latin' && scriptOf(key) === 'latin' && bare === roughOf(key, 'bare')) return true;
   if (letters(p) >= 5 && key.includes(p)) return true;
-  // A mark after a plain English word is no name, but it is asked (Rose, "roses").
-  if (PLAIN.has(p) && key === `${p}s`) return true;
+  // Without its apostrophe it may be a word of its own (Ray, "rays").
+  if (key === `${p}s`) return true;
   return (key.startsWith(p) && (word.big || letters(p) >= (first ? 3 : 4))) || (n >= 4 && a.startsWith(b));
 }
 const humpsOf = (show: string): string[] => (/^[A-Za-z]*[a-z][A-Z][A-Za-z]*$/.test(show) ? show.replace(/([a-z])(?=[A-Z])/g, '$1 ').split(' ').slice(1) : []);
@@ -261,7 +267,7 @@ const humpsOf = (show: string): string[] => (/^[A-Za-z]*[a-z][A-Z][A-Za-z]*$/.te
 const consonants = (w: string) => roughOf(w, 'bare').replace(/[aeiou]/g, '').length;
 export type Names = { /** A child is named: refused. */ certain: boolean; /** Words of the text, as written, that may be a child's name: the coach says for each whether it is one. */ ask: string[]; /** The word of the text that is a name, when it is one word: shown to the coach, who wrote it. */ word?: string };
 type Roster = { mine: string[]; names: [string, { gone: boolean; first: boolean }][]; written: (p: string) => string; /** Words already judged for these children. */ known: Map<string, boolean> };
-const rosters = new Map<string, Roster>();
+const rosters = new Map<string, Roster>(); memories.push(() => rosters.clear());
 /** The parts of these names, kept for the last few lists. By what the names are, never by the list itself: a renamed or added child makes a new one. */
 function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
   const id = `${own ?? ''}\u0000${children.map(c => (typeof c === 'string' ? `+${c}` : `${c.left ? '-' : '+'}${c.name}`)).join('\u0000')}`, hit = rosters.get(id); if (hit) return hit;
@@ -296,7 +302,8 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
     if (mine.some(q => w.key === q || w.key === `${q}s`)) return false;
     const rank = (p: string) => (scriptOf(w.key) !== scriptOf(p) ? acrossScripts(w.raw, written(p), w.big) : w.key === p ? 3 : INDIAN.test(p) ? form(w.key, p) : w.key === `${p}s` ? 2 : w.key.startsWith(p) ? 1 : 0);
     const owns = (p: string) => mine.some(q => {
-      if (scriptOf(w.key) !== scriptOf(q)) return rank(q) > rank(p);
+      // Read in the other script it can be the child's own; not when it is as well the other child's in a third script (अरुणा for Arun beside அருணா), or that longer name with letters behind it (રિયાને for Riya beside રિયાન) (P266).
+      if (scriptOf(w.key) !== scriptOf(q)) { const mineIs = rank(q), theirsIs = rank(p), a = soundOf(w.key), b = soundOf(p); return mineIs > theirsIs && !(a.startsWith(b) && ((theirsIs === 0 && a === b) || (mineIs < 3 && (theirsIs === 0 || (!DEVANAGARI.test(p) && consonants(written(p)) > consonants(q)))))); }
       // It begins with the child's own name as written ("Meeraji" for Meera, beside a Mira), and the other name does not explain more of it ("Ishan" in a note for Isha, beside an Eeshan or ईशान).
       if (w.key.startsWith(q) && letters(q) >= 3 && consonants(written(p)) <= consonants(q) && (scriptOf(p) !== scriptOf(q) ? rank(p) < 2 : rank(p) === 0 && !(soundOf(w.key).startsWith(soundOf(p)) && letters(soundOf(p)) > letters(soundOf(q))))) return true;
       return INDIAN.test(q) ? INDIAN.test(p) && form(w.key, q) === 2 && form(w.key, p) < 2 && w.key[q.length] !== 'ं' && (DEVANAGARI.test(p) || letters(p) <= letters(q) || !soundOf(w.key).startsWith(soundOf(p))) : letters(q) > letters(p) && w.key.startsWith(q) && q.startsWith(p);

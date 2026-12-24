@@ -33,7 +33,7 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
   }, [client, link, role]);
   useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); void load(); }, [load]);
   async function run<R extends { ok: true } | { ok: false; reason: string }>(fn: () => Promise<R>, done: string | ((r: Extract<R, { ok: true }>) => string), after?: () => void) {
-    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setOffline(false); const r = await fn();
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice(''); setOffline(false); const r = await fn();
     if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
   const send = () => { const bad = checkBody(text, t); if (bad) { setError(bad); return; } if (names.next || names.stopped) { setError(t(names.stopped ? 'conversation.names-another-child' : 'names.answer-first')); return; }

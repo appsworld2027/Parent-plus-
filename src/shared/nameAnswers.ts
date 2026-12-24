@@ -16,8 +16,9 @@ export const saidOf = (all: Said, text: string, words: Record<string, boolean | 
   return { ...all, [text]: now };
 };
 export type Judged = { /** The word that is a name, by the rule or by the coach. */ named?: string; /** A child is named: it cannot go. */ stopped: boolean; /** The next word to ask about. */ next?: string; /** The word the coach called a name, when only the coach did: it can be answered again. */ undo?: string; ordinary: string[]; /** It may go. */ ready: boolean };
-export function judge(all: Said, text: string, found: Names): Judged {
-  const said = all[text] ?? {}, asked = [...found.ask, ...Object.keys(said).filter(k => !found.ask.some(a => same(a) === k)).map(k => said[k].word)], answer = (w: string) => said[same(w)]?.name, yes = asked.find(w => answer(w) === true);
+/** `within`: when one entry serves a text that is still being written, only words that still stand in it count. */
+export function judge(all: Said, text: string, found: Names, within?: string): Judged {
+  const said = all[text] ?? {}, there = within === undefined ? null : same(within), asked = [...found.ask, ...Object.keys(said).filter(k => !found.ask.some(a => same(a) === k) && (!there || there.includes(k))).map(k => said[k].word)], answer = (w: string) => said[same(w)]?.name, yes = asked.find(w => answer(w) === true);
   if (found.certain || yes) return { named: found.certain ? found.word : yes, next: undefined, undo: found.certain ? undefined : yes, stopped: true, ordinary: [], ready: false };
   const next = asked.find(w => answer(w) !== false);
   return { named: undefined, stopped: false, next, ordinary: asked.filter(w => answer(w) === false), ready: !next };
@@ -39,7 +40,8 @@ export async function wordsToAsk(client: Rpc, to: { batch: string; student: stri
   catch { return []; }
 }
 /** For an earlier screen, which has no question to show: what stopped the message, or null when it was something else. */
-export async function sayWhyNot(client: Rpc, e: unknown, to: { batch: string; student: string | null }, text: string): Promise<string | null> {
+export async function sayWhyNot(client: Rpc, e: unknown, to: { batch: string; student: string | null } | { link: string }, text: string): Promise<string | null> {
+  if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return shipped('classes.names-a-child');
   if (!asksForAnswer(e)) return null;
   const word = (await wordsToAsk(client, to, text))[0]; return word ? shipped('names.looks-like', { word }) : shipped('names.unclear');
 }

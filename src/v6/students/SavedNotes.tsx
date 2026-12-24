@@ -36,7 +36,7 @@ export function SavedNotes({ academy, userId, owner, everyone, pausedIn, id: ask
   const leave = () => run(async () => { await giveBackSeen(note.id); shell.tab('today'); }, t('student.not-saved'));
   return <>
     <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
-    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : audience(child)}
+    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready) && audience(child)}
     {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
     {owner && <NameQuestion text={note.text} to={child?.id} names={names} answers={answers} />}
     {owner && names.stopped && <Banner>{refusal(t('review.names-a-child'), names.named)}</Banner>}

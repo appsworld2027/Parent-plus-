@@ -475,7 +475,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       {overview && overview.length >= OVERVIEW_CAP && <Text style={s.body}>Showing the first {OVERVIEW_CAP} classes of the last and next 30 days. Later classes may not be listed here.</Text>}
       {!context && !loading && !!error && <Button title="Retry" onPress={() => { void reload(); }} />}
       {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text>{!!whyUnsent && <Text style={s.body}>{whyUnsent}</Text>}<Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
-        <Button title="Send notice to families" disabled={busy || loading} onPress={() => { void retryNotices(); }} /></View>}
+        {/* The same words would be stopped again: the coach writes to the class instead. */}
+        {whyUnsent ? <Text style={s.body}>Tell families in your own words with an announcement.</Text> : <Button title="Send notice to families" disabled={busy || loading} onPress={() => { void retryNotices(); }} />}</View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading classes" />}
       {deviceDraft && <View style={s.card}><Text style={s.title}>Attendance draft on this device</Text><Text style={s.body}>Reconnect to verify the class and resume your unsent work. Nothing is sent automatically.</Text><Button title="Resume attendance draft" disabled={busy || loading} onPress={() => { void resumeDraft(); }} /><Button title="Discard saved attendance draft" disabled={busy} onPress={() => setDiscardStored(true)} /></View>}
       <Text accessibilityRole="header" style={s.section}>{dayLabel(selectedDate)}</Text>

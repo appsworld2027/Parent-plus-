@@ -22,7 +22,7 @@ create or replace function coach_private.name_canon(w text) returns text languag
 $$;
 -- Made from ORDINARY and EVERYDAY_ENGLISH of src/shared/childNames.ts; a test fails when they differ.
 create or replace function coach_private.ordinary_words() returns text[] language sql immutable set search_path = '' as $$ select string_to_array($ordinary$नहीं नाही मीठा मीठी मीठे रंगीत रंगीन रंगवणे रंगवले रंगवला रंगवली रंगवा रंगकाम रंगमंच रंगोली रंगबीरंगी रंगीबेरंगी राजा राज्य राजधानी रामायण देवता देवनागरी जयंती नीला नीली नीले हरा हरे रवा तारे तारों तारीख परीक्षा परीवार परीणाम परीचय परीसर परे सोने सोनेरी आशीर्वाद नवीन वर्षा फूले फूलं फूलपाखरू तनाव पलकें वेदना हरेक अनूभव अनूसार अनूस्वार अभीभावक अभीव्यक्ती रेखाएं अनूवाद अनूशासन अनूमती अनूमान मनूष्य कवीता अभीनय अभीनंदन अभीमान अभीप्राय करना करनी करने करणे करंयास करंयाचा करंयासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृती कलाकारी नवरात्र नवरात्री नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धंयवाद धनूष शीवाय शीवण शीवणकाम दीनांक दीनचर्या जाना जाने जानकारी जानवर जानता जानते जानती जानेवारी मानना मानते मानसीक गाना गाने गाणे गाणी सूरू सूरूवात सूरक्षा सूरक्षीत सूरेख प्रेमळ आनंदी शूभेच्छा शूभकामना शूभकामनाएं शूभारंभ वीजयी वीजयादशमी गणपती गणीत गणना बालक बालवाडी रीतीने चीत्रे चीत्रों चीत्रकला चीत्रपट गीते गीतों रेखीव रेखाटन रेखांकन रेखाचीत्र छायाचीत्र वर्षे वर्षों वर्षी नीशाण दीशेने आभार आभारी सारे सारी सारांश माहीती माहीत शानदार नमस्कार नमस्ते आयूष्य आयूर्वेद ईश्वर यशस्वी वीद्यार्थी वीद्यार्थ्यां वीद्यार्थीनी वीद्यार्थीयों वीद्यालय साईकील રંગીન રંગબેરંગી રાજા રાજ્ય રામાયણ જયંતી તારીખ તારો તારી તારે પરીક્ષા પરીવાર પરીણામ ધન્યવાદ નવરાત્રી નવૂં નવી નવા નવો આભાર આભારી સૂર્યનમસ્કાર વીદ્યાર્થી વીદ્યાલય કલાકાર કવીતા અનૂભવ અભીનય અભીનંદન દીવસ મનોરંજન મનપસંદ આનંદી ગણીત ચીત્રકામ ચીત્રો রাজা রাজ্য তারীখ তারপর পরীক্ষা পরীবার পরীষ্কার ধন্যবাদ মনে মনোযোগ অনূষ্ঠান অনূশীলন অভীনয অভীনন্দন অনূভব কবীতা রঙীন গণীত নতূন আনন্দে জযন্তী নববর্ষ দীনটী ਰਾਜਾ ਰਾਜ ਧੰਨਵਾਦ ਮਨਪਸੰਦ ਰੰਗੀਨ ਪਰੀਵਾਰ ਤਾਰੀਖ ਤਾਰੇ ਨਵਾਂ ਨਵੀਂ ਨਵੇਂ ਕਵੀਤਾ ਅਨੂਭਵ ਗਣੀਤ ଧନ୍ୟବାଦ ପରୀକ୍ଷା ପରୀବାର ରଙ୍ଗୀନ ରାଜା ତାରୀଖ କବୀତା ଗଣୀତ மணிநேரம் கவிதை இனிமேல் இனிய இனிப்பு இனிமை அன்புடன் அருமை அருமையாக அருமையான அருகில் ராஜா ధన్యవాదాలు ధన్యవాదములు కవిత కవితలు అనుభవం రంగులు మనస్సు మనసు తారీఖు भूमीका भूमीके जीतने जीतना महीने महीना महीने महीना दीशाओं दीशा नीशाना नीशाने மணிக்கு மணி മണിക്ക് ಧನ್ಯವಾದ ಪರೀಕ್ಷೆ ಪರಿವಾರ ರಾಜ್ಯ ರಂಗೋಲಿ ಮನೆ ಮನೆಯ ಕವಿತೆ ಅನುಭವ ಅಭಿನಯ ತಾರೀಖು പരീക്ഷ കവിത രാജ്യം മനസ്സ് മണിക്കൂര് അനുഭവം അഭിനയം$ordinary$, ' ') $$;
-create or replace function coach_private.everyday_english() returns text[] language sql immutable set search_path = '' as $$ select string_to_array($everyday$said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices$everyday$, ' ') $$;
+create or replace function coach_private.everyday_english() returns text[] language sql immutable set search_path = '' as $$ select string_to_array($everyday$said same sample part parts party partner partners balance balanced balances develop develops developed developing development device devices send sent bed monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december$everyday$, ' ') $$;
 
 -- As in 1997, and a space where a Latin word meets letters of another script. Same as tidy().
 create or replace function coach_private.name_tidy(t text) returns text language sql immutable set search_path = '' as $$
@@ -59,14 +59,14 @@ begin
       if w = any(theirs) then continue; end if;
       f := coach_private.name_form(w, p);
       if lvl = 2 then
-        if f = 2 and not coach_private.name_ordinary(w) and not exists (select 1 from unnest(theirs) q where coach_private.name_form(w, q) = 2) then return true; end if;
+        if coach_private.name_form(case when left(w, 1) = E'\x02' then w else E'\x02' || w end, p) = 2 and not coach_private.name_ordinary(w) and not exists (select 1 from unnest(theirs) q where coach_private.name_form(w, q) = 2) then return true; end if;
         continue;
       end if;
       if f > 0 and not exists (select 1 from unnest(theirs) q where (char_length(q) >= char_length(p) and coach_private.name_form(w, q) >= f) or (p ~ '[\u0900-\u097F]' and coach_private.name_form(w, q) > f)) then return true; end if;
     end loop;
     return false;
   end if;
-  return p = any(words) or (p || 's' = any(words) and p || 's' <> all(coach_private.small_words()) and not (lvl = 2 and p = any(coach_private.plain_english())));
+  return p = any(words) or (p || 's' = any(words) and p || 's' <> all(coach_private.small_words()) and lvl = 1);
 end $$;
 create or replace function coach_private.name_heard(p text, words text[], capitals text[], theirs text[]) returns boolean language sql immutable set search_path = '' as $$ select coach_private.name_heard(p, words, capitals, theirs, 1) $$;
 
@@ -143,24 +143,27 @@ begin
     if x ~ '[\u0980-\u0D7F]' then
       x := (select string_agg(case when c = U&'\09F0' then 'र' when c = U&'\09F1' then 'व' when c = U&'\0A70' then U&'\0902' when ascii(c) between 2432 and 3455 then chr(2304 + ascii(c) % 128) else c end, '' order by o) from regexp_split_to_table(x, '') with ordinality u(c, o));
     end if;
-    x := replace(replace(regexp_replace(replace(x, 'ज्ञ', 'ग्य'), '[\u0901\u0902]$', ''), U&'\0943', U&'\094D' || 'र' || U&'\093F'), 'ऋ', 'र' || U&'\093F');
-    x := replace(translate(translate(left(x, 1), $a$अआइईउऊएऍऎओऑऒऐऔ$a$, $b$aaiiuueeeoooEO$b$) || substr(x, 2), $c$ड़ढ़य़कखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसहिीुूेॆॅोॊॉैौंँाः़्ऽॱअआइईएऍऎऐउऊओऑऒऔ$c$, $d$ddykkggnccjjnttddnttddnnppbbmyrrlllbssshiiuueeeoooybnn------yyyyyyyybbbbbb$d$), '-', '');
-    x := replace(replace(x, 'E', 'ay'), 'O', 'ab');
+    x := replace(replace(regexp_replace(replace(regexp_replace(replace(x, 'ज्ञ', 'ग्य'), 'ट्चु(?=[क-ह])', 'क्ष्', 'g'), 'ट्च', 'क्ष'), '[\u0901\u0902]$', ''), U&'\0943', U&'\094D' || 'र' || U&'\093F'), 'ऋ', 'र' || U&'\093F');
+    x := replace(translate(translate(left(x, 1), $a$अआइईउऊएऍऎओऑऒऐऔ$a$, $b$aaiiuueeeoooEO$b$) || substr(x, 2), $c$ड़ढ़य़कखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसहिीुूेॆॅोॊॉैौंँाः़्ऽॱअआइईएऍऎऐउऊओऑऒऔ$c$, $d$ddykkggnccjjnttddnttddnnppbbmyrrlllvssshiiuueeeoooyvnn------yyyyyyyyvvvvvv$d$), '-', '');
+    x := replace(replace(x, 'E', 'ay'), 'O', 'av');
   elsif script = 'urdu' then
     x := case when x ~ '^[\u0627\u0622\u0623\u0625\u0639l]' then 'a' else '' end || replace(translate(regexp_replace(x, '[\u06C1\u0647\u0629\u06C3o]$', ''), $a$بپتٹثجچحخدڈذرڑزژسشصضطظعغفقکكگلمنںوؤہهھۃةیيىےئۓءاآأإlo$a$, $b$bpttsjchkddjrrjjsssjtj-gpkkkglmnnbbhh-hhyyyyyy------h$b$), '-', '');
   else
     x := regexp_replace(replace(regexp_replace(x, '^(.{3,})ah$', '\1a'), 'x', 'ks'), 'chh?', 'C', 'g');
     x := regexp_replace(regexp_replace(regexp_replace(replace(replace(x, 'sh', 's'), 'zh', 'l'), 'dny|^gn|jn', 'gy', 'g'), '^hr', 'r'), '([bdgjkpt])h', '\1', 'g');
     x := translate(x, 'cqCfzw', 'kkcpjv');
-    x := regexp_replace(regexp_replace(regexp_replace(replace(replace(x, 'ee', 'i'), 'oo', 'u'), '([bdgkmpt])ru(?=[dkst])', '\1ri', 'g'), '[oa][uv](?![aeiou])', 'av', 'g'), '[ae]i', 'ay', 'g');
+    x := regexp_replace(regexp_replace(regexp_replace(replace(replace(x, 'ee', 'i'), 'oo', 'u'), '([bdgkmpt])ru(?=[dkst])', '\1ri', 'g'), 'ao$|[oa][uv](?![aeiou])', 'av', 'g'), '[ae]i', 'ay', 'g');
     x := regexp_replace(replace(regexp_replace(x, 'i([ao])', 'iy\1', 'g'), 'ua', 'uva'), '([^aeiou])y$', '\1i');
     x := replace(replace(regexp_replace(x, '^a+', 'A'), 'a', ''), 'A', 'a');
     if script = 'latin' and way = 'urdu' then x := translate(regexp_replace(regexp_replace(x, '^[ou]', 'ab'), '^[ie]', 'ay'), 'ouie', 'bbyy');
     elsif script = 'latin' and way = 'bare' then x := replace(translate(regexp_replace(x, '^[aeiou]+', 'A'), 'aeiou', ''), 'A', 'a'); end if;
   end if;
   if way <> 'bare' then x := regexp_replace(x, '([nml])h(?=[b-df-hj-np-tv-z])', '\1', 'g'); end if;
-  x := regexp_replace(regexp_replace(replace(replace(x, 'v', 'b'), 'yi', 'y'), 'm(?=[bp])', 'n', 'g'), '([a-z])\1+', '\1', 'g');
-  if way = 'tamil' then x := regexp_replace(translate(x, 'ghdbjc', 'kktpss'), '([a-z])\1+', '\1', 'g'); end if;
+  if way = 'bengali' then x := replace(regexp_replace(x, '^y', 'j'), 'o', ''); end if;
+  if way <> 'tamil' then x := replace(replace(x, 'gn', 'gy'), 'v', 'b'); end if;
+  if way not in ('urdu', 'bare') then x := regexp_replace(x, '^[eiy]+', 'i'); end if;
+  x := regexp_replace(regexp_replace(replace(replace(x, 'yi', 'y'), 'ru', 'ri'), 'm(?=[bp])', 'n', 'g'), '([a-z])\1+', '\1', 'g');
+  if way = 'tamil' then x := regexp_replace(regexp_replace(translate(x, 'ghdbjc', 'kktpss'), '([ktps])[iu](?=r)', '\1', 'g'), '([a-z])\1+', '\1', 'g'); end if;
   return x;
 end $$;
 -- Same as consonants().
@@ -170,7 +173,7 @@ create or replace function coach_private.name_ends_a(w text) returns boolean lan
 $$;
 -- The forms a word or a part of a name is compared in: 3, itself; 2, without a known ending (only words of an Indian script; तारेने is also तारा). A Latin one is written in every way, the other in its own.
 create or replace function coach_private.name_forms(k text, endings boolean) returns table(way text, form text, ends_a boolean, lvl int) language sql immutable set search_path = '' as $$
-  with ways as (select w from (select coach_private.name_script(k) s) x, unnest(case x.s when 'latin' then array['indian', 'tamil', 'urdu', 'bare'] when 'urdu' then array['urdu', 'bare'] when 'indian' then array[case when k ~ '[\u0B80-\u0BFF]' then 'tamil' else 'indian' end] end) w),
+  with ways as (select w from (select coach_private.name_script(k) s) x, unnest(case x.s when 'latin' then array['indian', 'tamil', 'bengali', 'urdu', 'bare'] when 'urdu' then array['urdu', 'bare'] when 'indian' then array[case when k ~ '[\u0B80-\u0BFF]' then 'tamil' when k ~ '[\u0980-\u09FF]' then 'bengali' else 'indian' end] end) w),
     stems as (select k stem, 3 lvl union all select v.stem, 2 from unnest(case when endings and k ~ '[\u0900-\u109F\u1780-\u17FF]' then coach_private.name_endings() || coach_private.name_tails() end) e,
       lateral (values (left(k, -char_length(e))), (case when left(k, -char_length(e)) ~ '\u0947$' then left(k, -char_length(e) - 1) || U&'\093E' end)) v(stem) where right(k, char_length(e)) = e and char_length(k) - char_length(e) >= 2 and v.stem is not null)
   select ways.w, coach_private.name_rough(stems.stem, ways.w), coach_private.name_ends_a(stems.stem), max(stems.lvl) from ways, stems group by 1, 2, 3
@@ -194,21 +197,25 @@ begin
     if coach_private.name_ordinary(k) then return k <> p and f = 2; end if;
     return f = 2 or exists (select 1 from unnest(array[p, regexp_replace(p, '[्্੍્୍்్್്්]$', ''), regexp_replace(regexp_replace(regexp_replace(p, 'ം$', 'മ'), 'ం$', 'మ'), 'ಂ$', 'ಮ'),
         case when char_length(p) >= 4 then regexp_replace(p, '[ंਂં]$', '') else p end]) x where char_length(x) >= 2 and starts_with(k, x))
-      or (char_length(p) >= 4 and strpos(k, regexp_replace(p, '्$', '')) > 0) or (n >= 3 and starts_with(a, left(b, -1)) and case when n >= 4 then right(b, 1) ~ vowel and substr(a, n, 1) ~ vowel else right(b, 1) = 'ा' and substr(a, 3, 1) = 'े' end) or (n >= 2 and starts_with(a, case when n >= 4 then regexp_replace(b, 'ं$', '') else b end));
+      or (char_length(p) >= 4 and strpos(k, regexp_replace(p, '्$', '')) > 0) or (char_length(coach_private.name_rough(p, 'bare')) >= 5 and coach_private.name_rough(p, 'bare') = coach_private.name_rough(k, 'bare')) or (n >= 3 and starts_with(a, left(b, -1)) and case when n >= 4 then right(b, 1) ~ vowel and substr(a, n, 1) ~ vowel else (right(b, 1) = 'ा' and substr(a, 3, 1) = 'े') or (char_length(p) = 3 and right(p, 1) ~ vowel and substr(k, 3, 1) ~ vowel and char_length(k) > 3 and coach_private.name_joined_on(substr(k, 4))) end) or (n >= 2 and starts_with(a, case when n >= 4 then regexp_replace(b, 'ं$', '') else b end));
   end if;
   if p ~ '[^\u0001-\u024F]' then return case when p ~ '[\u0E00-\u0EFF\u3040-\u30FF\u3400-\u9FFF]' then strpos(k, p) > 0 else starts_with(k, p) end; end if;
-  if (char_length(p) >= 5 and strpos(k, p) > 0) or (k = p || 's' and p = any(coach_private.plain_english())) then return true; end if;
+  if (char_length(p) >= 5 and strpos(k, p) > 0) or k = p || 's' then return true; end if;
   return (starts_with(k, p) and (big or char_length(p) >= case when is_first then 3 else 4 end)) or (n >= 4 and starts_with(a, b));
 end $$;
 
+-- The classes of first sounds a word can have, read as Tamil and as Bengali: wide enough for every way of name_rough.
+create or replace function coach_private.name_first(k text) returns text[] language sql immutable set search_path = '' as $$
+  select array[translate(left(coach_private.name_rough(k, 'tamil'), 1), 'eiouyghdbjcv', 'aaaaakktpssp'), translate(left(coach_private.name_rough(k, 'bengali'), 1), 'eiouyghdbjcv', 'aaaaakktpssp')]
+$$;
 -- The children who could be meant at all: reading all the parts of 500 names is the slow part. A name is found from the first letter of one of its parts, or, from three letters, anywhere inside a word.
 -- A text or a name with letters that are neither Latin nor Indian is not narrowed.
 create or replace function coach_private.name_near(others text[], word_keys text[]) returns text[] language sql immutable set search_path = '' as $$
-  with said as materialized (select coalesce(array_agg(distinct translate(left(coach_private.name_rough(k, 'tamil'), 1), 'eiou', 'aaaa')), '{}') l, coalesce(bool_or(coach_private.name_script(k) is null or coach_private.name_script(k) = 'urdu'), false) wide from (select distinct left(k, 3) k from unnest(word_keys) k where k ~ '[^0-9]') x),
+  with said as materialized (select coalesce((select array_agg(distinct f) from unnest(word_keys) k, unnest(coach_private.name_first(left(k, 3))) f where k ~ '[^0-9]'), '{}') l, coalesce((select bool_or(coach_private.name_script(k) is null or coach_private.name_script(k) = 'urdu') from unnest(word_keys) k where k ~ '[^0-9]'), false) wide),
     given as materialized (select n, o, lower(normalize(coach_private.name_tidy(n), NFC)) t from unnest(others) with ordinality u(n, o)),
     token as materialized (select g.o, w, left(w, 3) h from given g, regexp_split_to_table(g.t, '[' || coach_private.name_separators() || ']+') w where g.t !~ '[^ -~ऀ-෿]' and w <> ''),
-    heads as materialized (select h, translate(left(coach_private.name_rough(coach_private.name_canon(h), 'tamil'), 1), 'eiou', 'aaaa') f from (select distinct h from token) x),
-    near as (select distinct t.o from token t join heads using (h), said where said.wide or heads.f = '' or heads.f = any(said.l) or (char_length(t.w) >= 3 and strpos(array_to_string(word_keys, ' '), regexp_replace(coach_private.name_canon(t.w), '्$', '')) > 0))
+    heads as materialized (select h, coach_private.name_first(coach_private.name_canon(h)) f from (select distinct h from token) x),
+    near as (select distinct t.o from token t join heads using (h), said where said.wide or '' = any(heads.f) or heads.f && said.l or (char_length(t.w) >= 3 and strpos(array_to_string(word_keys, ' '), regexp_replace(coach_private.name_canon(t.w), '्$', '')) > 0))
   select coalesce(array_agg(g.n order by g.o), '{}') from given g where g.t ~ '[^ -~ऀ-෿]' or exists (select 1 from near where near.o = g.o)
 $$;
 
@@ -282,15 +289,17 @@ begin
         union all select w.r, p.p, 1, true, max(char_length(p.form)) from word_forms w join part_forms p on p.way = w.way and left(p.form, 3) = left(w.form, 3) where w.lvl = 3 and w.script <> p.script and 'latin' in (w.script, p.script) and char_length(p.form) >= 3 and starts_with(w.form, p.form) group by w.r, p.p),
       cross_level as materialized (select s.y, x.p, max(x.lvl) lvl from said_words s join across x on x.r = s.r where not x.starts or x.n >= case when s.script = 'latin' and not s.big then 4 else 3 end group by s.y, x.p),
       -- Cheap first: a word and a name that begin alike, one inside the other, or the same consonants.
-      bare as materialized (select k, coach_private.name_rough(k, 'bare') c from (select s.k from said_words s where s.script = 'latin' union select p.p from part p where p.script = 'latin') x),
+      bare as materialized (select k, coach_private.name_rough(k, 'bare') c from (select s.k from said_words s where s.script in ('latin', 'indian') union select p.p from part p where p.script in ('latin', 'indian')) x),
       alike as materialized (
         select s.*, p.p, p.b, p.is_first, coach_private.name_rank(s.k, p.p) rnk from said_words s join part p on (left(s.k, 2) = left(p.p, 2) or left(s.a, 2) = left(p.b, 2) or strpos(s.k, regexp_replace(p.p, '्$', '')) > 0) where not p.own and s.script is not distinct from p.script and (not p.gone or s.big) and coach_private.name_looks(s.k, s.a, s.big, p.p, p.b, p.is_first, s.whole)
-        union select s.*, p.p, p.b, p.is_first, coach_private.name_rank(s.k, p.p) from said_words s join bare sb on sb.k = s.k join bare pb on pb.c = sb.c join part p on p.p = pb.k where not s.whole and not p.own and (not p.gone or s.big) and char_length(sb.c) >= 4
+        union select s.*, p.p, p.b, p.is_first, coach_private.name_rank(s.k, p.p) from said_words s join bare sb on sb.k = s.k join bare pb on pb.c = sb.c join part p on p.p = pb.k where not s.whole and not p.own and (not p.gone or s.big) and char_length(sb.c) >= case when p.script = 'indian' then 5 else 4 end and s.script = p.script
         union select s.*, p.p, p.b, p.is_first, c.lvl from cross_level c join said_words s on s.y = c.y join part p on p.p = c.p where not p.own and (not p.gone or s.big)
-          and case when s.whole then c.lvl = 3 and char_length(p.p) >= 5 else (p.is_first or char_length(p.p) >= 4) and (c.lvl >= 2 or not coach_private.name_ordinary(s.k)) end),
+          and case when s.whole then c.lvl = 3 and char_length(p.p) >= 5 else (p.is_first or char_length(p.p) >= 4 or (c.lvl = 3 and case when s.script = 'indian' then s.k ~ '[\u093E-\u094C\u09BE-\u09CC\u0A3E-\u0A4C\u0ABE-\u0ACC\u0B3E-\u0B4C\u0BBE-\u0BCC\u0C3E-\u0C4C\u0CBE-\u0CCC\u0D3E-\u0D4C]' else s.big end)) and (c.lvl >= 2 or not coach_private.name_ordinary(s.k)) end),
       found as (select distinct on (lower(normalize(l.s, NFC))) l.s, l.y from alike l
         -- The child's own name, in either script, with letters behind it, is theirs, unless it can as well be the other child's.
         where not exists (select 1 from part q where q.own and case when q.script is distinct from l.script then coalesce((select c.lvl from cross_level c where c.y = l.y and c.p = q.p), 0) > l.rnk
+                -- Not when it is as well the other child's in a third script, or that longer name with letters behind it (P266).
+                and not (starts_with(l.a, l.b) and ((l.rnk = 0 and l.a = l.b) or ((select c.lvl from cross_level c where c.y = l.y and c.p = q.p) < 3 and (l.rnk = 0 or (l.p !~ '[\u0900-\u097F]' and coach_private.name_consonants(coalesce(raw_v[array_position(raw_k, l.p)], l.p)) > coach_private.name_consonants(q.p))))))
             -- And the other name does not explain more of the word ("Ishan" in a note for Isha, beside an Eeshan).
             when starts_with(l.k, q.p) and char_length(q.p) >= 3 and coach_private.name_consonants(coalesce(raw_v[array_position(raw_k, l.p)], l.p)) <= coach_private.name_consonants(q.p)
               and case when coach_private.name_script(l.p) is distinct from q.script then l.rnk < 2 else l.rnk = 0 and not (starts_with(l.a, l.b) and char_length(l.b) > char_length(q.b)) end then true
@@ -416,6 +425,6 @@ create or replace function coach_private.class_name_for_families(target_academy 
   select case when n.certain or cardinality(n.ask) > 0 then 'Your class' else class_name end from coach_private.name_check(class_name, coach_private.child_names(target_academy)) n
 $$;
 
-revoke all on function coach_private.name_near(text[], text[]), coach_private.everyday_english(), coach_private.name_script(text), coach_private.name_rough(text, text), coach_private.name_ends_a(text), coach_private.name_consonants(text), coach_private.name_forms(text, boolean), coach_private.name_rank(text, text), coach_private.name_humps(text), coach_private.name_readable(text), coach_private.name_ordinary(text), coach_private.name_heard(text, text[], text[], text[], int), coach_private.names_at(text, text[], text, int), coach_private.name_sound(text), coach_private.name_looks(text, text, boolean, text, text, boolean, boolean),
+revoke all on function coach_private.name_first(text), coach_private.name_near(text[], text[]), coach_private.everyday_english(), coach_private.name_script(text), coach_private.name_rough(text, text), coach_private.name_ends_a(text), coach_private.name_consonants(text), coach_private.name_forms(text, boolean), coach_private.name_rank(text, text), coach_private.name_humps(text), coach_private.name_readable(text), coach_private.name_ordinary(text), coach_private.name_heard(text, text[], text[], text[], int), coach_private.names_at(text, text[], text, int), coach_private.name_sound(text), coach_private.name_looks(text, text, boolean, text, text, boolean, boolean),
   coach_private.name_check(text, text[], text[]), coach_private.name_text_hash(text, uuid), coach_private.name_word_hash(text, text), coach_private.assert_names(text, text[], text[], text, uuid, text, text), coach_private.message_children(uuid), coach_private.message_words(uuid, text) from public, anon, authenticated;
 notify pgrst, 'reload schema';

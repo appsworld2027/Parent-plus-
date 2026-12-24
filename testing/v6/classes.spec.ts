@@ -183,13 +183,13 @@ test('nor when the week ends that night: a sheet open from Sunday to Monday keep
   await page.clock.setFixedTime(new Date(at('2026-12-28', '00:10'))); await page.waitForTimeout(2500); await expect(words).toHaveValue('Bring your sketchbook');
   await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Leave', exact: true }).click(); await expect(words).toHaveCount(0); await pressed(page, /^Mon 28/); // it asks before typed words go
 });
-const asks = (page: Page, word: string) => page.getByText(`Is “${word}” a child’s name? Other families may not read it.`, { exact: true });
+const asks = (page: Page, word: string) => page.getByText(`Is “${word}” a child’s name? Other families must not read it.`, { exact: true });
 test('a word that may be a child’s name is asked, and nothing goes before the answer (V6-R-27)', async ({ page }, info) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const box = page.getByLabel('Your message', { exact: true }), yes = page.getByRole('button', { name: 'Approve and send', exact: true });
   await box.fill('Kabirbhai brings the paint'); await expect(asks(page, 'Kabirbhai')).toBeVisible(); await expect(yes).toBeDisabled(); await page.waitForTimeout(400); await page.screenshot({ path: info.outputPath('ask.png') });
   await press(page, 'Yes'); await expect(page.getByText('About “Kabirbhai”: This goes to every family, so it cannot name a child. Take the name out.', { exact: true })).toBeVisible(); await expect(yes).toBeDisabled();
-  await box.fill('Kabirbhai brings the paint.'); await press(page, 'No, not a child'); await expect(asks(page, 'Kabirbhai')).toHaveCount(0); await box.fill('Kabirbhai brings paint.'); await expect(asks(page, 'Kabirbhai')).toBeVisible(); await expect(yes).toBeDisabled(); // other words are asked afresh
-  await press(page, 'No, not a child'); await yes.click(); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
+  await box.fill('Kabirbhai brings the paint.'); await press(page, 'No, not a child'); await expect(asks(page, 'Kabirbhai')).toHaveCount(0); await box.fill('Kabirbhai brings paint.'); await page.waitForTimeout(900); await expect(asks(page, 'Kabirbhai')).toHaveCount(0); // answered once while this message is written; the database hears the final text
+  await yes.click(); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
   expect(await sent(page, 'v6_ordinary_words')).toMatchObject([{ said: 'Kabirbhai brings paint.', words: ['Kabirbhai'] }]); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual(['Kabirbhai brings paint.']);
 });
 test('a cancel reason: one question for the reason and the message, and the message goes with the answer', async ({ page }) => {
@@ -211,4 +211,8 @@ test('a “Yes” by mistake is put right on the spot; a word of forty letters s
   await page.setViewportSize({ width: 320, height: 812 }); await open(page, { size: 'L' }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const long = 'Kabirbhaikesaathiyonkadhanyavaadprogramme', yes = page.getByRole('button', { name: 'Approve and send', exact: true });
   await page.getByLabel('Your message', { exact: true }).fill(long); const box = await asks(page, long).boundingBox(); expect(box!.x).toBeGreaterThanOrEqual(12); expect(box!.x + box!.width).toBeLessThanOrEqual(308);
   await press(page, 'Yes'); await expect(yes).toBeDisabled(); await press(page, 'No, not a child'); await expect(yes).toBeEnabled();
+});
+test('a “Yes” by mistake is put right in the cancel sheet too (P280)', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Kabirbhai has the key'); await press(page, 'Yes');
+  await expect(page.getByText(/^About “Kabirbhai”: This goes to every family/)).toBeVisible(); await press(page, 'No, not a child'); await expect(page.getByRole('button', { name: 'Cancel and tell parents', exact: true })).toBeEnabled();
 });

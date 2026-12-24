@@ -1,14 +1,17 @@
 // "Is “Rohanbhai” a child’s name?" Asked before a text for families can be approved, one word at a time, with the word the coach wrote (V6-R-24, V6-R-26, V6-R-27).
 import React, { useEffect, useState } from 'react';
-import type { Names } from '../../shared/childNames';
-import { about, judge, nothingSaid, saidOf, type Judged } from '../../shared/nameAnswers';
+import { forgetNames, type Names } from '../../shared/childNames';
+import { seen } from '../shell/seen';
+import { about as aboutText, judge, nothingSaid, saidOf, type Judged } from '../../shared/nameAnswers';
 import { useLook } from '../../ui/v6/look';
 import { AskRow } from './AskRow';
 
-/** The answers of one screen, by text and by whom it goes to (`to`; the class when left out): anything else is asked afresh. `add`: words the server asks about. */
-export function useNameAnswers() {
-  const [said, setSaid] = useState(nothingSaid);
-  return { of: (text: string, found: Names, to?: string | null): Judged => judge(said, about(to, text), found), answer: (text: string, word: string, isName: boolean, to?: string | null) => setSaid(all => saidOf(all, about(to, text), { [word]: isName })), add: (text: string, words: string[], to?: string | null) => setSaid(all => saidOf(all, about(to, text), Object.fromEntries(words.map(w => [w, null])))) };
+seen.onForget(forgetNames);
+/** The answers of one screen, by text and by whom it goes to (`to`; the class when left out): anything else is asked afresh. `add`: words the server asks about.
+ *  `writing`: the text is still being written here. An answer then holds for its word while the sheet is open, so the coach is not asked again after every pause; the database is told the final text (P280). */
+export function useNameAnswers(writing = false) {
+  const [said, setSaid] = useState(nothingSaid), about = (to: string | null | undefined, text: string) => aboutText(to, writing ? '' : text);
+  return { of: (text: string, found: Names, to?: string | null): Judged => judge(said, about(to, text), found, writing ? text : undefined), answer: (text: string, word: string, isName: boolean, to?: string | null) => setSaid(all => saidOf(all, about(to, text), { [word]: isName })), add: (text: string, words: string[], to?: string | null) => setSaid(all => saidOf(all, about(to, text), Object.fromEntries(words.map(w => [w, null])))) };
 }
 export type NameAnswers = ReturnType<typeof useNameAnswers>;
 /** Nothing when there is nothing to ask. After "Yes" it stays, so that a slip can be put right. */

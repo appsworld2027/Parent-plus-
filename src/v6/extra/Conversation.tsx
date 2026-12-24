@@ -20,7 +20,7 @@ export function Conversation(props: MessageThreadProps) {
   if (m.signedOut) return <Card>{title}<Outcome>{t('conversation.sign-in')}</Outcome><Btn title={t('auth.sign-in')} onPress={onSignIn} style={gap} /></Card>;
   if (m.failed) return <Card>{title}<ErrorText size={13} message={t('conversation.not-loaded')} style={near} /><Btn title={t('shell.try-again')} onPress={() => { void m.load(); }} style={gap} /></Card>;
   if (!m.msgs) return <Card>{title}<Quiet style={near}>{t('conversation.loading')}</Quiet></Card>;
-  const line = stateLine(m.blockedBy, role, t);
+  const asked = m.names.next ?? m.names.undo, line = stateLine(m.blockedBy, role, t);
   return <Card>
     {title}
     <Quiet style={{ marginTop: 4 }}>{t('conversation.about')}</Quiet>
@@ -34,7 +34,7 @@ export function Conversation(props: MessageThreadProps) {
     {ended && <Quiet style={near}>{t('conversation.ended')}</Quiet>}
     {!m.blockedBy && !ended && <View style={gap}>
       <FieldBox label={t('conversation.message')} showLabel={false} value={m.text} onChangeText={v => { m.setText(v.slice(0, 1000)); m.setError(''); }} placeholder={t('conversation.write')} multiline numberOfLines={3} />
-      {!!m.names.next && <AskRow question={t('names.is-it-another-child', { word: m.names.next })} answers={[{ id: 'yes', title: t('names.yes'), onPress: () => m.answer(m.names.next!, true) }, { id: 'no', title: t('names.no-other'), onPress: () => m.answer(m.names.next!, false) }]} />}
+      {!!asked && <AskRow question={t('names.is-it-another-child', { word: asked })} answers={[...(m.names.undo ? [] : [{ id: 'yes', title: t('names.yes'), onPress: () => m.answer(asked, true) }]), { id: 'no', title: t('names.no-other'), onPress: () => m.answer(asked, false) }]} />}
       {m.names.stopped && <ErrorText size={13} message={refusal(t('conversation.names-another-child'), m.names.named)} style={near} />}
       <Btn kind="main" title={t('conversation.send')} disabled={m.busy || m.names.stopped} onPress={m.send} style={gap} />
     </View>}
