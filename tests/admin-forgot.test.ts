@@ -23,6 +23,8 @@ async function open(page: string, hash = '') {
 }
 const fill = (id: string, v: string) => { $(id).value = v; }, submit = async (id: string) => { $(id).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await settle(); };
 const ask = async (mail: string) => { $('#forgot').click(); fill('#fpem', mail); await submit('#fp1'); };
+/** Back to the first step, as a person does. */
+const step1 = async () => { $('#fpback').click(); $('#forgot').click(); fill('#fpem', ADMIN); };
 const choose = async (a: string, b = a) => { fill('#fpn', a); fill('#fpr', b); await submit('#fp3'); };
 
 for (const page of ['index.html', 'courses.html']) describe(`Forgot password on ${page}`, () => {
@@ -43,9 +45,14 @@ for (const page of ['index.html', 'courses.html']) describe(`Forgot password on 
   });
   it('when the check or the e-mail service fails it says so and never claims an e-mail was sent', async () => {
     answers['library_admin_email'] = { status: 500, body: { message: 'x' } }; await ask(ADMIN); expect(sent('/recover')).toEqual([]); expect($('#fpmsg').textContent).toBe('Something went wrong. Try again.'); expect($('#fp2').hidden).toBe(true);
-    delete answers['library_admin_email']; answers['/recover'] = { status: 429, body: {} }; await submit('#fp1'); expect($('#fpmsg').textContent).toContain('Too many e-mails'); expect($('#fp2').hidden).toBe(true);
+    delete answers['library_admin_email']; answers['/recover'] = { status: 429, body: {} }; await submit('#fp1'); expect($('#fpmsg').textContent).toBe('No new e-mail was sent. Too many were asked for. Use the last one you have, or ask again in an hour.'); expect($('#fp2').hidden).toBe(false); await step1();
     answers['/recover'] = { status: 400, body: { error_code: 'email_address_not_authorized' } }; await submit('#fp1'); expect($('#fpmsg').textContent).toContain('cannot send to this address yet'); expect($('#fp2').hidden).toBe(true);
     (globalThis as any).fetch = async () => { throw new TypeError('offline'); }; await submit('#fp1'); expect($('#fpmsg').textContent).toBe('No connection. Try again.');
+  });
+  it('asked again within a minute: it says how long to wait, and the code already sent can still be typed (QA-DEF-13746)', async () => {
+    await ask(ADMIN); await step1(); answers['/recover'] = { status: 429, body: { error_code: 'over_email_send_rate_limit', msg: 'For security purposes, you can only request this after 59 seconds.' } }; await submit('#fp1');
+    expect($('#fpmsg').textContent).toBe('No new e-mail was sent. Use the one you have, or ask again in 59 seconds.'); expect($('#fpmsg').className).toBe(''); expect($('#fp2').hidden).toBe(false);
+    fill('#fpc', '123456'); await submit('#fp2'); expect($('#fp3').hidden).toBe(false);
   });
   it('the code from the e-mail opens the new password, which is saved once and signs in here', async () => {
     await ask(ADMIN); fill('#fpc', ' 123 456 '); await submit('#fp2');
