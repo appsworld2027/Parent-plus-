@@ -48,6 +48,7 @@
  "classes.not-allowed": "Only the academy can change this. Ask the owner.",
  "classes.changed-meanwhile": "This class changed meanwhile. Open it again and check.",
  "classes.same-time": "That class already has a session at this time.",
+ "classes.not-known": "We cannot see yet whether that was saved. Check your connection and press again: it is not done twice.",
  "classes.not-saved": "That did not save. Please try again.",
  "cancel.change-day-s-class": "Change {day}’s class",
  "cancel.parents-hear-only-after": "Parents hear only after you confirm",
