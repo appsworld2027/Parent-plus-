@@ -5,14 +5,26 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { splitByChild } from '../supabase/functions/voice-draft/splitByChild';
 import { checkAnnouncementText } from '../src/messages/announcementSend';
-import { classNameForFamilies, namesAChild } from '../src/shared/childNames';
+import { childNamesOf, classNameForFamilies, namesAChild } from '../src/shared/childNames';
+import { forFamily } from '../src/fees/receipt';
+import { trialClassName } from '../src/trials/rules';
 import { childNamed } from '../src/v6/classes/model';
 import { namesAChild as savedNames } from '../src/v6/students/ownerReview';
 import { otherChildRefusal, approveVoiceDraft } from '../src/voice/service';
-import { CASES } from './child-names-cases';
+import { CASES, LEFT_CASES } from './child-names-cases';
 
 const kids = (names: string[]) => names.map((name, i) => ({ id: `k${i}`, name }));
 describe('the rule', () => { it.each(CASES)('"%s" with %j for %j: %s', (text, names, own, named) => { expect(namesAChild(text, names, own)).toBe(named); }); });
+describe('a child who has left is named only by a capital, where the script has them', () => {
+  it.each(LEFT_CASES)('"%s" with %j: %s', (text, names, named) => { expect(namesAChild(text, names.map(name => ({ name, left: true })))).toBe(named); });
+  it('at the doors of the app, from the rows they read', () => {
+    const joy = { id: 'k9', name: 'Joy Paint' }, gone = [{ ...joy, left: true }], row = [{ ...joy, archived_at: '2026-11-01' }], fine = 'This class is a joy to teach.', names = 'Joy left us her brushes.', mira = { id: 'k1', name: 'Mira' };
+    expect([childNamed(fine, row), childNamed(names, row), childNamed(fine, [{ ...joy, archived_at: null }])]).toEqual([false, true, true]);
+    expect([otherChildRefusal({ studentId: 'k1', text: fine }, [mira, ...gone]), !!otherChildRefusal({ studentId: 'k1', text: names }, [mira, ...gone])]).toEqual([null, true]);
+    expect([trialClassName('Joy of clay', childNamesOf(row)), trialClassName('The joy of clay', childNamesOf(row))]).toEqual(['our class', 'The joy of clay']);
+    expect(forFamily({ batch_name: 'We paint' }, row).batch_name).toBe('We paint'); expect(forFamily({ batch_name: 'Joy and friends' }, row).batch_name).toBe('Your class');
+  });
+});
 describe('every door uses it', () => {
   const group = CASES.filter(c => c[2] === null && c[0] && c[1].length), one = CASES.filter(c => c[2] !== null);
   it('class messages, old and new', () => { for (const [text, names, , named] of group) { expect(!!childNamed(text, kids(names)), text).toBe(named); if (!/[{}]/.test(text)) expect(!!checkAnnouncementText(text, names), text).toBe(named); } });

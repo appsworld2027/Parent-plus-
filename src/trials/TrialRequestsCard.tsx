@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { type ChildName, childNamesOf } from '../shared/childNames';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { holdLabel, nextWaitlisted, sweepTrials } from './seats';
 import { DECLINE_REASONS, allChildren, canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialClassName, trialStoredPhone, trialWhatsappPhone, waitlistPosition, trialWordsProblem, welcomeText, NAMES_UNCHECKED, NOTE_LEFT_OUT, type Decision, type RpcLike, type TrialRow } from './rules';
@@ -20,7 +21,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   // S-11: names already on the roster (never merged by name), rows the database refused as same-name, and the recorded parent confirmation per row.
   const [rosterNames, setRosterNames] = useState<Set<string>>(new Set()), [sameBy, setSameBy] = useState<Record<string, boolean>>({}), [confirmBy, setConfirmBy] = useState<Record<string, boolean>>({});
   // Every child of the academy, those who left too, kept with the academy it was read for: what the WhatsApp texts check the class name against (A8).
-  const [children, setChildren] = useState<{ academy: string; names: string[] } | null>(null);
+  const [children, setChildren] = useState<{ academy: string; names: ChildName[] } | null>(null);
   const known = children?.academy === academy ? children.names : null, familyClass = trialClassName(batchName, known);
   // The coach's own words to one family: no child of the academy, and no other family's child on this list.
   const wordsProblem = (words: string, row: TrialRow) => trialWordsProblem(words, row.child_name, known && [...known, ...(rows ?? []).filter(x => x.id !== row.id).map(x => x.child_name)]);
@@ -29,7 +30,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     if (!client) { setLoadFailed(true); return; }
     const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at,proposed_time,seat_offered_at,family_reply,enrolled_student_id,hold_expires_at,waitlisted_at').eq('academy_id', academy).eq('batch_id', batch);
     try {
-      void allChildren(client, academy).then(all => { if (all) setRosterNames(new Set(all.filter(x => !x.archived_at).map(x => nameKey(x.name)))); setChildren(all && { academy, names: all.map(x => x.name) }); }); // not known: the database still refuses a same-name enrol; the warning then comes from that refusal
+      void allChildren(client, academy).then(all => { if (all) setRosterNames(new Set(all.filter(x => !x.archived_at).map(x => nameKey(x.name)))); setChildren(all && { academy, names: childNamesOf(all) }); }); // not known: the database still refuses a same-name enrol; the warning then comes from that refusal
       // QA-DEF-2411: let the sweep mark lapsed proposals Expired before the list is read; bounded (3 s) and failure-tolerant, so a slow or failed sweep never blocks the list.
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([sweepTrials(client, academy).catch(() => false), new Promise(resolve => { timer = setTimeout(resolve, 3000); })]); clearTimeout(timer);
