@@ -80,11 +80,12 @@ describe('what is read', () => {
     const data = { ...academy(1, 2), attendance: [{ session_id: 's1', status: 'present' }, { session_id: 's1', status: 'absent' }, { session_id: 's2', status: 'late' }] };
     expect(await loadTodayRows(args(client(data).client))).toMatchObject({ marks: { s1: 2, s2: 1 }, present: { s1: 1, s2: 1 } });
   });
-  test('a failed extra (course, drafts, runs, feedback, visit) is left out, not fatal', async () => {
-    const c = client(academy(1, 1), ['batch_teaching_paths', 'voice_drafts', 'class_runs', 'observations', 'coach_persona']);
-    await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ courseSince: null, drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
+  test('a failed extra (drafts, runs, feedback, visit) is left out, not fatal', async () => {
+    const c = client(academy(1, 1), ['voice_drafts', 'class_runs', 'observations', 'coach_persona']);
+    await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
   });
-  test.each(['batches', 'class_sessions', 'students', 'enrolments'])('a failed %s read is an error, never an empty academy', async table => {
+  // The teaching facts too: "no mats" or an age that could not be read must not turn into "nothing said" (review P297).
+  test.each(['batches', 'class_sessions', 'students', 'enrolments', 'batch_teaching_paths'])('a failed %s read is an error, never an empty academy', async table => {
     await expect(loadTodayRows(args(client(academy(1, 1), [table]).client))).rejects.toBeTruthy();
   });
 });
