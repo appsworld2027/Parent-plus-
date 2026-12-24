@@ -99,11 +99,12 @@ A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF
 | Q303-SETtext | FAIL | QA-DEF-14402 (S2), QA-DEF-14404 (S3), QA-DEF-14401 (S3) |
 | Q303-SETvoice | FAIL | QA-DEF-14402 (S2). The real voice and photo readers are NOT RUN: not in the local stack |
 
-## Retests: setup on `v6/batch-dec24i` @ `81bfb5cd`, names and Menu on `v6/w7-proof` @ `ae3dd63f`
+## Retests: setup on `v6/batch-dec24i` @ `81bfb5cd`, names and Menu on `v6/w7-proof` @ `ae3dd63f` and `d02e3610`
 The verdicts above stay those of `ee1d6e378`.
 | Row | Result | Seen |
 |---|---|---|
 | Q303-RT14401 | FAIL | Snapshot, card, poster, WhatsApp kit, brochure, Your page and invitation are right; box empty is "Coach Rohan" everywhere. But a visitor reads "Football coaching with Coach Rohan Sir.", "I agree to share these details with Coach Rohan Sir only." and "Coach Coach Raj": the server gives a guest no full name, so the own answer is not known as one QA-DEF-14401: repaired but for the visitor’s page and enquiry (src/v6/parent/page.ts:29) |
+| Q303-RT14401b | PASS | "Rohan Sir", "Meera Ma’am", "Coach Raj", "मीरा मैडम" as typed; box empty "Coach Farida". "Appu" is "Coach Appu" without the new SQL file and "Appu" with it. The shared files say "Rohan Sir" and "Coach Rohan". Two small remainders: 14466 and 14467  |
 | Q303-RT14402 | PASS | The three sentences of the defect are right. First set: 19 of 24 right, before 3. No class was lost without a word in any of the 45. "Beginners on Monday and Wednesday at 4 pm and advanced on Saturday at 10 am" is saved as Beginners Mon, Wed 4 PM and Advanced Sat 10 AM  |
 | Q303-RT14404 | PASS | Batch A Mon 4 PM and Batch B Tue 4 PM, also in the database  |
 | Q303-RT14440 | PASS | The owner’s Menu shows no type; the other two their right one. "Academy owner" is back after opening again  |
