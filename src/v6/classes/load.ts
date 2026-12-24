@@ -7,7 +7,7 @@ import { assertWithinPages } from '../../shared/paging';
 import { loadStaffBatches } from '../../staff/staffBatches';
 import type { ClassRun } from '../today/model';
 import { asStyle, type ClassRows } from './model';
-import { loadTeachFacts, WEEK_MARGIN } from './teachFacts';
+import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from './teachFacts';
 
 type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'gte' | 'lte' | 'is' | 'order' | 'range' | 'maybeSingle']: (...a: unknown[]) => Query };
@@ -28,7 +28,7 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
   }
   const soft = <T,>(work: Promise<T>, otherwise: T) => work.catch(() => otherwise);
   const since = new Date(now.getTime() - 8 * DAY).toISOString(), until = new Date(now.getTime() + 35 * DAY).toISOString();
-  const early = new Date(now.getTime() - 8 * DAY - WEEK_MARGIN).toISOString(), late = new Date(now.getTime() + 35 * DAY + WEEK_MARGIN).toISOString();
+  const early = new Date(now.getTime() - LESSONS_BACK).toISOString(), late = new Date(now.getTime() + 35 * DAY + WEEK_MARGIN).toISOString();
   const [batches, dates, students, enrolments, pauses, runs, prefs, facts] = await Promise.all([
     loadStaffBatches(academyId).then(b => b ?? all<Batch>('batches', () => own('batches', 'id,name,room,monthly_fee_paise,archived_at').order('name').order('id'))),
     all<ClassSession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,room,status,attendance_revision,cancel_reason,notice_state').gte('starts_at', early).lte('starts_at', late).order('starts_at').order('id')),
@@ -40,5 +40,6 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
     loadTeachFacts(academyId, client),
   ]);
   const sessions = dates.filter(s => Date.parse(s.starts_at) >= Date.parse(since) && Date.parse(s.starts_at) <= Date.parse(until));
-  return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: Object.keys(facts.started), agreed: facts.weeks, style: asStyle((prefs as { courseStyle?: unknown }).courseStyle), teach: { timezone: i.timezone, batches, students, enrolments, sessions: dates, ...facts } };
+  const style = asStyle((prefs as { courseStyle?: unknown }).courseStyle);
+  return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: Object.keys(facts.started), agreed: facts.weeks, style, teach: { timezone: i.timezone, academy: academyId, since: early, now: now.toISOString(), style, batches, students, enrolments, sessions: dates, ...facts } };
 }

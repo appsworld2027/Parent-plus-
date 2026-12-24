@@ -9,6 +9,7 @@ import { Card, Chips, Label, Quiet } from '../../ui/v6/parts';
 import { localParts } from '../../classes/model';
 import { useShell } from '../shell/context';
 import type { OneClass } from './model';
+import { freezeTaught } from './lesson';
 import { BANDS, bandOfBatch } from './month';
 import { kitToAsk, type ClassFacts } from './picked';
 import { saveAges, saveKit } from './service';
@@ -16,9 +17,9 @@ import type { Classes } from './useClasses';
 
 const AGES = { '3-5': 'plan.ages-3-5', '6-8': 'plan.ages-6-8', '9-12': 'plan.ages-9-12', '13+': 'plan.ages-13' } as const;
 export function ClassQuestions({ data, c, pack, facts }: { data: Classes; c: OneClass; pack: ExpertisePack; facts: ClassFacts }) {
-  const { t } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), teach = data.rows?.teach;
+  const { t, coach } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), teach = data.rows?.teach;
   if (!teach?.asks || !data.teaches) return null;
-  const save = async (work: () => Promise<unknown>) => { if (busy) return; setBusy(true); try { await work(); data.reload(); } catch { shell.toast(t('prep.not-saved')); } finally { setBusy(false); } };
+  const save = async (work: () => Promise<unknown>) => { if (busy) return; setBusy(true); try { await freezeTaught(teach, c.batchId, pack, coach.subjects ?? [coach.subject]); await work(); data.reload(); } catch { shell.toast(t('prep.not-saved')); } finally { setBusy(false); } };
   const agesOpen = !bandOfBatch({ ...teach, ages: undefined }, c.batchId, localParts(c.session.starts_at, teach.timezone).date), answer = (items: string[], have: boolean) => save(() => saveKit(c.batchId, items, have));
   const ask = pack.physical ? kitToAsk(pack, facts) : [], said = pack.physical ? [...(facts.equipment ?? []).map(item => ({ item, have: true })), ...(facts.lacks ?? []).map(item => ({ item, have: false }))] : [];
   const words = ask.length > 1 ? `${ask.slice(0, -1).join(', ')} & ${ask[ask.length - 1]}` : ask[0];

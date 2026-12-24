@@ -71,8 +71,14 @@ describe('weekly rhythm (V6-R-18: celebrates, never shames)', () => {
 
 describe('roadmap week', () => {
   test('without a course there is no week to announce', () => expect(build({}, '2026-12-23', '10:00').course).toBeNull());
-  test.each([['2026-12-23', 1], ['2026-12-16', 2], ['2026-12-02', 4], ['2026-10-01', 4]])('a course confirmed on %s is in week %s', (since, week) =>
-    expect(build({ courseSince: at(since, '09:00') }, '2026-12-23', '10:00').course).toEqual({ week }));
+  const teach = (started: Record<string, string>) => ({ courseSince: Object.values(started).sort()[0], teach: { timezone: IN, batches: [], students: [], enrolments: [], sessions: [], started } });
+  test.each([['2026-12-23', 1], ['2026-12-16', 2], ['2026-12-02', 4]])('a course confirmed on %s is in week %s', (since, week) =>
+    expect(build(teach({ b1: at(since, '09:00') }), '2026-12-23', '10:00').course).toEqual({ week }));
+  test('after four weeks no week is announced any more: there is a month to look at (QA-DEF-13606)', () => expect(build(teach({ b1: at('2026-10-01', '09:00') }), '2026-12-23', '10:00')).toMatchObject({ course: null, facts: { hasCourse: true } }));
+  test('the week is the one of the next class, not of the class confirmed first (QA-DEF-13607)', () => {
+    const of = (batch: string, started: Record<string, string>) => build({ ...teach(started), batches: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], sessions: [{ id: 's', batch_id: batch, starts_at: at('2026-12-23', '16:00'), ends_at: at('2026-12-23', '17:00'), status: 'scheduled' }] }, '2026-12-23', '10:00'), both = { b1: at('2026-12-02', '09:00'), b2: at('2026-12-22', '09:00') };
+    expect(of('b1', both)).toMatchObject({ course: { week: 4 }, next: { hasCourse: true } }); expect(of('b2', both)).toMatchObject({ course: { week: 1 }, next: { hasCourse: true } }); expect(of('b2', { b1: both.b1 })).toMatchObject({ course: null, next: { hasCourse: false } });
+  });
 });
 
 describe('the second line of the next-class band (V6-FIX-03)', () => {

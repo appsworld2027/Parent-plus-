@@ -5,7 +5,7 @@ import { assertWithinPages } from '../../shared/paging';
 import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
 import { isSafetyFlag } from '../../voice/service';
 import { isPausedOn, type Pause } from '../../roster/pauses';
-import { loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
+import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
 
 type Res = { data: unknown; error: unknown; count?: number | null };
@@ -46,8 +46,9 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     return ((r.data ?? []) as { id: string; name: string; archived_at?: string | null }[]).filter(b => !b.archived_at).map(b => ({ id: b.id, name: b.name }));
   });
   const from = now.getTime() - BEHIND, until = now.getTime() + AHEAD;
+  const since = new Date(now.getTime() - LESSONS_BACK).toISOString(); let style: string | undefined;
   const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status')
-    .gte('starts_at', new Date(from - WEEK_MARGIN).toISOString()).lte('starts_at', new Date(until + WEEK_MARGIN).toISOString()).order('starts_at').order('id'));
+    .gte('starts_at', since).lte('starts_at', new Date(until + WEEK_MARGIN).toISOString()).order('starts_at').order('id'));
   // Names are needed for the first six chips and for any waiting update, so ids come with them.
   const students = all<{ id: string; name: string; age_years: number | null; archived_at?: string | null }>('students', () => own('students', 'id,name,age_years,archived_at').order('created_at').order('id'));
   const enrolments = all<{ id?: string; batch_id: string; student_id: string; starts_on: string; ends_on: string | null }>('enrolments', () => own('enrolments', 'id,batch_id,student_id,starts_on,ends_on').order('id'));
@@ -59,7 +60,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
   const marked = soft(async () => ((await must(own('attendance', 'session_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; status: string }[], []);
   const visit = soft(async () => {
-    const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown } } | null;
+    const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown; courseStyle?: unknown } } | null; if (typeof row?.prefs?.courseStyle === 'string') style = row.prefs.courseStyle;
     return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
   }, null);
 
@@ -83,5 +84,5 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')),
-    teach: { timezone, batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts } };
+    teach: { timezone, academy: academyId, since, now: now.toISOString(), ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts } };
 }

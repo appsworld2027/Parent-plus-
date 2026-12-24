@@ -9,13 +9,13 @@ import { bandFor, monthsFor, type BandRows, type Month } from './month';
 /** One approval of a course: when, and the weeks parents were given with the names of their lessons. */
 export type Approved = { at: string; weeks: { name: string; lessons: string[] }[] };
 export type FactRows = BandRows & {
-  timezone: string; /** Tells a weekly class from one added by hand, and where a moved one stood (src/v6/week/save.ts). */ academy?: string; sessions: { id: string; batch_id: string; starts_at: string; status?: string }[];
+  timezone: string; /** Tells a weekly class from one added by hand, and where a moved one stood (src/v6/week/save.ts). */ academy?: string; sessions: { id: string; batch_id: string; starts_at: string; ends_at?: string; status?: string }[];
   /** `sessions` begins here: an older class of the group may exist. Left out: these are all. */ since?: string; /** The moment the rows were read. */ now?: string; /** The coach's way of teaching ("Make it fit your style"). */ style?: string;
   /** What was said about kit; a class without an answer has none. */ kit?: { batch_id: string; item: string; have: boolean }[]; /** The database can keep an answer about kit. */ asks?: boolean;
   /** By class: the subjects of the coach who teaches it, so that everyone who looks at it sees the same lesson. */ subjects?: Record<string, string[]>;
   /** By class: when its first course was confirmed, and the week names parents read now. */ started?: Record<string, string>; weeks?: Record<string, string[]>;
   /** By class: every approval of a course, oldest first. Where it is not known, `started` and `weeks` stand for it. */ months?: Record<string, Approved[]>;
-  /** By class: its very first date. */ first?: Record<string, string>; /** By class date: the lesson that is saved for it, or was taught. */ taught?: Record<string, { pack: string; lesson: string }>;
+  /** By class: its very first date. */ first?: Record<string, string>; /** By class date: the lesson that is saved for it, or was taught; empty where only the coach's own words are saved. */ taught?: Record<string, { pack: string; lesson: string }>;
 };
 /** One date of a class. `pre`: before the course was confirmed, where confirming began a new count. */
 type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; saved?: { pack: string; lesson: string } };
@@ -60,7 +60,7 @@ export function wayOf(rows: FactRows, batch: string): Way {
   const now = rows.now ? Date.parse(rows.now) : null;
   const placed = all.map(x => { const pre = origin === null || (again && x.at < since!), from = !pre ? origin! : first ?? EPOCH, week = Math.max(0, Math.floor((x.day - from) / 7)); return { ...x, pre, week: pre && first === null ? week % 12 : week, line: pre ? week : week + 1e6 }; });
   const inWeek = (x: (typeof placed)[number]) => placed.filter(y => y.line === x.line).sort((a, b) => Number(a.extra) - Number(b.extra) || a.day - b.day || a.at - b.at || a.s.id.localeCompare(b.s.id));
-  const stops = placed.map((x): Stop => ({ id: x.s.id, at: x.at, end: now !== null && x.at + 3_600_000 <= now, week: x.week, slot: inWeek(x).indexOf(x), pre: x.pre, off: x.s.status === 'cancelled', ...(rows.taught?.[x.s.id] ? { saved: rows.taught[x.s.id] } : {}) }));
+  const stops = placed.map((x): Stop => ({ id: x.s.id, at: x.at, end: now !== null && (x.s.ends_at ? Date.parse(x.s.ends_at) : x.at + 3_600_000) <= now, week: x.week, slot: inWeek(x).indexOf(x), pre: x.pre, off: x.s.status === 'cancelled', ...(rows.taught?.[x.s.id] ? { saved: rows.taught[x.s.id] } : {}) }));
   const sizes = new Map<number, number>(); for (const x of placed) if (!x.extra) sizes.set(x.line, (sizes.get(x.line) ?? 0) + 1);
   const often = new Map<number, number>(); for (const n of sizes.values()) often.set(n, (often.get(n) ?? 0) + 1);
   const perWeek = Math.min(MOST, [...often].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 1);

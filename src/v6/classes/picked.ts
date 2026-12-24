@@ -33,6 +33,8 @@ export function planOf(pack: ExpertisePack, f: ClassFacts, s: Session): SessionP
 }
 /** The course has no lesson for children of this age, whatever the kit: said plainly, never filled with one for another age. */
 export const noneForAges = (pack: ExpertisePack, f: ClassFacts): boolean => !!f.ageBand && !safeCourse({ ...pack, physical: false }, { ageBand: f.ageBand }).sessionTemplates.some(t => !pack.physical || t.ageBands.includes(f.ageBand!));
+/** Outside movement older children go on with the course's oldest work: then the app says that it was not written for them (QA-DEF-13613). */
+export const madeForYounger = (pack: ExpertisePack, f: ClassFacts): boolean => !pack.physical && !!f.ageBand && !pack.sessionTemplates.some(t => t.ageBands.includes(f.ageBand!));
 const isMat = (e: string) => /^(yoga )?mats?$/i.test(e.trim());
 /** The one question about kit (V6-R-37): mats, where something shown now takes them for granted; else the least that would open another lesson for this class. Empty: nothing waits for kit, or the coach
  *  said the class does not have it. A skill can wait for mats its lesson does not list (a kick), so they are always tried. */
@@ -41,7 +43,7 @@ export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
   if (!settled && [...now.sessionTemplates, ...now.activities].some(x => x.equipment.some(isMat))) return ['mats'];
   if (!f.ageBand) return []; // without ages no other kit opens anything
   const opens = (id: string, equipment: string[]) => safeCourse(pack, { ...what(f), lacks: undefined, equipment }).sessionTemplates.some(t => t.id === id), shown = new Set(now.sessionTemplates.map(t => t.id));
-  const common = (s: string) => pack.sessionTemplates.filter(x => x.tags?.specialisations?.includes(s)).length * 3 >= pack.sessionTemplates.length; // "kids yoga" is most of the yoga course, not a kind of its own
+  const common = (s: string) => pack.sessionTemplates.filter(x => x.tags?.specialisations?.includes(s)).length * 2 > pack.sessionTemplates.length; // "kids yoga" is most of the yoga course, not a kind of its own
   const mine = (t: ExpertisePack['sessionTemplates'][number]) => !t.tags?.specialisations?.length || t.tags.specialisations.some(s => s.toLowerCase() === f.specialisation?.toLowerCase() || common(s));
   const waits = pack.sessionTemplates.filter(t => !shown.has(t.id)).map(t => ({ id: t.id, own: mine(t), kit: [...new Set([...t.equipment.map(e => (isMat(e) ? 'mats' : e)), 'mats'])] })).filter(t => opens(t.id, [...have, ...t.kit]))
     .map(t => ({ own: t.own, kit: t.kit.filter(e => !opens(t.id, [...have, ...t.kit.filter(x => x !== e)])) }))

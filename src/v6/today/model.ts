@@ -1,6 +1,6 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import type { ClassKid } from '../../voice/service';
-import type { FactRows } from '../classes/picked';
+import { courseOf, type FactRows } from '../classes/course';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
@@ -33,11 +33,11 @@ export type TodayRows = {
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
-export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number };
+export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number; /** A course was confirmed for this class. */ hasCourse: boolean };
 export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
-  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; course: { week: number } | null;
+  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
   ended: TodaySession | null; attendanceSaved: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
@@ -148,13 +148,14 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
       students: students(running.batch_id), marked: rows.present[running.id] ?? 0,
     };
   }
-  const since = rows.courseSince ? dayNumber(today) - dayNumber(localParts(rows.courseSince, tz).date) : null;
+  // Without a class to come, the class whose course was confirmed last speaks for the academy.
+  const about = running?.batch_id ?? soon?.batch_id ?? Object.entries(rows.teach.started ?? {}).sort((a, b) => b[1].localeCompare(a[1]))[0]?.[0], course = about ? courseOf(rows.teach, about, at) : null;
   return {
     stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
-    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id) } : null,
+    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(sessions, taught, today, now, tz),
-    course: since === null ? null : { week: Math.min(4, Math.max(1, Math.floor(since / 7) + 1)) },
+    course: course?.confirmed ? { week: course.week } : null,
     studentNames: rows.studentNames, studentCount: rows.studentCount,
   };
 }

@@ -9,6 +9,7 @@ import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge'
 import { emptyPath } from '../../teachingpath/path';
 import { drawnSubject } from '../../onboarding/v6Subjects';
 import { useAuth } from '../../auth/AuthProvider';
+import { appRole } from '../../auth/role';
 import { useLook, type LookCoach } from '../../ui/v6/look';
 import type { ClassSession } from '../../classes/model';
 import { keepPlan, queuedPlan, useKept } from '../outbox';
@@ -83,7 +84,7 @@ let known: { owner: string; plans: Map<string, SavedPlan> } = { owner: '', plans
 seen.onForget(() => { known = { owner: '', plans: new Map() }; });
 /** The lesson of one class, for every screen that names it: the one the coach saved while it still fits the class, else the one chosen now. */
 export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null | undefined) {
-  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', facts = useClassFacts(teach, c?.session), { pack, failed, retry } = useCourse(facts.course), id = c?.id ?? '', onPhone = useKept('plan', id);
+  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', role = appRole(auth.academy), facts = useClassFacts(teach, c?.session), { pack, failed, retry } = useCourse(facts.course), id = c?.id ?? '', onPhone = useKept('plan', id);
   const [read, setRead] = useState<(SavedPlan & { id: string; refused: string | null; failed: boolean }) | null>(null), [again, setAgain] = useState(0);
   if (known.owner !== owner) known = { owner, plans: new Map() };
   useEffect(() => {
@@ -97,7 +98,11 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
     return () => { live = false; };
   }, [id, again, owner, academy, onPhone]);
   const mine = read?.id === id ? read : null, saved = mine?.plan ?? null;
-  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
+  // What was taught stays what was taught. Until the class is over a lesson that is no longer safe is not shown.
+  const over = !!c && Date.parse(c.session.ends_at) <= Date.now(), begun = !!c && Date.parse(c.session.starts_at) <= Date.now() && (c.session as { status?: string }).status !== 'cancelled', fits = !!saved?.stages?.length && !!pack && ((over && saved.pack === pack.code) || planFits(pack, saved, what(facts))), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
+  // A class that has begun keeps its lesson, also where nobody tapped Start.
+  const keep = begun && !!mine && !mine.failed && !failed && !mine.version && !saved && !!plan && !!teach && role !== 'Admin' && !pinned.has(id);
+  useEffect(() => { if (!keep) return; pinned.add(id); void pinLesson(plan, 0).then(ok => { if (ok) setAgain(n => n + 1); }); }, [keep, id]); // eslint-disable-line react-hooks/exhaustive-deps -- once for a class, with the lesson shown when it is known to have begun
   return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
@@ -106,7 +111,18 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
   return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
 }
 /** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. Only where nothing is saved yet; not saved is no reason to stop the start. */
-export async function pinLesson(plan: OwnPlan | null, version: number): Promise<void> { if (plan && !version && supabase) try { await savePlan(supabase as never, plan, 'approved'); } catch { /* it is then chosen again */ } }
+export async function pinLesson(plan: OwnPlan | null, version: number): Promise<boolean> {
+  if (!plan?.sessionId || version || !supabase) return false;
+  // Asked at the last moment, so words the coach saved on a slow line or another phone are never replaced.
+  try { const now = await loadSessionPlan(supabase as never, plan.sessionId); return now.ok && !now.saved && (await savePlan(supabase as never, plan, 'approved')).ok; } catch { return false; /* it is then chosen again */ }
+}
+/** Before an answer about ages or kit changes what a class is offered: the lessons of its classes that have begun are saved as they were. */
+export async function freezeTaught(teach: FactRows, batch: string, pack: ExpertisePack, subjects: readonly string[], now = Date.now()): Promise<void> {
+  const begun = teach.sessions.filter(s => s.batch_id === batch && s.status !== 'cancelled' && !teach.taught?.[s.id] && Date.parse(s.starts_at) <= now && Date.parse(s.starts_at) > now - 15 * 86_400_000);
+  await Promise.all(begun.map(s => pinLesson(planOf(pack, classFacts(teach, subjects, s), { ...s, ends_at: s.ends_at ?? s.starts_at }), 0)));
+}
+/** Classes whose lesson was saved from this phone because they had begun. */
+const pinned = new Set<string>();
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }

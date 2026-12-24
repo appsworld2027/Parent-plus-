@@ -44,11 +44,12 @@ test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
 });
 test('sport: more lessons open once the coach says the class has the kit; asked per class, changeable in the same place, and left alone after "Not yet" (V6-R-37)', async ({ page }) => {
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'skating', data }); await toPlan(page); const card = page.getByTestId('v6-kit');
-  await expect(card.getByText('Some lessons need skates, helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
-  await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
+  await expect(card.getByText('Some lessons need helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
+  await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
+  await expect(card.getByText('Some lessons need skates. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Yes, we have it');
   await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0);
   await card.getByRole('button', { name: 'helmet' }).click(); await expect.poll(async () => (await sent(page, 'save_class_kit')).at(-1)).toEqual({ target_batch: 'b1', items: ['helmet'], have_in: false });
-  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need skates, helmet/)).toBeVisible();
+  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need helmet/)).toBeVisible();
 });
 test('a refused answer says so and changes nothing; an admin and a course without kit are not asked', async ({ page, browser }) => {
   const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^Some lessons need/)).toBeVisible();
