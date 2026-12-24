@@ -1,0 +1,44 @@
+
+MAIL craft rtm-row-craftmy149jjq@example.test 2dc7ff58-7f95-4e45-aeef-828f72e76fca 2026-12-24 05:24:06.578998+00
+before: Thu 24: Pinch pot | Fri 25: Scissor skills | Sat 26: Paper bag puppet | Sun 27: Makers’ table | Mon 28: Tear and paste a picture | Tue 29: Paper bag puppet | Wed 30: Pinch pot | Thu 31: Makers’ table | Fri 01: Scissor skills
+month: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+after: Thu 24: Tear and paste a picture | Fri 25: Paper bag puppet | Sat 26: Pinch pot | Sun 27: Makers’ table | Mon 28: Scissor skills | Tue 29: Tear and paste a picture | Wed 30: Tear and paste a picture | Thu 31: Scissor skills | Fri 01: Makers’ table
+
+MAIL craftkeep rtm-row-craftkeepmy14al5a@example.test df7f7e1b-94c6-4444-a8d6-847f393abf69 2026-12-24 05:24:54.888894+00
+before: Thu 24: Pinch pot | Fri 25: Scissor skills | Sat 26: Paper bag puppet | Sun 27: Makers’ table | Mon 28: Tear and paste a picture | Tue 29: Paper bag puppet | Wed 30: Pinch pot | Thu 31: Makers’ table
+kept: Pinch pot
+month: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+after: Fri 25: Tear and paste a picture | Sat 26: Paper bag puppet | Sun 27: Makers’ table | Mon 28: Scissor skills | Tue 29: Scissor skills | Wed 30: Tear and paste a picture | Thu 31: Scissor skills
+
+MAIL chess rtm-row-chessmy14eqq0@example.test 397577d6-dc5f-4839-9ecf-7ec4fd4597b3 2026-12-24 05:28:09.754604+00
+before: Mon 28: Meet the chess board | Wed 30: Look after the king | Mon 04: Straight roads, slanting roads | Wed 06: Play and review | Mon 11: How the pieces move | Wed 13: Meet the chess board | Mon 18: Look after the king | Wed 20: Straight roads, slanting roads | Mon 25: Checkmate basics | Wed 27: Meet the chess board
+month: Meet the board / Straight and slanting roads / How the others move / Look after the king
+after: Mon 28: Meet the chess board | Wed 30: Look after the king | Mon 04: Straight roads, slanting roads | Wed 06: Play and review | Mon 11: How the pieces move | Wed 13: Meet the chess board | Mon 18: Look after the king | Wed 20: Straight roads, slanting roads | Mon 25: Checkmate basics | Wed 27: Meet the chess board
+
+MAIL gym rtm-row-gymmy14fxfq@example.test fd0d39e8-5529-46f8-aacd-00c6f8dfe90b 2026-12-24 05:29:04.802067+00
+before: Mon 28: Tiptoe and line paths | Wed 30: Scarves and big shapes | Mon 04: Find your balance | Wed 06: Flexible and calm | Mon 11: Scarves and big shapes | Wed 13: Tiptoe and line paths | Mon 18: Flexible and calm | Wed 20: Find your balance | Mon 25: Tiptoe and line paths | Wed 27: Scarves and big shapes
+month: Balance on lines / Strong, still shapes / Scarves and flow / Calm and flexible
+after: Mon 28: Tiptoe and line paths | Wed 30: Scarves and big shapes | Mon 04: Find your balance | Wed 06: Flexible and calm | Mon 11: Scarves and big shapes | Wed 13: Tiptoe and line paths | Mon 18: Flexible and calm | Wed 20: Find your balance | Mon 25: Tiptoe and line paths | Wed 27: Scarves and big shapes
+
+MAIL drawing rtm-row-drawingmy14h4bp@example.test b548a089-a9b3-43a0-8a02-e466d62863bb 2026-12-24 05:30:00.28864+00
+before: Mon 28: From shapes to characters | Wed 30: Lines that dance | Mon 04: Colour mixing magic | Wed 06: Look closely, draw slowly | Mon 11: Draw a story scene | Wed 13: From shapes to characters | Mon 18: Look closely, draw slowly | Wed 20: Bring it all together | Mon 25: Lines that dance | Wed 27: From shapes to characters
+month: Discover shapes and lines / Explore colour and expression / Create characters and stories / Bring it all together
+after: Mon 28: From shapes to characters | Wed 30: Lines that dance | Mon 04: Colour mixing magic | Wed 06: Look closely, draw slowly | Mon 11: Draw a story scene | Wed 13: From shapes to characters | Mon 18: Look closely, draw slowly | Wed 20: Bring it all together | Mon 25: Lines that dance | Wed 27: From shapes to characters
+
+MAIL badminton rtm-row-badmintonmy14iawg@example.test 5c55af3c-4c64-41f1-9a2f-d7f20c47e2ba 2026-12-24 05:30:55.593637+00
+before: Thu 24: Throw and catch the shuttle | Tue 29: Light feet | Thu 31: Throw and catch the shuttle | Tue 05: Throw and catch the shuttle | Thu 07: Light feet | Tue 12: Light feet
+month: Light feet / Throw and catch the shuttle / Light feet / Throw and catch the shuttle
+after: Thu 24: Light feet | Tue 29: Throw and catch the shuttle | Thu 31: Throw and catch the shuttle | Tue 05: Light feet | Thu 07: Light feet | Tue 12: Throw and catch the shuttle
+
+MAIL craft2 rtm-row-craft2my14rv64@example.test 29e262fa-d779-4a53-80d5-f7246f5c7e6b 2026-12-24 05:38:21.356083+00
+before: Mon 28: Tear and paste a picture | Wed 30: Makers’ table | Mon 04: Scissor skills | Wed 06: Paper bag puppet
+month: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+after: Mon 28: Tear and paste a picture | Wed 30: Makers’ table | Mon 04: Scissor skills | Wed 06: Paper bag puppet
+
+MAIL singing rtm-row-singingmy14sg7z@example.test ce1d9043-6491-4c4f-80c4-b4408f1f8481 2026-12-24 05:38:48.11317+00
+before: Mon 28: Find your singing voice | Wed 30: A little concert | Mon 04: Listen, then sing
+month: Find your voice / Listen, then sing / Songs with actions / A little concert
+after: Mon 28: Find your singing voice | Wed 30: A little concert | Mon 04: Listen, then sing
+
+MAIL yogano rtm-row-yoganomy14sxxl@example.test ddb82a29-dbde-4537-80dd-22a35783b976 2026-12-24 05:39:11.674512+00
+before: Mon 28: Tall and still | Wed 30: Tall and still | Mon 04: Tall and still | Wed 06: Tall and still

@@ -1,0 +1,67 @@
+Running 3 tests using 1 worker
+[1/3] testing/v6/w7/rtn-states.probe.ts:7:46 › cold 500
+testing/v6/w7/rtn-states.probe.ts:7:46 › cold 500
+>> 500 classes  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 class stopped before /^Open / grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 plan stopped before /^Open / grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 attendance stopped before /^Open / grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 students  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 student stopped before /Aarav/ grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 families stopped before /Aarav/ grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 feedback  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 fees  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 records stopped before /Open fee records/ grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 growth  grey 0 again 1 ‹ | Growth | Expand your classes | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🗓 Smart schedule observations | Quick insights from your current schedule | 🚀 Business growth simulator | Explore what your 
+>> 500 glance stopped before /at a glance/ grey 0 again 1 ‹ | Growth | Expand your classes | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🗓 Smart schedule observations | Quick insights from your current schedule | 🚀 Business growth simulator | Explore what your 
+>> 500 observe  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 opps  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 notif  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 academy  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 settings  grey 0 again 0 ‹ | Settings | Language: English | Notifications: class reminders | Support: message us | Privacy: parents only see what you approve | Coach type | Let coaches find my academy | Sign out | 
+>> 500 page  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 enquiries  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 kit  grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 card stopped before /[Cc]ard/ grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+>> 500 brochure stopped before /[Bb]rochure/ grey 0 again 1 Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 
+[2/3] testing/v6/w7/rtn-states.probe.ts:7:46 › cold hang
+testing/v6/w7/rtn-states.probe.ts:7:46 › cold hang
+>> hang classes  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang class stopped before /^Open / grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang plan stopped before /^Open / grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang attendance stopped before /^Open / grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang students  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang student stopped before /Aarav/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang families stopped before /Aarav/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang feedback  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang fees  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang records stopped before /Open fee records/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang growth  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang glance stopped before /at a glance/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang observe stopped before /Smart schedule/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang opps stopped before /expansion/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang notif  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang academy  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang settings  grey 0 again 0 ‹ | Settings | Language: English | Notifications: class reminders | Support: message us | Privacy: parents only see what you approve | Coach type | Let coaches find my academy | Sign out | 
+>> hang page  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang enquiries  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang kit  grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang card stopped before /[Cc]ard/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+>> hang brochure stopped before /[Bb]rochure/ grey 1 again 0 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 
+[3/3] testing/v6/w7/rtn-states.probe.ts:10:1 › empty
+testing/v6/w7/rtn-states.probe.ts:10:1 › empty
+>> empty today coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Let’s set up your week | ✏️ Personalize | Your week | Record Feedback | Explore Class Activities | Try this today | START HERE | Tell us when you teach. | Voice, photo
+>> empty classes coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This week · 0 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 🌱 | No classes yet | Tell us when you teach and your week appears here. |
+>> empty students coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Students | 0 children | 🙂 | Picture your students here | Bring your existing students when you’re ready. They can exist before any class. | Add students | 
+>> empty feedback coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Feedback | 💬 | Start with a class | Feedback belongs to a class. Tell us when you teach. | Add a Batch | 
+>> empty fees ‹ | Fees | This month | ₹ | No fees yet | Add students first. | Add students | Parents pay you directly by UPI link. You confirm. | 
+>> empty records ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all months | Due | Paid | 
+>> empty growth ‹ | Growth | Expand your classes | YOUR COACHING BUSINESS AT A GLANCE | 0 | Sessions / month | 0 | Hours / year | 0 | Batches | 🗓 Smart schedule observations | Quick insights from your current schedule | 🚀 Business growth simula
+!! glance TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /Growth/ }).first()
+>> empty observe ‹ | Schedule observations | From your current schedule | 🗓 | No schedule yet | We need your week to see patterns. | Add my schedule | 
+>> empty opps ‹ | Expansion opportunities | Small steps that fit your week | 🎯 | No schedule yet | Add your classes, and the steps that fit your week show here. | Add my schedule | 
+>> empty notif ‹ | Notifications | 🔔 | All caught up | Nothing needs you right now. | Back to Today | 
+>> empty academy ‹ | Academy | Ananya’s Drawing Classes | Ananya Rao · Owner | Invite a coach | You can own an academy and also join others. One workspace per role. | 
+>> empty enquiries ‹ | Enquiries | From your page | 💬 | No enquiries yet | Share your page to start. | See my page | 
+>> empty kit ‹ | Marketing kit | Personalise and share your identity | 🌐 | Web page | Your full coaching profile | 🪪 | Digital card | Quick, shareable identity | ▦ | QR code | For venue, flyers, events | 💬 | WhatsApp kit | Profile, group ba
+>> empty page ‹ | Your coaching page | Preview what parents see | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | Fine motor skills · Colour sense · Creative thinking · Confidence | Enquire now → | About the programme |
+  3 passed (4.4m)

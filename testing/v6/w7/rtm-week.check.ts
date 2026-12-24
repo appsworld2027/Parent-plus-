@@ -1,0 +1,14 @@
+// Lane RTM (round 10): what a class is taught in the days after "Use this course". RTE_TREE = the build.
+// EXPECTED (written first): the first class after confirming is the lesson week 1 is named after, unless the class had that very lesson the week before; the rest of week 1 stays with the month's own lessons.
+import { writeFileSync, appendFileSync } from 'node:fs';
+import { it } from 'vitest';
+const T = process.env.RTE_TREE!, F = '/tmp/claude-0/s/088294314898/scratchpad/rtm/week.txt';
+it('after confirming', async () => { writeFileSync(F, ''); const C: any = await import(`${T}/src/curriculum/index.ts`), P: any = await import(`${T}/src/v6/classes/picked.ts`), M: any = await import(`${T}/src/v6/classes/month.ts`);
+  for (const code of ['craft', 'chess', 'drawing', 'gymnastics', 'yoga', 'football', 'maths', 'dance']) for (const name of ['Sunshine', 'Ages 6-8']) for (const [per, days] of [['daily', [0,1,2,3,4,5,6]], ['Mon Wed Fri', [1,3,5]], ['weekly', [4]]] as const) for (const back of [0, 14]) {
+    const s: any[] = []; for (let d = -back; d < 28; d++) { const at = new Date(Date.UTC(2026, 11, 24 + d, 5)); if ((days as readonly number[]).includes(at.getUTCDay())) s.push({ id: 's' + String(d + 50), batch_id: 'b', starts_at: at.toISOString(), ends_at: new Date(+at + 36e5).toISOString() }); }
+    const base: any = { timezone: 'Asia/Kolkata', batches: [{ id: 'b', name }], students: [], enrolments: [], sessions: s, kit: [], subjects: { b: [code] } }, pack = (await C.loadPackResult(code)).pack, m = M.fourWeeks(pack, P.batchFacts(base, [code], 'b', new Date(Date.UTC(2026, 11, 24)))); if (!m) continue;
+    const rows = { ...base, started: { b: '2026-12-24T08:00:00Z' }, weeks: { b: m.weeks.map((w: any) => w.theme) } }, les = (r: any, x: any) => P.planOf(pack, P.classFacts(r, [code], x), x)?.templateId, before = s.filter(x => x.starts_at < rows.started.b), after = s.filter(x => x.starts_at > rows.started.b);
+    const week = (n: number) => after.filter(x => { const d = (Date.parse(x.starts_at) - Date.UTC(2026, 11, 24)) / 864e5; return d >= n * 7 && d < n * 7 + 7; }).map(x => les(rows, x)), had = before.slice(-7).map(x => les(rows, x)), changed = before.some(x => les(base, x) !== les(rows, x)), w1 = m.weeks[0].templateIds;
+    const all = after.map(x => les(rows, x)), rep = all.filter((x, i) => i && x === all[i - 1]).length, first = all[0];
+    appendFileSync(F, `${code} | ${name} | ${per} | history ${back}: week1 "${m.weeks[0].theme}" [${w1}] | had before: ${had} | first after: ${first} ${w1.includes(first) ? 'WEEK1' : had.some((h: string) => w1.includes(h)) ? 'had week 1 already' : '!! NOT WEEK 1'} | week 1: ${week(0)} | week 2 [${m.weeks[1].templateIds}]: ${week(1)} | week 3 [${m.weeks[2].templateIds}]: ${week(2)}${changed ? ' | !! TAUGHT LESSONS CHANGED' : ''}${rep ? ` | !! same twice in a row ${rep}` : ''}\n`); }
+});

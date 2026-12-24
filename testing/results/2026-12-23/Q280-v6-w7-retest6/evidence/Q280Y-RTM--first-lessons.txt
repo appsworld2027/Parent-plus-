@@ -1,0 +1,82 @@
+subjects 27
+drawing v3 | Sunshine | loaded drawing | first "Lines that dance" [dr-lines-patterns] | month Lines that dance / Shapes with faces / Colour magic / My little show
+drawing v3 | Ages 6-8 | loaded drawing | first "From shapes to characters" [dr-shapes-characters] | month Shapes and lines / Colour play / Characters / Story scene and showcase
+drawing v3 | Teens | loaded drawing | first "Look closely, draw slowly" [dr-observe-object] | month Look and draw / Pattern and patience / Design a character / A message on paper
+phonetics v3 | Sunshine | loaded phonetics | first "Listen. Discover. Say." [ph-listen-discover] | month Listen and discover sounds / Letter sounds: s, a, t, p / Blend sounds into words / Bring it all together
+phonetics v3 | Ages 6-8 | loaded phonetics | first "Listen. Discover. Say." [ph-listen-discover] | month Listen and discover sounds / Letter sounds: s, a, t, p / Blend sounds into words / Bring it all together
+phonetics v3 | Teens | loaded phonetics | first "Listen. Discover. Say." [ph-listen-discover] | month Listen and discover sounds / Letter sounds: s, a, t, p / Blend sounds into words / Bring it all together
+gymnastics v7 | Sunshine | loaded gymnastics | first "Find your balance" [gy-body-awareness] | month Find your balance / Animal floor play / Tiptoe and line paths / Find your balance
+gymnastics v7 | Ages 6-8 | loaded gymnastics | first "Tiptoe and line paths" [gy-tiptoe-paths] | month Balance on lines / Strong, still shapes / Scarves and flow / Calm and flexible
+gymnastics v7 | Teens | loaded gymnastics | first "NONE" [undefined] | month NONE
+general v3 | Sunshine | loaded general | first "The first class" [ge-first-class] | month Get to know each other / Small steps / Look back and practise / Show our work
+general v3 | Ages 6-8 | loaded general | first "The first class" [ge-first-class] | month Get to know each other / Small steps / Look back and practise / Show our work
+general v3 | Teens | loaded general | first "The first class" [ge-first-class] | month Get to know each other / Small steps / Look back and practise / Show our work
+football v4 | Sunshine | loaded football | first "Ready, steady, move" [fb-ready-moves] | month Move and listen / Meet the ball / Light, quick feet / Roll it, aim it
+football v4 | Ages 6-8 | loaded football | first "Ball control" [fb-ball-control] | month Getting to know the ball / Moving with the ball / Passing and aiming / Play together
+football v4 | Teens | loaded football | first "Calm in a tight space" [fb-tight-space] | month Control in tight spaces / Move to help / Safe hands, good aim / Play and choose
+dance v4 | Sunshine | loaded dance | first "Clap the beat" [da-beat-clap] | month Clap the beat / Counting the beat / Folk steps together / Shapes and freestyle
+dance v4 | Ages 6-8 | loaded dance | first "Folk steps together" [da-folk-steps] | month Garba together / Bharatanatyam beginnings / Film-style steps / Kathak footwork and sharing
+dance v4 | Teens | loaded dance | first "Garba in a circle" [da-garba-circle] | month Garba in a circle / Bharatanatyam beginnings / Film-style steps / Kathak footwork and sharing
+music v3 | Sunshine | loaded music | first "Listening and rhythm" [mu-listen-rhythm] | month Hello, beat / Loud and soft / High and low / Our little piece
+music v3 | Ages 6-8 | loaded music | first "Listening and rhythm" [mu-listen-rhythm] | month Feeling the beat / Hearing high and low / First notes and voices / Making music together
+music v3 | Teens | loaded music | first "Read a rhythm" [mu-read-rhythm] | month Read a rhythm / First notes on your instrument / Layers and replies / Practise and play for others
+chess v3 | Sunshine | loaded chess | first "Meet the chess board" [ch-meet-board] | month Meet the board / Straight and slanting roads / How the others move / Look after the king
+chess v3 | Ages 6-8 | loaded chess | first "Meet the chess board" [ch-meet-board] | month Meet the board / Straight and slanting roads / How the others move / Look after the king
+chess v3 | Teens | loaded chess | first "How the pieces move" [ch-pieces-moves] | month Board, rook, bishop and queen / King, knight and pawn / Check, mate and castling / Good starts and a friendly game
+maths v3 | Sunshine | loaded maths | first "Visual number concepts" [ma-visual-number] | month Seeing numbers / Patterns everywhere / Shapes all around / One more, one less
+maths v3 | Ages 6-8 | loaded maths | first "Mental maths games" [ma-mental] | month Pairs that make ten / Ones, tens, hundreds / Rows, columns and tables / Measure it
+maths v3 | Teens | loaded maths | first "Fractions you can see" [ma-fractions] | month Fractions and percent / Keep the balance / Quick ways that make sense / Puzzle lab
+storytelling v3 | Sunshine | loaded storytelling | first "Listen, join in, retell" [st-listen-retell] | month Listen and join in / Stories from pictures / Be the character / Puppets say hello
+storytelling v3 | Ages 6-8 | loaded storytelling | first "Listen, join in, retell" [st-listen-retell] | month Listen and retell / Characters come alive / Puppets and performance / My own story
+storytelling v3 | Teens | loaded storytelling | first "Beginning, middle and end" [st-story-shape] | month Places and senses / New eyes on an old tale / On a small stage / Speak to persuade
+yoga v7 | Sunshine | loaded yoga | first "Animal poses" [yo-animal-poses] | month Animal play / Easy breaths / Weather and feelings / Calm games
+yoga v7 | Ages 6-8 | loaded yoga | first "Seated shapes" [yo-seated-shapes] | month Move in every direction / Moving with a partner / Calm and focus / Bring it all together
+yoga v7 | Teens | loaded yoga | first "Seated shapes" [yo-seated-shapes] | month Move in every direction / Moving with a partner / Calm and focus / Bring it all together
+handwriting v3 | Sunshine | loaded handwriting | first "Grip and posture" [hw-grip-posture] | month Hands ready / How letters begin / From letters to words / Write and share
+handwriting v3 | Ages 6-8 | loaded handwriting | first "Grip and posture" [hw-grip-posture] | month Grip, posture and patterns / Forming letters / Size and spacing / Copy and write my own
+handwriting v3 | Teens | loaded handwriting | first "Fast and still clear" [hw-fast-clear] | month Speed and comfort / Numbers and neat sums / A page that reads well / A style of my own
+tuition v3 | Sunshine | loaded tuition | first "EVS: life around us" [tu-living-around] | month Life around us / A fair test / Places and times / Look back and link
+tuition v3 | Ages 6-8 | loaded tuition | first "EVS: life around us" [tu-living-around] | month Life around us / A fair test / Places and times / Look back and link
+tuition v3 | Teens | loaded tuition | first "Read and make notes" [tu-reading-notes] | month Reading and note-making / Revisiting key topics / Checking and fixing answers / Calm test preparation
+skating v5 | Sunshine | loaded skating | first "Balance and posture basics" [sk-posture] | month Ready shape / Bend and sway / Signals and space / Put it all together
+skating v5 | Ages 6-8 | loaded skating | first "Balance and posture basics" [sk-posture] | month Ready shape / Bend and sway / Signals and space / Put it all together
+skating v5 | Teens | loaded skating | first "Balance and posture basics" [sk-posture] | month Ready shape / Bend and sway / Signals and space / Put it all together
+martial_arts v5 | Sunshine | loaded martial_arts | first "Listen, bow, move" [mr-listen-move] | month Bow and listen / Strong stances / Animal shapes, calm feet / Clear voice, kind hands
+martial_arts v5 | Ages 6-8 | loaded martial_arts | first "Listen, bow, move" [mr-listen-move] | month Bow and listen / Strong stances / Animal shapes, calm feet / Clear voice, kind hands
+martial_arts v5 | Teens | loaded martial_arts | first "Listen, bow, move" [mr-listen-move] | month Bow and listen / Strong stances / Listen, bow, move / Clear voice, kind hands
+painting v2 | Sunshine | loaded painting | first "Meet the brush" [pt-meet-brush] | month Meet the brush / Two colours make a third / Print and feel / My first show
+painting v2 | Ages 6-8 | loaded painting | first "Meet the brush" [pt-meet-brush] | month Meet the brush / Two colours make a third / Print and feel / My first show
+painting v2 | Teens | loaded painting | first "Light to dark" [pt-light-dark] | month Light and dark / Working in layers / Patterns from Mithila / A finished painting
+craft v2 | Sunshine | loaded craft | first "Tear and paste a picture" [cr-tear-paste] | month Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+craft v2 | Ages 6-8 | loaded craft | first "Tear and paste a picture" [cr-tear-paste] | month Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+craft v2 | Teens | loaded craft | first "Pinch pot" [cr-clay-pot] | month Clay and clean waste / Needle and thread / Design for someone / Finish and show
+calligraphy v2 | Sunshine | loaded calligraphy | first "Two pencils, one letter" [cl-two-pencils] | month Thick and thin / Letter families / All letters and capitals / A page to keep
+calligraphy v2 | Ages 6-8 | loaded calligraphy | first "Two pencils, one letter" [cl-two-pencils] | month Thick and thin / Letter families / All letters and capitals / A page to keep
+calligraphy v2 | Teens | loaded calligraphy | first "Hold the angle" [cl-pen-angle] | month A steady angle / All letters and brush pressure / Nib and Devanagari / Layout and finished piece
+sketching v2 | Sunshine | loaded sketching | first "What a pencil can do" [sh-pencil-tour] | month Pencil and simple forms / Slow edges / Light and action / Out and about
+sketching v2 | Ages 6-8 | loaded sketching | first "What a pencil can do" [sh-pencil-tour] | month Pencil and simple forms / Slow edges / Light and action / Out and about
+sketching v2 | Teens | loaded sketching | first "Everything is a form" [sh-basic-forms] | month Measure and place / Light and ink / Streets and faces / A finished study
+spoken_english v2 | Sunshine | loaded spoken_english | first "Hello, I am…" [se-hello] | month Hello and goodbye / I like, I want / Talk about pictures / Move, play and say
+spoken_english v2 | Ages 6-8 | loaded spoken_english | first "Hello, I am…" [se-hello] | month Hello and goodbye / I like, I want / Talk about pictures / Hello, I am…
+spoken_english v2 | Teens | loaded spoken_english | first "Meet someone new" [se-meet-new] | month Meet someone new / My day / Ask good questions / Out and about
+hindi v2 | Sunshine | loaded hindi | first "नमस्ते! Meet and greet" [hi-namaste] | month Meet and greet / Vowels and their words / Stories and poems / First consonants
+hindi v2 | Ages 6-8 | loaded hindi | first "नमस्ते! Meet and greet" [hi-namaste] | month Meet and greet / Vowels and their words / Stories and poems / First consonants
+hindi v2 | Teens | loaded hindi | first "स्वर: the vowels" [hi-swar] | month The vowels / First letter families / More letter families / The last families, first words
+singing v2 | Sunshine | loaded singing | first "Find your singing voice" [sn-find-voice] | month Find your voice / Listen, then sing / Songs with actions / A little concert
+singing v2 | Ages 6-8 | loaded singing | first "Find your singing voice" [sn-find-voice] | month Find your voice / Listen, then sing / Songs with actions / A little concert
+singing v2 | Teens | loaded singing | first "Look after your voice" [sn-care-voice] | month Care and comfort range / Patterns and tala / Words with feeling / Share a song
+swimming v3 | Sunshine | loaded general (held) | first "The first class" [ge-first-class] | month Get to know each other / Small steps / Look back and practise / Show our work
+swimming v3 | Ages 6-8 | loaded general (held) | first "The first class" [ge-first-class] | month Get to know each other / Small steps / Look back and practise / Show our work
+swimming v3 | Teens | loaded general (held) | first "The first class" [ge-first-class] | month Get to know each other / Small steps / Look back and practise / Show our work
+cricket v2 | Sunshine | loaded cricket | first "Ready to field" [cr-ready] | month Ready to field / Throw and catch / Stop it, send it back / First bowling action
+cricket v2 | Ages 6-8 | loaded cricket | first "Ready to field" [cr-ready] | month Ready, throw and catch / Hold the bat, stop the ball / First bowling / Play in pairs
+cricket v2 | Teens | loaded cricket | first "Bat grip and stance" [cr-grip-stance] | month Grip and drive / Your bowling action / Keep and field / Call, run and play
+badminton v3 | Sunshine | loaded badminton | first "Light feet" [bd-light-feet] | month Light feet / Throw and catch the shuttle / Light feet / Throw and catch the shuttle
+badminton v3 | Ages 6-8 | loaded badminton | first "Light feet" [bd-light-feet] | month Light feet, loose grip / Start with a serve / Hit it high / Rally with a friend
+badminton v3 | Teens | loaded badminton | first "Grip and shuttle balance" [bd-grip-balance] | month Grip and long shots / Serve and net / Move as a pair / Choose in a game
+tennis v2 | Sunshine | loaded tennis | first "Split step and shuffle" [tn-move-ready] | month Split step and shuffle / Roll, bounce, catch / Split step and shuffle / Roll, bounce, catch
+tennis v2 | Ages 6-8 | loaded tennis | first "Split step and shuffle" [tn-move-ready] | month Move and judge the bounce / Racket control / Both sides / Rally and play
+tennis v2 | Teens | loaded tennis | first "Forehand on the bounce" [tn-forehand] | month Smooth swings on both sides / Serve with rhythm / Come to the net / Choose and compete kindly
+basketball v3 | Sunshine | loaded basketball | first "Stop, turn, balance" [bb-stop-land] | month Stop, turn, balance / Friends with the ball / Dribble and look up / Chest and bounce pass
+basketball v3 | Ages 6-8 | loaded basketball | first "Stop, turn, balance" [bb-stop-land] | month Stop, turn and bounce / Dribble with eyes up / Pass and shoot from close / Three-a-side fun
+basketball v3 | Teens | loaded basketball | first "Stop, turn, balance" [bb-stop-land] | month Tidy feet, handling, passing / Close shots and lay-ups / Guard, rebound, pass / See it, choose it

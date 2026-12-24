@@ -1,0 +1,26 @@
+Running 6 tests using 1 worker
+[1/6] testing/v6/w7/rtn-two.probe.ts:10:48 › two backs drawn
+testing/v6/w7/rtn-two.probe.ts:10:48 › two backs drawn
+>> drawn Back drawn Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> drawn Back drawn Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> drawn Back drawn Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[2/6] testing/v6/w7/rtn-two.probe.ts:10:48 › two backs browser
+testing/v6/w7/rtn-two.probe.ts:10:48 › two backs browser
+>> browser Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> browser Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> browser Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[3/6] testing/v6/w7/rtn-two.probe.ts:11:28 › fast back 1
+testing/v6/w7/rtn-two.probe.ts:11:28 › fast back 1
+>> fast 1 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[4/6] testing/v6/w7/rtn-two.probe.ts:11:28 › fast back 2
+testing/v6/w7/rtn-two.probe.ts:11:28 › fast back 2
+>> fast 2 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[5/6] testing/v6/w7/rtn-two.probe.ts:11:28 › fast back 3
+testing/v6/w7/rtn-two.probe.ts:11:28 › fast back 3
+>> fast 3 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[6/6] testing/v6/w7/rtn-two.probe.ts:12:1 › off again
+testing/v6/w7/rtn-two.probe.ts:12:1 › off again
+>> Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> []
+!! chips TimeoutError: locator.click: Timeout 3000ms exceeded. waiting for getByRole('checkbox').first()
+  6 passed (41.1s)

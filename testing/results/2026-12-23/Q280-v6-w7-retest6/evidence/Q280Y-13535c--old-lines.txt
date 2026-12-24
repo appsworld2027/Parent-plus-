@@ -1,0 +1,43 @@
+ok   expected stop app stop database stop | "Om was brilliant today" | Om Patil, Mira Shah | 13301
+ok   expected stop app stop database stop | "om was brilliant today" | Om Patil | small letters
+ok   expected stop app stop database stop | "Well done OM!" | Om Patil | capitals
+ok   expected stop app stop database stop | "Jo led the warm-up" | Jo Dias | two letters
+ok   expected stop app stop database stop | "Vi and the others painted" | Vi Rao | two letters
+ok   expected stop app stop database stop | "Vi's kite flew best" | Vi Rao | possessive
+ok   expected send app send database send | "We do our homework with joy" | Jo Dias, Om Patil | inside other words
+ok   expected send app send database send | "The room was full of violins" | Vi Rao, Om Patil | inside other words
+ok   expected stop app stop database stop | "Anand was great today" | S. Anand, Mira Shah | 13302
+ok   expected stop app stop database stop | "Drew a circle with Anand" | S. Anand, Mira Shah | for Mira Shah | 13302 private
+ok   expected stop app stop database stop | "Tara helped" | Dr. Tara Iyer | title
+ok   expected stop app stop database stop | "Kumar was first" | A.K. Kumar | two initials
+ok   expected send app send database send | "Anand drew a circle" | S. Anand, Mira Shah | for S. Anand | own child
+ok   expected stop app stop database stop | "S Anand was great" | S. Anand | no dot
+ok   expected stop app stop database stop | "Zoe was kind" | Zoë Pinto | 13353
+ok   expected stop app stop database stop | "Zoë was kind" | Zoe Pinto | other way
+ok   expected stop app stop database stop | "मीरा ने अच्छा चित्र बनाया" | मीरा शाह | Hindi
+ok   expected stop app stop database stop | "मीराने छान चित्र काढले" | मीरा शाह | Marathi ending
+ok   expected send app send database send | "आरवी ने गाया" | आरव जैन | another name
+ok   expected send app send database send | "सब बच्चों ने मीठा खाया" | मी | inside a word
+ok   expected stop app stop database stop | "The children showed joy today" | Joy Mathew | 13357: a group line with the word joy cannot be told apart, so it stops
+ok   expected send app send database send | "We will draw on Monday" | Will Dsouza | small word
+ok   expected stop app stop database stop | "Will drew a horse" | Will Dsouza | capital
+ok   expected stop app stop database stop | "An owl and a tree" | An Nguyen | start of a line cannot be told apart, so it stops
+ok   expected send app send database send | "We drew an owl" | An Nguyen | small word
+ok   expected stop app stop database stop | "Mira shared crayons with Kabir" | Mira Shah, Kabir Rao | for Mira Shah | other child
+ok   expected send app send database send | "Mira was patient" | Mira Shah, Kabir Rao | for Mira Shah | own
+ok   expected stop app stop database stop | "Mira Kapoor was patient" | Mira Shah, Mira Kapoor | for Mira Shah | same first name
+ok   expected send app send database send | "Practise with Shah next time" | Mira Shah, Dev Shah | for Mira Shah | shared last name
+ok   expected stop app stop database stop | "Dev helped" | Mira Shah, Dev Shah | for Mira Shah | sibling is still another child
+ok   expected stop app stop database stop | "A a r a v did well" | Aarav Jain | spaced
+ok   expected stop app stop database stop | "A.a.r.a.v did well" | Aarav Jain | dotted
+ok   expected stop app stop database stop | "Aar​av did well" | Aarav Jain | hidden space
+ok   expected stop app stop database stop | "Aarаv did well" | Aarav Jain | Cyrillic a
+ok   expected stop app stop database stop | "#Aarav @Aarav" | Aarav Jain | signs
+ok   expected stop app stop database stop | "Aarav\nDev" | Aarav Jain | line
+BAD  expected stop app send database send | "AaravAndDev did well" | Aarav Jain | glued together
+ok   expected stop app stop database stop | "Aarav1 did well" | Aarav Jain | with a number
+ok   expected stop app stop database stop | "aarav_jain won" | Aarav Jain | underscore
+ok   expected send app send database send | "Class moved to Wed 5 May at 4 PM" | May Lobo | date
+ok   expected send app send database send | "Bring crayons and water" | Mira Shah, Om Patil, S. Anand, Jo Dias | plain
+ok   expected send app send database send | "New batch from Monday, class 4 and 5" | Riya Class 4 | list words
+ok   expected send app send database send | "Please be on time" | Mira B, T. Rao | single letters

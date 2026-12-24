@@ -1,0 +1,13 @@
+second coach | message sai ram sang well | SENT
+second coach | message Weekend batch moves to 5 pm | SENT
+second coach | message Under 7 group: bring water | SENT
+second coach | message यशसाठी टाळ्या | SENT
+second coach | message ધ્રુવે સરસ ચિત્ર દોર્યું | SENT
+second coach | message साई ने अच्छा गाया | SENT
+second coach | message सीतेसोबत नाच केला | SENT
+second coach | message अॅलिस ने गाया | SENT
+second coach | message हरी पत्ती बनाई | refused A message to a class cannot name a child. Take the name out.
+second coach | message मन लगाकर गाओ | refused A message to a class cannot name a child. Take the name out.
+family of Om reads: ['सीतेसोबत नाच केला', 'ધ્રુવે સરસ ચિત્ર દોર્યું', 'साई ने अच्छा गाया', 'sai ram sang well', 'अॅलिस ने गाया', 'यशसाठी टाळ्या', 'Under 7 group: bring water', 'Weekend batch moves to 5 pm']
+other rpc 404
+[['Beginners', 'Beginners'], ['सईचं घर', 'सईचं घर'], ['ધ્રુવે દોર્યું', 'ધ્રુવે દોર્યું'], ['साई की कक्षा', 'साई की कक्षा'], ['मीराचा वर्ग', 'Your class']]

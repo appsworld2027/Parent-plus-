@@ -1,0 +1,46 @@
+Running 5 tests using 1 worker
+[1/5] testing/v6/w7/rtn-rest.probe.ts:9:1 › 13553 sending
+testing/v6/w7/rtn-rest.probe.ts:9:1 › 13553 sending
+>> 13553 none screen Sent after 262 stored after 216 notify asked after 221
+>> ✅ | Sent to parents. | That’s feedback from 1 class this week. | 1 family is not connected yet. Their update waits for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉
+>> 13553 4s screen Sent after 4559 stored after 266 notify asked after 271
+>> ✅ | Sent to parents. | That’s feedback from 1 class this week. | 1 family is not connected yet. Their update waits for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉
+>> 13553 4s-again screen Sent after 4536 stored after 228 notify asked after 232
+>> ✅ | Sent to parents. | That’s feedback from 1 class this week. | 1 family is not connected yet. Their update waits for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉
+>> 13553 4s-500 screen Sent after 4526 stored after 256 notify asked after 264
+>> ✅ | Sent to parents. | That’s feedback from 1 class this week. | 1 family is not connected yet. Their update waits for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉
+>> ["recorded\t4"]
+[2/5] testing/v6/w7/rtn-rest.probe.ts:14:1 › one class week, building, back, titles, kit
+testing/v6/w7/rtn-rest.probe.ts:14:1 › one class week, building, back, titles, kit
+>> page ready Your coaching page is ready | This is how parents will see you. It grows with every class. | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | Enquire now → | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | �
+>> 13534 made narrow ["CUT-HEIGHT \"1 batch\" by 11","CUT-HEIGHT \"Weekly\" by 27"]
+>> 13532 [" Group banner · Group · 1 member "]
+>> 13533 ["welcome Coach Plus","sign in Create account · Coach Plus","welcome Coach Plus","auth Create account · Coach Plus","profile Your profile · Coach Plus","academy Name your academy · Coach Plus","schedule Tell us when you teach · Coach Plus","week Your week · Coach Plus","snapshot Your coaching page is ready · Coach Plus","personalise Make it yours · Coach Plus","academy Name your academy · Coach Plus","settings Settings · Coach Plus","fees Fees · Coach Plus","wa WhatsApp kit · Coach Plus"]
+[3/5] testing/v6/w7/rtn-rest.probe.ts:18:1 › build, 13494 and 13510
+testing/v6/w7/rtn-rest.probe.ts:18:1 › build, 13494 and 13510
+>> 13494 Created 1 class and 1 weekly session 
+>> 13510 build [v6-b_schedule d2] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+>> ["8"]
+!! bb1 Error: done 
+>> 13494 Created 1 class and 1 weekly session 
+>> 13510 ready [v6-b_schedule d2] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+>> ["8"]
+!! bb2 Error: done 
+[4/5] testing/v6/w7/rtn-rest.probe.ts:19:1 › timer, reconnect, long name, stale notice
+testing/v6/w7/rtn-rest.probe.ts:19:1 › timer, reconnect, long name, stale notice
+>> 13368 390 []
+>> 13368 320 ["FIELD-CUT \"Draw one circle and turn it into three t\""]
+>> 13365 reduce  | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | N =>  | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | N
+>> 13365 no-preference  | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | N =>  | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | N
+>> 13508 at browser [v6-reconnect d0] ‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Check your connection and retry. | Details | Retry | Contact s
+>> 13508 after browser about:blank
+>> 13508 at drawn [v6-reconnect d0] ‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Check your connection and retry. | Details | Retry | Contact s
+>> 13508 after drawn [v6-account d1] ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | Your workspace could not be loaded. Check your connection and retry. | Details | Contact support |
+>> 13507 Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. | Your week | becomes classes. | Say it, snap it or type it. We build your classes and plan. | Attendance | in one tap. | Mark the class and
+[5/5] testing/v6/w7/rtn-rest.probe.ts:25:1 › stale Not sent
+testing/v6/w7/rtn-rest.probe.ts:25:1 › stale Not sent
+>> 13528 refused Continue button "Continue" [" Choose at least 1 subject. "]
+>> later button "Continue"
+>> offline | Zedpur | Link | Search shows academies that chose to be found. Type at least 3 letters. | Continue | Not sent | Check your connection and try again. | Dismiss
+>> sent 6 s ago Suggestions | Bela’s Drawing Academy | Bela’s Drawing Studio | Teach at another academy too? Optional. | Rtn Stale my14ql34 | Zedpur | Requested | The academy owner needs to approve it. | Search shows academies that chose to be found. Type at least 3 letters. | Continue | Not sent | Check your connection and try again. | Dismiss ["pending"]
+  5 passed (2.8m)

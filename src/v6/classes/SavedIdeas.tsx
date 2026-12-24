@@ -15,7 +15,7 @@ import { agesIn, type Offered } from './lesson';
 
 /** Three ideas every coach was offered until 24 Dec 2026. Nobody is offered them now; one that was saved then still opens. No line of its own: the warm-up of the coach's course. */
 const EARLIER = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
-const warmUp = (pack: ExpertisePack | null) => pack?.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '';
+export const warmUp = (pack: ExpertisePack | null) => pack?.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '';
 
 export type Idea = { id: string; title: string; line: string; steps: readonly string[]; /** A step to grow: it opens the page it was saved on. */ grow: boolean; /** The course it comes from. */ pack?: ExpertisePack | null; /** Sport: the ages and kit it is made for, because a saved idea is not of one class. */ made?: string };
 /** What can be shown of the saved ids, in their order. An idea of a course the coach no longer teaches has no words here and is left out,

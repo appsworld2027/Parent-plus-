@@ -9,7 +9,9 @@ import { createLibrary, loadThemeCopy, type AppTextKey } from '../../../../src/l
 import { coachFrom } from '../../../../src/v6/shell/V6Look';
 import { offeredTo, planOf } from '../../../../src/v6/classes/picked';
 import { fourWeeks } from '../../../../src/v6/classes/month';
-import { DRAWN, roadLine } from '../../../../src/v6/classes/lesson';
+import { roadLine } from '../../../../src/v6/classes/picked';
+
+const DRAWN = ['drawing', 'phonetics', 'gymnastics', 'football'];
 import { skillsFor, suggestedFor } from '../../../../src/v6/students/taught';
 import { warmUp } from '../../../../src/v6/classes/SavedIdeas';
 import { answerFor, assemble, draftPage } from '../../../../src/v6/parent/page';
