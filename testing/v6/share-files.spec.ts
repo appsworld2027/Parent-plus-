@@ -1,12 +1,13 @@
 // V6-R-46: the files a coach shares (visiting card, poster, WhatsApp picture and group banner) are the pictures on the screen, with the character of the subject and gender.
 // Each file is taken as the phone gets it and laid beside the locked prototype's own drawing of it, in all four subjects.
 import { readFileSync } from 'node:fs';
+import jsQR from 'jsqr';
 import { expect, test, type Download, type Page, type TestInfo } from '@playwright/test';
 import { prototype } from './compare';
-import { FROM_KIT, SUBJECTS, button, go, open, type Fake, type Subject } from './identityFixture';
+import { FROM_KIT, HOST, SUBJECTS, button, go, open, type Fake, type Subject } from './identityFixture';
 import { decode, type Shot } from './pixels';
 
-type Kind = 'card' | 'creative' | 'wa' | 'brochure';
+type Kind = 'card' | 'creative' | 'wa' | 'brochure' | 'qr';
 /** What Share hands over on a browser without a share sheet: the saved files, by name. */
 async function shared(page: Page, who: Subject, kind: Kind, info: TestInfo, fake: Fake = {}) {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
@@ -54,6 +55,16 @@ for (const who of SUBJECTS) {
     expect([picture.w, picture.h]).toEqual([720, 720]); expect(unlike(await v6(page, who, 'wa', '.av', 8, info), { ...picture }, { x: 0, y: 0 }, 8).filter(x => { const [i, j] = x.split(':')[0].split(',').map(Number); return Math.hypot(i + 3 - 45, j + 3 - 45) < 38; })).toEqual([]); // inside the circle WhatsApp shows
   });
 }
+/** The address a phone reads from the picture. */
+const scan = (s: Shot) => { const all = new Uint8ClampedArray(s.w * s.h * 4); for (let i = 0; i < s.w * s.h; i++) { all.set(s.rgb.subarray(i * 3, i * 3 + 3), i * 4); all[i * 4 + 3] = 255; } return jsQR(all, s.w, s.h)?.data; };
+for (const who of SUBJECTS) test(`${who.id}: the QR code's file is the code of its screen, with its one line, and it opens the coach's page (QA-DEF-14200)`, async ({ page }, info) => {
+  const files = await shared(page, who, 'qr', info), file = files['coach-plus-qr.png']; expect(Object.keys(files)).toEqual(['coach-plus-qr.png']);
+  expect(scan(file)).toBe(`https://${HOST}/c/${who.coach}-${who.proto === 'gym' ? 'gymnastics' : who.proto}`.toLowerCase());
+  // The white panel is V6's own, 128 points drawn 1.6 times, dark code on white; nothing but the line stands under it.
+  const at = (x: number, y: number) => [...file.rgb.subarray((Math.round(y) * file.w + Math.round(x)) * 3, (Math.round(y) * file.w + Math.round(x)) * 3 + 3)], dots = file.w / 390, left = (390 - 204.8) / 2;
+  for (const [x, y] of [[left + 5, 14 + 102], [left + 199, 14 + 102], [195, 14 + 4], [195, 14 + 200]]) expect(at(x * dots, y * dots), `${x},${y}`).toEqual([255, 255, 255]); expect(at((left - 4) * dots, 116 * dots)).not.toEqual([255, 255, 255]); expect(file.w).toBeGreaterThanOrEqual(1170);
+  let dark = 255 * 3; for (let y = Math.round(40 * dots); y < 200 * dots; y += 3) for (let x = Math.round((left + 20) * dots); x < (left + 185) * dots; x += 3) dark = Math.min(dark, at(x, y).reduce((a, b) => a + b)); expect(dark, 'the code is dark, not tinted').toBeLessThan(120);
+});
 test('no gender chosen: the avatar stands in on the card, the poster and the banner, as on the screen (V6-R-46)', async ({ page }, info) => {
   const [who] = SUBJECTS, accent = [143, 227, 196], files: Record<string, Shot> = await shared(page, who, 'card', info, { noGender: true });
   for (const kind of ['creative', 'wa'] as const) { await button(page, 'Back').click(); await button(page, 'Back').click(); await expect(page.getByTestId('v6-kit')).toBeVisible(); await page.getByRole('button', { name: FROM_KIT[kind] }).click(); await expect(page.getByTestId(`v6-${kind}`).locator('svg').first()).toBeVisible();
@@ -93,7 +104,7 @@ test('a coach whose name and place are in Hindi gets a brochure that shows them 
 });
 test('a fee note that cannot be shown stops the brochure, and the coach reads which detail', async ({ page }) => { await refused(page, 'brochure', { values: { price_note: 'Call 98765 43210' } }, undefined, unfit('price note')); });
 test('words typed in the earlier editor for what the coach teaches stand in no file, so they stop none', async ({ page }) => { const { words } = await brochure(page, SUBJECTS[0], { values: { activity: 'Call 98765 43210' } }); expect(words.join(' ')).not.toContain('98765'); });
-for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a child whose name is a word of the library stops no file (review P267)`, async ({ page }) => {
+for (const kind of ['card', 'creative', 'wa', 'brochure', 'qr'] as const) test(`${kind}: a child whose name is a word of the library stops no file (review P267)`, async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }); await open(page, SUBJECTS[0], { live: true, childName: 'Confidence' }); await go(page, kind);
   const file = page.waitForEvent('download'); await button(page, 'Share').click(); expect((await file).suggestedFilename()).toMatch(/^coach-plus-/); await expect(page.getByText('Saved to your downloads', { exact: true })).toBeVisible();
 });
