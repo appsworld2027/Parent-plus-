@@ -32,3 +32,11 @@ it.each([['the owner', owner], ['an administrator', admin]])('%s puts a fee in f
 });
 it.each([['a coach', coach], ['a stranger', stranger], ['an administrator who was removed', gone]])('%s is refused, and nothing changes', async (_, who) => { await plan(0); expect(await apply(who)).toBe('42501'); expect(await fee()).toBe(0); });
 it('a visitor cannot call it', async () => { expect((await db.query<{ a: boolean }>(`select has_function_privilege('anon','public.apply_due_fee_plans(uuid)','execute') a`)).rows[0].a).toBe(false); });
+/** A second class, with a fee typed by hand after its plans. */
+const other = id(32), otherFee = async () => Number((await db.query<{ f: string }>('select monthly_fee_paise f from public.batches where id=$1', [other])).rows[0].f);
+it.each([['in none of its plans', 250000], ['of a plan whose day has not come', 400000]])('one class waits: another keeps a fee typed by hand that is %s (P266)', async (_, typed) => {
+  await plan(0); await db.query(`insert into public.batches(id,academy_id,name,monthly_fee_paise) values ($1,$2,'Fictional Chess',$3::bigint) on conflict (id) do update set monthly_fee_paise=$3::bigint`, [other, academy, typed]);
+  await db.query(`insert into public.fee_plan_versions(academy_id,batch_id,version,monthly_fee_paise,effective_from,created_by) values ($1,$2,1,100000,'2000-01-01',$3),($1,$2,2,200000,'2026-01-01',$3),($1,$2,3,400000,(now() at time zone 'Asia/Kolkata')::date + 40,$3)`, [academy, other, owner]);
+  const n = await apply(owner); expect(await otherFee()).toBe(typed); expect(await fee()).toBe(300000); expect(n).toBe(1);
+});
+it('a class still on an older plan of several takes the latest whose day has come, also one that was missed between', async () => { await db.exec('update public.batches set monthly_fee_paise=100000 where id=\'' + other + '\''); expect(await apply(admin)).toBe(2); expect(await otherFee()).toBe(200000); });
