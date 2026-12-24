@@ -1,6 +1,6 @@
 // V6-SCR-15: everything Today says is computed from the coach's own rows (V6-FIX-11: nothing is a sample value).
-import { describe, expect, it, test } from 'vitest';
-import { buildToday, classTime, countdown, nextTime, secondLine, type TodayRows } from '../src/v6/today/model';
+import { describe, expect, test } from 'vitest';
+import { buildToday, classTime, countdown, secondLine, type TodayRows } from '../src/v6/today/model';
 
 const IN = 'Asia/Kolkata';
 /** An instant from India wall time. */
@@ -92,12 +92,4 @@ describe('waiting updates and who is away', () => {
   });
   test('a new coach with no classes or students is asked to set up', () => expect(build({ batches: [], studentCount: 0 }, '2026-12-23', '10:00').stage).toBe(2));
   test('nine days away is a welcome back', () => expect(build({ lastSeenAt: at('2026-12-14', '09:00') }, '2026-12-23', '10:00').stage).toBe(11));
-});
-describe('which class is next, for a coach who must tell several apart (V6-PER-05, V6-PER-12)', () => {
-  const next = { label: 'Thu, 4 – 5 PM', batchName: 'Juniors', place: 'Park Hall' } as never;
-  it('at several places the place, with many classes its name, else V6’s day and time alone', () => {
-    expect(nextTime(next, 'multi_location')).toBe('Thu, 4 – 5 PM · Park Hall'); expect(nextTime(next, 'multi_batch')).toBe('Thu, 4 – 5 PM · Juniors');
-    for (const type of ['independent', 'home_tutor', 'full_time', 'academy_owner', 'invited', null] as const) expect(nextTime(next, type)).toBe('Thu, 4 – 5 PM');
-  });
-  it('a place nobody wrote is not made up', () => expect(nextTime({ label: 'Thu, 4 – 5 PM', batchName: 'Juniors', place: '' } as never, 'multi_location')).toBe('Thu, 4 – 5 PM'));
 });

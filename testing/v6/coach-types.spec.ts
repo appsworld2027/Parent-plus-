@@ -13,7 +13,7 @@ type Session = { id: string; batch_id: string; starts_at: string; ends_at: strin
 const on = (id: string, date: string, from = '16:00', to = '17:00', batch = 'b1', room = ''): Session => ({ id, batch_id: batch, starts_at: IST(date, from), ends_at: IST(date, to), status: 'scheduled', room });
 // Wednesday 23 December 2026, as in today.spec.ts. What makes a type stands in the week after, so this week is the one V6 draws.
 const WEEK = [on('w1', '2026-11-30'), on('w2', '2026-12-07'), on('w3', '2026-12-14'), on('mon', '2026-12-21'), on('tue', '2026-12-22'), on('wed', '2026-12-23'), on('fri', '2026-12-25'), on('fri2', '2026-12-25', '18:00', '19:00')];
-type Who = { subject: keyof typeof LOOKS; stage: number; role?: 'coach' | 'admin'; sessions?: Session[]; batches?: string[]; prefs?: object; members?: string[] };
+type Who = { subject: keyof typeof LOOKS; stage: number; role?: 'coach' | 'admin'; sessions?: Session[]; batches?: string[]; prefs?: object; members?: string[]; /** The coach's own record cannot be read. */ unread?: boolean };
 
 async function open(page: Page, who: Who) {
   const { stage, subject } = who, [, name, gender] = LOOKS[subject], classes = stage !== 2 && stage !== 4, students = ![2, 3, 6].includes(stage), kids = KIDS[subject].map((n, i) => ({ id: `k${i}`, name: n }));
@@ -24,7 +24,7 @@ async function open(page: Page, who: Who) {
   };
   await page.clock.setFixedTime(new Date(IST('2026-12-23', stage === 9 ? '17:05' : '13:50')));
   await backend(page, { academy: true });
-  await page.addInitScript(([data, coach, role, members]) => {
+  await page.addInitScript(([data, coach, role, members, unread]) => {
     if (role) sessionStorage.setItem('__staff_role', role);
     const inner = window.fetch.bind(window);
     window.fetch = async (input: any, init?: any) => {
@@ -36,6 +36,7 @@ async function open(page: Page, who: Who) {
         if (path.endsWith('/rpc/staff_batch_list')) return reply(data.batches);
         if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]);
         const table = path.split('/rest/v1/')[1];
+        if (table === 'coach_persona' && unread) return new Response('{"message":"Injected fixture failure"}', { status: 500 });
         if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
         if (table === 'profiles') return reply({ display_name: coach.name });
         if (table === 'coach_look') return reply({ size_id: 'size:M' });
@@ -43,7 +44,7 @@ async function open(page: Page, who: Who) {
       }
       return inner(input, init);
     };
-  }, [data, { name, gender, subject }, who.role ?? '', who.members ?? ['owner']] as const);
+  }, [data, { name, gender, subject }, who.role ?? '', who.members ?? ['owner'], !!who.unread] as const);
   await signIn(page);
   await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
   await expect(page.getByText(name).first()).toBeVisible(); await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); await page.mouse.move(0, 0);
@@ -72,7 +73,7 @@ const says = async (page: Page, type: CoachTypeId, stage: number) => { const l =
 /** The same coach at another stage, on a page of their own. */
 async function later(browser: Browser, who: Who, look: (page: Page) => Promise<void>) { const page = await browser.newPage({ viewport: { width: 390, height: 812 } }); await open(page, who); await look(page); await page.close(); }
 const picture = (page: Page, name: string) => (process.env.V6_TYPES_OUT ? page.screenshot({ path: `${process.env.V6_TYPES_OUT}/${name}.png` }) : undefined);
-const NEXT_WEEK = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'];
+const NEXT_WEEK = ['2026-12-28', '2026-12-29']; // within seven days of the Wednesday
 
 test('V6-PER-01 independent coach: the week first, in V6’s own words', async ({ page, browser }) => {
   const who: Who = { subject: 'drawing', stage: 2 }; await open(page, who); await picture(page, 'p1'); await same(page, browser, who); await says(page, 'independent', 2);
@@ -91,9 +92,9 @@ test('V6-PER-04 new, no students yet: V6’s Today for a first batch, then the f
   const who: Who = { subject: 'gymnastics', stage: 3 }; await open(page, who); await picture(page, 'p4'); await same(page, browser, who);
   await later(browser, { ...who, stage: 6 }, p => says(p, 'new_no_students', 6));
 });
-test('V6-PER-05 multi-batch coach: one clear next class, by name', async ({ page, browser }) => {
-  const who: Who = { subject: 'drawing', stage: 7, batches: ['Beginners', 'Juniors', 'Seniors', 'Portfolio'], sessions: [...WEEK, ...[2, 3, 4].map(n => on(`x${n}`, NEXT_WEEK[n - 2], '16:00', '17:00', `b${n}`))] };
-  await open(page, who); await picture(page, 'p5'); await same(page, browser, who, [['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM · Beginners']]); await later(browser, { ...who, stage: 5 }, p => says(p, 'multi_batch', 5));
+test('V6-PER-05 multi-batch coach: one clear next class, V6’s own band', async ({ page, browser }) => {
+  const who: Who = { subject: 'drawing', stage: 7, batches: ['Beginners', 'Juniors', 'Seniors', 'Portfolio'], sessions: [...WEEK, ...[2, 3, 4].map(n => on(`x${n}`, NEXT_WEEK[0], `${14 + n}:00`, `${15 + n}:00`, `b${n}`))] };
+  await open(page, who); await picture(page, 'p5'); await same(page, browser, who); await later(browser, { ...who, stage: 5 }, p => says(p, 'multi_batch', 5));
 });
 test('V6-PER-06 home tutor: few cards, a calm next step', async ({ page, browser }) => {
   const who: Who = { subject: 'phonetics', stage: 5, prefs: { teachingMode: 'at_home' } }; await open(page, who); await picture(page, 'p6'); await same(page, browser, who, own('home_tutor', 5));
@@ -103,7 +104,7 @@ test('V6-PER-07 part-time coach: only the teaching days', async ({ page, browser
   await same(page, browser, who, [...own('part_time', 6), ['Mon, 4 – 5 PM', 'Sat, 10 – 11 AM'], ['in 2 h 10 m 00 s', 'in 68 h 10 m 00 s']]);
 });
 test('V6-PER-08 full-time coach: the business board leads what is ready', async ({ page, browser }) => {
-  const who: Who = { subject: 'football', stage: 7, sessions: [...WEEK, ...NEXT_WEEK.map((d, i) => on(`f${i}`, d, '08:00', '12:00'))] }; await open(page, who); await picture(page, 'p8'); await same(page, browser, who);
+  const who: Who = { subject: 'football', stage: 7, sessions: [...WEEK, ...NEXT_WEEK.map((d, i) => on(`f${i}`, d, '08:00', '16:00'))] }; await open(page, who); await picture(page, 'p8'); await same(page, browser, who);
   await later(browser, { ...who, stage: 9 }, p => says(p, 'full_time', 9));
 });
 test('V6-PER-09 academy owner: others teach here', async ({ page, browser }) => {
@@ -123,15 +124,18 @@ test('V6-PER-11 employed or assistant: their class and its attendance, and no To
     return next(input, init); }; });
   await signIn(page); await expect(page.getByRole('button', { name: /^Open Beginners/ })).toBeVisible(); await picture(page, 'p11'); await expect(page.getByTestId('v6-today')).toHaveCount(0); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0);
 });
-test('V6-PER-12 multi-location coach: the next class says where', async ({ page, browser }) => {
+test('V6-PER-12 multi-location coach: several venues, V6’s own Today', async ({ page, browser }) => {
   const who: Who = { subject: 'football', stage: 7, sessions: [...WEEK.map(s => ({ ...s, room: 'Lake Park' })), on('x', NEXT_WEEK[0], '16:00', '17:00', 'b1', 'School ground')] };
-  await open(page, who); await picture(page, 'p12'); await same(page, browser, who, [['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM · Lake Park']]); await later(browser, { ...who, stage: 9 }, p => says(p, 'multi_location', 9));
+  await open(page, who); await picture(page, 'p12'); await same(page, browser, who); await later(browser, { ...who, stage: 9 }, p => says(p, 'multi_location', 9));
 });
 test('V6-PER-13 returning, inactive: a gentle way back, in V6’s own words', async ({ page, browser }) => {
   const who: Who = { subject: 'phonetics', stage: 12 }; await open(page, who); await picture(page, 'p13'); await same(page, browser, who); await says(page, 'returning', 12);
 });
 test('the coach’s own answer in Settings stands above what the app would guess', async ({ page }) => {
   await open(page, { subject: 'drawing', stage: 5, prefs: { coachType: 'home_tutor', weekFrom: 'photo' }, members: ['owner', 'coach'] }); await says(page, 'home_tutor', 5);
+});
+test('the coach’s own record cannot be read: no guess in its place, V6’s own words', async ({ page }) => {
+  await open(page, { subject: 'drawing', stage: 5, members: ['owner', 'coach'], unread: true }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible(); await expect(page.getByText(line('academy_owner', 5).title, { exact: true })).toHaveCount(0);
 });
 test('the words cannot be fetched: Today opens with V6’s own', async ({ page }) => {
   await page.route(/library\/coachTypes|coachTypes-/, r => r.abort()); await open(page, { subject: 'drawing', stage: 5, prefs: { teachingMode: 'at_home' } }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible();

@@ -1,10 +1,10 @@
 {
- "coachType": "home_tutor", "version": 1, "label": "Home tutor",
+ "coachType": "home_tutor", "version": 2, "label": "Home tutor",
  "nextActions": [
-  {"id": "home-tutor-next-when-do-children-come-to-you", "title": "When do children come to you?", "text": "A day and a time is all we need.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "home-tutor-next-when-do-children-come-to-you", "title": "When do you teach?", "text": "A day and a time is all we need.", "goTo": "b_schedule", "tags": {"stages": [2]}},
   {"id": "home-tutor-next-add-the-children-you-teach", "title": "Add the children you teach", "text": "Just their names. It is a small list and it stays private.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
-  {"id": "home-tutor-next-choose-a-time-for-your-little-group", "title": "Choose a time for your little group", "text": "Pick the afternoon that suits your home.", "goTo": "b_schedule", "tags": {"stages": [4]}},
-  {"id": "home-tutor-next-pick-four-easy-weeks", "title": "Pick four easy weeks", "text": "A gentle plan that needs only what you have at home.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "home-tutor-next-choose-a-time-for-your-little-group", "title": "Choose a time for your little group", "text": "Pick the afternoon that suits you and the families.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "home-tutor-next-pick-four-easy-weeks", "title": "Pick four easy weeks", "text": "A gentle plan. Look it over first, then confirm it.", "goTo": "roadmap", "tags": {"stages": [5]}},
   {"id": "home-tutor-next-set-the-table-for-next-time", "title": "Set the table for next time", "text": "See what you will need and leave it ready.", "goTo": "plan", "tags": {"stages": [7]}},
   {"id": "home-tutor-next-tap-who-is-here", "title": "Tap who is here", "text": "Then put the phone away and enjoy the class.", "goTo": "attendance", "tags": {"stages": [8]}},
   {"id": "home-tutor-next-tell-one-parent-something-lovely", "title": "Tell one parent something lovely", "text": "A small moment from today is enough.", "goTo": "feedback", "tags": {"stages": [9]}},

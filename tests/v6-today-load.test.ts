@@ -99,11 +99,11 @@ describe('what is read', () => {
   test('the coach’s own answers come with the last visit, in the same request; whether others teach only when it is asked for (V6-R-36)', async () => {
     const data = { ...academy(1, 1), coach_persona: [{ prefs: { lastSeenAt: '2026-12-20T00:00:00Z', coachType: 'part_time', teachingMode: 'at_home', weekFrom: 'photo' } }] }, plain = client(academy(1, 1)), told = client(data);
     await loadTodayRows(args(plain.client)); const rows = await loadTodayRows({ ...args(told.client), staff: async () => true });
-    expect(rows.about).toEqual({ corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo', staff: true }); expect(told.calls.length).toBe(plain.calls.length);
+    expect(rows.about).toEqual({ corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo' }); expect(rows.staff).toBe(true); expect(told.calls.length).toBe(plain.calls.length);
   });
   test('what cannot be read about the coach is not known, never "no", and Today still opens', async () => {
     const c = client({ ...academy(1, 1), coach_persona: [{ prefs: { coachType: 'boss', teachingMode: 7, weekFrom: 'fax' } }] });
     expect((await loadTodayRows({ ...args(c.client), staff: async () => { throw new Error('offline'); } })).about).toEqual({ corrected: null, teaches: null, weekFrom: null });
-    expect((await loadTodayRows(args(client(academy(1, 1), ['coach_persona']).client))).about).toEqual({});
+    expect((await loadTodayRows(args(client(academy(1, 1), ['coach_persona']).client))).about).toBeUndefined(); // not read is not "said nothing"
   });
 });

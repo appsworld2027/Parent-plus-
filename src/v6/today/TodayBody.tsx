@@ -2,14 +2,14 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { AppTextKey } from '../../library';
-import type { CoachTypeEntry, CoachTypeId } from '../../curriculum';
+import type { CoachTypeEntry } from '../../curriculum';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
 import { TABS, type RouteName, type Tab } from '../shell/routes';
 import { emptyLine, nextStep as stepOf } from '../coachType';
-import { countdown, nextTime, secondLine, type TodayView, type UpdateView } from './model';
+import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
 import { roadLine, useIdeaHistory, useLesson } from '../classes/lesson';
 import { ideaOf, type FactRows } from '../classes/picked';
@@ -17,7 +17,7 @@ import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
 export type TodayBodyProps = {
-  view: TodayView; /** How this coach works (V6-PER-01 to 13) and the library's words for it; null: V6's own words. */ type: CoachTypeId | null; entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
+  view: TodayView; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
@@ -51,7 +51,7 @@ export function TodayBody(p: TodayBodyProps) {
       { icon: 'bulb', title: t('today.explore-class-activities'), onPress: () => go('ideas') },
       { icon: 'spark', title: t('common.try-this-today'), onPress: () => go('try') }]} />
   </P.Hero>;
-  const band = (withSecond: boolean, top: number) => view.next && <Band view={view} type={p.type} chooses={owns} withSecond={withSecond} top={top} go={go} />;
+  const band = (withSecond: boolean, top: number) => view.next && <Band view={view} chooses={owns} withSecond={withSecond} top={top} go={go} />;
   const addAndDoors = <>
     {owns && <P.AddButtons top={12} items={[{ icon: 'addStudent', title: t('today.add-students'), onPress: () => go('addstudents') }, { icon: 'group', title: t('today.add-a-batch'), onPress: () => go('b_schedule') }]} />}
     <P.Doors top={10} items={[
@@ -163,9 +163,9 @@ export function TodayBody(p: TodayBodyProps) {
 const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
-function Band({ view, type, chooses, withSecond, top, go }: { view: TodayView; type: CoachTypeId | null; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
+function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
   const { t } = useLook(), now = useNow(), next = view.next!;
   const second = withSecond ? secondLine(view.stage, next.students, view.facts.hasCourse, chooses) : null;
-  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={nextTime(next, type)}
+  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
     sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }

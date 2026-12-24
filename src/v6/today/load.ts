@@ -63,11 +63,11 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
   const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
   const marked = soft(async () => ((await must(own('attendance', 'session_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; status: string }[], []);
-  const visit = soft(async () => {
+  const visit = soft<{ at: string | null; about?: AboutCoach }>(async () => {
     const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown; weekFrom?: unknown } } | null, prefs = row?.prefs ?? {};
     const about: AboutCoach = { corrected: declaredCoachType(prefs), teaches: declaredTeachingFields(prefs).teachingMode, weekFrom: WAYS.find(w => w === prefs.weekFrom) ?? null };
     return { at: typeof prefs.lastSeenAt === 'string' ? prefs.lastSeenAt : null, about };
-  }, { at: null, about: {} as AboutCoach });
+  }, { at: null });
   const others = soft(async () => input.staff?.(), undefined);
 
   const [b, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others]);
@@ -90,5 +90,5 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')),
-    teach: { timezone, batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about: staff === undefined ? about : { ...about, staff } };
+    teach: { timezone, batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff };
 }

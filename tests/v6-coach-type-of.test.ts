@@ -1,7 +1,7 @@
 // Which of the 13 coach types a coach is (V6-R-36; V6-PER-01 to 13): worked out from facts the app already has, never asked, and able to say why. The coach's own correction stands above every guess.
 import { describe, expect, it } from 'vitest';
 import { COACH_TYPE_IDS, type CoachTypeId } from '../src/curriculum';
-import { coachTypeOf, typeFacts, whyCoachType, type TypeFacts, type TypeRows } from '../src/v6/coachType/typeOf';
+import { coachTypeOf, typeFacts, typeOfRows, whyCoachType, type TypeFacts, type TypeRows } from '../src/v6/coachType/typeOf';
 import { growthSteps } from '../src/v6/growth/coachTypeOf';
 
 const at = (day: number, from = '16:00', minutes = 60, batch = 'b1', place = 'Hall') => ({ day, from, minutes, batch, place });
@@ -54,6 +54,13 @@ describe('the borders between types', () => {
   it('teaching at home says more than which evenings, less than two places or a full week', () => {
     expect(type({ teaches: 'at_home', week: [at(0, '18:30')] })).toBe('home_tutor'); expect(type({ teaches: 'learner_home' })).toBe('home_tutor'); expect(type({ teaches: 'studio' })).toBe('independent'); expect(type({ teaches: 'online' })).toBe('independent');
     expect(type({ teaches: 'at_home', week: many(18) })).toBe('full_time'); expect(type({ teaches: 'at_home', week: [at(1), at(3, '16:00', 60, 'b1', 'Park')] })).toBe('multi_location');
+    // Who visits children at home always has several places (P297 on #830).
+    expect(type({ teaches: 'learner_home', week: [at(1), at(3, '16:00', 60, 'b1', 'Park')] })).toBe('home_tutor');
+  });
+  it('two rooms at one venue are one place; a room alone is no venue (P297 on #830)', () => {
+    const two = (a: string, b: string) => type({ week: [at(1, '16:00', 60, 'b1', a), at(3, '16:00', 60, 'b1', b)] });
+    expect(two('Room 1, City Hall', 'Room 2, City Hall')).toBe('independent'); expect(two('City Hall, Room 1', 'City Hall')).toBe('independent'); expect(two('Room 1', 'Room 2')).toBe('independent'); expect(two('Room 1', 'City Hall')).toBe('independent');
+    expect(two('Room 1, City Hall', 'Room 1, Lake Club')).toBe('multi_location'); expect(two('Lake Park', 'City Hall')).toBe('multi_location');
   });
   it('no students: before a course is set the coach is new; after it the week may say more (V6 shows a weekend coach there)', () => {
     const weekend = [at(5), at(6)]; expect(type({ students: 0, hasCourse: false, week: weekend })).toBe('new_no_students'); expect(type({ students: 0, week: weekend })).toBe('part_time'); expect(type({ students: 0 })).toBe('new_no_students'); expect(type({ students: 1, hasCourse: false })).toBe('independent');
@@ -75,8 +82,16 @@ describe('the facts, from what Today reads', () => {
     const list = [s('1', '2026-12-24', '16:00', '17:00', { status: 'cancelled' }), s('2', '2026-12-31', '16:00', '17:00'), s('3', '2026-12-25', '16:00', '17:00', { status: 'cancelled' }), s('4', '2026-12-26', '16:00', '17:00', { batch_id: 'gone' })] as TypeRows['sessions'];
     expect(typeFacts(rows({ sessions: list }), 'Owner', 0, NOW).week).toEqual([{ day: 3, from: '16:00', minutes: 60, batch: 'b1', place: '' }]);
   });
+  it('one week is counted, the fuller of the next two: a change of time does not double it (P297 on #830)', () => {
+    const early = ['23', '24', '25'].map((d, i) => s(`a${i}`, `2026-12-${d}`, '16:00', '19:00')), late = ['30', '31'].map((d, i) => s(`c${i}`, `2026-12-${d}`, '16:30', '19:30')).concat(s('c2', '2027-01-01', '16:30', '19:30'));
+    const f = typeFacts(rows({ sessions: [...early, ...late] as TypeRows['sessions'] }), 'Owner', 0, NOW); expect(f.week!.reduce((n, c) => n + c.minutes, 0)).toBe(9 * 60); expect(coachTypeOf(f)).toBe('independent');
+    const weekend = [s('1', '2026-12-26', '10:00', '11:00'), s('2', '2026-12-27', '10:00', '11:00'), s('3', '2027-01-04', '16:00', '17:00')] as TypeRows['sessions']; expect(coachTypeOf(typeFacts(rows({ sessions: weekend }), 'Owner', 0, NOW))).toBe('part_time');
+  });
+  it('the coach’s own record was not read: no type at all, so no guess stands in for their correction; staff need no record', () => {
+    expect(typeOfRows(rows({ staff: true }), 'Owner', 0, NOW)).toBeNull(); expect(typeOfRows(rows({ staff: true, about: {} }), 'Owner', 0, NOW)).toBe('academy_owner'); expect(typeOfRows(rows(), 'Coach', 0, NOW)).toBe('invited');
+  });
   it('what was not read stays unknown', () => { const f = typeFacts(rows({ studentCount: 0, batches: [] }), 'Owner', null, NOW); expect(coachTypeOf(f)).toBe('independent'); expect(f.staff).toBeUndefined(); });
-  it('takes over what the coach said and who else teaches', () => expect(typeFacts(rows({ about: { corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo', staff: true }, courseSince: '2026-12-20T00:00:00Z' }), 'Owner', 3, NOW)).toMatchObject({ corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo', staff: true, hasCourse: true, hasClasses: true, daysAway: 3, students: 3 }));
+  it('takes over what the coach said and who else teaches', () => expect(typeFacts(rows({ about: { corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo' }, staff: true, courseSince: '2026-12-20T00:00:00Z' }), 'Owner', 3, NOW)).toMatchObject({ corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo', staff: true, hasCourse: true, hasClasses: true, daysAway: 3, students: 3 }));
 });
 describe('steps to grow that fit the week (QA-DEF-13438)', () => {
   it('no weekend batch for a coach who teaches at the weekend; the other two stay', () => {

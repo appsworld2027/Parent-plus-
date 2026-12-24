@@ -1,6 +1,5 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import type { ClassKid } from '../../voice/service';
-import type { CoachTypeId } from '../../curriculum';
 import type { FactRows } from '../classes/picked';
 import type { AboutCoach } from '../coachType';
 import { localParts, type ClassSession } from '../../classes/model';
@@ -32,11 +31,11 @@ export type TodayRows = {
   present: Record<string, number>;
   lastSeenAt: string | null;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
-  /** What the coach's own record says about their way of working (V6-R-36). Left out: not known. */ about?: AboutCoach;
+  /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
-export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number; place: string };
+export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number };
 export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
@@ -81,11 +80,6 @@ export function secondLine(stage: Stage, students: number, hasCourse: boolean, c
   const one = students === 1;
   if (!hasCourse && !chooses) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
   return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
-}
-
-/** The big line of the next-class band. V6 shows day and time; a coach with several places also reads where (V6-PER-12), one with many classes which (V6-PER-05). */
-export function nextTime(next: Pick<NextClassView, 'label' | 'batchName' | 'place'>, type: CoachTypeId | null): string {
-  const more = type === 'multi_location' ? next.place : type === 'multi_batch' ? next.batchName : ''; return more ? `${next.label} · ${more}` : next.label;
 }
 
 function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, today: string, now: number, timezone: string): Rhythm {
@@ -159,7 +153,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   const since = rows.courseSince ? dayNumber(today) - dayNumber(localParts(rows.courseSince, tz).date) : null;
   return {
     stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
-    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), place: (soon.room ?? '').trim() } : null,
+    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id) } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(sessions, taught, today, now, tz),
     course: since === null ? null : { week: Math.min(4, Math.max(1, Math.floor(since / 7) + 1)) },
