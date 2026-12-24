@@ -10,7 +10,8 @@ import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
 import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
-import { fourWeeks } from '../classes/month';
+import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
+import { monthForPage } from '../classes/month';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
@@ -66,7 +67,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
     return () => clearTimeout(next);
   }, [tab, touched, still]);
   // The programme is the course's own month for the ages on the page, never sample words.
-  const { pack } = useCourse(), month = pack && fourWeeks(pack, agesOfClass({ className: facts.age_group }));
+  const { pack } = useCourse(), month = pack && monthForPage(pack, agesOfClass({ className: facts.age_group }));
   const rows = classRows(week), { classes } = weekCounts(week), headline = lib.themeText('page.headline', { name: first });
   const known = ['drawing', 'phonetics', 'gymnastics', 'football'].includes(subject);
   const subjectWords = <K extends string>(key: K) => lib.text(`profprev.${key}-${subject}` as never);
@@ -108,6 +109,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           {tab === '3' && <>{title(lib.text('profprev.questions-parents-ask'))}{answers.map(([q, a]) => <View key={q} style={{ paddingVertical: 7 }}><Ink size={13} weight={700} line={19.6 / 13}>{q}</Ink><T size={13} color={c.paperMuted}>{a}</T></View>)}</>}
         </View>
       </Paper>
+      {isDraftSport(pack) && <View style={{ marginBottom: 6 }}><DraftNotice pack={pack} top={0} /></View>}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white }}>

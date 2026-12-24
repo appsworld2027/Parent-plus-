@@ -22,6 +22,10 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
   }
 });
 
+test('a place said with a class is shown back before anything is saved, each class with its own (QA-DEF-13347)', async ({ page }) => {
+  await atStepThree(page, SUBJECTS[0]); await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Mon 4 PM Beginners at Kothrud, Wed 5pm Advanced at Baner, Fri 6pm Clay'); await button(page, 'Read my schedule').click();
+  await expect(page.getByTestId('v6-b_review')).toBeVisible(); for (const line of ['Mon · 4 PM · Kothrud', 'Wed · 5 PM · Baner', 'Fri · 6 PM']) await expect(page.getByText(line, { exact: true })).toBeVisible();
+});
 test('text that is not a timetable makes no class and says so', async ({ page }) => {
   await atStepThree(page); await button(page, '⌨ Text').click();
   await page.getByLabel('Your schedule', { exact: true }).fill('see you soon'); await button(page, 'Read my schedule').click();

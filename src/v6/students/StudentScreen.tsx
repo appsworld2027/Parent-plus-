@@ -19,13 +19,16 @@ import { Enrolment, Families, can } from '../more';
 import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
-import { dayIn, factsOf, putInClass, skillsFor } from './service';
+import { useCourse, useGroupFacts } from '../classes/lesson';
+import { dayIn, factsOf, putInClass } from './service';
+import { skillsFor } from './taught';
 import { usePeople } from './usePeople';
 
 const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], left: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], invited: ['student.invited', 'student.invited-message'], requested: ['student.asked', 'student.asked-message'], connected: ['student.connected', 'student.connected-message'], unknown: ['student.parent-unknown', 'student.parent-unknown-message'] } as const;
 
 export function StudentScreen({ params }: { params: Params }) {
-  const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
+  const { t, lib } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
+  const today = dayIn(timezone), taught = useGroupFacts(people?.teach, people?.roster.enrolments.find(e => e.student_id === params.student && e.starts_on <= today && (!e.ends_on || e.ends_on >= today))?.batch_id ?? ''), course = useCourse(taught.course);
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
   const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false), returned = useReturned();
   const [behind, setBehind] = useState<'classes' | 'families' | null>(null);
@@ -37,9 +40,9 @@ export function StudentScreen({ params }: { params: Params }) {
     return () => { live = false; };
   }, [academy, id, again, returned]);
   const retry = () => { reload(); setAgain(n => n + 1); };
-  const today = dayIn(timezone), kid = people && childrenOf(people.roster, today).find(k => k.id === id);
+  const kid = people && childrenOf(people.roster, today).find(k => k.id === id);
   if (failed || broken) return <Page title={kid?.name ?? t('common.students')}><ErrorCard onRetry={retry} /></Page>;
-  if (!people || (kid && !facts)) return <Page title={kid?.name ?? t('common.students')}><Loading /></Page>;
+  if (!people || (kid && (!facts || (!course.pack && !course.failed)))) return <Page title={kid?.name ?? t('common.students')}><Loading /></Page>;
   if (!kid) return <Page title={t('common.students')}><EmptyCard icon="🙂" title={t('student.not-found')} message={t('student.not-found-message')} action={t('common.students')} onPress={() => shell.tab('students')} /></Page>;
 
   // The family's existing conversation, opened in place as Notifications does: V6 draws none (05-DECISIONS ruling 3). The server gives it to the owner only.
@@ -52,7 +55,7 @@ export function StudentScreen({ params }: { params: Params }) {
   if (behind === 'classes') return <Enrolment student={kid.id} name={kid.name} onBack={back} />;
   if (behind === 'families') return <Families onBack={back} />;
 
-  const progress = progressOf(facts!, skillsFor(coach, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
+  const progress = progressOf(facts!, skillsFor(taught.course, course.pack, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
   const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
   const join = async (batch: { id: string; name: string }) => {

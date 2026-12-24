@@ -1,7 +1,8 @@
 // V6-R-09 and V6-R-10: "+ Other" subjects map by a fixed table to one of the four ready looks; the first subject chosen leads.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES } from '../src/curriculum/registry';
-import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS, drawnSubject, searchSubjects, v6Course, v6Home, v6SubjectLabel } from '../src/onboarding/v6Subjects';
+import { ALL_PACK_CODES, PACK_MANIFESTS, loadPack, type PackCode } from '../src/curriculum';
+import { noClass } from '../src/v6/classes/picked';
+import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS, drawnSubject, searchSubjects, v6Home, v6SubjectLabel } from '../src/onboarding/v6Subjects';
 
 describe('V6 subjects', () => {
   it('sends every other subject to one of the four ready looks, under a code the database accepts', () => {
@@ -13,11 +14,9 @@ describe('V6 subjects', () => {
   it('lets the first subject lead', () => {
     expect(v6Home(['football', 'drawing'])).toBe('football'); expect(v6Home(['drawing', 'football'])).toBe('drawing'); expect(v6Home([])).toBe('drawing');
   });
-  it('gives a subject its own course, or the general one until it has one; never another subject’s lessons (06-CONTENT-LIBRARY section 9)', () => {
+  it('gives a subject its own course, or the general one until it has one; never another subject’s lessons (06-CONTENT-LIBRARY section 9)', async () => {
     const codes: readonly string[] = ALL_PACK_CODES;
-    for (const x of V6_OTHER_SUBJECTS) expect(v6Course(x.code)).toBe(codes.includes(x.code) ? x.code : 'general');
-    expect(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(v6Course)).toEqual(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(c => (codes.includes(c as never) ? c : 'general'))); // its own as soon as it is registered
-    expect([v6Course('tuition'), v6Course('general')]).toEqual(['tuition', 'general']); // a subject of the earlier app keeps its course
+    for (const x of V6_OTHER_SUBJECTS) { const { course } = noClass([x.code]), own = codes.includes(x.code) && !PACK_MANIFESTS[x.code as PackCode].held; expect((await loadPack(course)).code, x.code).toBe(own ? x.code : 'general'); }
   });
   it('names every subject that has a course, also those of the earlier app; null = one of the four V6 words itself, or no name of its own', () => {
     expect(['handwriting', 'tuition', 'swimming', 'drawing', 'general', 'pottery'].map(v6SubjectLabel)).toEqual(['Handwriting', 'Tuition', 'Swimming', null, null, null]);

@@ -7,11 +7,13 @@ import type { Pause } from '../../roster/pauses';
 import { classNameForFamilies, namesAChild } from '../../shared/childNames';
 import { classTime, type ClassRun } from '../today/model';
 import { DAYS, type Day } from '../week/week';
+import type { FactRows } from './picked';
 
 export type ClassRows = {
   timezone: string; batches: Batch[]; sessions: ClassSession[]; students: Student[]; enrolments: Enrolment[]; pauses: Pause[]; runs: ClassRun[];
   /** Classes that already have a confirmed course. */
-  courses: string[]; style: CourseStyle;
+  courses: string[]; /** By class: the week names its parents were given. */ agreed?: Record<string, string[]>; style: CourseStyle;
+  /** What the lesson of each class is chosen from. */ teach: FactRows;
 };
 export const COURSE_STYLES = ['playful', 'structured', 'exam'] as const;
 export type CourseStyle = (typeof COURSE_STYLES)[number];

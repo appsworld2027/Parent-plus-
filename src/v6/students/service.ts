@@ -1,9 +1,6 @@
 // The live side of the students and feedback screens. Every read and write goes through a service the earlier app already uses; row level security scopes them all.
 import { newId } from './newId';
 import { supabase } from '../../auth/client';
-import { getPack, type PackCode } from '../../curriculum';
-import type { Library } from '../../library';
-import type { LookCoach } from '../../ui/v6/look';
 import { addBatchStudents, loadRoster } from '../../roster/service';
 import { loadFamilies } from '../../roster/familiesService';
 import type { FamilyRow } from '../../roster/families';
@@ -11,11 +8,11 @@ import type { Roster } from '../../roster/model';
 import { namesFromLines } from '../../onboarding/model';
 import { scanRoster } from '../../onboarding/service';
 import { localParts } from '../../classes/model';
-import { v6Course } from '../../onboarding/v6Subjects';
 import type { ClassRun } from '../today/model';
-import { planFor } from '../today/teach';
+import type { FactRows } from '../classes/picked';
+import { loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { NewChild } from './send';
-import type { SeenFact, Session, Suggested } from './model';
+import type { SeenFact, Session } from './model';
 
 const DAY = 86_400_000;
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
@@ -24,12 +21,12 @@ export const dayIn = (timezone: string, at = new Date()) => localParts(at.toISOS
 /** Only the name, and only while it is still the one on the screen (supabase/candidates/202612231950_v6_rename_student.sql). */
 export async function rename(student: string, was: string, name: string): Promise<void> { const r = await client().rpc('v6_rename_student', { target_student: student, was, new_name: name }); if (r.error) throw r.error; }
 
-export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[] };
+export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[]; /** What a class's lesson and skills are chosen from. */ teach: FactRows };
 /** The list, and the classes of the last two weeks and the next day (for "which class is this feedback about"). */
-export async function loadPeople(academy: string, withSessions = false): Promise<People> {
+export async function loadPeople(academy: string, timezone: string, withSessions = false): Promise<People> {
   const sessions = async () => {
     if (!withSessions) return [];
-    const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at,status').eq('academy_id', academy).gte('starts_at', new Date(Date.now() - 14 * DAY).toISOString()).lte('starts_at', new Date(Date.now() + DAY).toISOString()).order('starts_at', { ascending: false }).limit(500);
+    const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at,status').eq('academy_id', academy).gte('starts_at', new Date(Date.now() - 14 * DAY - WEEK_MARGIN).toISOString()).lte('starts_at', new Date(Date.now() + DAY + WEEK_MARGIN).toISOString()).order('starts_at', { ascending: false }).limit(1000);
     if (r.error) throw r.error; return (r.data ?? []) as Session[];
   };
   // Without them the planned hours decide, so a failed read is no reason to close the screen.
@@ -38,8 +35,9 @@ export async function loadPeople(academy: string, withSessions = false): Promise
     const r = await client().from('class_runs').select('session_id,started_at,ended_at').eq('academy_id', academy).gte('started_at', new Date(Date.now() - 14 * DAY).toISOString()).order('started_at', { ascending: false }).limit(500);
     return r.error ? [] : (r.data ?? []) as ClassRun[];
   };
-  const [roster, s, begun] = await Promise.all([loadRoster(academy), sessions(), runs().catch(() => [])]);
-  return { roster, sessions: s, runs: begun };
+  const [roster, dates, begun, facts] = await Promise.all([loadRoster(academy), sessions(), runs().catch(() => []), loadTeachFacts(academy)]), now = Date.now();
+  const s = dates.filter(x => Date.parse(x.starts_at) >= now - 14 * DAY && Date.parse(x.starts_at) <= now + DAY);
+  return { roster, sessions: s, runs: begun, teach: { timezone, batches: roster.batches, students: roster.students, enrolments: roster.enrolments, sessions: dates, ...facts } };
 }
 
 export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: newId(), name }));
@@ -54,18 +52,6 @@ export async function namesInPhoto(academy: string, uri: string): Promise<string
 
 /** How each family stands. null when it could not be read: then nothing is said about it. */
 export async function familiesOf(academy: string): Promise<FamilyRow[] | null> { try { return await loadFamilies(academy); } catch { return null; } }
-
-const FOUR = ['drawing', 'phonetics', 'gymnastics', 'football'];
-/** The five skills of the coach's subject: V6's own for its four subjects, else the course pack's. */
-export function skillsFor(coach: LookCoach, lib: Library): string[] {
-  if (FOUR.includes(coach.subject)) return lib.text(`feedback.skills-${coach.subject}` as 'feedback.skills-drawing').split(',').map(s => s.trim()).filter(Boolean).slice(0, 8);
-  return getPack(v6Course(coach.subject) as PackCode).observationDimensions.slice(0, 5).map(s => s[0].toUpperCase() + s.slice(1));
-}
-/** What the empty fields offer: the topic of that class's plan, and V6's idea for home. A plan's own title is a headline ("Listen. Discover. Say."), so the library has a plain topic for it; a plan without one offers nothing. */
-export function suggestedFor(coach: LookCoach, lib: Library, session: Session | null): Suggested {
-  const title = session && planFor(coach.subject, session)?.title, plan = title && getPack(v6Course(coach.subject) as PackCode).sessionTemplates.find(p => p.title === title);
-  return { topic: plan ? lib.text(`feedback.topic-${plan.id}` as 'feedback.topic-dr-shapes-characters') : '', home: FOUR.includes(coach.subject) ? lib.text(`feedback.home-${coach.subject}` as 'feedback.home-drawing') : '' };
-}
 
 export async function factsOf(academy: string, child: string): Promise<SeenFact[]> {
   const r = await client().from('feedback_facts').select('skills,milestone,recorded_at').eq('academy_id', academy).eq('student_id', child).order('recorded_at', { ascending: false }).limit(200);

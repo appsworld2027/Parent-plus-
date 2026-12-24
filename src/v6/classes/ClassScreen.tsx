@@ -33,7 +33,7 @@ export function NoClass({ title, asked, onLeave }: { title: string; asked?: stri
 }
 
 export const ClassScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), marks = useMarks(c, data.userId, data.academyId), lesson = useLesson(c), [busy, setBusy] = useState(false), lock = useRef(false);
+  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), marks = useMarks(c, data.userId, data.academyId), lesson = useLesson(c, data.rows?.teach), [busy, setBusy] = useState(false), lock = useRef(false);
   if (data.failed || !data.rows) return <Page title={t('common.classes')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
   if (!c) return <NoClass title={t('common.classes')} asked={params.session} />;
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);

@@ -2,10 +2,8 @@
 // The lessons come from the course packs, as on Today, so only V6's sample lesson words are rewritten before measuring; places, sizes and colours are compared as they are.
 import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
-import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
-import { todaySafePack } from '../../src/experience/context';
-import { buildPlan } from '../../src/teaching/planner';
-import { pickTryThis } from '../../src/teaching/tryThis';
+import { DRAFT_NOTICE_EN, safeCourse } from '../../src/curriculum';
+import { shownIn } from './picks';
 import { differences, measure, prototype, type Item } from './compare';
 
 export const SUBJECTS = [['drawing', 'drawing', 'Ananya', 'F'], ['phonetics', 'phonetics', 'Neha', 'F'], ['gymnastics', 'gym', 'Arjun', 'M'], ['football', 'football', 'Rahul', 'M']] as const;
@@ -25,6 +23,7 @@ export function week(subject = 'drawing'): Data {
     class_sessions: days.flatMap(([d, date]) => NAMES.map((_, i) => ({ id: `${d}${i + 1}`, batch_id: `b${i + 1}`, starts_at: at(date, `${16 + i}:00`), ends_at: at(date, `${17 + i}:00`), room: PLACE[subject], status: 'scheduled', attendance_revision: 0, cancel_reason: null, notice_state: 'none' }))),
     students: kids, enrolments: NAMES.flatMap((_, b) => kids.map((k, i) => ({ id: `e${b}${i}`, batch_id: `b${b + 1}`, student_id: k.id, starts_on: '2026-01-01', ends_on: null }))),
     enrolment_pauses: [], class_runs: [], batch_teaching_paths: NAMES.map((_, i) => ({ batch_id: `b${i + 1}`, created_at: at('2026-12-20', '09:00') })), coach_persona: [{ prefs: {} }], voice_drafts: [], observations: [], attendance: [], session_plans: [], student_safety_notes: [], coach_saved_items: [],
+    class_kit: [], // the kit every class of a subject has is the course's own to say
   };
 }
 export type Open = { subject?: string; size?: string; data?: Data; now?: string; /** Names of functions the database refuses, with the code. */ refuse?: Record<string, string>; role?: string };
@@ -42,7 +41,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } });
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const rpc = path.split('/rest/v1/rpc/')[1], args = init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : {}, D = w.__data, row = (id: string) => D.class_sessions.find((s: any) => s.id === id);
-      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|student_safety_flags|save_student_profile)$/.test(rpc)) {
+      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|save_class_kit|save_class_ages|student_safety_flags|save_student_profile)$/.test(rpc)) {
         w.__rpc.push({ name: rpc, args });
         if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc], message: 'refused' }, 400);
         const s = row(args.target_session);
@@ -60,11 +59,14 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
         if (rpc === 'save_session_plan') { D.session_plans = [...D.session_plans.filter((p: any) => p.session_id !== args.session), { id: 'p', session_id: args.session, status: args.plan_status, version: 1, plan: args.plan, source_plan_id: null }]; return reply(1); }
         if (rpc === 'save_course_style') D.coach_persona[0].prefs.courseStyle = args.style;
-        if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString() }); return reply(1); }
+        if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString(), version: 1, stages: args.new_stages }); return reply(1); }
+        if (rpc === 'save_class_kit') for (const item of args.items.map((x: string) => x.toLowerCase())) D.class_kit = [...D.class_kit.filter((k: any) => k.batch_id !== args.target_batch || k.item !== item), { batch_id: args.target_batch, item, have: args.have_in }];
+        if (rpc === 'save_class_ages') D.class_ages = [...(D.class_ages ?? []).filter((a: any) => a.batch_id !== args.target_batch), { batch_id: args.target_batch, band: args.new_band }];
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
         return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
       }
+      if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
       const table = path.split('/rest/v1/')[1];
       if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
       if (table === 'profiles') return reply({ display_name: coach.name });
@@ -101,12 +103,13 @@ export const v6At = (browser: Browser, route: string, key: string, more = '') =>
 export async function rewrite(v6: Page, list: [string, number, string][]) {
   await v6.evaluate(l => { for (const [sel, n, text] of l) { const e = document.querySelectorAll(`#p1 ${sel}`)[n]; if (!e) throw new Error(`V6 has no ${sel} ${n}`); e.textContent = text; } }, list);
 }
-/** What the app teaches for this subject on this day, by the engine's own rules. */
-export async function lesson(subject: string) {
-  const whole = await loadPack(subject), pack = todaySafePack(whole);
-  const plan = buildPlan({ pack, minutes: 60, batchId: 'b1', sessionId: 'mon1' }), idea = pickTryThis({ pack, coachId: COACH, date: DAY, history: [] })!;
+/** What the app teaches for this subject in Monday's first class, by the picker's own rules. */
+export async function lesson(subject: string, data = week(subject), id = 'mon1') {
+  const session = data.class_sessions.find(s => s.id === id), started = Object.fromEntries(data.batch_teaching_paths.map(p => [p.batch_id, p.created_at]));
+  const got = await shownIn({ timezone: 'Asia/Kolkata', batches: data.batches as never, students: data.students as never, enrolments: data.enrolments as never, sessions: data.class_sessions as never, kit: data.class_kit as never, started }, subject, session, COACH, new Date(at(DAY, '13:50')));
+  const whole = got.pack, plan = got.plan!, idea = got.idea!;
   const bands = whole.sessionTemplates.find(t => t.id === plan.templateId)!.ageBands, ages = bands.flatMap(b => b.replace('+', '').split('-').map(Number));
-  return { whole, plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
+  return { whole, /** What this class may be shown of it. */ offered: safeCourse(whole, got.facts), plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
 }
 /** The founder's notice of 16 Dec stands wherever sport content does. V6 has no such line, so it is put into V6 in its own banner, straight after `after`; a safety promise of V6 gives way to it. */
 export async function draftNotice(v6: Page, subject: string, after: string) {
@@ -118,6 +121,7 @@ export async function draftNotice(v6: Page, subject: string, after: string) {
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
 export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages]').forEach(e => e.remove())); // the questions about a class are not in V6 (V6-R-37); they are the last thing on their page
   await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);
