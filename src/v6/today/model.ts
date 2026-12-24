@@ -129,12 +129,14 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
 
   const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
   const updates = rows.drafts.flatMap(d => d.items.map(i => ({ ...i, draftId: d.draftId })));
+  const seen = (s: TodaySession) => runs.has(s.id) || (s.attendance_revision ?? 0) > 0 || (rows.marks[s.id] ?? 0) > 0, daysAway = awayDays(rows.lastSeenAt, at, tz);
   const facts: StageFacts = {
     signedIn: true,
     setupFinished: rows.batches.length > 0 || rows.studentCount > 0,
     classRunning: !!running,
-    classEnded: now - lastEnded < ENDED_FOR_MS && feedback < lastEnded,
-    daysAway: awayDays(rows.lastSeenAt, at, tz),
+    // Someone who was away is welcomed back first, unless something says this class took place (V6-R-19, QA-DEF-13618).
+    classEnded: now - lastEnded < ENDED_FOR_MS && feedback < lastEnded && ((daysAway ?? 0) < SHORT_AWAY_DAYS || (!!ended && seen(ended))),
+    daysAway,
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
     hasStudents: rows.studentCount > 0,
@@ -159,7 +161,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
-    rhythm: rhythmOf(sessions, taught, s => runs.has(s.id) || (s.attendance_revision ?? 0) > 0 || (rows.marks[s.id] ?? 0) > 0, s => (facts.daysAway ?? 0) >= SHORT_AWAY_DAYS && Date.parse(s.ends_at) > Date.parse(rows.lastSeenAt!), today, now, tz),
+    rhythm: rhythmOf(sessions, taught, seen, s => (facts.daysAway ?? 0) >= SHORT_AWAY_DAYS && Date.parse(s.ends_at) > Date.parse(rows.lastSeenAt!), today, now, tz),
     courseUnknown: !!rows.courseUnknown,
     course: course?.confirmed ? { week: course.week } : null,
     studentNames: rows.studentNames, studentCount: rows.studentCount,
