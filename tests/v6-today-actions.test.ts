@@ -26,7 +26,7 @@ function server(fail: string[] = []) {
 describe('Approve and send all', () => {
   test('sends exactly the words shown, each child’s note to that child only', async () => {
     const s = server();
-    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: s.client })).toEqual({ ok: true, sent: 2 });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: s.client })).toEqual({ ok: true, sent: 2, children: ['k1', 'k2'] });
     const queued = s.calls.filter(c => c[0] === 'queue_parent_feedback').map(c => c[1].selected_students);
     expect(queued).toEqual([['k1'], ['k1', 'k2']]);
     expect(s.calls.filter(c => c[0] === 'save_observation').map(c => c[1].note_text)).toEqual(['Aarav mixed two colours well.', 'We practised shading today.']);

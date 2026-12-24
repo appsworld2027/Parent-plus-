@@ -2,7 +2,7 @@
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
-import { loadPackResult, type Activity, type ExpertisePack } from '../../curriculum';
+import { loadPackResult, safeCourse, type Activity, type ExpertisePack } from '../../curriculum';
 import type { AppTextKey, Library } from '../../library';
 import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
@@ -12,6 +12,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useLook, type LookCoach } from '../../ui/v6/look';
 import type { ClassSession } from '../../classes/model';
 import { keepPlan, queuedPlan, useKept } from '../outbox';
+import { seen } from '../shell/seen';
 import type { OneClass } from './model';
 import type { Month } from './month';
 import { batchFacts, classFacts, ideaOf, noClass, planOf, type ClassFacts, type FactRows } from './picked';
@@ -34,6 +35,11 @@ export function useGroupFacts(teach: FactRows | null | undefined, batch: string,
  *  never shown in its place (only a subject that has no course of its own uses the general one, src/curriculum/loader.ts). */
 export function useCourse(code?: string): Course {
   const { coach } = useLook(), course = code ?? noClass(subjectsOf(coach)).course, all = useCourses([course]); return { pack: all.packs[course] ?? null, failed: all.failed, retry: all.retry };
+}
+/** What any of the coach's classes may be shown, for a screen about none of them: the course of the next class with the activities of all. */
+export function useOffered(data: { teach: FactRows | null | undefined; batches: readonly { id: string; archived_at?: string | null }[] }, main: ExpertisePack | null, facts: ClassFacts): ExpertisePack | null {
+  const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), { packs } = useCourses(each.map(f => f.course));
+  return useMemo(() => { if (!main) return null; const all = [safeCourse(main, facts), ...each.filter(f => packs[f.course]).map(f => safeCourse(packs[f.course], f))]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()] }; }, [main, facts, each, packs]);
 }
 /** Several at once, for the classes of a coach who teaches more than one subject. `packs` holds the ones that arrived. */
 export function useCourses(codes: readonly string[]): { packs: Record<string, ExpertisePack>; ready: boolean; failed: boolean; retry: () => void } {
@@ -69,6 +75,7 @@ export function useIdea(userId: string, teach: FactRows | null | undefined, sess
 type SavedPlan = { plan: OwnPlan | null; version: number };
 /** The last read plan of each class, in memory and for one coach: a plan screen opens without a connection once its class was seen. */
 let known: { owner: string; plans: Map<string, SavedPlan> } = { owner: '', plans: new Map() };
+seen.onForget(() => { known = { owner: '', plans: new Map() }; });
 export function useLesson(c: OneClass | null, teach: FactRows | null | undefined) {
   const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', facts = useClassFacts(teach, c?.session), { pack, failed, retry } = useCourse(facts.course), id = c?.id ?? '', onPhone = useKept('plan', id);
   const [read, setRead] = useState<(SavedPlan & { id: string; refused: string | null; failed: boolean }) | null>(null), [again, setAgain] = useState(0);

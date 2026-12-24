@@ -4,7 +4,7 @@ import { Image, View } from 'react-native';
 import { PICTURES, type AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { ActivityCard, Banner, Card, Chips, Hero, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
+import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { Gradient, underLine, useDrawnActivities } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -14,8 +14,10 @@ import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
-import { DraftNotice, isDraftSport } from './DraftNotice';
-import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, keepIdea, roadLine, saveOwn, useClassFacts, useCourses, useIdea, useLesson } from './lesson';
+import { CourseHeld, DraftNotice, isDraftSport } from './DraftNotice';
+import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, keepIdea, roadLine, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
+import { savedIdeas } from '../../teaching';
+import { MORE, SavedIdeas, ideasOf, warmUp } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { fourWeeks, type Month } from './month';
 import { batchFacts, noClass, noneForAges } from './picked';
@@ -38,6 +40,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
       : !own && <EmptyCard title={t('plan.no-plan-yet')} message={t(noneForAges(pack!, lesson.facts) ? 'plan.none-for-ages' : 'class.add-your-own-plan-or-take-help')} />}
     <View style={{ marginTop: plan && draft ? 0 : 11 }}><Btn kind="main" title={t('common.make-it-your-own')} onPress={() => shell.go('prep', { session: c.id })} /></View>
     {idea && <Card top={21} style={{ marginBottom: 11 }} onPress={() => shell.go('try', { session: c.id })}><Label>{t('common.try-this-today')}</Label><Title>{idea.title}</Title></Card>}
+    <CourseHeld course={lesson.facts.course} />
     <KitCard data={data} c={c} pack={pack!} facts={lesson.facts} />
   </Page>;
 };
@@ -86,18 +89,21 @@ export const TryScreen: V6Screen = ({ params }) => {
     <ActivityCard picture={pack.code === coach.subject} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.preparation.filter(x => x.length > 6).join(' ')} />
     <Card><Label>{t('try.how-to-run-it')}</Label>{idea.steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === idea.steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
-    <DraftNotice pack={pack} />
+    <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
     <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} /></View>
   </Page>;
 };
 
-const MORE = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
+const NONE: never[] = [];
 export const IdeasScreen: V6Screen = () => {
-  const data = useClasses(), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, useNext(data)?.session), { t } = useLook(), shell = useShell(), warm = pack && (pack.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '');
-  const keep = async (id: string) => shell.toast(t(await keepIdea(id, today()) ? 'ideas.saved-to-your-ideas' : 'prep.not-saved'));
+  const data = useClasses(), { userId } = data, next = useNext(data), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(userId, data.rows?.teach, next?.session), history = useIdeaHistory(userId), { t } = useLook(), shell = useShell(), offered = useOffered({ teach: data.rows?.teach, batches: data.rows?.batches ?? NONE }, pack, facts), warm = warmUp(offered), [now, setNow] = useState<string[]>([]), [list, setList] = useState(false);
+  const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], offered, t);
+  const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
+  if (list) return <SavedIdeas ideas={saved} pack={pack} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
-    {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}<DraftNotice pack={pack} /></>}</Page>;
+    {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}
+    {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}<DraftNotice pack={pack} /><CourseHeld course={facts.course} /></>}</Page>;
 };
 
 export const RoadmapScreen: V6Screen = () => {
@@ -128,7 +134,7 @@ export const RoadmapScreen: V6Screen = () => {
     <RoadPanel title={t('roadmap.your-4-week-plan')} sub={t('roadmap.a-ready-plan-you-can-make-your-own')} />
     {themes.map((theme, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={theme} />)}
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
-    <DraftNotice pack={pack} />
+    <DraftNotice pack={pack} /><CourseHeld course={about.course} />
     {none.length > 0 && <Banner>{t('roadmap.none-fits', { classes: none.map(b => b.name).join(', ') })}</Banner>}
     {confirmed ? <Banner tone="good" top={isDraftSport(pack) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
       : data.manages && (!live.length || offers.length > 0) && <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>}

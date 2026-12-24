@@ -2,11 +2,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { useKept } from '../outbox';
+import { seen } from '../shell/seen';
 import { loadPeople, type People } from './service';
 
 const NONE: People = { roster: { students: [], contacts: [], batches: [], enrolments: [] }, sessions: [], runs: [], teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
 /** The last read list per coach and academy, in memory: the next screen shows it at once and opens without a connection. Another coach never sees it. */
 let last: { userId: string; lists: Map<string, People> } = { userId: '', lists: new Map() };
+seen.onForget(() => { last = { userId: '', lists: new Map() }; });
 export function usePeople(withSessions = false) {
   const auth = useAuth(), academy = auth.academy?.id ?? null, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata';
   if (last.userId !== userId) last = { userId, lists: new Map() };

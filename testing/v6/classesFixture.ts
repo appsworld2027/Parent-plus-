@@ -2,7 +2,7 @@
 // The lessons come from the course packs, as on Today, so only V6's sample lesson words are rewritten before measuring; places, sizes and colours are compared as they are.
 import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
-import { DRAFT_NOTICE_EN } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, safeCourse } from '../../src/curriculum';
 import { shownIn } from './picks';
 import { differences, measure, prototype, type Item } from './compare';
 
@@ -108,7 +108,7 @@ export async function lesson(subject: string, data = week(subject), id = 'mon1')
   const got = await shownIn({ timezone: 'Asia/Kolkata', batches: data.batches as never, students: data.students as never, enrolments: data.enrolments as never, sessions: data.class_sessions as never, kit: data.class_kit as never, started }, subject, session, COACH, new Date(at(DAY, '13:50')));
   const whole = got.pack, plan = got.plan!, idea = got.idea!;
   const bands = whole.sessionTemplates.find(t => t.id === plan.templateId)!.ageBands, ages = bands.flatMap(b => b.replace('+', '').split('-').map(Number));
-  return { whole, plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
+  return { whole, /** What this class may be shown of it. */ offered: safeCourse(whole, got.facts), plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
 }
 /** The founder's notice of 16 Dec stands wherever sport content does. V6 has no such line, so it is put into V6 in its own banner, straight after `after`; a safety promise of V6 gives way to it. */
 export async function draftNotice(v6: Page, subject: string, after: string) {

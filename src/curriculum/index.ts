@@ -38,11 +38,14 @@ export type { Gate, GateInput, SafetyRule } from './packs/safety';
 // The packs in the first bundle (D-V4P-L7-05): the launch packs and the fallback. The nine later packs load lazily (loadPack).
 export type BundledPackCode = 'drawing' | 'phonetics' | 'gymnastics' | 'general';
 export const PACKS: Record<BundledPackCode, ExpertisePack> = { drawing, phonetics, gymnastics, general };
-export const LAUNCH_PACKS: Exclude<BundledPackCode, 'general'>[] = ['drawing', 'phonetics', 'gymnastics'];
+export const LAUNCH_PACKS: Exclude<BundledPackCode, 'general'>[] = (['drawing', 'phonetics', 'gymnastics'] as const).filter(c => !(PACK_MANIFESTS[c] as { held?: string }).held);
 
+const held = (code: PackCode): boolean => Object.prototype.hasOwnProperty.call(PACK_MANIFESTS, code) && !!PACK_MANIFESTS[code].held;
+/** True while the coach of this subject gets the general course because nobody has read their own yet. A screen then shows the line `shell.course-held` with the subject. Ask after loadPack(code). */
+export const courseHeld = (code: PackCode): boolean => held(code) && !peekPack(code);
 // Synchronous: the course loaded this session (await loadPack(code) first; it may be a newer published copy), else a bundled pack, else general.
 export function getPack(code: PackCode): ExpertisePack {
-  return peekPack(code) ?? (PACKS as Partial<Record<PackCode, ExpertisePack>>)[code] ?? peekPack('general') ?? general;
+  return peekPack(code) ?? (held(code) ? undefined : (PACKS as Partial<Record<PackCode, ExpertisePack>>)[code]) ?? peekPack('general') ?? general;
 }
 // Classifies over the manifest of every subject whose course is ready (order matters only for ties: earlier wins, launch packs first).
 // Pure, so results are remembered per text (P204 perf: derivePersona classifies every batch name several times in one Today load).

@@ -4,8 +4,8 @@ import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same,
 
 const toIdeas = async (page: Page) => { await press(page, 'Explore Class Activities', 'ideas'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
-  await open(page, { subject }); await toIdeas(page); const v6 = await v6At(browser, 'ideas', key), { idea, whole } = await lesson(subject);
-  await rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, whole.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
+  await open(page, { subject }); await toIdeas(page); const v6 = await v6At(browser, 'ideas', key), { idea, offered } = await lesson(subject);
+  await rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, offered.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
   await draftNotice(v6, subject, '.scr>button.c'); await same(page, v6, 'ideas', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { size }); await toIdeas(page); await fits(page, 'ideas', width); });
@@ -18,4 +18,8 @@ test('V6-R-38: an idea the coach saved leads, one put aside is never offered, an
   await open(page, { data: { ...week(), coach_saved_items: [row('dr-a-circle', 'saved', '2026-11-20'), row(idea.id, 'not_relevant', '2026-11-20')] } });
   await toIdeas(page); await expect(page.getByText('One circle, five creations', { exact: true })).toBeVisible(); await expect(page.getByText(idea.title, { exact: true })).toHaveCount(0);
   await page.getByText('One circle, five creations', { exact: true }).click(); await expect(page.getByTestId('v6-try').getByText('One circle, five creations', { exact: true })).toBeVisible();
+});
+test('a subject nobody has read yet: general lessons, and one line says why', async ({ page }) => {
+  await open(page, { subject: 'swimming', data: week() }); await press(page, 'Explore Class Activities'); await expect(page.getByTestId('v6-ideas').getByText('Your swimming course is being checked by a qualified coach. Until then you see general lessons.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ideas').getByText((await lesson('general', week())).idea.title, { exact: true })).toBeVisible();
+  const other = await page.context().browser()!.newPage(); await open(other); await press(other, 'Explore Class Activities'); await expect(other.getByTestId('v6-ideas')).toBeVisible(); await expect(other.getByText(/is being checked by/)).toHaveCount(0); await other.close();
 });
