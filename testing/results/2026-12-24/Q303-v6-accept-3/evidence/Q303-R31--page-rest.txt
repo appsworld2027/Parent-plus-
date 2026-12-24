@@ -1,0 +1,22 @@
+ok   R26 page: a name in about is not published: [[400, {"code": "22023", "details": null, "hint": null, "message": "Do not name children on this page"}], [400, {"code": "22023", "details": null, "hint": null, "message": "Save a page first"}]]
+ok   R26 page: a name in area is not published: [[400, {"code": "22023", "details": null, "hint": null, "message": "Do not name children on this page"}], [400, {"code": "22023", "details": null, "hint": null, "message": "Save a page first"}]]
+ok   R26 page: a name in price_note is not published: [[400, {"code": "22023", "details": null, "hint": null, "message": "Do not name children on this page"}], [400, {"code": "22023", "details": null, "hint": null, "message": "Save a page first"}]]
+ok   R26 page: a name in age_group is not published: [[400, {"code": "22023", "details": null, "hint": null, "message": "Do not name children on this page"}], [400, {"code": "22023", "details": null, "hint": null, "message": "Save a page first"}]]
+ok   R26 page: a name in activity is not published: [[400, {"code": "22023", "details": null, "hint": null, "message": "Do not name children on this page"}], [400, {"code": "22023", "details": null, "hint": null, "message": "Save a page first"}]]
+ok   R26 control: a clean page is live with its facts: [{"area": "Mylapore, Chennai", "pack": "general", "slug": null, "about": "", "academy": null, "timings": [{"day": "Mon", "time": "18:00", "label": "Evening Group", "seats": null, "minutes": 60}, {"day": "Wed", "time": "18:00", "label": "Evening Group", "seats": null, "minutes": 60}], "activity": "Drawing", "age_group": "6-9", "theme_key": null, "coach_name": "", "experience": "", "philosophy": "", "photo_path": null, "price_note": "", "programmes": [], "qualifications": "", "teaching_modes": [], "contact_channels": []}, {"look": {"font": null, "size": null, "tone": null, "theme": null, "avatar
+ok   R26 an address with a child’s name does not open: {"slug": "rohan-mehta-06759", "experience": "", "philosophy": "", "photo_path": null, "programmes": [], "qualifications": "", "teaching_modes": [], "contact_channels": []}
+ok   R26 a class named after a child stands without the name: [{"area": "Mylapore, Chennai", "pack": "general", "slug": null, "about": "", "academy": null, "timings": [{"day": "Mon", "time": "18:00", "label": "Class group", "seats": null, "minutes": 60}, {"day": "Wed", "time": "18:00", "label": "Class group", "seats": null, "minutes": 60}], "activity": "Drawing", "age_group": "6-9", "theme_key": null, "coach_name": "", "experience": "", "philosophy": "", "photo_path": null, "price_note": "", "programmes": [], "qualifications": "", "teaching_modes": [], "contact_channels": []}, {"look": {"font": null, "size": null, "tone": null, "theme": null, "avatar": n
+ok   R26 a child who joins later takes the word off the live page: [{"area": "", "pack": "general", "slug": null, "about": "", "academy": null, "timings": [{"day": "Mon", "time": "18:00", "label": "Evening Group", "seats": null, "minutes": 60}, {"day": "Wed", "time": "18:00", "label": "Evening Group", "seats": null, "minutes": 60}], "activity": "Drawing", "age_group": "6-9", "theme_key": null, "coach_name": "", "experience": "", "philosophy": "", "photo_path": null, "price_note": "", "programmes": [], "qualifications": "", "teaching_modes": [], "contact_channels": []}, {"look": {"font": null, "size": null, "tone": null, "theme": null, "avatar": null, "palette
+ok   R32 guest enquiry accepted: true
+ok   R32 the same again: true, stored once: 1
+ok   R32 the coach reads what was written: {"id": "67d82cbe-4ee7-402f-9d71-a927abaa470b", "coach_user_id": "793cfb3c-6f97-4d8b-bbd8-b9c840af4283", "child_name": "Farida’s child", "guardian_phone": "+919800012345", "note": "Do you teach on Sunday?", "status": "new", "created_at": "2026-12-24T18:29:12.036743+00:00", "batch_id": null, "child_age": 7, "parent_first_name": "Farida", "kind": "trial", "trial_request_id": null}
+ok   R32 another coach reads nothing of it: none
+ok   R32 a guest reads no enquiry: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for table visitor_requests"}]
+ok   R32 refused: no page: [200, false]
+ok   R32 refused: age 1: [200, false]
+ok   R32 refused: age 18: [200, false]
+ok   R32 refused: no phone: [200, false]
+ok   R32 refused: a link: [200, false]
+ok   R32 refused: blank name: [200, false]
+ok   R32 after unpublish no enquiry: false
+ok   R32 after unpublish nothing to read: [null, null, null, [], [], null]
