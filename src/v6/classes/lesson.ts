@@ -60,15 +60,16 @@ export function useCourses(codes: readonly string[]): { packs: Record<string, Ex
 }
 const NO_PACKS: Record<string, ExpertisePack> = {};
 /** What the coach saved and put aside (V6-R-38), read once and again after a save. It only ranks ideas, so a failed read ranks nothing. */
-const histories = new Map<string, Promise<IdeaHistory>>();
+const histories = new Map<string, Promise<IdeaHistory>>(), readers = new Set<() => void>();
 export function useIdeaHistory(userId: string): IdeaHistory | null {
-  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null);
+  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null), [again, setAgain] = useState(0);
+  useEffect(() => { const more = () => setAgain(n => n + 1); readers.add(more); return () => { readers.delete(more); }; }, []);
   useEffect(() => {
     if (!userId) return; let live = true;
     const known = histories.get(userId) ?? loadIdeaHistory(supabase as never, userId).then(r => { if (!r.ok) histories.delete(userId); return r.history; }); histories.set(userId, known);
     void known.then(history => { if (live) setRead({ userId, history }); });
     return () => { live = false; };
-  }, [userId]);
+  }, [userId, again]);
   return read?.userId === userId ? read.history : null;
 }
 /** The idea of the day for one class (the next one, where a screen is about none): the same on every screen that shows it. */
@@ -117,6 +118,8 @@ export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClas
   if (planHasIdea(plan, idea)) return true;
   try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
 }
+/** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
+export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
 export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */
