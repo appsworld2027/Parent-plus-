@@ -53,10 +53,11 @@ test('13339: Sent opens at once while the families are still being read; who wai
   await page.waitForFunction(() => !!(window as any).__answer); await page.evaluate(() => (window as any).__answer()); await expect(page.getByText(/^2 families are not connected yet/)).toBeVisible();
 });
 test('13338: a saved idea can be seen again, from Ideas; Back returns there', async ({ page }) => {
+  const { more: [first, second] } = await C.lesson('drawing');
   await C.open(page); await C.press(page, 'Explore Class Activities', 'ideas'); const door = page.getByRole('button', { name: /^Your saved ideas/ }); await expect(door).toHaveCount(0);
-  await page.getByText('A calm closing ritual', { exact: true }).click(); await expect(door).toContainText('1 idea'); await door.click();
-  const list = page.getByTestId('v6-saved-ideas'); await expect(list).toContainText('A calm closing ritual'); await expect(list).toContainText('Share one thing you tried today'); await expect(list).not.toContainText('Rainy-day backup');
-  await back(page); await expect(list).toHaveCount(0); await expect(page.getByText('Rainy-day backup', { exact: true })).toBeVisible();
+  await page.getByText(first.title, { exact: true }).click(); await expect(door).toContainText('1 idea'); await door.click();
+  const list = page.getByTestId('v6-saved-ideas'); await expect(list).toContainText(first.title); await expect(list).toContainText(first.objective); await expect(list).not.toContainText(second.title);
+  await back(page); await expect(list).toHaveCount(0); await expect(page.getByText(second.title, { exact: true })).toBeVisible();
 });
 const row = (item_id: string, date: string) => ({ item_id, state: 'saved', state_on: date, saved_on: date }), DRAFT = 'Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children.';
 test('13338: what was saved before is there too: a course activity with its steps, and a growth step that opens its page', async ({ page }) => {

@@ -5,14 +5,15 @@ import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same,
 
 const toIdeas = async (page: Page) => { await press(page, 'Explore Class Activities', 'ideas'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
-  await open(page, { subject }); await toIdeas(page); const v6 = await v6At(browser, 'ideas', key), { idea, offered } = await lesson(subject);
-  await rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, offered.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
+  await open(page, { subject }); await toIdeas(page); const v6 = await v6At(browser, 'ideas', key), { idea, more } = await lesson(subject); expect(more).toHaveLength(3);
+  await rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ...more.flatMap((a, i): [string, number, string][] => [['.scr>button.c:not(.art) h3', i, a.title], ['.scr>button.c:not(.art) .m', i, a.objective]])]);
   await draftNotice(v6, subject, '.scr>button.c'); await same(page, v6, 'ideas', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { size }); await toIdeas(page); await fits(page, 'ideas', width); });
-test('a tap saves the idea; a failed save never says saved', async ({ page }) => {
-  await open(page); await toIdeas(page); await page.getByText('A calm closing ritual', { exact: true }).click(); await expect(page.getByText('Saved to your ideas', { exact: true })).toBeVisible(); expect(await sent(page, 'coach_saved_item_mark')).toEqual([{ item: 'v6-closing-ritual', new_state: 'saved', on_date: '2026-12-21' }]);
-  await page.evaluate(() => { (window as any).__refuse = { coach_saved_item_mark: 'P0001' }; }); await page.getByText('Rainy-day backup', { exact: true }).click(); await expect(page.getByText(/That did not save/)).toBeVisible();
+test('a tap saves the idea, a real one of the course with its steps; a failed save never says saved', async ({ page }) => {
+  const { more } = await lesson('drawing'); await open(page); await toIdeas(page); await page.getByText(more[1].title, { exact: true }).click(); await expect(page.getByText('Saved to your ideas', { exact: true })).toBeVisible(); expect(await sent(page, 'coach_saved_item_mark')).toEqual([{ item: more[1].id, new_state: 'saved', on_date: '2026-12-21' }]);
+  await page.evaluate(() => { (window as any).__refuse = { coach_saved_item_mark: 'P0001' }; }); await page.getByText(more[2].title, { exact: true }).click(); await expect(page.getByText(/That did not save/)).toBeVisible();
+  await page.getByRole('button', { name: /^Your saved ideas/ }).click(); const list = page.getByTestId('v6-saved-ideas'); for (const words of [more[1].title, ...more[1].steps]) await expect(list.getByText(words, { exact: true })).toBeVisible(); await expect(list.getByText(more[2].title, { exact: true })).toHaveCount(0);
 });
 test('V6-R-38: an idea the coach saved leads, one put aside is never offered, and Try shows the same one', async ({ page }) => {
   const { idea } = await lesson('drawing'), row = (item_id: string, state: string, date: string) => ({ item_id, state, state_on: date, saved_on: state === 'saved' ? date : null });
@@ -36,4 +37,12 @@ test('a saved gymnastics idea keeps its draft notice, ages and kit when the next
   const see = async (p: Page) => { await toIdeas(p); await p.getByRole('button', { name: /^Your saved ideas/ }).click(); return p.getByTestId('v6-saved-ideas'); };
   await open(page, { data }); const list = await see(page); await expect(list.getByText(DRAFT_NOTICE_EN, { exact: true })).toBeVisible(); await expect(list.getByText(/^Made for ages .+ · .+/)).toHaveCount(1);
   const other = await browser.newPage(); await open(other, { data: { ...data, coach_saved_items: [save('dr-a-circle')] } }); const plain = await see(other); await expect(plain.getByText('One circle, five creations')).toBeVisible(); await expect(plain.getByText(DRAFT_NOTICE_EN, { exact: true })).toHaveCount(0); await expect(plain.getByText(/^Made for ages/)).toHaveCount(0); await other.close();
+});
+test('no list for everybody: a chess coach gets chess ideas, and none of the three every coach once had (QA-DEF-13443)', async ({ page }) => {
+  await open(page, { subject: 'chess', data: week() }); await toIdeas(page); const { more } = await lesson('chess', week()), ideas = page.getByTestId('v6-ideas'); expect(more).toHaveLength(3);
+  for (const a of more) await expect(ideas.getByText(a.title, { exact: true })).toBeVisible(); for (const old of ['Warm-up in 3 minutes', 'A calm closing ritual', 'Rainy-day backup']) await expect(ideas.getByText(old, { exact: true })).toHaveCount(0); await fits(page, 'ideas', 390);
+});
+test('one of those three that was saved before still opens', async ({ page }) => {
+  await open(page, { data: { ...week(), coach_saved_items: [{ item_id: 'v6-closing-ritual', state: 'saved', state_on: '2026-12-20', saved_on: '2026-12-20' }] } }); await toIdeas(page); await page.getByRole('button', { name: /^Your saved ideas/ }).click();
+  await expect(page.getByTestId('v6-saved-ideas').getByText('A calm closing ritual', { exact: true })).toBeVisible();
 });

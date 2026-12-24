@@ -60,3 +60,7 @@ test('after approval each class’s weeks stand under its name when they differ 
   const data = week(), given = (batch_id: string, names: string[]) => ({ batch_id, version: 1, created_at: '2026-12-01T00:00:00Z', stages: names.map(name => ({ name })) }); data.batch_teaching_paths = [given('b1', ['Lines', 'Paint']), given('b2', ['Lines', 'Paint']), given('b3', ['Portraits', 'Light'])];
   await open(page, { data }); await toRoadmap(page); for (const x of ['Beginners, Intermediate', 'Advanced', 'Paint', 'Portraits']) await expect(page.getByTestId('v6-roadmap').getByText(x, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
 });
+test('the title and the line are those of the course, not V6’s for four subjects (QA-DEF-13444)', async ({ browser }) => {
+  for (const [subject, title, line] of [['chess', 'A month of clever moves awaits', '4 weeks · Moves · Patterns · Plans'], ['tennis', 'A month of tennis awaits', '4 weeks · Footwork · Swing · Rallies'], ['swimming', 'A month of progress awaits', '4 weeks · New skills · Practice · Confidence']] as const) {
+    const page = await browser.newPage(); await open(page, { subject, data: NONE() }); await expect(page.getByText(line, { exact: true })).toBeVisible(); await toRoadmap(page); const road = page.getByTestId('v6-roadmap'); await expect(road.getByText(title, { exact: true })).toBeVisible(); await expect(road.getByText(line, { exact: true })).toBeVisible(); await page.close(); }
+});

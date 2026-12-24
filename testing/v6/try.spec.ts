@@ -4,7 +4,9 @@ import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, sent, v6
 
 const toTry = async (page: Page) => { await press(page, 'Try this today', 'try'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
-  await open(page, { subject }); await toTry(page); const v6 = await v6At(browser, 'try', key), { idea } = await lesson(subject);
+  // The one activity of the course that V6's picture shows, saved by the coach so that it leads (V6-R-38).
+  const { whole } = await lesson(subject), idea = whole.activities.find(a => a.tags?.pictureId === `activity/${subject}`)!; await open(page, { subject, data: { ...week(subject), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
+  await toTry(page); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(1); const v6 = await v6At(browser, 'try', key);
   await v6.evaluate(idea => {
     const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.preparation.filter(x => x.length > 6).join(' ');
     q('.pt small')[0].textContent = `${idea.minutes} minutes`; q('.art h3')[0].textContent = idea.title; if (sub) q('.art .m')[0].textContent = sub; else q('.art .m')[0].remove();
@@ -30,4 +32,10 @@ test('"Not for me" puts the idea aside and shows another at once; put aside twic
   const { idea } = await lesson('drawing'); await open(page); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await press(page, 'Not for me');
   await expect(page.getByText('Put aside. Here is another one')).toBeVisible(); await expect(now.getByText(idea.title, { exact: true })).toHaveCount(0); await expect(now.getByText('How to run it', { exact: true })).toBeVisible(); expect((await sent(page, 'coach_saved_item_mark')).map(a => [a.item, a.new_state])).toEqual([[idea.id, 'not_relevant']]);
   const other = await browser.newPage(); await open(other, { refuse: { coach_saved_item_mark: '57014' } }); await toTry(other); await press(other, 'Not for me'); await expect(other.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(other.getByTestId('v6-try').getByText(idea.title, { exact: true })).toBeVisible(); await other.close();
+});
+test('the picture stands beside the activity it shows and beside no other (V6-R-07, QA-DEF-13355)', async ({ browser }) => {
+  for (const [subject] of SUBJECTS) { const { idea } = await lesson(subject); expect(idea.tags?.pictureId, subject).toBeUndefined(); const page = await browser.newPage(); await open(page, { subject }); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await expect(now.locator('img')).toHaveCount(0); await page.close(); }
+});
+test('every idea says how to make it easier and harder, from the course (QA-DEF-13419)', async ({ page }) => {
+  const { idea } = await lesson('drawing'); await open(page); await toTry(page); const ways = page.getByTestId('v6-ways'); for (const words of ['Make it easier', idea.easier, 'Make it harder', idea.harder]) await expect(ways.getByText(words, { exact: true })).toBeVisible();
 });

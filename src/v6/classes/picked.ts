@@ -1,5 +1,6 @@
 // What one class is taught: its subject, ages, kit and turn in the month, worked out once and read by every screen that shows a lesson, an idea or a month. Pure.
-import { pickItem, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PastIdea } from '../../curriculum';
+import { courseHeld, pickItem, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PackCode, type PastIdea } from '../../curriculum';
+import type { AppTextKey } from '../../library';
 import { localParts } from '../../classes/model';
 import { buildPlan, type SessionPlan } from '../../teaching';
 import { bandFor, bandOfBatch, fourWeeks, type BandRows } from './month';
@@ -98,3 +99,14 @@ export function weeksFit(pack: ExpertisePack, f: ClassFacts, given: readonly str
   return given.every(name => { if (themes.has(name)) return true; const about = [...pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds[0])), ...pack.sessionTemplates.filter(t => t.title === name).map(t => t.id)]; return !about.length || about.some(id => ids.has(id)); });
 }
 export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...what(f), history }).item;
+/** Up to three more for Ideas (V6-SCR-19), each once: neither the idea of the day nor one the coach saved, because those stand on the page already. Fewer, or none, where the course has no more for this class. */
+export function moreIdeas(pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[], day: Activity | null): Activity[] {
+  const seen = new Set([...(day ? [day.id] : []), ...history.filter(h => h.state === 'saved' || h.savedOn).map(h => h.id)]), out: Activity[] = [];
+  while (out.length < 3) { const left = { ...pack, activities: pack.activities.filter(a => !seen.has(a.id)) }, next = left.activities.length ? ideaOf(left, f, coachId, date, history) : null; if (!next) break; seen.add(next.id); out.push(next); }
+  return out;
+}
+/** The course whose words and lessons are shown: one nobody has read yet shows the general lessons, so it has their title and line too. */
+const shownCourse = (course: string) => (courseHeld(course as PackCode) ? 'general' : course);
+/** The roadmap's name and the line under it (V6-SCR-20), written for each course in the library. */
+export const roadTitle = (course: string) => `roadmap.title-${shownCourse(course)}` as AppTextKey;
+export const roadLine = (course: string) => `today.road-line-${shownCourse(course)}` as AppTextKey;

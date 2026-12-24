@@ -28,9 +28,9 @@ for (const who of SUBJECTS) {
 for (const [subject, key] of C.SUBJECTS) test(`the short message matches V6, ${subject}`, async ({ page, browser }) => {
   await C.open(page, { subject }); await C.press(page, 'Explore Class Activities', 'ideas');
   await page.evaluate(() => { const later = window.setTimeout.bind(window); (window as any).setTimeout = (f: () => void, ms?: number, ...rest: []) => (ms === 2300 ? 0 : later(f, ms, ...rest)); });
-  await page.getByText('Rainy-day backup', { exact: true }).click(); await expect(page.getByTestId('v6-toast')).toBeVisible();
-  const v6 = await C.v6At(browser, 'ideas', key, "S.toast={l:1,m:'Saved to your ideas'};"), { idea, whole } = await C.lesson(subject);
-  await C.rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, whole.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
+  await page.getByText((await C.lesson(subject)).more[2].title, { exact: true }).click(); await expect(page.getByTestId('v6-toast')).toBeVisible();
+  const v6 = await C.v6At(browser, 'ideas', key, "S.toast={l:1,m:'Saved to your ideas'};"), { idea, more } = await C.lesson(subject);
+  await C.rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ...more.flatMap((a, i): [string, number, string][] => [['.scr>button.c:not(.art) h3', i, a.title], ['.scr>button.c:not(.art) .m', i, a.objective]])]);
   await C.draftNotice(v6, subject, '.scr>button.c');
   await v6.evaluate(async () => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); await Promise.all(document.querySelector('#p1 .toast')!.getAnimations().map(a => a.finished)); }); // it has risen into place
   // Saving the first idea also brings the card "Your saved ideas", which V6 does not draw (05-DECISIONS section 10; retest-p280.spec.ts tests it). It must be there; all the rest is compared without it.
