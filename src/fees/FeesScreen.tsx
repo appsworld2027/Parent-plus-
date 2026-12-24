@@ -15,6 +15,7 @@ import { reminder } from './reminder';
 import { balanceAfter, canReceipt, forFamily, receiptDate, receiptNumber, receiptText } from './receipt';
 import { invoiceDueDate, nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, FeePayment, Invoice, PendingFee } from './model';
+import { seen, useReturned } from '../v6/shell/seen';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
 import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
@@ -127,7 +128,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     const generation = ++version.current;
     setLoading(true); setList(null);
     try {
-      const [data, invoices, overdue, disputed] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: true, failed: true as const }))]);
+      const [data, invoices, overdue, disputed] = await seen.read(`fees records ${academy.id} ${targetMonth} ${today}`, () => Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: true, failed: true as const }))]));
       if (alive.current && generation === version.current) { setDisputes(new Set(disputed.ids)); setDisputeAvailable(disputed.available); setDisputeFailed('failed' in disputed); setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
     } catch (failure) { if (alive.current && generation === version.current) error(feeFailure(failure, 'Fees could not be loaded. Check your connection and retry.')); }
     finally { if (alive.current && generation === version.current) setLoading(false); }
@@ -144,6 +145,8 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     alive.current = true; void readPending(); void reload(filterMonth);
     return () => { alive.current = false; version.current++; };
   }, [academy.id, owner, reload]);
+  const returned = useReturned();
+  useEffect(() => { if (returned && view === 'list') void reload(filterMonth); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back; an open record or form stays as it is
   // A memory-only recovery request still needs the unsaved-change guard. Merely
   // showing the pending panel does not prove device persistence succeeded.
   useEffect(() => {
@@ -156,7 +159,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   async function openInvoice(id: string) {
     if (lock.current) return;
     lock.current = true; setBusy(true); error('');
-    try { const saved = await getInvoice(academy.id, id); if (alive.current) { setDetail(saved); setView('detail'); setForm(null); setDirty(false); } }
+    try { const saved = await seen.read(`fees invoice ${academy.id} ${id}`, () => getInvoice(academy.id, id)); if (alive.current) { setDetail(saved); setView('detail'); setForm(null); setDirty(false); } }
     catch (failure) { error(feeFailure(failure, 'The invoice could not be loaded. Retry before recording a payment.')); }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }

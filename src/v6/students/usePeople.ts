@@ -21,7 +21,7 @@ export function usePeople(withSessions = false) {
     let live = true; const { lists } = last; setFailed(false);
     if (!academy) { setRead({ key, people: NONE }); return; }
     // The subject's course is fetched on first use; without it the skills and topics would be the general ones. A failed fetch keeps those.
-    Promise.all([loadPeople(academy, withSessions), loadPack(v6Course(subject)).catch(() => null)]).then(([people]) => { lists.set(key, people); if (live) setRead({ key, people }); }).catch(() => { if (live) setFailed(true); });
+    Promise.all([loadPeople(academy, withSessions), loadPack(v6Course(subject)).catch(() => null)]).then(([people]) => { lists.set(key, people); if (live) { seen.got('people'); setRead({ key, people }); } }).catch(() => { if (!live) return; if (lists.has(key)) seen.missed('people'); setFailed(true); });
     return () => { live = false; };
   }, [academy, key, withSessions, subject, again, added]);
   const people = read?.key === key ? read.people : last.lists.get(key) ?? null;

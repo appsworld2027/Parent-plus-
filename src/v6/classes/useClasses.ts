@@ -27,7 +27,7 @@ export function useClasses(): Classes {
   useEffect(() => {
     if (!academyId) return;
     let live = true; setFailed(false);
-    loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; setRead(last); } }).catch(() => { if (live) setFailed(true); });
+    loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; seen.got('classes'); setRead(last); } }).catch(() => { if (!live) return; if (last?.key === key) seen.missed('classes'); setFailed(true); }); // what is shown is from before: the line says so (QA-DEF-13520)
     return () => { live = false; };
   }, [key, academyId, userId, timezone, again]);
   const rows = read?.key === key ? read.rows : null;
