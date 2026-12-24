@@ -9,6 +9,7 @@
  "b_schedule.read-my-schedule": "Read my schedule",
  "b_schedule.pick-days": "Pick days, a time and a class name.",
  "b_schedule.time": "Time",
+ "b_schedule.time-example": "4:00 PM",
  "b_schedule.class-name": "Class name",
  "b_schedule.add-this-class": "+ Add this class",
  "b_schedule.added-so-far": "Added so far",

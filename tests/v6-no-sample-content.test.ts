@@ -45,7 +45,7 @@ export function samplesInCode(source: string): string[] {
   const out: string[] = [], tree = ts.createSourceFile('x.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const visit = (n: ts.Node) => {
     if (ts.isImportDeclaration(n) || ts.isTypeNode(n)) return;
-    if (ts.isStringLiteralLike(n) || ts.isJsxText(n)) { const why = sampleIn(n.text); if (why) out.push(`"${n.text.trim().slice(0, 60)}" ${why}`); }
+    if (ts.isStringLiteralLike(n) || ts.isJsxText(n)) { const why = sampleIn(n.text) ?? (/\b\d{1,2}(:\d\d)? ?[AP]M\b/i.test(n.text) ? 'is a time nobody chose' : null); if (why) out.push(`"${n.text.trim().slice(0, 60)}" ${why}`); }
     if (ts.isTemplateExpression(n)) { const key = n.head.text; if (/^[a-z_]+\.[a-z-]+-$/.test(key) && FOUR.every(s => `${key}${s}` in wording)) out.push(`${key}* is written per subject`); }
     ts.forEachChild(n, visit);
   };
@@ -79,7 +79,7 @@ describe('the prototype’s sample content', () => {
     expect(Object.fromEntries(found)).toEqual({});
   });
   it('the guard catches each kind, and lets app wording and code through', () => {
-    for (const bad of [`const a = 'One circle, five creations'`, `<T>Coach Ananya</T>`, `const x = ok ? 'Cones · Balls · Bibs' : ''`, `<T>🔥 4 weeks in a row</T>`, `const s = ['Rainy-day backup']`, `const p = 'Indiranagar'`, 'const l = t(`feedback.home-${subject}`)', `<T>✓ Colour sense</T>`.replace('✓ Colour sense', 'Fine motor skills · Colour sense · Creative thinking · Confidence')]) expect(samplesInCode(bad), bad).not.toEqual([]);
+    for (const bad of [`const a = 'One circle, five creations'`, `<T>Coach Ananya</T>`, `const x = ok ? 'Cones · Balls · Bibs' : ''`, `<T>🔥 4 weeks in a row</T>`, `const s = ['Rainy-day backup']`, `const p = 'Indiranagar'`, `const [time] = useState('4:00 PM')`, 'const l = t(`feedback.home-${subject}`)', `<T>✓ Colour sense</T>`.replace('✓ Colour sense', 'Fine motor skills · Colour sense · Creative thinking · Confidence')]) expect(samplesInCode(bad), bad).not.toEqual([]);
     for (const fine of [`go('classes', { id })`, `<T>{t('common.confidence')}</T>`, `// Neha's home`, `const min = 4`, 'const k = t(`classes.${day}`)', `<Share />`, `const n = '1 day a week'`]) expect(samplesInCode(fine), fine).toEqual([]);
   });
 });
