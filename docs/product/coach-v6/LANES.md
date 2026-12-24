@@ -55,7 +55,7 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 
 ## 2a. All V6 sessions, checked 24 Dec 2026, 03:15 UTC
 
-"Size" is the measured share of the session's memory (a session hands over at about 80). Finished sessions wrote their handover on their pull request.
+"Size" is the measured share of the session's memory (a session hands over at about 80). For closed lanes the pull request text and its comments are the handover; "handover asked" means not written yet at this check.
 
 | Session | Task | Branch | Size | State |
 |---|---|---|---|---|
