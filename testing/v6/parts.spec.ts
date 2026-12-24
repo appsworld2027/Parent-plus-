@@ -1,7 +1,7 @@
 // Every shared V6 part next to the place it appears in the locked prototype: words, places, sizes, colours, and every drawn box (fill, line, corner, gradient).
 // V6-R-01, 02, 03, 04, 06, 08, 33, 40, 46. The app side is the sample page (src/ui/v6/Sample.tsx, opened with ?v6parts).
 import { expect, test, type Page } from '@playwright/test';
-import { differences, measure, prototype } from './compare';
+import { differences, measure, prototype, serverRefused } from './compare';
 import { reach } from './reach';
 
 type Where = { route: string; state: string; sel: string; /** A change to the prototype's page that only removes review marks or freezes the clock. */ tidy?: string; skip?: string[]; /** Boxes V6 draws without an element of its own (:after, a shadow) or on the parent of what is cut out. */ also?: string[]; /** Drawn as one picture in the app; looked at by eye. */ picture?: boolean };
@@ -76,6 +76,7 @@ async function compare(page: Page, v6: Page, names: string[], subject: string) {
   await page.goto(`/?v6parts&subject=${subject}`); await settled(page);
   for (const name of names) {
     const w = PARTS[name]; await v6.evaluate(([k, s, r]) => (0, eval)(`S=fresh();S.fr=false;S.exp='${k}';${s};L[1]={route:'${r}',stack:[]};render()`), [KEY[subject], w.state, w.route]);
+    if (name === 'error') await serverRefused(v6);
     await cut(v6, w);
     const root = `[data-testid=part-${name}]`, diff = [...differences(await measure(v6, '#cut'), await measure(page, root), w.skip), ...(w.picture ? [] : boxDifferences(await boxes(v6, '#cut'), await boxes(page, root), w.also))];
     if (diff.length) all[name] = diff;

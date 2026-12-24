@@ -15,7 +15,7 @@ for (const who of SUBJECTS) {
   });
   test(`could not load matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await openToday(page, who); await page.evaluate(() => { (window as any).__data.tables.class_sessions = { fail: 500 }; }); await toClasses(page); await expect(page.getByTestId('v6-error')).toBeVisible();
-    await same(page, browser, info, 'classes', who, { state: "S.sim='error'" });
+    await same(page, browser, info, 'classes', who, { state: "S.sim='error'", refused: true });
   });
   test(`no connection matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await openToday(page, who); await button(page, /^Growth/).click(); await expect(page.getByTestId('v6-growth')).toBeVisible(); await page.waitForLoadState('networkidle');
