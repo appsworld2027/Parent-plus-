@@ -1,0 +1,39 @@
+--- names-q1.txt
+original | child अदिति | message अदितीचा नाच छान झाला | refused
+original | child ऋषि | message ऋषीला शाबास | refused
+original | child ज़ोया | message जोया ने अच्छा गाया | refused
+original | child അരുൺ | message അരുണിന്റെ പാട്ട് നന്നായി | refused
+original | child Annemarie Roy | message Anne-Marie sang well | refused
+original | child Mary Ann Dsouza | message Maryann sang well | refused
+original | child Sai Ram | message Sairam sang well | refused
+new | child सृष्टि | message सृष्टीचं चित्र छान | refused
+new | child विष्णु | message विष्णूने छान काढले | refused
+new | child फ़रहान | message फरहान ने अच्छा गाया | refused
+new | child അർജുൻ | message അർജുന്റെ പാട്ട് നന്നായി | refused
+new | child Abdul Rahman | message Abdulrahman sang well | refused
+new | child Siya-Rose Paul | message Siyarose sang well | refused
+new | child Jeanluc Pinto | message Jean-Luc sang well | refused
+new | child প্রীতি | message প্রিতির ছবি সুন্দর | refused
+new | child દિયા | message દીયાએ ગાયું | refused
+new | child ਜੋਇਆ | message ਜ਼ੋਇਆ ਨੇ ਗਾਇਆ | refused
+new | child அருண் | message அருணின் பாட்டு | refused
+new | child అనిత | message అనితకు బహుమతి | refused
+new | child ಕಿರಣ್ | message ಕಿರಣನ ಚಿತ್ರ | refused
+new | child सई | message सईचं चित्र छान | refused
+new | child यश | message यशसाठी टाळ्या | refused
+new | child सीता | message सीतेसोबत नाच केला | refused
+new | child ધ્રુવ | message ધ્રુવે સરસ ચિત્ર દોર્યું | refused
+new | child કબીર | message કબીરે સરસ ગાયું | refused
+new | child साईं | message साई ने अच्छा गाया | refused
+new | child ॲलिस | message अॅलिस ने गाया | refused
+new | child ஸ்ரீராம் | message ஶ்ரீராம் நன்றாக பாடினான் | refused
+new | child Sairam K | message sai ram sang well | refused
+harmless | message Paper craft on Friday, bring glue | SENT
+harmless | message रविवार वर्ग नहीं है | SENT
+harmless | message Weekend batch moves to 5 pm | SENT
+harmless | message Under 7 group: bring water | SENT
+publish 200
+family of Om reads: ['Under 7 group: bring water', 'रविवार वर्ग नहीं है', 'Paper craft on Friday, bring glue', 'Weekend batch moves to 5 pm']
+guest reads classes: ['Class group', 'Class group', 'Beginners', 'Class group', 'Class group', 'Paper craft', 'Class group', 'Class group', 'Under 7', 'Weekend batch', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'मुलांचा वर्ग', 'Class group', 'Class group', 'शनिवार रविवार वर्ग', 'Class group', 'सकाळची बैच', 'Class group', 'Class group', 'Class group', 'हिंदी वर्ग', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group']
+names of children in any answer to a guest: none
+

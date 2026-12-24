@@ -1,0 +1,11 @@
+--- names-q1.txt
+new | child साईं | message साई ने अच्छा गाया | refused
+new | child ॲलिस | message अॅलिस ने गाया | refused
+new | child ஸ்ரீராம் | message ஶ்ரீராம் நன்றாக பாடினான் | refused
+new | child Sairam K | message sai ram sang well | refused
+--- lines.txt
+ok  listed words | Goodwin | Good Win sang well | app stop | database stop
+ok  listed words | Rosemary | rose mary sang well | app stop | database stop
+ok  listed words | साईराम | साई राम ने गाया | app stop | database stop | one name, written with a space
+ok  listed words | अंकिता | अङ्किता ने गाया | app stop | database stop
+ok  listed words | नंदिनी | नन्दिनी ने गाया | app stop | database stop
