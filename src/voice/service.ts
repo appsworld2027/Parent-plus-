@@ -247,7 +247,8 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   if (sent > 0 && client.notify) {
     // Content-free by construction: the contract payload is the only thing a push may be, and it is checked before use.
     const payload = buildNotificationPayload(); assertNotificationPayload(payload);
-    try { await client.notify(a.batch, payload); } catch { /* the in-app update is already saved; a missed push is not a failure */ }
+    // Not waited for: the update is already with the families, so the coach is told now (QA-DEF-13553). A missed push is not a failure.
+    try { void client.notify(a.batch, payload).catch(() => undefined); } catch { /* as above */ }
   }
   return { approved, skipped, deliveries };
 }

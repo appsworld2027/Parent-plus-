@@ -8,8 +8,7 @@ import { CoachAvatar, useCharacter } from '../../ui/v6/pictures';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page, useLook, useShell } from '../shell';
 import { shareFile, type FileKind } from './actions';
-import { assetSnapshot } from './facts';
-import { programmeWords } from './programme';
+import { assetSnapshot, glanceOf } from './facts';
 import { useFacts, type Facts } from './useFacts';
 import { useIdentity, type Identity } from './useIdentity';
 
@@ -42,10 +41,11 @@ export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; d
     try {
       if (data.url) {
         const theme = { key: 'v4' as const, base: c.base, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
-        const snap = assetSnapshot({ coachName: facts.name, activity: data.published?.activity || facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings }, data.url);
+        const snap = assetSnapshot({ coachName: facts.name, activity: data.published?.activity || facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings, gains: facts.gains, glance: glanceOf(facts, t) }, data.url);
         const out = await shareFile(kind, snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, 358, 3), avatar: drawing(avatar.current), words: { coach: t('profprev.coach-name', { name: facts.name }), with: t('common.with-coach-name', { name: facts.name }), tag: facts.tag,
-          facts: cardFacts(facts), join: t('creative.join'), classes: t('common.subject-classes', { subject: facts.subject }), scan: t('card.scan-to-enquire') } }, programmeWords(facts, t));
-        if (out !== 'shared') shell.toast(t(out === 'saved' ? 'share.saved' : 'share.file-failed'));
+          facts: cardFacts(facts), join: t('creative.join'), classes: t('common.subject-classes', { subject: facts.subject }), scan: t('card.scan-to-enquire') } });
+        if (typeof out === 'object') shell.toast(t(out.onPage ? 'share.not-in-public' : 'share.not-in-public-other', { what: t(`page.field-${out.unfit}`) }));
+        else if (out !== 'shared') shell.toast(t(out === 'saved' ? 'share.saved' : 'share.file-failed'));
       }
       shell.go('share');
     } finally { lock.current = false; setBusy(false); }

@@ -5,7 +5,7 @@
 import { crossFieldContact, foldText, learnerTokens as tokensFor, validatePublic } from '../coachpage';
 import type { AssetSnapshot } from './types';
 
-const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun'];
+const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun', 'gains', 'glance'];
 // 9.03 (assets only): no member counts. The shared validator catches "200+ happy students" but not a bare "25 students"; this
 // one extra rule runs on the shared foldText (lookalike and non-Latin digits) plus number words up to twenty.
 const MEMBER_COUNT = /\b[0-9]+\s*(members?|students?|children|kids|learners?|families|parents|joined)\b/;

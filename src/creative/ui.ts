@@ -8,8 +8,8 @@ export type { AssetStudioProps, Exporter, ExportResult } from './AssetStudio';
 import type { ExportResult } from './AssetStudio';
 import type { CoachTheme } from '../identity';
 import { renderAsset } from './assets';
-import { programmePdf } from './pdf';
-import type { AssetKind, AssetSnapshot, ProgrammeSheet, RenderContext } from './types';
+import { brochurePdf } from './pdf';
+import type { AssetKind, AssetSnapshot, RenderContext } from './types';
 
 export async function exportPng(svg: string, size: { w: number; h: number }): Promise<ExportResult> {
   try {
@@ -42,9 +42,9 @@ export type ShareFileKind = 'qr' | 'brochure'; // the card, poster and WhatsApp 
 const PNGS: Record<Exclude<ShareFileKind, 'brochure'>, AssetKind[]> = { qr: ['status'] };
 export type MadeFile = { name: string; blob: Blob };
 export const pictureName = (kind: AssetKind) => `coach-plus-${kind}.png`;
-export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext, sheet: ProgrammeSheet): Promise<MadeFile[]> {
+export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext): Promise<MadeFile[]> {
   if (kind === 'brochure') {
-    const r = programmePdf(snap, theme, ctx, sheet);
+    const r = brochurePdf(snap, theme, ctx);
     return r.ok ? [{ name: 'coach-plus-brochure.pdf', blob: new Blob([r.pdf as unknown as BlobPart], { type: 'application/pdf' }) }] : [];
   }
   const files: MadeFile[] = [];
