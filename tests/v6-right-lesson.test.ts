@@ -229,4 +229,10 @@ describe('QA-DEF-14018: no lesson before the lessons it builds on', () => {
     }
     expect([...wrong].slice(0, 12)).toEqual([]); expect(seen, 'and they do come').toBeGreaterThan(0);
   });
+  it('a lesson that others build on is not kept for the end of the month: with 3 or more classes a week a skating class glides as soon as it has learned to stop (P297)', () => {
+    const pack = packs.skating, all = [...new Set([...pack.sessionTemplates.flatMap(t => t.equipment), 'thick mats'])].map(item => ({ batch_id: 'b1', item: item.toLowerCase(), have: true })), late: string[] = [];
+    for (const band of ['6-8', '9-12', '13+'] as AgeBand[]) for (let n = 3; n <= 7; n++) { const base = rowsOf(dates(n), { kit: all, ages: { b1: band } }), now = approve(pack, base, 0, '09:00')!, got = lessons(pack, { ...base, months: { b1: [now] } }), had = taughtIn(base).map(s => got.get(s.id)!), stop = had.indexOf('sk-stop'), glide = had.indexOf('sk-glide');
+      if (glide < 0 || glide > stop + n) late.push(`${band}, ${n} a week: stop is class ${stop + 1}, gliding class ${glide + 1}: ${had.slice(0, 2 * n).join(' ')}`); }
+    expect(late).toEqual([]);
+  });
 });
