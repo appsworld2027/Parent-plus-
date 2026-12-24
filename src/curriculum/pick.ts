@@ -11,7 +11,7 @@ export type CoachFacts = {
   /** Only turns the daily choice, so two coaches need not see the same idea. */ coachId: string; /** YYYY-MM-DD */ date: string;
   /** The coach's subject; for coach-type lines about one course. */ subject?: PackCode;
   specialisation?: string; ageBand?: AgeBand; level?: Level; /** Class length, or the most an idea may take. */ minutes?: number;
-  placeType?: PlaceType; equipment?: readonly string[]; coachType?: CoachTypeId; stage?: JourneyStage;
+  placeType?: PlaceType; equipment?: readonly string[]; /** Kit the coach said this class does not have: it beats what is named, basic or taken for granted. */ lacks?: readonly string[]; coachType?: CoachTypeId; stage?: JourneyStage;
   /** Week of the month plan (1 to 4), and the lessons this class already had, oldest first. */ week?: number; taught?: readonly string[]; history?: readonly PastIdea[];
 };
 export type PickFact = 'specialisation' | 'ageBand' | 'level' | 'minutes' | 'placeType' | 'equipment' | 'coachType' | 'stage' | 'subject';
@@ -59,21 +59,25 @@ const bandsOf = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates, 
 function served(pack: ExpertisePack, band?: AgeBand): AgeBand | undefined {
   if (!band || pack.physical) return band; const has = bandsOf(pack); return (Object.keys(YOUNGEST) as AgeBand[]).filter(b => YOUNGEST[b] <= YOUNGEST[band] && has.includes(b)).pop() ?? band;
 }
+/** What the class has, worked out once for the gate and the ranking: what the coach named and what every class of the subject has, less what the coach said is not there. `ok` is whether an item may
+ *  ask for this. While no kit is named a lesson may list mats for comfort; the skills whose safety depends on them are held back by the gate, which is never told of mats nobody named. */
+function kitOf(pack: ExpertisePack, f: { ageBand?: AgeBand; equipment?: readonly string[]; lacks?: readonly string[] }) {
+  const lacks = new Set((f.lacks ?? []).map(kitWord)), there = (list: readonly string[]) => list.map(kitWord).filter(e => !lacks.has(e)), basic = new Set(there([...ALWAYS, ...(pack.basicKit ?? [])]));
+  const named = f.equipment?.length ? new Set([...there(f.equipment), ...basic]) : null, assumed = (e: string) => basic.has(kitWord(e)) || (withinSafePre([e]) && !lacks.has(kitWord(e)));
+  return { has: [...(named ?? basic)], named: !!named, ok: (e: string) => (named ? named.has(kitWord(e)) && (!!f.ageBand || assumed(e)) : assumed(e)) };
+}
 /** May this be shown to this class at all? Movement subjects only; every unknown counts as the careful answer. */
 function safe(pack: ExpertisePack, x: Item, f: CoachFacts, bands: AgeBand[]): boolean {
-  // Naming one thing does not take away the floor, or what every class of the subject has.
-  const basic = new Set([...ALWAYS, ...(pack.basicKit ?? [])].map(kitWord)), kit = f.equipment?.length ? new Set([...f.equipment.map(kitWord), ...basic]) : null;
-  // Kit the coach has not named: floor space, mats and what every class of this subject has. A skill still waits for the age.
-  const known = !!f.ageBand && (!!kit || !!pack.basicKit?.length);
+  // Naming one thing does not take away the floor, or what every class of the subject has. A skill still waits for the age.
+  const kit = kitOf(pack, f), known = !!f.ageBand && (kit.named || !!pack.basicKit?.length);
   // Age not known: only what is made for the youngest this course serves. That is safe for older children too; the other way round is not.
   if (x.ageBands && !x.ageBands.includes(f.ageBand ?? youngestOf(bands))) return false;
   if ('supervised' in x && x.supervised !== true) return false;
   if (f.placeType && fits(x, 'placeType', f) === false) return false;
   if (!x.equipment) return true; // a month plan, a tip: no exercise of its own
-  if (kit ? !x.equipment.every(e => kit.has(kitWord(e))) : !x.equipment.every(e => basic.has(kitWord(e)) || withinSafePre([e]))) return false;
-  if (kit && !f.ageBand && !x.equipment.every(e => basic.has(kitWord(e)) || withinSafePre([e]))) return false;
+  if (!x.equipment.every(kit.ok)) return false;
   // Skills need their age and kit; until both are known the rules of every specialisation apply (as before the gate in packs/safety.ts).
-  return gateActivity(pack.code, wordsOf(x), { specialisation: known ? f.specialisation : 'all', ...(known ? { youngestAge: YOUNGEST[f.ageBand!], equipment: [...(kit ?? basic)] /* what the class has, never what the lesson lists */ } : {}) }).allowed;
+  return gateActivity(pack.code, wordsOf(x), { specialisation: known ? f.specialisation : 'all', ...(known ? { youngestAge: YOUNGEST[f.ageBand!], equipment: kit.has /* what the class has, never what the lesson lists */ } : {}) }).allowed;
 }
 const none = <T>(reason: string, missing: Pick<T>['missing'] = []): Pick<T> => ({ item: null, matched: [], widened: [], missing, liked: false, reason });
 
@@ -119,7 +123,7 @@ export function pickItem<K extends keyof Lists>(pack: ExpertisePack, list: K, fa
   const missing = needs ? ([...(f.ageBand ? [] : ['ageBand']), ...(f.equipment?.length ? [] : ['equipment'])] as ('ageBand' | 'equipment')[]) : [];
   const allowed = items.filter(x => safe(pack, x, f, bands));
   // The same kit the gate counted: what the coach named, the floor and what every class of the subject has.
-  const kit = f.equipment?.length ? [...f.equipment, ...ALWAYS, ...(pack.basicKit ?? [])] : undefined;
+  const kit = f.equipment?.length ? kitOf(pack, f).has : undefined;
   return allowed.length ? choose(allowed, { ...f, equipment: kit }, ['ageBand', 'equipment', 'placeType'], missing, options) : none('Nothing here is safe for this age, equipment and place', missing);
 }
 
@@ -138,6 +142,16 @@ export function safeCourse(pack: ExpertisePack, facts: Partial<Omit<CoachFacts, 
   if (!roadmaps.length && sessionTemplates.length) roadmaps.push({ id: 'safe-month', title: pack.roadmaps[0]?.title ?? pack.copy.roadmapTitle, ageBands: f.ageBand ? [f.ageBand] : bands,
     weeks: Array.from({ length: 4 }, (_, i) => { const t = sessionTemplates[i % sessionTemplates.length]; return { theme: t.title, templateIds: [t.id] }; }) });
   return { ...pack, sessionTemplates, activities, roadmaps };
+}
+/** A saved plan that is opened, copied or reused: may this class still be shown it? Its lesson and every idea added to it must be in the course as it is for this class today, and so must the words of its
+ *  steps, which the coach may have changed. A lesson the course no longer has is judged by its words and kit. The coach's own notes are not judged. false: show the lesson of the day instead. */
+export function planFits(pack: ExpertisePack, plan: { pack: string; templateId: string; title: string; objective: string; stages: readonly { title: string; steps: readonly string[] }[]; materials: readonly string[] }, facts: Partial<Omit<CoachFacts, 'coachId' | 'date'>>): boolean {
+  if (plan.pack !== pack.code) return false; if (!pack.physical) return true;
+  const course = safeCourse(pack, facts), lesson = (t: SessionTemplate) => t.id === plan.templateId;
+  if (pack.sessionTemplates.some(lesson) && !course.sessionTemplates.some(lesson)) return false;
+  if (pack.activities.some(a => plan.stages.some(s => s.steps.some(x => x.startsWith(`Try this: ${a.title} (`))) && !course.activities.some(c => c.id === a.id))) return false;
+  const words = { id: plan.templateId, title: plan.title, objective: plan.objective, stages: plan.stages.map(s => ({ title: s.title, steps: s.steps })), equipment: [...plan.materials] };
+  return safe(pack, words, { coachId: '', date: '', ...facts }, bandsOf(pack));
 }
 /** The next lesson of one class: the month plan in order from this week, first what the class has not had yet, then what it had longest ago. Never the same lesson twice in a row while another fits. */
 export function pickLesson(pack: ExpertisePack, facts: CoachFacts): Pick<SessionTemplate> {

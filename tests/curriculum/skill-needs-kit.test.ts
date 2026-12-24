@@ -1,8 +1,9 @@
 // Safety fault found 24 Dec 2026 (P289, P125): rolls, landings, kicks and breakfalls were offered to a class although nobody had said there are mats.
 // Every way a lesson, an idea or a plan can reach a coach is walked here: a skill that needs kit waits until the coach has NAMED that kit and the age is known.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, gateActivity, PACK_LOADERS, pickItem, pickLesson, safeCourse, type AgeBand, type ExpertisePack } from '../../src/curriculum';
-import { buildPlan, buildRoadmap, chooseTemplates, pickTryThis, safePlan } from '../../src/teaching';
+import { ALL_PACK_CODES, gateActivity, PACK_LOADERS, pickItem, pickLesson, planFits, safeCourse, type AgeBand, type ExpertisePack } from '../../src/curriculum';
+import { COURSE_FILES } from '../support/courses';
+import { addActivityToPlan, buildPlan, buildRoadmap, editStage, chooseTemplates, pickTryThis, safePlan } from '../../src/teaching';
 import { todaySafePack } from '../../src/experience';
 import { trialConcept } from '../../src/possibilities';
 import { roadmapRowPlan, studioIdea, studioPlan, tryThisPack } from '../../src/space';
@@ -14,7 +15,7 @@ const YOUNGEST: Record<AgeBand, number> = { '3-5': 3, '6-8': 6, '9-12': 9, '13+'
 const words = (x: object) => Object.entries(x).filter(([k]) => ['title', 'objective', 'stages', 'preparation', 'steps', 'easier', 'harder'].includes(k)).map(([, v]) => JSON.stringify(v)).join(' ');
 const DAYS = Array.from({ length: 14 }, (_, i) => `2026-12-${10 + i}`);
 const KITS: (string[] | undefined)[] = [undefined, [], ['open floor space'], ['cones'], ['open floor space', 'cones']];
-let sport: ExpertisePack[]; beforeAll(async () => { sport = (await Promise.all(ALL_PACK_CODES.map(c => PACK_LOADERS[c]!()))).filter(p => p.physical); });
+let sport: ExpertisePack[]; beforeAll(async () => { sport = (await Promise.all(ALL_PACK_CODES.map(c => COURSE_FILES[c]!()))).filter(p => p.physical); });
 
 const WAYS: Record<string, (p: ExpertisePack, s: Facts) => (Item | undefined | null)[]> = {
   'the course for a class (safeCourse)': (p, s) => { const c = safeCourse(p, s); return [...c.sessionTemplates, ...c.activities]; },
@@ -57,4 +58,43 @@ describe('what keeps a child safe', () => {
       expect(buildPlan({ pack: p, minutes: 45, templateId: id, ageBand: '6-8', equipment: ['open floor space', 'mats', 'cones'] }).templateId).toBe(id);
     }
   });
+});
+
+// P125 and two reviewers of #790: a coach who answered "no mats" was still given lessons and ideas that list mats.
+describe('the coach said the class does not have it', () => {
+  const NO: [string, RegExp][] = [['mats', /\bmats?\b/i], ['Yoga mat', /\bmats?\b/i], ['cones', /^cones$/i]];
+  it.each(NO)('no %s: no lesson, idea or month asks for it, basic kit or not', (item, asks) => {
+    const wrong = new Set<string>();
+    for (const p of sport) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const equipment of [undefined, [], ['open floor space'], [item]]) {
+      const s = { ageBand, equipment, lacks: [item] }, c = safeCourse(p, s), shown = [...c.sessionTemplates, ...c.activities, ...[1, 2, 3, 4].map(week => pickLesson(p, { coachId: 'c', date: DAYS[0], ...s, week }).item), ...DAYS.map(date => pickItem(p, 'activities', { coachId: 'c', date, ...s }).item),
+        ...c.roadmaps.flatMap(r => r.weeks.flatMap(w => w.templateIds.map(id => p.sessionTemplates.find(t => t.id === id))))];
+      for (const x of shown) if (x?.equipment.some(e => asks.test(e))) wrong.add(`${x.id} (${ageBand ?? 'age unknown'}; ${equipment})`);
+    }
+    expect([...wrong]).toEqual([]);
+  });
+  it('the five the reviewers found', () => {
+    const [g, y] = ['gymnastics', 'yoga'].map(code => sport.find(p => p.code === code)!), all = (p: ExpertisePack, s: object) => { const c = safeCourse(p, s); return [...c.sessionTemplates, ...c.activities].map(x => x.id); };
+    for (const ageBand of ['3-5', '6-8', '9-12', '13+'] as const) for (const id of ['gy-animal-play', 'gy-a-tuck', 'gy-a-plank', 'gy-a-balance', 'yo-partner']) expect(all(id.startsWith('gy') ? g : y, { ageBand, lacks: ['mats'] })).not.toContain(id);
+  });
+  it('gymnastics, martial arts and yoga still have a lesson for every age without mats', () => {
+    for (const code of ['gymnastics', 'martial_arts', 'yoga']) { const p = sport.find(x => x.code === code)!; for (const ageBand of new Set(p.sessionTemplates.flatMap(t => t.ageBands))) expect(safeCourse(p, { ageBand, lacks: ['mats'] }).sessionTemplates.length, `${code} ${ageBand}`).toBeGreaterThan(0); }
+  });
+});
+
+describe('a saved plan that is opened again (planFits)', () => {
+  const plan = (p: ExpertisePack, id: string) => buildPlan({ pack: { ...p, physical: false }, minutes: 45, templateId: id });
+  it('is shown only when the class may have its lesson now', () => {
+    for (const p of sport) for (const t of p.sessionTemplates) for (const ageBand of ['3-5', '6-8', '9-12', '13+'] as const) for (const kit of [{}, { lacks: ['mats'] }, { equipment: ['mats', 'cones'] }, { equipment: t.equipment }]) {
+      const s = { ageBand, ...kit }; expect(planFits(p, plan(p, t.id), s), `${t.id} ${JSON.stringify(s)}`).toBe(safeCourse(p, s).sessionTemplates.some(x => x.id === t.id));
+    }
+  });
+  it('an idea added to it, a step the coach wrote into it and a lesson the course no longer has are checked too', () => {
+    const p = sport.find(x => x.code === 'gymnastics')!, floor = safeCourse(p, { ageBand: '6-8', lacks: ['mats'] }).sessionTemplates[0], base = plan(p, floor.id), s = { ageBand: '6-8' as const, lacks: ['mats'] }, tuck = p.activities.find(a => a.id === 'gy-a-tuck')!;
+    expect(planFits(p, base, s)).toBe(true);
+    expect(planFits(p, addActivityToPlan(base, tuck, p), s)).toBe(false);
+    const roll = editStage(base, 1, { steps: ['Forward roll, one child at a time'] }); expect(planFits(p, roll, s)).toBe(false); expect(planFits(p, roll, { ageBand: '6-8', equipment: ['mats', ...floor.equipment] })).toBe(true);
+    expect(planFits(p, { ...base, templateId: 'gone', materials: ['mats'] }, s)).toBe(false); expect(planFits(p, { ...base, templateId: 'gone' }, s)).toBe(true);
+    expect(planFits(p, { ...base, pack: 'yoga' }, s)).toBe(false);
+  });
+  it('outside movement nothing is held back', async () => { const d = await PACK_LOADERS.drawing!(); expect(planFits(d, buildPlan({ pack: d, minutes: 45 }), {})).toBe(true); });
 });

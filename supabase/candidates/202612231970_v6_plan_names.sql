@@ -510,6 +510,7 @@ Talk about a picture
 Talk about pictures
 Tall and light
 Tall and seated
+Tall and still
 Tear and paste
 Tear and paste a picture
 Tell what happened
