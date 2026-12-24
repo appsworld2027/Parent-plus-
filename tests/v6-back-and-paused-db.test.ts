@@ -60,6 +60,11 @@ describe('a child who left comes back', () => {
     await as(owner); await add(); expect(await pausedOn(TODAY)).toBe(false); expect(await pausedOn(`${TODAY}+40`)).toBe(false); expect(await pausedOn(`${TODAY}-20`)).toBe(true);
   });
   it('the family’s old access does not come back by itself (A8)', async () => { await left(10); await as(owner); await add(); expect(await messages()).toEqual([]); await db.exec('reset role'); expect(await one(`select active from public.parent_coach_links where student_id='${mira}'`)).toBe(false); });
+  it('connected again, the family reads the messages from today and from before the last day, not those of the days away', async () => {
+    await admin(`update public.batch_announcements set created_at = now() - interval '6 days' where body='Before'`); await left(5); await admin(`insert into public.batch_announcements(academy_id,batch_id,body,created_by,created_at) values ('${academy}','${batch}','While away','${owner}',now()-interval '2 days')`);
+    await as(owner); await add(); await admin(`set session_replication_role = replica; update public.parent_coach_links set active=true, ended_reason=null, ended_at=null; set session_replication_role = origin`);
+    expect(await messages()).toEqual(['Before', 'Now']);
+  });
   it('a child who is still in, or leaves later, is not changed', async () => {
     await as(owner); expect(await add()).toBe(0); await admin(`update public.enrolments set ends_on=${TODAY}+5 where id='${enrol}'`); await as(owner); expect(await code(() => add())).toBe('22023');
     expect(await one(`select ends_on = ${TODAY}+5 from public.enrolments where id='${enrol}'`)).toBe(true);

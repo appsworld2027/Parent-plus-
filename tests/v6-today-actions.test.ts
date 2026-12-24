@@ -31,6 +31,13 @@ describe('Approve and send all', () => {
     expect(queued).toEqual([['k1'], ['k1', 'k2']]);
     expect(s.calls.filter(c => c[0] === 'save_observation').map(c => c[1].note_text)).toEqual(['Aarav mixed two colours well.', 'We practised shading today.']);
   });
+  test('a whole-class note is not sent to, or counted for, a child who is paused; a note about them is', async () => {
+    const { client, calls } = server(), kids = { b1: [{ id: 'k1', name: 'Aarav' }, { id: 'k2', name: 'Mira', paused: true }] }, everyone = kids.b1;
+    const draft = (id: string, scope: 'batch' | 'student', studentId: string | null) => ({ draftId: id, batchId: 'b1', items: [{ id: `i-${id}`, studentId, name: null, text: 'Kind work today.', scope, sendable: true }] });
+    expect(await sendAll({ academyId: 'a1', drafts: [draft('g', 'batch', null)], kids, everyone, owner: true, client })).toEqual({ ok: true, sent: 1, children: ['k1'] });
+    expect(calls.find(c => c[0] === 'queue_parent_feedback')![1].selected_students).toEqual(['k1']);
+    expect(await sendAll({ academyId: 'a1', drafts: [draft('o', 'student', 'k2')], kids, everyone, owner: true, client })).toEqual({ ok: true, sent: 1, children: ['k2'] });
+  });
   test('sends nothing at all when any note needs a look first', async () => {
     const s = server(), unclear: DraftRows = { draftId: 'd2', batchId: 'b1', items: [item('i3', null, 'x', { scope: 'student', sendable: false })] };
     expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, unclear], kids, client: s.client })).toEqual({ ok: false, review: true });
