@@ -46,7 +46,7 @@ begin
   return 1;
 end $$;
 create or replace function coach_private.name_written(word text, name text) returns boolean language sql immutable set search_path = '' as $$ select coach_private.name_form(word, name) > 0 $$;
--- `theirs`: the parts of the name of the child the words are for. The closer form wins, and where both are as close the longer name.
+-- `theirs`: the parts of the name of the child the words are for. The longer name wins where it is as close; a shorter one only when it is closer, in Devanagari (ईशाने is ईशा, not ईशान; in Gujarati ઈશાને can be both).
 create or replace function coach_private.name_heard(p text, words text[], capitals text[], theirs text[]) returns boolean language plpgsql immutable set search_path = '' as $$
 declare w text; f int;
 begin
@@ -57,7 +57,7 @@ begin
       -- name_form answers 0 for these; asked here, a long text takes a quarter of the time.
       if left(case when left(w, 1) = E'\x02' then substr(w, 2) else w end, 1) <> left(p, 1) then continue; end if;
       f := coach_private.name_form(w, p);
-      if f > 0 and not exists (select 1 from unnest(theirs) q where coach_private.name_form(w, q) > f or (char_length(q) >= char_length(p) and coach_private.name_form(w, q) = f)) then return true; end if;
+      if f > 0 and not exists (select 1 from unnest(theirs) q where (char_length(q) >= char_length(p) and coach_private.name_form(w, q) >= f) or (p ~ '[\u0900-\u097F]' and coach_private.name_form(w, q) > f)) then return true; end if;
     end loop;
     return false;
   end if;
