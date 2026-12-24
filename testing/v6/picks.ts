@@ -8,7 +8,7 @@ import { skillsFor as skills, suggestedFor as suggested } from '../../src/v6/stu
 import { peek } from '../../src/v6/today/teach';
 
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
-const none = (pack: ExpertisePack): ClassFacts => ({ course: pack.code, turn: 0, perWeek: 1 });
+const none = (pack: ExpertisePack): ClassFacts => ({ course: pack.code, week: 0, slot: 0 });
 /** Only its name is known about the class. */
 export const suggestedPlan = (pack: ExpertisePack, c: { name?: string; session: Session }): SessionPlan | null =>
   planOf(pack, { ...classFacts({ timezone: 'Asia/Kolkata', batches: [{ id: c.session.batch_id, name: c.name ?? '' }], students: [], enrolments: [], sessions: [c.session], started: { [c.session.batch_id]: c.session.starts_at } }, [pack.code], c.session) }, c.session);

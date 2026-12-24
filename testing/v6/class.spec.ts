@@ -23,3 +23,7 @@ test('each card opens its own screen for this class; no students leads to adding
   await press(page, 'Back', 'class'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan').getByText('Mon, 6 – 7 PM', { exact: true })).toBeVisible();
 });
 test('with no students it says so', async ({ page }) => { await open(page, { data: { ...week(), enrolments: [] } }); await toClass(page); await expect(page.getByText('No students yet', { exact: true })).toBeVisible(); });
+test('a class keeps the lesson it started with; one the coach saved is not written again', async ({ page, browser }) => {
+  const { plan } = await lesson('drawing'); await open(page, { now: at('2026-12-21', '15:58') }); await toClass(page); await press(page, '▶ Start class', 'today'); await expect.poll(async () => (await sent(page, 'save_session_plan')).map(a => [a.session, a.plan.templateId])).toEqual([['mon1', plan.templateId]]);
+  const own = { ...plan, own: 'Mine' }, other = await browser.newPage(); await open(other, { now: at('2026-12-21', '15:58'), data: { ...week(), session_plans: [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, plan: own, source_plan_id: null }] } }); await toClass(other); await press(other, '▶ Start class', 'today'); expect(await sent(other, 'save_session_plan')).toEqual([]); await other.close();
+});

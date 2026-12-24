@@ -73,6 +73,7 @@
  "plan.your-own-plan": "In your words",
  "plan.no-plan-yet": "No plan yet",
  "plan.saved-no-longer-fits": "The lesson saved for this class no longer fits its ages or kit. Your own words are kept.",
+ "ideas.made-for": "Made for ages {ages} · {kit}",
  "plan.none-for-ages": "This course has no lesson for these ages yet. You can write your own.",
  "plan.ages-of-this-class": "Ages in this class",
  "plan.ages-question": "How old are the children? Then the lessons fit them.",

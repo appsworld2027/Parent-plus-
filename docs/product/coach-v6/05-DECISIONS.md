@@ -172,7 +172,9 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | One function (`src/v6/classes/picked.ts`) chooses the lesson, the idea and the month of a class from its name, ages, kit and turn. Today, Plan, Prepare, Try, Ideas, Roadmap, Class and Feedback all ask it | Screens could name different lessons for one class, and every class of a coach got the main subject's |
-| The lesson moves on with each class, counted from the day the course was confirmed. A cancelled date keeps its turn. After 12 weeks it starts again | The same lesson was offered at every class. Counting classes taught would move all later lessons whenever one was cancelled |
+| Each class has a place in the course: its week since the course was confirmed, then its order in that week. Adding or moving a class changes only later classes of the same week; a cancelled date keeps its place; after 12 weeks it starts again. A class that is started keeps its lesson | The same lesson was offered at every class; then one added class moved all the others (review P297) |
+| Confirming a course in mid-week starts its first week without repeating the lessons of the seven days before | Review P297 |
+| After approval the lessons keep to the weeks parents were given while these fit the class, else Plan and Roadmap tell the owner | What parents read and what is taught stay the same |
 | Question about kit (V6-R-37), at the end of a sport class's plan: "Some lessons need mats. Does this class have that?" Yes or Not yet, per class, changed in the same place. No answer means only lessons that need no more. It shows only once the database can keep the answer, and not to an admin | A lesson that needs kit is never offered on a guess. V6 has no such line |
 | A month that would be one lesson four times over is not offered | Parents would be shown the same week four times |
 | The lesson follows the month the class is shown. Ages nobody said count as the youngest the course serves; in sport the picker's stricter rules hold | A phonetics class of 7 was shown a beginner month and got later lessons |
