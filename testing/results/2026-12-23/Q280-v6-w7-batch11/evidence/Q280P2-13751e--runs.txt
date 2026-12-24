@@ -1,0 +1,10 @@
+who may call tell_class_families / mark_class_notice_sent on an owner's cancelled class:
+invited coach, admin, parent, another owner: 42501 Class unavailable / false, class stays not_sent, no message
+nobody signed in: permission denied for both
+notice_state written straight into the table: permission denied for owner, admin and coach
+wrong status, wrong time, null status: P0409; empty text, no key, a child's name: 22023; nothing stored
+told once: sent; the same key again: duplicate, one message
+the first cancel message sent again (same key) after put back: duplicate, told false, class stays not_sent
+older app, all connected: send + mark, back, send + mark: sent > not_sent > sent (true)
+older app, the mark lost: cancelled/not_sent, back: none (the old fault 13751; the older app cannot do better)
+older app, nobody connected: marks sent although 0 have it (as before this batch)
