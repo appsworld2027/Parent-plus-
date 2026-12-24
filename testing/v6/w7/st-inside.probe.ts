@@ -6,7 +6,7 @@ const J = { status: 500, contentType: 'application/json', headers: { 'access-con
 const names = (process.env.ST_ONLY ?? Object.keys(WAYS).join()).split(',');
 for (const mode of (process.env.ST_MODES ?? 'hang,500,offline').split(',')) for (let part = 0; part < 3; part++) test(`${mode} ${part}`, async ({ page }) => { test.setTimeout(560_000); await coach(page, mode + part); let cut = false;
   await page.route(API, r => r.request().method() === 'OPTIONS' || !cut ? r.fallback() : mode === '500' ? r.fulfill(J) : mode === 'offline' ? r.abort('internetdisconnected') : undefined as any);
-  for (const n of names.filter((_, i) => i % 3 === part)) { cut = false; await page.context().setOffline(false);
+  for (const n of names.filter((_n: string, i: number) => i % 3 === part)) { cut = false; await page.context().setOffline(false);
     try {
       await page.goto('/'); await page.getByTestId('v6-today').waitFor(); await settled(page); await page.waitForTimeout(500); const steps = WAYS[n];
       for (const x of steps.slice(0, -1)) { await tap(page, x); await settled(page); }
