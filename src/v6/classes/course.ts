@@ -1,0 +1,186 @@
+// The way of one class through its course: which week it is in, which month comes when, and which lesson stands at each of its dates. Every screen gets its lesson here, through picked.ts. Pure.
+// How it works: each class date has a place (week of the course, and which class of that week). Every place has a lesson, worked out without looking at how many classes a week has, so one date that is added,
+// moved or called off leaves the others alone. Then the dates are walked in the order they are taught: a lesson that was saved or taught stands, and one that would come twice running gives way.
+import { localParts } from '../../classes/model';
+import { safeCourse, type AgeBand, type ExpertisePack } from '../../curriculum';
+import { stableId } from '../week/save';
+import { bandFor, monthsFor, type BandRows, type Month } from './month';
+
+/** One approval of a course: when, and the weeks parents were given with the names of their lessons. */
+export type Approved = { at: string; weeks: { name: string; lessons: string[] }[] };
+export type FactRows = BandRows & {
+  timezone: string; /** Tells a weekly class from one added by hand, and where a moved one stood (src/v6/week/save.ts). */ academy?: string; sessions: { id: string; batch_id: string; starts_at: string; status?: string }[];
+  /** `sessions` begins here: an older class of the group may exist. Left out: these are all. */ since?: string; /** The moment the rows were read. */ now?: string; /** The coach's way of teaching ("Make it fit your style"). */ style?: string;
+  /** What was said about kit; a class without an answer has none. */ kit?: { batch_id: string; item: string; have: boolean }[]; /** The database can keep an answer about kit. */ asks?: boolean;
+  /** By class: the subjects of the coach who teaches it, so that everyone who looks at it sees the same lesson. */ subjects?: Record<string, string[]>;
+  /** By class: when its first course was confirmed, and the week names parents read now. */ started?: Record<string, string>; weeks?: Record<string, string[]>;
+  /** By class: every approval of a course, oldest first. Where it is not known, `started` and `weeks` stand for it. */ months?: Record<string, Approved[]>;
+  /** By class: its very first date. */ first?: Record<string, string>; /** By class date: the lesson that is saved for it, or was taught. */ taught?: Record<string, { pack: string; lesson: string }>;
+};
+/** One date of a class. `pre`: before the course was confirmed, where confirming began a new count. */
+type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; saved?: { pack: string; lesson: string } };
+type Given = { block: number; weeks: Approved['weeks'] };
+export type ClassFacts = {
+  course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; style?: string;
+  /** The week of the course (from 0), and which class of that week it is. */ week: number; slot: number;
+  /** Every date of the class, in the order of teaching, and which one this is. */ way?: readonly Stop[]; at?: number; /** Months parents were given: `block` 0 is weeks 1 to 4. */ given?: Given[]; /** The month it is in now. */ block?: number; /** How many classes its weeks usually have. */ perWeek?: number;
+};
+export const what = (f: ClassFacts) => ({ specialisation: f.specialisation, ageBand: f.ageBand, equipment: f.equipment, lacks: f.lacks });
+/** Everything of the course this class may be shown. */
+export function offeredTo(pack: ExpertisePack, f: ClassFacts): ExpertisePack {
+  const known = offers.get(pack) ?? offers.set(pack, new Map()).get(pack)!, key = JSON.stringify(what(f)), before = known.get(key); if (before) return before; const now = safeCourse(pack, what(f)); known.set(key, now); return now;
+}
+const offers = new WeakMap<ExpertisePack, Map<string, ExpertisePack>>();
+
+const DAY = 86_400_000, EPOCH = Date.UTC(2024, 0, 1) / DAY /* a Monday: the count where the first class is not known */, MOST = 5;
+const dayOf = (iso: string | number, tz: string) => Date.parse(`${localParts(new Date(iso).toISOString(), tz).date}T00:00:00Z`) / DAY;
+const dateOf = (day: number) => new Date(day * DAY).toISOString().slice(0, 10);
+
+// Where each date of a class stands -------------------------------------------------------------------------------------------
+/** Where a class stood before it was moved: its id says so. null: it is no weekly class. */
+const stood = new Map<string, number | null>();
+function planned(academy: string, batch: string, s: { id: string; starts_at: string }, times: readonly string[], tz: string): number | null {
+  const day = dayOf(s.starts_at, tz), key = `${s.id}|${times.join()}`; if (stood.has(key)) return stood.get(key)!;
+  let found: number | null = null; for (let away = 0; away <= 70 && found === null; away++) for (const d of away ? [day - away, day + away] : [day]) if (times.some(t => stableId(academy, 'class', batch, dateOf(d), t) === s.id)) { found = d; break; }
+  stood.set(key, found); return found;
+}
+type Way = { stops: Stop[]; given: Given[]; origin: number | null; perWeek: number };
+const ways = new WeakMap<FactRows, Map<string, Way>>();
+const approvals = (rows: FactRows, batch: string): Approved[] => rows.months?.[batch] ?? (rows.started?.[batch] ? [{ at: rows.started[batch], weeks: (rows.weeks?.[batch] ?? []).map(name => ({ name, lessons: [] })) }] : []);
+export function wayOf(rows: FactRows, batch: string): Way {
+  const known = ways.get(rows) ?? ways.set(rows, new Map()).get(rows)!, before = known.get(batch); if (before) return before;
+  const tz = rows.timezone, months = approvals(rows, batch), own = rows.sessions.filter(s => s.batch_id === batch).map(s => ({ s, at: Date.parse(s.starts_at), day: dayOf(s.starts_at, tz), time: localParts(s.starts_at, tz).time })).sort((a, b) => a.at - b.at || a.s.id.localeCompare(b.s.id));
+  // A weekly class keeps its id when it is moved, so it keeps its place too. One added by hand comes after the weekly ones of its week. Where no class is a weekly one, all count by their time.
+  const inPlace = new Set(rows.academy ? own.filter(x => stableId(rows.academy!, 'class', batch, dateOf(x.day), x.time) === x.s.id).map(x => x.s.id) : []), times = [...new Set(own.filter(x => inPlace.has(x.s.id)).map(x => x.time))].sort();
+  const all = own.map(x => { const was = !inPlace.size || inPlace.has(x.s.id) ? x.day : planned(rows.academy!, batch, x.s, times, tz); return { ...x, day: was ?? x.day, extra: was === null }; });
+  const regular = all.filter(x => !x.extra), seen = regular.length ? Math.min(...regular.map(x => x.day)) : null, told = rows.first?.[batch] ? dayOf(rows.first[batch], tz) : null, whole = !rows.since || (seen !== null && seen >= dayOf(rows.since, tz) + 7);
+  const first = seen !== null && (told === null ? whole : told >= Math.min(...own.map(x => dayOf(x.at, tz)))) ? seen : told;
+  // The course counts from the day it was confirmed; from the first class where that was in the seven days before, so that approving in the first week changes nothing.
+  const since = months.length ? Date.parse(months[0].at) : null, confirmed = since === null ? null : dayOf(since, tz), again = confirmed !== null && !(first !== null && first <= confirmed && confirmed - first < 7), origin = confirmed === null ? null : again ? confirmed : first;
+  const now = rows.now ? Date.parse(rows.now) : null;
+  const placed = all.map(x => { const pre = origin === null || (again && x.at < since!), from = !pre ? origin! : first ?? EPOCH, week = Math.max(0, Math.floor((x.day - from) / 7)); return { ...x, pre, week: pre && first === null ? week % 12 : week, line: pre ? week : week + 1e6 }; });
+  const inWeek = (x: (typeof placed)[number]) => placed.filter(y => y.line === x.line).sort((a, b) => Number(a.extra) - Number(b.extra) || a.day - b.day || a.at - b.at || a.s.id.localeCompare(b.s.id));
+  const stops = placed.map((x): Stop => ({ id: x.s.id, at: x.at, end: now !== null && x.at + 3_600_000 <= now, week: x.week, slot: inWeek(x).indexOf(x), pre: x.pre, off: x.s.status === 'cancelled', ...(rows.taught?.[x.s.id] ? { saved: rows.taught[x.s.id] } : {}) }));
+  const sizes = new Map<number, number>(); for (const x of placed) if (!x.extra) sizes.set(x.line, (sizes.get(x.line) ?? 0) + 1);
+  const often = new Map<number, number>(); for (const n of sizes.values()) often.set(n, (often.get(n) ?? 0) + 1);
+  const perWeek = Math.min(MOST, [...often].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 1);
+  const blocks = new Map<number, Given>(); if (origin !== null) for (const m of months) if (m.weeks.length) { const block = Math.max(0, Math.floor((dayOf(m.at, tz) - origin) / 28)); blocks.set(block, { block, weeks: m.weeks }); }
+  const way = { stops, given: [...blocks.values()], origin, perWeek }; known.set(batch, way); return way;
+}
+/** Week 1 to 4 of the month a class is in, and whether the coach approved that month; `block` counts the months from 0. null: no course was ever confirmed for it. */
+export function courseOf(rows: FactRows, batch: string, now: Date): { week: number; block: number; confirmed: boolean } | null {
+  const { origin } = wayOf(rows, batch); if (origin === null) return null;
+  const days = Math.max(0, dayOf(now.getTime(), rows.timezone) - origin), block = Math.floor(days / 28); return { week: Math.floor((days % 28) / 7) + 1, block, confirmed: approvals(rows, batch).some(m => Math.max(0, Math.floor((dayOf(m.at, rows.timezone) - origin) / 28)) === block) };
+}
+
+// The months, and the lesson at each place ------------------------------------------------------------------------------------
+/** The lessons a week's name stands for: of the weeks the course names so, else the lesson with that title. */
+const lessonsNamed = (pack: ExpertisePack, name: string): string[] => { const weeks = pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds)); return weeks.length ? [...new Set(weeks.flat())] : pack.sessionTemplates.filter(t => t.title === name).map(t => t.id); };
+/** Whether weeks given to parents earlier still fit a class: not when no lesson a week is named after may be shown to it any more. Names the course does not know say nothing. */
+export function weeksFit(pack: ExpertisePack, f: ClassFacts, given: readonly string[]): boolean {
+  const now = offeredTo(pack, f), ids = new Set(now.sessionTemplates.map(t => t.id)), themes = new Set(now.roadmaps.flatMap(r => r.weeks.map(w => w.theme)));
+  return given.every(name => { if (themes.has(name)) return true; const about = [...pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds[0])), ...pack.sessionTemplates.filter(t => t.title === name).map(t => t.id)]; return !about.length || about.some(id => ids.has(id)); });
+}
+type Block = { id: string; title: string; names: string[]; /** By week: its lessons, in the order they are taught. */ weeks: string[][]; /** By class of the week, then by week. */ rows: string[][] };
+type Grid = { ids: string[]; mine: Set<string>; blocks: Block[] };
+const grids = new WeakMap<ExpertisePack, Map<string, Grid>>();
+function gridOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[]): Grid {
+  const key = JSON.stringify([what(f), f.perWeek ?? 1, given]), known = grids.get(pack) ?? grids.set(pack, new Map()).get(pack)!, before = known.get(key); if (before) return before;
+  const lessons = offeredTo(pack, { ...f, ageBand: bandFor(pack, f.ageBand) }).sessionTemplates, may = new Set(lessons.map(t => t.id)), ids = [...new Set([...monthsFor(pack, what(f)).flatMap(m => m.weeks.flatMap(w => w.templateIds)).filter(id => may.has(id)), ...may])];
+  const special = f.specialisation?.toLowerCase(), grid: Grid = { ids, blocks: [], mine: new Set(special ? lessons.filter(t => t.tags?.specialisations?.some(s => s.toLowerCase() === special)).map(t => t.id) : []) };
+  known.set(key, grid); return grid;
+}
+const orders = <T,>(list: readonly T[]): T[][] => (list.length < 2 ? [[...list]] : list.flatMap((x, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map(rest => [x, ...rest])));
+/** The order of the lessons inside each week: no week opens with the lesson the one before it ended on, and the lesson that is new this month comes first. The given order wins where nothing speaks against it. */
+function inOrder(weeks: readonly string[][], perWeek: number, last: string | undefined, mine: ReadonlySet<string>): string[][] {
+  let ways: { cost: number; end?: string; made: string[][] }[] = [{ cost: 0, end: last, made: [] }]; const used = new Set<string>();
+  for (const week of weeks) {
+    const head = week.slice(0, 4), tail = week.slice(4), next = orders(head).flatMap((list, n) => { const order = [...list, ...tail], own = n * 0.01 + list.reduce((c, id, i) => c + (used.has(id) ? 1 : mine.has(id) ? 0 : 0.3) * (list.length - i), 0); return ways.map(w => ({ cost: w.cost + own + (order[0] === w.end ? 100 : 0), end: order[perWeek - 1], made: [...w.made, order] })); });
+    const best = new Map<string | undefined, (typeof ways)[number]>(); for (const w of next) if (!(best.get(w.end)?.cost! <= w.cost)) best.set(w.end, w); // eslint-disable-line @typescript-eslint/no-non-null-asserted-optional-chain
+    ways = [...best.values()]; week.forEach(id => used.add(id));
+  }
+  return ways.reduce((a, b) => (b.cost < a.cost ? b : a)).made;
+}
+const nameKey = (names: readonly string[]) => JSON.stringify(names);
+/** Month `n` of this class: the one parents were given while it fits, else the next one of the course, else one made of the lessons it had longest ago. */
+function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n: number): Block {
+  const grid = gridOf(pack, f, given), { ids, blocks } = grid, perWeek = f.perWeek ?? 1;
+  while (blocks.length <= n) {
+    const at = blocks.length, prev = blocks[at - 1], last = prev && ids.length ? fill(grid, at - 1, perWeek - 1)[3] : undefined, may = new Set(ids), told = given.find(g => g.block === at), titled = new Map(pack.sessionTemplates.map(t => [t.title, t.id]));
+    let made: Omit<Block, 'rows'> | null = null;
+    if (told && told.weeks.length >= 4 && weeksFit(pack, f, told.weeks.map(w => w.name))) {
+      const weeks = told.weeks.slice(0, 4).map(w => { const named = [...new Set(w.lessons.map(t => titled.get(t)).filter((id): id is string => !!id && may.has(id)))]; return named.length ? named : lessonsNamed(pack, w.name).filter(id => may.has(id)); });
+      if (weeks.every(w => w.length)) made = { id: `given-${at}`, title: '', names: told.weeks.slice(0, 4).map(w => w.name), weeks };
+    }
+    const had = new Map<string, number>(); blocks.forEach((b, i) => b.weeks.forEach((w, k) => w.forEach(id => had.set(id, i * 4 + k))));
+    if (!made) {
+      const past = new Set(blocks.map(b => nameKey(b.names))), months = monthsFor(pack, what(f)).filter(m => m.weeks.length >= 4), fresh = (m: Month) => new Set(m.weeks.flatMap(w => w.templateIds).filter(id => !had.has(id))).size;
+      const month = at ? months.find(m => !past.has(nameKey(m.weeks.map(w => w.theme))) && fresh(m) >= 2) : months[0];
+      if (month) made = { id: month.id, title: month.title, names: month.weeks.map(w => w.theme), weeks: inOrder(month.weeks.map(w => w.templateIds.filter(id => may.has(id))), perWeek, last, grid.mine) };
+    }
+    if (!made && ids.length > 1) {
+      const since = new Map(had), title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title, pickedNow: string[] = [];
+      for (let k = 0; k < 4; k++) { const id = ids.filter(x => x !== (pickedNow[k - 1] ?? last)).reduce((best, x) => ((since.get(x) ?? -1) < (since.get(best) ?? -1) ? x : best)); pickedNow.push(id); since.set(id, at * 4 + k); }
+      if (prev && nameKey(pickedNow.map(title)) === nameKey(prev.names) && pickedNow[1] !== last && pickedNow[0] !== pickedNow[2]) [pickedNow[0], pickedNow[1]] = [pickedNow[1], pickedNow[0]];
+      made = { id: `month-${at + 1}`, title: pack.roadmaps[0]?.title ?? pack.copy.roadmapTitle, names: pickedNow.map(title), weeks: pickedNow.map(id => [id]) };
+    }
+    const block: Block = { ...(made ?? { id: '', title: '', names: [], weeks: [[], [], [], []] }), rows: [] }; blocks.push(block);
+    // A month that has one lesson two weeks running gets another one between, so that parents are told what is taught.
+    if (made && !told && ids.length > 1) for (let w = 0; w < 4; w++) { const end = w ? endOf(block.weeks[w - 1], perWeek) : last, list = block.weeks[w]; if (list[0] === end) list.unshift(best(grid, at, w, [[...block.weeks.map(x => x[0])]], [], [], new Set([end!, ...list, ...(block.weeks[w + 1] ?? []).slice(0, 1)]))); }
+    if (ids.length) for (let j = 0; j < perWeek; j++) fill(grid, at, j);
+    // A week has as many lessons as it usually has classes: that is what parents are given, and what is taught.
+    if (made) block.weeks = block.weeks.map((w, k) => { const list = [...w]; for (let j = 0; j < perWeek; j++) if (!list.includes(block.rows[j][k])) list.push(block.rows[j][k]); return list.slice(0, 6); });
+  }
+  return blocks[n];
+}
+/** The lesson a week ends on, where the month itself says so. */
+const endOf = (list: readonly string[], perWeek: number) => list[perWeek - 1];
+/** Another lesson for week `w`, beyond what the month says: what is new to the class (in the first two weeks another lesson of the month, so nobody is taken ahead of the pieces), else what it had longest ago. */
+function best(grid: Grid, at: number, w: number, rows: readonly (readonly string[])[], before: readonly (readonly string[])[], inWeek: readonly string[], not: ReadonlySet<string>): string {
+  const far = (id: string) => { let d = Infinity; for (const r of rows) r.forEach((x, k) => { if (x === id) d = Math.min(d, Math.abs(k - w)); }); for (const r of before) r.forEach((x, k) => { if (x === id) d = Math.min(d, w + 4 - k); }); return d; };
+  const score = (id: string) => { const d = far(id); return (inWeek.includes(id) ? -1000 : 0) + (not.has(id) ? -400 : 0) + (d <= 1 ? -200 : 0) + (d === Infinity ? (at === 0 && w < 2 ? 40 : 100) : 50 + 3 * Math.min(d, 4)) + (grid.mine.has(id) ? 20 : 0); };
+  return grid.ids.reduce((a, b) => (score(b) > score(a) ? b : a));
+}
+/** The lesson of the `j`th class of each week: the month's own, then `best`. Never twice in a week while there is another. */
+function fill(grid: Grid, at: number, j: number): string[] {
+  const block = grid.blocks[at]; if (block.rows[j]) return block.rows[j]; if (j) fill(grid, at, j - 1); if (at) fill(grid, at - 1, j);
+  const row: string[] = [], before = at ? grid.blocks[at - 1].rows.slice(0, j + 1) : [];
+  for (let w = 0; w < 4; w++) {
+    const own = block.weeks[w][j], inWeek = block.rows.slice(0, j).map(r => r[w]); if (own && !inWeek.includes(own)) { row.push(own); continue; }
+    row.push(best(grid, at, w, [...block.rows.slice(0, j), row], before, inWeek, new Set(block.weeks[w + 1]?.slice(0, 1))));
+  }
+  block.rows[j] = row; return row;
+}
+const NEVER: readonly Given[] = [];
+const lessonAt = (pack: ExpertisePack, f: ClassFacts, s: Pick<Stop, 'week' | 'slot' | 'pre'>): string | null => {
+  const given = s.pre ? NEVER : f.given ?? NEVER, n = Math.floor(s.week / 4), grid = gridOf(pack, f, given); if (!grid.ids.length) return null; blockOf(pack, f, given, n); return fill(grid, n, s.slot)[s.week % 4];
+};
+const walked = new WeakMap<readonly Stop[], WeakMap<ExpertisePack, Map<string, (string | null)[]>>>();
+/** The lesson of every date of the class, in the order they are taught. */
+function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string | null)[] {
+  const of = walked.get(way) ?? walked.set(way, new WeakMap()).get(way)!, known = of.get(pack) ?? of.set(pack, new Map()).get(pack)!, key = JSON.stringify([what(f), f.given]), before = known.get(key); if (before) return before;
+  const { ids } = gridOf(pack, f, NEVER), may = new Set(ids), exists = new Set(pack.sessionTemplates.map(t => t.id)), base = way.map(s => lessonAt(pack, f, s)), got: (string | null)[] = [], begins = way.find(s => !s.pre)?.at ?? Infinity;
+  const same = (a: Stop, b: Stop) => a.week === b.week && a.pre === b.pre; let prev: string | null = null;
+  way.forEach((s, i) => {
+    // What was taught stands. What is saved for a class to come stands while the class may be shown it.
+    const saved = s.saved && s.saved.pack === pack.code && exists.has(s.saved.lesson) && (s.end || may.has(s.saved.lesson)) ? s.saved.lesson : null;
+    let id = saved ?? base[i];
+    if (!saved && id && !s.off && ids.length > 1) {
+      const week = way.flatMap((x, k) => (k < i && !x.off && same(x, s) ? [got[k]] : [])), recent = !s.pre && s.week === 0 ? way.flatMap((x, k) => (k < i && x.pre && !x.off && begins - x.at < 7 * DAY ? [got[k]] : [])) : [];
+      if (id === prev || recent.includes(id) || week.includes(id)) {
+        const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
+        const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -1000 : 0) + (week.includes(x) ? -500 : 0) + (x === next ? -300 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
+        id = ids.reduce((best, x) => (score(x) > score(best) ? x : best));
+      }
+    }
+    got.push(id); if (!s.off) prev = id;
+  });
+  known.set(key, got); return got;
+}
+/** The lesson of this class. null: the course has nothing that may be shown to it. */
+export const lessonOf = (pack: ExpertisePack, f: ClassFacts): string | null => (f.way && f.at !== undefined && f.way[f.at] ? walk(pack, f, f.way)[f.at] : lessonAt(pack, f, { week: f.week, slot: f.slot, pre: false }));
+/** The month to approve for this class now, with the lessons its classes will get. null: none fits, or it would be the same weeks once more. */
+export function monthOffered(pack: ExpertisePack, f: ClassFacts): Month | null {
+  const n = f.block ?? 0, given = f.given ?? NEVER, b = blockOf(pack, f, given, n); if (!b.names.length || new Set(b.weeks.flat()).size < 2 || (n > 0 && nameKey(b.names) === nameKey(blockOf(pack, f, given, n - 1).names))) return null;
+  return { id: b.id, title: b.title, weeks: b.names.map((theme, i) => ({ theme, templateIds: [...b.weeks[i]] })) };
+}
