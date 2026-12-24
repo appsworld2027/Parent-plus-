@@ -1,8 +1,9 @@
 import { localParts } from './model';
+import { isPausedOn, type Pause } from '../roster/pauses';
 // G3 make-up classes: a make-up is an offer record. It never changes attendance, the original class or the enrolment.
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type MakeupOffer = { id: string; student_id: string; original_session_id: string; reason: 'excused' | 'cancelled'; proposed_time: string; status: 'offered' | 'accepted' | 'declined' | 'completed' };
-export type Member = { id: string; name: string; phone: string | null; starts_on?: string | null; ends_on?: string | null };
+export type Member = { id: string; name: string; phone: string | null; starts_on?: string | null; ends_on?: string | null; /** With `pauses`: days this child was paused or away, no make-up for a class cancelled then. */ enrolment?: string; pauses?: Pause[] };
 export type Candidate = { sessionId: string; startsAt: string; reason: 'excused' | 'cancelled'; student: Member };
 export const WINDOW_DAYS = 45, MAX_CANDIDATES = 60;
 export const checkMakeupTime = (t: string): string | null => { const n = t.trim(); if (!n) return 'Enter a day and time for the make-up.'; if (n.length > 120) return 'Keep the time to 120 characters or fewer.'; return null; };
@@ -10,7 +11,7 @@ export function makeupCandidates(sessions: { id: string; starts_at: string; stat
   const from = now.getTime() - WINDOW_DAYS * 86_400_000, taken = new Set(offers.map(o => `${o.original_session_id}|${o.student_id}`)), out: Candidate[] = [];
   for (const s of [...sessions].sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))) {
     const t = Date.parse(s.starts_at); if (t < from || t > now.getTime()) continue; const day = localParts(s.starts_at, timezone).date; const inDates = (m: Member) => (!m.starts_on || m.starts_on <= day) && (!m.ends_on || m.ends_on >= day);
-    if (s.status === 'cancelled') { for (const m of members) if (inDates(m) && !taken.has(`${s.id}|${m.id}`)) out.push({ sessionId: s.id, startsAt: s.starts_at, reason: 'cancelled', student: m }); }
+    if (s.status === 'cancelled') { for (const m of members) if (inDates(m) && !isPausedOn(m.pauses, m.enrolment, day) && !taken.has(`${s.id}|${m.id}`)) out.push({ sessionId: s.id, startsAt: s.starts_at, reason: 'cancelled', student: m }); }
     else for (const a of attendance) { const m = members.find(x => x.id === a.student_id); if (a.session_id === s.id && a.status === 'excused' && m && inDates(m) && !taken.has(`${s.id}|${m.id}`)) out.push({ sessionId: s.id, startsAt: s.starts_at, reason: 'excused', student: m }); }
   }
   return out.slice(0, limit);

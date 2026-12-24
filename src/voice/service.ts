@@ -179,15 +179,17 @@ export function feedbackDateProblem(date: string, now: Date = new Date()): strin
 }
 /** Today keeps the real time; an earlier day is stamped at midday that day. */
 export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
+/** A child of the class. `paused` in it today: a note about them stays theirs, a whole-class note does not go to them. */
+export type ClassKid = { id: string; name: string; paused?: boolean };
 /** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts.
  *  `everyone`, `starts` and `t` as for approveVoiceDraft. */
-export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts, t = shipped }: { everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; t?: Words } = {}): string | null {
+export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { everyone, starts, t = shipped }: { everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; t?: Words } = {}): string | null {
   if (items.some(i => !i.decision)) return t('review.decide-every-note');
   const approve = items.filter(i => i.decision === 'approve');
   if (!approve.length) return t('review.nothing-to-send'); // S-20 N1: nothing approved closes nothing
   if (approve.some(i => isSafetyFlag(i.flag))) return t('review.safety-stays-with-you');
   const groups = approve.filter(i => i.scope === 'batch');
-  if (groups.length && !kids.length) return t('review.nobody-in-class');
+  if (groups.length && !kids.some(k => !k.paused)) return t('review.nobody-in-class');
   const others: { id: string; name: string; left?: boolean }[] = everyone ?? kids;
   const plain = (text: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), text);
   const named = (text: string) => namesAChild(text, childNamesOf(others));
@@ -204,7 +206,7 @@ export function approvalProblem(items: ReviewItem[], kids: { id: string; name: s
 }
 /** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   const t = a.t ?? shipped, problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
@@ -220,7 +222,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   const coach = a.coachId ?? (await client.coachId?.().catch(() => null)) ?? a.academy;
   const partial = (fallback: string) => new Error(sent > 0 ? t('review.partly-sent') : fallback);
   for (const i of approve) {
-    const note = i.text.trim(); const batchNote = i.scope === 'batch'; const who = batchNote ? kids.map(k => k.id) : [i.studentId];
+    const note = i.text.trim(); const batchNote = i.scope === 'batch'; const who = batchNote ? kids.filter(k => !k.paused).map(k => k.id) : [i.studentId];
     let revision: number;
     try {
       const saved = await client.rpc('save_observation', { target_academy: a.academy, target_observation: i.id, expected_revision: 0, target_batch: a.batch, target_session: null, audience_kind: batchNote ? 'batch' : 'student', recipient_ids: who, note_text: note, desired_status: 'recorded' });

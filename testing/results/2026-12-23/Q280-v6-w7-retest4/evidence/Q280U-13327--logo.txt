@@ -1,0 +1,16 @@
+{"narrow": "profprev", "size": "M", "w": 320, "logo": "no bar", "bad": ["CUT-HEIGHT \"4\" by 8", "CUT-HEIGHT \"My little show\" by 18"]}
+{"narrow": "profprev", "size": "M", "w": 390, "logo": "no bar", "bad": ["CUT-HEIGHT \"4\" by 6", "CUT-HEIGHT \"My little show\" by 15"]}
+{"narrow": "profprev", "size": "L", "w": 320, "logo": "no bar", "bad": ["CUT-HEIGHT \"4\" by 10", "CUT-HEIGHT \"My little show\" by 21"]}
+{"narrow": "profprev", "size": "L", "w": 390, "logo": "no bar", "bad": ["CUT-HEIGHT \"4\" by 8", "CUT-HEIGHT \"My little show\" by 19"]}
+{"narrow": "students", "size": "M", "w": 320, "logo": 64, "bad": ["OVER \"coach\" / \"plus.\" 67x29"]}
+{"narrow": "students", "size": "M", "w": 390, "logo": 32, "bad": []}
+{"narrow": "students", "size": "L", "w": 320, "logo": 64, "bad": ["OVER \"coach\" / \"plus.\" 67x29"]}
+{"narrow": "students", "size": "L", "w": 390, "logo": 32, "bad": []}
+{"narrow": "feedback", "size": "M", "w": 320, "logo": 64, "bad": ["OVER \"coach\" / \"plus.\" 67x29", "FIELD-CUT \"Draw one circle and turn it into three t\""]}
+{"narrow": "feedback", "size": "M", "w": 390, "logo": 32, "bad": []}
+{"narrow": "feedback", "size": "L", "w": 320, "logo": 64, "bad": ["OVER \"coach\" / \"plus.\" 67x29", "FIELD-CUT \"Draw one circle and turn it into three t\""]}
+{"narrow": "feedback", "size": "L", "w": 390, "logo": 32, "bad": []}
+{"narrow": "today", "size": "M", "w": 320, "logo": 32, "bad": ["OVER \"Hi\" / \"👋\" 16x18", "OVER \"Ananya\" / \"👋\" 73x19"]}
+{"narrow": "today", "size": "M", "w": 390, "logo": 32, "bad": []}
+{"narrow": "today", "size": "L", "w": 320, "logo": 32, "bad": ["OVER \"Ananya\" / \"👋\" 82x21"]}
+{"narrow": "today", "size": "L", "w": 390, "logo": 32, "bad": []}

@@ -1,0 +1,42 @@
+{"step": "welcome", "focus": "main \"Create your account\"", "title": "Create account · Coach Plus", "url": "/", "said": [], "main": ["main: Create your account"], "tabs": 2, "lost": false}
+{"step": "sign up", "focus": "main \"Your profile\"", "title": "Your profile · Coach Plus", "url": "/", "said": [], "main": ["main: Your profile"], "tabs": 2, "lost": false}
+{"step": "profile", "focus": "main \"Name your academy\"", "title": "Name your academy · Coach Plus", "url": "/", "said": [], "main": ["main: Name your academy"], "tabs": 3, "lost": false}
+{"step": "academy", "focus": "main \"Tell us when you teach\"", "title": "Tell us when you teach · Coach Plus", "url": "/", "said": [], "main": ["main: Tell us when you teach"], "tabs": 8, "lost": false}
+{"step": "schedule", "focus": "main \"Your week\"", "title": "Your week · Coach Plus", "url": "/", "said": [], "main": ["main: Your week"], "tabs": 2, "lost": false}
+{"step": "week", "focus": "main \"One moment, Ananya.\"", "title": "Building your coaching space · Coach Plus", "url": "/", "said": ["polite: ✓Drafted your own page for parents✓Your week✓Prepared your plan for the next class✓Found a few smart observations for your week", "polite: ✓Drafted your own page for parents✓Created 1 class and 7 weekly sessions✓Prepared your plan for the next class✓Found a few smart observations for your week"], "main": ["main: Your week", "main: One moment, Ananya."], "tabs": 4, "lost": false}
+{"step": "build", "focus": "main \"Your coaching page is ready\"", "title": "Your coaching page is ready · Coach Plus", "url": "/", "said": [], "main": ["main: Your coaching page is ready"], "tabs": 1, "lost": false}
+{"step": "page ready", "focus": "main \"Make it yours\"", "title": "Make it yours · Coach Plus", "url": "/", "said": [], "main": ["main: Make it yours"], "tabs": 8, "lost": false}
+{"step": "personalise", "focus": "main \"Today\"", "title": "Today · Coach Plus", "url": "/", "said": [], "main": ["main: Today"], "tabs": 25, "lost": false}
+{"step": "students", "focus": "main \"Students\"", "title": "Students · Coach Plus", "url": "/", "said": [], "main": ["main: Students"], "tabs": 19, "lost": false}
+{"step": "add students", "focus": "main \"Add students\"", "title": "Add students · Coach Plus", "url": "/", "said": [], "main": ["main: Add students"], "tabs": 3, "lost": false}
+{"step": "typed", "focus": "main \"Students\"", "title": "Students · Coach Plus", "url": "/", "said": ["status: 3 students added"], "main": ["main: Students"], "tabs": 1, "lost": false}
+{"step": "today", "focus": "main \"Today\"", "title": "Today · Coach Plus", "url": "/", "said": ["polite: ✓Drafted your own page for parents✓Your week✓Prepared your plan for the next class✓Found a few smart observations for your week", "polite: ✓Drafted your own page for parents✓Created 1 class and 7 weekly sessions✓Prepared your plan for the next class✓Found a few smart observations for your week", "status: 3 students added"], "main": ["main: Create your account", "main: Your profile", "main: Name your academy", "main: Tell us when you teach", "main: Your week", "main: Your week", "main: One moment, Ananya.", "main: Your coaching page is ready", "main: Make it yours", "main: Today", "main: Students", "main: Add students", "main: Students", "main: Today"], "lost": false}
+{"step": "classes", "focus": "main \"Classes\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "main": ["main: Classes"], "tabs": 9, "lost": false}
+{"step": "class", "focus": "main \"Beginners\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "main": ["main: Beginners"], "tabs": 12, "lost": false}
+{"step": "attendance", "focus": "main \"Attendance\"", "title": "Attendance · Coach Plus", "url": "/", "said": [], "main": ["main: Attendance"], "tabs": 5, "lost": false}
+{"step": "mark", "focus": "main \"Beginners\"", "title": "Classes · Coach Plus", "url": "/", "said": ["status: 2 children still to mark. What you marked stays here"], "main": ["main: Beginners"], "tabs": 7, "lost": false}
+{"step": "feedback", "focus": "main \"Feedback\"", "title": "Feedback · Coach Plus", "url": "/", "said": [], "main": ["main: Feedback"], "tabs": 9, "lost": false}
+{"step": "steady", "focus": "main \"Review and approve\"", "title": "Review and approve · Coach Plus", "url": "/", "said": [], "main": ["main: Review and approve"], "tabs": 10, "lost": false}
+{"step": "approve", "focus": "main \"Sent to parents.\"", "title": "Feedback · Coach Plus", "url": "/", "said": [], "main": ["main: Sent to parents."], "tabs": 3, "lost": false}
+{"step": "say why", "focus": "input \"Reason (parents will read it)\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Cancel the class"]}
+{"step": "confirm cancel", "focus": "NOTHING \"\"", "title": "Classes · Coach Plus", "url": "/", "said": ["live status: Class cancelled. Parents have been told"], "sheets": []}
+{"step": "today", "focus": "main \"Today\"", "title": "Today · Coach Plus", "url": "/", "said": ["title Create account · Coach Plus", "focus main: Sign in", "title Coach Plus", "title Today · Coach Plus", "focus main: Today"], "sheets": []}
+{"step": "classes", "focus": "main \"Classes\"", "title": "Classes · Coach Plus", "url": "/", "said": ["title Classes · Coach Plus", "focus main: Classes"], "sheets": []}
+{"step": "class", "focus": "main \"Beginners\"", "title": "Classes · Coach Plus", "url": "/", "said": ["focus main: Beginners"], "sheets": []}
+{"step": "attendance", "focus": "main \"Attendance\"", "title": "Attendance · Coach Plus", "url": "/", "said": ["title Attendance · Coach Plus", "focus main: Attendance"], "sheets": []}
+{"step": "mark all", "focus": "button \"Done\"", "title": "Attendance · Coach Plus", "url": "/", "said": [], "sheets": []}
+{"step": "done", "focus": "main \"Beginners\"", "title": "Classes · Coach Plus", "url": "/", "said": ["title Classes · Coach Plus", "focus main: Beginners", "live status: Attendance saved"], "sheets": []}
+{"step": "back to classes", "focus": "main \"Classes\"", "title": "Classes · Coach Plus", "url": "/", "said": ["focus main: Classes"], "sheets": []}
+{"step": "other day", "focus": "button \"Tue 22, 1 class\" (pressed=true)", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": []}
+{"step": "pick class", "focus": "button \"Tue 29 · 6 – 7 AM, Beginners, 3 students\" (pressed=true)", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": []}
+{"step": "open cancel", "focus": "div \"Cancel the classOnly this date: Tue 29 Dec at 6 AM.Reason (parents will read it)Cancel and\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Cancel the class"]}
+{"step": "in sheet", "focus": "div \"Cancel the classOnly this date: Tue 29 Dec at 6 AM.Reason (parents will read it)Cancel and\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Cancel the class"]}
+{"step": "escape", "focus": "button \"Cancel the class›\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": []}
+{"step": "open again", "focus": "div \"Cancel the classOnly this date: Tue 29 Dec at 6 AM.Reason (parents will read it)Cancel and\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Cancel the class"]}
+{"step": "browser back", "focus": "button \"Cancel the class›\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": []}
+{"step": "reschedule", "focus": "div \"Reschedule to another day or timeOnly this date: Tue 29 Dec at 6 AM.New dayThu 24Fri 25Sat\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Reschedule to another day or time"]}
+{"step": "reschedule escape", "focus": "button \"Reschedule to another day or time›\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": []}
+{"step": "open third", "focus": "div \"Cancel the classOnly this date: Tue 29 Dec at 6 AM.Reason (parents will read it)Cancel and\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Cancel the class"]}
+{"step": "say why", "focus": "input \"Reason (parents will read it)\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": ["Cancel the class"]}
+{"step": "confirm cancel", "focus": "NOTHING \"\"", "title": "Classes · Coach Plus", "url": "/", "said": ["live status: Class cancelled. Parents have been told"], "sheets": []}
+{"step": "after cancel, 3 s on", "focus": "button \"Put the class back on›\"", "title": "Classes · Coach Plus", "url": "/", "said": [], "sheets": []}

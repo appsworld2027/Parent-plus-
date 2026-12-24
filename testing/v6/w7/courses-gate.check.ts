@@ -22,7 +22,7 @@ beforeAll(async () => {
   C = await use('src/curriculum/index.ts'); checks = await use('src/curriculum/check.ts'); safety = await use('src/curriculum/packs/safety.ts'); loader = await use('src/curriculum/loader.ts');
   published = await use('src/curriculum/published.ts'); picker = await use('src/curriculum/pick.ts'); teach = await use('src/teaching/index.ts'); seed = await use('scripts/build-course-seed.mjs');
   if (existsSync(`${TREE}/src/curriculum/danger.ts`)) danger = await use('src/curriculum/danger.ts');
-  codes = [...C.ALL_PACK_CODES]; for (const c of codes) packs[c] = copy(await C.loadPack(c));
+  codes = [...C.ALL_PACK_CODES]; const files: Any = await use('tests/support/courses.ts').then((m: Any) => m.COURSE_FILES, () => null); /* also a held course */ for (const c of codes) packs[c] = copy(files ? await files[c]() : await C.loadPack(c));
   save('packs.json', JSON.stringify(packs));
 });
 afterAll(() => { save('log.txt', lines.join('\n') + '\n'); console.log(lines.join('\n')); });

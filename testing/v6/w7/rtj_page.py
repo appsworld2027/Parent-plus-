@@ -1,0 +1,11 @@
+"""Lane RTJ 4: a page whose words name a child, present or gone."""
+from rtj_kit import *
+C=coach('pg','Asha Verma'); b=batch(C,'Beginners'); show(b); cls(C,b,'1 day'); b2=batch(C,'मीराचा वर्ग'); show(b2); cls(C,b2,'2 days')
+sql(f"update coach_profile set expertise='{{drawing}}' where user_id='{C.id}'")
+C.rpc('ensure_coach_page_draft',p_activity='Drawing',p_about='Patient drawing lessons for children',p_age_group='6 to 10',p_area='Krishna Nagar',p_price_note='₹1,200 a month'); must(C.rpc('save_coach_page_v2',p={**PAGE,'experience':'Ten years with Annemarie'})); r=publish(C); say('published',r[0],r[1]['published']); t=token(C)
+k1=kid(C,'Krishna Iyer',[b]); must(C.rpc('archive_student',target_student=k1)); a=guest(t)['public_coach_page_v2'][1]; say('Krishna came and left: guest reads area',repr(a['area']),'page open',bool(a)); m=C.rpc('get_my_coach_page')[1]; say('removed list',m['removed'],'draft area',m['values']['area'],'status',m['status'])
+# text of the time before the new rule, checked again as the SQL does when applied
+kid(C,'मीरा',[b]); k2=kid(C,'Anne-Marie Roy',[b]); must(C.rpc('archive_student',target_student=k2)); sql(f"update coach_page_snapshots set experience='Ten years with Annemarie', area='Krishna Nagar' where user_id='{C.id}'"); say('old text back; checked again:',sql(f"select coach_private.recheck_published_page('{C.id}',coach_private.learner_tokens('{C.id}'))"),{x:guest(t)['public_coach_page_v2'][1][x] for x in('area','experience','activity')})
+json.dump({'c':C.email,'t':t},open(D+'page.json','w')); save('page.txt')
+C2=coach('pa','Asha Verma'); draft(C2); b3=batch(C2,'Beginners'); r=C2.rpc('save_coach_page',p_activity='Art and Craft',p_about='Patient drawing lessons for children',p_age_group='6 to 10',p_area='Indiranagar',p_price_note=''); publish(C2); t2=token(C2); k=kid(C2,'Art Shah',[b3]); C2.rpc('archive_student',target_student=k); say('subject word is the name of a child: guest reads',guest(t2)['public_coach_page_v2'],'status',C2.rpc('get_my_coach_page')[1]['status'],C2.rpc('get_my_coach_page')[1]['removed']); r=publish(C2); say('publish again',r[1].get('published'),r[1].get('field_errors')); save('page.txt')
+json.dump({'c':C.email,'t':t,'c2':C2.email},open(D+'page.json','w'))
