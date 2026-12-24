@@ -27,7 +27,7 @@ const SINGLE = new RegExp(`(?<![\\d:.])${T}\\s*(am|pm)\\b`, 'i');
 // Without am or pm only an unmistakably 24-hour time counts: 13:00 to 23:59, or written with a leading zero.
 const CLOCK = /(?<![\d:.])(1[3-9]|2[0-3]|0\d):([0-5]\d)(?![\d:]|\s*(?:am|pm))/i;
 const CLOCK_RANGE = /(?<![\d:.])(1[3-9]|2[0-3]|0\d):([0-5]\d)\s*(?:-|to)\s*([01]\d|2[0-3]):([0-5]\d)(?!\d)/i;
-const FILLER = new Set(['at', 'on', 'every', 'from', 'and', 'i', 'we', 'teach', 'also', 'then', 'class', 'classes', 'the', 'is', 'are', 'have', 'my', 'our', 'a', 'for', 'both', 'aur', 'phir', 'plus', '&', 'ko', 'ka', 'ki', 'ke', 'hai', 'hain', 'se', 'tak', 'baje', 'an', 'or', 'but', 'while', 'come', 'comes', 'meet', 'meets', 'mera', 'meri']);
+const FILLER = new Set(['at', 'on', 'every', 'from', 'and', 'i', 'we', 'teach', 'also', 'then', 'class', 'classes', 'the', 'is', 'are', 'have', 'my', 'our', 'a', 'for', 'both', 'aur', 'phir', 'plus', '&', 'ko', 'ka', 'ki', 'ke', 'hai', 'hain', 'se', 'tak', 'baje', 'an', 'or', 'but', 'while', 'come', 'comes', 'meet', 'meets', 'mera', 'meri', 'only', 'का', 'की', 'के', 'है', 'हैं', 'में', 'मैं', 'मेरा', 'मेरी', 'हूँ', 'हूं', 'सिखाती', 'सिखाता', 'hoon', 'hun', 'sikhati', 'sikhata']);
 
 /** "Batch A" and "Batch I" end in a letter, not in a filler (QA-DEF-14404). */
 const fillsEnd = (word: string) => FILLER.has(word.toLowerCase()) && !/^[ai]$/i.test(word);
@@ -59,18 +59,26 @@ const usable = (t: Time | null): t is Time => !!t && t.to > t.from && t.to < 24 
 /** Stands where a day or an hour was taken out, so that its own small words go with it: "Beginners on _ at _". */
 const GAP = ' \u0001 ';
 /** "Monday to Saturday except Wednesday": the days left out. */
-const EXCEPT = new RegExp(`\\b(?:except|excluding|apart from|other than)\\s+(?:for\\s+|on\\s+)?${DAY_WORD}\\b(?:\\s*(?:,|${JOIN})?\\s*${DAY_WORD}\\b(?!\\s*(?:at\\s+)?\\d))*`, 'gi'); // "and Saturday 10 am" starts another class
-/** What is left is a name, a place or nothing. After the day or hour of a named class, "with Meera" is a remark, not part of its name. */
-const tidy = (rest: string) => rest.replace(/(?:\b(?:at|on|every|from)\s+)+(?=\u0001)/gi, '').replace(/^(.*\p{L}.*?\u0001(?:\s*at\s+\S+)?)\s*with\b.*$/iu, '$1').replace(/\u0001/g, ' ');
-function readDays(text: string): { days: Day[]; rest: string } {
-  const found = new Set<Day>(), out = new Set<Day>();
-  const rest = text.replace(EXCEPT, m => { for (const d of m.match(ONE_DAY) ?? []) out.add(dayOf(d)); return ' '; }).replace(DAY_LIST, '$1 ').replace(DAY_RANGE, (_m, a: string, b: string) => {
-    for (let i = DAYS.indexOf(dayOf(a)); ; i = (i + 1) % 7) { found.add(DAYS[i]); if (DAYS[i] === dayOf(b)) break; }
-    return GAP;
-  }).replace(ONE_DAY, m => { found.add(dayOf(m)); return GAP; });
-  return { days: DAYS.filter(d => found.has(d) && !out.has(d)), rest: tidy(rest) };
+const EXCEPT = new RegExp(`\\b(?:except|excluding|apart from|other than)\\s+(?:for\\s+|on\\s+)?${DAY_WORD}\\b(?:\\s*(?:,|-|to\\b|${JOIN})?\\s*${DAY_WORD}\\b(?!\\s*(?:at\\s+)?\\d))*`, 'gi'); // "and Saturday 10 am" starts another class
+/** All seven days, unless a day is named beside it ("Daily drawing Mon 4 pm"). One "weekday" or "weekend" describes a batch and stays in its name. */
+const EVERY = /\b(?:every\s?day|daily|all\s+(?:7\s+|seven\s+)?days|(?:7|seven)\s+days\s+a\s+week|roz(?:a+na)?|har\s+(?:din|roz))\b/gi;
+/** What is left is a name, a place or nothing. "with Meera" beside the day or hour is a remark, not part of a name. */
+const tidy = (rest: string) => rest.replace(/(?:\b(?:at|on|every|from)\s+)+(?=\u0001)/gi, '').replace(REMARK, ' \u0001 $1 ').replace(/\u0001/g, ' ');
+const REMARK = /(?:^(?=[^\u0001]*\u0001)|\u0001(\s*at\s+\S+)?)\s*with\b[^\u0001]*/gi;
+function rangeOfDays(found: Set<Day>, a: string, b: string) { for (let i = DAYS.indexOf(dayOf(a)); ; i = (i + 1) % 7) { found.add(DAYS[i]); if (DAYS[i] === dayOf(b)) break; } }
+/** `wide`: days said as "every day" or "Monday to Friday", not by their own name. `out`: days left out. */
+type Said = { days: Day[]; rest: string; wide: Day[]; out: Day[]; remark: boolean };
+function readDays(text: string): Said {
+  const named = new Set<Day>(), wide = new Set<Day>(), out = new Set<Day>();
+  let rest = text.replace(EXCEPT, m => { m.replace(DAY_RANGE, (_m, a: string, b: string) => { rangeOfDays(out, a, b); return ' '; }).replace(ONE_DAY, d => { out.add(dayOf(d)); return ' '; }); return ' '; })
+    .replace(DAY_LIST, '$1 ').replace(DAY_RANGE, (_m, a: string, b: string) => { rangeOfDays(wide, a, b); return GAP; }).replace(ONE_DAY, m => { named.add(dayOf(m)); return GAP; });
+  if (!named.size && !wide.size) {
+    rest = rest.replace(EVERY, () => { DAYS.forEach(d => wide.add(d)); return GAP; });
+    const only = wide.size ? null : /\b(weekday|weekend)\b/i.exec(rest); if (only) { if (/day/i.test(only[1])) rangeOfDays(wide, 'mon', 'fri'); else rangeOfDays(wide, 'sat', 'sun'); }
+  }
+  return { days: DAYS.filter(d => (named.has(d) || wide.has(d)) && !out.has(d)), wide: DAYS.filter(d => wide.has(d) && !named.has(d)), out: [...out], remark: rest.search(REMARK) >= 0, rest: tidy(rest) };
 }
-const wordsOf = (text: string) => text.split(/\s+/).map(w => w === '&' ? w : w.replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})+]+$/gu, '')).filter(Boolean);
+const wordsOf = (text: string) => text.split(/\s+/).map(w => w === '&' ? w : w.replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N}\p{M})+]+$/gu, '')).filter(Boolean);
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 // After "at" these speak of a time or a level, not of a place; the second list ends a place.
 const NO_PLACE = /^(?:\d+|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
@@ -90,15 +98,16 @@ function placed(rest: string): { name: string; place?: string } {
 }
 function className(rest: string): string {
   const words = wordsOf(rest.replace(/^.*\b(?:i|we)\s+(?:teach|have|take|run)\b/i, ' ')); // "My name is Vikram and I teach beginners"
-  while (words.length && FILLER.has(words[0].toLowerCase())) words.shift();
-  while (words.length && fillsEnd(words[words.length - 1])) words.pop();
-  const name = words.join(' ').slice(0, NAME_MAX).trim();
+  // "Class 5" and "Class A" are names (QA-DEF-14465).
+  while (words.length && FILLER.has(words[0].toLowerCase()) && !(/^class$/i.test(words[0]) && /^(?:\d{1,2}(?:st|nd|rd|th)?|[a-h]|i{2,3}|iv|vi{0,3}|ix|xi{0,2})$/i.test(words[1] ?? ''))) words.shift();
+  while (words.length && fillsEnd(words[words.length - 1]) && !/^\d{1,2}(?:st|nd|rd|th)$/i.test(words[words.length - 2] ?? '')) words.pop();
+  const said = words.join(' '), name = (/[\u0900-\u097F]/.test(said) ? said.replace(/ and /g, ' और ') : said).slice(0, NAME_MAX).trim();
   return name ? big(name) : DEFAULT_NAME;
 }
 // One line or sentence may hold several classes, split by commas. A piece without a time belongs to its neighbour:
 // days waiting for their time ("Mon, Wed 4pm") or a name after it ("Tue 5pm, Sketching").
 // A day the coach does not teach: only such words, or a "no" before them. It is no class, and joins none.
-const OFF = new Set(['off', 'holiday', 'holidays', 'closed', 'rest', 'free', 'leave', 'break', 'day', 'days', 'weekly', 'it', "it's", 'im', "i'm", 'am', 'not', 'no', 'none', 'nothing', 'chhutti', 'chutti', 'band']);
+const OFF = new Set(['off', 'holiday', 'holidays', 'closed', 'rest', 'free', 'leave', 'break', 'day', 'days', 'weekly', 'it', "it's", 'im', "i'm", 'am', 'not', 'no', 'none', 'nothing', 'chhutti', 'chutti', 'band', 'nahin', 'nahi']);
 const NEVER = /\b(?:no|not|don['’]?t|doesn['’]?t|never|except|without)\b/i;
 const dayOff = (rest: string) => { const words = wordsOf(rest).map(w => w.toLowerCase().replace(/’/g, "'")).filter(w => !FILLER.has(w)); return NEVER.test(rest) || (words.length > 0 && words.every(w => OFF.has(w))); };
 /** An hour without am or pm after a day or "at" ("Monday 4"): not a name, and not a time that can be read. */
@@ -106,9 +115,9 @@ const BARE_HOUR = new RegExp(`(\\b${DAY_WORD}|\\bat|\\bko|^)\\s+\\d{1,2}(?:[:.][
 /** An hour said without am or pm, wherever it stands: "6 baje", "10:00". */
 const UNREAD_HOUR = /(?<![\d:.])\d{1,2}(?:[:.][0-5]\d)?\s*(?:baje|o\s?['’]?\s?clock)|(?<![\d:.])\d{1,2}:[0-5]\d(?!\d|\s*(?:am|pm))/i;
 /** What a piece names, its time left out. */
-function about(piece: string): { name: string; days: Day[]; off: boolean } {
-  const time = readTime(piece), { days, rest } = readDays((time ? piece.replace(time.match, GAP) : piece.replace(UNREAD_HOUR, ' ')).replace(BARE_HOUR, '$1 ')), { name } = placed(rest);
-  return { name: name === DEFAULT_NAME ? '' : name, days, off: dayOff(rest) };
+function about(piece: string): { name: string; days: Day[]; wide: Day[]; out: Day[]; off: boolean } {
+  const time = readTime(piece), { days, rest, wide, out } = readDays((time ? piece.replace(time.match, GAP) : piece.replace(UNREAD_HOUR, ' ')).replace(BARE_HOUR, '$1 ')), { name } = placed(rest);
+  return { name: name === DEFAULT_NAME ? '' : name, days, wide, out, off: dayOff(rest) };
 }
 // QA-DEF-14402: "beginners on Monday at 4 pm and advanced on Saturday at 10 am" is two classes, "Monday and Wednesday" and "Art and Craft" are not.
 const JOINER = /\s*(?:\b(?:(?:and|aur)(?:\s+(?:then|also|phir))?|then|phir|plus|also|but|while|or)\b|&|\s\+(?=\s))\s*/gi;
@@ -122,6 +131,7 @@ const ownName = (text: string) => { const { name } = about(text); return wordsOf
 /** Do the words after "and" start another class? */
 function another(before: string, after: string): boolean {
   const a = { ...about(before), name: ownName(before) }, b = { ...about(after), name: ownName(after) }, timed = !!readTime(before);
+  if (!timed && b.off && b.days.length && a.wide.length) return true; // "Monday to Saturday and Sunday off"
   if (!timed) return a.days.length > 0 && b.days.length > 0 && ((!!a.name && !!b.name && nameKey(a.name) !== nameKey(b.name)) || BARE_HOUR.test(before));
   if (readTime(after) || UNREAD_HOUR.test(after)) return true;
   if (b.off) return b.days.length > 0 || OFF.has(wordsOf(after)[0]?.toLowerCase() ?? '');
@@ -146,10 +156,12 @@ function classesIn(text: string): string[] {
   }
   for (const m of text.matchAll(JOINER)) {
     const before = text.slice(0, m.index), rest = text.slice(m.index + m[0].length), end = [...rest.matchAll(JOINER)][0]?.index ?? rest.length;
-    if (before.trim() && rest.trim() && another(before, rest.slice(0, end))) return [before, ...classesIn(rest)];
+    if (before.trim() && rest.trim() && ((/phir/i.test(m[0]) && /\bexcept\b/i.test(before)) || another(before, rest.slice(0, end)))) return [before, ...classesIn(rest)];
   }
   return [text];
 }
+/** "No class on Wednesday at 4 pm" makes none. */
+const NO_CLASS = /^\s*(?:(?:i|we|there)\s+)?(?:(?:have|is|are|do)\s+)?(?:no\s+(?:class|classes|batch|session)|(?:not|don['’]?t|never)\s+(?:teach|have|take|run))\b/i;
 /** `joined`: said after an "and", not after a comma. */
 type Part = { text: string; joined: boolean };
 const NOTHING: Part = { text: '', joined: false };
@@ -158,6 +170,7 @@ function pieces(segment: string): { out: Part[]; left: Part[] } {
   const out: Part[] = [], left: Part[] = []; let waiting: Part = NOTHING;
   const give = () => { if (waiting.text) left.push(waiting); waiting = NOTHING; };
   for (const part of segment.replace(DAY_COMMA, '$1 ').split(',').flatMap(piece => classesIn(piece).map((text, i): Part => ({ text, joined: i > 0 })))) {
+    const alone = about(part.text); if (alone.off && alone.days.length && !readTime(part.text)) { left.push(part); continue; } // a day off joins nothing
     if (waiting.text) {
       const before = about(waiting.text), now = about(part.text);
       if (before.off) waiting = NOTHING;
@@ -183,30 +196,32 @@ export const notRead = (text: string): Missed[] => readWeek(text).missed;
 export const stillMissing = (missed: readonly Missed[], week: readonly Sitting[]): Missed[] =>
   missed.filter(m => (m.name ? !week.some(s => nameKey(s.name) === nameKey(m.name)) : m.time ? week.filter(s => s.start === m.time).length <= (m.had?.[0] ?? 0) : m.days.some((d, i) => week.filter(s => s.day === d).length <= (m.had?.[i] ?? 0))));
 function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
-  const out: Sitting[] = [], missed: Missed[] = [];
+  const out: (Sitting & { wide: boolean })[] = [], missed: Missed[] = [], /** Said to be off. "Every day" and "Monday to Friday" give way to it, a day said by its name does not. */ free: { day: Day; start?: string }[] = [];
   const miss = ({ text: piece, joined }: Part, beside: boolean) => { const { name, days, off } = about(piece); if (!off && (days.length ? name || beside : name && joined)) missed.push({ name, days }); };
   for (const segment of plainWords(text).split(/[;\n|]+|\.(?=\s|$)/)) {
-    let said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
+    let broad: Day[] = [], said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
     const { out: read, left } = pieces(segment);
-    const heard = read.map(part => { const time = readTime(part.text), { days, rest } = readDays(time ? part.text.replace(time.match, GAP) : part.text); return { part, time, days, ...placed(rest) }; });
+    const heard = read.filter(part => { if (!NO_CLASS.test(part.text)) return true; const at = readTime(part.text)!; for (const d of about(part.text).days) free.push({ day: d, start: hhmm(at.from) }); return false; })
+      .map(part => { const time = readTime(part.text), { days, rest, wide, remark } = readDays(time ? part.text.replace(time.match, GAP) : part.text); return { part, time, days, wide, remark, ...placed(rest) }; });
     // "Beginners Monday 4 pm and Wednesday 6 pm", "4 pm and 6 pm Art": joined by "and", the one without a name is the same class.
     const lend = (to: typeof heard[number], from: typeof heard[number]) => { if (to.name === DEFAULT_NAME && from.name !== DEFAULT_NAME) { to.name = from.name; to.place ??= from.place; } };
-    heard.forEach((h, i) => { if (i && h.part.joined) lend(h, heard[i - 1]); });
+    heard.forEach((h, i) => { if (i && (h.part.joined || h.remark)) lend(h, heard[i - 1]); });
     // "4 pm, 5 pm and 6 pm beginners": an hour alone in such a list passes the name on.
     const bare = heard.map(h => h.name === DEFAULT_NAME && !h.days.length && !h.part.joined);
     for (let i = heard.length - 1; i > 0; i--) if (heard[i].part.joined || bare[i]) lend(heard[i - 1], heard[i]);
     // "Chess at 10 am and 5 pm on Saturday": the first hour is on the same day.
     heard.forEach((h, i) => { const to = heard[i + 1]; if (!i && !h.days.length && to?.part.joined && !about(to.part.text).name) h.days = to.days; });
-    for (const { part, time, days, name, place } of heard) {
+    for (const { part, time, days, wide, name, place } of heard) {
       if (!usable(time)) { miss(part, true); continue; }
-      if (days.length) said = days;
+      if (days.length) { said = days; broad = wide; } else for (const day of about(part.text).out) free.push({ day }); // "... and 5 pm advanced except Sunday"
       if (!said.length) missed.push({ name: name === DEFAULT_NAME ? '' : name, days: [], time: hhmm(time.from) });
-      for (const day of said) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), name, ...(place ? { place } : {}) });
+      for (const day of said) out.push({ wide: broad.includes(day), day, start: hhmm(time.from), end: hhmm(time.to), name, ...(place ? { place } : {}) });
     }
-    for (const piece of left) miss(piece, read.length > 0);
+    for (const piece of left) { const { off, days, out: except } = about(piece.text); // "except Sunday" by itself, and "Sunday off"
+      for (const day of [...except, ...(off ? days : [])]) free.push({ day }); miss(piece, read.length > 0); }
   }
   // A class that was read under the same name must not hide what is missing: then its day or its hour is what is said.
-  const week = unique(out), known = new Set(week.map(s => nameKey(s.name)));
+  const week = unique(out.filter(s => !(s.wide && free.some(f => f.day === s.day && (!f.start || f.start === s.start)))).map(({ wide: _wide, ...s }) => s)), known = new Set(week.map(s => nameKey(s.name)));
   const plain = (m: Missed): Missed => { if (m.name && !known.has(nameKey(m.name))) return m; const had = m.time ? [week.filter(s => s.start === m.time).length] : m.days.map(d => week.filter(s => s.day === d).length); return { ...m, name: '', ...(had.some(Boolean) ? { had } : {}) }; };
   return { week, missed: missed.map(plain).filter(m => m.days.length || m.name || m.time) };
 }
