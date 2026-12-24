@@ -5,7 +5,7 @@ import { SUBJECTS, button } from './w6-support';
 
 const open = async (page: Page, answers = guestAnswers(SUBJECTS[0])) => { await openGuest(page, answers); await button(page, 'Enquire now').click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible(); };
 const box = (page: Page, name: string) => page.getByLabel(name, { exact: true });
-const agree = (page: Page) => page.getByRole('checkbox', { name: 'I agree to share these details with Ananya only.' });
+const agree = (page: Page) => page.getByRole('checkbox', { name: 'I agree to share these details with Coach Ananya only.' });
 const fill = async (page: Page) => { await box(page, 'Your name').fill('Priya'); await box(page, 'Child age').fill('6'); await box(page, 'Message').fill('Is there a trial class on Saturday?'); await box(page, 'Phone number').fill('98765 43210'); await agree(page).click(); };
 const sends = async (page: Page) => (await guestCalls(page)).filter(c => c[0] === 'submit_page_enquiry');
 /** In the prototype: the two added rows as empty space of the same height, so everything else is compared where it stands. */

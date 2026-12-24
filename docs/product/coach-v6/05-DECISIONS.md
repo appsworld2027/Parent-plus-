@@ -283,6 +283,8 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | A parent who sends after the page was switched off reads "This page is not open. Ask the coach for a new link." | "Try again" cannot help then (QA-DEF-14207) |
 | Every coach has Voice, invited coaches too, for the children of their own classes. What they approve waits for the owner, like typed words; an unapproved recording is theirs alone, and the owner does not see it | V6 draws Voice for every coach (QA-DEF-14206, V6-R-24; candidate `202612252100`) |
 | Today shows an invited coach their waiting voice drafts with "Review one by one" only | "Approve and send all" is the owner's |
+| What the coach typed under "What kids and parents call you" ("Rohan Sir") stands on everything parents get, instead of "Coach Rohan": snapshot, page, card, poster, WhatsApp kit, brochure, enquiry, invitation. With the box empty it is "Coach" and the first name everywhere. Inside the app the coach is still greeted by first name | One name for one coach (QA-DEF-14401; `src/v6/shell/called.ts`). "Coach Rohan Sir" would be wrong |
+| When the coach type cannot be read, the Menu shows none | It called an academy owner "Independent coach" (QA-DEF-14440, V6-R-33) |
 
 ## 16. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 

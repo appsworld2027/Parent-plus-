@@ -1,4 +1,5 @@
 // What the parent page may say: the coach's own facts, or nothing (V6-R-31, V6-R-44). Pure.
+import { calledFrom } from '../shell/called';
 import { answer, besides, matchIntent, safeFact, type Intent } from '../../faq';
 import { emptyV2, type PageRef, type PublicPageV2 } from '../../coachpage/pageV2';
 import { faqFactsFromPage } from '../../coachpage/pageFacts';
@@ -10,7 +11,7 @@ import { dayText } from '../week/text';
 export type PageClass = { name: string; day: Day; time: string };
 export type Extra = { name: string; subject: string; gender: string; look: CoachLook; classes: PageClass[] };
 /** `ref`: where an enquiry goes; null while a coach looks at their own page, so nothing can be sent. */
-export type ParentPage = Extra & { ref: PageRef | null; address: string; page: PublicPageV2; answers: Partial<Record<string, string>> | null };
+export type ParentPage = Extra & { /** The coach's own answer to "What kids and parents call you"; '' without one. */ called?: string; ref: PageRef | null; address: string; page: PublicPageV2; answers: Partial<Record<string, string>> | null };
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const line = (x: unknown) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 100) : '');
@@ -25,7 +26,7 @@ export function readExtra(d: unknown): Extra | null {
 }
 export function assemble(page: PublicPageV2, extra: Extra | null, rest: Pick<ParentPage, 'ref' | 'address' | 'answers'>): ParentPage {
   const shown = page.timings.filter(t => (DAYS as readonly string[]).includes(t.day) && TIME.test(t.time)).map(t => ({ name: t.label, day: t.day as Day, time: t.time }));
-  return { ...rest, page, name: extra?.name || line(page.coach_name), subject: extra?.subject || page.pack || '', gender: extra?.gender ?? '', look: extra?.look ?? {}, classes: extra?.classes.length ? extra.classes : shown };
+  return { ...rest, page, name: extra?.name || line(page.coach_name), called: calledFrom(extra?.name, line(page.coach_name)), subject: extra?.subject || page.pack || '', gender: extra?.gender ?? '', look: extra?.look ?? {}, classes: extra?.classes.length ? extra.classes : shown };
 }
 /** A page the coach has not published, as parents would see it. */
 export const draftPage = (v1: PageValues, v2: Partial<PublicPageV2>, name: string): PublicPageV2 => { const { slug, ...empty } = emptyV2(); return { ...empty, coach_name: name, ...v1, ...v2, slug: v2.slug || slug || null, photo_url: null, theme_key: null, pack: '', timings: [] }; };

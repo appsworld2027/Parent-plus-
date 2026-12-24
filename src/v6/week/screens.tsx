@@ -1,6 +1,8 @@
 // The four V6 screens of this lane under the prototype's route names, and where unfinished setup opens.
 // V6-R-13: after Confirm my week: building, the page snapshot, Make it yours, Today. V6-R-14: I'll add this later and Skip to Today always work.
 // V6-R-23: Add a class from an empty day returns to that day. V6-ACT-34.
+import { calledFrom, parentName } from '../shell/called';
+import { firstNameFor } from '../../onboarding/academyNaming';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
@@ -47,7 +49,7 @@ function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Sc
     const { coach, failed, retry } = useCoach(user), kept = useKeptWeek(user), waits = !(coach && auth.academy && kept) && !failed; useOpening(waits && !shell.behind);
     const who = useMemo(() => {
       if (!coach) return null;
-      const base = coachFrom({ name: coach.name.trim().split(/\s+/)[0] ?? '', subjects: coach.expertise, gender: coach.gender });
+      const base = coachFrom({ name: coach.name.trim().split(/\s+/)[0] ?? '', called: calledFrom(coach.callName, coach.name), subjects: coach.expertise, gender: coach.gender });
       // V6 shows the subject as it was picked on Your profile ("Drawing & Art"); a subject from "Other" keeps its own label.
       return v6SubjectLabel(base.subject) ? base : { ...base, subjectName: createLibrary({ subject: base.home, subjectName: '' }).text(`b_profile.${base.home}` as never) };
     }, [coach]);
@@ -115,7 +117,7 @@ function Build({ academy, timezone, user }: Ready) {
 }
 function Ready_({ coach, user }: Ready) {
   const shell = useShell(), { week, saved, facts } = useWeekStore(user), { lib } = useLook();
-  return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={coach.callName || lib.text('profprev.coach-name', { name: coach.name.trim().split(/\s+/)[0] ?? '' })}
+  return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={parentName({ name: firstNameFor(coach.name), called: calledFrom(coach.callName, coach.name) }, lib.text)}
     onContinue={() => shell.go('personalise')} onSkip={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} onLibrary={() => shell.go('library')} />;
 }
 /** The next class has a plan when the subject's ready course loads and has lessons. */
