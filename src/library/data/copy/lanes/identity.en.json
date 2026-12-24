@@ -35,6 +35,7 @@
  "share.staff-message": "The page and kit belong to the academy owner and admin.",
  "share.button": "Share",
  "share.saved": "Saved to your downloads",
+ "share.offline": "You’re offline. Connect to the internet to share this.",
  "share.file-failed": "Could not make that file. Try again.",
  "share.not-in-public": "Your {what} cannot be shown in public. Change it on your page.",
  "share.not-in-public-other": "This cannot be shown in public: {what}.",

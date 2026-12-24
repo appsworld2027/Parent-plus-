@@ -17,6 +17,7 @@ import { Body, Page } from '../shell/Frame';
 import { coachFrom } from '../shell/V6Look';
 import { dayText } from '../week/text';
 import { MESSAGE_MAX, checkEnquiry, sendEnquiry, type Enquiry, type EnquiryErrors } from './enquiry';
+import { pageClosed } from './data';
 import { answerFor, classNames, pageDays, place, type ParentPage } from './page';
 
 const MAIN = ['drawing', 'phonetics', 'gymnastics', 'football'];
@@ -88,7 +89,7 @@ export function AskPage({ page }: { page: ParentPage }) {
 /** V6 shows name, age and message. A phone number is added, because without one the coach cannot reply, and the agreement to share (05-DECISIONS section 1, ruling 3). */
 export function EnquirePage({ page, message = '' }: { page: ParentPage; message?: string }) {
   const { t, coach, lib } = useLook(), shell = useShell(), online = useOnline(), lock = useRef(false);
-  const [form, setForm] = useState<Enquiry>({ parent: '', age: '', phone: '', message, agree: false }), [errors, setErrors] = useState<EnquiryErrors>({}), [state, setState] = useState<'open' | 'sending' | 'failed' | 'sent'>('open');
+  const [form, setForm] = useState<Enquiry>({ parent: '', age: '', phone: '', message, agree: false }), [errors, setErrors] = useState<EnquiryErrors>({}), [state, setState] = useState<'open' | 'sending' | 'failed' | 'closed' | 'sent'>('open');
   const set = (k: keyof Enquiry) => (v: string | boolean) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: undefined })); };
   const error = (k: keyof Enquiry) => { const key = errors[k]; return key ? t(key) : null; };
   async function send() {
@@ -97,7 +98,8 @@ export function EnquirePage({ page, message = '' }: { page: ParentPage; message?
     if (!page.ref) { shell.toast(t('par_enq.preview-only')); return; }
     lock.current = true; setState('sending');
     const ok = await sendEnquiry(supabase as unknown as RpcLike, page.ref.ref, form);
-    lock.current = false; setState(ok ? 'sent' : 'failed');
+    const closed = !ok && await pageClosed(page.ref);
+    lock.current = false; setState(ok ? 'sent' : closed ? 'closed' : 'failed');
   }
   return <Page title={t('par_enq.express-interest')} sub={t('par_enq.goes-straight-to-the-coach')}>
     {state === 'sent' ? <Card><View accessibilityRole="alert" style={{ alignItems: 'center' }}><T size={40} aria-hidden>🙌</T><Title center>{t('par_enq.thank-you')}</Title><Quiet center>{t('par_enq.reply-soon')}</Quiet></View></Card> : <>
@@ -111,6 +113,7 @@ export function EnquirePage({ page, message = '' }: { page: ParentPage; message?
       <View style={{ height: 10 }} />
       <Agree on={form.agree} onChange={set('agree')} label={t('par_enq.agree', { coach: coach.name || t('par_enq.the-coach') })} error={error('agree')} />
       <View style={{ height: 10 }} />
+      {state === 'closed' && <Problem text={`${t('par_open.unavailable-title')}. ${t('par_open.unavailable')}`} />}
       {state === 'failed' && <Problem text={online ? t('par_enq.error-send') : t('shell.error-message')} />}
       <Btn kind="main" title={t(state === 'sending' ? 'par_enq.sending' : 'par_enq.send-to-the-coach')} disabled={state === 'sending'} onPress={() => { void send(); }} />
       <Quiet style={{ marginTop: 8 }}>{t('par_enq.the-coach-sees-your-details-nobody-else-does')}</Quiet>

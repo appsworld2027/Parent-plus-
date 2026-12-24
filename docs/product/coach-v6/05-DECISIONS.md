@@ -278,6 +278,9 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | "One by one": the last screen counts the waiting families of every draft that went | It named only those of the last draft (QA-DEF-14605) |
 | On the phone app the page link goes through the share sheet, and nothing says "copied" | The app has no clipboard of its own there (QA-DEF-14614) |
 | No wording speaks of our own work: decision numbers, database updates, a coding partner. "That is more than the balance. Enter the balance or less." | A coach can do nothing with "(D-23)" (QA-DEF-14615; `tests/copy-no-internal-words.test.ts`). The rule for overpayment itself stays open |
+| Typed words of a reply to an enquiry are asked about on Back; "Not now" closes at once | As the other sheets with typed words (section 11); "Not now" is itself the answer (QA-DEF-14203) |
+| Share without a connection says so at once and stays on the screen | The children's names must be read first to keep them off the file, and that takes 7 seconds to fail (QA-DEF-14205) |
+| A parent who sends after the page was switched off reads "This page is not open. Ask the coach for a new link." | "Try again" cannot help then (QA-DEF-14207) |
 
 ## 16. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 
