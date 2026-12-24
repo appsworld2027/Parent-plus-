@@ -1,6 +1,6 @@
 // The one V6 overlay for the product: a sheet from the bottom, for a question that must be answered before going on.
 // V6 itself never opens a pop-up; this uses its card, title and buttons (05-DECISIONS.md ruling 3).
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Platform, ScrollView, View, type ViewStyle } from 'react-native';
 import { usePrototypeModalStyle } from '../PrototypeFrame';
 import { Btn, useBottomSpace, useReducedMotion } from './kit';
@@ -9,14 +9,18 @@ import { useLook } from './look';
 import { Quiet, Title } from './parts';
 
 const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {}) as unknown as ViewStyle;
-export function Sheet({ visible, onClose, title, children }: React.PropsWithChildren<{ visible: boolean; onClose: () => void; title: string }>) {
-  const { c } = useLook(), frame = usePrototypeModalStyle(), still = useReducedMotion(), bottom = useBottomSpace();
+/** `unsaved`: typed work that closing would lose, so Back, Escape and a tap beside the sheet ask first, as leaving a screen does. */
+export function Sheet({ visible, onClose: close, title, unsaved = false, children }: React.PropsWithChildren<{ visible: boolean; onClose: () => void; title: string; unsaved?: boolean }>) {
+  const [asking, setAsking] = useState(false), onClose = () => { if (unsaved) setAsking(true); else close(); };
+  useEffect(() => { if (!visible || !unsaved) setAsking(false); }, [visible, unsaved]);
+  const { c, t } = useLook(), frame = usePrototypeModalStyle(), still = useReducedMotion(), bottom = useBottomSpace();
   useBack(SHEET, visible ? onClose : undefined);
   // On the web the overlay itself is the dialog, so it carries the name; the focus goes to the sheet, not to the dark part behind it.
   return <Modal visible={visible} aria-label={title} transparent animationType={still ? 'none' : Platform.OS === 'web' ? 'fade' : 'slide'} onRequestClose={onClose}>
     <View aria-hidden={!visible} style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.sheet }, frame]}><View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={{ flex: 1 }} />
       <View testID="v6-sheet" {...(WEB ? { tabIndex: -1 as const } : { role: 'dialog' as const, accessibilityViewIsModal: true, accessibilityLabel: title })} style={{ ...NO_RING, maxHeight: '85%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderBottomWidth: 0, borderColor: c.line, backgroundColor: c.base }}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 20 + bottom }} keyboardShouldPersistTaps="handled"><Title size={21}>{title}</Title>{children}</ScrollView></View></View>
+    {asking && <Ask visible title={t('shell.leave-title')} message={t('shell.leave-message')} yes={t('shell.leave')} no={t('shell.keep-editing')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); close(); }} />}
   </Modal>;
 }
 /** A yes or no question. `busy` keeps it open while the answer is being saved. `onClose`: closed without an answer (Back, Escape, a tap beside it), when that is not the same as no. */

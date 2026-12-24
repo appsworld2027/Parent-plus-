@@ -20,7 +20,7 @@ export function NameRow({ child, onChanged }: { child: { id: string; name: strin
   };
   return <>
     <LinkCard title={t('student.correct-the-name')} onPress={() => { setProblem(''); setText(child.name); }} />
-    <Sheet visible={text !== null} title={t('student.correct-the-name')} onClose={() => { if (!busy) setText(null); }}>
+    <Sheet visible={text !== null} unsaved={text !== null && !busy && clean !== child.name} title={t('student.correct-the-name')} onClose={() => { if (!busy) setText(null); }}>
       <FieldBox label={t('student.name')} value={text ?? ''} onChangeText={setText} maxLength={NAME_MAX} autoCorrect={false} editable={!busy} />
       {!!problem && <Banner>{problem}</Banner>}
       <Btn kind="main" title={t('student.save-the-name')} disabled={busy || !clean || clean === child.name} onPress={() => { void save(); }} style={{ marginTop: 14 }} />

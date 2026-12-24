@@ -145,3 +145,11 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | After any other choice on the welcome back, Today is the usual one again | What was offered stays on Today: the next class, and Add a Batch for a changed schedule |
 | Without a name, a class at times that are all taken already is a second tap, not a new class. With a name of its own it is added | QA-DEF-13332 |
 | Leaving "Tell us when you teach" with typed words asks first, also for "I'll add this later" | As Add students and Prepare do (QA-DEF-13369) |
+
+## 11. Typed words and slow lines (P290 for P125, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| Support, Correct what parents read, Send broadcast message, Cancel the class and Correct the name ask "Leave without saving?" before typed words are lost: on Back, on Escape and on a tap beside a sheet | As Add students and Prepare do (QA-DEF-13505). "Not now" is itself an answer and asks nothing |
+| Closing the row "Correct what parents read" keeps what was typed; only leaving the page asks | The row is one tap to open again |
+| After Name your academy step 3 opens without asking the server whether setup is finished. Opening the app again on a slow line still shows Today after 4 seconds, with "Tell us when you teach" on it | Step 3 is never skipped (QA-DEF-13504); a late answer still pulls nobody away from Today |

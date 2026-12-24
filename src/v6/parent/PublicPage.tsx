@@ -32,7 +32,7 @@ function useGuestShell(): Shell {
   useBack(SCREEN, back, behind);
   return useMemo(() => {
     const go = (route: RouteName, params: Params = {}) => step({ go: { route, params } });
-    return { route: at.route, params: at.params, go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing };
+    return { route: at.route, params: at.params, go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing, leave: then => then() };
   }, [at, back, behind]);
 }
 function Themed({ children }: React.PropsWithChildren) { const { c } = useLook(), { route } = React.useContext(ShellContext)!; return <Stage glow={c.glow} base={c.base} testID={`v6-${route}`} ownTitle>{children}</Stage>; }
