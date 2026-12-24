@@ -126,6 +126,10 @@ export const martialArts: AnyPack = {
       { theme: 'Punches and blocks in the air', templateIds: ['mr-punch-block'] },
       { theme: 'Kicks and safe breakfalls', templateIds: ['mr-kicks', 'mr-breakfall'] },
       { theme: 'Our short form', templateIds: ['mr-form'] }] },
+    // For a class with ordinary mats: no breakfalls, which ask for thick ones.
+    { id: 'mr-month-air', title: 'Punch, kick and form month', ageBands: SCHOOL, weeks: [
+      { theme: 'Punches and blocks in the air', templateIds: ['mr-punch-block', 'mr-stance'] }, { theme: 'Kicks into the air', templateIds: ['mr-kicks', 'mr-knee-chamber'] },
+      { theme: 'A short form', templateIds: ['mr-form', 'mr-combination'] }, { theme: 'Strong voice, safe steps', templateIds: ['mr-strong-voice', 'mr-listen-move'] }] },
     { id: 'mr-month-3-5', title: 'Stance and focus month', ageBands: ALL, weeks: [
       { theme: 'Bow and listen', templateIds: ['mr-listen-move'] }, { theme: 'Strong stances', templateIds: ['mr-stance'] },
       { theme: 'Animal shapes, calm feet', templateIds: ['mr-animal-stances', 'mr-listen-move'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-stance'] }] },
