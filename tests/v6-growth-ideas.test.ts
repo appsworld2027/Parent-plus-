@@ -4,7 +4,8 @@ vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { ALL_PACK_CODES, claimError, courseHeld, getPack, loadPack, loadPackResult, type CoachTypeId, type ExpertisePack, type JourneyStage } from '../src/curriculum';
 import { copyClaimError } from '../src/possibilities';
 import { freePlaces, loadRoom, NOT_KNOWN } from '../src/v6/growth/records';
-import { stepsFor, tipOf, type GrowthFacts } from '../src/v6/growth/ideas';
+import { ENTRIES } from '../src/library/coachTypes';
+import { stepsFor, tipOf, tipToday, type GrowthFacts } from '../src/v6/growth/ideas';
 
 const NOW = new Date('2026-12-21T04:11:00Z');
 const facts = (over: Partial<GrowthFacts> = {}): GrowthFacts => ({ coachId: 'c1', date: '2026-12-21', weekdays: [1, 3, 5], room: NOT_KNOWN, history: [], ...over });
@@ -47,6 +48,14 @@ describe('every course', () => {
       for (const words of [idea!.title, idea!.text]) expect(copyClaimError(words.replace(/(\d) to (\d)/g, '$1-$2'), []), words).toBeNull();
     }
   });
+});
+describe('the tip of the day for a type of coach (QA-DEF-13415)', () => {
+  const f = (date: string, coachType: CoachTypeId = 'home_tutor') => ({ coachId: 'c1', date, stage: 7 as JourneyStage, coachType });
+  it('takes turns with the course’s, and only the course’s carries the draft notice', async () => {
+    const { pack } = await loadPackResult('football'), said = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'].map(d => tipToday(pack, ENTRIES.home_tutor, f(d))!); expect(said.map(x => x.course)).toEqual([true, false, true, false]);
+    const own = ENTRIES.home_tutor.tips.map(x => `${x.title}. ${x.text}`); expect(own).toContain(said[1].text); expect(own).not.toContain(said[0].text);
+  });
+  it('one that is missing gives way to the other', async () => { const { pack } = await loadPackResult('drawing'); expect(tipToday(null, ENTRIES.home_tutor, f('2026-12-21'))?.course).toBe(false); expect(tipToday(pack, null, f('2026-12-22'))?.course).toBe(true); expect(tipToday(null, null, f('2026-12-21'))).toBeNull(); });
 });
 describe('the tip of the day', () => {
   type About = { stage: JourneyStage; coachType: CoachTypeId; specialisation?: string };

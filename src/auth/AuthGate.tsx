@@ -44,6 +44,7 @@ import { isGoogleAuthOn, isGoogleSimulated, isPractice, simulateGoogleSignIn, st
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
 import { Reconnect, ResendButton } from '../v6/extra/Reconnect';
+import { useComesBack } from './comesBack';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
 function Button({ title, onPress, disabled = false, soft = false, pressed, notReady = false, hint, flex = false }: { title: string; onPress: () => void; disabled?: boolean; soft?: boolean; pressed?: boolean; notReady?: boolean; hint?: string; flex?: boolean }) {
@@ -317,6 +318,11 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   // A session that ends (by sign-out or by the service) takes the invite out of memory too: the device's copy says whether one still waits.
   const signedIn = useRef(false);
   useEffect(() => { if (signedIn.current && !auth.session) setInvite(peekCoachInvite()); signedIn.current = !!auth.session; }, [auth.session]);
+  // "Let's reconnect" opens by itself: only when what the workspace needs answers, and never for an ended session or an address that is not confirmed.
+  useComesBack(!!auth.session && !!auth.error && !auth.loading && !auth.academyLoading && !parent && coachV6() && !isAuthFailure(auth.error), async () => {
+    if (!supabase) return false; const me = await supabase.auth.getUser(); if (me.error || !me.data.user?.email_confirmed_at) return false;
+    return !(await supabase.from('academies').select('id').eq('owner_id', me.data.user.id).limit(1)).error;
+  }, auth.reload);
   // P245: auth.error is shown inline (sign-in form or reconnect screen); a popup too made it appear twice.
   // An academy owner never uses an assistant invite: do not leave its token in this tab for the next sign-in.
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);

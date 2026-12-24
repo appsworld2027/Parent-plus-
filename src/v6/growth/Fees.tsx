@@ -15,6 +15,7 @@ import { useLook } from '../../ui/v6/look';
 import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading, OfflineBanner } from '../../ui/v6/states';
 import { Page } from '../shell/Frame';
+import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useShell } from '../shell/context';
 import { isConfirm, needsClass, paidOperation, sendPaid } from './feesConfirm';
 import { seen, useLostRead } from '../shell/seen';
@@ -22,6 +23,7 @@ import { useRead } from './notifRead';
 
 const store = createPendingFees(deviceStorage);
 export function Fees() {
+  const own = useEmptyLine('fees');
   const { t } = useLook(), shell = useShell(), auth = useAuth();
   const academy = auth.academy, owner = auth.session?.user.id ?? '', allowed = appRole(academy) !== 'Coach'; // no request at all for a coach who may not see fees
   const today = localParts(new Date().toISOString(), academy?.timezone ?? 'Asia/Kolkata').date, month = today.slice(0, 7);
@@ -72,7 +74,7 @@ export function Fees() {
         {!!problem && !waits && <Banner>{t(problem === 'fees.changed' && isOld ? 'fees.changed-old' : problem)}</Banner>}
         {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
         {asks && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={waits} onPress={() => void send(stuck!)} /></>}
-        {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
+        {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={own?.title ?? t('fees.no-fees-yet')} message={own?.text ?? t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
           : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.no-fees-staff')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> /* an admin confirms fees; only the owner adds students */}
         <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
       </>}
