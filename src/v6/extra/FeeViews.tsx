@@ -12,7 +12,7 @@ import { v6Date, v6Days, v6Moment } from '../../ui/v6/dates';
 import { useLook, type Look } from '../../ui/v6/look';
 import { Banner, Between, Card, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
-import { Loading } from '../../ui/v6/states';
+import { ErrorCard, Loading } from '../../ui/v6/states';
 import { MoneyCards, PlanCards, Reconcile } from './FeeMoney';
 import { Choice, Choices, Field, PersonRow, Stack, Status, Warning } from './feeParts';
 import { CardTitle } from './parts';
@@ -34,7 +34,7 @@ export function FeeViews(p: P) {
     {fee.loading && <View accessible accessibilityLabel={t('feerecords.loading-fees')}><Loading /></View>}
     <Unfinished {...p} />
     {view === 'list' ? <List {...p} />
-      : view === 'plan' ? <><PlanCards academy={academy.id} context={fee.context} today={fee.today} onChanged={() => { void fee.reload(fee.filterMonth); }} /><ToFees onPress={toList} /></>
+      : view === 'plan' ? <><PlanCards academy={academy.id} context={fee.context} failed={fee.listFailed} onRetry={() => { void fee.reload(fee.filterMonth); }} today={fee.today} onChanged={() => { void fee.reload(fee.filterMonth); }} /><ToFees onPress={toList} /></>
       : view === 'recon' ? <><Reconcile academy={academy.id} month={fee.filterMonth} onOpenInvoice={id => { void fee.openInvoice(id); }} /><ToFees onPress={toList} /></>
       : view === 'create' ? <Monthly {...p} /> : view === 'collect' && fee.collectTarget ? <Collect {...p} /> : <Detail {...p} />}
     <Questions {...p} />
@@ -78,7 +78,7 @@ function List({ fee }: P) {
       <View testID="fee-due-overdue"><Quiet>{t('feerecords.due-overdue', { due: formatFee(headline.due), overdue: formatFee(headline.overdue) })}</Quiet></View>
       <Btn title={t('feerecords.review-overdue')} disabled={busy} onPress={() => fee.setFeeFilter('Overdue')} style={{ marginTop: 12 }} />
     </Card>}
-    <View style={{ marginTop: 6 }}><Choices>{feeFilters(t).map(f => <Choice key={f.key} title={f.label} on={fee.feeFilter === f.key} disabled={busy} onPress={() => fee.setFeeFilter(f.key)} />)}</Choices></View>
+    {fee.listFailed ? <ErrorCard part onRetry={() => { void fee.reload(fee.filterMonth); }} /> : <View style={{ marginTop: 6 }}><Choices>{feeFilters(t).map(f => <Choice key={f.key} title={f.label} on={fee.feeFilter === f.key} disabled={busy} onPress={() => fee.setFeeFilter(f.key)} />)}</Choices></View>}
     {list && <Card top={5}>
       {!rows.length && <Quiet>{t('feerecords.no-invoices')}</Quiet>}
       {rows.map((r, i) => <PersonRow key={r.id} last={i === rows.length - 1} name={r.student_name} sub={rowSubtitle(r, t)} paid={invoiceChip(r, today) === 'Paid' && !fee.disputes.has(r.id)} status={fee.disputes.has(r.id) && !r.voided_at ? t('feerecords.disputed') : chipLabel(invoiceChip(r, today), t)}
@@ -103,7 +103,7 @@ function Monthly({ fee }: P) {
   return <>
     <Choices>{monthChips(nextMonth(fee.today.slice(0, 7))).map(m => <Choice key={m.month} title={m.label} on={invMonth === m.month} disabled={disabled} onPress={() => fee.chooseInvMonth(m.month)} />)}</Choices>
     <View testID="monthly-month" style={{ marginTop: 6 }}><Title>{t('feerecords.invoices-for', { month: monthLong(invMonth) })}</Title></View>
-    <Card><Stack>
+    {fee.monthFailed ? <ErrorCard part onRetry={fee.retryMonth} /> : <Card><Stack>
       {!billable ? <Quiet>{t('feerecords.loading-month')}</Quiet> : <>
         <View testID="monthly-summary"><Title>{t(billable.rows.length === 1 ? 'feerecords.one-invoice' : 'feerecords.count-invoices', { count: billable.rows.length, total: formatFee(billable.total) })}</Title></View>
         <Quiet>{billable.rows.slice(0, 40).map(r => `${r.student} (${r.batch}) ${formatFee(r.amount)}`).join(', ') || t('feerecords.everyone-invoiced')}</Quiet>
@@ -111,7 +111,7 @@ function Monthly({ fee }: P) {
         {billable.rows.length > 0 && <Btn kind="main" title={t('feerecords.create-these')} disabled={disabled} onPress={() => fee.setBulk({ month: invMonth, rows: billable.rows, total: billable.total })} />}
       </>}
       <Quiet size={12}>{t('feerecords.monthly-note')}</Quiet>
-    </Stack></Card>
+    </Stack></Card>}
     <ToFees disabled={fee.busy} onPress={fee.back} />
   </>;
 }

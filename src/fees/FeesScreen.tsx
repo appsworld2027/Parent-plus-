@@ -113,6 +113,8 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   const [mistake, setMistake] = useState<{ field: 'amount' | 'date' | 'reference' | 'reason' | 'void'; message: string } | null>(null);
   const error = useCallback<typeof say>((message, options) => { setMistake(null); say(message, options); }, [say]);
   const wrong = (field: NonNullable<typeof mistake>['field'], message: string, options?: Parameters<typeof say>[1]) => { if (inPlace) setMistake({ field, message }); else error(message, options); };
+  // What could not be read. The V6 look (`inPlace`) says it where the list or the month would stand, with Try again (QA-DEF-13850); the earlier look shows a message.
+  const [listFailed, setListFailed] = useState(false), [monthFailed, setMonthFailed] = useState(false), [monthTry, setMonthTry] = useState(0);
   const [, notice] = useFeedbackMessage('success', titles.saved);
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
   // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
@@ -132,14 +134,14 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
 
   const reload = useCallback(async (targetMonth: string) => {
     const generation = ++version.current;
-    setLoading(true); setList(null);
+    setLoading(true); setList(null); setListFailed(false);
     try {
       const [data, invoices, overdue, disputed] = await seen.read(`fees records ${academy.id} ${targetMonth} ${today}`, () => Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: true, failed: true as const }))]));
       if (alive.current && generation === version.current) { setDisputes(new Set(disputed.ids)); setDisputeAvailable(disputed.available); setDisputeFailed('failed' in disputed); setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
-    } catch (failure) { if (alive.current && generation === version.current) error(feeFailure(failure, t('feerecords.fees-not-loaded'), t)); }
+    } catch (failure) { if (alive.current && generation === version.current) { if (inPlace) setListFailed(true); else error(feeFailure(failure, t('feerecords.fees-not-loaded'), t)); } }
     finally { if (alive.current && generation === version.current) setLoading(false); }
     return false;
-  }, [academy.id, error, today, t]);
+  }, [academy.id, error, inPlace, today, t]);
   async function readPending() {
     setStorageBlocked(true);
     try {
@@ -152,7 +154,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     return () => { alive.current = false; version.current++; };
   }, [academy.id, owner, reload]);
   const returned = useReturned();
-  useEffect(() => { if (!returned) return; if (view === 'list') void reload(filterMonth); else if (view === 'detail' && detail && !form) void openInvoice(detail.invoice.id); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back; a form being filled in stays as it is
+  useEffect(() => { if (!returned) return; if (view === 'create' && monthFailed) retryMonth(); else if (view === 'list' || listFailed) void reload(filterMonth); else if (view === 'detail' && detail && !form) void openInvoice(detail.invoice.id); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back; a form being filled in stays as it is
   // A memory-only recovery request still needs the unsaved-change guard. Merely
   // showing the pending panel does not prove device persistence succeeded.
   useEffect(() => {
@@ -278,10 +280,11 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   }
   useEffect(() => {
     if (view !== 'create') return;
-    let live = true;
-    allMonthInvoices(academy.id, invMonth).then(rows => { if (live) setInvExisting(rows); }).catch(failure => { if (live) error(feeFailure(failure, t('feerecords.month-not-loaded'), t)); });
+    let live = true; setMonthFailed(false);
+    allMonthInvoices(academy.id, invMonth).then(rows => { if (live) setInvExisting(rows); }).catch(failure => { if (!live) return; if (inPlace) setMonthFailed(true); else error(feeFailure(failure, t('feerecords.month-not-loaded'), t)); });
     return () => { live = false; };
-  }, [view, invMonth, academy.id]);
+  }, [view, invMonth, academy.id, monthTry]);
+  function retryMonth() { setMonthTry(n => n + 1); }
   async function retryDisputes() {
     try { const d = await loadOpenDisputes(academy.id); if (alive.current) { setDisputes(new Set(d.ids)); setDisputeAvailable(d.available); setDisputeFailed(false); } }
     catch { if (alive.current) { setDisputeFailed(true); error(t('feerecords.disputes-failed')); } }
@@ -330,7 +333,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   function followUp() { void addFeeFollowup(academy.id, invoice!.id, null).then(() => setReceiptNote(t('feerecords.follow-up-added')), () => setReceiptNote(t('feerecords.follow-up-not-added'))); }
   const canRemind = !!invoice && !fromBefore && !!reminder('', invoice, today);
   return {
-    mistake, screen, today, view, setView, form, invoice, detail, context, list, overview, headline, rows, unbilled, billable, disputes, disputeAvailable, disputeFailed,
+    listFailed, monthFailed, retryMonth, mistake, screen, today, view, setView, form, invoice, detail, context, list, overview, headline, rows, unbilled, billable, disputes, disputeAvailable, disputeFailed,
     loading, busy, disabled, storageBlocked, pending, pendingDurable, readPending, run, runBulk, confirmation, setConfirmation, bulk, setBulk, discard, setDiscard, closeForm, back,
     filterMonth, chooseMonth, feeFilter, setFeeFilter, reload, more, openInvoice, startCreate, invMonth, chooseInvMonth, startCollect, collectTarget,
     amount, setAmount: touch(setAmount), date, setDate: touch(setDate), method, setMethod: touch(setMethod), reference, setReference: touch(setReference), reason, setReason: touch(setReason), payment,
