@@ -1,7 +1,7 @@
 // "How do you write it in your language?" (QA-DEF-13739, 13719, 13720; P125's ruling of 24 Dec 2026, provisional): the coach's own spelling of a child's name counts like the typed name. Fictional names only.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { childNamesOf, forgetNames, namesIn } from '../src/shared/childNames';
-import { loadSpellings, notChecked, saveSpelling, scriptToAsk, scriptsOf, suggestSpelling, type Script, type Spellings } from '../src/shared/ownSpelling';
+import { NOTHING_KNOWN, fitsScript, loadSpellings, notChecked, saveSpelling, scriptToAsk, scriptsOf, suggestSpelling, type Script, type Spellings } from '../src/shared/ownSpelling';
 import { namesInNote } from '../src/voice/service';
 import { COMMON, WORLD } from './names-scripts-cases';
 
@@ -73,5 +73,25 @@ describe('the suggestion', () => {
     const own: Script[] = ['devanagari', 'gujarati', 'gurmukhi', 'bengali', 'odia', 'tamil', 'telugu', 'kannada', 'malayalam']; const names = [...new Set([...COMMON, ...WORLD].map(p => p[0]))];
     for (const script of own) for (const n of names) { const w = suggestSpelling(n, script); if (w) expect([n, script, w, scriptsOf(w)]).toEqual([n, script, w, [script]]); }
     const right = COMMON.filter(([latin, hindi]) => suggestSpelling(latin, 'devanagari') === hindi).length; console.log('suggestions exactly right in Hindi:', right, 'of', COMMON.length); expect(right).toBeGreaterThan(COMMON.length * 0.5);
+  });
+});
+
+const hindi: Spellings = { scripts: ['latin', 'devanagari'], said: [{ student: 'k1', script: 'devanagari', written: 'रिया' }, { student: 'k2', script: 'devanagari', written: null }] };
+describe('what the screens rely on (P281): when it is asked', () => {
+  it('only for another script than the name stands in, once, and never where the coach writes in none', () => {
+    expect([scriptToAsk('Riya', null, hindi), scriptToAsk('Riya', 'k1', hindi), scriptToAsk('Kabir', 'k2', hindi), scriptToAsk('Tara', 'k3', hindi)]).toEqual(['devanagari', null, null, 'devanagari']);
+    expect([scriptToAsk('Riya', 'k3', NOTHING_KNOWN), scriptToAsk('Riya', 'k3', { ...hindi, scripts: ['latin'] }), scriptToAsk('123', 'k3', hindi), scriptToAsk('तारा', 'k3', hindi)]).toEqual([null, null, null, 'latin']);
+  });
+  it('an answer is in that script and no other', () => { expect([fitsScript('रिया', 'devanagari'), fitsScript('Riya', 'devanagari'), fitsScript('रिया R', 'devanagari'), fitsScript(' ', 'devanagari')]).toEqual([true, false, false, false]); });
+});
+describe('the screens: what a message was not checked for', () => {
+  const kids = [{ id: 'k1', name: 'Riya' }, { id: 'k2', name: 'Kabir' }, { id: 'k3', name: 'तारा' }];
+  it('a child nobody answered for, in the script of the message; left out counts as no answer', () => { expect(notChecked('आज सबने अच्छा काम किया', kids, hindi)).toEqual(['k2']); expect(notChecked('Good work today', kids, hindi)).toEqual(['k3']); expect(notChecked('आज', kids, { scripts: [], said: [] })).toEqual(['k1', 'k2']); });
+});
+describe('the screens: the server', () => {
+  const says = (data: unknown, error: unknown = null) => ({ rpc: async () => ({ data, error }) });
+  it('one without it asks nothing; odd rows are left out; another fault is told', async () => {
+    expect(await loadSpellings(says(null, { code: 'PGRST202' }), 'a')).toEqual(NOTHING_KNOWN); expect(await loadSpellings(says({ scripts: ['klingon', 'tamil'], said: [null, { student: 'k', script: 'tamil', written: 5 }] }), 'a')).toEqual({ scripts: ['tamil'], said: [{ student: 'k', script: 'tamil', written: null }] });
+    await expect(loadSpellings(says(null, { code: '500' }), 'a')).rejects.toBeTruthy(); await expect(saveSpelling(says(null, { code: '42501' }), { student: 'k', name: 'Riya', script: 'tamil', written: 'ரியா' })).rejects.toBeTruthy();
   });
 });

@@ -14,16 +14,20 @@ const SCRIPTS = Object.keys(LETTERS) as Script[], FINDS = Object.fromEntries(SCR
 export type Spelling = { student: string; script: Script; written: string | null };
 /** `scripts`: the ones this coach writes to families in, from what they sent; [] when not known. */
 export type Spellings = { scripts: readonly Script[]; said: readonly Spelling[] };
+/** Not read, or a server without the question: this very object. Then nothing is asked and nothing is said. */
+export const NOTHING_KNOWN: Spellings = { scripts: [], said: [] };
 type Rpc = { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 
 /** The scripts a text is written in. English words stand in every language, so Latin counts only when nothing else does. Same in the database (text_scripts). */
 export function scriptsOf(text: string): Script[] { const own = SCRIPTS.filter(s => s !== 'latin' && FINDS[s].test(text)); return own.length ? own : FINDS.latin.test(text) ? ['latin'] : []; }
+/** 2 to 60 letters of that script, as the server takes them (v6_save_child_spelling). */
+export const fitsScript = (written: string, script: Script): boolean => { const w = written.normalize('NFC').replace(/\s+/g, ' ').trim(), l = LETTERS[script]; return [...w].length >= 2 && [...w].length <= 60 && FINDS[script].test(w) && new RegExp(`^[${l}][${l}\\u0300-\\u036F\\u200C\\u200D .'’\\-]*$`, 'u').test(w); };
 /** Answers of this academy, and from now on part of the name check. A server without them: nothing is asked. */
 export async function loadSpellings(client: Rpc, academy: string): Promise<Spellings> {
   const r = await client.rpc('v6_child_spellings', { target_academy: academy });
-  if (r.error) { if (['PGRST202', '42883'].includes(String((r.error as { code?: unknown }).code ?? ''))) return { scripts: [], said: [] }; throw r.error; }
+  if (r.error) { if (['PGRST202', '42883'].includes(String((r.error as { code?: unknown }).code ?? ''))) return NOTHING_KNOWN; throw r.error; }
   const d = (r.data ?? {}) as { scripts?: unknown; said?: unknown }, known = (s: unknown): s is Script => SCRIPTS.includes(s as Script);
-  const said = (Array.isArray(d.said) ? d.said as Spelling[] : []).filter(x => typeof x?.student === 'string' && known(x.script)).map(x => ({ student: x.student, script: x.script, written: x.written || null }));
+  const said = (Array.isArray(d.said) ? d.said as Spelling[] : []).filter(x => typeof x?.student === 'string' && known(x.script)).map(x => ({ student: x.student, script: x.script, written: typeof x.written === 'string' && x.written ? x.written : null }));
   knowSpellings(said, academy); return { scripts: Array.isArray(d.scripts) ? d.scripts.filter(known) : [], said };
 }
 /** `name`: the one on the screen; corrected meanwhile, the server refuses (P0409). 22023: not 2 to 60 letters of that script. 42501: not theirs. */

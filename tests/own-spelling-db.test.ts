@@ -1,7 +1,7 @@
 // The coach's own spelling of a child's name in the database: supabase/candidates/202612251700_v6_own_spelling.sql on a DISPOSABLE in-memory database. Fictional names only. OWN_SPELLING_RED=1 runs without it.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { LETTERS, scriptsOf } from '../src/shared/ownSpelling';
+import { LETTERS, fitsScript, scriptsOf, type Script } from '../src/shared/ownSpelling';
 import { academy, link, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 
 const FILE = '202612251700_v6_own_spelling', RED = process.env.OWN_SPELLING_RED === '1', other = '00000000-0000-0000-0000-000000000003', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`; let db: PGlite, key = 7000;
@@ -52,8 +52,8 @@ describe('who may', () => {
 
 describe('what is taken', () => {
   it('only letters of that script, 2 to 60', async () => {
-    const k = await kid('Justin'); await as(owner); for (const [s, w] of [['devanagari', 'Justin'], ['devanagari', 'जस्टिन Das'], ['devanagari', 'जस्टिन १२'], ['devanagari', 'ज'], ['devanagari', ''], ['devanagari', 'ज'.repeat(61)], ['tamil', 'जस्टिन'], ['klingon', 'जस्टिन'], ['latin', 'Ju5tin'], ['devanagari', 'जस्टिन<b>']] as const) expect([w, (await save(k, 'Justin', s, w)).slice(0, 5)]).toEqual([w, '22023']);
-    for (const [s, w] of [['devanagari', 'जस्टिन दास'], ['latin', 'Zoë D’Souza'], ['urdu', 'زویا'], ['malayalam', 'ജസ്റ്റിൻ'], ['gurmukhi', 'ਜਸਟਿਨ'], ['bengali', 'জাস্টিন'], ['odia', 'ଜଷ୍ଟିନ'], ['telugu', 'జస్టిన్'], ['kannada', 'ಜಸ್ಟಿನ್'], ['gujarati', 'જસ્ટિન']] as const) expect([w, await save(k, 'Justin', s, w)]).toEqual([w, '']);
+    const k = await kid('Justin'); await as(owner); expect(await save(k, 'Justin', 'klingon', 'जस्टिन')).toMatch(/^22023/); for (const [s, w] of [['devanagari', 'Justin'], ['devanagari', 'जस्टिन Das'], ['devanagari', 'जस्टिन १२'], ['devanagari', 'ज'], ['devanagari', ''], ['devanagari', 'ज'.repeat(61)], ['tamil', 'जस्टिन'], ['latin', 'Ju5tin'], ['devanagari', 'जस्टिन<b>']] as const) expect([w, (await save(k, 'Justin', s, w)).slice(0, 5), fitsScript(w, s as Script) && s in LETTERS]).toEqual([w, '22023', false]);
+    for (const [s, w] of [['devanagari', 'जस्टिन दास'], ['latin', 'Zoë D’Souza'], ['urdu', 'زویا'], ['malayalam', 'ജസ്റ്റിൻ'], ['gurmukhi', 'ਜਸਟਿਨ'], ['bengali', 'জাস্টিন'], ['odia', 'ଜଷ୍ଟିନ'], ['telugu', 'జస్టిన్'], ['kannada', 'ಜಸ್ಟಿನ್'], ['gujarati', 'જસ્ટિન']] as const) expect([w, await save(k, 'Justin', s, w), fitsScript(w, s)]).toEqual([w, '', true]);
   });
   it('the same letters and the same reading of a text as in the app', async () => {
     for (const [script, letters] of Object.entries(LETTERS)) { const all: string[] = []; for (const [, a, b] of letters.matchAll(/(.)-(.)/gu)) for (let n = a.codePointAt(0)!; n <= b.codePointAt(0)!; n++) all.push(String.fromCodePoint(n)); await db.exec('reset role');

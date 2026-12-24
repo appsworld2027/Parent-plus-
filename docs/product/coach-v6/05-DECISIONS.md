@@ -361,6 +361,15 @@ Still not covered: a child whose question was skipped or not answered (shown as 
 
 **Gate before real families (P125 and P280, 24 Dec; now being built, see above):** no sound rule finds every spelling. Where a child is typed in English, Add students and Student ask once "How do you write it in your language?", with a suggestion to accept; the rule then compares with the exact spelling. A task of its own, not in this pull request. A native speaker of each language reads the sound rules and the table of English names before that.
 
+**"How do you write it in your language?" (P125, 24 Dec; provisional; the screens by P281, the rule and database `202612251700` by P300).** Asked for a child whose name stands in other letters than the coach writes to families in.
+| Choice | Why |
+|---|---|
+| One child at a time, in V6's own row for a question, with the suggestion, "Another way" and "Skip"; in the line's calm colours | Nothing is wrong, and nothing waits for it: Add students and Approve work without an answer |
+| Add students asks once typing has paused; the answers are saved after the children are. An answer that does not get there is asked for on the child's screen | A question between two letters would be in the way; a lost line must not lose a child |
+| The child's screen shows the answer, and it can be corrected. "Skip" counts as no answer, and is not asked again | A slip can be put right |
+| Review says "Not checked in your language: Kabir, Diya and Rohan" and stops nothing | The coach knows where to read twice. Children who have left are not listed: nobody can answer for them there |
+| A name in Hindi letters, for a coach who also writes in English, is asked for "in English letters" | "Your language" would be wrong |
+
 **Ruled by P125, 24 Dec:** a word that is exactly a child's name stays refused; the month card and teaching plans refuse look-alikes for now. The earlier screens (V6 off) cannot ask: they say "“Rohanbhai” looks like a child's name. Write it another way."
 
 Code: `src/shared/childNames.ts` (`namesIn`), `src/shared/englishNames.ts`, `src/shared/nameAnswers.ts`, `src/v6/names/`. Database: `202612251000_v6_names_ask.sql`, `202612251400_v6_names_spelt.sql`. Tests: `tests/names-scripts-pairs.test.ts`, `tests/names-ask.test.ts`, `tests/names-ask-db.test.ts`, `tests/name-answers.test.ts`.
