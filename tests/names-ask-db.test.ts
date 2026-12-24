@@ -130,6 +130,10 @@ describe('the doors: nothing goes with a look-alike the coach has not answered f
     await as(null); expect(await answer('x', ['x'])).toMatch(/^42501/); await as(owner); expect(await answer('x', [])).toMatch(/^22023/); expect(await answer('x', ['x'], null)).toMatch(/^22023/); expect(await answer('', ['x'])).toMatch(/^22023/); expect(await answer('x', Array(201).fill('x'))).toMatch(/^22023/);
   });
 });
+it('name_check carries both settings: without nested loops alone a real Postgres compiles the plan at every call, 10 seconds for a short message (P266, P280)', async () => {
+  // PGlite has no JIT, so no time measured here can show it.
+  expect((await one<string[]>(`select proconfig from pg_proc where oid = 'coach_private.name_check(text,text[],text[])'::regprocedure`)).sort()).toEqual(['enable_nestloop=off', 'jit=off', 'search_path=""']);
+});
 it('4,000 letters beside 400 children: not slower from the sixth call of a connection on, when Postgres keeps one plan (P266)', async () => {
   await db.exec('reset role'); const last = ['Das', 'Shah', 'Rao', 'Patil', 'Sen', 'Iyer', 'Khan'], names = Array.from({ length: 400 }, (_, i) => `${COMMON[i % COMMON.length][0]} ${last[i % 7]}`), said = `${EVERYDAY.English.join('. ')} `.repeat(20).slice(0, 3990);
   for (let n = 0; n < 5; n++) await one('select ask from coach_private.name_check($1, $2)', ['We sang रोहन', names]);
