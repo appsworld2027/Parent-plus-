@@ -4,7 +4,7 @@ vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' })); vi.mock('expo-image-picker', () => ({})); vi.mock('expo-secure-store', () => ({}));
 vi.mock('../../../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => undefined } }));
 import { kitToAsk, offeredTo, planOf } from '../../../../src/v6/classes/picked';
-import { fourWeeks, monthForPage } from '../../../../src/v6/classes/month';
+import { fourWeeks } from '../../../../src/v6/classes/month';
 import { buildToday, type TodayRows } from '../../../../src/v6/today/model';
 import { createLibrary } from '../../../../src/library';
 import { BANDS, COURSES } from './expected';
@@ -15,7 +15,7 @@ it('KIT: lessons no answer can ever open', async () => {
   for (const code of COURSES) { const { pack: p } = await pack(code); if (!p.physical) continue;
     for (const band of BANDS) { const have: string[] = []; const f = () => factsOf(rowsOf({ band, have, sessions: ses }), code, ses[0]); for (let i = 0; i < 12; i++) { const q = kitToAsk(p, f()); if (!q.length) break; have.push(...q); }
       const now = new Set(offeredTo(p, f()).sessionTemplates.map(t => t.id)), forAge = p.sessionTemplates.filter(t => t.ageBands.includes(band)), all = [...new Set(p.sessionTemplates.flatMap(t => t.equipment))], could = offeredTo(p, factsOf(rowsOf({ band, have: all, sessions: ses }), code, ses[0])).sessionTemplates;
-      out.push({ course: code, age: band, writtenForAge: forAge.length, couldOpenWithAllKit: could.length, reachable: now.size, asked: have.join('+') || 'nothing', shutOut: could.filter(t => !now.has(t.id)).map(t => `${t.id} [${t.equipment.join(', ')}]`).join('; '), monthOnPage: monthForPage(p, band)?.weeks.map(w => w.theme).join(' > ') ?? '-', monthOfClass: fourWeeks(p, f())?.weeks.map(w => w.theme).join(' > ') ?? '-' }); } }
+      out.push({ course: code, age: band, writtenForAge: forAge.length, couldOpenWithAllKit: could.length, reachable: now.size, asked: have.join('+') || 'nothing', shutOut: could.filter(t => !now.has(t.id)).map(t => `${t.id} [${t.equipment.join(', ')}]`).join('; '), monthOnPage: fourWeeks(p, { ageBand: band })?.weeks.map(w => w.theme).join(' > ') ?? '-', monthOfClass: fourWeeks(p, f())?.weeks.map(w => w.theme).join(' > ') ?? '-' }); } }
   csv('kit-reach.csv', out); expect(out.length).toBeGreaterThan(20);
 });
 it('MOVE: one class moved to another day', async () => {

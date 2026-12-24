@@ -8,7 +8,7 @@ import { PACK_MANIFESTS, agesOfClass, subjectOfClass, type AgeBand, type PackCod
 import { createLibrary, loadThemeCopy, type AppTextKey } from '../../../../src/library';
 import { coachFrom } from '../../../../src/v6/shell/V6Look';
 import { offeredTo, planOf } from '../../../../src/v6/classes/picked';
-import { fourWeeks, monthForPage } from '../../../../src/v6/classes/month';
+import { fourWeeks } from '../../../../src/v6/classes/month';
 import { DRAWN, roadLine } from '../../../../src/v6/classes/lesson';
 import { skillsFor, suggestedFor } from '../../../../src/v6/students/taught';
 import { warmUp } from '../../../../src/v6/classes/SavedIdeas';
@@ -52,7 +52,7 @@ it('WORD: what 27 kinds of coach read on the course, feedback, ideas and page sc
   const out: Record<string, unknown>[] = [];
   for (const code of COURSES) { const { pack: p } = await pack(code), me = coachFrom({ name: 'Ananya', subjects: [code], gender: 'F' } as never), lib = createLibrary({ subject: me.subject, lookSubject: me.home, subjectName: me.subjectName, themeCopy: await loadThemeCopy(code) } as never), t = lib.text, drawn = DRAWN.includes(me.subject);
     for (const band of [...BANDS, null] as (AgeBand | null)[]) { const ses = sessionsOf(2, 2), r = rowsOf({ band, sessions: ses }), plans = ses.map(s => planOf(p, factsOf(r, code, s), s)), f = factsOf(r, code, ses[0]), said = plans.map(x => suggestedFor(f.course, x, lib));
-      out.push({ course: code, uses: p.code, age: band ?? 'unknown', subjectName: me.subjectName, look: me.home, roadTitle: drawn ? t(`roadmap.title-${me.subject}` as AppTextKey) : lib.themeText('roadmap.title'), roadLine: t(roadLine(f.course)), month: fourWeeks(p, f)?.weeks.map(w => w.theme).join(' > ') ?? '-', pageMonth: monthForPage(p, band ?? undefined)?.weeks.map(w => w.theme).join(' > ') ?? '-',
+      out.push({ course: code, uses: p.code, age: band ?? 'unknown', subjectName: me.subjectName, look: me.home, roadTitle: drawn ? t(`roadmap.title-${me.subject}` as AppTextKey) : lib.themeText('roadmap.title'), roadLine: t(roadLine(f.course)), month: fourWeeks(p, f)?.weeks.map(w => w.theme).join(' > ') ?? '-', pageMonth: fourWeeks(p, { ageBand: band ?? undefined })?.weeks.map(w => w.theme).join(' > ') ?? '-',
         skills: skillsFor(f.course, p, lib).join(' | '), topics: said.map(s => s.topic || '(empty)').join(' | '), home: said[0].home || '(empty)', lessons: plans.map(x => x?.title ?? '-').join(' | '), warmUp: warmUp(offeredTo(p, f)), about: lib.themeText('page.about', { name: 'Ananya' }), headline: lib.themeText('page.headline', { name: 'Ananya' }), gains: t((drawn ? `profprev.gains-${me.subject}` : 'brochure.gains-any') as AppTextKey) }); } }
   csv('words.csv', out); expect(out.length).toBe(COURSES.length * 5);
 });

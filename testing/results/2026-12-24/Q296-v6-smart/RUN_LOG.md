@@ -10,3 +10,5 @@
 - Corrected during the run: the first matrix told the app that a class has no floor, which no coach can say. "No kit" now means Not yet to each question the app asks.
 - Kept as written although stricter than needed: SM-17 (true hours) against V6-R-28 (one hour each), noted in row 23; questions marked "never" in expected.ts whose timetable answer is true but not to the point (13610).
 - lessons-findings.csv is the raw list of the script. Its SM-04 lines for age "unknown" compare with all ages and are not defects.
+
+**After the round:** `v6/batch-dec24c` @ 63cb0e22e was merged into this branch. It removed `monthForPage`, so the scripts now ask `fourWeeks` with the age alone, as the page does. The evidence here stays that of f0628f406; to repeat it exactly use commit 6358b5f7b.
