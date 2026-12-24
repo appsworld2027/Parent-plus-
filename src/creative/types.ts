@@ -12,6 +12,7 @@ export type AssetSnapshot = {
   version: number;           // published snapshot version; stamped on assets as sourceVersion (16.08)
   url: string;               // the public page link the QR encodes
   coachName: string;         // display name as published
+  ownName?: string;          // the coach's name on their page: never printed; its words are the coach's also where a child has the same
   activity: string;
   area: string;
   ageGroup: string;
