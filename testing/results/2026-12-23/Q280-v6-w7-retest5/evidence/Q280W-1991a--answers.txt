@@ -1,0 +1,6 @@
+published 200 True
+Krishna came and left: guest reads area '' page open True
+removed list [{'field': 'area', 'reason': 'Do not name children on anything parents or the public see.', 'removed_at': '2026-12-24T01:44:54.729796+00:00'}] draft area Krishna Nagar status shared
+old text back; checked again: [['2']] {'area': '', 'experience': '', 'activity': 'Drawing'}
+subject word is the name of a child: guest reads (200, None) status off [{'field': 'activity', 'reason': 'Do not name children on anything parents or the public see.', 'removed_at': '2026-12-24T01:44:58.464764+00:00'}]
+publish again False {'activity': 'Do not name children on anything parents or the public see.'}
