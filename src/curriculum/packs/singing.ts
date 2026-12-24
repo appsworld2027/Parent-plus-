@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.singing, version: 2,
+  ...PACK_MANIFESTS.singing, version: 3,
   theme: { accent: 'rose', mood: ['Melodic', 'Rose', 'Joyful'] },
   avatarProps: ['star', 'book'],
   copy: {
@@ -71,7 +71,7 @@ const base: ExpertisePack = {
       easier: 'Tap the knee on every beat while the coach sings.', harder: 'Try teental in sixteen: clap on 1, 5 and 13, wave on 9.',
     }, ['a tabla, a drum or a tabletop', 'a simple song line'], ['rhythm', 'listening', 'memory'], ['beginner', 'intermediate']),
     lesson('sn-action-songs', 'Songs with actions', 'Join a short song with movement and remember its order.', YOUNG, {
-      warm: ['Finger friends', 'Wiggle each finger and give each a tiny sung hello.'],
+      warm: ['Finger friends', 'Make a clear, dry space first, two big steps between children, with nothing to bump into.', 'Wiggle each finger and give each a tiny sung hello.'],
       main: ['Add a line at a time', 'Teach a four-line song. One to use: "Rain is tapping on my hand, / rain is tapping on the land, / little frog, jump up and play, / rain has come to us today."', 'Sing lines one and three on sa sa re re ga ga re, and lines two and four on ga ga re re sa sa sa. Sing a line, they echo it.', 'Give each line one action.', 'Put the four lines together.'],
       practise: ['Silent line', 'Leave out one line and only do its action. Sing the rest.'],
       close: ['Lullaby end', 'Sing it once more, very slowly and softly.'],

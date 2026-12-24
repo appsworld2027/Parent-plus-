@@ -1,0 +1,60 @@
+== 1. names that go out in silence (expected: refused or asked)
+class message | child Rohan Das typed in English | रोहन ने अच्छा गाया | SENT
+class message | child Mira Sen typed in English | मीरा ने अच्छा गाया | SENT
+class message | child Kavin typed in English | கவின் நன்றாக பாடினான் | SENT
+class message | child निशा typed in Hindi | Nisha sang well | SENT
+class message | child സച്ചിൻ | സച്ചിന്റെ പാട്ട് നന്നായി | SENT
+class message | child అరుణ్ | అరుణ్‌తో ఆడాము | SENT
+class message | child সুজিৎ | সুজিতের গান সুন্দর | SENT
+family of Om reads ['সুজিতের গান সুন্দর', 'கவின் நன்றாக பாடினான்', 'అరుణ్\u200cతో ఆడాము', 'സച്ചിന്റെ പാട്ട് നന്നായി', 'मीरा ने अच्छा गाया', 'रोहन ने अच्छा गाया', 'Nisha sang well']
+feedback to Om | child Rohan Das typed in English | रोहन ने अच्छा गाया | saved SENT | queued SENT
+group feedback | child Rohan Das typed in English | saved SENT | queued SENT
+private message to Om’s family | child Rohan Das typed in English | SENT
+feedback to Om | child സച്ചിൻ | സച്ചിന്റെ പാട്ട് നന്നായി | saved SENT | queued SENT
+group feedback | child സച്ചിൻ | saved SENT | queued SENT
+private message to Om’s family | child സച്ചിൻ | SENT
+feedback to Om | child అరుణ్ | అరుణ్‌తో ఆడాము | saved SENT | queued SENT
+group feedback | child అరుణ్ | saved SENT | queued SENT
+private message to Om’s family | child అరుణ్ | SENT
+feedback to Om | child সুজিৎ | সুজিতের গান সুন্দর | saved SENT | queued SENT
+group feedback | child সুজিৎ | saved SENT | queued SENT
+private message to Om’s family | child সুজিৎ | SENT
+family of Om reads feedback ['रोहन ने अच्छा गाया', 'रोहन ने अच्छा गाया।', 'സച്ചിന്റെ പാട്ട് നന്നായി', 'সুজিতের গান সুন্দর।', 'സച്ചിന്റെ പാട്ട് നന്നായി।', 'అరుణ్\u200cతో ఆడాము', 'అరుణ్\u200cతో ఆడాము।', 'সুজিতের গান সুন্দর']
+month card of Om with रोहन SENT
+month card with Rohanbhai (expected refused, nobody can be asked) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+== 2. ways around the question
+no answer, an older app (expected refused P0409) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+answer (204, None)
+the answer was for another text: other text (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the answer was for another text: two spaces inside (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the answer was for another text: other capitals in the text (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the answer was for another text: full stop added (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+spaces around only (expected sent) SENT
+another person, own academy with a Rohan (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+“ordinary” for a certain name (expected refused) 400 22023 A message to a class cannot name a child. Take the name out.
+answer for one of two words (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+then the other word alone, as from a second device (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+both together (expected sent) SENT
+after eleven minutes (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+a child Zubin added after the answer (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+a child whose name IS the answered word added after it (expected refused, certain) 400 22023 A message to a class cannot name a child. Take the name out.
+same words to a second class of the same academy (expected sent: the rule asks for the whole academy) SENT SENT
+two academies: own academy with a Zubi, answered SENT
+two academies: then the same words to a class of the other academy, which has a Zubin (judge) SENT
+the same without an answer 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+two devices at one moment: both answer and send, 6 times
+  not sent 0
+== 3. every door with a look-alike: silent refusal without an answer, sent with it
+cancel notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+move notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+holiday notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+unwell notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+feedback | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after SENT SENT
+group feedback | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | after SENT SENT
+private message | 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after SENT
+two children, one name beginning the other: note to ईशान with ईशानं 500 P0409 A word may be a child's name. Say whether it is, or use another word. ['ईशानं']
+invited coach saves | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | after own answer SENT | ask owner SENT
+owner sends it without an answer (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+owner after own answer (expected sent) SENT
+class names in what Om’s family gets: {'Mirabai batch': False, 'मीरा की टोली': False, 'Miraची बॅच': False, 'सचिन वर्ग': False} 
+seconds 6

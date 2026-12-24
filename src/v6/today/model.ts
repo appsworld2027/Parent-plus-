@@ -68,9 +68,10 @@ export function classTime(startsAt: string, endsAt: string, timezone: string): s
 export function classLabel(startsAt: string, endsAt: string, timezone: string): string {
   return `${WEEKDAYS[new Date(`${localParts(startsAt, timezone).date}T00:00:00Z`).getUTCDay()]}, ${classTime(startsAt, endsAt, timezone)}`;
 }
-/** "2 h 09 m 59 s". */
-export function countdown(ms: number): string {
-  const s = Math.max(0, Math.ceil(ms / 1000)), two = (n: number) => String(n).padStart(2, '0');
+/** "2 h 09 m 59 s". `calm`: "2 h 10 m", for someone who asked for less movement; seconds that stand still would be untrue. */
+export function countdown(ms: number, calm = false): string {
+  const s = Math.max(0, Math.ceil(ms / 1000)), two = (n: number) => String(n).padStart(2, '0'), m = Math.ceil(s / 60);
+  if (calm) return `${Math.floor(m / 60)} h ${two(m % 60)} m`;
   return `${Math.floor(s / 3600)} h ${two(Math.floor((s % 3600) / 60))} m ${two(s % 60)} s`;
 }
 

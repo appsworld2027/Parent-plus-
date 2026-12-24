@@ -20,5 +20,5 @@ export const skillsFor = (coach: { subject: string }, lib: Library) => { const {
 export const suggestedFor = (coach: { subject: string }, lib: Library, session: Session | null) => { const f = noClass([coach.subject]), pack = getPack(f.course as PackCode); return suggested({ pack, facts: f, plan: session && planOf(pack, f, session), lib, tapped: [], said: [] }); };
 /** The lesson and idea the app shows in one of a fixture's classes, from the same rows it reads. */
 export async function shownIn(rows: FactRows, subject: string, session: Session, coachId: string, now: Date) {
-  const f = classFacts(rows, [subject], session), pack = await loadPack(f.course), date = now.toISOString().slice(0, 10), day = idea(pack, f, coachId, date, []); return { pack, facts: f, plan: planOf(pack, f, session), idea: day, more: moreIdeas(pack, f, coachId, date, [], day), month: month(pack, f) };
+  const f = classFacts(rows, [subject], session), pack = await loadPack(f.course), date = now.toISOString().slice(0, 10), day = idea(pack, f, coachId, date, []); return { pack, facts: f, plan: planOf(pack, f, session), idea: day, more: moreIdeas(pack, f, coachId, date, [], day), /** The cards once this one was saved today. */ after: (id: string) => moreIdeas(pack, f, coachId, date, [{ id, state: 'saved', date, savedOn: date }], day), month: month(pack, f) };
 }

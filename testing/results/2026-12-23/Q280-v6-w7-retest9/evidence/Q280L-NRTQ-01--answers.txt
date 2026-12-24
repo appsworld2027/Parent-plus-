@@ -1,0 +1,69 @@
+--- thr-t1.txt
+child Rohan Joshi | message Rohanने छान गायले | SENT
+child Mira Sen | message Miraला शाबास | SENT
+child Arun Nair | message Arunന്റെ പാട്ട് നന്നായി | SENT
+child Kiara Shah | message Kiaraએ સરસ ગાયું | SENT
+child Divya Mani | message Divyaவுக்கு பாராட்டு | SENT
+child Dhruv Patel | message Dhruvbhai sang well | SENT
+child Tanvi Kale | message Tanvila shabaas | SENT
+child यशराज | message यश राज ने अच्छा गाया | SENT
+child ਹਰਪ੍ਰੀਤ | message ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ | SENT
+child செல்வம் | message செல்வத்தின் படம் அழகு | SENT
+child অঙ্কিতা | message অংকিতা ভালো গেয়েছে | refused
+child زویا | message زویانے اچھا گایا | refused
+family of Om reads: ['செல்வத்தின் படம் அழகு', 'Miraला शाबास', 'Divyaவுக்கு பாராட்டு', 'Rohanने छान गायले', 'Tanvila shabaas', 'Kiaraએ સરસ ગાયું', 'Dhruvbhai sang well', 'यश राज ने अच्छा गाया', 'ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ', 'Arunന്റെ പാട്ട് നന്നായി']
+class names in the parent answers: [] 404
+guest reads classes: ['Class group', 'Beginners', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group', 'Class group']
+--- classnames.txt
+class names the family of Om reads for 2026-12-26 : ['Dhruvbhai group', 'செல்வத்தின் வகுப்பு', 'Divyaவின் வகுப்பு', 'ਹਰ ਪ੍ਰੀਤ ਦੀ ਕਲਾਸ', 'Tanvicha varga', 'Arunന്റെ ക്ലാസ്', 'অংকিতার ক্লাস', 'Miraची बॅच', 'Rohanचा वर्ग', 'Kiaraનો વર્ગ', 'यश राज की कक्षा', 'زویاکی کلاس']
+--- lines.txt
+BAD mixed letters | Rohan | Rohanने छान गायले | app send | database send | Latin name, Marathi ending
+BAD mixed letters | Mira | Miraला शाबास | app send | database send | Latin name, Marathi ending
+BAD mixed letters | Om | Omचा नाच छान | app send | database send | Latin name, Marathi ending
+BAD mixed letters | Rohan | Rohanએ સરસ ગાયું | app send | database send | Latin name, Gujarati ending
+BAD mixed letters | Arun | Arunக்கு பாராட்டு | app send | database send | Latin name, Tamil ending
+BAD mixed letters | Arun | Arunന്റെ പാട്ട് നന്നായി | app send | database send | Latin name, Malayalam ending
+BAD mixed letters | Diya | Diyaని అభినందించండి | app send | database send | Latin name, Telugu ending
+BAD mixed letters | Rohan | Rohanदा वर्ग | app send | database send
+BAD mixed letters | Rohan | Rohanla shabaas | app send | database send | Marathi in Latin letters
+BAD mixed letters | Mira | Mirachi vahi sundar | app send | database send | Marathi in Latin letters
+BAD mixed letters | Rohan | Rohanbhai sang well | app send | database send | Gujarati respect
+BAD mixed letters | Mira | Miraben sang well | app send | database send | Gujarati respect
+BAD mixed letters | Rohan | Rohanji sang well | app send | database send | Hindi respect
+== mixed letters: 13 lines, 13 get through
+BAD two children | അരുണ | read by the family of അരുൺ | അരുണയുടെ ചിത്രം നന്നായി | app send | database send | Malayalam
+BAD two children | കാർത്തിക | read by the family of കാർത്തിക് | കാർത്തികയുടെ പാട്ട് കേട്ടു | app send | database send | Malayalam
+BAD two children | കാർത്തിക | read by the family of കാർത്തിക് | കാർത്തികയെ സഹായിച്ചു | app send | database send | Malayalam
+BAD two children | அருணா | read by the family of அருண் | அருணாவின் படம் அழகு | app send | database send | Tamil
+BAD two children | கார்த்திகா | read by the family of கார்த்திக் | கார்த்திகாவுக்கு உதவினான் | app send | database send | Tamil
+ok  two children | கார்த்திகா | read by the family of கார்த்திக் | கார்த்திகா உடன் ஆடினான் | app stop | database stop | Tamil
+BAD two children | అరుణ | read by the family of అరుణ్ | అరుణకు సహాయం చేశాడు | app send | database send | Telugu
+BAD two children | కార్తీక | read by the family of కార్తీక్ | కార్తీకకు సహాయం చేశాడు | app send | database send | Telugu
+BAD two children | కార్తీక | read by the family of కార్తీక్ | కార్తీకతో ఆడాడు | app send | database send | Telugu
+ok  two children | ಅರುಣಾ | read by the family of ಅರುಣ್ | ಅರುಣಾಗೆ ಸಹಾಯ ಮಾಡಿದ | app stop | database stop | Kannada
+BAD two children | ಕಾರ್ತಿಕಾ | read by the family of ಕಾರ್ತಿಕ್ | ಕಾರ್ತಿಕಾಳಿಗೆ ಸಹಾಯ | app send | database send | Kannada
+ok  two children | अरुणा | read by the family of अरुण | अरुणाला मदत केली | app stop | database stop | Marathi
+ok  two children | अरुणा | read by the family of अरुण | अरुणासाठी चित्र काढले | app stop | database stop | Marathi
+ok  two children | अरुणा | read by the family of अरुण | अरुणाजवळ बसला | app stop | database stop | Marathi
+ok  two children | अरुणा | read by the family of अरुण | अरुणाताईने शिकवले | app stop | database stop | Marathi
+ok  two children | कार्तिका | read by the family of कार्तिक | कार्तिकाबरोबर नाचला | app stop | database stop | Marathi
+ok  two children | ईशा | read by the family of ईशान | ईशाने मदत केली | app stop | database stop | Marathi
+BAD two children | ईशा | read by the family of ईशान | ईशानं मदत केली | app send | database send | Marathi, spoken
+ok  two children | રિયા | read by the family of રિયાન | રિયાને મદદ કરી | app stop | database stop | Gujarati
+ok  two children | રિયા | read by the family of રિયાન | રિયાનું ચિત્ર જોયું | app stop | database stop | Gujarati
+ok  two children | રિયા | read by the family of રિયાન | રિયાનો હાથ પકડ્યો | app stop | database stop | Gujarati
+ok  two children | रिया | read by the family of रियान | रियाला मदत केली | app stop | database stop | Marathi
+BAD two children | रिया | read by the family of रियान | रियानंतर तो धावला | app send | database send | Marathi: after Riya
+ok  two children | દેવ | read by the family of દેવેન | દેવે મદદ કરી | app stop | database stop | Gujarati
+ok  two children | দেব | read by the family of দেবেশ | দেবের সাথে খেলেছে | app stop | database stop | Bengali
+ok  two children | अरुणा | read by the family of अरुण | अरुणा के साथ खेला | app stop | database stop | Hindi
+ok  two children | हर्षल | read by the family of हर्ष | हर्षलला मदत केली | app stop | database stop | Marathi
+ok  two children | देवांश | read by the family of देव | देवांशला मदत केली | app stop | database stop | Marathi
+ok  two children | अनुज | read by the family of अनु | अनुजसोबत खेळला | app stop | database stop | Marathi
+ok  two children | रियान | read by the family of रिया | रियानला मदत केली | app stop | database stop | Marathi
+ok  two children | ईशान | read by the family of ईशा | ईशानला मदत केली | app stop | database stop | Marathi
+ok  two children | सियान | read by the family of सिया | सियानने मदत केली | app stop | database stop | Marathi
+ok  two children | રિયાન | read by the family of રિયા | રિયાનને મદદ કરી | app stop | database stop | Gujarati
+ok  two children | Aruna Rao | read by the family of Arun Rao | Aruna helped him | app stop | database stop | English
+ok  two children | Arun Das | read by the family of Aruna Rao | Arun helped her | app stop | database stop | English
+ok  two children | Ann Roy | read by the family of Anna Roy | Ann helped her | app stop | database stop | English

@@ -1,5 +1,5 @@
 // V6-SCR-52, route `par_open`: the coach page a parent opens from a link (V6-R-32), and the coach's own preview of it. V6-FIX-07, V6-R-44, V6-R-46.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, publicFor, sameAs, setAnswer } from './parent-support';
 import { SUBJECTS, button } from './w6-support';
 
@@ -53,4 +53,28 @@ test('without a connection the line on the light page can be read: 4.5 to 1 at l
     const [a, b] = [light(rgb(getComputedStyle(words).color)), light(solid(words))].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05);
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5); const at = (await line.boundingBox())!; expect(at.x).toBeGreaterThanOrEqual(10); await page.screenshot({ path: test.info().outputPath('offline.png') });
+});
+/** Every headline this page has drawn, also one that stood for a single frame. */
+const keepHeadlines = (page: Page) => page.addInitScript(() => {
+  const seen: string[] = ((window as any).__headlines = []), look = () => { const h = document.querySelector('[data-testid=v6-par_open] h1')?.textContent; if (h && seen.at(-1) !== h) seen.push(h); };
+  new MutationObserver(look).observe(document, { subtree: true, childList: true, characterData: true });
+});
+const headlines = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).__headlines);
+/** The file with drawing's words: built for the web, or as the development server names it. */
+const WORDS = /\/drawing(-[0-9a-f]{32}\.js|\.en\.bundle)/;
+const NEUTRAL = 'Little steps, big smiles.', OWN: Record<string, string> = { drawing: 'Little strokes, big imagination.' };
+for (const who of SUBJECTS) test(`a parent sees one headline, the subject's own, from the first frame on, ${who.id}`, async ({ page }) => {
+  await keepHeadlines(page); await openGuest(page, guestAnswers(who)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); await page.waitForTimeout(500);
+  const seen = await headlines(page); expect(seen).toHaveLength(1); expect(seen[0]).not.toBe(NEUTRAL); if (OWN[who.id]) expect(seen[0]).toBe(OWN[who.id]);
+});
+test('while the subject’s words are on their way the page is still loading; without them it opens with the neutral ones', async ({ page }) => {
+  let bring = () => undefined as void; const waits = new Promise<void>(r => { bring = r; }); let asked = 0;
+  await page.route(WORDS, async r => { asked++; await waits; await r.continue(); });
+  await keepHeadlines(page); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect.poll(() => asked).toBeGreaterThan(0); await page.waitForTimeout(500);
+  await expect(page.getByTestId('v6-loading')).toBeVisible(); expect(await headlines(page)).toEqual([]);
+  bring(); await expect(page.getByRole('heading', { level: 1 })).toHaveText(OWN.drawing); expect(await headlines(page)).toEqual([OWN.drawing]);
+  await page.unroute(WORDS); await page.route(WORDS, r => r.abort()); await page.reload(); await expect(page.getByRole('heading', { level: 1 })).toHaveText(NEUTRAL);
+});
+test('words that never arrive do not keep a parent waiting for ever', async ({ page }) => {
+  await page.route(WORDS, () => undefined); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByRole('heading', { level: 1 })).toHaveText(NEUTRAL, { timeout: 9000 });
 });

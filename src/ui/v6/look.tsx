@@ -2,7 +2,7 @@
 // A screen calls useLook() and holds no colour, font or sentence of its own (tests/v6-own-nothing.test.ts).
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
-import { LOOK, createLibrary, loadThemeCopy, type AppTextKey, type CoachLook, type Library, type Release, type ThemeCopy } from '../../library';
+import { LOOK, createLibrary, loadThemeCopy, themeCopyNow, type AppTextKey, type CoachLook, type Library, type Release, type ThemeCopy } from '../../library';
 import { INK, type Ink } from './ink';
 
 export type LookColours = Ink & { main: string; accent: string; glow: string; base: string; panelFrom: string; panelTo: string; activityFrom: string; activityTo: string; bandFrom: string; bandTo: string; bandText: string };
@@ -47,7 +47,7 @@ export function useWords(): Look['t'] {
 export function LookProvider({ children, ...input }: React.PropsWithChildren<LookInput>) {
   const { coach, saved, release, change } = input, [copy, setCopy] = useState<{ home: string; set: ThemeCopy }>();
   useEffect(() => { let live = true; void loadThemeCopy(coach.subject).then(set => { if (live) setCopy({ home: coach.subject, set }); }); return () => { live = false; }; }, [coach.subject]);
-  const themeCopy = copy?.home === coach.subject ? copy.set : undefined;
+  const themeCopy = copy?.home === coach.subject ? copy.set : themeCopyNow(coach.subject);
   const look = useMemo(() => buildLook({ coach, saved, release, change }, themeCopy), [coach, saved, release, change, themeCopy]);
   return <Context.Provider value={look}>{children}</Context.Provider>;
 }

@@ -20,6 +20,10 @@ const runnerFailure = (result) => {
   return '';
 };
 
+// The job in .github/workflows/checks.yml stops at 15 minutes and then leaves no report. Setting up takes under a minute and what follows the suites a few seconds, so the
+// suites share 13 minutes from here: a run that is too slow is stopped here and reported as a failure.
+const endBy = Date.now() + 780000;
+
 const reportsDir = 'reports';
 mkdirSync(reportsDir, { recursive: true });
 
@@ -40,7 +44,7 @@ const types = {
 async function runSuite(name, args, outputFile) {
   // Remove prior output first: a failed process must never inherit a stale PASS report.
   rmSync(outputFile, { force: true });
-  const result = await runAsync('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`], 720000);
+  const result = await runAsync('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`], Math.max(1000, endBy - Date.now()));
   const processFailure = runnerFailure(result);
 
   let json = null;
@@ -108,21 +112,51 @@ async function runSuite(name, args, outputFile) {
     runner_status: processFailure || countFailure ? 'FAIL' : 'PASS',
     exit_code: result.status,
     failures,
+    json,
   };
 }
 
-// The two suites are separate processes with separate output files. Most of the unit suite's time is starting each file, not
-// testing, so its files share the spare cores (one is left for the component suite). Files are isolated: own temp folders, no ports.
-// The limit per suite (12 minutes) and the steps around it (about 2) must stay under the 15 minutes of the job in .github/workflows/checks.yml.
-const unitWorkers = Math.min(3, Math.max(1, availableParallelism() - 1));
-const suites = await Promise.all([
-  runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`], 'reports/unit.json'),
-  runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts'], 'reports/component.json'),
-]);
+/** The parts of one suite as one: every number added up, and a failure in any part is a failure of the suite. One report file for all, as if it had run in one piece. */
+function joinParts(name, parts, outputFile) {
+  const sum = (key) => parts.reduce((total, part) => total + part[key], 0), bad = parts.find((part) => part.runner_status !== 'PASS');
+  if (parts.every((part) => part.json)) {
+    const add = (key) => parts.reduce((total, part) => total + Number(part.json[key] || 0), 0);
+    writeFileSync(outputFile, JSON.stringify({ ...parts[0].json, ...Object.fromEntries(Object.keys(parts[0].json).filter((key) => key.startsWith('num')).map((key) => [key, add(key)])),
+      success: parts.every((part) => part.json.success !== false), startTime: Math.min(...parts.map((part) => part.json.startTime ?? Infinity)), testResults: parts.flatMap((part) => part.json.testResults) }));
+  }
+  return { name, files: parts.flatMap((part) => part.files), total: sum('total'), passed: sum('passed'), failed: sum('failed'), skipped: sum('skipped'),
+    runner_status: bad ? 'FAIL' : 'PASS', exit_code: bad ? bad.exit_code : 0, failures: parts.flatMap((part) => part.failures) };
+}
+
+// The two suites are separate processes with separate output files. Most of their time is starting each file, not testing, so every core is kept busy: the unit files share
+// all cores but one, the component suite runs beside them in parts, and the parts still waiting when the unit suite is done share its cores.
+// Files are isolated: own temp folders, no ports. The parts are Vitest's own shards: together they are every file, once.
+const cores = Math.max(2, availableParallelism());
+const unitWorkers = Math.min(3, cores - 1);
+const PARTS = 8;
+const componentReport = 'reports/component.json';
+rmSync(componentReport, { force: true });
+const parts = [];
+let free = cores - unitWorkers, next = 1, partsDone;
+const allParts = new Promise((resolve) => { partsDone = resolve; });
+function startParts() {
+  while (free > 0 && next <= PARTS) {
+    const n = next++; free--;
+    void runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts', `--shard=${n}/${PARTS}`], `reports/component-${n}.json`).then((part) => {
+      rmSync(`reports/component-${n}.json`, { force: true }); parts[n - 1] = part; free++;
+      if (parts.filter(Boolean).length === PARTS) partsDone(); else startParts();
+    });
+  }
+}
+startParts();
+const unit = await runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`], 'reports/unit.json');
+free += unitWorkers; startParts();
+await allParts;
+const suites = [unit, joinParts('Component and journey', parts, componentReport)];
 
 let auditNote = 'Not run (local execution).';
 if (process.env.CI === 'true') {
-  const audit = run('npm', ['audit', '--json'], 120000);
+  const audit = run('npm', ['audit', '--json'], 40000);
   if (audit.stdout) {
     writeFileSync('reports/dependency-audit.json', audit.stdout);
     auditNote = `Captured (npm exit code ${audit.status ?? 'unavailable'}; vulnerability findings are tracked separately from test pass/fail).`;

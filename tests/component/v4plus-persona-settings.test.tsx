@@ -47,8 +47,9 @@ async function mount(store: ReturnType<typeof fakeStore>, extra: { onBack?: () =
   await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} names={{ roster: [], profileName: 'Ananya Rao' }} {...extra} />); }); await tick();
 }
 
-beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
+// The clock runs as usual and can be moved on, so nobody waits for the automatic return.
+beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true }); process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; vi.useRealTimers(); });
 
 describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
   it('renders nothing while the personalisedSpace flag is off (V4 unchanged)', async () => {
@@ -185,7 +186,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     expect(q('Languages: English, Hindi')).not.toBeNull();
     expect(q('Save')).toBeNull(); expect(q('Edit display name')).toBeNull(); expect(q('Edit subject')).toBeNull();
     expect(onSaved).not.toHaveBeenCalled();
-    await act(async () => { await new Promise(r => setTimeout(r, 2700)); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2700); });
     expect(onSaved).toHaveBeenCalledTimes(1);
   }, 10000);
   it('"Go to home" returns at once; onBack is the fallback; leaving cancels the automatic return', async () => {
@@ -194,7 +195,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     await press('Save'); await press('Go to home');
     expect(onBack).toHaveBeenCalledTimes(1);
     act(() => root.unmount()); root = createRoot(host);
-    await new Promise(r => setTimeout(r, 2700));
+    await vi.advanceTimersByTimeAsync(2700);
     expect(onBack).toHaveBeenCalledTimes(1);
   }, 10000);
   it('home content never appears in the edit flow or the summary (fees, attendance, children updated, no-data states, next class)', async () => {

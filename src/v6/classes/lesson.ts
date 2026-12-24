@@ -123,8 +123,11 @@ export async function pinLesson(who: { owner: string; academy: string }, c: Less
 export async function settleOld(who: { owner: string; academy: string }, pack: ExpertisePack, facts: ClassFacts, c: Lessoned, was: string): Promise<'kept' | 'there' | 'failed'> {
   try {
     if (!supabase) return 'failed'; if (await queuedPlan(who.owner, who.academy, c.id)) return 'there';
-    const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return 'failed'; const saved = read.saved?.plan as OwnPlan | undefined; if (!saved?.stages?.length || saved.templateId !== was) return 'there';
-    const plan = renewed(pack, facts, c.session, saved); return plan && (await savePlan(supabase as never, plan, 'approved')).ok ? 'kept' : 'failed';
+    const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return 'failed'; const saved = read.saved?.plan as OwnPlan | undefined; if (!read.saved || !saved?.stages?.length || saved.templateId !== was) return 'there';
+    const lesson = renewed(pack, facts, c.session, saved); if (!lesson) return 'there'; // the course has none for this class as it stands: nothing was shown, and the answer must stay correctable
+    // Only over the very version that was read, so words or an idea saved meanwhile stay; and as the same version, because the app's own step is no change of the coach's: words they are typing are not refused.
+    const plan: OwnPlan = { ...lesson, batchId: c.batchId, sessionId: c.id }, { data, error } = await supabase.from('session_plans').update({ pack: plan.pack, status: 'approved', plan }).eq('id', read.saved.id).eq('version', read.saved.version).select('id');
+    return error ? 'failed' : data?.length ? 'kept' : 'there';
   } catch { return 'failed'; }
 }
 /** Before an answer about ages or kit changes what a class is offered: the lessons of its classes that have begun are saved as they were. Throws where one could not be saved: then the answer is not saved either, and a taught lesson stays (review P297). */
@@ -154,7 +157,7 @@ export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClas
 }
 /** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
 export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
-export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
+export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */
 export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
