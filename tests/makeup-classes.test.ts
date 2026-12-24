@@ -38,3 +38,11 @@ describe('makeup rules', () => {
     expect(r).toHaveLength(MAX_CANDIDATES + 1); expect(MAX_CANDIDATES).toBe(60);
   });
 });
+
+describe('a child who was paused or away (review of #805)', () => {
+  it('is offered no make-up for a class cancelled on such a day; an excused mark still counts', () => {
+    const day = (d: string) => `2026-12-${d}T10:00:00Z`, pauses = [{ enrolment_id: 'e', paused_from: '2026-12-10', paused_until: '2026-12-14' }];
+    const got = makeupCandidates([{ id: 'a', starts_at: day('08'), status: 'cancelled' }, { id: 'b', starts_at: day('12'), status: 'cancelled' }, { id: 'c', starts_at: day('13'), status: 'scheduled' }], [{ session_id: 'c', student_id: 'k', status: 'excused' }], [{ id: 'k', name: 'Mira', phone: null, enrolment: 'e', pauses }], [], new Date('2026-12-20T10:00:00Z'), 'Asia/Kolkata');
+    expect(got.map(x => x.sessionId).sort()).toEqual(['a', 'c']);
+  });
+});
