@@ -18,7 +18,7 @@ const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur($
 /** `reach`: how far outside its drawing it answers a tap, where the drawing is smaller than 44 by 44 (see Tap in kit.tsx). */
 /** Names what a row or card is about, so that the keyboard stays with it when it is drawn again (keptFocus.ts). */
 const about = (item?: string) => (Platform.OS === 'web' && item !== undefined ? { dataSet: { v6item: item } } : {}) as object;
-function Tappable({ onPress, label, item, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; under?: boolean; item?: string; onLayout?: React.ComponentProps<typeof View>['onLayout']; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
+function Tappable({ onPress, label, item, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; under?: boolean; item?: string; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
   if (!onPress) return <View {...about(item)} style={style}>{children}</View>;
   const { role = 'button', ...aria } = rest;
   return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...about(item)} {...aria} style={style}>{children}</Tap>;
@@ -71,10 +71,11 @@ function HeroTiles({ items, crowded, onCrowded }: { items: readonly { icon: Icon
     {items.slice(i * 2, i * 2 + 2).map(x => <HeroTile key={x.title} {...x} />)}</View>)}</View>;
 }
 function HeroTile({ icon, title, onPress, alone = false, onCrowded }: { icon: IconName; title: string; onPress: () => void; alone?: boolean; /** A word is wider than the tile. */ onCrowded?: () => void }) {
-  const { c } = useLook(), [room, setRoom] = React.useState(0), [word, setWord] = React.useState(0), full = !alone && room > 0 && word > room - 21;
-  React.useEffect(() => { if (full) onCrowded?.(); }, [full, onCrowded]);
-  return <Tappable onPress={onPress} onLayout={e => setRoom(e.nativeEvent.layout.width)} style={[{ flex: alone ? undefined : 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
-    <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T onLayout={e => setWord(e.nativeEvent.layout.width)} size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
+  const { c } = useLook();
+  // The word and its tile are read from the page together: while a phone is turned, two separate messages would compare a new width with an old one. A phone's app goes by its text size (useBigText).
+  const measure = (e: { nativeEvent: object }) => { const word = (e.nativeEvent as { target?: HTMLElement }).target; if (!alone && Platform.OS === 'web' && word?.parentElement && word.offsetWidth > word.parentElement.clientWidth - 19) onCrowded?.(); };
+  return <Tappable onPress={onPress} style={[{ flex: alone ? undefined : 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
+    <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T onLayout={measure} size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
 }
 /** The body of the hero on Today: the character with Personalize and the way to the coach's own page (left out while there is none), beside the four tiles.
  *  A phone too narrow for V6's two columns at the chosen text size gets the character above the tiles, so no word is cut. */
