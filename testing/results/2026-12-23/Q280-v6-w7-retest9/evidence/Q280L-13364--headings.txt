@@ -1,0 +1,12 @@
+>> today ["1:","2:Explore what’s ready for you"] Today · Coach Plus mains 1 axe ["label-content-name-mismatch:1"]
+>> today bar 83
+>> classes ["1:Classes"] Classes · Coach Plus mains 1 axe ["label-content-name-mismatch:10"]
+>> classes bar 83
+>> students ["1:Students"] Students · Coach Plus mains 1 axe []
+>> students bar 83
+>> feedback ["1:Something went wrong"] Feedback · Coach Plus mains 1 axe []
+>> feedback bar -
+>> welcome ["H1:Teach.We’ll do the rest.","H1:Your schedule,sorted.","H1:Your weekbecomes classes.","H1:Attendancein one tap.","H1:A page parentstrust.","H1:One-clickfeedback.","H1:Grow withconfidence.","H1:Fees,tracked."] Coach Plus mains 0 axe ["landmark-one-main:1","page-has-heading-one:1","region:3"]
+>> menu ["1:Ananya"] Menu · Coach Plus mains 1 axe []
+>> 13366 [] ["aria-prohibited-attr:1","color-contrast:25","label-content-name-mismatch:2"]
+>> rgb(255, 255, 255) 11px

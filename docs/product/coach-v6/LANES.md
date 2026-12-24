@@ -8,9 +8,10 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 
 - **Goal (founder):** the whole coach journey is an exact copy of the V6 prototype in look, words and rules; what a coach reads (lessons, tips, ideas) comes from the course library and the coach's own data, nothing is fixed in a screen. Fast, many sessions, no loss of quality. Not in `main` for now.
 - **Done:** batches #806, #809, #816, #822 and #831 in `v6/integration`. #831 holds #790, #819, #820, #821, #823 to #830, #832, #833, #834 and the Google button as a simulator with one switch (founder; docs/engineering/AUTH_GOOGLE.md). Tests on 1c12434eb: 9,082 unit and 2,696 component PASS; browser suites on GitHub, see #831.
-- **V6 first (founder, 24 Dec):** the prototype is completely built before anything beyond it. The list is TRACE.csv: 290 done, 45 open, 0 to do. P280 and P296 retest the open rows, P295 keeps the count.
+- **V6 first (founder, 24 Dec):** the prototype is completely built before anything beyond it. The list is TRACE.csv: 307 done, 28 open, 0 to do. P280 and P296 retest the open rows, P295 keeps the count.
 - **Then:** database files 1835, 1840, 1850, 1996, 1997, 3020 and the swimming course; preview; load the courses at /admin/courses.html (P287 waits for the address).
-- **Sixth batch, #842 (`v6/batch-dec24d`):** #839 (P299, right lesson), #841 (P289, skating order), #834 (P295), #830 (P292, coach types), #812 (P281, shared files), #835, #840, #843 (P278), #837 (P291), #838 (P285), #820 (P287), #829, #836 (P296), #815 (P280). SQL after the merge, in the order of DATABASE_CHANGES.md: 1997, 1998, 1999, 233030, 250000, 250300. Next branches: `v6/lib-jump-words` (P289), `v6/w7-access-4` (P291), `v6/w7-small-faults` (P292), `v6/w7-parent-first` (P281).
+- **Seventh batch, `v6/batch-dec24e`:** #844 (P289, jump words), #812 part E and first build (P281), #845 (P291), P292's small faults on #830, P287's test time on #820, P295's five defects, 6dd591801 (P280), then P300 (`v6/w5-names-ask`, names: ask the coach; SQL 202612251000).
+- **Sixth batch, #842 (`v6/batch-dec24d`), MERGED 24 Dec 08:59 UTC (897343553):** #839 (P299, right lesson), #841 (P289, skating order), #834 (P295), #830 (P292, coach types), #812 (P281, shared files), #835, #840, #843 (P278), #837 (P291), #838 (P285), #820 (P287), #829, #836 (P296), #815 (P280). Its six SQL files are applied (24 Dec, 10:14 UTC). Next branches: `v6/lib-jump-words` (P289), `v6/w7-access-4` (P291), `v6/w7-small-faults` (P292), `v6/w7-parent-first` (P281).
 - **W7 gate NOT met.** Open: a child's name with Marathi or Gujarati endings (S1), QA-DEF-13318, 13536 rest, 13541, 13553.
 - **Beyond V6, parked:** `v6/lib-lessons-3` (extra lessons, not reviewed).
 - **Waiting for the founder:** is the public repository intended; reading and approving the courses; `202612232000` needs a confirmation in Supabase. Done: one made-up coach on the preview (allowed in P280's chat); P266's old copies deleted.
@@ -66,10 +67,10 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 | P284 | Reviewer: look | none | 35 | Active |
 | P297 | Reviewer: lessons, coach types | none | not measured | Active: #839, #830 |
 | P277 | Classes, picker | `v6/w4-classes` | 65 | Finished, handover on #790; closes after #831 |
-| P278 | Names, notices | `v6/w5-names-3` | 63 | Active: S1; handover on #835 |
+| P278 | Names, notices | `v6/w5-names-3` | 63 | Closed 24 Dec; handover on #843 |
 | P280 | Tester, whole journey | `qa/v6-w7` | 57 | Active: retest |
 | P281 | Exact look | `v6/w7-look` | 28 | Active: shared files, founder's pictures |
-| P285 | Without a connection | `v6/w7-offline-last` | 40 | #838, then closes |
+| P285 | Without a connection | `v6/w7-offline-last` | 40 | Closed 24 Dec (#838 merged) |
 | P287 | Course library | `v6/lib-backbone` | 23 | Active: Courses page |
 | P289 | Sport courses | `v6/lib-sport-order` | 69 | Skating order, then closes; handover on #823 |
 | P291 | Accessibility | `v6/w7-access-3` | 51 | #837, then closes |
@@ -78,8 +79,9 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 | P294 | Growth, parent answers | `v6/w7-smart-growth` | not measured | Finished, handover on #828 |
 | P295 | Proof, TRACE count | `v6/w7-proof` | not measured | Active |
 | P296 | Tester: many kinds of coaches | `qa/v6-smart` | not measured | Active: retest |
-| P298 | Course texts | `v6/lib-texts-2` | not measured | Finished, on #833 |
-| P299 | Right lesson every week | `v6/w7-right-lesson` | not measured | #839 |
+| P298 | Course texts | `v6/lib-texts-2` | not measured | Closed 24 Dec (#833 merged) |
+| P299 | Right lesson every week | `v6/w7-right-lesson` | not measured | Closed 24 Dec (#839 integrated) |
+| P300 | Names: ask the coach | `v6/w5-names-ask` | new | #847, SQL 202612251000 |
 | P273, P282 | Invited coach; undrawn screens | merged | | Closed; handovers on #824 and #778 |
 | P268 to P272, P274, P279, P283, P286, P288, P290 | Finished lanes | merged | | Closed |
 
