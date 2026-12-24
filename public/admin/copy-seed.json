@@ -1990,7 +1990,7 @@
 {"id":"app|support.preview-note","place":"Settings: support and safety cases","label":"","vars":[],"max":80,"options":["(Check it yourself: other personal details may remain.)"],"sort":120042},
 {"id":"app|support.share","place":"Settings: support and safety cases","label":"","vars":[],"max":30,"options":["Share problem report"],"sort":120043},
 {"id":"app|reconnect.title","place":"No connection after sign-in","label":"","vars":[],"max":30,"options":["Let’s reconnect."],"sort":120044},
-{"id":"app|reconnect.title-short","place":"No connection after sign-in","label":"","vars":[],"max":20,"options":["No connection"],"sort":120045},
+{"id":"app|reconnect.title-short","place":"No connection after sign-in","label":"","vars":[],"max":30,"options":["Let’s reconnect"],"sort":120045},
 {"id":"app|reconnect.leave-message","place":"No connection after sign-in","label":"","vars":[],"max":60,"options":["You need a connection to sign in again."],"sort":120046},
 {"id":"app|reconnect.stay","place":"No connection after sign-in","label":"","vars":[],"max":20,"options":["Stay here"],"sort":120047},
 {"id":"app|reconnect.why","place":"No connection after sign-in","label":"","vars":[],"max":90,"options":["Your classes are not shown as empty while we cannot check them."],"sort":120048},
