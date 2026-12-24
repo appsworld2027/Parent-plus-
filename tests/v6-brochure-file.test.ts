@@ -21,7 +21,10 @@ describe('the brochure as a file', () => {
     const all = said(brochurePdf(assetSnapshot({ ...base, fee: 'Rs 1500 a month' }, url), V4_THEME, ctx)).join(' '); expect(all).not.toMatch(/approves|What we will cover/); expect(all).toContain('Rs 1500 a month'); expect(all).not.toContain('ask the coach');
     expect(said(brochurePdf(assetSnapshot({ ...base, fee: '' }, url), V4_THEME, ctx)).join(' ')).toContain('Fees: ask the coach');
   });
-  it('letters the built-in fonts do not have are drawn as pictures, with the words kept for search and screen readers (QA-DEF-13801)', () => {
+  it('no heading stands over nothing', () => {
+    expect(said(brochurePdf(assetSnapshot({ ...base, area: '', ageGroup: '' }, url), V4_THEME, ctx))).not.toContain('Who and where'); expect(said(brochurePdf(assetSnapshot({ ...base, area: '' }, url), V4_THEME, ctx))).toContain('Who and where');
+  });
+  it('letters the built-in fonts do not have are drawn as pictures, with the words noted beside them (QA-DEF-13801)', () => {
     const drawn: string[] = [], letters = { width: (t: string, size: number) => [...t].length * size * 0.6, picture: (t: string, size: number) => { drawn.push(t); return { bytes: Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]), width: 40, height: 20, w: [...t].length * size * 0.6, h: size * 1.6, up: size * 1.2 }; } };
     const hindi = assetSnapshot({ ...base, coachName: 'मीरा', area: 'इंदिरानगर', title: 'Drawing Programme', by: 'with Coach मीरा' }, url), r = brochurePdf(hindi, V4_THEME, { ...ctx, letters });
     expect(said(r)).toEqual(expect.arrayContaining(['Drawing Programme', 'with Coach मीरा', 'इंदिरानगर'])); expect(drawn).toEqual(['with Coach मीरा', 'इंदिरानगर', expect.stringContaining('मीरा')]);

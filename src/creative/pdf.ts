@@ -65,7 +65,7 @@ class Page {
   width = (t: string, size: number, bold: boolean) => (this.letters && !printable(t) ? this.letters.width(t, size, bold) : textWidthPt(t, size, bold));
   rect(x: number, yTop: number, w: number, h: number, fill: string) { this.ops.push(`${rgb(fill)} rg ${n(x)} ${n(A4.h - yTop - h)} ${n(w)} ${n(h)} re f`); }
   text(t: string, x: number, baseline: number, size: number, fill: string, bg: string, bold = false) {
-    if (this.letters && !printable(t)) { // drawn as a picture; the words themselves stay in the file for search and screen readers
+    if (this.letters && !printable(t)) { // drawn as a picture; the words are noted beside it (ActualText), which only some readers use: Chrome's does not (QA-DEF-13804)
       const p = this.letters.picture(t, size, bold, fill, bg); this.drawn.push(p);
       this.ops.push(`/Span << /ActualText <FEFF${utf16(t)}> >> BDC q ${n(p.w)} 0 0 ${n(p.h)} ${n(x)} ${n(A4.h - baseline + p.up - p.h)} cm /L${this.drawn.length} Do Q EMC`);
       this.texts.push({ text: t, x, y: baseline - size * 0.8, w: p.w, h: size * 1.1, size, fill, bg }); return;
@@ -205,7 +205,7 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   if (snap.glance?.trim()) { p1.heading('At a glance', theme); p1.para(snap.glance, 12, theme.base, { maxLines: 2 }); }
   const about = edits.intro?.trim() || snap.about;
   if (about.trim()) { p1.heading('About the classes', theme); p1.para(about, 12, theme.base, { maxLines: 12 }); }
-  p1.heading('Who and where', theme);
+  if (snap.ageGroup.trim() || snap.area.trim()) p1.heading('Who and where', theme);
   for (const v of [snap.ageGroup, snap.area]) if (v.trim()) p1.para(v, 12, INK_MUTED, { maxLines: 1, gapAfter: 0 });
   room(60); p1.heading('Class times', theme);
   for (const t of weekLines(snap)) { room(34); p1.para(t, 12, theme.base, { maxLines: 2, gapAfter: 0 }); }
