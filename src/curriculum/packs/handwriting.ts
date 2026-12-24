@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const SCHOOL = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.handwriting, version: 2,
+  ...PACK_MANIFESTS.handwriting, version: 3,
   theme: { accent: 'sky', mood: ['Neat', 'Sky', 'Patient'] },
   avatarProps: ['pencil', 'ruled-notebook', 'eraser', 'slate'],
   copy: {
@@ -163,9 +163,25 @@ const extras: CourseExtras = {
     { q: 'My child writes some letters the wrong way round. Is that a worry?', a: 'It is common up to about seven. If it goes on or upsets your child, talk to the school teacher.' },
   ],
   tips: [
-    ['Feet on the floor', 'Put a box under short legs. A steady body makes a steady hand.'],
-    ['Name the movement', 'Say "down, up and over" while writing n. The words guide the hand.'],
-    ['Let them judge', 'Ask the child to circle their own clearest word before you say anything.'],
+    ['Feet on the floor', 'Put a box under short legs. A steady body makes a steady hand.', 'new first'],
+    ['Name the movement', 'Say "down, up and over" while writing n. The words guide the hand.', 'first steady'],
+    ['Let them judge', 'Ask the child to circle their own clearest word before you say anything.', 'first steady'],
+    ['Try the table and chair', 'Sit where a child sits. Feet should rest on something and elbows on the table.', 'new'],
+    ['Have four-line paper ready', 'Clear lines show where tall letters stop and long tails go.', 'new'],
+    ['Group letters by movement', 'Two groups can share a plan when both are on letters that start the same way.', 'growing'],
+    ['Keep one dated line a month', 'A single line for each learner shows you what to teach next, and takes little space.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'pencil grip', 'Tear paper into pieces and make a picture with them.'],
+    ['3-5 6-8', 'letter formation', 'Draw big letters in the air with a straight arm.'],
+    ['3-5 6-8', 'spacing, letter size', 'Draw five circles the same size, a finger space between them.'],
+    ['3-5 6-8', 'letter size', 'Write or draw one shape big, then medium, then small.'],
+    ['3-5 6-8', 'focus', 'Colour one small shape without hurrying.'],
+    ['6-8 9-12 13+', 'letter formation, focus', 'Write one slow row of the letter you find hardest.'],
+    ['6-8 9-12 13+', 'pencil grip', 'Hold the pencil loosely and fill a row with loops.'],
+    ['6-8 9-12 13+', 'spacing, focus', 'Copy two lines of a song with even gaps between words.'],
+    ['6-8 9-12 13+', 'focus', 'Circle the clearest word you wrote today.'],
+    ['9-12 13+', 'letter size', 'Write a shopping list with all tall letters the same height.'],
   ],
   growthIdeas: [
     ['Card writing morning', 'Children write greeting cards for a festival in their neatest hand.'],
