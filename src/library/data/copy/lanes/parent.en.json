@@ -6,6 +6,8 @@
  "par_open.no-page-title": "No page yet",
  "par_open.no-page": "Your coaching page appears here once you have made it.",
  "par_open.one-batch": "{classes} batch",
+ "par_faq.from-the-course": "From the {subject} course: {answer}",
+ "par_faq.in-most-classes": "In most classes: {answer}",
  "par_faq.ask-with-express-interest": "Ask the coach with Express interest: {question}",
  "par_enq.your-name": "Your name",
  "par_enq.phone": "Phone number",

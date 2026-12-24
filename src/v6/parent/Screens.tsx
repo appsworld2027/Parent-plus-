@@ -1,8 +1,9 @@
 // V6-SCR-52 to 54: the coach page as a parent sees it, Ask & learn, Express interest. The same three screens serve a guest behind a link and the coach's own preview.
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { supabase } from '../../auth/client';
 import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../../analytics';
+import { loadPackResult, subjectOfClass, type ExpertisePack } from '../../curriculum';
 import { matchIntent, safeFact } from '../../faq';
 import { createLibrary } from '../../library';
 import type { RpcLike } from '../../visitors/rules';
@@ -10,6 +11,7 @@ import { Btn, Chip, FieldBox, STATUS_BAR, T, useTopSpace } from '../../ui/v6/kit
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, PageTop, Quiet, Title, Together } from '../../ui/v6/parts';
 import { useOnline } from '../../ui/useOnline';
+import { DraftNotice } from '../classes/DraftNotice';
 import { useShell } from '../shell/context';
 import { Body, Page } from '../shell/Frame';
 import { coachFrom } from '../shell/V6Look';
@@ -60,13 +62,19 @@ export function OpenPage({ page }: { page: ParentPage }) {
 
 const READY = ['par_faq.what-are-the-timings', 'par_faq.where-are-the-classes', 'par_faq.what-are-the-fees', 'par_faq.what-age-is-it-for', 'par_faq.can-we-try-a-class', 'par_faq.is-it-safe'] as const;
 const QUESTION_MAX = 150;
+/** The course of the page's subject; one without a course of its own gets the general one, as its coach does. null while it is on its way or when it could not be fetched: then only the coach's facts answer. */
+function useCourseOf(page: ParentPage): ExpertisePack | null {
+  const code = subjectOfClass({ subjects: page.subject ? [page.subject] : [] }).code, [read, setRead] = useState<{ code: string; pack: ExpertisePack | null } | null>(null);
+  useEffect(() => { let live = true; void loadPackResult(code).then(r => { if (live) setRead({ code, pack: r.fellBack === 'load-failed' || r.fellBack === 'code-mismatch' ? null : r.pack }); }); return () => { live = false; }; }, [code]);
+  return read?.code === code ? read.pack : null;
+}
 export function AskPage({ page }: { page: ParentPage }) {
-  const { lib, t } = useLook(), shell = useShell(), [asked, setAsked] = useState<{ q: string; text: string; known: boolean }[]>([]), [own, setOwn] = useState('');
+  const { lib, t } = useLook(), shell = useShell(), course = useCourseOf(page), [questions, setQuestions] = useState<string[]>([]), [own, setOwn] = useState(''), asked = questions.map(q => ({ q, ...answerFor(q, page, lib, course) }));
   function ask(question: string) {
     const q = question.trim(); if (!q) return false;
     // Counted by kind for the coach, never with the words or who asked.
     if (page.ref) void recordPageEvent(supabase as unknown as PageEventClient, page.ref.ref, 'question', questionKeyForIntent(matchIntent(q)));
-    setAsked(now => [...now, { q, ...answerFor(q, page, lib) }]); return true;
+    setQuestions(now => [...now, q]); return true;
   }
   const askOwn = () => { if (ask(own)) setOwn(''); };
   return <Page title={t('par_faq.ask-learn')} sub={t('par_faq.answers-come-from-the-coach-s-own-facts')}>
@@ -75,6 +83,7 @@ export function AskPage({ page }: { page: ParentPage }) {
     <View accessibilityLiveRegion="polite" style={{ marginBottom: asked.length ? 11 : 0 }}>
       {asked.map((a, i) => { const words = <><T weight={700}>{a.q}</T><Quiet style={{ marginTop: 4 }}>{a.text}</Quiet></>;
         return a.known ? <Card key={i}>{words}</Card> : <Card key={i} label={t('par_faq.ask-with-express-interest', { question: a.q })} onPress={() => shell.go('par_enq', { message: a.q })}>{words}</Card>; })}
+      {asked.some(a => a.course) && <DraftNotice pack={course} />}
     </View>
     <FieldBox label={t('par_faq.your-question')} showLabel={false} placeholder={t('par_faq.type-your-own-question')} value={own} onChangeText={setOwn} maxLength={QUESTION_MAX} returnKeyType="send" onSubmitEditing={askOwn} />
     <View style={{ height: 10 }} />
