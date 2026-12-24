@@ -99,7 +99,7 @@ A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF
 | Q303-SETtext | FAIL | QA-DEF-14402 (S2), QA-DEF-14404 (S3), QA-DEF-14401 (S3) |
 | Q303-SETvoice | FAIL | QA-DEF-14402 (S2). The real voice and photo readers are NOT RUN: not in the local stack |
 
-## Retests: setup on `v6/batch-dec24i` @ `81bfb5cd`, names and Menu on `v6/w7-proof` @ `ae3dd63f` and `d02e3610`
+## Retests: setup on `v6/batch-dec24i` @ `81bfb5cd`, names and Menu on `v6/w7-proof` @ `ae3dd63f` , `d02e3610` and `73397867`
 The verdicts above stay those of `ee1d6e378`.
 | Row | Result | Seen |
 |---|---|---|
@@ -108,6 +108,7 @@ The verdicts above stay those of `ee1d6e378`.
 | Q303-RT14402 | PASS | The three sentences of the defect are right. First set: 19 of 24 right, before 3. No class was lost without a word in any of the 45. "Beginners on Monday and Wednesday at 4 pm and advanced on Saturday at 10 am" is saved as Beginners Mon, Wed 4 PM and Advanced Sat 10 AM  |
 | Q303-RT14404 | PASS | Batch A Mon 4 PM and Batch B Tue 4 PM, also in the database  |
 | Q303-RT14440 | PASS | The owner’s Menu shows no type; the other two their right one. "Academy owner" is back after opening again  |
+| Q303-RT14466 | PASS | "after Coach Rohan reviews them"; "Football coaching with Coach ABKumar."; the other five as before. The rules agree on 191 names; the ten others hold a digit (Ravi2, 1Ravi), no real names  |
 | Q303-RTexcept | FAIL | One class on Sunday only, with "Except" as its place; "Monday to Friday 7 am but not Wednesday" keeps Wednesday. No notice. The old build did the same QA-DEF-14464 |
 | Q303-RThindi | PASS | Hindi written in Latin letters is read. In Hindi letters nothing is read, and the screen says "We couldn’t read that. Try: Mon Wed 4pm Class name". A Hindi voice note that arrives in Hindi letters would end the same way (the real voice service is NOT RUN)  |
 
