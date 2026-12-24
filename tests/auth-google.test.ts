@@ -1,6 +1,7 @@
 // FB16 S5 A1 (AI-drafted, not separately approved): Google sign-in and sign-up behind a flag, fake provider in tests.
 // Apple sign-in is not built (paid Apple Developer account, no-budget directive). No client id or secret lives in the repo.
 import { describe, expect, it, vi } from 'vitest';
+import publicClient from '../config/public-client.json';
 import { googleAuthEnabled, googleSimulated, simulateGoogleSignIn, startGoogleSignIn, GOOGLE_FAILED } from '../src/auth/googleAuth';
 
 describe('googleAuthEnabled (S5-A1-01)', () => {
@@ -36,6 +37,11 @@ describe('startGoogleSignIn (S5-A1-02, S5-A1-03)', () => {
     const r = await startGoogleSignIn(client({ data: {}, error: { code: 'secret_provider_detail' } }) as never, { redirectTo: 'x://y', open: async () => {} });
     expect(JSON.stringify(r)).not.toContain('secret_provider_detail');
   });
+});
+
+describe('what the app is set to', () => {
+  // Chrome marked our address as dangerous on 24 Dec 2026. A Google button that is not Google's, beside a password, is what a fake sign-in page has: never on an address people open.
+  it('shows Google only when it is Google: true or false, never the simulation', () => { expect(typeof (publicClient as { googleAuth?: unknown }).googleAuth).toBe('boolean'); });
 });
 
 describe('the simulation (founder, 24 Dec 2026)', () => {
