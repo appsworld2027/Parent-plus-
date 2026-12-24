@@ -28,8 +28,8 @@ begin
   select * into last from public.library_release order by version desc limit 1;
   snap := coach_private.library_copy_snapshot();
   -- Same words on phones is not enough: a founder's sentence that the app took over must still go out once, or be taken out once, before the app changes that line (P266). A full copy is judged by its words.
-  if case when last.version is null or last.changed_only then snap = coalesce(last.copy, '{}'::jsonb)
-      else not exists (select 1 from coach_private.library_copy_words(last.copy) w join public.library_copy c on c.id = w.id where w.words is distinct from c.options ->> (c.live - 1)) end then
+  if (case when last.version is null or last.changed_only then snap = coalesce(last.copy, '{}'::jsonb)
+      else not exists (select 1 from coach_private.library_copy_words(last.copy) w join public.library_copy c on c.id = w.id where w.words is distinct from c.options ->> (c.live - 1)) end) then
     raise exception 'The app already has this wording' using errcode = '22023'; end if;
   v := coalesce(last.version, 0) + 1;
   insert into public.library_release(version, copy, note, published_by, changed_only) values (v, snap, left(coalesce(p_note, ''), 300), me, true);
