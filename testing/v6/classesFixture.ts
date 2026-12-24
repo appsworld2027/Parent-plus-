@@ -66,6 +66,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'student_safety_flags') return reply([]);
         return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
       }
+      if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);
       if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
       const table = path.split('/rest/v1/')[1];
       if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });

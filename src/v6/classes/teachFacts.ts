@@ -2,18 +2,20 @@
 // Without them the choice is the careful one and the count goes by the calendar.
 import { supabase } from '../../auth/client';
 import type { AgeBand } from '../../curriculum';
+import { seen } from '../shell/seen';
+import { lostConnection } from '../shell/seenStore';
 
 type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'order']: (...a: unknown[]) => Query };
 type Client = { from: (table: string) => unknown; rpc?: (name: string, args: Record<string, unknown>) => PromiseLike<Res> };
-export type TeachFacts = { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** By class: the age group somebody said. */ ages?: Record<string, AgeBand>; /** By class: the subjects of the coach who teaches it. */ subjects?: Record<string, string[]>; /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean };
+export type TeachFacts = { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** By class: the age group somebody said. */ ages?: Record<string, AgeBand>; /** By class: the subjects of the coach who teaches it. */ subjects?: Record<string, string[]>; /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean; /** The answers about kit could not be read: until they are, no class counts as having mats. */ unread?: boolean };
 /** The classes of a whole week, before and after the ones a screen shows, so a lesson's turn is counted the same everywhere. */
 export const WEEK_MARGIN = 7 * 86_400_000;
 
 type Told = { batch_id: string; started_at: string | null; weeks: string[] | null; kit: string[]; no_kit?: string[]; subjects?: string[]; ages?: string | null };
 type Given = { batch_id: string; created_at: string; version?: number; stages?: { name?: string }[] };
-export async function loadTeachFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
-  // Only "this is not in the database yet" gives an empty answer. Anything else throws: then a screen keeps what it knows, and a "no mats" is never lost to a slow line.
+async function readFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
+  // Only "this is not in the database yet" gives an empty answer. Anything else throws: then `loadTeachFacts` keeps what the phone knows, and a "no mats" is never lost to a slow line.
   const read = async <T,>(ask: () => PromiseLike<Res>, missing: readonly string[]): Promise<T[]> => { const r = await ask(); if (!r.error) return Array.isArray(r.data) ? r.data as T[] : []; if (missing.includes(String((r.error as { code?: unknown }).code))) return []; throw r.error; };
   const facts: TeachFacts = { kit: [], started: {}, weeks: {} }, newest: Record<string, number> = {};
   // Every coach may ask this (supabase/candidates/202612231840_v6_class_teaching.sql). Where the database does not have it yet, there are no kit answers either and the table tells the owner the rest.
@@ -29,4 +31,20 @@ export async function loadTeachFacts(academyId: string, client = supabase as unk
     if (p.stages && (p.version ?? 0) > (newest[p.batch_id] ?? -1)) { newest[p.batch_id] = p.version ?? 0; facts.weeks[p.batch_id] = p.stages.map(s => s.name ?? '').filter(Boolean); }
   }
   return facts;
+}
+
+/** The last good answer per academy, in memory only. An answer about ages or kit saved since then makes it untrue (`forgetTeachFacts`). */
+const last = new Map<string, TeachFacts>(); let turn = 0;
+export const forgetTeachFacts = () => { turn++; last.clear(); };
+seen.onForget(forgetTeachFacts);
+/** For the screens. No connection at all throws, as every other read does. When only this one question fails, attendance, classes and children stay open: with the last good answer, else with the careful one. */
+export async function loadTeachFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
+  const mine = turn;
+  try { const facts = await readFacts(academyId, client); if (mine === turn) last.set(academyId, facts); return facts; }
+  catch (e) {
+    if (lostConnection(e) || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw e;
+    const known = mine === turn ? last.get(academyId) : undefined; if (known) return known;
+    // The course's day and weeks may still be readable for the owner; what is not known about kit stays unknown.
+    const rest = await readFacts(academyId, client && { from: table => client.from(table) }).catch(() => ({ kit: [], started: {}, weeks: {} })); return { ...rest, unread: true };
+  }
 }

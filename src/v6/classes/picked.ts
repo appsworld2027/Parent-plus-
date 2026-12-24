@@ -7,7 +7,7 @@ import { bandFor, bandOfBatch, fourWeeks, type BandRows } from './month';
 export type FactRows = BandRows & {
   timezone: string; sessions: { id: string; batch_id: string; starts_at: string }[]; /** What the coach said about kit; a class without an answer has none. */ kit?: { batch_id: string; item: string; have: boolean }[];
   /** By class: the subjects of the coach who teaches it, so that everyone who looks at it sees the same lesson. */ subjects?: Record<string, string[]>;
-  /** The database can keep an answer about kit. */ asks?: boolean; /** By class: when its first course was confirmed. */ started?: Record<string, string>;
+  /** The database can keep an answer about kit. */ asks?: boolean; /** What was said about kit could not be read. */ unread?: boolean; /** By class: when its first course was confirmed. */ started?: Record<string, string>;
 };
 export type ClassFacts = { course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; /** How many lessons came before this one, and how many a week holds. */ turn: number; perWeek: number };
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
@@ -24,7 +24,7 @@ function turnOf(rows: FactRows, s: Pick<Session, 'id' | 'batch_id' | 'starts_at'
 export const classFacts = (rows: FactRows, subjects: readonly string[], s: Pick<Session, 'id' | 'batch_id' | 'starts_at'>): ClassFacts => ({ ...batchFacts(rows, subjects, s.batch_id, new Date(s.starts_at)), ...turnOf(rows, s) });
 /** The same for a class as a whole, where no one date is meant: its month, its skills. */
 export function batchFacts(rows: FactRows, subjects: readonly string[], batch: string, now: Date): ClassFacts {
-  const about = subjectOfClass({ className: rows.batches.find(b => b.id === batch)?.name, subjects: rows.subjects?.[batch]?.length ? rows.subjects[batch] : subjects }), said = (rows.kit ?? []).filter(k => k.batch_id === batch), kit = said.filter(k => k.have).map(k => k.item), lacks = said.filter(k => !k.have).map(k => k.item);
+  const about = subjectOfClass({ className: rows.batches.find(b => b.id === batch)?.name, subjects: rows.subjects?.[batch]?.length ? rows.subjects[batch] : subjects }), said = (rows.kit ?? []).filter(k => k.batch_id === batch), kit = said.filter(k => k.have).map(k => k.item), lacks = rows.unread ? ['mats'] : said.filter(k => !k.have).map(k => k.item); // not read: as if there were none, never "nothing was said"
   return { course: about.code, ...(about.specialisation ? { specialisation: about.specialisation } : {}), ageBand: bandOfBatch(rows, batch, localParts(now.toISOString(), rows.timezone).date), ...(kit.length ? { equipment: kit } : {}), ...(lacks.length ? { lacks } : {}), turn: 0, perWeek: 1 };
 }
 /** No class to go by (none planned yet): the coach's main subject, for the youngest it serves. */
