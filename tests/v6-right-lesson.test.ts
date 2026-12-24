@@ -114,6 +114,10 @@ describe('skating learns its kit, falling and stopping first (P266, P289)', () =
     const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), given = approve(pack, plain, 0)!, got = lessons(pack, { ...plain, months: { b1: [given] } }), title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title;
     for (let w = 0; w < 4; w++) { const taught = byTime(plain.sessions as S[]).filter(s => { const d = (Date.parse(s.starts_at) - Date.parse(at(0))) / 864e5; return d >= w * 7 - 0.5 && d < w * 7 + 6.5; }).map(s => title(got.get(s.id)!)); expect(taught.length).toBe(n); expect([...new Set(taught)].sort(), `week ${w + 1}`).toEqual([...given.weeks[w].lessons].sort()); }
   });
+  it.each([8, 9, 13, 16, 20])('a class that already ran when its course is approved on day %s starts with the kit check, so it is not one week behind what parents read (P266)', d => {
+    const pack = packs.skating, plain = rowsOf(term(1), { ages: { b1: '6-8' }, kit: kit(ALL_KIT) }), got = lessons(pack, { ...plain, months: { b1: [approve(pack, plain, d)!] } });
+    expect(byTime(plain.sessions as S[]).filter(s => Date.parse(s.starts_at) > Date.parse(at(d, '20:00'))).slice(0, 3).map(s => got.get(s.id))).toEqual([...FIRST]);
+  });
   it.each(cases)('ages %s, %s a week: approving the next month changes no lesson', (band, n) => {
     const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), one = { ...plain, months: { b1: [approve(pack, plain, 0)!] } }, two = approve(pack, one, 28); if (!two) return;
     expect([...lessons(pack, { ...one, months: { b1: [...one.months.b1, two] } })]).toEqual([...lessons(pack, one)]);
