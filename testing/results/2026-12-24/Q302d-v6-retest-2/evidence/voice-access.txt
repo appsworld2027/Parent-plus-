@@ -1,0 +1,19 @@
+coach, own class       9f643982
+coach, other class      REFUSED Academy unavailable
+coach, other academy    REFUSED Academy unavailable
+no account              REFUSED permission denied for function create_voice_note
+owner, own              15d87751
+speaker                 note 1 draft 1 lines 1 audio t
+owner                   note 0 draft 0 lines 0 audio f
+colleague of the class  note 0 draft 0 lines 0 audio f
+other academy           note 0 draft 0 lines 0 audio f
+no account              note REFUSED permission denied for table voice_notes draft REFUSED permission denied for table voice_drafts lines REFUSED permission denied for table voice_draft_items audio REFUSED permission denied for function voice_path_allowed
+owner assigns: REFUSED Voice draft unavailable | finishes: REFUSED Voice draft unavailable | discards: REFUSED Voice note unavailable
+colleague assigns: REFUSED Voice draft unavailable | finishes: REFUSED Voice draft unavailable | discards: REFUSED Voice note unavailable
+other academy assigns: REFUSED Voice draft unavailable | finishes: REFUSED Voice draft unavailable | discards: REFUSED Voice note unavailable
+speaker, child of no class: REFUSED Child is not in this batch
+speaker, child of the class: (nothing)
+coach sends to families: REFUSED Feedback unavailable
+after access ended: note 0 new note REFUSED Academy unavailable finish REFUSED Voice draft unavailable
+safety line approved: REFUSED A safety note is never sent to parents
+speaker discards: (nothing) discarded
