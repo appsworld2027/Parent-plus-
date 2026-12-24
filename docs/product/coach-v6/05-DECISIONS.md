@@ -441,3 +441,14 @@ The screens where a coach speaks name the services that write down the words. V6
 | The rhythm card has no count in a week without a planned class | "0 of 0 this week" (QA-DEF-14421) |
 | Coach type: when the save fails or its answer is lost, the app reads what is stored and says that | "Not saved" stood under a choice that was saved (QA-DEF-14422) |
 | The button on Your invitation is "Accept" while no number is asked (OD-5); V6's words return with the check | It promised a check that never comes (QA-DEF-14403) |
+
+### What must come before what (QA-DEF-14018; P305 for P125, rules by P297, 24 Dec 2026, provisional, not separately approved; no sport coach has read them yet)
+
+| Choice | Why |
+|---|---|
+| Where a child could be hurt, a lesson or an idea waits for the lessons it builds on: any age, any kit, 1 to 7 classes a week, approved or not. The list is `BUILDS_ON` in `src/curriculum/packs/safety.ts`, in the app and not in the course, so an edited course cannot lose it: skating, gymnastics, basketball, martial arts, tennis, badminton, cricket | A new skating class got a one-foot glide on its fourth day, before any glide. Measured over all sport courses it was not the only one, and it also happened at 1 to 3 classes a week |
+| What counts is a class that was held, never a cancelled one. In place of a lesson that comes too early the class gets what it builds on; the rest follows | A missed first bowling action is made up for before pairs cricket |
+| A skating lesson above beginner waits until the coach has said that level, as its ideas did. V6 has no such question yet, so "One-foot moments" is not offered | P297 |
+| A week is named after the lesson it brings, when the lesson it is named after is not taught in it | Gymnastics once a week gets "Jump and land" or "Rolling safely" in week 4, not the routine |
+| Four written months start with the lesson the others need: tennis 9 to 12 and 13 and over, badminton 6 to 8, basketball 9 to 12. The names of the weeks stay | New names would need a change of the database's list of course lines |
+| The order of other lessons stays as the course is written. Not built yet: that the app prefers, for an extra lesson, one whose base the class has had | P297: a preference, not a rule |

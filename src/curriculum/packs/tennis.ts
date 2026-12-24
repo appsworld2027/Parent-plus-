@@ -12,7 +12,7 @@ const FREE: Care = { space: 'dry, even ground with no loose balls, two big steps
 const HIT: Care = { space: 'dry, even court with a full swing plus two big steps around each child', stop: 'anyone walks into a swing, a racket slips or a ball rolls underfoot', place: ['court', 'ground', 'school'] };
 
 export const tennis: AnyPack = {
-  ...SPORT_MANIFESTS.tennis, version: 2,
+  ...SPORT_MANIFESTS.tennis, version: 3,
   theme: { accent: 'mint', mood: ['Bright', 'Mint', 'Lively'] },
   avatarProps: ['tennis-racket', 'soft-tennis-ball', 'net'],
   copy: { headlines: [['Bounce, turn, swing.', 'Smile and repeat.'], ['Small court.', 'Big rallies.'], ['Move your feet.', 'Meet the ball.']], roadmapTitle: 'A month of tennis awaits.', monthTheme: 'tennis' },
@@ -96,10 +96,10 @@ export const tennis: AnyPack = {
       { theme: 'Move and judge the bounce', templateIds: ['tn-move-ready', 'tn-ball-sense'] }, { theme: 'Racket control', templateIds: ['tn-racket-friends', 'tn-forehand'] },
       { theme: 'Both sides', templateIds: ['tn-backhand', 'tn-start-point'] }, { theme: 'Rally and play', templateIds: ['tn-rally-team', 'tn-mini-match'] }] },
     { id: 'tn-month-9-12', title: 'Rally building month', ageBands: ['9-12'], weeks: [
-      { theme: 'Feet and forehand', templateIds: ['tn-move-ready', 'tn-forehand'] }, { theme: 'Backhand and rally', templateIds: ['tn-backhand', 'tn-rally-team'] },
+      { theme: 'Feet and forehand', templateIds: ['tn-racket-friends', 'tn-forehand'] }, { theme: 'Backhand and rally', templateIds: ['tn-backhand', 'tn-rally-team'] },
       { theme: 'Serve and net', templateIds: ['tn-overhead-serve', 'tn-net-play'] }, { theme: 'Play your points', templateIds: ['tn-mini-match'] }] },
     { id: 'tn-month-13', title: 'Point play month', ageBands: ['13+'], weeks: [
-      { theme: 'Smooth swings on both sides', templateIds: ['tn-forehand', 'tn-backhand'] }, { theme: 'Serve with rhythm', templateIds: ['tn-overhead-serve'] },
+      { theme: 'Smooth swings on both sides', templateIds: ['tn-racket-friends', 'tn-forehand'] }, { theme: 'Serve with rhythm', templateIds: ['tn-backhand', 'tn-overhead-serve'] },
       { theme: 'Come to the net', templateIds: ['tn-net-play', 'tn-rally-team'] }, { theme: 'Choose and compete kindly', templateIds: ['tn-mini-match', 'tn-overhead-serve'] }] },
   ],
   observationDimensions: ['footwork', 'racket control', 'reading the ball', 'swing', 'starting the point', 'choosing where to hit'],

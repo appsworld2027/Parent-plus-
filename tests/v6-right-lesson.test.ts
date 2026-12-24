@@ -1,7 +1,7 @@
 // The right lesson for every class, week after week (P299; reviews of P297 and P296). One made-up term of twelve weeks for every course: classes are moved, added and called off, the course is confirmed on any day,
 // ages and kit are said early, late or never. Fictional data only.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { agesOfClass, ALL_PACK_CODES, FIRST_LESSONS, loadPack, subjectOfClass, type AgeBand, type ExpertisePack } from '../src/curriculum';
+import { agesOfClass, ALL_PACK_CODES, BUILDS_ON, FIRST_LESSONS, loadPack, needsOf, subjectOfClass, type AgeBand, type ExpertisePack } from '../src/curriculum';
 import { batchFacts, classFacts, ideaOf, kitToAsk, offeredTo, planOf, type FactRows } from '../src/v6/classes/picked';
 import { courseOf, monthOffered } from '../src/v6/classes/course';
 import { bandFor, fourWeeks } from '../src/v6/classes/month';
@@ -65,7 +65,7 @@ describe.each(COURSES)('twelve weeks of %s', code => {
       const changes: [string, S[], string[]][] = [['moved to next week', move(all, 14, 22), []], ['moved in its week', move(all, 14, 19), []], ['moved back', move(all, 14, 12), []], ['added', [...all, extra(15)], []], ['added twice', [...all, extra(8), extra(26)], []], ['called off', all.map(s => (s.id === weekly(14).id ? { ...s, status: 'cancelled' } : s)), []]];
       for (const [what, sessions] of changes) { const rows = { ...base, sessions }, after = lessons(pack, rows), again = running(rows, after); if (again.length) wrong.push(`${name}, ${n} a week, ${what}: twice running ${again[0]}`);
         if (pool.length < 2 * n + 2) continue; // too few lessons: others may have to give way
-        const order = taughtIn(rows), other = [...before].filter(([id, l]) => after.get(id) !== l).map(([id]) => id); for (const id of other) { const i = order.findIndex(s => s.id === id), prev = order[i - 1]; if (i < 1 || before.get(id) !== after.get(prev.id)) wrong.push(`${name}, ${n} a week, ${what}: ${id} was ${before.get(id)}, now ${after.get(id)}`); } } } });
+        const order = taughtIn(rows), other = [...before].filter(([id, l]) => after.get(id) !== l).map(([id]) => id).sort((a, b) => order.findIndex(s => s.id === a) - order.findIndex(s => s.id === b)), madeUp = new Set<string>(); for (const id of other) { const i = order.findIndex(s => s.id === id), prev = order[i - 1]; if (needsOf(pack, before.get(id)!, order.slice(0, i).map(s => after.get(s.id)!)).length) { madeUp.add(after.get(id)!); continue; } /* what it builds on was not held: that is made up for first (QA-DEF-14018), and the class it was planned for gets another */ if (madeUp.has(before.get(id)!)) continue; if (i < 1 || before.get(id) !== after.get(prev.id)) wrong.push(`${name}, ${n} a week, ${what}: ${id} was ${before.get(id)}, now ${after.get(id)}`); } } } });
     expect(wrong.slice(0, 12)).toEqual([]);
   });
   it('a lesson that was taught never changes, whatever is said, moved or approved later', () => {
@@ -214,4 +214,23 @@ describe('the style of the coach (13608)', () => {
 it('thick mats do for every other matter of mats: a class that has them is not asked for mats, and one without any mats is not asked for thick ones', async () => {
   const pack = await loadPack('martial_arts'), ask = (equipment: string[], lacks: string[] = []) => kitToAsk(pack, { ageBand: '9-12', equipment, lacks, week: 0, slot: 0 } as never).filter(e => /mat/.test(e));
   expect(ask(['thick mats'])).toEqual([]); expect(ask([], ['mats'])).toEqual([]); expect(ask([])).toEqual(['mats']); expect(ask(['mats'])).toEqual(['thick mats']);
+});
+describe('QA-DEF-14018: no lesson before the lessons it builds on', () => {
+  const WEEK = [[0], [0, 2], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]], BANDS5 = [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[];
+  const dates = (n: number, weeks = 8) => Array.from({ length: weeks }, (_, w) => WEEK[n - 1].map(d => weekly(w * 7 + d))).flat();
+  const early = (code: string, had: readonly string[], id: string) => (BUILDS_ON[code]?.[id] ?? []).filter(need => !need.some(x => had.includes(x)));
+  it('every rule names lessons of its course, for every age of the lesson, and no lesson waits for itself', () => {
+    for (const [code, rules] of Object.entries(BUILDS_ON)) { const by = new Map([...packs[code].sessionTemplates, ...packs[code].activities].map(t => [t.id, t])), deep = (id: string, over: string[]): void => { expect(over, `${code}: ${[...over, id]}`).not.toContain(id); for (const x of (rules[id] ?? []).flat()) deep(x, [...over, id]); };
+      for (const [id, needs] of Object.entries(rules)) { deep(id, []); for (const need of needs) for (const band of by.get(id)!.ageBands) expect(need.some(x => by.get(x)!.ageBands.includes(band)), `${id} ${band}: ${need}`).toBe(true); } }
+  });
+  it.each(Object.keys(BUILDS_ON))('%s: any age, kit and 1 to 7 classes a week, approved, not approved, approved late, one class cancelled', code => {
+    const pack = packs[code], all = [...new Set([...pack.sessionTemplates.flatMap(t => t.equipment), 'thick mats'])].map(e => e.toLowerCase()), wrong = new Set<string>(); let seen = 0;
+    for (const items of [[], ['mats'], all]) for (const band of BANDS5) for (let n = 1; n <= 7; n++) {
+      const sessions = dates(n), base = rowsOf(sessions, { kit: items.map(item => ({ batch_id: 'b1', item, have: true })), ...(band ? { ages: { b1: band } } : {}) }), now = approve(pack, base, 0, '09:00'), late = approve(pack, base, 9), off = sessions.map((s, i) => (i === 0 ? { ...s, status: 'cancelled' } : s));
+      const ways: [string, FactRows][] = [['not approved', base], ...(now ? [['approved', { ...base, months: { b1: [now] } }], ['first class cancelled', { ...base, sessions: off, months: { b1: [now] } }]] as [string, FactRows][] : []), ...(late ? [['approved late', { ...base, months: { b1: [late] } }], ['approved on day 3', { ...base, months: { b1: [approve(pack, base, 3) ?? late] } }]] as [string, FactRows][] : [])];
+      for (const [name, rows] of ways) { const got = lessons(pack, rows), had: string[] = []; for (const s of taughtIn(rows)) { const id = got.get(s.id); if (!id) continue; if (BUILDS_ON[code][id]) seen++; const idea = ideaOf(pack, classFacts(rows, [code], s), 'u1', s.starts_at.slice(0, 10), []); if (idea) for (const need of early(code, had, idea.id)) wrong.add(`idea ${idea.id} before ${need}: ${n} a week, ${name}`); for (const need of early(code, had, id)) wrong.add(`${id} before ${need}: ${n} a week, ages ${band ?? 'unknown'}, ${items.length} kit, ${name}`); had.push(id); } }
+      if (now) { const had: string[] = []; for (const week of now.ids) { for (const id of week) for (const need of early(code, [...had, ...week], id)) wrong.add(`parents read ${id} before ${need}: ${n} a week, ages ${band ?? 'unknown'}`); had.push(...week); } }
+    }
+    expect([...wrong].slice(0, 12)).toEqual([]); expect(seen, 'and they do come').toBeGreaterThan(0);
+  });
 });

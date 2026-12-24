@@ -12,7 +12,7 @@ const FREE: Care = { space: 'dry, non-slip floor with no shuttles underfoot, two
 const HIT: Care = { space: 'dry, non-slip floor with a full racket swing plus one big step around each child', stop: 'anyone walks into a swing, a racket slips or a shuttle lies underfoot', place: ['court', 'hall', 'school'] };
 
 export const badminton: AnyPack = {
-  ...SPORT_MANIFESTS.badminton, version: 4,
+  ...SPORT_MANIFESTS.badminton, version: 5,
   theme: { accent: 'sky', mood: ['Light', 'Sky', 'Quick'] },
   avatarProps: ['badminton-racket', 'shuttle', 'net'],
   copy: { headlines: [['Light feet.', 'Soft hands.'], ['Watch the shuttle.', 'Find the space.'], ['One rally more.', 'One smile more.']], roadmapTitle: 'A month of badminton awaits.', monthTheme: 'badminton' },
@@ -98,7 +98,7 @@ export const badminton: AnyPack = {
   ],
   roadmaps: [
     { id: 'bd-month-6-8', title: 'First rallies month', ageBands: ['6-8'], weeks: [
-      { theme: 'Light feet, loose grip', templateIds: ['bd-light-feet', 'bd-grip-balance'] }, { theme: 'Start with a serve', templateIds: ['bd-low-serve'] },
+      { theme: 'Light feet, loose grip', templateIds: ['bd-grip-balance', 'bd-light-feet'] }, { theme: 'Start with a serve', templateIds: ['bd-low-serve'] },
       { theme: 'Hit it high', templateIds: ['bd-overhead-clear', 'bd-grip-balance'] }, { theme: 'Rally with a friend', templateIds: ['bd-rally-partners', 'bd-half-court-game'] }] },
     { id: 'bd-month-9-12', title: 'Badminton basics month', ageBands: ['9-12'], weeks: [
       { theme: 'Grip and serve', templateIds: ['bd-grip-balance', 'bd-low-serve'] }, { theme: 'High and long', templateIds: ['bd-overhead-clear', 'bd-rally-partners'] },

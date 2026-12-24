@@ -2,7 +2,7 @@
 // How it works: each class date has a place (week of the course, and which class of that week). Every place has a lesson, worked out without looking at how many classes a week has, so one date that is added,
 // moved or called off leaves the others alone. Then the dates are walked in the order they are taught: a lesson that was saved or taught stands, and one that would come twice running gives way.
 import { localParts } from '../../classes/model';
-import { FIRST_LESSONS, safeCourse, waitsFor, type AgeBand, type ExpertisePack } from '../../curriculum';
+import { BUILDS_ON, FIRST_LESSONS, needsOf, safeCourse, waitsFor, type AgeBand, type ExpertisePack } from '../../curriculum';
 import { stableId } from '../week/save';
 import { bandFor, monthsFor, type BandRows, type Month } from './month';
 
@@ -26,13 +26,15 @@ export type ClassFacts = {
   /** Every date of the class, in the order of teaching, and which one this is. */ way?: readonly Stop[]; at?: number; /** For a class as a whole: how many of its dates are over. */ over?: number; /** Months parents were given: `block` 0 is weeks 1 to 4. */ given?: Given[]; /** The month it is in now. */ block?: number; /** How many classes its weeks usually have. */ perWeek?: number;
 };
 export const what = (f: ClassFacts) => ({ specialisation: f.specialisation, ageBand: f.ageBand, equipment: f.equipment, lacks: f.lacks });
+/** A course in which some lessons wait for others. */
+const ordered = (pack: ExpertisePack) => !!FIRST_LESSONS[pack.code] || !!BUILDS_ON[pack.code];
 /** The same with the lessons the class has had, for a course in which some must come first (skating: kit check, falling, stopping). Every question about what may be shown asks with this. */
-export const about = (pack: ExpertisePack, f: ClassFacts) => (FIRST_LESSONS[pack.code] ? { ...what(f), taught: hadBefore(pack, f) } : what(f));
+export const about = (pack: ExpertisePack, f: ClassFacts) => (ordered(pack) ? { ...what(f), taught: hadBefore(pack, f) } : what(f));
 /** Everything of the course this class may be shown. */
-export const offeredTo = (pack: ExpertisePack, f: ClassFacts): ExpertisePack => (FIRST_LESSONS[pack.code] ? safeCourse(pack, about(pack, f)) : courseFor(pack, f));
+export const offeredTo = (pack: ExpertisePack, f: ClassFacts): ExpertisePack => courseFor(pack, f, ordered(pack) ? hadBefore(pack, f) : undefined);
 /** Its lessons and months, whatever came before; the walk below keeps the order. */
-function courseFor(pack: ExpertisePack, f: ClassFacts): ExpertisePack {
-  const known = offers.get(pack) ?? offers.set(pack, new Map()).get(pack)!, key = JSON.stringify(what(f)), before = known.get(key); if (before) return before; const now = safeCourse(pack, what(f)); known.set(key, now); return now;
+function courseFor(pack: ExpertisePack, f: ClassFacts, taught?: readonly string[]): ExpertisePack {
+  const had = taught && [...new Set(taught)].sort(), known = offers.get(pack) ?? offers.set(pack, new Map()).get(pack)!, key = JSON.stringify([what(f), had]), before = known.get(key); if (before) return before; const now = safeCourse(pack, { ...what(f), ...(had ? { taught: had } : {}) }); known.set(key, now); return now;
 }
 const offers = new WeakMap<ExpertisePack, Map<string, ExpertisePack>>();
 
@@ -150,9 +152,20 @@ function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n:
     // Few lessons fit, and an early week would end on the one that looks back on the month: next week's first lesson comes in the middle of this week instead (QA-DEF-14017).
     if (made && !told && perWeek > 2) { for (let w = 0; w < 3; w++) { const list = block.weeks[w], next = block.weeks[w + 1][0], end = list.length - 1; if (end < 2 || !grid.closing.has(list[end]) || !next || grid.closing.has(next) || list.includes(next)) continue; block.weeks[w] = [...list.slice(0, end - 1), next, list[end - 1]]; moved = true; }
       if (moved) { block.rows = []; for (let j = 0; j < perWeek; j++) fill(grid, at, j); } }
-    if (made && !told && ids.length && FIRST_LESSONS[pack.code]) { block.weeks = inTurn(pack, { ...f, given: [...given] }, at); block.rows = []; for (let j = 0; j < perWeek; j++) fill(grid, at, j); }
+    if (made && !told && ids.length && (FIRST_LESSONS[pack.code] || tooEarly(pack, blocks, perWeek))) { block.weeks = inTurn(pack, { ...f, given: [...given] }, at); block.rows = [];
+      // A week is never named after a lesson it does not bring (P297).
+      if (BUILDS_ON[pack.code]) block.names = block.names.map((name, w) => { const its = lessonsNamed(pack, name)[0], now = block.weeks[w]; return !its || !now.length || now.includes(its) ? name : pack.sessionTemplates.find(t => t.id === now[0])!.title; });
+      for (let j = 0; j < perWeek; j++) fill(grid, at, j); }
   }
   return blocks[n];
+}
+/** Whether the newest month brings a lesson before one it builds on, as it is taught or as parents read it (QA-DEF-14018). */
+function tooEarly(pack: ExpertisePack, blocks: readonly Block[], perWeek: number): boolean {
+  if (!BUILDS_ON[pack.code]) return false; const had: string[] = [], read: string[] = []; let wrong = false;
+  blocks.forEach((b, n) => b.weeks.forEach((list, w) => { const now = n === blocks.length - 1;
+    for (let j = 0; j < perWeek; j++) { const id = b.rows[j]?.[w]; if (!id) continue; if (now && needsOf(pack, id, had).length) wrong = true; had.push(id); }
+    if (now && list.some(id => needsOf(pack, id, [...read, ...list]).length)) wrong = true; read.push(...list); }));
+  return wrong;
 }
 /** The lesson a week ends on, where the month itself says so. */
 const endOf = (list: readonly string[], perWeek: number) => list[perWeek - 1];
@@ -177,14 +190,18 @@ const lessonAt = (pack: ExpertisePack, f: ClassFacts, s: Pick<Stop, 'week' | 'sl
   const given = s.pre ? NEVER : f.given ?? NEVER, n = Math.floor(s.week / 4), grid = gridOf(pack, f, given); if (!grid.ids.length) return null; blockOf(pack, f, given, n); return fill(grid, n, s.slot)[s.week % 4];
 };
 const heldBefore = (way: readonly Stop[], got: readonly (string | null)[], i: number): string[] => way.slice(0, i).flatMap((x, k) => (!x.off && (!x.pre || x.saved) && got[k] ? [got[k]!] : []));
-const hadBefore = (pack: ExpertisePack, f: ClassFacts): string[] => { const upTo = f.at ?? f.over ?? 0; return f.way && upTo ? heldBefore(f.way, walk(pack, f, f.way), upTo) : []; };
+/** Where nothing has to be learned on kit first, every class that was held counts, whether the course was approved or not. */
+const allHeld = (way: readonly Stop[], got: readonly (string | null)[], i: number): string[] => way.slice(0, i).flatMap((x, k) => (!x.off && got[k] ? [got[k]!] : []));
+const hadBefore = (pack: ExpertisePack, f: ClassFacts): string[] => { const upTo = f.at ?? f.over ?? 0; return f.way && upTo ? (FIRST_LESSONS[pack.code] ? heldBefore : allHeld)(f.way, walk(pack, f, f.way), upTo) : []; };
 const walked = new WeakMap<readonly Stop[], WeakMap<ExpertisePack, Map<string, (string | null)[]>>>();
 /** The lesson of every date of the class, in the order they are taught. */
 function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string | null)[] {
   const of = walked.get(way) ?? walked.set(way, new WeakMap()).get(way)!, known = of.get(pack) ?? of.set(pack, new Map()).get(pack)!, key = JSON.stringify([what(f), f.given]), before = known.get(key); if (before) return before;
   const { ids, closing } = gridOf(pack, f, NEVER), may = new Set(ids), exists = new Set(pack.sessionTemplates.map(t => t.id)), base = way.map(s => lessonAt(pack, f, s)), got: (string | null)[] = [], begins = way.find(s => !s.pre)?.at ?? Infinity;
   // The lessons that come first count only when they were held after the course was approved, or saved for a class before. So a cancelled "Stopping" is made up for, and a course nobody approved stays off the wheels.
-  const first = FIRST_LESSONS[pack.code]?.lessons, unapproved = way.map(x => ({ ...x, pre: true })), lesson = new Map(pack.sessionTemplates.map(t => [t.id, t])), waits = (id: string, had: readonly string[]) => !!first && !!lesson.get(id) && waitsFor(pack, lesson.get(id)!, had);
+  const first = FIRST_LESSONS[pack.code]?.lessons, unapproved = way.map(x => ({ ...x, pre: true })), lesson = new Map(pack.sessionTemplates.map(t => [t.id, t])), rules = ordered(pack), waits = (id: string, had: readonly string[]) => rules && !!lesson.get(id) && waitsFor(pack, lesson.get(id)!, had);
+  /** The lesson to give in place of one that comes too early: what it builds on, and what that builds on. */
+  const under = (id: string, had: readonly string[], pool: readonly string[]): string | undefined => { for (const need of needsOf(pack, id, had)) for (const x of need) { if (!may.has(x)) continue; const now = pool.includes(x) ? x : under(x, had, pool); if (now) return now; } return undefined; };
   const same = (a: Stop, b: Stop) => a.week === b.week && a.pre === b.pre; let prev: string | null = null;
   // A class from before a later approval keeps the lesson it was shown: worked out with the classes after it as they stood then, for a repeat gives way to what comes next (P297).
   const plain = way.find(s => s.plain)?.plain, shownThen = plain ? walk(pack, { ...f, perWeek: plain.perWeek }, way.map(({ plain: p, early: _, ...s }) => ({ ...s, pre: true, week: p!.week, slot: p!.slot }))) : null;
@@ -192,10 +209,10 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
     if (shownThen && s.pre) { got.push(shownThen[i]); if (!s.off) prev = shownThen[i]; return; }
     // What was taught stands. What is saved for a class to come stands while the class may be shown it.
     // A class held before the approval was shown the lesson of a course nobody approved yet, so that is what it had: never one of the approved month (P297).
-    const shown = s.pre || !!s.early, had = first ? heldBefore(shown ? unapproved : way, got, i) : [];
+    const shown = s.pre || !!s.early, had = first ? heldBefore(shown ? unapproved : way, got, i) : rules ? allHeld(way, got, i) : [];
     const saved = s.saved && s.saved.pack === pack.code && exists.has(s.saved.lesson) && (s.end || (may.has(s.saved.lesson) && !waits(s.saved.lesson, had))) ? s.saved.lesson : null;
     let id = saved ?? base[i];
-    const pool = first ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && first && !pool.includes(id)) id = first.find(x => pool.includes(x) && !had.includes(x)) ?? pool[0] ?? null;
+    const pool = rules ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && rules && !pool.includes(id)) id = first?.find(x => pool.includes(x) && !had.includes(x)) ?? under(id, had, pool) ?? pool.find(x => x !== prev && !had.includes(x)) ?? pool.find(x => x !== prev) ?? pool[0] ?? null;
     // One that was called off comes in the next class that is held, also where that class could go on without it, in shoes (QA-DEF-14022).
     const missed = first && !saved && !shown && !s.off && !(id && first.includes(id) && !had.includes(id)) ? first.find(x => pool.includes(x) && !had.includes(x) && way.some((w, k) => k < i && w.off && got[k] === x)) : undefined; if (missed) id = missed;
     if (!saved && id && !s.off && pool.length > 1) {
