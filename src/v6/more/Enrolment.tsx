@@ -52,7 +52,7 @@ function Batches({ academy, timezone, student, name, onBack }: Props & { academy
         <Quiet style={{ marginTop: 4 }}>{batch.archived_at ? t('enrolment.read-only', { dates }) : dates}</Quiet>
         {!!pause && <T size={13} accessibilityLabel={v6Days(pauseLabel(pause, today, t))} style={{ marginTop: 4 }}>{t('enrolment.pause-line', { pause: v6Days(pauseDetail(pause, t)) })}</T>}
         <Btn title={t('enrolment.see-batch', { batch: batch.name })} disabled={busy || !!batch.archived_at} onPress={() => shell.go('classes')} style={{ marginTop: 12 }} />
-        {!profile.archived_at && !batch.archived_at && (form === batch.id ? <Form e={e} profile={profile} batch={batch} targets={targets} skipped={skipped} locked={locked} error={error} clear={() => setError('')} />
+        {!profile.archived_at && !batch.archived_at && (form === batch.id ? <Form e={e} profile={profile} batch={batch} targets={targets.filter(b => b.id !== batch.id)} skipped={skipped} locked={locked} error={error} clear={() => setError('')} />
           : <Actions e={e} profile={profile} batch={batch} enrolment={enrolment} paused={!!pause} today={today} locked={locked} fresh={() => { setError(''); setNotice(''); }} />)}
       </Card>; })}
   </>);

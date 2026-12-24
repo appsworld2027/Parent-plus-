@@ -1,6 +1,6 @@
 // Faults found by testing Today (P280 on 65be3257, sent by P125). Fictional data.
 import { expect, test } from '@playwright/test';
-import { at, BATCHES, button, calls, KIDS, openToday, SUBJECTS } from './w6-support';
+import { at, BATCHES, button, calls, KIDS, openToday, SESSIONS, SUBJECTS } from './w6-support';
 
 const item = (id: string) => ({ id, student_id: 'k1', name_unclear: false, text: 'Showed real focus today.', status: 'pending', scope: 'student', flag_category: null });
 const DRAFTS = [{ id: 'd1', voice_notes: { batch_id: 'b1' }, voice_draft_items: [item('i1'), item('i2')] }];
@@ -77,4 +77,9 @@ test('a welcome back that was answered with another choice is over', async ({ pa
   const long = at('2026-11-01', '09:00'), seen = async () => (await calls(page)).filter(([n]) => n === 'coach_persona_save').map(([, b]) => b.patch.lastSeenAt).filter(Boolean);
   await openToday(page, who, { tables: { coach_persona: [{ prefs: { lastSeenAt: long } }] } }); await expect(button(page, /Remind me later/)).toBeVisible(); expect(await seen()).toEqual([]);
   await button(page, /Pick up with your next class/).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect.poll(async () => (await seen()).filter(x => x > long).length).toBe(1);
+});
+test('back after weeks away, a class of today just over: the welcome comes, and after it no praise for the days away; the phone remembers them (QA-DEF-13618, 13619)', async ({ page }) => {
+  await openToday(page, who, { now: at('2026-12-21', '17:20'), tables: { class_sessions: SESSIONS.filter(s => s.batch_id === 'b1'), coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } }); const praise = page.getByText(/^Nice class/); await expect(button(page, /Remind me later/)).toBeVisible(); await expect(praise).toHaveCount(0);
+  await button(page, /Pick up with your next class/).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(praise).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('parentplus.absence.v1') ?? 'null'))).toMatchObject({ from: at('2026-11-01', '09:00') });
 });

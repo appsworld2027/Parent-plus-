@@ -20,6 +20,10 @@ describe('ParentInbox', () => {
     await show([fb('1', 'c1', 'Ria did well')], 'none');
     expect(host.textContent).not.toContain('Ria did well');
   });
+  it('Space chooses a tab as Enter does; another key does not (QA-DEF-2203)', async () => {
+    await show([]); const press = (key: string) => act(async () => { tab('Schedule').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+    await press('x'); expect(host.textContent).not.toContain('No classes scheduled'); await press(' '); expect(host.textContent).toContain('No classes scheduled');
+  });
   it('schedule and receipts tabs show honest empty states', async () => {
     await show([]);
     await act(async () => { tab('Schedule').click(); }); expect(host.textContent).toContain('No classes scheduled');

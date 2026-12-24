@@ -116,7 +116,7 @@ describe('Families', () => {
     await show(); await tap('Open Fictional Ria\'s family'); expect(fam.loadDeliveredUpdates).toHaveBeenCalledWith('a1', 's1');
     for (const words of ['New update from your coach', 'Fictional Ria · Clay Club', 'Sun, 20 Dec 2026', 'Fictional: made a bowl.', 'Only Fictional Ria’s information is shown. Nothing about other families.']) expect(text()).toContain(words);
     await tap('Disconnect parent'); expect(fam.disconnectFamily).not.toHaveBeenCalled(); expect(alerts()).toContain('Parent access ends at once. Held updates are not delivered.'); await tap('Keep connected'); expect(btn('Disconnect parent')).toBeTruthy();
-    await tap('Disconnect parent'); fam.disconnectFamily.mockRejectedValueOnce(new Error('offline')); await tap('Disconnect now'); expect(alerts()).toContain('The Parent could not be disconnected. Check your connection and try again.');
+    await tap('Disconnect parent'); fam.disconnectFamily.mockRejectedValueOnce(new Error('offline')); await tap('Disconnect now'); expect(alerts()).toContain('The Parent could not be disconnected. Please try again.');
     fam.disconnectFamily.mockResolvedValue(undefined); fam.loadFamilies.mockResolvedValue([row('s1', 'Fictional Ria', 'not_invited')]); await tap('Disconnect now'); expect(fam.disconnectFamily).toHaveBeenLastCalledWith('l-s1'); expect(text()).toContain('0 of 1 families connected');
   });
   it('an Admin sees who is connected, and no button the server would refuse', async () => { as('admin'); await show(); expect(text()).toContain('1 of 3 families connected'); expect(text()).not.toMatch(/Invite ›|Open ›/); expect(btn('Open Fictional Ria\'s family')).toBeUndefined(); expect(btn('Invite Fictional Tara\'s family')).toBeUndefined(); });
@@ -164,6 +164,20 @@ describe('Enrolments', () => {
     await show(); await tap('Transfer Clay Club'); expect(btn('Transfer to Pottery Club')).toBeTruthy(); expect(btn('Transfer to Paper Club')).toBeTruthy(); expect(btn('Transfer to Old Club')).toBeUndefined(); expect(text()).not.toContain('Not offered because');
     await tap('Transfer to Pottery Club'); expect(svc.addBatchStudents).toHaveBeenCalledWith('a1', 'b2', ['s1']); expect(svc.endEnrolment).toHaveBeenCalledWith('s1', 'b1', '2026-12-23'); expect(svc.addBatchStudents.mock.invocationCallOrder[0]).toBeLessThan(svc.endEnrolment.mock.invocationCallOrder[0]);
     expect(text()).toContain('Fictional Ria moved from Clay Club to Pottery Club.');
+  });
+  // QA-DEF-13566: moved from Clay to Pottery today, and back the same day.
+  const moved = { enrolments: [{ id: 'e1', student_id: 's1', batch_id: 'b1', starts_on: '2026-10-01', ends_on: '2026-12-23' }, { id: 'e2', student_id: 's1', batch_id: 'b2', starts_on: '2026-12-23', ends_on: null }] };
+  it('back on the same day: the class the child leaves today is offered; the leaving there is undone first, then the other class ends', async () => {
+    await show(moved); await tap('Transfer Pottery Club'); expect(btn('Transfer to Clay Club')).toBeTruthy(); expect(btn('Transfer to Pottery Club')).toBeUndefined(); expect(text()).not.toContain('No other class to move to');
+    await tap('Transfer to Clay Club'); expect(svc.endEnrolment.mock.calls).toEqual([['s1', 'b1', null], ['s1', 'b2', '2026-12-23']]); expect(svc.addBatchStudents).not.toHaveBeenCalled(); expect(text()).toContain('Fictional Ria moved from Pottery Club to Clay Club.');
+  });
+  it('back on the same day, half done: not undone changes nothing, undone but not left says the child is in both', async () => {
+    await show(moved); await tap('Transfer Pottery Club'); svc.endEnrolment.mockRejectedValueOnce(new Error('offline')); await tap('Transfer to Clay Club'); expect(alerts()[0]).toMatch(/^Moving Fictional Ria could not be confirmed\. Nothing was changed\./); expect(svc.endEnrolment).toHaveBeenCalledTimes(1);
+    svc.endEnrolment.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('offline')); await tap('Transfer to Clay Club'); expect(alerts()[0]).toContain('is now in both Pottery Club and Clay Club');
+  });
+  it('undoing a leaving says which other class the child is in as well; one they are leaving too, or one that is archived, is not named', async () => {
+    await show(moved); svc.loadRoster.mockResolvedValue(roster({ enrolments: moved.enrolments.map(e => ({ ...e, ends_on: null })) })); await tap('Undo leaving Clay Club'); expect(text()).toContain('Fictional Ria stays in Clay Club. The planned leave date was removed. Fictional Ria is also in Pottery Club.');
+    await act(async () => { root.render(null); }); const both = { enrolments: [...moved.enrolments.map(e => ({ ...e, ends_on: '2026-12-23' })), { id: 'e4', student_id: 's1', batch_id: 'b4', starts_on: '2026-08-01', ends_on: null }] }; await show(both); await tap('Undo leaving Clay Club'); expect(text()).toContain('The planned leave date was removed.'); expect(text()).not.toContain('is also in');
   });
   it('transfer half done: says the child is in both and how to finish; not joined: nothing was changed', async () => {
     await show(); await tap('Transfer Clay Club'); svc.endEnrolment.mockRejectedValue(new Error('offline')); await tap('Transfer to Pottery Club'); expect(alerts()).toContain('Fictional Ria is now in both Clay Club and Pottery Club: joining Pottery Club worked, but leaving Clay Club could not be confirmed. Use Leave on Clay Club to finish.');
