@@ -32,3 +32,8 @@ test('own words: Ask and Enter work, an empty box does nothing, and an unanswere
   await expect(page.getByLabel('Message', { exact: true })).toHaveValue('Do you allow parents to watch?');
 });
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, guestAnswers(SUBJECTS[1], size)); await button(page, 'Is it safe?').click(); await nothingCut(page, 'par_faq'); });
+// V6-R-31: the course knows an answer the coach never gave. The parent is sent to the coach, in every subject.
+for (const [i, [q, never]] of ([['What should we buy?', /eraser/], ['My child guesses words from pictures. What should I do?', /Cover the picture/], ['What should they wear?', /grip socks/], ['Is heading taught?', /slide tackling/]] as const).entries()) test(`a parent reads no course words the coach did not save, ${SUBJECTS[i].id}`, async ({ page }) => {
+  await open(page, guestAnswers(SUBJECTS[i])); await page.getByLabel('Your question', { exact: true }).fill(q); await button(page, 'Ask').click(); await page.waitForTimeout(500);
+  await expect(page.getByText(UNKNOWN, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-par_faq')).not.toContainText(never);
+});

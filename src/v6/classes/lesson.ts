@@ -38,12 +38,12 @@ export function useGroupFacts(teach: FactRows | null | undefined, batch: string,
 export function useCourse(code?: string): Course {
   const { coach } = useLook(), course = code ?? noClass(subjectsOf(coach)).course, all = useCourses([course]); return { pack: all.packs[course] ?? null, failed: all.failed, retry: all.retry };
 }
-/** `from`: the course each activity belongs to. */
+/** `from`: the course each activity and growth idea belongs to. */
 export type Offered = ExpertisePack & { from: Record<string, ExpertisePack> };
 /** What any of the coach's classes may be shown, for a screen about none of them: the course of the next class with the activities of all. */
 export function useOffered(data: { teach: FactRows | null | undefined; batches: readonly { id: string; archived_at?: string | null }[] }, main: ExpertisePack | null, facts: ClassFacts): Offered | null {
-  const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), { packs } = useCourses(each.map(f => f.course));
-  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()], from: Object.fromEntries(all.flatMap(p => p.activities.map(a => [a.id, p]))) }; }, [main, facts, each, packs]);
+  const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), own = noClass(subjectsOf(coach)).course, { packs } = useCourses([own, ...each.map(f => f.course)]);
+  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))], courses = [main, ...Object.values(packs)]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()], growthIdeas: [...new Map(courses.flatMap(p => p.growthIdeas ?? []).map(g => [g.id, g])).values()], from: Object.fromEntries([...courses.flatMap(p => (p.growthIdeas ?? []).map(g => [g.id, p])), ...all.flatMap(p => p.activities.map(a => [a.id, p]))]) }; }, [main, facts, each, packs]);
 }
 /** Several at once, for the classes of a coach who teaches more than one subject. `packs` holds the ones that arrived. */
 export function useCourses(codes: readonly string[]): { packs: Record<string, ExpertisePack>; ready: boolean; failed: boolean; retry: () => void } {

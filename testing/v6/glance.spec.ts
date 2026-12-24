@@ -1,4 +1,5 @@
 // V6-SCR-41, route `glance`: compared with the locked prototype in all four subjects. V6-R-28: sessions a week × 52 ÷ 12, one hour each.
+import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
 import { expect, test, type Page } from '@playwright/test';
 import { SESSIONS, at, button, fits, openToday, same, SUBJECTS, type Data, type Subject } from './w6-support';
 
@@ -23,6 +24,12 @@ for (const role of ['admin'] as const) test(`nothing planned, ${role}: no "Add m
   await open(page, SUBJECTS[0], { role, tables: { class_sessions: [] } }); await expect(page.getByText('When the owner adds classes, these numbers appear.', { exact: true })).toBeVisible();
   await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
-test('a coach who has just set up is not praised for a record they do not have; the numbers stay', async ({ page }) => {
-  await open(page); await expect(page.getByText('Hours / year', { exact: true })).toBeVisible(); await expect(page.getByText(/structured, consistent/)).toHaveCount(0);
+for (const who of SUBJECTS) test(`a coach who has just set up is not praised for a record they do not have: V6’s card carries a tip of their course, ${who.id}`, async ({ page, browser }, info) => {
+  await open(page, who); const screen = page.getByTestId('v6-glance'); await expect(screen.getByText(/^⚡/)).toBeVisible(); await expect(screen.getByText(/structured, consistent/)).toHaveCount(0);
+  const shown = (await screen.getByText(/^⚡/).innerText()), own = (await loadPack(who.id)).tips!.filter(x => x.tags?.stages?.includes(7)).map(x => `⚡ ${x.title}. ${x.text}`); expect(own).toContain(shown);
+  await same(page, browser, info, 'glance', who, { arg: [shown, ['gymnastics', 'football'].includes(who.id) ? DRAFT_NOTICE_EN : ''], edit: ([words, notice]) => { const p = document.querySelector('#p1 .scr>.c p')!; p.textContent = words; if (notice) p.parentElement!.insertAdjacentHTML('afterend', `<div class="banner">${notice}</div>`); } });
+});
+test('a coach’s facts could not be read: no tip rather than one for somebody else; the numbers stay', async ({ page }) => {
+  await openToday(page); await button(page, /^Growth/).click(); await page.evaluate(() => { (window as any).__data.tables.enrolments = { fail: 500 }; (window as any).__data.tables.class_runs = { fail: 500 }; });
+  await button(page, /at a glance/i).click(); await expect(page.getByText('Hours / year', { exact: true })).toBeVisible(); await page.waitForTimeout(500); await expect(page.getByTestId('v6-glance').getByText(/^⚡/)).toHaveCount(0);
 });

@@ -53,10 +53,10 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       if (rpc) {
         (window as any).__rpc.push({ name: rpc, body });
         const mine = () => ({ eligible: true, status: state.status, token: state.status === 'shared' ? token : null, values: state.values,
-          v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] } });
+          v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: ['offline'], programmes: [], contact_channels: [] } });
         const shown = batches.filter(b => state.status === 'shared' && (fake.live || state.shown.includes(b.id)));
         if (rpc === 'get_my_coach_page') return fake.failPage ? reply({ message: 'Fictional failure' }, 500) : reply(mine());
-        if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug: fake.addressDropped ? null : slug, photo_path: null, theme_key: null, pack: 'general',
+        if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: ['offline'], programmes: [], contact_channels: [], slug: fake.addressDropped ? null : slug, photo_path: null, theme_key: null, pack: 'general',
           timings: shown.flatMap(b => ['Mon', 'Wed', 'Fri'].map(day => ({ label: b.name, day, time: `${15 + Number(b.id.slice(1))}:00`, minutes: 60, seats: null }))) });
         if (rpc === 'set_batch_on_page' && fake.failLeaveOff && !body.p_show) return reply({ message: 'Fictional failure' }, 500);
         if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
@@ -114,6 +114,7 @@ async function v6Screen(browser: Browser, who: Subject, screen: ScreenName) {
     document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove());
     const address = document.querySelector('#p1 .brw span'); if (address) address.textContent = address.textContent!.replace('coachplus.in/coach', `${host}/c`);
     const where = document.querySelectorAll('#p1 .facts div')[2]; if (where) where.childNodes[2].textContent = 'Studio';
+    document.querySelectorAll('#p1 .chip').forEach(e => { if (/admissions open/.test(e.textContent!)) e.remove(); }); // nothing records it, so no poster says it (QA-DEF-13442)
   }, HOST);
   return v6;
 }
