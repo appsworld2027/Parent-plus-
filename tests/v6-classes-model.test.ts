@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { cancelWords, moveWords, restoreWords } from '../src/v6/classes/service';
-import { actionsFor, childNamed, clashAt, classFor, classesOf, weekOf, type ClassRows } from '../src/v6/classes/model';
+import { actionsFor, namesForGroup, clashAt, classFor, classesOf, weekOf, type ClassRows } from '../src/v6/classes/model';
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const s = (id: string, date: string, from = '16:00', to = '17:00', more = {}) => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), room: 'Hall, Indiranagar', status: 'scheduled' as const, attendance_revision: 0, ...more });
@@ -62,7 +62,9 @@ describe('one class', () => {
   });
   it('V6-R-26: a child named in a group message is noticed', () => {
     const kids = [{ name: 'Aarav' }, { name: 'Mira S' }];
-    expect(childNamed('Well done AARAV!', kids)).toBe(true); expect(childNamed('Mira was great', kids)).toBe(true); expect(childNamed('Bring water. Aaravind hall is closed.', kids)).toBe(false);
+    expect(namesForGroup('Well done AARAV!', kids).certain).toBe(true); expect(namesForGroup('Mira was great', kids).certain).toBe(true);
+    // Not refused and not sent: the coach is asked (V6-R-27, P125 on QA-DEF-13580).
+    expect(namesForGroup('Bring water. Aaravind hall is closed.', kids)).toEqual({ certain: false, ask: ['Aaravind'] }); expect(namesForGroup('Bring water.', kids)).toEqual({ certain: false, ask: [] });
   });
   it('V6-R-26: a class name with a child in it never goes to families', () => {
     const named = { batches: rows([]).batches.map(b => ({ ...b, name: 'Mira and Kabir' })), students: [{ id: 'k', academy_id: 'a', name: 'Kabir', archived_at: null }] as unknown as ClassRows['students'] };

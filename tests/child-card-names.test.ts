@@ -10,7 +10,8 @@ describe('child card another-child name check', () => {
   it('CC-14 mentionsOtherChild matches a first or full name as a whole word, any case, never the child itself', () => {
     expect(mentionsOtherChild('Played with tara today', others, 'Fictional Ria Shah')).toBe(true);
     expect(mentionsOtherChild('Shared clay with ARJUN.', others, 'Fictional Ria Shah')).toBe(true);
-    expect(mentionsOtherChild('Arjunan was absent', others, 'Fictional Ria Shah')).toBe(false);
+    // Was free until 24 Dec 2026. This card cannot ask the coach, so a word that begins with a name counts as one, as in the database (P125 on QA-DEF-13580, 05-DECISIONS.md section 19).
+    expect(mentionsOtherChild('Arjunan was absent', others, 'Fictional Ria Shah')).toBe(true); expect(mentionsOtherChild('We rolled coils', others, 'Fictional Ria Shah')).toBe(false);
     expect(mentionsOtherChild('Ria rolled a coil', others, 'Fictional Ria Shah')).toBe(false);
     expect(mentionsOtherChild('Tara', ['Tara'], 'Tara Rao')).toBe(false);
   });

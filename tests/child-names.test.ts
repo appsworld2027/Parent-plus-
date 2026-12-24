@@ -5,14 +5,17 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { splitByChild } from '../supabase/functions/voice-draft/splitByChild';
 import { checkAnnouncementText } from '../src/messages/announcementSend';
-import { childNamesOf, classNameForFamilies, namesAChild } from '../src/shared/childNames';
+import { childNamesOf, classNameForFamilies, mayNameAChild, namesAChild, type Names } from '../src/shared/childNames';
 import { forFamily } from '../src/fees/receipt';
 import { trialClassName } from '../src/trials/rules';
-import { childNamed } from '../src/v6/classes/model';
-import { namesAChild as savedNames } from '../src/v6/students/ownerReview';
+import { namesForGroup } from '../src/v6/classes/model';
+import { namesInSaved } from '../src/v6/students/ownerReview';
 import { otherChildRefusal, approveVoiceDraft } from '../src/voice/service';
 import { CASES, LEFT_CASES } from './child-names-cases';
 
+/** A door that asks: what the corpus calls a name never goes in silence, and nothing else is refused. */
+const door = (r: Names, named: boolean, text: string) => { if (named) expect(r.certain || r.ask.length > 0, text).toBe(true); else expect(r.certain, text).toBe(false); };
+const childNamed = (text: string, rows: { name: string; archived_at?: string | null }[]) => namesForGroup(text, rows).certain;
 const kids = (names: string[]) => names.map((name, i) => ({ id: `k${i}`, name }));
 describe('the rule', () => { it.each(CASES)('"%s" with %j for %j: %s', (text, names, own, named) => { expect(namesAChild(text, names, own)).toBe(named); }); });
 describe('a child who has left is named only by a capital, where the script has them', () => {
@@ -27,10 +30,10 @@ describe('a child who has left is named only by a capital, where the script has 
 });
 describe('every door uses it', () => {
   const group = CASES.filter(c => c[2] === null && c[0] && c[1].length), one = CASES.filter(c => c[2] !== null);
-  it('class messages, old and new', () => { for (const [text, names, , named] of group) { expect(!!childNamed(text, kids(names)), text).toBe(named); if (!/[{}]/.test(text)) expect(!!checkAnnouncementText(text, names), text).toBe(named); } });
+  it('class messages, old and new', () => { for (const [text, names, , named] of group) { door(namesForGroup(text, kids(names)), named, text); if (!/[{}]/.test(text)) expect(!!checkAnnouncementText(text, names), text).toBe(mayNameAChild(text, names)); } });
   it('a note for one child, and a message the owner sends', () => {
-    for (const [text, names, own, named] of one) { const all = kids(names), id = all.find(k => k.name === own)!.id; expect(!!otherChildRefusal({ studentId: id, text }, all), text).toBe(named); expect(savedNames({ id: 'n', batch: 'b', text, revision: 1, oneChild: true, kids: [id], coach: '' }, all), text).toBe(named); }
-    for (const [text, names, , named] of group) expect(savedNames({ id: 'n', batch: 'b', text, revision: 1, oneChild: false, kids: ['k0'], coach: '' }, kids(names)), text).toBe(named);
+    for (const [text, names, own, named] of one) { const all = kids(names), id = all.find(k => k.name === own)!.id; const saved = namesInSaved({ id: 'n', batch: 'b', text, revision: 1, oneChild: true, kids: [id], coach: '' }, all); door(saved, named, text); expect(!!otherChildRefusal({ studentId: id, text }, all), text).toBe(saved.certain || saved.ask.length > 0); }
+    for (const [text, names, , named] of group) door(namesInSaved({ id: 'n', batch: 'b', text, revision: 1, oneChild: false, kids: ['k0'], coach: '' }, kids(names)), named, text);
   });
   it('a group note from the form or from voice: nothing is asked of the server', async () => {
     for (const [text, names] of group.filter(c => c[3])) { const calls: string[] = []; await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: null, batchStudents: kids(names), items: [{ id: 'i', studentId: null, scope: 'batch', text, decision: 'approve' }] }, { pending: async () => [], rpc: async n => { calls.push(n); return { data: null, error: null }; } }), text).rejects.toThrow(); expect(calls).toEqual([]); }

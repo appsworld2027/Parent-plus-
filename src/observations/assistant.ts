@@ -2,10 +2,10 @@
 // from the pack, L3's chips.ts) and the coach's own words become a draft note for the existing draft → per-child approval
 // path (V4 voice/observations). It never adds a judgement the coach did not make: the only text it writes is the neutral
 // "We worked on: …" line; everything else is the coach's words. It never names the child and never sends anything.
-import { namesAChild } from '../shared/childNames';
+import { mayNameAChild } from '../shared/childNames';
 
 // The one name check (src/shared/childNames.ts): Ria Sharma and Tara Sharma: "Sharma family" stays allowed; "Tara" does not. Also used by the L11 studio save.
-export const namesOtherChild = (text: string, self: string, others: string[]): boolean => namesAChild(text, others.filter(o => o && o !== self), self);
+export const namesOtherChild = (text: string, self: string, others: string[]): boolean => mayNameAChild(text, others.filter(o => o && o !== self), self);
 
 // Evaluative words the assistant itself never writes (tests check any in a draft came from the coach).
 export const JUDGEMENT_WORDS = ['excellent', 'good', 'great', 'poor', 'weak', 'struggles', 'struggled', 'improved', 'improving', 'needs',
