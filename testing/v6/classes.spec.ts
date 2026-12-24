@@ -234,6 +234,18 @@ test('Tell parents asks on its button too, not before', async ({ page }) => {
   await open(page, { data }); await toClasses(page); await press(page, /, Intermediate,/); await press(page, /^Tell parents/); await page.waitForTimeout(400); await expect(asks(page, 'cancelled')).toHaveCount(0);
   await press(page, 'Approve and send'); await expect(asks(page, 'cancelled')).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]); await press(page, 'No, not a child'); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
 });
+// A child whose name begins a word of the notice itself: the question comes on the button, nothing goes before the answer (P267).
+const sheets: { sheet: string; kids: string[]; word: string; button: string; rpc: string; gone: boolean; open: (page: Page) => Promise<void> }[] = [
+  { sheet: 'cancel', kids: ['Canc'], word: 'cancelled', button: 'Cancel and tell parents', rpc: 'cancel_class', gone: false, open: async page => { await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); } },
+  { sheet: 'move', kids: ['Beg', 'Clas'], word: 'class', button: 'Move and tell parents', rpc: 'move_class', gone: false, open: async page => { await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM'); } },
+  { sheet: 'put back', kids: ['Agai'], word: 'again', button: 'Put it back and tell parents', rpc: '', gone: true, open: async page => { await press(page, /^Put the class back on/); } },
+];
+for (const { sheet, kids, word, button, rpc, gone, open: show } of sheets) test(`the ${sheet} sheet asks on its button, and nothing goes before the answer`, async ({ page }) => {
+  const data = week(); kids.forEach((name, i) => data.students.push({ id: `k${20 + i}`, name, age_years: 7, archived_at: null })); if (gone) Object.assign(data.class_sessions.find(s => s.id === 'mon1')!, { status: 'cancelled', cancel_reason: '', notice_state: 'sent' });
+  await open(page, { data }); await toClasses(page); await press(page, /, (Beginners|your class|Class)[ ,]/i); await show(page); await page.waitForTimeout(400); await expect(asks(page, word)).toHaveCount(0);
+  await press(page, button); await expect(asks(page, word)).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]); if (rpc) expect(await sent(page, rpc)).toEqual([]); else await expect(page.getByText('4 – 5 PM · Cancelled', { exact: true })).toBeVisible();
+  await press(page, 'No, not a child'); await press(page, button); await expect.poll(async () => (await sent(page, 'send_batch_announcement')).length).toBe(1); if (rpc) expect((await sent(page, rpc)).length).toBe(1); else await expect(page.getByText('4 – 5 PM', { exact: true })).toBeVisible();
+});
 test('a “Yes” can still be put right when the same sentence is written again (P267)', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const box = page.getByLabel('Your message', { exact: true }), yes = page.getByRole('button', { name: 'Approve and send', exact: true });
   await box.fill('Kabirbhai came'); await yes.click(); await press(page, 'Yes'); await box.fill('Kabirbhai left'); await yes.click(); await box.fill('Kabirbhai came'); await expect(yes).toBeDisabled(); await press(page, 'No, not a child'); await expect(yes).toBeEnabled();
