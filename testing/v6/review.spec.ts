@@ -117,3 +117,18 @@ test('waiting updates: each note has its own question', async ({ page }) => {
   await waiting(page, [draft(701, [note(711, null, 'We sang Twinkle together.'), note(712, KID(1), 'Danced with Kabirbhai.')])]); await expect(page.getByText(/^Is “/)).toHaveCount(2);
   await button(page, 'No, not a child').click(); await expect(button(page, 'Approve and send')).toBeDisabled(); expect(await sent(page)).toEqual([]); await button(page, 'No, not another child').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'v6_ordinary_words')).map(x => x[1].words)).toEqual([['Twinkle'], ['Kabirbhai']]);
 });
+
+// A long message beside many children takes the server longer than its limit to check for names, and was then not saved. Said before, with what to do (P291).
+const LONG = `${'We drew circles today. '.repeat(400)}`, limit = async () => (await import('../../src/shared/noteLimit')).NOTE_LETTERS;
+test('a typed message that is too long says so while it is written, by how much and what to do; every word stays; shortened, it goes', async ({ page }, info) => {
+  const max = await limit(), over = LONG.trim().length - max; expect(over).toBeGreaterThan(0); await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); const box = page.getByLabel('Write feedback', { exact: true }), line = page.getByText(/over the limit of 4,000 characters\. Shorten it, or send the rest as a second message\.$/);
+  await box.fill('We drew circles.'); await expect(line).toHaveCount(0); await box.fill(LONG); await expect(box).toHaveValue(LONG); await expect(line).toHaveText(`This message is ${over.toLocaleString('en-IN')} over the limit of 4,000 characters. Shorten it, or send the rest as a second message.`); await expect(button(page, 'Preview message')).toBeDisabled();
+  expect(await cutOff(page, 'feedback', 390)).toEqual([]); await page.screenshot({ path: info.outputPath('too-long.png') }); await box.fill(LONG.slice(0, max - 5)); await expect(line).toHaveCount(0); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await sent(page, 'save_observation')).toHaveLength(1);
+});
+test('a voice note that is too long: said under that note before it can be approved; shortened there, it goes', async ({ page }) => {
+  await waiting(page, [draft(1, [note(11, KID(0), 'Aarav drew a cat.'), note(12, KID(1), LONG)])]); const line = page.getByText(/over the limit of 4,000 characters\./); await expect(line).toHaveCount(1); await expect(button(page, 'Approve and send')).toBeDisabled(); expect(await sent(page, 'save_observation')).toEqual([]);
+  await button(page, 'Edit').click(); await page.getByLabel('Message for Mira S', { exact: false }).fill('She drew a house.'); await expect(line).toHaveCount(0); await button(page, 'Done').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await sent(page, 'save_observation')).toHaveLength(2);
+});
+test('a message an invited coach saved that is too long: the owner reads why it cannot go, and can give it back', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, LONG, [KID(1)])] }); await expect(page.getByText(/over the limit of 4,000 characters\./)).toBeVisible(); await expect(button(page, 'Approve and send')).toBeDisabled(); await button(page, 'Don’t send. Give it back').click(); await expect(page.getByText('Not sent. The coach will see it.', { exact: false })).toBeVisible();
+});

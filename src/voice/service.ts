@@ -1,3 +1,4 @@
+import { tooLongBy, tooManyLetters } from '../shared/noteLimit';
 import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
@@ -203,6 +204,7 @@ export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { ev
   const approve = items.filter(i => i.decision === 'approve');
   if (!approve.length) return t('review.nothing-to-send'); // S-20 N1: nothing approved closes nothing
   if (approve.some(i => isSafetyFlag(i.flag))) return t('review.safety-stays-with-you');
+  const over = Math.max(...approve.map(i => tooManyLetters(i.text))); if (over) return t('review.too-long', tooLongBy(over)); // the server would not finish its check
   const groups = approve.filter(i => i.scope === 'batch');
   if (groups.length && !kids.some(k => !k.paused)) return t('review.nobody-in-class');
   const others: { id: string; name: string; left?: boolean }[] = everyone ?? kids;
