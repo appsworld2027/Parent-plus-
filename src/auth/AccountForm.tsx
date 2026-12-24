@@ -29,7 +29,7 @@ export function AccountPage({ testID, lib, title, large = false, onBack, right, 
   useBack(STEP, onBack);
   return <Stage testID={testID} glow={theme.colors.glow} base={theme.colors.base}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: topSpace + 8, paddingHorizontal: 16, paddingBottom: 22 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 10, paddingVertical: 4, marginHorizontal: -9, paddingHorizontal: 9, minHeight: 46.8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 10, paddingVertical: 4, marginHorizontal: -9, paddingHorizontal: 9, minHeight: 46.8 }}>
         {onBack ? <Tap reach={{ top: 4, right: 9, bottom: 4, left: 9 }} accessibilityLabel={lib.text('common.back')} onPress={onBack} style={{ paddingVertical: 4, paddingHorizontal: 10 }}><T size={22}>‹</T></Tap> : <View />}
         {right}
       </View>
@@ -53,7 +53,7 @@ export function AccountForm(p: AccountFormProps) {
   const { notice } = useFeedback(), said = !!notice && [p.message, p.failure].includes(notice.message);
   const signup = p.mode === 'signup', secret = secretInput(p), show = <ShowPassword lib={lib} {...p} />;
   return <AccountPage over={!said && <Toast />} testID="v6-account" lib={lib} title={lib.text(signup ? 'auth.create-your-account' : 'auth.sign-in')} onBack={p.onBack}
-    right={<View style={{ flexDirection: 'row', gap: 8, paddingVertical: 6, marginVertical: -6 }}><Pill on title={lib.text('auth.sign-up-as-a-coach')} /><Pill title={lib.text('common.parent')} name={lib.text('auth.sign-up-as-a-parent')} onPress={p.onParent} /></View>}>
+    right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 8, paddingVertical: 6, marginVertical: -6 }}><Pill on title={lib.text('auth.sign-up-as-a-coach')} /><Pill title={lib.text('common.parent')} name={lib.text('auth.sign-up-as-a-parent')} onPress={p.onParent} /></View>}>
       <View style={{ gap: 10 }}>
         <FieldBox label={lib.text('auth.email')} placeholder={lib.text('auth.you-example-com')} value={p.email} onChangeText={p.onEmail} error={p.errors.email} words={words} autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={320} editable={!p.busy} onSubmitEditing={p.onSubmit} />
         <FieldBox label={lib.text('auth.password')} placeholder={signup ? lib.text('auth.at-least-8-characters') : undefined} value={p.password} onChangeText={p.onPassword} error={p.errors.password} words={words} autoComplete={signup ? 'new-password' : 'current-password'} {...secret} side={show} />

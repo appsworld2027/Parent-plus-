@@ -6,7 +6,7 @@ import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../
 import { matchIntent, safeFact } from '../../faq';
 import { createLibrary } from '../../library';
 import type { RpcLike } from '../../visitors/rules';
-import { Btn, Chip, FieldBox, STATUS_BAR, T, useTopSpace } from '../../ui/v6/kit';
+import { Btn, Chip, FieldBox, NO_REACH, STATUS_BAR, T, Tap, useTopSpace } from '../../ui/v6/kit';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, PageTop, Quiet, Title, Together } from '../../ui/v6/parts';
 import { useOnline } from '../../ui/useOnline';
@@ -72,7 +72,7 @@ export function AskPage({ page }: { page: ParentPage }) {
   const askOwn = () => { if (ask(own)) setOwn(''); };
   return <Page title={t('par_faq.ask-learn')} sub={t('par_faq.answers-come-from-the-coach-s-own-facts')}>
     <Chips>{READY.map(k => <Chip key={k} title={t(k)} onPress={() => ask(t(k))} />)}</Chips>
-    <View style={{ height: 10 }} />
+    <View pointerEvents="none" style={{ height: 10 }} />
     <View accessibilityLiveRegion="polite" style={{ marginBottom: asked.length ? 11 : 0 }}>
       {asked.map((a, i) => { const words = <><T weight={700}>{a.q}</T><Quiet style={{ marginTop: 4 }}>{a.text}</Quiet></>;
         return a.known ? <Card key={i}>{words}</Card> : <Card key={i} label={t('par_faq.ask-with-express-interest', { question: a.q })} onPress={() => shell.go('par_enq', { message: a.q })}>{words}</Card>; })}
@@ -119,7 +119,7 @@ export function EnquirePage({ page, message = '' }: { page: ParentPage; message?
 function Problem({ text }: { text: string }) { const { c } = useLook(); return <T accessibilityRole="alert" size={12.5} weight={600} color={c.bad} style={{ marginBottom: 8 }}>{text}</T>; }
 function Agree({ on, onChange, label, error }: { on: boolean; onChange: (on: boolean) => void; label: string; error: string | null }) {
   const { c } = useLook();
-  return <View><Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(!on)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+  return <View><Tap reach={NO_REACH} accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(!on)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
     <View aria-hidden style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: on ? c.main : c.field, alignItems: 'center', justifyContent: 'center' }}>{on && <T size={13} weight={800} line={1.2} color={c.onMain}>✓</T>}</View>
-    <Quiet style={{ flex: 1 }}>{label}</Quiet></Pressable>{!!error && <Problem text={error} />}</View>;
+    <Quiet style={{ flex: 1 }}>{label}</Quiet></Tap>{!!error && <Problem text={error} />}</View>;
 }

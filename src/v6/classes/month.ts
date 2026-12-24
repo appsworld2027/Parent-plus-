@@ -11,8 +11,6 @@ export function fourWeeks(pack: ExpertisePack, facts: { ageBand?: AgeBand; equip
   const m = months.find(r => !r.levels || r.levels.includes('beginner')) ?? months[0];
   return m ? { id: m.id, title: m.title, weeks: m.weeks.slice(0, 4).map(w => ({ theme: w.theme, templateIds: [...w.templateIds] })) } : null;
 }
-/** The month as a page describes it, before there is a class to ask about its kit: by age, with the kit the course is made for. Each lesson still waits for the kit of its class. */
-export const monthForPage = (pack: ExpertisePack, ageBand?: AgeBand) => fourWeeks(pack, { ageBand, equipment: [...new Set(pack.sessionTemplates.flatMap(t => t.equipment))] });
 export type BandRows = { batches: { id: string; name: string }[]; students: { id: string; age_years?: number | null; archived_at?: string | null }[]; enrolments: { student_id: string; batch_id: string; starts_on: string; ends_on: string | null }[]; /** By class: the age group the coach said. */ ages?: Record<string, AgeBand> };
 /** From the class's name and the children in it that day, else what the coach said about the class; undefined when not known. A child known to be younger than was said counts. */
 export function bandOfBatch(rows: BandRows, batch: string, today: string): AgeBand | undefined {

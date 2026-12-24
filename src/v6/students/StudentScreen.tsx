@@ -80,6 +80,6 @@ export function StudentScreen({ params }: { params: Params }) {
       {notSaved && <Banner>{t('student.not-saved')}</Banner>}
       <Btn title={t('student.a-new-class')} disabled={busy} onPress={() => { setPicking(false); shell.go('b_schedule'); }} style={{ marginTop: 14 }} />
     </Sheet>
-    {academy && <ParentSheet visible={inviting} academy={academy} child={kid} onConnected={() => shell.toast(family?.held_count ? t('student.connected-and-delivered', { count: family.held_count }) : t('student.connected'))} onClose={() => setInviting(false)} onChanged={() => setAgain(n => n + 1)} />}
+    {academy && <ParentSheet visible={inviting} academy={academy} child={kid} onConnected={() => shell.toast(family?.held_count ? t('student.connected-and-delivered', { count: family.held_count }) : t('student.connected'))} onClose={() => setInviting(false)} onChanged={() => { seen.drop(`families ${academy}`); setAgain(n => n + 1); }} />}
   </Page>;
 }

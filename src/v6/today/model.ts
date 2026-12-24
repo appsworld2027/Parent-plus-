@@ -1,11 +1,12 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import type { ClassKid } from '../../voice/service';
 import type { FactRows } from '../classes/picked';
+import type { AboutCoach } from '../coachType';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
-export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
+export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null };
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
@@ -30,6 +31,7 @@ export type TodayRows = {
   present: Record<string, number>;
   lastSeenAt: string | null;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
+  /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };

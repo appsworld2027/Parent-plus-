@@ -1,5 +1,5 @@
 {
- "coachType": "returning", "version": 1, "label": "Returning coach",
+ "coachType": "returning", "version": 2, "label": "Returning coach",
  "nextActions": [
   {"id": "returning-next-finish-what-you-started", "title": "Finish what you started", "text": "A few answers are left, then your space is ready.", "goTo": "b_schedule", "tags": {"stages": [2]}},
   {"id": "returning-next-see-who-is-coming-back", "title": "See who is coming back", "text": "Add the students who will join you this time.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
@@ -10,7 +10,7 @@
   {"id": "returning-next-tell-families-it-was-good-to-be-back", "title": "Tell families it was good to be back", "text": "A warm line is a lovely way to restart.", "goTo": "feedback", "tags": {"stages": [9]}},
   {"id": "returning-next-look-at-notes-from-before", "title": "Look at notes from before", "text": "Send the ones that are still true and leave out the rest.", "goTo": "review", "tags": {"stages": [10]}},
   {"id": "returning-next-good-to-have-you-back", "title": "Good to have you back", "text": "Your next class is here, just as you planned it.", "goTo": "classes", "tags": {"stages": [11]}},
-  {"id": "returning-next-take-it-one-class-at-a-time", "title": "Take it one class at a time", "text": "Nothing was deleted. Open your next class when you feel ready.", "goTo": "classes", "tags": {"stages": [12]}}
+  {"id": "returning-next-take-it-one-class-at-a-time", "title": "Pick up with your next class", "text": "Your plan is ready when you are.", "goTo": "plan", "tags": {"stages": [12]}}
  ],
  "tips": [
   {"id": "returning-tip-begin-with-something-they-know", "title": "Begin with something they know", "text": "A game from before the break brings everyone back together."},
