@@ -78,3 +78,11 @@ test('while the subject’s words are on their way the page is still loading; wi
 test('words that never arrive do not keep a parent waiting for ever', async ({ page }) => {
   await page.route(WORDS, () => undefined); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByRole('heading', { level: 1 })).toHaveText(NEUTRAL, { timeout: 9000 });
 });
+for (const [id, headline, words, own] of [['chess', 'Think first. Then move.', 'every chess class', true], ['yoga', 'Slow breath. Calm mind.', 'every yoga class', true], ['spoken_english', 'Say hello. Say it your way.', 'every spoken English class', false]] as const) for (const width of [320, 390]) test(`${id} at ${width}: its course's headline, and a picture at the top that no word touches (QA-DEF-14220, 14222)`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 812 }); const like = guestAnswers(SUBJECTS[0]), who = { ...like, public_coach_page_v2: { ...like.public_coach_page_v2, activity: 'As typed', pack: id }, v6_page_extra: { ...like.v6_page_extra, subject: id } };
+  await keepHeadlines(page); await openGuest(page, who); await expect(page.getByRole('heading', { level: 1 })).toHaveText(headline); await expect(page.getByTestId('v6-par_open')).toContainText(words); expect(await headlines(page)).toEqual([headline]); await page.screenshot({ path: info.outputPath('top.png') });
+  const top = await page.evaluate(() => { const box = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, h = document.querySelector('[data-testid=v6-par_open] h1')!, panel = h.parentElement!.parentElement!, round = panel.querySelector(':scope > [aria-hidden=true] svg')?.closest('[aria-hidden=true]')?.getBoundingClientRect(), all = panel.getBoundingClientRect();
+    const hit = round && [...h.parentElement!.children].filter(e => { const r = box(e); return r.right > round.left && r.left < round.right && r.bottom > round.top && r.top < round.bottom; }).map(e => e.textContent);
+    return { round: round ? Math.round(round.width) : 0, inside: !!round && round.right <= all.right && round.bottom <= all.bottom, hit: hit ?? null, drawn: panel.querySelectorAll('img').length }; });
+  if (own) expect(top).toMatchObject({ round: 96, inside: true, hit: [] }); else expect(top.round > 0 || top.drawn > 0).toBe(true);
+});

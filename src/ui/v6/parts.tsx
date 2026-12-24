@@ -7,7 +7,7 @@ import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useReducedMotion, useR
 import { useLook } from './look';
 import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
-import { ActivityPicture, useDrawnActivities, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient, underLine } from './pictures';
+import { ActivityPicture, useDrawnActivities, CharacterRing, CharacterScene, CoachAvatar, Gradient, Panel, WeekPictures, cssGradient, underLine, useCharacter } from './pictures';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 const tall = (by: number, side = 0): Reach => ({ top: by, right: side, bottom: by, left: side });
@@ -240,9 +240,9 @@ export function Paper({ children, top = 10, padding, style }: Kids & { top?: num
 export function BrowserBar({ address }: { address: string }) { const { c } = useLook(); return <View style={[row, { gap: 8, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: c.browser }]}><View aria-hidden style={[row, { width: 34, gap: 4 }]}>{[c.dot, c.warn, c.good].map(k => <View key={k} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k }} />)}</View><View style={{ flex: 1, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: c.browserField }}><T size={11} color={c.muted} numberOfLines={1}>{address}</T></View></View>; }
 /** The painted top of the parent page. */
 export function PageTop({ tag, title, sub, action, onPress, level = 2, minHeight = 236, titleSize = 25, padding = [22, 16] }: { tag: string; title: string; sub?: string; action?: string; onPress?: () => void; /** 1 where it names the screen: the parent page. */ level?: 1 | 2; minHeight?: number; titleSize?: number; padding?: readonly [number, number] }) {
-  const { c } = useLook(), big = useBigText(), [h, setH] = React.useState(minHeight), words = action && <T size={12.5} weight={600} color={c.paperInk}>{action}</T>;
+  const { c } = useLook(), big = useBigText(), [h, setH] = React.useState(minHeight), drawn = !!useCharacter(), round = minHeight < 200 ? 64 : 96, beside = drawn ? undefined : { marginRight: round + 8 } /* the words never run over the avatar */, words = action && <T size={12.5} weight={600} color={c.paperInk}>{action}</T>;
   const pill: ViewStyle = { alignSelf: 'flex-start', marginTop: sub ? 3 : 8, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white };
-  return <Panel style={{ minHeight }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} solid={0.62} /><View style={Platform.OS === 'web' ? { maxWidth: 210, minWidth: 'min-content' } as unknown as ViewStyle : { maxWidth: big ? undefined : 210 }}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" aria-level={level} size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
+  return <Panel style={{ minHeight }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} solid={0.62} />{!drawn && <View aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={{ position: 'absolute', right: 16, bottom: 16 }}><CoachAvatar size={round} /></View>}<View style={[beside, Platform.OS === 'web' ? { maxWidth: 210, minWidth: 'min-content' } as unknown as ViewStyle : { maxWidth: big ? undefined : 210 }]}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" aria-level={level} size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
     {!!sub && <T size={12} color={c.white} style={{ marginVertical: 8 }}>{sub}</T>}{!!action && <Tappable reach={tall(5.5)} onPress={onPress} style={pill}>{words}</Tappable>}</View></View></Panel>;
 }
 /** Three facts next to each other. */
