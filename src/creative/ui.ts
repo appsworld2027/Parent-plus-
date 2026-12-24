@@ -7,9 +7,8 @@ export type { CoachPhotoPickerProps } from './CoachPhotoPicker';
 export type { AssetStudioProps, Exporter, ExportResult } from './AssetStudio';
 import type { ExportResult } from './AssetStudio';
 import type { CoachTheme } from '../identity';
-import { renderAsset } from './assets';
 import { brochurePdf } from './pdf';
-import type { AssetKind, AssetSnapshot, Letters, RenderContext } from './types';
+import type { AssetSnapshot, Letters, RenderContext } from './types';
 
 export async function exportPng(svg: string, size: { w: number; h: number }): Promise<ExportResult> {
   try {
@@ -37,11 +36,9 @@ export function saveFile(file: { name: string; blob: Blob }): boolean {
   return true;
 }
 
-// The files one format hands to the phone (PNG or PDF), made by the engines. Empty: nothing may be made or this device cannot make it.
-export type ShareFileKind = 'qr' | 'brochure'; // the card, poster and WhatsApp pictures are drawn as their screens are: src/v6/identity/art.ts
-const PNGS: Record<Exclude<ShareFileKind, 'brochure'>, AssetKind[]> = { qr: ['status'] };
+// A file handed to the phone. The pictures of V6 are drawn as their screens are: src/v6/identity/art.ts.
 export type MadeFile = { name: string; blob: Blob };
-export const pictureName = (kind: AssetKind) => `coach-plus-${kind}.png`;
+export const pictureName = (kind: string) => `coach-plus-${kind}.png`;
 /** Letters of any script, drawn with the phone's own fonts. Nothing where there is no canvas: the engine then refuses what it cannot print. */
 export function browserLetters(): Letters | undefined {
   const g = typeof document === 'undefined' ? null : document.createElement('canvas').getContext?.('2d'); if (!g) return undefined;
@@ -55,16 +52,8 @@ export function browserLetters(): Letters | undefined {
     },
   };
 }
-export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext): Promise<MadeFile[]> {
-  if (kind === 'brochure') {
-    const r = brochurePdf(snap, theme, { ...ctx, letters: browserLetters() });
-    return r.ok ? [{ name: 'coach-plus-brochure.pdf', blob: new Blob([r.pdf as unknown as BlobPart], { type: 'application/pdf' }) }] : [];
-  }
-  const files: MadeFile[] = [];
-  for (const k of PNGS[kind]) {
-    const r = renderAsset(k, snap, theme, ctx);
-    const out = r.ok ? await exportPng(r.asset.svg, { w: r.asset.width, h: r.asset.height }) : null;
-    if (out?.ok) files.push({ name: pictureName(k), blob: out.blob });
-  }
-  return files;
+/** The programme brochure as a PDF. Empty: nothing may be made. */
+export async function brochureFile(snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext): Promise<MadeFile[]> {
+  const r = brochurePdf(snap, theme, { ...ctx, letters: browserLetters() });
+  return r.ok ? [{ name: 'coach-plus-brochure.pdf', blob: new Blob([r.pdf as unknown as BlobPart], { type: 'application/pdf' }) }] : [];
 }
