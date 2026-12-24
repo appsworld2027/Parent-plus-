@@ -49,6 +49,12 @@ test('the plan was changed on another phone meanwhile: that one stays, and my wo
   await expect(page.getByTestId('v6-refused')).toContainText('Your plan was not saved'); expect(await classes.sent(page, 'save_session_plan')).toEqual([]);
   await classes.press(page, 'Open my plan', 'prep'); await expect(plan(page)).toHaveValue('My words'); await classes.press(page, 'Save my plan'); await expect(page.getByText('Plan saved. It’s yours')).toBeVisible(); expect((await classes.sent(page, 'save_session_plan')).map(s => s.plan.own)).toEqual(['My words']); expect(await onPhone(page)).toBe('');
 });
+test('typing while the connection comes back: my words stay, and the plan of another phone is not saved over unseen', async ({ page, context }) => {
+  await classes.open(page); await real(page); await toPrep(page); await context.setOffline(true); await plan(page).fill('My words'); await page.evaluate(() => { (window as any).__data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 4, plan: { pack: 'drawing', stages: [], own: 'Other phone' }, source_plan_id: null }]; });
+  const asked = page.evaluate(() => new Promise<void>(done => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { const r = await inner(i, o); if (String(i?.url ?? i).includes('/session_plans')) done(); return r; }; })); await context.setOffline(false); await asked; await page.waitForTimeout(300);
+  await expect(plan(page)).toHaveValue('My words'); await classes.press(page, 'Save my plan'); await expect(page.getByText('It could not be saved over the plan that is there now. Your words are kept.')).toBeVisible(); expect(await classes.sent(page, 'save_session_plan')).toEqual([]); await expect(plan(page)).toHaveValue('My words');
+  await classes.press(page, 'Save my plan'); await expect(page.getByText('Plan saved. It’s yours')).toBeVisible(); expect(await classes.sent(page, 'save_session_plan')).toHaveLength(1);
+});
 
 test('refused while Prepare is still open: told there, and the words stay in the box', async ({ page, context }) => {
   await classes.open(page); await real(page); await toPrep(page); await context.setOffline(true); await plan(page).fill('My words'); await classes.press(page, 'Save my plan'); await page.evaluate(() => { (window as any).__no = { save_session_plan: '42501' }; }); await context.setOffline(false);

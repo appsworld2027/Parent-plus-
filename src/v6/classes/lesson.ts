@@ -12,7 +12,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useLook, type LookCoach } from '../../ui/v6/look';
 import type { ClassSession } from '../../classes/model';
 import { keepPlan, queuedPlan, useKept } from '../outbox';
-import { seen } from '../shell/seen';
+import { seen, useReturned } from '../shell/seen';
 import type { OneClass } from './model';
 import type { Month } from './month';
 import { batchFacts, classFacts, ideaOf, noClass, offeredTo, planOf, what, type ClassFacts, type FactRows } from './picked';
@@ -45,20 +45,21 @@ export function useOffered(data: { teach: FactRows | null | undefined; batches: 
 }
 /** Several at once, for the classes of a coach who teaches more than one subject. `packs` holds the ones that arrived. */
 export function useCourses(codes: readonly string[]): { packs: Record<string, ExpertisePack>; ready: boolean; failed: boolean; retry: () => void } {
-  const key = [...new Set(codes)].sort().join(' '), [read, setRead] = useState<{ key: string; packs: Record<string, ExpertisePack>; failed: boolean } | null>(null), [again, setAgain] = useState(0);
+  const key = [...new Set(codes)].sort().join(' '), [read, setRead] = useState<{ key: string; packs: Record<string, ExpertisePack>; failed: boolean } | null>(null), [again, setAgain] = useState(0), returned = useReturned();
   useEffect(() => {
     let live = true; const asked = key.split(' ').filter(Boolean); setRead(now => (now?.failed ? null : now));
     void Promise.all(asked.map(async code => [code, await loadPackResult(code)] as const)).then(all => {
       const good = all.filter(([, r]) => r.fellBack !== 'load-failed' && r.fellBack !== 'code-mismatch'); if (live) setRead({ key, packs: Object.fromEntries(good.map(([code, r]) => [code, r.pack])), failed: good.length < all.length });
     });
     return () => { live = false; };
-  }, [key, again]);
+  }, [key, again, returned]);
   const mine = read?.key === key ? read : null;
   return { packs: mine?.packs ?? NO_PACKS, ready: !!mine && !mine.failed, failed: !!mine?.failed, retry: useCallback(() => setAgain(n => n + 1), []) };
 }
 const NO_PACKS: Record<string, ExpertisePack> = {};
 /** What the coach saved and put aside (V6-R-38), read once and again after a save. It only ranks ideas, so a failed read ranks nothing. */
 const histories = new Map<string, Promise<IdeaHistory>>();
+seen.onForget(() => histories.clear());
 export function useIdeaHistory(userId: string): IdeaHistory | null {
   const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null);
   useEffect(() => {
@@ -80,7 +81,7 @@ let known: { owner: string; plans: Map<string, SavedPlan> } = { owner: '', plans
 seen.onForget(() => { known = { owner: '', plans: new Map() }; });
 /** The lesson of one class, for every screen that names it: the one the coach saved while it still fits the class, else the one chosen now. */
 export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null | undefined) {
-  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', facts = useClassFacts(teach, c?.session), { pack, failed, retry } = useCourse(facts.course), id = c?.id ?? '', onPhone = useKept('plan', id);
+  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', facts = useClassFacts(teach, c?.session), { pack, failed, retry } = useCourse(facts.course), id = c?.id ?? '', onPhone = useKept('plan', id), returned = useReturned();
   const [read, setRead] = useState<(SavedPlan & { id: string; refused: string | null; failed: boolean }) | null>(null), [again, setAgain] = useState(0);
   if (known.owner !== owner) known = { owner, plans: new Map() };
   useEffect(() => {
@@ -92,7 +93,7 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
       const r = await loadSessionPlan(supabase as never, id); if (r.ok) plans.set(id, { plan: (r.saved?.plan as OwnPlan | undefined) ?? null, version: r.saved?.version ?? 0 }); if (live) { if (r.ok) seen.got('plan'); else if (plans.has(id)) seen.missed('plan'); } tell();
     })();
     return () => { live = false; };
-  }, [id, again, owner, academy, onPhone]);
+  }, [id, again, owner, academy, onPhone, returned]);
   const mine = read?.id === id ? read : null, saved = mine?.plan ?? null;
   const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
   return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };

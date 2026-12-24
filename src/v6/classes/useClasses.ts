@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
 import { localParts } from '../../classes/model';
-import { seen } from '../shell/seen';
+import { seen, useReturned } from '../shell/seen';
 import { page } from '../today/useNow';
 import { startTicker } from '../today/ticker';
 import { loadClassRows } from './load';
@@ -24,6 +24,7 @@ export type Classes = { rows: ClassRows | null; now: Date; /** The academy's day
 export function useClasses(): Classes {
   const auth = useAuth(), academyId = auth.academy?.id ?? '', userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${userId}|${academyId}`;
   const [read, setRead] = useState(() => (last?.key === key ? last : null)), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
+  const returned = useReturned();
   useEffect(() => startTicker(t => setMinute(Math.floor(t / 60_000)), page), []);
   useEffect(() => { const sub = AppState.addEventListener('change', s => { if (s === 'active') setAgain(n => n + 1); }); return () => sub.remove(); }, []);
   useEffect(() => {
@@ -31,7 +32,7 @@ export function useClasses(): Classes {
     let live = true; setFailed(false);
     loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; seen.got('classes'); setRead(last); } }).catch(() => { if (!live) return; if (last?.key === key) seen.missed('classes'); setFailed(true); }); // what is shown is from before: the line says so (QA-DEF-13520)
     return () => { live = false; };
-  }, [key, academyId, userId, timezone, again]);
+  }, [key, academyId, userId, timezone, again, returned]);
   const rows = read?.key === key ? read.rows : null;
   const now = useMemo(() => new Date(), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
   return { rows, now, today: localParts(now.toISOString(), timezone).date, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) === 'Owner', teaches: appRole(auth.academy) !== 'Admin' };

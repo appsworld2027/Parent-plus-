@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { useKept } from '../outbox';
-import { seen } from '../shell/seen';
+import { seen, useReturned } from '../shell/seen';
 import { loadPeople, type People } from './service';
 
 const NONE: People = { roster: { students: [], contacts: [], batches: [], enrolments: [] }, sessions: [], runs: [], teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
@@ -12,14 +12,14 @@ seen.onForget(() => { last = { userId: '', lists: new Map() }; });
 export function usePeople(withSessions = false) {
   const auth = useAuth(), academy = auth.academy?.id ?? null, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata';
   if (last.userId !== userId) last = { userId, lists: new Map() };
-  const key = `${academy} ${withSessions}`, added = useKept('students');
+  const key = `${academy} ${withSessions}`, added = useKept('students'), returned = useReturned();
   const [read, setRead] = useState<{ key: string; people: People } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
   useEffect(() => {
     let live = true; const { lists } = last; setFailed(false);
     if (!academy) { setRead({ key, people: NONE }); return; }
     loadPeople(academy, timezone, withSessions).then(people => { lists.set(key, people); if (live) { seen.got('people'); setRead({ key, people }); } }).catch(() => { if (!live) return; if (lists.has(key)) seen.missed('people'); setFailed(true); });
     return () => { live = false; };
-  }, [academy, key, withSessions, timezone, again, added]);
+  }, [academy, key, withSessions, timezone, again, added, returned]);
   const people = read?.key === key ? read.people : last.lists.get(key) ?? null;
   return { academy, userId, timezone, role: auth.academy, people, failed: failed && !people, reload: useCallback(() => setAgain(n => n + 1), []) };
 }
