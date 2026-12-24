@@ -39,11 +39,13 @@ function takeChangeLink(): boolean {
   history.replaceState(null, '', location.pathname); return true;
 }
 export const ClassesScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), { t, lib } = useLook(), shell = useShell(), [pick, setPick] = usePick(data.key), add = useAdd(), [asked, setAsked] = useState(params.day ?? '');
+  const data = useClasses(), { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), [typing, setTyping] = useState(false);
+  // Left open overnight: today again, unless a sheet with the coach's words is open.
+  const old = (day: string) => day !== data.today && !typing, pick = old(kept.on) ? { date: '', id: '' } : kept;
   useEffect(() => { if (takeChangeLink()) shell.go('cancel'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when Classes opens
   if (data.failed) return <TabScreen><ErrorCard onRetry={data.reload} /></TabScreen>;
   if (!data.rows) return <TabScreen><Loading /></TabScreen>;
-  const week = weekOf(data.rows, data.now), { day, one } = chosen(week, asked ? { date: week.days.find(d => d.id === asked)?.date ?? '', id: '' } : pick), n = week.sessions, any = data.rows.batches.some(b => !b.archived_at);
+  const week = weekOf(data.rows, data.now), { day, one } = chosen(week, asked && !old(openedOn) ? { date: week.days.find(d => d.id === asked)?.date ?? '', id: '' } : pick), n = week.sessions, any = data.rows.batches.some(b => !b.archived_at);
   const choose = (date: string, id = '') => { setAsked(''); setPick(date, id); };
   return <TabScreen>
     <ScreenTitle sub={n === 1 ? t('classes.this-week-one-session') : t('classes.this-week-sessions-sessions', { sessions: n })}>{t('common.classes')}</ScreenTitle>
@@ -51,7 +53,7 @@ export const ClassesScreen: V6Screen = ({ params }) => {
     {!any ? <EmptyCard title={t('b_review.no-classes-yet')} message={t('classes.your-week-appears-here')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
       : day.classes.length ? <>
         {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
-        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
+        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onSheet={setTyping} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
       : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title><Quiet>{lib.toneText('day.empty')}</Quiet>
         {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
   </TabScreen>;
@@ -59,7 +61,7 @@ export const ClassesScreen: V6Screen = ({ params }) => {
 
 /** Reached by a direct link only: the same actions, or what to do first. */
 export const ChangeScreen: V6Screen = () => {
-  const data = useClasses(), { t, lib } = useLook(), [pick] = usePick(data.key), add = useAdd();
+  const data = useClasses(), { t, lib } = useLook(), [pick] = usePick(data), add = useAdd();
   if (data.failed || !data.rows) return <Page title={t('cancel.select-a-class')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
   const { day, one } = chosen(weekOf(data.rows, data.now), pick), name = dayText(lib, day.id);
   if (one) return <Page title={t('cancel.change-day-s-class', { day: name })} sub={t('cancel.parents-hear-only-after')}><DayActions c={one} data={data} /></Page>;

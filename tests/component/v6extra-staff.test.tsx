@@ -48,3 +48,18 @@ it('staff, invites, assistants and messages write days as V6 does', async () => 
   for (const day of ['Sun, 1 Nov 2026', 'Wed, 30 Dec 2026', 'Fri, 15 Jan 2027', 'Mon, 7 Dec 2026', 'Fictional Parent · Tue, 1 Dec, 01:30']) expect(host.textContent).toContain(day);
   await act(async () => { root.unmount(); }); host.remove();
 });
+// QA-DEF-13523: 00:30 in Kolkata is still the day before in UTC. The page counts the academy's days, whatever the phone is set to.
+it('staff, invites and assistants count the academy’s days', async () => {
+  const lists: Record<string, unknown> = {
+    list_staff: [{ id: 's1', email: 'asha.admin@example.test', role: 'admin', granted_at: '2026-12-22T19:00:00Z', batches: [] }], list_pending_changes: [],
+    list_coach_invites: [{ id: 'i1', created_at: '2026-12-16T00:00:00Z', expires_at: '2026-12-25T19:00:00Z', email: null, profile: { name: 'Fictional Meera' }, class_name: 'Clay', status: 'pending' }],
+    list_assistants: [{ id: 'g1', email: 'tara@example.test', granted_at: '2026-11-01T00:00:00Z', expires_at: '2026-12-29T19:00:00Z', revoked_at: null, status: 'active', batches: [] }],
+    list_assistant_invites: [{ id: 'i2', created_at: '2026-11-30T00:00:00Z', expires_at: '2027-01-05T19:00:00Z', valid_days: 90, status: 'pending', batches: [] }],
+  };
+  const client = { from: () => { throw new Error('not asked'); }, rpc: async (name: string) => ({ data: lists[name] ?? null, error: null }) } as never;
+  for (const [timezone, days] of [['Asia/Kolkata', ['Wed, 23 Dec 2026', 'Sat, 26 Dec 2026', 'Wed, 30 Dec 2026', 'Wed, 6 Jan 2027']], ['America/New_York', ['Tue, 22 Dec 2026', 'Fri, 25 Dec 2026', 'Tue, 29 Dec 2026', 'Tue, 5 Jan 2027']]] as const) {
+    const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
+    await act(async () => { root.render(<Staff academy={{ id: 'a', role: 'owner', timezone }} client={client} loadBatches={async () => []} />); }); for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); });
+    for (const day of days) expect(host.textContent, timezone).toContain(day); await act(async () => { root.unmount(); }); host.remove();
+  }
+});

@@ -1,5 +1,5 @@
 // V6-SCR-21, route `classes`: compared with the locked prototype in all four subjects, and V6-R-20 to 24, V6-R-26, OD-6, OD-7, V6-FIX-12.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClass, toClasses, v6At, week } from './classesFixture';
 
 /** The day as this browser's own calendar words write it: with or without a comma. */
@@ -152,4 +152,18 @@ test('V6-R-26: a message that would name a child is not sent, and the class can 
   await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
   await expect(page.getByText(/^The message to parents reads as if it names a child/)).toBeVisible(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'Cancel the class', exact: true }).click();
   await expect.poll(async () => (await sent(page, 'cancel_class')).length).toBe(1); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+});
+
+// QA-DEF-13521: the phone was left with the app open and picked up the next day.
+const nextDay = (page: Page) => page.clock.setFixedTime(new Date(at('2026-12-22', '09:00'))), pressed = (page: Page, name: RegExp) => expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+test('the next day, Classes opens on today and not on the day picked yesterday', async ({ page }) => {
+  await open(page); await toClass(page); await nextDay(page); await toClasses(page); await pressed(page, /^Tue 22/);
+  await press(page, /^Wed 23/); await press(page, /^Open Beginners/); await toClasses(page); await pressed(page, /^Wed 23/); // on the same day the picked day is kept, as before
+});
+test('Classes itself left open: the next day it shows today, also with a class chosen', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await nextDay(page); await pressed(page, /^Tue 22/); await expect(page.getByRole('button', { name: /^Cancel the class/ })).toHaveCount(0);
+});
+test('words being typed at midnight are not lost', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); const reason = page.getByLabel('Reason (parents will read it)', { exact: true }); await reason.fill('Hall is closed');
+  await nextDay(page); await page.waitForTimeout(2500); await expect(reason).toHaveValue('Hall is closed');
 });
