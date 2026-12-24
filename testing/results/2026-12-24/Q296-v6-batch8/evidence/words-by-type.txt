@@ -1,0 +1,188 @@
+
+ RUN  v5.1.0 /home/user/Parent-plus-
+
+## independent (days without a door line 28; same tip two days running 0)
+  tip 5x type: Same start, every class. Open with the same small routine. Children settle faster when they know what comes first.
+  tip 4x type: Keep your page current. A parent reads your days and place first. Look at them once a month.
+  tip 3x type: Tell parents one thing. One clear thing you saw says more than a long report.
+  tip 2x type: Leave a gap between classes. A few minutes to tidy and breathe keeps the second class as good as the first.
+  course tips 2
+  empty students: Picture your students here | Bring your existing students when you’re ready. They can exist before any class. -> addstudents
+  empty classes: No classes yet | Tell us when you teach and your week appears here. -> b_schedule
+  empty inbox: No enquiries yet | Share your page to start. -> page
+  empty fees: -
+  empty feedback: Nothing to share yet | After your first class, one line is enough. -> classes
+## invited (days without a door line 28; same tip two days running 0)
+  tip 5x type: Ask about the house rules. Every academy greets, ends and tidies its own way. Ask before your first class.
+  tip 4x type: Pass on what you notice. A short note helps the owner and the coach who teaches after you.
+  tip 3x type: Learn five names a class. Greet those children by name at the door next time.
+  tip 2x type: Bring one idea of your own. A small activity you love makes the class yours too.
+  course tips 2
+  empty students: No students in your classes yet | Your academy adds the children. You will see them here. -> -
+  empty classes: No classes for you yet | They appear here once your academy gives them to you. -> -
+  empty inbox: -
+  empty fees: -
+  empty feedback: No class to write about yet | Your first note can wait for your first class. -> classes
+  unsaid: Save ideas that worked -> ideas
+  unsaid: Make the space yours -> personalise
+## existing_timetable (days without a door line 0; same tip two days running 0)
+  door 14x observe: Look for a free slot. Your week in one view shows where a new group could fit.
+  door 14x kit: Put your days on a page. Parents can check the time without calling you.
+  tip 5x type: Keep one timetable. Once a change is made here, let the paper copy go. Two lists soon disagree.
+  tip 4x type: Change one date, not the whole week. A holiday or a clash is one class. The weekly plan stays.
+  tip 3x type: Name classes the way you say them. Use the names parents already know, so nobody has to ask.
+  tip 2x type: Photograph the register in daylight. Flat paper and good light make names easier to read.
+  course tips 2
+  empty students: Your register goes here | Paste the names or use a photo of the page. -> addstudents
+  empty classes: Your timetable goes here | Take a photo of it, paste it or say it. -> b_schedule
+  empty inbox: -
+  empty fees: -
+  empty feedback: No notes yet | They will sit next to the class they are about. -> classes
+## new_no_students (days without a door line 0; same tip two days running 0)
+  door 7x kit: Tell people you are starting. Send your page to people who already know you.
+  door 8x kit: Share your card with neighbours. People nearby are the easiest first families to meet.
+  door 7x opps: Invite families to a trial class. Let a child try once before anyone decides.
+  door 6x kit: Put up a simple poster. A shop or a society board near you may allow one.
+  tip 5x type: Teach a friend’s child first. A small, kind audience shows you where the plan runs long.
+  tip 4x type: Say who your class is for. An age range and a place help a parent decide quickly.
+  tip 3x type: Prepare less, know it well. Two activities you know well are better than five you do not.
+  tip 2x type: Write down each question. What parents ask you twice belongs on your page.
+  course tips 2
+  empty students: Picture your students here | Bring your existing students when you’re ready. They can exist before any class. -> addstudents
+  empty classes: Pick a first day | Plan the class now and the students can join it. -> b_schedule
+  empty inbox: No enquiries yet | Share your page to start. -> share
+  empty fees: -
+  empty feedback: Your first class comes first | You will write about it here. -> plan
+## multi_batch (days without a door line 0; same tip two days running 0)
+  door 14x observe: Look at your full week. See which days are heavy and where a gap would help.
+  door 14x sim: Try a different group size. Move the sliders and see what it means before you decide.
+  tip 5x type: Give each class its own name. Age or level in the name saves you a second look.
+  tip 4x type: Do not compare groups. Each class moves at its own speed. Plan from where it stopped.
+  tip 3x type: Set out the kit once. Lay out what all of today’s groups share before the first one arrives.
+  tip 2x type: Finish a class before you start one. Attendance and one note, then turn to the next group.
+  course tips 4
+  empty students: No students in your groups yet | Bring the names in once, then each child joins a group. -> addstudents
+  empty classes: All your classes in one place | Bring the week in and each group gets its own card. -> b_schedule
+  empty inbox: -
+  empty fees: -
+  empty feedback: Pick a class to write about | Notes stay with the group they belong to. -> classes
+## home_tutor (days without a door line 0; same tip two days running 0)
+  door 7x kit: Ask a happy parent to share your page. A word from a family you teach means the most.
+  door 11x observe: Add a second small group. Only if your week and your home have room for it.
+  door 10x opps: Hold a holiday morning. One theme, a few children, a couple of hours.
+  tip 5x type: Keep one corner for class. A mat or a table that means “we learn here” settles children quickly.
+  tip 4x type: Mix ages with one task. Give everyone the same start and let the older ones take it further.
+  tip 3x type: Plan the goodbye. Tell parents when to come, and end with something calm.
+  tip 2x type: Ask about allergies before snacks. Check with each parent first, even for something small.
+  course tips 2
+  empty students: No children added yet | A few names are enough to begin. -> addstudents
+  empty classes: Your first group starts here | Tell us the day and we will prepare the rest. -> b_schedule
+  empty inbox: -
+  empty fees: -
+  empty feedback: Nothing to tell parents yet | After class, one small moment will do. -> classes
+## part_time (days without a door line 0; same tip two days running 0)
+  door 14x observe: Fill the days you already teach. A fuller class adds no extra travel or preparation.
+  door 14x opps: Try a weekend workshop. A one-off date is easier to fit in than a new weekly class.
+  tip 5x type: Pack the bag the night before. Kit by the door means a late office day does not spoil the class.
+  tip 4x type: Reuse a class that went well. Another group will enjoy it too, and you save an evening.
+  tip 3x type: Fix one hour for messages. Tell parents when you reply. Most will be glad to know.
+  tip 2x type: Move a class early. If work gets in the way, tell families as soon as you know.
+  course tips 2
+  empty students: No students yet | Paste a list and you are ready for the weekend. -> addstudents
+  empty classes: No teaching days yet | Add the ones that are free for you. -> b_schedule
+  empty inbox: -
+  empty fees: -
+  empty feedback: Nothing this week | Your notes will wait here after your next class. -> classes
+## full_time (days without a door line 0; same tip two days running 0)
+  door 14x sim: Test a new batch on paper. Try the size and the fee before you announce it.
+  door 14x kit: Look over your page and card. Your page, card, brochure and poster, all in one look.
+  tip 5x type: Protect one free day. Rest is part of the work when coaching is all you do.
+  tip 4x type: Ask parents what they value. Their words are the best ones for your page.
+  tip 3x type: Look at fees on a fixed day. The same day each month keeps it a routine and not a worry.
+  tip 2x type: Review the month, not the day. One slow class means little. Look at four weeks together.
+  course tips 4
+  empty students: Your student list is empty | Bring it in once and use it everywhere. -> addstudents
+  empty classes: Your working week goes here | Add all your classes and we lay them out by day. -> b_schedule
+  empty inbox: -
+  empty fees: No fees yet | Add your students first, then set what each class costs. -> addstudents
+  empty feedback: No notes yet today | Families enjoy a line after each class. -> classes
+  unsaid: See your business at a glance -> glance
+## academy_owner (days without a door line 0; same tip two days running 0)
+  door 28x kit: Give families one place to look. A page for the academy answers the first questions.
+  tip 5x type: Give each class one coach. Parents like to know whose name to remember.
+  tip 4x type: Watch a class each week. Sit at the back for a few minutes. Praise one thing you saw.
+  tip 3x type: Agree how feedback sounds. Two good examples shared with your coaches do more than a rule.
+  tip 2x type: Settle cover before you need it. Decide who steps in when a coach is unwell.
+  course tips 4
+  empty students: No students enrolled yet | Paste your list to begin. -> addstudents
+  empty classes: No classes in the academy yet | Enter the timetable and coaches can be given their groups. -> b_schedule
+  empty inbox: No enquiries yet | Share the academy’s page so that families can ask. -> share
+  empty fees: No fees to follow yet | They appear once students are in a class. -> addstudents
+  empty feedback: -
+  unsaid: Invite another coach -> academy
+  unsaid: See the academy at a glance -> glance
+## academy_admin (days without a door line 0; same tip two days running 0)
+  door 28x observe: Show the owner a pattern. Classes that are often full or often empty are worth a talk.
+  tip 5x type: Do one round a day. Classes, registers, fees. The same order each time and little is missed.
+  tip 4x type: Remind kindly, early. A friendly word before a fee is due is easier for everyone.
+  tip 3x type: Write down who you spoke to. A name and a date save the next call.
+  tip 2x type: Pass the good news on. When a parent praises a coach, tell the coach the same day.
+  course tips 4
+  empty students: No students to look after yet | The owner adds them. You will see the full list. -> -
+  empty classes: No classes to look after yet | The owner sets the timetable. It shows here. -> -
+  empty inbox: -
+  empty fees: No fees to follow up yet | They show here once students and fees are set. -> -
+  empty feedback: -
+  unsaid: Follow up fees in one sitting -> fees
+## assistant (days without a door line 28; same tip two days running 0)
+  tip 5x type: Arrive before the children. Setting up together is the best time to ask questions.
+  tip 4x type: Let the child try first. Count to five in your head before you help.
+  tip 3x type: Stand where you can see everyone. Move to the child who has gone quiet.
+  tip 2x type: Tell the lead coach first. A worry about a child goes to them before anyone else.
+  course tips 2
+  empty students: No names yet | The children in your class will show here. -> -
+  empty classes: You have no class yet | It appears here once your academy gives you one. -> -
+  empty inbox: -
+  empty fees: -
+  empty feedback: Nothing to note yet | After class, write what you saw. -> classes
+  unsaid: Keep a list of good ideas -> ideas
+  unsaid: Offer to lead the warm-up -> try
+## multi_location (days without a door line 0; same tip two days running 0)
+  door 14x observe: See which days are stretched. Your schedule shows where classes sit too close together.
+  door 14x kit: Tell each area about you. A poster near a venue reaches the families who live there.
+  tip 5x type: Pack one bag per place. You will not be missing the one thing you left at the other venue.
+  tip 4x type: Group your days by area. Two classes near each other are better than two across town.
+  tip 3x type: Save the caretaker’s number. A locked hall is easier with a name to call.
+  tip 2x type: Walk the space before class. Look for wet floors, sharp corners and open gates each time.
+  course tips 4
+  empty students: No students added yet | Begin with the place you teach at next. -> addstudents
+  empty classes: Your places and days go here | Add one place at a time. -> b_schedule
+  empty inbox: -
+  empty fees: -
+  empty feedback: No notes yet | Write one before you leave the venue. -> classes
+## returning (days without a door line 0; same tip two days running 0)
+  door 14x kit: Bring your page up to date. Check the days, the place and the photo before you share it.
+  door 14x opps: Invite old students back. One open class makes it easy to return.
+  tip 5x type: Begin with something they know. A game from before the break brings everyone back together.
+  tip 4x type: Do not catch up all at once. Start from today. Missed weeks do not need to be made up.
+  tip 3x type: Ask what changed. Children grow and families move. Check ages and numbers again.
+  tip 2x type: Tell parents your new days. A short message is kinder than letting them guess.
+  course tips 2
+  empty students: No students in your list | Add those who are coming back. -> addstudents
+  empty classes: No classes coming up | Add one day and you are teaching again. -> b_schedule
+  empty inbox: -
+  empty fees: -
+  empty feedback: Nothing to share just now | Your next class will change that. -> classes
+STEPS chess: 3 ways, growth.weekend-batch + Family chess evening + growth.trial-session || growth.weekend-batch + Puzzle of the week + growth.trial-session || growth.weekend-batch + Park board + growth.trial-session
+STEPS yoga: 2 ways, growth.weekend-batch + Family calm evening + growth.trial-session || growth.weekend-batch + School morning stretch + growth.trial-session
+STEPS cricket: 3 ways, growth.weekend-batch + Family catching morning + growth.trial-session || growth.weekend-batch + Fielding fun hour + growth.trial-session || growth.weekend-batch + Holiday soft-ball camp + growth.trial-session
+STEPS swimming: 3 ways, growth.weekend-batch + Open class once a term + growth.trial-session || growth.weekend-batch + A short holiday course + growth.trial-session || growth.weekend-batch + One-to-one time + growth.trial-session
+STEPS hindi: 3 ways, growth.weekend-batch + Hindi Diwas week + growth.trial-session || growth.weekend-batch + Matra clinic + growth.trial-session || growth.weekend-batch + Spoken Hindi for new families + growth.trial-session
+STEPS general: 3 ways, growth.weekend-batch + Open class once a term + growth.trial-session || growth.weekend-batch + A short holiday course + growth.trial-session || growth.weekend-batch + One-to-one time + growth.trial-session
+STEPS weekend coach: growth.skills-workshop
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:58:02
+   Duration  853ms (transform 53%, tests 26%, import 21%)
+
