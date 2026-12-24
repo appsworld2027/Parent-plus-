@@ -33,7 +33,8 @@ export function DayActions({ c, data, top = 11 }: Props & { top?: number }) {
 }
 
 /** Every child of the academy: none of them is named to a group, whichever class they are in (V6-R-26). */
-const everyone = (data: Classes) => (data.rows?.students ?? []).filter(s => !s.archived_at);
+/** Every child of the academy, those who left too: a message to a class names none of them. */
+const everyone = (data: Classes) => data.rows?.students ?? [];
 /** One write at a time; a refusal keeps the sheet and what was typed. */
 function useWork(data: Classes, onClose: () => void) {
   const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [error, setError] = useState(''), [opened] = useState(() => Date.now()), [say] = useState(() => t), lock = useRef(false);
