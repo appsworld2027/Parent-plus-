@@ -1,0 +1,18 @@
+Running 4 tests using 4 workers
+=> craftd before: Thu, 6 – 7 PM Pinch pot 
+   weeks: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+   next five: Thu, 6 – 7 PM Tear and paste a picture  / Thu, 6 – 7 PM Pinch pot  / Thu, 6 – 7 PM Makers’ table  / Thu, 6 – 7 PM Tear and paste a picture  / Thu, 6 – 7 PM Pinch pot 
+  ✓  4 testing/v6/w7/smart/course.probe.ts:7:108 › craftd (24.1s)
+=> ideanew before: Thu, 6 – 7 PM From shapes to characters 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM From shapes to characters  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM A comic in four boxes  / Thu, 6 – 7 PM Mandala from the middle 
+  ✓  1 testing/v6/w7/smart/course.probe.ts:7:108 › ideanew (28.0s)
+=> idea2 before: Fri, 6 – 7 PM Scissor skills 
+   weeks: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+   next five: Fri, 6 – 7 PM Tear and paste a picture  / Sat, 6 – 7 PM Tear and paste a picture  / Fri, 6 – 7 PM First folds  / Fri, 6 – 7 PM Scissor skills  / Sat, 6 – 7 PM Paper bag puppet 
+  ✓  2 testing/v6/w7/smart/course.probe.ts:7:108 › idea2 (28.5s)
+=> idea before: Thu, 6 – 7 PM Animals step by step 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM Draw a story scene  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Draw a story scene  / Thu, 6 – 7 PM Bring it all together  / Thu, 6 – 7 PM Mandala from the middle 
+  ✓  3 testing/v6/w7/smart/course.probe.ts:7:108 › idea (28.7s)
+  4 passed (30.2s)
