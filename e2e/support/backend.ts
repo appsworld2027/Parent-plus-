@@ -369,6 +369,8 @@ export async function backend(page: Page, options: { onboardingStep?: string | n
           persistRoster();
         }
         data = state.roster.batches.slice(Number(url.searchParams.get('offset') ?? 0), Number(url.searchParams.get('offset') ?? 0) + Number(url.searchParams.get('limit') ?? 1000));
+      } else if (url.pathname.endsWith('/rpc/class_teaching')) { status = 404; data = { code: 'PGRST202', message: 'Could not find the function' }; // as a database without it answers
+      } else if (url.pathname.endsWith('/batch_teaching_paths')) { data = [];
       } else { status = 400; data = { message: 'Unexpected fixture request' }; }
       return new Response(status === 204 ? null : JSON.stringify(data), { status,
         headers: { 'Content-Type': 'application/json', 'X-Supabase-Api-Version': '2024-01-01' } });
