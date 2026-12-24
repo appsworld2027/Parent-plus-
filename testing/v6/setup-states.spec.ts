@@ -87,7 +87,10 @@ test('an invite shows the V6 card; joining lists the academy, and Unlink takes i
   await page.waitForTimeout(700); // the search waits for typing to stop
   await same(page, linked, 'academy', info);
   await big(page, ['Unlink']);
-  await button(page, 'Unlink').click(); await expect(button(page, 'Unlink')).toHaveCount(0);
+  // Refused first, then done: nothing still says "Not unlinked" (QA-DEF-13755).
+  await page.evaluate(() => { const w = window as any, inner = w.fetch; let once = true; w.fetch = (i: any, o: any) => (once && String(i?.url ?? i).endsWith('/rpc/end_academy_link') ? (once = false, Promise.resolve(new Response('{"code":"P0001","message":"Fictional refusal"}', { status: 400, headers: { 'Content-Type': 'application/json' } }))) : inner(i, o)); });
+  await button(page, 'Unlink').click(); await expect(page.getByText('Not unlinked')).toBeVisible();
+  await button(page, 'Unlink').click(); await expect(button(page, 'Unlink')).toHaveCount(0); await expect(page.getByText('Not unlinked')).toHaveCount(0);
   expect((await sent(page)).filter(([n]) => n === 'end_academy_link')).toEqual([['end_academy_link', { target_link: 'link-1' }]]);
 });
 test('a search that finds nothing says what to do, as V6 does; two letters search nothing', async ({ page, browser }, info) => {
