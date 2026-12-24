@@ -74,7 +74,7 @@ test('Sent is named by its own title', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await ST.sendOne(page); await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 ')).length).toBe(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/);
 });
 test('parts of a screen are headings of level 2, under the one that names it', async ({ page }) => {
-  await W6.openToday(page); const all = await headings(page); expect(all[0]).toBe('1 Today'); expect(all.slice(1).every(h => h.startsWith('2 '))).toBe(true); expect(all.length).toBeGreaterThan(1);
+  await W6.openToday(page); await expect.poll(async () => (await headings(page)).length).toBeGreaterThan(1); const all = await headings(page); expect(all[0]).toBe('1 Today'); expect(all.slice(1).every(h => h.startsWith('2 '))).toBe(true); expect(all.length).toBeGreaterThan(1);
 });
 test('a sheet is one dialog with the name of its question, and gives the focus back', async ({ page }) => {
   await ST.signIn(page); await ST.tab(page, 'Students'); await button(page, '+ Add students').click(); await page.getByLabel('Student names').fill('Somebody'); await button(page, 'Back').focus(); await page.keyboard.press('Enter');
