@@ -2,6 +2,19 @@
 
 Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd3oU3j1K`). This is the V6 branch and session register; only P125 edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
 
+## 0. Handover of the orchestrator (P125), 24 Dec 2026, 03:30 UTC
+
+Enough to go on without the chat. Updated at every batch; the Git history of this section is the log.
+
+- **Goal (founder):** the whole coach journey is an exact copy of the V6 prototype in look, words and rules; what a coach reads (lessons, tips, ideas) comes from the course library and the coach's own data, nothing is fixed in a screen. Fast, many sessions, no loss of quality. Not in `main` for now.
+- **Done:** batches #806, #809, #816, #822 merged into `v6/integration` (575cf6bc3). #822: 8,153 unit and 2,632 component tests PASS, all GitHub jobs green. Eighteen database changes live on `parentplus-dev` (DATABASE_CHANGES.md).
+- **Now:** fifth batch, branch `v6/batch-dec24c`: #790, #819, #820, #821, #823, #824, #825, #827, the look fixes (b0002450a), the tests of P280. Waits for: #790 two fixes (P297's review), #827 three fixes (focus after "Confirm paid"), P266 on #820 and #823, P267 on #821.
+- **Left out:** #826 (names). Independent review FAIL: a child who left with an Urdu, Hebrew or Chinese name is not found; "Jolly" and "Summer" are shown to guests; ordinary Hindi sentences and weekdays are refused. P278 repairs it.
+- **Then:** apply 1835, 1840, 1996, 3020 and the swimming course one by one after their review; build the preview; sixth batch with P292 to P295; full W7 test by P280 and P296; then the founder gets preview, side-by-side pictures and a fresh rules workbook.
+- **W7 gate NOT met.** Open: names (S1), QA-DEF-13540 to 13548 (S3, S4), the picker's points 3 to 5 of P297.
+- **Waiting for the founder:** one made-up coach with three made-up children on the preview (P280); is the public repository intended; reading and approving the courses in /admin/courses.html (founder said: both will do it); `202612232000` needs a confirmation in Supabase.
+- **Rules that must not be lost:** never `main`; never force-push; never delete a branch or close a pull request; no scheduled tasks; no cost; hosted changes only from the orchestrator, additive, checkpoint first, read back after; a refused or timed-out approval is not tried another way.
+
 ## 1. Rules for every lane
 
 1. **Exact copy of V6.** Open `prototype/coach-plus-v6.html` and the picture in `reference/` before writing a screen. Sizes, colours and positions come from the prototype's own code; words, looks and pictures from `src/library`. Do not redesign, rename, reorder, add or "improve". V6 wins over every other document, screen or test, except child privacy (AGENTS.md A8) and `05-DECISIONS.md` section 5 (faults not to copy) and section 4 (defaults for open questions).
@@ -39,6 +52,34 @@ Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd
 | P277 (next task) | Coach-type content, pictures per item, screens reading the picker | `v6/lib-screens` | `v6/integration` | `v6/integration` | `src/library/data/coach-types/**`, `src/teaching`, `src/v6/classes/**` |
 
 After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identity, growth and parent (two lanes), W7 whole journey with an independent tester. A lane that needs a W1 part before it is merged builds its logic and tests first and the screen after, so nobody makes a second copy of a shared part.
+
+## 2a. All V6 sessions, checked 24 Dec 2026, 03:15 UTC
+
+"Size" is the measured share of the session's memory (a session hands over at about 80). Finished sessions wrote their handover on their pull request.
+
+| Session | Task | Branch | Size | State |
+|---|---|---|---|---|
+| P125 | Orchestrator | `v6/batch-dec24c` | 57 | Active; handover: section 0 |
+| P266 | Reviewer: database and courses | none | 48 | Active: #820, #823 |
+| P267 | Reviewer: behaviour | none | 49 | Active: #790, #821 |
+| P284 | Reviewer: look | none | 35 | Active |
+| P297 | Reviewer: P292 to P295 | none | new | Active |
+| P273 | Invited coach | `v6/w2-invited-back` | 48 | Fixes for #824 and #825, then closes |
+| P277 | Classes, picker | `v6/w4-classes` | 65 | Two fixes for #790; handover asked |
+| P278 | Names, feedback | `v6/w5-names-2`, `v6/w5-days-followup` | 63 | Repairs #826; handover asked |
+| P280 | Tester, whole journey | `qa/v6-w7` | 57 | Active |
+| P281 | Exact look | `v6/w7-look` | 28 | Active: the founder's picture pages |
+| P282 | Undrawn screens | `v6/w7-extra-a` | 45 | Finished (#778 merged); closes after its handover |
+| P285 | Without a connection | `v6/w7-offline-rest` | 40 | #821, then closes |
+| P287 | Course library, load button | `v6/lib-backbone` | 23 | Active: #820 |
+| P289 | Sport courses | `v6/lib-sport-nomat` | 69 | #823, handover written, then closes |
+| P291 | Accessibility | `v6/w7-access-2` | 51 | Three fixes for #827, then closes |
+| P292 | Every coach type changes the app | `v6/w7-coach-types` | new | Active |
+| P293 | Smart feedback | `v6/w7-smart-feedback` | new | Active |
+| P294 | Growth ideas and answers for parents | `v6/w7-smart-growth` | new | Active |
+| P295 | Proof that nothing is fixed in a screen | `v6/w7-proof` | new | Active |
+| P296 | Tester: many kinds of coaches | `qa/v6-smart` | new | Active |
+| P268 to P272, P274, P279, P283, P286, P288, P290 | Finished lanes | merged | | Closed |
 
 ## 3. How screens connect
 
