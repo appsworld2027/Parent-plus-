@@ -8,6 +8,7 @@ import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { seen } from '../shell/seen';
+import { useSpellings } from '../names/Spelling';
 import { offRead } from '../growth/offRead';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
 import { guessOfRows, keepGuess, keepType, typeOfRows, useCoachEntry } from '../coachType';
@@ -26,6 +27,7 @@ export function TodayScreen() {
   useEffect(() => { if (rows && academy && role === 'Owner') keepGuess(userId, academy.id, guessOfRows(rows, new Date())); }, [rows, academy?.id, role, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- an academy is told by its id
   useEffect(() => { if (rows && view && academy) keepType(userId, academy.id, type); }, [type, rows, view, academy?.id, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- an academy is told by its id
   const [busy, setBusy] = useState(false), lock = useRef(false), [ended, setEnded] = useState<readonly string[]>([]);
+  const spelt = useSpellings(academy && role === 'Owner' && (rows?.forOwner?.length || rows?.drafts.some(d => d.items.length)) ? academy.id : null);
   // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
   // a failed read otherwise leaves it as it was.
   useEffect(() => {
@@ -43,8 +45,9 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return;
+    if (!spelt.settled) { shell.go('review'); return; } // Review waits for the names; Today does not guess
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
-    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', t });
+    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: spelt.s, t });
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }

@@ -32,6 +32,14 @@ describe('a message a coach saved (14013)', () => {
   test.each([['names another child', note({ text: 'Aarav helped Mira.' }), kids], ['a word that may be a name', note({ text: 'Aarav danced with Mirabhai.' }), kids], ['the child has left', note(), [{ ...kids[0], left: true }, kids[1]]]])('%s: nothing goes, the review opens', async (_, n, everyone) => {
     const s = server([n]); expect(await send([n], s, { everyone })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
   });
+  // Only Review says these two things (P284 and P304 on #884): nothing may go from Today without them.
+  const HINDI = { scripts: ['devanagari' as const], said: [] };
+  test.each([['too long for the server to check', note({ text: 'We drew circles. '.repeat(150) }), {}], ['another child’s name could not be checked in these letters', note({ text: 'आज बहुत अच्छा गाया' }), { spellings: HINDI }]])('%s: nothing goes, the review opens', async (_, n, extra) => {
+    const s = server([n]); expect(await send([n], s, extra)).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
+    const own = server([]), draft = { draftId: 'd1', batchId: 'b1', items: [{ id: 'i1', studentId: 'k1', name: null, text: n.text, scope: 'student' as const, sendable: true }] };
+    expect(await send([], own, { ...extra, drafts: [draft] })).toEqual({ ok: false, review: true }); expect(own.calls).toEqual([]);
+  });
+  test('every other child’s name is written in those letters: it goes from Today as before', async () => { const s = server([note({ text: 'आज बहुत अच्छा गाया' })]); expect(await send([note({ text: 'आज बहुत अच्छा गाया' })], s, { spellings: { ...HINDI, said: [{ student: 'k2', script: 'devanagari', written: 'मीरा सेन' }] } })).toMatchObject({ ok: true, sent: 1 }); });
   test('given back or changed meanwhile: not sent, and Today does not say why in the code’s words', async () => { const s = server([]); expect(await send([note()], s)).toEqual({ ok: false, message: null }); expect(s.calls.some(c => c[0] === 'queue_parent_feedback')).toBe(false); });
   test('only the owner sends', async () => { const s = server([note()]); expect(await send([note()], s, { owner: false })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]); });
 });
@@ -68,6 +76,11 @@ describe('a class the owner cancelled, for its coach (14016)', () => {
   test('stands under the coach’s bell and lights it; nobody else is asked about it', async () => {
     const w = await loadWaiting('a1', false, client(one), false, async o => o.length); expect(w).toMatchObject({ off, news: 1 }); expect(anythingWaits(w)).toBe(true); expect(anythingWaits({ ...w, news: 0 })).toBe(false);
     for (const [owner, manages] of [[true, true], [false, true]]) { const c = client(one); expect((await loadWaiting('a1', owner, c, manages, async o => o.length)).off).toEqual([]); expect(c.asked).not.toContain('class_sessions'); }
+  });
+  test('a class moved, or put back on, is a line of its own, and news again after the cancellation was read; an ordinary class is none', async () => {
+    const at = off[0].at, w = await loadWaiting('a1', false, client({ data: [{ id: 's1', batch_id: 'b1', starts_at: at, status: 'scheduled', notice_state: 'sent' }, { id: 's3', batch_id: 'b1', starts_at: at, status: 'scheduled', notice_state: 'not_sent' }, { id: 's4', batch_id: 'b1', starts_at: at, status: 'scheduled', notice_state: 'none' }, { id: 's5', batch_id: 'b1', starts_at: at, status: 'scheduled' }], error: null }), false, async o => o.length);
+    expect(w.off).toEqual([{ ...off[0], on: true }, { ...off[0], id: 's3', on: true }]); expect(w.news).toBe(2);
+    const read = createOffRead(store()); read.read('u1', off); expect(await read.fresh('u1', [{ ...off[0], on: true }])).toBe(1);
   });
   test('a failed read is a failure, never "all caught up"', async () => { await expect(loadWaiting('a1', false, client({ data: null, error: { code: '57014' } }), false, async o => o.length)).rejects.toBeTruthy(); });
 });
