@@ -43,6 +43,9 @@ export async function loadThemeCopy(subject: string): Promise<ThemeCopy> {
   try { return { ...base, ...((await LOADERS[subject]()).default as ThemeCopy) }; } catch { return base; }
 }
 
+/** The words of the 13 coach types (06-CONTENT-LIBRARY section 9), fetched when first needed. */
+export const loadCoachTypeWords = () => import('./coachTypes').then(m => m.ENTRIES);
+
 export type Library = ReturnType<typeof createLibrary>;
 /** lookSubject: the nearest subject with its own look (V6-R-10); left out, the subject itself. */
 export function createLibrary(input: { subject: string; subjectName: string; lookSubject?: string; specialisation?: string; saved?: CoachLook; themeCopy?: ThemeCopy; release?: Release | null; pictureBase?: string }) {
