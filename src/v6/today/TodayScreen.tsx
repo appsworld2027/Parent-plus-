@@ -1,6 +1,7 @@
 // V6-SCR-15, route `today`: reads the coach's facts and wires every control to where V6 sends it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
+import { sharingEntitlements, type ShareRole } from '../../sharing';
 import { appRole } from '../../auth/role';
 import { useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading } from '../../ui/v6/states';
@@ -26,7 +27,7 @@ export function TodayScreen() {
     let live = true;
     const here = rows.drafts.some(d => d.items.length);
     if (here) shell.setWaiting(true);
-    loadWaiting(academy.id, appRole(academy) === 'Owner').then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
+    loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets).then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
     return () => { live = false; };
   }, [academy?.id, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again whenever Today reads afresh
   const once = async (work: () => Promise<void>) => {

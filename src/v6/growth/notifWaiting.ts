@@ -1,14 +1,15 @@
 // What waits for this coach: messages from parents, updates to approve, enquiries from the page, a message the owner gave back, and (owner only) parents asking to connect, messages a coach saved, coaches asking to join or for another role, and an urgent support case. Counts and references; a message brings the child's name, for its own coach only, and nothing shows its words.
 // Today and the bell can use the same read: `anythingWaits`.
 import { supabase } from '../../auth/client';
+import { pageTrouble } from '../identity/facts';
 import { loadInbox, todayItems, type InboxRow } from '../../messages/inbox';
 import { returnedToMe, savedForOwner, type SavedNote } from '../students/ownerReview';
 import { loadOwnerNotices, type OwnerNotice } from '../../today/ownerNotices';
 
 type Client = { from: (table: string) => any; rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 export type Waiting = { updates: number; enquiries: number; joins: number; urgent: OwnerNotice[]; /** Conversations with something unread, newest first. */ messages: InboxRow[];
-  connects: { id: string; student: string; name: string }[]; /** Approved by a coach, for the owner to send; oldest first. */ saved: SavedNote[]; /** The coach's own, not sent by the owner. */ returned: SavedNote[]; /** Coaches who asked the owner for another role. */ roles: { id: string; name: string }[] };
-export const anythingWaits = (w: Waiting) => w.updates + w.enquiries + w.joins + w.urgent.length + w.messages.length + w.connects.length + w.saved.length + w.returned.length + w.roles.length > 0;
+  connects: { id: string; student: string; name: string }[]; /** Approved by a coach, for the owner to send; oldest first. */ saved: SavedNote[]; /** The coach's own, not sent by the owner. */ returned: SavedNote[]; /** Coaches who asked the owner for another role. */ roles: { id: string; name: string }[]; /** Something was taken off their public page, or the page went off. */ page: 'taken' | 'off' | null };
+export const anythingWaits = (w: Waiting) => w.updates + w.enquiries + w.joins + w.urgent.length + w.messages.length + w.connects.length + w.saved.length + w.returned.length + w.roles.length > 0 || !!w.page;
 
 /** New enquiries only; the database gives a coach their own page's and nobody else's. */
 export async function countEnquiries(client: Client | null = supabase): Promise<number> {
@@ -18,7 +19,7 @@ export async function countEnquiries(client: Client | null = supabase): Promise<
   return r.count ?? 0;
 }
 /** Any read that fails fails the whole answer: "All caught up" is said only when it is known. */
-export async function loadWaiting(academyId: string, owner: boolean, client: Client | null = supabase): Promise<Waiting> {
+export async function loadWaiting(academyId: string, owner: boolean, client: Client | null = supabase, /** They can open Your coaching page: the owner and an admin. */ managesPage = owner): Promise<Waiting> {
   if (!client) throw new Error('Client unavailable');
   const drafts = async () => {
     const r = await client.from('voice_drafts').select('id,voice_draft_items!inner(id,status)').eq('academy_id', academyId).eq('status', 'draft').eq('voice_draft_items.status', 'pending').order('created_at').limit(500);
@@ -39,7 +40,11 @@ export async function loadWaiting(academyId: string, owner: boolean, client: Cli
     const r = await client.rpc('v6_role_requests', { p_academy: academyId }); if (r.error) throw r.error;
     return (Array.isArray(r.data) ? r.data as { id: string; name: string }[] : []).map(q => ({ id: q.id, name: q.name }));
   };
+  const trouble = async () => {
+    const r = await client.rpc('get_my_coach_page'); if (r.error) throw r.error;
+    const m = r.data as { status?: string; removed?: { field: string }[] } | null; return pageTrouble(m?.status, m?.removed);
+  };
   const notes = client as unknown as Parameters<typeof savedForOwner>[1];
-  const [updates, enquiries, joins, urgent, messages, connects, saved, returned, roles] = await Promise.all([drafts(), countEnquiries(client), owner ? askingToJoin() : 0, owner ? loadOwnerNotices(client, academyId) : [], unread(), owner ? asking() : [], owner ? savedForOwner(academyId, notes) : [], owner ? [] : returnedToMe(academyId, notes), owner ? askingRole() : []]);
-  return { updates, enquiries, joins, urgent, messages, connects, saved, returned, roles };
+  const [updates, enquiries, joins, urgent, messages, connects, saved, returned, roles, page] = await Promise.all([drafts(), countEnquiries(client), owner ? askingToJoin() : 0, owner ? loadOwnerNotices(client, academyId) : [], unread(), owner ? asking() : [], owner ? savedForOwner(academyId, notes) : [], owner ? [] : returnedToMe(academyId, notes), owner ? askingRole() : [], managesPage ? trouble() : null]);
+  return { updates, enquiries, joins, urgent, messages, connects, saved, returned, roles, page };
 }

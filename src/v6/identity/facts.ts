@@ -40,6 +40,10 @@ export function draftTimings(batches: readonly BatchRow[], sessions: readonly Se
   return sorted([...out.values()]);
 }
 
+/** What the coach must be told about their public page: the database took something off it, or took the page off because of what they teach. Gone once they publish. A page the coach took off is no news. */
+export const pageTrouble = (status: string | undefined, removed: readonly { field: string }[] | undefined): 'taken' | 'off' | null =>
+  !removed?.length ? null : status === 'shared' ? 'taken' : removed.some(r => r.field === 'activity') ? 'off' : null;
+
 export type AssetFacts = { coachName: string; activity: string; area: string; ageGroup: string; about: string; timings: readonly PageTiming[] };
 /** What the file engines read. No link means nothing is published, so they make nothing. */
 export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot {
