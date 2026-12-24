@@ -75,12 +75,12 @@ const settle = (id: string) => rpc('mark_class_notice_sent', { target_session: i
 export function withTold<S extends State & { id: string; notice_state?: string }>(sessions: S[]): S[] {
   return sessions.map(s => { if (s.notice_state !== 'not_sent' || told.get(s.id) !== stateOf(s)) return s; void settle(s.id); return { ...s, notice_state: 'sent' }; });
 }
-type Row = State & { ends_at: string; notice_state?: string | null };
+type Row = State & { ends_at: string; notice_state?: string | null; cancel_reason?: string | null };
 /** The class as it stands now. A short wait only, a second try included: the coach stands before the sheet, and pressing again looks again. */
 const LOOK_MS = 3500;
 async function look(id: string): Promise<Row> {
   if (!supabase) throw new Error('Client unavailable'); let timer: ReturnType<typeof setTimeout> | undefined; const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new NotKnown()), LOOK_MS); });
-  try { const r = await Promise.race([supabase.from('class_sessions').select('status,starts_at,ends_at,notice_state').eq('id', id).single(), late]); if (r.error) throw r.error; return r.data as Row; } finally { clearTimeout(timer); }
+  try { const r = await Promise.race([supabase.from('class_sessions').select('status,starts_at,ends_at,notice_state,cancel_reason').eq('id', id).single(), late]); if (r.error) throw r.error; return r.data as Row; } finally { clearTimeout(timer); }
 }
 /** One sheet's try at a change. `unsure`: an earlier press got no answer, so the change may be there already. */
 export type Attempt = { unsure: boolean };
@@ -92,7 +92,7 @@ async function changing(id: string, attempt: Attempt, there: (now: Row) => boole
   try { await work(); } catch (e) { if (refusalOf(e) && !attempt.unsure) throw e; attempt.unsure = true; const now = await read(); if (now) return now.notice_state !== 'sent'; throw e; }
   told.delete(id); attempt.unsure = false; return true;
 }
-export const cancelOne = (c: OneClass, reason: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'cancelled', () => cancelClass(c.id, reason));
+export const cancelOne = (c: OneClass, reason: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'cancelled' && (now.cancel_reason ?? '').trim() === reason.trim() /* another reason: another phone */, () => cancelClass(c.id, reason));
 export const moveOne = (c: OneClass, startsAt: string, endsAt: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled' && Date.parse(now.starts_at) === Date.parse(startsAt) && Date.parse(now.ends_at) === Date.parse(endsAt), () => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
 export const restoreOne = (academy: string, c: OneClass, tz: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled', () => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
