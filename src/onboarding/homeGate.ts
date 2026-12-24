@@ -30,10 +30,11 @@ export async function checkHomeGate(d: GateDeps): Promise<GateResult> {
 type Rpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 /** Name your academy was finished a moment ago in this app, so step 3 is next: nobody has to be asked, however slow the line is (QA-DEF-13504). True once. */
 let stepThreeNext = false;
+/** Only Name your academy says this: the Home gate also saves 'launchpad' for every coach whose setup is unfinished. */
+export function noteStepThree(): void { stepThreeNext = true; }
 export function takeStepThree(): boolean { const next = stepThreeNext; stepThreeNext = false; return next; }
 /** Saves where the coach is on the server so another device resumes. Best effort: a missing function or no network never blocks the screen. */
 export async function setOnboardingStep(rpc: Rpc, step: OnboardingStep): Promise<void> {
-  if (step === 'launchpad') stepThreeNext = true;
   try { await rpc('coach_onboarding_set', { p_step: step }); } catch { /* the Home gate (own data) still decides */ }
 }
 

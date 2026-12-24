@@ -28,7 +28,7 @@ import { LISTED_SUBJECT_LABELS, validateAcademyStep, validateProfileStep } from 
 import { AcademyStep, ProfileStep, type SetupErrors, type SetupValues, type Touch } from './SetupSteps';
 import { onboardingDrafts } from './draftsDevice';
 import { fromDraftValues, toDraftValues } from './wizardDraft';
-import { rememberSubject, setOnboardingStep } from './homeGate';
+import { noteStepThree, rememberSubject, setOnboardingStep } from './homeGate';
 import { subjectLabel } from './launchpadModel';
 import { coachV6 } from '../ui/v6/flag';
 import { SetupV6 } from './SetupV6';
@@ -171,7 +171,7 @@ export function SetupWizard() {
     await rememberSubject(deviceStorage, subjectLabel(v.expertise, v.otherSubject));
     await setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'launchpad');
     try { if (uid) await onboardingDrafts.clear(uid); } catch { /* ignore */ } // the academy exists now: this wizard is never shown again for it
-    auth.refreshAcademy();
+    noteStepThree(); auth.refreshAcademy();
   }
   async function next() {
     if (busy) return;

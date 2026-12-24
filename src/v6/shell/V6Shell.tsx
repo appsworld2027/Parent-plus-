@@ -6,7 +6,7 @@ import { useFeedback } from '../../ui/ActionFeedback';
 import { SCREEN, useBack } from '../../ui/v6/back';
 import { coachV6 } from '../../ui/v6/flag';
 import { Stage } from '../../ui/v6/kit';
-import { useLook } from '../../ui/v6/look';
+import { TextSize, useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
 import { OutboxHost } from '../outbox/Host';
@@ -73,7 +73,7 @@ function Shelled({ earlier }: Props) {
       <View style={{ flex: 1 }}><Screen key={at.route ?? at.earlier} params={at.params} /></View>
       <Toast overBar={!at.route || ROUTES[at.route].bottomBar} />
     </Stage>
-    <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
-      onNo={() => setAsking(null)} onYes={() => { held.current = false; asking?.(); setAsking(null); }} />
+    <TextSize><Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
+      onNo={() => setAsking(null)} onYes={() => { held.current = false; asking?.(); setAsking(null); }} /></TextSize>
   </ShellContext.Provider>;
 }
