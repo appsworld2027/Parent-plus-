@@ -1,8 +1,8 @@
 // The right lesson for every class, week after week (P299; reviews of P297 and P296). One made-up term of twelve weeks for every course: classes are moved, added and called off, the course is confirmed on any day,
 // ages and kit are said early, late or never. Fictional data only.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { agesOfClass, ALL_PACK_CODES, loadPack, subjectOfClass, type AgeBand, type ExpertisePack } from '../src/curriculum';
-import { batchFacts, classFacts, kitToAsk, offeredTo, planOf, type FactRows } from '../src/v6/classes/picked';
+import { agesOfClass, ALL_PACK_CODES, FIRST_LESSONS, loadPack, subjectOfClass, type AgeBand, type ExpertisePack } from '../src/curriculum';
+import { batchFacts, classFacts, ideaOf, kitToAsk, offeredTo, planOf, type FactRows } from '../src/v6/classes/picked';
 import { courseOf, monthOffered } from '../src/v6/classes/course';
 import { bandFor, fourWeeks } from '../src/v6/classes/month';
 import { stableId } from '../src/v6/week/save';
@@ -96,6 +96,23 @@ describe('approving a course, second look (13557, 13558, 13560)', () => {
     const pack = packs.craft, sessions = term(1, 6), base = rowsOf(sessions, { ages: { b1: '6-8' }, now: at(15, '09:00') }), given = approve(pack, base, 15, '08:00')!, coming = weekly(21), past = weekly(14), entry = (day: number) => ({ pack: 'craft', lesson: 'cr-show-table', at: at(day) }), of = (taught: FactRows['taught'], s: S) => lessons(pack, { ...base, months: { b1: [given] }, taught }).get(s.id);
     expect(pack.sessionTemplates.map(t => t.id)).toContain('cr-show-table'); expect(of({ [coming.id]: entry(10) }, coming)).toBe(of({}, coming)); expect(given.ids[0]).toContain(of({ [coming.id]: entry(10) }, coming)); expect(of({ [coming.id]: entry(16) }, coming)).toBe('cr-show-table'); expect(of({ [past.id]: entry(10) }, past)).toBe('cr-show-table');
     expect(next('craft', { ages: { b1: '6-8' } }, [coming])).toBeTruthy();
+  });
+});
+describe('skating learns its kit, falling and stopping first (P266, P289)', () => {
+  const FIRST = FIRST_LESSONS.skating.lessons, wheels = (x: { equipment: string[] }) => x.equipment.includes('skates'), kit = (names: string[]) => names.map(item => ({ batch_id: 'b1', item, have: true })), ALL_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards', 'mats', 'cones'];
+  const cases = (['6-8', '9-12', '13+'] as AgeBand[]).flatMap(band => [1, 2, 3].map(n => [band, n] as const));
+  it.each(cases)('ages %s, %s a week: nothing else on wheels, neither lesson nor idea, before all three were held in that order; a cancelled one does not count', (band, n) => {
+    const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), given = approve(pack, plain, 0)!, all = plain.sessions as S[]; let rode = 0;
+    const off = (d: number) => all.map(s => (s.id === weekly(d).id ? { ...s, status: 'cancelled' } : s)), ways: [string, FactRows][] = [['plain', plain], ['approved', { ...plain, months: { b1: [given] } }], ...[0, 7, 14].map((d): [string, FactRows] => [`day ${d} cancelled`, { ...plain, sessions: off(d), months: { b1: [given] } }]), ['moved', { ...plain, sessions: move(all, 14, 25), months: { b1: [given] } }], ['approved late', { ...plain, months: { b1: [approve(pack, plain, 30)!] } }]];
+    for (const [name, rows] of ways) { const got = lessons(pack, rows), had: string[] = []; for (const s of byTime(rows.sessions as S[])) { const id = got.get(s.id)!, lesson = pack.sessionTemplates.find(t => t.id === id)!, f = classFacts(rows, ['skating'], s), idea = ideaOf(pack, f, 'u1', s.starts_at.slice(0, 10), []), ready = FIRST.every(x => had.includes(x));
+      if (s.status !== 'cancelled') { if (wheels(lesson) && !FIRST.includes(id)) { expect(ready, `${name}: ${s.starts_at.slice(0, 10)} ${id} after ${had}`).toBe(true); rode++; } if (FIRST.includes(id)) for (const before of FIRST.slice(0, FIRST.indexOf(id))) expect(had, `${name}: ${id}`).toContain(before); }
+      if (idea && wheels(idea)) expect(ready, `${name}: idea ${idea.id} after ${had}`).toBe(true); if (s.status !== 'cancelled') had.push(id); }
+      if (name === 'plain') expect(had.filter(id => FIRST.slice(1).includes(id) || (wheels(pack.sessionTemplates.find(t => t.id === id)!) && id !== FIRST[0])), 'a course nobody approved').toEqual([]); }
+    expect(rode, 'an approved class gets to glide').toBeGreaterThan(0);
+  });
+  it('a lesson saved for later that is not its turn yet does not stand, and without mats the class stays in shoes', () => {
+    const pack = packs.skating, plain = rowsOf(term(1), { ages: { b1: '9-12' }, kit: kit(ALL_KIT) }), rows = { ...plain, months: { b1: [approve(pack, plain, 0)!] }, taught: { [weekly(7).id]: { pack: 'skating', lesson: 'sk-glide' } } }; expect(lessons(pack, rows).get(weekly(7).id)).not.toBe('sk-glide');
+    const shoes = lessons(pack, rowsOf(term(3), { ages: { b1: '9-12' }, kit: [...kit(ALL_KIT.filter(k => k !== 'mats')), { batch_id: 'b1', item: 'mats', have: false }] })); for (const id of shoes.values()) expect(pack.sessionTemplates.find(t => t.id === id)!.equipment).not.toContain('skates');
   });
 });
 describe('the first class of a new coach (13602)', () => {

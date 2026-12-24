@@ -55,7 +55,7 @@ test('sport: more lessons open once the coach says the class has the kit; asked 
   await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need helmet/)).toBeVisible();
 });
 test('a refused answer says so and changes nothing; an admin and a course without kit are not asked', async ({ page, browser }) => {
-  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^Some lessons need/)).toBeVisible();
+  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('Only the academy can change this. Ask the owner.')).toBeVisible(); await expect(page.getByText(/^Some lessons need/)).toBeVisible();
   const other = await browser.newPage(); await open(other); await toPlan(other); await expect(other.getByTestId('v6-kit')).toHaveCount(0); await other.close();
 });
 test('each class has its own lesson: another subject by its name, and the next one on the next day', async ({ page }) => {
