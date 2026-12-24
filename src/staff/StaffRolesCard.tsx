@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { can, canGrant, roleLabel, ROLES, type Role } from './roles';
 import { listStaff, revokeStaff, setStaffRole, type StaffRow } from './roleService';
 
@@ -21,7 +22,7 @@ export function useStaffRoles({ role, academy, client = supabase as unknown as C
   const me = asRole(role), allowed = can(me, 'staff_assistants'); // owner and admin only; unknown or missing role fails closed
   const [rows, setRows] = useState<StaffRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<string | null>(null), [pick, setPick] = useState<'admin' | 'coach'>('coach'), [picked, setPicked] = useState<string[]>([]), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
-  const lock = useRef(false);
+  const lock = useRef(false), { t } = useLook();
   const load = useCallback(async (): Promise<boolean> => {
     const r = await listStaff(client, academy); if (!r.ok) { setFailed(true); return false; }
     try {
@@ -34,11 +35,11 @@ export function useStaffRoles({ role, academy, client = supabase as unknown as C
   const manages = me === 'owner';
   async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const r = await fn(); if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} The list could not refresh. Tap Try again.`); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
+    try { const r = await fn(); if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} ${t('staff.list-not-refreshed-try-again')}`); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
   }
   const edit = (r: StaffRow) => { setConfirm(null); setError(''); setNotice(''); setPick(r.role); setPicked(r.batches.map(b => b.id).filter(id => batches.some(b => b.id === id))); setEditing(r.id); };
-  const save = (id: string) => run(() => setStaffRole(client, id, { role: pick, batches: picked }), 'Role changed.', () => setEditing(null));
-  const remove = (id: string) => { setConfirm(null); return run(() => revokeStaff(client, id), 'Removed.'); };
+  const save = (id: string) => run(() => setStaffRole(client, id, { role: pick, batches: picked }, t), t('staff.role-changed'), () => setEditing(null));
+  const remove = (id: string) => { setConfirm(null); return run(() => revokeStaff(client, id, t), t('staff.person-removed')); };
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   return { me, allowed, manages, rows, batches, failed, setFailed, editing, setEditing, pick, setPick, picked, busy, error, setError, notice, confirm, setConfirm, load, edit, save, remove, toggle };
 }

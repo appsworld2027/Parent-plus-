@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../auth/client';
 import { localParts } from '../classes/model';
+import { useLook } from '../ui/v6/look';
 import { pagedRows } from '../reports/data';
 import { deliverFile } from './deliver';
 import { buildDataFile, requestAction, type Kind, type RpcLike } from './dataRequests';
@@ -14,7 +15,7 @@ export type DataRequestsProps = {
 };
 export function useDataRequests({ academy, academyName, timezone, today, client = supabase as unknown as Client | null, loadData, loadOpen, deliver = deliverFile }: DataRequestsProps) {
   const [open, setOpen] = useState<Kind[] | null>(null), [closureStatus, setClosureStatus] = useState('received'), [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
-  const lock = useRef(false), day = today ?? localParts(new Date().toISOString(), timezone).date;
+  const { t } = useLook(), lock = useRef(false), day = today ?? localParts(new Date().toISOString(), timezone).date;
   const refresh = useCallback(async () => {
     try {
       if (loadOpen) { setOpen(await loadOpen()); return; }
@@ -26,14 +27,14 @@ export function useDataRequests({ academy, academyName, timezone, today, client 
   async function guarded(fn: () => Promise<void>) { if (lock.current) return; lock.current = true; setBusy(true); setErr(''); setMsg(''); try { await fn(); } finally { lock.current = false; setBusy(false); } }
   const download = () => guarded(async () => {
     let d: Data; try { d = loadData ? await loadData() : client ? { students: await pagedRows(client as never, 'students', 'id,name,age_years,archived_at', academy), enrolments: await pagedRows(client as never, 'enrolments', 'id,student_id,batch_id,starts_on,ends_on', academy), batches: await pagedRows(client as never, 'batches', 'id,name', academy) } : (() => { throw new Error('offline'); })(); }
-    catch { setErr('Your data could not be loaded. Nothing was changed.'); return; }
+    catch { setErr(t('yourdata.not-loaded')); return; }
     const f = buildDataFile(academyName, day, d);
-    if (!(await deliver(f.name, f.content, 'application/json'))) { setErr('Sharing is not available here. Nothing was changed.'); return; }
-    const rec = await requestAction(client, academy, 'export'); setMsg(`Your data file is ready. It holds your students, enrolments and batches; it does not include contacts, fees or attendance.${rec.ok ? '' : ' The request could not be recorded.'}`); if (rec.ok) await refresh();
+    if (!(await deliver(f.name, f.content, 'application/json'))) { setErr(t('yourdata.sharing-not-available')); return; }
+    const rec = await requestAction(client, academy, 'export', t); setMsg(rec.ok ? t('yourdata.file-ready') : `${t('yourdata.file-ready')} ${t('yourdata.request-not-recorded')}`); if (rec.ok) await refresh();
   });
   const close = () => guarded(async () => {
-    const r = await requestAction(client, academy, 'closure'); setConfirm(false);
-    if (!r.ok) { setErr(r.reason); return; } setMsg(r.already ? 'You already have an open closure request.' : 'Closure request received. Nothing is deleted yet.'); await refresh();
+    const r = await requestAction(client, academy, 'closure', t); setConfirm(false);
+    if (!r.ok) { setErr(r.reason); return; } setMsg(t(r.already ? 'yourdata.closure-already-open' : 'yourdata.closure-received')); await refresh();
   });
   const closing = open?.includes('closure');
   return { open, closureStatus, confirm, setConfirm, busy, msg, err, download, close, closing };

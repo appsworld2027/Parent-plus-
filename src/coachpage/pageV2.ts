@@ -1,6 +1,7 @@
 // W3.1 page v2 (8.02, 8.05, 8.06, 8.07, 8.09, 8.13, 8.14, 10.12; D-V4P-03 readable slug, D-V4P-13 coach photo). Pure rules, no Supabase.
 // Client mirror of coach_private.page_field_errors over flatten_v2 and the coach_pages slug check (supabase/candidates/202612141829_coach_page_v2_a.sql). The server decides.
 import type { AccentKey } from '../curriculum';
+import { shipped, type AppTextKey, type Words } from '../library';
 import type { PageValues, PublicPage } from './page';
 import { PUBLIC_TEXT_MESSAGES, crossFieldContact, learnerTokens, nameKey, validatePublic } from './validate';
 
@@ -17,7 +18,10 @@ export type PublicPageV2 = PublicPage & Omit<PageV2Values, 'slug'> & { slug: str
 export const HIDDEN_CLASS_LABEL = 'Class group';
 export const TEACHING_MODES: TeachingMode[] = ['online', 'offline', 'home'];
 export const CONTACT_CHANNELS: ContactChannel[] = ['whatsapp', 'call'];
-export const MODE_LABELS: Record<TeachingMode, string> = { online: 'Online classes', offline: 'Classes at my place', home: 'Home tutoring' };
+const MODES: Record<TeachingMode, AppTextKey> = { online: 'par_faq.mode-online', offline: 'par_faq.mode-offline', home: 'page.home' };
+/** How a coach teaches, as parents read it; `t`: the screen's own words. */
+export const modeLabel = (m: TeachingMode, t: Words = shipped): string => t(MODES[m]);
+export const MODE_LABELS: Record<TeachingMode, string> = { online: modeLabel('online'), offline: modeLabel('offline'), home: modeLabel('home') };
 export const CHANNEL_LABELS: Record<ContactChannel, string> = { whatsapp: 'WhatsApp', call: 'Phone call' };
 export const emptyV2 = (): PageV2Values => ({ slug: '', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] });
 
