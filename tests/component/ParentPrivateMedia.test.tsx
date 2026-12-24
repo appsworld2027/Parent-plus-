@@ -34,4 +34,8 @@ describe('a class photo in the parent app', () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined); await show('video'); await details(); expect(play).not.toHaveBeenCalled(); let paused = false; Object.defineProperty(pic(), 'paused', { configurable: true, get: () => paused });
     pic().currentTime = 20; await breaks(); await details(); expect(play).toHaveBeenCalledTimes(1); paused = true; pic().currentTime = 40; await breaks(); await details(); expect(play).toHaveBeenCalledTimes(1); play.mockRestore();
   });
+  it('the page is moved to a video once, not again when its link is replaced while the parent reads on (P267)', async () => {
+    const shown = vi.fn(); await act(async () => { root.render(<PrivateMedia kind="video" label="Class video 1" sign={sign} onShown={shown} onFailed={failed} />); }); await tick(); await details(); expect(shown).toHaveBeenCalledTimes(1);
+    for (const at of [20, 40]) { pic().currentTime = at; await breaks(); await details(); } expect(shown).toHaveBeenCalledTimes(1);
+  });
 });

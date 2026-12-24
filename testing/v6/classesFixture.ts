@@ -41,7 +41,11 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } });
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const rpc = path.split('/rest/v1/rpc/')[1], args = init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : {}, D = w.__data, row = (id: string) => D.class_sessions.find((s: any) => s.id === id);
-      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|save_class_kit_checked|save_class_ages_checked|student_safety_flags|save_student_profile|v6_ordinary_words|v6_words_to_ask)$/.test(rpc)) {
+      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|tell_class_families|start_class|end_class|save_class_attendance_checked|correct_class_attendance|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|save_class_kit_checked|save_class_ages_checked|student_safety_flags|save_student_profile|v6_ordinary_words|v6_words_to_ask)$/.test(rpc)) {
+        // One step for a message about a class and its mark (202612251800). Written down as the two it stands for, so a test reads what families got and what was marked. `__twoSteps`: a database without it.
+        if (rpc === 'tell_class_families') { if (w.__twoSteps) return reply({ code: 'PGRST202', message: 'Could not find the function' }, 404); const c = row(args.target_session), said = w.__said ??= [], duplicate = said.some((m: any) => m.key === args.key_in), recipients = w.__connected ?? 6, same = c.status === args.became && Date.parse(c.starts_at) === Date.parse(args.begins), told = same && recipients > 0, no = w.__refuse.send_batch_announcement;
+          w.__rpc.push({ name: 'send_batch_announcement', args: { target_batch: c.batch_id, message: args.message, key_in: args.key_in } }); if (no) return reply({ code: no.split(' ')[0], message: no.split(' ').slice(1).join(' ') || 'refused' }, 400); if (!same && !duplicate) return reply({ code: 'P0409', message: 'This class changed meanwhile' }, 400);
+          if (!duplicate) said.push({ key: args.key_in, message: args.message }); if (told) { w.__rpc.push({ name: 'mark_class_notice_sent', args: { target_session: c.id } }); if (c.notice_state === 'not_sent') c.notice_state = 'sent'; } return reply([{ duplicate, recipients, told }]); }
         w.__rpc.push({ name: rpc, args });
         if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc].split(' ')[0], message: w.__refuse[rpc].split(' ').slice(1).join(' ') || 'refused' }, 400);
         if (rpc === 'v6_ordinary_words') { for (const k of Object.keys(w.__refuse)) if (/may be a child's name/.test(w.__refuse[k])) delete w.__refuse[k]; return reply(null); }
@@ -70,7 +74,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
         // One message for one key, as in the database: `__said` is what families have.
-        if (rpc === 'send_batch_announcement') { const said = w.__said ??= [], duplicate = said.some((m: any) => m.key === args.key_in); if (!duplicate) said.push({ key: args.key_in, message: args.message }); return reply([{ announcement_id: 'a', duplicate, recipients: 6 }]); }
+        if (rpc === 'send_batch_announcement') { const said = w.__said ??= [], duplicate = said.some((m: any) => m.key === args.key_in); if (!duplicate) said.push({ key: args.key_in, message: args.message }); return reply([{ announcement_id: 'a', duplicate, recipients: w.__connected ?? 6 }]); } // __connected: how many of the six children have a parent in the app
         return reply(null);
       }
       if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);

@@ -3,7 +3,7 @@ import { Share } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
 import { publishable, replacedWords } from './facts';
 import { pageQr, renderAsset, withoutNamed, type AssetKind, type AssetSnapshot } from '../../creative';
-import { makeFiles, pictureName, saveFile, type MadeFile, type ShareFileKind } from '../../creative/ui';
+import { brochureFile, pictureName, saveFile, type MadeFile } from '../../creative/ui';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
 import { drawPicture, type Art, type Picture } from './art';
@@ -47,13 +47,14 @@ export async function shareLink(url: string, title: string): Promise<'shared' | 
   return (await copy(url)) ? 'copied' : 'failed';
 }
 
-export type FileKind = ShareFileKind | 'card' | 'wa' | 'creative';
-const PICTURES: Record<Exclude<FileKind, ShareFileKind>, { is: Picture; as: AssetKind }[]> = { card: [{ is: 'card', as: 'card' }], creative: [{ is: 'poster', as: 'poster' }], wa: [{ is: 'dp', as: 'dp' }, { is: 'group', as: 'group' }] };
+export type FileKind = 'brochure' | 'card' | 'qr' | 'wa' | 'creative';
+/** `as`: the engine's kind whose rules decide. The QR code prints no fact at all, so only the rules of the code itself (pageQr) apply. */
+const PICTURES: Record<Exclude<FileKind, 'brochure'>, { is: Picture; as?: AssetKind }[]> = { qr: [{ is: 'qr' }], card: [{ is: 'card', as: 'card' }], creative: [{ is: 'poster', as: 'poster' }], wa: [{ is: 'dp', as: 'dp' }, { is: 'group', as: 'group' }] };
 /** The pictures of a format as its screen shows them. The engine's own rules come first and decide alone: a live page, the children's names, contact details, the page address, readable colours. */
-async function pictures(kind: Exclude<FileKind, ShareFileKind>, snap: AssetSnapshot, theme: CoachTheme, ctx: { learnerTokens: string[]; pageOrigin: string }, art: Omit<Art, 'qr'>): Promise<MadeFile[]> {
+async function pictures(kind: Exclude<FileKind, 'brochure'>, snap: AssetSnapshot, theme: CoachTheme, ctx: { learnerTokens: string[]; pageOrigin: string }, art: Omit<Art, 'qr'>): Promise<MadeFile[]> {
   const code = pageQr(snap, 'plain', { ...theme, base: art.c.qr }, ctx.pageOrigin, 114 * 3, ctx.learnerTokens), files: MadeFile[] = [];
-  if (!code.ok || !PICTURES[kind].every(p => renderAsset(p.as, snap, theme, ctx).ok)) return [];
-  for (const p of PICTURES[kind]) { const blob = await drawPicture(p.is, { ...art, qr: code.svg }); if (!blob) return []; files.push({ name: pictureName(p.as), blob }); }
+  if (!code.ok || !PICTURES[kind].every(p => !p.as || renderAsset(p.as, snap, theme, ctx).ok)) return [];
+  for (const p of PICTURES[kind]) { const blob = await drawPicture(p.is, { ...art, qr: code.svg }); if (!blob) return []; files.push({ name: pictureName(p.is), blob }); }
   return files;
 }
 /** The details a file can be refused for, under the page's own names. Those of ON_PAGE can be changed on the page (Correct.tsx). `about` is the library's and stops nothing. */
@@ -62,7 +63,8 @@ export type Unfit = { /** This detail may not be shown in public, so nothing was
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
 export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<'shared' | 'saved' | 'none' | Unfit> {
   try {
-    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, snap = withoutNamed(asked, ctx.learnerTokens), files = kind === 'qr' || kind === 'brochure' ? await makeFiles(kind, snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
+    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, snap = withoutNamed(asked, ctx.learnerTokens), files = kind === 'brochure' ? await brochureFile(snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
+    if (!files.length && kind === 'qr') return 'none'; // it prints no detail that could stand in the way
     if (!files.length) {
       const why = renderAsset('card', snap, theme, ctx), field = !why.ok && why.reason === 'unsafe_text' ? why.field : undefined;
       return field && field in DETAIL ? { unfit: DETAIL[field as keyof typeof DETAIL], onPage: field in ON_PAGE } : 'none';
