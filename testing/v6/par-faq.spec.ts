@@ -28,6 +28,7 @@ test('own words: Ask and Enter work, an empty box does nothing, and an unanswere
   await button(page, 'Ask').click(); await expect(page.getByText(UNKNOWN)).toHaveCount(0);
   await box.fill('kab hai class?'); await box.press('Enter'); await expect(page.getByText('Classes run Mon, Wed, Fri', { exact: false })).toBeVisible(); await expect(box).toHaveValue('');
   await box.fill('Do you allow parents to watch?'); await button(page, 'Ask').click(); await expect(page.getByText(UNKNOWN)).toBeVisible();
+  await page.waitForTimeout(500); // read first: a tap in the first 0.4 seconds is the second of two quick ones (QA-DEF-14201)
   await button(page, 'Ask the coach with Express interest: Do you allow parents to watch?').click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible();
   await expect(page.getByLabel('Message', { exact: true })).toHaveValue('Do you allow parents to watch?');
 });
@@ -36,4 +37,9 @@ for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(
 for (const [i, [q, never]] of ([['What should we buy?', /eraser/], ['My child guesses words from pictures. What should I do?', /Cover the picture/], ['What should they wear?', /grip socks/], ['Is heading taught?', /slide tackling/]] as const).entries()) test(`a parent reads no course words the coach did not save, ${SUBJECTS[i].id}`, async ({ page }) => {
   await open(page, guestAnswers(SUBJECTS[i])); await page.getByLabel('Your question', { exact: true }).fill(q); await button(page, 'Ask').click(); await page.waitForTimeout(500);
   await expect(page.getByText(UNKNOWN, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-par_faq')).not.toContainText(never);
+});
+test('QA-DEF-14201: two quick taps on Ask show the answer once and open nothing; a tap on it later does', async ({ page }) => {
+  await open(page); await page.getByLabel('Your question', { exact: true }).fill('Do you allow parents to watch?'); const ask = button(page, 'Ask'), box = (await ask.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + 6); await page.waitForTimeout(100); const card = button(page, 'Ask the coach with Express interest: Do you allow parents to watch?'); await card.click({ timeout: 250 }).catch(() => undefined); // the card has moved under the finger
+  await page.waitForTimeout(600); await expect(page.getByTestId('v6-par_faq')).toBeVisible(); await expect(card).toHaveCount(1); await card.click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible();
 });

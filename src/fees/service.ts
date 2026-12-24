@@ -5,6 +5,7 @@ import { feesChanged } from './changed';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
 import { shipped, type Words } from '../library';
+import { plansWait, type FeePlan } from './duePlans';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice } from './model';
 
 export function feeFailure(error: unknown, fallback: string, t: Words = shipped) {
@@ -26,6 +27,12 @@ export function feeRejected(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   return staleCode(code) || ['22023', '23505', '42501', '42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code);
 }
+/** The server puts every plan in force whose day has come, by its own date. False: this person may not, or the server has no plans. No answer throws, so that an old amount is never taken for the fee of today.
+ * Called while a screen reads, so what was read before is not dropped here. */
+async function applyDue(academy: string): Promise<boolean> {
+  const r = await supabase!.rpc('apply_due_fee_plans', { target_academy: academy });
+  if (r.error && !feeRejected(r.error)) throw r.error; return !r.error;
+}
 export async function loadFeeContext(academy: string): Promise<FeeContext> {
   if (!supabase) throw new Error('Client unavailable');
   async function rows(table: string, columns: string) {
@@ -38,10 +45,13 @@ export async function loadFeeContext(academy: string): Promise<FeeContext> {
       if ((result.data?.length ?? 0) < 500) return all;
     }
   }
-  const [students, batches, enrolments] = await Promise.all([
-    rows('students', 'id,name,archived_at'), rows('batches', 'id,name,monthly_fee_paise,archived_at'),
-    rows('enrolments', 'id,student_id,batch_id,starts_on,ends_on'),
+  const classes = () => rows('batches', 'id,name,monthly_fee_paise,archived_at') as Promise<FeeContext['batches']>;
+  const [students, asKept, enrolments, plans] = await Promise.all([
+    rows('students', 'id,name,archived_at'), classes(), rows('enrolments', 'id,student_id,batch_id,starts_on,ends_on'),
+    rows('fee_plan_versions', 'id,batch_id,monthly_fee_paise,effective_from').catch(e => { if (feeRejected(e)) return []; throw e; }) as Promise<FeePlan[]>,
   ]);
+  // A fee saved ahead of its start day waits for this: before it, a first fee stays 0 and nobody can be billed (QA-DEF-14012).
+  const batches = plansWait(asKept, plans, new Date()) && await applyDue(academy) ? await classes() : asKept;
   return { students, batches, enrolments, pauses: await loadPauses(academy) } as FeeContext;
 }
 export async function listInvoices(academy: string, month: string, cursor?: Pick<Invoice, 'id' | 'created_at'>) {
