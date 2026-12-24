@@ -1,7 +1,7 @@
 """P303: verdict of each rule, stage and kind, DEFECT_DRAFTS.csv, RUN_LOG.md and the section of testing/QA_SESSION_STATE.md, all from the rows. A rule fails with an open S1 to S3; an S4 alone does not fail it."""
 import csv, glob, re
 L='testing/results/2026-12-24/Q303-v6-accept-3/'; B='ee1d6e378'
-every=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); rows=[r for r in every if '-RT' not in r['row_id']]; again=[r for r in every if '-RT' in r['row_id']]; LATER=('QA-DEF-14464','QA-DEF-14465'); FIXED={'QA-DEF-14402':'81bfb5cd','QA-DEF-14404':'81bfb5cd'}; D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
+every=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); rows=[r for r in every if '-RT' not in r['row_id']]; again=[r for r in every if '-RT' in r['row_id']]; LATER=('QA-DEF-14464','QA-DEF-14465'); FIXED={'QA-DEF-14402':'81bfb5cd','QA-DEF-14404':'81bfb5cd','QA-DEF-14440':'ae3dd63f'}; D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
 rule={r['id']:r['item'] for r in csv.DictReader(open('docs/product/coach-v6/TRACE.csv',encoding='utf-8'))}
 def verdict(i):
     mine=[r for r in rows if i in r['plan_ref']]; bad=[r for r in mine if r['status']=='FAIL' and r['severity_guess'] in ('S1','S2','S3')]
@@ -37,7 +37,7 @@ A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF
 |---|---|---|
 {chr(10).join(f"| {r['row_id']} | {r['status']} | {r['reason_if_not_pass']} |" for r in rows if '-SET' in r['row_id'])}
 
-## Retest on `v6/batch-dec24i` @ `81bfb5cd`, at P125's request
+## Retests: setup on `v6/batch-dec24i` @ `81bfb5cd`, names and Menu on `v6/w7-proof` @ `ae3dd63f`
 The verdicts above stay those of `ee1d6e378`.
 | Row | Result | Seen |
 |---|---|---|
@@ -73,7 +73,7 @@ s+=f"""
 <!-- Q303 start -->
 ## Q303: final acceptance of the 49 V6 rules, 12 stages, 13 kinds of coach (session P303, 24 Dec 2026)
 
-**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. Retest on `81bfb5cd`: 14402 and 14404 fixed. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
+**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. Retests: 14402 and 14404 fixed on `81bfb5cd`, 14440 on `ae3dd63f`; 14401 not wholly. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
 
 | ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
