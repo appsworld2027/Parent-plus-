@@ -68,7 +68,8 @@ test('a saved lesson that no longer fits the class says so and is not shown as t
 test('a class whose ages nobody said is asked once; the lesson then fits them, it can be changed, and a class with known ages is not asked', async ({ page }) => {
   const data = week(); data.students.forEach(s => { s.age_years = null; }); data.batches[1].name = 'Ages 9-12'; await open(page, { data }); await toPlan(page); const card = page.getByTestId('v6-ages'), plan = page.getByTestId('v6-plan');
   await expect(card.getByText('How old are the children? Then the lessons fit them.', { exact: true })).toBeVisible(); await expect(plan.getByText((await lesson('drawing', data)).plan.title, { exact: true })).toBeVisible();
+  await fits(page, 'plan', 390);
   await card.getByRole('button', { name: '13 and over' }).click(); expect(await sent(page, 'save_class_ages')).toEqual([{ target_batch: 'b1', new_band: '13+' }]); await expect(card.getByRole('button', { name: '13 and over' })).toHaveAttribute('aria-pressed', 'true');
-  const teen = { ...data, students: data.students.map(s => ({ ...s, age_years: 14 })) }; await expect(plan.getByText((await lesson('drawing', teen)).plan.title, { exact: true })).toBeVisible(); await fits(page, 'plan', 390);
+  const teen = { ...data, students: data.students.map(s => ({ ...s, age_years: 14 })) }; await expect(plan.getByText((await lesson('drawing', teen)).plan.title, { exact: true })).toBeVisible();
   await toClass(page, 'Ages 9-12'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan').getByText('Theme', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ages')).toHaveCount(0);
 });

@@ -42,6 +42,21 @@ beforeAll(async () => {
 beforeEach(async () => { await db.exec('reset role; begin'); });
 afterEach(async () => { await db.exec('rollback; reset role'); });
 
+// QA-DEF-13486: what the app reads to tell "no class yet" from "no longer allowed". The rule itself is older SQL.
+describe('a coach invited without a class', () => {
+  it('has the class list refused, can still read their own live grant, and reads none once removed', async () => {
+    await db.exec('reset role');
+    for (const f of ['202612070320_staff_coach_read', '202612070330_staff_admin_read']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+    const t = await invite(null); await as(coach); await accept(t.token);
+    const list = `select * from public.staff_batch_list('${academy}')`;
+    const mine = `select id from public.academy_staff where academy_id='${academy}' and user_id='${coach}' and role='coach' and revoked_at is null`;
+    expect(await err(list)).toMatch(/42501/);
+    expect((await db.query(mine)).rows).toHaveLength(1);
+    await db.exec(`reset role; update public.academy_staff set revoked_at = now() where user_id = '${coach}'`);
+    await as(coach); expect((await db.query(mine)).rows).toHaveLength(0);
+  });
+});
+
 describe('v6_invite_state: nothing about the academy before the token is valid', () => {
   it('a valid link shows the academy, its owner and the class', async () => {
     const t = await invite();

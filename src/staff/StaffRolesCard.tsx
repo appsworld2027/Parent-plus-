@@ -6,6 +6,7 @@ import { supabase } from '../auth/client';
 import { useLook } from '../ui/v6/look';
 import { can, canGrant, roleLabel, ROLES, type Role } from './roles';
 import { listStaff, revokeStaff, setStaffRole, type StaffRow } from './roleService';
+import { staffDay } from './rules';
 
 // Admin and coaches (V6, S-40). D-04 (founder, 5 Dec 2026): only the owner adds or removes Admins and Coaches; an Admin sees the list read-only. Coaches and assistants never see this card.
 // OD-8: nobody is added by e-mail address. A person joins with the invite link (InviteCoachCard); here the owner changes the role of somebody who joined.
@@ -15,8 +16,7 @@ type Batch = { id: string; name: string };
 const asRole = (r: unknown): Role | null => (ROLES as readonly unknown[]).includes(r) ? (r as Role) : null;
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-export type StaffRolesProps = { role: unknown; academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]> };
+export type StaffRolesProps = { role: unknown; academy: string; /** The academy's own. */ timezone?: string; client?: Client | null; loadBatches?: () => Promise<Batch[]> };
 /** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
 export function useStaffRoles({ role, academy, client = supabase as unknown as Client | null, loadBatches }: StaffRolesProps) {
   const me = asRole(role), allowed = can(me, 'staff_assistants'); // owner and admin only; unknown or missing role fails closed
@@ -52,7 +52,7 @@ export function StaffRolesCard(props: StaffRolesProps) {
     {failed ? <><Text style={s.err} accessibilityRole="alert">Staff could not be loaded.</Text><Btn label="Try again" soft onPress={() => { setFailed(false); void load(); }} /></> : rows === null ? <Text style={s.small}>Loading…</Text> : <>
       {rows.length === 0 ? <Text style={s.small}>No admins or coaches yet.</Text> : rows.map(r => <View key={r.id} style={s.row}>
         <Text style={s.bold}>{r.email} · {roleLabel(r.role)}</Text>
-        <Text style={s.small}>{r.role === 'admin' ? 'All batches' : r.batches.map(b => b.name).join(', ') || 'No batches'} · added {day(r.granted_at)}</Text>
+        <Text style={s.small}>{r.role === 'admin' ? 'All batches' : r.batches.map(b => b.name).join(', ') || 'No batches'} · added {staffDay(r.granted_at, props.timezone)}</Text>
         {canGrant(me, r.role) && (confirm === r.id ? <View style={s.line}><Btn label={`Yes, remove ${r.email}`} disabled={busy} onPress={() => remove(r.id)} /><Btn label="Keep" soft onPress={() => setConfirm(null)} /></View>
           : editing === r.id ? <>
             <View style={s.line}><Pressable accessibilityRole="radio" accessibilityLabel="Role Admin" accessibilityState={{ checked: pick === 'admin' }} aria-checked={pick === 'admin'} onPress={() => setPick('admin')} {...({ onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); setPick('admin'); } } } as object)} style={[s.chip, pick === 'admin' && s.chipOn]}><Text style={pick === 'admin' ? s.chipOnText : s.softText}>Admin</Text></Pressable>

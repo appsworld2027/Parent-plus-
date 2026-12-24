@@ -27,7 +27,7 @@ test('a profile that cannot be read shows the error state, never an unnamed coac
   await atStepThree(page);
   // Registered after the fixtures, so it answers before them; the signed-in coach opens the app again.
   await breaking(page, '/coach_profile'); await page.reload();
-  await expect(page.getByTestId('v6-error')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('v6-error')).toBeVisible({ timeout: 25_000 }); // the app itself tries for about 14 s before it says so
   await expect(page.getByText('/coach/-', { exact: false })).toHaveCount(0);
   await page.evaluate(() => sessionStorage.setItem('__mended', '1')); await button(page, 'Try again').click();
   await expect(page.getByTestId('v6-b_schedule')).toBeVisible();

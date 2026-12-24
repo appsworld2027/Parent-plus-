@@ -137,7 +137,7 @@ export const martialArts: AnyPack = {
     weekend: ['Weekend focus and stances session'], oneToOne: 'One-to-one technique session', short: ['Two-week stances and form programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer focus camp' }], advanced: 'Steady technique group', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics'],
   },
-  // Mats are not taken for granted: kicks, punches and breakfalls wait until the coach has said they are there.
+  // Mats are never taken for granted here: what a child's safety depends on waits until the coach has named it.
   basicKit: ['flat markers', 'a scarf or belt'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts and ends with a bow, practises stances first, then supervised technique into the air on mats.' },
   feedbackWords: feedback('mr', [

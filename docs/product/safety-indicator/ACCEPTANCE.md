@@ -24,7 +24,7 @@ A coach could see a child's safety note only by opening that child. The prototyp
 | SI-C3 | load fails | list shows | one alert, no badges |
 | SC-01..04 | owner | saves card | contact required; limits 200/300; others refused. SUPERSEDED in part (K5, 1 Dec 2026): the parent-agreement requirement is dropped. |
 | SC-K5 | owner | saves a card with no tick | saved; blank contact still refused; cards saved earlier stay valid; candidate 202612010062 (not applied) |
-| SC-06 | owner has the card open on two phones | saves on the second after the first changed it (P280, S1, 23 Dec 2026) | nothing is written; both versions are shown; the owner chooses line by line, then saves over the card just shown. Same in the earlier form and in V6. Another change meanwhile asks again; if the card cannot be read, nothing is saved and the text stays. Candidate 202612232180 (not applied): until then the app reads the card again right before saving |
+| SC-06 | owner has the card open on two phones | saves on the second after the first changed it (P280, S1, 23 Dec 2026) | nothing is written; a line this phone did not change takes the card's words; for a line it did change both versions are shown and the owner chooses, then saves over the card just shown. "Card saved." shows only while both lines are the saved card. Same in the earlier form and in V6. Another change meanwhile asks again; if the card cannot be read, nothing is saved and the text stays. Candidate 202612232180 (not applied): until then the app reads the card again right before saving |
 
 ## Tests
 SC-06: `tests/v6-safety-card-checked-candidate.test.ts`, `tests/safety-card-save.test.ts`, `tests/component/SafetyCardChanged.test.tsx`, `testing/v6/more-student.spec.ts`.

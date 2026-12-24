@@ -2,7 +2,7 @@
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
-import { loadPackResult, type Activity, type ExpertisePack } from '../../curriculum';
+import { loadPackResult, planFits, type Activity, type ExpertisePack } from '../../curriculum';
 import type { AppTextKey, Library } from '../../library';
 import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
@@ -15,7 +15,7 @@ import { keepPlan, queuedPlan, useKept } from '../outbox';
 import { seen } from '../shell/seen';
 import type { OneClass } from './model';
 import type { Month } from './month';
-import { batchFacts, classFacts, ideaOf, noClass, offeredTo, planOf, stillFits, type ClassFacts, type FactRows } from './picked';
+import { batchFacts, classFacts, ideaOf, noClass, offeredTo, planOf, what, type ClassFacts, type FactRows } from './picked';
 
 /** The coach's own words live beside the suggested plan (V6-SCR-17). */
 export type OwnPlan = SessionPlan & { own?: string };
@@ -94,7 +94,7 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
     return () => { live = false; };
   }, [id, again, owner, academy, onPhone]);
   const mine = read?.id === id ? read : null, saved = mine?.plan ?? null;
-  const fits = !!saved?.stages?.length && !!pack && stillFits(pack, facts, saved), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
+  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
   return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
@@ -108,7 +108,7 @@ export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): Ow
 export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClass, idea: Activity): Promise<boolean> {
   if (!supabase) return false;
   const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
-  const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && stillFits(pack, facts, saved) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
+  const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && planFits(pack, saved, what(facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
   if (!plan) return false;
   if (planHasIdea(plan, idea)) return true;
   try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }

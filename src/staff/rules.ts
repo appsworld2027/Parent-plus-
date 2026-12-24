@@ -69,6 +69,8 @@ export const DEFAULT_ZONE = 'Asia/Kolkata';
 const knownZone = (z: unknown): z is string => { if (typeof z !== 'string' || !z) return false; try { new Intl.DateTimeFormat('en-IN', { timeZone: z }); return true; } catch { return false; } };
 /** A class time as the academy writes it, whatever the phone is set to (QA-DEF-13348). */
 export const classTime = (iso: string, timeZone = DEFAULT_ZONE) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone });
+/** A day as the earlier staff cards write it, counted in the academy's time zone (QA-DEF-13523). */
+export const staffDay = (iso: string, timeZone = DEFAULT_ZONE) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone });
 // null = not an assistant; failure is kept apart so a network error is never mistaken for "not an assistant".
 export async function assistantAccess(c: RpcLike | null | undefined): Promise<{ ok: true; access: Access | null } | Fail> {
   if (!c) return fail(shipped('shell.not-available'));

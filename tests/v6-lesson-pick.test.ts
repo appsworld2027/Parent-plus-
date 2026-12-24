@@ -1,8 +1,8 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, loadPack, safeCourse, type ExpertisePack } from '../src/curriculum';
-import { classFacts, ideaOf, kitToAsk, noneForAges, planOf, stillFits } from '../src/v6/classes/picked';
-import { addActivityToPlan } from '../src/teaching';
+import { ALL_PACK_CODES, loadPack, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
+import { classFacts, ideaOf, kitToAsk, noneForAges, planOf, what, type ClassFacts } from '../src/v6/classes/picked';
+import { addActivityToPlan, type SessionPlan } from '../src/teaching';
 import { fourWeeks } from '../src/v6/classes/month';
 
 const TZ = 'Asia/Kolkata', at = (date: string, time = '16:00') => new Date(`${date}T${time}:00+05:30`).toISOString();
@@ -92,6 +92,7 @@ describe('"Not yet" is an answer too: what needs that kit is taken away', () => 
   });
 });
 describe('a lesson the coach saved', () => {
+  const stillFits = (pack: ExpertisePack, f: ClassFacts, plan: SessionPlan) => planFits(pack, plan, what(f));
   const gym = () => loadPack('gymnastics'), kit = [{ batch_id: 'b1', item: 'mats', have: true }];
   it('stays while it fits the class, and not after its ages, kit or subject changed', async () => {
     const pack = await gym(), f = facts({ ...aged([10]), kit }), rolls = { ...planOf(pack, f, base.sessions[0])!, templateId: 'gy-rolls' };
