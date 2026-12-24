@@ -102,7 +102,7 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
   const over = !!c && Date.parse(c.session.ends_at) <= Date.now(), begun = !!c && Date.parse(c.session.starts_at) <= Date.now() && (c.session as { status?: string }).status !== 'cancelled', fits = !!saved?.stages?.length && !!pack && ((over && saved.pack === pack.code) || planFits(pack, saved, what(facts))), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
   // A class that has begun keeps its lesson, also where nobody tapped Start.
   const keep = begun && !!mine && !mine.failed && !failed && !mine.version && !saved && !!plan && !!teach && role !== 'Admin' && !pinned.has(id);
-  useEffect(() => { if (!keep) return; pinned.add(id); void pinLesson(plan, 0).then(ok => { if (ok) setAgain(n => n + 1); }); }, [keep, id]); // eslint-disable-line react-hooks/exhaustive-deps -- once for a class, with the lesson shown when it is known to have begun
+  useEffect(() => { if (!keep) return; pinned.add(id); void pinLesson({ owner, academy }, c!, plan!).then(ok => { if (ok) setAgain(n => n + 1); }); }, [keep, id]); // eslint-disable-line react-hooks/exhaustive-deps -- once for a class, with the lesson shown when it is known to have begun
   return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
@@ -110,16 +110,15 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
   const base: OwnPlan = plan ?? { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] };
   return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
 }
-/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. Only where nothing is saved yet; not saved is no reason to stop the start. */
-export async function pinLesson(plan: OwnPlan | null, version: number): Promise<boolean> {
-  if (!plan?.sessionId || version || !supabase) return false;
-  // Asked at the last moment, so words the coach saved on a slow line or another phone are never replaced.
-  try { const now = await loadSessionPlan(supabase as never, plan.sessionId); return now.ok && !now.saved && (await savePlan(supabase as never, plan, 'approved')).ok; } catch { return false; /* it is then chosen again */ }
+/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. It is only ever added: the database takes one plan per class, so an insert is refused where the coach has
+ *  one, also one this phone has not read. Words still waiting on this phone go first. Not saved is no reason to stop the start: the lesson is then chosen again. */
+export async function pinLesson(who: { owner: string; academy: string }, c: Lessoned, plan: OwnPlan): Promise<boolean> {
+  try { return !!supabase && !(await queuedPlan(who.owner, who.academy, c.id)) && !(await supabase.from('session_plans').insert({ batch_id: c.batchId, session_id: c.id, pack: plan.pack, status: 'approved', plan })).error; } catch { return false; /* as above */ }
 }
 /** Before an answer about ages or kit changes what a class is offered: the lessons of its classes that have begun are saved as they were. */
-export async function freezeTaught(teach: FactRows, batch: string, pack: ExpertisePack, subjects: readonly string[], now = Date.now()): Promise<void> {
+export async function freezeTaught(who: { owner: string; academy: string }, teach: FactRows, batch: string, pack: ExpertisePack, subjects: readonly string[], now = Date.now()): Promise<void> {
   const begun = teach.sessions.filter(s => s.batch_id === batch && s.status !== 'cancelled' && !teach.taught?.[s.id] && Date.parse(s.starts_at) <= now && Date.parse(s.starts_at) > now - 15 * 86_400_000);
-  await Promise.all(begun.map(s => pinLesson(planOf(pack, classFacts(teach, subjects, s), { ...s, ends_at: s.ends_at ?? s.starts_at }), 0)));
+  await Promise.all(begun.map(async s => { const session = { ...s, ends_at: s.ends_at ?? s.starts_at }, f = classFacts(teach, subjects, s), plan = f.course === pack.code ? planOf(pack, f, session) : null; if (plan) await pinLesson(who, { id: s.id, batchId: batch, session }, plan); }));
 }
 /** Classes whose lesson was saved from this phone because they had begun. */
 const pinned = new Set<string>();

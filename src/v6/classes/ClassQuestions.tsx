@@ -19,7 +19,7 @@ const AGES = { '3-5': 'plan.ages-3-5', '6-8': 'plan.ages-6-8', '9-12': 'plan.age
 export function ClassQuestions({ data, c, pack, facts }: { data: Classes; c: OneClass; pack: ExpertisePack; facts: ClassFacts }) {
   const { t, coach } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), teach = data.rows?.teach;
   if (!teach?.asks || !data.teaches) return null;
-  const save = async (work: () => Promise<unknown>) => { if (busy) return; setBusy(true); try { await freezeTaught(teach, c.batchId, pack, coach.subjects ?? [coach.subject]); await work(); data.reload(); } catch { shell.toast(t('prep.not-saved')); } finally { setBusy(false); } };
+  const save = async (work: () => Promise<unknown>) => { if (busy) return; setBusy(true); try { await freezeTaught({ owner: data.userId, academy: data.academyId }, teach, c.batchId, pack, coach.subjects ?? [coach.subject]); await work(); data.reload(); } catch { shell.toast(t('prep.not-saved')); } finally { setBusy(false); } };
   const agesOpen = !bandOfBatch({ ...teach, ages: undefined }, c.batchId, localParts(c.session.starts_at, teach.timezone).date), answer = (items: string[], have: boolean) => save(() => saveKit(c.batchId, items, have));
   const ask = pack.physical ? kitToAsk(pack, facts) : [], said = pack.physical ? [...(facts.equipment ?? []).map(item => ({ item, have: true })), ...(facts.lacks ?? []).map(item => ({ item, have: false }))] : [];
   const words = ask.length > 1 ? `${ask.slice(0, -1).join(', ')} & ${ask[ask.length - 1]}` : ask[0];
