@@ -15,17 +15,12 @@ for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser
 });
 test('progress is this child’s own; with none it says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });
-  await expect(page.getByText('No progress noted yet', { exact: true })).toBeVisible(); await expect(page.getByText('0 of 5 skills growing', { exact: true })).toBeVisible(); await expect(page.getByText(/next:/)).toHaveCount(0);
+  await expect(page.getByText('No progress noted yet', { exact: true })).toBeVisible(); await expect(page.getByText('0 of 5 skills growing', { exact: true })).toBeVisible();
 });
-test('a skill noted under the earlier words still counts, and the course decides how many there are', async ({ page }) => {
-  await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(0), skills: ['Fine motor', 'Focus'], milestone: '', recorded_at: '2026-12-22T12:00:00Z' }] }) });
-  await expect(page.getByText('2 of 6 skills growing · next: confidence', { exact: true })).toBeVisible();
+test('a skill of a lesson that is not a main area of the course counts too; the line holds V6’s words and no more', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(0), skills: ['Curiosity', 'Focus'], milestone: '', recorded_at: '2026-12-22T12:00:00Z' }] }) });
+  await expect(page.getByText('2 of 6 skills growing', { exact: true })).toBeVisible();
 });
-test('every area noted: only the count', async ({ page }) => {
-  await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(0), skills: ['Confidence', 'Line control', 'Colour use', 'Imagination', 'Focus'], milestone: '', recorded_at: '2026-12-22T12:00:00Z' }] }) });
-  await expect(page.getByText('5 of 5 skills growing', { exact: true })).toBeVisible();
-});
-for (const [size, width] of [['L', 320], ['M', 430]] as const) test(`what to look for next: ${size} text at ${width}, nothing is cut`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); await expect(page.getByText(/next: listening to instructions/)).toBeVisible(); expect(await cutOff(page, 'student', width)).toEqual([]); });
 test('Share feedback opens Feedback for this child (V6-ACT-49)', async ({ page }) => {
   await open(page); await button(page, 'Share feedback for Aarav').click(); await expect(page.getByTestId('v6-feedback')).toBeVisible();
   await expect(button(page, 'Aarav')).toHaveAttribute('aria-pressed', 'true');

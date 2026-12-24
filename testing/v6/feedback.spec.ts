@@ -71,13 +71,13 @@ test('for one child, what was noted lately comes last and what was said lately i
     observations: [note(900, 'student', 'Aarav worked on lines. Milestone: Chooses colours with a reason. Next: Try a light and a dark shade.')], observation_recipients: [{ observation_id: uuid(900), student_id: KID(0) }] }) });
   expect(await chipsShown(page, DR.skills)).toEqual(DR.skills); await button(page, 'Aarav').click(); expect(await chipsShown(page, DR.skills)).toEqual(['Curiosity', 'Care with materials', 'Confidence', 'Line control', 'Colour use']);
   const next = page.getByLabel('Next step', { exact: true }), mile = page.getByLabel('Milestone (optional)', { exact: true });
-  await button(page, 'Colour use').click(); await expect(mile).toHaveAttribute('placeholder', 'Colours evenly'); await expect(next).toHaveValue('Practise colour mixing');
+  await button(page, 'Colour use').click(); await expect(mile).toHaveAttribute('placeholder', 'Colours evenly'); await expect(next).toHaveValue('Practise colour use and curiosity');
   await button(page, 'Mira S').click(); await expect(mile).toHaveAttribute('placeholder', 'Chooses colours with a reason'); await expect(next).toHaveValue('Try a light and a dark shade'); await expect(page.getByText('worked on lines', { exact: false })).toHaveCount(0);
 });
 test('the example of a milestone is not in the message; the preview says exactly what the form showed (V6-R-24, V6-R-27)', async ({ page }) => {
   await open(page); await button(page, 'Aarav').click(); await button(page, 'Colour use').click(); await expect(page.getByLabel('Milestone (optional)', { exact: true })).toHaveValue('');
   const next = await page.getByLabel('Next step', { exact: true }).inputValue(), home = await page.getByLabel('Try at home', { exact: true }).inputValue(); await button(page, 'Preview message').click();
-  await expect(page.getByText(`Aarav worked on colour mixing. Skills we saw: colour use. Next: ${next}. Try at home: ${home}`, { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await expect(page.getByText(`Aarav worked on colour use and curiosity. Skills we saw: colour use. Next: ${next}.${home && ` Try at home: ${home}`}`, { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
 });
 for (const [name, id, skill] of [['Cricket', 'cricket', 'Moving to the ball'], ['Maths', 'maths', 'Number sense'], ['Singing', 'singing', 'Tune'], ['Chess', 'chess', 'Focus']]) test(`a ${name} class gets the words of its own course`, async ({ page }) => {
   const own = people(DR); await open(page, { ...DR, id } as unknown as Who, { data: { ...own, batches: [{ ...(own.batches![0] as object), name: `${name} beginners` }] } });

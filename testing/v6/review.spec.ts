@@ -3,10 +3,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { BATCH, KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
 
 const TOPIC: Record<string, string> = { drawing: 'Shapes to characters', phonetics: 'Letter sounds A, B, C', gymnastics: 'Balance and body control', football: 'Ball control and confidence' };
+const HOME: Record<string, string> = { drawing: 'Draw one circle and turn it into three things.', phonetics: 'Find three things at home that start with the sound A.', gymnastics: 'Hold a one-leg balance for ten seconds, near a wall.', football: 'Ten minutes of ball juggling with either foot.' };
 /** The same choices as V6's own sample message. */
 async function preview(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, child?: string) {
   await signIn(page, who, setup); await tab(page, 'Feedback'); for (const b of [...(child ? [child] : []), who.skills[0], 'Steady', 'Effort: Good']) await button(page, b).click();
   await page.getByLabel('Topic covered', { exact: true }).fill(TOPIC[who.id]); await page.getByLabel('Next step', { exact: true }).fill('keep practising');
+  await page.getByLabel('Try at home', { exact: true }).fill(HOME[who.id]);
   await button(page, 'Preview message').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
 }
 const note = (id: number, student_id: string | null, text: string, more = {}) => ({ id: uuid(id), student_id, name_unclear: false, text, status: 'pending', scope: student_id ? 'student' : 'batch', flag_category: null, ...more });

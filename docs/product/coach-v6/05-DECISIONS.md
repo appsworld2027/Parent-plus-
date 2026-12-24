@@ -202,12 +202,11 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 
 | Choice | Why |
 |---|---|
-| The skills to tap are what today's lesson looks for, then the course's areas for the child's age, five in all. V6's own five words for drawing, phonetics, gymnastics and football are samples; one noted earlier still counts in a child's progress | V6 decides the place, the course what stands in it (06-CONTENT-LIBRARY.md section 9). A drawing class never sees football words |
+| The skills to tap are what today's lesson looks for, then the course's areas for the child's age, up to five. V6's own five words for drawing, phonetics, gymnastics and football are samples | V6 decides the place, the course what stands in it (06-CONTENT-LIBRARY.md section 9). A drawing class never sees football words |
 | For one child, skills not noted yet come first and the ones noted last come last | The coach sees what to look for next without a new part on the screen |
 | The next step is the course's own line for the skill tapped last; with none tapped it is V6's "Practise …". The coach's own topic wins | The words fit what the coach saw |
 | A milestone is a grey example in V6's empty field, for one child, after a skill is tapped. It is never in the message unless the coach writes it | V6-R-27: the assistant never adds a claim about a child |
 | Words sent to the child, or to the class, in the last 28 days are not offered again. With nothing new left the field shows V6's "Practise …" or stays empty | The same family would read the same sentence each week |
-| A lesson without a written topic offers what it looks for, such as "Catching and throwing" | 23 courses offered no topic |
-| Try at home stays empty for the 23 courses that hold no line for it | Nothing is made up; the content owners are asked for one line a lesson |
-| On a student's page V6's count line also names the first area of the course not noted yet: "3 of 5 skills growing · next: balance". With nothing noted it stays V6's empty state; with everything noted only the count | The coach sees what to look for next in the place V6 has for progress. V6's Observe screen is about the schedule and has no place for a child |
+| The topic is what the lesson that was taught looks for, such as "Catching and throwing"; with no lesson known it is empty. The fixed topic, skill and home lines are gone | After the letters s, a, t, p parents were told "letter sounds a, b, c" (QA-DEF-13600) |
+| Try at home is the course's own line for the child's age and the skill tapped last, or the lesson's when none is tapped; nothing fitting, nothing offered. The lines come with #833; until then the field is empty | Nothing is made up |
 | The preview is made of exactly what the form showed; nothing is chosen a second time | V6-R-24 |

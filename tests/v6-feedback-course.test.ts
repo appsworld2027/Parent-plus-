@@ -22,7 +22,7 @@ const none = { tapped: [] as string[], said: [] as string[] };
 describe('every course, every age', () => {
   it('there are 27', () => expect(CODES).toHaveLength(27));
   it.each(CODES)('%s: words exist, are its own, promise nothing and are safe for the age', code => {
-    const pack = packs[code], own = new Set(knownSkills(pack, lib).map(low)), words = new Set((pack.feedbackWords ?? []).flatMap(w => w.words.map(x => low(x.replace(/^Next: /, '')))));
+    const pack = packs[code], own = new Set(knownSkills(pack).map(low)), words = new Set((pack.feedbackWords ?? []).flatMap(w => w.words.map(x => low(x.replace(/^Next: /, '')))));
     for (const band of BANDS) for (let turn = 0; turn < 12; turn++) {
       const f = facts(code, band, turn), plan = lesson(pack, f), skills = skillsFor(pack, f, { plan });
       expect(skills.length, `${code} ${band}`).toBeGreaterThanOrEqual(3); expect(skills.length).toBeLessThanOrEqual(5); expect(new Set(skills.map(low)).size).toBe(skills.length);
@@ -40,17 +40,17 @@ describe('every course, every age', () => {
     }
   });
   it.each([...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)])('%s: its coach sees the words of their own course, or the general ones', async subject => {
-    const { pack } = await loadPackResult(subject), own = new Set(knownSkills(pack, lib).map(low)); expect([subject, 'general']).toContain(pack.code);
+    const { pack } = await loadPackResult(subject), own = new Set(knownSkills(pack).map(low)); expect([subject, 'general']).toContain(pack.code);
     for (const s of skillsFor(pack, facts(subject), { plan: null })) expect(own.has(low(s))).toBe(true);
   });
   it('no course word names a person: nothing but the first word has a capital letter, and none is a name of the sample children', () => {
     const kids = SUBJECTS.flatMap(w => w.kids.map(k => k.split(' ')[0].toLowerCase()));
-    for (const code of CODES) for (const line of [...knownSkills(packs[code], lib), ...(packs[code].feedbackWords ?? []).flatMap(w => w.words.map(x => x.replace(/^Next: /, '')))]) {
+    for (const code of CODES) for (const line of [...knownSkills(packs[code]), ...(packs[code].feedbackWords ?? []).flatMap(w => w.words.map(x => x.replace(/^Next: /, '')))]) {
       expect(line.split(/\s+/).slice(1).filter(w => /^\p{Lu}/u.test(w) && !['Hindi', 'English', 'I'].includes(w.replace(/\W/g, ''))), `${code}: ${line}`).toEqual([]); for (const w of line.toLowerCase().split(/[^\p{L}]+/u)) expect(kids, line).not.toContain(w);
     }
   });
   it('a drawing class never sees football words', () => {
-    const only = knownSkills(packs.football, lib).map(low).filter(s => !knownSkills(packs.drawing, lib).map(low).includes(s)); expect(only.length).toBeGreaterThan(5);
+    const only = knownSkills(packs.football).map(low).filter(s => !knownSkills(packs.drawing).map(low).includes(s)); expect(only.length).toBeGreaterThan(5);
     for (const band of BANDS) for (let turn = 0; turn < 12; turn++) { const f = facts('drawing', band, turn); for (const s of skillsFor(packs.drawing, f, { plan: lesson(packs.drawing, f) })) expect(only).not.toContain(low(s)); }
   });
 });
@@ -74,7 +74,16 @@ describe('the skills to tap', () => {
 describe('the suggested sentences', () => {
   const f = facts('cricket', '9-12'), plan = { pack: 'cricket', templateId: 'cr-throw-catch', observe: ['catching', 'throwing', 'teamwork'] } as SessionPlan;
   const ask = (o: Partial<Parameters<typeof suggestedFor>[0]> = {}) => suggestedFor({ pack: packs.cricket, facts: f, plan, lib, tapped: [], said: [], ...o });
-  it('a course without a written topic says what the lesson looks for', () => expect(ask().topic).toBe('Catching and throwing'));
+  it('the topic is what the lesson that was taught looks for, never a fixed sentence (QA-DEF-13600)', () => {
+    expect(ask().topic).toBe('Catching and throwing'); expect(ask({ plan: null }).topic).toBe(''); expect(ask({ plan: { ...plan, pack: 'football' } }).topic).toBe('');
+    for (const code of CODES) for (const x of packs[code].sessionTemplates) { const s = suggestedFor({ pack: packs[code], facts: facts(code), plan: { pack: code, templateId: x.id, observe: x.observe }, lib, ...none }); const [one, two] = x.observe.map(low); expect([one, `${one} and ${two}`], `${code} ${x.id}`).toContain(low(s.topic)); }
+  });
+  it('something to try at home fits the age and the skill, else the field stays empty', () => {
+    const line = (id: string, text: string, ageBands: AgeBand[], skills: string[]) => ({ id, text, ageBands, skills }), homeTasks = [line('1', 'Roll a sock ball to a wall.', ['6-8'], ['throwing']), line('2', 'Catch a sock ten times.', ['9-12'], ['catching']), line('3', 'Throw a sock into a box.', ['9-12'], ['throwing']), line('4', 'Catch with eyes on the sock.', ['9-12'], ['catching'])];
+    const at = (o: Partial<Parameters<typeof suggestedFor>[0]>) => ask({ pack: { ...packs.cricket, homeTasks } as never, ...o }).home;
+    expect(at({ tapped: ['Catching', 'Throwing'] })).toBe('Throw a sock into a box.'); expect(at({ tapped: ['Teamwork'] })).toBe(''); expect(at({})).toBe('Catch a sock ten times.');
+    expect(at({ tapped: ['Catching'], said: ['Try at home: Catch a sock ten times.'] })).toBe('Catch with eyes on the sock.'); expect(at({ tapped: ['Throwing'], facts: facts('cricket') })).toBe('Roll a sock ball to a wall.'); expect(at({ tapped: ['Catching'], facts: facts('cricket') })).toBe('');
+  });
   it('nothing tapped: V6’s own next step', () => expect(fieldsOf(emptyForm(), ask(), t).next).toBe('Practise catching and throwing'));
   it('the skill tapped last gives the next step', () => {
     expect(ask({ tapped: ['Catching'] }).next).toBe('Call "mine" before the catch'); expect(ask({ tapped: ['Catching', 'Throwing'] }).next).toBe('Point the free hand at the target');
@@ -86,7 +95,6 @@ describe('the suggested sentences', () => {
   it('what was said lately is not suggested again at once', () => {
     const said = ['Aarav worked on catching. Milestone: watches the ball into the hands. Next: Call "mine"  before the catch. Try at home: x'];
     const s = ask({ tapped: ['Catching'], said, child: true }); expect(s.next).not.toBe('Call "mine" before the catch'); expect(s.milestone).toBe('Uses both hands');
-    const dr = (said: string[]) => suggestedFor({ pack: packs.drawing, facts: facts('drawing', '6-8'), plan: null, lib, tapped: [], said }); expect(dr([]).home).toBe('Draw one circle and turn it into three things.'); expect(dr([`Try at home: ${dr([]).home}`]).home).toBe('');
   });
   it('"Practise …" said last week gives way to a next step of today’s lesson', () => {
     const s = ask({ said: ['The group worked on catching and throwing. Next: Practise catching and throwing.'] }); expect(fieldsOf(emptyForm(), s, t).next).toBe('Call "mine" before the catch');

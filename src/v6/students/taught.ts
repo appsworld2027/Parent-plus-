@@ -1,13 +1,15 @@
 // What a class's course gives the feedback screens and the student's page (06-CONTENT-LIBRARY.md section 9): the skills to tap, and the words the empty fields offer. Every one is the course's own;
 // what changes them is today's lesson, the child's age, and what was noted or said lately. The coach edits and approves all of it (V6-R-24). Pure.
-import { agesOfClass, BAND_MIN_AGE, gateActivity, type ExpertisePack } from '../../curriculum';
+import { agesOfClass, BAND_MIN_AGE, gateActivity, type AgeBand, type ExpertisePack } from '../../curriculum';
 import type { Library } from '../../library';
 import type { SessionPlan } from '../../teaching';
 import { offeredTo, type ClassFacts } from '../classes/picked';
 import type { SeenFact, Suggested } from './model';
 
 type Plan = Pick<SessionPlan, 'pack' | 'templateId' | 'observe'> | null;
-const FOUR = ['drawing', 'phonetics', 'gymnastics', 'football'], PLACES = 5; // V6 draws five skills
+/** One small thing to do at home, from the course (#833); a course without them offers none. */
+type HomeTask = { text: string; ageBands: AgeBand[]; skills: string[] };
+const PLACES = 5; // V6 draws five skills
 const low = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase(), cap = (s: string) => s && s[0].toUpperCase() + s.slice(1), once = (list: string[]) => [...new Map(list.map(s => [low(s), s])).values()];
 
 /** The class as it is for one child: their own age where it is known, else the class's. */
@@ -17,8 +19,8 @@ export function areasOf(pack: ExpertisePack, f: ClassFacts): string[] {
   const seen = new Set(offeredTo(pack, f).sessionTemplates.flatMap(t => t.observe).map(low)), fit = pack.observationDimensions.filter(d => seen.has(low(d)));
   return (fit.length ? fit : pack.observationDimensions).map(cap);
 }
-/** Every skill the course has a name for, those of V6's first four subjects as they were noted before too. */
-export const knownSkills = (pack: ExpertisePack, lib: Library): string[] => once([...pack.observationDimensions, ...pack.sessionTemplates.flatMap(t => t.observe), ...(FOUR.includes(pack.code) ? lib.text(`feedback.skills-${pack.code}` as 'feedback.skills-drawing').split(',').map(s => s.trim()).filter(Boolean) : [])]);
+/** Every skill the course has a name for: its main areas, and what single lessons look for. */
+export const knownSkills = (pack: ExpertisePack): string[] => once([...pack.observationDimensions, ...pack.sessionTemplates.flatMap(t => t.observe)]);
 
 /** The skills to tap: what today's lesson looks for, then the course's areas for this age. For one child, what is not noted yet comes first and what was noted last comes last. `keep`: tapped already, so they stay on the screen. */
 export function skillsFor(pack: ExpertisePack, f: ClassFacts, { plan, noted = [], keep = [] }: { plan: Plan; noted?: Pick<SeenFact, 'skills' | 'at'>[]; keep?: string[] }): string[] {
@@ -37,11 +39,11 @@ export function suggestedFor({ pack, facts: f, plan, lib, tapped, said, child = 
   const allowed = (s: string) => !pack.physical || gateActivity(pack.code, s, { specialisation: f.specialisation ?? 'all', ...(f.ageBand ? { youngestAge: BAND_MIN_AGE[f.ageBand], equipment: kit } : {}) }).allowed;
   const wordsFor = (skill: string) => (pack.feedbackWords ?? []).filter(w => low(w.dimension) === low(skill) && (!w.tags?.specialisations?.length || w.tags.specialisations.some(s => low(s) === low(f.specialisation ?? '')))).flatMap(w => w.words).filter(allowed);
   const nextOf = (skills: string[]) => skills.flatMap(wordsFor).filter(w => /^next:/i.test(w)).map(w => cap(w.replace(/^next:\s*/i, ''))).find(fresh) ?? '', latest = [...tapped].reverse();
-  // A plan's own title is a headline ("Listen. Discover. Say."), so V6's subjects have a plain topic; else it is what the lesson looks for.
-  const written = mine ? lib.text(`feedback.topic-${mine.templateId}` as 'feedback.topic-dr-shapes-characters') : '', [a = '', b = ''] = mine?.observe ?? [];
-  const topic = written || cap(b && !/\band\b/.test(a + ' ' + b) ? lib.text('feedback.two-things', { one: a, two: b }) : a), practise = topic && lib.text('feedback.practise-topic', { topic: topic.toLowerCase() });
-  const home = FOUR.includes(pack.code) ? lib.text(`feedback.home-${pack.code}` as 'feedback.home-drawing') : '';
-  return { topic, home: home && allowed(home) && fresh(home) ? home : '', next: nextOf(latest) || (practise && !fresh(practise) ? nextOf(mine?.observe ?? []) : ''),
+  // Only what the lesson of this class looks for. No lesson known, no topic (QA-DEF-13600).
+  const [a = '', b = ''] = mine?.observe ?? [], topic = cap(b && !/\band\b/.test(`${a} ${b}`) ? lib.text('feedback.two-things', { one: a, two: b }) : a), practise = topic && lib.text('feedback.practise-topic', { topic: topic.toLowerCase() });
+  const tasks = (pack as { homeTasks?: HomeTask[] }).homeTasks ?? [], bands = offeredTo(pack, f).sessionTemplates.flatMap(t => t.ageBands), age = f.ageBand ?? (['3-5', '6-8', '9-12', '13+'] as const).find(x => bands.includes(x)), skill = latest[0] ? [latest[0]] : mine?.observe ?? [];
+  const home = skill.flatMap(k => tasks.filter(x => !!age && x.ageBands.includes(age) && x.skills.some(o => low(o) === low(k)))).map(x => x.text).filter(allowed).find(fresh) ?? '';
+  return { topic, home, next: nextOf(latest) || (practise && !fresh(practise) ? nextOf(mine?.observe ?? []) : ''),
     // About one child only, and only a hint: it says something was seen, so the coach writes it or it is not there (V6-R-27).
     milestone: child ? latest.flatMap(wordsFor).filter(w => !/^next:/i.test(w)).find(fresh) ?? '' : '' };
 }
