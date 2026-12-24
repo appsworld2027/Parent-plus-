@@ -2,10 +2,12 @@
 // reading and saving are those of the invited coach's profile, which keep everything this screen does not show.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
+import { firstNameFor } from '../../onboarding/academyNaming';
 import { isPractice } from '../../auth/googleAuth';
 import { toggleExpertise } from '../../onboarding/role';
 import type { SetupErrors, SetupValues, Touch } from '../../onboarding/SetupSteps';
 import { SetupV6 } from '../../onboarding/SetupV6';
+import { V6_MAIN_SUBJECTS } from '../../onboarding/v6Subjects';
 import { validateProfileStep } from '../../onboarding/wizard';
 import { useFeedback } from '../../ui/ActionFeedback';
 import { useLook } from '../../ui/v6/look';
@@ -26,6 +28,7 @@ export function ProfileAgain({ onDone }: { onDone: (saved: boolean) => void }) {
     store.load().then(found => {
       if (!found) { setFirst('failed'); return; } // never an empty form over a profile that could not be read
       const { hiddenOther, ...known } = found, got: SetupValues = { role: 'teacher', owner: '', callName: '', gender: '', expertise: [], otherSubject: '', iso: 'IN', phone: '', academy: '', finish: '', ...known };
+      if (got.callName === firstNameFor(got.owner)) got.callName = ''; // the first setup filled it from the name, so it follows a corrected name; one the coach chose stays
       setOther(!!hiddenOther); setFirst(got); setV(got);
     }).catch(() => setFirst('failed'));
   }, []);
@@ -35,13 +38,14 @@ export function ProfileAgain({ onDone }: { onDone: (saved: boolean) => void }) {
   const ask = <Ask visible={leaving} title={t('b_profile.leave-title')} message={t(isPractice(auth.session) ? 'auth.practice-message' : 'b_profile.leave-message')} yes={t('b_profile.leave-stay')} no={t('b_profile.leave-sign-out')}
     onYes={() => setLeaving(false)} onClose={() => setLeaving(false)} onNo={() => { setLeaving(false); void auth.logout({ keepDrafts: true }); }} />;
   if (!v || !first || first === 'failed') return <><Page title={t('common.your-profile')} onBack={() => onDone(false)}>{first === 'failed' ? <ErrorCard onRetry={load} /> : <Loading />}</Page>{ask}</>;
-  const valid = validateProfileStep(v, t), errors: SetupErrors = problem ? { name: problem } : {};
+  // An earlier "Other" is a subject too, though this screen cannot show it: the store keeps it.
+  const onlyOther = other && !v.expertise.length, valid = validateProfileStep(onlyOther ? { ...v, expertise: [V6_MAIN_SUBJECTS[0]] } : v, t), errors: SetupErrors = problem ? { name: problem } : {};
   if (!valid.ok) for (const k of ['name', 'expertise'] as const) if (touched.has(k) && valid.errors[k]) errors[k] = valid.errors[k];
   const touch: Touch = f => setTouched(now => (now.has(f) ? now : new Set(now).add(f)));
   async function next() {
-    setTouched(new Set(['name', 'expertise'])); if (!valid.ok || lock.current) return;
-    if (!changed) { onDone(false); return; }
-    lock.current = true; setBusy(true); const ok = await store.save(valid.value).catch(() => false); lock.current = false; setBusy(false);
+    if (lock.current) return; if (!changed) { onDone(false); return; }
+    setTouched(new Set(['name', 'expertise'])); if (!valid.ok) return;
+    lock.current = true; setBusy(true); const ok = await store.save(onlyOther ? { ...valid.value, expertise: [] } : valid.value).catch(() => false); lock.current = false; setBusy(false);
     if (ok) onDone(true); else setProblem(t('a_invite.not-saved'));
   }
   return <><SetupV6 step="profile" noToast v={v} errors={errors} touch={touch} busy={busy} suggestions={[]} set={patch => { setProblem(''); setV(now => now && { ...now, ...patch }); }}

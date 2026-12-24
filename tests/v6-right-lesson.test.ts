@@ -114,6 +114,16 @@ describe('skating learns its kit, falling and stopping first (P266, P289)', () =
     const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), given = approve(pack, plain, 0)!, got = lessons(pack, { ...plain, months: { b1: [given] } }), title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title;
     for (let w = 0; w < 4; w++) { const taught = byTime(plain.sessions as S[]).filter(s => { const d = (Date.parse(s.starts_at) - Date.parse(at(0))) / 864e5; return d >= w * 7 - 0.5 && d < w * 7 + 6.5; }).map(s => title(got.get(s.id)!)); expect(taught.length).toBe(n); expect([...new Set(taught)].sort(), `week ${w + 1}`).toEqual([...given.weeks[w].lessons].sort()); }
   });
+  it.each([8, 9, 13, 16, 20])('a class that already ran when its course is approved on day %s starts with the kit check, so it is not one week behind what parents read (P266)', d => {
+    const pack = packs.skating, plain = rowsOf(term(1), { ages: { b1: '6-8' }, kit: kit(ALL_KIT) }), got = lessons(pack, { ...plain, months: { b1: [approve(pack, plain, d)!] } });
+    expect(byTime(plain.sessions as S[]).filter(s => Date.parse(s.starts_at) > Date.parse(at(d, '20:00'))).slice(0, 3).map(s => got.get(s.id))).toEqual([...FIRST]);
+  });
+  it.each((['6-8', '9-12', '13+'] as AgeBand[]).flatMap(band => [1, 2, 3, 4, 5].map(n => [band, n] as const)))('ages %s, %s a week, approved on day 0 to 6: the classes held before keep the lessons they were shown, and nothing comes too early after them (P297)', (band, n) => {
+    const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), shown = lessons(pack, plain), rides = (id: string) => wheels(pack.sessionTemplates.find(t => t.id === id)!);
+    for (let d = 0; d < 7; d++) { const given = approve(pack, plain, d)!, got = lessons(pack, { ...plain, months: { b1: [given] } }), had: string[] = [], since = Date.parse(at(d, '20:00'));
+      for (const s of byTime(plain.sessions as S[])) { const before = Date.parse(s.starts_at) < since, id = got.get(s.id)!; if (before) expect(id, `day ${d}: ${s.starts_at.slice(0, 10)} was held`).toBe(shown.get(s.id)); else { const turn = FIRST.indexOf(id); if (rides(id) || turn >= 0) for (const x of turn < 0 ? FIRST : FIRST.slice(0, turn)) expect(had, `day ${d}: ${id} on ${s.starts_at.slice(0, 10)}`).toContain(x); } had.push(id); }
+      expect(FIRST.every(x => had.includes(x)), `day ${d}: gets all three`).toBe(true); }
+  });
   it.each(cases)('ages %s, %s a week: approving the next month changes no lesson', (band, n) => {
     const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), one = { ...plain, months: { b1: [approve(pack, plain, 0)!] } }, two = approve(pack, one, 28); if (!two) return;
     expect([...lessons(pack, { ...one, months: { b1: [...one.months.b1, two] } })]).toEqual([...lessons(pack, one)]);
