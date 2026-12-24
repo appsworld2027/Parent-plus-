@@ -1,0 +1,8 @@
+calligraphy, sketching, cricket, badminton, tennis, basketball, tuition: 3-5|unknown|- - - - - - - - - - - - - - - -
+swimming, general: 3-5|unknown|ge-first-class ge-small-steps ge-explore ge-review ge-open-class ge-together ge-first-class ge-small-steps ge-explore ge-review ge-open-class ge-together ge-first-class ge-small-steps ge-explore ge-review
+swimming, general: 6-8|unknown|ge-first-class ge-small-steps ge-explore ge-review ge-stations ge-open-class ge-own-project ge-together ge-first-class ge-small-steps ge-explore ge-review ge-stations ge-open-class ge-own-project ge-together
+swimming, general: 9-12|unknown|ge-first-class ge-small-steps ge-explore ge-review ge-stations ge-open-class ge-own-project ge-together ge-first-class ge-small-steps ge-explore ge-review ge-stations ge-open-class ge-own-project ge-together
+swimming, general: 13+|unknown|ge-first-class ge-small-steps ge-explore ge-review ge-stations ge-open-class ge-own-project ge-together ge-first-class ge-small-steps ge-explore ge-review ge-stations ge-open-class ge-own-project ge-together
+swimming, general: null|unknown|ge-first-class ge-small-steps ge-explore ge-review ge-open-class ge-together ge-first-class ge-small-steps ge-explore ge-review ge-open-class ge-together ge-first-class ge-small-steps ge-explore ge-review
+cricket, badminton, tennis, basketball: 3-5|all|- - - - - - - - - - - - - - - -
+cricket, badminton, tennis, basketball: 3-5|none|- - - - - - - - - - - - - - - -
