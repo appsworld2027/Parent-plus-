@@ -13,9 +13,9 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 - **Ninth batch, #862 (`v6/batch-dec24g`), MERGED 24 Dec 15:57 UTC (6d8fa1d08); given out 13:55 UTC:** P300 #847 (small sentences of the names question); P295: 13202, 2203, 13614, 13615, 13618, the title of Let's reconnect, 13717, 13367a, SN-06; P292: 13553c, NRTY-02, one brochure line; P281: NRTY-01 (a child with the coach's own first name), then the side-by-side pages; P291: 5505 (photo link about 10 seconds, P280's recommendation, P125 provisional), 13566, 13567, 13571. Before real families: ask once for a name's spelling in the coach's language; a native speaker reads the name rules.
 - **Joined, 15:40 UTC:** #858 (merged and live), #847 at 55f760f83, #856 at ea88c349e, #855 at 9c8323836, #857 at ea7352490, #860, #854, #859, #861, #815. P267's faults 13800 to 13806 are 13850 to 13856 now.
 - **Six rows:** Done: SCR-44, R-37 (P296), SCR-36, R-44 (P284). R-33 (P267). Open: R-26 (13739, P300).
-- **Tenth batch, #867 (`v6/batch-dec24h`), final join 17:45 UTC:** #863 (fee records), #864 at 1c0b2d64b (parent inbox, small faults), #865 at 6388bb36f (13740, 13741, no double message, the sheet stays; SQL 202612251600 live), #869 (13747, 13749), P300's 3608e2d1d without its SQL, 13746, #859, #866, #868. SQL 202612251400 is NOT applied: on a server with JIT it is very slow (13750); P300 corrects it, P266 measures on a real Postgres.
-- **Eleventh batch, given out:** P300 "How do you write it in your language?" once per child, skippable (13739, 13719, 13720; SQL 202612251700; P125, provisional, on P280's advice: no more rounds of word lists).
-- **Usage:** the account's weekly limit is near (warning seen 17:35 UTC); no new sessions, use the running ones.
+- **Tenth batch, #867 (`v6/batch-dec24h`), MERGED 24 Dec 18:06 UTC (ee1d6e378):** #863 (fee records), #864 at 1c0b2d64b (parent inbox, small faults), #865 at 6388bb36f (13740, 13741, no double message, the sheet stays; SQL 202612251600 live), #869 (13747, 13749), P300's 3608e2d1d without its SQL, 13746, #859, #866, #868. SQL 202612251400 is NOT applied: on a server with JIT it is very slow (13750); P300 corrects it, P266 measures on a real Postgres.
+- **Eleventh batch (`v6/batch-dec24i`), given out 18:06 UTC:** P300 (rule, SQL 202612251700; 202612251400 goes in with it) and P281 (what the coach sees) "How do you write it in your language?" once per child, skippable (13739, 13719, 13720; P125, provisional); P292 P267's S3 on Put back, 13751 (S2), 13752, 13753; P295 13754, 13755; P291 the video that pulls the page back. Later: feedback notes over 4,000 letters beside a large academy.
+- **Final acceptance (opened 18:06 UTC, founder: "fire up"):** P301 screens 1 to 27, P302 screens 28 to 54, P303 the 49 rules, stages and coach types, P304 the whole of #763. Defects from 14000, 14200, 14400.
 - **Retest of the last six rows, at the same time:** P280 R-26; P296 SCR-44 and R-37; P284 SCR-36 and R-44; P267 R-33. A row is Done only on the tester's PASS.
 - **Eighth batch, #852 (`v6/batch-dec24f`), MERGED 24 Dec 13:42 UTC (df7ca29c8):** #845 (P291), #850 (P289), #851 (P295), #830 (P292), #847 (P300, names asked), #815, #853. SQL 1300, 1200 and 1000 applied.
 - **Seventh batch, #848 (`v6/batch-dec24e`), MERGED 24 Dec 11:51 UTC (b2d7514ba), then #820 without the practice Google button (2ca63775c).**
@@ -89,6 +89,10 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 | P296 | Tester: many kinds of coaches | `qa/v6-smart` | not measured | Active: retest |
 | P298 | Course texts | `v6/lib-texts-2` | not measured | Closed 24 Dec (#833 merged) |
 | P299 | Right lesson every week | `v6/w7-right-lesson` | not measured | Closed 24 Dec (#839 integrated) |
+| P301 | Acceptance, screens 1 to 27 | `qa/v6-accept-1` | new | testing only |
+| P302 | Acceptance, screens 28 to 54 | `qa/v6-accept-2` | new | testing only |
+| P303 | Acceptance, 49 rules, stages, coach types | `qa/v6-accept-3` | new | testing only |
+| P304 | Final review of #763 | `review/v6-final` | new | comment on #763 |
 | P300 | Names: ask the coach | `v6/w5-names-ask` | new | #847, SQL 202612251000 |
 | P273, P282 | Invited coach; undrawn screens | merged | | Closed; handovers on #824 and #778 |
 | P268 to P272, P274, P279, P283, P286, P288, P290 | Finished lanes | merged | | Closed |
