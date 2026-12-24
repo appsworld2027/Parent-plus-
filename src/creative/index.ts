@@ -1,6 +1,7 @@
 // Module 22 Creative & Asset Engine: public interface (React-free). UI lives in ./ui.ts.
 // Consumers: Sharing (23, src/sharing), studios (src/space). Reads only the published page snapshot (section 5.2).
 export { ASSET_KINDS, IMAGE_TEMPLATES, isStale, renderAsset, TEMPLATES, templateFor } from './assets';
+export { withoutNamed } from './guard';
 export { A4, brochurePdf, textWidthPt, welcomeKitPdf, winAnsi } from './pdf';
 // qrMatrix / qrSvg / qrPng are raw encoders (Sharing 23 contract); anything shown to parents must go through safePageUrl or pageQr.
 export { pageQr, qrColours, qrMatrix, qrSvg, QUIET_MODULES, safePageUrl } from './qr';
