@@ -35,7 +35,7 @@ Animal floor play
 Animal moves
 Animal play
 Animal poses
-Animal shapes
+Animal shapes, calm feet
 Animals step by step
 Arms and breathing
 Ask good questions
@@ -74,6 +74,7 @@ Bring it all together
 Bring it together
 Building skills
 Call, run and play
+Calm and flexible
 Calm and focus
 Calm games
 Calm in a tight space
@@ -399,6 +400,7 @@ Puppet theatre
 Puppets and performance
 Puppets say hello
 Push, glide and stop
+Put it all together
 Puzzle lab
 Quick feet
 Quick ways that make sense
@@ -434,6 +436,7 @@ Safety rules first
 Say it on stage
 Say the bols
 Scarves and big shapes
+Scarves and flow
 Science: a fair test
 Scissor skills
 Seated shapes
@@ -499,6 +502,7 @@ Strength and safe rolls
 Stretch and calm
 Strong stances
 Strong voice, safe steps
+Strong, still shapes
 Subject revision
 Sums and games
 Tactical patterns
@@ -506,6 +510,7 @@ Talk about a picture
 Talk about pictures
 Tall and light
 Tall and seated
+Tall and still
 Tear and paste
 Tear and paste a picture
 Tell what happened
@@ -522,12 +527,12 @@ Three corners
 Three-a-side
 Three-a-side fun
 Throw and catch
+Throw and catch the shuttle
 Tidy feet, handling, passing
 Tiger, crane, bear
 Tiptoe and line paths
 Tree and mountain
 Tricky words
-Try on the kit
 Turns and one foot
 Twist and point of view
 Two colours make a third

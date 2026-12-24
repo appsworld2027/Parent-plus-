@@ -904,10 +904,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-today.a1d3429026.jpg"
+    "path": "/library/screen-today.37b947a808.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "screen/attendance",
@@ -918,10 +918,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-attendance.1a472a0a10.jpg"
+    "path": "/library/screen-attendance.2042fb844b.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "screen/feedback",
@@ -932,10 +932,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-feedback.ce27cf125e.jpg"
+    "path": "/library/screen-feedback.1a73864e50.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "screen/fees",
@@ -946,10 +946,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-fees.b8b9d104bb.jpg"
+    "path": "/library/screen-fees.f4cc4ff1de.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "road/drawing",

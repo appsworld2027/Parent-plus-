@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { paged } from '../reports/AcademyReportCard';
 import { EXPORT_ORDER, EXPORT_TABLES, buildExport, readForExport, type RpcLike } from './rules';
 
@@ -17,13 +18,13 @@ export const download = (filename: string, json: string): boolean => {
 type Props = { academy: string; academyName: string; save?: (name: string, json: string) => boolean; client?: Client | null };
 /** The engine, shared by this card and the V6 one (src/v6/extra/YourData.tsx). */
 export function useAccountData({ academy, academyName, save = download, client = supabase as unknown as Client | null }: Props) {
-  const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
+  const { t: words } = useLook(), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
   async function exportData() {
     if (busy || !client) return; setBusy(true); setErr(''); setMsg('');
     try {
       const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await readForExport(k, () => paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); }));
-      const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Coach Plus in your browser to save the file.');
-    } catch { setErr('The export could not be built. Nothing was changed. Try again.'); } finally { setBusy(false); }
+      const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? words('yourdata.backup-saved', { file: file.filename }) : words('yourdata.backup-web-only'));
+    } catch { setErr(words('yourdata.backup-failed')); } finally { setBusy(false); }
   }
   return { busy, msg, err, exportData };
 }

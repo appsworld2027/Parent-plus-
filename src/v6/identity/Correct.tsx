@@ -6,24 +6,28 @@ import { View } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage } from '../../coachpage/service';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { Card, LinkCard, ListRow, Quiet } from '../../ui/v6/parts';
-import { useLook, useShell } from '../shell';
+import { useLook, useShell, useUnsaved } from '../shell';
 import { corrected, replacedWords, shownOnPage, type Correction } from './facts';
 import type { Facts } from './useFacts';
 import type { Batch, Identity } from './useIdentity';
 
 type Props = { data: Identity; facts: Facts; reload: () => Promise<void>; /** Called before a class is changed, so it is not added straight back. */ onClass: () => void };
 
+type Kept = { edit: Correction; setEdit: React.Dispatch<React.SetStateAction<Correction>>; onSaved: () => void };
+const FACTS = ['age_group', 'area', 'price_note'] as const;
 export function Correct(props: Props) {
-  const { t } = useLook(), [open, setOpen] = useState(false);
+  const { t } = useLook(), [open, setOpen] = useState(false), v1 = props.data.my.v1, now = (): Correction => ({ age_group: v1.age_group, area: v1.area, price_note: v1.price_note });
+  // Kept here, so closing the row loses nothing; leaving the page asks first.
+  const [edit, setEdit] = useState(now), [saved, setSaved] = useState(now), typed = FACTS.some(k => edit[k].trim() !== saved[k].trim()); useUnsaved(typed);
+  const toggle = () => { if (!open && !typed) { setEdit(now()); setSaved(now()); } setOpen(!open); };
   return <View testID="v6-correct-row">
-    <LinkCard title={t('page.correct')} sub={t('page.correct-sub')} arrow={open ? '⌄' : '›'} onPress={() => setOpen(o => !o)} />
-    {open && <Panel {...props} />}
+    <LinkCard title={t('page.correct')} sub={t('page.correct-sub')} arrow={open ? '⌄' : '›'} onPress={toggle} />
+    {open && <Panel {...props} edit={edit} setEdit={setEdit} onSaved={() => setSaved(edit)} />}
   </View>;
 }
 
-function Panel({ data, facts, reload, onClass }: Props) {
+function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props & Kept) {
   const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false);
-  const [edit, setEdit] = useState<Correction>(() => ({ age_group: data.my.v1.age_group, area: data.my.v1.area, price_note: data.my.v1.price_note }));
   const classes = data.batches.filter(b => !b.archived_at);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
@@ -47,7 +51,7 @@ function Panel({ data, facts, reload, onClass }: Props) {
   const save = () => once(async () => {
     const r = corrected(data.my.v1, { activity: facts.subject, about: facts.about }, await loadChildNames(), edit);
     if ('fields' in r) { setProblem(t('page.fix', { what: r.fields.map(field).join(', ') })); return; }
-    await savePage(r.values);
+    await savePage(r.values); onSaved();
     if (data.live) await publishPage();
     toast(t('page.correct-saved'));
     // The three facts on this panel are the coach's own choice; anything else of theirs that could not be kept is named.

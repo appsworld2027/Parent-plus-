@@ -1,7 +1,6 @@
 // L13 mount 2: the app's StudioDeps over the existing services. Reads: roster, ±30-day schedule, coach_persona (pack),
 // idea history. Writes: save_session_plan (approved), the idea mark, and the roadmap approval on the device teaching path,
 // then shared with families through the existing teaching-path publish (13.08, 13.10). Fictional data only before launch.
-import { learnerTokens } from '../../coachpage';
 import { loadChildNames } from '../../coachpage/service';
 import type { AssetSnapshot } from '../../creative';
 import type { ClassSession } from '../../classes/model';
@@ -101,7 +100,7 @@ export function assetLoaderFor({ client, userId, coachName, origin }: { client: 
       loadChildNames(),
       loadPersona(client, userId, { batches: [] }),
     ]);
-    return { snapshot: toAssetSnapshot(mine, coachName, origin), learnerTokens: learnerTokens(names), theme: themeFor(persona.persona), language: resolveLanguage(persona.persona?.language) };
+    return { snapshot: toAssetSnapshot(mine, coachName, origin), learnerTokens: names, theme: themeFor(persona.persona), language: resolveLanguage(persona.persona?.language) };
   };
 }
 

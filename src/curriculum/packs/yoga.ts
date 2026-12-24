@@ -33,6 +33,12 @@ const LESSONS = [
     ['Feelings as weather', 'Name a kind of weather: sunny, windy, cloudy. Show it with the arms and body for three breaths.', 'Try four kinds. Every feeling is welcome, and nobody has to explain theirs.'],
     ['My calm shape', 'Each child finds a shape that feels calm and stays for five easy breaths.', 'Easier: choose from three shapes. Harder: link two calm shapes slowly.'],
     ['Warm hands', 'Rub the palms, place them on the tummy, lie down and rest quietly.']),
+  // For a class without mats: standing and sitting only, made of the games below.
+  lesson('yo-tall-still', 'Tall and still', 'Stand tall, let go of tight shoulders and match a breath to a finger.', { ...BASE, ages: A, kit: [F], observe: ['breath awareness', 'focus', 'calmness'], spec: ['mindfulness', 'kids yoga'] },
+    ['Shake and settle', 'Two minutes: shake hands, arms and legs, then stand quietly.'],
+    ['Mountain in the rain', 'Press both feet down, grow tall and relax the arms. Make finger rain from head to toes, then stand still again for five easy breaths.', 'Lift the shoulders to the ears, then let them go with a sigh. Five times. No mat is needed: everyone stands or sits.'],
+    ['Finger mountain breaths', 'Sit with one hand open like a star. Trace up a finger while breathing in and down it while breathing out, then swap hands.', 'Easier: trace without thinking about breath. Harder: trace with the eyes closed.'],
+    ['Kind thought', 'Sit in a circle and send someone a kind wish in your mind for three breaths.']),
 ];
 const GAMES = [
   game('yo-a-seated-twist', 'Look behind you', 5, 'Turn the spine gently.', { ...BASE, ages: A, kit: [F, M], spec: ['hatha', 'kids yoga'] }, ['Sit cross-legged on the mat.'], ['Sit tall, put a hand on the opposite knee and turn to look behind.', 'Take two easy breaths, come back and change sides. Three times each.'], 'Sit on a folded blanket.', 'Say what you can see behind you.'),
@@ -46,7 +52,7 @@ const GAMES = [
 ];
 
 export const yoga: AnyPack = {
-  ...PACK_MANIFESTS.yoga, version: 3,
+  ...PACK_MANIFESTS.yoga, version: 5,
   theme: { accent: 'mint', mood: ['Calm', 'Mint', 'Mindful'] },
   avatarProps: ['yoga-mat', 'leaf', 'singing-bowl', 'cushion'],
   copy: {
@@ -137,7 +143,8 @@ export const yoga: AnyPack = {
     seasonal: [{ months: [4, 5], idea: 'Summer yoga camp' }, { months: [6], idea: 'Yoga day celebration session' }],
     advanced: 'Next-step flow and balance programme', onlineAllowed: false, complementary: ['Gymnastics', 'Dance and rhythm'],
   },
-  basicKit: ['mats', 'yoga mat', 'a small bell', 'animal picture cards', 'pose picture cards', 'a soft toy for each child'],
+  // Mats are never taken for granted here: what a child's safety depends on waits until the coach has named it.
+  basicKit: ['a small bell', 'animal picture cards', 'pose picture cards', 'a soft toy for each child'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'A yoga mat or a thick towel', 'Come with a light stomach'], howClassesRun: 'Every class starts with a gentle warm-up, practises simple poses and breathing under supervision, and ends with quiet relaxation.' },
   feedbackWords: feedback('yo', [
     ['breath awareness', 'Breathes easily while moving', 'Notices the tummy rise and settle', 'Slows the breath out', 'Next: match one movement to one breath'],
