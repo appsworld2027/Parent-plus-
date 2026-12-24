@@ -1,0 +1,21 @@
+// QA-DEF-13390: a screen read a moment ago is shown again without a connection. In memory only, for the coach who read it.
+import { beforeEach, expect, it, vi } from 'vitest';
+import { createSeen } from '../src/v6/shell/seenStore';
+
+let online = true, seen: ReturnType<typeof createSeen>;
+const lost = () => new TypeError('Failed to fetch'), read = <T,>(v: T) => vi.fn(async () => v), fail = (e: unknown) => vi.fn(async () => { throw e; });
+beforeEach(() => { online = true; seen = createSeen({ online: () => online }); });
+
+it('with a connection every opening reads again', async () => { expect(await seen.read('a', read(1))).toBe(1); expect(await seen.read('a', read(2))).toBe(2); expect(seen.stale()).toBe(false); });
+it('without one, what was read is there at once, and nothing is asked', async () => { await seen.read('a', read(1)); online = false; const ask = read(2); expect(await seen.read('a', ask)).toBe(1); expect(ask).not.toHaveBeenCalled(); expect(seen.stale()).toBe(true); });
+it('never read: the failure is said', async () => { online = false; await expect(seen.read('a', fail(lost()))).rejects.toThrow('Failed to fetch'); });
+it('a phone that cannot say it is offline: a lost request shows what was read, and the screens know', async () => { await seen.read('a', read(1)); for (const e of [lost(), new Error('Network request failed'), { message: 'TypeError: Failed to fetch', code: '' }, Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })]) expect(await seen.read('a', fail(e))).toBe(1); expect(seen.stale()).toBe(true); await seen.read('a', read(3)); expect(seen.stale()).toBe(false); });
+it('an answer of the server is never hidden: no permission, or a server that is broken', async () => { await seen.read('a', read(1)); for (const e of [{ code: '42501', message: 'no' }, { message: 'Fictional failure' }]) await expect(seen.read('a', fail(e))).rejects.toBe(e); });
+it('a database that took too long answered: that is a fault of the server, whatever its words', async () => { await seen.read('a', read(1)); const e = { code: '57014', message: 'canceling statement due to statement timeout' }; await expect(seen.read('a', fail(e))).rejects.toBe(e); });
+it('two reads on one screen: while one shows what was read before, a fresh other one does not hide that', async () => { await seen.read('a', read(1)); await seen.read('a', fail(lost())); await seen.read('b', read(2)); expect(seen.stale()).toBe(true); await seen.read('a', read(3)); expect(seen.stale()).toBe(false); });
+it('changed while it was being read: that older answer is shown once but not kept', async () => { let answer = (_: number) => {}; const slow = seen.read('a', () => new Promise<number>(r => { answer = r; })); seen.drop('a'); answer(1); expect(await slow).toBe(1); await expect(seen.read('a', fail(lost()))).rejects.toThrow(); });
+it('signing out empties it, also for a read that was still on its way', async () => {
+  let answer = (_: number) => {}; await seen.read('a', read(1)); const late = seen.read('b', () => new Promise<number>(r => { answer = r; })); const gone = vi.fn(); seen.onForget(gone); seen.forget(); answer(5); await late; online = false; expect(gone).toHaveBeenCalledTimes(1);
+  await expect(seen.read('a', fail(lost()))).rejects.toThrow(); await expect(seen.read('b', fail(lost()))).rejects.toThrow(); expect(seen.stale()).toBe(false);
+});
+it('nothing is written to the device', async () => { const { readFileSync } = await import('node:fs'); for (const f of ['seenStore.ts', 'seen.ts']) expect(readFileSync(`src/v6/shell/${f}`, 'utf8')).not.toMatch(/deviceStorage|localStorage|sessionStorage|SecureStore/); });

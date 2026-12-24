@@ -64,6 +64,15 @@ test('no students: V6’s empty card, and it opens Add students', async ({ page,
   await same(page, browser, info, 'fees', SUBJECTS[0], { state: 'S.kids=[];', opens: OPENS });
   await button(page, 'Add students').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);
 });
+test('children in no class are listed as such, and "Add students first" is not said (QA-DEF-13391)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { tables: { enrolments: [], fee_invoice_balances: [], student_contacts: [], feedback_facts: [] }, rpcs: { get_coach_families: [] } });
+  await expect(page.getByText('Not in a class yet', { exact: true })).toHaveCount(5); await expect(page.getByText('Add students first.')).toHaveCount(0); await expect(button(page, /^Confirm/)).toHaveCount(0);
+  await button(page, 'Aarav, Not in a class yet').click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByText('Aarav', { exact: true }).first()).toBeVisible();
+});
+for (const [size, width] of [['L', 320], ['M', 390], ['S', 430]] as const) test(`one of five in a class: that child owes, the other four are listed too, ${size} text at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { size, tables: { enrolments: [{ id: 'e0', batch_id: 'b1', student_id: 'k0', starts_on: '2026-01-01', ends_on: null }], fee_invoice_balances: [] } });
+  await expect(button(page, /^Confirm/)).toHaveCount(1); await expect(page.getByText('Not in a class yet', { exact: true })).toHaveCount(4); await fits(page, 'fees');
+});
 test('fees that cannot be read say so, and trying again recovers', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: { fail: 500 } } });
   await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('No fees yet')).toHaveCount(0);

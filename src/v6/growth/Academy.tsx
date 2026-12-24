@@ -17,27 +17,29 @@ import { useShell } from '../shell/context';
 import { Staff } from '../extra/Staff';
 import { Body, Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
-import { academyMembers, type Member } from './academyRead';
+import { loadMembers, type Member } from './academyRead';
+import { seen, useReturned } from '../shell/seen';
 
 const SHORT: Record<string, AppTextKey> = { drawing: 'shell.subject-drawing', phonetics: 'shell.subject-phonetics', gymnastics: 'shell.subject-gymnastics', football: 'shell.subject-football' };
 export const Academy: V6Screen = ({ params }) => {
   const { t } = useLook(), shell = useShell(), { toast, go } = shell, { academy, spaces, selectSpace } = useAuth();
   const [members, setMembers] = useState<Member[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
   const [link, setLink] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false), straight = params.part === 'staff', [managing, setManaging] = useState(straight); // from Notifications: Back then leaves
-  const id = academy?.id;
+  const id = academy?.id, returned = useReturned(), read = useCallback((to: string) => seen.read(`members ${to}`, () => loadMembers(supabase, to)), []);
+  useEffect(() => { setMembers(null); setLink(''); }, [id, again]);
   useEffect(() => {
-    let live = true; setMembers(null); setFailed(false); setLink('');
-    if (id) void academyMembers(supabase, id).then(m => { if (!live) return; if (m) setMembers(m); else setFailed(true); });
+    let live = true; setFailed(false);
+    if (id) read(id).then(m => { if (live) setMembers(m); }, () => { if (live) setFailed(true); }); // when the connection returns, what is shown stays until the new answer
     return () => { live = false; };
-  }, [id, again]);
+  }, [id, again, returned, read]);
   // LinkRequests draws nothing while nobody asks, so its card stays hidden until its own read finds somebody. A decision reads the members again.
   const [asking, setAsking] = useState(false);
   const requests = useMemo(() => ({ rpc: async (name: string, args?: Record<string, unknown>) => {
     const r = await supabase!.rpc(name, args);
     if (name === 'list_academy_link_requests') setAsking(!r.error && Array.isArray(r.data) && r.data.length > 0);
-    else if (!r.error && id) void academyMembers(supabase, id).then(m => { if (m) setMembers(m); });
+    else if (!r.error && id) { seen.drop(`members ${id}`); void read(id).then(setMembers, () => undefined); }
     return r;
-  } }), [id]);
+  } }), [id, read]);
   const nameless = (members ?? []).filter(m => m.role === 'assistant' && !m.name); // nobody asks an assistant for a name; a number tells two of them apart
   const words = (m: Member) => {
     if (m.role === 'assistant' && !m.name) return t('academy.assistant-number', { number: nameless.indexOf(m) + 1 });

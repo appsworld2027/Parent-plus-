@@ -157,7 +157,7 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 | Shape of a course, tags, the 13 coach types, places | `src/curriculum/types.ts` |
 | Add a course | `src/curriculum/packs/<code>.ts` and one loader line in the lane's own file: `packs/lanes/artsLanguage.ts` or `packs/lanes/sport.ts`. Sport also needs `pack:<code>` rules in `packs/safety.ts` |
 | Is it fit to show? | `courseErrors` and `coachTypeErrors` in `src/curriculum/check.ts`: the same answer for the shipped course, the load and what the phone reads |
-| Hold a course back | `hold(m(…), 'reason')` in the lane's file. It is registered and tested, but its coach gets the general course until a named person has published it |
+| Hold a course back | `hold(m(…), 'reason')` in the lane's file. It is registered and tested, but its coach gets the general course until a named person has published it. `courseHeld(code)` tells a screen, which then says why with the line `shell.course-held` |
 | Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql`. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
 | Tables, checks and publish | `supabase/candidates/202612233000_v6_course_library.sql`; the new course codes in `202612233010_v6_course_codes.sql` |
 | Older or careless files | A load file with a lower course or safety-rule number is refused, and so is other content under a number already loaded: raise the course's `version`, or `RULES_VERSION` in `src/curriculum/danger.ts` when safety rules change. All files are built once, after every lane is in |
@@ -166,6 +166,39 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 | Picking | `pickItem(course, list, facts)` and `pickCoachLine(entry, list, facts)` in `src/curriculum/pick.ts`: the item, the facts it matches, the facts left aside, and the reason |
 
 **Done when:** each V6 subject, for each age band it serves, gives a coach their own subject's lesson, idea, month plan and feedback words; each of the 13 coach types gets its own next step; a test fails if any subject shows another subject's content, or if a screen holds a lesson in its code.
+
+### Sport courses: what is in them and what a qualified coach must check
+
+Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "Draft content" notice stays on all ten courses until one does.
+
+| Course | Ages | Lesson plans | Activities | Months |
+|---|---|---|---|---|
+| Cricket | 6 and up | 10 | 21 | 3 |
+| Swimming, dry land and water safety (whole course held until a swimming teacher has read it; P125, 23 Dec 2026) | 6 and up | 5 | 10 | 1 |
+| Swimming, held back: pool lessons, in the file but never loaded | 6 and up | 8 | 16 | 3 |
+| Badminton | 6 and up | 10 | 21 | 3 |
+| Tennis | 6 and up | 10 | 21 | 3 |
+| Basketball | 6 and up | 10 | 21 | 3 |
+| Football | 3 and up | 11 | 22 | 3 |
+| Gymnastics | 3 to 12 | 12 | 22 | 3 |
+| Skating | 3 and up (ages 3 to 5 in shoes only) | 11 | 21 | 3 |
+| Martial arts | 3 and up (ages 3 to 5 without techniques) | 11 | 21 | 3 |
+| Yoga | 3 and up | 10 | 20 | 4 |
+
+Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. Those coaches are told that nothing fits the age.
+
+| Sport | The safer choice we made; a qualified coach should confirm or change it |
+|---|---|
+| Swimming | **A qualified swimming teacher must read the pool lessons before they are published** (`POOL_LESSONS`, `POOL_GAMES`, `POOL_MONTHS` in `packs/swimming.ts`). Shoulder-depth water only; one adult in the water for every four beginners and a trained person on the side who only watches; what to do when a child panics; about 30 minutes in the water; no deep water, diving or jumping in, underwater swimming or breath holding; no water classes under 6; the support holds for back floats |
+| Cricket | Nobody closer than five steps to the batter; only the coach feeds; soft ball only; hard ball, diving and fast bowling from 13; high catches from 9; at most 18 balls in a first bowling lesson, 24 for ages 9 to 12 and 36 above |
+| Badminton | Smashes and net kills from 9, jump smash from 13; one racket length back from the net; no hitting down at a person; balloons in one game (latex allergy) |
+| Tennis | Soft balls until 13 and which colour for which age; height of the serve toss; overhead serves and volleys from 9; at most 18 serves in a session |
+| Basketball | Lay-ups and rebounds from 9; contact and full court from 13; ball sizes and hoop heights by age |
+| Football | No heading or slide tackles; goalkeeping on the feet, no diving; ball size by age; shin pads in small games |
+| Gymnastics | Beam no higher than the smallest child's shin; low beam and trampoline from 6, with a second adult at the trampoline; no cartwheels, handstands or somersaults; the only bridge is hips up with the shoulders on the mat; log rolls and tucked rocking from 6 |
+| Skating | Full kit always; wheels from 6; stopping is taught before the first longer glide (confirm the order); at most four beginners on wheels for each coach; one-foot glides, T-stop and first backward steps from 9 |
+| Martial arts | No contact, sparring, throws, chokes, weapons or board breaking; sitting breakfalls from 6 and squat or side breakfalls from 9, on thick mats; the class promise at each bow; the "strong voice" lesson needs a child-safety reader too |
+| Yoga | No breath holding or weight on the neck; warrior, triangle and sun flow from 9; one-leg balances from 6 |
 
 ## Technical appendix
 
