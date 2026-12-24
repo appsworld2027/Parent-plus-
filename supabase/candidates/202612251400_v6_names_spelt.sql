@@ -109,8 +109,9 @@ begin
 end $$;
 
 -- What stands in a text for families, as in 202612251000, with the spelling as a third way to find the names to compare with, and in a note for one child (P266, P267). Same as namesIn().
--- No nested loops: from the sixth call of a connection on Postgres keeps one plan for every text, and with them 4,000 letters beside 400 children took 12 seconds instead of 2 (P266).
-create or replace function coach_private.name_check(said text, others text[], owns text[] default '{}', out certain boolean, out ask text[]) returns record language plpgsql immutable set search_path = '' set enable_nestloop = off as $$
+-- No nested loops: from the sixth call of a connection on Postgres keeps one plan for every text, and with them 4,000 letters beside 400 children took 12 to 20 seconds instead of 3 to 4 (P266).
+-- No JIT, always together with it: the loops that stay get a huge planned cost, so a real Postgres would compile the plan at every call, 10 seconds and more for a short message (P266, P280).
+create or replace function coach_private.name_check(said text, others text[], owns text[] default '{}', out certain boolean, out ask text[]) returns record language plpgsql immutable set search_path = '' set enable_nestloop = off set jit = off as $$
 declare
   sep text := '[' || coach_private.name_separators() || ']+'; indian text := '[\u0900-\u109F\u1780-\u17FF]'; t text; o text; w text; i int; j int; n int; mine text[] := '{}'; own_words text[]; clean text; small text[] := coach_private.small_words(); plain text[] := coach_private.plain_english(); days text[] := coach_private.name_weekdays();
   names text[]; keys text[]; gone boolean[]; parts text[]; part_p text[] := '{}'; part_gone boolean[] := '{}'; part_first boolean[] := '{}';
