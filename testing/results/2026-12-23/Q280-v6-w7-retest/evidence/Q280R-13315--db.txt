@@ -1,0 +1,1 @@
+After approval: observation recorded, feedback_for_owner waiting then answered by the send, parent_feedback_handoffs = 1. Parent page: 0 times before approval, 1 time after (double tap on both sides).

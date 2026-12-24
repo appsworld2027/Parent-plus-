@@ -7,15 +7,15 @@ import { useSafetyCard } from './useSafetyCard';
 
 // Structured safety card (prototype): emergency contact, who may pick up, no parent-agreement tick (K5, 1 Dec 2026). Owner only (the database refuses others).
 export function SafetyCardForm({ studentId, readOnly = false, save, load }: { studentId: string; readOnly?: boolean; save?: typeof saveSafetyCard; load?: typeof loadSafetyCard }) {
-  const { contact, pickup, busy, message, bad, exists, loadFailed, onSave, typeContact, typePickup } = useSafetyCard({ studentId, save, load });
+  const { contact, pickup, busy, message, bad, exists, loadFailed, locked, onSave, typeContact, typePickup } = useSafetyCard({ studentId, save, load });
   return <View style={s.card}>
     <Text style={s.title}>Safety card</Text>
     <Text style={s.hint}>Private to you. Use only what the parent shares.</Text>
-    <TextInput accessibilityLabel="Emergency contact" value={contact} onChangeText={typeContact} placeholder="Name and phone" style={s.input} editable={!busy && !readOnly} />
-    <TextInput accessibilityLabel="Who may pick up" value={pickup} onChangeText={typePickup} placeholder="e.g. Mother or grandmother" style={s.input} editable={!busy && !readOnly} />
+    <TextInput accessibilityLabel="Emergency contact" value={contact} onChangeText={typeContact} placeholder="Name and phone" style={s.input} editable={!busy && !locked && !readOnly} />
+    <TextInput accessibilityLabel="Who may pick up" value={pickup} onChangeText={typePickup} placeholder="e.g. Mother or grandmother" style={s.input} editable={!busy && !locked && !readOnly} />
     {exists && <Text style={s.hint}>Card saved.</Text>}
     {loadFailed && <Text accessibilityRole="alert" style={s.error}>The safety card could not load. Do not assume there is none: try again later.</Text>}
-    {!readOnly && <Pressable accessibilityRole="button" accessibilityLabel="Save safety card" accessibilityState={{ disabled: busy || loadFailed }} disabled={busy || loadFailed} onPress={() => { void onSave(); }} style={[s.button, (busy || loadFailed) && { opacity: 0.5 }]}><Text style={s.buttonText}>Save safety card</Text></Pressable>}
+    {!readOnly && <Pressable accessibilityRole="button" accessibilityLabel="Save safety card" accessibilityState={{ disabled: busy || locked }} disabled={busy || locked} onPress={() => { void onSave(); }} style={[s.button, (busy || locked) && { opacity: 0.5 }]}><Text style={s.buttonText}>Save safety card</Text></Pressable>}
     {!!message && <Text accessibilityRole={bad ? 'alert' : undefined} accessibilityLiveRegion="polite" style={bad ? s.error : s.ok}>{message}</Text>}
   </View>;
 }

@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NEEDS_NATIVE_REVIEW, STRING_KEYS, packHeadline, tr } from '../../src/identity';
 import { HEADLINE_REVIEW_KEYS } from '../../src/identity/headlinesHi';
-import { ALL_PACK_CODES as PACK_CODES, loadPack } from '../../src/curriculum';
+import { ALL_PACK_CODES as PACK_CODES, PACK_LOADERS } from '../../src/curriculum';
+/** The course file itself, also when the course is held back in the app. */
+const loadPack = (c: keyof typeof PACK_LOADERS) => PACK_LOADERS[c]!();
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();

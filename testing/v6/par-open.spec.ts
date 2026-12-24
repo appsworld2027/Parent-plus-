@@ -6,6 +6,7 @@ import { SUBJECTS, button } from './w6-support';
 /** `bar`: the address of the coach's preview; '' for a guest, whose browser already shows one (V6-FIX-07). */
 const truth = (bar: string) => {
   const bars = [...document.querySelectorAll('#p1 .brw')] as HTMLElement[]; bars[1].remove(); if (bar) bars[0].querySelector('span')!.textContent = bar; else bars[0].remove();
+  document.querySelectorAll('#p1 .m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); }); // a promise nobody checked is not made to parents (QA-DEF-13434)
   const last = document.querySelectorAll('#p1 .facts div')[2]; last.lastChild!.textContent = 'Studio'; // the one word a coach's facts support, as on the page snapshot
   document.querySelectorAll('#p1 .pub .chip:not(.on)').forEach(c => { c.textContent = c.textContent!.split(' · ')[0]; }); // the ages of a class are not published
   document.querySelector('#p1 .wh .chip')!.setAttribute('role', 'button'); // it leads somewhere in the app

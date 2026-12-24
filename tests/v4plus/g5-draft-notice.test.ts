@@ -9,7 +9,7 @@ import * as curriculum from '../../src/curriculum';
 
 describe('flag is data for the notice only', () => {
   it.each(['gymnastics', 'skating', 'martial_arts'] as const)('%s carries reviewRequired and is physical', async code => {
-    const pack = await PACK_LOADERS[code]();
+    const pack = await PACK_LOADERS[code]!();
     expect(pack.physical).toBe(true);
     expect(pack.review.reviewRequired).toBe(true);
   });

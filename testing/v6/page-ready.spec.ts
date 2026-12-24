@@ -1,6 +1,8 @@
 // V6-SCR-08 Your coaching page is ready, compared with the locked prototype, and its rules. V6-ACT-61, V6-R-13, V6-R-14.
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
+import { loadPack } from '../../src/curriculum';
+import { fourWeeks } from '../../src/v6/classes/month';
 import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
 /** V6-FIX-16: the window on the page is as high as the first tab needs, so the last line of the facts is whole. The prototype is corrected the same way, by its own drawing of that tab. */
@@ -39,6 +41,9 @@ test('a name too long for the place beside the picture stands under it, whole, w
 for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batches'], [3, 'FAQ']] as const) test(`${who.id}: tab ${tab} matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who); await button(page, tab).click();
   const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`); await wholeFacts(v6);
+  if (n === 1) await v6.evaluate(({ title, weeks }) => { // V6's programme is a sample; the app shows the course's own month, and no promise of supervision nobody checked (QA-DEF-13434)
+    const box = document.querySelector('#p1 .pvw')!; box.querySelector('h3')!.textContent = `Programme · ${title}`; box.querySelectorAll('.li .m').forEach((e, i) => { e.textContent = weeks[i].theme; }); box.querySelectorAll('.m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); });
+  }, fourWeeks(await loadPack(who.id === ('gym' as string) ? 'gymnastics' : who.id as 'drawing'))!);
   // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
   await v6.evaluate(([host, area]) => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
@@ -87,12 +92,26 @@ for (const width of [320, 430]) test(`${width} points wide: nothing is pushed of
   await button(page, 'Your profile is ready →').click(); await fits('v6-profprev');
 });
 // V6-R-10: an Other subject borrows the nearest look, never its promises; and the address shown is one the app really serves.
+const other = (id: string) => ({ ...SUBJECTS[1], id }) as unknown as Subject;
 test('a chess coach’s page promises nothing from another subject, and its address is a page address', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await toReady(page, { ...SUBJECTS[1], id: 'chess' } as unknown as Subject);
+  await toReady(page, other('chess'));
   const screen = page.getByTestId('v6-profprev');
   await expect(screen.getByText(`${new URL(page.url()).host}/c/…`, { exact: true })).toBeVisible();
   await expect(screen).not.toContainText('Letter sounds');
   await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
-  await expect(screen).toContainText('The coach will answer this one directly.');
+  // Chess has a course of its own in the library, so the month shown is that course's.
+  const month = fourWeeks(await loadPack('chess'))!;
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
+});
+// 06-CONTENT-LIBRARY section 9: until a subject's own course may be shown, its coach gets the general course, never another subject's lessons.
+test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toReady(page, other('swimming'));
+  const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'))!;
+  await button(page, 'Programme').click();
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
+  await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
 });

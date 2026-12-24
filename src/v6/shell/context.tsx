@@ -10,6 +10,8 @@ export type Shell = {
   /** Next screen without a way back to this one (a finished form). */
   replace: (route: RouteName, params?: Params) => void;
   back: () => void;
+  /** Another screen is behind this one, so Back returns to it. false: Back goes to Today, as when setup opened the app here (QA-DEF-13334). */
+  behind: boolean;
   /** One of the four tabs, with nothing behind it. */
   tab: (tab: Tab) => void;
   /** An earlier screen that V6 has no place for (05-DECISIONS section 3), for example Support. */

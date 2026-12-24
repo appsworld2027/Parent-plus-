@@ -1,3 +1,4 @@
+-- SUPERSEDED, NEVER APPLY (founder, 23 Dec 2026): an invited coach’s message goes to parents only after the owner approves it (202612231920). Applying this file would let a coach send past the owner by calling the server directly (QA-DEF-13384). Kept as history.
 -- CANDIDATE (P278, V6 lane W5; V6-ACT-51 for the invited coach). NOT APPLIED. WIDENS WHO MAY SEND: whether an invited coach may approve
 -- their own message without the owner is the FOUNDER'S decision. Until it is taken this stays unapplied and the app saves such a message for the owner.
 -- APPLY ORDER: after 202612171200_staff_coach_access (coach_private.staff_can_write_feedback). Compare the hosted body with 202611160011 first.

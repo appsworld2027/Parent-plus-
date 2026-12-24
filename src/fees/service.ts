@@ -9,7 +9,7 @@ export function feeFailure(error: unknown, fallback: string) {
   const detail = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
   const message = code === '22023' && /paused for this month/i.test(detail) ? 'This child is paused for the whole month. Resume the enrolment or record the payment another way.' : ['42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code)
     ? 'This needs an update on our side. Please try again later.'
-    : code === '40001' ? 'The fee or balance changed. Refresh and review before trying again.'
+    : code === '40001' || code === 'P0409' ? 'The fee or balance changed. Refresh and review before trying again.'
     : code === '23505' ? 'An invoice or correction already exists. Refresh the saved records before trying again.'
     : code === '22023' ? 'Review the dates, amount and correction details. Existing payments must be corrected before voiding an invoice.'
     : code === '42501' ? 'This record is unavailable for your account. Refresh and sign in again if needed.' : fallback;
@@ -21,7 +21,7 @@ export function feeFailure(error: unknown, fallback: string) {
 // errors remain pending: retry the exact stored request instead of inventing an ID.
 export function feeRejected(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
-  return ['22023', '40001', '23505', '42501', '42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code);
+  return ['22023', '40001', 'P0409', '23505', '42501', '42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code);
 }
 export async function loadFeeContext(academy: string): Promise<FeeContext> {
   if (!supabase) throw new Error('Client unavailable');

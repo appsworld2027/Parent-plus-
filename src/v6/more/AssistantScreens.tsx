@@ -3,9 +3,10 @@
 import React, { useEffect, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { FLAGS_FAILED_MESSAGE, flagFor } from '../../safety/flags';
-import { ALREADY_SAVED, MARKS, isSaved, type Access, type Mark } from '../../staff/rules';
+import { ALREADY_SAVED, DEFAULT_ZONE, MARKS, isSaved, type Access, type Mark } from '../../staff/rules';
 import type { AssistantAttendanceState } from '../../staff/AssistantAttendance';
 import { Btn, Stage, T, Tap, TitleBar, useBottomSpace } from '../../ui/v6/kit';
+import { v6Date, v6Moment } from '../../ui/v6/dates';
 import { TextSize, useLook } from '../../ui/v6/look';
 import { Banner, Between, Card, Initial, ListRow, Quiet, SectionTitle, Title } from '../../ui/v6/parts';
 import { Loading } from '../../ui/v6/states';
@@ -29,7 +30,7 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
   const back = (disabled = false) => <Btn title={t('assistant.back-to-classes')} disabled={disabled} onPress={a.back} style={{ marginTop: 10 }} />;
   return <Stage testID="v6-assistant" glow={c.glow} base={c.base}><TitleBar title={access.academy_name} />
     <ScrollView ref={scroll} testID="v6-body" showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 + bottom }}><TextSize>
-      <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: a.ends })}</Quiet>
+      <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: v6Date(access.expires_at, { timeZone: 'UTC' }) })}</Quiet>
       {!!notice && <Banner tone="good">{notice}</Banner>}
       {!!error && warn(error)}
       {roster && isSaved(roster) ? <>
@@ -52,7 +53,7 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
       </> : a.failed ? <>{warn(t('assistant.classes-failed'))}<Btn title={t('shell.try-again')} onPress={a.retry} /></>
         : a.classes === null ? <><Quiet style={{ marginTop: 11 }}>{t('assistant.loading-your-classes')}</Quiet><Loading /></>
         : !a.classes.length ? <Card><Quiet center>{t('assistant.no-classes')}</Quiet></Card>
-        : a.classes.map(k => { const title = t('assistant.open-class', { batch: k.batch_name }), when = a.when(k.starts_at); // one that is cancelled is quieter, as before
+        : a.classes.map(k => { const title = t('assistant.open-class', { batch: k.batch_name }), when = v6Moment(k.starts_at, access.timezone ?? DEFAULT_ZONE); // one that is cancelled is quieter, as before
           return <Card key={k.id} label={`${title} ${when}`} onPress={() => { void a.open(k.id); }} style={a.busy && { opacity: 0.4 }}><Between><View style={{ flexShrink: 1 }}><Title color={k.status === 'cancelled' ? c.muted : c.ink}>{title}</Title><Quiet>{when}</Quiet></View><T>›</T></Between></Card>; })}
       {!!footer && <View style={{ marginTop: 12 }}>{footer}</View>}
     </TextSize></ScrollView>

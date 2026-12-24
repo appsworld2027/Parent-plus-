@@ -4,12 +4,14 @@ import React from 'react';
 import { Modal, Platform, ScrollView, View, type ViewStyle } from 'react-native';
 import { usePrototypeModalStyle } from '../PrototypeFrame';
 import { Btn, useBottomSpace, useReducedMotion } from './kit';
+import { SHEET, useBack } from './back';
 import { useLook } from './look';
 import { Quiet, Title } from './parts';
 
 const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {}) as unknown as ViewStyle;
 export function Sheet({ visible, onClose, title, children }: React.PropsWithChildren<{ visible: boolean; onClose: () => void; title: string }>) {
   const { c } = useLook(), frame = usePrototypeModalStyle(), still = useReducedMotion(), bottom = useBottomSpace();
+  useBack(SHEET, visible ? onClose : undefined);
   // On the web the overlay itself is the dialog, so it carries the name; the focus goes to the sheet, not to the dark part behind it.
   return <Modal visible={visible} aria-label={title} transparent animationType={still ? 'none' : Platform.OS === 'web' ? 'fade' : 'slide'} onRequestClose={onClose}>
     <View aria-hidden={!visible} style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.sheet }, frame]}><View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={{ flex: 1 }} />
@@ -17,7 +19,7 @@ export function Sheet({ visible, onClose, title, children }: React.PropsWithChil
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 20 + bottom }} keyboardShouldPersistTaps="handled"><Title size={21}>{title}</Title>{children}</ScrollView></View></View>
   </Modal>;
 }
-/** A yes or no question. `busy` keeps it open while the answer is being saved. */
-export function Ask({ visible, title, message, yes, no, onYes, onNo, busy = false }: { visible: boolean; title: string; message: string; yes: string; no: string; onYes: () => void; onNo: () => void; busy?: boolean }) {
-  return <Sheet visible={visible} title={title} onClose={() => { if (!busy) onNo(); }}><Quiet style={{ marginTop: 6, marginBottom: 16 }}>{message}</Quiet><Btn kind="main" title={yes} disabled={busy} onPress={onYes} /><View style={{ height: 10 }} /><Btn title={no} disabled={busy} onPress={onNo} /></Sheet>;
+/** A yes or no question. `busy` keeps it open while the answer is being saved. `onClose`: closed without an answer (Back, Escape, a tap beside it), when that is not the same as no. */
+export function Ask({ visible, title, message, yes, no, onYes, onNo, onClose = onNo, busy = false }: { visible: boolean; title: string; message: string; yes: string; no: string; onYes: () => void; onNo: () => void; onClose?: () => void; busy?: boolean }) {
+  return <Sheet visible={visible} title={title} onClose={() => { if (!busy) onClose(); }}><Quiet style={{ marginTop: 6, marginBottom: 16 }}>{message}</Quiet><Btn kind="main" title={yes} disabled={busy} onPress={onYes} /><View style={{ height: 10 }} /><Btn title={no} disabled={busy} onPress={onNo} /></Sheet>;
 }

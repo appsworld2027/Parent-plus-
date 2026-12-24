@@ -152,7 +152,7 @@ export function SetupWizard() {
     if (r.gender || look6) { // V6 saves a profile without a gender too (202612231300_v6_profile.sql)
       const stored = await supabase!.rpc('save_coach_profile', { p_gender: r.gender, p_expertise: r.expertise, p_phone: r.national10, p_class_name: cls.className || null, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
       // The profile function ships with its database candidate; until it is applied the set-up still continues.
-      if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); return false; }
+      if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t('b_profile.not-saved')) }); return false; }
       try { await supabase!.rpc('save_coach_profile_extras', { p_role_kind: r.role, p_call_name: r.callName, p_phone_e164: r.e164 }); } catch { /* extras candidate not applied yet */ }
     }
     await markLocationUsed(deviceStorage); // always: the coarse value (if any) now lives in the profile; wipe the device copy and any denial record
@@ -181,10 +181,10 @@ export function SetupWizard() {
       if (step === 'academy') {
         setTouched(t => new Set([...t, 'academy', 'name']));
         if (Object.keys(academyErrors).length) return;
-        try { await createOwnAcademy(); } catch { setServerError({ academy: safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.') }); }
+        try { await createOwnAcademy(); } catch { setServerError({ academy: safeAuthFailure('ACADEMY_FAILURE', t('b_academy.not-saved')) }); }
         return;
       }
-    } catch { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); }
+    } catch { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t('b_profile.not-saved')) }); }
     finally { setBusy(false); }
   }
   async function leave() { try { await onboardingDrafts.clearAll(); } catch { /* ignore */ } void auth.logout({ keepDrafts: true }); }
@@ -196,7 +196,7 @@ export function SetupWizard() {
     suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName, onUnlinked: () => setLinkedName(null) }}
     onBack={() => { if (busy) return; if (back) setStep(back); else setLeaving(true); }} onNext={() => { void next(); }} />
     <Ask visible={leaving} title={t('b_profile.leave-title')} message={t('b_profile.leave-message')} yes={t('b_profile.leave-stay')} no={t('b_profile.leave-sign-out')}
-      onYes={() => setLeaving(false)} onNo={() => { setLeaving(false); void leave(); }} /></>;
+      onYes={() => setLeaving(false)} onClose={() => setLeaving(false)} onNo={() => { setLeaving(false); void leave(); }} /></>;
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">
       <ShellHeader backLabel={back ? 'Back' : 'Back to sign in'} onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} />

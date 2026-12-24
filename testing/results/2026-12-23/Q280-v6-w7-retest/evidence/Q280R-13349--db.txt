@@ -1,0 +1,2 @@
+Own token before: students=2 class_sessions=55 attendance=2 observations=5 enrolments=2 staff_batch_list=200
+Right after the removal: students=0 class_sessions=0 attendance=0 observations=0 enrolments=0 staff_batch_list=403

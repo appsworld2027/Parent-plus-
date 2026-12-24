@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { LOOK, createLibrary, type Library } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
 import { SupportMail } from '../v6/extra/parts';
+import { STEP, useBack } from '../ui/v6/back';
 import { Toast } from '../ui/v6/Toast';
 import { Btn, ErrorText, FieldBox, Logo, Stage, T, Tap, useTopSpace, v6, type ErrorWords } from '../ui/v6/kit';
 import { splitReference } from './flows';
@@ -25,6 +26,7 @@ function Pill({ title, on = false, onPress, name }: { title: string; on?: boolea
 /** The page every sign-in screen stands on: glow, keyboard room, a row for Back, the logo and the page's name. `large` is for a page whose name is a sentence of its own. */
 export function AccountPage({ testID, lib, title, large = false, onBack, right, over, children }: { testID: string; lib: Library; title: string; large?: boolean; onBack?: () => void; right?: React.ReactNode; /** Lies over the page, such as a pop-up. */ over?: React.ReactNode; children: React.ReactNode }) {
   const topSpace = useTopSpace();
+  useBack(STEP, onBack);
   return <Stage testID={testID} glow={theme.colors.glow} base={theme.colors.base}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: topSpace + 8, paddingHorizontal: 16, paddingBottom: 22 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 10, paddingVertical: 4, marginHorizontal: -9, paddingHorizontal: 9, minHeight: 46.8 }}>

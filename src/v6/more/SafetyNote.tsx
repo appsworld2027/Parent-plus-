@@ -7,6 +7,7 @@ import { useSafetyCard } from '../../safety/useSafetyCard';
 import { Btn, ErrorText, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Quiet } from '../../ui/v6/parts';
+import { Loading } from '../../ui/v6/states';
 import { can } from './can';
 import { Alert, Framed } from './studentParts';
 
@@ -17,7 +18,9 @@ export function SafetyNote({ student, name, readOnly = false, onBack }: Props) {
   return <Framed testID="v6-safety-card" title={t('safety_card.safety-card')} sub={name} onBack={onBack}>{can.safetyNote(academy) ? <Form key={student} student={student} readOnly={readOnly} /> : <Alert>{t('safety_card.load-failed')}</Alert>}</Framed>;
 }
 function Form({ student, readOnly }: { student: string; readOnly: boolean }) {
-  const { t } = useLook(), s = useSafetyCard({ studentId: student }), editable = !s.busy && !readOnly;
+  const { t } = useLook(), s = useSafetyCard({ studentId: student }), editable = !s.busy && !s.locked && !readOnly;
+  // No empty fields while the card is being read: they would look like a child without a contact.
+  if (s.loading) return <><Quiet>{t('safety_card.private-to-you')}</Quiet><Loading /></>;
   return <>
     <Quiet>{t('safety_card.private-to-you')}</Quiet>
     {s.loadFailed && <Alert>{t('safety_card.load-failed')}</Alert>}
@@ -25,7 +28,7 @@ function Form({ student, readOnly }: { student: string; readOnly: boolean }) {
       <FieldBox label={t('safety_card.emergency-contact')} value={s.contact} onChangeText={s.typeContact} placeholder={t('safety_card.emergency-contact-hint')} editable={editable} />
       <FieldBox label={t('safety_card.who-may-pick-up')} value={s.pickup} onChangeText={s.typePickup} placeholder={t('safety_card.who-may-pick-up-hint')} editable={editable} />
       {s.exists && <Quiet>{t('safety_card.card-saved')}</Quiet>}
-      {!readOnly && <Btn kind="main" title={t('safety_card.save')} disabled={s.busy || s.loadFailed} onPress={() => { void s.onSave(); }} />}
+      {!readOnly && <Btn kind="main" title={t('safety_card.save')} disabled={s.busy || s.locked} onPress={() => { void s.onSave(); }} />}
       {!!s.message && (s.bad ? <ErrorText size={13} message={s.message} /> : <Banner tone="good" top={0}>{s.message}</Banner>)}
     </View></Card>
   </>;

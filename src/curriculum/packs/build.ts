@@ -1,5 +1,13 @@
 // Small constructors so pack files read like content, not code.
-import type { Activity, AgeBand, SessionTemplate, Stage } from '../types';
+import type { Activity, AgeBand, ExpertisePack, ItemTags, PackCode, SessionTemplate, Stage } from '../types';
+
+export type PackManifest = Pick<ExpertisePack, 'code' | 'label' | 'physical' | 'keywords' | 'specialisations' | 'held'>;
+export const manifest = <C extends PackCode>(code: C, label: string, physical: boolean, keywords: string[], specialisations: Record<string, string[]> = {}) =>
+  ({ code, label, physical, keywords, specialisations }) as PackManifest & { code: C };
+/** Holds a course back, with the reason: `swimming: hold(m('swimming', …), 'A qualified swimming coach must read it first.')`. The pack spreads its manifest, so it says so too. */
+export const hold = <T extends PackManifest>(m: T, reason: string): T => ({ ...m, held: reason });
+/** Says who an item is for: `tag(activity(…), { specialisations: ['futsal'], placeTypes: ['court'] })`. */
+export const tag = <T extends { tags?: ItemTags }>(item: T, tags: ItemTags): T => ({ ...item, tags: { ...item.tags, ...tags } });
 
 export const stage = (kind: Stage['kind'], title: string, weight: number, ...steps: string[]): Stage => ({ kind, title, weight, steps });
 

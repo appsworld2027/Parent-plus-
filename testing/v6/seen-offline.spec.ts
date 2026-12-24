@@ -1,0 +1,60 @@
+// QA-DEF-13390: a screen the coach read a moment ago stays readable without a connection, under V6's offline line. In memory only, nothing after sign-out.
+import { expect, test, type Page } from '@playwright/test';
+import * as identity from './identityFixture';
+import { KIDS, button, calls, openMenu, openToday, type Data } from './w6-support';
+
+const OFFLINE = '📡 You’re offline.', LOST = { timeout: 15_000 }; // the database library asks four times before it gives up
+const FEE = { id: '00000000-0000-4000-8000-000000000001', academy_id: 'academy-test', enrolment_id: 'e0', billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 0, balance_paise: 200000, excess_paise: 0, test_paise: 0, student_name: KIDS.drawing[0], batch_name: 'Beginners', credit_paise: 0, voided_at: null, voided_by: null, void_reason: null, created_at: '2026-12-01T03:00:00Z', created_by: '00000000-0000-0000-0000-000000000001', supersedes_id: null };
+const DATA: Data = {
+  tables: { visitor_requests: [{ id: 'r1', child_name: 'Priya’s child', guardian_phone: '9876543210', note: 'Is there a trial class on Saturday?', status: 'new', created_at: '2026-12-20T10:00:00Z', child_age: 6, parent_first_name: 'Priya' }], fee_invoice_balances: [FEE], feedback_facts: [] },
+  rpcs: { v6_academy_members: [{ name: 'Meera Rao', role: 'owner', subject: null }, { name: 'Neha', role: 'coach', subject: 'phonetics' }] },
+};
+/** From now on a request really fails while the browser is offline. */
+const real = (page: Page) => page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__asked = 0; window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) { if (!navigator.onLine || w.__cut) throw new TypeError('Failed to fetch'); w.__asked++; } return inner(i, o); }; });
+const today = async (page: Page) => { await button(page, /^Today|Today$/).last().click(); await expect(page.getByTestId('v6-today')).toBeVisible(); };
+const read = async (page: Page, id: string, words: string | RegExp) => { await expect(page.getByTestId(`v6-${id}`).getByText(words).first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+const SCREENS: [string, string | RegExp, (page: Page) => Promise<unknown>][] = [
+  ['glance', 'Hours / year', async p => { await button(p, /^Growth/).click(); await button(p, /at a glance/i).click(); }],
+  ['inbox', 'Is there a trial class on Saturday?', async p => { await openMenu(p); await button(p, /Enquiries/).click(); }],
+  ['academy', 'Meera Rao · Owner', async p => { await openMenu(p); await button(p, /🏫 Academy/).click(); }],
+  ['fees', /₹2,000/, async p => { await openMenu(p); await button(p, /₹ Fees/).click(); }],
+  ['notif', /enquir/i, async p => { await button(p, 'Notifications').click(); }],
+  ['student', /skills growing/, async p => { await button(p, /Students$/).last().click(); await p.getByText(KIDS.drawing[0], { exact: true }).click(); }],
+];
+for (const [id, words, go] of SCREENS) test(`${id}: read, left, and opened again without a connection`, async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await go(page); await read(page, id, words); await today(page);
+  await context.setOffline(true); await go(page); await read(page, id, words); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
+  await today(page); await read(page, 'today', /./); // Today itself too
+});
+test('the coach’s own page: read, left, and opened again without a connection', async ({ page, context }) => {
+  await identity.open(page); await real(page); await identity.go(page, 'page'); const words = (await page.getByTestId('v6-page').innerText()).split('\n').filter(l => l.length > 25)[0]; expect(words).toBeTruthy(); await today(page);
+  await context.setOffline(true); await identity.go(page, 'page'); await read(page, 'page', words); await expect(page.getByTestId('v6-offline')).toBeVisible();
+});
+test('never read: the screen says so, and reads by itself when the connection returns', async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await context.setOffline(true); await SCREENS[1][2](page); await expect(page.getByTestId('v6-error')).toBeVisible(LOST);
+  await context.setOffline(false); await read(page, 'inbox', SCREENS[1][1]); await expect(page.getByText(OFFLINE, { exact: true })).toHaveCount(0);
+});
+test('shown from before, then online again: the new answer replaces it', async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await context.setOffline(true); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]);
+  await page.evaluate(() => { const r = (window as any).__data.tables.visitor_requests; r[0].note = 'And on Sunday?'; }); await context.setOffline(false); await read(page, 'inbox', 'And on Sunday?');
+});
+test('a phone that does not know it is offline: the lost read shows what was read, and the line says so', async ({ page }) => {
+  await openToday(page, undefined, DATA); await real(page); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await page.evaluate(() => { (window as any).__cut = true; });
+  await SCREENS[1][2](page); await expect(page.getByText('Is there a trial class on Saturday?').first()).toBeVisible(LOST); await read(page, 'inbox', SCREENS[1][1]); await expect(page.getByTestId('v6-offline')).toBeVisible();
+});
+test('the server refuses: said, never hidden behind what was read before', async ({ page }) => {
+  await openToday(page, undefined, DATA); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await page.evaluate(() => { (window as any).__data.tables.visitor_requests = { fail: 500 }; });
+  await SCREENS[1][2](page); await expect(page.getByTestId('v6-error')).toBeVisible();
+});
+test('fees: a payment confirmed without an answer is asked about again after leaving and coming back, and no other can be confirmed meanwhile', async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await SCREENS[3][2](page); await read(page, 'fees', /₹2,000/); await context.setOffline(true);
+  await button(page, /^Confirm .* paid/).first().click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
+  await expect(button(page, 'Try again')).toBeVisible(); for (const b of await button(page, /^Confirm .* paid/).all()) await expect(b).toBeDisabled(); expect((await calls(page)).filter(c => /payment/.test(c[0]))).toEqual([]);
+});
+test('nothing of it is on the device, and after signing out nothing is left', async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await SCREENS[5][2](page); await read(page, 'student', SCREENS[5][1]);
+  expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).not.toMatch(/trial class|9876543210|Aarav/); await today(page);
+  await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await expect(button(page, 'I already have an account')).toBeVisible();
+  await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await context.setOffline(true); await SCREENS[1][2](page); await expect(page.getByTestId('v6-error')).toBeVisible(LOST); await expect(page.getByText('Is there a trial class on Saturday?')).toHaveCount(0);
+});

@@ -1,0 +1,33 @@
+course,item_id,severity,old_words,status,new_words,note
+martial_arts,"every lesson, worst in mr-strong-voice",S2,"I use this to stay safe, only in class, and not on other people.",FIXED,"I practise my moves only in class, and never to hurt anyone. Anywhere, any time, I can say stop, walk away and tell an adult.","""My moves"" is right: it also fits stances, blocks and breakfalls. The child may now speak up anywhere."
+skating,sk-a-glide,S3,"One push, then glide; children count the glide out loud.",FIXED,"Only children who can already do the plough stop. One push, glide on both feet while the others count out loud, then plough and stop at the line.",
+skating,sk-a-scooter-push,S3,"three times, then roll on both feet.",FIXED,"then roll on both feet, plough and stop.",
+football,fb-dribble-turn,S3,"put the sole on top of the ball, roll it back behind you, turn round and dribble home",FIXED,Ages 3 to 5: dribble round the cone in a wide curve and come home.,
+football,fb-small-games; fb-q-3; welcome list,S3,Shin pads on.,FIXED,"Shin pads on; a child without them plays the passing game at the side. ... Shin pads, needed for games from age 6",All three places agree. Naming them in the kit has a side effect: see new findings.
+gymnastics,gy-a-crab-football,S3,Play in small teams.,FIXED,"One soft ball for each pair and two cones as goals. ... Push the ball to the goal and back, changing feet each time.",
+all five,"month plans for ages 3 to 5 (app, not course)",S3,pack.roadmaps[0]?.weeks ?? [],OTHER OWNER,,Month screen.
+football,fb-a-dribble,S4,"(size 3 to age 8, then 4)",FIXED,"(size 3 to age 8, 4 to 12, then 5)",Right sizes. The words can be misread: see new findings.
+skating,every item on wheels,S4,never a road or a car park in use,FIXED,"never on a road, in a car park or where cars pass","""Flat"" and ""closed"" rule a slope out for the coach on every wheel item. The word slope itself stands only in the answer for parents (sk-q-5)."
+all five,"talks and quiet games (fb-a-fair-play, mr-a-kind-words, mr-a-which-choice, sk-a-strap-spy, yo-a-bell, yo-a-body-scan, yo-a-kind-thought)",S4,Warm up first. Space:,FIXED,"Check it before everyone settles. ... Sit quietly for a moment, then have some water.","All seven items named have it, and four more resting games."
+yoga,yo-seated-shapes,S4,they join the sitting and breathing parts only,FIXED,"they join the breathing and resting parts only, with no folds or twists",
+yoga,yo-sun-flow; yo-a-sun-flow,S4,"The group moves through the flow twice, slowly, following the coach.",PARTLY,"From child's pose come to hands and knees, step the feet in, and roll up slowly to standing with knees bent. Then start again. ... Repeat twice, slowly.",Right in the lesson; the activity yo-a-sun-flow still does not say how to stand up.
+yoga,yo-a-animal-cards,S4,everyone makes the pose for three breaths.,FIXED,"three easy breaths, one or two for ages 3 to 5",
+yoga,yo-month-2,S4,title: 'Flow and friendship',FIXED,title: 'Movement and friendship',
+martial_arts,mr-a-block-signal,S4,Mix rising and side blocks.,FIXED,Mix rising and low blocks.,
+martial_arts,mr-combination,S4,Step forward into a long stance,FIXED,Step forward into the front stance,
+gymnastics,gy-a-animal,S4,Animal walk relay,FIXED,'Animal walks',
+yoga; martial_arts,yo-animal-poses; mr-animal-stances,S4,"Walk like a cat, hop like a frog and stretch like a tall giraffe.",FIXED,"title: 'Animal poses', objective: 'Try simple animal-shaped poses and hold them briefly.', ageBands: ['3-5', '6-8', '9-12']",Both lessons stop at 12. No week is left empty for 13+.
+football,fb-a-fair-play,S4,"a circle in the shade, away from play",FIXED,"quiet: true, space: 'a circle in the shade, away from play'",
+gymnastics,gy-a-crab-football,S3,push the ball softly with the sole: no kicking and no crossing over a friend's hands ... Play in small teams.,FIXED,"Push the ball to the goal and back, changing feet each time.",
+gymnastics,gy-ribbon-flow,S4,in a small room two or three move while the others sit by the wall,PARTLY,"Hand out short ribbons, two to three metres, one at a time.",Said in the activity gy-a-ribbon-snake; the lesson gy-ribbon-flow still gives no length.
+skating,sk-a-back-wall,S3,"One child at a time, the coach behind with hands ready. ... Make two backward lemon shapes.",FIXED,Take five small steps back.,No rolling backward any more. The easier way changed too: see new findings. Still for a skating coach to judge.
+martial_arts,mr-stance (all lessons),S3,"I use this to stay safe, only in class, and not on other people.",FIXED,"I practise my moves only in class, and never to hurt anyone.",
+round 3,feedback.home-football,,Ten minutes of ball juggling with either foot.,OTHER OWNER,,App wording.
+round 3,feedback.home-gymnastics,,"Hold a one-leg balance for ten seconds, near a wall.",OTHER OWNER,,App wording.
+round 3,"martial arts, all",,"I use this to stay safe, only in class, and not on other people.",FIXED,"I practise my moves only in class, and never to hurt anyone.",
+round 3,"gymnastics, skating, martial arts roadmap picture",,"DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football']",OTHER OWNER,,Picture chosen by the month screen.
+round 3,plan.safety,,Every activity is coach-supervised and age-appropriate,OTHER OWNER,,App wording.
+headlines,headline.swimming.2,S3,पहले तैरना सीखें।,REPLACED,"शरीर लंबा, मन शांत। ... पैर चलाएँ, हाथ बढ़ाएँ।",New English pair (Long and calm. Kick and reach.); the Hindi says the same and is natural.
+headlines,headline.tennis.1,S4,"टप्पा, मुड़ना, घुमाना।",FIXED,"टप्पा देखें, मुड़ें, रैकेट घुमाएँ।",Correct and natural.
+headlines,headline.basketball.2,S4,"उछालें, पास दें, बाँटें।",PARTLY,"गेंद टपकाएँ, पास दें, बाँटें।","The ball is named now, but बाँटें (hand out) stays with nothing to share, and टपकाएँ first means let drip."
+headlines,headline.swimming.3,,पूल के पास सुरक्षित। / पानी में खुश।,REPLACED,पानी के पास सुरक्षित। ... आगे के लिए तैयार।,"No earlier finding; asked for in this reread. Matches the new English, correct and natural."

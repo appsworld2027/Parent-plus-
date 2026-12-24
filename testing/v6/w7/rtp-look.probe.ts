@@ -1,0 +1,15 @@
+// Retest lane RTP: QA-DEF-13358 (ideas learn, can be put aside), 13360 (craft coach's character), 13376 (specialisation).
+import { test, type Page } from '@playwright/test';
+import { b, dump, onboard, SHOTS, watch } from './real';
+const pics = (p: Page) => p.evaluate(() => [...document.querySelectorAll('img')].map(i => (i as HTMLImageElement).src.split('/').pop()).join(' '));
+for (const [n, subject, gender, week] of [['craft', 'Craft', 'Female', 'Mon Wed 4pm Paper craft'], ['water', 'Painting', 'Male', 'Mon Wed 4pm Watercolour Juniors']] as const) test(n, async ({ page }) => {
+  test.setTimeout(150_000); const log = watch(page), email = `rtp-${n}${Date.now().toString(36)}@example.test`;
+  await page.goto('/'); await b(page, /Get started/).click(); await page.getByLabel('Email', { exact: true }).fill(email); await page.getByLabel('Password', { exact: true }).fill('fictional-pass-9'); await page.getByLabel('Confirm password', { exact: true }).fill('fictional-pass-9'); await b(page, 'Create account').click(); await page.getByTestId('v6-profile').waitFor();
+  await page.getByLabel('Name', { exact: true }).fill('Ira Sen'); const other = page.getByRole('checkbox', { name: subject, exact: true }); if (!await other.count()) { await page.getByRole('button', { name: /other|more|search/i }).first().click(); await page.waitForTimeout(500); await page.locator('input:visible').last().fill(subject); await page.waitForTimeout(500); }
+  await page.getByText(subject, { exact: true }).last().click(); await page.waitForTimeout(400); if (await b(page, /^(Done|Add|Use)/).count()) await b(page, /^(Done|Add|Use)/).first().click(); await page.getByRole('radio', { name: gender, exact: true }).or(b(page, gender)).first().click(); await dump(page, `rtp-${n}-profile`, 300);
+  await b(page, 'Continue').click(); await b(page, 'Continue').click(); await page.getByTestId('v6-b_schedule').waitFor(); await b(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(week); await b(page, 'Read my schedule').click(); await b(page, 'Confirm my week').click(); await b(page, /profile is ready/).click({ timeout: 20000 }); await b(page, /Looks good/).click(); await b(page, 'Continue to Today').click(); await page.getByTestId('v6-today').waitFor(); await page.waitForTimeout(1500);
+  console.log('PICTURES', await pics(page)); await dump(page, `rtp-${n}-today`, 300);
+  await page.getByText(/Try this/i).first().click(); const a = await dump(page, `rtp-${n}-idea`, 900); console.log('PICTURES', await pics(page)); void a;
+  const aside = page.getByRole('button', { name: /not for|dismiss|another|aside|not now/i }); console.log('put aside control', await aside.count()); if (await aside.count()) { await aside.first().click(); await dump(page, `rtp-${n}-idea2`, 1000); await page.reload(); await page.getByTestId('v6-today').waitFor(); await page.waitForTimeout(1200); await dump(page, `rtp-${n}-today2`, 300); }
+  console.log('E', [...new Set(log)].join('|').slice(0, 300));
+});

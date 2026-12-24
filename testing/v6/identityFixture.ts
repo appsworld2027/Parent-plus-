@@ -80,7 +80,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       return inner(input, init);
     };
   }, [who, fake, batches, sessions, students] as const);
-  let loads = 0; page.on('framenavigated', f => { if (f === page.mainFrame()) loads++; });
+  let loads = 0; page.on('domcontentloaded', () => { loads++; }); // not 'framenavigated': an entry of the browser's history (Back) counts there too
   await page.goto(`https://${HOST}/`);
   await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
@@ -91,7 +91,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
 }
 
 export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share';
-const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
+export const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
 /** Reaches a screen the way a coach does: from Today. */
 export async function go(page: Page, screen: ScreenName) {
   if (screen === 'page') await button(page, 'View Your Profile').click();
@@ -117,6 +117,8 @@ async function v6Screen(browser: Browser, who: Subject, screen: ScreenName) {
 }
 export async function compare(page: Page, browser: Browser, who: Subject, screen: ScreenName, out: (name: string) => string) {
   const v6 = await v6Screen(browser, who, screen);
+  // V6 promises supervision on mats for the coach; nobody checked it, so parents are not told it (QA-DEF-13434).
+  await v6.evaluate(() => document.querySelectorAll('#p1 .m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); }));
   await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out(`${screen}-${who.id}-v6.png`) }); await page.screenshot({ path: out(`${screen}-${who.id}-app.png`) });
   const diff = differences(await measure(v6, '#p1'), await measure(page, `[data-testid=v6-${screen}]`), PHONE_OWN);

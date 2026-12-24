@@ -2,7 +2,8 @@ import { clearPendingLocation } from '../onboarding/location';
 import { loadStaffAcademy } from './membership';
 import { loadMySpaces, spaceToAcademy, type Space } from '../spaces/spaces';
 import { retryAfterShortFirstTry } from './retry';
-import { showsReference } from './flows';
+import { shipped } from '../library';
+import { AUTH_COPY, showsReference } from './flows';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
@@ -20,16 +21,17 @@ import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
 import { attendanceDrafts } from '../classes/localDrafts';
 import { removeNames, removeUnsentWork } from '../v6/outbox/signOut';
+import { seen } from '../v6/shell/seen';
 import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
 
 // M18 and M13: exact wording from the approved Login contracts (docs/product/login-session-stability).
 // ONB-R18 (founder, 21 Dec 2026): one plain sentence, whether or not drafts were kept.
 export const SIGNED_OUT_MESSAGE = "You've signed out.";
-export const SESSION_ENDED = 'Your session ended. Please sign in again.';
+export const SESSION_ENDED = shipped('reconnect.session-ended');
 // M16: a confirmation link that could not sign this device in. Never claims the email is unverified.
-export const LINK_NOT_SIGNED_IN = 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.';
-export const LINK_UNUSABLE = 'This link could not be used. Request a new one from this device, then open the newest email here.';
+export const LINK_NOT_SIGNED_IN = AUTH_COPY.LINK_OTHER_DEVICE;
+export const LINK_UNUSABLE = shipped('auth.link-unusable');
 // Which account is in the middle of a password reset. Kept on this device (this tab on web) so a
 // reload or app restart cannot open the workspace before a new password is saved (RC-03).
 const RECOVERY_KEY = 'parentplus.recovery.pending.v1';
@@ -89,6 +91,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (!active) return;
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames().catch(() => undefined);
+      if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
@@ -100,7 +103,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(), removeUnsentWork(lastUser.current),
           // Nothing typed at set-up (name, gender, subjects, academy) stays for the next person on a shared phone (P280 finding 17).
           onboardingDrafts.clearAll(), deviceStorage.removeItem(SUBJECT_KEY)]).then(() => null).catch(() => {
-          const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
+          const message = safeAuthFailure('SESSION_FAILURE', shipped('auth.drafts-not-cleared'));
           if (active) setError(message);
           return message;
         });
@@ -110,14 +113,14 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     });
     void supabase.auth.getSession().then(({ data: value, error: failure }) => {
       if (!active) return;
-      if (failure) setError(safeAuthFailure('SESSION_FAILURE', 'Your session could not be restored. Try again.'));
+      if (failure) setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.session-not-restored')));
       else {
         // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
         if (!value.session) { void removeNames().catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
         setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); }
       setLoading(false);
     }).catch(() => {
-      if (active) { setError(safeAuthFailure('SESSION_FAILURE', 'Your device could not restore the session. Try again.')); setLoading(false); }
+      if (active) { setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.device-not-restored'))); setLoading(false); }
     });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [revision]);
@@ -187,7 +190,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         const user = await supabase.auth.getUser();
         if (user.error || !user.data.user) throw new Error('Session validation failed');
         if (!user.data.user.email_confirmed_at) {
-          if (active) setError('Please verify your email address before continuing.');
+          if (active) setError(shipped('auth.verify-email'));
           return;
         }
         if (module === 'parent') return;
@@ -201,7 +204,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // FB16 S4a-UI: not awaited and fail-soft, so a missing or failing my_spaces never delays or breaks sign-in; the shell simply shows no switcher.
         void loadMySpaces(supabase).then(list => { if (active) setSpaces(list); }, () => { if (active) setSpaces([]); });
       } catch {
-        if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', 'Your workspace could not be loaded. Check your connection and retry.'));
+        if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', shipped('auth.workspace-not-loaded')));
       } finally { if (active) { setCheckedSession(session.user.id); setAcademyLoading(false); } }
     })();
     return () => { active = false; };
@@ -273,7 +276,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       await diagnostics.flush();
       show({ kind: 'success', title: 'Signed out', message: SIGNED_OUT_MESSAGE, source: 'auth-sign-out' });
       return null;
-    } catch { return safeAuthFailure('AUTH_FAILURE', 'Sign-out could not complete. Please retry.'); }
+    } catch { return safeAuthFailure('AUTH_FAILURE', shipped('auth.sign-out-failed')); }
     finally { chosenSignOut.current = false; keepDraftsSignOut.current = false; }
   }, [show, dismiss]);
 

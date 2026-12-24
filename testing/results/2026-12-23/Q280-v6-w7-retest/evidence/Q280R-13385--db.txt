@@ -1,0 +1,4 @@
+given back, then sent on the other phone: returned, 0 handoffs, parent 0
+sent, then given back on the other: 1 handoff, parent 1
+sent on both at once: 1 handoff, parent 1
+sent and given back at once: returned, 0 handoffs, parent 0

@@ -16,7 +16,7 @@ export function NameRow({ child, onChanged }: { child: { id: string; name: strin
   const save = async () => {
     if (lock.current) return; lock.current = true; setBusy(true); setProblem('');
     try { await rename(child.id, child.name, clean); setText(null); toast(t('student.name-saved')); onChanged(); }
-    catch (e) { const changed = (e as { code?: unknown } | null)?.code === 'P0409'; setProblem(t(changed ? 'student.name-changed-meanwhile' : 'student.not-saved')); if (changed) onChanged(); } finally { lock.current = false; setBusy(false); }
+    catch (e) { const code = (e as { code?: unknown } | null)?.code, changed = code === 'P0409'; setProblem(t(changed ? 'student.name-changed-meanwhile' : code === 'PGRST202' ? 'student.name-not-yet' : 'student.not-saved')); if (changed) onChanged(); } finally { lock.current = false; setBusy(false); }
   };
   return <>
     <LinkCard title={t('student.correct-the-name')} onPress={() => { setProblem(''); setText(child.name); }} />

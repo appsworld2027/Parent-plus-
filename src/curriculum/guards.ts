@@ -22,7 +22,7 @@ const SUPERVISION_WORDS = /\b(coach|adult|supervis\w+|spotter|helper)\b/i;
 export function packGuardErrors(pack: ExpertisePack): string[] {
   const errors: string[] = [];
   const walk = (value: unknown, path: string) => {
-    if (typeof value === 'string') { const e = path.endsWith('.id') || path.includes('templateIds') ? null : textGuardError(value); if (e) errors.push(`${path} ${e}: "${value}"`); return; }
+    if (typeof value === 'string') { const e = path.endsWith('.id') || path.includes('templateIds') || path.includes('.tags.') ? null : textGuardError(value); if (e) errors.push(`${path} ${e}: "${value}"`); return; }
     if (Array.isArray(value)) { value.forEach((v, i) => walk(v, `${path}[${i}]`)); return; }
     if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k);
   };

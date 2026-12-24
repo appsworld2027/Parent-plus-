@@ -17,7 +17,7 @@ const mine = assemble(draftPage({ activity: 'Drawing', about: 'x', age_group: '5
 let root: Root, host: HTMLElement, shell: Shell;
 const tick = () => act(async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); });
 const el = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HTMLElement;
-const show = async (Screen: React.ComponentType<{ params: Record<string, string> }>, route: Shell['route']) => { shell = { route, params: {}, go: vi.fn(), replace: vi.fn(), back: vi.fn(), tab: vi.fn(), earlier: vi.fn(), toast: vi.fn(), waiting: false, setWaiting: vi.fn(), hold: vi.fn() }; await act(async () => { root.render(<ShellContext.Provider value={shell}><Screen params={{}} /></ShellContext.Provider>); }); await tick(); };
+const show = async (Screen: React.ComponentType<{ params: Record<string, string> }>, route: Shell['route']) => { shell = { route, params: {}, go: vi.fn(), replace: vi.fn(), back: vi.fn(), tab: vi.fn(), earlier: vi.fn(), toast: vi.fn(), waiting: false, setWaiting: vi.fn(), behind: false, hold: vi.fn() }; await act(async () => { root.render(<ShellContext.Provider value={shell}><Screen params={{}} /></ShellContext.Provider>); }); await tick(); };
 const type = (label: string, v: string) => act(async () => { const e = el(label) as HTMLInputElement; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); });
 beforeEach(() => { io.own.mockReset().mockResolvedValue(mine); io.send.mockReset(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });

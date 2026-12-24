@@ -43,12 +43,12 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 
 describe('Opening', () => {
   for (const wait of ['loading', 'academyLoading'] as const) it(`shows the V6 page while ${wait}, without the switcher of the earlier frame`, async () => {
-    state[wait] = true; await gate(); expect(at('v6-opening-classes')).not.toBeNull(); expect(text()).toContain('Opening your classes…'); expect(at('v6-loading')).not.toBeNull(); expect(at('old-switcher')).toBeNull();
+    state[wait] = true; await gate(); expect(at('v6-opening')).not.toBeNull(); expect(at('v6-loading')).not.toBeNull(); expect(at('v6-bottombar')).toBeNull(); expect(at('old-switcher')).toBeNull();
   });
-  it('is the same page while the first screen is chosen', async () => { state.academy = { id: 'a1', name: 'Fictional Studio' }; await gate(); expect(at('v6-opening-classes')).not.toBeNull(); expect(text()).toContain('Opening your classes…'); });
+  it('is the same page while the first screen is chosen', async () => { state.academy = { id: 'a1', name: 'Fictional Studio' }; await gate(); expect(at('v6-opening')).not.toBeNull(); expect(at('v6-loading')).not.toBeNull(); expect(at('v6-bottombar')).not.toBeNull(); });
   it('the parent app and V6 off keep the earlier page', async () => {
-    state.loading = true; state.module = 'parent'; await gate(); expect(at('v6-opening-classes')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
-    state.module = 'coach'; process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await gate(); expect(at('v6-opening-classes')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
+    state.loading = true; state.module = 'parent'; await gate(); expect(at('v6-opening')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
+    state.module = 'coach'; process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await gate(); expect(at('v6-opening')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
   });
 });
 const access = { academy_id: 'a1', academy_name: 'Fictional Studio', expires_at: '2027-01-15T00:00:00Z', batches: [{ id: 'b1', name: 'Art Basics' }] };
@@ -62,7 +62,7 @@ describe('the assistant’s attendance', () => {
   const answers = (more: Rpc = () => undefined): Rpc => (n, a) => more(n, a) ?? ({ data: n === 'assistant_classes' ? [cls] : n === 'assistant_class_roster' ? roster : n === 'student_safety_flags' ? ['st2'] : n === 'assistant_save_attendance' ? 1 : null, error: null });
   const openClass = () => click(document.querySelector('[aria-label^="Open Art Basics"]')!.getAttribute('aria-label')!);
   it('shows what an assistant saw before and nothing more', async () => {
-    await open(answers()); expect(at('v6-assistant')).not.toBeNull(); expect(text()).toContain('You can mark attendance for: Art Basics. Access ends 15 Jan 2027.'); expect(text()).toContain('FOOTER');
+    await open(answers()); expect(at('v6-assistant')).not.toBeNull(); expect(text()).toContain('You can mark attendance for: Art Basics. Access ends Fri, 15 Jan 2027.'); expect(text()).toContain('FOOTER');
     for (const w of ['Room 9', 'Fees', 'Today', 'Students', 'Feedback']) expect(text()).not.toContain(w);
     await openClass(); expect(text()).toContain('Mark each student'); expect(text().match(/⚠ Safety note/g)).toHaveLength(1);
   });

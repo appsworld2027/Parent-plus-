@@ -8,5 +8,5 @@ export default defineConfig({
     'react-native-safe-area-context': new URL('./tests/support/safeAreaStub.tsx', import.meta.url).pathname,
     'expo-font': new URL('./tests/support/expoFontStub.ts', import.meta.url).pathname,
   } },
-  define: { __DEV__: 'false' }, test: { setupFiles: ['tests/support/spaceEnvReset.ts'], include: ['testing/v6/w7/priv-names.check.ts'], environment: 'node', testTimeout: 60000, maxWorkers: 1, fileParallelism: false },
+  define: { __DEV__: 'false' }, test: { setupFiles: ['tests/support/spaceEnvReset.ts'], include: ['testing/v6/w7/priv-names.check.ts', 'testing/v6/w7/names-retest.check.ts'], environment: 'node', testTimeout: 60000, maxWorkers: 1, fileParallelism: false },
 });

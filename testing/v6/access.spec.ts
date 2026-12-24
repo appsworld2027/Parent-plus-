@@ -60,6 +60,13 @@ test('a screen that could not load is named so, and has its own name again after
   await ST.signIn(page); await page.evaluate(() => { (window as any).__broken = ['students']; }); await ST.tab(page, 'Students'); await announced(page, 'Something went wrong', 'Something went wrong', 'Students');
   await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Try again').click(); await announced(page, 'Students');
 });
+test('while a screen loads it is named by its kind, never by the screen before', async ({ page }) => {
+  await W6.openToday(page); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.__said = []; new MutationObserver(() => { const m = document.querySelector('[role=main]'); if (m) w.__said.push(`${m.closest('[data-testid]')?.getAttribute('data-testid')}: ${m.getAttribute('aria-label')}`); }).observe(document.body, { subtree: true, attributes: true, childList: true, attributeFilter: ['aria-label', 'data-testid'] });
+    w.fetch = async (i: any, n: any) => { if (String(i?.url ?? i).includes('.supabase.co')) await new Promise(r => { w.__go = r; setTimeout(r, 1500); }); return inner(i, n); }; });
+  await button(page, 'Menu').click(); await button(page, /Fees/).click(); await expect(page.getByTestId('v6-loading')).toBeVisible(); await expect.poll(() => focus(page)).toBe('main: Fees');
+  await expect(page.getByTestId('v6-loading')).toHaveCount(0, { timeout: 15_000 }); await expect.poll(() => focus(page)).toBe('main: Fees');
+  expect(((await page.evaluate(() => (window as any).__said)) as string[]).filter(s => s.startsWith('v6-fees: ') && s !== 'v6-fees: Fees' && s !== 'v6-fees: null')).toEqual([]);
+});
 test('Make it yours is named by its own title', async ({ page }) => {
   const s = LOOK.SUBJECTS[0]; await LOOK.signIn(page, LOOK.account(s[0], s[2])); await LOOK.openPersonalise(page); await announced(page, 'Make it yours');
 });

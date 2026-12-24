@@ -1,7 +1,7 @@
 // The invited coach (V6-SCR-10 to 14): invitation, (number), role, profile, classes. The database decides what each link may do
 // and remembers the step, so a closed browser resumes here. Nothing about the academy is shown before the link is valid.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SetupV6 } from '../../onboarding/SetupV6';
 import type { SetupErrors, SetupValues, Touch } from '../../onboarding/SetupSteps';
 import { toggleExpertise } from '../../onboarding/role';
@@ -11,7 +11,9 @@ import { useFeedback } from '../../ui/ActionFeedback';
 import { Btn, FieldBox, Stage, T, TitleBar } from '../../ui/v6/kit';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { Card, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
+import { ErrorCard, Loading } from '../../ui/v6/states';
 import { Toast } from '../../ui/v6/Toast';
+import { Opening } from '../more/Opening';
 import { badInviteText, classLine, classSummary, goBack, goNext, screenFor, type AssignedClass, type BadInvite, type SavedStep, type Screen } from './flow';
 import { QuietChip, Seg } from './parts';
 import { invitedService, type InviteState } from './service';
@@ -91,13 +93,16 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>{body}</ScrollView>
       {toast && <Toast />}
     </Stage>;
+  /** V6's screen that could not load. V6 draws none for the invited steps, which have no bottom bar: Back and the way on stay. */
+  const broken = (testID: string, onBack: () => void, retry: () => void, more?: React.ReactNode) => frame(testID, t('shell.error-screen'), '', onBack, <><ErrorCard onRetry={retry} />{more}</>);
   const note = !!problem && <T accessibilityRole="alert" size={13} weight={600} color={c.bad} style={{ marginTop: 10 }}>{problem}</T>;
   const primary = (title: string, onPress: () => void, top = 0) => <Btn kind="main" title={title} disabled={busy} onPress={onPress} style={{ marginTop: top }} />;
 
-  if (view.k === 'loading') return <Stage testID="v6-invite-loading" glow={c.glow} base={c.base}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><ActivityIndicator accessibilityLabel={t('a_invite.checking')} color={c.main} /><Quiet>{t('a_invite.checking')}</Quiet></View></Stage>;
+  if (view.k === 'loading') return <Opening />;
+  if (view.k === 'bad' && view.why === 'offline') return broken('v6-invite-bad', onClose, () => { void load(); }, <Btn title={t('a_invite.close')} onPress={onClose} style={{ marginTop: 11 }} />);
   if (view.k === 'bad') return frame('v6-invite-bad', t('a_invite.your-invitation'), t('a_invite.from-your-academy'), onClose, <>
     <Card><T accessibilityRole="alert">{badInviteText(view.why, t)}</T></Card>
-    {view.why === 'offline' ? <>{primary(t('a_invite.try-again'), () => { void load(); })}<Btn title={t('a_invite.close')} onPress={onClose} style={{ marginTop: 10 }} /></> : primary(t('a_invite.close'), onClose)}
+    {primary(t('a_invite.close'), onClose)}
   </>);
 
   const { invite } = view, back = () => show(goBack(view.screen));
@@ -129,9 +134,8 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
     {primary(t('a_role.looks-right'), () => { void move('profile'); }, 10)}
     {note}
   </>);
-  if (view.screen === 'profile' && profile !== 'ready') return frame('v6-profile-wait', t('common.your-profile'), t('common.step-3-of-3'), back, profile === 'loading'
-    ? <ActivityIndicator accessibilityLabel={t('common.your-profile')} color={c.main} style={{ marginVertical: 24 }} />
-    : <><Card><T accessibilityRole="alert">{t('a_profile.load-failed')}</T></Card>{primary(t('a_invite.try-again'), () => { void loadProfile(invite.suggestedName); })}</>);
+  if (view.screen === 'profile' && profile === 'failed') return broken('v6-profile-wait', back, () => { void loadProfile(invite.suggestedName); });
+  if (view.screen === 'profile' && profile !== 'ready') return frame('v6-profile-wait', t('common.your-profile'), t('common.step-3-of-3'), back, <Loading />);
   if (view.screen === 'profile') {
     const valid = validateProfileStep(v), errors: SetupErrors = { ...saveError };
     if (!valid.ok) for (const k of ['name', 'expertise'] as const) if (touched.has(k) && valid.errors[k]) errors[k] = valid.errors[k];
@@ -148,17 +152,17 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
         show('classes');
       }); }} />;
   }
+  const onward = <>{primary(t('a_assigned.set-up-my-space'), () => { void move('done'); }, 10)}{note}</>;
+  if (classes === null) return broken('v6-assigned', back, () => { void loadClasses(); }, onward); // the coach may go on without the list, as before
   return frame('v6-assigned', t('a_assigned.your-classes'), t('a_assigned.set-up-by-your-academy'), back, <>
-    {classes === undefined ? <ActivityIndicator accessibilityLabel={t('a_assigned.your-classes')} color={c.main} style={{ marginVertical: 24 }} />
-      : classes === null ? <Card><T accessibilityRole="alert">{t('a_assigned.load-failed')}</T><Btn small title={t('a_invite.try-again')} onPress={() => { void loadClasses(); }} style={{ marginTop: 10 }} /></Card>
+    {classes === undefined ? <Loading />
       : !classes.length ? <Card><T>{t('a_assigned.none-yet')}</T></Card>
       : <><Card next>
           <Label>{t('a_assigned.ready-when-you-are')}</Label>
           <Title>{classSummary(classes, t)}</Title>
           <Quiet>{t('a_assigned.already-created-no-typing-needed')}</Quiet></Card>
         <View style={{ marginTop: 11 }}>{classes.map((x, i) => <ListRow key={`${x.name}|${i}`} lead={<Mark>🗓</Mark>} title={x.name} sub={classLine(x, t)}/>)}</View></>}
-    {primary(t('a_assigned.set-up-my-space'), () => { void move('done'); }, 10)}
-    {note}
+    {classes !== undefined && onward}
   </>);
 }
 function VerifyBody({ children }: React.PropsWithChildren) {

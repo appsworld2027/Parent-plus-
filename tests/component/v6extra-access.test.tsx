@@ -50,7 +50,7 @@ describe('Reconnect (V6-XSC-07)', () => {
 });
 describe('Assistant access (V6-XSC-09)', () => {
   const gate = (answer: () => Promise<unknown>, token: string | null = null) => mount(<AssistantGate client={{ rpc: async (n: string) => n === 'assistant_my_access' ? answer() : { data: null, error: { message: 'x' } } } as any} takeToken={() => token} fallback={<div>SETUP</div>} />);
-  it('checking shows neither setup nor a class', async () => { await gate(() => new Promise(() => {})); expect(at('v6-access')).toBeTruthy(); expect(el('Checking your access')).toBeTruthy(); expect(text()).not.toContain('SETUP'); });
+  it('checking shows neither setup nor a class', async () => { await gate(() => new Promise(() => {})); expect(at('v6-opening')).toBeTruthy(); expect(at('v6-loading')).toBeTruthy(); expect(text()).not.toContain('SETUP'); });
   it('a failed check offers another try or signing out, never setup; the next try can pass', async () => {
     let fail = true; await gate(async () => fail ? { data: null, error: { message: 'x' } } : { data: null, error: null });
     expect(text()).toContain('Your access could not be checked. Nothing was changed.'); expect(text()).not.toContain('SETUP'); expect(el('Sign out')).toBeTruthy(); fail = false; await click('Try again'); expect(text()).toContain('SETUP');
