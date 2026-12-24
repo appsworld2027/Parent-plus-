@@ -247,7 +247,7 @@ export function acrossScripts(word: string, p: string, big: boolean): 0 | 1 | 2 
   if (spelt(other)) return 3;
   for (const way of ways) {
     const name = roughOf(p, way), n = name.length; if (n < 2 && !table) continue;
-    const same = (w: string) => spelt(w) || (n >= 2 && roughOf(w, way) === name && (n >= 3 || (endsInA(w) ?? endsInA(p) ?? true) === (endsInA(p) ?? endsInA(w) ?? true)));
+    const same = (w: string) => (a !== 'latin' && spelt(w)) || (n >= 2 && roughOf(w, way) === name && (n >= 3 || (endsInA(w) ?? endsInA(p) ?? true) === (endsInA(p) ?? endsInA(w) ?? true)));
     if (same(word)) return 3;
     if (best < 2 && a === 'indian' && ALL_ENDINGS.some(e => { const stem = word.slice(0, -e.length); return word.endsWith(e) && letters(stem) >= 2 && (same(stem) || (stem.endsWith('े') && same(`${stem.slice(0, -1)}ा`))); })) best = 2;
     if (!best && n >= (a === 'latin' && !big ? 4 : 3) && roughOf(word, way).startsWith(name)) best = 1;
