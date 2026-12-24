@@ -30,7 +30,7 @@ export async function fixtures(page: Page, who: Subject, fake: Fake = {}) {
       const page = read('__v6_page', { activity: '', about: '', age_group: who.age, area: who.area, price_note: '' });
       const mine = () => reply({ eligible: true, status: 'off', token: null, values: page });
       if (path.endsWith('/rpc/save_coach_profile')) sessionStorage.setItem('__v6_saved', '1');
-      if (path.endsWith('/coach_profile')) return reply(fake.fresh && !sessionStorage.getItem('__v6_saved') ? [] : [{ gender: who.gender, expertise: [who.id], call_name: null }]);
+      if (path.endsWith('/coach_profile')) return reply(fake.fresh && !sessionStorage.getItem('__v6_saved') ? [] : [{ gender: who.gender, expertise: [who.id], call_name: who.coach.split(' ')[0] /* as setup saves it when the coach leaves it empty */ }]);
       if (path.endsWith('/rest/v1/profiles')) return reply([{ display_name: who.coach }]);
       if (path.endsWith('/academy_holidays')) return reply([]);
       if (path.endsWith('/rpc/coach_home_ready')) return reply((w.__coachFixture.classes.length) > 0);

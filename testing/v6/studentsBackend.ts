@@ -68,7 +68,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
         }
       }
       const table = path.split('/rest/v1/')[1];
-      if (table === 'coach_profile') return reply([{ gender: (coach as any).gender, expertise: [(coach as any).id], call_name: null }]);
+      if (table === 'coach_profile') return reply([{ gender: (coach as any).gender, expertise: [(coach as any).id], call_name: (coach as any).coach.split(' ')[0] }]);
       if (table === 'profiles') return reply([{ display_name: (coach as any).coach }]);
       if (table === 'coach_look') return reply({ size_id: `size:${textSize}` });
       if (table && Array.isArray(data[table]) && (init?.method ?? 'GET') === 'GET') {

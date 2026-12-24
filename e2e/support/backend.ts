@@ -98,7 +98,7 @@ export async function backend(page: Page, options: { onboardingStep?: string | n
       } else if (url.pathname.endsWith('/rpc/create_academy')) {
         if (state.failCreate) { status = 500; data = { message: 'Internal private database text' }; }
         else { state.academy = true; data = { id: 'academy-test' }; }
-      } else if (url.pathname.endsWith('/rpc/save_coach_profile')) {
+      } else if (/\/rpc\/save_coach_profile(_extras)?$/.test(url.pathname)) {
         data = null; // FB16 S3: lean profile saved
       } else if ((url.pathname.endsWith('/rpc/save_student') || url.pathname.endsWith('/rpc/save_student_profile'))) {
         if (state.failStudent) { status = 500; data = { message: 'Fictional private server error' }; }
