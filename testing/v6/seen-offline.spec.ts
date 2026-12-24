@@ -90,7 +90,7 @@ test('the server refuses: said, never hidden behind what was read before', async
 });
 test('fees: a payment confirmed without an answer is asked about again after leaving and coming back, and no other can be confirmed meanwhile', async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await SCREENS[3][2](page); await read(page, 'fees', /₹2,000/); await context.setOffline(true);
-  await button(page, /^Confirm .* paid/).first().click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
+  await button(page, /^Confirm .* paid/).first().click(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'UPI', exact: true }).click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
   await expect(button(page, 'Try again')).toBeVisible(); for (const b of await button(page, /^Confirm .* paid/).all()) await expect(b).toBeDisabled(); expect((await calls(page)).filter(c => /payment/.test(c[0]))).toEqual([]);
 });
 test('nothing of it is on the device, and after signing out nothing is left', async ({ page, context }) => {
@@ -99,4 +99,9 @@ test('nothing of it is on the device, and after signing out nothing is left', as
   await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await expect(button(page, 'I already have an account')).toBeVisible();
   await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
   await context.setOffline(true); await SCREENS[1][2](page); await expect(page.getByTestId('v6-error')).toBeVisible(LOST); await expect(page.getByText('Is there a trial class on Saturday?')).toHaveCount(0);
+});
+test('QA-DEF-14006: a child not opened before: without a connection the error card stands there at once, and the page comes by itself when it returns', async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await button(page, /Students$/).last().click(); await expect(page.getByText(KIDS.drawing[1], { exact: true })).toBeVisible(); await context.setOffline(true); await page.getByText(KIDS.drawing[1], { exact: true }).click();
+  const body = page.getByTestId('v6-student'); await expect(body.getByTestId('v6-error')).toBeVisible({ timeout: 1500 }); await expect(page.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeVisible();
+  await context.setOffline(false); await expect(body.getByText(/skills growing/)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
 });

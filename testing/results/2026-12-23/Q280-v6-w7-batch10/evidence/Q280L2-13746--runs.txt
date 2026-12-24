@@ -1,0 +1,22 @@
+== rud-admin
+>> account 200
+>> stranger This e-mail is not an admin. Contact an admin to be added as admin. box false sends 0
+>> first E-mail sent. Look in the spam folder too. box true
+>> code found 6
+>> again after Back No new e-mail was sent. Use the one you have, or ask again in 57 seconds. box true
+>> again after reload No new e-mail was sent. Use the one you have, or ask again in 56 seconds. box true
+>> hourly limit No new e-mail was sent. Too many were asked for. Use the last one you have, or ask again in an hour. box true
+>> wrong code That code or link is not right or too old. Ask for a new e-mail. box true
+>> the first code true 
+>> new password signs in 200 ["200 recover ","429 recover {\"code\":429,\"error_code\":\"over_email_send_rate_limit\",\"msg\":\"For security purposes, you can only request this ","429 recover {\"code\":429,\"error_code\":\"over_email_send_rate_limit\",\"msg\":\"For security purposes, you can only request this ","403 verify {\"code\":403,\"error_code\":\"otp_expired\",\"msg\":\"Token has expired or is invalid\"}","200 verify ","200 user "]
+>> account 200
+>> stranger This e-mail is not an admin. Contact an admin to be added as admin. box false sends 0
+>> first E-mail sent. Look in the spam folder too. box true
+>> code found 6
+>> again after Back No new e-mail was sent. Use the one you have, or ask again in 57 seconds. box true
+>> again after reload No new e-mail was sent. Use the one you have, or ask again in 56 seconds. box true
+>> hourly limit No new e-mail was sent. Too many were asked for. Use the last one you have, or ask again in an hour. box true
+>> wrong code That code or link is not right or too old. Ask for a new e-mail. box true
+>> the first code true 
+>> new password signs in 200 ["200 recover ","429 recover {\"code\":429,\"error_code\":\"over_email_send_rate_limit\",\"msg\":\"For security purposes, you can only request this ","429 recover {\"code\":429,\"error_code\":\"over_email_send_rate_limit\",\"msg\":\"For security purposes, you can only request this ","403 verify {\"code\":403,\"error_code\":\"otp_expired\",\"msg\":\"Token has expired or is invalid\"}","200 verify ","200 user "]
+  2 passed (31.1s)

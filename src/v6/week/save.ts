@@ -17,7 +17,7 @@ export type SaveDeps = {
 };
 /** A class whose hour has already gone today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
-export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
+export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
@@ -40,7 +40,7 @@ async function inTurns<T>(list: T[], width: number, run: (item: T) => Promise<vo
   await Promise.all(Array.from({ length: Math.min(width, list.length) }, async () => { while (next < list.length) await run(list[next++]); }));
 }
 
-async function write(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps): Promise<SaveResult> {
+async function write(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, byHand: boolean): Promise<SaveResult> {
   const now = deps.now(), today = localParts(now.toISOString(), timezone).date;
   const [batches, sessions, holidays] = await Promise.all([
     deps.batches(), deps.sessionsFrom(new Date(now.getTime() - 86_400_000).toISOString()), deps.holidays().catch(() => [] as string[]),
@@ -63,12 +63,16 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     const plan = planWeekdays({ batch, days: row.days.map(d => (DAYS.indexOf(d) + 1) % 7), from: today, until: addDays(today, DEFAULT_WEEKS * 7 - 1), startTime: row.start, endTime: row.end, room: row.place ?? '' },
       { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });
     if (!plan.ok) { fail(new Error(plan.reason)); continue; }
+    const before = drafts.length; let gap: ClassDraft | null = null;
     for (const item of plan.items) {
       const id = stableId(academy, 'class', batch, item.date, row.start);
       const past = item.date === today && row.start <= nowTime;
       if (past) { const first = plan.items.find(i => i.date > today && weekday(i.date) === weekday(today)); if (first) startsLater ??= { day: DAYS[(weekday(today) + 6) % 7], date: first.date }; }
-      if (!past && !have.has(id)) drafts.push({ ...item.draft, id });
+      if (past) continue;
+      if (!have.has(id)) drafts.push({ ...item.draft, id }); else gap ??= item.draft;
     }
+    // The class of this date was moved away and nothing else of the row is new: a coach who adds it by hand means that empty date (the nearest). Confirming a week again leaves moved classes moved.
+    if (byHand && gap && drafts.length === before) { let n = 1, id = ''; do id = stableId(academy, 'class', batch, (gap as ClassDraft).startDate, row.start, 'again', n++); while (have.has(id)); drafts.push({ ...(gap as ClassDraft), id }); }
   }
   await inTurns(drafts, 6, async d => { try { await deps.saveClass(d); } catch (e) { fail(e); } });
   // "Tell us when you teach and we group everyone": students added before any class go into the first class said.
@@ -78,14 +82,14 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     try { const waiting = await deps.ungrouped(); if (waiting.length) { await deps.enrol(into, waiting); grouped = { name: first.name, count: waiting.length }; } }
     catch (e) { fail(e); }
   }
-  return { ...weekCounts(week), failed, error, startsLater, ...(grouped ? { grouped } : {}) };
+  return { ...weekCounts(week), failed, error, startsLater, ...(drafts.length || failed ? {} : { nothingNew: true as const }), ...(grouped ? { grouped } : {}) };
 }
 
 const running = new Map<string, Promise<SaveResult>>();
-export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps): Promise<SaveResult> {
-  const key = stableId(academy, JSON.stringify(week));
+export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, { byHand = false }: { /** Added with "Add a class", not confirmed as a week. */ byHand?: boolean } = {}): Promise<SaveResult> {
+  const key = stableId(academy, JSON.stringify(week), String(byHand));
   const busy = running.get(key); if (busy) return busy;
-  const job = write(academy, timezone, week, deps).finally(() => running.delete(key));
+  const job = write(academy, timezone, week, deps, byHand).finally(() => running.delete(key));
   running.set(key, job);
   return job;
 }

@@ -62,7 +62,9 @@ describe('one rule in the app and in the database', () => {
       // names that begin alike, in three scripts (P266)
       'Arun', 'Aruna', 'अरुण', 'अरुणा', 'அருணா', 'Riya', 'Riyan', 'રિયાન', 'रिया', 'Isha', 'Ishan', 'Eeshan', 'Dev', 'Devansh', 'देवांश', 'Priya', 'பிரியா', 'কৃষ্ণা', 'Krishna', 'Neha Das', 'જય', 'জয়', 'કનો',
       // of the table of English names, and two of one name's spellings (QA-DEF-13739, 13722)
-      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता'];
+      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता',
+      // a child with the coach's own spelling, as child_own_name writes it
+      'Riya Das रिया', 'Justin जस्टिन'];
     const bits = [...names, 'રિયાને', 'अरुणाला', 'ईशानने', 'કનાએ', 'दास', 'दस', 'rays', 'Friday', 'जीतने', 'ने', 'ला', 'bhai', 'la', 'साठी', 'அவர்', 'க்கு', 'യുടെ', 'కు', 'ಗೆ', 'অনে', 'અને', 'এ', 'نے', 'यश राज', 'yash raj', 'develop', 'send', 'good', 'win', 'run', 'a', 'and', 'அன்பு', 'धन्यवाद', 'रविवार', '7', 'Meeraa', 'Laxmi', 'रोहनने', 'मीराला', 'তানভি', 'ரோஹன்', 'روہن', 'زویانے', 'രോഹന്റെ', 'TeamRohan', '#', 'श्रीरोहन', 'said', 'rohan', 'அருணா', 'కార్తీక', '‍', '\u0301'], ends = ['', '', ' ', ' ', ' ', ', ', '. ', '-', '’s ', '\n', '।'];
     const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (rnd() % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name): ChildName => (rnd() % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names]) }));
     expect((await sameAsApp(list)).slice(0, 8)).toEqual([]);
@@ -129,6 +131,10 @@ describe('the doors: nothing goes with a look-alike the coach has not answered f
     for (const u of [null, owner]) { await as(u); for (const q of ['select * from coach_private.name_answers', 'select * from coach_private.name_questions', `select coach_private.name_check('a','{b}')`, `select coach_private.names_at('a','{b}',null,1)`, `select coach_private.message_children('${link}')`, `select coach_private.message_words('${link}','x')`, `select coach_private.name_sound('a')`, `select coach_private.name_near('{a}','{b}')`, `select coach_private.name_rough('a','bare')`, `select * from coach_private.name_forms('a',true)`, `select coach_private.assert_names('a','{b}','{}','a',null,'x','y')`]) expect(await fails(q)).toMatch(/^42501/); }
     await as(null); expect(await answer('x', ['x'])).toMatch(/^42501/); await as(owner); expect(await answer('x', [])).toMatch(/^22023/); expect(await answer('x', ['x'], null)).toMatch(/^22023/); expect(await answer('', ['x'])).toMatch(/^22023/); expect(await answer('x', Array(201).fill('x'))).toMatch(/^22023/);
   });
+});
+it('name_check carries both settings: without nested loops alone a real Postgres compiles the plan at every call, 10 seconds for a short message (P266, P280)', async () => {
+  // PGlite has no JIT, so no time measured here can show it.
+  expect((await one<string[]>(`select proconfig from pg_proc where oid = 'coach_private.name_check(text,text[],text[])'::regprocedure`)).sort()).toEqual(['enable_nestloop=off', 'jit=off', 'search_path=""']);
 });
 it('4,000 letters beside 400 children: not slower from the sixth call of a connection on, when Postgres keeps one plan (P266)', async () => {
   await db.exec('reset role'); const last = ['Das', 'Shah', 'Rao', 'Patil', 'Sen', 'Iyer', 'Khan'], names = Array.from({ length: 400 }, (_, i) => `${COMMON[i % COMMON.length][0]} ${last[i % 7]}`), said = `${EVERYDAY.English.join('. ')} `.repeat(20).slice(0, 3990);

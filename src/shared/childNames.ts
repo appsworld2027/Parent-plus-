@@ -134,8 +134,18 @@ function withoutOwn(order: string[], own: string[]): string[] {
 
 /** A child of the list. One who has left is named only by a word with a capital, where the script has capitals: else "a joy to teach" could never be written again (P125, provisional). */
 export type ChildName = string | { name: string; left?: boolean };
-/** From rows that say when a child was archived. */
-export const childNamesOf = (rows: readonly { name: string; archived_at?: string | null; left?: boolean }[]): ChildName[] => rows.map(r => (r.left || r.archived_at ? { name: r.name, left: true } : r.name));
+// How the coach writes a child typed in another script (src/shared/ownSpelling.ts): by child and script. A name like the typed one.
+const spelt = new Map<string, Map<string, string>>(), listed = new Map<string, string[]>(); memories.push(() => { spelt.clear(); listed.clear(); });
+/** `academy`: these are all its answers, and replace the ones known before. */
+export function knowSpellings(said: readonly { student: string; script: string; written: string | null }[], academy?: string): void {
+  if (academy !== undefined) { listed.get(academy)?.forEach(s => spelt.delete(s)); listed.set(academy, [...new Set(said.map(s => s.student))]); listed.get(academy)!.forEach(s => spelt.delete(s)); }
+  for (const { student, script, written } of said) { const mine = spelt.get(student) ?? new Map<string, string>(); if (written) mine.set(script, written); else mine.delete(script); spelt.set(student, mine); }
+}
+const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values() ?? [])] : []);
+/** The child a note is about: every way their name is written is theirs. Same in the database (child_own_name). */
+export const ownNameOf = (child: { id?: string; name: string }): string => [child.name, ...spellingsBy(child.id)].join(' ');
+/** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */
+export const childNamesOf = (rows: readonly { id?: string; name: string; archived_at?: string | null; left?: boolean }[]): ChildName[] => rows.flatMap(r => [r.name, ...spellingsBy(r.id)].map(name => (r.left || r.archived_at ? { name, left: true } : name)));
 
 /** The text as it is read: without the app's own opening and dates, and with what stands between two children marked. */
 const readable = (text: string) => tidy(text).replace(OPENING, '').replace(APP_DATE, '$1').replace(/['’]s(?![A-Za-z0-9])/gi, '').replace(BETWEEN, ` ${APART} `);

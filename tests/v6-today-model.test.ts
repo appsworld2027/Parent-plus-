@@ -120,3 +120,15 @@ describe('waiting updates and who is away', () => {
   test('a new coach with no classes or students is asked to set up', () => expect(build({ batches: [], studentCount: 0 }, '2026-12-23', '10:00').stage).toBe(2));
   test('nine days away is a welcome back', () => expect(build({ lastSeenAt: at('2026-12-14', '09:00') }, '2026-12-23', '10:00').stage).toBe(11));
 });
+
+describe('QA-DEF-14005: marks that wait on the phone', () => {
+  const now = (over: Partial<TodayRows>) => build({ sessions: [session('s', '2026-12-23')], batchStudents: { b1: 3 }, ...over }, '2026-12-23', '16:20');
+  test('count on Today; late counts as here, absent does not', () => expect(now({ waiting: { s: { k0: 'present', k1: 'late', k2: 'absent' } } }).live?.marked).toBe(2));
+  test('a correction that waits changes only the children it is about', () => expect(now({ present: { s: 2 }, saved: { s: { k0: 'present', k1: 'present', k2: 'absent' } }, waiting: { s: { k1: 'absent' } } }).live?.marked).toBe(1));
+  test('of another class they change nothing', () => expect(now({ present: { s: 1 }, waiting: { other: { k0: 'present' } } }).live?.marked).toBe(1));
+  test('they are not called saved', () => expect(build({ sessions: [session('s', '2026-12-23')], waiting: { s: { k0: 'present' } } }, '2026-12-23', '17:05').attendanceSaved).toBe(false));
+});
+describe('QA-DEF-14009: a running class with nobody to mark', () => {
+  const live = (batchStudents: Record<string, number>) => build({ sessions: [session('s', '2026-12-23')], batchStudents }, '2026-12-23', '16:20').live;
+  test('no child in it, or everyone paused: the two are told apart', () => { expect(live({})).toMatchObject({ students: 0, allPaused: false }); expect(live({ b1: 0 })).toMatchObject({ students: 0, allPaused: true }); expect(live({ b1: 2 })).toMatchObject({ students: 2, allPaused: false }); });
+});

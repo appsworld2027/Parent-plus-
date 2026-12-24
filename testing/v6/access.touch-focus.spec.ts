@@ -26,7 +26,7 @@ async function small(page: Page, root: string) {
 }
 /** What the keyboard is on: a control's name, or "nothing". */
 const focused = (page: Page) => page.evaluate(() => { const e = document.activeElement as HTMLElement | null; return !e || e === document.body ? 'nothing' : e.getAttribute('aria-label') || (e.textContent ?? '').trim(); });
-const enter = async (page: Page, name: string | RegExp) => { await button(page, name).last().focus(); await page.keyboard.press('Enter'); };
+const enter = async (page: Page, name: string | RegExp) => { await expect(button(page, name).last()).toBeEnabled(); await button(page, name).last().focus(); await page.keyboard.press('Enter'); };
 
 // ---------- touch ----------
 for (const size of SIZES) test(`${size} text: every chip on Feedback answers in 44 by 44, or in its whole row where V6 has a row on both sides`, async ({ page }) => {
@@ -77,7 +77,7 @@ test('after Confirm paid the focus is on the same child’s row; the next one is
   const kids = W6.KIDS.drawing.slice(0, 3).sort(), row = (i: number) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, academy_id: 'academy-test', enrolment_id: `e${i}`, billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 200000, balance_paise: 0, excess_paise: 0, test_paise: 0, student_name: kids[i], batch_name: 'Beginners', created_at: '2026-12-01T00:00:00Z', created_by: null, voided_at: null, voided_by: null, void_reason: null });
   await W6.openToday(page, W6.SUBJECTS[0], { rpcs: { collect_student_fee: row(0).id }, tables: { students: kids.map((name, i) => ({ id: `k${i}`, name, archived_at: null })), enrolments: kids.map((_, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: `k${i}`, starts_on: '2026-01-01', ends_on: null })), fee_invoice_balances: [], enrolment_pauses: [] } });
   await page.evaluate(paid => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'collect_student_fee') w.__data.tables.fee_invoice_balances.push(paid); return push(c); }; }, row(0));
-  await W6.openMenu(page); await button(page, /Fees/).click(); await enter(page, `Confirm ${kids[0]} paid ₹2,000`); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  await W6.openMenu(page); await button(page, /Fees/).click(); await enter(page, `Confirm ${kids[0]} paid ₹2,000`); await enter(page, 'UPI'); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   await expect.poll(() => focused(page)).toBe(`Open ${kids[0]}’s fee record`); await page.waitForTimeout(500); expect((await W6.calls(page)).filter(c => c[0] === 'collect_student_fee')).toHaveLength(1);
 });
 // Review of #827: the focus never goes to an action of another child or class, where a second or held Enter would do something nobody chose.
@@ -90,12 +90,13 @@ async function overdue(page: Page) { // the middle child is overdue, so they sta
 }
 const sentFees = async (page: Page) => (await W6.calls(page)).filter(c => c[0] === 'collect_student_fee').map(c => c[1].target_enrolment);
 test('Confirm paid on an overdue fee: the list sorts itself again, the focus stays with that child', async ({ page }) => {
-  await overdue(page); await enter(page, `Confirm ${late} paid ₹2,000`); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  await overdue(page); await enter(page, `Confirm ${late} paid ₹2,000`); await enter(page, 'UPI'); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   await expect.poll(() => focused(page)).toBe(`Open ${late}’s fee record`); await page.waitForTimeout(400); expect(await focused(page)).toBe(`Open ${late}’s fee record`); expect(await sentFees(page)).toEqual(['e1']);
 });
 test('Confirm paid held down, and pressed again before the list is read again, records one fee', async ({ page }) => {
   await overdue(page); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, n: any) => { if (w.__slow && /fee_invoice_balances/.test(String(i?.url ?? i))) await new Promise(r => setTimeout(r, 1500)); return inner(i, n); }; w.__slow = true; });
-  const paid = button(page, `Confirm ${late} paid ₹2,000`); await paid.focus(); await page.keyboard.down('Enter'); for (let i = 0; i < 12; i++) { await page.keyboard.down('Enter'); await page.waitForTimeout(60); } await page.keyboard.up('Enter');
+  const paid = button(page, `Confirm ${late} paid ₹2,000`), hold = async () => { await page.keyboard.down('Enter'); for (let i = 0; i < 12; i++) { await page.keyboard.down('Enter'); await page.waitForTimeout(60); } await page.keyboard.up('Enter'); };
+  await paid.focus(); await hold(); await expect(button(page, 'UPI')).toBeVisible(); expect(await sentFees(page), 'holding it only opens the question how they paid').toEqual([]); await expect(button(page, 'UPI')).toBeEnabled(); await button(page, 'UPI').focus(); await hold();
   await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible(); expect(await paid.evaluateAll(l => l.every(e => (e as HTMLButtonElement).disabled || e.getAttribute('aria-disabled') === 'true')), 'off until the list is read again').toBe(true); await page.keyboard.press('Enter'); await page.waitForTimeout(2200);
   expect(await sentFees(page)).toEqual(['e1']); await expect(page.getByText(/This fee changed/)).toHaveCount(0);
 });

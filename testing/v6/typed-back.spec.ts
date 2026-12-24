@@ -39,7 +39,7 @@ test('Correct what parents read: typed ages are asked about, kept when the row i
 async function toClass(page: Page) { await C.open(page); await C.toClasses(page); await C.press(page, /, Beginners,/); }
 test('Send broadcast message: typed words are asked about, also on a tap beside the sheet; Not now is an answer', async ({ page }) => {
   await toClass(page); await C.press(page, /^Send broadcast message/); await box(page, 'Your message').fill('Bring an apron.'); await asks(page, 'Your message', 'Bring an apron.');
-  await C.press(page, /^Send broadcast message/); await box(page, 'Your message').fill('Bring an apron.'); await page.mouse.click(195, 20); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
+  await C.press(page, /^Send broadcast message/); await box(page, 'Your message').fill('Bring an apron.'); await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); await page.mouse.click(195, 20); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
   await button(page, 'Not now').click(); await expect(ask(page)).toHaveCount(0); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
 });
 test('Cancel the class: a typed reason is asked about', async ({ page }) => { await toClass(page); await C.press(page, /^Cancel the class/); await box(page, 'Reason (parents will read it)').fill('The hall is closed'); await asks(page, 'Reason (parents will read it)', 'The hall is closed'); });
