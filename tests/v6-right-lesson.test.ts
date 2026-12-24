@@ -99,7 +99,7 @@ describe('approving a course, second look (13557, 13558, 13560)', () => {
   });
 });
 describe('skating learns its kit, falling and stopping first (P266, P289)', () => {
-  const FIRST = FIRST_LESSONS.skating.lessons, wheels = (x: { equipment: string[] }) => x.equipment.includes('skates'), kit = (names: string[]) => names.map(item => ({ batch_id: 'b1', item, have: true })), ALL_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards', 'mats', 'cones'];
+  const FIRST = FIRST_LESSONS.skating.lessons, wheels = (x: { equipment: string[] }) => x.equipment.includes('skates'), kit = (names: string[]) => names.map(item => ({ batch_id: 'b1', item, have: true })), ALL_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards', 'thick mats', 'cones'];
   const cases = (['6-8', '9-12', '13+'] as AgeBand[]).flatMap(band => [1, 2, 3].map(n => [band, n] as const));
   it.each(cases)('ages %s, %s a week: nothing else on wheels, neither lesson nor idea, before all three were held in that order; a cancelled one does not count', (band, n) => {
     const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), given = approve(pack, plain, 0)!, all = plain.sessions as S[]; let rode = 0;
@@ -110,9 +110,21 @@ describe('skating learns its kit, falling and stopping first (P266, P289)', () =
       if (name === 'plain') expect(had.filter(id => FIRST.slice(1).includes(id) || (wheels(pack.sessionTemplates.find(t => t.id === id)!) && id !== FIRST[0])), 'a course nobody approved').toEqual([]); }
     expect(rode, 'an approved class gets to glide').toBeGreaterThan(0);
   });
+  it.each((['6-8', '9-12', '13+'] as AgeBand[]).flatMap(band => [1, 2, 3, 4, 5].map(n => [band, n] as const)))('ages %s, %s a week: parents are told the lessons that are taught, week by week (P297)', (band, n) => {
+    const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), given = approve(pack, plain, 0)!, got = lessons(pack, { ...plain, months: { b1: [given] } }), title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title;
+    for (let w = 0; w < 4; w++) { const taught = byTime(plain.sessions as S[]).filter(s => { const d = (Date.parse(s.starts_at) - Date.parse(at(0))) / 864e5; return d >= w * 7 - 0.5 && d < w * 7 + 6.5; }).map(s => title(got.get(s.id)!)); expect(taught.length).toBe(n); expect([...new Set(taught)].sort(), `week ${w + 1}`).toEqual([...given.weeks[w].lessons].sort()); }
+  });
+  it.each([8, 9, 13, 16, 20])('a class that already ran when its course is approved on day %s starts with the kit check, so it is not one week behind what parents read (P266)', d => {
+    const pack = packs.skating, plain = rowsOf(term(1), { ages: { b1: '6-8' }, kit: kit(ALL_KIT) }), got = lessons(pack, { ...plain, months: { b1: [approve(pack, plain, d)!] } });
+    expect(byTime(plain.sessions as S[]).filter(s => Date.parse(s.starts_at) > Date.parse(at(d, '20:00'))).slice(0, 3).map(s => got.get(s.id))).toEqual([...FIRST]);
+  });
+  it.each(cases)('ages %s, %s a week: approving the next month changes no lesson', (band, n) => {
+    const pack = packs.skating, plain = rowsOf(term(n), { ages: { b1: band }, kit: kit(ALL_KIT) }), one = { ...plain, months: { b1: [approve(pack, plain, 0)!] } }, two = approve(pack, one, 28); if (!two) return;
+    expect([...lessons(pack, { ...one, months: { b1: [...one.months.b1, two] } })]).toEqual([...lessons(pack, one)]);
+  });
   it('a lesson saved for later that is not its turn yet does not stand, and without mats the class stays in shoes', () => {
     const pack = packs.skating, plain = rowsOf(term(1), { ages: { b1: '9-12' }, kit: kit(ALL_KIT) }), rows = { ...plain, months: { b1: [approve(pack, plain, 0)!] }, taught: { [weekly(7).id]: { pack: 'skating', lesson: 'sk-glide' } } }; expect(lessons(pack, rows).get(weekly(7).id)).not.toBe('sk-glide');
-    const shoes = lessons(pack, rowsOf(term(3), { ages: { b1: '9-12' }, kit: [...kit(ALL_KIT.filter(k => k !== 'mats')), { batch_id: 'b1', item: 'mats', have: false }] })); for (const id of shoes.values()) expect(pack.sessionTemplates.find(t => t.id === id)!.equipment).not.toContain('skates');
+    const shoes = lessons(pack, rowsOf(term(3), { ages: { b1: '9-12' }, kit: [...kit(ALL_KIT.filter(k => k !== 'thick mats')), { batch_id: 'b1', item: 'mats', have: false }] })); for (const id of shoes.values()) expect(pack.sessionTemplates.find(t => t.id === id)!.equipment).not.toContain('skates');
   });
 });
 describe('the first class of a new coach (13602)', () => {
@@ -144,4 +156,8 @@ describe('the style of the coach (13608)', () => {
     expect(playful).toEqual(plain); for (const p of [structured, exam]) { expect(p.templateId).toBe(plain.templateId); expect(p.stages.reduce((n, x) => n + x.minutes, 0)).toBe(60); expect(of(p, 'warmup')).toBeGreaterThanOrEqual(of(plain, 'warmup')); expect(of(p, 'close')).toBeGreaterThanOrEqual(of(plain, 'close')); }
     expect(of(structured, 'main')).toBeGreaterThan(of(plain, 'main')); expect(of(exam, 'close')).toBeGreaterThan(of(plain, 'close'));
   });
+});
+it('thick mats do for every other matter of mats: a class that has them is not asked for mats, and one without any mats is not asked for thick ones', async () => {
+  const pack = await loadPack('martial_arts'), ask = (equipment: string[], lacks: string[] = []) => kitToAsk(pack, { ageBand: '9-12', equipment, lacks, week: 0, slot: 0 } as never).filter(e => /mat/.test(e));
+  expect(ask(['thick mats'])).toEqual([]); expect(ask([], ['mats'])).toEqual([]); expect(ask([])).toEqual(['mats']); expect(ask(['mats'])).toEqual(['thick mats']);
 });

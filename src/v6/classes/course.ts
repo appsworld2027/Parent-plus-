@@ -142,6 +142,7 @@ function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n:
     if (ids.length) for (let j = 0; j < perWeek; j++) fill(grid, at, j);
     // A week has as many lessons as it usually has classes: that is what parents are given, and what is taught.
     if (made) block.weeks = block.weeks.map((w, k) => { const list = [...w]; for (let j = 0; j < perWeek; j++) if (!list.includes(block.rows[j][k])) list.push(block.rows[j][k]); return list.slice(0, 6); });
+    if (made && !told && ids.length && FIRST_LESSONS[pack.code]) { block.weeks = inTurn(pack, { ...f, given: [...given] }, at); block.rows = []; for (let j = 0; j < perWeek; j++) fill(grid, at, j); }
   }
   return blocks[n];
 }
@@ -185,7 +186,7 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
     const pool = first ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && first && !pool.includes(id)) id = first.find(x => pool.includes(x) && !had.includes(x)) ?? pool[0] ?? null;
     if (!saved && id && !s.off && pool.length > 1) {
       const week = way.flatMap((x, k) => (k < i && !x.off && same(x, s) ? [got[k]] : [])), recent = !s.pre && s.week === 0 ? way.flatMap((x, k) => (k < i && x.pre && !x.off && begins - x.at < 7 * DAY ? [got[k]] : [])) : [];
-      if (id === prev || recent.includes(id) || week.includes(id)) {
+      if (!(!s.pre && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
         const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
         const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -1000 : 0) + (week.includes(x) ? -500 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
         id = pool.reduce((best, x) => (score(x) > score(best) ? x : best));
@@ -203,4 +204,9 @@ const firstOf = (pack: ExpertisePack, id: string | null, f: ClassFacts): string 
 export function monthOffered(pack: ExpertisePack, f: ClassFacts): Month | null {
   const n = f.block ?? 0, given = f.given ?? NEVER, b = blockOf(pack, f, given, n); if (!b.names.length || new Set(b.weeks.flat()).size < 2 || (n > 0 && nameKey(b.names) === nameKey(blockOf(pack, f, given, n - 1).names))) return null;
   return { id: b.id, title: b.title, weeks: b.names.map((theme, i) => ({ theme, templateIds: [...b.weeks[i]] })) };
+}
+/** Where some lessons come first, a month as written is not yet what is taught: these are the lessons the walk gives its four weeks when every class is held (P297). */
+function inTurn(pack: ExpertisePack, f: ClassFacts, n: number): string[][] {
+  const per = f.perWeek ?? 1, way = Array.from({ length: (n + 1) * 4 * per }, (_, i): Stop => ({ id: `turn-${i}`, at: (Math.floor(i / per) * 7 + (i % per)) * DAY, end: false, week: Math.floor(i / per), slot: i % per, pre: false, off: false })), got = walk(pack, f, way);
+  return [0, 1, 2, 3].map(k => [...new Set(got.slice((n * 4 + k) * per, (n * 4 + k + 1) * per).filter((id): id is string => !!id))]);
 }

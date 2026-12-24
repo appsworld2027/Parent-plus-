@@ -63,7 +63,7 @@ const letters = (s: string) => [...s].length;
 const split = (s: string) => s.split(SPLIT).filter(Boolean);
 // In Indian and neighbouring scripts a vowel sign makes the name (आरव and आरवी are two children), and the shared key drops signs: these words are compared as they are written.
 const AS_WRITTEN = new RegExp(`[^${SEP}]*[\\u0900-\\u109F\\u1780-\\u17FF][^${SEP}]*`, 'gu');
-const INDIAN = /[\u0900-\u109F\u1780-\u17FF]/;
+const INDIAN = /[\u0900-\u109F\u1780-\u17FF]/, DEVANAGARI = /[\u0900-\u097F]/;
 const UNSEEN = /[\u0001-\u0008\u000E-\u001F\u007F-\u0084\u0086-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\u{E0000}-\u{E0FFF}]/gu, SPACES = /[\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/g;
 /** Without the marks nobody sees, and with one kind of space. Same in the database (name_tidy). */
 const tidy = (s: string) => s.replace(UNSEEN, '').replace(SPACES, ' ');
@@ -131,8 +131,8 @@ export function namesAChild(text: string, children: readonly ChildName[], own?: 
   const hears = (list: string[], theirs: string[]) => {
     const words = new Set(list), indian = list.filter(w => INDIAN.test(w) && !WEEKDAYS.some(d => w.startsWith(d)));
     return (p: string) => SMALL.has(p) ? words.has(p) && capitals.has(p)
-      // The closer form wins; where both are as close, the longer name: a word that is this child's own name is not the other child's.
-      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); return as > 0 && !theirs.some(q => { const own = form(w, q); return own > as || (own === as && letters(q) >= letters(p)); }); })
+      // The longer name wins where it is as close; a shorter one only when it is closer, in Devanagari (ईशाने is ईशा, not ईशान; in Gujarati ઈશાને can be both). So a word that is this child's own name is not the other child's.
+      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); return as > 0 && !theirs.some(q => { const own = form(w, q); return own >= as && (letters(q) >= letters(p) || (own > as && DEVANAGARI.test(p))); }); })
       // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
       : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`));
   };

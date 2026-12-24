@@ -12,13 +12,13 @@ import { OutboxNotice } from '../outbox/Notice';
 import { useShell } from './context';
 import { ROUTES } from './routes';
 
-type BodyProps = React.PropsWithChildren<{ /** V6's 6, unless the screen starts lower. */ paddingTop?: number; contentStyle?: ViewStyle; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }>;
+type BodyProps = React.PropsWithChildren<{ /** V6's 6, unless the screen starts lower. */ paddingTop?: number; contentStyle?: ViewStyle; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>; /** The page is the light parent page. */ paper?: boolean }>;
 /** Setup, Building, Sent and the parent's page: nothing waits on the phone there, so the line only says what to do. */
-function HereOffline() { const { t } = useLook(), online = useOnline(); return online ? null : <OfflineBanner>{t('shell.offline-here')}</OfflineBanner>; }
-export function Body({ children, paddingTop = 6, contentStyle, scrollRef }: BodyProps) {
+function HereOffline({ paper }: { paper?: boolean }) { const { t } = useLook(), online = useOnline(); return online ? null : <OfflineBanner paper={paper}>{t('shell.offline-here')}</OfflineBanner>; }
+export function Body({ children, paddingTop = 6, contentStyle, scrollRef, paper }: BodyProps) {
   const { route } = useShell(), bars = !route || ROUTES[route].bottomBar, bottom = useBottomSpace();
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView ref={scrollRef} testID="v6-body" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flex: 1 }}
-    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars ? <OutboxNotice /> : <HereOffline />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
+    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars ? <OutboxNotice /> : <HereOffline paper={paper} />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
 }
 function Bottom() { const { route, tab } = useShell(); return route && ROUTES[route].bottomBar ? <BottomBar tab={ROUTES[route].tab} onTab={tab} /> : null; }
 function LogoBar() {
