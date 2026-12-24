@@ -83,3 +83,8 @@ test('a coach who asked for another role is a row for the owner; it opens Roles 
   await page.evaluate(() => { (window as any).__data.rpcs.v6_role_requests = []; });
   await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-notif').getByText('All caught up', { exact: true })).toBeVisible();
 });
+// The database took something off the public page (P125, 24 Dec 2026): one row, the same card as the others; it opens Your coaching page.
+for (const [status, field, words] of [['shared', 'area', 'Something was taken off your page'], ['off', 'activity', 'Your page is no longer live']]) test(`"${words}" is a row that opens the page`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { get_my_coach_page: { eligible: true, status, token: null, values: { activity: '', about: '', age_group: '', area: '', price_note: '' }, removed: [{ field, reason: 'Do not name children.' }] } } });
+  await expect(page.getByText('All caught up')).toHaveCount(0); await fits(page, 'notif'); await button(page, words).click(); await expect(page.getByTestId('v6-notif')).toHaveCount(0); await expect(page.getByTestId('v6-page')).toBeVisible();
+});

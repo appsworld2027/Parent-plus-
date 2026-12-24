@@ -151,7 +151,7 @@ describe('safety review Q280C-SAF, 23 Dec 2026', () => {
   it('skating teaches stopping no later than the first glide, on closed ground', async () => {
     const p = await load('skating');
     for (const r of p.roadmaps) { const order = r.weeks.map(w => w.templateIds); const glide = order.findIndex(w => w.includes('sk-glide')); if (glide >= 0) { const stop = order.findIndex(w => w.includes('sk-stop')); expect(stop, r.id).toBeGreaterThanOrEqual(0); expect(stop, r.id).toBeLessThanOrEqual(glide); } }
-    for (const x of itemsOf(p).filter(i => i.equipment.includes('skates') && !i.equipment.includes('mats'))) expect(strings(x).join(' '), x.id).toMatch(/closed, flat.*never on a road/);
+    for (const x of itemsOf(p).filter(i => i.equipment.includes('skates') && !i.equipment.includes('thick mats'))) expect(strings(x).join(' '), x.id).toMatch(/closed, flat.*never on a road/);
   });
   it.each(SPORTS)('%s: a water break in every lesson; no eyes shut on one foot, neck circles, partner pulling or handstand picture', async code => {
     const p = await load(code);

@@ -4,12 +4,12 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { differences, measure, prototype } from './compare';
 
-/** `topic`: what that Wednesday's plan is about. `skills`: what it offers to tap, from that plan and the course; `areas`: how many the course looks for in children whose age is not known. */
+/** `topic`: what that Wednesday's plan is about: the class began on 2 December, so it is the first lesson of week 4 of its month. `skills`: what it offers to tap, from that plan and the course; `areas`: how many the course looks for in children whose age is not known. */
 export const SUBJECTS = [
-  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Line control and use of shapes', skills: ['Line control', 'Use of shapes', 'Confidence', 'Colour use', 'Imagination'], areas: 5 },
+  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Confidence and colour use', skills: ['Confidence', 'Colour use', 'Composition', 'Line control', 'Imagination'], areas: 5 },
   { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'Sound recognition and blending', skills: ['Sound recognition', 'Blending', 'Confidence', 'Listening', 'Participation'], areas: 5 },
-  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Body control and listening to instructions', skills: ['Body control', 'Listening to instructions', 'Confidence', 'Balance'], areas: 4 },
-  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Ball control and listening to instructions', skills: ['Ball control', 'Listening to instructions', 'Coordination', 'Balance', 'Teamwork'], areas: 6 },
+  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Balance and body control', skills: ['Balance', 'Body control', 'Listening to instructions', 'Confidence'], areas: 4 },
+  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Coordination and focus', skills: ['Coordination', 'Focus', 'Effort', 'Ball control', 'Balance'], areas: 6 },
 ] as const;
 export type Who = (typeof SUBJECTS)[number];
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();

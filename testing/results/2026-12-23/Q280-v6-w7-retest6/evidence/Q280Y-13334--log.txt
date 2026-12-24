@@ -1,0 +1,41 @@
+Running 4 tests using 1 worker
+[1/4] testing/v6/w7/rtn-back.probe.ts:11:90 › order b1
+testing/v6/w7/rtn-back.probe.ts:11:90 › order b1
+>> 13529 one chip ["false","Space true","Space true","Enter true","Enter true","Space true"]
+>> b1 step 3 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> b1 Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> name Bela Art Room
+>> b1 Continue Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W ["Bela Art Room two"]
+>> b1 Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> b1 Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+!! two back TimeoutError: locator.click: Timeout 3000ms exceeded. waiting for getByRole('button', { name: 'Continue', exact: true })
+[2/4] testing/v6/w7/rtn-back.probe.ts:11:90 › order b2
+testing/v6/w7/rtn-back.probe.ts:11:90 › order b2
+>> b2 step 3 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> b2 Back drawn Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> name Bela Art Room
+>> b2 Continue Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W ["Bela Art Room two"]
+>> b2 Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[3/4] testing/v6/w7/rtn-back.probe.ts:11:90 › order b3
+testing/v6/w7/rtn-back.probe.ts:11:90 › order b3
+>> b3 step 3 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> b3 Back drawn Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> name Bela Art Room
+>> b3 Continue Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W ["Bela Art Room two"]
+>> b3 Back browser Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[4/4] testing/v6/w7/rtn-back.probe.ts:15:1 › weeks
+testing/v6/w7/rtn-back.probe.ts:15:1 › weeks
+>> after reload Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> reload, Back Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown  Bela Art Room
+>> manual ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Pick days, a time and a class name. | Mon | Tue | Wed | Thu | Fri | Sat | Sun | + Add this class | I’ll add this later [["Time","","4:00 PM"],["Class name","","Beginners"]]
+>> 13487 Sat 10am Clay, Sunday Dance => ‹ | Your week | No time was given for Dance. Add it with its time. | Clay | Sat · 10 AM | Remove | + Add a class | Confirm my week
+>> low review []
+>> kept no box
+>> 13487 Sunday Dance => ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Type or paste: days, time, class name. | Read my schedule | I’ll add this later | We couldn’t read that. Try: Mon Wed 4pm Class name
+>> 13487 Mon Wed Judo, Tue 5pm Chess, Fri Yoga => ‹ | Your week | No time was given for Judo, Yoga. Add it with its time. | Clay | Sat · 10 AM | Remove | Chess | Tue · 5 PM | Remove | + Add a class | Confirm my week
+>> kept no box
+>> 13487 Mon 4pm Clay => ‹ | Your week | Clay | Sat · 10 AM | Remove | Chess | Tue · 5 PM | Remove | Clay | Mon · 4 PM | Remove | + Add a class | Confirm my week
+>> kept no box
+>> 13487 Sunday Dance and Sat 10am Clay => ‹ | Your week | Clay | Sat · 10 AM | Remove | Chess | Tue · 5 PM | Remove | Clay | Mon · 4 PM | Remove | Dance and Clay | Sat · Sun · 10 AM | Remove | + Add a class | Confirm my week
+>> kept no box
+  4 passed (1.1m)

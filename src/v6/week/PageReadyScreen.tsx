@@ -110,7 +110,8 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           {tab === '3' && <>{title(lib.text('profprev.questions-parents-ask'))}{answers.map(([q, a]) => <View key={q} style={{ paddingVertical: 7 }}><Ink size={13} weight={700} line={19.6 / 13}>{q}</Ink><T size={13} color={c.paperMuted}>{a}</T></View>)}</>}
         </View>
       </Paper>
-      {isDraftSport(pack) && <View style={{ marginBottom: 6 }}><DraftNotice pack={pack} top={0} /></View>}<CourseHeld course={subject} />
+      {isDraftSport(pack) && <View style={{ marginBottom: 6 }}><DraftNotice pack={pack} top={0} /></View>}
+      <CourseHeld course={subject} />
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white }}>

@@ -1,0 +1,24 @@
+
+Running 1 test using 1 worker
+
++0.3s 200 GET /auth/v1/user took 0.3s
++0.7s 200 POST /rest/v1/rpc/save_observation took 0.4s
++1.0s 200 POST /rest/v1/rpc/queue_parent_feedback took 0.3s
++5.0s 200 POST /functions/v1/notify-batch took 4.0s
++5.3s 200 GET /rest/v1/class_runs took 0.3s
++5.3s 200 GET /rest/v1/batches took 0.3s
++5.3s 200 GET /rest/v1/students took 0.3s
++5.3s 200 GET /rest/v1/coach_persona took 0.3s
++5.3s 200 GET /rest/v1/voice_drafts took 0.3s
++5.3s 200 GET /rest/v1/batch_teaching_paths took 0.3s
++5.3s 200 GET /rest/v1/enrolments took 0.3s
++5.3s 200 GET /rest/v1/observations took 0.3s
++5.3s 200 GET /rest/v1/observations took 0.3s
++5.3s 200 GET /rest/v1/attendance took 0.3s
++5.3s 200 GET /rest/v1/class_sessions took 0.3s
+SENT true 5.4 s
++5.7s 200 POST /rest/v1/rpc/get_coach_families took 0.7s
+✅ | Sent to parents. | That’s feedback from 1 class this week. | 3 families are not connected yet. Their updates wait for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨
+  ✓  1 testing/v6/w7/preview-look.probe.ts:4:1 › the last step, waited for (14.6s)
+
+  1 passed (15.4s)

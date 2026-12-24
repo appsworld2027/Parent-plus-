@@ -29,6 +29,11 @@ test('13369: a name typed by hand is asked about too; adding the class from an e
 test('13350: “Remind me later” says when it will ask again', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } });
   await button(page, /Remind me later/).click(); await expect(page.getByTestId('v6-notif')).toBeVisible(); await expect(page.getByTestId('v6-toast')).toHaveText('Okay. We’ll ask again next time');
+  // The promise stands behind it (P125, 24 Dec): what was put off waits here, and nothing says that all is done. No red dot: "We won't nag".
+  await expect(page.getByText('All caught up', { exact: true })).toHaveCount(0); await button(page, /Pick up with your next class/).click(); await expect(page.getByTestId('v6-plan')).toBeVisible();
+});
+test('13350: with nothing put off, Notifications is V6’s own', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], {}); await button(page, 'Notifications').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible(); await expect(button(page, /Pick up with your next class/)).toHaveCount(0);
 });
 test('13350: on a phone where the app stays open, the next day asks again', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } });

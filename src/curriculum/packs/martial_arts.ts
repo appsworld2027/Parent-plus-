@@ -13,6 +13,7 @@ const ALL: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
 const SCHOOL: AgeBand[] = ['6-8', '9-12', '13+'];
 const FLOOR = ['open floor space'];
 const MATS = ['open floor space', 'mats'];
+const FALL = ['open floor space', 'thick mats']; // named by itself: a thin yoga mat does not do for a fall
 
 const F = 'open floor space', M = 'mats';
 const BASE: Care = { space: 'clean, dry floor or mats pushed together, two arms\' lengths between children', stop: 'anyone touches another child without being asked, or a child is dizzy, hurt or upset', place: ['studio', 'hall', 'school', 'at_home'] };
@@ -42,7 +43,7 @@ const LESSONS = [
     ['Step and block', 'Step forward into the front stance and make a slow low block. Step again and make a rising block, forearm finishing just above and in front of the forehead.', 'Five steps, turn, five back. Rest, then repeat three times. Everyone moves the same way.'],
     ['Count in turns', 'Each child counts one step for the class in any language they know.', 'Easier: stand still and block. Harder: hold each finish for two counts.'],
     ['Slow stretch', 'Stretch hips and shoulders slowly, breathe and bow.']),
-  lesson('mr-side-breakfall', 'Side breakfall', 'Go down to the side from low and slap the mat with a flat arm.', { ...BASE, space: 'thick mats pushed together with no gaps, one child to a mat', ages: ['9-12', '13+'], kit: MATS, observe: ['self-control', 'balance'], spec: ['judo'] },
+  lesson('mr-side-breakfall', 'Side breakfall', 'Go down to the side from low and slap the mat with a flat arm.', { ...BASE, space: 'thick mats pushed together with no gaps, one child to a mat', ages: ['9-12', '13+'], kit: FALL, observe: ['self-control', 'balance'], spec: ['judo'] },
     ['Rock and tuck', 'Two minutes: march, then sit and rock back gently with the chin tucked.'],
     ['From lying to squat', 'Lie on one side: lower arm flat, palm down, head off the mat. Slap softly, five times on each side.', 'Then one at a time with the coach beside you: start from a squat, slide the lower leg across and sit down to the side. Slap with the whole flat arm; never reach back with a straight hand. Six turns with rest.'],
     ['Look at your belt', 'A partner checks from a distance that the chin stays tucked and says "good chin".', 'Easier: stay lying down. Harder: go from squat to side and back to ready.'],
@@ -62,14 +63,14 @@ const GAMES = [
   game('mr-a-count-steps', 'Count your steps', 5, 'Remember a short order of steps.', { ...BASE, ages: ALL, kit: [F] }, ['Each child stands on a home spot.'], ['Step forward, side, back and home while counting to four.', 'Repeat five times, then try it with the eyes on the coach.'], 'Do two steps only.', 'Start with the other foot.'),
   game('mr-a-kind-words', 'Belt of kindness', 5, 'Practise respect in words.', { ...BASE, quiet: true, ages: ALL, kit: [F, 'a scarf or belt'] }, ['Sit in a circle.'], ['Pass a folded scarf or belt. The child holding it thanks someone for something real.', 'Everyone bows to the circle at the end.'], 'The coach begins the sentence.', 'Thank someone you do not often speak to.'),
   game('mr-a-low-block', 'Wipe the table', 5, 'Learn the path of a low block.', { ...BASE, ages: SCHOOL, kit: MATS, spec: ['karate'] }, ['Ready stance, facing the coach.'], ['Bring a hand to the opposite shoulder, then draw it down and across to finish above the knee.', 'Ten slow blocks on each side.'], 'Trace the path with an open hand.', 'Add a step on each block.'),
-  game('mr-a-side-slap', 'Side and slap', 5, 'Use a flat arm to go down safely.', { ...BASE, space: 'thick mats with no gaps, one child to a mat', ages: SCHOOL, kit: MATS, spec: ['judo'] }, ['Lie on the back with knees bent and chin tucked.'], ['Rock gently to one side and slap the mat with a flat arm, then rock to the other side.', 'Ten slow slaps in all.'], 'Practise only the arm.', 'Come up to sitting after each one.'),
+  game('mr-a-side-slap', 'Side and slap', 5, 'Use a flat arm to go down safely.', { ...BASE, space: 'thick mats with no gaps, one child to a mat', ages: SCHOOL, kit: FALL, spec: ['judo'] }, ['Lie on the back with knees bent and chin tucked.'], ['Rock gently to one side and slap the mat with a flat arm, then rock to the other side.', 'Ten slow slaps in all.'], 'Practise only the arm.', 'Come up to sitting after each one.'),
   game('mr-a-knee-hold', 'Knee-up hold', 5, 'Balance before a kick.', { ...BASE, ages: SCHOOL, kit: MATS, spec: ['taekwondo', 'karate'] }, ['Stand beside a wall.'], ['Lift one knee to waist height and hold for three counts with the hands ready.', 'Lower it slowly. Six on each side. No kick yet.'], 'Rest one hand on the wall.', 'Turn the held knee slowly to the side and back.'),
   game('mr-a-flow-hands', 'Cloud hands', 5, 'Move the arms slowly and smoothly.', { ...BASE, ages: ALL, kit: [F], spec: ['kung fu'] }, ['Stand with feet wide and knees soft.'], ['Draw a big slow circle with one hand, then the other, as the weight moves from side to side.', 'Go on for one minute, rest and repeat.'], 'Move one hand only.', 'Take one side step with each circle.'),
   game('mr-a-which-choice', 'Safe choice stories', 10, 'Choose a safe action early.', { ...BASE, quiet: true, ages: SCHOOL, kit: [F], spec: ['self-defence'] }, ['The coach prepares four everyday stories.'], ['Read a story. Groups choose: walk away, use a clear voice, or find an adult.', 'Act out the safe choice with no touching.'], 'Offer two choices.', 'Groups explain what to do if the first choice does not work.'),
 ];
 
 export const martialArts: AnyPack = {
-  ...PACK_MANIFESTS.martial_arts, version: 5,
+  ...PACK_MANIFESTS.martial_arts, version: 6,
   theme: { accent: 'gold', mood: ['Focused', 'Gold', 'Respectful'] },
   avatarProps: ['belt', 'mat'],
   copy: {
@@ -95,12 +96,12 @@ export const martialArts: AnyPack = {
         stage('explore', 'Kick and hold', 2, 'Kick, then hold the knee up for three counts.'),
         stage('close', 'Stretch and bow', 1, 'Leg stretches, then bow.')],
       materials: ['mats'], observe: ['balance', 'technique', 'self-control'] }),
-    template({ id: 'mr-breakfall', title: 'Breakfalls on mats', objective: 'Learn a gentle back breakfall from sitting, on mats.', ageBands: SCHOOL, equipment: MATS,
+    template({ id: 'mr-breakfall', title: 'Breakfalls on mats', objective: 'Learn a gentle back breakfall from sitting, on mats.', ageBands: SCHOOL, equipment: FALL,
       stages: [stage('warmup', 'Rock and roll back', 1, 'Sit on the mats and rock back gently with the chin tucked.'),
         stage('main', 'Back breakfall', 3, 'One child at a time, coach beside them. From sitting, chin on the chest, round back, roll back and slap the mat with both arms, palms down, a little away from the body. The head never touches.'),
         stage('explore', 'Tuck and slap', 2, 'From sitting, one at a time: chin on chest, roll back, slap the mats.', 'From age 9 only, and only when the chin stays tucked every time, a child may start from a low squat with the coach\'s hand behind the head.'),
         stage('close', 'Calm down', 1, 'Lie still and breathe for one minute.')],
-      materials: ['mats'], observe: ['self-control', 'balance', 'focus'] }),
+      materials: ['thick mats'], observe: ['self-control', 'balance', 'focus'] }),
     template({ id: 'mr-form', title: 'A short form', objective: 'Link stances, punches, blocks and a kick into a short, slow sequence.', ageBands: SCHOOL, equipment: MATS,
       stages: [stage('warmup', 'Recap warm-up', 1, 'Bow, march, and two slow punches.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Learn the sequence', 3, 'Stance, block, punch, front kick into the air, back to stance; learnt slowly in parts.'),
@@ -115,7 +116,7 @@ export const martialArts: AnyPack = {
     activity('mr-a-shadow', 'Shadow punches', 5, 'Controlled punches into the air.', ['Mats with space between children.'], ['Five slow punches into the air, counting out loud.'], 'Three punches.', 'Alternate punch and block.', SCHOOL, MATS, true),
     activity('mr-a-kick-count', 'Front kick count', 5, 'Balanced front kicks into the air.', ['Mats with space between children.'], ['Kick low into the air and return to stance, five times on each leg.'], 'Hold a wall.', 'Hold the knee up before each kick.', SCHOOL, MATS, true),
     activity('mr-a-block-signal', 'Block on the signal', 5, 'React with a block into the air.', ['Mats with space between children.'], ['Coach raises a hand; children make a rising block into the air, forearm finishing just above and in front of the forehead.'], 'Slow signals.', 'Mix rising and low blocks.', SCHOOL, MATS, true),
-    activity('mr-a-breakfall', 'Back breakfall from sitting', 10, 'Fall back safely.', ['Thick mats; one child at a time.'], ['Sit, chin on the chest, round back; roll back and slap the mats with both arms, palms down. The head never touches.'], 'Rock back only.', 'Do it slowly without using the hands to sit up again.', SCHOOL, MATS, true),
+    activity('mr-a-breakfall', 'Back breakfall from sitting', 10, 'Fall back safely.', ['Thick mats; one child at a time.'], ['Sit, chin on the chest, round back; roll back and slap the mats with both arms, palms down. The head never touches.'], 'Rock back only.', 'Do it slowly without using the hands to sit up again.', SCHOOL, FALL, true),
     activity('mr-a-pad', 'Kick to the coach\'s pad', 10, 'Aim a low kick at a pad held by the coach.', ['Mats; the coach holds a kick pad low and to the side.'], ['One child at a time makes a low front kick to the pad, then returns to stance.'], 'Touch the pad with the foot.', 'Kick with the other leg.', SCHOOL, [...MATS, 'kick pad'], true),
     activity('mr-a-form', 'Form practice', 10, 'Remember a short sequence.', ['Mats with space between children.'], ['Stance, block, punch, kick into the air, stance; slowly, all together.'], 'Two moves only.', 'Do it in silence.', SCHOOL, MATS, true),
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
@@ -125,6 +126,10 @@ export const martialArts: AnyPack = {
       { theme: 'Punches and blocks in the air', templateIds: ['mr-punch-block'] },
       { theme: 'Kicks and safe breakfalls', templateIds: ['mr-kicks', 'mr-breakfall'] },
       { theme: 'Our short form', templateIds: ['mr-form'] }] },
+    // For a class with ordinary mats: no breakfalls, which ask for thick ones.
+    { id: 'mr-month-air', title: 'Punch, kick and form month', ageBands: SCHOOL, weeks: [
+      { theme: 'Punches and blocks in the air', templateIds: ['mr-punch-block', 'mr-stance'] }, { theme: 'Kicks into the air', templateIds: ['mr-kicks', 'mr-knee-chamber'] },
+      { theme: 'A short form', templateIds: ['mr-form', 'mr-combination'] }, { theme: 'Strong voice, safe steps', templateIds: ['mr-strong-voice', 'mr-listen-move'] }] },
     { id: 'mr-month-3-5', title: 'Stance and focus month', ageBands: ALL, weeks: [
       { theme: 'Bow and listen', templateIds: ['mr-listen-move'] }, { theme: 'Strong stances', templateIds: ['mr-stance'] },
       { theme: 'Animal shapes, calm feet', templateIds: ['mr-animal-stances', 'mr-listen-move'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-stance'] }] },
