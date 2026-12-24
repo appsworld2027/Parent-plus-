@@ -14,8 +14,8 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 - **Joined, 15:40 UTC:** #858 (merged and live), #847 at 55f760f83, #856 at ea88c349e, #855 at 9c8323836, #857 at ea7352490, #860, #854, #859, #861, #815. P267's faults 13800 to 13806 are 13850 to 13856 now.
 - **Six rows:** Done: SCR-44, R-37 (P296), SCR-36, R-44 (P284). R-33 (P267). Open: R-26 (13739, P300).
 - **Tenth batch, #867 (`v6/batch-dec24h`), MERGED 24 Dec 18:06 UTC (ee1d6e378):** #863 (fee records), #864 at 1c0b2d64b (parent inbox, small faults), #865 at 6388bb36f (13740, 13741, no double message, the sheet stays; SQL 202612251600 live), #869 (13747, 13749), P300's 3608e2d1d without its SQL, 13746, #859, #866, #868. SQL 202612251400 is NOT applied: on a server with JIT it is very slow (13750); P300 corrects it, P266 measures on a real Postgres.
-- **Eleventh batch (`v6/batch-dec24i`), given out 18:06 UTC:** P300 (rule, SQL 202612251700; 202612251400 goes in with it) and P281 (what the coach sees) "How do you write it in your language?" once per child, skippable (13739, 13719, 13720; P125, provisional); P292 P267's S3 on Put back, 13751 (S2), 13752, 13753; P295 13754, 13755; P291 the video that pulls the page back. Later: feedback notes over 4,000 letters beside a large academy.
-- **Final acceptance (opened 18:06 UTC, founder: "fire up"):** P301 screens 1 to 27, P302 screens 28 to 54, P303 the 49 rules, stages and coach types, P304 the whole of #763. Defects from 14000, 14200, 14400.
+- **Eleventh batch (`v6/batch-dec24i`), state 19:00 UTC.** Joined: #870, #871, #872 (first head), #873 at dbff80908 (must not go live before P281's repair: a late line moves "Approve and send" to where "Edit" was), #875. Given out: P292 #874 (P267's S3, 13751 S2, 13752, 13753, 14600 S2, 14601; SQL 202612251800), then 202612251900 (14608, 14613); P295 14200 (S2, the shared QR file), then 14603 to 14605, 14614, 14615; P291 14402 (S2, "and" in a spoken week), 14602, 14000, 14001, 14003; P305 (`v6/w7-accept-fixes`) 14002, 14004 to 14007, 14009 to 14011, 14609; P281 the moved buttons, 14606, 14607; P300 the names rule, SQL 202612251700 with 1400; P304 14610 to 14612 as 202612252000. #876 (limit of a feedback note) waits for SQL 1400.
+- **Final acceptance:** P301 screens 1 to 27: 24 pass, 3 fail (08, 13, 18). P302 screens 28 to 54 running (34 fails). P303 rules running. P304 whole of #763: HOLD for 14600 and V6-R-26; no leak of child data found.
 - **Retest of the last six rows, at the same time:** P280 R-26; P296 SCR-44 and R-37; P284 SCR-36 and R-44; P267 R-33. A row is Done only on the tester's PASS.
 - **Eighth batch, #852 (`v6/batch-dec24f`), MERGED 24 Dec 13:42 UTC (df7ca29c8):** #845 (P291), #850 (P289), #851 (P295), #830 (P292), #847 (P300, names asked), #815, #853. SQL 1300, 1200 and 1000 applied.
 - **Seventh batch, #848 (`v6/batch-dec24e`), MERGED 24 Dec 11:51 UTC (b2d7514ba), then #820 without the practice Google button (2ca63775c).**
@@ -92,6 +92,7 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 | P301 | Acceptance, screens 1 to 27 | `qa/v6-accept-1` | new | testing only |
 | P302 | Acceptance, screens 28 to 54 | `qa/v6-accept-2` | new | testing only |
 | P303 | Acceptance, 49 rules, stages, coach types | `qa/v6-accept-3` | new | testing only |
+| P305 | Small faults of the acceptance | `v6/w7-accept-fixes` | `v6/batch-dec24i` | teach, Today, students |
 | P304 | Final review of #763 | `review/v6-final` | new | comment on #763 |
 | P300 | Names: ask the coach | `v6/w5-names-ask` | new | #847, SQL 202612251000 |
 | P273, P282 | Invited coach; undrawn screens | merged | | Closed; handovers on #824 and #778 |

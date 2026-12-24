@@ -2,7 +2,7 @@ import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
 import { shipped, type Words } from '../library';
-import { childNamesOf, namesIn, type Names } from '../shared/childNames';
+import { childNamesOf, namesIn, ownNameOf, type Names } from '../shared/childNames';
 import { noAnswer } from '../shared/noAnswer';
 import { asksForAnswer, sayOrdinary, unanswered, wordsToAsk } from '../shared/nameAnswers';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
@@ -170,7 +170,7 @@ type Child = { id: string; name: string; left?: boolean };
 const CALENDAR = /^(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?$|^(?:January|February|March|April|May|June|July|August|September|October|November|December)$/;
 /** What a note may not say, and the words to ask the coach about (V6-R-27). In a group note also a capital in the middle of a sentence: speech-to-text may have misspelt a name or heard a nickname. `starts`: as for approveVoiceDraft. */
 export function namesInNote(item: Note, kids: Child[], starts: string[] = []): Names {
-  if (item.scope !== 'batch' && item.studentId) return namesIn(item.text, childNamesOf(kids.filter(k => k.id !== item.studentId)), kids.find(k => k.id === item.studentId)?.name);
+  if (item.scope !== 'batch' && item.studentId) { const own = kids.find(k => k.id === item.studentId); return namesIn(item.text, childNamesOf(kids.filter(k => k.id !== item.studentId)), own && ownNameOf(own)); }
   const found = namesIn(item.text, childNamesOf(kids)); if (found.certain) return found;
   const plain = starts.filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), item.text), capitals = plain.match(/(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}(?![\p{L}\p{M}])/gu) ?? [];
   return { certain: false, ask: [...found.ask, ...unanswered([...new Set(capitals.filter(w => !CALENDAR.test(w)))], found.ask)] };

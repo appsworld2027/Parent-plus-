@@ -62,7 +62,9 @@ describe('one rule in the app and in the database', () => {
       // names that begin alike, in three scripts (P266)
       'Arun', 'Aruna', 'अरुण', 'अरुणा', 'அருணா', 'Riya', 'Riyan', 'રિયાન', 'रिया', 'Isha', 'Ishan', 'Eeshan', 'Dev', 'Devansh', 'देवांश', 'Priya', 'பிரியா', 'কৃষ্ণা', 'Krishna', 'Neha Das', 'જય', 'জয়', 'કનો',
       // of the table of English names, and two of one name's spellings (QA-DEF-13739, 13722)
-      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता'];
+      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता',
+      // a child with the coach's own spelling, as child_own_name writes it
+      'Riya Das रिया', 'Justin जस्टिन'];
     const bits = [...names, 'રિયાને', 'अरुणाला', 'ईशानने', 'કનાએ', 'दास', 'दस', 'rays', 'Friday', 'जीतने', 'ने', 'ला', 'bhai', 'la', 'साठी', 'அவர்', 'க்கு', 'യുടെ', 'కు', 'ಗೆ', 'অনে', 'અને', 'এ', 'نے', 'यश राज', 'yash raj', 'develop', 'send', 'good', 'win', 'run', 'a', 'and', 'அன்பு', 'धन्यवाद', 'रविवार', '7', 'Meeraa', 'Laxmi', 'रोहनने', 'मीराला', 'তানভি', 'ரோஹன்', 'روہن', 'زویانے', 'രോഹന്റെ', 'TeamRohan', '#', 'श्रीरोहन', 'said', 'rohan', 'அருணா', 'కార్తీక', '‍', '\u0301'], ends = ['', '', ' ', ' ', ' ', ', ', '. ', '-', '’s ', '\n', '।'];
     const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (rnd() % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name): ChildName => (rnd() % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names]) }));
     expect((await sameAsApp(list)).slice(0, 8)).toEqual([]);
