@@ -16,7 +16,7 @@ const children = (names: string[]) => { const kids = names.map((name, i) => ({ i
 /** Controls that answer in less than 44. V6 draws rows of chips 36.5 apart, so a chip with a row above and a row below cannot have 44 without taking its neighbours' taps: it has to answer in its whole share, with no dead gap (reach counts in halves on both sides, so 1 less is the same). */
 async function small(page: Page, root: string) {
   const out: string[] = [];
-  for (const c of await page.locator(`${root} :is(button,input[type=range],[role=button],[role=radio],[role=checkbox])`).all()) {
+  for (const c of await page.locator(`${root} :is(button,[data-testid=v6-slider],[role=button],[role=radio],[role=checkbox])`).all()) {
     const at = await c.evaluate(e => { const r = e.getBoundingClientRect(), rows = [...document.querySelectorAll('button,[role=button],[role=checkbox],[role=radio]')].filter(x => x !== e).map(x => x.getBoundingClientRect()).filter(q => q.left < r.right && q.right > r.left && Math.abs(q.height - r.height) < 1).map(q => q.top - r.top);
       const next = (s: number) => Math.min(...rows.map(d => d * s).filter(d => d > 1)); return { name: (e.getAttribute('aria-label') ?? e.textContent ?? '').slice(0, 40), up: next(-1), down: next(1) }; });
     const r = await reach(c), least = at.up < 44 && at.down < 44 ? (at.up + at.down) / 2 - 1 : 44;
@@ -52,6 +52,12 @@ for (const font of ['rounded', 'classic', 'clean']) for (const [width, date] of 
   await page.setViewportSize({ width, height: 812 }); await page.goto(`/?v6parts&only=topbar&font=${font}`); const bar = page.getByTestId('v6-topbar'); await expect(bar.getByText('plus.')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
   const words = bar.getByText('21 Dec'); await words.evaluate(e => { e.firstChild!.textContent = e.textContent!.replace('Mon, 21', 'Wed, 30'); }); await expect(bar.getByText(date, { exact: true })).toBeVisible(); // the gallery's day, made the widest
   expect((await bar.boundingBox())!.height).toBeLessThan(90); expect(await small(page, '[data-testid=v6-topbar]')).toEqual([]);
+});
+
+test('the slider’s edge, just above and just below its box, sets the same value as the box', async ({ page }) => {
+  await show(page, 43); const fee = page.getByLabel('Monthly fee', { exact: true }); await fee.scrollIntoViewIfNeeded(); const b = (await fee.boundingBox())!, x = b.x + b.width * 0.75;
+  await page.mouse.click(x, b.y + 20); const want = Number(await fee.inputValue());
+  for (const y of [b.y - 1.5, b.y + b.height + 1.5]) { await fee.fill('500'); await page.mouse.click(x, y); expect(Math.abs(Number(await fee.inputValue()) - want)).toBeLessThanOrEqual(100); await expect(fee).toBeFocused(); } // one step
 });
 
 // ---------- focus ----------

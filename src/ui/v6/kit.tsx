@@ -152,6 +152,6 @@ export function Chip({ title, on = false, onPress, accent: given, role = 'button
   if (!onPress) return <View style={shape}>{words}</View>;
   // V6 draws the rows 36.5 apart, so a chip between two rows has only that. The first and the last row reach out to a full 44, at every text size.
   // In a browser the reach lies under the other chips (`under`); on a phone the first row is known by its place.
-  const out = 45 - (17.5 * look.scale + 16), web = Platform.OS === 'web';
-  return <Tap under accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: web || first ? out : 1.5, right: 2, bottom: out, left: 2 }} {...(web ? {} : { onLayout: e => setFirst(e.nativeEvent.layout.y < 10) } satisfies Pick<PressableProps, 'onLayout'>)} onPress={onPress} style={shape}>{words}</Tap>;
+  const high = Math.max(33.5, 17.5 * look.scale + 16), out = 45 - high, up = Math.max(0, 42.5 - high), web = Platform.OS === 'web'; // up: with the space below it 44, and the heading above stays free
+  return <Tap under accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: web || first ? up : 1.5, right: 2, bottom: out, left: 2 }} {...(web ? {} : { onLayout: e => setFirst(e.nativeEvent.layout.y < 10) } satisfies Pick<PressableProps, 'onLayout'>)} onPress={onPress} style={shape}>{words}</Tap>;
 }
