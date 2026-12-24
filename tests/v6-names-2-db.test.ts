@@ -109,6 +109,10 @@ describe('a child who has left, at the doors', () => {
   it('the name in a script without capitals counts, in a class name too', async () => { await kid('فاطمہ', true); expect(await say('فاطمہ نے گایا')).toMatch(/cannot name a child/); await root(''); expect(await one('select coach_private.class_name_for_families($1,$2)', [academy, 'فاطمہ کی کلاس'])).toBe('Your class'); });
   it('the name in another script counts', async () => { await kid('कबीर', true); expect(await say('कबीरकी कक्षा')).toMatch(/cannot name a child/); expect(namesAChild('कबीरकी कक्षा', [{ name: 'कबीर', left: true }])).toBe(true); });
 });
+it.skipIf(RED || RED3)('a long Hindi message to an academy of Hindi names is judged well inside the 8 seconds a call may take', async () => {
+  await root(''); const said = 'आज हमने मिट्टी से छोटे कटोरे बनाए और रंग भरे '.repeat(15), kids = Array.from({ length: 400 }, (_, i) => ['कबीर', 'मीरा', 'आरव', 'रवि', 'सीता', 'अनु', 'हर्ष', 'बादल'][i % 8] + 'कखगघचछजझ'[i % 7] + 'टठडढणतथदध'[i % 9]), at = Date.now();
+  expect(await one('select coach_private.names_beyond($1,$2::text[],$3::text[])', [said, kids, ['ओम', 'जय']])).toBe(false); const took = Date.now() - at; console.log('150 Hindi words, 400 children, two families, ms:', took); expect(took).toBeLessThan(4000);
+});
 it('is quick with 500 children and 30 classes on the page; the helpers are private', async () => {
   await root(`set session_replication_role = replica; insert into public.students(academy_id,name) select '${academy}','Fictional' || g || ' Surname' || g from generate_series(1,500) g; insert into public.batches(academy_id,name,show_on_page) select '${academy}',case when g = 7 then 'Fictional7 and friends' else 'Batch ' || g end, true from generate_series(1,30) g;
     insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at) select b.academy_id,b.id,now()+interval '1 day'+(d||' hours')::interval,now()+interval '1 day'+((d+1)||' hours')::interval from public.batches b, generate_series(1,8) d where b.show_on_page; set session_replication_role = origin;`);
