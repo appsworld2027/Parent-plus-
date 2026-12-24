@@ -38,7 +38,7 @@ export function TodayBody(p: TodayBodyProps) {
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
   const eyebrow = (key: AppTextKey) => <P.Label color={c.main}>{t(key)}</P.Label>;
   // V6's next-step card. What stands in it is the library's line for this type of coach; V6's own words where there is none. A member of staff has no words of V6's to fall back on: those are about what only the owner may do.
-  const step = stepOf(p.entry, stage, { owns, grows, hasClasses: view.facts.hasClasses, session: (stage === 9 ? view.ended?.id : view.next?.sessionId) ?? null });
+  const step = stepOf(p.entry, stage === 5 && !owns && view.hasTaught ? 7 : stage /* the owner has chosen no course yet, but this coach has met the children (QA-DEF-14015) */, { owns, grows, hasClasses: view.facts.hasClasses, session: (stage === 9 ? view.ended?.id : view.next?.sessionId) ?? null });
   const open = () => { if (!step) return; const at = TABS.find(x => x === step.to); if (at) tab(at); else go(step.to, step.params); };
   const nextStep = (label: AppTextKey, title: AppTextKey, sub: AppTextKey, to: () => void, top = 11) => (step || owns) &&
     <P.Card next onPress={step ? open : to} top={top}>{eyebrow(label)}<P.Title>{step?.title ?? t(title)}</P.Title><P.Quiet>{step?.text ?? t(sub)}</P.Quiet></P.Card>;
