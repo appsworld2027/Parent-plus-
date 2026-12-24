@@ -11,7 +11,9 @@ import { academyMembers } from '../growth/academyRead';
 import { useKept } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
 import { loadTodayRows } from './load';
-import { putOff } from './putOff';
+import { movedOn, putOff } from './putOff';
+import { awayDays } from './stage';
+import { createVisit } from './visit';
 import { buildToday, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
 import { startTicker } from './ticker';
@@ -27,6 +29,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const returned = useReturned(), waits = useKept('attendance'), adds = useKept('students'); // what waited has arrived: count again (QA-DEF-13522)
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
+  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn }));
   const before = useRef<{ user: string; academy: string; day: string; at: string | null } | null>(null);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {
@@ -42,24 +45,18 @@ export function useToday(academyId: string | null, userId: string, timezone: str
       if (!live) return; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
-        const later = putOff.has(userId, academyId, day);
-        before.current = { user: userId, academy: academyId, day, at: later ? null : rows.lastSeenAt };
-        if (supabase && !later) void markSeen(supabase as never, new Date());
+        const now = new Date(); before.current = { user: userId, academy: academyId, day, at: visit.open({ user: userId, academy: academyId, day }, rows.lastSeenAt, awayDays(rows.lastSeenAt, now, timezone), now) };
       }
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [academyId, userId, timezone, again, returned, asks, waits, adds]);
+  }, [academyId, userId, timezone, again, returned, asks, waits, adds, visit]);
   // One academy's figures are never shown under another.
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
   const reload = useCallback(() => setAgain(n => n + 1), []);
+  useEffect(() => () => visit.leave(new Date()), [visit]);
   // "Later" keeps the visit before this one as the last one, so the welcome back is there again at the next opening or the next day, and not again before.
-  const later = useCallback(() => {
-    const seen = before.current;
-    if (!seen?.at) return;
-    putOff.add(seen.user, seen.academy, seen.day);
-    if (supabase) void markSeen(supabase as never, new Date(seen.at));
-  }, []);
+  const later = useCallback(() => visit.later(), [visit]);
   return { view, rows, failed: failed && !rows, reload, later };
 }

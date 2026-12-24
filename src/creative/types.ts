@@ -20,6 +20,8 @@ export type AssetSnapshot = {
   groupName?: string;        // batch or academy name for the group icon (never a member count)
   feeText?: string;          // only when the coach typed fees publicly (poster, brochure)
   roadmapThemes?: string[];  // APPROVED roadmap themes only (brochure 9.05); absent until the coach approves
+  gains?: string[];          // what a child gains, the library's lines (V6 brochure)
+  glance?: string;           // ages, days a week and minutes in one line (V6 brochure)
   bring?: string;            // what to bring, as published (welcome kit 9.06)
   howClassesRun?: string[];  // published class stages, e.g. ['Warm-up', 'Demo', 'Practice'] (welcome kit 9.06)
   photo?: CoachPhoto | null;  // the coach's own photo (D-V4P-13): card, picture, poster, brochure only; needs noChildren === true
