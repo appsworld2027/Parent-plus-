@@ -3,7 +3,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import type { FeeRecords as Records, FeeRecordsProps } from '../../fees/FeesScreen';
-import { nextMonth, operationSummary } from '../../fees/model';
+import { invoiceDueDate, nextMonth, operationSummary } from '../../fees/model';
 import { canReceipt, receiptDate, receiptNumber } from '../../fees/receipt';
 import { chipLabel, feeFilters, invoiceChip, invoiceTitle, methodLabel, monthChips, monthLong, rowSubtitle } from '../../fees/v3';
 import { formatFee } from '../../roster/model';
@@ -110,7 +110,7 @@ function Monthly({ fee }: P) {
         {billable.rows.length > 40 && <Quiet size={12}>{t('feerecords.first-forty', { count: billable.rows.length })}</Quiet>}
         {billable.rows.length > 0 && <Btn kind="main" title={t('feerecords.create-these')} disabled={disabled} onPress={() => fee.setBulk({ month: invMonth, rows: billable.rows, total: billable.total })} />}
       </>}
-      <Quiet size={12}>{t('feerecords.monthly-note')}</Quiet>
+      <Quiet size={12}>{t('feerecords.monthly-note', { date: v6Date(invoiceDueDate(invMonth, fee.today), { year: false, weekday: false }) })}</Quiet>
     </Stack></Card>}
     <ToFees disabled={fee.busy} onPress={fee.back} />
   </>;
