@@ -43,13 +43,14 @@ export function restoreWords(c: OneClass, tz: string, now: Date, t?: Words): str
 }
 /** The words the server asks about, for a coach who does not see every child. */
 export const askedByServer = (batchId: string, message: string) => (supabase ? wordsToAsk(supabase, { batch: batchId, student: null }, message) : Promise.resolve([]));
-type Sent = { duplicate?: boolean; /** The class is marked as told, in the same step. false: it has changed since. Left out: this database does it in two steps. */ told?: boolean };
+/** What became of a message. `recipients`: how many children of the class have a parent in the app who has it; left out where nobody can say. */
+export type Sent = { duplicate?: boolean; recipients?: number; /** The class is marked as told, in the same step. false: nobody has the message, or the class has changed since. Left out: this database does it in two steps. */ told?: boolean };
 /** One message under one key, which never reaches families twice. `ordinary`: its words the coach said are no names; said to the database just before it. */
 async function deliver(batchId: string, message: string, key: string, academy: string, ordinary: string[], send: () => Promise<unknown>): Promise<Sent> {
   if (supabase && academy) await sayOrdinary(supabase, academy, message, ordinary); let data: unknown;
   // No answer is no "no": the same message is sent once more under its key. It may have been there already; then only the notice to the phones is still missing.
   try { data = await send(); } catch (e) { if (refusalOf(e)) { unheard.delete(key); throw e; } unheard.add(key); await new Promise(done => setTimeout(done, AGAIN_MS)); data = await send(); }
-  const row = ((Array.isArray(data) ? data[0] : null) ?? {}) as Sent; if (row.duplicate !== true || unheard.has(key)) void notifyFamilies(batchId);
+  const row = ((Array.isArray(data) ? data[0] : null) ?? {}) as Sent; if ((row.duplicate !== true || unheard.has(key)) && row.recipients !== 0) void notifyFamilies(batchId);
   unheard.delete(key); return row;
 }
 const AGAIN_MS = 700;
@@ -59,14 +60,15 @@ const unheard = new Set<string>();
 export const sendToFamilies = (batchId: string, message: string, key: string, academy = '', ordinary: string[] = []) => deliver(batchId, message, key, academy, ordinary, () => rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key }));
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message.
  *  The message and the mark on the class are one step (supabase/candidates/202612251800_v6_tell_class_families.sql), so the class always knows what families have read (QA-DEF-13751). */
-export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []) {
+export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []): Promise<Sent> {
   const now = { status: became.status ?? c.session.status, starts_at: became.starts_at ?? c.session.starts_at }, state = stateOf(now), before = open.get(c.id), key = before?.state === state && before.message === message ? before.key : noticeKey(c.batchId, `${c.id}|${opened}`, message), mine = era;
   const send = () => rpc('tell_class_families', { target_session: c.id, became: now.status, begins: now.starts_at, message, key_in: key }).catch(e => { if (!['PGRST202', '42883'].includes(refusalOf(e) ?? '')) throw e; return rpc('send_batch_announcement', { target_batch: c.batchId, message, key_in: key }); });
   let row: Sent; try { row = await deliver(c.batchId, message, key, academy, ordinary, send); } catch (e) {
     // Still no answer: the class itself says whether families have it.
-    if (!refusalOf(e)) { const there = await look(c.id).catch(() => null); if (there?.notice_state === 'sent' && stateOf(there) === state) { unheard.delete(key); open.delete(c.id); void notifyFamilies(c.batchId); return; } }
+    if (!refusalOf(e)) { const there = await look(c.id).catch(() => null); if (there?.notice_state === 'sent' && stateOf(there) === state) { unheard.delete(key); open.delete(c.id); void notifyFamilies(c.batchId); const again = await send().catch(() => null); return ((Array.isArray(again) ? again[0] : null) ?? {}) as Sent; } } // the same key once more only asks how many have it
     if (refusalOf(e)) open.delete(c.id); else if (mine === era) open.set(c.id, { state, message, key }); throw e; }
-  open.delete(c.id); if (row.told === undefined) { told.set(c.id, state); await settle(c.id); }
+  open.delete(c.id); if (row.told === undefined && row.recipients !== 0) { told.set(c.id, state); await settle(c.id); }
+  return row;
 }
 /** By class: the approved message about what it has become that got no answer. Families may have it, so "Tell parents" offers these very words, under the same key: they never have it twice. */
 const open = new Map<string, { state: string; message: string; key: string }>(); let era = 0;
