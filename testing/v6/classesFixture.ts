@@ -77,6 +77,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       if (table === 'profiles') return reply({ display_name: coach.name });
       if (table === 'coach_look') return reply({ size_id: `size:${textSize}` });
       if (table === 'session_plans' && (init?.method ?? 'GET') === 'POST') { w.__rpc.push({ name: 'insert_session_plan', args }); if (D.session_plans.some((p: any) => p.session_id === args.session_id)) return reply({ code: '23505', message: 'duplicate key' }, 409); D.session_plans.push({ id: 'p', version: 1, source_plan_id: null, ...args }); return reply(null, 201); }
+      if (table === 'session_plans' && init?.method === 'PATCH') { w.__rpc.push({ name: 'update_session_plan', args }); const eq = [...url.searchParams].filter(([, v]) => v.startsWith('eq.')), hit = D.session_plans.filter((p: any) => eq.every(([k, v]) => String(p[k]) === v.slice(3))); hit.forEach((p: any) => Object.assign(p, args, { updated_at: new Date().toISOString() })); return reply(hit.map((p: any) => ({ id: p.id }))); }
       if (table === 'session_plans' && w.__slowPlans) await new Promise(done => setTimeout(done, w.__slowPlans));
       if (table === 'batches' && (init?.method ?? 'GET') === 'POST') { D.batches.push({ archived_at: null, ...args }); return reply(null, 201); }
       if (table && table in D) {
