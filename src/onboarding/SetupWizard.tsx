@@ -5,6 +5,7 @@
 // Drafts (A12): auto-saved per signed-in user, restored on reopen, cleared on completion and on "Back to sign in". The onboarding step is also saved on the
 // server (coach_onboarding_set) when that function exists; a missing function never blocks. Reopen (CP-A2): a saved profile resumes at step 2.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isPractice } from '../auth/googleAuth';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../ui/Typography';
@@ -195,7 +196,7 @@ export function SetupWizard() {
   if (look6) return <><SetupV6 step={step === 'profile' ? 'profile' : 'academy'} v={v} set={set} errors={shown} touch={touch} busy={busy} onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; if (r.next.length) set({ expertise: r.next }); return true; }}
     suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName, onUnlinked: () => setLinkedName(null) }}
     onBack={() => { if (busy) return; if (back) setStep(back); else setLeaving(true); }} onNext={() => { void next(); }} />
-    <Ask visible={leaving} title={t('b_profile.leave-title')} message={t('b_profile.leave-message')} yes={t('b_profile.leave-stay')} no={t('b_profile.leave-sign-out')}
+    <Ask visible={leaving} title={t('b_profile.leave-title')} message={t(isPractice(auth.session) ? 'auth.practice-message' : 'b_profile.leave-message')} yes={t('b_profile.leave-stay')} no={t('b_profile.leave-sign-out')}
       onYes={() => setLeaving(false)} onClose={() => setLeaving(false)} onNo={() => { setLeaving(false); void leave(); }} /></>;
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">

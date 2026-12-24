@@ -1,8 +1,9 @@
 // V7 monthly child card (S-27, CP-F14). The coach approves one month's card; the approval is tied to a fingerprint of the records it was
 // built from. If attendance or a note changes afterwards the approval is withdrawn: parents see nothing until the coach rechecks and approves again.
+import type { ChildName } from '../shared/childNames';
 import { promiseIn, PROMISE_REFUSAL } from '../teachingpath/promise';
 import { monthlyReport, type Report, type ReportMark, type ReportNote } from './monthlyReport';
-export type CardFacts = { marks: ReportMark[]; notes: ReportNote[]; others: string[] };
+export type CardFacts = { marks: ReportMark[]; notes: ReportNote[]; others: readonly ChildName[] };
 export type ChildCard = { month: string; student: string; report: Report; fingerprint: string; approvedAt: string | null; withdrawn: boolean; sample?: true };
 export type CardStatus = 'draft' | 'approved' | 'withdrawn';
 // Order-independent FNV-1a over the records that feed the card. Others' names are not records of this child, so they are not part of it.

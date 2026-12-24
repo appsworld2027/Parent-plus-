@@ -4,7 +4,7 @@ import { eligibleStudents, localParts, type ClassSession } from '../../classes/m
 import { nextSession } from '../../teaching';
 import type { Batch, Enrolment, Student } from '../../roster/model';
 import type { Pause } from '../../roster/pauses';
-import { classNameForFamilies, namesAChild } from '../../shared/childNames';
+import { childNamesOf, classNameForFamilies, namesAChild } from '../../shared/childNames';
 import { classTime, type ClassRun } from '../today/model';
 import { DAYS, type Day } from '../week/week';
 import type { FactRows } from './picked';
@@ -36,7 +36,7 @@ export const dateNumber = (date: string) => String(Number(date.slice(8)));
 export function classesOf(rows: ClassRows, now: Date): OneClass[] {
   const batches = new Map(rows.batches.filter(b => !b.archived_at).map(b => [b.id, b])), runs = new Map(rows.runs.map(r => [r.session_id, r]));
   const context = { sessions: rows.sessions, batches: rows.batches, students: rows.students, enrolments: rows.enrolments, pauses: rows.pauses };
-  const kids = rows.students.map(k => k.name), toFamilies = new Map([...batches.values()].map(b => [b.id, classNameForFamilies(b.name, kids)]));
+  const kids = childNamesOf(rows.students), toFamilies = new Map([...batches.values()].map(b => [b.id, classNameForFamilies(b.name, kids)]));
   return rows.sessions.filter(s => batches.has(s.batch_id)).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || a.id.localeCompare(b.id)).map(s => {
     const batch = batches.get(s.batch_id)!, date = localParts(s.starts_at, rows.timezone).date, run = runs.get(s.id), cancelled = s.status === 'cancelled';
     return {
@@ -78,4 +78,4 @@ export function clashAt(all: OneClass[], self: string, startsAt: string, endsAt:
   return all.find(c => c.id !== self && !c.cancelled && Date.parse(c.session.starts_at) < b && Date.parse(c.session.ends_at) > a) ?? null;
 }
 /** A message for the whole group names a child of the academy (V6-R-26). */
-export const childNamed = (text: string, students: { name: string }[]): boolean => namesAChild(text, students.map(s => s.name));
+export const childNamed = (text: string, students: { name: string; archived_at?: string | null }[]): boolean => namesAChild(text, childNamesOf(students));

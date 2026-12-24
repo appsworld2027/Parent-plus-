@@ -2,11 +2,13 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { AppTextKey } from '../../library';
+import type { CoachTypeEntry } from '../../curriculum';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
-import type { RouteName, Tab } from '../shell/routes';
+import { TABS, type RouteName, type Tab } from '../shell/routes';
+import { emptyLine, nextStep as stepOf } from '../coachType';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
 import { roadLine, useIdeaHistory, useLesson } from '../classes/lesson';
@@ -14,8 +16,8 @@ import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
-export type TodayBodyProps = {
-  view: TodayView; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
+export type TodayBodyProps = { /** Reads Today again. */ reload?: () => void;
+  view: TodayView; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
@@ -33,10 +35,13 @@ export function TodayBody(p: TodayBodyProps) {
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
   const eyebrow = (key: AppTextKey) => <P.Label color={c.main}>{t(key)}</P.Label>;
-  const nextStep = (label: AppTextKey, title: AppTextKey, sub: AppTextKey, to: () => void, top = 11) =>
-    <P.Card next onPress={to} top={top}>{eyebrow(label)}<P.Title>{t(title)}</P.Title><P.Quiet>{t(sub)}</P.Quiet></P.Card>;
-  const simple = (title: AppTextKey, sub: AppTextKey, to: () => void, next = false, top = 11) =>
-    <P.Card next={next} onPress={to} top={top}><P.Title>{t(title)}</P.Title><P.Quiet>{t(sub)}</P.Quiet></P.Card>;
+  // V6's next-step card. What stands in it is the library's line for this type of coach; V6's own words where there is none. A member of staff has no words of V6's to fall back on: those are about what only the owner may do.
+  const step = stepOf(p.entry, stage, { owns, grows, hasClasses: view.facts.hasClasses, session: (stage === 9 ? view.ended?.id : view.next?.sessionId) ?? null });
+  const open = () => { if (!step) return; const at = TABS.find(x => x === step.to); if (at) tab(at); else go(step.to, step.params); };
+  const nextStep = (label: AppTextKey, title: AppTextKey, sub: AppTextKey, to: () => void, top = 11) => (step || owns) &&
+    <P.Card next onPress={step ? open : to} top={top}>{eyebrow(label)}<P.Title>{step?.title ?? t(title)}</P.Title><P.Quiet>{step?.text ?? t(sub)}</P.Quiet></P.Card>;
+  const simple = (title: AppTextKey, sub: AppTextKey, to: () => void, next = false, top = 11, line: { title: string; text: string } | null = null) =>
+    <P.Card next={next} onPress={to} top={top}><P.Title>{line?.title ?? t(title)}</P.Title><P.Quiet>{line?.text ?? t(sub)}</P.Quiet></P.Card>;
 
   const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
     <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{stage === 2 && !owns ? t('common.your-week') : tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
@@ -60,8 +65,8 @@ export function TodayBody(p: TodayBodyProps) {
 
   if (stage === 2) return <>{hero}
     {owns && nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
-    {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}
-    {!owns && simple('a_assigned.your-classes', grows ? 'a_assigned.owner-adds' : 'a_assigned.none-yet', () => tab('classes'), false, 12)}</>;
+    {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'), false, 11, emptyLine(p.entry, 'students', stage))}
+    {!owns && simple('a_assigned.your-classes', grows ? 'a_assigned.owner-adds' : 'a_assigned.none-yet', () => tab('classes'), false, 12, emptyLine(p.entry, 'classes', stage))}</>;
 
   if (stage === 8 && view.live) {
     const live = view.live;
@@ -78,7 +83,7 @@ export function TodayBody(p: TodayBodyProps) {
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${peek(plan)}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
       {plan && <DraftNotice pack={course.pack} />}
-      {course.failed && <ErrorCard part onRetry={course.retry} />}
+      {course.failed && <ErrorCard part onRetry={() => { p.reload?.(); course.retry(); }} />}
     </>;
   }
 
@@ -86,8 +91,8 @@ export function TodayBody(p: TodayBodyProps) {
     const [a, b] = splitAccent(tone('class.done.title', { count: view.rhythm.done }), String(view.rhythm.done)), next = view.next;
     return <>
       <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
-      <P.Card next top={12} onPress={() => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{t('today.share-how-it-went')}</P.Title><P.Quiet>{t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
-        <View style={{ alignSelf: 'flex-start', marginTop: 10, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.main }}><T size={12.5} weight={700} color={c.onMain}>{t('today.write-feedback')}</T></View></P.Card>
+      <P.Card next top={12} onPress={step ? open : () => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{step?.title ?? t('today.share-how-it-went')}</P.Title><P.Quiet>{step?.text ?? t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
+        <View style={{ alignSelf: 'flex-start', marginTop: 10, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.main }}><T size={12.5} weight={700} color={c.onMain}>{t(!step || step.to === 'feedback' ? 'today.write-feedback' : 'today.open')}</T></View></P.Card>
       {rhythm}
       {next && <P.Card onPress={() => go('plan', { session: next.sessionId })}><P.Label>{t(view.tomorrow ? 'today.tomorrow' : 'today.next-class')}</P.Label>
         <P.Title>{plan ? `${next.label} · ${plan.title}` : next.label}</P.Title>{plan && <P.Quiet>{t('today.plan-is-ready')}</P.Quiet>}</P.Card>}
@@ -123,7 +128,7 @@ export function TodayBody(p: TodayBodyProps) {
     const [a, b] = splitAccent(tone('back.long.title'), '. ');
     return <>
       <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
-      {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12)}
+      {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', step ? open : () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12, step)}
       {owns && simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
       {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', p.onLater)}
       <P.Quiet center style={{ marginTop: 10 }}>{t('today.nothing-was-deleted-students-classes-and-not')}</P.Quiet></>;
@@ -137,14 +142,14 @@ export function TodayBody(p: TodayBodyProps) {
     title={ready ?? lib.themeText('roadmap.title')}
     sub={t(roadLine(facts.course))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
-    {owns && nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
+    {nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
     <P.Card><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>
     {addAndDoors}</>;
 
   return <>{hero}
-    {stage === 6 && owns && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
+    {stage === 6 && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
     {band(stage >= 5, 12)}
-    {stage === 5 && owns && nextStep('common.make-it-yours', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
+    {stage === 5 && nextStep(!step || step.to === 'roadmap' ? 'common.make-it-yours' : 'common.next-step', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
     {stage === 7 && rhythm}
     {road}
     {stage === 7 && <><P.SectionTitle>{t('today.explore-what-s-ready-for-you')}</P.SectionTitle><P.Rail items={([

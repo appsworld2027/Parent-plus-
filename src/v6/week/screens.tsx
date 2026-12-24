@@ -16,7 +16,7 @@ import { useShell } from '../shell/context';
 import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { coachFrom } from '../shell/V6Look';
-import { markSaved, setFacts, setWeek, useCoach, useKeptWeek, useWeekStore, type Coach } from './store';
+import { markSaved, setFacts, setMissed, setWeek, useCoach, useKeptWeek, useWeekStore, type Coach } from './store';
 import { keptWeek } from './kept';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveDeps, type SaveResult } from './save';
@@ -27,7 +27,7 @@ import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
 import { BuildScreen, type Jobs } from './BuildScreen';
 import { PageReadyScreen } from './PageReadyScreen';
-import { DAYS, sameClass, type Day, type Sitting } from './week';
+import { DAYS, sameClass, stillMissing, type Day, type Sitting } from './week';
 
 const PAGE_READY = 'profprev.your-coaching-page-is-ready';
 const merge = (have: Sitting[], more: Sitting[]) => [...new Map([...have, ...more].map(s => [`${s.day}|${sameClass(s)}`, s])).values()];
@@ -79,14 +79,14 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   }
   if (naming) return <NameAgain academy={academy} onBack={() => setNaming(false)} />;
   return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onTitleBack={first ? () => setNaming(true) : undefined} onLater={later} onAdd={add}
-    onRead={found => { setWeek(now => merge(now, found)); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
+    onRead={(found, missed) => { setWeek(now => merge(now, found)); setMissed(missed); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
 }
 function Review({ user }: Ready) {
-  const shell = useShell(), { week, saved } = useWeekStore(user), nothingWaits = !week.length && saved.length > 0;
+  const shell = useShell(), { week, saved, missed } = useWeekStore(user), nothingWaits = !week.length && saved.length > 0;
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => shell.replace('build')} />;
+  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => shell.replace('build')} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();

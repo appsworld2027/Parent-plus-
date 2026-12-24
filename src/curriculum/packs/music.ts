@@ -10,7 +10,7 @@ const A: AgeBand[] = ['3-5', '6-8', '9-12'];
 const OLDER: AgeBand[] = ['6-8', '9-12', '13+'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.music, version: 2,
+  ...PACK_MANIFESTS.music, version: 3,
   theme: { accent: 'sky', mood: ['Elegant', 'Sky', 'Melodic'] },
   avatarProps: ['music-note', 'keyboard', 'drum', 'metronome'],
   copy: {
@@ -183,9 +183,24 @@ const extras: CourseExtras = {
     { q: 'My child does not want to practise. What can we do?', a: 'Let them play something they enjoy first, then one small hard part. Tell the coach, who can change the piece.' },
   ],
   tips: [
-    ['Say it, clap it, play it', 'A rhythm that has been spoken is much easier to play.'],
-    ['One hard bar', 'Send one small spot home for practice, not the whole piece.'],
-    ['Tune before class', 'Tune the instruments early so that the first sound is a good one.'],
+    ['Say it, clap it, play it', 'A rhythm that has been spoken is much easier to play.', 'first steady'],
+    ['One hard bar', 'Send one small spot home for practice, not the whole piece.', 'first steady'],
+    ['Tune before class', 'Tune the instruments early so that the first sound is a good one.', 'new first'],
+    ['Begin with hands and voice', 'Clapping and singing need no instrument, so the first class can start at once.', 'new'],
+    ['Know three songs well', 'Three songs you can sing without the page are enough for a first month.', 'new'],
+    ['Note the key for each group', 'Write down where each group sings comfortably. You start on the right note next time.', 'growing'],
+    ['Let groups hear each other', 'Join two groups for ten minutes and let each one play a short piece.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8 9-12 13+', 'steady beat, focus', 'Tap a steady beat on your knees for one whole song.'],
+    ['3-5 6-8', 'pitch awareness', 'Hum a high note, then a low one, and show it by hand.'],
+    ['3-5 6-8', 'listening', 'Close your eyes and name three sounds you hear.'],
+    ['3-5 6-8 9-12 13+', 'confidence', 'Sing or play a song from class for someone at home.'],
+    ['3-5 6-8 9-12 13+', 'working with others, listening', 'Clap a short pattern and ask someone to copy it.'],
+    ['9-12 13+', 'focus', 'Play or sing one hard bar slowly, five times.'],
+    ['6-8 9-12 13+', 'pitch awareness', 'Sing a note, wait a little, then find it again.'],
+    ['6-8 9-12 13+', 'listening', 'Hear a song and name two instruments in it.'],
+    ['6-8 9-12 13+', 'working with others, steady beat', 'Keep the beat softly while someone else sings.'],
   ],
   growthIdeas: [
     ['Home concert', 'Learners play one short piece each for families, sitting on the floor.'],

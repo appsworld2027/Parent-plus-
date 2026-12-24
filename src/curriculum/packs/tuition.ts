@@ -9,7 +9,7 @@ const A = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 const OLDER = ['9-12', '13+'] as ('9-12' | '13+')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.tuition, version: 2,
+  ...PACK_MANIFESTS.tuition, version: 3,
   theme: { accent: 'sky', mood: ['Focused', 'Sky', 'Supportive'] },
   avatarProps: ['notebook', 'pencil', 'desk-lamp', 'books'],
   copy: {
@@ -163,9 +163,25 @@ const extras: CourseExtras = {
     { q: 'How much should my child study at home?', a: 'It depends on age and school work. Short, quiet blocks with breaks work better for most children than one long sitting.' },
   ],
   tips: [
-    ['Begin with recall', 'Start each class with three questions from last time, books closed.'],
-    ['Hints in steps', 'First a question, then a clue, then an example. Give the answer last.'],
-    ['Keep a "to ask" page', 'One page at the back of the notebook for questions to take to school.'],
+    ['Begin with recall', 'Start each class with three questions from last time, books closed.', 'steady'],
+    ['Hints in steps', 'First a question, then a clue, then an example. Give the answer last.', 'first steady'],
+    ['Keep a "to ask" page', 'One page at the back of the notebook for questions to take to school.', 'first steady'],
+    ['Ask for the school books first', 'Knowing which chapter comes next saves you an evening of guessing.', 'new'],
+    ['Set the table for quiet work', 'Pencils, rough paper, a clock. Phones in the bag, yours on silent and in reach for parents.', 'new'],
+    ['Colour-code the school classes', 'One colour of folder for each class keeps books and worksheets from mixing.', 'growing'],
+    ['Set one task to start alone', 'Learners begin it on arrival while you check the notebooks of the others.', 'growing'],
+  ],
+  homeTasks: [
+    ['6-8 9-12 13+', 'understanding, confidence', 'Explain one thing from today to someone at home.'],
+    ['6-8 9-12 13+', 'organisation, independence', 'Pack your bag tonight with the timetable beside you.'],
+    ['6-8 9-12 13+', 'understanding, effort', 'Close the book and write three things you remember.'],
+    ['6-8 9-12 13+', 'effort, independence', 'Try one hard question for five minutes before you ask.'],
+    ['6-8 9-12 13+', 'independence, organisation', 'Choose which homework comes first and say why.'],
+    ['6-8 9-12 13+', 'confidence, understanding', 'Write one question to ask in the next class.'],
+    ['6-8', 'organisation', 'Clear your table before you start and again at the end.'],
+    ['6-8 9-12', 'confidence', 'Read a page aloud and tell someone the main idea.'],
+    ['9-12 13+', 'effort, understanding', 'Correct one mistake from this week and explain it.'],
+    ['9-12 13+', 'organisation', 'Plan your week with one small task for each day.'],
   ],
   growthIdeas: [
     ['Hands-on science Saturday', 'Simple tests with kitchen things for a small group.'],

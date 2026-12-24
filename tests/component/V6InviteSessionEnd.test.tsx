@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ invite: 'f'.repeat(64) as string | null, session: null as null | { user: { id: string } } }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: {} }, authRedirect: () => 'https://example.test/' }));
-vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, isGoogleSimulated: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => state.invite, forgetCoachInvite: () => {}, rememberInvitedBuild: () => {} }));
 vi.mock('../../src/spaces/CoachInviteScreen', () => ({ CoachInviteScreen: () => <div data-testid="invite-screen" /> }));
 vi.mock('../../src/auth/AuthProvider', () => ({

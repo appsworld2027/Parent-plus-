@@ -40,7 +40,7 @@ import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, MIN_PASSWORD_CHARS, V6_MIN_PASSWORD_CHARS, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
 import { splitReference, createAccountWithNext, CHECK_EMAIL_WHY, SIGNED_IN_WHY, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
-import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
+import { isGoogleAuthOn, isGoogleSimulated, simulateGoogleSignIn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
 import { Reconnect, ResendButton } from '../v6/extra/Reconnect';
@@ -202,6 +202,12 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     if (!supabase) { setFailure(shipped('auth.not-available')); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
+      if (!isGoogleAuthOn()) {
+        const made = await simulateGoogleSignIn(supabase as never);
+        if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
+        void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
+        feedback.show({ kind: 'info', title: '', message: shipped('auth.google-practice'), source: 'auth-google-practice', autoDismissMs: 8000 }); return;
+      }
       const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
       if (!r.ok) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     } finally { inFlight.current = false; setBusy(false); }
@@ -249,9 +255,9 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const firstBad = (['email', 'password', 'confirm'] as const).find(k => fe[k]);
   const primaryTitle = busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password';
   const primary = <Button flex title={primaryTitle} onPress={() => { void submit(); }} disabled={busy} notReady={mode !== 'login' && !ready} hint="Not ready yet. Tap to see what is missing." />;
-  const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn();
+  const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn(), practice = look6 && mode === 'signup' && !googleOn && isGoogleSimulated() && !peekCoachInvite(); // nobody can sign in to a practice account again, so Sign in does not offer it, and an invitation is not spent on one
   if (look6 && (mode === 'login' || mode === 'signup')) return <AccountForm mode={mode} email={email} password={password} confirm={confirm} onEmail={edit('email', setEmail)} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)}
-    errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
+    errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn || practice} googleTag={practice} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
     onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => feedback.show({ kind: 'info', title: '', message: shipped('auth.parent-app'), source: 'auth-parent', autoDismissMs: 2300 })}
     extra={mode === 'login' && needsConfirm ? <ResendButton title={resendState(until, now).label} disabled={busy || wait > 0} onPress={() => { void resend(); }} /> : undefined} />;
@@ -330,7 +336,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.module === 'coach' && !auth.academy && coachV6()) return <AssistantGate key={auth.session.user.id} fallback={<AccessEnded client={supabase as never} fallback={<SetupWizard />} />} />;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).
-  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary coach><RemovalWatch academy={auth.academy.id} user={auth.session.user.id} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
+  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary coach><RemovalWatch academy={auth.academy.id} name={auth.academy.name} user={auth.session.user.id} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
   if (auth.module === 'coach') return <ErrorBoundary coach><HomeGateMount key={auth.session.user.id} render={render} /></ErrorBoundary>;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }

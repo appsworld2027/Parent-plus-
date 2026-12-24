@@ -16,7 +16,7 @@ const facts = (sessions: WeekRows['sessions']) => weekFacts({ batches, sessions 
 describe('weekFacts', () => {
   it('V6’s own week: 9 a week, 39 a month, 468 hours, 3 batches, back to back, 36 to 42 a month', () => {
     const all = ['a', 'b', 'c'].flatMap((b, i) => [21, 23, 25].flatMap(d => on(b, weekly(d), 960 + i * 60)));
-    expect(facts(all)).toEqual({ sessions: 9, rare: false, days: 3, batches: 3, perMonth: 39, hoursYear: 468, backToBack: true, low: 36, high: 42 });
+    expect(facts(all)).toEqual({ sessions: 9, rare: false, days: 3, batches: 3, perMonth: 39, hoursYear: 468, backToBack: true, low: 36, high: 42, weekdays: [1, 3, 5] });
   });
   it('nothing planned, only cancelled, only past, or only an archived batch: no numbers at all', () => {
     expect(facts([])).toEqual(NO_WEEK);
@@ -31,6 +31,7 @@ describe('weekFacts', () => {
   it('a class every two weeks counts half and is not called one a week', () => {
     expect(facts(on('a', [22, 36], 960))).toMatchObject({ rare: true, perMonth: 2, hoursYear: 26, batches: 1 });
   });
+  it('the days of the week that hold a class, Sunday as 0', () => { expect(facts([...on('a', weekly(22), 960), ...on('b', weekly(26), 600)]).weekdays).toEqual([2, 6]); expect(NO_WEEK.weekdays).toEqual([]); });
   it('days are the academy’s own: a late class is not moved to the next day', () => {
     expect(facts([...on('a', weekly(22), 1380, 30), ...on('b', weekly(22), 600)]).days).toBe(1);
   });

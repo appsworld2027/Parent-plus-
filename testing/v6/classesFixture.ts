@@ -62,15 +62,19 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString(), version: 1 + Math.max(0, ...D.batch_teaching_paths.filter((p: any) => p.batch_id === args.target_batch).map((p: any) => p.version ?? 0)), stages: args.new_stages }); return reply(1); }
         if (rpc === 'save_class_kit') for (const item of args.items.map((x: string) => x.toLowerCase())) D.class_kit = [...D.class_kit.filter((k: any) => k.batch_id !== args.target_batch || k.item !== item), { batch_id: args.target_batch, item, have: args.have_in }];
         if (rpc === 'save_class_ages') D.class_ages = [...(D.class_ages ?? []).filter((a: any) => a.batch_id !== args.target_batch), { batch_id: args.target_batch, band: args.new_band }];
+        if (rpc === 'coach_saved_item_mark') { const was = D.coach_saved_items.find((x: any) => x.item_id === args.item); D.coach_saved_items = [...D.coach_saved_items.filter((x: any) => x !== was), { item_id: args.item, state: args.new_state, state_on: args.on_date, saved_on: args.new_state === 'saved' ? args.on_date : null, times_aside: args.new_state === 'saved' ? 0 : (was?.times_aside ?? 0) + (args.new_state === 'not_relevant' ? 1 : 0) }]; }
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
         return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
       }
+      if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);
       if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
       const table = path.split('/rest/v1/')[1];
       if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
       if (table === 'profiles') return reply({ display_name: coach.name });
       if (table === 'coach_look') return reply({ size_id: `size:${textSize}` });
+      if (table === 'session_plans' && (init?.method ?? 'GET') === 'POST') { w.__rpc.push({ name: 'insert_session_plan', args }); if (D.session_plans.some((p: any) => p.session_id === args.session_id)) return reply({ code: '23505', message: 'duplicate key' }, 409); D.session_plans.push({ id: 'p', version: 1, source_plan_id: null, ...args }); return reply(null, 201); }
+      if (table === 'session_plans' && w.__slowPlans) await new Promise(done => setTimeout(done, w.__slowPlans));
       if (table === 'batches' && (init?.method ?? 'GET') === 'POST') { D.batches.push({ archived_at: null, ...args }); return reply(null, 201); }
       if (table && table in D) {
         if ((w.__failTables ?? []).includes(table)) return reply({ message: 'Injected fixture failure' }, 500);
@@ -121,7 +125,7 @@ export async function draftNotice(v6: Page, subject: string, after: string) {
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
 export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
-  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages]').forEach(e => e.remove())); // the questions about a class are not in V6 (V6-R-37); they are the last thing on their page
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages],[data-testid=v6-aside]').forEach(e => e.remove())); // the questions about a class are not in V6 (V6-R-37); they are the last thing on their page
   await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);

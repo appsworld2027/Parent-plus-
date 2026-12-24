@@ -1,11 +1,12 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import type { ClassKid } from '../../voice/service';
 import type { FactRows } from '../classes/picked';
+import type { AboutCoach } from '../coachType';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
-export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
+export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null };
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
@@ -17,19 +18,20 @@ export type TodayRows = {
   studentNames: string[];
   batchStudents: Record<string, number>;
   /** When the first course was confirmed, or null. */
-  courseSince: string | null;
+  courseSince: string | null; /** Whether there is a course could not be read: then nobody is asked to choose one. */ courseUnknown?: boolean;
   runs: ClassRun[];
   drafts: DraftRows[];
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
   draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
-  everyone: { id: string; name: string }[];
+  everyone: { id: string; name: string; left?: boolean }[];
   lastFeedbackAt: string | null;
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
   present: Record<string, number>;
   lastSeenAt: string | null;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
+  /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
@@ -133,7 +135,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
     hasStudents: rows.studentCount > 0,
-    hasCourse: rows.courseSince !== null,
+    hasCourse: rows.courseSince !== null || !!rows.courseUnknown,
   };
 
   let live: LiveView | null = null;

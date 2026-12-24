@@ -1,0 +1,4 @@
+// The coach's type and its words, for any V6 screen. `typeFacts` + `whyCoachType` say which of the 13 types and why; `useCoachEntry` brings its words; `nextStep`, `emptyLine` and `ideaLine` choose one.
+export { coachTypeOf, typeFacts, typeOfRows, whyCoachType, type AboutCoach, type CoachRole, type CoachTypeWhy, type TypeFacts, type WeekClass, type WeekFrom } from './typeOf';
+export { emptyLine, ideaLine, nextStep, type Can, type NextStep } from './lines';
+export { coachEntry, useCoachEntry } from './useCoachEntry';

@@ -14,7 +14,7 @@ import { DraftNotice } from './DraftNotice';
 import { countMarked, useMarks } from './marks';
 import { classFor, weekOf, type OneClass } from './model';
 import { problem, startOne } from './service';
-import { useLesson } from './lesson';
+import { pinLesson, useLesson } from './lesson';
 import { useClasses, usePick, type Classes } from './useClasses';
 
 /** The class a screen is about: the one it was opened for, else the one chosen in Classes, else the next one. */
@@ -39,7 +39,7 @@ export const ClassScreen: V6Screen = ({ params }) => {
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);
   const start = async () => {
     if (lock.current) return; lock.current = true; setBusy(true);
-    try { await startOne(c); shell.tab('today'); }
+    try { await startOne(c); if (lesson.ready && !lesson.failed && !lesson.version && lesson.plan) void pinLesson({ owner: data.userId, academy: data.academyId }, c, lesson.plan); shell.tab('today'); }
     catch (e) { const key = problem(e); shell.toast(t(key === 'classes.changed-meanwhile' ? 'class.start-on-its-day' : key)); }
     lock.current = false; setBusy(false);
   };

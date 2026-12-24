@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, View, useWindowDimensions, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import { PICTURES, createLibrary } from '../library';
+import { useLook } from '../ui/v6/look';
 import { Btn, Cover, Fade, Glow, Logo, T, useReducedMotion, useTopSpace, v6 } from '../ui/v6/kit';
 import { EASE } from '../ui/v6/motion';
 import { INSIDE_THE_APP } from './welcomePictures';
@@ -29,7 +30,7 @@ function Dot({ clock, i }: { clock: Animated.Value; i: number }) {
 }
 /** invited: an invite link is waiting (V6 SC.welcome, the invited door). The academy is not named: nothing about it shows before sign-in. */
 export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () => void; onSignIn: () => void; invited?: boolean }) {
-  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
+  const { lib: { release } } = useLook(), lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release }), [release]);
   const still = useReducedMotion(), topSpace = useTopSpace();
   const clock = useRef(new Animated.Value(0)).current;
   const [at, setAt] = useState(0), screen = useWindowDimensions().height, [tall, setTall] = useState(0), dim = useMemo(() => fadeStops(tall || screen), [tall, screen]), [buttons, setButtons] = useState(0); // their height: with very large text the words stand higher
