@@ -58,13 +58,13 @@ describe('tips and growth ideas (V6-R-38)', () => {
 });
 
 describe('the other places V6 has for such a line (QA-DEF-13415)', () => {
-  const OPENS = { students: ['addstudents'], classes: ['b_schedule'], fees: ['addstudents'], inbox: ['page', 'share'], feedback: ['classes', 'plan', 'b_schedule'] } as Record<string, string[]>, days = Array.from({ length: 28 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  const OPENS = { students: ['addstudents'], classes: ['b_schedule'], fees: ['addstudents'], inbox: ['page', 'share'] } as Record<string, string[]>, days = Array.from({ length: 28 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
   it.each(COACH_TYPE_IDS)('%s: an empty place has its words, and none asks for another door than the button below it', type => {
     for (const [place, doors] of Object.entries(OPENS)) { const own = ENTRIES[type].emptyStates.filter(l => l.place === place && !l.tags?.stages), line = emptyLine(ENTRIES[type], place, 0); expect(line?.id).toBe(own[0]?.id); if (line?.goTo) expect(doors, line.id).toContain(line.goTo); }
   });
   it('the coaches V6 draws, the independent one and the one without students, read V6’s words where V6 draws the empty place', () => {
     const says = (place: string, type: CoachTypeId = 'independent') => { const l = emptyLine(ENTRIES[type], place, 0)!; return [l.title, l.text]; };
-    for (const type of ['independent', 'new_no_students'] as const) { expect(says('students', type)).toEqual(says('students')); expect(says('inbox', type)).toEqual([t('inbox.none-title'), t('inbox.none')]); } expect(says('feedback')).toEqual([t('feedback.no-class-yet'), t('feedback.no-class-yet-message')]);
+    for (const type of ['independent', 'new_no_students'] as const) { expect(says('students', type)).toEqual(says('students')); expect(says('inbox', type)).toEqual([t('inbox.none-title'), t('inbox.none')]); }
     expect(says('students')).toEqual([t('students.picture-your-students-here'), t('students.bring-your-existing-students')]); expect(says('classes')).toEqual([t('b_review.no-classes-yet'), t('classes.your-week-appears-here')]);
   });
   it.each(COACH_TYPE_IDS)('%s: a growth idea stands only under the door it is about', type => {

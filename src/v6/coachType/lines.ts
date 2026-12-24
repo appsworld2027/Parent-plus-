@@ -29,9 +29,11 @@ export const emptyLine = (entry: CoachTypeEntry | null, place: string, stage: nu
 /** Growth ideas on V6's own doors of Growth: the idea of the day stands under the door it is about. The independent coach is the one V6 draws, so there V6's words stay; an idea without a door there stays unsaid. */
 const DOOR: Record<string, GrowthDoor> = { observe: 'observe', sim: 'sim', opps: 'opps', kit: 'kit', page: 'kit', card: 'kit', creative: 'kit', share: 'kit' };
 export type GrowthDoor = 'observe' | 'sim' | 'opps' | 'kit';
+const hasDoor = (l: CoachTypeLine) => !!l.goTo && Object.hasOwn(DOOR, l.goTo);
+export const hasDoorIdea = (entry: CoachTypeEntry | null): boolean => !!entry && entry.coachType !== 'independent' && entry.growthIdeas.some(hasDoor);
 export function doorIdea(entry: CoachTypeEntry | null, about: { coachId: string; date: string; history: readonly PastIdea[] | null }): { door: GrowthDoor; text: string } | null {
-  if (!entry || entry.coachType === 'independent') return null;
-  const line = ideaLine({ ...entry, growthIdeas: entry.growthIdeas.filter(l => l.goTo && Object.hasOwn(DOOR, l.goTo)) }, 'growthIdeas', about); return line && { door: DOOR[line.goTo!], text: `${line.title}. ${line.text}` };
+  if (!hasDoorIdea(entry)) return null;
+  const line = ideaLine({ ...entry!, growthIdeas: entry!.growthIdeas.filter(hasDoor) }, 'growthIdeas', about); return line && { door: DOOR[line.goTo!], text: `${line.title}. ${line.text}` };
 }
 /** One tip or growth idea for today. The coach's past must be known first: what was put aside does not return (V6-R-38). */
 export const ideaLine = (entry: CoachTypeEntry | null, list: 'tips' | 'growthIdeas', about: { coachId: string; date: string; /** null while it is being read. */ history: readonly PastIdea[] | null; stage?: JourneyStage; subject?: PackCode }): CoachTypeLine | null =>

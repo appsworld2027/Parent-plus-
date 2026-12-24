@@ -164,6 +164,13 @@ test('Growth: the day’s idea for this type stands under the door it is about; 
   const ideas = ENTRIES.part_time.growthIdeas.map(l => `${l.title}. ${l.text}`), shown = await screen.innerText(), said = ideas.filter(x => shown.includes(x)); expect(said).toHaveLength(1);
   await expect(screen.getByText('Page, card, QR, WhatsApp, brochure, poster', { exact: true })).toBeVisible(); await expect(screen.getByText('Explore what your batches could look like', { exact: false })).toBeVisible();
 });
+for (const [type, sessions] of [['part_time', [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')]], ['independent', WEEK]] as const) test(`Growth, ${type}: saved ideas that never answer keep no door waiting; V6’s words stand and stay (reviews P267 and P284 on #850)`, async ({ page }) => {
+  await open(page, { subject: 'phonetics', stage: 7, sessions: [...sessions] });
+  await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).includes('coach_saved_items') ? new Promise(done => { w.__answer = () => done(new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })); }) : inner(i, o)); });
+  await page.getByRole('button', { name: /^Growth/ }).click(); const screen = page.getByTestId('v6-growth'), words = 'Quick insights from your current schedule', none = async () => { for (const l of ENTRIES[type].growthIdeas) await expect(screen.getByText(`${l.title}. ${l.text}`, { exact: true })).toHaveCount(0); };
+  await expect(screen.getByText(words, { exact: false })).toBeVisible({ timeout: 3000 }); await expect(screen.getByRole('button', { name: /Marketing kit/ })).toBeVisible(); await none();
+  await page.evaluate(() => (window as any).__answer?.()); await page.waitForTimeout(500); await none(); await expect(screen.getByText(words, { exact: false })).toBeVisible();
+});
 test('an empty Students screen speaks to a part-time coach; V6’s button stays', async ({ page }) => {
   await open(page, { subject: 'drawing', stage: 6, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] }); await page.getByTestId('v6-bottombar').getByRole('button', { name: /Students/ }).click();
   const l = ENTRIES.part_time.emptyStates.find(x => x.place === 'students')!; await expect(page.getByText(l.title, { exact: true })).toBeVisible(); await expect(page.getByText(l.text, { exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Add students', exact: true }).click(); await expect(page.getByTestId('v6-addstudents')).toBeVisible();

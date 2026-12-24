@@ -28,7 +28,7 @@
   {"id": "independent-empty-picture-your-students-here", "title": "Picture your students here", "text": "Bring them in when you’re ready.", "goTo": "addstudents", "place": "students", "tags": {"stages": [2]}},
   {"id": "independent-empty-your-week-starts-here", "title": "No classes yet", "text": "Tell us when you teach and your week appears here.", "goTo": "b_schedule", "place": "classes"},
   {"id": "independent-empty-your-students-will-be-here", "title": "Picture your students here", "text": "Bring your existing students when you’re ready. They can exist before any class.", "goTo": "addstudents", "place": "students"},
-  {"id": "independent-empty-nothing-to-share-yet", "title": "Start with a class", "text": "Feedback belongs to a class. Tell us when you teach.", "goTo": "b_schedule", "place": "feedback"},
+  {"id": "independent-empty-nothing-to-share-yet", "title": "Nothing to share yet", "text": "After your first class, one line is enough.", "goTo": "classes", "place": "feedback"},
   {"id": "independent-empty-no-questions-yet", "title": "No enquiries yet", "text": "Share your page to start.", "goTo": "page", "place": "inbox"}
  ]
 }
