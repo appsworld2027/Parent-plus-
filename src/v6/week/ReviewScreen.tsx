@@ -9,10 +9,11 @@ import { dayText, heardText } from './text';
 import { classRows, rowKey, timeLabel, type Missed, type Sitting } from './week';
 
 export function ReviewScreen({ week, missed = [], onRemove, onAdd, onConfirm }: { week: Sitting[]; /** What the coach named without a time (QA-DEF-13487) or without a day (QA-DEF-14402). */ missed?: Missed[]; onRemove: (next: Sitting[]) => void; onAdd: () => void; onConfirm: () => void }) {
-  const { lib } = useLook(), rows = classRows(week), untimed = missed.filter(m => !m.time), dayless = missed.filter(m => m.time);
+  const { lib } = useLook(), rows = classRows(week), unclear = missed.filter(m => m.unclear), untimed = missed.filter(m => !m.unclear && !m.time), dayless = missed.filter(m => !m.unclear && m.time), named = (m: Missed) => m.name || (m.time ? timeLabel(m.time) : m.days.map(d => dayText(lib, d)).join(' · '));
   return <Page title={lib.text('common.your-week')}>
-    {untimed.length > 0 && <Banner>{lib.text('b_review.no-time-given', { classes: untimed.map(m => m.name || m.days.map(d => dayText(lib, d)).join(' · ')).join(', ') })}</Banner>}
-    {dayless.length > 0 && <Banner>{lib.text('b_review.no-day-given', { classes: dayless.map(m => m.name || timeLabel(m.time!)).join(', ') })}</Banner>}
+    {untimed.length > 0 && <Banner>{lib.text('b_review.no-time-given', { classes: untimed.map(named).join(', ') })}</Banner>}
+    {dayless.length > 0 && <Banner>{lib.text('b_review.no-day-given', { classes: dayless.map(named).join(', ') })}</Banner>}
+    {unclear.map(m => <Banner key={`${m.name}|${m.days.join()}|${m.of ?? m.time ?? ''}|${m.unclear}`}>{lib.text('b_review.not-understood', { words: m.unclear!, classes: named(m) })}</Banner>)}
     {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)}
       side={<Btn small kind="ghost" title={lib.text('b_review.remove')} label={`${lib.text('b_review.remove')} ${r.name}`} onPress={() => onRemove(week.filter(s => rowKey(s) !== r.key))} />} />)}
     {!rows.length && <Card><Title>{lib.text('b_review.no-classes-yet')}</Title><Quiet>{lib.text('b_review.add-your-week-again')}</Quiet></Card>}
