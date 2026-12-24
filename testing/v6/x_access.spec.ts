@@ -14,7 +14,7 @@ const signIn = async (page: Page, options: Parameters<typeof backend>[1], answer
 };
 // Reconnect and assistant access open before a coach's text size is known: one size, three widths.
 test('Reconnect: look rules; Retry opens the app', async ({ page }, info) => {
-  await signIn(page, { academy: true }, { academies: { status: 500, body: { message: 'private schema failure' } } }); await expect(page.getByTestId('v6-reconnect')).toBeVisible(); await expect(page.getByText('private schema failure')).toHaveCount(0);
+  await signIn(page, { academy: true }, { academies: { status: 500, body: { message: 'private schema failure' } } }); await expect(page.getByTestId('v6-reconnect')).toBeVisible(); await expect(page).toHaveTitle('Let’s reconnect · Coach Plus'); /* the phone is online here: no word about the connection (review P284) */ await expect(page.getByText('private schema failure')).toHaveCount(0);
   await rules(page, '[data-testid=v6-reconnect]', { shot: w => info.outputPath(`reconnect-${w}.png`) });
   await page.evaluate(() => { (window as any).__answers = {}; }); await button(page, 'Retry').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });

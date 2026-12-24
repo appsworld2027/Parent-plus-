@@ -116,7 +116,7 @@ test('a chess coach’s page promises nothing from another subject, and its addr
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
 });
 // 06-CONTENT-LIBRARY section 9: until a subject's own course may be shown, its coach gets the general course, never another subject's lessons.
-test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
+test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, other('swimming'));
   const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'), { ageBand: agesOfClass({ className: SUBJECTS[1].age }) })!;
@@ -124,5 +124,5 @@ test('swimming is held until a swimming teacher has read it: the page shows the 
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
   await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
-  await expect(screen.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); // QA-DEF-13513
+  await expect(screen.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await page.screenshot({ path: info.outputPath('held.png') }); // QA-DEF-13513; the picture is testing/v6/evidence/held-course.webp
 });
