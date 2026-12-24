@@ -197,7 +197,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
 | When an answer takes away the button that was just used, the keyboard's place goes to what now stands there; when the button was only switched off while saving, it goes back to it | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`) |
 
-## 14. Nothing hard-coded, every row proven (P295, 24 Dec 2026)
+## 15. Nothing hard-coded, every row proven (P295, 24 Dec 2026)
 
 | Choice | Why |
 |---|---|
