@@ -1,5 +1,5 @@
 // V6-SCR-47 Fees, route `fees`: who has paid this month. A paid row and the last line open the full records (receipts, corrections, UPI details), which V6 does not draw.
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
@@ -14,14 +14,15 @@ import { Btn, Chip, Tap } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading, OfflineBanner } from '../../ui/v6/states';
+import { Sheet } from '../../ui/v6/Sheet';
 import { Page } from '../shell/Frame';
 import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useShell } from '../shell/context';
-import { isConfirm, needsClass, paidOperation, sendPaid } from './feesConfirm';
+import { PAID_BY, isConfirm, needsClass, paidOperation, sendPaid, type PaidBy } from './feesConfirm';
 import { seen, useLostRead } from '../shell/seen';
 import { useRead } from './notifRead';
 
-const store = createPendingFees(deviceStorage);
+const store = createPendingFees(deviceStorage), STANDS_MS = 450;
 export function Fees() {
   const own = useEmptyLine('fees');
   const { t } = useLook(), shell = useShell(), auth = useAuth();
@@ -54,6 +55,10 @@ export function Fees() {
     if (outcome !== 'not-kept' && now) setAsked(was => ({ list: now.list, value: now, enrolments: [...(was?.list === now.list ? was.enrolments : []), ...(enrolment ? [enrolment] : [])] }));
     read.reload(); lock.current = false; setBusy(false);
   };
+  const [paying, setPaying] = useState<StudentFee | null>(null), kept = useRef<StudentFee | null>(null); if (paying) kept.current = paying; // its words stay while the sheet closes
+  // The second tap of a double tap on Confirm paid would land on what has just come up: on an answer nobody chose, or beside the question and close it.
+  const [stands, setStands] = useState(false); useEffect(() => { if (!paying) { setStands(false); return; } const wait = setTimeout(() => setStands(true), STANDS_MS); return () => clearTimeout(wait); }, [paying]);
+  const pay = (by: PaidBy) => { const r = paying; if (!r || !academy) return; setPaying(null); void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today, by) }); };
   const v = read.value, shown = useRef(v); shown.current = v;
   // Nothing is sent until the list has been read again; when it cannot be, the fees already confirmed wait for it and the others go on.
   const old = !!asked && asked.list === v?.list, waits = busy || (old && asked!.value === v && !read.stale), before = useLostRead();
@@ -63,7 +68,7 @@ export function Fees() {
     const paid = r.expected > 0 && r.pending <= 0, due = r.pending > 0, amount = formatFee(due ? r.pending : r.expected);
     const line = paid ? t('fees.amount-paid', { amount }) : due ? t('fees.amount-due', { amount }) : t('fees.no-fee-this-month'), twice = needsClass(v!.rows, r), sub = twice ? `${line} · ${r.batch}` : line, said = (words: string) => (twice ? `${words}, ${r.batch}` : words); // two buttons of one name say which class
     return <ListRow key={r.enrolment} item={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees', r.invoice ? { invoice: r.invoice.id } : undefined) : undefined} label={paid ? said(t('fees.open-name', { name: r.student })) : undefined}
-      right={paid ? <Chip on title={t('fees.paid')} /> : due ? <Btn small title={t('fees.confirm-paid')} label={said(t('fees.confirm-name-paid', { name: r.student, amount }))} disabled={waits || !!stuck || (old && asked!.enrolments.includes(r.enrolment))} onPress={() => { if (academy) void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today) }); }} /> : undefined} />;
+      right={paid ? <Chip on title={t('fees.paid')} /> : due ? <Btn small title={t('fees.confirm-paid')} label={said(t('fees.confirm-name-paid', { name: r.student, amount }))} disabled={waits || !!stuck || (old && asked!.enrolments.includes(r.enrolment))} onPress={() => setPaying(r)} /> : undefined} />;
   };
   // Every child is listed (QA-DEF-13391): one who owes nothing opens their own page, where the owner gives them a class.
   const other = (k: NoFee) => { const sub = t(k.inClass ? 'fees.no-fee-this-month' : 'students.not-in-a-class-yet'); return <ListRow key={k.id} title={k.name} sub={sub} label={`${k.name}, ${sub}`} onPress={() => shell.go('student', { student: k.id })} />; };
@@ -77,6 +82,9 @@ export function Fees() {
         {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={own?.title ?? t('fees.no-fees-yet')} message={own?.text ?? t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
           : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.no-fees-staff')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> /* an admin confirms fees; only the owner adds students */}
         <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
+        <Sheet visible={!!paying} title={kept.current ? t('fees.how-paid', { name: kept.current.student, amount: formatFee(kept.current.pending) }) : ''} onClose={() => { if (stands) setPaying(null); }}>
+          {PAID_BY.map(([by, words], i) => <Btn key={by} title={t(words)} disabled={!stands} onPress={() => pay(by)} style={{ marginTop: i ? 10 : 14 }} />)}
+        </Sheet>
       </>}
   </Page>;
 }

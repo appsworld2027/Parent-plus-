@@ -26,8 +26,8 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   addDay?: Day | null;
   added: Sitting[]; onBack: () => void;
   /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void; onRead: (week: Sitting[], missed: Missed[], /** How it came in. */ from: Way) => void;
-  /** Resolves false when the class could not be saved, or the first date when today's hour has gone (add mode). */
-  onAdd: (week: Sitting[]) => Promise<boolean | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
+  /** Resolves false when the class could not be saved, 'there' when it was on the schedule already, or the first date when today's hour has gone (add mode). */
+  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
   const { lib, c } = useLook(), { toast, hold } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<Way>(adding ? 'manual' : 'voice');
@@ -88,6 +88,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
     await work(async () => {
       if (adding) hold(false); // saving leaves this screen by itself
       const saved = await onAdd(week); if (!saved) { hold(typed); toast(lib.text('b_schedule.not-saved')); return; }
+      if (saved === 'there') { hold(typed); toast(lib.text('b_schedule.already-there', { name: week[0].name })); return; }
       if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: v6Date(saved.date, { year: false }) }));
       else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));
       else if (live.current) { setName(''); toast(lib.text('b_schedule.added')); }

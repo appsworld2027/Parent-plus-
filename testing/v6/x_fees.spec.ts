@@ -50,6 +50,11 @@ for (const [what, view] of Object.entries(FOCUS)) for (const how of ['keyboard',
   await press(view === 'collect' ? 'Review fee received' : 'Review correction'); await press('Confirm fee save'); await expect(page.getByTestId('v6-toast')).toContainText('anual'); await page.waitForTimeout(800); // longer than the sheet takes to fade
   expect(await page.evaluate(() => { const e = document.activeElement; return `${e?.getAttribute('role')} ${e?.closest('[data-testid=v6-sheet]') ? 'in the question' : 'on the page'}`; })).toBe('heading on the page');
 });
+test('32: the due date on the screen is the one the invoices get, not always the 10th (QA-DEF-14607)', async ({ page }) => {
+  await open(page, { rpcs: { create_fee_invoice: id(4) } }); await VIEWS.monthly(page); const note = page.getByText(/^Due on .* The full monthly batch fee is used;/); await expect(note).toBeVisible(); const said = (await note.innerText()).split('. ')[0];
+  await button(page, 'Create these invoices').click(); await button(page, 'Confirm fee save').click(); await expect(page.getByTestId('v6-toast')).toContainText('invoices created.'); const due: string = (await calls(page)).find(c => c[0] === 'create_fee_invoice')![1].due_date;
+  expect(due).not.toMatch(/-10$/); expect(said).toBe(`Due on ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(due))}`);
+});
 test('32: monthly invoices are created only after the question, one request each', async ({ page }) => {
   await open(page, { rpcs: { create_fee_invoice: id(4) } }); await VIEWS.monthly(page);
   await expect(page.getByTestId('monthly-summary')).toHaveText(/^\d invoices · ₹/); await button(page, 'Create these invoices').click();

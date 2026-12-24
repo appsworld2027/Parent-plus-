@@ -18,7 +18,7 @@ test('asking the owner to change the role sends one request and stays; Looks rig
 for (const [proto, subject] of SUBJECTS) test(`Your profile (invited) matches V6 (${subject})`, async ({ page, browser }, info) => {
   await invited(page, { saved: [], subject, step: 'profile', suggested: 'Ananya' }); await shown(page, 'v6-profile');
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ananya');
-  await page.getByRole('checkbox', { name: { drawing: 'Drawing & Art', phonetics: 'Phonetics & Reading', gymnastics: 'Gymnastics', football: 'Football' }[subject], exact: true }).click(); await page.mouse.move(0, 0);
+  await expect(page.getByRole('checkbox', { name: { drawing: 'Drawing & Art', phonetics: 'Phonetics & Reading', gymnastics: 'Gymnastics', football: 'Football' }[subject], exact: true })).toBeChecked(); /* the academy's own subject is chosen, as in V6 (QA-DEF-14001) */ await page.mouse.move(0, 0);
   const v6 = await v6Screen(browser, 'a_profile', proto);
   await v6.evaluate(() => { const name = document.querySelector<HTMLInputElement>('#p1 input')!; name.value = 'Ananya'; name.setAttribute('aria-label', 'Name'); document.querySelectorAll<HTMLInputElement>('#p1 input')[1].placeholder = 'e.g. Coach Ananya, Ananya Ma’am'; });
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });

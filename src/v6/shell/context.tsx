@@ -17,7 +17,8 @@ export type Shell = {
   /** An earlier screen that V6 has no place for (05-DECISIONS section 3), for example Support. */
   earlier: (screen: EarlierScreen, params?: Params) => void;
   /** The short V6 confirmation at the bottom, gone after 2.3 seconds. */
-  toast: (message: string) => void;
+  /** `ms`: longer than V6's 2.3 seconds, for words that ask the coach to do something. */
+  toast: (message: string, ms?: number) => void;
   /** The red dot on the bell (V6-R-02). The lane that knows what waits sets it. */
   waiting: boolean; setWaiting: (on: boolean) => void;
   /** Unsaved work on this screen: leaving asks first. Use useUnsaved. */

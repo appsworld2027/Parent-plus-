@@ -68,3 +68,11 @@ test('a removal that fails keeps the row and says so', async ({ page }) => {
   await open(page); await page.evaluate(() => { (window as any).__data.rpcs.v6_dismiss_enquiry = { fail: 500 }; });
   await button(page, 'Remove the enquiry from Priya').click(); await button(page, 'Remove').click(); await expect(page.getByText('This enquiry is still in your list. It could not be removed.', { exact: true })).toBeVisible(); await expect(page.getByText('Priya (parent)', { exact: true })).toBeVisible();
 });
+test('QA-DEF-14202: two quick taps open a sheet and leave it open, and press nothing in it; a tap beside it closes it afterwards', async ({ page }) => {
+  await open(page); const sheet = page.getByTestId('v6-sheet'), before = (await calls(page)).length;
+  for (const [name, gap] of [['Reply to Priya', 40], ['Reply to Priya', 200], [/^Remove the enquiry from Priya/, 120]] as const) {
+    const box = (await button(page, name).boundingBox())!, [x, y] = [box.x + box.width / 2, box.y + box.height / 2]; await page.mouse.click(x, y); await page.waitForTimeout(gap); await page.mouse.click(x, y);
+    await page.waitForTimeout(700); await expect(sheet).toBeVisible(); await page.mouse.click(195, 30); await expect(sheet).toHaveCount(0);
+  }
+  expect((await calls(page)).length).toBe(before);
+});

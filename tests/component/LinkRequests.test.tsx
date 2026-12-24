@@ -43,6 +43,10 @@ describe('requests to join an academy', () => {
     const said = host.querySelector('[role="alert"]')!.textContent;
     expect(said).toContain('Your team is full.'); expect(said).not.toContain('setting up');
   });
+  it('a decision that works takes away what was said about the one before (QA-DEF-13755)', async () => {
+    const s = server('P0409'); await show(s); await press('Approve'); expect(host.querySelector('[role="alert"]')).toBeTruthy();
+    const good = s.rpc; s.rpc = async (name, args) => (name === 'decide_academy_link_request' ? { data: true, error: null } : good(name, args)); await press('Approve'); expect(host.querySelector('[role="alert"]')).toBeNull();
+  });
   it('declines', async () => {
     const s = server(); await show(s); await press('Decline');
     expect(s.calls).toContainEqual(['decide_academy_link_request', { target_request: 'r1', p_approve: false }]);

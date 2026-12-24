@@ -69,3 +69,5 @@ export const roadTitle = (course: string) => `roadmap.title-${shownCourse(course
 /** Its short form on Today's card, where V6 leaves "A month of" out. */
 export const roadCard = (course: string) => `today.road-card-${shownCourse(course)}` as AppTextKey;
 export const roadLine = (course: string) => `today.road-line-${shownCourse(course)}` as AppTextKey;
+/** How to run an activity: what to get ready comes first, then its steps. The line under its title says what it is, not what it needs (V6-SCR-18, QA-DEF-14002). */
+export const stepsOf = (a: { preparation: readonly string[]; steps: readonly string[] }): string[] => { const ready = a.preparation.filter(x => x !== 'None.').join(' '); return [...(ready ? [ready] : []), ...a.steps]; };

@@ -1,0 +1,82 @@
+"""P303: verdict of each rule, stage and kind, DEFECT_DRAFTS.csv, RUN_LOG.md and the section of testing/QA_SESSION_STATE.md, all from the rows. A rule fails with an open S1 to S3; an S4 alone does not fail it."""
+import csv, glob, re
+L='testing/results/2026-12-24/Q303-v6-accept-3/'; B='ee1d6e378'
+every=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); rows=[r for r in every if '-RT' not in r['row_id']]; again=[r for r in every if '-RT' in r['row_id']]; LATER=('QA-DEF-14464','QA-DEF-14465'); FIXED={'QA-DEF-14402':'81bfb5cd','QA-DEF-14404':'81bfb5cd'}; D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
+rule={r['id']:r['item'] for r in csv.DictReader(open('docs/product/coach-v6/TRACE.csv',encoding='utf-8'))}
+def verdict(i):
+    mine=[r for r in rows if i in r['plan_ref']]; bad=[r for r in mine if r['status']=='FAIL' and r['severity_guess'] in ('S1','S2','S3')]
+    ids=sorted(set(re.findall(r'QA-DEF-\d+',' '.join(r['reason_if_not_pass'] for r in mine)))); nr=[r['row_id'] for r in mine if r['status']=='NOT RUN']
+    return ('FAIL' if bad else 'PASS'), ids, nr
+def table(kind,n): return [(f'{kind}-{i:02d}',*verdict(f'{kind}-{i:02d}')) for i in range(1,n+1)]
+R,S,P=table('V6-R',49),table('V6-STG',12),table('V6-PER',13); c=lambda t:(sum(v[1]=='PASS' for v in t),sum(v[1]=='FAIL' for v in t))
+line=lambda v:f"| {v[0]} | {rule.get(v[0],'')} | {v[1]} | {', '.join(v[2])}{'; NOT RUN in part: '+', '.join(v[3]) if v[3] else ''} |"
+n={s:sum(r['status']==s for r in rows) for s in ('PASS','FAIL','NOT RUN')}
+log=f"""# Q303: final acceptance of the V6 rules (session P303, 24 Dec 2026)
+
+**Build:** `v6/integration` @ `{B}`. **Expected results:** `EXPECTED.md`, commit f1888e78, before the first run. **Checks:** `testing/v6/accept3/`, all new. **Data:** fictional, local Postgres, sign-in and REST; nothing hosted.
+**Rows:** {len(rows)}: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['NOT RUN']} NOT RUN. **Rules:** {c(R)[0]} PASS, {c(R)[1]} FAIL. **Stages:** {c(S)[0]} PASS, {c(S)[1]} FAIL. **Kinds of coach:** {c(P)[0]} PASS, {c(P)[1]} FAIL. **New defects:** {len(D)-len(LATER)}: {', '.join(f"{sum(d['severity']==s and d['defect_id'] not in LATER for d in D)} {s}" for s in ('S1','S2','S3','S4'))}.
+A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF-13739).
+
+## Rules
+| ID | Rule | Verdict | Defects |
+|---|---|---|---|
+{chr(10).join(map(line,R))}
+
+## Stages of Today
+| ID | Stage | Verdict | Defects |
+|---|---|---|---|
+{chr(10).join(map(line,S))}
+
+## Kinds of coach
+| ID | Kind | Verdict | Defects |
+|---|---|---|---|
+{chr(10).join(map(line,P))}
+
+## Setup paths
+| Row | Verdict | Reason |
+|---|---|---|
+{chr(10).join(f"| {r['row_id']} | {r['status']} | {r['reason_if_not_pass']} |" for r in rows if '-SET' in r['row_id'])}
+
+## Retest on `v6/batch-dec24i` @ `81bfb5cd`, at P125's request
+The verdicts above stay those of `ee1d6e378`.
+| Row | Result | Seen |
+|---|---|---|
+{chr(10).join(f"| {r['row_id']} | {r['status']} | {r['actual']} {r['reason_if_not_pass']} |" for r in again)}
+
+## For P125 to rule on
+- **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
+- **14424:** the kind "home tutor" can be chosen in Settings, but nothing a V6 coach says leads to it.
+- **14440:** seen only while the server refuses. Rated S3 because the label is untrue; as an S4, V6-R-33 would pass.
+- **14442:** holds for a database without a release. Whether the hosted project has one was not looked at.
+
+## Limits
+- The local database had every SQL file but `202612050041` and `202612231910`, so also `202612251400`, which is **not applied** on `parentplus-dev`. Questions about spellings of names can differ there.
+- JIT was on until about 18:25 UTC and off after that, as on `parentplus-dev`. The stopped REST runs were repeated; one first screen run of V6-R-24 may have been measured with it on, and passed.
+- NOT RUN: the real voice, photo and transcription services (not in the local stack; answers made up where a row says so); V6-SCR-11 Verify your number (switched off); `/admin/courses.html` and the admin "Forgot password"; a real phone; a real https address for shared files.
+- Pictures were compared with the prototype by eye, not measured by machine.
+- The admin page has the hosted address in its script. Its 23 requests were sent to the local services; the log shows none left the machine.
+- The images of the sign-in and REST services came from Docker Hub, same names and versions as the recipe, because the recipe's registry refused more downloads.
+
+## Own slips, repaired before judging
+- Two controls in `d-library` could not fail; my first count of "one line" took the shipped alternatives for faults; the history rows of `d-course` used a wrong word for "put aside"; `d-owner10` first looked for the bell under a wrong name.
+- Two runs without `A3_OUT` wrote into stray folders in the checkout; removed.
+- For a few minutes a fourth browser ran beside the three allowed; it was stopped and its doors were walked later.
+"""
+open(L+'RUN_LOG.md','w',encoding='utf-8').write(log)
+H='defect_id,severity,priority,summary,preconditions,exact_steps,expected,actual,evidence,commit,role,viewport,console_and_network_excerpt,suspected_area,proposed_fix,regression_test_to_add'.split(',')
+with open(L+'DEFECT_DRAFTS.csv','w',newline='',encoding='utf-8') as f:
+    w=csv.DictWriter(f,H); w.writeheader()
+    for d in D: w.writerow({'defect_id':d['defect_id'],'severity':d['severity'],'priority':{'S1':'P0','S2':'P1','S3':'P2','S4':'P3'}[d['severity']],'summary':d['title'],'preconditions':'','exact_steps':d['steps'],'expected':d['expected'],'actual':d['seen'],'evidence':d['evidence'],'commit':'81bfb5cd' if d['defect_id'] in LATER else B,'role':'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach','viewport':'390x812','suspected_area':d['suspected_file']})
+Q='testing/QA_SESSION_STATE.md'; s=open(Q,encoding='utf-8').read(); s=re.sub(r'\n*<!-- Q303 start -->.*?<!-- Q303 end -->\n?','\n',s,flags=re.S).rstrip('\n'); e=lambda x:x.replace('|','/').replace('\n',' ')
+s+=f"""
+
+<!-- Q303 start -->
+## Q303: final acceptance of the 49 V6 rules, 12 stages, 13 kinds of coach (session P303, 24 Dec 2026)
+
+**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. Retest on `81bfb5cd`: 14402 and 14404 fixed. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
+
+| ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+"""+'\n'.join(f"| {d['defect_id']} | {d['severity']} | {'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach'} | {e(d['rule'])} | {e(d['title'])} | {e(d['steps'])} | {e(d['expected'])} | {e(d['seen'])} | {e(d['evidence'])} | {B} | {e(d['suspected_file'])} | {('Fixed, retested on '+FIXED[d['defect_id']]) if d['defect_id'] in FIXED else 'Open'} |" for d in D)+'\n<!-- Q303 end -->\n'
+open(Q,'w',encoding='utf-8').write(s)
+print(c(R),c(S),c(P),n,len(D)); print([v[0] for v in R+S+P if v[1]=='FAIL'])

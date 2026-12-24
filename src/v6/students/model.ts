@@ -11,8 +11,8 @@ export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends
 type Say = Library['text'];
 
 const NAMES = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
-/** Lists are read by name: "Child 2" before "Child 10". The server's own order is by a random id. Two children with one name keep one order. */
-const byName = (a: { id: string; name: string }, b: { id: string; name: string }) => NAMES.compare(a.name.trim(), b.name.trim()) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** Lists are read by name: "Child 2" before "Child 10". The server's own order is by a random id. Two children with one name stand in the order they were added, as `tellApart` numbers them (QA-DEF-14004). */
+const byName = (a: Pick<Student, 'id' | 'name' | 'created_at'>, b: Pick<Student, 'id' | 'name' | 'created_at'>) => NAMES.compare(a.name.trim(), b.name.trim()) || (a.created_at ?? '').localeCompare(b.created_at ?? '') || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 /** Everyone on the list, in name order. A class that was archived or has ended for the child is not theirs any more. */
 export function childrenOf(roster: Roster, today: string): Child[] {
   const live = new Map(roster.batches.filter(b => !b.archived_at).map(b => [b.id, b.name]));
@@ -136,9 +136,10 @@ export function progressOf(facts: SeenFact[], skills: string[], known: string[] 
   const low = (s: string) => s.toLowerCase(), seen = new Set(facts.flatMap(f => f.skills).map(low)), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at)), all = [...new Set([...skills.map(low), ...known.map(low).filter(s => seen.has(s))])];
   return { done: all.filter(s => seen.has(s)).length, total: all.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
 }
-/** Classes that got feedback this week (Monday first): one class on one day counts once. */
-export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string): number {
+/** Classes that got feedback this week (Monday first). Feedback is about the last class held before it was sent, so the evening and the next morning are one class (QA-DEF-14204); without a timetable one class on one day counts once. */
+export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string, sessions: readonly Pick<Session, 'id' | 'batch_id' | 'starts_at' | 'status'>[] = []): number {
+  const about = (r: { batch_id: string; recorded_at: string | null }) => sessions.filter(s => s.batch_id === r.batch_id && s.status !== 'cancelled' && Date.parse(s.starts_at) <= Date.parse(r.recorded_at!)).reduce<{ id: string; at: number } | null>((last, s) => (last && last.at >= Date.parse(s.starts_at) ? last : { id: s.id, at: Date.parse(s.starts_at) }), null)?.id;
   const day = (iso: string) => localParts(iso, timezone).date, num = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
   const today = num(day(now.toISOString())), monday = today - (new Date(today * 86_400_000).getUTCDay() + 6) % 7;
-  return new Set(rows.filter(r => r.recorded_at && num(day(r.recorded_at)) >= monday).map(r => `${r.batch_id} ${day(r.recorded_at!)}`)).size;
+  return new Set(rows.filter(r => r.recorded_at && num(day(r.recorded_at)) >= monday).map(r => about(r) ?? `${r.batch_id} ${day(r.recorded_at!)}`)).size;
 }

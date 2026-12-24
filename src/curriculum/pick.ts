@@ -149,7 +149,7 @@ export function safeCourse(pack: ExpertisePack, facts: Partial<Omit<CoachFacts, 
   const roadmaps = pack.roadmaps.filter(r => ageFits(r)).map(r => ({ ...r, weeks: r.weeks.map(w => weekLeft(w)), whole: r.weeks.every(w => !w.templateIds.some(id => held.has(id)) && w.templateIds.some(id => ids.has(id))) }))
     .sort((a, b) => (f.ageBand ? a.ageBands.length - b.ageBands.length : 0)).filter(r => r.whole).map(({ whole: _w, ...r }) => r);
   if (!roadmaps.length && sessionTemplates.length) roadmaps.push({ id: 'safe-month', title: pack.roadmaps[0]?.title ?? pack.copy.roadmapTitle, ageBands: f.ageBand ? [f.ageBand] : bands,
-    weeks: Array.from({ length: 4 }, (_, i) => { const t = sessionTemplates[i % sessionTemplates.length]; return { theme: t.title, templateIds: [t.id] }; }) });
+    weeks: Array.from({ length: 4 }, (_, i) => { const n = sessionTemplates.length, t = sessionTemplates[n === 3 && i === 3 ? 1 : i % n]; /* three lessons: the month does not end as it began (QA-DEF-14010) */ return { theme: t.title, templateIds: [t.id] }; }) });
   return { ...pack, sessionTemplates, activities, roadmaps };
 }
 /** A saved plan that is opened, copied or reused: may this class still be shown it? Its lesson and every idea added to it must be in the course as it is for this class today, and so must the words of its

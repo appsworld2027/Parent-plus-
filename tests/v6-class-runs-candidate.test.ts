@@ -1,4 +1,4 @@
-// V6-ACT-40, V6-ACT-41 storage: supabase/candidates/202612231700_v6_class_runs.sql, on a DISPOSABLE in-memory database. Fictional data only.
+// V6-ACT-40, V6-ACT-41 storage: supabase/candidates/202612231700_v6_class_runs.sql and 202612251900_v6_class_run_near_its_time.sql, on a DISPOSABLE in-memory database. Fictional data only.
 import { readFileSync, readdirSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -19,7 +19,7 @@ beforeAll(async () => {
   for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
   await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
-  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612231700_v6_class_runs', '202612231700_v6_class_runs', '202612231710_v6_class_runs_move', '202612231710_v6_class_runs_move']) await db.exec(cand(f)); // each twice: re-runnable
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612231700_v6_class_runs', '202612231700_v6_class_runs', '202612231710_v6_class_runs_move', '202612231710_v6_class_runs_move', '202612051820_cancel_day_notice_state', '202612231800_v6_class_changes', ...(process.env.CLASS_RUN_RED ? [] : ['202612251900_v6_class_run_near_its_time', '202612251900_v6_class_run_near_its_time'])]) await db.exec(cand(f)); // each twice: re-runnable
   await db.exec('reset role');
   for (const [u, e] of [[owner, 'o'], [coach, 'c'], [otherOwner, 'x']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, owner, foreign, otherOwner]);
@@ -62,6 +62,20 @@ describe('starting and ending a class', () => {
     await as(owner);
     for (const s of [sessOff, sessFar]) for (const f of ['start_class', 'end_class']) expect(await code(`select public.${f}('${s}')`), `${f} ${s}`).toBe('P0409');
     expect(await rows('select * from public.class_runs')).toEqual([]);
+  });
+});
+
+describe('only near its time (QA-DEF-14608, 14613)', () => {
+  const at = (from: string) => db.exec(`reset role; update public.class_sessions set starts_at = now() + interval '${from}', ends_at = now() + interval '${from}' + interval '1 hour' where id='${sessA}'`);
+  it.each([['2 hours', 'P0409'], ['31 minutes', 'P0409'], ['29 minutes', ''], ['-59 minutes', ''], ['-12 hours', ''], ['-14 hours', 'P0409']])('a class that begins in %s', async (from, answer) => {
+    await at(from); await as(coach); for (const f of ['start_class', 'end_class']) expect(await code(`select public.${f}('${sessA}')`), f).toBe(answer);
+  });
+  it('a coach who presses Start hours early leaves the class to the owner, who can still move and cancel it', async () => {
+    await at('5 hours'); await as(coach); await code(`select public.start_class('${sessA}')`); await code(`select public.end_class('${sessA}')`); await as(owner);
+    expect(await code(`select public.move_class('${sessA}', now()+interval '6 hours', now()+interval '7 hours')`)).toBe(''); expect(await code(`select public.cancel_class('${sessA}','Rain')`)).toBe('');
+  });
+  it('holds the class while it is started, so a cancellation under way is seen; only for who may run it', async () => {
+    const body = String((await rows(`select prosrc, provolatile from pg_proc where proname='class_run_session'`))[0].prosrc); expect(body).toMatch(/staff_can_write_feedback\([^)]*\) for share/);
   });
 });
 
