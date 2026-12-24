@@ -6,12 +6,15 @@
 -- Test: tests/v6-page-called-db.test.ts.
 do $$ begin if to_regprocedure('coach_private.page_class_names(uuid)') is null or to_regprocedure('public.v6_page_extra(text)') is null then raise exception 'Apply 202612231997 first'; end if; end $$;
 
--- The same rule as src/v6/shell/called.ts: not empty, not a whole name of theirs, not its first name (first word of two letters or more).
+-- The same rule as src/v6/shell/called.ts: not empty, not a whole name of theirs, not its first name (the first word of two letters or more that is not initials).
 create or replace function coach_private.coach_is_called(answer text, names text[]) returns boolean
 language sql immutable set search_path = '' as $$
   select btrim(coalesce(answer, '')) <> '' and not exists (
-    select 1 from unnest(names) n, lateral (select lower(btrim(coalesce(n, ''))) as whole) w
-    where w.whole <> '' and lower(btrim(answer)) in (w.whole, coalesce(substring(w.whole from '[^[:space:].,]{2,}'), w.whole)));
+    select 1 from unnest(names) n where btrim(coalesce(n, '')) <> '' and (lower(btrim(answer)) = lower(btrim(n))
+      -- Dots and other signs do not count: "A.B.Kumar" is stored as "ABKumar". Initials alone ("S.", "A.B.") are no first name.
+      or pg_catalog.regexp_replace(lower(answer), '[[:space:][:punct:]’]', '', 'g') = (
+        select pg_catalog.regexp_replace(lower(w.word), '[[:space:][:punct:]’]', '', 'g') from pg_catalog.regexp_split_to_table(btrim(n), '\s+') with ordinality w(word, place)
+        where w.word !~ '^([^[:space:].]\.)+$' and char_length(pg_catalog.regexp_replace(w.word, '[[:space:][:punct:]’]', '', 'g')) >= 2 order by w.place limit 1)));
 $$;
 revoke all on function coach_private.coach_is_called(text, text[]) from public, anon, authenticated;
 

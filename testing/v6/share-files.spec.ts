@@ -70,6 +70,7 @@ for (const screen of ['card', 'creative', 'wa', 'brochure'] as const) test(`${sc
   await expect(box).toContainText(screen === 'card' || screen === 'wa' ? 'Rohan Sir' : 'with Rohan Sir'); await expect(box).not.toContainText('Coach Rohan'); if (screen === 'wa') await expect(box).toContainText('Rohan Sir · Football');
 });
 test('the brochure file has the name kids use (QA-DEF-14401)', async ({ page }) => { const { words } = await brochure(page, SUBJECTS[3], { callName: 'Rohan Sir', accountName: 'Rohan Sen' }); expect(words.join(' ')).toContain('with Rohan Sir'); expect(words.join(' ')).not.toContain('Coach Rohan'); });
+test('with the box empty the brochure says "Coach" and the first name to its last line (QA-DEF-14466)', async ({ page }) => { const { words } = await brochure(page, SUBJECTS[3]); expect(words.join(' ')).toContain(`after Coach ${SUBJECTS[3].coach} reviews them`); });
 test('no gender chosen: the avatar stands in on the card, the poster and the banner, as on the screen (V6-R-46)', async ({ page }, info) => {
   const [who] = SUBJECTS, accent = [143, 227, 196], files: Record<string, Shot> = await shared(page, who, 'card', info, { noGender: true });
   for (const kind of ['creative', 'wa'] as const) { await button(page, 'Back').click(); await button(page, 'Back').click(); await expect(page.getByTestId('v6-kit')).toBeVisible(); await page.getByRole('button', { name: FROM_KIT[kind] }).click(); await expect(page.getByTestId(`v6-${kind}`).locator('svg').first()).toBeVisible();

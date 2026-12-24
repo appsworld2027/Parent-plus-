@@ -10,7 +10,7 @@ async function guest(display: string, call: string | null) {
   await db.exec('reset role'); await db.query('update public.profiles set display_name=$2 where id=$1', [owner, display]); await db.query('insert into public.coach_profile(user_id,call_name) values ($1,$2) on conflict (user_id) do update set call_name=excluded.call_name', [owner, call]);
   await db.exec(`reset request.jwt.claim.sub; set role anon`); return (await db.query<{ r: any }>('select public.v6_page_extra($1) r', [token])).rows[0].r;
 }
-it.each([['Rohan Sen', 'Rohan Sir', true], ['Rohan Sen', 'Coach Raj', true], ['Meera Rao', 'Meera Ma’am', true], ['Rohan Sen', 'Appu', true], ['Rohan Sen', 'Rohan', false], ['Rohan Sen', ' rohan ', false], ['S. Kumar', 'Kumar', false], ['Rohan Sen', 'Rohan Sen', false], ['Rohan Sen', null, false]] as const)('%s, answered %s: %s', async (name, call, own) => {
+it.each([['Rohan Sen', 'Rohan Sir', true], ['Rohan Sen', 'Coach Raj', true], ['Meera Rao', 'Meera Ma’am', true], ['Rohan Sen', 'Appu', true], ['Rohan Sen', 'Rohan', false], ['Rohan Sen', ' rohan ', false], ['S. Kumar', 'Kumar', false], ['S Kumar', 'Kumar', false], ['A.B.Kumar', 'ABKumar', false], ['S. K. Rao', 'Rao', false], ['D’Souza Maria', 'D’Souza', false], ['मीरा राव', 'मीरा', false], ['मीरा राव', 'मीरा मैडम', true], ['Rohan Sen', 'Rohan Sen', false], ['Rohan Sen', null, false]] as const)('%s, answered %s: %s', async (name, call, own) => {
   const r = await guest(name, call); expect(r.called).toBe(own); if (own) expect(r.name).toBe(call);
 });
 it('a name that may not be shown is no answer, and a visitor learns yes or no only, never the full name', async () => {
