@@ -60,3 +60,5 @@ export function typeFacts(rows: TypeRows, role: CoachRole, daysAway: number | nu
 }
 /** null: the owner's own record was not read, so a correction may exist that nobody knows of. Then there is no type, and V6's own words stay. */
 export const typeOfRows = (rows: TypeRows, role: CoachRole, daysAway: number | null, now: Date): CoachTypeId | null => (role === 'Owner' && !rows.about ? null : coachTypeOf(typeFacts(rows, role, daysAway, now)));
+/** What the app would say of an owner without their correction and without a break: Settings names it and lets them correct it. */
+export const guessOfRows = (rows: TypeRows, now: Date): CoachTypeId | null => (rows.about ? coachTypeOf({ ...typeFacts(rows, 'Owner', 0, now), corrected: null }) : null);

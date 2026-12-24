@@ -31,7 +31,7 @@ async function open(page: Page, who: Who) {
       const url = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.origin), path = url.pathname;
       const reply = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
       if (url.hostname.endsWith('.supabase.co')) {
-        if (path.endsWith('/rpc/coach_persona_save')) return reply({});
+        if (path.endsWith('/rpc/coach_persona_save')) { const body = JSON.parse(String(init?.body ?? '{}')); if ('declaredCoachType' in (body.patch ?? {})) { (window as any).__saved = body; (data.coach_persona[0] as any).prefs.coachType = body.patch.declaredCoachType; } return reply({}); }
         if (path.endsWith('/rpc/v6_academy_members')) return reply(members.map((r, i) => ({ name: `Fictional ${i}`, role: r, subject: '' })));
         if (path.endsWith('/rpc/staff_batch_list')) return reply(data.batches);
         if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]);
@@ -139,4 +139,11 @@ test('the coach’s own record cannot be read: no guess in its place, V6’s own
 });
 test('the words cannot be fetched: Today opens with V6’s own', async ({ page }) => {
   await page.route(/library\/coachTypes|coachTypes-/, r => r.abort()); await open(page, { subject: 'drawing', stage: 5, prefs: { teachingMode: 'at_home' } }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible();
+});
+test('Settings and Menu name the type Today worked out, and the coach can correct it (V6-R-36)', async ({ page }) => {
+  await open(page, { subject: 'gymnastics', stage: 6, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] }); await says(page, 'part_time', 6);
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await expect(page.getByText('Part-time coach', { exact: true })).toBeVisible(); await page.getByRole('button', { name: /Settings/ }).click();
+  await page.getByRole('button', { name: 'Coach type: Part-time coach', exact: true }).click(); await expect(page.getByRole('radio', { name: 'Part-time coach', exact: true })).toBeChecked();
+  const sent = page.waitForFunction(() => (window as any).__saved); await page.getByRole('radio', { name: 'Independent coach', exact: true }).click(); expect(await (await sent).jsonValue()).toEqual({ patch: { declaredCoachType: 'independent' } });
+  await expect(page.getByRole('button', { name: 'Coach type: Independent coach', exact: true })).toBeVisible();
 });
