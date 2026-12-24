@@ -39,7 +39,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   // Martial arts: techniques into the air 6+ on mats; throws 12+ with a spotter; sparring or contact 12+ with pads and a mouth
   // guard; head contact is never offered to children (minimum age above every age band).
   'pack:martial_arts': [r(/\bkick|\bpunch|\bstrike|\bblock(s|ing)?\b|\bchop/i, 'Kicks, punches and strikes', 6, ['mats'], 'Stance and balance shapes'),
-    r(/break ?fall|ukemi|\bfall|\broll|slap(?:s|ping)? the mat|thick mats/i, 'Breakfalls and rolls', 6, ['mats'], 'Stance and balance shapes'),
+    r(/break ?fall|ukemi|\bfall|\broll(?:s|ing)?\b|slap(?:s|ping)? the mat|thick mats/i, 'Breakfalls and rolls', 6, ['thick mats'], 'Stance and balance shapes'),
     r(/\bthrow|takedown|\bsweep|grappl|wrestl/i, 'Throws and takedowns', 12, ['mats', 'spotter (second adult)'], 'Balance and stance pairs without contact'),
     r(/\bspar|kumite|contact|free fight|\bfight/i, 'Sparring and contact', 12, ['mats', 'protective pads', 'mouth guard'], 'Shadow techniques in the air'),
     r(/\bchok(?:e|es|ing)\b|strangl|arm ?bar|(?:joint|wrist|arm|neck) ?lock/i, 'Chokes and joint locks', NEVER, [], 'Balance and stance pairs without contact'),
@@ -79,7 +79,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'hip hop': [r(/head ?spin|back ?spin|power move|windmill|flare/i, 'Spins and power moves', 13, ['mats', 'spotter (second adult)'], 'Groove on the spot')],
   'folk': [r(/dandiya|props/i, 'Dandiya', 6, ['dandiya sticks'], 'Clap patterns in a circle')],
   // Wording-proof (QA P137 M3): one-leg balances and sun sequences are gated by what they are, not by one phrase.
-  'pack:yoga': [INVERTED, BREATH_HOLD, r(/shoulder ?stand|\bplough pose|\bcrow\b|\bwheel pose|\bscorpion/i, 'Weight on the neck or hands', 13, ['mats', 'spotter (second adult)'], 'Table-top and child\'s pose'), r(/balance pose|supervised balance|standing balance|\btree\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
+  'pack:yoga': [INVERTED, BREATH_HOLD, r(/shoulder ?stand|\bplough pose|\bcrow\b|\bwheel pose|\bscorpion/i, 'Weight on the neck or hands', 13, ['mats', 'spotter (second adult)'], 'Table-top and child\'s pose'), r(/balance pose|supervised balance|standing balance|\btrees?\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
     r(/salutation|sun ?flow|sun salute|surya namaskar/i, 'Sun salutation', 8, ['mats'], 'Seated breathing flow')],
   'kids yoga': [r(/partner balance|balance poses/i, 'Partner balance', 5, ['mats'], 'Seated balance games')],
   'hatha': [r(/salutation|standing poses/i, 'Sun salutation and standing poses', 8, ['mats'], 'Seated breathing flow')],
@@ -172,3 +172,6 @@ export function preGateActivities(pack: AnyPack): AnyPack['activities'] {
   if (!pack.physical) return pack.activities;
   return pack.activities.filter(a => withinSafePre(a.equipment) && gateActivity(pack.code, activityText(a), { specialisation: 'all' }).allowed);
 }
+
+/** Lessons a class has first, in this order, before anything else that uses this kit. In the app and not in the course, so an edited course cannot lose it. */
+export const FIRST_LESSONS: Record<string, { kit: string; lessons: readonly string[] }> = { skating: { kit: 'skates', lessons: ['sk-kit-check', 'sk-fall', 'sk-stop'] } };

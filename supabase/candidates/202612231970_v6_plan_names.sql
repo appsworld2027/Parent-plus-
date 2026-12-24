@@ -233,8 +233,8 @@ Kick from the hips
 Kicks and safe breakfalls
 Kicks into the air
 King, knight and pawn
+Kit and balance
 Kit on, kit checked
-Kit, balance and falling safely
 Knee up, foot out
 Lay-up steps
 Layers and replies
@@ -533,7 +533,6 @@ Tiger, crane, bear
 Tiptoe and line paths
 Tree and mountain
 Tricky words
-Turns and one foot
 Twist and point of view
 Two colours make a third
 Two hands take turns
