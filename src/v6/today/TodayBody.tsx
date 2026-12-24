@@ -143,7 +143,7 @@ export function TodayBody(p: TodayBodyProps) {
   // V6 breaks "Week 1 of 4 | is ready" after the number of weeks.
   const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
-  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
+  const road = view.facts.hasClasses && <P.RoadmapBand course={facts.course} top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
     title={ready ?? (facts.course === coach.subject && drawnSubject(facts.course) ? lib.themeText('roadmap.title') : t(roadCard(facts.course)))}
     sub={t(roadLine(facts.course))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}

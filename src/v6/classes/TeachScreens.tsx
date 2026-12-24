@@ -5,7 +5,8 @@ import { PICTURES, type AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
-import { Gradient, underLine, useDrawnActivities } from '../../ui/v6/pictures';
+import { drawnSubject } from '../../onboarding/v6Subjects';
+import { Gradient, underLine } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { KEPT, dropPlan } from '../outbox';
@@ -20,7 +21,7 @@ import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { type Month } from './month';
-import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit } from './picked';
+import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit, whyNoIdea } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
 import { useClasses, type Classes } from './useClasses';
@@ -81,10 +82,10 @@ export const PrepScreen: V6Screen = ({ params }) => {
 /** The class an idea is for: the one whose plan it was opened from, else the next one. */
 const useNext = ({ rows, now }: Classes, asked?: string) => useMemo(() => rows && ((asked && classFor(rows, now, asked)) || classFor(rows, now)), [rows, now, asked]);
 export const TryScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), title = t('common.try-this-today');
+  const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), history = useIdeaHistory(data.userId), [busy, setBusy] = useState(false), title = t('common.try-this-today');
   if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
-  if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t(noIdeasForAges(pack!, facts) ? 'try.none-for-ages' : 'try.nothing-fits-yet')} /></Page>;
+  if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t(whyNoIdea(pack, facts, data.userId, today(), history ?? []))} /></Page>;
   const steps = stepsOf(idea);
   const aside = async () => {
     setBusy(true); const ok = await asideIdea(idea.id, today()), after = ok ? await historyNow(data.userId) : null; setBusy(false);
@@ -96,6 +97,7 @@ export const TryScreen: V6Screen = ({ params }) => {
     shell.toast(ok ? t('try.added-to-day-s-plan', { day: lib.text(`try.${next.day.toLowerCase()}` as AppTextKey) }) : t('prep.not-saved'));
   };
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>
+    {noIdeasForAges(pack, facts) && <Banner>{t('try.none-for-ages')}</Banner>}{/* made for younger children: said here as on Your plan (QA-DEF-14460) */}
     <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.objective} />
     <Card><Label>{t('try.how-to-run-it')}</Label>{steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
@@ -114,7 +116,8 @@ export const IdeasScreen: V6Screen = () => {
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
-    {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t(noIdeasForAges(pack!, facts) ? 'try.none-for-ages' : 'try.nothing-fits-yet')} />}
+    {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t(whyNoIdea(pack!, facts, userId, today(), history ?? []))} />}
+    {(idea || more.length > 0) && noIdeasForAges(pack!, facts) && <Banner>{t('try.none-for-ages')}</Banner>}
     {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
     {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}{(idea || more.length > 0) && <DraftNotice pack={pack} />}<CourseHeld course={facts.course} /></>}</Page>;
 };
@@ -150,7 +153,7 @@ export const RoadmapScreen: V6Screen = () => {
     data.reload(); lock.current = false; setBusy(false);
   };
   return <Page title={title} sub={sub}>
-    <RoadPanel title={t('roadmap.your-4-week-plan')} sub={t('roadmap.a-ready-plan-you-can-make-your-own')} />
+    <RoadPanel course={about.course} title={t('roadmap.your-4-week-plan')} sub={t('roadmap.a-ready-plan-you-can-make-your-own')} />
     {months.map((m, n) => <React.Fragment key={n}>{months.length > 1 && <Label>{m.names.join(', ')}</Label>}
       {m.weeks.map((theme, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={theme} />)}</React.Fragment>)}
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
@@ -169,8 +172,8 @@ export const RoadmapScreen: V6Screen = () => {
   </Page>;
 };
 /** The course's picture over its name, on the subject's band colours. */
-function RoadPanel({ title, sub }: { title: string; sub: string }) {
-  const { c, lib, coach } = useLook(), drawn = useDrawnActivities(), id = `road/${coach.home}`, uri = lib.picture(id, 122, 2), size = PICTURES.find(p => p.id === id)?.files[0], stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
+function RoadPanel({ course, title, sub }: { course: string; title: string; sub: string }) {
+  const { c, lib } = useLook(), drawn = drawnSubject(course), id = `road/${course}`, uri = lib.picture(id, 122, 2), size = PICTURES.find(p => p.id === id)?.files[0], stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
   return <View style={[{ marginTop: 6, marginBottom: 6, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} />
     {drawn && !!uri && !!size && <Image accessible={false} source={{ uri }} resizeMode="cover" style={{ width: '34%', aspectRatio: size.width / size.height, marginBottom: 4.6 }} />}
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center' }}><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View></View>;
