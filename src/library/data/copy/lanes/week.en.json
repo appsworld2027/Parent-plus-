@@ -11,6 +11,7 @@
  "b_schedule.time": "Time",
  "b_schedule.time-example": "4:00 PM",
  "b_schedule.class-name": "Class name",
+ "b_schedule.class-name-example": "Beginners",
  "b_schedule.add-this-class": "+ Add this class",
  "b_schedule.added-so-far": "Added so far",
  "b_schedule.preview-my-week": "Preview my week",

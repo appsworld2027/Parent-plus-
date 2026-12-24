@@ -102,6 +102,18 @@ describe('a class said without a time (QA-DEF-13487)', () => {
     const [dance] = notRead('Sat 10am Clay, Sunday Dance'), [tue] = notRead('Mon 4pm Art, and Tuesday');
     expect(stillMissing([dance, tue], parseWeek('Sat 10am Clay'))).toEqual([dance, tue]); expect(stillMissing([dance, tue], parseWeek('Sun 11am dance, Tue 5pm Art'))).toEqual([]);
   });
+  test('two on one line stay two, wherever the timed one stands (review of #834)', () => {
+    for (const text of ['Sat 10am Clay, Sunday Dance, Tuesday Pottery', 'Sunday Dance, Tuesday Pottery, Sat 10am Clay', 'Sunday Dance, Sat 10am Clay, Tuesday Pottery']) {
+      expect(missed(text), text).toEqual(['Dance', 'Pottery']); expect(brief(text), text).toEqual(['Sat 10:00-11:00 Clay']);
+      expect(stillMissing(notRead(text), parseWeek('Sun 11am Dance, Tue 5pm Pottery')), text).toEqual([]);
+    }
+    expect(brief('Mon Beginners, Wed 4pm Beginners')).toEqual(['Mon 16:00-17:00 Beginners', 'Wed 16:00-17:00 Beginners']); expect(brief('Mon Beginners, Wed 4pm')).toEqual(['Mon 16:00-17:00 Beginners', 'Wed 16:00-17:00 Beginners']);
+  });
+  test('words before the first day still belong to the class, as before', () => { expect(brief('Free play, Sun 5:30 PM Art')).toEqual(['Sun 17:30-18:30 Free play Art']); });
+  test('a day off is no class: nothing is said of it and it joins no other (review of #834)', () => {
+    for (const off of ['Mon Wed 4pm Art, Friday off', 'Mon 4pm Art, no class on Sunday', 'Mon 4pm Art. Tuesday is my holiday', 'Mon 4pm Art, Sunday closed', 'Mon 4pm Art, Sunday is a rest day', 'Mon 4pm Art, Saturday free', 'Mon 4pm Art. I don’t teach on Sunday', "Mon 4pm Art. We do not have classes on Sunday"]) expect(missed(off), off).toEqual([]);
+    expect(brief('Friday off, Mon 4pm Art')).toEqual(['Mon 16:00-17:00 Art']); expect(missed('Mon 4pm Art, Sunday Free play')).toEqual(['Free play']); expect(missed('Mon 4pm Art, Sunday Break dance')).toEqual(['Break dance']);
+  });
   test('a time that cannot be meant counts as none', () => { expect(missed('Mon 4pm Art, Tue 5pm to 4pm Dance')).toEqual(['Dance']); });
   test('nothing is said of a week that was read, of days waiting for their time, or of words that name no day', () => {
     for (const whole of ['Mon, Wed 4pm Beginners', 'Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate', 'Sun 4 pm Clay, 5 pm Collage, 6 pm Craft', 'Tue 5pm, Sketching', 'My timetable\nMonday Wednesday 4:00 PM Beginners']) expect(missed(whole), whole).toEqual([]);

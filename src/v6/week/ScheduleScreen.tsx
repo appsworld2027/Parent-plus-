@@ -127,7 +127,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
         <Chips style={{ marginTop: 6 }}>{DAYS.map(d => <Chip key={d} title={dayText(lib, d)} on={days.includes(d)} onPress={() => setDays(now => now.includes(d) ? now.filter(x => x !== d) : [...now, d])} />)}</Chips>
         <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>
           <View style={{ flexGrow: 115, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.time')} placeholder={lib.text('b_schedule.time-example')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} /></View>
-          <View style={{ flexGrow: 201, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.class-name')} value={name} onChangeText={setName} maxLength={100} /></View>
+          <View style={{ flexGrow: 201, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.class-name')} placeholder={lib.text('b_schedule.class-name-example')} value={name} onChangeText={setName} maxLength={100} /></View>
         </View>
         <Btn small wide title={lib.text('b_schedule.add-this-class')} disabled={busy} onPress={() => { void addByHand(); }} />
       </Card>}

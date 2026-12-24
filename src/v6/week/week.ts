@@ -84,16 +84,30 @@ function className(rest: string): string {
 }
 // One line or sentence may hold several classes, split by commas. A piece without a time belongs to its neighbour:
 // days waiting for their time ("Mon, Wed 4pm") or a name after it ("Tue 5pm, Sketching").
-/** `left`: the end of the segment, a day that never got its time. */
-function pieces(segment: string): { out: string[]; left: string } {
-  const out: string[] = []; let waiting = '';
+// A day the coach does not teach: only such words, or a "no" before them. It is no class, and joins none.
+const OFF = new Set(['off', 'holiday', 'holidays', 'closed', 'rest', 'free', 'leave', 'break', 'day', 'days', 'weekly', 'it', "it's", 'im', "i'm", 'am', 'not', 'no', 'none', 'nothing']);
+const NEVER = /\b(?:no|not|don['’]?t|doesn['’]?t|never|except|without)\b/i;
+const dayOff = (rest: string) => { const words = wordsOf(rest).map(w => w.toLowerCase().replace(/’/g, "'")).filter(w => !FILLER.has(w)); return NEVER.test(rest) || (words.length > 0 && words.every(w => OFF.has(w))); };
+/** What a piece names, its time left out. */
+function about(piece: string): { name: string; days: Day[]; off: boolean } {
+  const time = readTime(piece), { days, rest } = readDays(time ? piece.replace(time.match, ' ') : piece), { name } = placed(rest);
+  return { name: name === DEFAULT_NAME ? '' : name, days, off: dayOff(rest) };
+}
+/** `left`: what names a day and never got its time. Two classes are never made one: a named class waits only for a time, not for another class. */
+function pieces(segment: string): { out: string[]; left: string[] } {
+  const out: string[] = [], left: string[] = []; let waiting = '';
   for (const part of segment.split(',')) {
+    if (waiting) {
+      const before = about(waiting), now = about(part);
+      if (before.off) waiting = '';
+      else if (before.name && now.days.length && (now.name || now.off)) { if (nameKey(before.name) === nameKey(now.name)) waiting = before.days.join(' '); else if (before.days.length) { left.push(waiting); waiting = ''; } }
+    }
     const joined = waiting ? `${waiting} ${part}` : part;
     if (readTime(joined)) { out.push(joined); waiting = ''; }
-    else if (out.length && !readDays(part).days.length) out[out.length - 1] += ` ${part}`;
+    else if (out.length && !waiting && !readDays(part).days.length) out[out.length - 1] += ` ${part}`;
     else waiting = joined;
   }
-  return { out, left: waiting };
+  return { out, left: waiting ? [...left, waiting] : left };
 }
 function unique(all: Sitting[]): Sitting[] {
   return [...new Map(all.map(s => [`${s.day}|${s.start}|${s.name.toLowerCase()}`, s])).values()];
@@ -109,17 +123,17 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
   // "4 p.m. Advanced" ends a sentence as well as an abbreviation: keep that full stop.
   const clean = text.replace(/[\u2012-\u2015]/g, '-').replace(/\b([ap])\s?\.\s?m\.(?=\s+\p{Lu})/giu, '$1m. ').replace(/\b([ap])\s?\.\s?m\b\.?/gi, '$1m');
   const out: Sitting[] = [], missed: Missed[] = [];
-  const miss = (piece: string, days: Day[], beside: boolean) => { const { name } = placed(piece), named = name !== DEFAULT_NAME; if (days.length && (named || beside)) missed.push({ name: named ? name : '', days }); };
+  const miss = (piece: string, beside: boolean) => { const { name, days, off } = about(piece); if (!off && days.length && (name || beside)) missed.push({ name, days }); };
   for (const segment of clean.split(/[;\n|]+|\.(?=\s|$)/)) {
     let said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
     const { out: read, left } = pieces(segment);
     for (const piece of read) {
       const time = readTime(piece), { days, rest } = readDays(time ? piece.replace(time.match, ' ') : piece);
-      if (!usable(time)) { miss(rest, days, true); continue; }
+      if (!usable(time)) { miss(piece, true); continue; }
       if (days.length) said = days;
       for (const day of said) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), ...placed(rest) });
     }
-    const last = readDays(left); miss(last.rest, last.days, read.length > 0);
+    for (const piece of left) miss(piece, read.length > 0);
   }
   return { week: unique(out), missed };
 }
