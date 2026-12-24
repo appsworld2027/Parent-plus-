@@ -130,12 +130,12 @@ export async function settleOld(who: { owner: string; academy: string }, pack: E
     return error ? 'failed' : data?.length ? 'kept' : 'there';
   } catch { return 'failed'; }
 }
-/** The same for the old plans of others: where the owner answers, that of the invited coach. The database leaves that coach's own words out and keeps them itself (supabase/candidates/202612251300_v6_settle_class_plan.sql). */
+/** The same for the old plans of others: where the owner answers, that of the invited coach. The database gives only the lesson and the ideas that were added, never that coach's own words or titles, and keeps the words itself (supabase/candidates/202612251300_v6_settle_class_plan.sql). */
 async function settleOthers(pack: ExpertisePack, batch: string, held: readonly { facts: ClassFacts; session: Lessoned['session'] }[]): Promise<void> {
   if (!held.length || !supabase) return; const read = await supabase.rpc('v6_old_class_plans', { target_batch: batch });
   if (read.error) { if (['PGRST202', '42883'].includes(read.error.code)) return; throw read.error; } // not in this database yet: as before
   await Promise.all(((read.data ?? []) as { id: string; session_id: string; version: number; plan: OwnPlan }[]).map(async old => {
-    const c = held.find(h => h.session.id === old.session_id), lesson = c && old.plan?.stages?.length ? renewed(pack, c.facts, c.session, old.plan) : null; if (!lesson) return;
+    const c = held.find(h => h.session.id === old.session_id), lesson = c && old.plan?.templateId ? renewed(pack, c.facts, c.session, old.plan) : null; if (!lesson) return;
     const { error } = await supabase!.rpc('v6_settle_class_plan', { target_plan: old.id, read_version: old.version, lesson }); if (error) throw error;
   }));
 }

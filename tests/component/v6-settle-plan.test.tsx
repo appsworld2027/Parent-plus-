@@ -6,7 +6,9 @@ const db = vi.hoisted(() => ({ row: null as any, between: null as null | (() => 
 vi.mock('../../src/auth/client', () => ({ supabase: {
   rpc: async (name: string, args: any) => {
     if (!/^v6_(old_class_plans|settle_class_plan)$/.test(name)) throw new Error('An upsert would go over whatever is there'); db.asked.push([name, args]); if (db.rpcError) return { data: null, error: { code: db.rpcError } };
-    if (name === 'v6_old_class_plans') { const data = db.theirs ? [{ ...db.theirs }] : []; db.after?.(); return { data, error: null }; }
+    if (name === 'v6_old_class_plans') { // As the database answers: the course, the lesson and the lines of added ideas, nothing the coach wrote.
+      const given = (p: any) => ({ pack: p.pack, templateId: p.templateId, stages: [{ kind: 'explore', title: '', minutes: 0, steps: p.stages.flatMap((s: any) => s.steps ?? []).filter((x: string) => x.startsWith('Try this: ')) }] });
+      const data = db.theirs ? [{ ...db.theirs, plan: given(db.theirs.plan) }] : []; db.after?.(); return { data, error: null }; }
     const hit = db.theirs?.version === args.read_version; if (hit) db.theirs = { ...db.theirs, plan: args.lesson }; return { data: hit, error: null };
   },
   from: () => {
@@ -56,6 +58,7 @@ describe('the owner answers, and the old plan is of the invited coach (S3)', () 
     await freezeTaught(who, teach, 'b1', pack, ['drawing'], now); expect(db.asked.map(([n]) => n)).toEqual(['v6_old_class_plans', 'v6_settle_class_plan']); expect(db.asked[0][1]).toEqual({ target_batch: 'b1' }); expect(db.asked[1][1]).toMatchObject({ target_plan: 'p1', read_version: 1 });
     expect(db.theirs.plan.templateId).toBe(shown.templateId); expect(JSON.stringify(db.theirs.plan.stages)).toContain(idea.title);
   });
+  it('a plan with words only is left alone, as the coach’s own phone leaves it', async () => { const { pack, was } = await theirs(); db.theirs.plan = { ...db.theirs.plan, templateId: '', stages: [] }; await freezeTaught(who, rows(7, 'drawing', was), 'b1', pack, ['drawing'], now); expect(db.asked.map(([n]) => n)).toEqual(['v6_old_class_plans']); });
   it('what the coach saved meanwhile stays', async () => { const { pack, was } = await theirs(); db.after = () => { db.theirs = { ...db.theirs, version: 2 }; }; await freezeTaught(who, rows(7, 'drawing', was), 'b1', pack, ['drawing'], now); expect(db.theirs.plan.templateId).toBe(was); });
   it('no lesson for this age: nothing is written, and the answer can be corrected', async () => { const { pack, was } = await theirs('cricket'); await freezeTaught(who, rows(4, 'cricket', was), 'b1', pack, ['cricket'], now); expect(db.asked.map(([n]) => n)).toEqual(['v6_old_class_plans']); });
   it('a database without the functions goes on as before; any other failure keeps the answer back', async () => {

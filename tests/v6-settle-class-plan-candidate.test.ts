@@ -50,6 +50,16 @@ describe('the old plan of the coach of a class, where the owner answers', () => 
     expect(await settle(p.id, 1)).toBe(true); expect(await old()).toEqual([]); // it is no old one any more
     expect(await row()).toEqual({ version: 1, coach_id: coach, plan: { pack: 'drawing', templateId: 'dr-shown', stages: [], title: 'Shown', own: 'Private words about Fictional Asha', batchId: batchA, sessionId: s1 } });
   });
+  it('a title the coach reworded, or anything else they wrote into the plan, is not given: only the course, the lesson and the ideas that were added (review P266)', async () => {
+    await saved(); const ideas = ['Try this: Leaf prints (10 min)', 'Try this: Two colours (5 min)'];
+    const wrote = { pack: 'drawing', templateId: 'dr-old', title: 'For Asha', objective: 'Asha holds the brush', notes: 'Asha cried', own: 'Asha again', materials: ['Asha’s scissors'], observe: ['Asha'], stages: [{ kind: 'explore', title: 'Help Asha with the scissors', minutes: 20, note: 'Asha', steps: [ideas[0], 'Sit beside Asha', 7, { asha: 'Asha' }] }, { kind: 'main', title: 'Asha paints', minutes: 40, steps: [ideas[1]] }, { kind: 'close', title: 'Asha tidies up' }] };
+    await db.query(`select set_config('session_replication_role', 'replica', true)`); await db.query('update public.session_plans set plan = $1', [JSON.stringify(wrote)]); await db.query(`select set_config('session_replication_role', 'origin', true)`);
+    await as(owner); const [p] = await old(); expect(JSON.stringify(p)).not.toContain('Asha'); expect(p.plan).toEqual({ pack: 'drawing', templateId: 'dr-old', stages: [{ kind: 'explore', title: '', minutes: 0, steps: ideas }] });
+  });
+  it.each([['no stages', {}], ['stages that are no list', { stages: 'Asha' }], ['steps that are no list', { stages: [{ steps: 'Asha' }] }]])('a plan with %s gives no steps and no error', async (_, odd) => {
+    await saved(); await db.query(`select set_config('session_replication_role', 'replica', true)`); await db.query('update public.session_plans set plan = $1', [JSON.stringify({ pack: 'drawing', templateId: 'dr-old', ...odd })]); await db.query(`select set_config('session_replication_role', 'origin', true)`);
+    await as(owner); const [p] = await old(); expect(JSON.stringify(p)).not.toContain('Asha'); expect((p.plan as { stages: { steps: unknown[] }[] }).stages[0].steps).toEqual([]);
+  });
   it('a plan without words gets none', async () => { await saved(); await db.exec(`set session_replication_role = replica; update public.session_plans set plan = plan - 'own'; set session_replication_role = origin`); await as(owner); const [p] = await old(); expect(await settle(p.id, 1)).toBe(true); expect((await row()).plan).not.toHaveProperty('own'); });
   it('what the coach saved after it was read is never written over', async () => {
     await saved(); await as(owner); const [p] = await old(); await as(coach); await db.query(`select public.save_session_plan($1,$2,'drawing','approved',$3)`, [batchA, s1, JSON.stringify({ pack: 'drawing', templateId: 'dr-new', own: 'Newer' })]);
