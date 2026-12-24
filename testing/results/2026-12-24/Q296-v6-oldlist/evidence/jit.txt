@@ -1,0 +1,3 @@
+JIT on, ms: 6413 6356 3950 8741 8414 7749
+JIT off, ms: 34 35 20 22 21 25
+PostgreSQL 16.16, one sentence, one to five children, coach_private.name_check

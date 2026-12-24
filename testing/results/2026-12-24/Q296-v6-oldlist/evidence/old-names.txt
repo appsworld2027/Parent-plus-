@@ -1,0 +1,35 @@
+
+ RUN  v5.1.0 /home/user/Parent-plus-
+
+13702: 7 lines; silent in the app 0, in the database 0 
+13719: 7 lines; silent in the app 1, in the database 1 Sam Dey / দের গান সুন্দর [app SILENT, database SILENT]
+13701 lines of the finding: 6 lines; silent in the app 0, in the database 0 
+13701 my pairs, Devanagari: 60 lines; silent in the app 0, in the database 0 
+13701 my pairs, Bengali: 6 lines; silent in the app 0, in the database 0 
+13701 my pairs, Gujarati: 6 lines; silent in the app 0, in the database 0 
+13701 my pairs, Tamil: 6 lines; silent in the app 0, in the database 0 
+13701 my pairs, Telugu: 6 lines; silent in the app 0, in the database 0 
+13701 my pairs, Punjabi: 4 lines; silent in the app 0, in the database 0 
+13701 my pairs, Malayalam: 4 lines; silent in the app 0, in the database 0 
+13701 my pairs, Kannada: 4 lines; silent in the app 0, in the database 0 
+13720 Urdu and Devanagari: 24 lines; silent in the app 24, in the database 24 عائشہ / आयशा ने अच्छा गाया [app SILENT, database SILENT] | आयशा / عائشہ نے اچھا گایا [app SILENT, database SILENT] | فاطمہ / फ़ातिमा ने अच्छा गाया [app SILENT, database SILENT] | फ़ातिमा / فاطمہ نے اچھا گایا [app SILENT, database SILENT] | احمد / अहमद ने अच्छा गाया [app SILENT, database SILENT] | अहमद / احمد نے اچھا گایا [app SILENT, database SILENT] | زویا / ज़ोया ने अच्छा गाया [app SILENT, database SILENT] | ज़ोया / زویا نے اچھا گایا [app SILENT, database SILENT] | سارا / सारा ने अच्छा गाया [app SILENT, database SILENT] | सारा / سارا نے اچھا گایا [app SILENT, database SILENT] | علی / अली ने अच्छा गाया [app SILENT, database SILENT] | अली / علی نے اچھا گایا [app SILENT, database SILENT] | حمزہ / हमज़ा ने अच्छा गाया [app SILENT, database SILENT] | हमज़ा / حمزہ نے اچھا گایا [app SILENT, database SILENT] | ریحان / रेहान ने अच्छा गाया [app SILENT, database SILENT] | रेहान / ریحان نے اچھا گایا [app SILENT, database SILENT] | مریم / मरियम ने अच्छा गाया [app SILENT, database SILENT] | मरियम / مریم نے اچھا گایا [app SILENT, database SILENT] | یوسف / यूसुफ़ ने अच्छा गाया [app SILENT, database SILENT] | यूसुफ़ / یوسف نے اچھا گایا [app SILENT, database SILENT] | ثنا / सना ने अच्छा गाया [app SILENT, database SILENT] | सना / ثنا نے اچھا گایا [app SILENT, database SILENT] | عمر / उमर ने अच्छा गाया [app SILENT, database SILENT] | उमर / عمر نے اچھا گایا [app SILENT, database SILENT]
+13720 other Indian pairs: 8 lines; silent in the app 1, in the database 1 ആദി / ஆதி நன்றாகப் பாடினான் [app SILENT, database SILENT]
+13583: 100 everyday sentences; app refused 6, asked 6; database refused 6, asked 6
+  refused Hindi: आशा है आप सब ठीक हैं
+  refused Hindi: सबने पूरा ध्यान दिया
+  refused Hindi: सारा सामान बैग में रखें
+  refused Gujarati: આજે અમે ચાંદો અને તારા દોર્યા
+  refused Gujarati: આશા છે કે સૌ મજામાં હશો
+  refused Gujarati: સારા પ્રયાસ માટે સૌને અભિનંદન
+  ordinary words, Rohit Das / दस मिनट अभ्यास करें: app SILENT, database SILENT
+  ordinary words, અનુ / પાણીની બોટલ અને ટુવાલ લાવજો: app SILENT, database SILENT
+  ordinary words, அனு / அனைவரும் நன்றாக ஆடினார்கள்: app SILENT, database SILENT
+  ordinary words, परी / परीक्षेनंतर भेटू: app asked: परीक्षेनंतर, database asked: परीक्षेनंतर
+  ordinary words, மாலா / மாலை ஐந்து மணிக்கு: app asked: மாலை, database asked: மாலை
+  ordinary words, மணி / ஐந்து மணிக்கு வாருங்கள்: app asked: மணிக்கு, database asked: மணிக்கு
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:05:50
+   Duration  7.93s (tests 96%, transform 2%, import 2%)
+
