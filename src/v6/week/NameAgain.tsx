@@ -31,7 +31,7 @@ export function NameAgain({ academy, onBack }: { academy: string; onBack: () => 
     done(true);
   }
   if (profile) return <ProfileAgain onDone={saved => { if (saved) joined.current = true; setProfile(false); }} />;
-  return <SetupV6 step="academy" busy={busy} noToast onBack={() => shell.leave(() => { setName(before); setTouched(false); setProfile(true); })} onNext={() => { void next(); }} onPickSubject={() => true} suggestions={[]}
+  return <SetupV6 step="academy" busy={busy} noToast onBack={() => { if (!busy) shell.leave(() => { setName(before); setTouched(false); setProfile(true); }); }} onNext={() => { void next(); }} onPickSubject={() => true} suggestions={[]}
     v={{ role: 'teacher', owner: coach.name.trim() || before || '-' /* only hides step 2's own Name field, which this screen does not save */, callName: '', gender: '', expertise: [coach.home], otherSubject: '', iso: 'IN', phone: '', academy: name, finish: '' }}
     set={patch => { if (patch.academy !== undefined) setName(patch.academy); }} errors={touched ? errors : {}} touch={() => setTouched(true)}
     link={{ client: supabase as never, initialToken: null, linkedName: linked, onLinked: (to: string) => { joined.current = true; setLinked(to); }, onUnlinked: () => { joined.current = true; setLinked(null); } }} />;
