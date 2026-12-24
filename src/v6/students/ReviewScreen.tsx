@@ -136,7 +136,7 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
   const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>
     {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null, names = namesOf(r);
-      if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{t('review.never-sent')}</Banner></View>;
+      if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{sends ? t('review.never-sent') : `${t('review.never-sent')} ${t('review.tell-the-owner')}`}</Banner></View>;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t('review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
         {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={NOTE_BOX} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>

@@ -88,6 +88,12 @@ test('an invited coach: when the owner cannot be asked, the draft stays open and
   await page.evaluate(() => { (window as any).__broken = ['v6_ask_owner']; }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('This could not be saved for the owner. Try again; nothing is saved twice.', { exact: true })).toBeVisible(); expect((await sent(page, 'finish_voice_draft')).length).toBe(0);
   await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible();
 });
+for (const role of ['coach', undefined] as const) test(`a safety line: ${role ? 'an invited coach is told to tell the owner, who does not see it' : 'the owner reads only their own words'} (review of P266)`, async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { role, data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Hurt her hand.', { flag_category: 'injury' }), note(712, KID(2), 'Tried a new brush.')])] }) }); await button(page, 'Review one by one').click();
+  await expect(page.getByText('Hurt her hand.', { exact: true })).toBeVisible(); await expect(page.getByText('It is never sent to parents. Follow it up yourself.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Tell the academy owner yourself.', { exact: false })).toHaveCount(role ? 1 : 0);
+  await button(page, role ? 'Approve and save for the owner' : 'Approve and send').click(); await expect.poll(async () => (await sent(page, 'finish_voice_draft')).length).toBe(1); expect(JSON.stringify(await sent(page, 'save_observation'))).not.toContain('Hurt');
+});
 const saved = (id: number, note: string, kids: string[], audience = 'student') => ({ id: uuid(id), batch_id: BATCH, note, revision: 2, audience, student_ids: kids, coach_name: 'Fictional Coach' });
 /** Review asks the server what waits. Today leads there while a voice draft waits; it is taken away first, so only the saved messages are left. */
 const answering = async (page: Page, data: Data, role?: 'coach') => {
