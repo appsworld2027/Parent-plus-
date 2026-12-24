@@ -1,16 +1,6 @@
-// Welcome backs put off since the app was opened, each for one coach in one academy. Forgotten when the app closes.
+// Welcome backs put off, each for one coach in one academy and for one day: on a phone the app may stay open for weeks, and the coach was told it would ask again (QA-DEF-13350).
+// Forgotten when the app closes, so the next opening asks again too.
 export function createPutOff() {
-  const kept = new Set<string>(), key = (user: string, academy: string) => `${user}|${academy}`;
-  return { add: (user: string, academy: string) => { kept.add(key(user, academy)); }, has: (user: string, academy: string) => kept.has(key(user, academy)) };
-}
-/** How long one visit lasts: a choice and Back finds the same Today; after that Today is worked out afresh. */
-export const VISIT_MS = 30 * 60_000;
-/** The visit before this one, for each coach in one academy, because opening another screen closes Today. In memory only. */
-export function createVisits() {
-  const kept = new Map<string, { at: string | null; since: number }>(), key = (user: string, academy: string) => `${user}|${academy}`;
-  return {
-    keep: (user: string, academy: string, at: string | null, now: number) => { kept.set(key(user, academy), { at, since: now }); },
-    /** null: not known, or too long ago. A clock set back counts as too long ago. */
-    find: (user: string, academy: string, now: number): { at: string | null } | null => { const v = kept.get(key(user, academy)); return v && now >= v.since && now - v.since < VISIT_MS ? { at: v.at } : null; },
-  };
+  const kept = new Set<string>(), key = (user: string, academy: string, day: string) => `${user}|${academy}|${day}`;
+  return { add: (user: string, academy: string, day: string) => { kept.add(key(user, academy, day)); }, has: (user: string, academy: string, day: string) => kept.has(key(user, academy, day)) };
 }

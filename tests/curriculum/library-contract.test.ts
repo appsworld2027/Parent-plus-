@@ -1,6 +1,6 @@
 // The shared contract of the course library (06-CONTENT-LIBRARY.md section 9): subject codes, tags per item, coach-type entries, registration.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ALL_PACK_CODES, classifyExpertise, COACH_TYPE_IDS, coachTypeErrors, courseErrors, createPackCache, getPack, loadPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, PLACE_TYPES, tagErrors,
   type CoachTypeEntry, type ExpertisePack, type PackCode,
@@ -10,6 +10,7 @@ import { football } from '../../src/curriculum/packs/football';
 import { dangersIn, dangersSaid } from '../../src/curriculum/danger';
 import { ARTS_LANGUAGE_LOADERS, ARTS_LANGUAGE_MANIFESTS } from '../../src/curriculum/packs/lanes/artsLanguage';
 import { SPORT_LOADERS, SPORT_MANIFESTS } from '../../src/curriculum/packs/lanes/sport';
+import { createLibrary } from '../../src/library';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
 
 const V6 = [...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)];
@@ -93,6 +94,13 @@ describe('a held course (P125: nobody sees it before a named person has read it)
     const cache = createPackCache(PACK_LOADERS, held), r = await cache.loadResult('football'); expect([r.pack.code, r.fellBack]).toEqual(['general', 'held']); expect(cache.peek('football')).toBeUndefined(); expect((await cache.load('drawing')).code).toBe('drawing');
     const seen = JSON.stringify(r.pack); for (const x of [...football.sessionTemplates, ...football.activities]) expect(seen).not.toContain(x.title);
   });
+  it.each(['drawing', 'phonetics', 'gymnastics', 'football'] as const)('works for every course, also one in the start-up bundle: %s (P280)', async code => {
+    vi.resetModules(); const app = await import('../../src/curriculum'), own = await app.PACK_LOADERS[code]!(), today = await import('../../src/v6/today/teach'); app.PACK_MANIFESTS[code].held = 'A coach must read this first.';
+    expect(app.courseHeld(code)).toBe(true); expect(app.courseHeld('chess')).toBe(false); expect(app.getPack(code).code).toBe('general'); expect((await app.loadPackResult(code)).fellBack).toBe('held'); expect(app.getPack(code).code).toBe('general'); expect(app.resolveCurriculum({ discipline: code }).pack).toBe('general');
+    const plan = today.planFor(code, { id: 's', batch_id: 'b', starts_at: '2026-12-23T10:00:00Z', ends_at: '2026-12-23T10:45:00Z' }); expect(own.sessionTemplates.map(t => t.title)).not.toContain(plan?.title); expect(own.activities.map(a => a.title)).not.toContain(today.ideaFor(code, 'c', '2026-12-23'));
+    const read = app.createPackCache(app.PACK_LOADERS, { published: app.createPublished({ newestVersion: async () => own.version, read: async () => JSON.parse(JSON.stringify({ ...own, held: undefined })) }, { get: async () => null, set: async () => {} }) }); expect((await read.load(code)).code).toBe(code); // read and published by a person
+  });
+  it('its coach can be told why, in one line', () => { const lib = createLibrary({ subject: 'drawing', subjectName: 'Swimming' }); expect(lib.text('shell.course-held', { subject: 'swimming' })).toBe('Your swimming course is being checked by a qualified coach. Until then you see general lessons.'); });
   it('every course that is held today is registered and tested, and hidden from its coach', async () => {
     for (const code of (Object.keys(PACK_MANIFESTS) as PackCode[]).filter(c => PACK_MANIFESTS[c].held)) {
       expect(PACK_LOADERS[code], code).toBeTypeOf('function'); const own = await PACK_LOADERS[code]!(); expect(own.held, code).toBe(PACK_MANIFESTS[code].held);

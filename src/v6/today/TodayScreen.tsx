@@ -34,7 +34,7 @@ export function TodayScreen() {
   const approve = () => once(async () => {
     if (!academy || !rows) return;
     const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', t });
-    if (r.ok) { reload(); shell.go('sent'); }
+    if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }
   });
@@ -44,6 +44,6 @@ export function TodayScreen() {
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view ? <Loading />
-      : <TodayBody view={view} userId={userId} owns={appRole(academy) === 'Owner'} grows={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); }} />}
+      : <TodayBody view={view} userId={userId} owns={appRole(academy) === 'Owner'} grows={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
   </TabScreen>;
 }

@@ -18,6 +18,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { isConfirm, needsClass, paidOperation, sendPaid } from './feesConfirm';
+import { seen } from '../shell/seen';
 import { useRead } from './notifRead';
 
 const store = createPendingFees(deviceStorage);
@@ -27,17 +28,22 @@ export function Fees() {
   const today = localParts(new Date().toISOString(), academy?.timezone ?? 'Asia/Kolkata').date, month = today.slice(0, 7);
   const [busy, setBusy] = useState(false), [problem, setProblem] = useState<'fees.changed' | 'fees.not-kept' | null>(null), lock = useRef(false);
   const [unsure, setUnsure] = useState<PendingFee | null>(null); // kept here too: when the phone is offline the list, which also reads it, cannot be read again
+  const list = `fees ${academy?.id} ${month}`;
   const read = useRead(`${allowed ? academy?.id ?? '' : ''}-${month}`, async () => {
     if (!academy || !allowed) return { rows: [] as StudentFee[], others: [] as NoFee[], pending: null as PendingFee | null };
-    const [context, invoices, pending] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month), store.read(owner, academy.id)]);
-    const { rows } = feeOverview(context, invoices, month, today);
-    return { rows, others: withoutFee(context, rows, today), pending };
+    // Only the list may be from before; a payment without an answer is always read from the phone itself.
+    const [listed, pending] = await Promise.all([seen.read(list, async () => {
+      const [context, invoices] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month)]), { rows } = feeOverview(context, invoices, month, today);
+      return { rows, others: withoutFee(context, rows, today) };
+    }), store.read(owner, academy.id)]);
+    return { ...listed, pending };
   });
   const send = async (pending: PendingFee) => {
     if (lock.current) return;
     lock.current = true; setBusy(true); setProblem(null);
     const outcome = await sendPaid(pending, store);
     setUnsure(outcome === 'unsure' ? pending : null);
+    if (outcome !== 'unsure') seen.drop(list); // it says something else now
     if (outcome === 'saved') shell.toast(t('fees.marked-paid-by-you'));
     if (outcome === 'rejected') setProblem('fees.changed');
     if (outcome === 'not-kept') setProblem('fees.not-kept');
