@@ -28,6 +28,7 @@ test('own words: Ask and Enter work, an empty box does nothing, and an unanswere
   await button(page, 'Ask').click(); await expect(page.getByText(UNKNOWN)).toHaveCount(0);
   await box.fill('kab hai class?'); await box.press('Enter'); await expect(page.getByText('Classes run Mon, Wed, Fri', { exact: false })).toBeVisible(); await expect(box).toHaveValue('');
   await box.fill('Do you allow parents to watch?'); await button(page, 'Ask').click(); await expect(page.getByText(UNKNOWN)).toBeVisible();
+  await page.waitForTimeout(500); // read first: a tap in the first 0.4 seconds is the second of two quick ones (QA-DEF-14201)
   await button(page, 'Ask the coach with Express interest: Do you allow parents to watch?').click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible();
   await expect(page.getByLabel('Message', { exact: true })).toHaveValue('Do you allow parents to watch?');
 });
