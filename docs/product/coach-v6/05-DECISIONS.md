@@ -197,3 +197,17 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
 | When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
 | After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |
+
+## 15. Growth, enquiries and what parents read (P294 for P125, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| Expansion opportunities: the weekend card goes for a coach who teaches at the weekend, the trial card when every class is full. V6 always draws three (prototype line 482) | It is the coach's own data. Titles, signs and order stay V6's |
+| With no classes planned that screen says "No schedule yet" and leads to the schedule. **V6 draws no empty state for it**; ours is borrowed from Schedule observations (line 480), with its own sign and sentence | Steps "that fit your week" need a week |
+| "Early slots fill first" gives way to "You have no weekend class yet"; the workshop's line is an idea of the coach's course | V6's line reads as a claim about demand |
+| At a glance: until the praise is earned, its card carries a tip of the course that fits the coach's stage and type. Facts not read: no tip | V6 has no other place for a tip there |
+| A parent reads only what the coach said (V6-R-31). When the course knows an enquiry's question, its answer is a draft in the coach's Reply. No draft for a coach of several subjects, for a question of another kind, or when the answer speaks of "the coach" | The enquiry does not say which class it is about, and the coach is the one who sends it |
+| Ask and learn says a fact only when the question is about nothing else; otherwise the coach answers | "Is the studio air conditioned?" was answered with the address (QA-DEF-13610) |
+| "Studio" stands under the place only when the coach said they teach at their own place; otherwise the place stands alone | QA-DEF-13441 |
+| The poster leaves out V6's "New batch · admissions open" | Nothing records either (QA-DEF-13442) |
+| What children gain comes from the library for every subject; a course nobody has read yet uses the line for every class | V6 has lines for four subjects |

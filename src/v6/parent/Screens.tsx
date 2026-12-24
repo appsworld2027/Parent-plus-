@@ -10,6 +10,7 @@ import { Btn, Chip, FieldBox, NO_REACH, STATUS_BAR, T, Tap, useTopSpace } from '
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, PageTop, Quiet, Title, Together } from '../../ui/v6/parts';
 import { useOnline } from '../../ui/useOnline';
+import { gainsOf } from '../identity/gains';
 import { venueOf } from '../identity/facts';
 import { useShell } from '../shell/context';
 import { Body, Page } from '../shell/Frame';
@@ -34,7 +35,7 @@ function PaperBtn({ title, onPress }: { title: string; onPress: () => void }) {
 }
 /** V6-FIX-07: one address bar. A guest already has the browser's own; only the coach's preview draws one, and tapping it goes back. */
 export function OpenPage({ page }: { page: ParentPage }) {
-  const { lib, c, coach } = useLook(), shell = useShell(), top = useTopSpace(), guest = !!page.ref, main = MAIN.includes(coach.subject);
+  const { lib, c, coach } = useLook(), shell = useShell(), top = useTopSpace(), guest = !!page.ref;
   const fact = (label: string, value: string) => { const [icon, ...name] = label.split(' '); return { icon, value, name: name.join(' ') }; };
   const names = classNames(page), days = pageDays(page), age = safeFact(page.page.age_group), area = place(page.page.area), venue = venueOf(page.page.teaching_modes);
   const facts = [
@@ -44,7 +45,7 @@ export function OpenPage({ page }: { page: ParentPage }) {
   return <View style={{ flex: 1, backgroundColor: c.paper }}>
     {guest ? <View style={{ height: top - STATUS_BAR, backgroundColor: c.panelFrom }} /> : <View style={{ paddingTop: Math.max(top, 34), backgroundColor: c.base }}><Pressable accessibilityRole="link" accessibilityLabel={lib.text('par_open.close-preview')} hitSlop={8} onPress={shell.back}><BrowserBar address={page.address} /></Pressable></View>}
     <Body paddingTop={0} contentStyle={{ paddingHorizontal: 0 }}>
-      <PageTop level={1} tag={coach.subjectName} title={lib.themeText('page.headline', { name: coach.name })} sub={main ? lib.text(`profprev.gains-${coach.subject}` as never) : undefined} action={lib.text('common.enquire-now')} onPress={enquire} />
+      <PageTop level={1} tag={coach.subjectName} title={lib.themeText('page.headline', { name: coach.name })} sub={gainsOf(coach.subject, lib.text)} action={lib.text('common.enquire-now')} onPress={enquire} />
       {!!facts.length && <Facts items={facts} />}
       <View style={{ paddingHorizontal: 14, paddingBottom: 16, paddingTop: facts.length ? 0 : 14 }}>
         <Title color={c.paperInk}>{lib.text('common.about-the-programme')}</Title>

@@ -44,7 +44,8 @@ export function Inbox() {
 function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (sent: boolean, copied?: boolean) => void }) {
   const { t, coach } = useLook(), phone = withCountry(row.guardian_phone), link = `${globalThis.location?.origin || PICTURE_BASE}/parent`;
   // A question the coach's course knows brings its answer into the draft; the coach reads it, changes it and sends it.
-  const { pack } = useCourse(), answer = kind === 'reply' ? draftAnswer(row.note ?? '', pack) : null, draft = t(answer ? 'inbox.reply-answer' : kind === 'reply' ? 'inbox.reply-draft' : 'inbox.invite-draft', { name: row.parent_first_name?.trim() || '', subject: coach.subjectName, link, answer: answer ?? '' }).replace(' ,', ',');
+  // An enquiry does not say which class it is about, so a coach of several subjects gets V6's ordinary draft.
+  const { pack } = useCourse(), answer = kind === 'reply' && (coach.subjects?.length ?? 1) < 2 ? draftAnswer(row.note ?? '', pack) : null, draft = t(answer ? 'inbox.reply-answer' : kind === 'reply' ? 'inbox.reply-draft' : 'inbox.invite-draft', { name: row.parent_first_name?.trim() || '', subject: coach.subjectName, link, answer: answer ?? '' }).replace(' ,', ',');
   const [typed, setWords] = useState<string | null>(null), words = typed ?? draft, [problem, setProblem] = useState(false);
   const web = Platform.OS === 'web';
   const approve = async () => {

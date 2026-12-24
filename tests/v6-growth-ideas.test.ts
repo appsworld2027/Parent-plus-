@@ -1,7 +1,7 @@
 // V6-SCR-44, V6-R-38: Expansion opportunities come from the coach's own course and numbers. Fictional data only.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
-import { ALL_PACK_CODES, claimError, courseHeld, getPack, loadPack, loadPackResult, type ExpertisePack } from '../src/curriculum';
+import { ALL_PACK_CODES, claimError, courseHeld, getPack, loadPack, loadPackResult, type CoachTypeId, type ExpertisePack, type JourneyStage } from '../src/curriculum';
 import { copyClaimError } from '../src/possibilities';
 import { freePlaces, loadRoom, NOT_KNOWN } from '../src/v6/growth/records';
 import { stepsFor, tipOf, type GrowthFacts } from '../src/v6/growth/ideas';
@@ -49,12 +49,15 @@ describe('every course', () => {
   });
 });
 describe('the tip of the day', () => {
-  const tip = (pack: ExpertisePack | null, date = '2026-12-21', specialisation?: string) => tipOf(pack, { coachId: 'c1', date, specialisation });
-  it.each(ALL_PACK_CODES)('%s: its own course’s, every tip in its turn, nothing it cannot back', async code => {
-    const { pack } = await loadPackResult(code), all = days.map(date => tip(pack, date)!); expect(new Set(all).size).toBe(pack.tips!.length);
-    for (const words of new Set(all)) { expect(pack.tips!.map(x => `${x.title}. ${x.text}`)).toContain(words); expect(claimError(words), words).toBeNull(); }
+  type About = { stage: JourneyStage; coachType: CoachTypeId; specialisation?: string };
+  const STEADY: About = { stage: 7, coachType: 'independent' }, tip = (pack: ExpertisePack | null, date = '2026-12-21', about: About = STEADY) => tipOf(pack, { coachId: 'c1', date, ...about });
+  it.each(ALL_PACK_CODES)('%s: every tip fits the coach’s stage and type, and stays the course’s own', async code => {
+    const { pack } = await loadPackResult(code), growing = (x: { tags?: { coachTypes?: string[] } }) => !!x.tags?.coachTypes, words = (x: { title: string; text: string }) => `${x.title}. ${x.text}`;
+    for (const [about, fits] of [[STEADY, x => !growing(x) && x.tags!.stages!.includes(7)], [{ stage: 2, coachType: 'new_no_students' }, x => !growing(x) && x.tags!.stages!.includes(2)], [{ stage: 5, coachType: 'part_time' }, x => !growing(x) && x.tags!.stages!.includes(5)], [{ stage: 7, coachType: 'multi_batch' }, x => growing(x) || x.tags!.stages!.includes(7)]] as [About, (x: NonNullable<ExpertisePack['tips']>[number]) => boolean][]) {
+      const may = pack.tips!.filter(fits).map(words), got = new Set(days.map(d => tip(pack, d, about)!)); expect(may.length).toBeGreaterThan(0); for (const w of got) { expect(may, `${code} ${about.stage} ${about.coachType}`).toContain(w); expect(claimError(w), w).toBeNull(); } if (may.length > 1) expect(got.size).toBeGreaterThan(1);
+    }
   });
-  it('a tip for the coach’s specialisation comes first', () => { const tips = drawing.tips!.map((x, i) => (i ? x : { ...x, tags: { specialisations: ['mandala'] } })); expect(tip({ ...drawing, tips }, '2026-12-21', 'mandala')).toContain(tips[0].title); });
+  it('a tip for the coach’s specialisation comes first', () => { const tips = drawing.tips!.filter(x => x.tags?.stages?.includes(7)).map((x, i) => (i ? x : { ...x, tags: { ...x.tags, specialisations: ['mandala'] } })); expect(tip({ ...drawing, tips }, '2026-12-21', { ...STEADY, specialisation: 'mandala' })).toContain(tips[0].title); });
   it('no course, no tip', () => { expect(tip(null)).toBeNull(); expect(tip({ ...drawing, tips: [] })).toBeNull(); });
 });
 describe('free places', () => {

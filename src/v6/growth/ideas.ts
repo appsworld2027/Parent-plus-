@@ -1,5 +1,5 @@
 // The three small steps of Expansion opportunities (V6-SCR-44) for this coach: V6's cards in V6's order, with what stands on them from the coach's own course, week and places. Pure: the same facts give the same steps.
-import { agesOfClass, pickItem, type ExpertisePack, type PastIdea } from '../../curriculum';
+import { agesOfClass, pickItem, type CoachTypeId, type ExpertisePack, type JourneyStage, type PastIdea } from '../../curriculum';
 import type { Room } from './records';
 import { STEPS } from './steps';
 
@@ -25,5 +25,5 @@ export function stepsFor(pack: ExpertisePack | null, f: GrowthFacts): GrowthStep
     return [{ step, id: step, ...(step === 'growth.trial-session' && free ? { places: free } : {}) }];
   });
 }
-/** One tip of the coach's course for today, in its own words; one for the coach's specialisation comes first. null: nothing to say. */
-export function tipOf(pack: ExpertisePack | null, f: { coachId: string; date: string; specialisation?: string }): string | null { const tip = pack && pickItem(pack, 'tips', f).item; return tip ? `${tip.title}. ${tip.text}` : null; }
+/** One tip of the coach's course for today, in its own words; one that fits their stage and type, and their specialisation first. null: nothing to say. */
+export function tipOf(pack: ExpertisePack | null, f: { coachId: string; date: string; stage: JourneyStage; coachType: CoachTypeId; specialisation?: string }): string | null { const tip = pack && pickItem(pack, 'tips', f).item; return tip ? `${tip.title}. ${tip.text}` : null; }

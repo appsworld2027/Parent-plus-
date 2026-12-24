@@ -38,6 +38,9 @@ for (const [i, [note, answer]] of ([['What should we buy?', 'Plain paper, two pe
   await words.fill('Hello Priya, my own words.'); await expect(words).toHaveValue('Hello Priya, my own words.'); expect((await calls(page)).filter(c => c[0].startsWith('mark_visitor'))).toEqual([]);
   await button(page, 'Not now').click(); await button(page, 'Invite Priya to connect').click(); await expect(page.getByLabel('Your message', { exact: true })).not.toHaveValue(new RegExp(answer.slice(0, 20)));
 });
+test('a coach of two subjects gets V6’s ordinary draft: the enquiry does not say which class it is about', async ({ page }) => {
+  await open(page, SUBJECTS[0], [row({ note: 'What should we buy?' })], { expertise: ['drawing', 'chess'] }); await button(page, 'Reply to Priya').click(); await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello Priya, thank you for your interest/);
+});
 test('Not now sends and marks nothing', async ({ page }) => {
   await open(page); await button(page, 'Invite Priya to connect').click(); await expect(page.getByTestId('v6-sheet')).toContainText('Invite ready for your approval');
   await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello Priya, you are welcome to join me on Parent Plus.*\/parent$/);

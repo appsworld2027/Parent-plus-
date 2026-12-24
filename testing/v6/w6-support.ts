@@ -20,7 +20,7 @@ export const SESSIONS = [0, 1, 2, 3, 4].flatMap(w => [21, 23, 25].flatMap(d => B
 
 export type Reply = unknown | { fail: number; message?: string; code?: string };
 /** tables: rows per table (or per view). rpcs and functions: the answer per name; `{ fail: 500 }` refuses. Everything else is the shared fixture's answer. */
-export type Data = { tables?: Record<string, unknown[] | { fail: number }>; rpcs?: Record<string, Reply>; functions?: Record<string, Reply>; size?: 'S' | 'M' | 'L'; role?: 'admin' | 'coach'; now?: string };
+export type Data = { tables?: Record<string, unknown[] | { fail: number }>; rpcs?: Record<string, Reply>; functions?: Record<string, Reply>; size?: 'S' | 'M' | 'L'; role?: 'admin' | 'coach'; now?: string; /** The coach's subjects, the main one first. */ expertise?: string[] };
 export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Data = {}) {
   await page.clock.setFixedTime(new Date(data.now ?? NOW));
   await backend(page, { academy: true });
@@ -44,7 +44,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
         const single = String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object');
         if (method === 'GET' || method === 'HEAD') {
           if (name in now.tables) { const rows = now.tables[name]; if (!Array.isArray(rows)) return reply(rows); return reply(single ? rows[0] ?? null : rows, { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` }); }
-          const one: Record<string, unknown> = { coach_profile: { gender: coach.gender, expertise: [coach.id] }, profiles: { display_name: coach.coach }, coach_look: { size_id: `size:${d.size ?? 'M'}` } };
+          const one: Record<string, unknown> = { coach_profile: { gender: coach.gender, expertise: d.expertise ?? [coach.id] }, profiles: { display_name: coach.coach }, coach_look: { size_id: `size:${d.size ?? 'M'}` } };
           if (name in one) return reply(single ? one[name] : [one[name]]);
         }
       }

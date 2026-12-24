@@ -12,6 +12,7 @@ import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
 import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { fourWeeks } from '../classes/month';
+import { gainsOf } from '../identity/gains';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
@@ -98,7 +99,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           {tab === '0' && <View onLayout={e => fit.seen(e.nativeEvent.layout.height)}>
             {title(lib.text('common.about-the-programme'))}
             <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{lib.themeText('page.about')}</T>
-            {known && <Chips>{subjectWords('gains').split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>}
+            <Chips>{gainsOf(subject, lib.text).split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>
             <Facts items={facts3} padding={[12, 0]} />
           </View>}
           {tab === '1' && (month ? <>

@@ -26,6 +26,10 @@ for (const role of ['admin'] as const) test(`nothing planned, ${role}: no "Add m
 });
 for (const who of SUBJECTS) test(`a coach who has just set up is not praised for a record they do not have: V6’s card carries a tip of their course, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who); const screen = page.getByTestId('v6-glance'); await expect(screen.getByText(/^⚡/)).toBeVisible(); await expect(screen.getByText(/structured, consistent/)).toHaveCount(0);
-  const shown = (await screen.getByText(/^⚡/).innerText()), own = (await loadPack(who.id)).tips!.map(x => `⚡ ${x.title}. ${x.text}`); expect(own).toContain(shown);
+  const shown = (await screen.getByText(/^⚡/).innerText()), own = (await loadPack(who.id)).tips!.filter(x => x.tags?.stages?.includes(7)).map(x => `⚡ ${x.title}. ${x.text}`); expect(own).toContain(shown);
   await same(page, browser, info, 'glance', who, { arg: [shown, ['gymnastics', 'football'].includes(who.id) ? DRAFT_NOTICE_EN : ''], edit: ([words, notice]) => { const p = document.querySelector('#p1 .scr>.c p')!; p.textContent = words; if (notice) p.parentElement!.insertAdjacentHTML('afterend', `<div class="banner">${notice}</div>`); } });
+});
+test('a coach’s facts could not be read: no tip rather than one for somebody else; the numbers stay', async ({ page }) => {
+  await openToday(page); await button(page, /^Growth/).click(); await page.evaluate(() => { (window as any).__data.tables.enrolments = { fail: 500 }; (window as any).__data.tables.class_runs = { fail: 500 }; });
+  await button(page, /at a glance/i).click(); await expect(page.getByText('Hours / year', { exact: true })).toBeVisible(); await page.waitForTimeout(500); await expect(page.getByTestId('v6-glance').getByText(/^⚡/)).toHaveCount(0);
 });

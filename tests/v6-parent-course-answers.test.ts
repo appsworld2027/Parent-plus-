@@ -16,8 +16,8 @@ describe('what a parent reads', () => {
   it('what the coach saved in their own words is said, even when it began as the course’s', async () => { const buy = (await loadPack('drawing')).parentQuestions!.find(q => q.title === 'What should we buy?')!; expect(answerFor(buy.title, page('drawing', { bring: buy.text }), lib)).toEqual({ text: buy.text, known: true }); });
 });
 describe('the draft for the coach', () => {
-  it.each(ALL_PACK_CODES)('%s: each question gets the answer of its own course', async code => {
-    const { pack } = await loadPackResult(code); expect(pack.code).toBe(courseHeld(code) ? 'general' : code); for (const q of pack.parentQuestions!) expect(draftAnswer(q.title, pack), q.title).toBe(q.text);
+  it.each(ALL_PACK_CODES)('%s: each question gets the answer of its own course, unless the answer speaks of the coach as somebody else', async code => {
+    const { pack } = await loadPackResult(code); expect(pack.code).toBe(courseHeld(code) ? 'general' : code); for (const q of pack.parentQuestions!) expect(draftAnswer(q.title, pack), q.title).toBe(/\bcoach/i.test(q.text) ? null : q.text);
   });
   it('another subject’s answer never appears', async () => {
     const all = await Promise.all(ALL_PACK_CODES.filter(c => !courseHeld(c)).map(c => loadPack(c)));
@@ -26,6 +26,10 @@ describe('the draft for the coach', () => {
   it('a trial, safety in general, money, health and anything the course does not ask bring no draft', async () => {
     for (const code of ['drawing', 'football', 'yoga', 'cricket'] as const) for (const q of ['Is there a trial class on Saturday?', 'Can we try a class?', 'Is it safe?', 'What are the fees?', 'What are the timings?', 'Do you teach at home?', 'home?', 'My child has asthma, is it safe?', 'My child has a heart problem', 'Is there parking?', 'Can I watch?', 'How many children are in a class?', 'Are you certified?', '???', '']) expect(draftAnswer(q, await loadPack(code)), `${code}: ${q}`).toBeNull();
     expect(draftAnswer('Is heading taught?', null)).toBeNull();
+  });
+  it('a question of another kind is another question (review P297 of #828)', async () => {
+    for (const code of ALL_PACK_CODES) { const pack = await loadPack(code); for (const q of ['Will he get hurt?', 'Do children get hurt?', 'Could something hurt?', 'How do I join?', 'Will there be a test?']) expect(draftAnswer(q, pack), `${code}: ${q}`).toBeNull(); }
+    for (const code of ['cricket', 'badminton'] as const) expect(draftAnswer('What should we buy?', await loadPack(code)), code).toBeNull(); expect(draftAnswer('What should we buy?', await loadPack('drawing'))).toContain('two pencils');
   });
   it('other words for the same question are understood, half a likeness is not', async () => {
     const f = await loadPack('football'), id = (q: string) => f.parentQuestions!.find(x => x.text === draftAnswer(q, f))?.id;

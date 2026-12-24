@@ -13,19 +13,23 @@ const FEW = new Set(plain([...EMPTY].join(' ')));
 const telling = (words: string[]) => new Set(words.filter(w => !FEW.has(w) && !EMPTY.has(w)));
 const both = (a: Set<string>, b: Set<string>) => [...a].filter(w => b.has(w)).length;
 
+/** What sort of question it is: "will he get hurt?" is not "what if something hurts?". */
+const kindOf = (q: string): string => { const s = (q.split(/(?<=[.!])\s+/).pop() ?? q).trim().toLowerCase(); return /^what (if|now|happens if)\b/.test(s) ? 'if' : /^(what|which)\b/.test(s) ? 'what' : /^(how|when|where|why|who)\b/.exec(s)?.[1] ?? (/^(will|would|could|might|may)\b/.test(s) ? 'will' : /^(is|are|am|do|does|did|can|should|has|have)\b/.test(s) ? 'yes' : ''); };
 type Match = CourseLine & { /** Nearly word for word, so nothing else can be meant. */ exact: boolean };
 function matchQuestion(question: string, list: readonly CourseLine[]): Match | null {
   const words = plain(question.slice(0, 300)), all = new Set(words), mine = telling(words); let best: { line: CourseLine; exact: boolean; score: number } | null = null;
   if (!mine.size) return null;
   for (const line of list) {
-    const theirWords = plain(line.title), theirs = new Set(theirWords), about = telling(theirWords), same = both(all, theirs) / new Set([...all, ...theirs]).size, shared = both(mine, about), exact = same >= 0.8;
-    const alike = shared > 0 && shared === mine.size && (shared >= 2 ? shared * 2 >= about.size : about.size <= 2 && ![...mine].some(w => UNSURE.has(w)));
+    const theirWords = plain(line.title), theirs = new Set(theirWords), about = telling(theirWords), same = both(all, theirs) / new Set([...all, ...theirs]).size, shared = both(mine, about), exact = same >= 0.8, sort = kindOf(question);
+    const alike = !!sort && sort === kindOf(line.title) && shared > 0 && shared === mine.size && (shared >= 2 ? shared * 2 >= about.size : about.size <= 2 && ![...mine].some(w => UNSURE.has(w)));
     const score = same + shared; if ((exact || alike) && (!best || score > best.score)) best = { line, exact, score };
   }
   return best && { ...best.line, exact: best.exact };
 }
 /** Only this coach can know it, so it takes a question the course asks in nearly the same words. */
 const ABOUT_COACH: readonly (Intent | null)[] = ['time', 'where', 'fees', 'seats', 'size', 'mode', 'experience', 'qualification', 'join', 'contact', 'change'], TRIAL = /\b(trials?|demos?|try|free)\b/i;
+/** The coach sends it, so an answer that speaks of "the coach" is no draft for them. */
+const SOMEBODY_ELSE = /\bcoach/i;
 export function draftAnswer(question: string, course: ExpertisePack | null | undefined): string | null {
-  const same = TRIAL.test(question) ? null : matchQuestion(question, course?.parentQuestions ?? []); return same && (same.exact || !ABOUT_COACH.includes(matchIntent(question))) ? same.text : null;
+  const same = TRIAL.test(question) ? null : matchQuestion(question, course?.parentQuestions ?? []); return same && !SOMEBODY_ELSE.test(same.text) && (same.exact || !ABOUT_COACH.includes(matchIntent(question))) ? same.text : null;
 }
