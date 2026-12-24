@@ -40,9 +40,11 @@ describe('the lesson', () => {
     expect(bands(a.templateId)).toContain('3-5'); expect(bands(b.templateId)).toContain('9-12');
   });
   it('kit the coach has named opens its lessons; not named, or named as missing, it stays the careful choice', async () => {
-    const pack = await loadPack('skating'), need = pack.sessionTemplates.find(t => t.id === 'sk-glide')!.equipment, sessions = many(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']);
-    const all = (have: boolean | null) => sessions.map(s => planOf(pack, facts({ ...aged([10]), sessions, kit: have === null ? [] : need.map(item => ({ batch_id: 'b1', item, have })) }, s.id), s)?.templateId);
+    const pack = await loadPack('skating'), need = [...pack.sessionTemplates.find(t => t.id === 'sk-glide')!.equipment, 'thick mats'], started = { b1: at('2026-12-20') }, sessions = many(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']);
+    const all = (have: boolean | null, kit = need) => sessions.map(s => planOf(pack, facts({ ...aged([10]), sessions, started, kit: have === null ? [] : kit.map(item => ({ batch_id: 'b1', item, have })) }, s.id), s)?.templateId);
     expect(all(true)).toContain('sk-glide'); expect(all(null)).not.toContain('sk-glide'); expect(all(false)).not.toContain('sk-glide');
+    // Without mats nobody can learn to fall, so nothing on wheels follows (P266 on #823, 24 Dec 2026).
+    expect(all(true, need.filter(k => k !== 'thick mats')).map(id => pack.sessionTemplates.find(t => t.id === id)!.equipment).flat()).not.toContain('skates');
   });
   it('nothing that may be shown means no lesson, never a risky one', async () => { const pack = { ...(await loadPack('gymnastics')), basicKit: undefined }, s1 = base.sessions[0], f = facts(aged([10]));
     // Since #823 "Find your balance" names no skill that needs mats, so it may show while no kit is named (mats listed for comfort only). A lesson with such a skill never does, and with nothing else left there is no lesson.
