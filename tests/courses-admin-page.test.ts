@@ -16,7 +16,7 @@ async function start(over: Record<string, any> = {}) {
   document.body.innerHTML = HTML; calls = []; refuse = {};
   answers = { library_admin_check: true, library_course_list: [{ id: 'coach:home_tutor', label: 'Home tutor', items: 9, published: null }, { id: 'course:drawing', label: 'Drawing', items: 30, published: 3, physical: false }], library_course_review: review(), library_course_history: [{ version: 3, note: '', at: 0, readBy: 'Asha Rao' }], library_course_publish: 4, ...over };
   sessionStorage.setItem('cp_admin', JSON.stringify({ a: 'token', r: 'renew', until: Date.now() + 1e6 }));
-  (globalThis as any).fetch = async (url: string, init: any) => { const name = url.split('/').pop()!; calls.push([name, init?.body ? JSON.parse(init.body) : {}]); return refuse[name] ? reply(refuse[name], false) : reply(answers[name]); };
+  (globalThis as any).fetch = async (url: string, init: any) => { const name = url.split('/').pop()!; calls.push([name, init?.body ? JSON.parse(init.body) : {}]); return refuse[name] ? reply(refuse[name], false) : reply(typeof answers[name] === 'function' ? answers[name](init?.body ? JSON.parse(init.body) : {}) : answers[name]); };
   new Function('module', CODE).call(globalThis, undefined); await settle();
 }
 const open = async () => { $('#courses [data-id="course:drawing"]').click(); await settle(); };
@@ -55,5 +55,35 @@ describe('Courses page', () => {
   it('someone who is not an admin sees nothing; signing out empties the page, also for a late answer', async () => {
     await start({ library_admin_check: false }); expect($('#app').hidden).toBe(true); expect($('#inmsg').textContent).toContain('not a content admin'); expect(calls.map(c => c[0])).toEqual(['library_admin_check']);
     await start(); $('#courses [data-id="course:drawing"]').click(); $('#out').click(); await settle(); expect($('#app').hidden).toBe(true); for (const x of ['#items', '#name', '#courses', '#stops']) expect($(x).textContent, x).toBe(''); expect(sessionStorage.getItem('cp_admin')).toBeNull();
+  });
+  describe('Load the newest courses', () => {
+    const seed = { held: [{ id: 'course:swimming', label: 'Swimming' }], courses: [{ id: 'course:chess', label: 'Chess', items: [] }, { id: 'course:drawing', label: 'Drawing', items: [] }, { id: 'coach:home_tutor', label: 'Home tutor', items: [] }] };
+    const sent = () => calls.filter(c => c[0] === 'library_course_sync').map(c => c[1].p_course.id), press = async () => { $('#load').click(); await settle(); };
+    const begin = (over = {}) => start({ 'course-seed.json': seed, library_course_sync: (a: any) => (a.p_course.id === 'course:chess' ? 12 : 0), ...over });
+    it('nothing is loaded until the button is pressed; then one course a call, and a clear end', async () => {
+      await begin(); expect(sent()).toEqual([]); await press(); expect(sent()).toEqual(['course:chess', 'course:drawing', 'coach:home_tutor']);
+      const t = $('#loading').textContent; expect(t).toContain('Done.'); expect(t).toContain('1 new or changed'); expect(t).toContain('2 already up to date'); expect(t).toContain('Nothing was published'); expect(t).toContain('Swimming'); expect($('#load').disabled).toBe(false);
+      expect(calls.filter(c => c[0] === 'library_course_list')).toHaveLength(2); expect(published()).toEqual([]);
+    });
+    it('a held course that is in the list already is not mentioned', async () => { await begin({ library_course_list: [{ id: 'course:swimming', label: 'Swimming', items: 5, published: null }] }); await press(); expect($('#loading').textContent).not.toContain('Swimming'); });
+    it('shows how far it is, and a second press meanwhile does nothing', async () => {
+      await begin(); let go = () => {}; const before = globalThis.fetch; (globalThis as any).fetch = async (u: string, i: any) => { if (u.endsWith('library_course_sync') && i.body.includes('course:drawing')) await new Promise<void>(r => { go = r; }); return before(u, i); };
+      await press(); expect($('#loading').textContent).toBe('Loading 2 of 3: Drawing'); expect($('#load').disabled).toBe(true); $('#load').onclick(); go(); await settle(); expect(sent()).toHaveLength(3);
+    });
+    it('one course that is refused does not stop the others, and is named with the reason', async () => {
+      await begin(); const before = globalThis.fetch; (globalThis as any).fetch = async (u: string, i: any) => (u.endsWith('library_course_sync') && i.body.includes('course:chess') ? reply({ code: '22023', message: 'This file is older' }, false) : before(u, i));
+      await press(); expect(sent()).toEqual(['course:drawing', 'coach:home_tutor']); const t = $('#loading').textContent; expect(t).not.toContain('Done.'); expect(t).toContain('1 could not be loaded'); expect(t).toContain('Chess: This file is older');
+    });
+    it('stops at once when the account may not, or the database has no such step yet', async () => {
+      for (const code of ['42501', 'PGRST202']) { await begin(); refuse.library_course_sync = { code, message: 'No' }; await press(); expect(sent()).toHaveLength(1); expect($('#loading').textContent).toContain('Stopped'); expect($('#load').disabled).toBe(false); }
+    });
+    it('a lost connection stops it once, not once per course', async () => {
+      await begin(); const before = globalThis.fetch; (globalThis as any).fetch = async (u: string, i: any) => { if (u.endsWith('library_course_sync')) { calls.push(['tried', {}]); throw new TypeError('Failed to fetch'); } return before(u, i); };
+      await press(); expect(calls.filter(c => c[0] === 'tried')).toHaveLength(1); expect($('#loading').textContent).toContain('Check your connection');
+    });
+    it('says so when the file cannot be read, and stops when the person signs out', async () => {
+      await begin({ 'course-seed.json': null }); await press(); expect($('#loading').textContent).toContain('Stopped'); expect(sent()).toEqual([]);
+      await begin(); $('#load').click(); $('#out').click(); await settle(); expect(sent()).toEqual([]); expect($('#loading').textContent).toBe('');
+    });
   });
 });
