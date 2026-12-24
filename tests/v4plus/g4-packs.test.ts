@@ -1,7 +1,8 @@
 // G+4 evidence (lane P195): "12 packs pass guards". Loads every pack through the real lazy loader (no fall-back allowed),
 // runs the structural, content and safety guards, and checks the founder's two physical-safety rules. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, createPackCache, packGuardErrors, packSafetyErrors, PACK_LOADERS, PACK_MANIFESTS } from '../../src/curriculum';
+import { ALL_PACK_CODES, createPackCache, packGuardErrors, packSafetyErrors, PACK_MANIFESTS } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 
 const cache = createPackCache(PACK_LOADERS, { held: () => undefined /* a held course is tested like any other */ });
 const SUBJECTS = ALL_PACK_CODES.filter(c => c !== 'general');

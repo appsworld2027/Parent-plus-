@@ -21,7 +21,7 @@ import { SavedNotes } from './SavedNotes';
 import { askOwner, giveBackSeen } from './ownerReview';
 import { usePeople } from './usePeople';
 
-type Kid = { id: string; name: string };
+type Kid = { id: string; name: string; left?: boolean };
 export function ReviewScreen({ params }: { params: Params }) {
   const { t } = useLook(), here = usePeople(params.from === 'form');
   return <Page title={t('review.review-and-approve')} sub={t('review.nothing-is-sent-yet')}>
@@ -35,7 +35,8 @@ const useSending = () => {
   return { busy, problem, run };
 };
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
-const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.filter(s => !s.archived_at).map(s => ({ id: s.id, name: s.name }));
+/** Every child of the academy, those who left too: a message may name none of the others. */
+const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.map(s => ({ id: s.id, name: s.name, ...(s.archived_at ? { left: true } : {}) }));
 function Audience({ child, here }: { child: Kid | null; here: Here }) { const { t } = useLook(); return <Quiet style={{ marginTop: 11 }}>{child ? t('review.private-to', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('review.group-message-no-child-is-named-parents-must')}</Quiet>; }
 function Nothing() { const { t } = useLook(), { tab } = useShell(); return <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.nothing-waiting-message')} action={t('feedback.write-feedback')} onPress={() => tab('feedback')} />; }
 

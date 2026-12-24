@@ -23,7 +23,7 @@ export const Settings: V6Screen = ({ params }) => {
   const once = async (work: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); try { await work(); } finally { lock.current = false; setBusy(false); } };
   const leave = async () => { setAsking(false); setFailed(false); if (await logout()) setFailed(true); };
   if (part) {
-    const back = () => (asked ? shell.back() : setPart(null));
+    const back = () => (asked ? shell.back() : shell.leave(() => setPart(null)));
     return <View style={{ flex: 1 }}><TitleBar title={t(TITLES[part])} sub={part === 'privacy' ? t('settings.privacy-sub') : undefined} onBack={back} /><Body key={part}><SettingsPart part={part} onBack={back} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>;
   }
   return <Page title={t('settings.settings')}>

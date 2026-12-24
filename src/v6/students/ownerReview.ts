@@ -3,7 +3,7 @@ import { buildNotificationPayload } from '../../contracts/notificationPayload';
 import { namesAChild as named } from '../../shared/childNames';
 import { defaultReviewClient, otherChildRefusal, type ReviewClient } from '../../voice/service';
 
-type Kid = { id: string; name: string };
+export type Kid = { id: string; name: string; /** Left the academy: a name to keep out, nobody to send to. */ left?: boolean };
 export type SavedNote = { id: string; batch: string; text: string; revision: number; /** false: the whole group. */ oneChild: boolean; kids: string[]; coach: string };
 const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '');
 /** The marker is not on this server yet. */

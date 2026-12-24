@@ -1,0 +1,61 @@
+offline Students: coachplus. 📅 Thu, 24 Dec 2026 🔔 ☰ 📡 You’re offline. Students 9 children J Joy Fernandes मीरा और कबीर · Om's group · Rhythm · Mira and Kabir · Joyful painters · Kabir Rao 5pm · Beginners · Zoë mornings › M Mira Sen Kabir Rao 5pm · Beginners · Om's group · मी
+-- signed in, child open
+   local: parentplus.visited.v1(1b)
+   session: sb-127-auth-token.my0rlpmb-ruwsa9g3ij.0(1500b HAS access_token) ; v6look.my0rlzq9-whr0cxicw7.0(221b HAS Ananya) ; sb-127-auth-token(58b) ; sb-127-auth-token.my0rlpmb-ruwsa9g3ij.1(993b HAS rtf-c) ; v6look(58b)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: {"v6":1}
+-- feedback half written
+   local: parentplus.visited.v1(1b)
+   session: parentplus.feedback-forms.v1(58b) ; sb-127-auth-token.my0rlpmb-ruwsa9g3ij.0(1500b HAS access_token) ; v6look.my0rlzq9-whr0cxicw7.0(221b HAS Ananya) ; sb-127-auth-token(58b) ; sb-127-auth-token.my0rlpmb-ruwsa9g3ij.1(993b HAS rtf-c) ; v6look(58b) ; parentplus.feedback-forms.v1.my0rm1aq-fk4av484hq.0(471b HAS secretish)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: {"v6":1}
+screen after sign-out: Teach. We’ll do the rest. Tell us when you teach. Everything else follows. Your schedule, sorted. Classes, plans and what’s next, on one home screen. Your week 
+-- after sign-out
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+browser Back: undefined about:blank
+reload: Teach. We’ll do the rest. Tell us when you teach. Everything else follows. Your schedule, sorted. Classes, plans and wha
+-- after reload
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+own words offered again after sign-in: 
+server ended the session, same tab: coachplus. 📅 Thu, 24 Dec 2026 🔔 ☰ ● CLASS IN PROGRESS Joyful painters 4:36 – 5:06 AM · 4:59 AM now 7 min 0 of 8 marked present ✓ Mark attendance ✎ Quick note End class YOUR PLAN From shapes to characters · Build a char
+-- server ended session
+   local: parentplus.visited.v1(1b)
+   session: sb-127-auth-token.my0rm6s1-8jkp0zqnci.0(1500b HAS access_token) ; parentplus.feedback-forms.v1.my0rm7p3-55e3u2mbfq.0(427b HAS secretish) ; parentplus.feedback-forms.v1(58b) ; sb-127-auth-token.my0rm6s1-8jkp0zqnci.1(993b HAS rtf-c) ; sb-127-auth-token(58b) ; v6look(58b) ; v6look.my0rm6w5-bb4lwzto82.0(221b HAS Ananya)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+reloaded: ‹ Sign up as a Coach Parent coachplus. Sign in Email Password Show Forgot password? Your session ended. Please sign in again. Contact support Sign in or Continue with Google Create account
+-- server ended session, reloaded
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: {"v6":1}
+second coach Today names the first coach’s people: null
+second coach Students: coachplus. 📅 Thu, 24 Dec 2026 🔔 ☰ Students 0 children 🙂 Picture your students here Bring your existing students when you’re ready. They can exist before any class. Add students 🏠 Today 📅 Classes 
+second coach Feedback: coachplus. 📅 Thu, 24 Dec 2026 🔔 ☰ Feedback Juniors 🙂 No students yet Add the children in this class first. Add students 🏠 Today 📅 Classes 👥 Students 💬 Feedback
+-- second coach signed in
+   local: parentplus.pkce.v1.sb-127-auth-token-flow-0d141baf774fe975fdd63bd2f8b066ca-code-verifier(166b) ; parentplus.visited.v1(1b)
+   session: sb-127-auth-token-context-9532452d-3724-4716-954e-65fc14792fbb-flows-code-verifier(58b) ; pp.onb.subject.v1.my0rmgc9-fovvrfv84w.0(7b) ; sb-127-auth-token(58b) ; sb-127-auth-token-context-9532452d-3724-4716-954e-65fc14792fbb-flows-code-verifier.my0rmfdt-gr522caam4.0(130b) ; sb-127-auth-token.my0rmfgb-vxmakvikp8.0(1500b HAS access_token) ; sb-127-auth-token-code-verifier.my0rmfdt-5xj8qy468e.0(204b) ; pp.location.v1(58b) ; sb-127-auth-token.my0rmfgb-vxmakvikp8.1(908b HAS @example) ; v6look(58b) ; v6look.my0rmgg0-auucywf271.0(219b) ; pp.location.v1.my0rmg7j-o747ekiq8j.0(31b) ; sb-127-auth-token-code-verifier(58b) ; pp.onb.subject.v1(58b)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: {"v6":1}
+left from the first coach: []
+-- second coach signed out
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+-- parent signed in
+   local: parentplus.visited.v1(1b)
+   session: sb-127-auth-token.my0rmov6-d9c2t4nphd.0(1500b HAS access_token) ; parentplus.family-child.v1(143b) ; pp.location.v1(58b) ; sb-127-auth-token.my0rmov6-d9c2t4nphd.1(993b HAS rtf-p) ; sb-127-auth-token(58b) ; pp.location.v1.my0rmosy-q7aa0186ly.0(32b)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/parent title: Parent Plus — Family space state: null
+parent out: Sign up as a Coach Sign up as a Parent ✓ Signed out You've signed out. Dismiss Parent Plus Welcome back. Sign in to cont
+-- parent signed out
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/parent title: Parent Plus — Family space state: null
+-- week typed
+   local: parentplus.pkce.v1.sb-127-auth-token-flow-28e9924b4214c443c863dc3f73757999-code-verifier(166b) ; parentplus.visited.v1(1b)
+   session: sb-127-auth-token.my0rmt6j-318kbt01tj.0(1500b HAS access_token) ; pp.location.v1.my0rmtxu-ze0x8p1tjf.0(31b) ; sb-127-auth-token(58b) ; sb-127-auth-token-code-verifier.my0rmt3u-gabozror52.0(204b) ; sb-127-auth-token-context-f187cb2d-7a69-490e-92fa-ee0cddd496ae-flows-code-verifier.my0rmt3u-0ckqnscf0h.0(130b) ; v6look.my0rmu6d-ps1zenmbp0.0(221b HAS Ananya) ; pp.location.v1(58b) ; pp.onb.subject.v1(58b) ; sb-127-auth-token-context-f187cb2d-7a69-490e-92fa-ee0cddd496ae-flows-code-verifier(58b) ; sb-127-auth-token.my0rmt6j-318kbt01tj.1(908b HAS @example) ; v6look(58b) ; sb-127-auth-token-code-verifier(58b) ; pp.onb.subject.v1.my0rmu2n-ibq2o1zm3j.0(7b)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: {"v6":1}
+session gone, week typed: ‹ Sign up as a Coach Parent coachplus. Sign in Email Password Show Forgot password? Your device could not restore the session. Try again. Details Contact suppor
+-- week typed, session ended by itself
+   local: parentplus.pkce.v1.sb-127-auth-token-flow-28e9924b4214c443c863dc3f73757999-code-verifier(166b) ; parentplus.visited.v1(1b)
+   session: pp.location.v1.my0rmtxu-ze0x8p1tjf.0(31b) ; parentplus.coach.diagnostics.v1.my0rmvji-038jwrjt6w.0(215b) ; sb-127-auth-token-context-f187cb2d-7a69-490e-92fa-ee0cddd496ae-flows-code-verifier.my0rmt3u-0ckqnscf0h.0(130b) ; v6look.my0rmu6d-ps1zenmbp0.0(221b HAS Ananya) ; pp.location.v1(58b) ; sb-127-auth-token-context-f187cb2d-7a69-490e-92fa-ee0cddd496ae-flows-code-verifier(58b) ; sb-127-auth-token-code-verifier(58b) ; parentplus.coach.diagnostics.v1(58b) ; sb-127-auth-token.my0rmt6j-318kbt01tj.0(1500b HAS access_token) ; sb-127-auth-token(58b) ; sb-127-auth-token-code-verifier.my0rmt3u-gabozror52.0(204b) ; pp.onb.subject.v1(58b) ; v6look(58b) ; pp.onb.subject.v1.my0rmu2n-ibq2o1zm3j.0(7b)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: {"v6":1}

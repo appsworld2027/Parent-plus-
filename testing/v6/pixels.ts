@@ -65,11 +65,12 @@ const QUIET = `*,*::before,*::after,::placeholder{-webkit-text-fill-color:transp
  *  A second phone stands to the right; the shadow of its case would fall on this screen. */
 export const NO_CASE = (h: number) => `.phone:not(#p1){visibility:hidden!important;box-shadow:none!important}#p1.phone{border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none!important;width:${WIDTH}px!important;height:${h}px!important}`;
 /** The prototype holds each character compressed a second time, coarser than the approved drawing in docs/product/coach-v6/assets that the app uses. For the photograph it shows the approved file.
+ *  The four app screens on Welcome are photographs of the finished app (V6-R-49), so V6 shows those files too.
  *  compare.ts has by then compared the app with the prototype's own copy, so a wrong person or subject is still found there. */
-async function approvedCharacters(page: Page) {
-  const shown = await page.evaluate(() => { const all: Record<string, string> = (0, eval)('IMG'), html = document.querySelector('#p1')!.outerHTML; return Object.keys(all).filter(k => k.startsWith('hero_') && html.includes(all[k])); });
+async function approvedPictures(page: Page) {
+  const shown = await page.evaluate(() => { const all: Record<string, string> = (0, eval)('IMG'), html = document.querySelector('#p1')!.outerHTML; return Object.keys(all).filter(k => /^(hero|shot)_/.test(k) && html.includes(all[k])); });
   for (const key of shown) {
-    const file = resolve('docs/product/coach-v6/assets', `character_${key.slice(5).replace('gym_', 'gymnastics_').replace(/_(fe)?male$/, m => m.replace('_', '-'))}.jpg`), url = `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
+    const file = key.startsWith('shot_') ? resolve(`public${(JSON.parse(readFileSync('src/library/data/media.json', 'utf8')) as { id: string; files: { path: string }[] }[]).find(m => m.id === `screen/${key.slice(5)}`)!.files[0].path}`) : resolve('docs/product/coach-v6/assets', `character_${key.slice(5).replace('gym_', 'gymnastics_').replace(/_(fe)?male$/, m => m.replace('_', '-'))}.jpg`), url = `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
     await page.evaluate(async ([k, to]) => {
       const from: string = (0, eval)('IMG')[k];
       for (const e of document.querySelectorAll<HTMLElement>('#p1 *')) { if (e instanceof HTMLImageElement && e.src === from) { e.src = to; await e.decode(); } if (e.style.backgroundImage.includes(from)) { const i = new Image(); i.src = to; await i.decode(); e.style.backgroundImage = `url("${to}")`; } }
@@ -87,7 +88,7 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   await page.evaluate(() => document.querySelectorAll('.sim').forEach(e => e.toggleAttribute('data-review', !/HYPOTHETICAL/.test(e.textContent!))));
   // The page snapshot draws V6's sample pattern itself (there is no page address yet), so there the pattern is compared.
   await page.evaluate(() => document.querySelectorAll('.qr').forEach(e => e.toggleAttribute('data-real', !e.closest('.qrw'))));
-  if (ours) await approvedCharacters(page);
+  if (ours) await approvedPictures(page);
   const held = await page.evaluate(() => document.getAnimations().some(a => a.playState === 'paused'));
   const take = async () => decode(await page.locator(root).screenshot({ animations: held ? 'allow' : 'disabled' }));
   const scrolled = await page.evaluate(sel => { const box = document.querySelector(sel)!; return [...box.querySelectorAll('*')].map(e => (/auto|scroll/.test(getComputedStyle(e).overflowY) ? { over: e.scrollHeight - e.clientHeight, top: e.scrollTop, tall: e.clientHeight } : null)).filter(s => s && s.over > 0 && s.tall > 200) as { over: number; top: number }[]; }, root);

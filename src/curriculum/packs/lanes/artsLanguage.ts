@@ -1,5 +1,6 @@
 // Arts, language and school: the V6 subjects of this lane (P288). Only this lane edits this file.
 // To register a course: write packs/<code>.ts (spread its manifest: `...PACK_MANIFESTS.<code>, version: 1`), then add one loader line below.
+// A held course has its loader line in ../held.ts instead, so its file is not part of the app.
 // A specialisation added here needs the same row in src/library/data/specialisations.json (tests/library.test.ts).
 import type { ExpertisePack } from '../../types';
 import { manifest as m } from '../build';

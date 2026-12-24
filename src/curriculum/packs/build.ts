@@ -4,7 +4,7 @@ import type { Activity, AgeBand, ExpertisePack, ItemTags, PackCode, SessionTempl
 export type PackManifest = Pick<ExpertisePack, 'code' | 'label' | 'physical' | 'keywords' | 'specialisations' | 'held'>;
 export const manifest = <C extends PackCode>(code: C, label: string, physical: boolean, keywords: string[], specialisations: Record<string, string[]> = {}) =>
   ({ code, label, physical, keywords, specialisations }) as PackManifest & { code: C };
-/** Holds a course back, with the reason: `swimming: hold(m('swimming', …), 'A qualified swimming coach must read it first.')`. The pack spreads its manifest, so it says so too. */
+/** Holds a course back, with the reason: `swimming: hold(m('swimming', …), 'A qualified swimming coach must read it first.')`. The pack spreads its manifest, so it says so too. Its loader line belongs in packs/held.ts: a held course is not shipped. */
 export const hold = <T extends PackManifest>(m: T, reason: string): T => ({ ...m, held: reason });
 /** Says who an item is for: `tag(activity(…), { specialisations: ['futsal'], placeTypes: ['court'] })`. */
 export const tag = <T extends { tags?: ItemTags }>(item: T, tags: ItemTags): T => ({ ...item, tags: { ...item.tags, ...tags } });

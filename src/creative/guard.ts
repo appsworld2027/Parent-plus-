@@ -13,11 +13,11 @@ const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 const WORDS = new RegExp(`\\b(${NUMBER_WORDS.join('|')})\\b`, 'g');
 const countsMembers = (t: string) => MEMBER_COUNT.test(foldText(t).toLowerCase().replace(WORDS, '1'));
 const textsOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : []);
-const bad = (t: string, ctx: { learnerTokens: string[]; coachIdentity: string }) => !!validatePublic(t, ctx) || countsMembers(t);
+const bad = (t: string, ctx: { learnerTokens: string[]; learnerNames: string[]; coachIdentity: string }) => !!validatePublic(t, ctx) || countsMembers(t);
 
 // The first unsafe field, or null when every public field is safe to print. `roster` = the coach's learner names.
 export function unsafeField(snap: AssetSnapshot, roster: string[]): keyof AssetSnapshot | null {
-  const ctx = { learnerTokens: tokensFor(roster), coachIdentity: snap.coachName };
+  const ctx = { learnerTokens: tokensFor(roster), learnerNames: roster, coachIdentity: snap.coachName };
   for (const f of FIELDS) if (textsOf(snap[f]).some(t => bad(t, ctx))) return f;
   const split = crossFieldContact(Object.fromEntries(FIELDS.map(f => [f, textsOf(snap[f]).join(' · ')])));
   return split.length ? FIELDS.find(f => split.includes(f)) ?? null : null;
@@ -25,7 +25,7 @@ export function unsafeField(snap: AssetSnapshot, roster: string[]): keyof AssetS
 
 // The same check for any named set of extra texts (brochure edits, 9.05).
 export function unsafeText<K extends string>(texts: Partial<Record<K, string>>, roster: string[]): K | null {
-  const ctx = { learnerTokens: tokensFor(roster), coachIdentity: '' };
+  const ctx = { learnerTokens: tokensFor(roster), learnerNames: roster, coachIdentity: '' };
   for (const [k, v] of Object.entries(texts) as [K, string | undefined][]) if (v && bad(v, ctx)) return k;
   const split = crossFieldContact(Object.fromEntries(Object.entries(texts).map(([k, v]) => [k, String(v ?? '')])));
   return (split[0] as K | undefined) ?? null;
