@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from '../../auth/client';
+import { localParts } from '../../classes/model';
 import { markSeen } from '../../experience';
 import { batchNames } from '../../staff/staffBatches';
 import { seen, useReturned } from '../shell/seen';
@@ -20,8 +21,8 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const [read, setRead] = useState<{ academy: string | null; rows: TodayRows } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
   const returned = useReturned();
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
-  // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read.
-  const before = useRef<{ user: string; academy: string; at: string | null } | null>(null);
+  // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
+  const before = useRef<{ user: string; academy: string; day: string; at: string | null } | null>(null);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => { if (s === 'active') setAgain(n => n + 1); });
@@ -34,9 +35,10 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
     seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames }); return { ...fresh, lastSeenAt: new Date().toISOString() }; }).then(kept => {
       if (!live) return; const rows = fresh ?? kept;
-      if (before.current?.academy !== academyId || before.current.user !== userId) {
-        const later = putOff.has(userId, academyId);
-        before.current = { user: userId, academy: academyId, at: later ? null : rows.lastSeenAt };
+      const day = localParts(new Date().toISOString(), timezone).date;
+      if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
+        const later = putOff.has(userId, academyId, day);
+        before.current = { user: userId, academy: academyId, day, at: later ? null : rows.lastSeenAt };
         if (supabase && !later) void markSeen(supabase as never, new Date());
       }
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
@@ -47,11 +49,11 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
   const reload = useCallback(() => setAgain(n => n + 1), []);
-  // "Later" keeps the visit before this one as the last one, so the welcome back is there again at the next opening, and not again before.
+  // "Later" keeps the visit before this one as the last one, so the welcome back is there again at the next opening or the next day, and not again before.
   const later = useCallback(() => {
     const seen = before.current;
     if (!seen?.at) return;
-    putOff.add(seen.user, seen.academy);
+    putOff.add(seen.user, seen.academy, seen.day);
     if (supabase) void markSeen(supabase as never, new Date(seen.at));
   }, []);
   return { view, rows, failed: failed && !rows, reload, later };

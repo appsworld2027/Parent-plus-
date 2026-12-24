@@ -1,23 +1,25 @@
+import { shipped, type Words } from '../library';
 export type AuthMode = 'login' | 'signup' | 'recover' | 'updatePassword';
 
 export const MAX_PASSWORD_BYTES = 72;
 // Founder 16 Dec 2026 (FB16-A1): 6 is the lowest length the login service accepts; easy sign-up until launch (DEBT-21).
 export const MIN_PASSWORD_CHARS = 6;
-const passwordShort = (min: number) => `Choose a password with at least ${min} characters.`;
+const passwordShort = (min: number, t: Words = shipped) => t('auth.password-short', { count: min });
 export const PASSWORD_SHORT = passwordShort(MIN_PASSWORD_CHARS);
-export const PASSWORD_HINT = `At least ${MIN_PASSWORD_CHARS} characters.`;
+export const PASSWORD_HINT = shipped('auth.at-least-characters', { count: MIN_PASSWORD_CHARS });
 // V6-SCR-02 asks for at least 8 whenever a coach chooses a password: at sign-up, after a recovery and in Settings. Existing shorter passwords still sign in.
 export const V6_MIN_PASSWORD_CHARS = 8;
-export const PASSWORD_TOO_LONG = 'Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.';
-export const PASSWORD_WEAK = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
-/** min: the length this screen asks for when a password is chosen; signing in accepts any length. */
-export function validateAuth(mode: AuthMode, email: string, password: string, confirm: string, min = MIN_PASSWORD_CHARS): string | null {
-  if (mode !== 'updatePassword' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Enter a valid email address.';
-  if (mode !== 'recover' && !password) return 'Enter your password.';
-  if ((mode === 'signup' || mode === 'updatePassword') && [...password].length < min) return passwordShort(min);
+export const PASSWORD_TOO_LONG = shipped('auth.password-too-long');
+export const PASSWORD_WEAK = shipped('auth.password-weak');
+export const PASSWORDS_DIFFER = shipped('auth.passwords-differ');
+/** min: the length this screen asks for when a password is chosen; signing in accepts any length. t: the screen's own words. */
+export function validateAuth(mode: AuthMode, email: string, password: string, confirm: string, min = MIN_PASSWORD_CHARS, t: Words = shipped): string | null {
+  if (mode !== 'updatePassword' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return t('auth.enter-valid-email');
+  if (mode !== 'recover' && !password) return t('auth.enter-your-password');
+  if ((mode === 'signup' || mode === 'updatePassword') && [...password].length < min) return passwordShort(min, t);
   // D1: the login service keeps only the first 72 bytes, so a longer password is refused, never cut (M21).
-  if ((mode === 'signup' || mode === 'updatePassword') && typeof TextEncoder !== 'undefined' && new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return PASSWORD_TOO_LONG;
-  if ((mode === 'signup' || mode === 'updatePassword') && password !== confirm) return 'The passwords do not match.';
+  if ((mode === 'signup' || mode === 'updatePassword') && typeof TextEncoder !== 'undefined' && new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return t('auth.password-too-long');
+  if ((mode === 'signup' || mode === 'updatePassword') && password !== confirm) return t('auth.passwords-differ');
   return null;
 }
 

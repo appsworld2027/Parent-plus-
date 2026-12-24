@@ -42,3 +42,11 @@ describe('teaching path sharing', () => {
     expect(pathsForChild(rows, 'k1').map(r => r.batch_name)).toEqual(['Clay']); expect(pathsForChild(rows, 'none')).toEqual([]);
   });
 });
+describe('a plan that names a child (V6-R-26)', () => {
+  it('the coach reads why it was not shared; any other refusal keeps the short line', async () => {
+    const said = 'The plan names a child. Every family reads it. Take the name out, then share it again.', path = { batchId: 'b1', draft: null, versions: [{ version: 1, stages: [], approvedAt: '2026-12-23T00:00:00Z' }] } as never;
+    const client = (message: string) => ({ rpc: async () => ({ data: null, error: { code: '22023', message } }) });
+    expect(await sharePath(client(said), path)).toEqual({ ok: false, reason: said });
+    expect(await sharePath(client('Teaching path is not valid'), path)).toEqual({ ok: false, reason: 'Could not share with parents yet.' });
+  });
+});

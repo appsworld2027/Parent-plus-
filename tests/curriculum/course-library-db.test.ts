@@ -236,7 +236,7 @@ describe('Publish is refused when a check fails, in the database as in the app',
     await aside(async () => { const row = course(await fileOfCourse('football')); await load({ ...row, rulesVersion: RULES_VERSION + 1, rules: row.rules.filter((r: any) => ['*', '-', '+'].includes(r.specialisation)) }); expect((await publish('course:football')).message).toContain('without safety rules'); });
     await aside(async () => { const p = structuredClone(await fileOfCourse('drawing')) as ExpertisePack; p.welcomeKit.bring = ['Round-tip scissors']; p.roadmaps[0].weeks[1].theme = 'Safe scissors'; expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:drawing')).error).toBe(''); });
     await aside(async () => { const p = structuredClone(await fileOfCourse('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(next(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
-    await aside(async () => { const p = structuredClone(await fileOfCourse('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['watercolour'] };
+    await aside(async () => { const p = structuredClone(await fileOfCourse('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['mandala'] };
       expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:drawing')).error).toBe(''); });
   });
 });
