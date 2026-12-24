@@ -8,7 +8,7 @@ import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
-import { typeOfRows, useCoachEntry } from '../coachType';
+import { guessOfRows, keepGuess, typeOfRows, useCoachEntry } from '../coachType';
 import { endClass, sendAll } from './actions';
 import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
@@ -19,6 +19,7 @@ export function TodayScreen() {
   const { view, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata', role === 'Owner');
   // Worked out from these facts, never asked (V6-R-36). Its words are here before the cards are, so none changes in front of the coach.
   const type = useMemo(() => (rows && view ? typeOfRows(rows, role, view.facts.daysAway, new Date()) : null), [rows, view, role]), { entry, ready } = useCoachEntry(type);
+  useEffect(() => { if (rows && academy && role === 'Owner') keepGuess(userId, academy.id, guessOfRows(rows, new Date())); }, [rows, academy?.id, role, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- an academy is told by its id
   const [busy, setBusy] = useState(false), lock = useRef(false);
   // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
   // a failed read otherwise leaves it as it was.

@@ -9,16 +9,20 @@ import type { InboxRow } from '../../messages/inbox';
 import { BottomBar } from '../../ui/v6/bars';
 import { TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Card, Title } from '../../ui/v6/parts';
+import { Card, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { markOwnerNoticeRead } from '../../today/ownerNotices';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
+import { localParts } from '../../classes/model';
+import { putOff } from '../today/putOff';
 import { useRead } from './notifRead';
 import { anythingWaits, loadWaiting } from './notifWaiting';
 
 export function Notif() {
-  const { t } = useLook(), shell = useShell(), { academy } = useAuth();
+  const { t } = useLook(), shell = useShell(), { academy, session } = useAuth();
+  // "Not yet. Remind me later" on the welcome back opens this page: what was put off waits here until the next opening or the next day, when Today asks again. No red dot for it: "We won't nag".
+  const later = !!academy && putOff.has(session?.user.id ?? '', academy.id, localParts(new Date().toISOString(), academy.timezone).date);
   const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets) : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [], page: null }, 'waiting');
   const [thread, setThread] = useState<InboxRow | null>(null); // the existing conversation, opened in place: V6 draws none (05-DECISIONS ruling 3)
   const waits = w ? anythingWaits(w) : null;
@@ -30,7 +34,7 @@ export function Notif() {
   }
   const row = (key: string, words: string, onPress: () => void) => <Card key={key} onPress={onPress}><Title>{words}</Title></Card>;
   return <Page title={t('common.notifications')}>
-    {failed || (stale && !waits) ? <ErrorCard onRetry={reload} /> : !w ? <Loading /> : waits ? <>
+    {failed || (stale && !waits) ? <ErrorCard onRetry={reload} /> : !w ? <Loading /> : waits || later ? <>
       {w.urgent.map(n => row(n.id, t('notif.urgent-case', { reference: n.reference }), () => { void markOwnerNoticeRead(undefined, n.id); shell.go('settings', { part: 'support' }); }))}
       {w.messages.map(m => row(m.link_id, t('notif.new-message-from', { name: m.student_name }), () => setThread(m)))}
       {w.connects.map(q => row(q.id, t('notif.parent-asks-to-connect', { name: q.name }), () => shell.go('student', { student: q.student })))}
@@ -41,6 +45,7 @@ export function Notif() {
       {w.enquiries > 0 && row('enquiries', t('notif.new-enquiry-from-your-page'), () => shell.go('inbox'))}
       {w.joins > 0 && row('joins', w.joins === 1 ? t('notif.one-coach-asks-to-join') : t('notif.count-coaches-ask-to-join', { count: w.joins }), () => shell.go('academy'))}
       {w.roles.map(q => row(q.id, t('notif.asks-to-change-role', { name: q.name }), () => shell.go('academy', { part: 'staff' })))}
+      {later && <Card onPress={() => shell.go('plan')}><Title>{t('today.pick-up-with-your-next-class')}</Title><Quiet>{t('today.your-plan-is-ready-when-you-are')}</Quiet></Card>}
     </> : <EmptyCard icon="🔔" title={t('notif.all-caught-up')} message={t('notif.nothing-needs-you-right-now')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />}
   </Page>;
 }

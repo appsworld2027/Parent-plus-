@@ -76,7 +76,8 @@ export function TodayBody(p: TodayBodyProps) {
           <P.TimeRing share={live.elapsed} value={String(live.minutesLeft)} unit={t('today.minutes-min', { minutes: '' })} label={t('today.minutes-min', { minutes: live.minutesLeft })} /></P.Between>
         <P.Quiet style={{ marginBottom: 10 }}>{t('today.done-of-students-marked-present', { done: live.marked, students: live.students })}</P.Quiet>
         <P.Together>
-          <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />
+          {/* The database refuses an administrator (QA-DEF-13318). */}
+          {(owns || !grows) && <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />}
           <Btn small rows title={t('today.quick-note')} onPress={() => go('feedback', { session: live.sessionId })} />
           <Btn small rows title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>

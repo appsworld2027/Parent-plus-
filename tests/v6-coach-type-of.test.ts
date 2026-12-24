@@ -1,7 +1,7 @@
 // Which of the 13 coach types a coach is (V6-R-36; V6-PER-01 to 13): worked out from facts the app already has, never asked, and able to say why. The coach's own correction stands above every guess.
 import { describe, expect, it } from 'vitest';
 import { COACH_TYPE_IDS, type CoachTypeId } from '../src/curriculum';
-import { coachTypeOf, typeFacts, typeOfRows, whyCoachType, type TypeFacts, type TypeRows } from '../src/v6/coachType/typeOf';
+import { coachTypeOf, guessOfRows, typeFacts, typeOfRows, whyCoachType, type TypeFacts, type TypeRows } from '../src/v6/coachType/typeOf';
 import { growthSteps } from '../src/v6/growth/coachTypeOf';
 
 const at = (day: number, from = '16:00', minutes = 60, batch = 'b1', place = 'Hall') => ({ day, from, minutes, batch, place });
@@ -89,6 +89,9 @@ describe('the facts, from what Today reads', () => {
   });
   it('the coach’s own record was not read: no type at all, so no guess stands in for their correction; staff need no record', () => {
     expect(typeOfRows(rows({ staff: true }), 'Owner', 0, NOW)).toBeNull(); expect(typeOfRows(rows({ staff: true, about: {} }), 'Owner', 0, NOW)).toBe('academy_owner'); expect(typeOfRows(rows(), 'Coach', 0, NOW)).toBe('invited');
+  });
+  it('for Settings: what the app would say without the correction and without a break', () => {
+    const r = rows({ about: { corrected: 'academy_owner', teaches: 'at_home' }, courseSince: '2026-12-20T00:00:00Z' }); expect(typeOfRows(r, 'Owner', 90, NOW)).toBe('returning'); expect(guessOfRows(r, NOW)).toBe('home_tutor'); expect(guessOfRows(rows(), NOW)).toBeNull();
   });
   it('what was not read stays unknown', () => { const f = typeFacts(rows({ studentCount: 0, batches: [] }), 'Owner', null, NOW); expect(coachTypeOf(f)).toBe('independent'); expect(f.staff).toBeUndefined(); });
   it('takes over what the coach said and who else teaches', () => expect(typeFacts(rows({ about: { corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo' }, staff: true, courseSince: '2026-12-20T00:00:00Z' }), 'Owner', 3, NOW)).toMatchObject({ corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo', staff: true, hasCourse: true, hasClasses: true, daysAway: 3, students: 3 }));

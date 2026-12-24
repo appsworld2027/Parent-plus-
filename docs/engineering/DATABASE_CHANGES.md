@@ -482,3 +482,6 @@ NOT applied: `202612231997` (reviewed PASS; goes together with `202612231998` of
 
 ## 24 Dec 2026 (Coach Plus V6, loading a course is stricter): CANDIDATE, NOT APPLIED
 `202612233030_v6_course_sync_stricter` (P266's review of `202612233020`): `library_course_sync` re-created with the same name, arguments and grants. Refuses a movement course sent as anything else, also on its first load; a course or rules number more than 100 ahead; a safety rule that cannot be searched for; the same item or rule twice. Additive, no data changed, re-runnable. Apply after `202612233020`. Test: `tests/curriculum/course-sync.test.ts`.
+
+## 24 Dec 2026 (Coach Plus V6, how the week came in): CANDIDATE, NOT APPLIED
+`202612250000_v6_week_came` (P292; V6-PER-03): new `v6_week_came(text)`, signed-in coaches only, security invoker: writes one word (`voice`, `photo`, `text`, `manual`) into the caller's own `coach_persona.prefs.weekFrom`. No class, name or picture is stored. Additive, re-runnable, no data changed. NOT applied: P125 applies it, after `202612131800`. Until then the app's call fails unseen and the app does not know. Test: `tests/v6-week-came-db.test.ts`.

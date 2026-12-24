@@ -4,3 +4,5 @@ export function createPutOff() {
   const kept = new Set<string>(), key = (user: string, academy: string, day: string) => `${user}|${academy}|${day}`;
   return { add: (user: string, academy: string, day: string) => { kept.add(key(user, academy, day)); }, has: (user: string, academy: string, day: string) => kept.has(key(user, academy, day)) };
 }
+/** The app's own: Today fills it, and Notifications shows what was put off (V6-STG-12). */
+export const putOff = createPutOff();
