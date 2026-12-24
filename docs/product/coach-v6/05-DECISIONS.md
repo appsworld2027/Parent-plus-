@@ -86,7 +86,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
-| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327) |
+| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327). When the phone's own font is wider still, the year, then the sign give way, then the logo gets smaller, down to three quarters |
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
