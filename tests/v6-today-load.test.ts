@@ -94,8 +94,9 @@ describe('what is read', () => {
     const c = client(academy(1, 1), ['voice_drafts', 'class_runs', 'observations', 'coach_persona']);
     await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
   });
-  // The teaching facts too: "no mats" or an age that could not be read must not turn into "nothing said" (review P297).
-  test.each(['batches', 'class_sessions', 'students', 'enrolments', 'batch_teaching_paths'])('a failed %s read is an error, never an empty academy', async table => {
+  test.each(['batches', 'class_sessions', 'students', 'enrolments'])('a failed %s read is an error, never an empty academy', async table => {
     await expect(loadTodayRows(args(client(academy(1, 1), [table]).client))).rejects.toBeTruthy();
   });
+  // P125, 24 Dec: only the question about lessons fails, so Today stays open; "no mats" or an age that could not be read never turns into "nothing said" (review P297).
+  test('a failed read of the courses keeps Today open, with no class counted as having mats', async () => { await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ teach: { unread: true } }); });
 });

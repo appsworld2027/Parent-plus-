@@ -11,7 +11,7 @@ export type Approved = { at: string; weeks: { name: string; lessons: string[] }[
 export type FactRows = BandRows & {
   timezone: string; /** Tells a weekly class from one added by hand, and where a moved one stood (src/v6/week/save.ts). */ academy?: string; sessions: { id: string; batch_id: string; starts_at: string; ends_at?: string; status?: string }[];
   /** `sessions` begins here: an older class of the group may exist. Left out: these are all. */ since?: string; /** The moment the rows were read. */ now?: string; /** The coach's way of teaching ("Make it fit your style"). */ style?: string;
-  /** What was said about kit; a class without an answer has none. */ kit?: { batch_id: string; item: string; have: boolean }[]; /** The database can keep an answer about kit. */ asks?: boolean;
+  /** What was said about kit; a class without an answer has none. */ kit?: { batch_id: string; item: string; have: boolean }[]; /** The database can keep an answer about kit. */ asks?: boolean; /** What was said about kit could not be read. */ unread?: boolean;
   /** By class: the subjects of the coach who teaches it, so that everyone who looks at it sees the same lesson. */ subjects?: Record<string, string[]>;
   /** By class: when its first course was confirmed, and the week names parents read now. */ started?: Record<string, string>; weeks?: Record<string, string[]>;
   /** By class: every approval of a course, oldest first. Where it is not known, `started` and `weeks` stand for it. */ months?: Record<string, Approved[]>;

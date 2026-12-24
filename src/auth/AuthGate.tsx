@@ -330,7 +330,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.module === 'coach' && !auth.academy && coachV6()) return <AssistantGate key={auth.session.user.id} fallback={<AccessEnded client={supabase as never} fallback={<SetupWizard />} />} />;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).
-  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary coach><RemovalWatch academy={auth.academy.id} user={auth.session.user.id} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
+  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary coach><RemovalWatch academy={auth.academy.id} name={auth.academy.name} user={auth.session.user.id} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
   if (auth.module === 'coach') return <ErrorBoundary coach><HomeGateMount key={auth.session.user.id} render={render} /></ErrorBoundary>;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }
