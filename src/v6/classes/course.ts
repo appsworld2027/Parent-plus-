@@ -186,7 +186,7 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
     const pool = first ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && first && !pool.includes(id)) id = first.find(x => pool.includes(x) && !had.includes(x)) ?? pool[0] ?? null;
     if (!saved && id && !s.off && pool.length > 1) {
       const week = way.flatMap((x, k) => (k < i && !x.off && same(x, s) ? [got[k]] : [])), recent = !s.pre && s.week === 0 ? way.flatMap((x, k) => (k < i && x.pre && !x.off && begins - x.at < 7 * DAY ? [got[k]] : [])) : [];
-      if (id === prev || recent.includes(id) || week.includes(id)) {
+      if (!(!s.pre && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
         const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
         const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -1000 : 0) + (week.includes(x) ? -500 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
         id = pool.reduce((best, x) => (score(x) > score(best) ? x : best));
