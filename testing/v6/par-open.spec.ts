@@ -21,6 +21,13 @@ test('facts that are not known are left out, and the coach’s typed words are n
   const body = page.getByTestId('v6-par_open'); await expect(body).toContainText('About the programme');
   for (const word of ['Age group', 'Studio', 'batches', 'typed in the earlier editor', 'Indiranagar', '12 years']) await expect(body).not.toContainText(word);
 });
+// The server never gives a visitor the coach's full name (coach_name is empty), as P303 found on real services.
+for (const [name, called, headline, agree] of [['Rohan Sir', true, 'with Rohan Sir.', 'Rohan Sir'], ['Rohan Sir', undefined, 'with Rohan Sir.', 'Rohan Sir'], ['Coach Raj', true, 'with Coach Raj.', 'Coach Raj'], ['Rohan', false, 'with Coach Rohan.', 'Coach Rohan']] as const)
+  test(`a visitor reads one name for the coach: ${name}, ${called === undefined ? 'older server' : called ? 'their own answer' : 'box left empty'} (QA-DEF-14401)`, async ({ page }) => {
+    const all = guestAnswers(SUBJECTS[3]); await openGuest(page, { ...all, public_coach_page_v2: { ...publicFor(SUBJECTS[3]), coach_name: '' }, v6_page_extra: { ...all.v6_page_extra, name, ...(called !== undefined && { called }) } });
+    await expect(page.getByTestId('v6-par_open')).toContainText(`Football coaching ${headline}`); await expect(page.getByTestId('v6-par_open')).not.toContainText('Coach Coach'); if (name !== 'Rohan') await expect(page.getByTestId('v6-par_open')).not.toContainText(`Coach ${name}`);
+    await button(page, 'Enquire now').click(); await expect(page.getByText(`I agree to share these details with ${agree} only.`, { exact: true })).toBeVisible();
+  });
 test('unknown, switched off and never published say the same', async ({ page }) => {
   await openGuest(page, { ...guestAnswers(SUBJECTS[0]), public_coach_page_v2: null }); await expect(page.getByTestId('public-unavailable')).toContainText('This page is not open'); await expect(page).toHaveTitle('Coach page');
   expect((await guestCalls(page)).filter(c => /event/.test(c[0]))).toEqual([]);

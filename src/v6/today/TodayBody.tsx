@@ -111,8 +111,8 @@ export function TodayBody(p: TodayBodyProps) {
       {/* Only words that "send all" would send are shown here; a note that needs a look is read in the review. */}
       {view.updates.filter((u: UpdateView) => u.sendable).map(u => <P.ListRow key={u.id} title={u.name ?? t('common.whole-group')} sub={u.text} />)}
       <P.Together style={{ marginTop: 8 }}>
-        <Btn small kind="main" title={t('today.approve-and-send-all')} disabled={p.busy} onPress={p.onApprove} />
-        <Btn small title={t('today.review-one-by-one')} onPress={() => go('review')} />
+        {p.owns && <Btn small kind="main" title={t('today.approve-and-send-all')} disabled={p.busy} onPress={p.onApprove} />}
+        <Btn small kind={p.owns ? undefined : 'main'} title={t('today.review-one-by-one')} onPress={() => go('review')} />
       </P.Together>
     </P.Card>
     {band(false, 11)}{addAndDoors}</>;

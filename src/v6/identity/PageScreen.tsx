@@ -47,11 +47,11 @@ function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts
   });
   const toggle = () => once(async () => {
     setProblem(null);
-    if (data.live) { toast(t(await unpublish() ? 'page.unpublished' : 'page.not-changed')); return; }
+    if (data.live) { const off = await unpublish(); toast(t(off ? 'page.unpublished' : off === null ? 'page.not-known' : 'page.not-changed')); return; }
     const r = await publish(data, { activity: facts.subject, about: facts.about });
     if (r.ok) { toast(t('page.published')); if (r.replaced.length) setProblem(r); }
     else if ('fields' in r) setProblem(r);
-    else toast(t('page.not-changed'));
+    else toast(t(r.unknown ? 'page.not-known' : 'page.not-changed'));
   });
   const words = () => {
     const fields = !problem ? [] : problem.ok ? problem.replaced : 'fields' in problem ? problem.fields : [];

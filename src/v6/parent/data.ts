@@ -44,3 +44,5 @@ export const guestWording: ReleaseReader = {
   read: async version => { const r = await supabase!.from('library_release').select('version,copy').eq('version', version).maybeSingle(); if (r.error) throw r.error; return r.data; },
 };
 export type { Release };
+/** After an enquiry was turned away: has the coach switched the page off? false when it cannot be read. */
+export const pageClosed = async (ref: PageRef): Promise<boolean> => { try { return (await loadPublicPageV2(ref)) === null; } catch { return false; } };

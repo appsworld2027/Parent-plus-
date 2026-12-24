@@ -24,7 +24,7 @@ export function PhotoControl({academy,kind,id,exists,disabled=false,locked=false
       if(alive.current){generation.current++;setLoading(false);setPhoto(saved);setUnavailable(false);publish('Photo saved privately.',{kind:'success',title:'Photo saved'});}
     }catch(error){
       const code=error&&typeof error==='object'&&'code'in error?String(error.code):'';
-      publish(['PGRST205','42P01','PGRST202'].includes(code)?'The private-photo database update is needed.':error instanceof Error&&/^(Choose a|Enter a|Complete the|Write an|Use up to)/.test(error.message)?error.message:staleCode(code)?'The photo changed on another screen. Reopen this record before replacing it.':'The photo could not be confirmed. Reopen this record and retry; your text is retained.');
+      publish(['PGRST205','42P01','PGRST202'].includes(code)?'Private photos are not available yet. Nothing was changed.':error instanceof Error&&/^(Choose a|Enter a|Complete the|Write an|Use up to)/.test(error.message)?error.message:staleCode(code)?'The photo changed on another screen. Reopen this record before replacing it.':'The photo could not be confirmed. Reopen this record and retry; your text is retained.');
     }finally{lock.current=false;if(alive.current)setBusy(false);onWorking(false);}
   }
   return <View style={s.box}>

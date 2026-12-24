@@ -24,8 +24,8 @@ export function ParentSheet({ visible, onClose, academy, child, onConnected, onC
     setCode(r.data); onChanged();
   });
   const share = () => run(async () => {
-    if (Platform.OS === 'web') { await navigator.clipboard.writeText(inviteMessage(coach.name, auth.academy?.name ?? '', code, `${location.origin}/parent`, t)); setSaid(t('student.copied')); }
-    else await Share.share({ message: inviteMessage(coach.name, auth.academy?.name ?? '', code, undefined, t) });
+    if (Platform.OS === 'web') { await navigator.clipboard.writeText(inviteMessage(coach.called || coach.name, auth.academy?.name ?? '', code, `${location.origin}/parent`, t)); setSaid(t('student.copied')); }
+    else await Share.share({ message: inviteMessage(coach.called || coach.name, auth.academy?.name ?? '', code, undefined, t) });
   });
   const answer = (r: CoachRequest, approve: boolean) => run(async () => {
     const done = await supabase!.rpc('review_parent_connection_request', { target_request: r.id, approve }); if (done.error) throw done.error;

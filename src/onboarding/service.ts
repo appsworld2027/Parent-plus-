@@ -19,6 +19,6 @@ export async function scanRoster(academy:string,uri:string){
 export async function importRoster(academy:string,batch:string|null,request:string,rows:ReviewStudent[]){
   if(!supabase)throw new Error('Sign in again.');
   const result=await supabase.rpc('import_roster_scan',{target_academy:academy,target_batch:batch,import_request:request,reviewed_students:importPayload(rows)});
-  if(result.error)throw new Error(['PGRST202','42883'].includes(result.error.code)?'The roster import database update is needed.':'Import could not be confirmed. Retry this same review safely. If a matching name now exists, reopen the roster and use its existing profile.');
+  if(result.error)throw new Error(['PGRST202','42883'].includes(result.error.code)?'Importing a list is not available yet. Nothing was added.':'Import could not be confirmed. Retry this same review safely. If a matching name now exists, reopen the roster and use its existing profile.');
   return result.data as string[];
 }

@@ -24,7 +24,7 @@ import { useCourse, useGroupFacts, useLesson } from '../classes/lesson';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
-  const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
+  const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes is the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
   const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // What was being written comes back after a reload.
@@ -40,7 +40,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
-  const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = !owner && now.form.mode === 'voice' ? { ...now.form, mode: 'quick' as const } : now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
+  const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
   const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
   const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested, t), skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
@@ -57,7 +57,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
   const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} placeholder={key === 'milestone' ? suggested.milestone || undefined : undefined} onChangeText={v => set({ [key]: v })} maxLength={300} /></View>;
   return <TabScreen>
     <Heading sub={sub}>{t('common.feedback')}</Heading>
-    <Segments label={t('common.feedback')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, ...(owner ? [{ id: 'voice' as const, name: t('common.voice') }] : []), { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
+    <Segments label={t('common.feedback')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
     <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
     <View pointerEvents="none" style={{ height: 12.4 }} />

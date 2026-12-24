@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; /** The coach's name in the app, where it is another than the one on the page. */ accountName?: string; /** The first child's name. */ childName?: string; /** Fields the database took off the public page. */ removed?: string[]; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** How many children there are; 24 when left out. */ children?: number; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean; /** Taking a class off the page fails. */ failLeaveOff?: boolean };
+export type Fake = { live?: boolean; /** "What kids and parents call you". */ callName?: string; /** The coach's name in the app, where it is another than the one on the page. */ accountName?: string; /** The first child's name. */ childName?: string; /** Fields the database took off the public page. */ removed?: string[]; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** How many children there are; 24 when left out. */ children?: number; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean; /** Taking a class off the page fails. */ failLeaveOff?: boolean };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -68,7 +68,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       }
       const table = path.split('/rest/v1/')[1];
       if (table === 'batches' && fake.noLeftOffColumn && url.searchParams.get('select')?.includes('page_left_off')) return reply({ code: '42703', message: 'column does not exist' }, 400);
-      if (table === 'coach_profile') return reply({ gender: fake.noGender ? null : who.gender, expertise: [who.id] });
+      if (table === 'coach_profile') return reply({ gender: fake.noGender ? null : who.gender, expertise: [who.id], call_name: fake.callName ?? (fake.accountName ?? who.coach).split(' ')[0] });
       if (table === 'profiles') return reply({ display_name: fake.accountName ?? who.coach });
       if (table === 'coach_look') return reply({ size_id: `size:${fake.size ?? 'M'}` });
       if (table === 'students' && fake.failNames && url.searchParams.get('select') === 'name') return reply({ message: 'Fictional failure' }, 500);
