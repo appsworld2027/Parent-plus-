@@ -171,7 +171,7 @@ export function SetupWizard() {
     await rememberSubject(deviceStorage, subjectLabel(v.expertise, v.otherSubject));
     await setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'launchpad');
     try { if (uid) await onboardingDrafts.clear(uid); } catch { /* ignore */ } // the academy exists now: this wizard is never shown again for it
-    noteStepThree(); auth.refreshAcademy();
+    noteStepThree(uid); auth.refreshAcademy();
   }
   async function next() {
     if (busy) return;

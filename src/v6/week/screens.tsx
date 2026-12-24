@@ -127,7 +127,7 @@ export const lane: LaneModule = {
   screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build), profprev: withCoach(Ready_, PAGE_READY) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
   start: async ({ userId, academyId, role }) => {
-    const next = takeStepThree(); if (!academyId || role !== 'owner') return null;
+    const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
     // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost.
     if ((await keptWeek(userId)).length) return 'b_review';
     if (next) return 'b_schedule';
