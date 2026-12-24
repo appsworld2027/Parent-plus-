@@ -114,6 +114,7 @@ async function v6Screen(browser: Browser, who: Subject, screen: ScreenName) {
     document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove());
     const address = document.querySelector('#p1 .brw span'); if (address) address.textContent = address.textContent!.replace('coachplus.in/coach', `${host}/c`);
     const where = document.querySelectorAll('#p1 .facts div')[2]; if (where) where.childNodes[2].textContent = 'Studio';
+    document.querySelectorAll('#p1 .chip').forEach(e => { if (/admissions open/.test(e.textContent!)) e.remove(); }); // nothing records it, so no poster says it (QA-DEF-13442)
   }, HOST);
   return v6;
 }

@@ -1,9 +1,9 @@
 // V6-R-46: the files a coach shares (visiting card, poster, WhatsApp picture and group banner) are the pictures on the screen, with the character of the subject and gender.
 // Each file is taken as the phone gets it and laid beside the locked prototype's own drawing of it, in all four subjects.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Download, type Page, type TestInfo } from '@playwright/test';
 import { prototype } from './compare';
-import { SUBJECTS, button, go, open, type Fake, type Subject } from './identityFixture';
+import { FROM_KIT, SUBJECTS, button, go, open, type Fake, type Subject } from './identityFixture';
 import { decode, type Shot } from './pixels';
 
 type Kind = 'card' | 'creative' | 'wa';
@@ -19,7 +19,7 @@ async function shared(page: Page, who: Subject, kind: Kind, info: TestInfo, fake
 /** V6's own drawing, `scale` dots to the point, with the words this coach's facts make true and the app's own copy of the character. */
 async function v6(page: Page, who: Subject, kind: Kind, box: string, scale: number, info: TestInfo): Promise<Shot> {
   const browser = page.context().browser()!, p = await prototype(browser, kind, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;S.teach=null;S.sessions=parseWeek(E().sample)` });
-  await p.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
+  await p.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .vc .chip').forEach(e => e.remove())); // the poster's "New batch · admissions open": nothing records it (QA-DEF-13442)
   // Drawn large: the same drawing, `scale` dots to each of V6's points.
   await p.setViewportSize({ width: 390 * scale + 700, height: 812 * scale }); await p.addStyleTag({ content: `#p1{zoom:${scale};position:fixed!important;left:0;top:0;z-index:99}` });
   const file = info.outputPath(`${who.id}-${kind}-v6.png`); await p.locator(`#p1 ${box}`).screenshot({ path: file }); await p.close();
@@ -54,10 +54,16 @@ for (const who of SUBJECTS) {
     expect([picture.w, picture.h]).toEqual([720, 720]); expect(unlike(await v6(page, who, 'wa', '.av', 8, info), { ...picture }, { x: 0, y: 0 }, 8).filter(x => { const [i, j] = x.split(':')[0].split(',').map(Number); return Math.hypot(i + 3 - 45, j + 3 - 45) < 38; })).toEqual([]); // inside the circle WhatsApp shows
   });
 }
-test('no gender chosen: the avatar stands in on the card and the poster, as on the screen', async ({ page }, info) => {
-  const [who] = SUBJECTS, accent = [143, 227, 196], has = (s: Shot, x: number, y: number) => { const o = (y * s.w + x) * 3; return accent.every((v, k) => Math.abs(v - s.rgb[o + k]) < 6); };
-  const card = (await shared(page, who, 'card', info, { noGender: true }))['coach-plus-card.png']; // the round ground of the avatar, just inside its top
-  expect(has(card, Math.round((16 + 358 - 17 - 36) * 3), Math.round((16 + 358 / 1.7 - 17 - 72 + 1.5) * 3))).toBe(true);
+test('no gender chosen: the avatar stands in on the card, the poster and the banner, as on the screen (V6-R-46)', async ({ page }, info) => {
+  const [who] = SUBJECTS, accent = [143, 227, 196], files: Record<string, Shot> = await shared(page, who, 'card', info, { noGender: true });
+  for (const kind of ['creative', 'wa'] as const) { await button(page, 'Back').click(); await button(page, 'Back').click(); await expect(page.getByTestId('v6-kit')).toBeVisible(); await page.getByRole('button', { name: FROM_KIT[kind] }).click(); await expect(page.getByTestId(`v6-${kind}`).locator('svg').first()).toBeVisible();
+    if (kind === 'wa') await expect(page.getByTestId('v6-wa').getByLabel(/ avatar$/).filter({ visible: true })).toHaveCount(2); // the picture and the banner
+    const saved: Promise<void>[] = []; const take = (d: Download) => { saved.push((async () => { const path = info.outputPath(`no-gender-${d.suggestedFilename()}`); await d.saveAs(path); files[d.suggestedFilename()] = decode(readFileSync(path)); })()); }; page.on('download', take);
+    await button(page, 'Share').click(); await expect.poll(() => saved.length).toBeGreaterThanOrEqual(kind === 'wa' ? 2 : 1); await Promise.all(saved); page.off('download', take); await expect(page.getByTestId('v6-share')).toBeVisible(); }
+  // The avatar's round ground, just inside its top: in points of the drawing, three dots each.
+  const ground = (name: string, x: number, y: number) => { const s = files[name], o = (Math.round(y * 3) * s.w + Math.round(x * 3)) * 3; expect(accent.every((v, k) => Math.abs(v - s.rgb[o + k]) < 6), `${name}: ${s.rgb.slice(o, o + 3)}`).toBe(true); };
+  ground('coach-plus-card.png', 16 + 358 - 17 - 36, 16 + 358 / 1.7 - 17 - 72 + 1.5); ground('coach-plus-group.png', 358 - 17 - 36 - 1, 358 / 2.4 - 17 - 72 - 1 + 1.5);
+  ground('coach-plus-poster.png', 16 + 17 + 48, 16 + 358 / 0.85 - 17 - 6 - 19.6 - 6 - 64 - 14 - 96 + 1.5);
 });
 const FAILED = "Could not make that file. Try again.";
 const refused = async (page: Page, kind: Kind, fake: Fake, before?: () => Promise<unknown>) => {

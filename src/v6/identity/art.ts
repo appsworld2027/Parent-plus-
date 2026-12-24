@@ -7,7 +7,7 @@ export type Art = {
   /** The character's address, or null when none is drawn or no gender is chosen: then `avatar`, the drawing on the screen, stands in. */
   character: string | null; avatar: string;
   /** The page's code, only of the live page. */ qr: string;
-  words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; news: string; scan: string };
+  words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; scan: string };
 };
 export type Picture = 'card' | 'poster' | 'dp' | 'group';
 export const SIZES = { page: 390, inside: 358, dots: 3 } as const;
@@ -18,16 +18,19 @@ const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURICom
 type Ctx = CanvasRenderingContext2D;
 type Line = { size: number; weight?: number; line?: number; track?: number; color: string };
 
-/** Sets words as the screen does and gives their height. Without `at` nothing is drawn. A word wider than the room is made smaller, never cut. */
+/** Sets words as the screen does and gives their height. Without `at` nothing is drawn. A word wider than the room is made smaller, never cut.
+ *  Measured and drawn in the picture's own dots: at the small sizes of the screen some browsers round each letter's width, and the words come out squeezed. */
 function write(g: Ctx, font: string, text: string, s: Line, room: number, at?: { x: number; y: number }): number {
-  let size = s.size; const set = () => { g.font = `${s.weight ?? 400} ${size}px ${font}`; if ('letterSpacing' in g) g.letterSpacing = `${size * (s.track ?? 0)}px`; };
-  set(); while (size > 8 && text.split(/\s+/).some(w => g.measureText(w).width > room)) { size -= 0.5; set(); }
+  const { a: dots, e, f } = g.getTransform(), wide = (t: string) => g.measureText(t).width / dots;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  let size = s.size; const set = () => { g.font = `${s.weight ?? 400} ${size * dots}px ${font}`; if ('letterSpacing' in g) g.letterSpacing = `${size * dots * (s.track ?? 0)}px`; };
+  set(); while (size > 8 && text.split(/\s+/).some(w => wide(w) > room)) { size -= 0.5; set(); }
   const lines: string[] = []; let now = '';
-  for (const w of text.split(/\s+/).filter(Boolean)) { const next = now ? `${now} ${w}` : w; if (now && g.measureText(next).width > room) { lines.push(now); now = w; } else now = next; }
+  for (const w of text.split(/\s+/).filter(Boolean)) { const next = now ? `${now} ${w}` : w; if (now && wide(next) > room) { lines.push(now); now = w; } else now = next; }
   if (now) lines.push(now);
   const high = size * (s.line ?? 1.4);
-  if (at) { g.fillStyle = s.color; g.textBaseline = 'alphabetic'; const m = g.measureText('Ag'), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent; lines.forEach((l, i) => g.fillText(l, at.x, at.y + i * high + (high - up - down) / 2 + up)); }
-  return high * lines.length;
+  if (at) { g.fillStyle = s.color; g.textBaseline = 'alphabetic'; const m = g.measureText('Ag'), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent; lines.forEach((l, i) => g.fillText(l, at.x * dots + e, (at.y + i * high) * dots + f + (high * dots - up - down) / 2 + up)); }
+  g.restore(); return high * lines.length;
 }
 /** The painted panel (V6's `.vc`) with the character at its right, fading out to the left. */
 async function panel(g: Ctx, a: Art, x: number, y: number, w: number, h: number, share: number, solid: number, rounded: boolean) {
@@ -69,9 +72,7 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
     const w = SIZES.inside, h = w / 0.85, room = w - 2 * IN, { el, g } = sheet(SIZES.page, PAD + h + 14 + 128 + PAD), x = PAD + IN, big = { size: 32, weight: 700, line: 1, track: -0.03 };
     g.fillStyle = a.c.base; g.fillRect(0, 0, SIZES.page, el.height); await panel(g, a, PAD, PAD, w, h, 0.78, 0.95, true);
     // From the bottom up, as V6 sets it.
-    let y = PAD + h - IN; const label = { size: 12.5, weight: 600, color: a.c.onAccent }, inside = room - 26, high = write(g, a.font, a.words.news, label, inside), wide = Math.min(inside, g.measureText(a.words.news).width);
-    y -= high + 16; g.fillStyle = a.c.accent; g.beginPath(); g.roundRect(x, y, wide + 26, high + 16, Math.min(999, (high + 16) / 2)); g.fill(); write(g, a.font, a.words.news, label, inside, { x: x + 13, y: y + 8 });
-    const by = { size: 14, color: a.c.ink }; y -= 3 + 6 + write(g, a.font, a.words.with, by, room); write(g, a.font, a.words.with, by, room, { x, y });
+    const by = { size: 14, color: a.c.ink }; let y = PAD + h - IN - 6 - write(g, a.font, a.words.with, by, room); write(g, a.font, a.words.with, by, room, { x, y });
     const subject = { ...big, color: a.c.white }, join = { ...big, color: a.c.accent }; y -= 6 + write(g, a.font, a.words.classes, subject, room); write(g, a.font, a.words.classes, subject, room, { x, y });
     y -= write(g, a.font, a.words.join, join, room); write(g, a.font, a.words.join, join, room, { x, y });
     if (!a.character) await neutral(g, a, x, y - 14 - 96, 96);
@@ -82,7 +83,7 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
   // Full to its edge, without V6's thin line around it: WhatsApp and phones draw their own corners.
   async group(a) {
     const w = SIZES.inside, h = w / 2.4, room = w - 2 * IN, { el, g } = sheet(w - 2 * EDGE, h - 2 * EDGE), name = { size: 20, weight: 700, line: 1.2, track: -0.01, color: a.c.ink };
-    g.translate(-EDGE, -EDGE); await panel(g, a, 0, 0, w, h, 1, 1, false); const y = IN + write(g, a.font, a.words.coach, name, room, { x: IN, y: IN }); write(g, a.font, a.words.classes, { size: 13, color: a.c.muted }, room, { x: IN, y }); return el;
+    g.translate(-EDGE, -EDGE); await panel(g, a, 0, 0, w, h, 1, 1, false); if (!a.character) await neutral(g, a, w - IN - 72, h - IN - 72, 72); const y = IN + write(g, a.font, a.words.coach, name, room, { x: IN, y: IN }); write(g, a.font, a.words.classes, { size: 13, color: a.c.muted }, room, { x: IN, y }); return el;
   },
 };
 /** The picture as a PNG, or null where this device cannot draw one or a part of it could not be loaded: never a picture with something missing. */
