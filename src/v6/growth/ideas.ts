@@ -25,3 +25,5 @@ export function stepsFor(pack: ExpertisePack | null, f: GrowthFacts): GrowthStep
     return [{ step, id: step, ...(step === 'growth.trial-session' && free ? { places: free } : {}) }];
   });
 }
+/** One tip of the coach's course for today, in its own words; one for the coach's specialisation comes first. null: nothing to say. */
+export function tipOf(pack: ExpertisePack | null, f: { coachId: string; date: string; specialisation?: string }): string | null { const tip = pack && pickItem(pack, 'tips', f).item; return tip ? `${tip.title}. ${tip.text}` : null; }

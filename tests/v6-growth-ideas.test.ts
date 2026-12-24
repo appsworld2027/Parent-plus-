@@ -1,10 +1,10 @@
 // V6-SCR-44, V6-R-38: Expansion opportunities come from the coach's own course and numbers. Fictional data only.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
-import { ALL_PACK_CODES, courseHeld, getPack, loadPack, loadPackResult, type ExpertisePack } from '../src/curriculum';
+import { ALL_PACK_CODES, claimError, courseHeld, getPack, loadPack, loadPackResult, type ExpertisePack } from '../src/curriculum';
 import { copyClaimError } from '../src/possibilities';
 import { freePlaces, loadRoom, NOT_KNOWN } from '../src/v6/growth/records';
-import { stepsFor, type GrowthFacts } from '../src/v6/growth/ideas';
+import { stepsFor, tipOf, type GrowthFacts } from '../src/v6/growth/ideas';
 
 const NOW = new Date('2026-12-21T04:11:00Z');
 const facts = (over: Partial<GrowthFacts> = {}): GrowthFacts => ({ coachId: 'c1', date: '2026-12-21', weekdays: [1, 3, 5], room: NOT_KNOWN, history: [], ...over });
@@ -47,6 +47,15 @@ describe('every course', () => {
       for (const words of [idea!.title, idea!.text]) expect(copyClaimError(words.replace(/(\d) to (\d)/g, '$1-$2'), []), words).toBeNull();
     }
   });
+});
+describe('the tip of the day', () => {
+  const tip = (pack: ExpertisePack | null, date = '2026-12-21', specialisation?: string) => tipOf(pack, { coachId: 'c1', date, specialisation });
+  it.each(ALL_PACK_CODES)('%s: its own course’s, every tip in its turn, nothing it cannot back', async code => {
+    const { pack } = await loadPackResult(code), all = days.map(date => tip(pack, date)!); expect(new Set(all).size).toBe(pack.tips!.length);
+    for (const words of new Set(all)) { expect(pack.tips!.map(x => `${x.title}. ${x.text}`)).toContain(words); expect(claimError(words), words).toBeNull(); }
+  });
+  it('a tip for the coach’s specialisation comes first', () => { const tips = drawing.tips!.map((x, i) => (i ? x : { ...x, tags: { specialisations: ['mandala'] } })); expect(tip({ ...drawing, tips }, '2026-12-21', 'mandala')).toContain(tips[0].title); });
+  it('no course, no tip', () => { expect(tip(null)).toBeNull(); expect(tip({ ...drawing, tips: [] })).toBeNull(); });
 });
 describe('free places', () => {
   const b = (id: string, capacity: number | null) => ({ id, name: id, capacity }), kid = (batch_id: string, student_id: string, ends_on: string | null = null) => ({ batch_id, student_id, starts_on: '2026-01-01', ends_on });

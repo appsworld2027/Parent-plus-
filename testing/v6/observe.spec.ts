@@ -11,9 +11,9 @@ test('with an hour between classes it says there is breathing room, as V6 does',
   await open(page, SUBJECTS[0], { tables: { class_sessions: SESSIONS.filter(s => s.batch_id !== 'b2') } });
   await same(page, browser, info, 'observe', SUBJECTS[0], { state: `S.sessions=S.sessions.filter(x=>x.hr!==17&&x.name!=='Intermediate')`, edit: () => document.querySelectorAll('#p1 .li .g').forEach(e => { e.textContent = e.textContent!.replace('24 to 27', '24 to 28'); }) });
 });
-test('one class a week is told in the singular', async ({ page }) => {
+test('one class a week is told in the singular, and is no "great rhythm"', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { class_sessions: SESSIONS.filter(s => s.batch_id === 'b1' && new Date(s.starts_at).getUTCDay() === 1) } });
-  await expect(page.getByText('1 session a week. A great rhythm.', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 session a week. A gentle start.', { exact: true })).toBeVisible();
   await expect(page.getByText('Some months will have 4 to 5 sessions.', { exact: false })).toBeVisible();
 });
 test('no schedule: V6’s empty card leads to the schedule step', async ({ page, browser }, info) => {
