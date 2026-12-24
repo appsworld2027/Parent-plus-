@@ -41,6 +41,7 @@ export function saveFile(file: { name: string; blob: Blob }): boolean {
 export type ShareFileKind = 'qr' | 'brochure'; // the card, poster and WhatsApp pictures are drawn as their screens are: src/v6/identity/art.ts
 const PNGS: Record<Exclude<ShareFileKind, 'brochure'>, AssetKind[]> = { qr: ['status'] };
 export type MadeFile = { name: string; blob: Blob };
+export const pictureName = (kind: AssetKind) => `coach-plus-${kind}.png`;
 export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext): Promise<MadeFile[]> {
   if (kind === 'brochure') {
     const r = brochurePdf(snap, theme, ctx);
@@ -50,7 +51,7 @@ export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme:
   for (const k of PNGS[kind]) {
     const r = renderAsset(k, snap, theme, ctx);
     const out = r.ok ? await exportPng(r.asset.svg, { w: r.asset.width, h: r.asset.height }) : null;
-    if (out?.ok) files.push({ name: `coach-plus-${k}.png`, blob: out.blob });
+    if (out?.ok) files.push({ name: pictureName(k), blob: out.blob });
   }
   return files;
 }

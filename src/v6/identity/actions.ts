@@ -3,7 +3,7 @@ import { Share } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
 import { publishable, replacedWords } from './facts';
 import { pageQr, renderAsset, type AssetKind, type AssetSnapshot } from '../../creative';
-import { makeFiles, saveFile, type MadeFile, type ShareFileKind } from '../../creative/ui';
+import { makeFiles, pictureName, saveFile, type MadeFile, type ShareFileKind } from '../../creative/ui';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
 import { drawPicture, type Art, type Picture } from './art';
@@ -53,7 +53,7 @@ const PICTURES: Record<Exclude<FileKind, ShareFileKind>, { is: Picture; as: Asse
 async function pictures(kind: Exclude<FileKind, ShareFileKind>, snap: AssetSnapshot, theme: CoachTheme, ctx: { learnerTokens: string[]; pageOrigin: string }, art: Omit<Art, 'qr'>): Promise<MadeFile[]> {
   const code = pageQr(snap, 'plain', { ...theme, base: art.c.qr }, ctx.pageOrigin, 114 * 3, ctx.learnerTokens), files: MadeFile[] = [];
   if (!code.ok || !PICTURES[kind].every(p => renderAsset(p.as, snap, theme, ctx).ok)) return [];
-  for (const p of PICTURES[kind]) { const blob = await drawPicture(p.is, { ...art, qr: code.svg }); if (!blob) return []; files.push({ name: `coach-plus-${p.is}.png`, blob }); }
+  for (const p of PICTURES[kind]) { const blob = await drawPicture(p.is, { ...art, qr: code.svg }); if (!blob) return []; files.push({ name: pictureName(p.as), blob }); }
   return files;
 }
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */

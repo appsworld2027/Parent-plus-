@@ -38,7 +38,7 @@ async function panel(g: Ctx, a: Art, x: number, y: number, w: number, h: number,
   if (who) {
     const tall = (h - 2 * EDGE) * share, wide = tall * who.naturalWidth / who.naturalHeight, dots = SIZES.dots, part = document.createElement('canvas'); part.width = Math.ceil(wide * dots); part.height = Math.ceil(tall * dots);
     const p = part.getContext('2d')!; p.imageSmoothingQuality = 'high'; p.drawImage(who, 0, 0, wide * dots, tall * dots);
-    const fade = p.createLinearGradient(wide * dots, 0, 0, 0); fade.addColorStop(0, '#000'); fade.addColorStop(0.55, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); p.globalCompositeOperation = 'destination-in'; p.fillStyle = fade; p.fillRect(0, 0, part.width, part.height);
+    const fade = p.createLinearGradient(wide * dots, 0, 0, 0); fade.addColorStop(0, a.c.white); fade.addColorStop(0.55, a.c.white); fade.addColorStop(1, `${a.c.white}00`); /* only how solid it is counts */ p.globalCompositeOperation = 'destination-in'; p.fillStyle = fade; p.fillRect(0, 0, part.width, part.height);
     g.globalAlpha = solid; g.drawImage(part, x + w - EDGE - wide, y + h - EDGE - tall, part.width / dots, part.height / dots); g.globalAlpha = 1;
   }
   g.restore();
