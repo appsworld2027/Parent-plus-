@@ -4,9 +4,9 @@
   var URL_ = 'https://zcgcnycnanqkbdlwojln.supabase.co', KEY = 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
   var $ = function (id) { return document.getElementById(id); };
   var LISTS = { sessionTemplates: 'Lessons', activities: 'Ideas', roadmaps: 'Month plans', feedbackWords: 'Feedback words', parentQuestions: 'Questions parents ask', tips: 'Tips', growthIdeas: 'Growth ideas', nextActions: 'Next steps', emptyStates: 'Words for empty screens' };
-  var WORDS = { objective: 'Aim', preparation: 'Prepare', steps: 'Steps', easier: 'Easier', harder: 'Harder', materials: 'Materials', observe: 'Look for', words: 'Words', text: 'Text', dimension: 'About', place: 'Screen', goTo: 'Opens', levels: 'Level', tags: 'Made for', copy: 'Headlines', faqDefaults: 'Answers for parents',
+  var WORDS = { objective: 'Aim', preparation: 'Prepare', steps: 'Steps', easier: 'Easier', harder: 'Harder', materials: 'Materials', observe: 'Look for', words: 'Words', text: 'Text', homeTasks: 'To do at home', skills: 'Practises', dimension: 'About', place: 'Screen', goTo: 'Opens', levels: 'Level', tags: 'Made for', copy: 'Headlines', faqDefaults: 'Answers for parents',
     opportunities: 'Offers', welcomeKit: 'Welcome', specialisations: 'Specialisations', keywords: 'Words in class names', observationDimensions: 'What the coach observes', basicKit: 'Kit every class has', review: 'Checked by', theme: 'Look', avatarProps: 'Avatar', physical: 'Movement course' };
-  var ses = null, cur = null, only = false, turn = 0;
+  var ses = null, cur = null, only = false, turn = 0, loading = 0;
   try { ses = JSON.parse(sessionStorage.getItem('cp_admin') || 'null'); } catch (e) { ses = null; }
   function keep(s) { ses = s; try { if (s) sessionStorage.setItem('cp_admin', JSON.stringify(s)); else sessionStorage.removeItem('cp_admin'); } catch (e) { /* private window: signed in until the tab closes */ } }
   function auth(grant, body) {
@@ -24,7 +24,7 @@
   // Every word from the database is set as text, never as HTML.
   function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = text; if (cls) e.className = cls; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
-  function show() { $('in').hidden = !!ses; $('app').hidden = !ses; if (ses) return; cur = null; turn++; ['courses', 'items', 'stops', 'held', 'hist', 'name', 'sum'].forEach(function (x) { $(x).textContent = ''; }); $('who').value = ''; $('read').checked = false; }
+  function show() { $('in').hidden = !!ses; $('app').hidden = !ses; if (ses) return; cur = null; turn++; loading = 0; $('load').disabled = false; ['courses', 'loading', 'items', 'stops', 'held', 'hist', 'name', 'sum'].forEach(function (x) { $(x).textContent = ''; }); $('who').value = ''; $('read').checked = false; }
 
   function named(k) { return WORDS[k] || k.replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); }); }
   /** Anything a course holds, as words a person can read. Nothing is left out: what has no place of its own is shown with its name. */
@@ -70,13 +70,31 @@
     return Promise.all([rpc('library_course_review', { p_id: id }), rpc('library_course_history', { p_id: id })]).then(function (r) { if (mine !== turn) return; cur = r[0]; cur.history = r[1]; cur.first = !r[1].length; $('end').hidden = false; draw(); $('name').focus(); })
       .catch(function (e) { if (mine !== turn) return; $('sum').textContent = ''; say(e.message); });
   }
+  function paint(l) {
+    var box = $('courses'); box.textContent = ''; if (!l.length) add(box, el('p', 'No course has been loaded yet. Press the button above.', 'm'));
+    l.sort(function (a, b) { return a.id.split(':')[0] === b.id.split(':')[0] ? a.label.localeCompare(b.label) : a.id < b.id ? 1 : -1; });
+    l.forEach(function (c) { var b = el('button', null, 'card pick'); b.type = 'button'; b.dataset.id = c.id; b.onclick = function () { open(c.id); }; add(box, add(b, el('b', c.label), el('span', (c.id.indexOf('coach:') === 0 ? 'Coach type · ' : '') + c.items + ' items' + (c.physical ? ' · movement' : ''), 'm'), c.published ? el('span', 'Version ' + c.published + ' published', 'm') : el('span', 'Not published', 'tag'))); });
+  }
   function list() {
     var mine = ++turn; cur = null; $('one').hidden = true; $('all').hidden = false; $('courses').textContent = 'Loading…';
-    return rpc('library_course_list').then(function (l) { if (mine !== turn) return; var box = $('courses'); box.textContent = ''; if (!l.length) add(box, el('p', 'No course has been loaded yet.', 'm'));
-      l.sort(function (a, b) { return a.id.split(':')[0] === b.id.split(':')[0] ? a.label.localeCompare(b.label) : a.id < b.id ? 1 : -1; });
-      l.forEach(function (c) { var b = el('button', null, 'card pick'); b.type = 'button'; b.dataset.id = c.id; b.onclick = function () { open(c.id); }; add(box, add(b, el('b', c.label), el('span', (c.id.indexOf('coach:') === 0 ? 'Coach type · ' : '') + c.items + ' items' + (c.physical ? ' · movement' : ''), 'm'), c.published ? el('span', 'Version ' + c.published + ' published', 'm') : el('span', 'Not published', 'tag'))); });
-    }).catch(function (e) { if (mine !== turn) return; $('courses').textContent = ''; say(e.message); });
+    return rpc('library_course_list').then(function (l) { if (mine === turn) paint(l); }).catch(function (e) { if (mine !== turn) return; $('courses').textContent = ''; say(e.message); });
   }
+  /** Brings every course that came with the app into the database as a draft, one a call. The database keeps what an admin changed and refuses an older text. */
+  function loadAll() {
+    if (loading) return; var mine = loading = Date.now() + Math.random(), box = $('loading'), fresh_ = 0, same = 0, bad = []; $('load').disabled = true; box.textContent = 'Getting the newest texts…'; say('');
+    var stop = function () { return mine !== loading; }, end = function (lines) { if (stop()) return; loading = 0; $('load').disabled = false; box.textContent = ''; lines.forEach(function (t) { if (t) add(box, el('p', t)); }); };
+    return fetch('/admin/course-seed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (seed) {
+      return seed.courses.reduce(function (before, c, i) { return before.then(function () {
+        if (stop()) return; box.textContent = 'Loading ' + (i + 1) + ' of ' + seed.courses.length + ': ' + c.label;
+        return rpc('library_course_sync', { p_course: c }).then(function (n) { if (n) fresh_++; else same++; }, function (e) { if (!ses || !e.code || e.code === '42501' || e.code === 'PGRST202') throw e; bad.push(c.label + ': ' + e.message); });
+      }); }, Promise.resolve()).then(function () { return stop() ? null : rpc('library_course_list'); }).then(function (l) {
+        if (stop()) return; var away = seed.held.filter(function (h) { return !l.some(function (x) { return x.id === h.id; }); }).map(function (h) { return h.label; });
+        end([(bad.length ? bad.length + ' could not be loaded. ' : 'Done. ') + fresh_ + ' new or changed, ' + same + ' already up to date. Nothing was published.'].concat(bad, away.length ? 'Not here yet: ' + away.join(', ') + '. This course is held back, so its text is not in this public file. It is added separately.' : ''));
+        if (!$('all').hidden) paint(l);
+      });
+    }).catch(function (e) { end(['Stopped. ' + (e.code === 'PGRST202' ? 'The database is not ready for this yet.' : e.code || !ses ? e.message : 'The newest texts could not be loaded. Check your connection and try again.')]); });
+  }
+  $('load').onclick = loadAll;
   function start() {
     show(); if (!ses) return;
     return rpc('library_admin_check').then(function (ok) { if (!ok) { keep(null); show(); $('inmsg').textContent = 'This account is not a content admin. Ask for it to be added.'; return; } return list(); }).catch(function (e) { say(e.message); });

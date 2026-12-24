@@ -8,7 +8,7 @@ vi.mock('expo-audio', () => ({}));
 import { createPackCache, gateActivity, getPack, loadPack, packGuardErrors, packReleaseState, packSafetyErrors, PACK_LOADERS, type AgeBand, type ExpertisePack } from '../../../src/curriculum';
 import { todaySafePack } from '../../../src/experience';
 import { addActivityToPlan, buildPlan, pickTryThis } from '../../../src/teaching';
-import { fourWeeks, ideaOf, suggestedPlan } from '../../../src/v6/classes/lesson';
+import { fourWeeks, ideaOf, suggestedPlan } from '../picks';
 import { createLibrary } from '../../../src/library';
 
 const SPORT = ['gymnastics', 'football', 'dance', 'yoga', 'skating', 'martial_arts'] as const;

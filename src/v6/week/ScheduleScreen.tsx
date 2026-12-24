@@ -8,10 +8,11 @@ import { Card, Chips, Label, LaterLink, Quiet, RoundButton, Segments } from '../
 import { Page } from '../shell/Frame';
 import { ClassLine } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
+import { Ask } from '../../ui/v6/Sheet';
 import { useShell, useUnsaved } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
-import { dayText, rowText } from './text';
-import { DAYS, classRows, manualSessions, type Day, type Sitting } from './week';
+import { dayText, heardText } from './text';
+import { DAYS, classRows, manualSessions, type Day, type Missed, type Sitting } from './week';
 import type { StartsLater } from './save';
 import { readPhoto, readText, readVoice, type Read } from './service';
 
@@ -19,27 +20,30 @@ export type Way = 'voice' | 'photo' | 'text' | 'manual';
 const PROBLEM = { unreadable: 'b_schedule.could-not-read', unavailable: 'b_schedule.voice-unavailable', limit: 'b_schedule.limit', offline: 'b_schedule.offline' } as const;
 const RECORD_SECONDS = 90;
 
-export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, onPreview, onLater, engine: given }: {
+export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, onRead, onAdd, onPreview, onLater, engine: given }: {
   academy: string;
   /** Set when a class is added from an empty day (V6-R-23): only the manual form, that day picked, no steps. */
   addDay?: Day | null;
-  added: Sitting[]; onBack: () => void; onRead: (week: Sitting[]) => void;
+  added: Sitting[]; onBack: () => void;
+  /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void; onRead: (week: Sitting[], missed: Missed[]) => void;
   /** Resolves false when the class could not be saved, or the first date when today's hour has gone (add mode). */
   onAdd: (week: Sitting[]) => Promise<boolean | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
   const { lib, c } = useLook(), { toast, hold } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<Way>(adding ? 'manual' : 'voice');
   const [days, setDays] = useState<Day[]>(addDay ? [addDay] : []);
-  const [time, setTime] = useState('4:00 PM'), [name, setName] = useState(''), [text, setText] = useState('');
+  const [time, setTime] = useState(''), [name, setName] = useState(''), [text, setText] = useState('');
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false);
   const [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const typed = !!text.trim() || !!name.trim(); useUnsaved(typed);
+  // The shell asks for its own Back; a Back of this screen's own asks here (QA-DEF-13369).
+  const [leaving, setLeaving] = useState(false), titleBack = onTitleBack && (() => { if (typed) setLeaving(true); else onTitleBack(); });
   const live = useRef(true), lock = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
   const pickWay = (w: Way) => { if (listening) { clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
 
   function take(r: Read, from: Way) {
-    if (!r.problem) { hold(false); onRead(r.week); return; } // what was typed is in the week now: nothing to ask
+    if (!r.problem) { hold(false); onRead(r.week, r.missed ?? []); return; } // what was typed is in the week now: nothing to ask
     const key = r.problem === 'unreadable' && from === 'photo' ? 'b_schedule.photo-unreadable' : r.problem === 'unavailable' && from === 'photo' ? 'b_schedule.photo-unavailable' : PROBLEM[r.problem];
     toast(lib.text(key));
   }
@@ -91,7 +95,9 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
   }
   const rows = classRows(added);
   const ways = (['voice', 'photo', 'text', 'manual'] as const).map(id => ({ id, name: lib.text(`b_schedule.${id}`) }));
-  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')}>
+  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={titleBack}>
+      {!!onTitleBack && <Ask visible={leaving} title={lib.text('shell.leave-title')} message={lib.text('shell.leave-message')} yes={lib.text('shell.leave')} no={lib.text('shell.keep-editing')}
+        onYes={() => { setLeaving(false); onTitleBack(); }} onNo={() => setLeaving(false)} />}
       {!adding && <Steps at={3} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} />}
       <T accessibilityRole="header" size={21} weight={700} line={1.2} track={-0.01}>{adding ? lib.text('b_schedule.add-a-class-on', { day: dayText(lib, addDay!) }) : lib.text('common.we-ll-do-the-rest')}</T>
       <Quiet>{lib.text(adding ? 'b_schedule.pick-the-day' : 'b_schedule.classes-plan-and-page-follow-from-this-one-s')}</Quiet>
@@ -120,14 +126,14 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
         <Quiet>{lib.text('b_schedule.pick-days')}</Quiet>
         <Chips style={{ marginTop: 6 }}>{DAYS.map(d => <Chip key={d} title={dayText(lib, d)} on={days.includes(d)} onPress={() => setDays(now => now.includes(d) ? now.filter(x => x !== d) : [...now, d])} />)}</Chips>
         <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>
-          <View style={{ flexGrow: 115, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} /></View>
-          <View style={{ flexGrow: 201, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.class-name')} value={name} onChangeText={setName} maxLength={100} /></View>
+          <View style={{ flexGrow: 115, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.time')} placeholder={lib.text('b_schedule.time-example')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} /></View>
+          <View style={{ flexGrow: 201, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.class-name')} placeholder={lib.text('b_schedule.class-name-example')} value={name} onChangeText={setName} maxLength={100} /></View>
         </View>
         <Btn small wide title={lib.text('b_schedule.add-this-class')} disabled={busy} onPress={() => { void addByHand(); }} />
       </Card>}
       {way === 'manual' && !adding && rows.length > 0 && <>
         <Label style={{ marginTop: 12, marginBottom: 2 }}>{lib.text('b_schedule.added-so-far')}</Label>
-        {rows.map(r => <ClassLine key={r.key} name={r.name} when={rowText(lib, r)} />)}
+        {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} />)}
         <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} style={{ marginTop: 10 }} />
       </>}
 

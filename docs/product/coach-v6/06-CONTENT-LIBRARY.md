@@ -108,7 +108,7 @@ Save it under a new fingerprinted name in up to three widths (about 200, 600, 12
 
 ## 8. Connecting the screens
 
-Done in W1 (23 Dec 2026): `src/v6/shell/V6Look.tsx` loads the newest published wording when the app opens or comes back, and every screen that uses `useLook()` shows it. Still open: Welcome, Create account and the setup steps read only the shipped wording; when they read the release too, set `CONNECTED`. The rest of the original list:
+Done in W1 (23 Dec 2026): `src/v6/shell/V6Look.tsx` loads the newest published wording when the app opens or comes back, and every screen that uses `useLook()` shows it. Since 24 Dec 2026 Welcome, Create account, the password pages and the setup steps read it too, and the Admin page says so (`CONNECTED`). The rest of the original list:
 
 Connect the screens, load the published wording with `savedRelease` then `refreshRelease` (built and tested in `src/library/release.ts`), and set `CONNECTED` to true in `public/admin/copy.js`; copy each coach's existing theme into `coach_look`; move picture lines still written inside screens into the library. The public parent page needs the coach's look without sign-in, so W6 adds it to the published page snapshot, not by opening `coach_look`.
 
@@ -135,7 +135,7 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 1. **Every V6 subject gets its own course.** Until one is ready, the coach sees the general course and never another subject's lessons: no football drills for a cricket coach. The look may still come from the nearest theme (V6-R-10).
 2. **The picker uses facts, never asks.** Coach type is worked out (V6-R-36). A missing fact widens the choice, except age, equipment and supervision in sport: there a missing fact means the safe choice only.
 3. **The picker is plain rules**: free, the same answer for the same facts, works without a connection, and can say why it chose. It learns only from what the coach saves or dismisses (V6-R-38). No paid AI service.
-4. **Safety stays**: age band, supervision, equipment and gated skills are checked when a course is published and again when the phone loads it. A course that fails is not shown. Sport keeps the "Draft content" notice until a qualified coach has read it.
+4. **Safety stays**: age band, supervision, equipment and gated skills are checked when a course is published and again when the phone loads it. A course that fails is not shown. Sport keeps the "Draft content" notice until a qualified coach has read it. The founder reads and approves every course, sport included (24 Dec 2026); that does not end the notice.
 5. **The coach's own data is never sample data.** Names, dates, fees and counts come only from their own records; with none, V6's empty state shows.
 6. **Coaches read published courses only.** Only content admins write. No child data is ever stored here.
 7. **The packs in the app** (`src/curriculum/packs`) stay as the copy used without a connection. The database wins when its version is newer.
@@ -157,12 +157,17 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 | Shape of a course, tags, the 13 coach types, places | `src/curriculum/types.ts` |
 | Add a course | `src/curriculum/packs/<code>.ts` and one loader line in the lane's own file: `packs/lanes/artsLanguage.ts` or `packs/lanes/sport.ts`. Sport also needs `pack:<code>` rules in `packs/safety.ts` |
 | Is it fit to show? | `courseErrors` and `coachTypeErrors` in `src/curriculum/check.ts`: the same answer for the shipped course, the load and what the phone reads |
+| "Try at home" | `homeTasks` of a course: `{ id, text, ageBands, skills }`, at most 62 letters, `skills` from what the course observes. Each course has a line for every age it teaches and every skill. A screen takes one for the child's age and the skill tapped, and shows nothing when a course has none (an older published copy). No coach or kit is at home, so `homeTaskErrors` in `packs/words.ts` is stricter than class: no heights, water, heat, sharp tools, small things, jumps, rolls or kicks at people |
+| What children gain | The public page's line `profprev.gains-<course>` in the wording files: four short things, one line for every course and for general classes |
+| Own words of a course on Today, the roadmap and the page | `today.road-line-<course>` and `roadmap.title-<course>` for every course; `page.headline-<course>` and `page.about-<course>` for the 23 courses V6 does not word itself (V6's four take these from the theme). QA-DEF-13612 |
+| Which tip when | `tags.stages`: new coach (1, 2, 4), first classes (3, 5, 6), steady (7 to 12). A growing coach is not a stage: those tips carry `tags.coachTypes` (`GROWING` in `packs/words.ts`) and take turns with the steady ones. So a screen passes both `stage` and `coachType` to `pickItem(course, 'tips', …)`. Tip ids follow their order: add new tips at the end |
 | Hold a course back | `hold(m(…), 'reason')` in the lane's file, and its loader line in `packs/held.ts` instead of the lane's file. It is registered and tested, but only its manifest is shipped: its lessons are not in the app or the web build, only in its database load file. Its coach gets the general course until a named person has published it. `courseHeld(code)` tells a screen, which then says why with the line `shell.course-held` |
-| Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql`. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
+| Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql` and `public/admin/course-seed.json`. A content admin then presses "Load the newest courses" on the Courses page (`library_course_sync`, `202612233020_v6_course_sync.sql`, one course a call). Anyone can open the page's file, so a held course is only named in it: the database owner loads that one with its own SQL file. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
 | Tables, checks and publish | `supabase/candidates/202612233000_v6_course_library.sql`; the new course codes in `202612233010_v6_course_codes.sql` |
 | Older or careless files | A load file with a lower course or safety-rule number is refused, and so is other content under a number already loaded: raise the course's `version`, or `RULES_VERSION` in `src/curriculum/danger.ts` when safety rules change. All files are built once, after every lane is in |
 | Publish | On the Courses page (`/admin/courses.html`) a named admin first reads the full list (`library_course_review`: every item, what changed, what stops it), then publishes with their name and the mark of that list. If anything changed since, Publish is refused. The name stays with the copy. The word list of dangers is a net under this, not a replacement for it |
 | Reading | `connectCourses` once at start; then `loadPackResult(subject)` gives the newest fit copy. A copy that arrives after 1.5 seconds is used from the next opening |
+| Coach type (P292) | `src/v6/coachType`. `whyCoachType(facts)` gives one of the 13 types and the reason, in this order: the role in somebody else's academy; 30 days away or more; the coach's own correction in Settings; others work in the academy; classes with neither students nor a course; teaches at the children's homes; two venues; 18 hours in one week; teaches at their own home; four classes; a few evenings or weekends; a week that came in by photo or text; no students; else the independent coach. If the owner's record cannot be read there is no type, and V6's own words stay. The numbers are assumptions until real use says otherwise. `nextStep`, `emptyLine` and `ideaLine` choose the words. On Today they stand only in V6's next-step card (stages 2, 4, 5, 6, 9, 12) and, at stage 2, in the owner's empty place for students; the independent, new and returning coach read V6's own words there. A line never opens what the coach may not do |
 | Picking | `pickItem(course, list, facts)` and `pickCoachLine(entry, list, facts)` in `src/curriculum/pick.ts`: the item, the facts it matches, the facts left aside, and the reason |
 
 **Done when:** each V6 subject, for each age band it serves, gives a coach their own subject's lesson, idea, month plan and feedback words; each of the 13 coach types gets its own next step; a test fails if any subject shows another subject's content, or if a screen holds a lesson in its code.
@@ -174,7 +179,7 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Course | Ages | Lesson plans | Activities | Months |
 |---|---|---|---|---|
 | Cricket | 6 and up | 10 | 21 | 3 |
-| Swimming, dry land and water safety (whole course held until a swimming teacher has read it; P125, 23 Dec 2026) | 6 and up | 5 | 10 | 1 |
+| Swimming, dry land and water safety (whole course held until the founder has read and published it; 24 Dec 2026) | 6 and up | 5 | 10 | 1 |
 | Swimming, held back: pool lessons, in the file but never loaded | 6 and up | 8 | 16 | 3 |
 | Badminton | 6 and up | 11 | 21 | 3 |
 | Tennis | 6 and up | 10 | 21 | 3 |
@@ -185,7 +190,7 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Martial arts | 3 and up (ages 3 to 5 without techniques) | 11 | 21 | 3 |
 | Yoga | 3 and up | 11 | 20 | 4 |
 
-**Kit (24 Dec 2026).** `basicKit` is what every normal class of a sport has. It never holds what a child's safety depends on. Until the coach names the mats, no roll, landing, kick, breakfall or sun flow is shown; until then a gentle lesson may still list mats for comfort. When the coach says the class has no mats, nothing that lists mats is shown (`lacks` in `src/curriculum/pick.ts`). A saved plan is checked again with `planFits`. Tests: `tests/curriculum/skill-needs-kit.test.ts`, `sport-basic-kit.test.ts`. Newest texts, read by nobody yet: `bd-hands-first`, `gy-month-floor`, `yo-tall-still`.
+**Kit (24 Dec 2026).** `basicKit` is what every normal class of a sport has. It never holds what a child's safety depends on. Until the coach names the mats, no jump, roll, landing, kick, breakfall or sun flow is shown; until then a gentle lesson may still list mats for comfort. When the coach says the class has no mats, nothing that lists mats is shown (`lacks` in `src/curriculum/pick.ts`). A saved plan is checked again with `planFits`. Tests: `tests/curriculum/skill-needs-kit.test.ts`, `sport-basic-kit.test.ts`. Newest texts, read by nobody yet: `bd-hands-first`, `gy-month-floor`, `yo-tall-still`.
 
 Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. Those coaches are told that nothing fits the age.
 

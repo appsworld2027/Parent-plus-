@@ -1,25 +1,8 @@
-// Today's peek at what will be taught, from the course packs, and the two small ways a library line is coloured.
-import { getPack, type PackCode } from '../../curriculum';
-import { todaySafePack } from '../../experience';
-import { v6Course } from '../../onboarding/v6Subjects';
-import { buildPlan, pickTryThis, type IdeaHistory } from '../../teaching';
+// Two small ways a library line is coloured, and the step of a lesson Today peeks at.
+import type { SessionPlan } from '../../teaching';
 
-type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
-const packFor = (subject: string) => todaySafePack(getPack(v6Course(subject) as PackCode));
-/** null when the safety gate leaves nothing for this subject yet. */
-export function planFor(subject: string, session: Session): { title: string; stage: { name: string; title: string } } | null {
-  const pack = packFor(subject);
-  if (!pack.sessionTemplates.length) return null;
-  const minutes = Math.min(240, Math.max(10, Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60_000)));
-  try {
-    const plan = buildPlan({ pack, minutes, batchId: session.batch_id, sessionId: session.id });
-    const next = plan.stages[1] ?? plan.stages[0];
-    return { title: plan.title, stage: { name: next.kind, title: next.title } };
-  } catch { return null; }
-}
-export function ideaFor(subject: string, coachId: string, date: string, history: IdeaHistory = []): string | null {
-  return pickTryThis({ pack: packFor(subject), coachId, date, history })?.title ?? null;
-}
+/** The step after the warm-up. */
+export const peek = (plan: SessionPlan) => (plan.stages[1] ?? plan.stages[0]).title;
 /** A greeting around the coach's name: before, name, after. */
 export function splitName(text: string, name: string): [string, string, string] {
   const at = name ? text.indexOf(name) : -1;

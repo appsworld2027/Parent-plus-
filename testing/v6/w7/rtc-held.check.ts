@@ -2,7 +2,7 @@
 import { it } from 'vitest';
 import { getPack, loadPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, peekPack, resolveCurriculum } from '../../../src/curriculum';
 import * as curriculum from '../../../src/curriculum';
-import { ideaFor, planFor } from '../../../src/v6/today/teach';
+import { ideaFor, planFor } from '../picks';
 import { fourWeeks } from '../../../src/v6/classes/month';
 void resolveCurriculum;
 const own = (p: any, text: string) => [...p.sessionTemplates, ...p.activities].map((x: any) => x.title).concat(p.roadmaps.flatMap((r: any) => r.weeks.map((w: any) => w.theme))).filter((x: string) => text.includes(JSON.stringify(x).slice(1, -1)));

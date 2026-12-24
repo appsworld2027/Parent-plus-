@@ -10,7 +10,7 @@ const YOUNG = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 const BOARD = ['chess board and pieces'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.chess, version: 2,
+  ...PACK_MANIFESTS.chess, version: 3,
   theme: { accent: 'sky', mood: ['Thoughtful', 'Sky', 'Strategic'] },
   avatarProps: ['knight', 'board', 'clock', 'pawn'],
   copy: {
@@ -165,9 +165,26 @@ const extras: CourseExtras = {
     { q: 'Do you prepare children for tournaments?', a: 'Ask the coach. A child who enjoys practice games can try a small friendly event first.' },
   ],
   tips: [
-    ['Small games first', 'Pawn games and capture games teach moves without the weight of a full game.'],
-    ['Ask, do not tell', '"What changed on the board?" teaches more than showing the right move.'],
-    ['End with a handshake', 'Make it a rule for every game, also against you.'],
+    ['Small games first', 'Pawn games and capture games teach moves without the weight of a full game.', 'new first'],
+    ['Ask, do not tell', '"What changed on the board?" teaches more than showing the right move.', 'first steady'],
+    ['End with a handshake', 'Make it a rule for every game, also against you.', 'first steady'],
+    ['One big board helps', 'A wall board or a drawn one lets the whole group see the same position.', 'new'],
+    ['Check your sets before day one', 'Count the pieces and keep a spare pawn or two in the bag.', 'new first'],
+    ['Sort by what they know', 'Put learners who know the same moves together. Age matters less here than in other subjects.', 'growing'],
+    ['Reuse a good puzzle', 'One position can serve three groups: name the pieces, find a check, plan two moves.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'focus, pattern spotting', 'Set up a board with someone and name each piece.'],
+    ['3-5 6-8', 'sportsmanship, patience', 'Play a game with pawns only and shake hands at the end.'],
+    ['3-5 6-8', 'pattern spotting', 'Make a pattern with spoons and keep it going.'],
+    ['3-5 6-8', 'planning', 'In a game, say what you want to do on your next turn.'],
+    ['6-8', 'calculation', 'Move a bishop from corner to corner and count the squares.'],
+    ['3-5', 'calculation, focus', 'Count the pawns as you put them back in the box.'],
+    ['3-5 6-8 9-12 13+', 'patience, focus', 'Take one slow breath before each move you make.'],
+    ['6-8 9-12 13+', 'pattern spotting, focus', 'Look at a game and find each piece nobody guards.'],
+    ['9-12 13+', 'calculation, pattern spotting', 'Solve one small puzzle and say why the move works.'],
+    ['9-12 13+', 'planning', 'Write down a plan for your first three moves.'],
+    ['6-8 9-12 13+', 'sportsmanship', 'After a game, name one good move of the other player.'],
   ],
   growthIdeas: [
     ['Family chess evening', 'Children teach one rule to someone at home and play a small game.'],

@@ -102,8 +102,8 @@ describe.each([...SPORTS, 'swimming with pool'] as const)('%s course', name => {
   });
 });
 
-describe('nothing in the water is published before a swimming teacher has read it (P125, 23 Dec 2026)', () => {
-  it('the whole swimming course is held: its coach gets the general one until a swimming teacher has read it', async () => {
+describe('nothing in the water is published before a person has read it (P125, 23 Dec 2026; the founder reads, 24 Dec 2026)', () => {
+  it('the whole swimming course is held: its coach gets the general one until it has been read and published', async () => {
     expect(PACK_MANIFESTS.swimming).toHaveProperty('held'); expect((await createPackCache().loadResult('swimming')).pack.code).toBe('general');
     for (const c of SPORTS) if (c !== 'swimming') expect((await createPackCache().loadResult(c)).pack.code, c).toBe(c);
   });

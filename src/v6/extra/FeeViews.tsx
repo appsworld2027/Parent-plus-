@@ -188,8 +188,8 @@ function Receipts({ fee, academy, owner }: P) {
       {canReceipt(e) && <Btn title={t(fee.receiptOpen === e.id ? 'feerecords.hide-receipt' : 'feerecords.view-receipt')} onPress={() => fee.toggleReceipt(e)} />}
       {fee.receiptOpen === e.id && canReceipt(e) && <Stack>
         <T selectable size={13} color={c.muted}>{fee.textOf(e)}</T>
-        <Btn title={t('feerecords.share-receipt', { number: receiptNumber(e) })} onPress={() => { void fee.shareReceipt(fee.textOf(e)); }} />
-        {fee.receiptPhone ? <Btn title={t('feerecords.send-receipt')} onPress={() => fee.sendReceipt(e)} /> : <Quiet size={12}>{t('feerecords.no-number')}</Quiet>}
+        <Btn title={t('feerecords.share-receipt', { number: receiptNumber(e) })} disabled={fee.fromBefore} onPress={() => { void fee.shareReceipt(fee.textOf(e)); }} />
+        {fee.receiptPhone ? <Btn title={t('feerecords.send-receipt')} disabled={fee.fromBefore} onPress={() => fee.sendReceipt(e)} /> : <Quiet size={12}>{t('feerecords.no-number')}</Quiet>}
         {!!fee.receiptNote && <Quiet size={12}>{fee.receiptNote}</Quiet>}
       </Stack>}
       {e.reversal ? <Warning>{t('feerecords.reversed-line', { when: day(e.reversal.reversed_at), reason: e.reversal.reason })}</Warning>

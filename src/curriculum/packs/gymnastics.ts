@@ -6,6 +6,7 @@
 import type { ExpertisePack } from '../types';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'mats'];
@@ -49,12 +50,12 @@ const GAMES = [
   game('gy-a-ribbon-snake', 'Ribbon snakes', 5, 'Make small, quick wrist movements.', { ...BASE, space: 'a ribbon\'s length plus two steps around each child', ages: OLDER, kit: [F, 'ribbons'], spec: ['rhythmic gymnastics'] }, ['Hand out short ribbons, two to three metres, one at a time.'], ['Hold the stick low and wiggle the wrist to make a snake along the floor.', 'Fifteen seconds on, fifteen off, four times on each side.'], 'Make one big slow snake.', 'Walk backward three slow steps while the snake follows.'),
   game('gy-a-beam-touch', 'Beam and back', 10, 'Balance with one foot in front of the other.', { ...BASE, ...MAT, space: 'one steady beam no higher than the smallest child\'s shin, with empty mats on both sides, one child at a time', ages: OLDER, kit: [F, M, 'low beam'], spec: ['artistic gymnastics'] }, ['Check that the beam does not rock. The others sit three steps away.'], ['Walk to the middle, lift the arms, and walk to the end beside the coach.', 'Step down with soft knees. Four turns each.'], 'Side-step along it.', 'Lift each knee slowly before stepping.'),
   game('gy-a-bounce-stop', 'Bounce and stop', 5, 'Stop a low bounce with bent knees.', { ...BASE, space: 'a checked trampoline with pads all round, one child on it, a second adult at the side', stop: 'a child leaves the middle or bounces above ankle height', ages: OLDER, kit: [F, M, 'trampoline', SPOT], spec: ['trampoline'] }, ['Waiting children sit behind a line.'], ['Bounce three times in the middle. On "stop", bend the knees and hold still.', 'Five stops, then climb down with help.'], 'Bend and stretch without leaving the surface.', 'Stop on a silent hand signal.'),
-  game('gy-a-star-pencil', 'Star, pencil, ball', 5, 'Change between wide, long and small shapes.', { ...BASE, ages: A, kit: [F, M], spec: ['pre-school gymnastics', 'artistic gymnastics'] }, ['One mat for each child.'], ['Lie down as a star, become a long pencil, then hug the knees like a ball.', 'Stay in each for three counts. Six changes.'], 'The coach shows a picture or makes the shape.', 'Change shape without using the hands.'),
+  game('gy-a-star-pencil', 'Star, pencil, ball', 5, 'Change between wide, long and small shapes.', { ...BASE, ages: A, kit: [F, M], spec: ['pre-school gymnastics', 'artistic gymnastics'] }, ['A mat or a clean piece of floor for each child.'], ['Lie down as a star, become a long pencil, then hug the knees like a ball.', 'Stay in each for three counts. Six changes.'], 'The coach shows a picture or makes the shape.', 'Change shape without using the hands.'),
   game('gy-a-quiet-mouse', 'Quiet mouse steps', 5, 'Place the feet softly.', { ...BASE, ages: A, kit: [F], spec: ['pre-school gymnastics'] }, ['One child sits with eyes closed as the listener.'], ['The others tiptoe past without a sound; the listener points when they hear a step.', 'Change the listener every minute.'], 'Walk on flat feet in socks with grip.', 'Tiptoe with arms held high.'),
 ];
 
 export const gymnastics: ExpertisePack = {
-  code: 'gymnastics', version: 5, label: 'Gymnastics',
+  code: 'gymnastics', version: 7, label: 'Gymnastics',
   keywords: ['gymnastics', 'gymnastic', 'gym', 'tumble', 'tumbling', 'cartwheel', 'cartwheels', 'acrobatics', 'acrobatic', 'handstand', 'handstands', 'flexibility', 'balance beam', 'somersault'],
   specialisations: { 'artistic gymnastics': [], 'rhythmic gymnastics': [], 'trampoline': [], 'pre-school gymnastics': ['toddler gym'] },
   physical: true,
@@ -66,9 +67,9 @@ export const gymnastics: ExpertisePack = {
   },
   sessionTemplates: [...[
     template({ id: 'gy-body-awareness', title: 'Find your balance', objective: 'Hold steady shapes and know where the body is in space.', ageBands: A, equipment: FLOOR,
-      stages: [stage('warmup', 'Animal walks', 1, 'Bear walk, crab walk and frog jumps across the mat, coach watching each child.'),
+      stages: [stage('warmup', 'Animal walks', 1, 'Bear walk, crab walk and slow giant steps across the floor, coach watching each child.'),
         stage('main', 'Balance shapes', 3, 'Hold star, tuck and pencil shapes for five counts.', 'Coach checks each child\'s posture.'),
-        stage('explore', 'Shape game', 2, 'Children hold a shape on the mat while the coach counts to five, then choose a new shape.'),
+        stage('explore', 'Shape game', 2, 'Children hold a shape on their own spot while the coach counts to five, then choose a new shape.'),
         stage('close', 'Cool down and review', 1, 'Gentle stretches; each child shows their best shape.')],
       materials: ['mats'], observe: ['balance', 'body control', 'listening to instructions'] }),
     template({ id: 'gy-rolls', title: 'Rolling safely', objective: 'Learn a safe log roll and a tucked rocking movement.', ageBands: OLDER, equipment: FLOOR,
@@ -103,13 +104,13 @@ export const gymnastics: ExpertisePack = {
       materials: ['mats'], observe: ['coordination', 'confidence', 'body control'] }),
     template({ id: 'gy-animal-play', title: 'Animal floor play', objective: 'Move like animals on the floor with control and stop when asked.', ageBands: ['3-5'], equipment: FLOOR,
       stages: [stage('warmup', 'Wake up the body', 1, 'March, clap and wiggle on the spot.'),
-        stage('main', 'Animal moves', 3, 'Bear walk, crab walk and frog hops across the mat, coach beside the group.'),
+        stage('main', 'Animal moves', 3, 'Bear walk, crab walk and slow frog squats (sit low, hands to the floor, stand tall), coach beside the group.'),
         stage('explore', 'Stop and go', 2, 'Children move like the animal the coach calls and freeze when the coach raises a hand.'),
         stage('close', 'Rest like a sleeping cat', 1, 'Curl up quietly and breathe slowly.')],
       materials: ['mats'], observe: ['body control', 'listening to instructions', 'confidence'] }),
   ].map(t => careLesson(t, { ...BASE, ...CARE[t.id] })), ...LESSONS],
   activities: [...[
-    activity('gy-a-balance', 'Balance explorer', 5, 'Hold balance on different body parts.', ['Lay mats with space between children.'], ['Call a body part count (two feet, one foot and one hand).', 'Children make a shape and hold for five counts, coach watching.'], 'Use wide, two-point balances.', 'Hold for eight counts.', A, FLOOR, true),
+    activity('gy-a-balance', 'Balance explorer', 5, 'Hold balance on different body parts.', ['Give each child a clear space of their own.'], ['Call a body part count (two feet, one foot and one hand).', 'Children make a shape and hold for five counts, coach watching.'], 'Use wide, two-point balances.', 'Hold for eight counts.', A, FLOOR, true),
     activity('gy-a-statue', 'Shape statues', 5, 'Freeze in clear shapes.', ['Clear floor.'], ['Children move freely; on the signal they freeze in a named shape.'], 'Show the shape first.', 'Hold the shape on one foot.', A, ['open floor space'], true),
     activity('gy-a-animal', 'Animal walks', 10, 'Warm up with coordination.', ['Two lines of cones.'], ['Three or four children go at once, side by side with two steps between, no race. Bears there, walk back; then crabs; then frogs. Rest the hands after each.'], 'Walk the distance at their own pace.', 'Add a turn at the far cone.', A, ['open floor space', 'cones'], true),
     activity('gy-a-line', 'Tightrope walk', 5, 'Balance along a line.', ['Tape a straight line on the floor.'], ['Walk heel to toe along the line, arms out.'], 'Walk beside the line.', 'Walk backwards slowly.', A, ['open floor space', 'floor tape'], true),
@@ -171,10 +172,26 @@ export const gymnastics: ExpertisePack = {
     ['What if something hurts?', 'Tell the coach at once and rest. If pain or swelling stays, see a doctor before the next class.'],
     ['Is there a place for shy children?', 'Yes. Showing a move to the group is always a choice.'],
   ]),
-  tips: lines('gy-t', [
-    ['Check every gap', 'Mats slide apart during class. Push them together before each new activity.'],
-    ['Say what to do', '"Slow, soft knees" works better than "Don\'t bang your feet".'],
-    ['Eyes on the riskiest place', 'Stand where help may be needed and give the other groups floor shapes they already know.'],
+  tips: tipLines('gy-t', [
+    ['Check every gap', 'Mats slide apart during class. Push them together before each new activity.', 'first steady'],
+    ['Say what to do', '"Slow, soft knees" works better than "Don\'t bang your feet".', 'first steady'],
+    ['Eyes on the riskiest place', 'Stand where help may be needed and give the other groups floor shapes they already know.', 'first steady'],
+    ['See the floor before you plan', 'Measure the clear space and count the mats. Both decide how many can move at once.', 'new'],
+    ['Start with shapes on the floor', 'Star, pencil and ball shapes need little kit and show you how a group listens.', 'new'],
+    ['A second adult for a fuller class', 'When a group grows, ask for a helper before you add harder skills.', 'growing'],
+    ['Set the hall out once', 'Plan classes that use the same mats one after the other. Check the gaps each time.', 'growing'],
+  ]),
+  homeTasks: homeLines('gy-home', [
+    ['3-5 6-8 9-12', 'balance, body control', 'Hold a one-leg balance for ten seconds, near a wall.'],
+    ['3-5 6-8', 'balance, confidence', 'Walk along a line on the floor with arms out wide.'],
+    ['3-5 6-8', 'strength, coordination', 'Walk like a slow bear across a clear floor.'],
+    ['3-5 6-8', 'body control', 'Stand like a statue while someone counts to ten.'],
+    ['3-5 6-8', 'listening to instructions', 'March on the spot and stop when someone says "freeze".'],
+    ['3-5 6-8 9-12', 'coordination', 'March slowly and tap each knee with the other hand.'],
+    ['3-5 6-8 9-12', 'confidence, body control', 'Show someone your star shape and keep it still.'],
+    ['6-8 9-12', 'strength', 'Stand up from a firm chair and sit down slowly, eight times.'],
+    ['6-8 9-12', 'listening to instructions, coordination', 'Ask someone to say three arm moves, then do them in order.'],
+    ['9-12', 'confidence, balance', 'Tiptoe beside a wall and show someone how to stay steady.'],
   ]),
   growthIdeas: lines('gy-g', [
     ['Little movers morning', 'A forty-minute play class for ages 3 to 5 with a parent on the next mat.'],

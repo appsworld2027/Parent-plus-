@@ -1,8 +1,8 @@
 // The plan peek (stages 8, 9) and the new idea (stage 11) come from the course packs, never from sample text; a sport stays behind its safety gate.
 import { expect, test } from 'vitest';
-import { getPack } from '../src/curriculum';
-import { todaySafePack } from '../src/experience';
-import { ideaFor, planFor, splitAccent, splitName } from '../src/v6/today/teach';
+import { getPack, safeCourse } from '../src/curriculum';
+import { ideaFor, planFor } from '../testing/v6/picks';
+import { splitAccent, splitName } from '../src/v6/today/teach';
 
 const session = { id: 's1', batch_id: 'b1', starts_at: '2026-12-23T10:30:00Z', ends_at: '2026-12-23T11:30:00Z' };
 test('a plan has a theme and the step after the warm-up', () => {
@@ -14,7 +14,7 @@ test('a class too short or long for a plan still has one', () => {
   expect(planFor('drawing', { ...session, ends_at: '2026-12-23T10:35:00Z' })).not.toBeNull();
 });
 test.each(['gymnastics', 'football', 'skating', 'martial_arts'])('%s offers only what is safe before the age group and kit are known', code => {
-  const safe = todaySafePack(getPack(code as never));
+  const safe = safeCourse(getPack(code as never), {});
   const plan = planFor(code, session), idea = ideaFor(code, 'u1', '2026-12-23');
   if (plan) expect(safe.sessionTemplates.map(t => t.title)).toContain(plan.title);
   if (idea) expect(safe.activities.map(a => a.title)).toContain(idea);
@@ -31,6 +31,6 @@ test.each([
 test('a welcome-back title breaks after its first two words', () => expect(splitAccent('Good to see you again.', 2)).toEqual(['Good to\n', 'see you again.']));
 test('V6-R-38: the idea follows what the coach saved and put aside', () => {
   const day = '2026-12-23', usual = ideaFor('drawing', 'u1', day)!, id = (title: string) => getPack('drawing').activities.find(a => a.title === title)!.id;
-  expect(ideaFor('drawing', 'u1', day, [{ id: id(usual), state: 'not_relevant', date: '2026-11-01' }])).not.toBe(usual);
+  expect(ideaFor('drawing', 'u1', day, [{ id: id(usual), state: 'not_relevant', date: '2026-11-01', times: 1 }])).not.toBe(usual);
   expect(ideaFor('drawing', 'u1', day, [{ id: 'dr-a-circle', state: 'saved', date: '2026-11-01', savedOn: '2026-11-01' }])).toBe('One circle, five creations');
 });

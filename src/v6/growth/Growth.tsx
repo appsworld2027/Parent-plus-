@@ -18,7 +18,7 @@ export function Growth() {
     {(failed || !!week) && <>
       <LinkCard arrow={null} title={t('growth.smart-schedule-observations')} sub={t('growth.quick-insights-from-your-current-schedule')} onPress={() => go('observe')} />
       <LinkCard arrow={null} title={t('growth.business-growth-simulator')} sub={t('common.explore-what-your-batches-could-look-like')} onPress={() => go('sim')} />
-      <LinkCard arrow={null} title={t('growth.business-expansion-opportunities')} sub={t('growth.weekend-batch-short-workshop-trial-session')} onPress={() => go('opps')} />
+      <LinkCard arrow={null} title={t('growth.business-expansion-opportunities')} sub={t(week?.weekdays.some(d => d === 0 || d === 6) ? 'growth.short-workshop-trial-session' : 'growth.weekend-batch-short-workshop-trial-session')} onPress={() => go('opps')} />
       <LinkCard arrow={null} title={t('common.marketing-kit')} sub={t('growth.page-card-qr-whatsapp-brochure-poster')} onPress={() => go('kit')} />
     </>}
   </Page>;

@@ -1,4 +1,6 @@
 // What a class action writes. Each goes through an existing service or database function and its checks; nothing here reaches a family without the exact text the coach approved (V6-R-24).
+import { forgetTeachFacts } from './teachFacts';
+import type { AgeBand } from '../../curriculum';
 import { supabase } from '../../auth/client';
 import { cancelClass, saveClass } from '../../classes/service';
 import { cancelNote } from '../../classes/cancel';
@@ -58,3 +60,7 @@ export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => changi
 export const restoreOne = (academy: string, c: OneClass, tz: string) => changing(c.id, saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
+/** How old the children of a class are (supabase/candidates/202612231835_v6_class_ages.sql). */
+export const saveAges = (batch: string, band: AgeBand) => rpc('save_class_ages', { target_batch: batch, new_band: band }).finally(forgetTeachFacts);
+/** What kit a class has (supabase/candidates/202612231830_v6_class_kit.sql). Only the course's own names are sent, never typed words. */
+export const saveKit = (batch: string, items: string[], have: boolean) => rpc('save_class_kit', { target_batch: batch, items, have_in: have }).finally(forgetTeachFacts);

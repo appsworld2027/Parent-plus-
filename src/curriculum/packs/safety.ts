@@ -20,7 +20,8 @@ const SKATE_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist gua
 
 // Keys: 'pack:<code>' for a subject's own content; otherwise a specialisation label from the pack manifest (lower case).
 export const SAFETY_RULES: Record<string, SafetyRule[]> = {
-  'pack:gymnastics': [INVERTED, r(/\broll|\blanding/i, 'Rolls and landings', 5, ['mats'], 'Rocking shapes on the floor'), r(/station/i, 'Practice stations', 5, ['mats'], 'Floor-level shape practice')],
+  'pack:gymnastics': [INVERTED, r(/\broll|\blanding/i, 'Rolls and landings', 5, ['mats'], 'Rocking shapes on the floor'), r(/station/i, 'Practice stations', 5, ['mats'], 'Floor-level shape practice'),
+    r(/\bjump|\bhop(?:s|ping)?\b/i, 'Jumps and hops', 3, ['mats'], 'Stepping and stopping game'), r(/mats down first/i, 'Floor work on mats', 3, ['mats'], 'Standing shapes')],
   'artistic gymnastics': [r(/\broll/i, 'Rolls', 5, ['mats'], 'Rocking shapes on the floor'), r(/beam/i, 'Low beam', 6, ['low beam', 'mats'], 'Balance walk along a floor line'), r(/\blanding/i, 'Landings', 5, ['mats'], 'Soft-knee stops on the floor'), r(/station/i, 'Station rotation', 6, ['mats'], 'Floor-level shape practice')],
   'rhythmic gymnastics': [r(/ribbon/i, 'Ribbon work', 5, ['ribbons'], 'Arm waves to music'), r(/routine/i, 'Routine', 6, ['mats'], 'Two-move pattern on the spot')],
   'pre-school gymnastics': [r(/\bjump|\blanding/i, 'Jumps and landings', 3, ['mats'], 'Stepping and stopping game'), r(/circuit/i, 'Circuit', 3, ['mats'], 'Follow-the-leader walk')],

@@ -2,7 +2,7 @@
 // The address and key below are the public client values from config/public-client.json (a test keeps them equal). No secret is stored here.
 (function (root) {
   var URL_ = 'https://zcgcnycnanqkbdlwojln.supabase.co', KEY = 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
-  var CONNECTED = false;   // wave W1 sets this to true when the app's screens read the published wording
+  var CONNECTED = true;   // every V6 screen reads the published wording, from Welcome on (tests/component/V6PublishedWords.test.tsx)
   var PROMISE = /\b(guaranteed?|best|no\.? ?1|number one|100 ?%|certified|award|proven|fastest|cure)\b/i;
   // Same rules as the database, so a mistake shows while typing.
   function problem(text, line) {

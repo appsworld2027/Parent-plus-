@@ -6,10 +6,12 @@ import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../
 import { matchIntent, safeFact } from '../../faq';
 import { createLibrary } from '../../library';
 import type { RpcLike } from '../../visitors/rules';
-import { Btn, Chip, FieldBox, STATUS_BAR, T, useTopSpace } from '../../ui/v6/kit';
+import { Btn, Chip, FieldBox, NO_REACH, STATUS_BAR, T, Tap, useTopSpace } from '../../ui/v6/kit';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, PageTop, Quiet, Title, Together } from '../../ui/v6/parts';
 import { useOnline } from '../../ui/useOnline';
+import { gainsOf } from '../identity/gains';
+import { venueOf } from '../identity/facts';
 import { useShell } from '../shell/context';
 import { Body, Page } from '../shell/Frame';
 import { coachFrom } from '../shell/V6Look';
@@ -33,17 +35,17 @@ function PaperBtn({ title, onPress }: { title: string; onPress: () => void }) {
 }
 /** V6-FIX-07: one address bar. A guest already has the browser's own; only the coach's preview draws one, and tapping it goes back. */
 export function OpenPage({ page }: { page: ParentPage }) {
-  const { lib, c, coach } = useLook(), shell = useShell(), top = useTopSpace(), guest = !!page.ref, main = MAIN.includes(coach.subject);
+  const { lib, c, coach } = useLook(), shell = useShell(), top = useTopSpace(), guest = !!page.ref;
   const fact = (label: string, value: string) => { const [icon, ...name] = label.split(' '); return { icon, value, name: name.join(' ') }; };
-  const names = classNames(page), days = pageDays(page), age = safeFact(page.page.age_group), area = place(page.page.area);
+  const names = classNames(page), days = pageDays(page), age = safeFact(page.page.age_group), area = place(page.page.area), venue = venueOf(page.page.teaching_modes);
   const facts = [
     ...(names.length ? [{ icon: '🗓', value: days.map(d => dayText(lib, d)).join(' · '), name: lib.text(names.length === 1 ? 'par_open.one-batch' : 'profprev.classes-batches', { classes: names.length }) }] : []),
-    ...(age ? [fact(lib.text('common.age-group'), age)] : []), ...(area ? [fact(lib.text('common.studio'), area)] : [])];
+    ...(age ? [fact(lib.text('common.age-group'), age)] : []), ...(area ? [{ icon: '📍', value: area, name: venue ? lib.text(venue) : '' }] : [])];
   const enquire = () => shell.go('par_enq');
   return <View style={{ flex: 1, backgroundColor: c.paper }}>
     {guest ? <View style={{ height: top - STATUS_BAR, backgroundColor: c.panelFrom }} /> : <View style={{ paddingTop: Math.max(top, 34), backgroundColor: c.base }}><Pressable accessibilityRole="link" accessibilityLabel={lib.text('par_open.close-preview')} hitSlop={8} onPress={shell.back}><BrowserBar address={page.address} /></Pressable></View>}
     <Body paddingTop={0} contentStyle={{ paddingHorizontal: 0 }}>
-      <PageTop level={1} tag={coach.subjectName} title={lib.themeText('page.headline', { name: coach.name })} sub={main ? lib.text(`profprev.gains-${coach.subject}` as never) : undefined} action={lib.text('common.enquire-now')} onPress={enquire} />
+      <PageTop level={1} tag={coach.subjectName} title={lib.themeText('page.headline', { name: coach.name })} sub={gainsOf(coach.subject, lib.text)} action={lib.text('common.enquire-now')} onPress={enquire} />
       {!!facts.length && <Facts items={facts} />}
       <View style={{ paddingHorizontal: 14, paddingBottom: 16, paddingTop: facts.length ? 0 : 14 }}>
         <Title color={c.paperInk}>{lib.text('common.about-the-programme')}</Title>
@@ -71,7 +73,7 @@ export function AskPage({ page }: { page: ParentPage }) {
   const askOwn = () => { if (ask(own)) setOwn(''); };
   return <Page title={t('par_faq.ask-learn')} sub={t('par_faq.answers-come-from-the-coach-s-own-facts')}>
     <Chips>{READY.map(k => <Chip key={k} title={t(k)} onPress={() => ask(t(k))} />)}</Chips>
-    <View style={{ height: 10 }} />
+    <View pointerEvents="none" style={{ height: 10 }} />
     <View accessibilityLiveRegion="polite" style={{ marginBottom: asked.length ? 11 : 0 }}>
       {asked.map((a, i) => { const words = <><T weight={700}>{a.q}</T><Quiet style={{ marginTop: 4 }}>{a.text}</Quiet></>;
         return a.known ? <Card key={i}>{words}</Card> : <Card key={i} label={t('par_faq.ask-with-express-interest', { question: a.q })} onPress={() => shell.go('par_enq', { message: a.q })}>{words}</Card>; })}
@@ -118,7 +120,7 @@ export function EnquirePage({ page, message = '' }: { page: ParentPage; message?
 function Problem({ text }: { text: string }) { const { c } = useLook(); return <T accessibilityRole="alert" size={12.5} weight={600} color={c.bad} style={{ marginBottom: 8 }}>{text}</T>; }
 function Agree({ on, onChange, label, error }: { on: boolean; onChange: (on: boolean) => void; label: string; error: string | null }) {
   const { c } = useLook();
-  return <View><Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(!on)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+  return <View><Tap reach={NO_REACH} accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(!on)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
     <View aria-hidden style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: on ? c.main : c.field, alignItems: 'center', justifyContent: 'center' }}>{on && <T size={13} weight={800} line={1.2} color={c.onMain}>✓</T>}</View>
-    <Quiet style={{ flex: 1 }}>{label}</Quiet></Pressable>{!!error && <Problem text={error} />}</View>;
+    <Quiet style={{ flex: 1 }}>{label}</Quiet></Tap>{!!error && <Problem text={error} />}</View>;
 }

@@ -1,11 +1,12 @@
 // V6-SCR-01 Welcome. Matches docs/product/coach-v6/prototype (SC.welcome); testing/v6/welcome.spec.ts compares the two.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, Platform, View, useWindowDimensions, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import { PICTURES, createLibrary } from '../library';
+import { useLook } from '../ui/v6/look';
 import { Btn, Cover, Fade, Glow, Logo, T, useReducedMotion, useTopSpace, v6 } from '../ui/v6/kit';
 import { EASE } from '../ui/v6/motion';
 import { INSIDE_THE_APP } from './welcomePictures';
-import { SLIDES, SLIDE_MS, slideTimes, type Slide } from './welcomeSlides';
+import { SLIDES, SLIDE_MS, fadeStops, slideTimes, type Slide } from './welcomeSlides';
 
 const LOOP = SLIDES.length * SLIDE_MS, DOT_MS = 360;
 const fill = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
@@ -29,10 +30,10 @@ function Dot({ clock, i }: { clock: Animated.Value; i: number }) {
 }
 /** invited: an invite link is waiting (V6 SC.welcome, the invited door). The academy is not named: nothing about it shows before sign-in. */
 export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () => void; onSignIn: () => void; invited?: boolean }) {
-  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
+  const { lib: { release } } = useLook(), lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release }), [release]);
   const still = useReducedMotion(), topSpace = useTopSpace();
   const clock = useRef(new Animated.Value(0)).current;
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(0), screen = useWindowDimensions().height, [tall, setTall] = useState(0), dim = useMemo(() => fadeStops(tall || screen), [tall, screen]), [buttons, setButtons] = useState(0); // their height: with very large text the words stand higher
   useEffect(() => {
     clock.setValue(0); setAt(0);
     if (still) return;
@@ -41,15 +42,15 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     run.start();
     return () => { run.stop(); clock.removeListener(sub); };
   }, [clock, still]);
-  return <View testID="v6-welcome" style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}>
+  return <View testID="v6-welcome" onLayout={e => setTall(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}>
     <View style={fill} pointerEvents="none" accessibilityLabel={lib.text('common.what-coach-plus-does')}>
       {(still ? SLIDES.slice(0, 1) : SLIDES).map((s, i) => {
         const t = slideTimes(i);
         const motion = still ? null : { opacity: clock.interpolate({ inputRange: t, outputRange: [0, 1, 1, 0], easing: EASE, extrapolate: 'clamp' }), transform: [{ translateX: clock.interpolate({ inputRange: t, outputRange: [44, 0, 0, -44], easing: EASE, extrapolate: 'clamp' }) }] };
         return <Animated.View key={s.picture} testID={`v6-slide-${i}`} aria-hidden={i !== at} style={[fill, motion]}>
           <SlidePicture slide={s} source={INSIDE_THE_APP[s.picture] ?? { uri: lib.picture(s.picture, s.screen ? 226 : 390, 1) ?? '' }} />
-          <Fade stops={[[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]]} />
-          <View style={{ position: 'absolute', left: 22, right: 22, bottom: 206 }}>
+          <Fade stops={dim} />
+          <View style={{ position: 'absolute', left: 22, right: 22, bottom: Math.max(206, buttons + 34) }}>
             <View accessibilityRole="header" style={{ marginBottom: 8 }}>
               <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(invited && i === 0 ? 'welcome.your-academy' : s.lead)}</T>
               <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(invited && i === 0 ? 'welcome.wants-you' : s.accent)}</T>
@@ -61,7 +62,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     </View>
     <View style={{ flex: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
       <Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
-      <View style={{ marginTop: 'auto' }}>
+      <View onLayout={e => setButtons(e.nativeEvent.layout.height)} style={{ marginTop: 'auto' }}>
         {!still && <View testID="v6-dots" aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {SLIDES.map((s, i) => <Dot key={s.picture} clock={clock} i={i} />)}
         </View>}

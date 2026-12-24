@@ -59,10 +59,11 @@ describe('the load', () => {
   it('every course passes the database checks and is published exactly as the app ships it', async () => {
     await owner();
     for (const c of ALL_PACK_CODES) {
-      expect(await one('select coach_private.library_course_problems($1)', [`course:${c}`]), c).toEqual([]);
-      const pack = await fileOfCourse(c); expect((await publish(`course:${c}`)).rows[0]?.v, c).toBe(pack.version);
+      // One reading list for both tries: working out what stops a course is the slow part, and Publish does it again itself.
+      const pack = await fileOfCourse(c); await as(founder); const { mark, problems } = await one('select public.library_course_review($1) x', [`course:${c}`]); expect(problems, c).toEqual([]);
+      const go = () => run('select public.library_course_publish($1,$2,$3) v', [`course:${c}`, 'Asha Rao', mark]); expect((await go()).rows[0]?.v, c).toBe(pack.version); await owner();
       expect(await one('select content from public.library_course_release where course_id = $1', [`course:${c}`]), c).toEqual(JSON.parse(JSON.stringify({ ...pack, held: undefined }))); // read by a person now, so no longer held
-      expect((await publish(`course:${c}`)).message, 'the same course again is not a new version').toContain('already has this course');
+      await as(founder); const again = await go(); await owner(); expect(again.message, 'the same course again is not a new version').toContain('already has this course');
     }
   });
   it('every coach type passes the same checks and is published exactly as the app ships it', async () => {
@@ -196,6 +197,7 @@ describe('Publish is refused when a check fails, in the database as in the app',
     ['nobody said whether an adult supervises', 'drawing', p => { delete (p.activities[0] as any).supervised; }],
     ['scissors with no adult watching', 'drawing', p => { p.activities[0].steps = ['Cut the shapes with scissors.']; p.activities[0].preparation = ['Paper.']; p.activities[0].easier = p.activities[0].harder = 'Go on.'; }],
     ['small beads with no adult watching', 'drawing', p => { p.activities[0].steps = ['Thread small beads.']; p.activities[0].ageBands = ['3-5']; p.activities[0].preparation = ['String.']; }],
+    ['a danger in a line for home', 'drawing', p => { p.homeTasks = [{ id: 'h-1', text: 'Cut the paper with a craft knife.', ageBands: ['9-12'], skills: ['focus'] }]; }],
     ['a danger in a tip', 'drawing', p => { p.tips = [{ id: 't-1', title: 'Neat edges', text: 'Cut it with a craft knife.' }]; }],
     ['a danger in an answer to parents', 'football', p => { p.parentQuestions = [{ id: 'q-1', title: 'And breathing?', text: 'Hold your breath for a minute.' }]; }],
     ['a skill for older children in an answer to parents (P266)', 'football', p => { p.parentQuestions = [{ id: 'q-1', title: 'At home?', text: 'Let children do a headstand alone at home.' }]; }],
@@ -225,8 +227,16 @@ describe('Publish is refused when a check fails, in the database as in the app',
     });
   });
   it('QA’s dangerous lines (Q280C-SAF-13): the database and the app agree on each', async () => {
-    for (const [code, words] of HOSTILE) { const pack = structuredClone(await fileOfCourse(code)) as ExpertisePack; if (pack.code === 'general') continue; Object.assign(pack.activities[0], { title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close.'], steps: [words], easier: 'Slowly.', harder: 'Again.' });
-      await aside(async () => { await load(next(pack)); expect((await one('select cardinality(coach_private.library_course_problems($1))', [`course:${pack.code}`])) > 0, `${code}: ${words}`).toBe(courseErrors(pack).length > 0); }); }
+    // Every line in an activity of its own, all lines of a course in one load: a problem names the activity it is in.
+    for (const code of new Set(HOSTILE.map(h => h[0]).filter(c => c !== 'general'))) {
+      const pack = structuredClone(await fileOfCourse(code)) as ExpertisePack, lines = HOSTILE.filter(h => h[0] === code).map(h => h[1]);
+      const made = lines.map((words, n) => ({ ...pack.activities[0], id: `qa-line-${n}`, title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close.'], steps: [words], easier: 'Slowly.', harder: 'Again.' }));
+      await aside(async () => {
+        await load(next({ ...pack, activities: [...pack.activities, ...made] })); const found: string[] = await one('select coach_private.library_course_problems($1)', [`course:${code}`]);
+        made.forEach((a, n) => expect(found.some(f => f.startsWith(`${a.id}: `)), `${code}: ${lines[n]}`).toBe(courseErrors({ ...pack, activities: [...pack.activities, a] }).length > 0));
+        expect(found.filter(f => !f.startsWith('qa-line-')), code).toEqual([]);
+      });
+    }
   }, 60_000);
   it('kit that never stands alone: a pool item without the adult at the water, however harmless its words', async () => {
     const pack = structuredClone(await fileOfCourse('football')) as ExpertisePack, at = (kit: string[]) => { pack.activities[0].equipment = ['open floor space', 'soft ball', 'cones', ...kit]; return { ...courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS, { 'shallow pool': ['qualified adult at the water'] }, RULES_VERSION + 1), version: pack.version + 1 }; };
