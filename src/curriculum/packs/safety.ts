@@ -7,6 +7,8 @@ import type { AgeBand } from '../types';
 
 export type SafetyRule = { match: RegExp; label: string; minAge: number; requires: string[]; alternative: string };
 const r = (match: RegExp, label: string, minAge: number, requires: string[], alternative: string): SafetyRule => ({ match, label, minAge, requires, alternative });
+// Also where the words do not say "jump": "then frogs", bunny hops, a leap. Frog squats stay on the ground, "never leap" forbids it (no look-ahead or look-behind: the database checks the same pattern).
+const JUMPS = r(/\bjump|\bhop(?:s|ped|ping|scotch)?\b|(?:^|[^a-z ]|[^r] |[^e]r |[^v]er |[^e]ver |[^n]ever )leap|\bfrogs?(?:$|[^a-z ]| (?:[^s]|s[^q]))|\bbunn(?:y|ies)\b|\bkangaroo|\bspring(?:s|ing)? (?:up|off|from|forward|over)\b/i, 'Jumps and hops', 3, ['mats'], 'Stepping and stopping game');
 const INVERTED = r(/cartwheel|headstand|handstand|somersault|backflip|\bflips?\b|vault|\brings\b/i, 'Inverted and flight skills (cartwheels, handstands, flips, vaults, rings)', 8, ['mats', 'spotter (second adult)'], 'Floor-level shape practice');
 
 // 99 = never offered to a child, whatever the age and kit.
@@ -21,7 +23,7 @@ const SKATE_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist gua
 // Keys: 'pack:<code>' for a subject's own content; otherwise a specialisation label from the pack manifest (lower case).
 export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'pack:gymnastics': [INVERTED, r(/\broll|\blanding/i, 'Rolls and landings', 5, ['mats'], 'Rocking shapes on the floor'), r(/station/i, 'Practice stations', 5, ['mats'], 'Floor-level shape practice'),
-    r(/\bjump|\bhop(?:s|ping)?\b/i, 'Jumps and hops', 3, ['mats'], 'Stepping and stopping game'), r(/mats down first/i, 'Floor work on mats', 3, ['mats'], 'Standing shapes')],
+    JUMPS, r(/mats down first/i, 'Floor work on mats', 3, ['mats'], 'Standing shapes')],
   'artistic gymnastics': [r(/\broll/i, 'Rolls', 5, ['mats'], 'Rocking shapes on the floor'), r(/beam/i, 'Low beam', 6, ['low beam', 'mats'], 'Balance walk along a floor line'), r(/\blanding/i, 'Landings', 5, ['mats'], 'Soft-knee stops on the floor'), r(/station/i, 'Station rotation', 6, ['mats'], 'Floor-level shape practice')],
   'rhythmic gymnastics': [r(/ribbon/i, 'Ribbon work', 5, ['ribbons'], 'Arm waves to music'), r(/routine/i, 'Routine', 6, ['mats'], 'Two-move pattern on the spot')],
   'pre-school gymnastics': [r(/\bjump|\blanding/i, 'Jumps and landings', 3, ['mats'], 'Stepping and stopping game'), r(/circuit/i, 'Circuit', 3, ['mats'], 'Follow-the-leader walk')],
@@ -79,7 +81,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'hip hop': [r(/head ?spin|back ?spin|power move|windmill|flare/i, 'Spins and power moves', 13, ['mats', 'spotter (second adult)'], 'Groove on the spot')],
   'folk': [r(/dandiya|props/i, 'Dandiya', 6, ['dandiya sticks'], 'Clap patterns in a circle')],
   // Wording-proof (QA P137 M3): one-leg balances and sun sequences are gated by what they are, not by one phrase.
-  'pack:yoga': [INVERTED, BREATH_HOLD, r(/shoulder ?stand|\bplough pose|\bcrow\b|\bwheel pose|\bscorpion/i, 'Weight on the neck or hands', 13, ['mats', 'spotter (second adult)'], 'Table-top and child\'s pose'), r(/balance pose|supervised balance|standing balance|\btrees?\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
+  'pack:yoga': [INVERTED, BREATH_HOLD, JUMPS, r(/shoulder ?stand|\bplough pose|\bcrow\b|\bwheel pose|\bscorpion/i, 'Weight on the neck or hands', 13, ['mats', 'spotter (second adult)'], 'Table-top and child\'s pose'), r(/balance pose|supervised balance|standing balance|\btrees?\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
     r(/salutation|sun ?flow|sun salute|surya namaskar/i, 'Sun salutation', 8, ['mats'], 'Seated breathing flow')],
   'kids yoga': [r(/partner balance|balance poses/i, 'Partner balance', 5, ['mats'], 'Seated balance games')],
   'hatha': [r(/salutation|standing poses/i, 'Sun salutation and standing poses', 8, ['mats'], 'Seated breathing flow')],
