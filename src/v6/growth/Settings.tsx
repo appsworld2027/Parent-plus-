@@ -1,5 +1,6 @@
 // V6-SCR-49 Settings, route `settings`. The rows look as V6 draws them; three of them open what the product needs behind them.
 import React, { useRef, useState } from 'react';
+import { isPractice } from '../../auth/googleAuth';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { BottomBar } from '../../ui/v6/bars';
@@ -34,7 +35,7 @@ export const Settings: V6Screen = ({ params }) => {
     <CoachTypeRow />
     <Found />
     {failed && <Banner>{t('settings.signed-out-failed')}</Banner>}
-    <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { if (await hasUnsentDrafts(session?.user.id)) setAsking(true); else await leave(); })} />
-    <Ask visible={asking} title={t('settings.drafts-title')} message={t('settings.drafts-message')} yes={t('settings.drafts-yes')} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />
+    <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { if (isPractice(session) || await hasUnsentDrafts(session?.user.id)) setAsking(true); else await leave(); })} />
+    <Ask visible={asking} title={t(isPractice(session) ? 'auth.practice-title' : 'settings.drafts-title')} message={t(isPractice(session) ? 'auth.practice-message' : 'settings.drafts-message')} yes={t(isPractice(session) ? 'settings.sign-out' : 'settings.drafts-yes')} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />
   </Page>;
 };

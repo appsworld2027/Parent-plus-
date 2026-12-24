@@ -23,6 +23,7 @@ const show = async (onAdd: (w: unknown[]) => Promise<boolean | { day: Day; date:
   return onBack;
 };
 
+const at = (time: string) => act(async () => { const box = host.querySelector<HTMLInputElement>('[aria-label="Time"]')!; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, time); box.dispatchEvent(new Event('input', { bubbles: true })); });
 describe('Add a class', () => {
   it('shows only the form, with the empty day picked and no steps', async () => {
     await show(async () => true);
@@ -31,16 +32,22 @@ describe('Add a class', () => {
     expect(host.textContent).not.toContain('I’ll add this later');
     expect(host.querySelector('[role=progressbar]')).toBeNull();
   });
+  // 4:00 PM is V6's sample, shown only as the way to write a time (QA-DEF-13447; 06-CONTENT-LIBRARY section 9 rule 5).
+  it('holds no time the coach did not say, and adds nothing without one', async () => {
+    const onAdd = vi.fn(async () => true);
+    await show(onAdd); const box = host.querySelector<HTMLInputElement>('[aria-label="Time"]')!; expect(box.value).toBe(''); expect(box.placeholder).toBe('4:00 PM');
+    await tap('+ Add this class'); expect(onAdd).not.toHaveBeenCalled(); expect(toast).toHaveBeenLastCalledWith('Use a time like 4:00 PM');
+  });
   it('adds that day, at the time given', async () => {
     const onAdd = vi.fn(async () => true);
-    await show(onAdd); await tap('+ Add this class');
+    await show(onAdd); await at('4 PM'); await tap('+ Add this class');
     expect(onAdd).toHaveBeenCalledWith([{ day: 'Tue', start: '16:00', end: '17:00', name: 'My class' }]);
   });
   it('names the first date when today’s hour has gone', async () => {
-    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue, 29 Dec');
+    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await at('4 PM'); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue, 29 Dec');
   });
   it('says so when it could not be saved, and Cancel leaves', async () => {
-    const back = await show(async () => false);
+    const back = await show(async () => false); await at('4 PM');
     await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith(expect.stringContaining('That class couldn’t be saved.'));
     await tap('Cancel'); expect(back).toHaveBeenCalled();
   });

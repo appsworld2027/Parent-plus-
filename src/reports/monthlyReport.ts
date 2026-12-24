@@ -1,4 +1,4 @@
-import { namesAChild } from '../shared/childNames';
+import { type ChildName, namesAChild } from '../shared/childNames';
 import { stageNames, type TeachingPath } from '../teachingpath/path';
 // Monthly progress report for one child (M2-23, MR-01..08), built from facts the coach already recorded. Sent to the family inside Parent Plus only (child content never goes by WhatsApp).
 export type ReportMark = { status: string; starts_at: string };
@@ -12,11 +12,11 @@ export const cutChars = (v: string, n: number) => [...v.replace(/[\uD800-\uDBFF]
 const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging|guarantee[ds]?|promise[ds]?|will (master|be able|become|pass|win)|by (the )?age|(fluent|ready|perfect|proficient) (in|by) (just )?\d+ (weeks?|months?|years?))\b/i;
 export const flagged = (v: string) => FLAG.test(v);
 // DEF-B5: another child's name must never reach a family message. The one name check: src/shared/childNames.ts.
-export const mentionsOtherChild = (text: string, others: string[], self: string): boolean => namesAChild(text, others, self);
+export const mentionsOtherChild = (text: string, others: readonly ChildName[], self: string): boolean => namesAChild(text, others, self);
 export const stagesForChild = (paths: TeachingPath[]): string[] => [...new Set(paths.flatMap(stageNames))];
 export type Report = { namedNotes: number; nextBlocked: string | null; noteWarning: boolean; held: number; attended: number; late: number; absent: number; excused: number; notes: string[]; text: string; empty: boolean; thin: boolean };
 const dayLabel = (iso: string, tz: string) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, day: 'numeric', month: 'short' }).format(new Date(iso));
-export function monthlyReport(academy: string, student: string, month: string, tz: string, marks: ReportMark[], notes: ReportNote[], next?: string, others: string[] = []): Report {
+export function monthlyReport(academy: string, student: string, month: string, tz: string, marks: ReportMark[], notes: ReportNote[], next?: string, others: readonly ChildName[] = []): Report {
   const m = marks.filter(x => monthKey(x.starts_at, tz) === month && ['present', 'late', 'absent'].includes(x.status));
   const excused = marks.filter(x => monthKey(x.starts_at, tz) === month && x.status === 'excused').length;
   const held = m.length, late = m.filter(x => x.status === 'late').length, absent = m.filter(x => x.status === 'absent').length, attended = m.filter(x => x.status === 'present' || x.status === 'late').length;

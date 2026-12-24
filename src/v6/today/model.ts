@@ -1,11 +1,12 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import type { ClassKid } from '../../voice/service';
 import { courseOf, type FactRows } from '../classes/course';
+import type { AboutCoach } from '../coachType';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
-export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
+export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null };
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
@@ -17,19 +18,20 @@ export type TodayRows = {
   studentNames: string[];
   batchStudents: Record<string, number>;
   /** When the first course was confirmed, or null. */
-  courseSince: string | null;
+  courseSince: string | null; /** Whether there is a course could not be read: then nobody is asked to choose one. */ courseUnknown?: boolean;
   runs: ClassRun[];
   drafts: DraftRows[];
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
   draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
-  everyone: { id: string; name: string }[];
+  everyone: { id: string; name: string; left?: boolean }[];
   lastFeedbackAt: string | null;
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
   present: Record<string, number>;
   lastSeenAt: string | null;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
+  /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
@@ -133,7 +135,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
     hasStudents: rows.studentCount > 0,
-    hasCourse: rows.courseSince !== null,
+    hasCourse: rows.courseSince !== null || !!rows.courseUnknown,
   };
 
   let live: LiveView | null = null;
@@ -152,7 +154,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   const about = running?.batch_id ?? soon?.batch_id ?? Object.entries(rows.teach.started ?? {}).sort((a, b) => b[1].localeCompare(a[1]))[0]?.[0], course = about ? courseOf(rows.teach, about, at) : null;
   return {
     stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
-    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: courseOf(rows.teach, soon.batch_id, at) !== null } : null,
+    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(sessions, taught, today, now, tz),
     course: course?.confirmed ? { week: course.week } : null,

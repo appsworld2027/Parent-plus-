@@ -34,7 +34,8 @@ export function buildLook({ coach, saved, release, change }: LookInput, themeCop
     chosen: { theme: theme.id, palette: palette.id, avatar: saved.avatar && LOOK.avatars.some(a => a.id === saved.avatar) ? saved.avatar : coach.gender === 'M' ? 'm1' : coach.gender === 'F' ? 'f1' : 'n1', tone, font: font.id, textSize: LOOK.textSizes.find(s => s.scale === lib.look.textScale)!.id },
   };
 }
-export const NOBODY: LookCoach = { name: '', subject: 'drawing', home: 'drawing', subjectName: '', gender: '' };
+/** Before a coach is known: drawing's glow (05-DECISIONS section 9), nobody's lessons. */
+export const NOBODY: LookCoach = { name: '', subject: 'general', home: 'drawing', subjectName: '', gender: '' };
 const Context = createContext<Look>(buildLook({ coach: NOBODY, saved: {}, release: null, change: () => undefined }));
 export const useLook = (): Look => useContext(Context);
 /** The screen's words as one function that never changes, for a hook that reads data: newly published wording is used from the next message on and starts no second read. */

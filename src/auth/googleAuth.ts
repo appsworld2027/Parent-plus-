@@ -22,6 +22,8 @@ const secret = (bytes: number) => Array.from(globalThis.crypto.getRandomValues(n
 /** Asked for in the build, or only for the development project this file names: an app that is pointed at any other project never pretends. */
 export const googleSimulated = (flag: string | undefined, configured: unknown, url: string | undefined, developmentUrl: string): boolean => flag === 'simulated' || (flag !== 'on' && flag !== 'off' && configured === 'simulated' && !!url && url === developmentUrl);
 export const isGoogleSimulated = () => googleSimulated(process.env.EXPO_PUBLIC_GOOGLE_AUTH, setting, appConfig.url, publicClient.supabaseUrl);
+/** This account came from the simulation: signing out ends it for good, so every door out asks first. */
+export const isPractice = (session: unknown): boolean => (session as { user?: { user_metadata?: { google_simulated?: unknown } } } | null | undefined)?.user?.user_metadata?.google_simulated === true;
 type SignUp = { auth: { signUp: (a: { email: string; password: string; options: { data: { google_simulated: true } } }) => Promise<{ data?: { session?: unknown } | null; error?: unknown }> } };
 /** A practice account nobody can sign in to again: a made-up address, and a password that is made here, sent once and kept nowhere. No Google account, name or address is used or asked for. */
 export async function simulateGoogleSignIn(client: SignUp): Promise<{ ok: true } | { ok: false; message: string }> {

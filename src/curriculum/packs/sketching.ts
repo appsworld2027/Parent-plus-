@@ -6,7 +6,7 @@ import { course, lesson, MIDDLE, OLDER, SCHOOL, type CourseExtras } from './less
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.sketching, version: 1,
+  ...PACK_MANIFESTS.sketching, version: 2,
   theme: { accent: 'peach', mood: ['Observant', 'Peach', 'Quiet'] },
   avatarProps: ['pencil', 'easel'],
   copy: {
@@ -151,9 +151,24 @@ const extras: CourseExtras = {
     { q: 'How can we help at home?', a: 'Keep a small sketchbook on the table. Five minutes with a spoon or a shoe is a good practice.' },
   ],
   tips: [
-    ['One lamp, one side', 'Light from a single side makes shadows easy to see.'],
-    ['Keep the first sketch', 'Do not let learners tear out pages. Early pages show how far they have come.'],
-    ['Draw too, on your own sheet', 'Sketch beside the learner, never on their page.'],
+    ['One lamp, one side', 'Light from a single side makes shadows easy to see.', 'new first'],
+    ['Keep the first sketch', 'Do not let learners tear out pages. Early pages show how far they have come.', 'first steady'],
+    ['Draw too, on your own sheet', 'Sketch beside the learner, never on their page.', 'first steady'],
+    ['Two pencils and a cup', 'An HB, a 4B and a plain cup are enough for a first lesson.', 'new'],
+    ['Set the objects before class', 'Draw them from the learner\'s seat. Move what hides behind something else.', 'new'],
+    ['Leave the objects standing', 'Two groups can draw the same cup and bottle. Move the light for the second one.', 'growing'],
+    ['Keep a list of what was drawn', 'A line for each group stops you from bringing the same objects again.', 'growing'],
+  ],
+  homeTasks: [
+    ['6-8 9-12 13+', 'observation, focus', 'Look at a cup for one minute, then draw it.'],
+    ['6-8 9-12 13+', 'line quality', 'Draw a spoon in one slow line.'],
+    ['6-8 9-12 13+', 'proportion', 'Hold up your pencil to compare how tall two bottles are.'],
+    ['6-8 9-12 13+', 'shading', 'Shade a strip from light to dark in five steps.'],
+    ['6-8 9-12 13+', 'shading, observation', 'Put a ball near a window and draw its shadow.'],
+    ['6-8 9-12 13+', 'confidence, focus', 'Sketch for five minutes without rubbing out.'],
+    ['6-8 9-12 13+', 'confidence', 'Show someone a sketch and say what you looked at.'],
+    ['6-8 9-12 13+', 'line quality, confidence', 'Fill half a page with light, loose lines.'],
+    ['9-12 13+', 'proportion, observation', 'Draw your own shoe twice, from two sides.'],
   ],
   growthIdeas: [
     ['A sketching walk', 'Take a small group to a garden or an old building, with permission and enough adults.'],

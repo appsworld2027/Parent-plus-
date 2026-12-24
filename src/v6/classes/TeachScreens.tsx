@@ -121,7 +121,7 @@ export const RoadmapScreen: V6Screen = () => {
   const unfit = !ready ? [] : live.filter(b => now4(b.id)?.confirmed && !weeksFit(packs[factsOf(b.id).course], factsOf(b.id), data.rows?.agreed?.[b.id] ?? [])), outdated = unfit.filter(b => monthOf(b.id)), waiting = live.filter(b => !data.rows?.courses.includes(b.id) || unfit.includes(b) || (ready && due(b.id))), first = (ready && waiting.find(b => monthOf(b.id))) || waiting[0] || live[0], about = first ? factsOf(first.id) : own;
   const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = about.course !== own.course && packs[about.course] ? packs[about.course].copy.roadmapTitle : DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), sub = t(roadLine(about.course));
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
-  if (data.failed || failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
+  if (data.failed || failed || teach?.unread) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!data.rows || !ready) return <Page title={title} sub={sub}><Loading /></Page>;
   const rows = data.rows, pack = packs[about.course], sport = [pack, ...live.map(b => packs[factsOf(b.id).course])].find(isDraftSport) ?? pack;
   const confirmed = live.length > 0 && !waiting.length, chosen = style ?? rows.style;

@@ -2,7 +2,7 @@
 // Contract test: imports only src/faq/index.ts. Fictional data only. Reference: V4+ prototype Domain.faqFrom (review 9, "pure FAQ").
 import { describe, expect, it } from 'vitest';
 import {
-  answer, ask, DEFAULT_CHIPS, FAQ_INTENTS, fromSharedPage, matchIntent, NOT_PUBLISHED_TEXT, UNKNOWN_TEXT, type FaqFacts, type Intent,
+  answer, ask, DEFAULT_CHIPS, FAQ_INTENTS, fromSharedPage, besides, matchIntent, NOT_PUBLISHED_TEXT, UNKNOWN_TEXT, type FaqFacts, type Intent,
 } from '../../src/faq';
 
 // A fully published page (every optional fact present) and an empty one (only name and subject).
@@ -272,4 +272,12 @@ describe('P125 (14 Dec, #450 merged): the FAQ uses THE shared validator only thr
     const bad = readdirSync('src/faq').filter(f => /\.tsx?$/.test(f)).filter(f => /coachpage\/(validate|unicodeData|page)['"]/.test(readFileSync(`src/faq/${f}`, 'utf8')));
     expect(bad).toEqual([]);
   });
+});
+
+// QA-DEF-13610: the parent page says a fact only when the question is about nothing else. That must not cost the ordinary ways of asking, Hinglish included.
+describe('besides', () => {
+  it('an ordinary question about one fact speaks of nothing else', () => {
+    for (const k of ['time', 'where', 'age', 'fees', 'seats', 'mode', 'bring', 'duration'] as const) { const asked = PHRASINGS[k].filter(q => matchIntent(q) === k), lost = asked.filter(q => besides(q, k, 'Drawing, Indiranagar').length); expect(lost.length, `${k}: ${lost.join(' | ')}`).toBeLessThanOrEqual(2); }
+  });
+  it('names what else is asked', () => { expect(besides('Is the studio air conditioned?', 'where')).toEqual(['air', 'conditioned']); expect(besides('What time do you close for holidays?', 'time')).toEqual(['close', 'holidays']); });
 });

@@ -32,6 +32,12 @@ test('nothing known yet, or an answer about kit was saved since: the course stil
 test.each([['a lost line', async () => { throw new Error('Failed to fetch'); }], ['the same, answered as an error', async () => ({ data: null, error: { message: 'Failed to fetch' } })]])('%s throws: then the whole screen shows what was there before', async (_, rpc) => {
   await loadTeachFacts('a', { from: () => table([]), rpc: async () => said }); await expect(loadTeachFacts('a', { from: () => table(paths), rpc })).rejects.toBeTruthy();
 });
+test('the newest question counts, also when an older one is answered later; a lost line in the second read throws', async () => {
+  const answer = (item: object) => ({ data: [{ batch_id: 'b1', started_at: null, weeks: null, kit: [], ...item }], error: null }); let late: (v: unknown) => void = () => {};
+  const slow = loadTeachFacts('a', { from: () => table([]), rpc: (name: string) => (name === 'class_teaching' ? new Promise(done => { late = done as never; }) : Promise.resolve({ data: null, error: { code: 'PGRST202' } })) as never }); await loadTeachFacts('a', { from: () => table([]), rpc: async () => answer({ no_kit: ['mats'] }) }); late(answer({ kit: ['mats'] })); await slow;
+  expect((await loadTeachFacts('a', fails('57014'))).kit).toEqual([{ batch_id: 'b1', item: 'mats', have: false }]);
+  await expect(loadTeachFacts('b', { from: () => { throw new TypeError('Failed to fetch'); }, rpc: async () => ({ data: null, error: { code: '57014' } }) })).rejects.toBeTruthy();
+});
 test('a table that is not there is no course', async () => {
   const failing = (error: unknown) => ({ from: () => ({ ...table([]), then: undefined, select: () => ({ eq: () => ({ order: async () => ({ data: null, error }) }), order: () => ({ limit: async () => ({ data: null, error }) }) }) }), rpc: async () => ({ data: null, error: { code: 'PGRST202' } }) });
   expect(await loadTeachFacts('a', failing({ code: 'PGRST205' }))).toEqual({ started: {}, weeks: {}, kit: [], months: {}, taught: {} }); expect((await loadTeachFacts('b', failing({ code: '57014' }))).unread).toBe(true);

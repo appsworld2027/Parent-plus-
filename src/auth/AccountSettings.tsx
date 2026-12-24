@@ -1,3 +1,4 @@
+import { isPractice } from './googleAuth';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
@@ -71,7 +72,7 @@ export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
     } finally { setBusy(false); }
   }
 
-  return { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save };
+  return { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save, practice: isPractice(auth.session) };
 }
 export function AccountSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
   const { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save } = useAccountSettings();

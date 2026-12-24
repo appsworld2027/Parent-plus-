@@ -10,7 +10,7 @@ const A: AgeBand[] = ['3-5', '6-8', '9-12'];
 const OLDER: AgeBand[] = ['6-8', '9-12'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.maths, version: 2,
+  ...PACK_MANIFESTS.maths, version: 3,
   theme: { accent: 'gold', mood: ['Curious', 'Gold', 'Playful'] },
   avatarProps: ['counting-beads', 'shapes', 'ruler', 'dice'],
   copy: {
@@ -192,9 +192,25 @@ const extras: CourseExtras = {
     { q: 'My child says "I am bad at maths". What can I say?', a: 'Say "You have not got it yet. Show me what you do know." Then praise the way they tried.' },
   ],
   tips: [
-    ['Objects, then drawings, then numbers', 'If a child is stuck with symbols, go one step back to things they can hold.'],
-    ['Ask for a second way', 'After a right answer, ask "Can you do it differently?"'],
-    ['Wait ten seconds', 'Count silently after a question. More children find an answer.'],
+    ['Objects, then drawings, then numbers', 'If a child is stuck with symbols, go one step back to things they can hold.', 'first steady'],
+    ['Ask for a second way', 'After a right answer, ask "Can you do it differently?"', 'first steady'],
+    ['Wait ten seconds', 'Count silently after a question. More children find an answer.', 'new first steady'],
+    ['Collect things to count', 'Bottle caps for older children, cups and spoons for little ones. A small box is enough.', 'new'],
+    ['Begin with an easy question', 'A first question that each child can answer makes a good start for the group.', 'new'],
+    ['Keep a page of sticking points', 'Note where each group got stuck. Open the next class of that group there.', 'growing'],
+    ['One game, new numbers', 'Use the same game in two groups and change only the numbers.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'number sense, calculation', 'Count six spoons with someone, then take two away.'],
+    ['3-5 6-8', 'pattern spotting', 'Make a pattern with spoons and keep it going.'],
+    ['3-5 6-8', 'reasoning, explaining thinking', 'Sort your socks and tell someone how you did it.'],
+    ['3-5', 'number sense, reasoning', 'Find three things that are longer than your hand.'],
+    ['3-5 6-8 9-12 13+', 'confidence', 'Teach someone a number game from class.'],
+    ['6-8 9-12 13+', 'number sense', 'Guess how many steps it is to the door, then count.'],
+    ['6-8 9-12 13+', 'explaining thinking, reasoning', 'Solve one sum in two ways and say which you like.'],
+    ['9-12 13+', 'calculation, confidence', 'Add up a small shopping list in your head.'],
+    ['9-12 13+', 'pattern spotting', 'Write a number pattern and ask someone for the next one.'],
+    ['9-12 13+', 'explaining thinking, number sense', 'Find a number on a packet and explain what it means.'],
   ],
   growthIdeas: [
     ['Maths games evening', 'Families play three board and dice games with their children.'],

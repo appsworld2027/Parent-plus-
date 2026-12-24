@@ -104,6 +104,9 @@ describe('progress and the week', () => {
     const facts = [{ skills: ['Focus', 'Juggling'], milestone: 'First', at: '2026-01-01' }, { skills: ['focus', 'Confidence'], milestone: '', at: '2026-02-01' }];
     expect(progressOf(facts, ['Focus', 'Confidence', 'Fine motor'])).toEqual({ done: 2, total: 3, headline: 'First' }); expect(progressOf([], ['Focus'])).toEqual({ done: 0, total: 1, headline: null });
   });
+  it('a skill of the course that is not one of its main areas counts too, so nothing noted is lost', () => {
+    expect(progressOf([{ skills: ['Use of shapes', 'Juggling', 'Focus'], milestone: '', at: '2026-01-01' }], ['Focus', 'Line control'], ['focus', 'line control', 'use of shapes'])).toEqual({ done: 2, total: 3, headline: 'Use of shapes' });
+  });
   it('one class on one day counts once; last week does not count', () => expect(classesThisWeek([{ batch_id: 'b1', recorded_at: '2026-12-21T10:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-21T11:00:00Z' }, { batch_id: 'b2', recorded_at: '2026-12-22T11:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-20T10:00:00Z' }], new Date(NOW), 'Asia/Kolkata')).toBe(2));
 });
 

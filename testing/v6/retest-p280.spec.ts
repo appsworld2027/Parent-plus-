@@ -9,7 +9,7 @@ const ask = (page: Page) => page.getByText('Leave without saving?', { exact: tru
 
 test('13332: two quick taps on “+ Add this class” add one class; a second class at the same time needs its own name', async ({ page }) => {
   await atStepThree(page); await button(page, '⏰ Manual').or(page.getByRole('button', { name: /Manual/ })).first().click();
-  for (const d of ['Mon', 'Wed']) await button(page, d).click(); const name = page.getByLabel('Class name', { exact: true }); await name.fill('Beginners');
+  for (const d of ['Mon', 'Wed']) await button(page, d).click(); await page.getByLabel('Time', { exact: true }).fill('4 PM'); const name = page.getByLabel('Class name', { exact: true }); await name.fill('Beginners');
   await button(page, '+ Add this class').dblclick(); await expect(page.getByText('Added so far', { exact: true })).toBeVisible(); await expect(name).toHaveValue('');
   await button(page, '+ Add this class').click(); await expect(page.getByText('My class', { exact: true })).toHaveCount(0);
   await name.fill('Advanced'); await button(page, '+ Add this class').click(); await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible();
@@ -23,7 +23,7 @@ test('13369: a typed week is not lost on Back without the question; reading it a
 });
 test('13369: a name typed by hand is asked about too; adding the class from an empty day asks nothing', async ({ page }) => {
   await C.open(page); await C.toClasses(page); await page.getByRole('button', { name: /^Tue/ }).first().click(); await button(page, '+ Add a class').click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
-  await page.getByLabel('Class name', { exact: true }).fill('Clay'); await button(page, 'Cancel').click(); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
+  await page.getByLabel('Time', { exact: true }).fill('4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Clay'); await button(page, 'Cancel').click(); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
   await button(page, '+ Add this class').click(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(ask(page)).toHaveCount(0);
 });
 test('13350: “Remind me later” says when it will ask again', async ({ page }) => {

@@ -12,6 +12,7 @@ const record = async (page: Page) => { await button(page, 'Record feedback').cli
 for (const who of SUBJECTS) {
   test(`Quick matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await open(page, who); const topic = who.topic; // V6's topic is a sample; the app offers the topic of that class's plan.
+    await expect(page.getByLabel('Topic covered', { exact: true })).toHaveValue(topic); await expect(page.getByLabel('Next step', { exact: true })).toHaveValue(`Practise ${topic.toLowerCase()}`);
     expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.topic=${JSON.stringify(topic)};S.fb.next=${JSON.stringify(`Practise ${topic.toLowerCase()}`)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
   });
   test(`Type matches V6, ${who.id}`, async ({ page, browser }, info) => {
@@ -32,13 +33,14 @@ test('during a class started early, Quick note is about that class', async ({ pa
 });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
-  await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Focus').click(); await button(page, 'Preview message').click();
+  await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Confidence').click(); await button(page, 'Preview message').click();
   await expect(page.getByText('Private to Aarav, added 21 Dec 2026’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Aarav worked on/)).toBeVisible();
 });
 test('Quick with choices made matches V6', async ({ page, browser }, info) => {
-  await open(page); for (const b of ['Mira S', 'Focus', 'Fine motor', 'Strong', 'Effort: Great']) await button(page, b).click();
-  const topic = SUBJECTS[0].topic;
-  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.fb.who='Mira S';S.fb.skills=['Focus','Fine motor'];S.fb.conf='Strong';S.fb.eff='Great';S.fb.topic=${JSON.stringify(topic)};S.fb.next=${JSON.stringify(`Practise ${topic.toLowerCase()}`)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
+  await open(page); for (const b of ['Mira S', 'Curiosity', 'Confidence', 'Strong', 'Effort: Great']) await button(page, b).click();
+  const v6 = await v6On(browser, SUBJECTS[0], 'feedback', `S.fb.who='Mira S';S.fb.skills=['Curiosity','Confidence'];S.fb.conf='Strong';S.fb.eff='Great';S.fb.topic=${JSON.stringify(SUBJECTS[0].topic)};S.fb.next='Fill more of the page'`);
+  await v6.evaluate(() => { (document.querySelector('#fbmile') as HTMLInputElement).placeholder = 'Starts without waiting'; }); // the course's example, as V6 shows one in Type
+  expect(await same(page, v6, 'feedback', n => info.outputPath(n))).toEqual([]);
 });
 test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible();
@@ -58,10 +60,30 @@ test('Type: nothing written opens no preview; the words are tidied and nothing i
   await page.getByLabel('Write feedback', { exact: true }).fill('we drew  cats together'); await button(page, 'Preview message').click(); await expect(page.getByText('We drew cats together.', { exact: true })).toBeVisible();
 });
 test('what was chosen is still there after Edit, and nothing was sent (V6-R-24)', async ({ page }) => {
-  await open(page); await button(page, 'Focus').click(); await page.getByLabel('Topic covered', { exact: true }).fill('Circles'); await expect(page.getByLabel('Next step', { exact: true })).toHaveValue('Practise circles');
+  await open(page); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).fill('Circles'); await expect(page.getByLabel('Next step', { exact: true })).toHaveValue('Practise circles');
   await button(page, 'Preview message').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await button(page, 'Edit').click();
-  await expect(button(page, 'Focus')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByLabel('Topic covered', { exact: true })).toHaveValue('Circles'); expect(await sent(page)).toEqual([]);
+  await expect(button(page, 'Confidence')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByLabel('Topic covered', { exact: true })).toHaveValue('Circles'); expect(await sent(page)).toEqual([]);
 });
+const DR = SUBJECTS[0], note = (id: number, audience: string, text: string) => ({ id: uuid(id), batch_id: BATCH, audience, note: text, status: 'recorded', recorded_at: '2026-12-21T12:00:00Z' });
+const chipsShown = (page: Page, skills: readonly string[]) => page.getByTestId('v6-feedback').evaluate((e, all) => [...e.querySelectorAll('[role=button],button')].map(b => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim()).filter(x => all.includes(x)), [...skills, 'Focus']);
+test('for one child, what was noted lately comes last and what was said lately is not offered again; another child’s past changes nothing', async ({ page }) => {
+  await open(page, DR, { data: people(DR, { feedback_facts: [{ student_id: KID(0), skills: ['Colour use'], milestone: 'Chooses colours with a reason', recorded_at: '2026-12-21T12:00:00Z' }],
+    observations: [note(900, 'student', 'Aarav worked on lines. Milestone: Chooses colours with a reason. Next: Try a light and a dark shade.')], observation_recipients: [{ observation_id: uuid(900), student_id: KID(0) }] }) });
+  expect(await chipsShown(page, DR.skills)).toEqual(DR.skills); await button(page, 'Aarav').click(); expect(await chipsShown(page, DR.skills)).toEqual(['Curiosity', 'Care with materials', 'Confidence', 'Line control', 'Colour use']);
+  const next = page.getByLabel('Next step', { exact: true }), mile = page.getByLabel('Milestone (optional)', { exact: true });
+  await button(page, 'Colour use').click(); await expect(mile).toHaveAttribute('placeholder', 'Colours evenly'); await expect(next).toHaveValue('Practise colour use and curiosity');
+  await button(page, 'Mira S').click(); await expect(mile).toHaveAttribute('placeholder', 'Chooses colours with a reason'); await expect(next).toHaveValue('Try a light and a dark shade'); await expect(page.getByText('worked on lines', { exact: false })).toHaveCount(0);
+});
+test('the example of a milestone is not in the message; the preview says exactly what the form showed (V6-R-24, V6-R-27)', async ({ page }) => {
+  await open(page); await button(page, 'Aarav').click(); await button(page, 'Colour use').click(); await expect(page.getByLabel('Milestone (optional)', { exact: true })).toHaveValue('');
+  const next = await page.getByLabel('Next step', { exact: true }).inputValue(), home = await page.getByLabel('Try at home', { exact: true }).inputValue(); await button(page, 'Preview message').click();
+  await expect(page.getByText(`Aarav worked on colour use and curiosity. Skills we saw: colour use. Next: ${next}.${home && ` Try at home: ${home}`}`, { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
+});
+for (const [name, id, skill] of [['Cricket', 'cricket', 'Moving to the ball'], ['Maths', 'maths', 'Number sense'], ['Singing', 'singing', 'Tune'], ['Chess', 'chess', 'Focus']]) test(`a ${name} class gets the words of its own course`, async ({ page }) => {
+  const own = people(DR); await open(page, { ...DR, id } as unknown as Who, { data: { ...own, batches: [{ ...(own.batches![0] as object), name: `${name} beginners` }] } });
+  await expect(button(page, skill)).toBeVisible(); await expect(page.getByLabel('Topic covered', { exact: true })).not.toHaveValue(''); for (const s of ['Line control', 'Colour use', 'Ball control', 'Blending']) await expect(button(page, s)).toHaveCount(0);
+});
+test('past messages that cannot be read do not keep Feedback closed', async ({ page }) => { await open(page, DR, { fail: ['observations', 'feedback_facts'] }); await expect(button(page, 'Line control')).toBeVisible(); });
 test('no class, and a class with nobody in it, each say what to do', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { batches: [], class_sessions: [] }) }); await expect(page.getByText('Start with a class', { exact: true })).toBeVisible();
   await page.evaluate(b => { (window as any).__data.batches = [b]; (window as any).__data.enrolments = []; }, { id: BATCH, name: 'Beginners', archived_at: null }); await tab(page, 'Students'); await tab(page, 'Feedback');

@@ -1,6 +1,6 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, loadPack, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
+import { ALL_PACK_CODES, gateActivity, loadPack, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
 import { classFacts, ideaOf, kitToAsk, noneForAges, offeredTo, planOf, weeksFit, what, type ClassFacts } from '../src/v6/classes/picked';
 import { addActivityToPlan, type SessionPlan } from '../src/teaching';
 import { fourWeeks } from '../src/v6/classes/month';
@@ -44,7 +44,11 @@ describe('the lesson', () => {
     const all = (have: boolean | null) => sessions.map(s => planOf(pack, facts({ ...aged([10]), sessions, kit: have === null ? [] : need.map(item => ({ batch_id: 'b1', item, have })) }, s.id), s)?.templateId);
     expect(all(true)).toContain('sk-glide'); expect(all(null)).not.toContain('sk-glide'); expect(all(false)).not.toContain('sk-glide');
   });
-  it('nothing that may be shown means no lesson, never a risky one', async () => { const pack = { ...(await loadPack('gymnastics')), basicKit: undefined }; expect(planOf(pack, facts({ ...aged([10]), kit: [{ batch_id: 'b1', item: 'mats', have: false }] }), base.sessions[0])).toBeNull(); });
+  it('nothing that may be shown means no lesson, never a risky one', async () => { const pack = { ...(await loadPack('gymnastics')), basicKit: undefined }, s1 = base.sessions[0], f = facts(aged([10]));
+    // Since #823 "Find your balance" names no skill that needs mats, so it may show while no kit is named (mats listed for comfort only). A lesson with such a skill never does, and with nothing else left there is no lesson.
+    const needsMats = (t: ExpertisePack['sessionTemplates'][number]) => !gateActivity('gymnastics', JSON.stringify([t.title, t.objective, t.stages]), { specialisation: 'all', youngestAge: 9, equipment: ['open floor space'] }).allowed;
+    const risky = pack.sessionTemplates.filter(needsMats); expect(risky.map(t => t.id)).toEqual(expect.arrayContaining(['gy-rolls', 'gy-jumps']));
+    expect(risky.map(t => t.id)).not.toContain(planOf(pack, f, s1)!.templateId); expect(planOf({ ...pack, sessionTemplates: risky }, f, s1)).toBeNull(); });
   it('before a course is confirmed there is still a lesson', async () => { const pack = await loadPack('drawing'); expect(planOf(pack, facts({ started: {} }), base.sessions[0])).not.toBeNull(); });
 });
 describe('the idea of the day and the month', () => {

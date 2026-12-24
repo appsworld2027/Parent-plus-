@@ -16,8 +16,8 @@ export const ideaOf = (pack: ExpertisePack, coachId: string, date: string, histo
 export const fourWeeks = (pack: ExpertisePack, ageBand?: AgeBand) => month(pack, { ageBand });
 export const planFor = (subject: string, session: Session) => { const plan = planOf(getPack(noClass([subject]).course as PackCode), noClass([subject]), session); return plan && { title: plan.title, stage: { title: peek(plan) } }; };
 export const ideaFor = (subject: string, coachId: string, date: string, history: readonly PastIdea[] = []): string | null => ideaOf(getPack(noClass([subject]).course as PackCode), coachId, date, history)?.title ?? null;
-export const skillsFor = (coach: { subject: string }, lib: Library) => { const { course } = noClass([coach.subject]); return skills(course, getPack(course as PackCode), lib); };
-export const suggestedFor = (coach: { subject: string }, lib: Library, session: Session | null) => { const f = noClass([coach.subject]); return suggested(f.course, session && planOf(getPack(f.course as PackCode), f, session), lib); };
+export const skillsFor = (coach: { subject: string }, lib: Library) => { const { course } = noClass([coach.subject]); return skills(getPack(course as PackCode), noClass([coach.subject]), { plan: null }); };
+export const suggestedFor = (coach: { subject: string }, lib: Library, session: Session | null) => { const f = noClass([coach.subject]), pack = getPack(f.course as PackCode); return suggested({ pack, facts: f, plan: session && planOf(pack, f, session), lib, tapped: [], said: [] }); };
 /** The lesson and idea the app shows in one of a fixture's classes, from the same rows it reads. */
 export async function shownIn(rows: FactRows, subject: string, session: Session, coachId: string, now: Date) {
   const f = classFacts(rows, [subject], session), pack = await loadPack(f.course); return { pack, facts: f, plan: planOf(pack, f, session), idea: idea(pack, f, coachId, now.toISOString().slice(0, 10), []), month: month(pack, f) };

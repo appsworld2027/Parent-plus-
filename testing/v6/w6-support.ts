@@ -20,7 +20,7 @@ export const SESSIONS = [0, 1, 2, 3, 4].flatMap(w => [21, 23, 25].flatMap(d => B
 
 export type Reply = unknown | { fail: number; message?: string; code?: string };
 /** tables: rows per table (or per view). rpcs and functions: the answer per name; `{ fail: 500 }` refuses. Everything else is the shared fixture's answer. */
-export type Data = { tables?: Record<string, unknown[] | { fail: number }>; rpcs?: Record<string, Reply>; functions?: Record<string, Reply>; size?: 'S' | 'M' | 'L'; role?: 'admin' | 'coach'; now?: string };
+export type Data = { tables?: Record<string, unknown[] | { fail: number }>; rpcs?: Record<string, Reply>; functions?: Record<string, Reply>; size?: 'S' | 'M' | 'L'; role?: 'admin' | 'coach'; now?: string; /** The coach's subjects, the main one first. */ expertise?: string[] };
 export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Data = {}) {
   await page.clock.setFixedTime(new Date(data.now ?? NOW));
   await backend(page, { academy: true });
@@ -44,7 +44,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
         const single = String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object');
         if (method === 'GET' || method === 'HEAD') {
           if (name in now.tables) { const rows = now.tables[name]; if (!Array.isArray(rows)) return reply(rows); return reply(single ? rows[0] ?? null : rows, { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` }); }
-          const one: Record<string, unknown> = { coach_profile: { gender: coach.gender, expertise: [coach.id] }, profiles: { display_name: coach.coach }, coach_look: { size_id: `size:${d.size ?? 'M'}` } };
+          const one: Record<string, unknown> = { coach_profile: { gender: coach.gender, expertise: d.expertise ?? [coach.id] }, profiles: { display_name: coach.coach }, coach_look: { size_id: `size:${d.size ?? 'M'}` } };
           if (name in one) return reply(single ? one[name] : [one[name]]);
         }
       }
@@ -64,10 +64,10 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole('but
 export const openMenu = async (page: Page) => { await button(page, 'Menu').click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); };
 
 /** Compares a V6 screen with the locked prototype and keeps both pictures. `state`: a line of the prototype's own script; `edit`: runs in the prototype after it is drawn. */
-export async function same(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, { state = '', edit, skip = [], opens, added }: { state?: string; edit?: () => void; skip?: string[]; /** Rows V6 draws as plain lines and the app also lets the coach open: their names. The words on them are still compared. */ opens?: RegExp; /** The one word V6 does not draw and a ruling adds (its text and its button). Everything V6 draws must still be in its place. */ added?: string } = {}) {
+export async function same(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, { state = '', edit, arg, skip = [], opens, added }: { state?: string; edit?: (arg: any) => void; /** Given to `edit`. */ arg?: unknown; skip?: string[]; /** Rows V6 draws as plain lines and the app also lets the coach open: their names. The words on them are still compared. */ opens?: RegExp; /** The one word V6 does not draw and a ruling adds (its text and its button). Everything V6 draws must still be in its place. */ added?: string } = {}) {
   const v6 = await prototype(browser, route, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(7);${state}` });
   await v6.evaluate(() => document.querySelectorAll('#p1 .frb').forEach(e => e.remove()));
-  if (edit) await v6.evaluate(edit);
+  if (edit) await v6.evaluate(edit, arg);
   await page.mouse.move(0, 0);
   await v6.locator('#p1').screenshot({ path: info.outputPath(`v6-${who.id}.png`) }); await page.screenshot({ path: info.outputPath(`app-${who.id}.png`) });
   expect(differences(await measure(v6, '#p1'), (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && opens?.test(i.text))), [...PHONE_OWN, ...skip], added)).toEqual([]);

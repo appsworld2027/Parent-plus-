@@ -206,7 +206,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         const made = await simulateGoogleSignIn(supabase as never);
         if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
         void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
-        feedback.show({ kind: 'info', title: '', message: shipped('auth.google-practice'), source: 'auth-google-practice' }); return;
+        feedback.show({ kind: 'info', title: '', message: shipped('auth.google-practice'), source: 'auth-google-practice', autoDismissMs: 8000 }); return;
       }
       const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
       if (!r.ok) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
@@ -255,7 +255,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const firstBad = (['email', 'password', 'confirm'] as const).find(k => fe[k]);
   const primaryTitle = busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password';
   const primary = <Button flex title={primaryTitle} onPress={() => { void submit(); }} disabled={busy} notReady={mode !== 'login' && !ready} hint="Not ready yet. Tap to see what is missing." />;
-  const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn(), practice = look6 && mode === 'signup' && !googleOn && isGoogleSimulated(); // nobody can sign in to a practice account again, so Sign in does not offer it
+  const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn(), practice = look6 && mode === 'signup' && !googleOn && isGoogleSimulated() && !peekCoachInvite(); // nobody can sign in to a practice account again, so Sign in does not offer it, and an invitation is not spent on one
   if (look6 && (mode === 'login' || mode === 'signup')) return <AccountForm mode={mode} email={email} password={password} confirm={confirm} onEmail={edit('email', setEmail)} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)}
     errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn || practice} googleTag={practice} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
