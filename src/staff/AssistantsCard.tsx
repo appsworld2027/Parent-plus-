@@ -4,17 +4,16 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { useLook } from '../ui/v6/look';
-import { createInvite, inviteLink, listAssistants, listInvites, removeAssistant, revokeInvite, statusLabel, type AssistantRow, type InviteRow, type RpcLike } from './rules';
+import { createInvite, inviteLink, listAssistants, listInvites, removeAssistant, revokeInvite, staffDay, statusLabel, type AssistantRow, type InviteRow, type RpcLike } from './rules';
 
 // Assistants (G7 step 1, ST-R3, ST-R5, ST-R7, ST-R8): the owner invites a read-only attendance assistant for chosen batches by private link (OD-8: never by e-mail address), and removes them.
 type Client = RpcLike & { from: (t: string) => any };
 type Batch = { id: string; name: string };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const copyText = async (t: string) => { try { await globalThis.navigator.clipboard.writeText(t); return true; } catch { return false; } };
 const invLabel: Record<InviteRow['status'], string> = { pending: 'Pending invite', redeemed: 'Used', revoked: 'Cancelled', expired: 'Expired' };
-export type AssistantsProps = { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> };
+export type AssistantsProps = { academy: string; /** The academy's own. */ timezone?: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> };
 /** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
 export function useAssistants({ academy, client = supabase as unknown as Client | null, loadBatches, origin = globalThis.location?.origin ?? '', copy = copyText }: AssistantsProps) {
   const [rows, setRows] = useState<AssistantRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
@@ -43,6 +42,7 @@ export function useAssistants({ academy, client = supabase as unknown as Client 
   return { rows, batches, failed, setFailed, picked, days, setDays, busy, error, notice, confirm, setConfirm, invites, link, setLink, confirmInv, setConfirmInv, inviteError, copied, setCopied, load, remove, makeInvite, cancelInvite, doCopy, toggle };
 }
 export function AssistantsCard(props: AssistantsProps) {
+  const day = (iso: string) => staffDay(iso, props.timezone);
   const { rows, batches, failed, setFailed, picked, days, setDays, busy, error, notice, confirm, setConfirm, invites, link, setLink, confirmInv, setConfirmInv, inviteError, copied, setCopied, load, remove, makeInvite, cancelInvite, doCopy, toggle } = useAssistants(props);
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Assistants</Text>
