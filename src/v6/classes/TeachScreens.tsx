@@ -112,7 +112,7 @@ export const IdeasScreen: V6Screen = () => {
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} />}
     {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
-    {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}<DraftNotice pack={pack} /><CourseHeld course={facts.course} /></>}</Page>;
+    {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}{(idea || more.length > 0) && <DraftNotice pack={pack} />}<CourseHeld course={facts.course} /></>}</Page>;
 };
 
 export const RoadmapScreen: V6Screen = () => {

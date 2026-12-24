@@ -48,7 +48,7 @@ test('one of those three that was saved before still opens', async ({ page }) =>
 });
 test('nothing in the course for the ages of the class: the page says so, as Try this today does (QA-DEF-13572)', async ({ page }) => {
   const data = week(); data.batches.forEach(b => { b.name = 'Ages 3-5'; }); data.students.forEach(s => { s.age_years = 4; }); await open(page, { subject: 'cricket', data }); await toIdeas(page);
-  const ideas = page.getByTestId('v6-ideas'); await expect(ideas.getByText('Nothing to try yet', { exact: true })).toBeVisible(); await expect(ideas.getByText('Nothing in this course is safe to suggest yet.', { exact: true })).toBeVisible(); await fits(page, 'ideas', 390);
+  const ideas = page.getByTestId('v6-ideas'); await expect(ideas.getByText('Nothing to try yet', { exact: true })).toBeVisible(); await expect(ideas.getByText('Nothing in this course is safe to suggest yet.', { exact: true })).toBeVisible(); await expect(ideas.getByText(DRAFT_NOTICE_EN, { exact: true })).toHaveCount(0); // no content, no notice about it await fits(page, 'ideas', 390);
 });
 test('a saved idea leaves the page at once and another comes last; the idea of the day stays (QA-DEF-13574, review P297)', async ({ page }) => {
   const { idea, more } = await lesson('chess', week()); await open(page, { subject: 'chess', data: week() }); await toIdeas(page); const ideas = page.getByTestId('v6-ideas'); await ideas.getByText(more[0].title, { exact: true }).click();
