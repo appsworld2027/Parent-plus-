@@ -2,6 +2,7 @@
 import { refusalOf } from '../outbox/outbox';
 import { answered } from './teachFacts';
 import { staleCode } from '../../auth/requestBudget';
+import { asksForAnswer, sayOrdinary, wordsToAsk } from '../../shared/nameAnswers';
 import type { AgeBand } from '../../curriculum';
 import { supabase } from '../../auth/client';
 import { cancelClass, saveClass } from '../../classes/service';
@@ -22,6 +23,7 @@ async function rpc(name: string, args: Record<string, unknown>) {
 /** Why a write was refused, as a line of the library. */
 export function problem(e: unknown): AppTextKey {
   const code = String((e as { code?: unknown } | null)?.code ?? '');
+  if (asksForAnswer(e)) return 'names.answer-first'; if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return 'classes.names-a-child';
   return code === '42501' ? 'classes.not-allowed' : ['P0409', '40001', '22023'].includes(code) ? 'classes.changed-meanwhile' : code === '23505' ? 'classes.same-time' : 'classes.not-saved';
 }
 export const when = (iso: string, tz: string) => `${v6Date(iso, { timeZone: tz, year: false })} at ${localParts(iso, tz).time}`;
@@ -36,14 +38,18 @@ export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date, 
 export function restoreWords(c: OneClass, tz: string, now: Date, t?: Words): string {
   return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.toFamilies, c.session.starts_at, tz, now, '', t)?.message ?? '';
 }
+/** The words the server asks about, for a coach who does not see every child. */
+export const askedByServer = (batchId: string, message: string) => (supabase ? wordsToAsk(supabase, { batch: batchId, student: null }, message) : Promise.resolve([]));
 /** Sends one approved text to the families of a class, in the app only. The same key never sends twice. */
-export async function sendToFamilies(batchId: string, message: string, key: string) {
+/** `ordinary`: the words of the message the coach said are no names; said to the database just before it. */
+export async function sendToFamilies(batchId: string, message: string, key: string, academy = '', ordinary: string[] = []) {
+  if (supabase && academy) await sayOrdinary(supabase, academy, message, ordinary);
   const data = await rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key });
   if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true) void notifyFamilies(batchId);
 }
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message. */
-export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}) {
-  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message));
+export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []) {
+  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message), academy, ordinary);
   told.set(c.id, stateOf({ ...c.session, ...became })); await settle(c.id);
 }
 /** Classes whose message has gone out but whose "told" mark is not saved yet: never offered again, and marked as soon as the database can be reached. */

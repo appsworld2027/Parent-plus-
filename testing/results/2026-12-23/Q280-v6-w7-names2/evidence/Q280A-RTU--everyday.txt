@@ -1,0 +1,58 @@
+English, class 1, list in English: of 40 sent 39, asked 1, refused 0
+English, class 1, list in Devanagari: of 40 sent 40, asked 0, refused 0
+English, class 2, list in English: of 40 sent 40, asked 0, refused 0
+English, class 2, list in Devanagari: of 40 sent 38, asked 2, refused 0
+Hindi, class 1, list in the own script: of 40 sent 40, asked 0, refused 0
+Hindi, class 1, list in English: of 40 sent 39, asked 1, refused 0
+Hindi, class 2, list in the own script: of 40 sent 38, asked 1, refused 1
+Hindi, class 2, list in English: of 40 sent 39, asked 1, refused 0
+Marathi, class 1, list in the own script: of 40 sent 40, asked 0, refused 0
+Marathi, class 1, list in English: of 40 sent 40, asked 0, refused 0
+Marathi, class 2, list in the own script: of 40 sent 38, asked 2, refused 0
+Marathi, class 2, list in English: of 40 sent 40, asked 0, refused 0
+Gujarati, class 1, list in the own script: of 40 sent 37, asked 3, refused 0
+Gujarati, class 1, list in English: of 40 sent 40, asked 0, refused 0
+Gujarati, class 2, list in the own script: of 40 sent 40, asked 0, refused 0
+Gujarati, class 2, list in English: of 40 sent 37, asked 3, refused 0
+Tamil, class 1, list in the own script: of 40 sent 38, asked 1, refused 1
+Tamil, class 1, list in English: of 40 sent 37, asked 3, refused 0
+Tamil, class 2, list in the own script: of 40 sent 40, asked 0, refused 0
+Tamil, class 2, list in English: of 40 sent 40, asked 0, refused 0
+== list in the message's script: sent 390, asked 8, refused 2; list in the other script: sent 390, asked 10, refused 0; app and database differ 0
+asked | English | class 1 | list own | Send a photo of the home practice | Send | Mira Sen
+asked | English | class 2 | list english | The hall will be closed on Friday | Friday | परी गुप्ता
+asked | English | class 2 | list english | Remember to stretch before bed | bed | वेद
+asked | Hindi | class 1 | list english | रविवार को पोशाक ले जाएँ | जाएँ | Jay Kumar
+refused | Hindi | class 2 | list own | हरी सब्ज़ी खाना ज़रूरी है | हरी | रोहन खान, हरि
+asked | Hindi | class 2 | list own | मिल बाँटकर खाना अच्छी आदत है | खाना | रोहन खान
+asked | Hindi | class 2 | list english | हरी सब्ज़ी खाना ज़रूरी है | हरी | Hari
+asked | Marathi | class 2 | list own | हिरव्या भाज्या खाणे गरजेचे आहे | खाणे | रोहन खान
+asked | Marathi | class 2 | list own | वाटून खाणे ही चांगली सवय आहे | खाणे | रोहन खान
+asked | Gujarati | class 1 | list own | વાર્ષિક કાર્યક્રમ વીસ તારીખે છે | તારીખે | તારા
+asked | Gujarati | class 1 | list own | શિક્ષકની તબિયત સારી નથી | સારી | સારા
+asked | Gujarati | class 1 | list own | વહેંચીને ખાવું સારી ટેવ છે | સારી | સારા
+asked | Gujarati | class 2 | list english | કાલે આપણે બગીચામાં અભ્યાસ કરીશું | કરીશું | Krish
+asked | Gujarati | class 2 | list english | આવતા અઠવાડિયે નવું ગીત શરૂ કરીશું | કરીશું | Krish
+asked | Gujarati | class 2 | list english | તહેવાર પછી ફરી મળીશું | ફરી | Pari Gupta
+asked | Tamil | class 1 | list own | தண்ணீர் பாட்டில் கொண்டு வாருங்கள் | பாட்டில் | காவ்யா பாட்டீல்
+refused | Tamil | class 1 | list own | அடுத்த மாதம் முதல் காலணிகள் தேவை | தேவை | தேவ்
+asked | Tamil | class 1 | list english | தண்ணீர் பாட்டில் கொண்டு வாருங்கள் | பாட்டில் | Kavya Patil
+asked | Tamil | class 1 | list english | அனைவரும் கடினமாக உழைத்தார்கள் | அனைவரும் | Anaya
+asked | Tamil | class 1 | list english | அடுத்த மாதம் முதல் காலணிகள் தேவை | தேவை | Dev
+2 x खाणे (रोहन खान)
+2 x સારી (સારા)
+2 x કરીશું (Krish)
+1 x Send (Mira Sen)
+1 x Friday (परी गुप्ता)
+1 x bed (वेद)
+1 x जाएँ (Jay Kumar)
+1 x हरी (रोहन खान, हरि)
+1 x खाना (रोहन खान)
+1 x हरी (Hari)
+1 x તારીખે (તારા)
+1 x ફરી (Pari Gupta)
+1 x பாட்டில் (காவ்யா பாட்டீல்)
+1 x தேவை (தேவ்)
+1 x பாட்டில் (Kavya Patil)
+1 x அனைவரும் (Anaya)
+1 x தேவை (Dev)

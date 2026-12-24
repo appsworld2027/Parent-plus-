@@ -100,8 +100,8 @@ export function Cover({ source, width, height, focusX, focusY }: { source: Image
   </View>;
 }
 /** The V6 phone background for a theme: a soft glow at the top, then the theme's base colour. */
-export function Stage({ glow, base, children, testID, ownTitle }: { glow: string; base: string; children: React.ReactNode; /** Another one is another screen (see place.tsx). */ testID?: string; ownTitle?: boolean }) {
-  return <View testID={testID} style={{ flex: 1, backgroundColor: base, overflow: 'hidden' }}><Glow from={glow} to={base} x={0.5} y={0} rx={1.2} ry={0.6} end={0.55} /><Place id={testID ?? ''} ownTitle={ownTitle}>{children}</Place></View>;
+export function Stage({ glow, base, children, testID, place, ownTitle }: { glow: string; base: string; children: React.ReactNode; /** Another one is another screen (see place.tsx). */ testID?: string; /** Its key in titles.ts, where one testID is drawn as two kinds of screen. */ place?: string; ownTitle?: boolean }) {
+  return <View testID={testID} style={{ flex: 1, backgroundColor: base, overflow: 'hidden' }}><Glow from={glow} to={base} x={0.5} y={0} rx={1.2} ry={0.6} end={0.55} /><Place id={place ?? testID ?? ''} ownTitle={ownTitle}>{children}</Place></View>;
 }
 export type ErrorWords = { details: string; reference: (code: string) => string };
 /** One error in the V6 look. As in FieldError, a support reference ("PP-...") waits behind Details; a screen that gives no words for that shows the message whole. */

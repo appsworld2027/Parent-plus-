@@ -4,6 +4,7 @@ import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import type { Academy } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
+import { sayWhyNot } from '../shared/nameAnswers';
 import { notifyFamilies } from '../today/pushNotify';
 import { loadClasses } from './service';
 import { noticeKey, unwellPlan, type UnwellPlan } from './unwell';
@@ -47,7 +48,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
     try {
       const r = await supabase!.rpc('send_batch_announcement', { target_batch: t.batchId, message: t.message, key_in: noticeKey(t.batchId, today, t.message) }); if (r.error) throw r.error;
       const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(t.batchId, t.message);
-    } catch { setState(t.batchId, 'failed'); return; }
+    } catch (e) { setState(t.batchId, 'failed'); const why = await sayWhyNot(supabase as never, e, { batch: t.batchId, student: null }, t.message); if (why) setMessage(`${why} Tell these families in your own words with an announcement.`); return; }
     for (const id of t.sessions) { try { await supabase!.rpc('mark_class_notice_sent', { target_session: id }); } catch { /* the family was told; the record can lag */ } }
     setState(t.batchId, 'sent');
   });

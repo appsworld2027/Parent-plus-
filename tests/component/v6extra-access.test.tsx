@@ -43,6 +43,10 @@ describe('Reconnect (V6-XSC-07)', () => {
     expect(text()).toContain('Your session ended. Please sign in again.'); expect(text()).not.toMatch(/jwt|Unauthorized/); expect(el('Retry')).toBeNull();
     await click('Sign in'); await click('Back'); expect(auth.logout.mock.calls).toEqual([[{ keepDrafts: true }], [{ keepDrafts: true }]]);
   });
+  it('Back asks before signing out, because signing in again needs a connection (QA-DEF-13508)', async () => {
+    auth.error = NO_NET; await mount(<AuthGate render={() => null} />); await click('Back'); expect(auth.logout).not.toHaveBeenCalled(); expect(text()).toContain('Sign out?'); expect(text()).toContain('You need a connection to sign in again.');
+    await click('Stay here'); expect(auth.logout).not.toHaveBeenCalled(); await click('Back'); await click('Sign out'); expect(auth.logout.mock.calls).toEqual([[{ keepDrafts: true }]]);
+  });
   it('the parent app and the switch keep the earlier page', async () => {
     auth.error = NO_NET; auth.module = 'parent'; await mount(<AuthGate render={() => null} />); expect(at('v6-reconnect')).toBeNull(); expect(text()).toContain('Let’s reconnect.');
     auth.module = 'coach'; process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(<AuthGate render={() => <i />} />); expect(at('v6-reconnect')).toBeNull(); expect(text()).toContain('Let’s reconnect.');

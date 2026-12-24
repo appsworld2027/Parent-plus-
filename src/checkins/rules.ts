@@ -1,5 +1,6 @@
 // G6 kind check-in: the coach reviews and approves a short message that states a recorded fact and asks. Never a prediction, deadline or comparison.
 import { localParts } from '../classes/model';
+import { sayWhyNot } from '../shared/nameAnswers';
 import { NAMES_ANOTHER_CHILD, namedAnother } from '../messages/rules';
 import { flagged } from '../reports/monthlyReport';
 export type Run = { count: number; dates: string[] };
@@ -22,6 +23,6 @@ export function checkCheckIn(t: string, ignore = ''): string | null {
 }
 export async function sendCheckIn(c: RpcLike | null | undefined, link: string, text: string, ignore = ''): Promise<{ ok: true } | { ok: false; reason: string }> {
   const bad = checkCheckIn(text, ignore); if (bad) return { ok: false, reason: bad }; if (!c) return { ok: false, reason: 'Not available right now.' };
-  try { const r = await c.rpc('send_family_message', { target_link: link, body_in: text.trim() }); return r.error ? { ok: false, reason: namedAnother(r.error) ? NAMES_ANOTHER_CHILD : 'Could not send the check-in. Nothing was sent.' } : { ok: true }; }
+  try { const r = await c.rpc('send_family_message', { target_link: link, body_in: text.trim() }); const why = r.error && await sayWhyNot(c as never, r.error, { link }, text.trim()); return r.error ? { ok: false, reason: why ? why : namedAnother(r.error) ? NAMES_ANOTHER_CHILD : 'Could not send the check-in. Nothing was sent.' } : { ok: true }; }
   catch { return { ok: false, reason: 'Could not send the check-in. Check the connection and try again.' }; }
 }

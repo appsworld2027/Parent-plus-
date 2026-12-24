@@ -4,7 +4,7 @@ import { eligibleStudents, localParts, type ClassSession } from '../../classes/m
 import { nextSession } from '../../teaching';
 import type { Batch, Enrolment, Student } from '../../roster/model';
 import type { Pause } from '../../roster/pauses';
-import { childNamesOf, classNameForFamilies, namesAChild } from '../../shared/childNames';
+import { childNamesOf, classNameForFamilies, namesIn, type Names } from '../../shared/childNames';
 import { classTime, type ClassRun } from '../today/model';
 import { DAYS, type Day } from '../week/week';
 import type { FactRows } from './picked';
@@ -77,5 +77,7 @@ export function clashAt(all: OneClass[], self: string, startsAt: string, endsAt:
   const a = Date.parse(startsAt), b = Date.parse(endsAt);
   return all.find(c => c.id !== self && !c.cancelled && Date.parse(c.session.starts_at) < b && Date.parse(c.session.ends_at) > a) ?? null;
 }
-/** A message for the whole group names a child of the academy (V6-R-26). */
-export const childNamed = (text: string, students: { name: string; archived_at?: string | null }[]): boolean => namesAChild(text, childNamesOf(students));
+/** What a message for the whole group may not say, and the words to ask the coach about (V6-R-26, V6-R-27). */
+export const namesForGroup = (text: string, students: { name: string; archived_at?: string | null }[]): Names => namesIn(text, childNamesOf(students));
+/** It may not go as it is, unless the coach answers. Read by the testers' checks (testing/v6/w7). */
+export const childNamed = (text: string, students: { name: string; archived_at?: string | null }[]): boolean => { const found = namesForGroup(text, students); return found.certain || found.ask.length > 0; };

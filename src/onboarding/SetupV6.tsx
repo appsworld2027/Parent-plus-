@@ -29,7 +29,7 @@ const Problem = ({ text }: { text?: string }) => text ? <T accessibilityRole="al
 export function SetupV6(p: Props) {
   const { lib: { release } } = useLook(), home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home, release }), [home, release]);
   const { theme, palette } = lib.look, main = palette.main, profile = p.step === 'profile';
-  return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
+  return <Stage testID={`v6-${p.step}`} place={profile ? undefined : 'v6-name-academy'} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView key={p.step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>
       <HereOffline />

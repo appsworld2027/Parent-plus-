@@ -34,6 +34,8 @@ export function planOf(pack: ExpertisePack, f: ClassFacts, s: Session): SessionP
 }
 /** The course has no lesson for children of this age, whatever the kit: said plainly, never filled with one for another age. */
 export const noneForAges = (pack: ExpertisePack, f: ClassFacts): boolean => !!f.ageBand && !safeCourse({ ...pack, physical: false }, { ageBand: f.ageBand }).sessionTemplates.some(t => !pack.physical || t.ageBands.includes(f.ageBand!));
+/** The same for the ideas. The other reason for none is kit or safety, and then the app says that (QA-DEF-13717). */
+export const noIdeasForAges = (pack: ExpertisePack, f: ClassFacts): boolean => !!f.ageBand && !pack.activities.some(a => a.ageBands.includes(f.ageBand!));
 /** Outside movement older children go on with the course's oldest work: then the app says that it was not written for them (QA-DEF-13613). */
 export const madeForYounger = (pack: ExpertisePack, f: ClassFacts): boolean => !pack.physical && !!f.ageBand && !pack.sessionTemplates.some(t => t.ageBands.includes(f.ageBand!));
 const isMat = (e: string) => /^(yoga )?mats?$/i.test(e.trim()), anyMat = (e: string) => /^((yoga|thick) )?mats?$/i.test(e.trim());

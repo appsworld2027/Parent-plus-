@@ -100,3 +100,8 @@ test('the parent page keeps its own title and says when the phone is offline', a
   expect((await headings(page)).filter(h => h.startsWith('1 '))).toHaveLength(1);
   await button(page, 'Ask a question').first().click(); await expect.poll(async () => (await headings(page)).some(h => h.startsWith('1 '))).toBe(true); await expect.poll(() => focus(page)).toMatch(/^main: \S/); await expect(page).toHaveTitle(own); await context.setOffline(true); await expect(page.getByTestId('v6-offline')).toHaveCount(1);
 });
+test('Sign in and Academy have titles of their own (QA-DEF-13533)', async ({ page }) => {
+  await backend(page, { academy: true }); await page.goto('/'); await button(page, 'I already have an account').click(); await expect(page).toHaveTitle('Sign in · Coach Plus');
+  await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await button(page, 'Menu').click(); await button(page, /🏫 Academy/).click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await expect(page).toHaveTitle('Academy · Coach Plus');
+});
