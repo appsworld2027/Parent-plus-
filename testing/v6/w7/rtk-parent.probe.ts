@@ -1,0 +1,11 @@
+// Lane RTK (round 9): what the parent reads: the message of the journey, then the approved months after "no mats". The link of the test parent is moved from child to child in the local database.
+// EXPECTED (written first): the message, and a month without rolls, kicks, breakfalls or skates while the class has no such kit.
+import { appendFileSync } from 'node:fs';
+import { test } from '@playwright/test';
+import { PASS, sql } from './real';
+import { academyOf, phone } from './rtc';
+const LOG = '/tmp/claude-0/s/088294314898/scratchpad/rtk/parent.txt', D = '/tmp/claude-0/s/088294314898/scratchpad/shots/rtk/', RISK = /\brolls?\b|\brolling\b|\blanding|\bkicks?\b|\bpunch\w*|break ?falls?|\bfalling|\bskat(?:e|es)\b|\bglid\w*|\bwheels?\b/ig;
+test('parent', async ({ browser }) => { test.setTimeout(118_000); const pm = sql(`select email from auth.users where email like 'rtk-pmy%' order by created_at desc limit 1`)[0], uid = sql(`select id from auth.users where email='${pm}'`)[0], l0 = sql(`select id from parent_coach_links where parent_user_id='${uid}'`)[0], x = await phone(browser);
+  await x.goto('/parent'); await x.waitForTimeout(1500); const s = x.getByRole('button', { name: /already have|^Sign in$/i }); if (!await x.getByLabel(/^Email/).count()) await s.first().click(); await x.getByLabel(/^Email/).first().fill(pm); await x.locator('input[type=password]').first().fill(PASS); await x.getByRole('button', { name: /^(Sign in|Log in)$/ }).last().click(); await x.waitForTimeout(5000);
+  const see = async (k: string) => { await x.screenshot({ path: `${D}parent-${k}.png`, fullPage: true }); const w = (await x.locator('body').innerText()).replace(/\s*\n\s*/g, ' | '); appendFileSync(LOG, `## ${k} RISK=[${[...new Set(w.match(RISK) ?? [])]}]: ${w.slice(0, 3000)}\n`); };
+  await see('journey'); for (const k of ['gymnastics', 'skating', 'martialarts', 'yoga']) { const a = academyOf(sql(`select email from auth.users where email like 'rtk-s-${k}my%' order by created_at desc limit 1`)[0]), kid = sql(`select s.id from students s join enrolments e on e.student_id=s.id join batches b on b.id=e.batch_id where s.academy_id='${a}' and b.name='Ages 6-8' limit 1`)[0]; sql(`update parent_coach_links set academy_id='${a}', student_id='${kid}' where id='${l0}'`); await x.reload(); await x.waitForTimeout(4500); await see(k); } });

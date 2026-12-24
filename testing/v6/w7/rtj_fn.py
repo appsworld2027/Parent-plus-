@@ -1,0 +1,8 @@
+"""Lane RTJ 1: raw answers of all functions a visitor may call, on a page with children's names behind it."""
+from rtj_kit import *
+s=json.load(open(D+'guest.json')); t=s['ta']; hid=sql(f"select b.id from batches b join academies a on a.id=b.academy_id join auth.users u on u.id=a.owner_id where u.email='{s['ga']}' and b.name like 'HIDDEN%'")[0][0]
+say('functions open to a visitor',[x[0] for x in sql("select proname from pg_proc where pronamespace='public'::regnamespace and prorettype<>'trigger'::regtype and has_function_privilege('anon',oid,'execute') order by 1")])
+for f,v in guest(t).items(): say(f,v[0],TXT(v)[:2600])
+b=g.rpc('get_page_batches_by_ref',p_ref=t)[1][0]['id']; ask=dict(kind_in='trial',child_in='Ira Test',age_in=7,parent_in='Farah',phone_in='9800000001',note_in='Which day suits?')
+for f,a in [('record_page_event',dict(p_token=t,p_kind='view',p_question='')),('record_page_event_by_ref',dict(p_ref=t,p_kind='view',p_question='')),('submit_page_enquiry',dict(p_ref=t,parent_in='Farah',age_in=7,phone_in='9800000001',message_in='Is there room?')),('submit_visitor_request',dict(p_token=t,child_in='Ira Test',phone_in='9800000002',note_in='')),('submit_visitor_request_by_ref',dict(p_ref=t,child_in='Ira Test',phone_in='9800000003',note_in='')),('submit_visitor_request_v2',dict(p_token=t,batch_in=b,**ask)),('submit_visitor_request_v2_by_ref',dict(p_ref=t,batch_in=b,**{**ask,'phone_in':'9800000004'})),('submit_visitor_request_v2_by_ref',dict(p_ref=t,batch_in=hid,**{**ask,'phone_in':'9800000005'}))]: r=g.rpc(f,**a); say(f,'(a class left off, id guessed)' if a.get('batch_in')==hid else '',r[0],r[1])
+save('functions.txt')

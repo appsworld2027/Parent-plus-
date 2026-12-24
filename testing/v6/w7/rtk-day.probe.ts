@@ -1,0 +1,17 @@
+// Lane RTK (round 9): QA-DEF-13523 staff dates between midnight and 05:30, QA-DEF-13521 Classes left open overnight. Real services.
+// EXPECTED (written first): added Wed 23 Dec, access until Wed 30 Dec, on phones in Kolkata and New York; after midnight Classes opens on the new day, while an open class keeps its marks.
+import { test } from '@playwright/test';
+import { b, PASS, signIn } from './real';
+import { st, shot } from './rtk-kit';
+import { coach, tab, all, settled } from './rtg-kit';
+import { back } from './rtd-kit';
+void PASS; const J = st as unknown as { owner: string; assistants: string[] };
+for (const zone of ['Asia/Kolkata', 'America/New_York']) test(`dates ${zone}`, async ({ browser }) => {
+  test.setTimeout(80_000); const k = zone.slice(0, 4), p = await (await browser.newContext({ viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true, timezoneId: zone })).newPage(); await signIn(p, J.owner); await p.getByTestId('v6-today').waitFor(); await b(p, 'Menu').first().click(); await b(p, /Academy/).last().click(); await p.waitForTimeout(1200); await b(p, /^Meera Rao/).first().click(); await p.waitForTimeout(1800);
+  console.log(zone, (await all(p)).split(' | ').filter(x => /added|until|works|expires/i.test(x)).join(' || ')); await p.getByText(/added Wed|added Tue/).first().scrollIntoViewIfNeeded(); await shot(p, `13523-added-${k}`); const u = p.getByText(/until/i).first(); if (await u.count()) { await u.scrollIntoViewIfNeeded(); await shot(p, `13523-until-${k}`); } await p.context().close();
+  for (const a of J.assistants) { const q = await (await browser.newContext({ viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true, timezoneId: zone })).newPage(); await signIn(q, a); await q.waitForTimeout(3500); console.log(zone, 'assistant', (await all(q)).split(' | ').filter(x => /until|ends|access/i.test(x)).join(' || ')); await shot(q, `13523-asst-${k}`); await q.context().close(); } });
+for (const off of [false, true]) test(`overnight offline ${off}`, async ({ browser }) => {
+  test.setTimeout(100_000); const p = await (await browser.newContext({ viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true, timezoneId: 'Asia/Kolkata' })).newPage(); await p.clock.install({ time: new Date() }); const { a } = await coach(p, `k${off ? 1 : 0}`); void a;
+  await tab(p, 'Classes'); await settled(p); await b(p, /^Open /).first().click(); await p.waitForTimeout(500); if (off) await p.context().setOffline(true); await p.clock.setSystemTime(new Date(Date.now() + 20 * 3600_000)); await p.clock.runFor(65_000); await p.waitForTimeout(400); console.log('class page past midnight', (await all(p)).slice(0, 200));
+  await tab(p, 'Classes'); await p.waitForTimeout(1200); console.log(`offline ${off} Classes`, (await all(p)).slice(0, 330)); const on = await p.evaluate(() => [...document.querySelectorAll('[aria-selected=true],[aria-checked=true],[aria-pressed=true],[aria-current]')].map(e => e.getAttribute('aria-label') || e.textContent)); console.log('picked', JSON.stringify(on)); await shot(p, `13521-${off ? 'off' : 'on'}`);
+  await b(p, /^Tue|^Wed/).first().click().catch(() => undefined); await p.waitForTimeout(400); await tab(p, 'Today'); await p.waitForTimeout(400); await tab(p, 'Classes'); await p.waitForTimeout(500); console.log('a day picked today is kept', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('[aria-selected=true],[aria-checked=true],[aria-pressed=true]')].map(e => e.getAttribute('aria-label') || e.textContent)))); void back; await p.context().close(); });

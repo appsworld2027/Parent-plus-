@@ -1,0 +1,2 @@
+{"step": "academy", "focus": "main \"Academy\"", "title": "Name your academy · Coach Plus", "url": "/", "said": ["title Name your academy · Coach Plus", "focus main: Academy"], "sheets": []}
+{"signin": "main \"Sign in\"", "title": "Create account · Coach Plus"}

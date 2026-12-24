@@ -1,0 +1,9 @@
+{"touch": "profile", "low": ["Drawing & Art 111x36", "Phonetics & Reading 153x36"]}
+{"touch": "academy", "low": ["Ananya’s Drawing Academy 196x36"]}
+{"touch": "feedback", "low": ["Whole group 106x36", "Mira S 64.5x37.5", "Rohan 66x37.5", "Colour mixing 111x36", "Fine motor 93x36", "Growing 80x36", "Steady 72x36", "Strong 70x36"]}
+{"touch": "par_faq", "low": ["What are the timings? 158x36", "Where are the classes? 166x36", "What are the fees? 140x36", "What age is it for? 134x36", "Can we try a class? 141x37.5", "Is it safe? 84x37.5", "Your question 358x42.5"]}
+{"touch": "b_review", "low": ["+ Add a class 115x38"]}
+{"touch": "personalise", "low": ["Rounded (default) 138x39.5", "Classic serif 92.5x39.5", "Clean sans 94.5x39.5"]}
+{"touch": "role", "low": ["Ask the owner to change it 184x33.5"]}
+{"touch": "sim", "low": ["Students per batch 326x39", "Monthly fee 326x39"]}
+{"touch": "fees", "low": []}
