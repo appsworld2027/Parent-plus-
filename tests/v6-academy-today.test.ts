@@ -32,6 +32,14 @@ describe('a message a coach saved (14013)', () => {
   test.each([['names another child', note({ text: 'Aarav helped Mira.' }), kids], ['a word that may be a name', note({ text: 'Aarav danced with Mirabhai.' }), kids], ['the child has left', note(), [{ ...kids[0], left: true }, kids[1]]]])('%s: nothing goes, the review opens', async (_, n, everyone) => {
     const s = server([n]); expect(await send([n], s, { everyone })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
   });
+  // Only Review says these two things (P284 and P304 on #884): nothing may go from Today without them.
+  const HINDI = { scripts: ['devanagari' as const], said: [] };
+  test.each([['too long for the server to check', note({ text: 'We drew circles. '.repeat(150) }), {}], ['another child’s name could not be checked in these letters', note({ text: 'आज बहुत अच्छा गाया' }), { spellings: HINDI }]])('%s: nothing goes, the review opens', async (_, n, extra) => {
+    const s = server([n]); expect(await send([n], s, extra)).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
+    const own = server([]), draft = { draftId: 'd1', batchId: 'b1', items: [{ id: 'i1', studentId: 'k1', name: null, text: n.text, scope: 'student' as const, sendable: true }] };
+    expect(await send([], own, { ...extra, drafts: [draft] })).toEqual({ ok: false, review: true }); expect(own.calls).toEqual([]);
+  });
+  test('every other child’s name is written in those letters: it goes from Today as before', async () => { const s = server([note({ text: 'आज बहुत अच्छा गाया' })]); expect(await send([note({ text: 'आज बहुत अच्छा गाया' })], s, { spellings: { ...HINDI, said: [{ student: 'k2', script: 'devanagari', written: 'मीरा सेन' }] } })).toMatchObject({ ok: true, sent: 1 }); });
   test('given back or changed meanwhile: not sent, and Today does not say why in the code’s words', async () => { const s = server([]); expect(await send([note()], s)).toEqual({ ok: false, message: null }); expect(s.calls.some(c => c[0] === 'queue_parent_feedback')).toBe(false); });
   test('only the owner sends', async () => { const s = server([note()]); expect(await send([note()], s, { owner: false })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]); });
 });
