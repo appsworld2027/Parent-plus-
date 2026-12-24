@@ -42,7 +42,8 @@ describe('a newer app reaches the database', () => {
   });
   it('a founder wrote another version but still uses the app’s words: those are renewed, the other version stays', async () => {
     await save(A, ['My idea', 'Old words'], 2); await update(6, [row(A, ['New words'])]); expect(await line(A)).toMatchObject({ options: ['My idea', 'New words'], live: 2 });
-    await save(B, ['Same words', 'Newer same', 'Mine'], 1); await update(6, [row(B, ['Newer same'])]); expect(await line(B)).toMatchObject({ options: ['Newer same', 'Mine'], live: 1 });
+    await save(B, ['Same words', 'Newer same', 'Mine'], 1); await update(6, [row(B, ['Newer same'])]); expect(await line(B)).toMatchObject({ options: ['Newer same', 'Newer same', 'Mine'], live: 1 });
+    await update(7, [row(B, ['Newest same'])]); expect((await line(B)).options, 'an idea the app took over and then changed is still there (P266)').toEqual(['Newest same', 'Newer same', 'Mine']);
   });
   it('a founder who chose another of the app’s own versions keeps that choice', async () => {
     await update(6, [row(A, ['One', 'Two'])]); await save(A, ['One', 'Two'], 2); await update(7, [row(A, ['Uno', 'Dos'])]); expect(await line(A)).toMatchObject({ options: ['One', 'Two'], live: 2, shipped: ['Uno', 'Dos'] });

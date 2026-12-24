@@ -33,7 +33,7 @@ begin
 end $$;
 
 create or replace function public.library_copy_update(p_version int, rows jsonb) returns int language plpgsql security definer set search_path = '' as $$
-declare me uuid := coach_private.library_require_admin(); r jsonb; o text; bad text; n int; done int := 0; c public.library_copy; w public.library_copy; at int; room int; names text[];
+declare me uuid := coach_private.library_require_admin(); r jsonb; o text; bad text; n int; done int := 0; c public.library_copy; w public.library_copy; room int; names text[];
 begin
   if p_version is null or p_version not between 1 and 100000 or jsonb_typeof(rows) is distinct from 'array' or jsonb_array_length(rows) > 2000 then raise exception 'Not a list of lines' using errcode = '22023'; end if;
   for r in select x from jsonb_array_elements(rows) x loop
@@ -52,11 +52,8 @@ begin
     w := c;
     if c.shipped is distinct from r -> 'options' and not c.founders then
       if c.options = c.shipped and c.live = 1 then w.options := r -> 'options';   -- nobody touched it
-      else                                                                        -- other versions were written, but the app's own words are in use: those are renewed in their place
-        select e.k into at from jsonb_array_elements_text(c.options) with ordinality e(txt, k) where e.txt = r #>> '{options,0}' limit 1;
-        if at is null then w.options := jsonb_set(c.options, array[(c.live - 1)::text], r #> '{options,0}');
-        elsif at <> c.live then w.options := c.options - (c.live - 1); w.live := at - (case when at > c.live then 1 else 0 end); end if;
-      end if;
+      else w.options := jsonb_set(c.options, array[(c.live - 1)::text], r #> '{options,0}'); end if;
+      -- The second case: other versions were written, but the app's own words are in use. Those are renewed in their place. The line may then hold a sentence twice; a founder's idea is never taken away (P266).
     end if;
     w.shipped := r -> 'options'; w.place := coalesce(r ->> 'place', ''); w.label := coalesce(r ->> 'label', ''); w.vars := names; w.sort := coalesce((r ->> 'sort')::int, 0);
     w.max_len := greatest(room, (select max(char_length(e)) from jsonb_array_elements_text(w.options) e));

@@ -78,6 +78,13 @@ describe('a founder’s sentence that the app took over (P266)', () => {
     await back(2); expect(await newest()).toEqual({ [A]: 'Mine', [B]: 'Two of mine' }); await appHas(3, moved); expect((await line(A)).options[(await line(A)).live - 1]).toBe('Mine');
     await back(1); expect(await newest()).toEqual({ [B]: 'Two of mine' }); await appHas(4, { ...APP1, [A]: 'App again' }); expect((await phone({ ...APP1, [A]: 'App again' }))[A]).toBe('App again'); expect((await line(A)).inApp).toBe('App again');
   });
+  it('back to the app’s own wording works while both say the same, and holds when the app changes the line (P266)', async () => {
+    await save(A, ['Mine']); await publish(); await appHas(2, adopted); expect(await back(0)).toBe(2); expect(await newest()).toEqual({}); await appHas(3, moved); expect((await phone(moved))[A]).toBe('App changed it');
+  });
+  it('a sentence that was not published yet when the app took it over can be published, also as the first release (P266)', async () => {
+    await save(A, ['Mine']); await appHas(2, adopted); expect(await publish()).toBe(1); expect(await newest()).toEqual({ [A]: 'Mine' }); await appHas(3, moved); expect((await phone(moved))[A]).toBe('Mine');
+    expect((await run(`select public.library_copy_publish('') x`)).message, 'and only once').toBe('The app already has this wording');
+  });
   it('the app’s own wording clears the mark, also where the words are the same', async () => {
     await save(A, ['Mine']); await save(B, ['Two of mine']); await publish(); await appHas(2, adopted); await back(0); expect(await newest()).toEqual({}); await appHas(3, moved); expect(await line(A)).toMatchObject({ options: ['App changed it'], live: 1 });
   });

@@ -2,7 +2,7 @@
 -- earlier words of every line until a founder pressed Publish again. The app already shows its own words for a line that is not in the release (src/library/copy.ts, live).
 --   coach_private.library_copy_words(jsonb)  what each line reads under a release: its words there, or else the app's own
 --   library_release.changed_only  true for these releases, false for the full copies published before
---   library_copy_publish    refuses when every line already reads like that. An empty release is right: all lines are the app's own again
+--   library_copy_publish    refuses when the newest release already holds exactly this (a full copy: when every line already reads like that). An empty release is right: all lines are the app's own again
 --   library_copy_history    counts the lines that read differently from the version before (the first: from the app's own)
 --   library_copy_restore    a line that is not in the older version goes back to the app's own words. When a line has nine versions and the older words are not among them it asks to remove one; before, it
 --                           dropped one a founder wrote (P266 on 202612252600). Whose words they are comes back too: a line in the version is the founder's, any other the app's
@@ -21,15 +21,18 @@ create or replace function coach_private.library_copy_snapshot() returns jsonb l
 $$;
 
 create or replace function public.library_copy_publish(p_note text default '') returns int language plpgsql security definer set search_path = '' as $$
-declare me uuid := coach_private.library_require_admin(); last public.library_release; v int;
+declare me uuid := coach_private.library_require_admin(); last public.library_release; snap jsonb; v int;
 begin
   perform pg_advisory_xact_lock(hashtext('library_copy_publish'));
   if not exists (select 1 from public.library_copy) then raise exception 'There is nothing to publish yet' using errcode = '22023'; end if;
   select * into last from public.library_release order by version desc limit 1;
-  if not exists (select 1 from coach_private.library_copy_words(last.copy) w join public.library_copy c on c.id = w.id where w.words is distinct from c.options ->> (c.live - 1)) then
+  snap := coach_private.library_copy_snapshot();
+  -- Same words on phones is not enough: a founder's sentence that the app took over must still go out once, or be taken out once, before the app changes that line (P266). A full copy is judged by its words.
+  if case when last.version is null or last.changed_only then snap = coalesce(last.copy, '{}'::jsonb)
+      else not exists (select 1 from coach_private.library_copy_words(last.copy) w join public.library_copy c on c.id = w.id where w.words is distinct from c.options ->> (c.live - 1)) end then
     raise exception 'The app already has this wording' using errcode = '22023'; end if;
   v := coalesce(last.version, 0) + 1;
-  insert into public.library_release(version, copy, note, published_by, changed_only) values (v, coach_private.library_copy_snapshot(), left(coalesce(p_note, ''), 300), me, true);
+  insert into public.library_release(version, copy, note, published_by, changed_only) values (v, snap, left(coalesce(p_note, ''), 300), me, true);
   return v;
 end $$;
 
