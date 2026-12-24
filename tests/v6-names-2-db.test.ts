@@ -3,8 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { CLASS_WORDS, plainClassName } from '../src/shared/classWords';
-import { classNameForFamilies, namesAChild } from '../src/shared/childNames';
+import { CLASS_PAIRS, CLASS_WORDS, plainClassName } from '../src/shared/classWords';
+import { ENDINGS, WEEKDAYS, classNameForFamilies, namesAChild } from '../src/shared/childNames';
 import { CASES, LEFT_CASES } from './child-names-cases';
 import { GUEST_CLASS_NAMES } from './class-words-cases';
 import { supabaseDatabase } from './support/supabaseDatabase';
@@ -14,7 +14,7 @@ const RED = process.env.NAMES2_RED === '1', FILE = '202612231997_v6_names_and_cl
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [owner, parent, academy, shown, hidden, mira, left, family, child, link] = [1, 2, 11, 31, 32, 21, 22, 51, 52, 81].map(id);
 let db: PGlite, token = '';
-if (process.env.WRITE_CLASS_WORDS === '1') { const f = `supabase/candidates/${FILE}.sql`; writeFileSync(f, readFileSync(f, 'utf8').replace(/\$words\$[^$]*\$words\$/, () => `$words$${CLASS_WORDS.join(' ')}$words$`)); }
+if (process.env.WRITE_CLASS_WORDS === '1') { const f = `supabase/candidates/${FILE}.sql`; let sql = readFileSync(f, 'utf8'); for (const [tag, list] of [['words', CLASS_WORDS.join(' ')], ['pairs', CLASS_PAIRS.join(',')], ['endings', ENDINGS.join(' ')], ['days', WEEKDAYS.join(' ')]]) sql = sql.replace(new RegExp(`\\$${tag}\\$[^$]*\\$${tag}\\$`), () => `$${tag}$${list}$${tag}$`); writeFileSync(f, sql); }
 const cand = (f: string) => readFileSync(`supabase/candidates/${f}.sql`, 'utf8'), mig = (f: string) => readFileSync(`supabase/migrations/${f}.sql`, 'utf8');
 const as = (u: string | null) => db.exec(u ? `reset role; set request.jwt.claim.sub='${u}'; set role authenticated;` : `reset role; reset request.jwt.claim.sub; set role anon;`);
 const root = async (q: string) => { await db.exec('reset role'); await db.exec(q); };
@@ -66,7 +66,7 @@ describe('a guest reads a class name only when it is made of class words', () =>
   it('a phone number made of allowed numbers is still not shown', async () => { await called('Class 98 76 54 32 10'); expect(await onThePage()).toEqual(Array(4).fill('Class group')); });
 });
 it.skipIf(RED)('the list and the rule for class names are the same in the app', async () => {
-  await root(''); expect(await one<string[]>('select coach_private.class_words()')).toEqual(CLASS_WORDS);
+  await root(''); expect(await one<string[]>('select coach_private.class_words()')).toEqual(CLASS_WORDS); expect(await one<string[]>('select coach_private.class_pairs()')).toEqual(CLASS_PAIRS); expect(await one<string[]>('select coach_private.name_endings()')).toEqual(ENDINGS); expect(await one<string[]>('select coach_private.name_weekdays()')).toEqual(WEEKDAYS);
   const names = GUEST_CLASS_NAMES.map(c => c[0]), said = (await db.query<{ k: boolean }>('select coach_private.plain_class_name(t) k from unnest($1::text[]) with ordinality u(t, i) order by i', [names])).rows.map(r => r.k);
   expect(said).toEqual(names.map(plainClassName));
 });
@@ -83,7 +83,7 @@ describe('one name in its normal spellings', () => {
   });
   it.skipIf(RED)('2,000 mixes of names, accents, scripts and marks, with children who have left', async () => {
     await root(''); let seed = 7; const pick = <T>(a: readonly T[]) => a[(seed = (seed * 1103515245 + 12345) % 2147483648) % a.length];
-    const names = ['Sai Ram', 'Mary Ann', 'Annemarie', 'अदिति', 'ऋषि', 'ज़ोया', 'അരുൺ', 'Joy Paint', 'Om', 'S. Anand', 'Zoë', 'Mira S', 'Mira K', 'José Rao', 'An', 'Will', 'मीरा', 'मी', 'आरव', 'आरवी', 'मीरा S', 'राम', 'கபீர்', 'ஆரவ்', 'ஆரவி', 'Anne-Marie', 'May', 'Sat Rao', 'કબીર', 'Aarav Dev', 'Dev', 'Dev Rao', 'Rao Dev', 'मीरा देव', 'देव', 'Riya Class 4', 'New Batch', 'Mira Will', 'மீரா', 'Li-Wei', 'O’Neil', 'D’Souza A', 'Нина', 'Μαρία', 'فاطمة', 'İpek', 'Straße', 'A B C'], bits = [...names, 'Sairam', 'maryann', 'Anne-Marie', 'अदितीचा', 'ऋषीला', 'जोया', 'അരുണിന്റെ', 'joy', 'paint', 'roses', 'om', 'ANAND', 'zoe', 'was', 'will', 'an', 'में', 'मीराने', 'आरवको', 'मीराच्या', 'रामाला', 'मीठा', 'கபீரின்', 'ஆரவிக்கு', 'ஆரவ்வுக்கு', 'Annemarie', 'Wed 5 May', 'Sat, 3 Jan', 'may', '-', 'Anne - Marie', 'आर\u200dव', 'the', 'his', 'Mira’s', "Om's", 'Oms', 'A.b.c', 'mira', '😀', 'jose', 'Neil', 'souza'], ends = [' ', ' ', ' ', ', ', '. ', '.', ' - ', ' & ', '; ', '। ', '-', '\n', '\u00a0', '/', '\u200b '];
+    const names = ['Sai Ram', 'Mary Ann', 'Annemarie', 'अदिति', 'ऋषि', 'ज़ोया', 'അരുൺ', 'Joy Paint', 'فاطمہ', 'علی رضا', 'דוד', '王小明', 'ნინო', 'मनन', 'दिनकर', 'राजन', 'रवि', 'सीता', 'Goodwin', 'ઓમ', 'ওম', 'ਓਮ', 'രവി', 'Om', 'S. Anand', 'Zoë', 'Mira S', 'Mira K', 'José Rao', 'An', 'Will', 'मीरा', 'मी', 'आरव', 'आरवी', 'मीरा S', 'राम', 'கபீர்', 'ஆரவ்', 'ஆரவி', 'Anne-Marie', 'May', 'Sat Rao', 'કબીર', 'Aarav Dev', 'Dev', 'Dev Rao', 'Rao Dev', 'मीरा देव', 'देव', 'Riya Class 4', 'New Batch', 'Mira Will', 'மீரா', 'Li-Wei', 'O’Neil', 'D’Souza A', 'Нина', 'Μαρία', 'فاطمة', 'İpek', 'Straße', 'A B C'], bits = [...names, 'Sairam', 'maryann', 'Anne-Marie', 'अदितीचा', 'ऋषीला', 'जोया', 'അരുണിന്റെ', 'joy', 'paint', 'roses', 'मन', 'नहीं', 'दिन', 'राज', 'रविवारी', 'रविवार', 'सीतेने', 'सीते', 'good', 'win', 'Good', 'ઓમને', 'ওমের', 'ਓਮਨੂੰ', 'Ka\u034fbir', 'साई', 'रामने', 'علی', 'رضا', 'om', 'ANAND', 'zoe', 'was', 'will', 'an', 'में', 'मीराने', 'आरवको', 'मीराच्या', 'रामाला', 'मीठा', 'கபீரின்', 'ஆரவிக்கு', 'ஆரவ்வுக்கு', 'Annemarie', 'Wed 5 May', 'Sat, 3 Jan', 'may', '-', 'Anne - Marie', 'आर\u200dव', 'the', 'his', 'Mira’s', "Om's", 'Oms', 'A.b.c', 'mira', '😀', 'jose', 'Neil', 'souza'], ends = [' ', ' ', ' ', ', ', '. ', '.', ' - ', ' & ', '; ', '। ', '-', '\n', '\u00a0', '/', '\u200b '];
     const mixes = Array.from({ length: 2000 }, () => ({ text: pick(['', '', '', 'Class update: ', 'Holiday: ', ' Reminder:']) + Array.from({ length: 1 + (seed % 5) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)], left: [seed % 3 === 0, seed % 5 === 0, seed % 2 === 0], own: pick([null, ...names]) })), differ: string[] = [];
     const sql = (await db.query<{ k: boolean }>(`select coach_private.text_names_child(x->>'text', array(select jsonb_array_elements_text(x->'names')), x->>'own') k from jsonb_array_elements($1::jsonb) with ordinality u(x,i) order by i`, [JSON.stringify(mixes.map(m => ({ ...m, names: m.names.map((n, i) => (m.left[i] ? `\u0002${n}` : n)) })))])).rows.map(r => r.k);
     mixes.forEach((m, i) => { if (namesAChild(m.text, m.names.map((name, i) => ({ name, left: m.left[i] })), m.own) !== sql[i]) differ.push(JSON.stringify({ ...m, sql: sql[i] })); });
@@ -99,6 +99,7 @@ describe('a child who has left, at the doors', () => {
     await kid('Joy Paint', true); expect([await say('This class is a joy to teach.'), await say('We paint roses on Friday.')]).toEqual(['', '']); expect(await say('Joy left us her brushes.')).toMatch(/cannot name a child/);
   });
   it('for a child who is there, a small letter counts as before', async () => { await kid('Kabir'); expect(await say('kabir and all, bring aprons.')).toMatch(/cannot name a child/); });
+  it('the name in a script without capitals counts, in a class name too', async () => { await kid('فاطمہ', true); expect(await say('فاطمہ نے گایا')).toMatch(/cannot name a child/); await root(''); expect(await one('select coach_private.class_name_for_families($1,$2)', [academy, 'فاطمہ کی کلاس'])).toBe('Your class'); });
   it('the name in another script counts', async () => { await kid('कबीर', true); expect(await say('कबीरकी कक्षा')).toMatch(/cannot name a child/); expect(namesAChild('कबीरकी कक्षा', [{ name: 'कबीर', left: true }])).toBe(true); });
 });
 it('is quick with 500 children and 30 classes on the page; the helpers are private', async () => {
@@ -112,5 +113,5 @@ it('is quick with 500 children and 30 classes on the page; the helpers are priva
   await root(''); const long = 'We shaped small bowls and painted them with care today. '.repeat(18); let at = Date.now();
   expect(await one(`select coach_private.text_names_child($1, coach_private.child_names('${academy}'))`, [long])).toBe(false); const message = Date.now() - at; at = Date.now();
   await db.query(`select coach_private.class_name_for_families('${academy}', name) from public.batches`); console.log('a message of 1,000 letters, ms:', message, '30 class names for families, ms:', Date.now() - at); expect(message).toBeLessThan(3000);
-  for (const u of [null, owner]) { await as(u); for (const q of [`coach_private.child_names('${academy}')`, 'coach_private.class_words()', `coach_private.plain_class_name('x')`, `coach_private.page_class_names('${owner}')`, `coach_private.name_canon('x')`, `coach_private.name_shut('x')`]) expect(await says(() => db.query(`select ${q}`)), q).toMatch(/permission denied/); }
+  for (const u of [null, owner]) { await as(u); for (const q of [`coach_private.child_names('${academy}')`, 'coach_private.class_words()', 'coach_private.class_pairs()', 'coach_private.name_weekdays()', `coach_private.name_tidy('x')`, `coach_private.name_caseless('x')`, `coach_private.name_capital('x')`, `coach_private.plain_class_name('x')`, `coach_private.page_class_names('${owner}')`, `coach_private.name_canon('x')`, `coach_private.name_shut('x')`]) expect(await says(() => db.query(`select ${q}`)), q).toMatch(/permission denied/); }
 });

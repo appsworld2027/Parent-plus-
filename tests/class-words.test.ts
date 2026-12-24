@@ -5,8 +5,8 @@ import { PACK_MANIFESTS } from '../src/curriculum/packs/manifests';
 import { CLASS_WORDS, plainClassName } from '../src/shared/classWords';
 import { GUEST_CLASS_NAMES } from './class-words-cases';
 
-/** Mini, Surya, Yog, Nritya, Sangeet and Chitrakala are names of children too. */
-const HELD_BACK = ['chitrakala', 'ju jitsu', 'mini basketball', 'mini tennis', 'nritya', 'sangeet', 'surya namaskar', 'yog'];
+/** Mini, Clay, Surya, Yog, Nritya, Sangeet and Chitrakala are names of children too. */
+const HELD_BACK = ['chitrakala', 'clay', 'ju jitsu', 'mini basketball', 'mini tennis', 'nritya', 'sangeet', 'surya namaskar', 'yog'];
 it.each(GUEST_CLASS_NAMES)('"%s": %s', (name, yes) => expect(plainClassName(name)).toBe(yes));
 describe('the list', () => {
   it('has every subject and course the library has', () => {

@@ -30,10 +30,24 @@ export const CASES: [string, string[], string | null, boolean][] = [
   ['Anne-Marie drew', ['Annemarie'], null, true], ['Anne Marie drew', ['Annemarie'], null, true], ['Annemarie drew', ['Anne-Marie'], null, true], ['Maryann drew', ['Mary Ann'], null, true], ['Mary-Ann drew', ['Maryann'], null, true], ['Sairam drew', ['Sai Ram Rao'], null, true], ['Sai Ram drew', ['Sairam'], null, true], ['Om Kar drew', ['Omkar'], null, true], ['साईराम ने गाया', ['साई राम'], null, true], ['साई राम ने गाया', ['साईराम'], null, true], ['D’Souza drew', ['Dsouza'], null, true], ['Dsouza drew', ['Ria D’Souza'], null, true],
   // Two ordinary words are not a name because they would make one together.
   ['We go for a run', ['Arun'], null, false], ['He is a man of words', ['Aman', 'Iman'], null, false], ['पानी का जल', ['काजल'], null, false], ['Mary, Ann and the rest', ['Maryanne'], null, false], ['Well done Sai. Ram up the wall', ['Sairam'], null, false],
+  // P266 on #826: words that only stand side by side, in capitals or not at all.
+  ['आज बच्चों का मन नहीं लगा', ['मनन'], null, false], ['वे काम कर नहीं पाए', ['करन'], null, false], ['रंग कम लगता है', ['कमल'], null, false], ['खाने के बाद लगभग सब सोए', ['बादल'], null, false], ['इस दिन कर लेना', ['दिनकर'], null, false], ['राज नहीं आया', ['राजन'], null, false],
+  ['We had a good win today', ['Goodwin'], null, false], ['Good Win drew', ['Goodwin'], null, true], ['साई रामने गाया', ['साईराम'], null, true],
+  // The days of the week are not children.
+  ['रविवार को छुट्टी है', ['रवि'], null, false], ['रविवारी वर्ग नाही', ['रवी'], null, false], ['सोमवार से', ['सोम'], null, false], ['गुरुवारचा वर्ग', ['गुरु'], null, false], ['মঙ্গলবার ক্লাস', ['মঙ্গল'], null, false], ['রবিবারে ছুটি', ['রবি'], null, false], ['ગુરુવારે રજા', ['ગુરુ'], null, false], ['ਸੋਮਵਾਰ ਨੂੰ ਛੁੱਟੀ', ['ਸੋਮ'], null, false], ['రవివారం సెలవు', ['రవి'], null, false], ['ಸೋಮವಾರ ರಜೆ', ['ಸೋಮ'], null, false], ['വെള്ളിയാഴ്ച ക്ലാസ്', ['വെള്ളി'], null, false],
+  ['रविवारी रवीने गाया', ['रवि'], null, true], ['रवि रविवार को आया', ['रवि'], null, true],
+  // Marathi before an ending (सीता, सीतेने), and two-letter names with an ending in other scripts.
+  ['सीतेने गायले', ['सीता'], null, true], ['राधेचा पतंग', ['राधा'], null, true], ['सीते ये', ['सीता'], null, false], ['ઓમને મળ્યું', ['ઓમ'], null, true], ['ওমের ছবি', ['ওম'], null, true], ['ਓਮਨੂੰ ਮਿਲਿਆ', ['ਓਮ'], null, true], ['ଓମର ଛବି', ['ଓମ'], null, true],
+  // Marks and spaces nobody sees.
+  ['Ka\u034fbir drew', ['Kabir'], null, true], ['Ka\ufe0fbir drew', ['Kabir'], null, true], ['Ka\u061cbir drew', ['Kabir'], null, true], ['Ka\u3164bir drew', ['Kabir'], null, true], ['Ka\u{e0020}bir drew', ['Kabir'], null, true], ['Ka\u0002bir drew', ['Kabir'], null, true], ['क\u034fबीर आया', ['कबीर'], null, true],
+  ...['\u00a0', '\u1680', '\u0085', '\u2003', '\u202f', '\u3000'].flatMap((s): [string, string[], string | null, boolean][] => [[`today${s}Kabir${s}drew`, ['Kabir'], null, true], [`आज${s}कबीर${s}आया`, ['कबीर'], null, true], [`Sai${s}Ram drew`, ['Sairam'], null, true]]), ['today\ufeff Kabir drew', ['Kabir'], null, true],
   ['Sai Ram danced', ['Sai Ram', 'Sairam'], 'Sai Ram', false], ['Sairam danced', ['Sai Ram', 'Kabir'], 'Sai Ram', false], ['Sairam and Kabir danced', ['Sai Ram', 'Kabir'], 'Sai Ram', true],
 ];
 // For a child who has left only a capitalised word counts, in scripts that have capitals (P125, 24 Dec, provisional). [text, children who left, named]
 export const LEFT_CASES: [string, string[], boolean][] = [
   ['She is a joy to teach', ['Joy'], false], ['Joy was here', ['Joy'], true], ['JOY was here', ['Joy'], true], ['We paint roses', ['Rose Mathew'], false], ['Rose’s painting', ['Rose Mathew'], true], ['Roses are red', ['Rose'], true], ['kabir made this', ['Kabir'], false], ['Kabir Shah made this', ['Kabir Shah'], true], ['kabir shah made this', ['Kabir Shah'], false],
   ['Sai Ram drew', ['Sairam'], true], ['कबीर ने बनाया', ['कबीर'], true], ['कबीरकी पतंग', ['कबीर'], true], ['A.a.r.a.v drew', ['Aarav'], true], ['We mixed two colours', ['Kabir'], false],
+  // A script without capitals: the word counts as it stands (P266 on #826).
+  ['فاطمہ نے گایا', ['فاطمہ'], true], ['علی آیا', ['علی'], true], ['דוד צייר', ['דוד'], true], ['王小明 画画', ['王小明'], true], ['ნინო ხატავს', ['ნინო'], true], ['สมชาย วาดรูป', ['สมชาย'], true], ['Нина рисует', ['Нина'], true], ['моя нина', ['Нина'], false], ['علی رضا آیا', ['علی رضا'], true], ['دوست آیا', ['علی'], false],
+  ['We had a good win', ['Goodwin'], false], ['“Anne-Marie” drew', ['Annemarie'], true], ['रविवार को छुट्टी', ['रवि'], false],
 ];
