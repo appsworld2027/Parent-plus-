@@ -8,7 +8,9 @@ import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Chips, Quiet, Segments } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { isSafetyFlag } from '../../voice/service';
+import { TooLong } from '../names/TooLong';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
@@ -69,8 +71,9 @@ export function FeedbackScreen({ params }: { params: Params }) {
       {field('topic', t('feedback.topic-covered'))}{field('milestone', t('feedback.milestone-optional'))}{field('next', t('common.next-step'))}{field('home', t('feedback.try-at-home'))}
     </>}
     {form.mode === 'voice' && <VoicePanel key={batch} batch={batch} kids={kids} shown={shown} chosen={child?.id ?? ''} voice={now.voice} onVoice={voice => put({ ...now, voice })} />}
-    {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={5000} style={{ height: 141.6 }} />
+    {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={NOTE_BOX} style={{ height: 141.6 }} />
+      <TooLong text={form.text} />
       <Quiet style={{ marginTop: 10.5 }}>{t('feedback.the-assistant-only-tidies')}</Quiet></>}
-    <Btn kind="main" title={t('feedback.preview-message')} onPress={preview} style={{ marginTop: form.mode === 'voice' ? 21 : 10 }} />
+    <Btn kind="main" title={t('feedback.preview-message')} disabled={form.mode === 'type' && tooManyLetters(form.text) > 0} onPress={preview} style={{ marginTop: form.mode === 'voice' ? 21 : 10 }} />
   </TabScreen>;
 }

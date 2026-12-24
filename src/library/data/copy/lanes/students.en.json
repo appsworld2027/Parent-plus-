@@ -129,6 +129,7 @@
  "review.leave-out": "Don’t send this one",
  "review.left-out": "Not sent. Tap to bring it back.",
  "review.done": "Done",
+ "review.too-long": "This message is {count} over the limit of {limit} characters. Shorten it, or send the rest as a second message.",
  "review.the-owner-sends": "Your academy’s owner sends messages to parents. Yours is saved for them.",
  "review.approve-and-save": "Approve and save for the owner",
  "review.saved-for-the-owner": "Saved for the owner",

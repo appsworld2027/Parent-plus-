@@ -15,6 +15,8 @@ import { justMoved } from '../shell/moved';
 import type { Params } from '../shell/nav';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
+import { TooLong } from '../names/TooLong';
+import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { compose, inClassToday, tellApart } from './model';
@@ -75,12 +77,13 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   });
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
+    <TooLong text={message.text} />
     {(child || names.ready) && <Audience child={child} here={here} />}
     {unchecked(false)}
     {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
     <NameQuestion text={message.text} to={child?.id} names={names} answers={answers} />
     {names.stopped ? <Banner>{refusal(t(child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner> : !!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
-    <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !!(names.next ?? names.undo)} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
+    <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !!(names.next ?? names.undo) || tooManyLetters(message.text) > 0} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
     <Btn title={t('review.edit')} disabled={busy} onPress={shell.back} style={{ marginTop: 10 }} />
     {unchecked(true)}
   </>;
@@ -136,15 +139,15 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
       if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{t('review.never-sent')}</Banner></View>;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t('review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
-        {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={10000} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
+        {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={NOTE_BOX} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
           : <T style={{ marginTop: 6 }}>{r.text}</T>}</Card>
-        {!!item.flag && <Banner>{t('review.check-the-wording')}</Banner>}
+        <TooLong text={r.text} />{!!item.flag && <Banner>{t('review.check-the-wording')}</Banner>}
         {r.child === null || child ? (child || names.ready) && <Audience child={child} here={here} /> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}
         {!editing && <NameQuestion text={r.text.trim()} to={r.child} names={names} answers={answers} />}{names.stopped && <Banner>{refusal(t(r.child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</View>; })}
     {!editing && unchecked(false)}
     {!!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
     {!sends && !!going.length && <Banner>{t('review.the-owner-sends')}</Banner>}
-    {going.length ? <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing || asking} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
+    {going.length ? <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing || asking || going.some(r => tooManyLetters(r.text) > 0)} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
       : <><Quiet style={{ marginTop: 11 }}>{t('review.nothing-to-send')}</Quiet><Btn kind="main" title={t('review.close')} disabled={busy} onPress={() => { void close(); }} style={{ marginTop: 10 }} /></>}
     {rows.some(r => !isSafetyFlag(draft.items.find(i => i.id === r.id)!.flag)) && <Btn title={t(editing ? 'review.done' : 'review.edit')} disabled={busy} onPress={() => setEditing(v => !v)} style={{ marginTop: 10 }} />}
     {!editing && unchecked(true)}
