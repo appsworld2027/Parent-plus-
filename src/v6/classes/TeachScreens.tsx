@@ -20,7 +20,7 @@ import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { type Month } from './month';
-import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noneForAges, roadLine, roadTitle, weeksFit } from './picked';
+import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, weeksFit } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
 import { useClasses, type Classes } from './useClasses';
@@ -84,7 +84,7 @@ export const TryScreen: V6Screen = ({ params }) => {
   const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), history = useIdeaHistory(data.userId), [busy, setBusy] = useState(false), title = t('common.try-this-today');
   if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
-  if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} /></Page>;
+  if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t(noIdeasForAges(pack!, facts) ? 'try.none-for-ages' : 'try.nothing-fits-yet')} /></Page>;
   const aside = async () => {
     const now = today(), was = history?.find(h => h.id === idea.id), after = [...(history ?? []).filter(h => h !== was), { id: idea.id, state: 'not_relevant', date: now, times: (was?.times ?? 0) + 1 }], other = ideaOf(pack, facts, data.userId, new Date().toISOString().slice(0, 10), after), left = !!other && other.id !== idea.id; // QA-DEF-13586
     setBusy(true); const ok = await asideIdea(idea.id, today()); setBusy(false); shell.toast(t(!ok ? 'prep.not-saved' : left ? 'try.put-aside' : 'try.put-aside-last')); };
@@ -112,7 +112,7 @@ export const IdeasScreen: V6Screen = () => {
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
-    {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} />}
+    {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t(noIdeasForAges(pack!, facts) ? 'try.none-for-ages' : 'try.nothing-fits-yet')} />}
     {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
     {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}{(idea || more.length > 0) && <DraftNotice pack={pack} />}<CourseHeld course={facts.course} /></>}</Page>;
 };

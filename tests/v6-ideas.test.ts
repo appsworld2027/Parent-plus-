@@ -1,7 +1,7 @@
 // What Ideas and the roadmap say comes from the course, never from a list in a screen (V6-SCR-19, V6-SCR-20, V6-R-07; QA-DEF-13443, 13444, 13355).
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack, safeCourse } from '../src/curriculum';
-import { ideaOf, moreIdeas, roadCard, roadLine, roadTitle, what, type ClassFacts } from '../src/v6/classes/picked';
+import { ideaOf, moreIdeas, noIdeasForAges, roadCard, roadLine, roadTitle, what, type ClassFacts } from '../src/v6/classes/picked';
 import { PICTURES, shipped } from '../src/library';
 
 const DATE = '2026-12-21', BANDS = [undefined, '3-5', '6-8', '9-12', '13+'] as const, facts = (course: string, ageBand?: ClassFacts['ageBand']): ClassFacts => ({ course, ageBand, week: 0, slot: 0 });
@@ -27,6 +27,10 @@ describe('the ideas under the idea of the day', () => {
   it('offer nothing on skates before kit check, falling and stopping were taught, whatever kit the class has (P266, P297)', async () => {
     const pack = await loadPack('skating'), equipment = [...new Set(pack.activities.flatMap(a => a.equipment))]; expect(pack.activities.some(a => a.equipment.includes('skates'))).toBe(true);
     for (const band of ['6-8', '9-12', '13+'] as const) for (const d of ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']) { const f = { ...facts('skating', band), equipment }, all = [ideaOf(pack, f, 'c1', d, []), ...moreIdeas(pack, f, 'c1', d, [], ideaOf(pack, f, 'c1', d, []))]; expect(all.filter(x => x?.equipment.includes('skates')).map(x => x!.id), `${band} ${d}`).toEqual([]); }
+  });
+  it('where there is none, it is known whether the ages are the reason or the kit (QA-DEF-13717)', async () => {
+    expect(noIdeasForAges(await loadPack('cricket'), facts('cricket', '3-5'))).toBe(true); expect(noIdeasForAges(await loadPack('gymnastics'), facts('gymnastics', '13+'))).toBe(true);
+    for (const f of [facts('cricket', '9-12'), facts('cricket')]) expect(noIdeasForAges(await loadPack('cricket'), f)).toBe(false); // of an age that is not known nothing is said
   });
   it('are the same all day and others on another day', async () => {
     const pack = await loadPack('drawing'), f = facts('drawing', '6-8'), on = (d: string) => moreIdeas(pack, f, 'c1', d, [], null).map(a => a.id); expect(on(DATE)).toEqual(on(DATE));
