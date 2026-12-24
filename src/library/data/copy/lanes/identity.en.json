@@ -34,6 +34,7 @@
  "share.button": "Share",
  "share.saved": "Saved to your downloads",
  "share.file-failed": "Could not make that file. Try again.",
+ "share.not-in-public": "Your {what} cannot be shown in public. Change it on your page.",
  "share.page-invite": "Coaching page",
  "qr.publish-first": "Publish your page to get your QR code.",
  "qr.not-here": "A QR code can only be made from the secure app address.",

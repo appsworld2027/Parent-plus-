@@ -158,6 +158,16 @@ describe('G2 fix 4: content-free push and one delivery record per child after ap
     const { c } = withNotify({ notify: vi.fn(async () => { throw new Error('push down'); }) });
     await expect(approveVoiceDraft({ ...base, items: items() }, c)).resolves.toMatchObject({ approved: ['i1', 'i2'] });
   });
+  it('VP-05 the coach is told once the update is stored: phone notices that are slow, or never answer, hold up nothing (QA-DEF-13553)', async () => {
+    const { c, calls, notify } = withNotify({ notify: vi.fn(() => new Promise<void>(() => undefined)) }), late = Symbol('late');
+    const done = await Promise.race([approveVoiceDraft({ ...base, items: items() }, c), new Promise(r => setTimeout(() => r(late), 200))]);
+    expect(done).toMatchObject({ approved: ['i1', 'i2'] }); expect(calls[calls.length - 1].name).toBe('finish_voice_draft'); expect(c.notify).toHaveBeenCalledTimes(1); expect(notify).not.toHaveBeenCalled(); // the slow one was asked, once
+  });
+  it('VP-06 a notice that fails at once or later is no error anywhere', async () => {
+    const lost = vi.fn(); process.on('unhandledRejection', lost);
+    for (const broken of [() => { throw new Error('no function'); }, () => new Promise<void>((_, no) => setTimeout(() => no(new Error('push down')), 5))]) await expect(approveVoiceDraft({ ...base, items: items() }, withNotify({ notify: vi.fn(broken) as never }).c)).resolves.toMatchObject({ approved: ['i1', 'i2'] });
+    await new Promise(r => setTimeout(r, 30)); process.off('unhandledRejection', lost); expect(lost).not.toHaveBeenCalled();
+  });
   it('VP-04 no push while the draft could not be closed; the retry sends it once', async () => {
     let fail = true;
     const { c, notify } = withNotify({ rpc: vi.fn(async (name: string, args: any) => {
