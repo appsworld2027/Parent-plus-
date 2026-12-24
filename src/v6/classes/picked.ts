@@ -2,10 +2,10 @@
 import { pickItem, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PastIdea } from '../../curriculum';
 import { localParts } from '../../classes/model';
 import { buildPlan, type SessionPlan } from '../../teaching';
-import { courseOf, lessonOf, offeredTo, wayOf, what, type ClassFacts, type FactRows } from './course';
+import { about as aboutClass, courseOf, lessonOf, offeredTo, wayOf, what, type ClassFacts, type FactRows } from './course';
 import { bandOfBatch } from './month';
 
-export { courseOf, monthOffered, offeredTo, weeksFit, what, type Approved, type ClassFacts, type FactRows } from './course';
+export { courseOf, monthOffered, about, offeredTo, weeksFit, what, type Approved, type ClassFacts, type FactRows } from './course';
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
 
 /** `subjects`: the viewer's own, the main one first; used only while the class's coach is not known. */
@@ -17,8 +17,8 @@ const said = new Map<string, ReturnType<typeof subjectOfClass>>();
 function subjectOf(className: string | undefined, subjects: readonly string[]) { const key = JSON.stringify([className, subjects]), known = said.get(key); if (known) return known; const now = subjectOfClass({ className, subjects }); if (said.size > 500) said.clear(); said.set(key, now); return now; }
 /** The same for a class as a whole, where no one date is meant: its month, its skills. */
 export function batchFacts(rows: FactRows, subjects: readonly string[], batch: string, now: Date): ClassFacts {
-  const about = subjectOf(rows.batches.find(b => b.id === batch)?.name, rows.subjects?.[batch]?.length ? rows.subjects[batch] : subjects), said = (rows.kit ?? []).filter(k => k.batch_id === batch), kit = said.filter(k => k.have).map(k => k.item), lacks = rows.unread ? ['mats'] : said.filter(k => !k.have).map(k => k.item) /* not read: as if there were none, never "nothing was said" */, { given, perWeek } = wayOf(rows, batch);
-  return { course: about.code, ...(about.specialisation ? { specialisation: about.specialisation } : {}), ageBand: bandOfBatch(rows, batch, localParts(now.toISOString(), rows.timezone).date), ...(kit.length ? { equipment: kit } : {}), ...(lacks.length ? { lacks } : {}), ...(rows.unread ? { unread: true as const } : {}), ...(rows.style ? { style: rows.style } : {}), ...(given.length ? { given } : {}), perWeek, block: courseOf(rows, batch, now)?.block ?? 0, week: 0, slot: 0 };
+  const about = subjectOf(rows.batches.find(b => b.id === batch)?.name, rows.subjects?.[batch]?.length ? rows.subjects[batch] : subjects), said = (rows.kit ?? []).filter(k => k.batch_id === batch), kit = said.filter(k => k.have).map(k => k.item), lacks = rows.unread ? ['mats'] : said.filter(k => !k.have).map(k => k.item) /* not read: as if there were none, never "nothing was said" */, { given, perWeek, stops } = wayOf(rows, batch);
+  return { course: about.code, ...(about.specialisation ? { specialisation: about.specialisation } : {}), ageBand: bandOfBatch(rows, batch, localParts(now.toISOString(), rows.timezone).date), ...(kit.length ? { equipment: kit } : {}), ...(lacks.length ? { lacks } : {}), ...(rows.unread ? { unread: true as const } : {}), ...(rows.style ? { style: rows.style } : {}), ...(given.length ? { given } : {}), perWeek, way: stops, over: stops.filter(s => s.at <= now.getTime()).length, block: courseOf(rows, batch, now)?.block ?? 0, week: 0, slot: 0 };
 }
 /** No class to go by (none planned yet): the coach's main subject, for the youngest it serves. */
 export const noClass = (subjects: readonly string[]): ClassFacts => ({ course: subjectOfClass({ subjects }).code, week: 0, slot: 0 });
@@ -35,7 +35,7 @@ export function planOf(pack: ExpertisePack, f: ClassFacts, s: Session): SessionP
 export const noneForAges = (pack: ExpertisePack, f: ClassFacts): boolean => !!f.ageBand && !safeCourse({ ...pack, physical: false }, { ageBand: f.ageBand }).sessionTemplates.some(t => !pack.physical || t.ageBands.includes(f.ageBand!));
 /** Outside movement older children go on with the course's oldest work: then the app says that it was not written for them (QA-DEF-13613). */
 export const madeForYounger = (pack: ExpertisePack, f: ClassFacts): boolean => !pack.physical && !!f.ageBand && !pack.sessionTemplates.some(t => t.ageBands.includes(f.ageBand!));
-const isMat = (e: string) => /^(yoga )?mats?$/i.test(e.trim());
+const isMat = (e: string) => /^(yoga )?mats?$/i.test(e.trim()), anyMat = (e: string) => /^((yoga|thick) )?mats?$/i.test(e.trim());
 /** The one question about kit (V6-R-37): mats, where something shown now takes them for granted; else the least that would open another lesson for this class. Empty: nothing waits for kit, or the coach
  *  said the class does not have it. A skill can wait for mats its lesson does not list (a kick), so they are always tried. */
 export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
@@ -47,7 +47,7 @@ export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
   const mine = (t: ExpertisePack['sessionTemplates'][number]) => !t.tags?.specialisations?.length || t.tags.specialisations.some(s => s.toLowerCase() === f.specialisation?.toLowerCase() || common(s));
   const waits = pack.sessionTemplates.filter(t => !shown.has(t.id)).map(t => ({ id: t.id, own: mine(t), kit: [...new Set([...t.equipment.map(e => (isMat(e) ? 'mats' : e)), 'mats'])] })).filter(t => opens(t.id, [...have, ...t.kit]))
     .map(t => ({ own: t.own, kit: t.kit.filter(e => !opens(t.id, [...have, ...t.kit.filter(x => x !== e)])) }))
-    .filter(t => t.own || t.kit.every(isMat)).map(t => t.kit); // ribbons only where the class is rhythmic gymnastics; mats serve every kind
-  return waits.filter(kit => kit.length && !kit.some(e => lacks.some(x => x === e.toLowerCase() || (isMat(x) && isMat(e))))).sort((a, b) => a.length - b.length)[0] ?? [];
+    .filter(t => t.own || t.kit.every(anyMat)).map(t => t.kit); // ribbons only where the class is rhythmic gymnastics; mats serve every kind
+  return waits.filter(kit => kit.length && !kit.some(e => lacks.some(x => x === e.toLowerCase() || (isMat(x) && anyMat(e))))).sort((a, b) => a.length - b.length)[0] ?? [];
 }
-export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...what(f), history }).item;
+export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...aboutClass(pack, f), history }).item;
