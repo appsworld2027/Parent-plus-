@@ -7,3 +7,4 @@
 - Why the report listed repaired faults: the verdict stood in "Hosted retest" or in a second table, and `scripts/qa_report.py` reads "Status" of the last table. Only the Status cells were changed; what stood there before is kept behind "before:". No row was removed.
 - 13739, 13740 and 13741 are P280's and untouched.
 - The local database ran with JIT off for these rows; with it on the names rows take minutes.
+- 13621: P125 read `show jit` = off on parentplus-dev (24 Dec), so no harm there today; a server with JIT on would have it. P266 adds `set jit = off` to the function.
