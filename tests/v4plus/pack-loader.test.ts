@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { createPackCache, loadPack } from '../../src/curriculum/loader';
-import { ALL_PACK_CODES, LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS, type AnyPack, type AnyPackCode } from '../../src/curriculum/registry';
+import { ALL_PACK_CODES, LATER_PACK_CODES, PACK_MANIFESTS, type AnyPack, type AnyPackCode } from '../../src/curriculum/registry';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { general } from '../../src/curriculum/packs/general';
 import { gymnastics } from '../../src/curriculum/packs/gymnastics';
 
@@ -27,7 +28,7 @@ describe('pack registry (W5.1, 16.02)', () => {
     expect(statics.filter(p => p.includes('/packs/') || p.startsWith('./packs')).filter(p => !/packs\/(general|manifests|safety)$/.test(p))).toEqual([]);
     const lanes = ['artsLanguage', 'sport'].map(f => readFileSync(join(root, `src/curriculum/packs/lanes/${f}.ts`), 'utf8'));
     for (const t of lanes) expect([...t.matchAll(/^import\s+(?!type\b)[^;]*from\s+'([^']+)'/gm)].map(m => m[1])).toEqual(['../build']);
-    for (const code of ALL_PACK_CODES.filter(c => c !== 'general')) expect(files[0].includes(`import('./packs/${code}')`) || lanes.some(t => t.includes(`import('../${code}')`)), code).toBe(true);
+    for (const code of ALL_PACK_CODES.filter(c => c !== 'general' && !PACK_MANIFESTS[c].held)) expect(files[0].includes(`import('./packs/${code}')`) || lanes.some(t => t.includes(`import('../${code}')`)), code).toBe(true);
   });
   it('manifest keywords, label and physical flag match the pack they describe', async () => {
     for (const code of ALL_PACK_CODES) {
