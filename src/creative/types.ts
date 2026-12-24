@@ -51,3 +51,5 @@ export type RenderContext = { /** The children's whole names; the guard makes it
 
 export type QrStyle = 'plain' | 'branded';
 export type QrColours = { dark: string; light: string };
+/** The programme brochure of V6 (V6-SCR-36), already worded: the file prints what the screen shows, and every class time under it. */
+export type ProgrammeSheet = { title: string; by: string; gainTitle: string; gains: readonly string[]; glanceTitle: string; glance: string; timesTitle: string; scan: string };

@@ -9,7 +9,7 @@ import { glyphWidth } from './helvetica';
 import { qrMatrix, safePageUrl } from './qr';
 import { themeOk } from './theme';
 import { ORIENT, restrip, type PreparedPhoto } from './photo';
-import type { AssetSnapshot, BrochureEdits, PdfResult, PlacedText, RenderContext } from './types';
+import type { AssetSnapshot, BrochureEdits, PdfResult, PlacedText, ProgrammeSheet, RenderContext } from './types';
 
 export const A4 = { w: 595.28, h: 841.89 } as const;
 const M = 40; // page margin in points
@@ -197,6 +197,26 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   p2.para('Scan to see the page', 11, INK_MUTED, { maxLines: 1 });
   if (edits.closing?.trim()) p2.para(edits.closing.trim(), 13, theme.base, { bold: true, maxLines: 3 });
   return done([p1, p2]);
+}
+
+/** V6's brochure: the words of its screen, then every class time and the code of the page. The same rules decide first. */
+export function programmePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, sheet: ProgrammeSheet): PdfResult {
+  const g = gate(snap, theme, ctx);
+  if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
+  const said = { title: sheet.title, by: sheet.by, gains: sheet.gains.join(' \u00b7 '), glance: sheet.glance };
+  if (unsafeText(said, ctx.learnerTokens)) return { ok: false, reason: 'unsafe_text', field: 'headline' };
+  const unprintable = unprintableOf(snap, ['coachName', 'activity', 'timings']); if (unprintable) return { ok: false, reason: 'unprintable', field: unprintable };
+  if (Object.values(said).some(t => !printable(t))) return { ok: false, reason: 'unprintable', field: 'headline' };
+  const pages = [new Page()], END = A4.h - M, page = () => pages[pages.length - 1], room = (h: number) => { if (page().y + h > END) { pages.push(new Page()); page().rect(0, 0, A4.w, 10, theme.accent); } };
+  page().band(theme, sheet.by, sheet.title, g.photo?.mime === 'image/jpeg' ? g.photo : null);
+  page().heading(sheet.gainTitle, theme);
+  for (const gain of sheet.gains) page().para(`\u2022 ${gain}`, 12, theme.base, { maxLines: 2, gapAfter: 0 });
+  page().heading(sheet.glanceTitle, theme); page().para(sheet.glance, 12, theme.base, { maxLines: 3 });
+  const times = snap.timings.filter(t => t.trim());
+  if (times.length) page().heading(sheet.timesTitle, theme);
+  for (const t of times) { room(40); page().para(t, 12, theme.base, { maxLines: 2, gapAfter: 0 }); }
+  room(200); const top = page().y + 12; page().qr(g.url, M, top, 150, theme.base); page().y = top + 150; page().para(sheet.scan, 11, INK_MUTED, { maxLines: 1 });
+  return done(pages);
 }
 
 // 9.06: one A4 page for a family that just joined. No fees, no promotion.

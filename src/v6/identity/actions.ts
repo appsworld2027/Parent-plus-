@@ -6,6 +6,7 @@ import { pageQr, renderAsset, type AssetKind, type AssetSnapshot } from '../../c
 import { makeFiles, pictureName, saveFile, type MadeFile, type ShareFileKind } from '../../creative/ui';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
+import type { ProgrammeSheet } from '../../creative/types';
 import { drawPicture, type Art, type Picture } from './art';
 import type { Identity } from './useIdentity';
 
@@ -57,9 +58,9 @@ async function pictures(kind: Exclude<FileKind, ShareFileKind>, snap: AssetSnaps
   return files;
 }
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
-export async function shareFile(kind: FileKind, snap: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<'shared' | 'saved' | 'none'> {
+export async function shareFile(kind: FileKind, snap: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>, sheet: ProgrammeSheet): Promise<'shared' | 'saved' | 'none'> {
   try {
-    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, files = kind === 'qr' || kind === 'brochure' ? await makeFiles(kind, snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
+    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, files = kind === 'qr' || kind === 'brochure' ? await makeFiles(kind, snap, theme, ctx, sheet) : await pictures(kind, snap, theme, ctx, art);
     if (!files.length) return 'none';
     const n = nav();
     if (n?.share && typeof File !== 'undefined') {
