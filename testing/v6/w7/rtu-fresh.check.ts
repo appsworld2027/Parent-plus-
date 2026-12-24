@@ -31,7 +31,7 @@ const MORE: [string, string, string][] = [
 type Q = { t: string; n: string };
 const db = (l: Q[]): { c: boolean; a: string[] }[] => JSON.parse(execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt'], { encoding: 'utf8', maxBuffer: 1e8, input: `select jsonb_agg(jsonb_build_object('c',n.certain,'a',n.ask) order by i) from jsonb_array_elements($j$${JSON.stringify(l)}$j$::jsonb) with ordinality u(x,i), coach_private.name_check(x->>'t', array[x->>'n']) n;` }));
 test('fresh names', async () => {
-  const { namesIn } = await import(/* @vite-ignore */ `${S}w20/src/shared/childNames.ts`), out: string[] = [], sum: string[] = [];
+  const { namesIn } = await import(/* @vite-ignore */ `${S}w25/src/shared/childNames.ts`), out: string[] = [], sum: string[] = [];
   const run = (title: string, list: [string, string, string][]) => {
     const sql = db(list.map(([n, t]) => ({ n, t }))); let silent = 0, asked = 0, refused = 0, differ = 0;
     list.forEach(([n, t, k], i) => { const a = namesIn(t, [n]), d = sql[i], r = d.c ? 'refused' : d.a.length ? 'asked' : 'SENT'; if (r === 'SENT') silent++; else if (d.c) refused++; else asked++; if (a.certain !== d.c || JSON.stringify(a.ask) !== JSON.stringify(d.a)) differ++; out.push(`${r} | ${title} | ${n} | ${t} | ${k} | ${d.a.join(' + ')}`); });

@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-const S = '/tmp/claude-0/s/088294314898/scratchpad/', W = process.env.W7_BUILD ?? `${S}w20`, V = '\u0D4D';
+const S = '/tmp/claude-0/s/088294314898/scratchpad/', W = process.env.W7_BUILD ?? `${S}w24`, V = '\u0D4D';
 /** Malayalam: a chillu before an ending becomes its letter; before റെ it stays a consonant with a virama (രാജൻ, രാജന്റെ). */
 const ml = (n: string) => { const last = [...n].at(-1)!, base = ({ 'ൻ': 'ന', 'ർ': 'റ', 'ൽ': 'ല', 'ൾ': 'ള', 'ൺ': 'ണ' } as Record<string, string>)[last], stem = n.slice(0, -1);
   if (last === 'ൻ') return [`${stem}ന${V}റെ`, `${stem}നെ`, `${stem}നോട്`, `${stem}ന്`, `${stem}നും`, `${stem}നുമായി`];
