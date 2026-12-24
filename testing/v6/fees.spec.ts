@@ -37,6 +37,13 @@ test('a double tap on a child low on the screen chooses no answer: the question 
   await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } }); await diya(page).click(); await expect(how(page, 'Cash')).toBeEnabled(); const cash = (await how(page, 'Cash').boundingBox())!; await page.goBack(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
   const row = (await diya(page).boundingBox())!; await page.mouse.click(row.x + row.width / 2, row.y + row.height / 2); await page.waitForTimeout(150); await page.mouse.click(cash.x + cash.width / 2, cash.y + cash.height / 2); await page.waitForTimeout(700); expect(await paid(page)).toEqual([]); await expect(how(page, 'Cash')).toBeEnabled();
 });
+test('a first fee saved for this month is asked for as soon as Fees is opened (QA-DEF-14012)', async ({ page }) => {
+  // The server keeps the old fee until it is asked (apply_due_fee_plans); both stand here as it answers.
+  const plan = (batch_id: string, monthly_fee_paise: number, effective_from: string) => ({ id: `${batch_id}-${effective_from}`, batch_id, monthly_fee_paise, effective_from });
+  await openToday(page, SUBJECTS[0], { tables: { ...tables(SUBJECTS[0], []), batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], fee_plan_versions: [plan('b1', 0, '2000-01-01'), plan('b1', 250000, '2026-12-01')] } });
+  await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'apply_due_fee_plans') w.__data.tables.batches[0].monthly_fee_paise = 250000; return push(c); }; w.__data.rpcs.apply_due_fee_plans = 1; });
+  await openMenu(page); await button(page, /Fees/).click(); await expect(button(page, 'Confirm Mira K paid ₹2,500')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'apply_due_fee_plans')).toEqual([['apply_due_fee_plans', { target_academy: 'academy-test' }]]);
+});
 test('closing the question marks nothing', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } }); await diya(page).click(); await expect(how(page)).toBeEnabled(); await page.goBack(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await expect(page.getByTestId('v6-fees')).toBeVisible(); await expect(diya(page)).toBeEnabled(); expect(await paid(page)).toEqual([]);
 });
