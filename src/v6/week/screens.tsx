@@ -23,6 +23,7 @@ import { saveWeek, type SaveDeps, type SaveResult } from './save';
 import { rememberWeekWay } from './came';
 import { ScheduleScreen } from './ScheduleScreen';
 import { NameAgain } from './NameAgain';
+import { useOpening } from '../../ui/v6/back';
 import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
@@ -43,7 +44,7 @@ function Themed({ children }: React.PropsWithChildren) {
 function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Screen {
   return function WeekScreen({ params }) {
     const auth = useAuth(), user = auth.session?.user.id ?? '', shell = useShell(), { t, c } = useLook();
-    const { coach, failed, retry } = useCoach(user), kept = useKeptWeek(user);
+    const { coach, failed, retry } = useCoach(user), kept = useKeptWeek(user), waits = !(coach && auth.academy && kept) && !failed; useOpening(waits && !shell.behind);
     const who = useMemo(() => {
       if (!coach) return null;
       const base = coachFrom({ name: coach.name.trim().split(/\s+/)[0] ?? '', subjects: coach.expertise, gender: coach.gender });
@@ -52,6 +53,7 @@ function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Sc
     }, [coach]);
     if (coach && who && auth.academy && kept) return <LookPreview coach={who}><Themed><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></Themed></LookPreview>;
     // V6 draws no loading or failure for the setup steps: its shimmer under the step's own title, and its card with the ways on (QA-DEF-13396).
+    // Setup opened the app here: a Back pressed before the coach is known is answered by the step itself (QA-DEF-13585).
     if (failed) return <Page title={title ? t(title) : ''}><ErrorCard onRetry={retry} /><Btn title={t('b_schedule.i-ll-add-this-later')} onPress={() => shell.tab('today')} style={{ marginTop: 11 }} /></Page>;
     return title ? <Page title={t(title)} back={title !== PAGE_READY}><Loading /></Page> : <FullScreen><Loading /></FullScreen>;
   };
@@ -87,7 +89,7 @@ function Review({ user }: Ready) {
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => shell.replace('build')} />;
+  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => { shell.tab('today'); shell.replace('build'); /* V6 empties what is behind when the week is confirmed: Back goes to Today (QA-DEF-13510) */ }} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();

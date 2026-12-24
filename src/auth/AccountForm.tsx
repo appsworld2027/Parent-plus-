@@ -25,10 +25,10 @@ function Pill({ title, on = false, onPress, name }: { title: string; on?: boolea
   return onPress ? <Tap reach={{ top: 6, right: 0, bottom: 6, left: 0 }} accessibilityLabel={name ?? title} onPress={onPress} style={box}>{text}</Tap> : <View aria-current="page" style={box}>{text}</View>;
 }
 /** The page every sign-in screen stands on: glow, keyboard room, a row for Back, the logo and the page's name. `large` is for a page whose name is a sentence of its own. */
-export function AccountPage({ testID, lib, title, large = false, onBack, right, over, children }: { testID: string; lib: Library; title: string; large?: boolean; onBack?: () => void; right?: React.ReactNode; /** Lies over the page, such as a pop-up. */ over?: React.ReactNode; children: React.ReactNode }) {
+export function AccountPage({ testID, place, lib, title, large = false, onBack, right, over, children }: { testID: string; /** See Stage. */ place?: string; lib: Library; title: string; large?: boolean; onBack?: () => void; right?: React.ReactNode; /** Lies over the page, such as a pop-up. */ over?: React.ReactNode; children: React.ReactNode }) {
   const topSpace = useTopSpace();
   useBack(STEP, onBack);
-  return <Stage testID={testID} glow={theme.colors.glow} base={theme.colors.base}>
+  return <Stage testID={testID} place={place} glow={theme.colors.glow} base={theme.colors.base}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: topSpace + 8, paddingHorizontal: 16, paddingBottom: 22 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 10, paddingVertical: 4, marginHorizontal: -9, paddingHorizontal: 9, minHeight: 46.8 }}>
         {onBack ? <Tap reach={{ top: 4, right: 9, bottom: 4, left: 9 }} accessibilityLabel={lib.text('common.back')} onPress={onBack} style={{ paddingVertical: 4, paddingHorizontal: 10 }}><T size={22}>‹</T></Tap> : <View />}
@@ -53,7 +53,7 @@ export function AccountForm(p: AccountFormProps) {
   // The pop-up is for what the form does not already say: a message written on the form is not repeated over it.
   const { notice } = useFeedback(), said = !!notice && [p.message, p.failure].includes(notice.message);
   const signup = p.mode === 'signup', secret = secretInput(p), show = <ShowPassword lib={lib} {...p} />;
-  return <AccountPage over={!said && <Toast />} testID="v6-account" lib={lib} title={lib.text(signup ? 'auth.create-your-account' : 'auth.sign-in')} onBack={p.onBack}
+  return <AccountPage over={!said && <Toast />} testID="v6-account" place={signup ? undefined : 'v6-sign-in'} lib={lib} title={lib.text(signup ? 'auth.create-your-account' : 'auth.sign-in')} onBack={p.onBack}
     right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 8, paddingVertical: 6, marginVertical: -6 }}><Pill on title={lib.text('auth.sign-up-as-a-coach')} /><Pill title={lib.text('common.parent')} name={lib.text('auth.sign-up-as-a-parent')} onPress={p.onParent} /></View>}>
       <View style={{ gap: 10 }}>
         <FieldBox label={lib.text('auth.email')} placeholder={lib.text('auth.you-example-com')} value={p.email} onChangeText={p.onEmail} error={p.errors.email} words={words} autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={320} editable={!p.busy} onSubmitEditing={p.onSubmit} />

@@ -12,6 +12,7 @@
  "shell.coach-plus": "Coach Plus",
  "shell.error-title": "We couldn’t load this",
  "shell.error-message": "Your work is safe. Check your connection and try again.",
+ "shell.error-message-online": "Your work is safe. Please try again in a moment.",
  "shell.error-screen": "Something went wrong",
  "shell.try-again": "Try again",
  "shell.week-letters": "MTWTFSS",

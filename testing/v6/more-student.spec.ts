@@ -96,7 +96,7 @@ test('an invited coach: the safety card is not asked for and warns, families onl
   await page.evaluate(() => sessionStorage.clear()); await door(page, 'Families', { role: 'coach' }); await expect(page.getByText('2 of 5 families connected')).toBeVisible(); await expect(page.getByText('Invite ›')).toHaveCount(0); await button(page, 'Open Aarav\'s family').click(); await expect(page.getByText('Fictional: Aarav drew a cat from two circles.')).toBeVisible(); await expect(button(page, 'Disconnect parent')).toHaveCount(0);
 });
 test('families: Invite goes to that student in V6, Back returns; a list that fails can be tried again', async ({ page }) => {
-  await door(page, 'Families', { rpcs: { get_coach_families: { fail: 500 } } }); await expect(page.getByText('The Families list could not be loaded. Check your connection and try again.')).toBeVisible();
+  await door(page, 'Families', { rpcs: { get_coach_families: { fail: 500 } } }); await expect(page.getByText('The Families list could not be loaded. Please try again.')).toBeVisible();
   await answer(page, { rpcs: DATA.rpcs }); await button(page, 'Try again').click(); await button(page, 'Invite Mira S\'s family').click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-student').getByRole('heading', { name: 'Mira S' })).toBeVisible();
   await button(page, 'Back').click(); await expect(page.getByTestId(ID.Families)).toBeVisible();
 });

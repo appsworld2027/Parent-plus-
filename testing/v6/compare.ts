@@ -22,6 +22,9 @@ const FONTS = [[400, '400Regular'], [500, '500Medium'], [600, '600SemiBold'], [7
 const opened = new Map<string, Page[]>();
 async function closeEarlier() { const now = test.info().testId, old = [...opened].filter(([id]) => id !== now); for (const [id, pages] of old) { opened.delete(id); await Promise.all(pages.map(p => p.close().catch(() => undefined))); } return now; }
 /** The prototype's screen without the drawn phone case (exactly 390 by 812, like the app), on `route`, with every animation held at `ms`. `state` is a line of the prototype's own script. */
+/** V6 gives advice about the connection on every failure; the app only when the phone has none (QA-DEF-13507, 05-DECISIONS.md). For a server that refused, the prototype gets the app's sentence; place, size and colour stay V6's. */
+export const serverRefused = (v6: Page) => v6.evaluate(() => { const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n = 0;
+  for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.nodeValue === 'Your work is safe. Check your connection and try again.') { t.nodeValue = 'Your work is safe. Please try again in a moment.'; n++; } return n; });
 export async function prototype(browser: Browser, route: string, { state = '', ms }: { state?: string; ms?: number } = {}): Promise<Page> {
   const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, ...(GALLERY ? { deviceScaleFactor: 2 } : {}) }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
