@@ -1,6 +1,7 @@
 // What a class action writes. Each goes through an existing service or database function and its checks; nothing here reaches a family without the exact text the coach approved (V6-R-24).
 import { refusalOf } from '../outbox/outbox';
 import { answered } from './teachFacts';
+import { seen } from '../shell/seen';
 import { staleCode } from '../../auth/requestBudget';
 import { asksForAnswer, sayOrdinary, wordsToAsk } from '../../shared/nameAnswers';
 import type { AgeBand } from '../../curriculum';
@@ -20,9 +21,11 @@ async function rpc(name: string, args: Record<string, unknown>) {
   if (!supabase) throw new Error('Client unavailable');
   const r = await supabase.rpc(name, args); if (r.error) throw r.error; return r.data as unknown;
 }
+/** Nobody can say yet whether a change was saved: its answer got lost, and the class cannot be read. */
+export class NotKnown extends Error {}
 /** Why a write was refused, as a line of the library. */
 export function problem(e: unknown): AppTextKey {
-  const code = String((e as { code?: unknown } | null)?.code ?? '');
+  if (e instanceof NotKnown) return 'classes.not-known'; const code = String((e as { code?: unknown } | null)?.code ?? '');
   if (asksForAnswer(e)) return 'names.answer-first'; if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return 'classes.names-a-child';
   return code === '42501' ? 'classes.not-allowed' : ['P0409', '40001', '22023'].includes(code) ? 'classes.changed-meanwhile' : code === '23505' ? 'classes.same-time' : 'classes.not-saved';
 }
@@ -44,14 +47,25 @@ export const askedByServer = (batchId: string, message: string) => (supabase ? w
 /** `ordinary`: the words of the message the coach said are no names; said to the database just before it. */
 export async function sendToFamilies(batchId: string, message: string, key: string, academy = '', ordinary: string[] = []) {
   if (supabase && academy) await sayOrdinary(supabase, academy, message, ordinary);
-  const data = await rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key });
-  if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true) void notifyFamilies(batchId);
+  const send = () => rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key }); let data: unknown;
+  // No answer is no "no": the same message is sent once more under its key. It may have been there already; then only the notice to the phones is still missing.
+  try { data = await send(); } catch (e) { if (refusalOf(e)) { unheard.delete(key); throw e; } unheard.add(key); await new Promise(done => setTimeout(done, AGAIN_MS)); data = await send(); }
+  if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true || unheard.has(key)) void notifyFamilies(batchId);
+  unheard.delete(key);
 }
+const AGAIN_MS = 700;
+/** Keys of messages that got no answer. */
+const unheard = new Set<string>();
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message. */
 export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []) {
-  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message), academy, ordinary);
-  told.set(c.id, stateOf({ ...c.session, ...became })); await settle(c.id);
+  const state = stateOf({ ...c.session, ...became }), before = open.get(c.id), key = before?.state === state && before.message === message ? before.key : noticeKey(c.batchId, `${c.id}|${opened}`, message);
+  try { await sendToFamilies(c.batchId, message, key, academy, ordinary); } catch (e) { if (refusalOf(e)) open.delete(c.id); else open.set(c.id, { state, message, key }); throw e; }
+  open.delete(c.id); told.set(c.id, state); await settle(c.id);
 }
+/** By class: the approved message about what it has become that got no answer. Families may have it, so "Tell parents" offers these very words, under the same key: they never have it twice. */
+const open = new Map<string, { state: string; message: string; key: string }>();
+seen.onForget(() => { open.clear(); unheard.clear(); });
+export const openMessage = (c: OneClass): string | null => { const m = open.get(c.id); return m?.state === stateOf(c.session) ? m.message : null; };
 /** Classes whose message has gone out but whose "told" mark is not saved yet: never offered again, and marked as soon as the database can be reached. */
 type State = { status: string; starts_at: string };
 const stateOf = (s: State) => `${s.status}|${Date.parse(s.starts_at)}`;
@@ -61,11 +75,26 @@ const settle = (id: string) => rpc('mark_class_notice_sent', { target_session: i
 export function withTold<S extends State & { id: string; notice_state?: string }>(sessions: S[]): S[] {
   return sessions.map(s => { if (s.notice_state !== 'not_sent' || told.get(s.id) !== stateOf(s)) return s; void settle(s.id); return { ...s, notice_state: 'sent' }; });
 }
-/** A new change to the class is a new thing to tell. */
-const changing = <T,>(id: string, work: Promise<T>) => work.then(r => { told.delete(id); return r; });
-export const cancelOne = (c: OneClass, reason: string) => changing(c.id, cancelClass(c.id, reason));
-export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => changing(c.id, rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
-export const restoreOne = (academy: string, c: OneClass, tz: string) => changing(c.id, saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
+type Row = State & { ends_at: string; notice_state?: string | null; cancel_reason?: string | null };
+/** The class as it stands now. A short wait only, a second try included: the coach stands before the sheet, and pressing again looks again. */
+const LOOK_MS = 3500;
+async function look(id: string): Promise<Row> {
+  if (!supabase) throw new Error('Client unavailable'); let timer: ReturnType<typeof setTimeout> | undefined; const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new NotKnown()), LOOK_MS); });
+  try { const r = await Promise.race([supabase.from('class_sessions').select('status,starts_at,ends_at,notice_state,cancel_reason').eq('id', id).single(), late]); if (r.error) throw r.error; return r.data as Row; } finally { clearTimeout(timer); }
+}
+/** One sheet's try at a change. `unsure`: an earlier press got no answer, so the change may be there already. */
+export type Attempt = { unsure: boolean };
+/** A new change to the class is a new thing to tell. Where the answer gets lost the class itself is read: what it became counts, not what was heard (QA-DEF-13741). Answers whether families still have to be told.
+ *  A plain "no" of the database stays a no, unless an earlier press of the same sheet got no answer: then it may have been that press. */
+async function changing(id: string, attempt: Attempt, there: (now: Row) => boolean, work: () => Promise<unknown>): Promise<boolean> {
+  const read = async () => { let now: Row; try { now = await look(id); } catch { attempt.unsure = true; throw new NotKnown(); } if (!there(now)) return null; told.delete(id); attempt.unsure = false; return now; };
+  if (attempt.unsure) { const now = await read(); if (now) return now.notice_state !== 'sent'; }
+  try { await work(); } catch (e) { if (refusalOf(e) && !attempt.unsure) throw e; attempt.unsure = true; const now = await read(); if (now) return now.notice_state !== 'sent'; throw e; }
+  told.delete(id); attempt.unsure = false; return true;
+}
+export const cancelOne = (c: OneClass, reason: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'cancelled' && (now.cancel_reason ?? '').trim() === reason.trim() /* another reason: another phone */, () => cancelClass(c.id, reason));
+export const moveOne = (c: OneClass, startsAt: string, endsAt: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled' && Date.parse(now.starts_at) === Date.parse(startsAt) && Date.parse(now.ends_at) === Date.parse(endsAt), () => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
+export const restoreOne = (academy: string, c: OneClass, tz: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled', () => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
 /** What somebody said about a class (supabase/candidates/202612251100_v6_class_kit_checked.sql). `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */

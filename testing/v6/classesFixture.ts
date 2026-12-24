@@ -47,10 +47,11 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'v6_ordinary_words') { for (const k of Object.keys(w.__refuse)) if (/may be a child's name/.test(w.__refuse[k])) delete w.__refuse[k]; return reply(null); }
         if (rpc === 'v6_words_to_ask') return reply(w.__words === undefined ? ['devoted'] : w.__words);
         const s = row(args.target_session);
+        if (rpc === 'cancel_class' && s.status === 'cancelled') return reply({ code: '22023', message: 'This class is already cancelled' }, 400);
         if (rpc === 'cancel_class') Object.assign(s, { status: 'cancelled', cancel_reason: args.reason, notice_state: 'not_sent' });
         if (rpc === 'move_class') Object.assign(s, { starts_at: args.begins_at, ends_at: args.finishes_at, notice_state: 'not_sent' });
         if (rpc === 'mark_class_notice_sent') s.notice_state = 'sent';
-        if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: 'none' }); else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
+        if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: s.status === 'cancelled' && s.notice_state === 'sent' ? 'not_sent' : 'none' }); /* told that it was cancelled: 202612251600 */ else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
         if (rpc === 'start_class') D.class_runs.push({ session_id: args.target_session, started_at: new Date().toISOString(), ended_at: null });
         // As strict as the database: a stale revision, a saved mark changed without a reason and a correction that changes nothing are refused.
         const has = (id: string) => D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === id)?.status, no = (code: string) => reply({ code, message: 'refused' }, 400);
@@ -65,10 +66,12 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'save_class_kit_checked') for (const item of args.items.map((x: string) => x.toLowerCase())) D.class_kit = [...D.class_kit.filter((k: any) => k.batch_id !== args.target_batch || k.item !== item), { batch_id: args.target_batch, item, have: args.have_in }];
         if (rpc === 'save_class_ages_checked') { const now = (D.class_ages ?? []).find((a: any) => a.batch_id === args.target_batch)?.band ?? null; if (now !== args.seen_band && now !== args.new_band) return no('P0409'); }
         if (rpc === 'save_class_ages_checked') D.class_ages = [...(D.class_ages ?? []).filter((a: any) => a.batch_id !== args.target_batch), { batch_id: args.target_batch, band: args.new_band }];
-        if (rpc === 'coach_saved_item_mark') { const was = D.coach_saved_items.find((x: any) => x.item_id === args.item); D.coach_saved_items = [...D.coach_saved_items.filter((x: any) => x !== was), { item_id: args.item, state: args.new_state, state_on: args.on_date, saved_on: args.new_state === 'saved' ? args.on_date : null, times_aside: args.new_state === 'saved' ? 0 : (was?.times_aside ?? 0) + (args.new_state === 'not_relevant' ? 1 : 0) }]; }
+        if (rpc === 'coach_saved_item_mark') { const was = D.coach_saved_items.find((x: any) => x.item_id === args.item); D.coach_saved_items = [...D.coach_saved_items.filter((x: any) => x !== was), { item_id: args.item, state: args.new_state, state_on: args.on_date, saved_on: args.new_state === 'saved' ? args.on_date : null, times_aside: args.new_state === 'saved' ? 0 : (was?.times_aside ?? 0) + (args.new_state === 'not_relevant' && !(was?.state === 'not_relevant' && was.state_on === args.on_date) ? 1 : 0) /* once a day, as the database counts */ }]; }
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
-        return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
+        // One message for one key, as in the database: `__said` is what families have.
+        if (rpc === 'send_batch_announcement') { const said = w.__said ??= [], duplicate = said.some((m: any) => m.key === args.key_in); if (!duplicate) said.push({ key: args.key_in, message: args.message }); return reply([{ announcement_id: 'a', duplicate, recipients: 6 }]); }
+        return reply(null);
       }
       if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);
       if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));

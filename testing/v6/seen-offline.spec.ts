@@ -35,6 +35,13 @@ test('fee records: read, left, and opened again without a connection', async ({ 
   const go = async () => { await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); }, row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` });
   await openToday(page, undefined, DATA); await real(page); await go(); await expect(row).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(row).toBeVisible(); await expect(page.getByText(/could not be loaded/)).toHaveCount(0); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
 });
+// Who asks to join an academy stands beside the members (review P267 of #864).
+test('academy: who asks to join is remembered too, nothing says that it could not be read, and it is read again when the connection returns', async ({ page, context }) => {
+  const asks = (name: string) => [{ id: 'q1', coach_name: name, requested_at: '2026-12-21T00:00:00Z' }], go = SCREENS[2][2], body = page.getByTestId('v6-academy');
+  await openToday(page, undefined, { ...DATA, rpcs: { ...DATA.rpcs, list_academy_link_requests: asks('Fictional Ravi') } }); await real(page); await go(page); await expect(body.getByText('Fictional Ravi', { exact: true })).toBeVisible(); await today(page);
+  await context.setOffline(true); await go(page); await expect(body.getByText('Meera Rao · Owner')).toBeVisible(); await expect(body.getByText('Fictional Ravi', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  await page.evaluate(a => { (window as any).__data.rpcs.list_academy_link_requests = a; }, asks('Fictional Dev')); await context.setOffline(false); await expect(body.getByText('Fictional Dev', { exact: true })).toBeVisible(); await expect(body.getByText('Fictional Ravi', { exact: true })).toHaveCount(0);
+});
 // P267's review of #821: one open record or family is read again too, not only the lists.
 test('a fee record opened without a connection is read again when it returns', async ({ page, context }) => {
   const record = (over: object) => ({ get_fee_invoice: { invoice: { ...FEE, ...over }, payments: [] } }), row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` }), body = page.getByTestId('v6-more-fees');

@@ -2,13 +2,14 @@
 // V6-R-24, V6-R-26, V6-R-27, AGENTS.md A8, QA-DEF-13580 to 13583. NAMES_ASK_RED=1 runs it without that file, to show what the database answers today. MIXES=5000 for the long run.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { EVERYDAY_ENGLISH, FIRST_FROM, FIRST_TO, ORDINARY, ROUGH_FROM, ROUGH_TO, SOUNDS_FROM, SOUNDS_TO, URDU_FROM, URDU_TO, classNameForFamilies, mayNameAChild, namesAChild, namesIn, soundOf, type ChildName } from '../src/shared/childNames';
+import { EVERYDAY_ENGLISH, FIRST_FROM, FIRST_TO, ORDINARY, ROUGH_FROM, ROUGH_TO, SOUNDS_FROM, SOUNDS_TO, SOUTHERN, URDU_FROM, URDU_TO, classNameForFamilies, canon, mayNameAChild, namesAChild, NOT_ACROSS, namesIn, soundOf, type ChildName } from '../src/shared/childNames';
 import { CASES, LEFT_CASES } from './child-names-cases';
 import { ASK_CASES } from './names-ask-cases';
-import { COMMON, NOT_NEAR, PAIRS, SCRIPT_CASES, SPELLINGS } from './names-scripts-cases';
+import { COMMON, NEAR_OWN, NOT_NEAR, NOT_WORLD, PAIRS, SCRIPT_CASES, SPELLINGS, WORLD } from './names-scripts-cases';
 import { EVERYDAY, EVERYDAY_NAMES, LISTED, MIXED, NEW, TWO } from './names-tester-cases';
 import { academy, link, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 import { readFileSync } from 'node:fs';
+import { ENGLISH_NAMES } from '../src/shared/englishNames';
 
 const FILE = '202612251000_v6_names_ask', /** Other spellings (QA-DEF-13722, 13737). NAMES_SPELT_RED=1 runs without it. */ SPELT = process.env.NAMES_SPELT_RED === '1' ? [] : ['202612251400_v6_names_spelt', '202612251400_v6_names_spelt'], RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 let db: PGlite, key = 5000;
@@ -32,8 +33,14 @@ describe('one rule in the app and in the database', () => {
   it('the list in one script, the message in another, in both', async () => {
     const list = SCRIPT_CASES.map(([text, names, own]) => ({ text, names, own })); expect((await check(list)).map((r, i) => [list[i].text, r.certain, r.ask])).toEqual(SCRIPT_CASES.map(c => [c[0], false, c[3]]));
     expect(await sameAsApp(PAIRS.flatMap(([latin, own]) => [{ text: own, names: [latin], own: null }, { text: latin, names: [own], own: null }]))).toEqual([]);
-    expect(await sameAsApp([...COMMON, ...SPELLINGS].flatMap(([a, b]) => [{ text: `${b} ने गाया`, names: [a], own: null }, { text: `${a} sang`, names: [b], own: null }]))).toEqual([]); expect(await sameAsApp(NOT_NEAR.map(([text, name]) => ({ text, names: [name], own: null })))).toEqual([]);
+    expect(await sameAsApp(NEAR_OWN.map(([text, names, own]) => ({ text, names, own })))).toEqual([]);
+    expect(await sameAsApp([...NOT_NEAR, ...NOT_WORLD].map(([text, name]) => ({ text, names: [name], own: null })))).toEqual([]);
     const names = EVERYDAY_NAMES.English.split(','); expect(await sameAsApp(Object.values(EVERYDAY).flat().map(text => ({ text, names, own: null })))).toEqual([]);
+  });
+  // In parts: some 2,700 checks, each a call of the whole rule.
+  const spelt = [...new Map([...COMMON, ...SPELLINGS, ...WORLD].map(p => [p.join(' '), p])).values()], size = Math.ceil(spelt.length / 6);
+  it.each([0, 1, 2, 3, 4, 5])('the spellings of common, Christian, Muslim and Sikh names, both ways, part %i', async n => {
+    expect(await sameAsApp(spelt.slice(n * size, (n + 1) * size).flatMap(([a, b]) => [{ text: `${b} ने गाया`, names: [a], own: null }, { text: `${a} sang`, names: [b], own: null }]))).toEqual([]);
   });
   it('the whole earlier corpus: the same two answers', async () => { expect(await sameAsApp([...CASES.map(([text, names, own]) => ({ text, names: names as ChildName[], own })), ...LEFT_CASES.map(([text, names]) => ({ text, names: names.map(name => ({ name, left: true })), own: null }))])).toEqual([]); });
   it('the tester’s cases and 100 everyday sentences (P280): the same two answers, and none of the names goes unasked', async () => {
@@ -44,13 +51,18 @@ describe('one rule in the app and in the database', () => {
     const words = ['meera', 'lakshmi', 'laxmi', 'oommen', 'zoey', 'अदिति', 'सृष्टि', 'கார்த்திக்', 'செல்வத்தின்', 'অঙ্কিতা', 'অংকিতা', 'ਜ਼ੋਇਆ', 'ਬੁੱਧ', 'ಕಾರ್ತಿಕಾ', 'അരുണ്', 'కృష్ణ', 'ৰবি', 'ઋષિ', 'ଅର୍ପିତା', 'زویا'];
     const sql = (await db.query<{ s: string }>('select coach_private.name_sound(w) s from unnest($1::text[]) with ordinality u(w,i) order by i', [words])).rows.map(r => r.s); expect(sql).toEqual(words.map(soundOf));
     const file = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'); expect(file).toContain(`$from$${SOUNDS_FROM}$from$`); expect(file).toContain(`$to$${SOUNDS_TO}$to$`); for (const [a, b] of [[SOUNDS_FROM, SOUNDS_TO], [ROUGH_FROM, ROUGH_TO], [FIRST_FROM, FIRST_TO], [URDU_FROM, URDU_TO]]) { expect([...a].length).toBe([...b].length); expect(file).toContain(`$${a}$`); expect(file).toContain(`$${b}$`); }
+    if (SPELT.length) { const spelt = readFileSync(`supabase/candidates/${SPELT[0]}.sql`, 'utf8'); expect(spelt).toContain(`$table$|${ENGLISH_NAMES.map(r => r.split(' ').map(w => canon(w.normalize('NFC').toLowerCase())).join(' ')).join('|')}|$table$`); expect(spelt).toContain(`string_to_array('${SOUTHERN.join(' ')}', ' ')`); expect(spelt).toContain(`'{${NOT_ACROSS.join(',')}}'::text[]`);
+      // The index of how those names begin: every name is found in the table, and never lost because its spelling begins with another sound.
+      expect((await db.query<{ n: string }>(`select r.n from unnest($1::text[]) x, lateral (select split_part(x, ' ', 1) n, (string_to_array(x, ' '))[2:] o) r where coalesce(cardinality(coach_private.name_english(r.n)), 0) <> cardinality(r.o) or exists (select 1 from unnest(coach_private.name_english(r.n)) w where not coach_private.name_first(left(r.n, 3)) @> coach_private.name_first(left(w, 3)))`, [ENGLISH_NAMES])).rows).toEqual([]); }
     expect(await one('select coach_private.ordinary_words()')).toEqual(ORDINARY); expect(await one('select coach_private.everyday_english()')).toEqual(EVERYDAY_ENGLISH);
   });
   it('random mixes of names, scripts, endings and marks', async () => {
     let state = Number(process.env.SEED ?? 11); const rnd = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (t ^ (t >>> 14)) >>> 0; }, pick = <T>(a: readonly T[]) => a[rnd() % a.length];
     const names = ['Rohan', 'Mira', 'Meera', 'Kiara Sen', 'Dev', 'Om', 'Tanvi Das', 'Yashraj', 'Sai Ram', 'Anu', 'Goodwin', 'Will', 'Zoë', 'Lakshmi', 'यशराज', 'यश', 'रोहन', 'मीरा', 'अनु', 'अनुज', 'ईशा', 'ईशान', 'सीता', 'கார்த்திக்', 'கார்த்திகா', 'செல்வம்', 'அருண்', 'അരുൺ', 'അരുണ', 'అరుణ్', 'అరుణ', 'ಕಾರ್ತಿಕ್', 'ಕಾರ್ತಿಕಾ', 'অঙ্কিতা', 'অনু', 'અનુ', 'રિયા', 'ਜੋਇਆ', 'زویا', 'علی', '王小明', 'דוד', 'Mira Joshi', 'राज वर्मा', 'S. Anand',
       // names that begin alike, in three scripts (P266)
-      'Arun', 'Aruna', 'अरुण', 'अरुणा', 'அருணா', 'Riya', 'Riyan', 'રિયાન', 'रिया', 'Isha', 'Ishan', 'Eeshan', 'Dev', 'Devansh', 'देवांश', 'Priya', 'பிரியா', 'কৃষ্ণা', 'Krishna', 'Neha Das', 'જય', 'জয়', 'કનો'];
+      'Arun', 'Aruna', 'अरुण', 'अरुणा', 'அருணா', 'Riya', 'Riyan', 'રિયાન', 'रिया', 'Isha', 'Ishan', 'Eeshan', 'Dev', 'Devansh', 'देवांश', 'Priya', 'பிரியா', 'কৃষ্ণা', 'Krishna', 'Neha Das', 'જય', 'জয়', 'કનો',
+      // of the table of English names, and two of one name's spellings (QA-DEF-13739, 13722)
+      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता'];
     const bits = [...names, 'રિયાને', 'अरुणाला', 'ईशानने', 'કનાએ', 'दास', 'दस', 'rays', 'Friday', 'जीतने', 'ने', 'ला', 'bhai', 'la', 'साठी', 'அவர்', 'க்கு', 'യുടെ', 'కు', 'ಗೆ', 'অনে', 'અને', 'এ', 'نے', 'यश राज', 'yash raj', 'develop', 'send', 'good', 'win', 'run', 'a', 'and', 'அன்பு', 'धन्यवाद', 'रविवार', '7', 'Meeraa', 'Laxmi', 'रोहनने', 'मीराला', 'তানভি', 'ரோஹன்', 'روہن', 'زویانے', 'രോഹന്റെ', 'TeamRohan', '#', 'श्रीरोहन', 'said', 'rohan', 'அருணா', 'కార్తీక', '‍', '\u0301'], ends = ['', '', ' ', ' ', ' ', ', ', '. ', '-', '’s ', '\n', '।'];
     const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (rnd() % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name): ChildName => (rnd() % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names]) }));
     expect((await sameAsApp(list)).slice(0, 8)).toEqual([]);
@@ -117,6 +129,11 @@ describe('the doors: nothing goes with a look-alike the coach has not answered f
     for (const u of [null, owner]) { await as(u); for (const q of ['select * from coach_private.name_answers', 'select * from coach_private.name_questions', `select coach_private.name_check('a','{b}')`, `select coach_private.names_at('a','{b}',null,1)`, `select coach_private.message_children('${link}')`, `select coach_private.message_words('${link}','x')`, `select coach_private.name_sound('a')`, `select coach_private.name_near('{a}','{b}')`, `select coach_private.name_rough('a','bare')`, `select * from coach_private.name_forms('a',true)`, `select coach_private.assert_names('a','{b}','{}','a',null,'x','y')`]) expect(await fails(q)).toMatch(/^42501/); }
     await as(null); expect(await answer('x', ['x'])).toMatch(/^42501/); await as(owner); expect(await answer('x', [])).toMatch(/^22023/); expect(await answer('x', ['x'], null)).toMatch(/^22023/); expect(await answer('', ['x'])).toMatch(/^22023/); expect(await answer('x', Array(201).fill('x'))).toMatch(/^22023/);
   });
+});
+it('4,000 letters beside 400 children: not slower from the sixth call of a connection on, when Postgres keeps one plan (P266)', async () => {
+  await db.exec('reset role'); const last = ['Das', 'Shah', 'Rao', 'Patil', 'Sen', 'Iyer', 'Khan'], names = Array.from({ length: 400 }, (_, i) => `${COMMON[i % COMMON.length][0]} ${last[i % 7]}`), said = `${EVERYDAY.English.join('. ')} `.repeat(20).slice(0, 3990);
+  for (let n = 0; n < 5; n++) await one('select ask from coach_private.name_check($1, $2)', ['We sang रोहन', names]);
+  const from = performance.now(); await one('select ask from coach_private.name_check($1, $2)', [said, names]); expect(performance.now() - from).toBeLessThan(8000);
 });
 it('500 children and a message of 1,000 letters are judged well inside the 8 seconds a call may take', async () => {
   const kids = Array.from({ length: 500 }, (_, i) => (i % 2 ? `${['Rohan', 'Mira', 'Kabir', 'Tanvi'][i % 4]}x${i} Surname${i}` : `${['कबीर', 'मीरा', 'सीता', 'हर्ष'][i % 4]}${'कखगघचछजझ'[i % 8]}`)), took: number[] = [];

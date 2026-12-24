@@ -250,3 +250,74 @@ test('a “Yes” can still be put right when the same sentence is written again
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const box = page.getByLabel('Your message', { exact: true }), yes = page.getByRole('button', { name: 'Approve and send', exact: true });
   await box.fill('Kabirbhai came'); await yes.click(); await press(page, 'Yes'); await box.fill('Kabirbhai left'); await yes.click(); await box.fill('Kabirbhai came'); await expect(yes).toBeDisabled(); await press(page, 'No, not a child'); await expect(yes).toBeEnabled();
 });
+test('put back on, and the message does not go out: the class says parents have not been told, and tells them after all (QA-DEF-13740)', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
+  await page.evaluate(() => { (window as any).__refuse = { send_batch_announcement: 'P0001' }; }); await press(page, /^Put the class back on/); await press(page, 'Put it back and tell parents'); await expect(page.getByText('Saved, but the message did not reach parents. Tap the class to send it again')).toBeVisible();
+  await expect(page.getByText('Parents have not been told about this change yet.')).toBeVisible(); await page.evaluate(() => { (window as any).__refuse = {}; }); await press(page, /^Tell parents/); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
+  expect((await sent(page, 'send_batch_announcement')).at(-1).message).toBe(`Class update: Beginners is now on ${stamp(DAY)} at 4 PM.`); await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0);
+});
+/** `after`: the database does it and the answer gets lost. `before`: the request never arrives. `gone`: the answer gets lost and nothing can be read either until `__gone` is false. */
+const losing = (page: Page, name: string, how: 'after' | 'before' | 'gone') => page.evaluate(([name, how]) => { const w = window as any, inner = window.fetch.bind(window); let left = 1; w.__gone = false; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i); if (w.__gone && url.includes('.supabase.co')) throw new TypeError('Failed to fetch'); if (url.endsWith(`/rpc/${name}`) && left-- > 0) { if (how !== 'before') await inner(i, o); if (how === 'gone') w.__gone = true; throw new TypeError('Failed to fetch'); } return inner(i, o); }; }, [name, how] as const);
+const LOSES = [
+  { what: 'cancel', rpc: 'cancel_class', button: 'Cancel and tell parents', done: 'Class cancelled. Parents have been told', shows: '4 – 5 PM · Cancelled', start: async (page: Page) => { await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); } },
+  { what: 'move', rpc: 'move_class', button: 'Move and tell parents', done: 'Class moved. Parents have been told', shows: '', start: async (page: Page) => { await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM'); } },
+  { what: 'put back', rpc: 'save_class_session', button: 'Put it back and tell parents', done: 'The class is back on. Parents have been told', shows: '4 – 5 PM', start: async (page: Page) => { await press(page, /^Put the class back on/); } },
+];
+for (const { what, rpc, button, done, shows, start } of LOSES) {
+  const begin = async (page: Page, how: 'after' | 'before' | 'gone') => { const data = week(); if (what === 'put back') Object.assign(data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Rain', notice_state: 'sent' }); await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await start(page); await losing(page, rpc, how); await press(page, button); };
+  test(`${what}: it was saved but the answer got lost: the app looks, says so and tells parents once (QA-DEF-13741)`, async ({ page }) => {
+    await begin(page, 'after'); await expect(page.getByText(done)).toBeVisible(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); expect((await sent(page, rpc)).length).toBe(1); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
+  });
+  test(`${what}: it never arrived: that is said, and the second try does it once`, async ({ page }) => {
+    await begin(page, 'before'); await expect(page.getByText('That did not save. Please try again.')).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]); await press(page, button); await expect(page.getByText(done)).toBeVisible(); expect((await sent(page, rpc)).length).toBe(1); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
+  });
+  test(`${what}: nobody can say yet: neither "saved" nor "did not save"; the next press finds out and tells parents`, async ({ page }) => {
+    await begin(page, 'gone'); await expect(page.getByText(/^We cannot see yet whether that was saved/)).toBeVisible(); await expect(page.getByText(/did not save/)).toHaveCount(0); await page.evaluate(() => { (window as any).__gone = false; }); await press(page, button); await expect(page.getByText(done)).toBeVisible(); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
+  });
+  if (shows) test(`${what}: nobody can say yet, and the coach puts the sheet away: the class shows what is true once it can be read`, async ({ page }) => {
+    await begin(page, 'gone'); await expect(page.getByText(/^We cannot see yet whether that was saved/)).toBeVisible(); await page.evaluate(() => { (window as any).__gone = false; }); await press(page, 'Not now'); if (await page.getByText('Leave without saving?').count()) await press(page, /^Leave/);
+    await expect(page.getByText(shows, { exact: true }).first()).toBeVisible(); await expect(page.getByText('Parents have not been told about this change yet.')).toBeVisible(); await expect(page.getByText('Tell parents', { exact: true })).toBeVisible();
+  });
+}
+test('cancelled on another phone while this sheet was open is still said to have changed, and parents are not told twice', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await page.evaluate(() => { const w = window as any; Object.assign(w.__data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Hall is closed', notice_state: 'sent' }); w.__refuse = { cancel_class: '22023' }; });
+  await press(page, 'Cancel and tell parents'); await expect(page.getByText('This class changed meanwhile. Open it again and check.')).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+});
+/** The message is stored for families, and its answer gets lost `times` times. Counts the notices to their phones. */
+const unheard = (page: Page, times: number) => page.evaluate(times => { const w = window as any, inner = window.fetch.bind(window); let left = times; w.__phones = 0; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i); if (url.includes('/functions/v1/notify-batch')) { w.__phones++; return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }); } if (url.endsWith('/rpc/send_batch_announcement') && left-- > 0) { await inner(i, o); throw new TypeError('Failed to fetch'); } return inner(i, o); }; }, times);
+const families = (page: Page) => page.evaluate(() => { const w = window as any; return { said: (w.__said ?? []).map((m: any) => m.message), phones: w.__phones }; });
+test('broadcast: the message went out but its answer got lost: it is said to be sent, and parents have it once, with one notice on their phones', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring crayons'); await unheard(page, 1); await press(page, 'Approve and send');
+  await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); await expect.poll(() => families(page)).toEqual({ said: ['Please bring crayons'], phones: 1 });
+});
+for (const { what, button, done, start } of LOSES) {
+  const begin = async (page: Page, times: number) => { const data = week(); if (what === 'put back') Object.assign(data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Rain', notice_state: 'sent' }); await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await start(page); await unheard(page, times); await press(page, button); };
+  test(`${what}: the message went out but its answer got lost: parents have it once`, async ({ page }) => { await begin(page, 1); await expect(page.getByText(done)).toBeVisible(); await expect.poll(async () => { const f = await families(page); return [f.said.length, f.phones]; }).toEqual([1, 1]); });
+  test(`${what}: no answer to the message at all: "Tell parents" sends that same message again, and parents still have it once`, async ({ page }) => {
+    await begin(page, 2); await expect(page.getByText(/did not reach parents/)).toBeVisible(); const { said: [first] } = await families(page); if (what === 'move') { await press(page, /^Tue 22, 1 class/); await press(page, /, Beginners,/); }
+    await press(page, /^Tell parents/); await expect(page.getByTestId('v6-sheet').getByText(first, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); await expect.poll(() => families(page)).toEqual({ said: [first], phones: 1 });
+    await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0);
+  });
+}
+test('a message the database refuses is not tried again by itself', async ({ page }) => {
+  await open(page, { refuse: { send_batch_announcement: '22023' } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring crayons'); await press(page, 'Approve and send'); await expect(page.getByText('This class changed meanwhile. Open it again and check.')).toBeVisible(); await page.waitForTimeout(1500); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
+});
+test('a class that is over says nothing about telling parents (review P266)', async ({ page }) => {
+  const data = week(); Object.assign(data.class_sessions.find((s: any) => s.id === 'mon1'), { notice_state: 'not_sent' }); await open(page, { data, now: at(DAY, '17:30') }); await toClasses(page); await press(page, /, Beginners,/);
+  await expect(page.getByText('Parents are told only after you confirm.')).toBeVisible(); await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0);
+});
+for (const { what, rpc, button, done, start } of LOSES) for (const alone of [false, true]) test(`${what}${alone ? ', the only class of its day' : ''}: saved, the answer lost, the phone offline and back: the sheet is still there with its words, and the next press tells parents (review P267)`, async ({ page, context }) => {
+  const data = week(); if (alone) data.class_sessions = data.class_sessions.filter((s: any) => !['mon2', 'mon3'].includes(s.id)); if (what === 'put back') Object.assign(data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Rain', notice_state: 'sent' });
+  await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await start(page); const words = await page.getByTestId('v6-sheet').getByText(/^Class update: /).textContent(); await losing(page, rpc, 'gone'); await press(page, button); await context.setOffline(true);
+  await expect(page.getByText(/^We cannot see yet whether that was saved/)).toBeVisible(); await page.evaluate(() => { (window as any).__gone = false; }); await context.setOffline(false); await page.waitForTimeout(1500); // the page reads the classes by itself
+  await expect(page.getByTestId('v6-sheet').getByText(words!, { exact: true })).toBeVisible(); await press(page, button); await expect(page.getByText(done)).toBeVisible(); expect((await sent(page, rpc)).length).toBe(1); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual([words]);
+});
+test('moved on another phone while the cancel sheet is open: parents read the time the class has now', async ({ page, context }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain');
+  await page.evaluate(([from, to]) => { Object.assign((window as any).__data.class_sessions.find((s: any) => s.id === 'mon1'), { starts_at: from, ends_at: to }); }, [at('2026-12-22', '17:30'), at('2026-12-22', '18:30')]); await context.setOffline(true); await context.setOffline(false);
+  await expect(page.getByTestId('v6-sheet').getByText(`Class update: Beginners on ${stamp('2026-12-22')} at 5:30 PM is cancelled. Reason: Rain`, { exact: true })).toBeVisible(); await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
+});
+test('the answer to Cancel is lost, and another phone has cancelled for another reason: this phone does not tell its own', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await page.evaluate(() => { Object.assign((window as any).__data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Hall is closed', notice_state: 'not_sent' }); });
+  await losing(page, 'cancel_class', 'before'); await press(page, 'Cancel and tell parents'); await expect(page.getByText('That did not save. Please try again.')).toBeVisible(); await press(page, 'Cancel and tell parents'); await expect(page.getByText('This class changed meanwhile. Open it again and check.')).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+});

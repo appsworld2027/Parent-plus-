@@ -32,4 +32,8 @@ describe('the tester’s cases (P280)', () => {
     const all = Object.entries(EVERYDAY).flatMap(([l, list]) => list.map(t => ({ t, names: EVERYDAY_NAMES[l].split(','), r: namesIn(t, EVERYDAY_NAMES[l].split(',')) }))); expect(all.length).toBe(100);
     expect(all.filter(x => x.r.certain && !x.names.includes(x.r.word!)).map(x => x.t)).toEqual([]); expect(all.filter(x => x.r.ask.length).length).toBeLessThanOrEqual(6);
   });
+  it('an English name is asked about beside a child it may be, not beside any child written in Hindi (P266, tenth batch)', () => {
+    expect(['Noah', 'Paul', 'Umar', 'Peter', 'Grace'].filter(w => namesIn(`${w} opens the hall`, ['रोहन']).ask.length)).toEqual([]);
+    expect(namesIn('John sang well', ['जॉन']).ask).toEqual(['John']);
+  });
 });

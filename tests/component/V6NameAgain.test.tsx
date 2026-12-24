@@ -8,7 +8,7 @@ vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { use
 vi.mock('../../src/auth/client', () => ({ supabase: { from: () => ({ update: () => ({ eq: async () => { await seen.slow; seen.calls.push('saved'); return { error: null }; } }) }) } }));
 vi.mock('../../src/onboarding/SetupV6', () => ({ SetupV6: (p: any) => { seen.props = p; return null; } }));
 vi.mock('../../src/onboarding/homeGate', () => ({ noteStepThree: (u: string) => seen.calls.push(`step3 ${u}`) }));
-vi.mock('../../src/ui/ActionFeedback', () => ({ useFeedback: () => ({ show: () => {} }) }));
+vi.mock('../../src/ui/ActionFeedback', () => ({ useFeedback: () => ({ dismiss: () => undefined, show: () => {} }) }));
 vi.mock('../../src/ui/v6/look', () => ({ useLook: () => ({ coach: { name: seen.coach, home: 'drawing' }, t: (k: string) => k }) }));
 vi.mock('../../src/v6/shell/context', () => ({ useUnsaved: (d: boolean) => { seen.held = d; }, useShell: () => ({ hold: (d: boolean) => { seen.held = d; }, leave: (then: () => void) => { if (seen.held) seen.calls.push('asked'); else then(); } }) }));
 vi.mock('../../src/v6/invited/profileStore', () => ({ supabaseProfileStore: { load: async () => { if (seen.broken) throw new Error('unread'); return { owner: 'Fictional Asha', callName: '', gender: 'F', expertise: ['drawing'], hiddenOther: seen.other, ...seen.known }; }, save: async (p: any) => { seen.calls.push(`profile ${p.name} ${p.expertise.join()}`); seen.saved = p; return !seen.refuse; } } }));

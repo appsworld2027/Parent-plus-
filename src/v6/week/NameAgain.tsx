@@ -13,7 +13,7 @@ import { useShell, useUnsaved } from '../shell/context';
 import { ProfileAgain } from './ProfileAgain';
 
 export function NameAgain({ academy, onBack }: { academy: string; onBack: () => void }) {
-  const auth = useAuth(), { coach, t } = useLook(), { show } = useFeedback();
+  const auth = useAuth(), { coach, t } = useLook(), { show, dismiss } = useFeedback();
   const before = auth.academy?.name ?? '';
   const [name, setName] = useState(before), [linked, setLinked] = useState<string | null>(null), [busy, setBusy] = useState(false), [touched, setTouched] = useState(false), [profile, setProfile] = useState(false);
   const shell = useShell(), joined = useRef(false); useOpening(busy); // a Back while the name is being saved waits for step 3, which shows step 2 (QA-DEF-13585)
@@ -26,7 +26,7 @@ export function NameAgain({ academy, onBack }: { academy: string; onBack: () => 
     setTouched(true); if (errors.academy || busy) return;
     const value = name.replace(/\s+/g, ' ').trim();
     if (value === before) { done(); return; }
-    setBusy(true);
+    setBusy(true); dismiss('v6-rename'); // an earlier refusal is no longer true (QA-DEF-13744)
     const r = await supabase!.from('academies').update({ name: value }).eq('id', academy);
     setBusy(false);
     if (r.error) { show({ kind: 'error', title: '', message: t('prep.not-saved'), source: 'v6-rename' }); return; }
