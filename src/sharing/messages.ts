@@ -16,7 +16,7 @@ export const FORMAT_LABELS: Record<ShareFormat, string> = {
 // The page link is removed first, so it is the only contact a message may carry.
 export function shareGuard(text: string, url: string, learnerNames: string[], coachName = ''): string | null {
   const body = url ? text.split(url).join(' ') : text;
-  const e = validatePublic(body, { learnerTokens: learnerTokens(learnerNames), coachIdentity: coachName });
+  const e = validatePublic(body, { learnerTokens: learnerTokens(learnerNames), learnerNames, coachIdentity: coachName });
   if (!e) return null;
   if (e.kind === 'child') return 'Remove learner names from your page before sharing.';
   if (e.kind === 'contact') return 'Share messages carry only your page link. Remove phone numbers, emails and other links.';

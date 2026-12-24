@@ -19,6 +19,9 @@ describe('V6 subjects', () => {
     expect(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(v6Course)).toEqual(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(c => (codes.includes(c as never) ? c : 'general'))); // its own as soon as it is registered
     expect([v6Course('tuition'), v6Course('general')]).toEqual(['tuition', 'general']); // a subject of the earlier app keeps its course
   });
+  it('names every subject that has a course, also those of the earlier app; null = one of the four V6 words itself, or no name of its own', () => {
+    expect(['handwriting', 'tuition', 'swimming', 'drawing', 'general', 'pottery'].map(v6SubjectLabel)).toEqual(['Handwriting', 'Tuition', 'Swimming', null, null, null]);
+  });
   it('only the four subjects V6 draws have activity pictures (V6-R-07)', () => {
     expect(V6_MAIN_SUBJECTS.every(drawnSubject)).toBe(true); expect(V6_OTHER_SUBJECTS.some(x => drawnSubject(x.code))).toBe(false); expect(drawnSubject('tuition')).toBe(false);
   });

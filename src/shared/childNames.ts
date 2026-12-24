@@ -2,7 +2,7 @@
 // cancel, move and put-back notices, the month card. The database holds the same rule (supabase/candidates/202612231930_v6_child_names.sql); tests/child-names-db.test.ts runs one corpus through both.
 // Any part of a name of 2 letters or more counts, as a whole word: "S. Anand" is "Anand", "Om" is a name. Accents, look-alike letters and capitals make no difference, in any script.
 // Not found: nicknames and misspellings. No refusal says the name.
-import { SEPARATOR_RANGES, foldText, joinSingleLetters, nameKey } from '../coachpage/validate';
+import { SEPARATOR_RANGES, foldText, joinSingleLetters, nameKey } from '../coachpage/fold';
 
 const SEP = SEPARATOR_RANGES.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join('');
 const SPLIT = new RegExp(`[${SEP}]+`, 'u');

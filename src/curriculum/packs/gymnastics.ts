@@ -137,6 +137,9 @@ export const gymnastics: ExpertisePack = {
       { theme: 'Animal moves', templateIds: ['gy-animal-play'] },
       { theme: 'Stretch and calm', templateIds: ['gy-flexibility'] },
       { theme: 'Play it all together', templateIds: ['gy-animal-play', 'gy-body-awareness'] }] },
+    { id: 'gy-month-floor', title: 'Balance and shapes month', ageBands: OLDER, weeks: [
+      { theme: 'Balance on lines', templateIds: ['gy-tiptoe-paths'] }, { theme: 'Strong, still shapes', templateIds: ['gy-body-awareness'] },
+      { theme: 'Scarves and flow', templateIds: ['gy-scarf-shapes'] }, { theme: 'Calm and flexible', templateIds: ['gy-flexibility', 'gy-tiptoe-paths'] }] },
     { id: 'gy-month-9-12', title: 'Control and routine month', ageBands: ['9-12'], weeks: [
       { theme: 'Balance on lines', templateIds: ['gy-tiptoe-paths', 'gy-body-awareness'] }, { theme: 'Strength and safe rolls', templateIds: ['gy-strength', 'gy-rolls'] },
       { theme: 'Jumps and flow', templateIds: ['gy-jumps', 'gy-scarf-shapes'] }, { theme: 'Make a routine', templateIds: ['gy-bring-together', 'gy-flexibility'] }] },

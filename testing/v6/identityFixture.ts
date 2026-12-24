@@ -22,7 +22,7 @@ const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).
 
 export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = {}) {
   await page.clock.setFixedTime(new Date(at('2026-12-23', '13:50')));
-  const server = 'http://127.0.0.1:18082'; // the dev server refuses another origin, so the forwarded request names its own
+  const server = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:18082'; // the dev server refuses another origin, so the forwarded request names its own
   await page.route(`https://${HOST}/**`, async route => {
     const headers = { ...route.request().headers() }; delete headers.origin; delete headers.referer;
     await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) });

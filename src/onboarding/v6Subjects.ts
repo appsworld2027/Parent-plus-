@@ -1,6 +1,6 @@
 // V6-SCR-03: the subjects V6 offers. Four big ones as chips, the rest behind "+ Other" (V6-R-10: a fixed table sends each to the nearest ready theme and course).
 // `code` is what the profile stores ([a-z_]). Pure.
-import { ALL_PACK_CODES } from '../curriculum';
+import { ALL_PACK_CODES, PACK_MANIFESTS } from '../curriculum';
 
 export type V6Subject = { code: string; label: string; home: 'drawing' | 'phonetics' | 'gymnastics' | 'football' };
 const s = (label: string, home: V6Subject['home'], code = label.toLowerCase().replace(/ /g, '_')): V6Subject => ({ code, label, home });
@@ -12,7 +12,9 @@ export const V6_OTHER_SUBJECTS: readonly V6Subject[] = [
 ];
 export const V6_MAIN_SUBJECTS = ['drawing', 'phonetics', 'gymnastics', 'football'] as const;
 const OTHER = new Map(V6_OTHER_SUBJECTS.map(x => [x.code, x]));
-export const v6SubjectLabel = (code: string): string | null => OTHER.get(code)?.label ?? null;
+const NAMED = new Map<string, string>(ALL_PACK_CODES.filter(c => c !== 'general' && !(V6_MAIN_SUBJECTS as readonly string[]).includes(c)).map(c => [c, PACK_MANIFESTS[c].label]));
+/** The name of a subject that V6 or a course names (the earlier app also had handwriting and tuition). null: one of the four main ones, whose word is `shell.subject-<code>`, or no name at all. */
+export const v6SubjectLabel = (code: string): string | null => OTHER.get(code)?.label ?? NAMED.get(code) ?? null;
 /** The theme and course family of the coach's main (first) subject. */
 export function v6Home(expertise: readonly string[]): V6Subject['home'] {
   const first = expertise[0] ?? '';

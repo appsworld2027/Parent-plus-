@@ -124,9 +124,9 @@ export const martialArts: AnyPack = {
       { theme: 'Punches and blocks in the air', templateIds: ['mr-punch-block'] },
       { theme: 'Kicks and safe breakfalls', templateIds: ['mr-kicks', 'mr-breakfall'] },
       { theme: 'Our short form', templateIds: ['mr-form'] }] },
-    { id: 'mr-month-3-5', title: 'Little focus month', ageBands: ['3-5'], weeks: [
+    { id: 'mr-month-3-5', title: 'Stance and focus month', ageBands: ALL, weeks: [
       { theme: 'Bow and listen', templateIds: ['mr-listen-move'] }, { theme: 'Strong stances', templateIds: ['mr-stance'] },
-      { theme: 'Animal shapes', templateIds: ['mr-animal-stances'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-listen-move'] }] },
+      { theme: 'Animal shapes, calm feet', templateIds: ['mr-animal-stances', 'mr-listen-move'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-stance'] }] },
     { id: 'mr-month-9-12', title: 'Technique month', ageBands: ['9-12', '13+'], weeks: [
       { theme: 'Punch, step and block', templateIds: ['mr-punch-block', 'mr-combination'] }, { theme: 'Balanced kicks', templateIds: ['mr-knee-chamber', 'mr-kicks'] },
       { theme: 'Go down safely', templateIds: ['mr-breakfall', 'mr-side-breakfall'] }, { theme: 'Form and strong voice', templateIds: ['mr-form', 'mr-strong-voice'] }] },
