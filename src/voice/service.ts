@@ -239,12 +239,14 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     let revision: number;
     // What the database knows and this screen does not: a child outside an invited coach's classes.
     const refused = async (e: unknown, otherwise: string) => {
-      if (asksForAnswer(e)) { const words = await wordsToAsk(client, { batch: a.batch, student: batchNote ? null : i.studentId }, note); if (words.length) return new NameUnanswered(t('names.answer-first'), i.id, words); }
-      if (/^(This note names another child|A message to a class cannot name a child)/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return new Error(t(batchNote ? 'review.group-names-a-child' : 'review.names-another-child'));
+      // A note before this one may already be with its family: that is said first.
+      const told = (line: string) => (sent > 0 ? `${t('review.partly-sent')} ${line}` : line);
+      if (asksForAnswer(e)) { const words = await wordsToAsk(client, { batch: a.batch, student: batchNote ? null : i.studentId }, note); return words.length ? new NameUnanswered(told(t('names.answer-first')), i.id, words) : new Error(told(t('names.unclear'))); }
+      if (/^(This note names another child|A message to a class cannot name a child)/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return new Error(told(t(batchNote ? 'review.group-names-a-child' : 'review.names-another-child')));
       return partial(otherwise);
     };
     try {
-      await sayOrdinary(client, note, a.ordinary?.[i.id] ?? []);
+      await sayOrdinary(client, batchNote ? a.academy : i.studentId!, note, a.ordinary?.[i.id] ?? []);
       const saved = await client.rpc('save_observation', { target_academy: a.academy, target_observation: i.id, expected_revision: 0, target_batch: a.batch, target_session: null, audience_kind: batchNote ? 'batch' : 'student', recipient_ids: who, note_text: note, desired_status: 'recorded' });
       const v = (Array.isArray(saved.data) ? saved.data[0] : saved.data) as { id?: string; revision?: number; status?: string } | null;
       if (saved.error) throw saved.error; if (!v || v.id !== i.id || v.status !== 'recorded' || !Number.isInteger(v.revision)) throw new Error('not confirmed');

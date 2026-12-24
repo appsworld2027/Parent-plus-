@@ -4,8 +4,8 @@ export const ASK_CASES: [string, string[], string | null, 'named' | string[]][] 
   // 13580: letters of another script written straight onto a Latin name are its ending.
   ['Rohanने अच्छा गाया', ['Rohan'], null, 'named'], ['Miraला टाळ्या', ['Mira'], null, 'named'], ['Kiaraએ ગાયું', ['Kiara'], null, 'named'], ['Rohanचा वर्ग', ['Rohan'], null, 'named'], ['Zoëने गाया', ['Zoe'], null, 'named'], ['Omसाठी', ['Om'], null, 'named'],
   ['Rohanने अच्छा गाया', ['Rohan', 'Mira'], 'Rohan', []], ['Rohanने Miraला मदद की', ['Rohan', 'Mira'], 'Rohan', 'named'],
-  // Latin letters written onto it are asked: "Rohanbhai", but also "Development".
-  ['Rohanbhai sang well', ['Rohan'], null, ['Rohanbhai']], ['Tanvila shabash', ['Tanvi'], null, ['Tanvila']], ['rohanbhai sang', ['Rohan'], null, ['rohanbhai']], ['Good development today', ['Dev'], null, ['development']], ['Ombhai sang', ['Om'], null, ['Ombhai']], ['Pack an omelette', ['Om'], null, []], ['Please send a photo', ['Riya Sen'], null, []], ['Senbhai came', ['Riya Sen'], null, ['Senbhai']], ['Say it slowly', ['Sai'], null, []],
+  // Latin letters written onto it are asked: "Rohanbhai", but also "Devotion".
+  ['Rohanbhai sang well', ['Rohan'], null, ['Rohanbhai']], ['Tanvila shabash', ['Tanvi'], null, ['Tanvila']], ['rohanbhai sang', ['Rohan'], null, ['rohanbhai']], ['Good devotion today', ['Dev'], null, ['devotion']], ['Ombhai sang', ['Om'], null, ['Ombhai']], ['Pack an omelette', ['Om'], null, []], ['Please send a photo', ['Riya Sen'], null, []], ['Senbhai came', ['Riya Sen'], null, ['Senbhai']], ['Say it slowly', ['Sai'], null, []],
   // 13581: one name begins the other. The child's own name as it stands is theirs; the other's is refused; what can be both is asked.
   ['கார்த்திகா நன்றாக பாடினாள்', ['கார்த்திக்', 'கார்த்திகா'], 'கார்த்திக்', 'named'], ['கார்த்திக் நன்றாக பாடினான்', ['கார்த்திக்', 'கார்த்திகா'], 'கார்த்திகா', 'named'], ['கார்த்திக் நன்றாக பாடினான்', ['கார்த்திக்', 'கார்த்திகா'], 'கார்த்திக்', []],
   ['കാർത്തിക പാടി', ['കാർത്തിക്', 'കാർത്തിക'], 'കാർത്തിക', []], ['അരുണ പാടി', ['അരുൺ', 'അരുണ'], 'അരുൺ', 'named'], ['അരുൺ പാടി', ['അരുൺ', 'അരുണ'], 'അരുണ', 'named'], ['അരുൺ പാടി', ['അരുൺ', 'അരുണ'], 'അരുൺ', []],
@@ -17,6 +17,13 @@ export const ASK_CASES: [string, string[], string | null, 'named' | string[]][] 
   // 13583: words that name nobody are never refused; at most they are asked. Every word once, as the coach wrote it.
   ['બ્રશ અને રંગ લાવો', ['અનુ'], null, []], ['અનુબેન અનુબેન', ['અનુ'], null, ['અનુબેન']], ['We had a good win today', ['Goodwin'], null, []], ['We go for a run', ['Arun'], null, []], ['रविवार को छुट्टी है', ['रवि'], null, []], ['We mixed two colours', ['Aarav', 'Mira'], null, []],
   // A child who has left: only a word with a capital, where the script has capitals (names marked * have left).
-  ['Good development today', ['*Dev'], null, []], ['Devbhai sang', ['*Dev'], null, ['Devbhai']], ['Dev sang', ['*Dev'], null, 'named'], ['रोहनबरोबर नाच', ['*रोहन'], null, ['रोहनबरोबर']],
+  ['Good devotion today', ['*Dev'], null, []], ['Devbhai sang', ['*Dev'], null, ['Devbhai']], ['Dev sang', ['*Dev'], null, 'named'], ['रोहनबरोबर नाच', ['*रोहन'], null, ['रोहनबरोबर']],
   ['Mira and Rohanbhai', ['Mira', 'Rohan'], null, 'named'], ['', ['Om'], null, []],
+  // Found in the reviews of 24 Dec 2026 (P266, P267, P280). Another spelling of the first letter; the child's own name with letters behind it.
+  ['Ishan ran', ['Eeshan'], null, ['Ishan']], ['Eeshan ran', ['Ishan'], null, ['Eeshan']], ['Urmila ran', ['Oormila'], null, ['Urmila']], ['Eeshwar ran', ['Ishwar'], null, ['Eeshwar']], ['Meeraji made a bowl', ['Meera', 'Mira'], 'Meera', []], ['Meeraji made a bowl', ['Meera', 'Mira'], 'Mira', ['Meeraji']],
+  ['രോഹന്റെ ചിത്രം നന്നായി', ['രോഹൻ'], null, ['രോഹന്റെ']], ['అర్జున్‌కోసం', ['అర్జున్'], null, ['అర్జున్కోసం']], ['সুজিতের ছবি', ['সুজিৎ'], null, 'named'], ['অভিজিতকে দাও', ['অভিজিৎ'], null, 'named'],
+  // An ordinary word that is as well a name with an ending is asked, not refused; the name itself is refused.
+  ['मुख्य भूमिका निभाई', ['भूमि'], null, ['भूमिका']], ['जीतने पर बधाई', ['जीत'], null, ['जीतने']], ['மாலை ஐந்து மணிக்கு', ['மணி'], null, ['மணிக்கு']], ['The marks are in', ['Mark'], null, ['marks']], ['Roses are red', ['Rose'], null, ['Roses']], ['Mark ran', ['Mark'], null, 'named'], ['She said the same part again', ['Sai', 'Sam', 'Parth'], null, []],
+  // Something in front; the same consonants.
+  ['#TeamRohan won', ['Rohan'], null, ['TeamRohan']], ['#शाबासरोहन', ['रोहन'], null, ['शाबासरोहन']], ['श्रीरोहन आले', ['रोहन'], null, ['श्रीरोहन']], ['Mohammad sang', ['Mohammed'], null, ['Mohammad']],
 ];

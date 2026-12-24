@@ -34,7 +34,7 @@ export function Conversation(props: MessageThreadProps) {
     {ended && <Quiet style={near}>{t('conversation.ended')}</Quiet>}
     {!m.blockedBy && !ended && <View style={gap}>
       <FieldBox label={t('conversation.message')} showLabel={false} value={m.text} onChangeText={v => { m.setText(v.slice(0, 1000)); m.setError(''); }} placeholder={t('conversation.write')} multiline numberOfLines={3} />
-      {!!m.names.next && <AskRow question={t('names.is-it-a-child', { word: m.names.next })} answers={[{ id: 'yes', title: t('names.yes'), onPress: () => m.answer(m.names.next!, true) }, { id: 'no', title: t('names.no'), onPress: () => m.answer(m.names.next!, false) }]} />}
+      {!!m.names.next && <AskRow question={t('names.is-it-another-child', { word: m.names.next })} answers={[{ id: 'yes', title: t('names.yes'), onPress: () => m.answer(m.names.next!, true) }, { id: 'no', title: t('names.no-other'), onPress: () => m.answer(m.names.next!, false) }]} />}
       {m.names.stopped && <ErrorText size={13} message={refusal(t('conversation.names-another-child'), m.names.named)} style={near} />}
       <Btn kind="main" title={t('conversation.send')} disabled={m.busy || m.names.stopped} onPress={m.send} style={gap} />
     </View>}

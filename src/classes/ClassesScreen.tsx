@@ -14,6 +14,7 @@ import type { BatchDraft } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { notifyFamilies } from '../today/pushNotify';
 import { childNamesOf, classNameForFamilies } from '../shared/childNames';
+import { sayWhyNot } from '../shared/nameAnswers';
 import { changeNotice, holidayNotices, noticeSummary, NOTE_LIMIT, type Notice } from './scheduleNotice';
 import { supabase } from '../auth/client';
 import { canRemindClass, classReminder } from './classReminder';
@@ -91,7 +92,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   const [overviewFailed, setOverviewFailed] = useState(false);
   const [panel, setPanel] = useState<'jump' | 'holidays' | 'repeat' | null>(null);
   const [repeatBatch, setRepeatBatch] = useState('');
-  const [unsent, setUnsent] = useState<Notice[]>([]);
+  const [unsent, setUnsent] = useState<Notice[]>([]), [whyUnsent, setWhyUnsent] = useState('');
   const [cancelledHere, setCancelledHere] = useState<ReadonlySet<string>>(new Set()), [sentHere, setSentHere] = useState<ReadonlySet<string>>(new Set());
   // QA-DEF-2602: restored classes whose families were told about the cancel, with the "on again" notice the coach may choose to send.
   const [restoredHere, setRestoredHere] = useState<ReadonlyMap<string, Notice>>(new Map());
@@ -104,9 +105,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   const generation = useRef(0);
   const scope = (session: string) => ({ owner, academy: academy.id, session });
 
+  /** A word in it may be a child's name, which this screen cannot ask about: trying again would never help. */
+  const stopped = async (e: unknown, session: ClassSession, text: string) => { const why = await sayWhyNot(supabase as never, e, { batch: session.batch_id, student: null }, text); return why && `Families have not been told. ${why}`; };
   // Tells linked families through the existing batch announcement (SN-01..09). Returns the notices that failed.
   async function sendNotices(list: Notice[]): Promise<Notice[]> {
-    const failed: Notice[] = [];
+    const failed: Notice[] = []; setWhyUnsent('');
     for (const n of list) {
       try {
         const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message });
@@ -118,7 +121,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         }
         void notifyFamilies(n.batchId, n.message);
       }
-      catch { failed.push(n); }
+      catch (e) { failed.push(n); const why = await sayWhyNot(supabase as never, e, { batch: n.batchId, student: null }, n.message); if (why) setWhyUnsent(why); }
     }
     setUnsent(failed); return failed;
   }
@@ -138,7 +141,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message);
       }
       await markNoticeSent(session.id); setSentHere(x => new Set(x).add(session.id)); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
-    } catch { setError('The notice could not be sent, so families have not been told. Tap Send notice again.'); }
+    } catch (e) { setError(await stopped(e, session, cancelNote(session.cancel_reason ?? '')) ?? 'The notice could not be sent, so families have not been told. Tap Send notice again.'); }
     finally { saving.current = false; setBusy(false); }
   }
   // S-34 / QA-DEF-2602: restore sends nothing by itself. If families were told about the cancel, the coach chooses to tell them it is on again;
@@ -162,7 +165,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, session.id, n.message) }); if (r.error) throw r.error;
       const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message);
       setRestoredHere(m => { const x = new Map(m); x.delete(session.id); return x; }); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
-    } catch { setError(RESTORE_NOT_TOLD); onViewChange(); }
+    } catch (e) { setError(await stopped(e, session, n.message) ?? RESTORE_NOT_TOLD); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
   }
   // SN-06: only once the page has finished reloading (the button waits), and once however often it is tapped.
@@ -471,7 +474,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
           <View style={s.avatar}><Text style={s.avatarText}>{row.name.slice(0, 1).toUpperCase()}</Text></View><View style={s.itemBody}><Text style={s.itemTitle}>{row.name}</Text><Text style={s.itemSub}>{row.next}</Text></View></Pressable>)}</View>}
       {overview && overview.length >= OVERVIEW_CAP && <Text style={s.body}>Showing the first {OVERVIEW_CAP} classes of the last and next 30 days. Later classes may not be listed here.</Text>}
       {!context && !loading && !!error && <Button title="Retry" onPress={() => { void reload(); }} />}
-      {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text><Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
+      {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text>{!!whyUnsent && <Text style={s.body}>{whyUnsent}</Text>}<Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
         <Button title="Send notice to families" disabled={busy || loading} onPress={() => { void retryNotices(); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading classes" />}
       {deviceDraft && <View style={s.card}><Text style={s.title}>Attendance draft on this device</Text><Text style={s.body}>Reconnect to verify the class and resume your unsent work. Nothing is sent automatically.</Text><Button title="Resume attendance draft" disabled={busy || loading} onPress={() => { void resumeDraft(); }} /><Button title="Discard saved attendance draft" disabled={busy} onPress={() => setDiscardStored(true)} /></View>}

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { classNameForFamilies, mayNameAChild, namesAChild, namesIn, type ChildName } from '../src/shared/childNames';
 import { ASK_CASES } from './names-ask-cases';
+import { SCRIPT_CASES } from './names-scripts-cases';
 import { CASES, LEFT_CASES } from './child-names-cases';
 import { EVERYDAY, EVERYDAY_NAMES, LISTED, MIXED, NEW, TWO } from './names-tester-cases';
 
@@ -13,8 +14,12 @@ describe('certain, or asked', () => {
     expect(silent).toEqual([]);
   });
   it('a class name nobody can be asked about: a look-alike counts as a name', () => { expect(['Rohanbhai batch', 'Rohanचा वर्ग', 'यश राज वर्ग'].map(n => classNameForFamilies(n, ['Rohan', 'यशराज']))).toEqual(Array(3).fill('your class')); expect(classNameForFamilies('Weekend batch', ['Rohan'])).toBe('Weekend batch'); });
-  it('the page is judged as before: "development" with a Dev may stand there, "Rohanने" may not', () => { expect(namesAChild('Skill development', ['Dev'])).toBe(false); expect(namesAChild('Rohanने', ['Rohan'])).toBe(true); });
+  it('the page is judged as before: "devotion" with a Dev may stand there, "Rohanने" may not', () => { expect(namesAChild('Skill devotion', ['Dev'])).toBe(false); expect(namesAChild('Rohanने', ['Rohan'])).toBe(true); });
   it('a refusal says which word of the coach’s own text it is', () => { expect(namesIn('सारा सामान बैग में रखें', ['सारा']).word).toBe('सारा'); expect(namesIn('Well done Rohan!', ['Rohan Rao']).word).toBe('Rohan'); expect(namesIn('Rohanने गाया', ['Rohan']).word).toBe('Rohan'); });
+});
+describe('the list in one script, the message in another: asked, never refused', () => {
+  it.each(SCRIPT_CASES)('"%s" with %j for %j: %j', (text, names, own, ask) => { expect(namesIn(text, names, own)).toEqual({ certain: false, ask }); });
+  it('100 everyday sentences beside a list typed in English: about one in ten is asked', () => { const names = EVERYDAY_NAMES.English.split(','), all = Object.values(EVERYDAY).flat().map(t => namesIn(t, names)); expect(all.filter(r => r.certain)).toEqual([]); expect(all.filter(r => r.ask.length).length).toBeLessThanOrEqual(12); });
 });
 describe('the tester’s cases (P280)', () => {
   it.each(Object.entries({ NEW, MIXED, LISTED, TWO }))('%s: none goes unasked', (_, rows) => { expect(rows.filter(([child, text, , own]) => !mayNameAChild(text, own ? [child, own] : [child], own))).toEqual([]); });

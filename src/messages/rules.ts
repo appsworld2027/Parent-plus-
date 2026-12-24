@@ -31,7 +31,7 @@ export async function sendMessage(c: RpcLike | null | undefined, link: string, b
   const bad = checkBody(body, t); if (bad) return fail(bad); if (!c) return fail(t('shell.not-available'));
   if (typeof navigator !== 'undefined' && navigator?.onLine === false) return fail(t('conversation.offline-kept'));
   try {
-    await sayOrdinary(c, body.trim(), ordinary); const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() });
+    await sayOrdinary(c, link, body.trim(), ordinary); const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() });
     const ask = asksForAnswer(r.error) ? await wordsToAsk(c, { link }, body.trim()) : []; if (ask.length) return { ...fail(t('names.answer-first')), ask };
     return !r.error ? { ok: true } : fail(t(namedAnother(r.error) ? 'conversation.names-another-child' : isNetworkFailure(r.error) ? 'conversation.offline-kept' : 'conversation.not-sent')); }
   catch (e) { return fail(isNetworkFailure(e) ? t('conversation.offline-kept') : unconnected(t('conversation.not-sent'), t)); }

@@ -2,9 +2,10 @@
 // V6-R-24, V6-R-26, V6-R-27, AGENTS.md A8, QA-DEF-13580 to 13583. NAMES_ASK_RED=1 runs it without that file, to show what the database answers today. MIXES=5000 for the long run.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { SOUNDS_FROM, SOUNDS_TO, classNameForFamilies, mayNameAChild, namesIn, soundOf, type ChildName } from '../src/shared/childNames';
+import { EVERYDAY_ENGLISH, FIRST_FROM, FIRST_TO, ORDINARY, ROUGH_FROM, ROUGH_TO, SOUNDS_FROM, SOUNDS_TO, URDU_FROM, URDU_TO, classNameForFamilies, mayNameAChild, namesAChild, namesIn, soundOf, type ChildName } from '../src/shared/childNames';
 import { CASES, LEFT_CASES } from './child-names-cases';
 import { ASK_CASES } from './names-ask-cases';
+import { PAIRS, SCRIPT_CASES } from './names-scripts-cases';
 import { EVERYDAY, EVERYDAY_NAMES, LISTED, MIXED, NEW, TWO } from './names-tester-cases';
 import { academy, link, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 import { readFileSync } from 'node:fs';
@@ -28,6 +29,11 @@ describe('one rule in the app and in the database', () => {
     const list = ASK_CASES.map(([text, names, own]) => ({ text, names: names.map((n): ChildName => (n[0] === '*' ? { name: n.slice(1), left: true } : n)), own }));
     expect((await check(list)).map((r, i) => [list[i].text, r.certain ? 'named' : r.ask])).toEqual(ASK_CASES.map(c => [c[0], c[3]]));
   });
+  it('the list in one script, the message in another, in both', async () => {
+    const list = SCRIPT_CASES.map(([text, names, own]) => ({ text, names, own })); expect((await check(list)).map((r, i) => [list[i].text, r.certain, r.ask])).toEqual(SCRIPT_CASES.map(c => [c[0], false, c[3]]));
+    expect(await sameAsApp(PAIRS.flatMap(([latin, own]) => [{ text: own, names: [latin], own: null }, { text: latin, names: [own], own: null }]))).toEqual([]);
+    const names = EVERYDAY_NAMES.English.split(','); expect(await sameAsApp(Object.values(EVERYDAY).flat().map(text => ({ text, names, own: null })))).toEqual([]);
+  });
   it('the whole earlier corpus: the same two answers', async () => { expect(await sameAsApp([...CASES.map(([text, names, own]) => ({ text, names: names as ChildName[], own })), ...LEFT_CASES.map(([text, names]) => ({ text, names: names.map(name => ({ name, left: true })), own: null }))])).toEqual([]); });
   it('the tester’s cases and 100 everyday sentences (P280): the same two answers, and none of the names goes unasked', async () => {
     const names = [NEW, MIXED, LISTED, TWO].flat().map(([child, text, , own]) => ({ text, names: own ? [child, own] : [child], own: own ?? null })), said = Object.entries(EVERYDAY).flatMap(([l, list]) => list.map(text => ({ text, names: EVERYDAY_NAMES[l].split(','), own: null })));
@@ -36,14 +42,17 @@ describe('one rule in the app and in the database', () => {
   it('how a word sounds, and the two strings behind it', async () => {
     const words = ['meera', 'lakshmi', 'laxmi', 'oommen', 'zoey', 'अदिति', 'सृष्टि', 'கார்த்திக்', 'செல்வத்தின்', 'অঙ্কিতা', 'অংকিতা', 'ਜ਼ੋਇਆ', 'ਬੁੱਧ', 'ಕಾರ್ತಿಕಾ', 'അരുണ്', 'కృష్ణ', 'ৰবি', 'ઋષિ', 'ଅର୍ପିତା', 'زویا'];
     const sql = (await db.query<{ s: string }>('select coach_private.name_sound(w) s from unnest($1::text[]) with ordinality u(w,i) order by i', [words])).rows.map(r => r.s); expect(sql).toEqual(words.map(soundOf));
-    const file = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'); expect(file).toContain(`$from$${SOUNDS_FROM}$from$`); expect(file).toContain(`$to$${SOUNDS_TO}$to$`); expect([...SOUNDS_FROM].length).toBe([...SOUNDS_TO].length);
+    const file = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'); expect(file).toContain(`$from$${SOUNDS_FROM}$from$`); expect(file).toContain(`$to$${SOUNDS_TO}$to$`); for (const [a, b] of [[SOUNDS_FROM, SOUNDS_TO], [ROUGH_FROM, ROUGH_TO], [FIRST_FROM, FIRST_TO], [URDU_FROM, URDU_TO]]) { expect([...a].length).toBe([...b].length); expect(file).toContain(`$${a}$`); expect(file).toContain(`$${b}$`); }
+    expect(await one('select coach_private.ordinary_words()')).toEqual(ORDINARY); expect(await one('select coach_private.everyday_english()')).toEqual(EVERYDAY_ENGLISH);
   });
   it('random mixes of names, scripts, endings and marks', async () => {
-    let seed = Number(process.env.SEED ?? 11); const pick = <T>(a: readonly T[]) => a[(seed = (seed * 1103515245 + 12345) % 2147483648) % a.length];
+    let state = Number(process.env.SEED ?? 11); const rnd = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (t ^ (t >>> 14)) >>> 0; }, pick = <T>(a: readonly T[]) => a[rnd() % a.length];
     const names = ['Rohan', 'Mira', 'Meera', 'Kiara Sen', 'Dev', 'Om', 'Tanvi Das', 'Yashraj', 'Sai Ram', 'Anu', 'Goodwin', 'Will', 'Zoë', 'Lakshmi', 'यशराज', 'यश', 'रोहन', 'मीरा', 'अनु', 'अनुज', 'ईशा', 'ईशान', 'सीता', 'கார்த்திக்', 'கார்த்திகா', 'செல்வம்', 'அருண்', 'അരുൺ', 'അരുണ', 'అరుణ్', 'అరుణ', 'ಕಾರ್ತಿಕ್', 'ಕಾರ್ತಿಕಾ', 'অঙ্কিতা', 'অনু', 'અનુ', 'રિયા', 'ਜੋਇਆ', 'زویا', 'علی', '王小明', 'דוד', 'Mira Joshi', 'राज वर्मा', 'S. Anand'];
-    const bits = [...names, 'ने', 'ला', 'bhai', 'la', 'साठी', 'அவர்', 'க்கு', 'യുടെ', 'కు', 'ಗೆ', 'অনে', 'અને', 'এ', 'نے', 'यश राज', 'yash raj', 'develop', 'send', 'good', 'win', 'run', 'a', 'and', 'அன்பு', 'धन्यवाद', 'रविवार', '7', 'Meeraa', 'Laxmi', 'அருணா', 'కార్తీక', '‍', '\u0301'], ends = ['', '', ' ', ' ', ' ', ', ', '. ', '-', '’s ', '\n', '।'];
-    const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (seed % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name, i): ChildName => ((seed >> i) % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names]) }));
+    const bits = [...names, 'ने', 'ला', 'bhai', 'la', 'साठी', 'அவர்', 'க்கு', 'യുടെ', 'కు', 'ಗೆ', 'অনে', 'અને', 'এ', 'نے', 'यश राज', 'yash raj', 'develop', 'send', 'good', 'win', 'run', 'a', 'and', 'அன்பு', 'धन्यवाद', 'रविवार', '7', 'Meeraa', 'Laxmi', 'रोहनने', 'मीराला', 'তানভি', 'ரோஹன்', 'روہن', 'زویانے', 'രോഹന്റെ', 'TeamRohan', '#', 'श्रीरोहन', 'said', 'rohan', 'அருணா', 'కార్తీక', '‍', '\u0301'], ends = ['', '', ' ', ' ', ' ', ', ', '. ', '-', '’s ', '\n', '।'];
+    const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (rnd() % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name): ChildName => (rnd() % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names]) }));
     expect((await sameAsApp(list)).slice(0, 8)).toEqual([]);
+    // Whatever the rule of 1998 heard is refused or asked. One thing is not: another last vowel in a name of three letters (அனு, அனைவரும், "everyone"), QA-DEF-13583.
+    expect(list.filter(l => !l.names.some(n => /^(?:अनु|অনু|અનુ|Anu)$/.test(typeof n === 'string' ? n : n.name)) && namesAChild(l.text, l.names, l.own) && !mayNameAChild(l.text, l.names, l.own))).toEqual([]);
   });
   it('a family with two children: neither is another child, and a third one is', async () => {
     const ask = async (said: string) => (await db.query<{ certain: boolean; ask: string[] }>(`select certain, ask from coach_private.name_check($1, $2::text[], $3::text[])`, [said, ['Rohan', 'अनुज'], ['Mira', 'Ria']])).rows[0];
@@ -51,48 +60,59 @@ describe('one rule in the app and in the database', () => {
   });
 });
 
-const answer = (said: string, words: string[]) => fails('select public.v6_ordinary_words($1,$2::text[])', [said, words]);
+/** `to`: whom the text goes to; a class message, the academy. */
+const answer = (said: string, words: string[], to: string | null = academy) => fails('select public.v6_ordinary_words($1,$2,$3::text[])', [to, said, words]);
 const ASKS = /^P0409 .*may be a child's name/;
 describe('the doors: nothing goes with a look-alike the coach has not answered for', () => {
   const say = (text: string) => fails('select public.post_batch_announcement($1,$2)', [shown, text]);
   it('a class message: refused, then sent with the answer for exactly this text', async () => {
-    await kid('Dev'); await as(owner); const text = 'Good development today';
+    await kid('Dev'); await as(owner); const text = 'Good devotion today';
     const r = await say(text); expect(r).toMatch(ASKS); expect(r).not.toMatch(/dev/i);
-    expect(await answer(text, ['development'])).toBe(''); expect(await say(text)).toBe(''); expect(await say('Very good development today')).toMatch(ASKS);
+    expect(await answer(text, ['devotion'])).toBe(''); expect(await say(text)).toBe(''); expect(await say('Very good devotion today')).toMatch(ASKS);
   });
   it('an answer for one word is none for another, and a name itself never goes', async () => {
-    await kid('Dev'); await kid('Rohan'); await as(owner); const both = 'Development of Rohanbhai';
-    await answer(both, ['Development']); expect(await say(both)).toMatch(ASKS); await answer(both, ['development', 'rohanbhai']); expect(await say(both)).toBe('');
+    await kid('Dev'); await kid('Rohan'); await as(owner); const both = 'Devotion of Rohanbhai';
+    await answer(both, ['Devotion']); expect(await say(both)).toMatch(ASKS); await answer(both, ['devotion', 'rohanbhai']); expect(await say(both)).toBe('');
     await answer('Dev ran', ['Dev']); expect(await say('Dev ran')).toMatch(/^22023 .*cannot name a child/); await answer('Rohanने गाया', ['Rohan', 'ने']); expect(await say('Rohanने गाया')).toMatch(/^22023 /);
   });
   it('another person’s answer, and one of a while ago, do not count', async () => {
-    await kid('Dev'); const text = 'Good development today'; await as(parent); expect(await answer(text, ['development'])).toBe(''); await as(owner); expect(await say(text)).toMatch(ASKS);
-    await answer(text, ['development']); await db.exec(`reset role; update coach_private.name_answers set answered_at = now() - interval '11 minutes'`); await as(owner); expect(await say(text)).toMatch(ASKS);
+    await kid('Dev'); const text = 'Good devotion today'; await as(parent); expect(await answer(text, ['devotion'])).toBe(''); await as(owner); expect(await say(text)).toMatch(ASKS);
+    await answer(text, ['devotion']); await db.exec(`reset role; update coach_private.name_answers set answered_at = now() - interval '11 minutes'`); await as(owner); expect(await say(text)).toMatch(ASKS);
   });
   it('a note and its feedback, for one child and for the class', async () => {
     await kid('கார்த்திகா'); await kid('Dev'); const save = (o: string, text: string, kind = 'student') => fails(`select public.save_observation($1,$2,0,$3,null,$4,array[$5]::uuid[],$6,'recorded')`, [academy, o, shown, kind, mira, text]), queue = (o: string) => fails('select public.queue_parent_feedback($1,$2,1,$2,array[$3]::uuid[],$4::uuid[])', [academy, o, mira, []]);
-    await as(owner); for (const kind of ['student', 'batch']) { const o = id(key++), text = `Good development, ${kind}`; expect(await save(o, text, kind)).toMatch(ASKS); await answer(text, ['development']); expect(await save(o, text, kind)).toBe(''); expect(await queue(o)).toBe(''); }
+    await as(owner); for (const kind of ['student', 'batch']) { const o = id(key++), text = `Good devotion, ${kind}`; expect(await save(o, text, kind)).toMatch(ASKS); await answer(text, ['devotion'], kind === 'batch' ? academy : mira); expect(await save(o, text, kind)).toBe(''); expect(await queue(o)).toBe(''); }
     // Saved with an answer by one person, sent by another: the sender answers too.
-    const o = id(key++), text = 'More development'; await answer(text, ['development']); await save(o, text); await db.exec('reset role; delete from coach_private.name_answers'); await as(owner); expect(await queue(o)).toMatch(ASKS);
+    const o = id(key++), text = 'More devotion'; await answer(text, ['devotion'], mira); await save(o, text); await db.exec('reset role; delete from coach_private.name_answers'); await as(owner); expect(await queue(o)).toMatch(ASKS);
   });
   it('the private conversation: the server says which words of the coach’s own text to ask about', async () => {
     await kid('Rohan'); await as(owner); const text = 'Mira danced with Rohanbhai', send = (t: string) => fails('select public.send_family_message($1,$2)', [link, t]);
     const r = await send(text); expect(r).toMatch(/^P0409 This message names another child/); expect(r).not.toMatch(/rohan/i); expect(await one('select public.v6_message_words_to_ask($1,$2)', [link, text])).toEqual(['Rohanbhai']);
-    await answer(text, ['Rohanbhai']); expect(await send(text)).toBe(''); expect(await send('Mira danced with Rohan')).toMatch(/^22023 This message names another child/); expect(await one('select public.v6_message_words_to_ask($1,$2)', [link, 'Mira danced'])).toEqual([]);
+    await answer(text, ['Rohanbhai']); expect(await send(text)).toMatch(/^P0409/); await answer(text, ['Rohanbhai'], link); expect(await send(text)).toBe(''); expect(await send('Mira danced with Rohan')).toMatch(/^22023 This message names another child/); expect(await one('select public.v6_message_words_to_ask($1,$2)', [link, 'Mira danced'])).toEqual([]);
     await as(parent); expect(await fails('select public.v6_message_words_to_ask($1,$2)', [link, text])).toMatch(/^42501/); expect(await send('Rohanbhai is a friend')).toBe('');
   });
   it('for a class or a child in it, the server says which word; not for a class or a child the caller may not write to', async () => {
     const dev = await kid('Dev'); await as(owner); const ask = (child: string | null, text: string) => one('select public.v6_words_to_ask($1,$2,$3)', [shown, child, text]);
-    expect(await ask(null, 'Good development, Mira')).toEqual([]); expect(await ask(null, 'Good development')).toEqual(['development']); expect(await ask(mira, 'Mira made a good development')).toEqual(['development']);
+    expect(await ask(null, 'Good devotion, Mira')).toEqual([]); expect(await ask(null, 'Good devotion')).toEqual(['devotion']); expect(await ask(mira, 'Mira made a good devotion')).toEqual(['devotion']);
     expect(await fails('select public.v6_words_to_ask($1,$2,$3)', [shown, dev, 'x'])).toMatch(/^42501/); await as(parent); expect(await fails('select public.v6_words_to_ask($1,null,$2)', [shown, 'x'])).toMatch(/^42501/); await as(null); expect(await fails('select public.v6_words_to_ask($1,null,$2)', [shown, 'x'])).toMatch(/^42501/);
+  });
+  it('an answer for one family is none for another, nor for the class (P266)', async () => {
+    const meera = await kid('Meera'), save = (child: string, text: string) => fails(`select public.save_observation($1,$2,0,$3,null,'student',array[$4]::uuid[],$5,'recorded')`, [academy, id(key++), shown, child, text]); await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2020-01-01')`, [academy, meera, shown]);
+    await as(owner); const text = 'Meeraji made a lovely bowl today'; expect(await save(meera, text)).toBe(''); expect(await save(mira, text)).toMatch(ASKS); await answer(text, ['Meeraji'], meera); expect(await save(mira, text)).toMatch(ASKS); expect(await say(text)).toMatch(ASKS); await answer(text, ['Meeraji'], mira); expect(await save(mira, text)).toBe(''); expect(await say(text)).toMatch(ASKS);
+  });
+  it('an invited coach learns little: short texts, five words, thirty calls in ten minutes (P266, P280)', async () => {
+    for (const n of ['Zubin', 'Kabir', 'Rohan', 'Tanvi', 'Zarina', 'Farhan']) await kid(n); await as(owner); await db.query(`select public.grant_staff_role($1,'p@example.test','coach',array[$2]::uuid[])`, [academy, shown]);
+    const ask = (text: string) => fails('select public.v6_words_to_ask($1,null,$2)', [shown, text]), six = 'Zubinx Kabirx Rohanx Tanvix Zarinax Farhanx'; expect(await one<string[]>('select public.v6_words_to_ask($1,null,$2)', [shown, six])).toHaveLength(6);
+    await as(parent); expect(await one('select public.v6_words_to_ask($1,null,$2)', [shown, 'Zubinx ran'])).toEqual(['Zubinx']); expect(await one('select public.v6_words_to_ask($1,null,$2)', [shown, six])).toBeNull(); expect(await ask('a '.repeat(600))).toMatch(/^22023 Too many words/);
+    for (let i = 0; i < 28; i++) await ask('We ran'); expect(await ask('We ran')).toMatch(/^22023 Too many questions/);
   });
   it('what a family reads as a class name: a look-alike counts as a name', async () => {
     await kid('Rohan'); await kid('यशराज'); for (const title of ['Rohanbhai batch', 'Rohanचा वर्ग', 'यश राज वर्ग', 'Weekend batch']) expect((await one<string>('select coach_private.class_name_for_families($1,$2)', [academy, title])).toLowerCase()).toBe(classNameForFamilies(title, ['Rohan', 'यशराज', 'Mira']).toLowerCase());
   });
   it('what is kept: no text, no word, no name; nobody reads it, and a guest cannot answer', async () => {
-    await as(owner); await answer('Good development', ['development']); await db.exec('reset role'); expect(JSON.stringify((await db.query('select * from coach_private.name_answers')).rows)).not.toMatch(/develop|good/i);
-    for (const u of [null, owner]) { await as(u); for (const q of ['select * from coach_private.name_answers', `select coach_private.name_check('a','{b}')`, `select coach_private.names_at('a','{b}',null,1)`, `select coach_private.message_children('${link}')`, `select coach_private.message_words('${link}','x')`, `select coach_private.name_sound('a')`, `select coach_private.name_near('{a}','{b}')`, `select coach_private.assert_names('a','{b}','{}','a','x','y')`]) expect(await fails(q)).toMatch(/^42501/); }
-    await as(null); expect(await answer('x', ['x'])).toMatch(/^42501/); await as(owner); expect(await answer('x', [])).toMatch(/^22023/); expect(await answer('', ['x'])).toMatch(/^22023/); expect(await answer('x', Array(201).fill('x'))).toMatch(/^22023/);
+    await as(owner); await answer('Good devotion', ['devotion']); await db.exec('reset role'); expect(JSON.stringify((await db.query('select * from coach_private.name_answers')).rows)).not.toMatch(/develop|good/i);
+    for (const u of [null, owner]) { await as(u); for (const q of ['select * from coach_private.name_answers', 'select * from coach_private.name_questions', `select coach_private.name_check('a','{b}')`, `select coach_private.names_at('a','{b}',null,1)`, `select coach_private.message_children('${link}')`, `select coach_private.message_words('${link}','x')`, `select coach_private.name_sound('a')`, `select coach_private.name_near('{a}','{b}')`, `select coach_private.name_rough('a','bare')`, `select * from coach_private.name_forms('a',true)`, `select coach_private.assert_names('a','{b}','{}','a',null,'x','y')`]) expect(await fails(q)).toMatch(/^42501/); }
+    await as(null); expect(await answer('x', ['x'])).toMatch(/^42501/); await as(owner); expect(await answer('x', [])).toMatch(/^22023/); expect(await answer('x', ['x'], null)).toMatch(/^22023/); expect(await answer('', ['x'])).toMatch(/^22023/); expect(await answer('x', Array(201).fill('x'))).toMatch(/^22023/);
   });
 });
 it('500 children and a message of 1,000 letters are judged well inside the 8 seconds a call may take', async () => {

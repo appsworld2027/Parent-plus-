@@ -26,9 +26,9 @@ export function SavedNotes({ academy, userId, owner, everyone, pausedIn, id: ask
   if (!notes) return <Loading />;
   const note = id ? notes.find(n => n.id === id) : notes[0];
   if (!note) return id ? <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.already-answered')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> : <>{none}</>;
-  const child = note.oneChild ? everyone.find(k => k.id === note.kids[0] && !k.left) ?? null : null, gone = note.oneChild && !child, names = answers.of(note.text, owner ? namesInSaved(note, everyone) : { certain: false, ask: [] }), away = pausedIn?.(note.batch) ?? [], nobody = !note.oneChild && note.kids.every(k => away.includes(k));
+  const child = note.oneChild ? everyone.find(k => k.id === note.kids[0] && !k.left) ?? null : null, gone = note.oneChild && !child, names = answers.of(note.text, owner ? namesInSaved(note, everyone) : { certain: false, ask: [] }, child?.id), away = pausedIn?.(note.batch) ?? [], nobody = !note.oneChild && note.kids.every(k => away.includes(k));
   const run = async (job: () => Promise<void>, sorry: string) => { if (busy) return; setBusy(true); setProblem(''); setTried(note.id); seen.drop(key); try { await job(); } catch { setProblem(sorry); setAgain(n => n + 1); } finally { setBusy(false); } };
-  const send = () => run(async () => { const to = await sendSaved(academy, note, everyone, undefined, away, names.ordinary).catch(e => { if (e instanceof NameUnanswered) answers.add(note.text, e.words); throw e; }); shell.replace('sent', { message: note.id, kids: to.join() }); }, t('review.not-sent-read-again'));
+  const send = () => run(async () => { const to = await sendSaved(academy, note, everyone, undefined, away, names.ordinary).catch(e => { if (e instanceof NameUnanswered) answers.add(note.text, e.words, child?.id); throw e; }); shell.replace('sent', { message: note.id, kids: to.join() }); }, t('review.not-sent-read-again'));
   const back = () => run(async () => { await giveBack(note.id); shell.toast(t('review.given-back')); shell.tab('today'); }, t('student.not-saved'));
   const rewrite = () => run(async () => {
     keep(userId, academy, note.batch, { form: { ...emptyForm(child?.id ?? ''), mode: 'type', text: note.text }, openedFor: '', replaces: note.id }); shell.replace('feedback', { batch: note.batch });
@@ -38,7 +38,7 @@ export function SavedNotes({ academy, userId, owner, everyone, pausedIn, id: ask
     <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
     {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : audience(child)}
     {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
-    {owner && <NameQuestion text={note.text} word={names.next} answers={answers} />}
+    {owner && <NameQuestion text={note.text} to={child?.id} names={names} answers={answers} />}
     {owner && names.stopped && <Banner>{refusal(t('review.names-a-child'), names.named)}</Banner>}
     {owner && nobody && <Quiet>{t('feedback.all-paused')}</Quiet>}
     {!owner && <Banner>{t('review.owner-did-not-send')}</Banner>}

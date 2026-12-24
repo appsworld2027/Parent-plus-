@@ -41,14 +41,14 @@ export function restoreWords(c: OneClass, tz: string, now: Date, t?: Words): str
 export const askedByServer = (batchId: string, message: string) => (supabase ? wordsToAsk(supabase, { batch: batchId, student: null }, message) : Promise.resolve([]));
 /** Sends one approved text to the families of a class, in the app only. The same key never sends twice. */
 /** `ordinary`: the words of the message the coach said are no names; said to the database just before it. */
-export async function sendToFamilies(batchId: string, message: string, key: string, ordinary: string[] = []) {
-  if (supabase) await sayOrdinary(supabase, message, ordinary);
+export async function sendToFamilies(batchId: string, message: string, key: string, academy = '', ordinary: string[] = []) {
+  if (supabase && academy) await sayOrdinary(supabase, academy, message, ordinary);
   const data = await rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key });
   if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true) void notifyFamilies(batchId);
 }
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message. */
-export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, ordinary: string[] = []) {
-  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message), ordinary);
+export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []) {
+  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message), academy, ordinary);
   told.set(c.id, stateOf({ ...c.session, ...became })); await settle(c.id);
 }
 /** Classes whose message has gone out but whose "told" mark is not saved yet: never offered again, and marked as soon as the database can be reached. */

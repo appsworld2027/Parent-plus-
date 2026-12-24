@@ -14,7 +14,7 @@ import { classTime } from '../today/model';
 import { dayText } from '../week/text';
 import { manualSessions, timeLabel } from '../week/week';
 import { asksForAnswer } from '../../shared/nameAnswers';
-import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
+import { NameQuestion, useNameAnswers, useRefusal, useSettled } from '../names/NameQuestion';
 import { actionsFor, addDays, clashAt, namesForGroup, classesOf, dateNumber, dayOf, type ClassAction, type OneClass } from './model';
 import { classWhen } from '../../classes/scheduleNotice';
 import { askedByServer, cancelOne, cancelWords, moveOne, moveWords, problem, restoreOne, restoreWords, sendToFamilies, tellFamilies } from './service';
@@ -59,32 +59,32 @@ function useWork(data: Classes, onClose: () => void) {
 function Exactly({ text }: { text: string }) { const { t } = useLook(); return <Card top={12}><Label>{t('classes.parents-will-read')}</Label><Quiet style={{ marginTop: 4 }}>{text}</Quiet></Card>; }
 function Answers({ yes, onYes, disabled, error, onNo }: { yes: string; onYes: () => void; disabled: boolean; error: string; onNo: () => void }) {
   const { t } = useLook();
-  return <View style={{ marginTop: 14, gap: 10 }}>{!!error && <Banner top={0}>{error}</Banner>}<Btn kind="main" title={yes} disabled={disabled} onPress={onYes} /><Btn title={t('classes.not-now')} onPress={onNo} /></View>;
+  return <View style={{ marginTop: 14, gap: 10 }}>{!!error && error !== t('names.answer-first') && <Banner top={0}>{error}</Banner>}<Btn kind="main" title={yes} disabled={disabled} onPress={onYes} /><Btn title={t('classes.not-now')} onPress={onNo} /></View>;
 }
 type SheetProps = Props & { onClose: () => void };
 
 /** One key per opened sheet and text: a retry after a lost answer never sends twice, and changed words are a new message. */
 function MessageSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), clean = text.trim(), names = answers.of(clean, namesForGroup(clean, everyone(data))), named = names.stopped, gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
+  const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), clean = text.trim(), names = answers.of(clean, namesForGroup(clean, everyone(data))), named = names.stopped, gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length, still = useSettled(clean);
   return <Sheet visible onClose={onClose} unsaved={!!clean} title={t('classes.send-broadcast-message')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{nobody ? t('classes.no-family-yet') : t('classes.goes-to-every-family', { name: c.name })}</Quiet>
     <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? refusal(t('classes.names-a-child'), names.named) : gap ? t('classes.fill-the-gap') : null} />
     {!!clean && !named && !gap && <Exactly text={clean} />}
-    {!gap && <NameQuestion text={clean} word={names.next} answers={answers} />}
-    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !names.ready || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean), names.ordinary), 'classes.sent-to-parents', async () => { answers.add(clean, await askedByServer(c.batchId, clean)); }); }} />
+    {!gap && still && <NameQuestion text={clean} names={names} answers={answers} />}
+    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !names.ready || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean), data.academyId, names.ordinary), 'classes.sent-to-parents', async () => { answers.add(clean, await askedByServer(c.batchId, clean)); }); }} />
   </Sheet>;
 }
 function CancelSheet({ c, data, onClose }: SheetProps) {
   const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), words = cancelWords(c, reason, data.timezone, data.now, work.say), about = words || reason.trim();
   // One question for a word that stands in the reason and in the message. A name in the reason has to go; one only in the message (the class's own name) stops the message, not the change.
   const inReason = namesForGroup(reason, everyone(data)), inWords = namesForGroup(words, everyone(data)), names = answers.of(about, { certain: inReason.certain || inWords.certain, word: inReason.word ?? inWords.word, ask: [...new Set([...inReason.ask, ...inWords.ask])] });
-  const named = names.stopped && (inReason.certain || (!inWords.certain && inReason.ask.includes(names.named ?? ''))), stopped = names.stopped && !named, ok = reason.trim().length >= CANCEL_REASON_MIN && !named && !c.begun, tell = !!words && !stopped && !!c.students.length;
+  const named = names.stopped && (inReason.certain || (!inWords.certain && inReason.ask.includes(names.named ?? ''))), stopped = names.stopped && !named, still = useSettled(reason), ok = reason.trim().length >= CANCEL_REASON_MIN && !named && !c.begun, tell = !!words && !stopped && !!c.students.length;
   return <Sheet visible onClose={onClose} unsaved={!!reason.trim()} title={t('classes.cancel-the-class')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, data.timezone) })}</Quiet>
     <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? refusal(t('classes.names-a-child'), names.named) : null} />
     {ok && tell && <Exactly text={words} />}{ok && stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}
-    {ok && <NameQuestion text={about} word={names.next} answers={answers} />}
-    <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened, { status: 'cancelled' }, names.ordinary) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
+    {ok && still && <NameQuestion text={about} names={names} answers={answers} />}
+    <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened, { status: 'cancelled' }, data.academyId, names.ordinary) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
   </Sheet>;
 }
 function MoveSheet({ c, data, onClose }: SheetProps) {
@@ -100,21 +100,23 @@ function MoveSheet({ c, data, onClose }: SheetProps) {
     <Chips style={{ marginTop: 3, marginBottom: 12 }}>{Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).map(d => <Chip key={d} role="radio" title={`${dayText(lib, dayOf(d))} ${dateNumber(d)}`} on={d === date} onPress={() => setDate(d)} />)}</Chips>
     <FieldBox label={t('classes.new-time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} error={!from ? t('b_schedule.use-a-time') : past ? t('classes.time-has-gone') : null} />
     {!!clash && <Banner>{t('classes.clashes-with', { name: clash.name, time: clash.hours })}</Banner>}
-    {tell && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}<NameQuestion text={words} word={names.next} answers={answers} />
-    <Answers yes={t(c.students.length && !stopped ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => moveOne(c, from, to), tell ? () => tellFamilies(c, words, work.opened, { starts_at: from }, names.ordinary) : null, tell ? 'classes.moved-and-told' : 'classes.moved'); }} />
+    {tell && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}<NameQuestion text={words} names={names} answers={answers} />
+    <Answers yes={t(c.students.length && !stopped ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => moveOne(c, from, to), tell ? () => tellFamilies(c, words, work.opened, { starts_at: from }, data.academyId, names.ordinary) : null, tell ? 'classes.moved-and-told' : 'classes.moved'); }} />
     {!!from && !same && <Quiet center size={12} style={{ marginTop: 8 }}>{`${dayText(lib, dayOf(date))} ${dateNumber(date)} · ${classTime(from, to, tz)}`}</Quiet>}
   </Sheet>;
 }
 function TellSheet({ c, data, onClose }: SheetProps) {
   // A saved reason that names a child is left out: this goes to every family (V6-R-26).
-  const { t } = useLook(), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), reason = c.session.cancel_reason ?? '', words = c.cancelled ? cancelWords(c, namesForGroup(reason, everyone(data)).certain ? '' : reason, data.timezone, data.now, work.say) : work.say('classes.moved-words', { name: c.toFamilies, when: classWhen(c.session.starts_at, data.timezone) }), names = answers.of(words, namesForGroup(words, everyone(data)));
-  return <Sheet visible onClose={onClose} title={t('classes.tell-parents')}><Exactly text={words} />{names.stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}<NameQuestion text={words} word={names.next} answers={answers} />
-    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !words || !names.ready} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => tellFamilies(c, words, work.opened, {}, names.ordinary), 'classes.sent-to-parents', async () => { answers.add(words, await askedByServer(c.batchId, words)); }); }} /></Sheet>;
+  const { t } = useLook(), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), reason = c.session.cancel_reason ?? '', withReason = c.cancelled ? cancelWords(c, reason, data.timezone, data.now, work.say) : work.say('classes.moved-words', { name: c.toFamilies, when: classWhen(c.session.starts_at, data.timezone) });
+  // The reason is judged first: a name in it, by the rule or by the coach, and the message goes without the reason, which cannot be changed here.
+  const inReason = namesForGroup(reason, everyone(data)), first = answers.of(withReason, inReason), plain = c.cancelled && !!reason && first.stopped, words = plain ? cancelWords(c, '', data.timezone, data.now, work.say) : withReason, names = answers.of(words, namesForGroup(words, everyone(data)));
+  return <Sheet visible onClose={onClose} title={t('classes.tell-parents')}><Exactly text={words} />{names.stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}<NameQuestion text={words} names={names} answers={answers} />
+    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !words || !names.ready} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => tellFamilies(c, words, work.opened, {}, data.academyId, names.ordinary), 'classes.sent-to-parents', async () => { answers.add(words, await askedByServer(c.batchId, words)); }); }} /></Sheet>;
 }
 function RestoreSheet({ c, data, onClose }: SheetProps) {
   // Families hear it is on again only if they were told it was off.
   const { t } = useLook(), work = useWork(data, onClose), answers = useNameAnswers(), refusal = useRefusal(), told = c.untold || !c.students.length ? '' : restoreWords(c, data.timezone, data.now, work.say), names = answers.of(told, namesForGroup(told, everyone(data))), stopped = names.stopped, words = stopped ? '' : told;
   return <Sheet visible onClose={onClose} title={t('classes.put-it-back')}>
-    <Quiet style={{ marginTop: 6 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, data.timezone) })}</Quiet>{!!words && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}<NameQuestion text={told} word={names.next} answers={answers} />
-    <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => restoreOne(data.academyId, c, data.timezone), words ? () => tellFamilies(c, words, work.opened, { status: 'scheduled' }, names.ordinary) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
+    <Quiet style={{ marginTop: 6 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, data.timezone) })}</Quiet>{!!words && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}<NameQuestion text={told} names={names} answers={answers} />
+    <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy || !!names.next} error={work.error} onNo={onClose} onYes={() => { void work.run(() => restoreOne(data.academyId, c, data.timezone), words ? () => tellFamilies(c, words, work.opened, { status: 'scheduled' }, data.academyId, names.ordinary) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
 }

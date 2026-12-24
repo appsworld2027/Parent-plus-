@@ -33,7 +33,7 @@ export async function sendSaved(academy: string, n: SavedNote, everyone: Kid[], 
   if (!to.length || (n.oneChild && n.kids.length !== 1) || found.certain || unanswered(found.ask, ordinary).length) throw new Error('This message may not be sent');
   // Another screen may have sent it, given it back or shown other words since: only what still waits, as it was read, goes out.
   if (!(await savedForOwner(academy, rc)).some(w => w.id === n.id && w.revision === n.revision && w.text === n.text)) throw new Error('No longer waiting');
-  await sayOrdinary(rc, n.text, ordinary);
+  await sayOrdinary(rc, n.oneChild ? n.kids[0] : academy, n.text, ordinary);
   const queued = await call(rc, 'queue_parent_feedback', { target_academy: academy, target_observation: n.id, expected_revision: n.revision, target_request: n.id, selected_students: to, selected_media: [] }).catch(async e => { const words = asksForAnswer(e) ? await wordsToAsk(rc, { batch: n.batch, student: n.oneChild ? n.kids[0] : null }, n.text) : []; throw words.length ? new NameUnanswered('', n.id, words) : e; });
   if (!Array.isArray(queued) || queued.length !== to.length) throw new Error('Not confirmed');
   try { await rc.notify?.(n.batch, buildNotificationPayload()); } catch { /* the update is already in the app */ }

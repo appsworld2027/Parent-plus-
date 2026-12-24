@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
+import { shipped } from '../library';
 import { useLook } from '../ui/v6/look';
 import { isUnauthorized, markThreadRead } from './inbox';
 import { SignInNote } from './SignInNote';
@@ -45,7 +46,7 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
   return { names, answer, msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason };
 }
 export function MessageThread(props: MessageThreadProps) {
-  const { msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason } = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn } = props;
+  const { names, msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason } = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn } = props;
   if (signedOut) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><SignInNote onSignIn={onSignIn} color={c.text} /></View>;
   if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text accessibilityRole="alert" style={s.err}>Messages could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!msgs) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text style={s.small}>Loading…</Text></View>;
@@ -56,7 +57,7 @@ export function MessageThread(props: MessageThreadProps) {
     {!msgs.length && <Text style={s.small}>No messages yet.</Text>}
     {msgs.map(x => <View key={x.id} style={s.msg}><Text style={s.bold}>{x.sender === role ? 'You' : otherName} · {timeLabel(x.created_at, timezone)}</Text><Text style={s.body}>{x.body}</Text></View>)}
     {!!line && <Text accessibilityRole="alert" style={s.err}>{line}</Text>}
-    {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}{!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
+    {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}{!!error && <Text accessibilityRole="alert" style={s.err}>{names.next ? shipped('names.looks-like', { word: names.next }) : error}</Text>}
     {offline && <Text style={s.err}>You are offline. Nothing was changed or sent.</Text>}
     {reported && <View style={s.wrap}><Text style={s.pill}>Reported · case opened</Text><Text accessibilityRole="alert" style={s.small}>Reported privately.</Text></View>}
     {ended && <Text style={s.small}>This connection has ended. Earlier messages stay readable.</Text>}
