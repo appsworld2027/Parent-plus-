@@ -1,0 +1,99 @@
+== Z3
+>> not an admin asks: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/index.html | e-mails sent 2
+>> after sending: Reset your password | Look for an e-mail to p7zamy30qwk20@example.test. Open the link in it to set a new password for that account. Only the newest e-mail works, and only once. | Send another e-mail | E-mail sent. Look in the spam folder too. | Back to sign in || account shown: - | password form: false | address /admin/index.html | boxes: 0
+>> link opened: Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | Back to sign in || account shown: p7zamy30qwk20@example.test | password form: true | address /admin/index.html | editable: false
+>> link of somebody who is no admin, brought to this page: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/index.html | old still 200
+>> A signed in, form gone: true
+>> saved: Coach Plus wording | Everything is published | Publish | Courses | History | Sign out | By subject and theme | Greetings and messages | Whole app | Drawing | Phonetics | Gymnastics | Football | Other subjects | Studio Peach | Sketchbook | Ink Night | Playful | Friendly | Professional | Drawing | Little strokes, big imagination. | About the programme | A gentle, structured art programme that builds hand skills, colour || account shown: - | password form: false | address /admin/index.html | old 400 new 200
+>> link of B in the tab where A is signed in: shown B | Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | Back to sign in || account shown: p7zym
+>> signed in by hand with the new one, sign-in form still there: false
+>> => A old 200 A new 400 | B old 400 B new 200 | now Coach Plus wording | Everything is published | Publish | Courses | History | Sign out | By subject and theme | Greetings and messages | Whole app | Drawing | Ph
+>> same link again: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>> whose link: no answer: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html | old 200 new 400
+>> replaced link: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>> changed link: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>> whose link: 500: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html | old 200 new 400
+>> expired link: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html | old 200
+>> admin check: no answer: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html | old 200 new 400
+>> main app, A signed in: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents ca
+>> save: no answer: Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | No connection. Try again. | Back to sign in || account shown: p7zsmy30ric54@example.test | password form: true | address /admin/index.html | old 200 new 400
+>> link of B opened beside it: coachplus. | Choose a new password. | Enter your new password twice to finish resetting it. | This changes the password of p7zkmy30rhmc5@example.test only. | New password | Show | At least 8 characters. | Confirm password | Save new password | Cancel | Contact support | names B: true names A: false
+>>    pressed again when it answers: old 400 new 200
+>> => A old 200 A new 400 | B old 400 B new 200
+>> whose link: answered without an address: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html | old 200 new 400
+>> sending: no answer: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | No connection. Try again. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>> used twice: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO PERSONALISE YOUR PROFILE | Female | Male | Continue | Link not used | This link could not be used. Request a n
+>> main app, expired: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> C signs in in another tab: shown B: true
+>>    the other tab opens on: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (op
+>>    (that tab is already in as somebody; nobody else can sign in there without signing out)
+>>    still shown: B
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO 
+>> main app, login service silent: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> A reloads in another tab: shown B: true
+>> not an admin: e-mails to that address: 0
+>>    still shown: B
+>> unknown address: | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO 
+>>    "short" / "short": Use at least 8 characters.
+>>    "second-pass-2" / "second-pass-3": The two passwords are not the same.
+>>    "first-pass-1" / "first-pass-1": This is your old password. Choose another one.
+>>    "äääääääääääää" / "äääääääääääää": This password is too long.
+>> shown: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>> shown: B
+>> second link in the same tab: first A then B | key in the address: false
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>> => A old 200 | B old 400 new 200
+>>    second tab shows: nobody: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (
+>> => A old 200 A new 400 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+  1 failed
+  12 passed (1.7m)
+== Z4
+>> not an admin asks: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | e-mails sent 2
+>> after sending: Reset your password | Look for an e-mail to p7zamy30qwju0@example.test. Open the link in it to set a new password for that account. Only the newest e-mail works, and only once. | Send another e-mail | E-mail sent. Look in the spam folder too. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | boxes: 0
+>> link opened: Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | Back to sign in || account shown: p7zamy30qwju0@example.test | password form: true | address /admin/courses.html | editable: false
+>> link of somebody who is no admin, brought to this page: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | old still 200
+>> A signed in, form gone: true
+>> saved: Coach Plus courses | Wording | Sign out | Coaches see a course only after a person has read it here and published it under their name. Until then the app shows the courses that came with it. | Load the newest courses | Brings the newest texts here to read. It publishes nothing and keeps your own changes. | Badminton | 58 items · movement | Not published | Basketball | 57 items · movement | Not published | Calligraphy || account shown: - | password form: false | address /admin/courses.html | old 400 new 200
+>> link of B in the tab where A is signed in: shown B | Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | Back to sign in || account shown: p7zym
+>> signed in by hand with the new one, sign-in form still there: false
+>> => A old 200 A new 400 | B old 400 B new 200 | now Coach Plus courses | Wording | Sign out | Coaches see a course only after a person has read it here and published it under their name. Until then the app shows 
+>> same link again: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html
+>> whose link: no answer: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | old 200 new 400
+>> replaced link: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html
+>> changed link: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html
+>> whose link: 500: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | old 200 new 400
+>> expired link: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | old 200
+>> admin check: no answer: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | old 200 new 400
+>> main app, A signed in: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents ca
+>> save: no answer: Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | No connection. Try again. | Back to sign in || account shown: p7zsmy30rief4@example.test | password form: true | address /admin/courses.html | old 200 new 400
+>> link of B opened beside it: coachplus. | Choose a new password. | Enter your new password twice to finish resetting it. | This changes the password of p7zkmy30rhcp5@example.test only. | New password | Show | At least 8 characters. | Confirm password | Save new password | Cancel | Contact support | names B: true names A: false
+>>    pressed again when it answers: old 400 new 200
+>> => A old 200 A new 400 | B old 400 B new 200
+>> whose link: answered without an address: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | The link could not be checked, and it works only once. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/courses.html | old 200 new 400
+>> sending: no answer: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | No connection. Try again. | Back to sign in || account shown: - | password form: false | address /admin/courses.html
+>> used twice: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> not an admin: e-mails to that address: 0
+>> main app, expired: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> unknown address: | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/courses.html
+>>    "short" / "short": Use at least 8 characters.
+>>    "second-pass-2" / "second-pass-3": The two passwords are not the same.
+>>    "first-pass-1" / "first-pass-1": This is your old password. Choose another one.
+>>    "äääääääääääää" / "äääääääääääää": This password is too long.
+>> main app, login service silent: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> shown: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>> shown: B
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>> second link in the same tab: first A then B | key in the address: false
+>> => A old 200 | B old 400 new 200
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+  1 failed
+  10 passed (1.5m)
+Z3 and Z4: the one failed step is the press on Back while saving, which cannot be pressed any more; measured in Y1 and Y2

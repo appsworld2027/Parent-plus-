@@ -1,0 +1,43 @@
+== X1
+>> / opens on: Sign up as a Coach | Sign up as a Parent | Coach Plus | Your Coaching Partner and Ecosystem | Welcome to Coach Plus | Continue with Google | or use email | Email address 
+>>    e-mail: 1 http://127.0.0.1:18093/auth/recovery?module=coach&sb_flow_id=…
+>>    link: Sign up as a Coach | Sign up as a Parent | Save or close your current form before switching spaces. | Coach Plus | Choose a new password. | Enter your new password twice to finish resetting it. | New password | At least 6 characters. | Confirm password | Save  | names B: false
+>>    fields: 2
+>> => /: A old 200 new 400 | B old 400 new 200 | signed in: tab 2 B tab 1 A | ✓ Password updated | Your new password was saved. Other devices will need to sign in again. | Dismiss | Coach Plus | Step 1 of 3 | Your teaching profi
+>>    used link while A is in: form: false | signed in A | ! Link not used
+>> /parent opens on: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use ema
+>>    e-mail: 1 http://127.0.0.1:18093/auth/recovery?module=parent&sb_flow_id=…
+>>    link: Sign up as a Coach | Sign up as a Parent | Save or close your current form before switching spaces. | Parent Plus | Choose a new password. | Enter your new password twice to finish resetting it. | New password | At least 6 characters. | Confirm password | Save | names B: false
+>>    fields: 2
+>> => /parent: A old 200 new 400 | B old 400 new 200 | signed in: tab 2 B tab 1 A | P | Parent Plus | ↻ | Good evening | Friday, 25 December | Your family, your space | Start with your name and a family name. Your personal family reco
+>>    used link while A is in: form: false | signed in A | 
+  2 passed (49.7s)
+== X3
+>> /parent opens on: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use ema
+>>    e-mail: 1 http://127.0.0.1:18702/auth/recovery?module=parent&sb_flow_id=…
+>>    link: Sign up as a Coach | Sign up as a Parent | Save or close your current form before switching spaces. | Parent Plus | Choose a new password. | Enter your new password twice to finish resetting it. | New password | At least 6 characters. | Confirm password | Save | names B: false
+>>    fields: 2
+>> => /parent: A old 200 new 400 | B old 400 new 200 | signed in: tab 2 A tab 1 A | P | Parent Plus | ↻ | Good evening | Friday, 25 December | Your family, your space | Start with your name and a family name. Your personal family reco
+>>    used link while A is in: form: false | signed in A | 
+  1 passed (25.1s)
+== X4
+>> /parent opens on: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use ema
+>>    e-mail: 1 http://127.0.0.1:18701/auth/recovery?module=parent&sb_flow_id=…
+>>    link: Sign up as a Coach | Sign up as a Parent | Save or close your current form before switching spaces. | Parent Plus | Choose a new password. | Enter your new password twice to finish resetting it. | New password | At least 6 characters. | Confirm password | Save | names B: false
+>>    fields: 2
+>> => /parent: A old 200 new 400 | B old 400 new 200 | signed in: tab 2 B tab 1 A | P | Parent Plus | ↻ | Good evening | Friday, 25 December | Your family, your space | Start with your name and a family name. Your personal family reco
+>>    used link while A is in: form: false | signed in A | 
+  1 passed (25.4s)
+== X2
+>> /parent opens on: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use ema
+>>    e-mail: 1 http://127.0.0.1:18093/auth/recovery?module=parent&sb_flow_id=…
+>> expired link, coach signed in: new-password page: false | signed in A
+>>    after reload: false A
+>> wording rows [ 'public.library_copy' ]
+>>    link: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new | names B: false
+>>    fields: 1
+>> => /parent: A old 200 new 400 | B old 200 new 400 | signed in: tab 2 nobody tab 1 A | Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | This link cou
+>> names B: true
+>>    used link while A is in: form: false | signed in nobody | This link could not be used. Request a new one from this device, then open the newest email here.
+  3 passed (23.0s)
+X2: its parent row is void, its account was the same as one of a run at the same moment; repeated in X3
