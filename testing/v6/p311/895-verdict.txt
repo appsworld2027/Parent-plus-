@@ -1,0 +1,27 @@
+P311 on #895, 25 Dec 2026. Fictional data, nothing hosted.
+
+VERDICT: MERGE for head 60a3ed32cbeba8e0a5fb6998b3d8929fa982e303, once its GitHub checks are green and P307 has passed it. 9856125eb is overtaken: it still held Kay/Kai (P306).
+SQL 202612253500, blob 01a1cdb9649f6a1043c363911b5b9417ac6ab3be: PASS. P306's names-check.sh on a real Postgres 16: the three md5(prosrc) P306 asked for; differs from b69e663e1 only there and in comments;
+twice = once, rolled back = before, again = once; 4,000 random classes the same in app and SQL; no different name became free; nobody signed in may call the functions.
+
+RIGHT (my cases, and the undo that turns them red)
+- Changed words: the first request arriving late at four moments (PGlite), and 62 races on a real Postgres 16: no family got both, no deadlock. Undo of the "gone" check, of the second save, of the "retry changed" reading: red.
+- Invited coach: the owner sends only the newest words; an old screen is refused; if the owner sent the first words, the coach is told and the note stays as sent.
+- Class message, cancel, enquiry reply: nothing begins behind the question (Escape and the phone's Back). Undo of onAsk in the message sheet and in the enquiry: red.
+- Private message: kept only in its own conversation and side; after signing out the next coach reads nothing and hears nothing (undo of the era check: red); a late arrival is not sent twice; deleted words stay deleted.
+- Names line: 46 pairs of alphabets the name rule does not hear, no such child only counted; 20,000 random classes, no name lost, never "1 more".
+- 14902 undone: red. 14903, 14904: the builder's browser tests pass; not undone by me.
+
+FOUND, none lets another family read anything; for the next batch
+1. S3, older than this PR: "Correct what parents read" on the public page. Save, then Back while the children's names are read: behind "Leave without saving?" the page is saved AND published (src/v6/identity/Correct.tsx:54; the shell's question does not stop still()).
+2. S3, new: a private message on its way, the conversation opened again and another message begun. The first is lost, the coach reads "It is kept in the conversation", but it is not shown, and the next letter typed overwrites it (MessageThread.tsx, setText).
+3. S3, new path: the first words went, their answer was lost, the words are changed, and the saved note cannot be read at that moment: the coach reads "Could not save the notes. Nothing was sent to parents." Untrue (voice/service.ts, stored() null after "Observation changed").
+4. S4: a private message whose fate is unknown (neither its answer nor the conversation can be read) is said after leaving as "did not arrive". Sending again looks first, so nothing goes twice.
+5. S4, rare: the owner gave a note back while the coach's draft was still open; changed words are then said to wait for the owner, who does not see them (v6_ask_owner does nothing on a second ask). The coach still sees them as not sent.
+6. S4: "Parents already have the words" is also said where the family is not connected yet (the message is only held), and does not say which of several messages is meant; the one left out then reads "Not sent." By reading, not run.
+7. Not reachable today: the thread drawn for another family without being closed keeps the typed words in the field. Every screen closes it first or has a key.
+
+RAN on 60a3ed32: types; my cases; 97 unit and database, 122 browser (leaving, help-and-touch, students-touch, names-late, review, inbox) PASS; the 6 red ones are my cases for 1 to 5 and 7. On 9856125eb: 282 component and 143 unit PASS.
+NOT RUN: full suites, hosted database, real phone, screen reader, V6 off. Not judged: the look of the page top and pictures (P307).
+
+HOW: words.test, names-line.test to tests/zz-*.ts; kept-private.test to tests/component/zz-*.tsx; leaving.spec to testing/v6/zz-*.spec.ts; bash words-race.sh.txt <checkout> as root.
