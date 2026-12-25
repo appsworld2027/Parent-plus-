@@ -17,6 +17,7 @@ import { seen } from '../shell/seen';
 import type { Params } from '../shell/nav';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { NotChecked, uncheckedIn, useSpellings, type Spelt } from '../names/Spelling';
+import { Held, useLate } from '../names/late';
 import { TooLong } from '../names/TooLong';
 import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { WhoIsIt } from './WhoIsIt';
@@ -54,10 +55,10 @@ function Nothing() { const { t } = useLook(), { tab } = useShell(); return <Empt
 /** Messages an invited coach saved: for the owner to send, or for that coach to hear about. */
 function Saved({ here, spelt, id }: { here: Here; spelt: Spelt; id?: string }) {
   const academy = here.academy ?? '';
-  return <SavedNotes spelt={spelt} academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={<Nothing />} audience={(child, text) => <Audience child={child} here={here} sure={!uncheckedIn(spelt, [{ text }], everyoneOf(here)).length} />} />;
+  return <SavedNotes spelt={spelt} academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={<Nothing />} audience={(child, sure) => <Audience child={child} here={here} sure={sure} />} />;
 }
 function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: Spelt }) {
-  const { t } = useLook(), shell = useShell(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { if (e instanceof NameUnanswered && message) answers.add(message.text, e.words, child?.id); }), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
+  const { t } = useLook(), shell = useShell(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { if (e instanceof NameUnanswered && message) answers.add(message.text, e.words, child?.id); }), late = useLate(busy), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
   const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState<'' | 'waits' | 'tell'>('');
   const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
   // Exactly what the form showed: nothing is chosen again here (V6-R-24).
@@ -68,6 +69,8 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   // A word that may be a child's name is asked before anything can be approved (V6-R-27).
   const names = answers.of(message.text, namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text: message.text }, everyoneOf(here), message.starts), child?.id);
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={[{ text: message.text, child: child?.id }]} everyone={everyoneOf(here)} />;
+  const about = `${child?.id ?? ''} ${message.text}`, place = late(about, !names.ready, !uncheckedIn(spelt, [{ text: message.text }], everyoneOf(here)).length);
+  const stops = <><NameQuestion text={message.text} to={child?.id} names={names} answers={answers} />{names.stopped && <Banner>{refusal(t(child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</>;
   const send = () => run(async still => {
     if (names.next) throw new Error(t('names.answer-first'));
     const words = `${child?.id ?? ''} ${message.text}`, sendId = now.sendId?.words === words ? now.sendId : { id: newId(), words };
@@ -81,14 +84,13 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
     <TooLong text={message.text} />
-    {(child || names.ready) && <Audience child={child} here={here} sure={!uncheckedIn(spelt, [{ text: message.text }], everyoneOf(here)).length} />}
+    {(child || names.ready || place.under) && <Held key={about}><Audience child={child} here={here} sure={place.sure} /></Held>}
     {unchecked(false)}
     {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
-    <NameQuestion text={message.text} to={child?.id} names={names} answers={answers} />
-    {names.stopped ? <Banner>{refusal(t(child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner> : !!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
+    {!place.under && stops}{(!names.stopped || place.under) && !!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
     <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !!(names.next ?? names.undo) || tooManyLetters(message.text) > 0} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
     <Btn title={t('review.edit')} disabled={busy} onPress={shell.back} style={{ marginTop: 10 }} />
-    {unchecked(true)}
+    {place.under && stops}{unchecked(true)}
   </>;
 }
 
@@ -122,7 +124,7 @@ type Done = { message: string; kids: string[]; waits: boolean };
 const approved = new Map<string, Record<string, string>>(); seen.onForget(() => approved.clear());
 type Row = { id: string; text: string; child: string | null | undefined; skip: boolean };
 function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: Here; spelt: Spelt; onDone: (sent: Done | null) => void }) {
-  const { t } = useLook(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { const about = e instanceof NameUnanswered && rows.find(r => r.id === e.item); if (about) answers.add(about.text.trim(), (e as NameUnanswered).words, about.child); }), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone), true), [here.people, here.timezone, draft.batchId]);
+  const { t } = useLook(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { const about = e instanceof NameUnanswered && rows.find(r => r.id === e.item); if (about) answers.add(about.text.trim(), (e as NameUnanswered).words, about.child); }), late = useLate(busy), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone), true), [here.people, here.timezone, draft.batchId]);
   const [rows, setRows] = useState<Row[]>(() => { const settled = written(here.userId, academy, draft.batchId).voice; const known = settled?.draft.draftId === draft.draftId ? settled.settled : {};
     return draft.items.map(i => ({ id: i.id, text: approved.get(draft.draftId)?.[i.id] ?? i.text, child: i.scope === 'batch' ? null : known[i.id] ?? i.studentId ?? undefined, skip: isSafetyFlag(i.flag) })); });
   const sends = appRole(here.role) === 'Owner', [editing, setEditing] = useState(false), change = (id: string, part: Partial<Row>) => setRows(all => all.map(r => r.id === id ? { ...r, ...part } : r));
@@ -138,23 +140,25 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
     approved.delete(draft.draftId); onDone({ waits, message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
   });
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={going} everyone={everyoneOf(here)} />;
+  const placeOf = (r: Row, names: ReturnType<typeof namesOf>) => late(`${r.id} ${r.child ?? ''} ${r.text}`, !names.ready, !uncheckedIn(spelt, [{ text: r.text }], everyoneOf(here)).length);
+  const stops = (r: Row, names: ReturnType<typeof namesOf>) => <React.Fragment key={r.id}>{!editing && <NameQuestion text={r.text.trim()} to={r.child} names={names} answers={answers} />}{names.stopped && <Banner>{refusal(t(r.child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</React.Fragment>;
   const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>
-    {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null, names = namesOf(r);
+    {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null, names = namesOf(r), place = placeOf(r, names);
       if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{sends ? t('review.never-sent') : `${t('review.never-sent')} ${t('review.tell-the-owner')}`}</Banner></View>;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t('review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
         {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={NOTE_BOX} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
           : <T style={{ marginTop: 6 }}>{r.text}</T>}</Card>
         <TooLong text={r.text} />{!!item.flag && <Banner>{t('review.check-the-wording')}</Banner>}
-        {r.child === null || child ? (child || names.ready) && <Audience child={child} here={here} sure={!uncheckedIn(spelt, [{ text: r.text }], everyoneOf(here)).length} /> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}
-        {!editing && <NameQuestion text={r.text.trim()} to={r.child} names={names} answers={answers} />}{names.stopped && <Banner>{refusal(t(r.child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</View>; })}
+        {r.child === null || child ? (child || names.ready || place.under) && <Held key={r.text}><Audience child={child} here={here} sure={place.sure} /></Held> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}
+        {!place.under && stops(r, names)}</View>; })}
     {!editing && unchecked(false)}
     {!!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
     {!sends && !!going.length && <Banner>{t('review.the-owner-sends')}</Banner>}
     {going.length ? <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing || asking || going.some(r => tooManyLetters(r.text) > 0)} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
       : <><Quiet style={{ marginTop: 11 }}>{t('review.nothing-to-send')}</Quiet><Btn kind="main" title={t('review.close')} disabled={busy} onPress={() => { void close(); }} style={{ marginTop: 10 }} /></>}
     {rows.some(r => !isSafetyFlag(draft.items.find(i => i.id === r.id)!.flag)) && <Btn title={t(editing ? 'review.done' : 'review.edit')} disabled={busy} onPress={() => setEditing(v => !v)} style={{ marginTop: 10 }} />}
-    {!editing && unchecked(true)}
+    {going.map(r => { const names = namesOf(r); return placeOf(r, names).under && stops(r, names); })}{!editing && unchecked(true)}
   </>;
 }

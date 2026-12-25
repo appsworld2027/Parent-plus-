@@ -62,7 +62,7 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   const still = useStill();
   /** The coach's spellings once more. Not known: nothing goes, as with an unread list, because no server checks these words. False also when the coach has left meanwhile. */
   const known = async () => { const here = still(); setChecking(true); const { s } = await newestSpellings(list.academy!); if (!here()) return false; setChecking(false); setUnread(!!s.unread); return !s.unread; };
-  const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked keep={under} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
+  const unchecked = (under: boolean) => !!kids && !!text && (under || !names.stopped) && <NotChecked keep={under} silent={names.stopped} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
     if (!kids || !press.press()) return; const here = still();
     // The coach's spellings came late or not at all: once more, just before the words go. Else nothing is waited for: a phone copies only right after the tap.

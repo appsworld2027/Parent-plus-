@@ -28,7 +28,7 @@ export function Conversation({ student, ...props }: MessageThreadProps & { /** T
   if (!m.msgs) return <Card>{title}<Quiet style={near}>{t('conversation.loading')}</Quiet></Card>;
   // This screen asks the server which words are names; the list of children is only for what could not be checked, and to show the word of a refusal (QA-DEF-13758, 13765).
   const everyone = people?.roster.students.map(s => ({ id: s.id, name: s.name, ...(s.archived_at ? { left: true } : {}) })) ?? [], text = m.text.trim(), stopped = m.error === t('conversation.names-another-child');
-  const word = stopped && again >= 0 ? namesInNote({ studentId: student, scope: 'student', text }, everyone).word : undefined, unchecked = (under: boolean) => !!text && <NotChecked spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text, child: student }]} everyone={everyone} />;
+  const word = stopped && again >= 0 ? namesInNote({ studentId: student, scope: 'student', text }, everyone).word : undefined, unchecked = (under: boolean) => !!text && !m.blockedBy && !ended && <NotChecked keep={under} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text, child: student }]} everyone={everyone} />;
   const asked = m.names.next ?? m.names.undo, line = stateLine(m.blockedBy, role, t);
   return <Card>
     {title}
@@ -47,7 +47,6 @@ export function Conversation({ student, ...props }: MessageThreadProps & { /** T
       {m.names.stopped && <ErrorText size={13} message={refusal(t('conversation.names-another-child'), m.names.named)} style={near} />}
       {unchecked(false)}
       <Btn kind="main" title={t('conversation.send')} disabled={m.busy || m.names.stopped} onPress={m.send} style={gap} />
-      {unchecked(true)}
     </View>}
     {m.blockedBy === role && !ended && <Btn title={t('conversation.unblock')} disabled={m.busy} onPress={m.unblock} style={gap} />}
     {m.asking === 'block' && <View style={gap}><Quiet>{t('conversation.block-ask')}</Quiet><Btn title={t('conversation.block-yes')} disabled={m.busy} onPress={m.block} style={gap} /><Btn kind="ghost" title={t('conversation.cancel')} onPress={() => m.setAsking(null)} style={gap} /></View>}
@@ -55,5 +54,6 @@ export function Conversation({ student, ...props }: MessageThreadProps & { /** T
       <FieldBox label={t('conversation.reason')} showLabel={false} value={m.reason} onChangeText={m.changeReason} placeholder={t('conversation.reason-hint')} />
       <Btn title={t('conversation.report-send')} disabled={m.busy} onPress={m.report} style={gap} /><Btn kind="ghost" title={t('conversation.cancel')} onPress={m.cancelReport} style={gap} /></View>}
     {!m.asking && <View>{!m.blockedBy && !ended && <Btn title={t('conversation.block')} disabled={m.busy} onPress={() => m.setAsking('block')} style={gap} />}{!m.reported && <Btn title={t('conversation.report')} disabled={m.busy} onPress={() => m.setAsking('report')} style={gap} />}</View>}
+    {/* Under everything, and its room stays: Block and Report never move (QA-DEF-13795). */}{unchecked(true)}
   </Card>;
 }
