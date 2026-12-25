@@ -10,6 +10,7 @@
     if (text !== text.trim() || /[\u0000-\u001f\u007f]/.test(text)) return 'Remove spaces at the ends and line breaks';
     if (text.length > line.max) return 'Too long for its place: ' + text.length + ' of ' + line.max + ' characters';
     var m, re = /\{([^{}]*)\}/g; while ((m = re.exec(text))) if (line.vars.indexOf(m[1]) < 0) return 'Unknown placeholder {' + m[1] + '}';
+    if (line.vars.indexOf('email') >= 0 && text.indexOf('{email}') < 0) return 'Keep {email}: this line says whose account it is';
     if (/[{}]/.test(text.replace(/\{[^{}]*\}/g, ''))) return 'A curly bracket is not closed';
     if (!/[\p{L}\p{N}]/u.test(text.replace(/\{[^{}]*\}|\p{Default_Ignorable_Code_Point}/gu, ''))) return 'Write at least one word';
     return '';

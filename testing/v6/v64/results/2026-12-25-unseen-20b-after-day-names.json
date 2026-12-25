@@ -1,0 +1,982 @@
+{
+ "U01": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Bharatanatyam for seniors",
+     "days": [
+      "Tue",
+      "Sat"
+     ],
+     "start": "18:15",
+     "end": "19:15",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 428,
+  "status": 200,
+  "tokens": [
+   1391,
+   99
+  ]
+ },
+ "U13": {
+  "answer": {
+   "classes": [
+    {
+     "name": "तैराकी",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+     ],
+     "start": "06:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 532,
+  "status": 200,
+  "tokens": [
+   1387,
+   128
+  ]
+ },
+ "U25": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Zumba",
+     "days": [
+      "Mon",
+      "Tue",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+     ],
+     "start": "07:15",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 308,
+  "status": 200,
+  "tokens": [
+   1382,
+   100
+  ]
+ },
+ "U02": {
+  "answer": {
+   "classes": [
+    {
+     "name": "table tennis",
+     "days": [
+      "Mon",
+      "Thu",
+      "Fri"
+     ],
+     "start": "17:45",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "squash",
+     "days": [
+      "Wed"
+     ],
+     "start": "19:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 310,
+  "status": 200,
+  "tokens": [
+   1398,
+   161
+  ]
+ },
+ "U14": {
+  "answer": {
+   "classes": [
+    {
+     "name": "सितार",
+     "days": [
+      "Thu"
+     ],
+     "start": "15:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 359,
+  "status": 200,
+  "tokens": [
+   1383,
+   80
+  ]
+ },
+ "U26": {
+  "answer": {
+   "classes": [
+    {
+     "name": "calligraphy",
+     "days": [
+      "Wed",
+      "Fri"
+     ],
+     "start": "14:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "origami",
+     "days": [
+      "Wed",
+      "Fri"
+     ],
+     "start": "15:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 286,
+  "status": 200,
+  "tokens": [
+   1413,
+   139
+  ]
+ },
+ "U03": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Robotics",
+     "days": [
+      "Fri"
+     ],
+     "start": "15:30",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 424,
+  "status": 200,
+  "tokens": [
+   1387,
+   110
+  ]
+ },
+ "U15": {
+  "answer": {
+   "classes": [
+    {
+     "name": "बांसुरी",
+     "days": [
+      "Tue",
+      "Sat"
+     ],
+     "start": "17:20",
+     "end": "18:20",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 239,
+  "status": 200,
+  "tokens": [
+   1387,
+   91
+  ]
+ },
+ "U27": {
+  "answer": {
+   "classes": [
+    {
+     "name": "taekwondo",
+     "days": [
+      "Thu"
+     ],
+     "start": "19:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 458,
+  "status": 200,
+  "tokens": [
+   1389,
+   296
+  ]
+ },
+ "U04": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Archery",
+     "days": [
+      "Wed",
+      "Fri"
+     ],
+     "start": "07:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Shooting",
+     "days": [
+      "Wed",
+      "Fri"
+     ],
+     "start": "08:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 391,
+  "status": 200,
+  "tokens": [
+   1389,
+   135
+  ]
+ },
+ "U16": {
+  "answer": {
+   "classes": [
+    {
+     "name": "संस्कृत श्लोक की क्लास",
+     "days": [
+      "Wed",
+      "Sun"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "हारमोनियम",
+     "days": [
+      "Wed",
+      "Sun"
+     ],
+     "start": "19:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 469,
+  "status": 200,
+  "tokens": [
+   1395,
+   137
+  ]
+ },
+ "U28": {
+  "answer": {
+   "classes": [
+    {
+     "name": "mridangam",
+     "days": [
+      "Sun"
+     ],
+     "start": "09:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "veena",
+     "days": [
+      "Sun"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days"
+     ]
+    }
+   ]
+  },
+  "ms": 581,
+  "status": 200,
+  "tokens": [
+   1386,
+   191
+  ]
+ },
+ "U05": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Abacus",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "15:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 353,
+  "status": 200,
+  "tokens": [
+   1378,
+   78
+  ]
+ },
+ "U17": {
+  "answer": {
+   "classes": [
+    {
+     "name": "कबड्डी",
+     "days": [
+      "Mon",
+      "Sat"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days"
+     ]
+    }
+   ]
+  },
+  "ms": 413,
+  "status": 200,
+  "tokens": [
+   1393,
+   243
+  ]
+ },
+ "U29": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Kalaripayattu",
+     "days": [
+      "Tue",
+      "Fri"
+     ],
+     "start": "18:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 363,
+  "status": 200,
+  "tokens": [
+   1380,
+   109
+  ]
+ },
+ "U06": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Western vocals batch",
+     "days": [],
+     "start": "18:45",
+     "end": "19:45",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 256,
+  "status": 200,
+  "tokens": [
+   1383,
+   109
+  ]
+ },
+ "U18": {
+  "answer": {
+   "classes": [
+    {
+     "name": "खो-खो",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": null,
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 550,
+  "status": 200,
+  "tokens": [
+   1391,
+   124
+  ]
+ },
+ "U30": {
+  "answer": {
+   "classes": [
+    {
+     "name": "carrom",
+     "days": [
+      "Tue"
+     ],
+     "start": "16:20",
+     "end": null,
+     "place": "community hall",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 438,
+  "status": 200,
+  "tokens": [
+   1392,
+   80
+  ]
+ },
+ "U07": {
+  "answer": {
+   "classes": [
+    {
+     "name": "pottery",
+     "days": [
+      "Wed"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "pottery",
+     "days": [
+      "Sat"
+     ],
+     "start": "11:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 296,
+  "status": 200,
+  "tokens": [
+   1393,
+   152
+  ]
+ },
+ "U19": {
+  "answer": {
+   "classes": [
+    {
+     "name": "शतरंज",
+     "days": [],
+     "start": "13:30",
+     "end": "14:30",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 423,
+  "status": 200,
+  "tokens": [
+   1386,
+   152
+  ]
+ },
+ "U31": {
+  "answer": {
+   "classes": [
+    {
+     "name": "under 14 volleyball",
+     "days": [
+      "Mon",
+      "Thu"
+     ],
+     "start": "18:00",
+     "end": "19:30",
+     "place": "school ground",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 508,
+  "status": 200,
+  "tokens": [
+   1393,
+   124
+  ]
+ },
+ "U08": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Handball",
+     "days": [
+      "Mon",
+      "Tue"
+     ],
+     "start": "17:45",
+     "end": null,
+     "place": "Nehru Stadium",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 507,
+  "status": 200,
+  "tokens": [
+   1402,
+   110
+  ]
+ },
+ "U20": {
+  "answer": {
+   "classes": [
+    {
+     "name": "मूर्तिकला",
+     "days": [
+      "Sun"
+     ],
+     "start": "10:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 296,
+  "status": 200,
+  "tokens": [
+   1399,
+   151
+  ]
+ },
+ "U32": {
+  "answer": {
+   "classes": [
+    {
+     "name": "rangoli class",
+     "days": [
+      "Sun"
+     ],
+     "start": "15:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 287,
+  "status": 200,
+  "tokens": [
+   1402,
+   100
+  ]
+ },
+ "U09": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Phonics",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed"
+     ],
+     "start": "15:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Vedic maths",
+     "days": [
+      "Thu",
+      "Fri"
+     ],
+     "start": "15:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Handwriting",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Story club",
+     "days": [
+      "Tue"
+     ],
+     "start": "16:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Spoken English",
+     "days": [
+      "Sat"
+     ],
+     "start": "09:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Coding",
+     "days": [
+      "Sun"
+     ],
+     "start": "10:45",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 512,
+  "status": 200,
+  "tokens": [
+   1419,
+   335
+  ]
+ },
+ "U21": {
+  "answer": {
+   "classes": [
+    {
+     "name": "हैक",
+     "days": [
+      "Fri"
+     ],
+     "start": "16:45",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 298,
+  "status": 200,
+  "tokens": [
+   1407,
+   158
+  ]
+ },
+ "U33": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 211,
+  "status": 200,
+  "tokens": [
+   1387,
+   26
+  ]
+ },
+ "U10": {
+  "answer": {
+   "classes": [
+    {
+     "name": "five to seven year olds",
+     "days": [
+      "Sun"
+     ],
+     "start": "09:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "eight to ten year olds",
+     "days": [
+      "Sun"
+     ],
+     "start": "10:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 281,
+  "status": 200,
+  "tokens": [
+   1397,
+   147
+  ]
+ },
+ "U22": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 223,
+  "status": 200,
+  "tokens": [
+   1382,
+   21
+  ]
+ },
+ "U34": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Thu",
+      "Sat"
+     ],
+     "start": "17:45",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 256,
+  "status": 200,
+  "tokens": [
+   1379,
+   114
+  ]
+ },
+ "U11": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Badminton Jr.",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "16:00",
+     "end": "16:45",
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    },
+    {
+     "name": "Badminton Sr.",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": null,
+     "worked_out": [
+      "days",
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 362,
+  "status": 200,
+  "tokens": [
+   1422,
+   221
+  ]
+ },
+ "U23": {
+  "answer": {
+   "classes": [
+    {
+     "name": "६ से ८ वर्ष",
+     "days": [
+      "Mon",
+      "Tue"
+     ],
+     "start": "15:45",
+     "end": null,
+     "place": "सामुदायिक भवन",
+     "worked_out": []
+    },
+    {
+     "name": "९ से १२ वर्ष",
+     "days": [
+      "Wed",
+      "Fri"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": "सामुदायिक भवन",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 356,
+  "status": 200,
+  "tokens": [
+   1414,
+   206
+  ]
+ },
+ "U35": {
+  "answer": {
+   "classes": [
+    {
+     "name": "parkour",
+     "days": [
+      "Mon"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "parkour",
+     "days": [
+      "Sat"
+     ],
+     "start": "08:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 260,
+  "status": 200,
+  "tokens": [
+   1394,
+   112
+  ]
+ },
+ "U12": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 216,
+  "status": 200,
+  "tokens": [
+   1404,
+   26
+  ]
+ },
+ "U24": {
+  "answer": {
+   "classes": [
+    {
+     "name": "ढोलक",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "05:00",
+     "end": "06:00",
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "गायन",
+     "days": [
+      "Sun"
+     ],
+     "start": "11:00",
+     "end": "12:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 344,
+  "status": 200,
+  "tokens": [
+   1412,
+   171
+  ]
+ },
+ "U36": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Jr swiming batch",
+     "days": [
+      "Tue",
+      "Thu",
+      "Sat"
+     ],
+     "start": "06:00",
+     "end": "06:45",
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Sr swiming batch",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "06:00",
+     "end": "07:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 409,
+  "status": 200,
+  "tokens": [
+   1426,
+   170
+  ]
+ }
+}
