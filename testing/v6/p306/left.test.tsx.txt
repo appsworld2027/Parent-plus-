@@ -1,0 +1,48 @@
+// @vitest-environment happy-dom
+// P306, review of #891 (51d14e31f): the coach leaves, comes back and tries again; taps the microphone twice; a save that fails after leaving. Fictional data.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' } }) }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { ScheduleScreen } from '../../src/v6/week/ScheduleScreen';
+import { ShellContext } from '../../src/v6/shell/context';
+import { saveWeek, type SaveDeps } from '../../src/v6/week/save';
+import { parseWeek } from '../../src/v6/week/week';
+import { createWebEngine } from '../../src/voice/Recorder';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement, root: Root;
+const toast = vi.fn(), hold = vi.fn();
+const settle = async () => { for (let i = 0; i < 14; i++) await act(async () => { await Promise.resolve(); }); };
+const shell = { route: 'settings', params: {}, behind: true, back: () => {}, go: () => {}, tab: () => {}, replace: () => {}, toast, hold, leave: (f: () => void) => f(), earlier: () => {}, setWaiting: () => {}, waiting: false } as never;
+const draw = async (node: React.ReactNode) => { await act(async () => { root.render(<FeedbackProvider><ShellContext.Provider value={shell}>{node}</ShellContext.Provider></FeedbackProvider>); }); await settle(); };
+beforeEach(() => { process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })); toast.mockClear(); hold.mockClear(); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
+
+describe('Add a class', () => {
+  it('Cancel, then the same class added again while the first reading still runs: the class is made', async () => {
+    const writes: string[] = []; let go!: () => void; const gate = new Promise<void>(r => { go = r; });
+    const deps = { now: () => new Date('2026-12-23T04:30:00Z'), batches: async () => { await gate; return []; }, sessionsFrom: async () => [], holidays: async () => [], saveBatch: async () => { writes.push('batch'); }, saveClass: async () => { writes.push('class'); } } as SaveDeps;
+    let first = true; const week = () => parseWeek('Mon 4pm Clay');
+    const one = saveWeek('a1', 'Asia/Kolkata', week(), deps, { byHand: true, still: () => first }); await settle(); first = false; // the coach cancels
+    const two = saveWeek('a1', 'Asia/Kolkata', week(), deps, { byHand: true, still: () => true }); await settle(); go(); // and adds it again, and stays
+    await one; const r = await two; expect({ left: r.left, classes: writes.filter(w => w === 'class').length }).toEqual({ left: undefined, classes: 8 });
+  });
+});
+describe('the microphone', () => {
+  it('tapped twice while the browser asks: no "no microphone" while it records', async () => {
+    const allow: (() => void)[] = [], started = vi.fn();
+    class Rec { state = 'inactive'; start() { this.state = 'recording'; started(); } stop() { this.state = 'inactive'; } }
+    vi.stubGlobal('MediaRecorder', Rec); Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: () => new Promise(done => { allow.push(() => done({ getTracks: () => [{ stop: () => {} }] })); }) } });
+    const engine = createWebEngine(); expect(engine).toBeTruthy();
+    await draw(<ScheduleScreen academy="a1" added={[]} onBack={() => {}} onRead={() => {}} onAdd={() => true} onPreview={() => {}} onLater={() => {}} engine={engine} />);
+    const mic = () => Array.from(host.querySelectorAll('[role=button]')).find(b => /recording/i.test(b.getAttribute('aria-label') ?? '')) as HTMLElement;
+    await act(async () => { mic().click(); mic().click(); }); await act(async () => { allow.forEach(f => f()); }); await settle();
+    expect(started).toHaveBeenCalled(); expect(toast.mock.calls.map(c => c[0])).toEqual([]);
+  });
+});
