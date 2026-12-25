@@ -1,7 +1,7 @@
 #!/bin/bash
 # P306, for the next reviewer: checks 202612253500_v6_names_shared.sql on a real, disposable Postgres 16. Fictional data, never a hosted database.
 # bash names-check.sh.txt <checkout with node_modules> <this folder> <empty work folder>      Run as root (it starts the server as the user postgres); under a minute.
-# Read: "twice" = "once", "rolled back" = "before", "again" = "once"; under LEAKS names2 says SAVED only for "the same without a third child", "name corrected afterwards" and "another academy", and ERROR for all others (blob eeb3744f0 fails the first three); "4000 the same"; no name under DIFFERENT NAMES.
+# Read: "twice" = "once", "rolled back" = "before", "again" = "once"; under LEAKS names2 says SAVED only for "the same without a third child", "name corrected afterwards" and "another academy", and ERROR for all others (blob eeb3744f0 fails the first three; b69e663e1 opens Kay and Kai under DIFFERENT NAMES); "4000 the same"; no name under DIFFERENT NAMES.
 set -u; C=$1 H=$2 W=$3; P=$(mktemp -d /dev/shm/names.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; F=$C/supabase/candidates/202612253500_v6_names_shared.sql
 trap 'su postgres -c "$B/pg_ctl -D $P/d -m fast stop" >/dev/null' EXIT
 su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54993 -k $P -c listen_addresses=' start" | tail -1

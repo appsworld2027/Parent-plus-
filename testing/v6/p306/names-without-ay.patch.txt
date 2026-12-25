@@ -1,0 +1,37 @@
+diff --git a/src/shared/childNames.ts b/src/shared/childNames.ts
+index b8c038b05..bbfcc5891 100644
+--- a/src/shared/childNames.ts
++++ b/src/shared/childNames.ts
+@@ -161,7 +161,7 @@ const isFirst = (name: string, word: string): boolean => { if (/[-.'\u2019]/.tes
+ const nameWords = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/), hears = remembered((both: string) => { const [name, word] = both.split('\n'); return isFirst(name, word); });
+ /** One name typed in two ways: only ee and i, oo and u, iya and ia, ay and ai at the end (Mira and Meera, Riya and Ria). All else is another name, because the coach's language writes it differently: Aman and Amaan, Harry and Hari, Sai and Saee
+  *  (P306 on #895). Same in the database (name_typed_alike). */
+-const typedAs = (w: string) => w.replace(/([b-df-hj-np-tv-z])ee/g, '$1i').replace(/oo/g, 'u').replace(/iya/g, 'ia').replace(/ay$/, 'ai');
++const typedAs = (w: string) => w.replace(/([b-df-hj-np-tv-z])ee/g, '$1i').replace(/oo/g, 'u').replace(/iya/g, 'ia');
+ const typedAlike = (a: string, b: string): boolean => a === b || (/^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && typedAs(a) === typedAs(b));
+ /** What of `written`, the way to write the child typed as `theirs`, is as well a word of the name `mine`: '' or a name of its own, first name first. A first name is lent to a first name and a later word to a later one (a first name
+  *  that is this child's last name stays the other child's). Words are matched by their place: as many written as typed, in the same order or, where that finds nothing, last name first; with another number only the first. A written word
+diff --git a/supabase/candidates/202612253500_v6_names_shared.sql b/supabase/candidates/202612253500_v6_names_shared.sql
+index b69e663e1..1d5951afa 100644
+--- a/supabase/candidates/202612253500_v6_names_shared.sql
++++ b/supabase/candidates/202612253500_v6_names_shared.sql
+@@ -13,8 +13,8 @@ begin
+   if now_is is null or now_is not in ('b7a2f8e66554e2673af149819ae3744c', 'd0fe8bde86fe65eea0d7ad1c2b617045') then raise exception 'not as 202612253300 leaves it: child_own_name'; end if;
+ 
+   create or replace function coach_private.name_typed_alike(a text, b text) returns boolean language sql immutable set search_path = '' as $f$
+-  select a = b or (a ~ '^[a-z]+$' and b ~ '^[a-z]+$' and regexp_replace(replace(replace(regexp_replace(a, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia'), 'ay$', 'ai')
+-    = regexp_replace(replace(replace(regexp_replace(b, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia'), 'ay$', 'ai'))
++  select a = b or (a ~ '^[a-z]+$' and b ~ '^[a-z]+$' and replace(replace(regexp_replace(a, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia')
++    = replace(replace(regexp_replace(b, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia'))
+ $f$;
+   create or replace function coach_private.names_lent(mine text, others text[], written text[]) returns text language plpgsql immutable set search_path = '' as $f$
+ declare own text[] := regexp_split_to_array(lower(btrim(normalize(mine, NFC), E' \t\n\r')), '\s+'); typed text[]; words text[]; w text; p text; n int; j int; q text; was_first boolean; fits boolean; sure boolean; found boolean;
+@@ -56,7 +56,7 @@ end $f$;
+     from public.students s where s.id = child
+ $f$;
+ 
+-  for r in select * from (values ('coach_private.name_typed_alike(text, text)', 'e55800371a9a614440ccadc4ac34ae7e'), ('coach_private.names_lent(text, text[], text[])', 'aece0f8e71c5d4413cea1893fed9f6c6'), ('coach_private.child_own_name(uuid)', 'd0fe8bde86fe65eea0d7ad1c2b617045')) v(fn, after) loop
++  for r in select * from (values ('coach_private.name_typed_alike(text, text)', '4fe6a8538de0cc151f6a830d68f7a077'), ('coach_private.names_lent(text, text[], text[])', 'aece0f8e71c5d4413cea1893fed9f6c6'), ('coach_private.child_own_name(uuid)', 'd0fe8bde86fe65eea0d7ad1c2b617045')) v(fn, after) loop
+     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.fn);
+     if now_is is distinct from r.after then wrong := concat_ws(', ', wrong, r.fn || ' ' || now_is); end if;
+   end loop;
