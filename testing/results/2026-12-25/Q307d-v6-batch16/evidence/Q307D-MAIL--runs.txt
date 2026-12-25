@@ -1,0 +1,38 @@
+== M0
+>> account 200
+>> the address the app asked for: http://127.0.0.1:18192/auth/recovery?module=coach
+>> reset link in a new tab: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> can set a password: false
+>> old password signs in: 200 new password signs in: 400
+>> the same link again in a fresh browser: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> the same link again in this browser: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+  1 passed (17.2s)
+== M1
+>> account 200
+>> the address the app asked for: http://127.0.0.1:18092/auth/recovery?module=coach&sb_flow_id=eb16df4b065b1e668864a446109b85a3
+>> e-mails: 2
+>> reset link in a new tab: / | coachplus. | Choose a new password. | Enter your new password twice to finish resetting it. | New password | Show | At least 8 characters. | Confirm password | Save new password | Cancel | Contact support
+>> can set a password: true
+>> first link after a second was asked: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> after Save: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO PERSONALISE YOUR PROFILE | Female | Male | Continue
+>> old password signs in: 400 new password signs in: 200
+>> link opened in another browser: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> still the first password: 200
+>> the same link again in a fresh browser: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> changed link: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> the same link again in this browser: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+  2 passed (20.8s)
+== M3
+>> after Create account: ‹ | coachplus. | Check your email | If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password. | You see this same screen for every address, new or used before, so nobody can use it to find out who has an account. If no email arrives in a few minutes, you may already have an account: go back and sign in, or reset your password.
+>> before the link, signs in: 400 | asked for: http://127.0.0.1:18192/auth/callback?module=coach
+>> sign-up link in a new tab: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link. | Details | Contact support | Sign in | or | Continue with Google | Create account
+>> after the link, signs in: 200
+>> sign-up link again: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link. | Details | Contact support | Sign in | or | Continue with Google | Create account
+  1 passed (14.9s)
+== M2
+>> after Create account: ‹ | coachplus. | Check your email | If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password. | You see this same screen for every address, new or used before, so nobody can use it to find out who has an account. If no email arrives in a few minutes, you may already have an account: go back and sign in, or reset your password.
+>> before the link, signs in: 400 | asked for: http://127.0.0.1:18092/auth/callback?module=coach&sb_flow_id=6915295889b719cda5bd23e884edf2b9
+>> sign-up link in a new tab: / | ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO PERSONALISE YOUR PROFILE | Female | Male | Continue
+>> after the link, signs in: 200
+>> sign-up link again: / | ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link. | Details | Contact support | Sign in | or | Continue with Google | Create account
+  1 passed (14.7s)
