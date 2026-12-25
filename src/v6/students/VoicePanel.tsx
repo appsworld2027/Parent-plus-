@@ -18,7 +18,7 @@ export function childOf(item: PendingDraft['items'][number], settled: Record<str
 }
 export function VoicePanel({ batch, kids, shown, chosen, voice, onVoice, engine: given }: { batch: string; kids: { id: string; name: string }[]; shown: (id: string) => string; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; engine?: RecorderEngine | null }) {
   const { t } = useLook(), { toast } = useShell(), [engine] = useState(() => given === undefined ? createWebEngine() : given);
-  const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // A recording that was saved but not read yet is read again instead of recorded again.
   const saved = useRef<string | null>(null);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
@@ -38,9 +38,10 @@ export function VoicePanel({ batch, kids, shown, chosen, voice, onVoice, engine:
     await read(audio);
   }
   async function tap() {
-    if (busy) return; if (listening) return stop(); if (saved.current) return read(null);
+    if (busy || asking.current) return; if (listening) return stop(); if (saved.current) return read(null);
     if (!engine) { toast(t('feedback.voice-unavailable')); return; }
-    try { await engine.start(); } catch { if (live.current) toast(t('feedback.no-microphone')); return; }
+    asking.current = true;
+    try { await engine.start(); } catch { if (live.current) toast(t('feedback.no-microphone')); return; } finally { asking.current = false; }
     stopping.current = false; setListening(true); cap.current = setTimeout(() => { void stop(); }, MAX_VOICE_SECONDS * 1000);
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);

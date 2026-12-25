@@ -87,11 +87,12 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
   return { ...weekCounts(week), failed, error, startsLater, ...(drafts.length || failed ? {} : { nothingNew: true as const }), ...(grouped ? { grouped } : {}) };
 }
 
-const running = new Map<string, Promise<SaveResult>>();
+const running = new Map<string, { job: Promise<SaveResult>; asks: (() => boolean)[] }>();
 export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, { byHand = false, still = always }: { /** Asked once, before the first write: is the coach still there? */ still?: () => boolean; /** Added with "Add a class", not confirmed as a week. */ byHand?: boolean } = {}): Promise<SaveResult> {
   const key = stableId(academy, JSON.stringify(week), String(byHand));
-  const busy = running.get(key); if (busy) return busy;
-  const job = write(academy, timezone, week, deps, byHand, still).finally(() => running.delete(key));
-  running.set(key, job);
+  // Cancelled, and the same class added again while the first press still reads: the job goes on while one of the presses still wants it (P306).
+  const busy = running.get(key); if (busy) { busy.asks.push(still); return busy.job; }
+  const asks = [still], job = write(academy, timezone, week, deps, byHand, () => asks.some(here => here())).finally(() => running.delete(key));
+  running.set(key, { job, asks });
   return job;
 }

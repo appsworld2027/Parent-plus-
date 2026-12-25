@@ -38,9 +38,9 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   const typed = !!text.trim() || !!name.trim(); useUnsaved(typed);
   // The shell asks for its own Back; a Back of this screen's own asks here (QA-DEF-13369).
   const [leaving, setLeaving] = useState(false), titleBack = onTitleBack && (() => { if (typed) setLeaving(true); else onTitleBack(); });
-  const live = useRef(true), lock = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const live = useRef(true), lock = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
-  const pickWay = (w: Way) => { if (listening) { clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
+  const pickWay = (w: Way) => { if (listening || asking.current) { asking.current = false; clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
 
   function take(r: Read, from: Way) {
     if (!r.problem) { hold(false); onRead(r.week, r.missed ?? [], from); return; } // what was typed is in the week now: nothing to ask
@@ -59,10 +59,11 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
     });
   }
   async function mic() {
-    if (busy) return;
+    if (busy || asking.current) return; // a second tap while the browser asks is the same one (P306)
     if (listening) return stop();
     if (!engine) { toast(lib.text('b_schedule.voice-unavailable')); return; }
-    try { await engine.start(); } catch { if (live.current) toast(lib.text('b_schedule.no-microphone')); return; }
+    asking.current = true;
+    try { await engine.start(); } catch { if (live.current && asking.current) toast(lib.text('b_schedule.no-microphone')); return; } finally { asking.current = false; }
     setListening(true); cap.current = setTimeout(() => { void stop(); }, RECORD_SECONDS * 1000);
   }
   const photo = (uri?: string) => work(async () => {
@@ -87,9 +88,9 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
     if (!name.trim() && week.every(s => added.some(a => a.day === s.day && a.start === s.start))) return;
     await work(async () => {
       if (adding) hold(false); // saving leaves this screen by itself
-      const saved = await onAdd(week); if (!saved) { hold(typed); toast(lib.text('b_schedule.not-saved')); return; }
+      const saved = await onAdd(week); if (!saved) { if (live.current) hold(typed); /* else it is the next screen that would ask */ toast(lib.text('b_schedule.not-saved')); return; }
       if (saved === 'left') return;
-      if (saved === 'there') { hold(typed); toast(lib.text('b_schedule.already-there', { name: week[0].name })); return; }
+      if (saved === 'there') { if (live.current) hold(typed); toast(lib.text('b_schedule.already-there', { name: week[0].name })); return; }
       if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: v6Date(saved.date, { year: false }) }));
       else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));
       else if (live.current) { setName(''); toast(lib.text('b_schedule.added')); }
