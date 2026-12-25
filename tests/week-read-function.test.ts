@@ -155,7 +155,10 @@ describe('what the server lets through', () => {
   });
   test('a day the coach says they do not teach is not the class’s', () => {
     const at = (words: string, days: string[], start: string | null = '17:00') => check([c({ name: 'Chess', days, start })], words).map(x => x.worked_out.includes('days'));
-    for (const w of ['I do not teach Chess on Friday 5 pm', 'I don’t teach Chess on Friday', 'no classes for Chess on Friday', 'main Friday ko Chess nahi sikhata', 'शुक्रवार को Chess नहीं होती', 'Chess not on Friday']) expect([w, ...at(w, ['Fri'], null)]).toEqual([w]);
+    for (const w of ['I do not teach Chess on Friday 5 pm', 'I don’t teach Chess on Friday', 'no classes for Chess on Friday', 'main Friday ko Chess nahi sikhata', 'शुक्रवार को Chess नहीं होती', 'Chess not on Friday']) expect([w, ...at(w, ['Fri'], null)]).toEqual([w, true]);
+    // The "not" may belong to something else: the class stays, marked, and the coach decides. Dropping it would hide a class they teach.
+    for (const [w, name, days] of [['yoga nahi zumba Monday 6 pm', 'zumba', ['Mon']], ['chess friday shaam 5 baje online nahi', 'chess', ['Fri']], ['Friday ko chess 5 pm ghar pe nahi hall mein', 'chess', ['Fri']], ['I do not charge for chess on Friday 5 pm', 'chess', ['Fri']]] as const)
+      expect([w, check([c({ name, days: [...days], start: w.includes('6 pm') ? '18:00' : '17:00' })], w).map(x => [x.name, x.worked_out.includes('days')])]).toEqual([w, [[name, true]]]);
     for (const w of ['Chess Monday 5 pm. I do not teach Chess on Friday', 'Chess Monday 5 pm, Friday ko class nahi hai', 'Chess Monday 5 pm, no class on Friday']) expect([w, at(w, ['Mon']), at(w, ['Mon', 'Fri'])]).toEqual([w, [false], [true]]);
     for (const w of ['Chess Monday 4 pm, no wait, 5 not 4', 'I do not teach Chess on Friday but on Monday at 5 pm', 'Chess Monday 4 baje, nahi nahi, 5 baje', 'Chess Friday, sorry, not Friday, Monday 5 pm', 'I don’t teach on Sunday, Chess Monday 5 pm']) expect([w, at(w, ['Mon'])]).toEqual([w, [false]]);
   });
@@ -163,6 +166,11 @@ describe('what the server lets through', () => {
     const at = (words: string, days: string[], start: string) => check([c({ name: 'Chess', days, start })], words)[0].worked_out.join(), w = 'Chess Monday Tuesday 5 pm Wednesday 6 pm', v = 'Chess 5 pm Monday 6 pm Wednesday';
     expect([at(w, ['Mon', 'Tue'], '17:00'), at(w, ['Wed'], '18:00'), at(w, ['Wed'], '17:00'), at(w, ['Mon'], '18:00')]).toEqual(['', '', 'time', 'time']); expect(check([c({ name: 'U9 batch', days: ['Mon'], start: '17:00', end: '18:30' })], 'U9 batch Mon Wed 17:00-18:30')).toMatchObject([{ end: '18:30', worked_out: [] }]); // the 9 belongs to its letter
     expect([at(v, ['Mon'], '17:00'), at(v, ['Wed'], '18:00'), at(v, ['Mon'], '18:00')]).toEqual(['', '', 'time']);
+  });
+  test('the AI is told the seven Hindi days in both scripts: it took mangal for Monday (hosted, 25 Dec)', async () => {
+    const { SYSTEM } = await import('../supabase/functions/week-read/reader');
+    for (const [day, ...words] of [['Mon', 'somvaar', 'सोम'], ['Tue', 'mangal', 'मंगल'], ['Wed', 'budh', 'बुध'], ['Thu', 'guru', 'गुरु'], ['Fri', 'shukra', 'शुक्र'], ['Sat', 'shani', 'शनि'], ['Sun', 'ravi', 'इतवार']])
+      for (const w of words) expect(SYSTEM.split(/[;.]/).find(part => new RegExp(` ${day}$`).test(part) && part.includes(w)), `${w} is ${day}`).toBeTruthy();
   });
   test('a class of which nothing was said, no name, no day, no hour, is none', () => { const X = c({ name: 'Karate', days: ['Tue'], start: '18:00' }); expect(check([c({ days: ['Mon'] }), X, c({ name: null, days: ['Tue'], start: '18:00' })], 'Beginners Monday 4 pm').map(x => x.name)).toEqual(['Beginners']); expect(check([X], 'hello, good morning')).toEqual([]); expect(check([X], 'Tuesday')).toMatchObject([{ name: null, days: ['Tue'], worked_out: ['time'] }]); });
   test('a name is marked unless it was said letter for letter in the same letters, beside its class', () => { const m = (name: string, words: string, o: object = {}) => check([c({ name, days: ['Mon'], ...o })], words)[0].worked_out.includes('name'); expect(m('Drawing', 'ड्रॉइंग सोमवार शाम 4 बजे')).toBe(true); expect(m('Guitar', 'gitar Monday 4 pm')).toBe(true); expect(m('Drawing', 'drawing Monday 4 pm')).toBe(false); expect(m('ड्रॉइंग', 'ड्रॉइंग की क्लास सोमवार शाम 4 बजे')).toBe(false); expect(m('Drawing', 'drawing Monday 4 pm. On Tuesday 6 pm I have another class', { days: ['Tue'], start: '18:00' })).toBe(true); });
