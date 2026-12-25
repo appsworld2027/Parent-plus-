@@ -41,10 +41,8 @@ export function Tap({ reach, border: line, under = false, press, children, style
   const flat = StyleSheet.flatten(typeof style === 'function' ? undefined : style), border = line ?? (typeof flat?.borderWidth === 'number' ? flat.borderWidth : 0);
   const across: ViewStyle = { position: 'absolute', left: -reach.left - border, right: -reach.right - border };
   const space = Platform.OS === 'web' && CHOICES.includes(String(props.role ?? props.accessibilityRole)) ? { onKeyDown: (e: Key) => { if (e.key !== ' ') return; e.preventDefault?.(); if (!e.repeat && !props.disabled) props.onPress?.(e as never); } } as object : undefined;
-  // Both marks stay: how it moves, and what it is about (keptFocus.ts).
-  const mark = moves ? pressMark(press) as { dataSet?: object } : {}, own = (props as { dataSet?: object }).dataSet; if (mark.dataSet && own) mark.dataSet = { ...own, ...mark.dataSet };
   const Box = (phone ? PressableThatMoves : Pressable) as typeof Pressable;
-  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...mark} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
+  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...(moves ? pressMark(press) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
     style={phone ? [typeof style === 'function' ? style({ pressed: false } as never) : style, { transform: [{ scale }] }] as never : under && Platform.OS === 'web' ? [style as StyleProp<ViewStyle>, UNDER] : style}>
     {Platform.OS === 'web' && (under ? <><View aria-hidden style={{ ...across, zIndex: -2, top: -reach.top - border, bottom: '50%' }} /><View aria-hidden style={{ ...across, zIndex: -1, top: -border - 1, bottom: -reach.bottom - border }} /></>
       : <View aria-hidden style={{ ...across, top: -reach.top - border, bottom: -reach.bottom - border }} />)}{children}

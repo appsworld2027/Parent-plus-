@@ -17,7 +17,6 @@ import { namesInPhoto, newChildren } from './service';
 import { usePeople } from './usePeople';
 import { useSpellingsOfNew } from '../names/Spelling';
 
-const TO_READ_MS = 8000; // it asks the coach to do something
 export function AddStudentsScreen({ params }: { params: Params }) {
   const { t } = useLook(), shell = useShell(), { academy, userId, role, people, failed, reload } = usePeople();
   const [text, setText] = useState(''), [busy, setBusy] = useState<'' | 'save' | 'photo'>(''), [left, setLeft] = useState(0), lock = useRef(false);
@@ -44,11 +43,11 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     const end = await keepStudents({ owner: userId, academy, kids, batch }).catch((e: { left?: { kids: NewChild[] } }) => (e.left?.kids.length ? e.left.kids : kids));
     if (typeof end !== 'string') { back(end); reload(); return; }
     if (end === 'kept') { shell.replace('students'); shell.toast(t(KEPT())); return; }
-    void spelt.save(kids); const lost = spelt.unsaved;
+    const unwritten = spelt.left; void spelt.save(kids);
     const twice = repeated(names, people.roster.students.filter(s => !s.archived_at && !kids.some(k => k.id === s.id)).map(s => s.name));
     shell.replace('students');
     const added = twice ? t('addstudents.two-named-both-kept', { name: twice }) : names.length === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count: names.length });
-    if (lost) shell.toast(`${added.replace(/[.!]?$/, '.')} ${t('names.typed-not-saved', lost)}`, TO_READ_MS); else shell.toast(added);
+    if (unwritten) shell.toast(`${twice ? `${added} ` : ''}${t('names.spelling-not-saved', { name: unwritten })}`, 8000); else shell.toast(added); // it asks the coach to do something (QA-DEF-13775)
   });
   const photo = () => once('photo', async () => {
     if (!academy) return; const here = still();
@@ -65,7 +64,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
       <Btn kind="main" title={t('addstudents.add-these-students')} disabled={!!busy || !people} onPress={() => { void add(); }} />
       <Btn title={t(busy === 'photo' ? 'addstudents.reading' : 'addstudents.import-from-a-photo')} disabled={!!busy} onPress={() => { void photo(); }} style={{ marginTop: 10 }} />
       {/* Under V6's two buttons: it comes while the coach may be reaching for them. */}
-      {busy !== 'save' && spelt.row && <View style={{ marginTop: 8 }}>{spelt.row}</View>}
+      {busy !== 'save' && <View style={{ marginTop: 8 }}>{spelt.row}</View>}
     </>}
   </Page>;
 }

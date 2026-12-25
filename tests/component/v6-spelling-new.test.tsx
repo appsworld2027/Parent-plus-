@@ -17,14 +17,14 @@ afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(
 const kids = [{ id: 'k1', name: 'Nandni' }];
 
 it('one that does not sound like the name, or has other letters, is told, and not saved', async () => {
-  await draw(['Nandni']); await press('Another way'); for (const word of ['और', 'Nandini', 'न']) { await type(word); expect(now.unsaved).toEqual({ name: 'Nandni', word }); }
+  await draw(['Nandni']); await press('Another way'); for (const word of ['और', 'Nandini', 'न']) { await type(word); expect(now.left).toBe('Nandni'); }
   await act(async () => { await now.save(kids); }); expect(h.saved).toEqual([]);
 });
 it('one that fits goes with the child, and nothing is told; so an empty field', async () => {
-  await draw(['Nandni']); await press('Another way'); await type(' '); expect(now.unsaved).toBeNull(); await type('नन्दनी'); expect(now.unsaved).toBeNull(); await act(async () => { await now.save(kids); }); expect(h.saved).toEqual([['Nandni', 'नन्दनी']]);
+  await draw(['Nandni']); await press('Another way'); await type(' '); expect(now.left).toBeNull(); await type('नन्दनी'); expect(now.left).toBeNull(); await act(async () => { await now.save(kids); }); expect(h.saved).toEqual([['Nandni', 'नन्दनी']]);
 });
 it('also when another name was typed just before the button was pressed', async () => {
   await draw(['Nandni']); await press('Another way'); await type('नन्दनी'); await act(async () => { root.render(<Part names={['Nandni', 'Ved']} />); }); await act(async () => { await now.save([...kids, { id: 'k2', name: 'Ved' }]); }); expect(h.saved).toEqual([['Nandni', 'नन्दनी']]);
 });
-it('a name that was taken out of the list takes its spelling with it', async () => { await draw(['Nandni']); await press('Another way'); await type('और'); await act(async () => { root.render(<Part names={['Ved']} />); }); expect(now.unsaved).toBeNull(); });
-it('skipped: nothing is told', async () => { await draw(['Nandni']); await press('Another way'); await type('और'); await press('Skip'); expect(now.unsaved).toBeNull(); });
+it('a name that was taken out of the list takes its spelling with it', async () => { await draw(['Nandni']); await press('Another way'); await type('और'); await act(async () => { root.render(<Part names={['Ved']} />); }); expect(now.left).toBeNull(); });
+it('skipped: nothing is told', async () => { await draw(['Nandni']); await press('Another way'); await type('और'); await press('Skip'); expect(now.left).toBeNull(); });
