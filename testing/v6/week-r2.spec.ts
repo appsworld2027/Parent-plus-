@@ -20,6 +20,7 @@ test('a week that could not be saved is not called ready, is still there after r
   await expect(page.getByText('Art', { exact: true })).toBeVisible(); await expect(page.getByText('Clay', { exact: true })).toBeVisible();
   await button(page, 'Confirm my week').click();
   await page.getByRole('button', { name: /^Your profile is ready/ }).click({ timeout: 10_000 });
+  await expect(page.getByTestId('v6-profprev')).toBeVisible(); await page.waitForTimeout(500); // the app gives its browser entry back about 0.15 s after the tap; a reload inside that moment is stopped by the browser
   await page.reload(); await page.waitForTimeout(2500); await expect(page.getByTestId('v6-b_review')).toHaveCount(0);
   expect(await page.evaluate(() => [localStorage, sessionStorage].map(s => s.getItem('pp.v6.week.v1')))).toEqual([null, null]);
 });
