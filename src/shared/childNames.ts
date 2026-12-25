@@ -159,9 +159,9 @@ const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values
 /** Is this word the first name itself, as the rule hears it? Not a middle name written alone, a last name written first, or a whole name joined by a sign (P266). */
 const isFirst = (name: string, word: string): boolean => { if (/[-.'\u2019]/.test(word)) return false; const r = namesIn(word, [name]); return r.certain || r.ask.length > 0; };
 const nameWords = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/), hears = remembered((both: string) => { const [name, word] = both.split('\n'); return isFirst(name, word); });
-/** One name typed in two ways: only ee and i, oo and u, iya and ia, ay and ai at the end (Mira and Meera, Riya and Ria). All else is another name, because the coach's language writes it differently: Aman and Amaan, Harry and Hari, Sai and Saee
+/** One name typed in two ways: only ee and i, oo and u, iya and ia (Mira and Meera, Riya and Ria). All else is another name, because the coach's language writes it differently: Aman and Amaan, Harry and Hari, Kay and Kai
  *  (P306 on #895). Same in the database (name_typed_alike). */
-const typedAs = (w: string) => w.replace(/([b-df-hj-np-tv-z])ee/g, '$1i').replace(/oo/g, 'u').replace(/iya/g, 'ia').replace(/ay$/, 'ai');
+const typedAs = (w: string) => w.replace(/([b-df-hj-np-tv-z])ee/g, '$1i').replace(/oo/g, 'u').replace(/iya/g, 'ia');
 const typedAlike = (a: string, b: string): boolean => a === b || (/^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && typedAs(a) === typedAs(b));
 /** What of `written`, the way to write the child typed as `theirs`, is as well a word of the name `mine`: '' or a name of its own, first name first. A first name is lent to a first name and a later word to a later one (a first name
  *  that is this child's last name stays the other child's). Words are matched by their place: as many written as typed, in the same order or, where that finds nothing, last name first; with another number only the first. A written word

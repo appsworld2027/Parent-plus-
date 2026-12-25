@@ -5,9 +5,9 @@ import { big } from './touch';
 
 test('every control on Welcome, Create account and Sign in answers in an area of at least 44 by 44', async ({ page }) => {
   await page.goto('/'); await big(page, ['Get started', 'I already have an account']);
-  await page.getByRole('button', { name: 'Get started', exact: true }).click();
+  await page.getByRole('button', { name: 'Get started', exact: true }).click(); await expect(page.getByRole('button', { name: 'Sign up with Google SIMULATED', exact: true })).toBeVisible();
   await big(page, ['Back', 'Sign up as a Parent', 'Show password', 'Create account', 'Sign up with Google SIMULATED', 'Sign in']);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByRole('button', { name: 'Forgot password?', exact: true })).toBeVisible();
   await big(page, ['Back', 'Sign up as a Parent', 'Show password', 'Forgot password?', 'Sign in', 'Create account']);
 });
 test('after a bad e-mail link: help is offered, the reference is folded away, and Back opens Welcome', async ({ page }) => {
@@ -40,6 +40,7 @@ test('Back, Clear, Paste and Continue on the setup screens answer in an area of 
   await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByTestId('v6-toast')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible(); // else the Back of the screen that goes is measured
   await big(page, ['Back', 'Continue']);
   await page.getByLabel('Name', { exact: true }).fill('Ananya'); await page.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click(); await expect(page.getByTestId('v6-academy')).toBeVisible();

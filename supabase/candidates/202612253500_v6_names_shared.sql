@@ -1,7 +1,7 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V6, names of children (QA-DEF-13794, 13796; provisional; V6-R-27, AGENTS.md A8; 05-DECISIONS.md section 19). After 202612253300, and only on it.
 -- child_own_name: the part of a name that two children share is the own name of both, also where only the other child is written in the coach's language. With "Riya Patel" written in Hindi, the note for Kiran Patel could not say Patel in
 -- Hindi, and no answer helped; the same for two children of one whole name, for Mira beside Meera, for a second first name, and for a name written last name first.
--- What is lent, word by word: a first name to a first name and a later word to a later one, typed the same or in two ways of one name (name_typed_alike: only ee and i, oo and u, iya and ia, ay and ai at the end; never Aman, Amaan or Harry, Hari), and heard by the name rule in the written word;
+-- What is lent, word by word: a first name to a first name and a later word to a later one, typed the same or in two ways of one name (name_typed_alike: only ee and i, oo and u, iya and ia; never Aman, Amaan or Harry, Hari or Kay, Kai), and heard by the name rule in the written word;
 -- matched by place: as many written as typed, in the same order or last name first; with another number only the first. A word that can be another word of their name is not lent. All else of the other child's name stays theirs. A child with a spelling of their own in these letters borrows nothing, as before.
 -- New private functions: name_typed_alike(text, text), names_lent(text, text[], text[]). Same in ownNameOf() of src/shared/childNames.ts; tests/names-shared-db.test.ts compares them. name_first_word stays, no longer used here.
 -- One statement: all or nothing; at the end each function must have the fingerprint of the tested one. Plain ASCII. Re-runnable. No table, no row and no grant of a function that is there is changed.
@@ -13,8 +13,8 @@ begin
   if now_is is null or now_is not in ('b7a2f8e66554e2673af149819ae3744c', 'd0fe8bde86fe65eea0d7ad1c2b617045') then raise exception 'not as 202612253300 leaves it: child_own_name'; end if;
 
   create or replace function coach_private.name_typed_alike(a text, b text) returns boolean language sql immutable set search_path = '' as $f$
-  select a = b or (a ~ '^[a-z]+$' and b ~ '^[a-z]+$' and regexp_replace(replace(replace(regexp_replace(a, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia'), 'ay$', 'ai')
-    = regexp_replace(replace(replace(regexp_replace(b, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia'), 'ay$', 'ai'))
+  select a = b or (a ~ '^[a-z]+$' and b ~ '^[a-z]+$' and replace(replace(regexp_replace(a, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia')
+    = replace(replace(regexp_replace(b, '([b-df-hj-np-tv-z])ee', '\1i', 'g'), 'oo', 'u'), 'iya', 'ia'))
 $f$;
   create or replace function coach_private.names_lent(mine text, others text[], written text[]) returns text language plpgsql immutable set search_path = '' as $f$
 declare own text[] := regexp_split_to_array(lower(btrim(normalize(mine, NFC), E' \t\n\r')), '\s+'); typed text[]; words text[]; w text; p text; n int; j int; q text; was_first boolean; fits boolean; sure boolean; found boolean;
@@ -56,7 +56,7 @@ end $f$;
     from public.students s where s.id = child
 $f$;
 
-  for r in select * from (values ('coach_private.name_typed_alike(text, text)', 'e55800371a9a614440ccadc4ac34ae7e'), ('coach_private.names_lent(text, text[], text[])', 'aece0f8e71c5d4413cea1893fed9f6c6'), ('coach_private.child_own_name(uuid)', 'd0fe8bde86fe65eea0d7ad1c2b617045')) v(fn, after) loop
+  for r in select * from (values ('coach_private.name_typed_alike(text, text)', '4fe6a8538de0cc151f6a830d68f7a077'), ('coach_private.names_lent(text, text[], text[])', 'aece0f8e71c5d4413cea1893fed9f6c6'), ('coach_private.child_own_name(uuid)', 'd0fe8bde86fe65eea0d7ad1c2b617045')) v(fn, after) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.fn);
     if now_is is distinct from r.after then wrong := concat_ws(', ', wrong, r.fn || ' ' || now_is); end if;
   end loop;

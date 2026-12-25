@@ -31,7 +31,7 @@ describe('the child’s own name goes, also the part another child shares', () =
   [[['Kiran Patel'], ['Riya Patel', 'रिया पटेल']], 'किरण पटेल ने आज अच्छा गाया'], [[['Kiran Patel'], ['Riya Patel', 'રિયા પટેલ', 'gujarati']], 'કિરણ પટેલે આજે સરસ ગાયું'],
   [[['Tara Roy'], ['Tara Roy', 'तारा रॉय']], 'तारा रॉय ने आज अच्छा गाया'], [[['Mira Das'], ['Meera Sen', 'मीरा सेन']], 'मीरा दास ने आज अच्छा गाया'], [[['Riya Das'], ['Ria Shah', 'रिया शाह']], 'रिया दास ने गाया'],
   [[['Sara Maria Pinto'], ['Sara Maria Lobo', 'सारा मारिया लोबो']], 'सारा मारिया ने गाया'], [[['Anna Maria Pinto'], ['Anna Maria Lobo', 'ॲना मारिया लोबो']], 'मारिया ने गाया'], [[['Tara Roy'], ['Tara Bose', 'बोस तारा']], 'तारा ने गाया'], [[['Mira Das'], ['Meera Kapoor Sen', 'मीरा सेन']], 'मीरा ने गाया'],
-  [[['Puja Das'], ['Pooja Rao', 'पूजा राव']], 'पूजा ने गाया'], [[['Jay Das'], ['Jai Rao', 'जय राव']], 'जय ने गाया'], [[['Dipa Das'], ['Deepa Rao', 'दीपा राव']], 'दीपा ने गाया'],
+  [[['Puja Das'], ['Pooja Rao', 'पूजा राव']], 'पूजा ने गाया'], [[['Dipa Das'], ['Deepa Rao', 'दीपा राव']], 'दीपा ने गाया'],
   [[['Kiran Patel'], ['Riya Patel', 'रिया पटेल'], ['Diya Patel', 'दिया पटेल']], 'किरण पटेल ने गाया'],
 ], false));
 describe('what is only the other child’s stays theirs (AGENTS.md A8)', () => table([
@@ -44,7 +44,7 @@ describe('what is only the other child’s stays theirs (AGENTS.md A8)', () => t
   [[['Arun Das'], ['Aruna Sen', 'अरुणा सेन']], 'अरुणा ने गाया'], [[['San Roy'], ['Shan Das', 'शान दास']], 'शान ने गाया'], [[['Isha Das'], ['Ishan Das', 'ईशान दास']], 'ईशान ने गाया'], [[['Dev Rao'], ['Dev Devika', 'देव देविका']], 'देविका ने गाया'],
   // Two names, not two ways to type one: Hindi writes a and aa, y and i differently (P306 on #895).
   [[['Aman Das'], ['Amaan Rao', 'अमान राव']], 'अमान ने गाया'], [[['Sai Das'], ['Saee Rao', 'सई राव']], 'सई ने गाया'], [[['Harry Das'], ['Hari Rao', 'हरि राव']], 'हरि ने गाया'], [[['Ana Das'], ['Anna Rao', 'अन्ना राव']], 'अन्ना ने गाया'], [[['Shan Das'], ['Shaan Rao', 'शान राव']], 'शान ने गाया'],
-  [[['Mary Das'], ['Mari Rao', 'मारी राव']], 'मारी ने गाया'], [[['Ravi Aman'], ['Diya Amaan', 'दिया अमान']], 'अमान ने गाया'],
+  [[['Mary Das'], ['Mari Rao', 'मारी राव']], 'मारी ने गाया'], [[['Kay Das'], ['Kai Rao', 'काई राव']], 'काई ने गाया'], [[['Jay Das'], ['Jai Rao', 'जय राव']], 'जय ने गाया'], [[['Ravi Aman'], ['Diya Amaan', 'दिया अमान']], 'अमान ने गाया'],
   // Another child's first name that is this child's last name: "Dev helped" in a note for Aarav Dev. Also where a third child lends the last name.
   [[['Aarav Dev'], ['Dev Shah', 'देव शाह']], 'देव ने मदद की'], [[['Aarav Dev'], ['Riya Dev', 'रिया देव'], ['Dev Shah', 'देव शाह']], 'देव ने मदद की'],
   // The same without a word that is refused in any case: an ending that is only asked about.

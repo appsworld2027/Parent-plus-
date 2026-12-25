@@ -11,7 +11,7 @@ async function big(page: Page, screen: string) {
     expect.soft(r.w, `${screen}, ${name}: width`).toBeGreaterThanOrEqual(44); expect.soft(r.h, `${screen}, ${name}: height`).toBeGreaterThanOrEqual(least); }
 }
 test('students, add students, one student, feedback, review and sent', async ({ page }) => {
-  await signIn(page); await tab(page, 'Students'); await big(page, 'students'); await button(page, '+ Add students').click(); await big(page, 'addstudents');
+  await signIn(page); await tab(page, 'Students'); await big(page, 'students'); await button(page, '+ Add students').click(); await expect(button(page, 'Add these students')).toBeVisible(); await big(page, 'addstudents');
   await button(page, 'Back').click(); await page.getByText('Aarav', { exact: true }).click(); await expect(button(page, 'Share feedback for Aarav')).toBeVisible(); await big(page, 'student');
   await tab(page, 'Feedback'); await big(page, 'feedback'); await button(page, 'Preview message').click(); await expect(button(page, 'Approve and send')).toBeVisible(); await big(page, 'review');
 });
