@@ -5,6 +5,7 @@ import { PICTURES, createLibrary } from '../library';
 import { useLook } from '../ui/v6/look';
 import { Btn, Cover, Fade, Glow, Logo, T, useReducedMotion, useTopSpace, v6 } from '../ui/v6/kit';
 import { EASE } from '../ui/v6/motion';
+import { HereOffline } from '../ui/v6/states';
 import { INSIDE_THE_APP } from './welcomePictures';
 import { SLIDES, SLIDE_MS, fadeStops, slideTimes, type Slide } from './welcomeSlides';
 
@@ -64,7 +65,9 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
       })}
     </View>
     <View style={{ flexGrow: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
-      <View onLayout={e => setLogo(topSpace + 20 + e.nativeEvent.layout.height)}><Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} /></View>
+      <View onLayout={e => setLogo(topSpace + 20 + e.nativeEvent.layout.height)}><Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
+        {/* In the free space under the logo, so nothing of V6's moves; on a dark ground, because it stands on a face (QA-DEF-14441). Online it has no height. */}
+        <View style={{ marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 22, backgroundColor: v6.base }}><HereOffline below={8} /></View></View>
       <View onLayout={e => setButtons(e.nativeEvent.layout.height)} style={{ marginTop: 'auto' }}>
         {!still && <View testID="v6-dots" aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {SLIDES.map((s, i) => <Dot key={s.picture} clock={clock} i={i} />)}

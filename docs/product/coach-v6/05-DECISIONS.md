@@ -303,6 +303,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Today shows an invited coach their waiting voice drafts with "Review one by one" only | "Approve and send all" is the owner's |
 | What the coach typed under "What kids and parents call you" ("Rohan Sir") stands on everything parents get, instead of "Coach Rohan": snapshot, page, card, poster, WhatsApp kit, brochure, enquiry, invitation. With the box empty it is "Coach" and the first name; only the invitation and "From …" over an update then keep the first name alone. Inside the app the coach is still greeted by first name | One name for one coach (QA-DEF-14401; `src/v6/shell/called.ts`). "Coach Rohan Sir" would be wrong |
 | When the coach type cannot be read, the Menu shows none | It called an academy owner "Independent coach" (QA-DEF-14440, V6-R-33) |
+| Welcome says that the phone is offline in the free space under the logo | Create account and every later screen say it (QA-DEF-14441, V6-R-33); V6's words, pictures and buttons stay where they are |
 
 ## 16. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 
@@ -430,7 +431,7 @@ The screens where a coach speaks name the services that write down the words. V6
 
 | Choice | Why |
 |---|---|
-| Try this today: the line under the title is what the activity is for, as on Ideas. What to get ready stands as the first step of "How to run it" | It read "A soft ball." (QA-DEF-14002). Preparation also holds safety words ("The coach stays with the bag and counts them back in"), so it is moved, never dropped. A course has one such sentence for each activity, so "Why it works" says it again; a second one would be new course content |
+| Try this today: the line under the title is what the activity is for, as on Ideas. What to get ready stands as the first step of "How to run it", after "Get ready:" (words of P297) | It read "A soft ball." (QA-DEF-14002). Preparation also holds safety words ("The coach stays with the bag and counts them back in"), so it is moved, never dropped. A course has one such sentence for each activity, so "Why it works" says it again; a second one would be new course content |
 | Children of one name stand in the order they were added, as their numbers count | "child 2" stood above "child 1" (QA-DEF-14004) |
 | Today counts marks that wait on the phone, under the line that says they wait; they are not called saved. Marks the server refused do not count | "0 of 3" after three marks (QA-DEF-14005). The class page still counts saved marks only (QA-DEF-13856, open) |
 | A running class without children says "No students yet" and offers the owner "Add students" in place of "Mark attendance"; where all are paused it says so | "0 of 0 marked present" (QA-DEF-14009) |
@@ -441,7 +442,7 @@ The screens where a coach speaks name the services that write down the words. V6
 | For 0.4 seconds after a sheet opens, taps on it and beside it do nothing; the same for the answer that comes up on Ask & learn | The second of two quick taps closed the sheet at once (QA-DEF-14202), opened Express interest (QA-DEF-14201), or could press the first button in it |
 | "Feedback from N classes this week" counts the class held last before each note, so the evening and the next morning are one class | Feedback is stored without its class date, so the day of sending was counted (QA-DEF-14204) |
 | Building your coaching space keeps its title while it waits for the connection, with Back as the other setup steps, and goes on when it returns | Grey without a title, and it stayed on the error card (QA-DEF-14007) |
-| Try this today and Ideas say it when a course has no ideas for the children's ages, above the ideas for younger children, in the words the empty page already had. New line `try.all-aside`: "You have put every idea for this class aside." | Only Your plan said it (QA-DEF-14460); safety was named as the reason when it was the coach's own choice (QA-DEF-14423) |
+| Try this today and Ideas say it when a course has no ideas for the children's ages, above the ideas for younger children, as "Written for younger children. Change it to suit your class." (words of P297; the empty page keeps its own). New line `try.all-aside`: "You have put every idea for this class aside." | Only Your plan said it (QA-DEF-14460); safety was named as the reason when it was the coach's own choice (QA-DEF-14423) |
 | The pictures of the roadmap, on Today and on its own page, are those of the course that is named; none where V6 drew none (V6-R-07). Colours stay the coach's | Football weeks stood beside paint brushes (QA-DEF-14462) |
 | The rhythm card has no count in a week without a planned class | "0 of 0 this week" (QA-DEF-14421) |
 | Coach type: when the save fails or its answer is lost, the app reads what is stored and says that | "Not saved" stood under a choice that was saved (QA-DEF-14422) |

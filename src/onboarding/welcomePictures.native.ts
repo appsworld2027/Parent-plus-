@@ -3,11 +3,11 @@
 import type { ImageSourcePropType } from 'react-native';
 export const INSIDE_THE_APP: Readonly<Record<string, ImageSourcePropType | undefined>> = {
   'character/drawing-female': require('../../public/library/character-drawing-female.fb17f68f2a.jpg'),
-  'screen/today': require('../../public/library/screen-today.37b947a808.jpg'),
+  'screen/today': require('../../public/library/screen-today.2b707e072e.jpg'),
   'character/phonetics-female': require('../../public/library/character-phonetics-female.f79927163e.jpg'),
   'screen/attendance': require('../../public/library/screen-attendance.2042fb844b.jpg'),
   'character/gymnastics-male': require('../../public/library/character-gymnastics-male.9a9ce9220d.jpg'),
-  'screen/feedback': require('../../public/library/screen-feedback.1a73864e50.jpg'),
+  'screen/feedback': require('../../public/library/screen-feedback.dd5d61de47.jpg'),
   'character/football-male': require('../../public/library/character-football-male.deb0b9e810.jpg'),
   'screen/fees': require('../../public/library/screen-fees.f4cc4ff1de.jpg'),
 };

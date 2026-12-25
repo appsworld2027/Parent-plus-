@@ -1,6 +1,6 @@
 // What one class is taught: its subject, ages, kit and turn in the month, worked out once and read by every screen that shows a lesson, an idea or a month. Pure.
 import { courseHeld, pickItem, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PackCode, type PastIdea } from '../../curriculum';
-import type { AppTextKey } from '../../library';
+import type { AppTextKey, Words } from '../../library';
 import { localParts } from '../../classes/model';
 import { buildPlan, type SessionPlan } from '../../teaching';
 import { about as aboutClass, courseOf, lessonOf, offeredTo, wayOf, what, type ClassFacts, type FactRows } from './course';
@@ -72,4 +72,4 @@ export const roadTitle = (course: string) => `roadmap.title-${shownCourse(course
 export const roadCard = (course: string) => `today.road-card-${shownCourse(course)}` as AppTextKey;
 export const roadLine = (course: string) => `today.road-line-${shownCourse(course)}` as AppTextKey;
 /** How to run an activity: what to get ready comes first, then its steps. The line under its title says what it is, not what it needs (V6-SCR-18, QA-DEF-14002). */
-export const stepsOf = (a: { preparation: readonly string[]; steps: readonly string[] }): string[] => { const ready = a.preparation.filter(x => x !== 'None.').join(' '); return [...(ready ? [ready] : []), ...a.steps]; };
+export const stepsOf = (a: { preparation: readonly string[]; steps: readonly string[] }, t: Words): string[] => { const what = a.preparation.filter(x => !/^(None|No materials)\.$/.test(x.trim())).join(' '); return [...(what ? [t('try.get-ready', { what })] : []), ...a.steps]; };

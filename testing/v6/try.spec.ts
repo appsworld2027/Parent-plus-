@@ -10,7 +10,7 @@ for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ p
   await open(page, { subject, data: { ...data, class_kit: idea.equipment.filter(e => e !== 'open floor space').map(item => ({ batch_id: 'b1', item, have: true })), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
   await toTry(page); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(1); const v6 = await v6At(browser, 'try', key);
   await v6.evaluate(idea => {
-    const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.objective, steps = [idea.preparation.filter(x => x !== 'None.').join(' '), ...idea.steps].filter(Boolean); // what it is under the title; what to get ready opens the steps (QA-DEF-14002)
+    const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.objective, ready = idea.preparation.filter(x => !/^(None|No materials)\.$/.test(x)).join(' '), steps = [ready && `Get ready: ${ready}`, ...idea.steps].filter(Boolean); // what it is under the title; what to get ready opens the steps (QA-DEF-14002)
     q('.pt small')[0].textContent = `${idea.minutes} minutes`; q('.art h3')[0].textContent = idea.title; q('.art .m')[0].textContent = sub;
     q('.li').forEach(e => e.remove()); card.insertAdjacentHTML('beforeend', steps.map(() => row).join('')); q('.li').forEach((e, i) => { e.querySelector('.ic')!.textContent = String(i + 1); e.querySelector('.g')!.textContent = steps[i]; });
     q('.scr>.c')[2].querySelector('p')!.textContent = idea.objective;
@@ -59,7 +59,7 @@ test('every idea put aside once already: the words always say what stands there 
     expect(await now() !== was, `${was}: ${words}`).toBe(words.endsWith('Here is another one'));
   }
 });
-const NO_IDEAS = 'This course has no ideas for these ages yet. You can write your own plan for this class.';
+const NO_IDEAS = 'Written for younger children. Change it to suit your class.';
 for (const [years, said] of [[10, 1], [6, 0]] as const) test(`QA-DEF-14460: phonetics for children of ${years}: ideas of another age ${said ? 'are named as such' : 'are not spoken of'}, on Try this today and on Ideas`, async ({ page }) => {
   const data = week('phonetics'); data.students.forEach(s => { s.age_years = years; }); await open(page, { subject: 'phonetics', data }); await toTry(page);
   const now = page.getByTestId('v6-try'); await expect(now.getByText('How to run it', { exact: true })).toBeVisible(); await expect(now.getByText(NO_IDEAS, { exact: true })).toHaveCount(said); await fits(page, 'try', 390);

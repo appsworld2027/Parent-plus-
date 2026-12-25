@@ -110,6 +110,8 @@
  "try.put-aside-last": "Put aside. There is no other idea today",
  "try.nothing-yet": "Nothing to try yet",
  "try.nothing-fits-yet": "Nothing in this course is safe to suggest yet.",
+ "try.for-younger": "Written for younger children. Change it to suit your class.",
+ "try.get-ready": "Get ready: {what}",
  "try.none-for-ages": "This course has no ideas for these ages yet. You can write your own plan for this class.",
  "try.all-aside": "You have put every idea for this class aside.",
  "try.add-a-class-first": "Add a class first, then add this to it",
