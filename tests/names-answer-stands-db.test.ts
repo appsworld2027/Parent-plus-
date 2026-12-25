@@ -44,6 +44,18 @@ describe('two children of one first name, only the other one is written in the c
     await save(das, 'Riya Das', 'रिया दास'); knowSpellings([{ student: das, script: 'devanagari', written: 'रिया दास' }]); await both(das, 'रिया ने गाया', false); forgetNames();
   });
 });
+describe('a namesake’s spelling opens nothing but the shared first name itself (P266 on c4f51ceea)', () => {
+  // [this child, the other child, how the other is written, a note for this child, refused]
+  for (const [mine, theirs, written, text, stopped] of [
+    ['Mohammed Zaid', 'Mohammed Ali Khan', 'अली खान', 'अली ने गाया', true], ['Md. Zaid', 'Md. Ali Khan', 'अली खान', 'अली ने गाया', true], ['Sai Rao', 'Sai Kabir Shah', 'कबीर शाह', 'कबीर ने गाया', true], ['R. Das', 'R. Shah', 'रीया शाह', 'रीया ने गाया', true], ['Kumari Das', 'Kumari Riya', 'रीया', 'रीया ने गाया', true],
+    ['Riya Das', 'Riya Shah', 'शाह रीया', 'शाह ने गाया', true], ['Riya Das', 'Riya Shah', 'रीया-शाह', 'रीया-शाह ने गाया', true], ['Riya Das', 'Riya Shah', 'रीया.शाह', 'रीया शाह ने गाया', true], ['Riya Das', 'Riya Shah', "रीया'शाह", 'रीया शाह ने गाया', true], ['Riya Das', 'Riya Shah', 'रीया’शाह', 'रीया शाह ने गाया', true],
+    ['Riya Das', 'Riya Shah', 'रीया शाह', 'रीया ने गाया', false], ['John Das', 'John Shah', 'जॉन शाह', 'जॉन ने गाया', false], ['Namrata Das', 'Namrata Shah', 'नम्रता शाह', 'नम्रता ने गाया', false], ['Adrian Das', 'Adrian Shah', 'एड्रियन शाह', 'एड्रियन ने गाया', true],
+  ] as [string, string, string, string, boolean][]) it(`${mine}, beside ${theirs} written ${written}: "${text}" ${stopped ? 'refused' : 'goes'}`, async () => {
+    const own = await kid(mine), other = await kid(theirs); await as(owner); expect(await save(other, theirs, written)).toBe(''); knowSpellings([{ student: other, script: 'devanagari', written }], academy); const all = [{ id: own, name: mine }, { id: other, name: theirs }];
+    const app = namesIn(text, childNamesOf([all[1]]), ownNameOf(all[0], all)), note = (await fails(`select public.save_observation($1,$2,0,$3,null,'student',array[$4]::uuid[],$5,'recorded')`, [academy, `00000000-0000-0000-0000-${String(key++).padStart(12, '0')}`, shown, own, text])).slice(0, 5); forgetNames();
+    expect([app.certain || app.ask.length > 0, note]).toEqual([stopped, stopped ? '22023' : '']);
+  });
+});
 it('the file travels in plain letters, and refuses a database that is not at 202612252300', async () => {
   const sql = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'); expect(sql).toMatch(/^[\t\n\x20-\x7E]*$/);
   await db.exec(`create or replace function coach_private.name_sound(w text) returns text language sql immutable set search_path = '' as $$ select w $$`); expect(await fails(sql)).toMatch(/name_sound/);

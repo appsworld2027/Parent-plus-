@@ -3,7 +3,7 @@
 --    v6_child_spellings says so beforehand: "kept": true on an answer that the caller may not change.
 -- 2. name_sound: a word that begins with the short e or o of English names sounds like one with the ordinary letter (candra e and e; candra o and o). Such a word is asked about, never refused. Same in src/shared/childNames.ts.
 -- 3. child_own_name: the first word of how another child of the same first name is written is this child's too, in letters nobody wrote this child in (QA-DEF-13779): with "Riya Shah" written in Hindi, the note for Riya Das could
---    not say Riya in Hindi, and no answer helped. The whole name and the last name of the other child stay theirs. New private name_first_word(text). Same in ownNameOf() of the app.
+--    not say Riya in Hindi, and no answer helped. Only where the name rule hears the shared first name in that word, and never a word with a hyphen, dot or apostrophe (P266): a middle name, a last name written first or a joined name opens nothing. The whole name and the last name of the other child stay theirs. New private name_first_word(text). Same in ownNameOf() of the app.
 -- One statement: all or nothing. Each piece is found once, and at the end each function must have the fingerprint of the tested one. Plain ASCII. Re-runnable. No table, no row and no grant of a function that is there is changed.
 -- 202612252300 cannot run again after this file: it finds the functions changed and stops without changing anything. Rollback: the four functions as 202612252300 leaves them.
 do $file$
@@ -20,12 +20,13 @@ begin
     ('public.v6_child_spellings(uuid)', '6710b5098ca02a2faf846a538f8ca965', '49d1207b84e92a693388292c75b5a1b1',
       $q$'written', w.written) order by$q$,
       $q$'written', w.written) || case when not mine and w.written is not null and w.written_by is distinct from auth.uid() then '{"kept": true}'::jsonb else '{}'::jsonb end order by$q$),
-    ('coach_private.child_own_name(uuid)', 'daeacb7f118929a0c978af5695156cd1', '48d8ca4db226cb8b130322a3692103d0',
+    ('coach_private.child_own_name(uuid)', 'daeacb7f118929a0c978af5695156cd1', 'b7a2f8e66554e2673af149819ae3744c',
       $q$
     from public.students s where s.id = child$q$,
-      $q$ || coalesce((select E'\x03' || string_agg(distinct coach_private.name_first_word(w.written), E'\x03') from public.students o join coach_private.child_spellings w on w.student_id = o.id
+      $q$ || coalesce((select E'\x03' || string_agg(d.word, E'\x03' order by d.word) from (select distinct coach_private.name_first_word(w.written) as word from public.students o join coach_private.child_spellings w on w.student_id = o.id
         where o.academy_id = s.academy_id and o.id <> s.id and coach_private.name_first_word(o.name) = coach_private.name_first_word(s.name) and w.written is not null and w.name_hash = coach_private.spelling_name_hash(o.name)
-          and not exists (select 1 from coach_private.child_spellings m where m.student_id = s.id and m.script = w.script and m.written is not null and m.name_hash = coach_private.spelling_name_hash(s.name))), '')
+          and not exists (select 1 from coach_private.child_spellings m where m.student_id = s.id and m.script = w.script and m.written is not null and m.name_hash = coach_private.spelling_name_hash(s.name)) offset 0) d
+        where case when d.word ~ '[-.''\u2019]' then false else (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(d.word, array[coach_private.name_first_word(s.name)], '{}') c) end), '')
     from public.students s where s.id = child$q$),
     ('coach_private.name_sound(text)', 'a59fb043875b1580cfedc6acfe914fcf', '001f5162aaa0bb5027d515d99c18e71f',
       $q$  w := replace(replace(regexp_replace(regexp_replace(w, '[\u093C$q$,
