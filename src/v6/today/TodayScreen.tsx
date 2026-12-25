@@ -47,8 +47,8 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return; const here = still();
-    // Not read yet: a moment for the answer. Not known after that, for whatever reason: only Review can say so (QA-DEF-13780).
-    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (!here()) return; if (known.unread) { shell.go('review'); return; }
+    // Not read yet: a moment for the answer. Not known after that, for whatever reason: sendAll opens Review where that has to be said (QA-DEF-13780).
+    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (!here()) return;
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
     const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: known, t, still: here });
     if ('left' in r) return;

@@ -87,6 +87,11 @@ describe('Today, Approve and send all', () => {
   beforeEach(() => { h.today = { drafts: [{ draftId: 'd1', batchId: 'b1', items: [{ id: 'i1', studentId: 'k2', name: null, text: 'Mira drew a tree.', scope: 'student', sendable: true }] }], draftKids: { b1: kids }, everyone: kids, forOwner: [], teach: {} }; });
   it('sends nothing and opens nothing when the coach left while the spellings were read', async () => { h.hold = ['v6_child_spellings']; await draw(<TodayScreen />); await tap('send all'); await draw(null); await free('v6_child_spellings'); expect(count('save_observation')).toBe(0); expect(went).toEqual([]); });
   it('sends nothing when the coach left while the first was being saved', async () => { h.hold = ['save_observation']; await draw(<TodayScreen />); await tap('send all'); await draw(null); await free('save_observation'); expect(count('queue_parent_feedback')).toBe(0); expect(toasts).toEqual([]); });
+  it('sends when the spellings cannot be read and no name stands in other letters than the message (P284)', async () => { h.reply = { v6_child_spellings: { data: null, error: { code: '57014', message: 'x' } } }; await draw(<TodayScreen />); await tap('send all'); expect(count('queue_parent_feedback')).toBe(1); expect(went).toEqual(['sent']); });
+  it('opens Review, which says why, when one does', async () => {
+    h.reply = { v6_child_spellings: { data: null, error: { code: '57014', message: 'x' } } }; h.today.drafts[0].items[0].text = 'आज अच्छा गाया'; await draw(<TodayScreen />); await tap('send all'); expect(count('save_observation')).toBe(0); expect(went).toEqual(['review']);
+    h.drafts = [{ id: 'd1', academy_id: 'a1', voice_note_id: 'v1', created_at: '2026-12-25T10:00:00Z', voice_notes: { batch_id: 'b1' }, voice_draft_items: [{ id: 'i1', student_id: 'k2', text: 'आज अच्छा गाया', status: 'pending', scope: 'student', flag_category: null }] }]; await draw(<ReviewScreen params={{} as never} />); expect(document.body.textContent).toContain('We could not check the children’s names in your language just now.');
+  });
   it('sends when the coach stays', async () => { await draw(<TodayScreen />); await tap('send all'); expect(count('queue_parent_feedback')).toBe(1); expect(went).toEqual(['sent']); });
 });
 describe('Enquiries', () => {

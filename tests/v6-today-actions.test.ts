@@ -31,8 +31,9 @@ describe('Approve and send all', () => {
     expect(await go(draft('batch', null, 'आज सबने अच्छा गाया'), said(['k1', 'आरव'], ['k2', null]))).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
     expect(await go(draft('student', 'k2', 'आज अच्छा गाया'), said(['k1', 'आरव']))).toMatchObject({ ok: true }); // her own note: the only name that is not checked is her own
     expect(await go(draft('batch', null, 'Everyone sang well'), said())).toMatchObject({ ok: true }); 
-    // Not known, for whatever reason: the review (QA-DEF-13780).
-    const n = s.calls.length; for (const unknown of [undefined, NOTHING_KNOWN]) expect(await go(draft('batch', null, 'Everyone sang well'), unknown)).toEqual({ ok: false, review: true }); expect(s.calls).toHaveLength(n);
+    // Not known, for whatever reason: the review, which says so (QA-DEF-13780), but only for a message in other letters than a name. Else Review has nothing to say, and the button would never send (P284).
+    const n = s.calls.length; for (const unknown of [undefined, NOTHING_KNOWN]) expect(await go(draft('batch', null, 'आज सबने अच्छा गाया'), unknown)).toEqual({ ok: false, review: true }); expect(s.calls).toHaveLength(n);
+    for (const unknown of [undefined, NOTHING_KNOWN]) expect(await go(draft('batch', null, 'Everyone sang well'), unknown)).toMatchObject({ ok: true, sent: 1 });
   });
   test('sends exactly the words shown, each child’s note to that child only', async () => {
     const s = server();
