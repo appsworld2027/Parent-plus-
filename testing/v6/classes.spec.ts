@@ -364,3 +364,38 @@ for (const { what, button, start } of LOSES) for (const old of [false, true]) {
 for (const [connected, says] of [[0, 'No parent is connected yet, so nobody got this message. Please call them.'], [1, 'Sent to the parents of 1 of 6 children. Please call the others.'], [6, 'Sent to parents']] as const) test(`broadcast, ${connected} of 6 connected: ${says}`, async ({ page }) => {
   await open(page); await page.evaluate(n => { (window as any).__connected = n; }, connected); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring crayons'); await press(page, 'Approve and send'); await expect(page.getByText(says, { exact: true })).toBeVisible();
 });
+// How the coach writes the names (QA-DEF-13758, 13759, 13765, 13772). `known`: by child, what was written; the other children nobody answered for.
+const spelt = (page: Page, known: Record<string, string> = {}) => page.evaluate(k => { (window as any).__spelt = { scripts: ['devanagari'], said: Object.entries(k).map(([student, written]) => ({ student, script: 'devanagari', written })) }; }, known), early = (page: Page, known: Record<string, string> = {}) => page.addInitScript(k => { (window as any).__spelt = { scripts: ['devanagari'], said: Object.entries(k).map(([student, written]) => ({ student, script: 'devanagari', written })) }; }, known);
+const LINE = /^We could not check these names in your language: Aarav, Mira S, Mira K and 3 more\./, NO_CHILD = /^About “कब्बू”: This goes to every family, so it cannot name a child\./;
+for (const { sheet, set, show, line } of [
+  { sheet: 'message', set: {}, line: true, show: async (page: Page) => { await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('आज सबने अच्छा गाया'); } },
+  { sheet: 'cancel', set: {}, line: true, show: async (page: Page) => { await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('हॉल बंद है'); } },
+  { sheet: 'tell parents', set: { status: 'cancelled', cancel_reason: 'हॉल बंद है', notice_state: 'not_sent' }, line: true, show: (page: Page) => press(page, /^Tell parents/) },
+  { sheet: 'message in English', set: {}, line: false, show: async (page: Page) => { await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Everyone sang well'); } },
+]) test(`names that could not be checked are said before a text goes: ${sheet}`, async ({ page }) => {
+  const data = week(); Object.assign(data.class_sessions.find(s => s.id === 'mon1')!, set); await early(page); await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await show(page);
+  await expect(page.getByRole('button', { name: /^(Approve and send|Cancel and tell parents)$/ })).toBeEnabled(); await page.waitForTimeout(200); await expect(page.getByText(LINE)).toHaveCount(line ? 1 : 0);
+});
+test('move and put back: a class whose own name is in Hindi letters says it too', async ({ page }) => {
+  const data = week(); data.batches[0].name = 'सुबह का वर्ग'; Object.assign(data.class_sessions.find(s => s.id === 'wed1')!, { status: 'cancelled', notice_state: 'sent' }); await early(page); await open(page, { data }); await toClasses(page); await press(page, /, सुबह का वर्ग,/);
+  await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await expect(page.getByText(LINE)).toHaveCount(1); await press(page, 'Not now');
+  await press(page, /^Wed 23/); await press(page, /, सुबह का वर्ग,/); await press(page, /^Put the class back on/); await expect(page.getByText(LINE)).toHaveCount(1);
+});
+test('a spelling another phone saved a moment ago stops the cancel before the class is changed, and the word is shown', async ({ page }) => {
+  await early(page); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('कब्बू बीमार है'); await spelt(page, { k3: 'कब्बू' });
+  await press(page, 'Cancel and tell parents'); await expect(page.getByText(NO_CHILD)).toBeVisible(); expect(await sent(page, 'cancel_class')).toEqual([]); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+  await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('हॉल बंद है'); await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
+});
+test('Classes opened first knows the saved spellings: the name is stopped while it is typed', async ({ page }) => {
+  await early(page, { k3: 'कब्बू' }); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('कब्बू बीमार है'); await expect(page.getByText(NO_CHILD)).toBeVisible();
+});
+test('only the server knows the name: its refusal shows the word, and a saved reason is left out so parents can be told', async ({ page }) => {
+  const data = week(); Object.assign(data.class_sessions.find(s => s.id === 'mon2')!, { status: 'cancelled', cancel_reason: 'कब्बू बीमार है', notice_state: 'not_sent' }); await early(page);
+  await open(page, { data, refuse: { send_batch_announcement: '22023 A message to a class cannot name a child. Take the name out.' } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('कब्बू ने अच्छा गाया'); await spelt(page, { k3: 'कब्बू' });
+  await press(page, 'Approve and send'); await expect(page.getByText(NO_CHILD)).toHaveCount(1); await page.getByLabel('Your message', { exact: true }).fill(''); await press(page, 'Not now'); await press(page, /, Intermediate,/); await press(page, /^Tell parents/);
+  await expect(page.getByText(`Class update: Intermediate on ${stamp(DAY)} at 5 PM India time is cancelled.`, { exact: true })).toBeVisible(); await page.evaluate(() => { (window as any).__refuse = {}; }); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
+});
+test('how many parents have the message is not known: nobody is said to have been told (QA-DEF-13772)', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).__blind = true; }); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await press(page, 'Cancel and tell parents');
+  await expect(page.getByText('Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app.')).toBeVisible(); await expect(page.getByText('Parents have been told', { exact: false })).toHaveCount(0);
+});

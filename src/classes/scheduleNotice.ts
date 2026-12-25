@@ -4,7 +4,8 @@ import { exact, shipped, type Words } from '../library';
 import { YOUR_CLASS, childNamesOf, namesIn } from '../shared/childNames';
 import { zoneName } from '../shared/zoneName';
 
-export type Notice = { batchId: string; message: string };
+/** `key`: this one notice, so a retry never tells families twice and the same words later are a new message. `reached`: how many children's parents have it, once sent. */
+export type Notice = { batchId: string; message: string; key?: string; reached?: number | null };
 export const NOTE_LIMIT = 200;
 const day = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 /** "Mon 30 Nov at 4 PM": hours as V6 writes them, for the coach and for families. */

@@ -11,7 +11,7 @@ export function observationFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   // P247 (QA-DEF-6345): a permission refusal is not a connection problem; it must not send the user round the retry loop.
   const status = error && typeof error === 'object' && 'status' in error ? Number(error.status) : 0;
-  const message = asksForAnswer(error) ? `${shipped('names.unclear')} Your device draft is retained.` : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code)
+  const message = asksForAnswer(error) ? `${shipped('names.unclear')} Your device draft is retained.` : /names another child|cannot name a child/.test(String((error as { message?: unknown } | null)?.message ?? '')) ? `${shipped('review.names-another-child')} Your text remains available.` : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code)
     ? 'This needs an update on our side. Please try again later.'
     : code === 'DEVICE_DRAFT_FAILURE' ? 'Device draft could not be saved. Your text is still on this screen. Keep it open and retry.'
     : code === '40001' || code === 'P0409' || status === 409 ? 'Someone else updated this note. Reopen and compare before saving; your device draft is retained.'

@@ -67,7 +67,7 @@ const posts = new Map<string, { batchId: string; message: string; key: string }>
 export const openPost = (batchId: string): string => [...posts.values()].reverse().find(p => p.batchId === batchId)?.message ?? '';
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message.
  *  The message and the mark on the class are one step (supabase/candidates/202612251800_v6_tell_class_families.sql), so the class always knows what families have read (QA-DEF-13751). */
-export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []): Promise<Sent> {
+export async function tellFamilies(c: Pick<OneClass, 'id' | 'batchId'> & { session: Pick<OneClass['session'], 'status' | 'starts_at'> }, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = []): Promise<Sent> {
   const now = { status: became.status ?? c.session.status, starts_at: became.starts_at ?? c.session.starts_at }, state = stateOf(now), before = open.get(c.id), key = before?.state === state && before.message === message ? before.key : noticeKey(c.batchId, `${c.id}|${opened}`, message), mine = era;
   const once = () => rpc('tell_class_families', { target_session: c.id, became: now.status, begins: now.starts_at, message, key_in: key }), send = () => once().catch(e => { if (!['PGRST202', '42883'].includes(refusalOf(e) ?? '')) throw e; return rpc('send_batch_announcement', { target_batch: c.batchId, message, key_in: key }); });
   let row: Sent; try { row = await deliver(c.batchId, message, key, academy, ordinary, send); } catch (e) {

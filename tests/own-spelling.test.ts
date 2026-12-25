@@ -1,7 +1,7 @@
 // "How do you write it in your language?" (QA-DEF-13739, 13719, 13720; P125's ruling of 24 Dec 2026, provisional): the coach's own spelling of a child's name counts like the typed name. Fictional names only.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { childNamesOf, forgetNames, namesIn } from '../src/shared/childNames';
-import { NOTHING_KNOWN, fitsScript, loadSpellings, notChecked, saveSpelling, scriptToAsk, scriptsOf, suggestSpelling, type Script, type Spellings } from '../src/shared/ownSpelling';
+import { NOTHING_KNOWN, soundsLike, whyNotFits, fitsScript, loadSpellings, notChecked, saveSpelling, scriptToAsk, scriptsOf, suggestSpelling, type Script, type Spellings } from '../src/shared/ownSpelling';
 import { namesInNote } from '../src/voice/service';
 import { COMMON, WORLD } from './names-scripts-cases';
 
@@ -102,5 +102,12 @@ describe('the screens: the server', () => {
   it('one without it asks nothing; odd rows are left out; another fault is told', async () => {
     expect(await loadSpellings(says(null, { code: 'PGRST202' }), 'a')).toEqual(NOTHING_KNOWN); expect(await loadSpellings(says({ scripts: ['klingon', 'tamil'], said: [null, { student: 'k', script: 'tamil', written: 5 }] }), 'a')).toEqual({ scripts: ['tamil'], said: [{ student: 'k', script: 'tamil', written: null }] });
     await expect(loadSpellings(says(null, { code: '500' }), 'a')).rejects.toBeTruthy(); await expect(saveSpelling(says(null, { code: '42501' }), { student: 'k', name: 'Riya', script: 'tamil', written: 'ரியா' })).rejects.toBeTruthy();
+  });
+});
+describe('an answer that is no good', () => {
+  it('says what is wrong with it (QA-DEF-13774)', () => { expect(['Balwinder', 'બલવિંદર', 'ब', 'बल्लू2', 'ब'.repeat(61), '', 'बल्लू'].map(w => whyNotFits(w, 'devanagari'))).toEqual(['letters', 'letters', 'short', 'signs', 'long', 'letters', null]); });
+  it('an everyday word does not sound like the name; the usual spelling and the suggestion do (QA-DEF-13763)', () => {
+    for (const [name, w] of [['Balwinder', 'और'], ['Adrian', 'आज'], ['Meera', 'है'], ['Zubin', 'चिड़िया'], ['Adrian', 'अदिति']]) expect([w, soundsLike(name, w)]).toEqual([w, false]);
+    for (const [name, w] of [['Balwinder', 'बलविंदर'], ['Meera', 'मीरा'], ['John', 'जॉन'], ['Rohan Das', 'रोहन दास'], ['Justin', suggestSpelling('Justin', 'devanagari')], ['रिया', 'Ria']]) expect([w, soundsLike(name, w)]).toEqual([w, true]);
   });
 });

@@ -39,11 +39,15 @@ it('SN-06 the button waits while the page reloads, then sends', async () => {
   expect(button(SEND).getAttribute('aria-disabled')).toBe('true');
   await release();
   expect(button(SEND).getAttribute('aria-disabled')).not.toBe('true');
-  await click(SEND); expect(rpc.mock.calls.filter(c => c[0] === 'post_batch_announcement')).toHaveLength(1); expect(button(SEND)).toBeUndefined();
+  await click(SEND); expect(rpc.mock.calls.filter(c => c[0] === 'send_batch_announcement')).toHaveLength(1); expect(button(SEND)).toBeUndefined();
 });
 it('SN-06 two quick taps send the notice once', async () => {
   await (await failedHoliday())();
   let go!: () => void; rpc.mockReturnValue(new Promise(r => { go = () => r({ error: null }); }));
   await act(async () => { const b = button(SEND); b.click(); b.click(); }); await act(async () => { go(); }); await tick();
-  expect(rpc.mock.calls.filter(c => c[0] === 'post_batch_announcement')).toHaveLength(1);
+  expect(rpc.mock.calls.filter(c => c[0] === 'send_batch_announcement')).toHaveLength(1);
+});
+it('a holiday set again later is a new message to families; a retry of one that failed keeps its key (QA-DEF-13761)', async () => {
+  const sent = () => rpc.mock.calls.filter(c => c[0] === 'send_batch_announcement').map(c => c[1]); await (await failedHoliday())(); await click(SEND); const first = sent().at(-1); expect(first.key_in).toMatch(/^[0-9a-f-]{36}$/);
+  await act(async () => { root.unmount(); }); root = createRoot(host); vi.setSystemTime(new Date('2026-12-01T06:05:00Z')); rpc.mockClear(); await (await failedHoliday())(); await click(SEND); const again = sent().at(-1); expect(again.message).toBe(first.message); expect(again.key_in).not.toBe(first.key_in);
 });

@@ -1,7 +1,7 @@
 // "How do you write it in your language?" (QA-DEF-13739, 13719, 13720; P125, 24 Dec 2026, provisional; docs/product/coach-v6/05-DECISIONS.md section 19). No rule of sound finds every name, so the coach says once how they write a child
 // whose name is typed in another script. That spelling counts like the typed name, here (childNamesOf, ownNameOf) and in the database (202612252300_v6_names_joined.sql). It is private: only for this check, and only for who may read the name.
 import { ENGLISH_NAMES } from './englishNames';
-import { knowSpellings } from './childNames';
+import { knowSpellings, namesIn } from './childNames';
 
 /** The letters of each script, without its digits: the same ranges in the database (spelling_letters). */
 export const LETTERS = {
@@ -22,6 +22,13 @@ type Rpc = { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{
 export function scriptsOf(text: string): Script[] { const own = SCRIPTS.filter(s => s !== 'latin' && FINDS[s].test(text)); return own.length ? own : FINDS.latin.test(text) ? ['latin'] : []; }
 /** 2 to 60 letters of that script, as the server takes them (v6_save_child_spelling). */
 export const fitsScript = (written: string, script: Script): boolean => { const w = written.normalize('NFC').replace(/\s+/g, ' ').trim(), l = LETTERS[script]; return [...w].length >= 2 && [...w].length <= 60 && FINDS[script].test(w) && new RegExp(`^[${l}][${l}\\u0300-\\u036F\\u200C\\u200D .'’\\-]*$`, 'u').test(w); };
+/** What is wrong with an answer, or null: other letters, one letter only, more than 60, or a digit or sign in it (QA-DEF-13774). */
+export function whyNotFits(written: string, script: Script): 'letters' | 'short' | 'long' | 'signs' | null {
+  const w = written.normalize('NFC').replace(/\s+/g, ' ').trim(); if (fitsScript(w, script)) return null; const its = new RegExp(`[${LETTERS[script]}]`, 'u'), other = SCRIPTS.some(s => s !== script && new RegExp(`[${LETTERS[s]}]`, 'u').test(w));
+  return other || !its.test(w) ? 'letters' : [...w].length > 60 ? 'long' : FINDS[script].test(w) ? 'signs' : 'short';
+}
+/** Does it sound like the name, by the rule or by the suggestion? Else it may be a slip: an everyday word would stop every message. */
+export const soundsLike = (name: string, written: string): boolean => { const w = written.trim().split(/\s+/), found = (x: string) => { const r = namesIn(x, [name]); return r.certain || r.ask.length > 0; }; return found(w[0]) || w.some(found) || w.join(' ') === suggestSpelling(name, scriptsOf(written)[0] ?? 'latin'); };
 /** Answers of this academy, and from now on part of the name check. A server without them: nothing is asked. */
 export async function loadSpellings(client: Rpc, academy: string): Promise<Spellings> {
   const r = await client.rpc('v6_child_spellings', { target_academy: academy });
