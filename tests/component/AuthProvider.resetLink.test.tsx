@@ -4,7 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const sb = vi.hoisted(() => {
-  const state: { cb: null | ((e: string, s: unknown) => void); store: any; exchange: () => Promise<any>; kept: Map<string, string> } = { cb: null, store: null, exchange: async () => ({ data: {}, error: null }), kept: new Map() };
+  const state: { cb: null | ((e: string, s: unknown) => void); store: any; exchange: () => Promise<any>; kept: Map<string, string>; slow?: (key: string) => Promise<void> | void } = { cb: null, store: null, exchange: async () => ({ data: {}, error: null }), kept: new Map() };
   const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
   const auth = {
     onAuthStateChange: (cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; },
@@ -17,7 +17,7 @@ const sb = vi.hoisted(() => {
 vi.mock('../../src/auth/client', () => ({ supabase: sb.client, authRedirect: () => 'https://example.test/' }));
 vi.mock('../../src/config', async load => ({ ...await load<object>(), appConfig: { configured: true, environment: 'test', url: 'https://login.example.test', publishableKey: 'sb_publishable_fictional' } }));
 vi.mock('../../src/auth/membership', () => ({ loadStaffAcademy: async () => null }));
-vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async (k: string) => sb.state.kept.get(k) ?? null, setItem: async (k: string, v: string) => { sb.state.kept.set(k, v); }, removeItem: async (k: string) => { sb.state.kept.delete(k); } } }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async (k: string) => { const v = sb.state.kept.get(k) ?? null; await sb.state.slow?.(k); return v; }, setItem: async (k: string, v: string) => { sb.state.kept.set(k, v); }, removeItem: async (k: string) => { sb.state.kept.delete(k); } } }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 import { AuthProvider, LINK_UNUSABLE, useAuth } from '../../src/auth/AuthProvider';
 import { ActionFeedback, FeedbackProvider } from '../../src/ui/ActionFeedback';
@@ -36,7 +36,7 @@ const good = (s: typeof ASHA) => { sb.state.exchange = async () => { sb.state.st
 const otherTab = async (s: typeof ASHA | null, heard = true) => { sb.state.store = s; if (heard) await act(async () => { sb.state.cb?.(s ? 'SIGNED_IN' : 'SIGNED_OUT', s); }); await flush(); };
 const save = async (p = 'eight888') => { let r: any; await act(async () => { r = await auth.saveNewPassword(p).catch(e => ({ failed: e })); }); await flush(); return r; };
 const puts = () => sent.filter(c => c.method === 'PUT');
-beforeEach(() => { Object.assign(sb.state, { store: null }); sb.state.kept.clear(); seen = []; sent = []; answer = () => new Response('{}', { status: 200 }); for (const f of [sb.auth.signOut, sb.auth.updateUser]) f.mockClear();
+beforeEach(() => { Object.assign(sb.state, { store: null, slow: undefined }); sb.state.kept.clear(); seen = []; sent = []; answer = () => new Response('{}', { status: 200 }); for (const f of [sb.auth.signOut, sb.auth.updateUser]) f.mockClear();
   vi.stubGlobal('fetch', async (url: string, o: RequestInit) => { sent.push({ url: String(url), method: o.method, key: new Headers(o.headers).get('authorization'), body: o.body ? JSON.parse(String(o.body)) : null }); return answer(String(url)); }); });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); globalThis.history.replaceState({}, '', '/'); });
 
@@ -78,5 +78,28 @@ describe('a refused link (QA-DEF-14972)', () => {
   });
   it('does not end a reset that was already under way', async () => {
     sb.state.store = RAVI; sb.state.kept.set(KEPT, 'ravi'); link(); sb.state.exchange = async () => ({ data: {}, error: { status: 403 } }); await mount(); expect(auth.recovery).toBe(true); expect(sb.state.kept.get(KEPT)).toBe('ravi');
+  });
+  it('never answered, nobody signed in: after a reload whoever signs in with a password is not asked for a new one (QA-DEF-14975)', async () => {
+    link(); sb.state.exchange = () => new Promise(() => {}); await mount(); expect(sb.state.kept.get(KEPT)).toBe('pending'); act(() => root.unmount());
+    globalThis.history.replaceState({}, '', '/'); await mount(); expect(sb.state.kept.has(KEPT)).toBe(false); await otherTab(ASHA); expect(auth.session?.user.id).toBe('asha'); expect(seen).toEqual([]);
+  });
+  it('still being checked, nobody signed in: who signs in with a password meanwhile is not asked for a new one (QA-DEF-14975)', async () => {
+    link(); let end = () => {}; const wait = new Promise<void>(r => { end = r; }); sb.state.exchange = async () => { await wait; return { data: {}, error: { status: 403 } }; }; await mount(); await otherTab(ASHA);
+    await act(async () => { end(); }); await flush(); expect(seen).toEqual([]); expect(auth.recovery).toBe(false); expect(sb.state.kept.has(KEPT)).toBe(false);
+  });
+  it('still being checked, somebody signs in with a password and loads the page again: not asked for a new one (QA-DEF-14975)', async () => {
+    link(); sb.state.exchange = () => new Promise(() => {}); await mount(); await otherTab(ASHA); act(() => root.unmount());
+    globalThis.history.replaceState({}, '', '/'); await mount(); expect(auth.session?.user.id).toBe('asha'); expect(seen).toEqual([]); expect(sb.state.kept.has(KEPT)).toBe(false);
+  });
+  for (const older of ['nobody', 'the same account, an older sign-in'] as const) it(`a link answered while the older note is still being read is finished after a reload (${older} was signed in; QA-DEF-14982)`, async () => {
+    // The clean-up has read the older note; before it removes it, the link signs in and writes its own.
+    const asha1 = of('asha', 'asha-1'), before = older === 'nobody' ? null : asha1; sb.state.store = before; sb.state.kept.set(KEPT, before ? 'pending:asha-1' : 'pending');
+    let first = true, free = () => {}; const wait = new Promise<void>(r => { free = r; }); sb.state.slow = k => { if (k === KEPT && first) { first = false; return wait; } };
+    await mount(); await act(async () => { sb.state.store = RAVI; sb.state.cb?.('PASSWORD_RECOVERY', RAVI); }); await flush(); expect(sb.state.kept.get(KEPT)).toBe('ravi');
+    await act(async () => { free(); }); await flush(); expect(sb.state.kept.get(KEPT)).toBe('ravi');
+    act(() => root.unmount()); sb.state.slow = undefined; seen = []; await mount(); expect(seen).toEqual(['ravi@example.test']);
+  });
+  it('a link that did sign in is still finished after a stop before its account was noted (RC-03)', async () => {
+    sb.state.kept.set(KEPT, 'pending'); sb.state.store = RAVI; await mount(); expect(seen).toEqual(['ravi@example.test']);
   });
 });

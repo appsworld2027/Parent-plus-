@@ -91,6 +91,14 @@ describe('New password', () => {
     gate.saveNewPassword.mockResolvedValue({ othersEnded: true, otherAccount: true }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
     expect(document.body.textContent).toContain('The new password of coach@example.test was saved. Another account is signed in here.'); expect(gate.finishRecovery).toHaveBeenCalledTimes(1);
   });
+  it('the old password chosen again is said so, under the field, and not as a lost connection (QA-DEF-14976)', async () => {
+    gate.saveNewPassword.mockRejectedValue({ status: 422, code: 'same_password' }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
+    expect(host.textContent).toContain('This is your old password. Choose another one.'); expect(host.textContent).not.toContain(AUTH_COPY.M11); expect(gate.finishRecovery).not.toHaveBeenCalled();
+  });
+  for (const who of ['the parent app', 'a coach with the V6 switch off'] as const) it(`${who} says whose password is changed (QA-DEF-14977)`, async () => {
+    if (who === 'the parent app') state.module = 'parent'; else process.env.EXPO_PUBLIC_COACH_V6 = 'off';
+    await open(); expect(at('v6-new-password')).toBeNull(); expect(host.textContent).toContain('This changes the password of coach@example.test only.');
+  });
   it('a link whose key ended says to ask for a new one', async () => {
     gate.saveNewPassword.mockRejectedValue({ status: 403, code: 'session_not_found' }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
     expect(host.textContent).toContain('This link could not be used.'); expect(gate.finishRecovery).not.toHaveBeenCalled();

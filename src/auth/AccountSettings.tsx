@@ -66,7 +66,7 @@ export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
       setDone(t(othersEnded ? 'auth.password-saved-everywhere' : 'password.others-stay-signed-in'));
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? (error as { code?: string }).code : '';
-      setFailure(safeAuthFailure('AUTH_FAILURE', t(code === 'weak_password' ? 'auth.password-weak'
+      setFailure(safeAuthFailure('AUTH_FAILURE', t(code === 'weak_password' ? 'auth.password-weak' : code === 'same_password' ? 'auth.password-same'
         : code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' ? 'auth.too-many-attempts'
         : 'auth.no-connection')));
     } finally { setBusy(false); }
