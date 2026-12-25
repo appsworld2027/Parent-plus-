@@ -99,7 +99,7 @@ export const tennis: AnyPack = {
       { theme: 'Feet and forehand', templateIds: ['tn-racket-friends', 'tn-forehand'] }, { theme: 'Backhand and rally', templateIds: ['tn-backhand', 'tn-rally-team'] },
       { theme: 'Serve and net', templateIds: ['tn-overhead-serve', 'tn-net-play'] }, { theme: 'Play your points', templateIds: ['tn-mini-match'] }] },
     { id: 'tn-month-13', title: 'Point play month', ageBands: ['13+'], weeks: [
-      { theme: 'Smooth swings on both sides', templateIds: ['tn-racket-friends', 'tn-forehand'] }, { theme: 'Serve with rhythm', templateIds: ['tn-backhand', 'tn-overhead-serve'] },
+      { theme: 'Feet and forehand', templateIds: ['tn-racket-friends', 'tn-forehand'] }, { theme: 'Smooth swings on both sides', templateIds: ['tn-backhand', 'tn-overhead-serve'] },
       { theme: 'Come to the net', templateIds: ['tn-net-play', 'tn-rally-team'] }, { theme: 'Choose and compete kindly', templateIds: ['tn-mini-match', 'tn-overhead-serve'] }] },
   ],
   observationDimensions: ['footwork', 'racket control', 'reading the ball', 'swing', 'starting the point', 'choosing where to hit'],

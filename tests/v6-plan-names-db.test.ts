@@ -71,6 +71,8 @@ describe('sharing a teaching plan with families', () => {
       expect(await publish(...four), lines.slice(i, i + 24).join(' | ')).toBe('');
     }
   }, 60_000);
-  it.skipIf(RED)('the list holds exactly the lines of today’s courses', async () => { await db.exec('reset role'); expect((await db.query<{ l: string[] }>('select coach_private.course_lines() l')).rows[0].l).toEqual(await courseLines()); });
+  /** Not in a course any more, but a month approved before 25 Dec 2026 may hold it. */
+  const EARLIER = ['Serve with rhythm'];
+  it.skipIf(RED)('the list holds exactly the lines of today’s courses, and those of months approved earlier', async () => { await db.exec('reset role'); const now = await courseLines(), held = (await db.query<{ l: string[] }>('select coach_private.course_lines() l')).rows[0].l; expect(now.filter(l => EARLIER.includes(l))).toEqual([]); expect(held.filter(l => !EARLIER.includes(l))).toEqual(now); expect(held).toEqual(expect.arrayContaining(EARLIER)); });
   it.skipIf(RED)('the helper is private', async () => { expect(await fails('select coach_private.course_lines()', [])).toMatch(/^42501 /); });
 });
