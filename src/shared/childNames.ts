@@ -356,13 +356,23 @@ const humpsOf = (show: string): string[] => (/^[A-Za-z]*[a-z][A-Z][A-Za-z]*$/.te
 /** How many consonants a word has in the rough form. Same in the database (name_consonants). */
 const consonants = (w: string) => roughOf(w, 'bare').replace(/[aeiou]/g, '').length;
 export type Names = { /** A child is named: refused. */ certain: boolean; /** Words of the text, as written, that may be a child's name: the coach says for each whether it is one. */ ask: string[]; /** The word of the text that is a name, when it is one word: shown to the coach, who wrote it. */ word?: string };
-type Roster = { /** Beside a child whose name is given: the others' written words that are read as one of theirs and are not (सुमीत beside सुमित). */ twins: string[]; asWritten: Set<string>; mine: string[]; names: [string, { gone: boolean; first: boolean }][]; written: (p: string) => string; /** Words already judged for these children. */ known: Map<string, boolean> };
+type Roster = { id: string; /** Beside a child whose name is given: the others' written words that are read as one of theirs and are not (सुमीत beside सुमित). */ twins: string[]; /** The others' written words that are none of this child's; empty without a child. */ theirs: string[]; asWritten: Set<string>; mine: string[]; names: [string, { gone: boolean; first: boolean }][]; written: (p: string) => string; /** Words already judged for these children. */ known: Map<string, boolean> };
 const rosters = new Map<string, Roster>(); memories.push(() => rosters.clear());
 /** Would this word alone stop a note beside a child of this name? */
 const stopsAlone = (w: string, name: string): boolean => { const r = namesIn(w, [name]); return r.certain || r.ask.length > 0; };
 /** The words of a name or a text in an Indian script, as they are written. */
 const indianWords = (text: string): string[] => tidy(text).normalize('NFC').toLowerCase().split(SPLIT).filter(w => INDIAN.test(w) && letters(w) >= 2);
 const WRITTEN_ON = [...new Set([...ENDINGS, ...TAILS])];
+/** Vowel signs and other marks that stand on the letter before them, in the Indian scripts and their neighbours. Same in the database (names_own_ended). */
+const MARK_FIRST = /^[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962-\u0963\u0981-\u0983\u09BC\u09BE-\u09C4\u09C7-\u09C8\u09CB-\u09CD\u09D7\u09E2-\u09E3\u09FE\u0A01-\u0A03\u0A3C\u0A3E-\u0A42\u0A47-\u0A48\u0A4B-\u0A4D\u0A51\u0A70-\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB-\u0ACD\u0AE2-\u0AE3\u0AFA-\u0AFF\u0B01-\u0B03\u0B3C\u0B3E-\u0B44\u0B47-\u0B48\u0B4B-\u0B4D\u0B55-\u0B57\u0B62-\u0B63\u0B82\u0BBE-\u0BC2\u0BC6-\u0BC8\u0BCA-\u0BCD\u0BD7\u0C00-\u0C04\u0C3C\u0C3E-\u0C44\u0C46-\u0C48\u0C4A-\u0C4D\u0C55-\u0C56\u0C62-\u0C63\u0C81-\u0C83\u0CBC\u0CBE-\u0CC4\u0CC6-\u0CC8\u0CCA-\u0CCD\u0CD5-\u0CD6\u0CE2-\u0CE3\u0CF3\u0D00-\u0D03\u0D3B-\u0D3C\u0D3E-\u0D44\u0D46-\u0D48\u0D4A-\u0D4D\u0D57\u0D62-\u0D63\u0D81-\u0D83\u0DCA\u0DCF-\u0DD4\u0DD6\u0DD8-\u0DDF\u0DF2-\u0DF3\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0EB1\u0EB4-\u0EBC\u0EC8-\u0ECE\u0F18-\u0F19\u0F35\u0F37\u0F39\u0F3E-\u0F3F\u0F71-\u0F84\u0F86-\u0F87\u0F8D-\u0F97\u0F99-\u0FBC\u0FC6\u102B-\u103E\u1056-\u1059\u105E-\u1060\u1062-\u1064\u1067-\u106D\u1071-\u1074\u1082-\u108D\u108F\u109A-\u109D\u17B4-\u17D3\u17DD]/;
+/** The child's own written names this word is, letter for letter, with a listed ending behind it. Not an ending that begins with a mark (े, ं): that changes the last letter of the name, and ईशे is said of Isha too. */
+const endedOwn = (w: string, asWritten: ReadonlySet<string>): string[] => [...asWritten].filter(q => { const rest = w.slice(q.length); return rest !== '' && w.startsWith(q) && !MARK_FIRST.test(rest) && WRITTEN_ON.includes(canon(rest)); });
+/** This child's written name with any listed ending. */
+const endsOwn = (w: string, asWritten: ReadonlySet<string>): boolean => [...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length))));
+/** "Even" and "only", written behind any other ending (निशानेही, निशानेच; Gujarati જ, ય). Same in the database (names_emphasised). */
+const EMPHASIS = /(?:ही|हि|च|જ|ય)$/;
+/** Every word of these names, and two or three side by side as one ("Ravi Na"). */
+const wordsOfNames = (children: readonly ChildName[]): string[] => [...new Set(children.flatMap(c => { const t = tidy(typeof c === 'string' ? c : c.name).normalize('NFC').toLowerCase().split(SPLIT).filter(Boolean); return t.flatMap((w, k) => [w, ...(k + 1 < t.length ? [w + t[k + 1]] : []), ...(k + 2 < t.length ? [w + t[k + 1] + t[k + 2]] : [])]); }))].filter(p => letters(p) >= 2);
 /** The parts of these names, kept for the last few lists. By what the names are, never by the list itself: a renamed or added child makes a new one. */
 function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
   const id = `${own ?? ''}\u0000${idOf(children)}`, hit = rosters.get(id); if (hit) return hit;
@@ -373,8 +383,8 @@ function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
   }
   // The key of an Indian word reads long and short vowels as one, so another child's spelling could pass as this child's own (QA-DEF-14909). Same in the database (name_twins).
   const asWritten = new Set(own ? own.split(AND).flatMap(indianWords) : []), keys = new Set([...asWritten].map(canon));
-  const twins = keys.size ? [...new Set(children.flatMap(c => indianWords(typeof c === 'string' ? c : c.name)))].filter(w => !asWritten.has(w) && keys.has(canon(w))) : [];
-  const made: Roster = { twins, asWritten, mine, names: [...parts], written, known: new Map() };
+  const theirs = keys.size ? [...new Set(children.flatMap(c => indianWords(typeof c === 'string' ? c : c.name)))].filter(w => !asWritten.has(w)) : [], twins = theirs.filter(w => keys.has(canon(w)));
+  const made: Roster = { id, twins, theirs, asWritten, mine, names: [...parts], written, known: new Map() };
   if (rosters.size >= 8) rosters.delete(rosters.keys().next().value!); rosters.set(id, made); return made;
 }
 /** What stands in a text for families: names, and words that look like one. The database asks the same (name_check). */
@@ -383,7 +393,7 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
     const word = readable(text).split(SPLIT).find(w => w && !w.includes('\u0001') && namesAt(w, children, own, 2));
     return { certain: true, ask: [], ...(word && { word }) };
   }
-  const { twins, asWritten, mine, names, written, known } = rosterOf(children, own);
+  const roster = rosterOf(children, own), { twins, theirs, asWritten, mine, names, written, known } = roster;
   const words: (Said | null)[] = readable(text).split(SPLIT).filter(Boolean).map(show => {
     const key = show.includes('\u0001') ? '' : wordsOf(show).order.join('');
     return !key ? null : { show, key, raw: ARABIC.test(show) ? show.normalize('NFC').toLowerCase() : key, big: capital(foldText(show)) || caseless(foldText(show)) || INDIAN.test(key) };
@@ -419,9 +429,22 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
       run = pair;
     }
   });
+  // This child's own spelling, letter for letter, with a listed ending is theirs beside a near name (सुमितने for Sumit, beside Sumeet), unless it is another child's who does not only sound like them (रविना beside a Ravina) (QA-DEF-14913). Same in the database (names_own_ended).
+  // The verdict on a word is the same in every text for these children, so it is remembered as those above are.
+  const once = (kind: string, w: string, judge: () => boolean): boolean => { const id = `${kind}\n${w}`; let is = known.get(id); if (is === undefined) { is = judge(); known.set(id, is); rosters.set(roster.id, roster); /* judging one name at a time has pushed this list out */ } return is; };
+  if (own && ask.size) for (const w of [...ask.keys()]) if (once('own', w, () => { const its = endedOwn(w, asWritten); return its.length > 0 && its.some(q => !wordsOfNames(children).some(p => stopsAlone(w, p) && !stopsAlone(q, p))); })) ask.delete(w);
+  // What is stopped without -ही or -च is asked about with it: "निशानेही" was taken for the word निशान, or in a note for Ishaan for his own name (QA-DEF-14963). And a classmate's own spelling with a listed ending that is not, letter for
+  // letter, this child's (देवीका for Devika, देविका, beside a Devi). Same in the database (names_emphasised).
+  for (const show of readable(text).split(SPLIT)) for (const w of indianWords(show)) {
+    if (ask.has(w) || asWritten.has(w)) continue;
+    if (once('also', w, () => {
+      const base = w.replace(EMPHASIS, ''); if (base !== w && letters(base) >= 2) { const r = namesIn(base, children, own); if (r.certain || r.ask.length) return true; }
+      return theirs.length > 0 && !endsOwn(w, asWritten) && theirs.some(p => w.startsWith(p) && WRITTEN_ON.includes(canon(w.slice(p.length))));
+    })) ask.set(w, show);
+  }
   // Another child's own spelling, alone or with a known ending: asked about once, though it is read like this child's (QA-DEF-14909).
   if (twins.length) for (const show of readable(text).split(SPLIT)) for (const w of indianWords(show)) {
-    if (!asWritten.has(w) && ![...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length)))) && twins.some(p => w.startsWith(p) && (w === p || stopsAlone(w, p)))) ask.set(w, ask.get(w) ?? show);
+    if (!asWritten.has(w) && !endsOwn(w, asWritten) && twins.some(p => w.startsWith(p) && (w === p || stopsAlone(w, p)))) ask.set(w, ask.get(w) ?? show);
   }
   return { certain: false, ask: [...ask.values()] };
 }
