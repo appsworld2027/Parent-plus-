@@ -10,8 +10,10 @@ import { Banner, Card, Label, LaterLink, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { NameUnanswered, approveVoiceDraft, defaultReviewClient, discardVoiceNote, isSafetyFlag, namesInNote, type PendingDraft, type ReviewItem } from '../../voice/service';
 import { Page } from '../shell/Frame';
+import { Left, useStill } from '../../ui/v6/still';
 import { useShell } from '../shell/context';
 import { justMoved } from '../shell/moved';
+import { seen } from '../shell/seen';
 import type { Params } from '../shell/nav';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { NotChecked, uncheckedIn, useSpellings, type Spelt } from '../names/Spelling';
@@ -36,10 +38,11 @@ export function ReviewScreen({ params }: { params: Params }) {
 type Here = ReturnType<typeof usePeople>;
 /** `onRefused`: before the reason is shown. */
 const useSending = (onRefused?: (e: unknown) => void) => {
-  const { t } = useLook(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false);
-  const run = async (job: () => Promise<void>) => { if (lock.current || justMoved()) return; lock.current = true; setBusy(true); setProblem(''); try { await job(); } catch (e) { onRefused?.(e); setProblem((e instanceof Error && e.message) || t('review.not-sent')); } finally { lock.current = false; setBusy(false); } };
+  const { t } = useLook(), { toast } = useShell(), still = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false);
+  const run = async (job: (still: () => boolean) => Promise<void>) => { if (lock.current || justMoved()) return; lock.current = true; setBusy(true); setProblem(''); const here = still(); try { await job(here); } catch (e) { /* the coach has left: said only where something may have gone */ if (!here()) { if (!(e instanceof Left) && !(e instanceof NameUnanswered && !e.partly)) toast((e as Error).message || t('review.not-sent'), TO_READ_MS); return; } onRefused?.(e); setProblem((e instanceof Error && e.message) || t('review.not-sent')); } finally { lock.current = false; setBusy(false); } };
   return { busy, problem, run };
 };
+const TO_READ_MS = 8000;
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
 /** Every child of the academy, those who left too: a message may name none of the others. */
 const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.map(s => ({ id: s.id, name: s.name, ...(s.archived_at ? { left: true } : {}) }));
@@ -65,14 +68,14 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   // A word that may be a child's name is asked before anything can be approved (V6-R-27).
   const names = answers.of(message.text, namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text: message.text }, everyoneOf(here), message.starts), child?.id);
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={[{ text: message.text, child: child?.id }]} everyone={everyoneOf(here)} />;
-  const send = () => run(async () => {
+  const send = () => run(async still => {
     if (names.next) throw new Error(t('names.answer-first'));
     const words = `${child?.id ?? ''} ${message.text}`, sendId = now.sendId?.words === words ? now.sendId : { id: newId(), words };
     keep(userId, academy, params.batch, { ...now, sendId });
     const quick = now.form.mode === 'quick';
     const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '', ordinary: names.ordinary };
-    if (!sends) { await saveForOwner(outgoing, undefined, t); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
-    await sendApproved(outgoing, undefined, t);
+    if (!sends) { await saveForOwner(outgoing, undefined, t, still); if (!still()) throw new Left(); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
+    await sendApproved(outgoing, undefined, t, still);
     forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
   });
   return <>
@@ -115,22 +118,24 @@ function Waiting({ params, here, spelt }: { params: Params; here: Here; spelt: S
 
 /** `waits`: an invited coach's words are shown to the owner by this server. */
 type Done = { message: string; kids: string[]; waits: boolean };
+/** The words as they were approved, by draft: a note that was saved but not sent (left, or no answer) goes only with those very words, so they are shown again. */
+const approved = new Map<string, Record<string, string>>(); seen.onForget(() => approved.clear());
 type Row = { id: string; text: string; child: string | null | undefined; skip: boolean };
 function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: Here; spelt: Spelt; onDone: (sent: Done | null) => void }) {
   const { t } = useLook(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { const about = e instanceof NameUnanswered && rows.find(r => r.id === e.item); if (about) answers.add(about.text.trim(), (e as NameUnanswered).words, about.child); }), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone), true), [here.people, here.timezone, draft.batchId]);
   const [rows, setRows] = useState<Row[]>(() => { const settled = written(here.userId, academy, draft.batchId).voice; const known = settled?.draft.draftId === draft.draftId ? settled.settled : {};
-    return draft.items.map(i => ({ id: i.id, text: i.text, child: i.scope === 'batch' ? null : known[i.id] ?? i.studentId ?? undefined, skip: isSafetyFlag(i.flag) })); });
+    return draft.items.map(i => ({ id: i.id, text: approved.get(draft.draftId)?.[i.id] ?? i.text, child: i.scope === 'batch' ? null : known[i.id] ?? i.studentId ?? undefined, skip: isSafetyFlag(i.flag) })); });
   const sends = appRole(here.role) === 'Owner', [editing, setEditing] = useState(false), change = (id: string, part: Partial<Row>) => setRows(all => all.map(r => r.id === id ? { ...r, ...part } : r));
   const going = rows.filter(r => !r.skip), unsettled = going.some(r => r.child === undefined || (r.child !== null && !kids.some(k => k.id === r.child)));
   const namesOf = (r: Row) => answers.of(r.text.trim(), r.child === undefined ? { certain: false, ask: [] } : namesInNote({ scope: r.child ? 'student' : 'batch', studentId: r.child, text: r.text.trim() }, everyoneOf(here)), r.child), asking = going.some(r => { const n = namesOf(r); return !!(n.next ?? n.undo); });
-  const send = () => run(async () => {
+  const send = () => run(async still => {
     if (going.some(r => namesOf(r).next)) throw new Error(t('names.answer-first'));
     if (unsettled) throw new Error(t('review.choose-who-first'));
     const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
-    let waits = true;
-    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), ordinary: Object.fromEntries(going.map(r => [r.id, namesOf(r).ordinary])), t,
+    let waits = true; approved.set(draft.draftId, Object.fromEntries(going.map(r => [r.id, r.text])));
+    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), ordinary: Object.fromEntries(going.map(r => [r.id, namesOf(r).ordinary])), t, still,
       ...(!sends && { saveOnly: true, saved: async (id: string) => { if (!await askOwner(id)) waits = false; } }) }); // only the owner sends to families (V6-R-24)
-    onDone({ waits, message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
+    approved.delete(draft.draftId); onDone({ waits, message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
   });
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={going} everyone={everyoneOf(here)} />;
   const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });

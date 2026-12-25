@@ -1,5 +1,6 @@
 // The writes Today can make. Each goes through an existing service and its checks; this file only chooses what to send.
 import { supabase } from '../../auth/client';
+import { Left, always } from '../../ui/v6/still';
 import { tooManyLetters } from '../../shared/noteLimit';
 import { notChecked, type Spellings } from '../../shared/ownSpelling';
 import type { Words } from '../../library';
@@ -8,9 +9,9 @@ import { namesInSaved, sendSaved, type SavedNote } from '../students/ownerReview
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
-export type SendAllResult = { ok: true; sent: number; /** Whose families it went to. */ children: string[] } | { ok: false; review: true } | { ok: false; message: string | null; partly?: true };
+export type SendAllResult = { ok: true; sent: number; /** Whose families it went to. */ children: string[] } | { ok: false; review: true } | /** The coach left before the first one went: nothing was sent. */ { ok: false; left: true } | { ok: false; message: string | null; partly?: true };
 /** "Approve and send all". Anything that must be looked at first sends nothing and opens the review instead (V6-R-24). */
-export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; /** How children's names are written, as Review knows it. Without it nothing is sent: only Review can say that they are not known (QA-DEF-13780). */ spellings?: Spellings; client?: ReviewClient; /** The screen's own words. */ t?: Words }): Promise<SendAllResult> {
+export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; /** How children's names are written, as Review knows it. Without it nothing is sent: only Review can say that they are not known (QA-DEF-13780). */ spellings?: Spellings; client?: ReviewClient; /** The screen's own words. */ t?: Words; /** Is the coach still there? Once the first message has gone, the rest follows. */ still?: () => boolean }): Promise<SendAllResult> {
   const waiting = input.drafts.filter(d => d.items.length), saved = input.saved ?? [], pausedIn = (n: SavedNote) => (input.kids[n.batch] ?? []).filter(k => k.paused).map(k => k.id);
   if (!input.owner || !(waiting.length + saved.length) || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
@@ -27,14 +28,15 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /
     const problem = approvalProblem(r.items, r.batchStudents, { everyone: input.everyone, t: input.t });
     if (problem) return { ok: false, message: problem };
   }
-  let sent = 0, ours = true; const reached: string[] = [];
+  let sent = 0, ours = true; const still = () => sent > 0 || (input.still ?? always)(); const reached: string[] = [];
   try {
     for (const { d, items, batchStudents } of ready) {
-      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, ordinary: {}, t: input.t }, input.client);
+      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, ordinary: {}, t: input.t, still }, input.client);
       sent += done.approved.length;
     }
-    ours = false; for (const n of saved) { reached.push(...await sendSaved(input.academyId, n, input.everyone, input.client, pausedIn(n))); sent++; }
+    ours = false; for (const n of saved) { reached.push(...await sendSaved(input.academyId, n, input.everyone, input.client, pausedIn(n), [], still)); sent++; }
   } catch (e) {
+    if (e instanceof Left) return { ok: false, left: true };
     if (!sent && e instanceof NameUnanswered && !e.partly) return { ok: false, review: true };
     // After an earlier draft has gone, the service's "nothing was sent" would be untrue.
     return sent > 0 ? { ok: false, partly: true, message: null } : { ok: false, message: (ours && (e as Error).message) || null };

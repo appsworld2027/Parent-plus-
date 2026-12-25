@@ -10,3 +10,5 @@ export function useStill(shown: unknown = true): () => () => boolean {
 }
 /** For a service called without a screen. */
 export const always = () => true;
+/** What a service throws when it stopped for that reason: nothing went, and there is nothing to say. */
+export class Left extends Error { constructor() { super('left'); } }

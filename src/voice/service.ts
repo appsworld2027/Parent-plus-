@@ -5,6 +5,7 @@ import { assertNotificationPayload, buildNotificationPayload, type NotificationP
 import { shipped, type Words } from '../library';
 import { childNamesOf, namesIn, ownNameOf, type Names } from '../shared/childNames';
 import { noAnswer } from '../shared/noAnswer';
+import { Left } from '../ui/v6/still';
 import { asksForAnswer, sayOrdinary, unanswered, wordsToAsk } from '../shared/nameAnswers';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
@@ -223,7 +224,7 @@ export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { ev
 }
 /** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; /** With `saveOnly`: after each note is saved and before the draft is closed. */ saved?: (id: string) => Promise<void>; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words; /** By item: the words the coach said are no names, for exactly its text. Left out by a screen that cannot ask. */ ordinary?: Record<string, string[]> }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; /** With `saveOnly`: after each note is saved and before the draft is closed. */ saved?: (id: string) => Promise<void>; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words; /** By item: the words the coach said are no names, for exactly its text. Left out by a screen that cannot ask. */ ordinary?: Record<string, string[]>; /** Is the coach still there? Nothing goes that had not begun to: once one note has gone (to a family, or with `saveOnly` to the owner), the rest follows. */ still?: () => boolean }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   const t = a.t ?? shipped, problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
@@ -232,7 +233,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
     catch { throw new Error(t('review.not-assigned')); }
   }
-  let sent = 0;
+  let sent = 0, begun = false; const stay = () => { if (!begun && a.still && !a.still()) throw new Left(); };
   const deliveries: UpdateDeliveryRecord[] = [];
   const stamp = a.now ?? new Date().toISOString();
   // One academy per tutor (founder decision, 3-4 Dec 2026), so the academy id stands in for the coach when the session user is unknown.
@@ -243,6 +244,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     let revision: number;
     // What the database knows and this screen does not: a child outside an invited coach's classes.
     const refused = async (e: unknown, otherwise: string) => {
+      if (e instanceof Left) return e;
       // A note before this one may already be with its family: that is said first.
       const told = (line: string) => (sent > 0 ? `${t('review.partly-sent')} ${line}` : line);
       if (asksForAnswer(e)) { const words = await wordsToAsk(client, { batch: a.batch, student: batchNote ? null : i.studentId }, note); return !words.length ? new Error(told(t('names.unclear'))) : a.ordinary ? new NameUnanswered(told(t('names.answer-first')), i.id, words, sent > 0) : new Error(told(t('names.looks-like', { word: words[0] }))); }
@@ -250,20 +252,20 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       return partial(otherwise);
     };
     try {
-      await sayOrdinary(client, batchNote ? a.academy : i.studentId!, note, a.ordinary?.[i.id] ?? []);
+      await sayOrdinary(client, batchNote ? a.academy : i.studentId!, note, a.ordinary?.[i.id] ?? []); stay();
       const saved = await client.rpc('save_observation', { target_academy: a.academy, target_observation: i.id, expected_revision: 0, target_batch: a.batch, target_session: null, audience_kind: batchNote ? 'batch' : 'student', recipient_ids: who, note_text: note, desired_status: 'recorded' });
       const v = (Array.isArray(saved.data) ? saved.data[0] : saved.data) as { id?: string; revision?: number; status?: string } | null;
       if (saved.error) throw saved.error; if (!v || v.id !== i.id || v.status !== 'recorded' || !Number.isInteger(v.revision)) throw new Error('not confirmed');
       revision = v.revision as number;
     } catch (e) { throw await refused(e, t('review.notes-not-saved')); }
-    if (a.saveOnly) { try { await a.saved?.(i.id); } catch { throw new Error(t('review.not-for-owner')); } continue; }
+    stay(); if (a.saveOnly) { begun = true; try { await a.saved?.(i.id); } catch { throw new Error(t('review.not-for-owner')); } continue; }
     try {
       const ask = async () => { const q = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] }); if (q.error) throw q.error; return q; };
       // No answer is no "no". The same request under its number is asked once more: the server answers what it already did and sends nothing twice.
-      const queued = await ask().catch(async e => { if (!noAnswer(e)) throw e; await new Promise(r => setTimeout(r, AGAIN_MS)); return ask(); });
+      const queued = await ask().catch(async e => { if (!noAnswer(e)) throw e; await new Promise(r => setTimeout(r, AGAIN_MS)); if (!begun && a.still && !a.still()) throw e; return ask(); });
       if (!Array.isArray(queued.data) || queued.data.length !== who.length) throw new Error('not confirmed');
     } catch (e) { throw await refused(e, t(noAnswer(e) ? 'review.not-known' : 'review.not-sent')); }
-    sent += 1;
+    sent += 1; begun = true;
     // Identifiers and timestamps only; the note text never enters the record (contract rule).
     for (const child of who as string[]) deliveries.push(createDeliveryRecord({ id: `${i.id}:${child}`, updateId: i.id, childId: child, coachId: coach, kind: 'feedback' }, stamp));
   }

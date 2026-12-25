@@ -11,6 +11,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { DraftNotice } from '../classes/DraftNotice';
 import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useCourse } from '../classes/lesson';
+import { useStill } from '../../ui/v6/still';
 import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
 import { Page } from '../shell/Frame';
@@ -58,16 +59,16 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   // No child of the academy is named to somebody who is no family here (V6-R-26): refused, or asked about when the button is pressed, as in every message.
   const kids = list.people?.roster.students.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })) ?? null, text = words.trim(), judged = () => (kids ? namesForEnquiry(text, row, kids) : { certain: true, ask: [] });
   const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false), [unread, setUnread] = useState<boolean | null>(null) /* the coach's spellings: null not asked again yet */;
-  const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  const still = useStill();
   /** The coach's spellings once more. Not known: nothing goes, as with an unread list, because no server checks these words. False also when the coach has left meanwhile. */
-  const known = async () => { setChecking(true); const { s } = await newestSpellings(list.academy!); if (!here.current) return false; setChecking(false); setUnread(!!s.unread); return !s.unread; };
+  const known = async () => { const here = still(); setChecking(true); const { s } = await newestSpellings(list.academy!); if (!here()) return false; setChecking(false); setUnread(!!s.unread); return !s.unread; };
   const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked keep={under} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
-    if (!kids || !press.press()) return;
+    if (!kids || !press.press()) return; const here = still();
     // The coach's spellings came late or not at all: once more, just before the words go. Else nothing is waited for: a phone copies only right after the tap.
     if ((!spelt.settled || spelt.late) && unread !== false && list.academy) { if (!await known()) return; if (!answers.of(text, judged(), row.id).ready) { press.ask(); return; } }
     try {
-      if (web) { await globalThis.navigator.clipboard.writeText(words.trim()); onClose(true, true); } else if ((await Share.share({ message: words.trim() })).action !== Share.dismissedAction) onClose(true);
+      if (web) { await globalThis.navigator.clipboard.writeText(words.trim()); if (here()) onClose(true, true); } else if ((await Share.share({ message: words.trim() })).action !== Share.dismissedAction) onClose(true);
     } catch { setProblem(true); }
   };
   const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };

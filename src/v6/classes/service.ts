@@ -14,6 +14,7 @@ import { changeNotice, type Children } from '../../classes/scheduleNotice';
 import { noticeKey } from '../../classes/unwell';
 import type { AppTextKey, Words } from '../../library';
 import { notifyFamilies } from '../../today/pushNotify';
+import { Left, always } from '../../ui/v6/still';
 import { v6Date } from '../../ui/v6/dates';
 import type { OneClass } from './model';
 
@@ -46,10 +47,10 @@ export const askedByServer = (batchId: string, message: string) => (supabase ? w
 /** What became of a message. `recipients`: how many children of the class have a parent in the app who has it; left out or null where nobody can say. */
 export type Sent = { duplicate?: boolean; recipients?: number | null; /** The class is marked as told, in the same step. false: nobody has the message, or the class has changed since. Left out: this database does it in two steps. */ told?: boolean };
 /** One message under one key, which never reaches families twice. `ordinary`: its words the coach said are no names; said to the database just before it. */
-async function deliver(batchId: string, message: string, key: string, academy: string, ordinary: string[], send: () => Promise<unknown>): Promise<Sent> {
-  if (supabase && academy) await sayOrdinary(supabase, academy, message, ordinary); let data: unknown;
+async function deliver(batchId: string, message: string, key: string, academy: string, ordinary: string[], send: () => Promise<unknown>, /** Is the sheet still open? */ still = always): Promise<Sent> {
+  if (supabase && academy) await sayOrdinary(supabase, academy, message, ordinary); if (!still()) throw new Left(); let data: unknown;
   // No answer is no "no": the same message is sent once more under its key. It may have been there already; then only the notice to the phones is still missing.
-  try { data = await send(); } catch (e) { if (refusalOf(e)) { unheard.delete(key); throw e; } unheard.add(key); await new Promise(done => setTimeout(done, AGAIN_MS)); data = await send(); }
+  try { data = await send(); } catch (e) { if (refusalOf(e)) { unheard.delete(key); throw e; } unheard.add(key); await new Promise(done => setTimeout(done, AGAIN_MS)); if (!still()) throw e; data = await send(); }
   const row = ((Array.isArray(data) ? data[0] : null) ?? {}) as Sent; if ((row.duplicate !== true || unheard.has(key)) && row.recipients !== 0) void notifyFamilies(batchId);
   unheard.delete(key); return row;
 }
@@ -57,10 +58,10 @@ const AGAIN_MS = 700;
 /** Keys of messages that got no answer. */
 const unheard = new Set<string>();
 /** Sends one approved text to the families of a class, in the app only. No answer at all: nobody can say whether families have it, so the text is kept with its key and the same text, also from a later sheet, never reaches them twice (QA-DEF-14601). */
-export async function sendToFamilies(batchId: string, message: string, fresh: string, academy = '', ordinary: string[] = []): Promise<Sent> {
+export async function sendToFamilies(batchId: string, message: string, fresh: string, academy = '', ordinary: string[] = [], still = always): Promise<Sent> {
   const id = `${batchId}|${message}`, key = posts.get(id)?.key ?? fresh, mine = era;
-  try { const row = await deliver(batchId, message, key, academy, ordinary, () => rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key })); posts.delete(id); return row; }
-  catch (e) { if (refusalOf(e)) { posts.delete(id); throw e; } if (mine === era) { posts.delete(id); posts.set(id, { batchId, message, key }); } throw new NotKnown(); }
+  try { const row = await deliver(batchId, message, key, academy, ordinary, () => rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key }), still); posts.delete(id); return row; }
+  catch (e) { if (e instanceof Left) throw e; if (refusalOf(e)) { posts.delete(id); throw e; } if (mine === era) { posts.delete(id); posts.set(id, { batchId, message, key }); } throw new NotKnown(); }
 }
 /** One message under the key it is given, and no other: for a change made just now, where an older message with the same words says nothing. */
 export const sendUnderKey = (batchId: string, message: string, key: string): Promise<Sent> => deliver(batchId, message, key, '', [], () => rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key }));
@@ -69,10 +70,11 @@ const posts = new Map<string, { batchId: string; message: string; key: string }>
 export const openPost = (batchId: string): string => [...posts.values()].reverse().find(p => p.batchId === batchId)?.message ?? '';
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message.
  *  The message and the mark on the class are one step (supabase/candidates/202612251800_v6_tell_class_families.sql), so the class always knows what families have read (QA-DEF-13751). */
-export async function tellFamilies(c: Pick<OneClass, 'id' | 'batchId'> & { session: Pick<OneClass['session'], 'status' | 'starts_at'> }, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = [], /** One message for several classes of a batch: its key. */ shared?: string): Promise<Sent> {
+export async function tellFamilies(c: Pick<OneClass, 'id' | 'batchId'> & { session: Pick<OneClass['session'], 'status' | 'starts_at'> }, message: string, opened: number, became: Partial<State> = {}, academy = '', ordinary: string[] = [], /** One message for several classes of a batch: its key. */ shared?: string, still = always): Promise<Sent> {
   const now = { status: became.status ?? c.session.status, starts_at: became.starts_at ?? c.session.starts_at }, state = stateOf(now), before = open.get(c.id), key = before?.state === state && before.message === message ? before.key : shared ?? noticeKey(c.batchId, `${c.id}|${opened}`, message), mine = era;
   const once = () => rpc('tell_class_families', { target_session: c.id, became: now.status, begins: now.starts_at, message, key_in: key }), send = () => once().catch(e => { if (!['PGRST202', '42883'].includes(refusalOf(e) ?? '')) throw e; return rpc('send_batch_announcement', { target_batch: c.batchId, message, key_in: key }); });
-  let row: Sent; try { row = await deliver(c.batchId, message, key, academy, ordinary, send); } catch (e) {
+  let row: Sent; try { row = await deliver(c.batchId, message, key, academy, ordinary, send, still); } catch (e) {
+    if (e instanceof Left) throw e;
     // Still no answer: the class itself says whether families have it.
     if (!refusalOf(e)) { const there = await look(c.id).catch(() => null); if (there?.notice_state === 'sent' && stateOf(there) === state) { unheard.delete(key); open.delete(c.id); void notifyFamilies(c.batchId); const again = await once().catch(() => null); return { ...((Array.isArray(again) ? again[0] : null) ?? {}), told: true } as Sent; } } // only asks how many have it: with 202612252200 that function sends nothing for a class that is marked as told, also when another phone told them (review P267)
     if (refusalOf(e)) open.delete(c.id); else if (mine === era) open.set(c.id, { state, message, key }); throw refusalOf(e) ? e : new NotKnown(); }
@@ -103,15 +105,15 @@ async function look(id: string): Promise<Row> {
 export type Attempt = { unsure: boolean };
 /** A new change to the class is a new thing to tell. Where the answer gets lost the class itself is read: what it became counts, not what was heard (QA-DEF-13741). Answers whether families still have to be told.
  *  A plain "no" of the database stays a no, unless an earlier press of the same sheet got no answer: then it may have been that press. */
-async function changing(id: string, attempt: Attempt, there: (now: Row) => boolean, work: () => Promise<unknown>): Promise<boolean> {
+async function changing(id: string, attempt: Attempt, there: (now: Row) => boolean, work: () => Promise<unknown>, still = always): Promise<boolean> {
   const read = async () => { let now: Row; try { now = await look(id); } catch { attempt.unsure = true; throw new NotKnown(); } if (!there(now)) return null; told.delete(id); open.delete(id); attempt.unsure = false; return now; };
-  if (attempt.unsure) { const now = await read(); if (now) return now.notice_state !== 'sent'; }
+  if (attempt.unsure) { const now = await read(); if (now) return now.notice_state !== 'sent'; if (!still()) throw new Left(); }
   try { await work(); } catch (e) { if (refusalOf(e) && !attempt.unsure) throw e; attempt.unsure = true; const now = await read(); if (now) return now.notice_state !== 'sent'; throw e; }
   told.delete(id); open.delete(id); attempt.unsure = false; return true;
 }
-export const cancelOne = (c: OneClass, reason: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'cancelled' && (now.cancel_reason ?? '').trim() === reason.trim() /* another reason: another phone */, () => cancelClass(c.id, reason));
-export const moveOne = (c: OneClass, startsAt: string, endsAt: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled' && Date.parse(now.starts_at) === Date.parse(startsAt) && Date.parse(now.ends_at) === Date.parse(endsAt), () => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
-export const restoreOne = (academy: string, c: OneClass, tz: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled', () => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
+export const cancelOne = (c: OneClass, reason: string, attempt: Attempt, still = always) => changing(c.id, attempt, now => now.status === 'cancelled' && (now.cancel_reason ?? '').trim() === reason.trim() /* another reason: another phone */, () => cancelClass(c.id, reason), still);
+export const moveOne = (c: OneClass, startsAt: string, endsAt: string, attempt: Attempt, still = always) => changing(c.id, attempt, now => now.status === 'scheduled' && Date.parse(now.starts_at) === Date.parse(startsAt) && Date.parse(now.ends_at) === Date.parse(endsAt), () => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }), still);
+export const restoreOne = (academy: string, c: OneClass, tz: string, attempt: Attempt, still = always) => changing(c.id, attempt, now => now.status === 'scheduled', () => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz), still);
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
 /** What somebody said about a class (supabase/candidates/202612251100_v6_class_kit_checked.sql). `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */
