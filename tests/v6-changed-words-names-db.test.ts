@@ -40,3 +40,7 @@ for (const old of [false, true]) it(`"Rohanbhai" is no child here${old ? ', said
   if (old) await db.exec("reset role; update coach_private.name_answers set answered_at = now() - interval '11 minutes'");
   expect((await numberFor(first, about(dev, 'Drew a tall tree.'), { fresh: id(802) }, rc, t)).id).toBe(id(802)); expect((await rc.stored(first.id)).revision).toBe(2); expect(await told()).toEqual([]);
 });
+it('asked about by the server, not by the app: the answer is kept with the first number (QA-DEF-14962, P311)', async () => {
+  const words = 'We sang with Rohanbhai today.', rc = client(owner), before = await numberFor(undefined, about(ria, words), { fresh: id(811) }, rc, t), first = await numberFor(before, { ...about(ria, words), ordinary: ['Rohanbhai'] }, { fresh: id(812) }, rc, t); expect(first).toMatchObject({ id: id(811), ordinary: ['Rohanbhai'] });
+  expect(await numberFor(first, about(ria, words), { fresh: id(813) }, rc, t)).toMatchObject({ id: id(811), ordinary: ['Rohanbhai'] });
+});

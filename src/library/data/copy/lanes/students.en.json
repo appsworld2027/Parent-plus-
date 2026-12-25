@@ -174,6 +174,8 @@
  "review.saved-one-more": "Saved for the owner. 1 more to read",
  "review.saved-count-more": "Saved for the owner. {count} more to read",
  "review.not-for-owner": "This could not be saved for the owner. Try again; nothing is saved twice.",
+ "review.owner-not-known": "We don’t know yet if your academy’s owner sees this. Tap Approve and save for the owner again; nothing is saved twice.",
+ "review.owner-draft-not-closed": "It is saved for the owner, but the draft could not be closed. Tap Approve and save for the owner again; nothing is saved twice.",
  "review.one-more": "Sent. 1 more to read",
  "review.count-more": "Sent. {count} more to read",
  "review.nothing-to-send": "There is nothing to send here",
