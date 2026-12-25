@@ -29,6 +29,38 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 - **Waiting for the founder:** is the public repository intended; reading and approving the courses; `202612232000` needs a confirmation in Supabase. Done: one made-up coach on the preview (allowed in P280's chat); P266's old copies deleted.
 - **Rules that must not be lost:** never `main`; never force-push; never delete a branch or close a pull request; no scheduled tasks; no cost; hosted changes only from the orchestrator, additive, checkpoint first, read back after; a refused or timed-out approval is not tried another way.
 
+## 0b. Handovers of the closed sessions, 25 Dec 2026 (kept in git by P125; the PR comments hold the long versions)
+
+**Session rule (founder, 25 Dec):** a session hands over at about 60% of its measured memory (`get_session`, `context_usage`), after a finished subject, or when it is idle with nothing to do; the orchestrator checks this at every batch. Hand over = push everything (`git status`, `git stash list`, `git log --branches --not --remotes`), at most 15 lines here, title "Closed | P<n> | ...", tag `closed`, archive.
+
+**Successors:** P306 reviews behaviour, SQL and lesson order (after P266, P267, P297). P307 tests and judges the look (after P280, P284, P301 to P303). P308 builds (after P281, P287, P291, P292, P295, P300). P304 stays for the whole reviews. P125 hands over after the fourteenth batch.
+
+**Open list for P308 (fifteenth batch), in this order**
+1. The 7 places in #891's table where work goes on after the screen is left, in the class sheets, delivery, Review, saved notes, Send all, Inbox, message thread; helper `src/ui/v6/still.ts` (#891, P291).
+2. `src/v6/today/TodayScreen.tsx`: when the spellings cannot be read, "Approve and send all" never sends and Review gives no reason. Open Review only for texts `notChecked` would name, and let Review say why (P284).
+3. 13775 (a typed spelling that does not sound like the name is dropped in silence, `src/v6/names/Spelling.tsx`), 13776 (focus after Save) (P300).
+4. 14473 and small sentences: "Mahine ke pehle Ravivar" (`src/v6/week/week.ts:120`), "Every weekday" in a name (`week.ts:64,79`), "an hour and a half" (`spoken.ts:34`), "from January", "saade", "Sunday School on Sunday".
+5. Fees: `src/fees/service.ts:32` settlePlannedFee reads and then plans, not one step; FeesScreen "Create these invoices" goes on when putting a due fee in force gets no answer (P281).
+6. Look (P284): `DayActions.tsx:137` days answer in 36 points and `parent/Screens.tsx:59` in 43 (want 44); `ParentSchedule.tsx:29` "in India time"; `students.en.json` review.too-long for an owner; `Welcome.tsx:70`; `ui/v6/parts.tsx:247`.
+7. 14616: six dead files: growth/coachTypeOf.ts, auth/deepLink.ts, onboarding/inviteText.ts, onboarding/onbLib.ts, ui/EditableBox.tsx, ui/contrast.ts (P304). `testing/v6/w7/courses-gate-kit.check.ts:7` must use tests/support/courses.ts (P287).
+
+**Known and kept:** 14008, 14221 (avatar outfits, `src/ui/v6/pictures.tsx:53`), 14023 (level label), "Why it works" repeats the line under the title, QA-DEF-13804; a family abroad is saved as Asia/Kolkata (`src/parent/service.ts:11`), so greeting and "today" follow India (founder).
+
+**For people:** a sport coach has not read `BUILDS_ON` (`src/curriculum/packs/safety.ts`); no real voice, photo, transcription, real phone or screen reader was used. 14609, second half: GitHub never runs the offline tests in shared sign-in mode; needs a workflow file, so the founder must ask for it.
+
+**How to test**
+- Browser: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium npx playwright test -c playwright.v6.config.ts --trace off --fully-parallel --workers=4 <specs>`. A run cut by a time limit leaves expo on 18082.
+- Local real services: `testing/v6/w7/stack/up.sh <checkout> <work folder>`, ready when 127.0.0.1:18092 answers 200, stop with `up.sh down <work folder>`. Then `alter system set jit=off; select pg_reload_conf();`. If public.ecr.aws refuses, pull gotrue and postgrest from Docker Hub and tag them. Week probes share one clock: one at a time (`week-up.sh`, needs faketime).
+- Rules and sentences (P303): `A3_OUT=<folder> npx playwright test -c testing/v6/accept3/playwright.config.ts <name> --workers=3 --trace off`, read FAIL in checks.log; `WEEK_SRC=<checkout> WEEK_OUT=<file> npx vitest run -c testing/v6/accept3/d.vitest.mts i-week`. Do not rerun e-rows.py.
+- Real Postgres, races and speed (P266): script and commands in https://github.com/appsworld2027/Parent-plus-/pull/873#issuecomment-8054062474 . PGlite shows neither speed nor locks. Always run an undamaged control; a fingerprint query that itself fails looks like "nothing changed".
+- Look (P284): own worktree at the head, own temporary `zz-*.spec.ts` with `rules()` from extra-rules.ts, undo one fix and see its test fail. V6 draws only 390.
+- Side by side (P281): `node scripts/build-v6-side-by-side.mjs --out <folder> --app <sha> --checked "<result>"`, or `--from <folder>` with pictures made with `V6_GALLERY=<folder>`. The founder's pages are of df7ca29c8: make new ones for the final commit.
+- QA join: report files conflict each time: take one side, then `testing/v6/accept3/finish.py`, `scripts/qa_import_lanes.py`, `qa_report.py --date 2026-12-24`, `qa_consolidate.py`.
+
+**Traps:** a held course lives in `packs/held.ts` and is loaded by its own SQL file; a new movement course needs a new version of 202612233030. Course and copy seeds are built by their scripts, never merged by hand. Admin pages hold the hosted address. A changed sentence is also tested in testing/v4 and seen-offline.spec. No notice may hold a word that can be a child's name. An invited coach has no Voice until a class is assigned.
+
+**Branches, checked 25 Dec 03:00 UTC:** all 134 on GitHub were compared with `v6/batch-dec25a`; everything is in it except: `v6/lib-lessons-3` (HELD: extra lessons for missing ages, nobody has reviewed them for safety, beyond V6), `ci/qa-evidence-archive-cutover` (HELD, #436: a workflow file, needs the founder's word; overtaken), `qa/reports` and `qa/evidence-archive` (raw evidence of the robot runs, kept apart on purpose), and lanes still being written.
+
 ## 1. Rules for every lane
 
 1. **Exact copy of V6.** Open `prototype/coach-plus-v6.html` and the picture in `reference/` before writing a screen. Sizes, colours and positions come from the prototype's own code; words, looks and pictures from `src/library`. Do not redesign, rename, reorder, add or "improve". V6 wins over every other document, screen or test, except child privacy (AGENTS.md A8) and `05-DECISIONS.md` section 5 (faults not to copy) and section 4 (defaults for open questions).

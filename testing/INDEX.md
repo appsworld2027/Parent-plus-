@@ -27,7 +27,7 @@ Rules: AGENTS.md A15 (one QA report format). Updated 19 Dec 2026. Layout rule: *
 | Older scenario files still read by scripts | `testing/qa-scenarios.*`, `testing/test-matrix.*` |
 
 ## Archive (superseded; moved, never deleted, history kept)
-`testing/archive/` holds: lane and round evidence of 1 to 7 Dec (`2026-12-01` ... `2026-12-07`), old reports (`archive/reports/2026-12-05..07`), `qa-x5`, `preflight`, and the old reconciliation, crosswalk and workbook notes. `testing/archive/MOVES.txt` lists every old path and its new path. Their results are all in `CONSOLIDATED_RESULTS.xlsx`.
+`testing/archive/` holds: lane and round evidence of 1 to 7 Dec (`2026-12-01` ... `2026-12-07`), old reports (`archive/reports/2026-12-05..07`), `qa-x5`, `preflight`, and the old reconciliation, crosswalk and workbook notes. `testing/archive/MOVES.txt` lists every old path and its new path. Their results are all in `CONSOLIDATED_RESULTS.xlsx`. `Q264-onboarding-v2`: the scenario list and test harness of 21 Dec for Onboarding v2, replaced by V6 before anything was run.
 
 ## Branch retirement list (founder keeps only `main` and `MM/development`)
 Nothing is deleted by AI. Safe to delete (already in main or stale): `ccr-864109a0-wy4gpp`, `claude/qa-6314-fee-plan`, `docs/p125-handover-final`, `qa/q128-orchestrator`, `qa/q18-branch-sweep`, `qa/q18-consolidation`, `qa/q18-index-branches`, `qa/q61-orchestrator`, `qa/q67-orchestrator`, `v4plus/development`, `v4plus/w3-creative-4`, `v4plus/fb16-s4-ui`, `v4plus/fb16-s5-testfix`, `qa/v4plus-w3-e2e-03-wip`. Keep for now: `qa/evidence-archive`, `qa/reports` (live CI archives), `ci/qa-evidence-archive-cutover` (#436), `docs/prototype-v5-gap-analysis` (#437, rename to `Delete/...`).
