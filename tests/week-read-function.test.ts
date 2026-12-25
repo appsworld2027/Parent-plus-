@@ -167,6 +167,11 @@ describe('what the server lets through', () => {
     expect([at(w, ['Mon', 'Tue'], '17:00'), at(w, ['Wed'], '18:00'), at(w, ['Wed'], '17:00'), at(w, ['Mon'], '18:00')]).toEqual(['', '', 'time', 'time']); expect(check([c({ name: 'U9 batch', days: ['Mon'], start: '17:00', end: '18:30' })], 'U9 batch Mon Wed 17:00-18:30')).toMatchObject([{ end: '18:30', worked_out: [] }]); // the 9 belongs to its letter
     expect([at(v, ['Mon'], '17:00'), at(v, ['Wed'], '18:00'), at(v, ['Mon'], '18:00')]).toEqual(['', '', 'time']);
   });
+  test('the AI is told the seven Hindi days in both scripts: it took mangal for Monday (hosted, 25 Dec)', async () => {
+    const { SYSTEM } = await import('../supabase/functions/week-read/reader');
+    for (const [day, ...words] of [['Mon', 'somvaar', 'सोम'], ['Tue', 'mangal', 'मंगल'], ['Wed', 'budh', 'बुध'], ['Thu', 'guru', 'गुरु'], ['Fri', 'shukra', 'शुक्र'], ['Sat', 'shani', 'शनि'], ['Sun', 'ravi', 'इतवार']])
+      for (const w of words) expect(SYSTEM.split(/[;.]/).find(part => new RegExp(` ${day}$`).test(part) && part.includes(w)), `${w} is ${day}`).toBeTruthy();
+  });
   test('a class of which nothing was said, no name, no day, no hour, is none', () => { const X = c({ name: 'Karate', days: ['Tue'], start: '18:00' }); expect(check([c({ days: ['Mon'] }), X, c({ name: null, days: ['Tue'], start: '18:00' })], 'Beginners Monday 4 pm').map(x => x.name)).toEqual(['Beginners']); expect(check([X], 'hello, good morning')).toEqual([]); expect(check([X], 'Tuesday')).toMatchObject([{ name: null, days: ['Tue'], worked_out: ['time'] }]); });
   test('a name is marked unless it was said letter for letter in the same letters, beside its class', () => { const m = (name: string, words: string, o: object = {}) => check([c({ name, days: ['Mon'], ...o })], words)[0].worked_out.includes('name'); expect(m('Drawing', 'ड्रॉइंग सोमवार शाम 4 बजे')).toBe(true); expect(m('Guitar', 'gitar Monday 4 pm')).toBe(true); expect(m('Drawing', 'drawing Monday 4 pm')).toBe(false); expect(m('ड्रॉइंग', 'ड्रॉइंग की क्लास सोमवार शाम 4 बजे')).toBe(false); expect(m('Drawing', 'drawing Monday 4 pm. On Tuesday 6 pm I have another class', { days: ['Tue'], start: '18:00' })).toBe(true); });
   test('one word said a thousand times takes no longer', () => {
