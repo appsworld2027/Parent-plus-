@@ -1,3 +1,13 @@
+FINAL, 25 Dec 2026: head a4c2680c8c1a5bf70f9e3f34d5b4e16af5eadef9 (holds #895 at a197ec5e): MERGE, once its GitHub checks are green and P307 has passed it. Read: all that is new since 944734875.
+Right: 14960 (a changed private message looks for the first one; unreadable: the coach decides), 14958 where the app asked about the word, 14950 again (1,200 more random coaches: 0 wrong).
+Open, both S4, no family reads anything it should not:
+a. refusedWord (14910) can name the wrong word. Kiran Patel and Kiran Rao in class, Zoe added on another phone a minute ago: the server refuses "Kiran helped Zoe today" for Zoe, and the coach reads that "Kiran" is the other child's name. Before, no word was shown.
+   Way out: in the second look leave out words that stand in the child's own name as typed (the case it was made for, a shared last name in another script, stays). Case: refused-word.test.ts.txt.
+b. 14958 is half closed: asked about by the SERVER, the first number is kept before there is an answer, and "same words: return first" never adds it. After ten minutes the first cannot be stopped again. Way out: return { ...first, ordinary: m.ordinary } there. Case: form-edges.test.ts.txt.
+Known: 14959 needs SQL; a private message that arrives after the look still gives the family both, because it has no number (by reading).
+RAN on a4c2680c: types; 100 unit and database, 49 component, 44 browser (leaving, student) PASS. NOT RUN: full suites, hosted, real phone, V6 off.
+The rest of this file is about 944734875; its points 1 and 3 are repaired as said above.
+
 P311 on #897 (v6/w11-build), head 944734875525a2231eba45a8766bf13fffcf7045, 25 Dec 2026. Read: the difference to v6/w10-build. Fictional data, nothing hosted.
 
 VERDICT: nothing against this head. MERGE is for the final head only: #895's final head and 14910 still come in, and its GitHub checks were still running.
