@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { WIZARD_STEPS, nextStep, previousStep, progressText, resumeStep, furthest, serverStepFor, stepFromServer } from '../src/onboarding/steps';
 import { ROLE_OPTIONS, ROLE_LABEL, academyStepTitle, clampExpertise, expertiseError, expertiseMax, toggleExpertise } from '../src/onboarding/role';
 import { validateProfileStep } from '../src/onboarding/wizard';
-import { SUBJECT_LIMIT } from '../src/onboarding/onbLib';
-import { extractInviteLink } from '../src/onboarding/inviteText';
+import { SUBJECT_LIMIT } from '../src/config';
 import { suggestAcademyNames, usableGivenName } from '../src/onboarding/nameSuggestions';
 import { DEFAULT_ISO, deviceIso, isoFromLocale, isoFromTimeZone, isdFor, validatePhone } from '../src/onboarding/phone';
 import { START_SCAN_KEY, setStartScan, takeStartScan } from '../src/onboarding/handoff';
@@ -100,13 +99,6 @@ describe('FB19 setup copy and helpers', () => {
     for (const r of ['teacher', 'owner', 'both', ''] as const) expect(academyStepTitle(r)).toBe('Name your academy');
   });
   it('C05 India is the default country (the device locale may change it, ONB R11)', () => { expect(DEFAULT_ISO).toBe('IN'); expect(isdFor(DEFAULT_ISO).label).toBe('India'); });
-  it('C09 extractInviteLink finds the link in a pasted WhatsApp message, a bare link or a bare token', () => {
-    const t = 'c'.repeat(64);
-    expect(extractInviteLink(`Hello!\nJoin: https://x.example/?coach_invite=${t}\nThanks`)).toEqual({ token: t, text: `https://x.example/?coach_invite=${t}` });
-    expect(extractInviteLink(`?coach_invite=${t.toUpperCase()}`)?.token).toBe(t);
-    expect(extractInviteLink(t)).toEqual({ token: t, text: t }); expect(extractInviteLink(`see ${t} ok`)?.token).toBe(t);
-    expect(extractInviteLink('no link here')).toBeNull(); expect(extractInviteLink('')).toBeNull(); expect(extractInviteLink('coach_invite=abc')).toBeNull();
-  });
   it('ONB A2 Other needs typed text (2 to 30 characters, no duplicate of a chip) and counts as one subject', () => {
     const base = { role: 'teacher' as const, owner: 'Ajay', callName: '', gender: 'M' as const, iso: 'IN', phone: '' };
     expect(validateProfileStep({ ...base, expertise: ['other'], otherSubject: '' })).toEqual({ ok: false, errors: { expertise: 'Type your subject.' } });

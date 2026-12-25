@@ -1,6 +1,6 @@
 // ONB W1 foundations (pure parts): FieldError contrast, support mailto, config constants. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from '../src/ui/contrast';
+import { contrastRatio } from './support/contrast';
 import { FIELD_ERROR_BG, FIELD_ERROR_TEXT } from '../src/ui/fieldErrorColors';
 import { SUPPORT_EMAIL, SUBJECT_LIMIT } from '../src/config';
 import { supportMailto } from '../src/support/mailto';

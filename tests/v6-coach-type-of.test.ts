@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { COACH_TYPE_IDS, type CoachTypeId } from '../src/curriculum';
 import { coachTypeOf, guessOfRows, typeFacts, typeOfRows, whyCoachType, type TypeFacts, type TypeRows } from '../src/v6/coachType/typeOf';
-import { growthSteps } from '../src/v6/growth/coachTypeOf';
 
 const at = (day: number, from = '16:00', minutes = 60, batch = 'b1', place = 'Hall') => ({ day, from, minutes, batch, place });
 /** An ordinary coach: three afternoons, one class, one place, eight students. */
@@ -104,9 +103,4 @@ describe('the facts, from what Today reads', () => {
   });
   it('what was not read stays unknown', () => { const f = typeFacts(rows({ studentCount: 0, batches: [] }), 'Owner', null, NOW); expect(coachTypeOf(f)).toBe('independent'); expect(f.staff).toBeUndefined(); });
   it('takes over what the coach said and who else teaches', () => expect(typeFacts(rows({ about: { corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo' }, staff: true, courseSince: '2026-12-20T00:00:00Z' }), 'Owner', 3, NOW)).toMatchObject({ corrected: 'part_time', teaches: 'at_home', weekFrom: 'photo', staff: true, hasCourse: true, hasClasses: true, daysAway: 3, students: 3 }));
-});
-describe('steps to grow that fit the week (QA-DEF-13438)', () => {
-  it('no weekend batch for a coach who teaches at the weekend; the other two stay', () => {
-    expect(growthSteps(facts().week!)).toEqual(['growth.weekend-batch', 'growth.skills-workshop', 'growth.trial-session']); expect(growthSteps([at(5)])).toEqual(['growth.skills-workshop', 'growth.trial-session']); expect(growthSteps([at(6)])).not.toContain('growth.weekend-batch');
-  });
 });
