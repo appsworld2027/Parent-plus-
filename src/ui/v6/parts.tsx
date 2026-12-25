@@ -170,7 +170,7 @@ export function ListRow({ item, lead, title, plain, sub, right, last = false, pa
 export function Segments<K extends string>({ items, value, onChange, size = 12.5, top = 10, label }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void; size?: number; top?: number; label?: string }) {
   const { c } = useLook();
   return <View role="group" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.segments, marginTop: top }}>{items.map(x => { const on = x.id === value;
-    return <Tappable key={x.id} reach={tall(4.5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
+    return <Tappable key={x.id} reach={tall(5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
 }
 /** The seven days; a dot marks a day with a class. */
 export function Days<K extends string>({ items, value, onChange, top = 8 }: { items: readonly { id: K; name: string; date: string; busy: boolean; /** Read aloud, for example "Monday 21, 3 classes". */ label: string }[]; value: K; onChange: (id: K) => void; top?: number }) {
@@ -180,9 +180,9 @@ export function Days<K extends string>({ items, value, onChange, top = 8 }: { it
       <T size={11} color={ink}>{x.name}</T><T size={15} weight={700} color={on ? c.onMain : c.ink}>{x.date}</T>{x.busy && <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: c.accent }} />}</Tappable>; })}</View>;
 }
 /** A square-ish choice in a row (text size, tone, font). */
-export function Pill({ title, on, onPress, face, below = false }: { title: string; on: boolean; onPress: () => void; /** Another row of pills stands 8 above: it answers half-way to it. */ below?: boolean; /** Shows the words in that font: a font id. */ face?: string }) {
+export function Pill({ title, on, onPress, face, below = false }: { title: string; on: boolean; onPress: () => void; /** Another row of pills stands 8 above: the space between belongs to that row, which has one above it too on a narrow phone. */ below?: boolean; /** Shows the words in that font: a font id. */ face?: string }) {
   const { c } = useLook();
-  return <Tappable under reach={{ ...NONE, top: below ? 4 : 12, bottom: 12 }} role="radio" aria-checked={on} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.pill }}><T size={12.5} weight={600} face={face} color={on ? c.main : c.ink}>{title}</T></Tappable>;
+  return <Tappable under reach={{ ...NONE, top: below ? 1 : 12, bottom: 12 }} role="radio" aria-checked={on} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.pill }}><T size={12.5} weight={600} face={face} color={on ? c.main : c.ink}>{title}</T></Tappable>;
 }
 /** A picture with a name under it, one of several (avatars, gender). */
 export function PictureChoice({ picture, name, on, onPress }: { picture: React.ReactNode; name: string; on: boolean; onPress: () => void }) {
@@ -266,7 +266,7 @@ function TabLine() {
   return <Animated.View testID="v6-tab-line" style={[{ position: 'absolute', left: 18, right: 18, bottom: 4, height: 2, borderRadius: 2, backgroundColor: c.accent, transformOrigin: 'left' }, web ? !still && move('fill', TAB_MS, { easing: 'linear', fill: 'forwards' }) : { transform: [{ scaleX: grow }] }]} />;
 }
 /** The tabs of the page snapshot. The line under the chosen one fills in TAB_MS; the screen moves to the next tab itself, and not with reduced motion. */
-export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372, room = useRoom(); return <View role="group" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, ...room, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
+export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372, room = useRoom(); return <View role="group" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5, 3)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, ...room, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
 /** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
 export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
   const { c } = useLook(), big = useBigText(), { width } = useWindowDimensions(), [h, setH] = React.useState(0);
@@ -278,9 +278,14 @@ export function ShareCard({ ratio, children, poster = false }: React.PropsWithCh
 export const PickBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { size?: number }>(function PickBox({ style, size = 14, ...rest }, ref) {
   const { c, scale } = useLook(), family = useFace(), [focus, setFocus] = useState(false); return <TextInput ref={ref} placeholderTextColor={c.placeholder} {...rest} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} style={[style, { borderColor: focus ? c.main : c.line, color: c.ink, fontSize: size * scale, fontFamily: family, cursor: 'pointer' } as never]} />;
 });
+/** A field drawn lower than a finger needs: around it, `by` points above and below answer for it as well. A browser gives a tap on a field's label to the field, and nothing moves. */
+export function FieldReach({ by, grow = false, children }: React.PropsWithChildren<{ by: number; grow?: boolean }>) {
+  if (Platform.OS !== 'web') return <View style={grow ? { flex: 1, minWidth: 0 } : undefined}>{children}</View>;
+  return <label style={{ display: 'flex', flexDirection: 'column', flex: grow ? 1 : 'none', minWidth: 0, alignSelf: grow ? undefined : 'flex-start', padding: `${by}px 0`, margin: `-${by}px 0` }}>{children}</label>;
+}
 /** The browser's own list, in the look of the screen, its open list too (V6-R-65). */
 export function ListBox({ label, values, value, onChange }: { label: string; values: readonly string[]; value: string; onChange: (v: string) => void }) {
   const { c, scale } = useLook(), family = useFace();
-  return <select aria-label={label} value={values.includes(value) ? value : ''} onChange={e => onChange(e.target.value)} style={{ fontFamily: family, fontSize: 14 * scale, lineHeight: 1.4, color: c.ink, backgroundColor: c.list, border: `1px solid ${c.line}`, borderRadius: 10, padding: '6px 8px', minHeight: 36, width: 'auto', flex: 'none' }}>
+  return <select aria-label={label} value={values.includes(value) ? value : ''} onChange={e => onChange(e.target.value)} style={{ fontFamily: family, fontSize: 14 * scale, lineHeight: 1.4, color: c.ink, backgroundColor: c.list, /* Drawn 36 high, answers in 45: the clear edges above and below belong to the box and are not painted. */ border: '4.5px solid transparent', borderLeftWidth: 0, borderRightWidth: 0, backgroundClip: 'padding-box', boxShadow: `inset 0 0 0 1px ${c.line}`, borderRadius: '10px / 14.5px', padding: '7px 9px', minHeight: 45, margin: '-4.5px 0', width: 'auto', flex: 'none' }}>
     {!values.includes(value) && <option value="" hidden>{value}</option>}{values.map(v => <option key={v} value={v} style={{ color: c.ink, backgroundColor: c.list }}>{v}</option>)}</select>;
 }
