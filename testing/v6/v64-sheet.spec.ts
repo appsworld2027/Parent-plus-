@@ -19,7 +19,7 @@ async function proto(browser: Browser, who: Subject, way: Way, { sim = '', words
   return v6;
 }
 /** What the prototype read in the words, as the answer of week-read: the comparison is of the screen, not of two readers. */
-const readings = async (browser: Browser, who: Subject, words: string) => { const v6 = await proto(browser, who, 'text', { words, send: true, wait: true }); const got = await v6.evaluate(`capO.cls.map(c=>({name:c.name,days:c.days,start:c.t===null?null:String(Math.floor(c.t/60)).padStart(2,'0')+':'+String(c.t%60).padStart(2,'0'),end:null,place:null,worked_out:Object.keys(c.chk)}))`) as object[]; await v6.close(); return got; };
+const readings = async (browser: Browser, who: Subject, words: string) => { const v6 = await proto(browser, who, words ? 'text' : 'photo', { words, send: true, wait: true }); const got = await v6.evaluate(`capO.cls.map(c=>({name:c.name,days:c.days,start:c.t===null?null:String(Math.floor(c.t/60)).padStart(2,'0')+':'+String(c.t%60).padStart(2,'0'),end:null,place:null,worked_out:Object.keys(c.chk)}))`) as object[]; await v6.close(); return got; };
 /** Words, buttons and fields of the sheet; `still` also compares the two photographs of the whole screen, the page behind the sheet included. */
 async function same(page: Page, v6: Page, out: (n: string) => string, { still = true, skip = [] as string[] } = {}) {
   await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; }); await v6.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -30,7 +30,23 @@ async function same(page: Page, v6: Page, out: (n: string) => string, { still = 
   const got = (await measure(page, '[data-testid=v6-class-sheet]')).filter(i => !NOTE.test(i.text) && !typed.includes(i.text) && (still || i.kind !== 'picture')).map(i => (/^0:\d\d$/.test(i.text) ? { ...i, text: '0:00', w: want.find(w => w.text === '0:00')?.w ?? i.w, x: want.find(w => w.text === '0:00')?.x ?? i.x } : i));
   return differences(want, got, skip);
 }
+/** The prototype's own sample, a notebook page, as a photo the coach has on the phone. */
+async function photo(page: Page, browser: Browser) {
+  const v6 = await proto(browser, SUBJECTS[0], 'photo', { send: true, wait: true, then: `act('capbig',1)` }), buffer = await v6.locator('#p1 .nbk').screenshot(); await v6.close();
+  const pick = page.waitForEvent('filechooser'); await button(page, 'Choose from my photos').click(); await (await pick).setFiles({ name: 't.png', mimeType: 'image/png', buffer }); await expect(button(page, 'Use this photo')).toBeVisible();
+}
 for (const who of SUBJECTS) test.describe(who.id, () => {
+  test('Photo matches V6: taken, checked with the photo small and large, and the camera off', async ({ page, browser }, info) => {
+    test.setTimeout(150_000); await atStepThree(page, who, { photoLines: ['Beginners Monday 4 PM'], classes: await readings(browser, who, '') }); await button(page, '📷 Photo').click(); await button(page, 'Tap to open the camera').click();
+    const is = async (name: string, o: Parameters<typeof proto>[3]) => { const v6 = await proto(browser, who, 'photo', o); await v6.evaluate(() => document.querySelectorAll<HTMLElement>('#p1 .nbk *').forEach(e => { e.setAttribute('data-photo', ''); e.style.visibility = 'hidden'; })); expect.soft(await same(page, v6, n => info.outputPath(`${name}-${n}`), { still: false }), name).toEqual([]); };
+    await photo(page, browser); await is('taken', { then: `act('capshot',1)` }); await button(page, 'Use this photo').click(); await expect(page.getByText('3 classes to check', { exact: true })).toBeVisible({ timeout: 8000 });
+    await is('checked', { send: true, wait: true }); await button(page, 'See the whole photo').click(); await is('large', { send: true, wait: true, then: `act('capbig',1)` });
+  });
+  test('the camera off matches V6', async ({ page, browser }, info) => {
+    await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Permission denied', 'NotAllowedError'); }; }); await atStepThree(page, who); await button(page, '📷 Photo').click(); await button(page, 'Tap to open the camera').click(); await expect(sheet(page).getByRole('heading', { name: 'Your camera is off for this app', exact: true })).toBeVisible();
+    // The app adds "Choose from my photos": a photo from the phone needs no camera (V6-R-60). It is taken off for the comparison, so everything else has to stand as V6 draws it.
+    await button(page, 'Choose from my photos').evaluate(e => { (e.parentElement!).style.display = 'none'; }); expect(await same(page, await proto(browser, who, 'photo', { sim: 'blocked' }), n => info.outputPath(n), { still: false })).toEqual([]);
+  });
   test('Text matches V6: empty, written, checked, edited and leaving', async ({ page, browser }, info) => {
     test.setTimeout(150_000); await atStepThree(page, who, { classes: await readings(browser, who, SAY) }); await button(page, '⌨ Text').click(); await button(page, 'Tap to write').click();
     const is = async (name: string, v6: Page) => expect.soft(await same(page, v6, n => info.outputPath(`${name}-${n}`)), name).toEqual([]);
@@ -82,6 +98,21 @@ test.describe('what goes wrong matches V6, and each has a way on', () => {
   test('the camera is not allowed: a photo can still be chosen', async ({ page }, info) => {
     await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Permission denied', 'NotAllowedError'); }; }); await atStepThree(page); await button(page, '📷 Photo').click(); await button(page, 'Tap to open the camera').click();
     await expect(sheet(page).getByRole('heading', { name: 'Your camera is off for this app', exact: true })).toBeVisible(); await expect(button(page, 'Choose from my photos')).toBeVisible(); await page.screenshot({ path: info.outputPath('app.png') });
+  });
+  test('no camera, or another app has it: said in words, with every other way (V6-R-60; V6 draws no such state)', async ({ page }, info) => {
+    await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Could not start video source', 'NotReadableError'); }; }); await atStepThree(page); await button(page, '📷 Photo').click(); await button(page, 'Tap to open the camera').click();
+    await expect(sheet(page).getByRole('heading', { name: 'We can’t open your camera', exact: true })).toBeVisible(); await expect(button(page, 'Take photo')).toHaveCount(0); for (const way of ['🎙 Voice', '⌨ Text', '✋ Manual', 'Choose from my photos']) await expect(sheet(page).getByRole('button', { name: way, exact: true })).toBeVisible(); await page.waitForTimeout(500); await page.screenshot({ path: info.outputPath('app.png') });
+  });
+  test('the microphone is taken away while the coach speaks: what was said is read, nothing hangs (F2)', async ({ page }) => {
+    await page.addInitScript(() => { const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async c => { const s = await ask(c); (window as any).__mic = s; return s; }; });
+    await atStepThree(page, SUBJECTS[0], { transcript: 'Tuesday at 5 p.m. Sketching' }); await button(page, 'Tap to speak').click(); await page.waitForTimeout(1500); await page.evaluate(() => (window as any).__mic.getTracks().forEach((t: MediaStreamTrack) => t.stop())); await expect(page.getByText('Tue · 5 PM', { exact: true })).toBeVisible({ timeout: 8000 });
+  });
+  test('a photo again within ten seconds of the last is read, after the seconds the reader asks for (QA-DEF-14984)', async ({ page, browser }) => {
+    test.setTimeout(90_000); await atStepThree(page, SUBJECTS[0], { photoLines: ['Holiday homework'] }); await button(page, '📷 Photo').click(); await button(page, 'Tap to open the camera').click();
+    await page.evaluate(() => { const w = window as any, inner = w.fetch; let last = 0; w.__scans = []; w.fetch = async (i: any, n: any) => { if (!/scan-roster/.test(String(i?.url ?? i))) return inner(i, n); const no = Date.now() - last < 10_000; w.__scans.push(no); if (no) return new Response('{"code":"LIMIT"}', { status: 429 }); last = Date.now(); return inner(i, n); }; });
+    await photo(page, browser); await button(page, 'Use this photo').click(); await expect(sheet(page).getByRole('heading', { name: 'We couldn’t find a class', exact: true })).toBeVisible({ timeout: 15_000 });
+    await button(page, 'Take it again').click(); const pick = page.waitForEvent('filechooser'); await button(page, 'Choose from my photos').click(); await (await pick).setFiles({ name: 't.png', mimeType: 'image/png', buffer: PNG }); await button(page, 'Use this photo').click();
+    await expect(sheet(page).getByText('Setting up your classes', { exact: true })).toBeVisible(); await page.waitForTimeout(3500); await expect(sheet(page).getByText('You’ve reached today’s limit')).toHaveCount(0); await expect.poll(() => page.evaluate(() => (window as any).__scans), { timeout: 15_000 }).toEqual([false, false]);
   });
   test('today’s limit is reached: no Try again, by hand still works', async ({ page }, info) => { await atStepThree(page, SUBJECTS[0], { transcript: 'x', failing: [429, 'LIMIT'] }); await say(page); await expect(sheet(page).getByRole('heading', { name: 'You’ve reached today’s limit', exact: true })).toBeVisible({ timeout: 8000 }); await expect(button(page, 'Try again')).toHaveCount(0); await expect(sheet(page).getByRole('button', { name: '✋ Manual', exact: true })).toBeVisible(); await page.screenshot({ path: info.outputPath('app.png') }); });
 });

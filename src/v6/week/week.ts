@@ -8,7 +8,7 @@ import { plainWords } from './spoken';
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 export type Day = (typeof DAYS)[number];
 /** One sitting a week. start and end are 24-hour HH:MM. */
-export type Sitting = { day: Day; start: string; end: string; name: string; /** Where, when the coach said so ('at Kothrud'). */ place?: string; /** How the coach gave it (V6-R-57). */ way?: WeekFrom };
+export type Sitting = { day: Day; start: string; end: string; name: string; /** Where, when the coach said so ('at Kothrud'). */ place?: string; /** How the coach gave it (V6-R-57). */ way?: WeekFrom; /** New to the coach and begun by a save that has not told of it: it is told of once, when its last week is there. */ owed?: true };
 export type ClassRow = { key: string; name: string; start: string; end: string; days: Day[]; place?: string };
 
 export const CLASS_MINUTES = 60, NAME_MAX = 100, PLACE_MAX = 60;

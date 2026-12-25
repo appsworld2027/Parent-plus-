@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View, type ViewStyle } from 'react-native';
 import { T, Tap } from '../../ui/v6/kit';
-import { ListBox, PickBox } from '../../ui/v6/parts';
+import { FieldReach, ListBox, PickBox } from '../../ui/v6/parts';
 import { SHEET, useBack } from '../../ui/v6/back';
 import { useLook } from '../../ui/v6/look';
 import { clockText, pickTime } from './clash';
@@ -12,6 +12,8 @@ import { dayText } from './text';
 const WEB = Platform.OS === 'web';
 const HOURS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
 type Box = { focus: () => void };
+/** A browser sends the click of a finger a moment after it is up; without a click by then there is none. */
+const CLICK_MS = 400;
 const node = (x: unknown) => x as HTMLElement | null;
 
 /** What the box and its row share. `onPick` gets "HH:MM". */
@@ -20,14 +22,18 @@ export function useTimeRow(value: string, onPick: (time: string) => void) {
   const close = (back = false) => { setOpen(false); if (back) box.current?.focus(); };
   const toggle = () => { if (open) return close(true); if (!value) onPick(pickTime('', 'open', '')); setOpen(true); };
   useBack(SHEET, open ? () => close(true) : undefined);
-  // It closes as soon as the finger or the keyboard is somewhere else, and keeps what was picked (V6-R-62). Escape closes only the row, not the sheet it may stand in.
+  // It closes as soon as the keyboard is somewhere else, or a press somewhere else has ended, and keeps what was picked (V6-R-62). Not while the finger is still down: the button under it would move away and the press be lost (QA-DEF-14983). Escape closes only the row, not the sheet it may stand in.
   useEffect(() => {
     if (!open || !WEB) return;
     node(row.current)?.scrollIntoView?.({ block: 'nearest' });
-    const elsewhere = (e: Event) => { const at = e.target as Node; if (!node(row.current)?.contains(at) && at !== box.current as unknown) setOpen(false); };
+    let pressing = false, later: ReturnType<typeof setTimeout> | undefined; const after = (ms: number) => { clearTimeout(later); later = setTimeout(() => setOpen(false), ms); };
+    const elsewhere = (e: Event) => { const at = e.target as Node; return !node(row.current)?.contains(at) && at !== box.current as unknown && (at as Element).closest?.('label')?.control !== box.current as unknown; };
+    const down = (e: Event) => { clearTimeout(later); pressing = elsewhere(e); }, up = () => { if (pressing) after(CLICK_MS); }, click = () => { if (pressing) after(0); }, cancel = () => { if (pressing) setOpen(false); };
+    const focus = (e: Event) => { if (!pressing && elsewhere(e)) setOpen(false); }, key = () => { pressing = false; };
+    const all = [['pointerdown', down], ['pointerup', up], ['pointercancel', cancel], ['click', click], ['focusin', focus], ['keydown', key]] as const;
     const escape = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.stopPropagation(); close(true); };
-    document.addEventListener('pointerdown', elsewhere); document.addEventListener('focusin', elsewhere); document.addEventListener('keyup', escape, true);
-    return () => { document.removeEventListener('pointerdown', elsewhere); document.removeEventListener('focusin', elsewhere); document.removeEventListener('keyup', escape, true); };
+    all.forEach(([what, on]) => document.addEventListener(what, on, true)); document.addEventListener('keyup', escape, true);
+    return () => { clearTimeout(later); all.forEach(([what, on]) => document.removeEventListener(what, on, true)); document.removeEventListener('keyup', escape, true); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- only while it is open
   return { value, onPick, open, box, row, toggle, close };
 }
@@ -38,7 +44,7 @@ export function TimeBox({ time, small = false }: { time: Row; /** In the sheet's
   const { t, c } = useLook(), shown = time.value && clockText(time.value), shape: ViewStyle = { width: 92, height: small ? 41.5 : 43.6, borderWidth: 1, borderRadius: 14, borderColor: !WEB && time.open ? c.main : c.line, backgroundColor: c.field, paddingHorizontal: 10, justifyContent: 'center' };
   if (!WEB) return <Pressable ref={time.box as never} accessibilityRole="button" accessibilityLabel={shown ? t('b_schedule.time-opens-now', { time: shown }) : t('b_schedule.time-opens')} accessibilityState={{ expanded: time.open }} onPress={time.toggle} style={shape}><T color={shown ? c.ink : c.placeholder}>{shown || t('b_schedule.time-box')}</T></Pressable>;
   const web = { readOnly: true, 'aria-haspopup': true, 'aria-expanded': time.open, onClick: time.toggle, onKeyPress: (e: { key: string; preventDefault: () => void }) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); time.toggle(); } } as object;
-  return <PickBox size={small ? 12.5 : 14} ref={time.box as never} accessibilityLabel={t('b_schedule.time-opens')} placeholder={t('b_schedule.time-box')} value={shown} {...web} style={shape} />;
+  return <FieldReach by={small ? 2 : 1}><PickBox size={small ? 12.5 : 14} ref={time.box as never} accessibilityLabel={t('b_schedule.time-opens')} placeholder={t('b_schedule.time-box')} value={shown} {...web} style={shape} /></FieldReach>;
 }
 /** V6's own list boxes in a browser. A phone's app shows the values themselves under the row's button. */
 function Choice({ label, values, value, onChange }: { label: string; values: readonly string[]; value: string; onChange: (v: string) => void }) {
@@ -59,7 +65,7 @@ export function TimeRow({ time, top = 0, bottom = 10, roomy = 12 }: { time: Row;
 }
 /** A chip without the space V6's lists of chips have around them. */
 function Plate({ title, on, onPress, style }: { title: string; on: boolean; onPress: () => void; style: ViewStyle }) {
-  const { c } = useLook(); return <Tap reach={{ top: 5.5, right: 1.5, bottom: 5.5, left: 1.5 }} aria-pressed={on} accessibilityLabel={title} onPress={onPress} style={{ minWidth: 0, minHeight: 33.5, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, ...style }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink} numberOfLines={1}>{title}</T></Tap>;
+  const { c } = useLook(); return <Tap reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} aria-pressed={on} accessibilityLabel={title} onPress={onPress} style={{ minWidth: 0, minHeight: 33.5, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, ...style }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink} numberOfLines={1}>{title}</T></Tap>;
 }
 /** The seven days beside each other, whatever the phone's width. */
 export function DayRow({ days, onChange, top = 6, high = 7 }: { days: readonly Day[]; onChange: (days: Day[]) => void; top?: number; high?: number }) {

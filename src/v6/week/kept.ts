@@ -18,13 +18,15 @@ const store = Platform.OS === 'web' ? {
 const sitting = (s: unknown): s is Sitting => { const x = s as Sitting; return !!x && (DAYS as readonly string[]).includes(x.day) && /^\d\d:\d\d$/.test(x.start) && /^\d\d:\d\d$/.test(x.end) && typeof x.name === 'string'; };
 
 export async function forgetKeptWeek(): Promise<void> { try { await store.removeItem(KEY); } catch { /* a blocked store keeps nothing */ } }
-export async function keepWeek(user: string, week: readonly Sitting[]): Promise<void> {
-  if (!user || !week.length) return forgetKeptWeek();
-  try { await store.setItem(KEY, JSON.stringify({ user, week })); } catch { /* full or blocked: the week is still in memory */ }
+/** `making`: sittings a save had begun with when this was kept, so not known to be there or not. */
+export async function keepWeek(user: string, week: readonly Sitting[], making: readonly Sitting[] = []): Promise<void> {
+  if (!user || !(week.length + making.length)) return forgetKeptWeek();
+  try { await store.setItem(KEY, JSON.stringify({ user, week, ...(making.length ? { making } : {}) })); } catch { /* full or blocked: the week is still in memory */ }
 }
-export async function keptWeek(user: string): Promise<Sitting[]> {
+async function kept(user: string, part: 'week' | 'making'): Promise<Sitting[]> {
   try {
-    const kept = JSON.parse((await store.getItem(KEY)) ?? 'null') as { user?: string; week?: unknown[] } | null;
-    return kept?.user === user && Array.isArray(kept.week) ? kept.week.filter(sitting) : [];
+    const all = JSON.parse((await store.getItem(KEY)) ?? 'null') as { user?: string; week?: unknown[]; making?: unknown[] } | null, list = all?.[part];
+    return all?.user === user && Array.isArray(list) ? list.filter(sitting) : [];
   } catch { return []; }
 }
+export const keptWeek = (user: string) => kept(user, 'week'), keptMaking = (user: string) => kept(user, 'making');

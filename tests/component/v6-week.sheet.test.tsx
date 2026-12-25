@@ -30,6 +30,9 @@ async function show(way: 'voice' | 'photo' | 'text', over: Partial<SheetServices
 const write = async (text = 'Beginners Monday and Wednesday at 4 pm', over: Partial<SheetServices> = {}, week: Sitting[] = []) => { const r = await show('text', over, week); await type(find('Your classes in your own words'), text); await tap('Set up my classes'); await wait(2700); return r; };
 const step = () => all().querySelector('[aria-current=step]')?.textContent;
 
+/** Does the sheet still hold the recording? Looked up in what React keeps for it. */
+const kept = () => { const top = (host as unknown as Record<string, { child: unknown }>)[Object.keys(host).find(k => k.startsWith('__reactContainer'))!]; type Fiber = { child?: Fiber; sibling?: Fiber; memoizedState?: Hook | null }; type Hook = { memoizedState?: { current?: unknown }; next?: Hook | null };
+  const look = (f?: Fiber | null): boolean => { if (!f) return false; for (let h = f.memoizedState; h && typeof h === 'object' && 'next' in h; h = h.next) if (h.memoizedState?.current === blob) return true; return look(f.child) || look(f.sibling); }; return look((top as { stateNode?: { current: Fiber } }).stateNode?.current ?? top as Fiber); };
 describe('Tell us in your words', () => {
   it('is a named dialog whose text box has the focus, and cannot go on while it is empty', async () => {
     const { services } = await show('text'); expect(all().querySelector('[role=dialog]')!.getAttribute('aria-label')).toBe('Tell us in your words'); expect(step()).toBe('Write');
@@ -70,7 +73,15 @@ describe('Tell us by voice', () => {
     await wait(2000); await tap('Done speaking'); await wait(1); expect(words()).toContain('You’re offline'); await tap('Try again'); await wait(1); expect(words()).toContain('We couldn’t read that just now'); await tap('Try again'); await wait(2700);
     expect(hear).toHaveBeenCalledTimes(3); expect(services.engine!.stop).toHaveBeenCalledTimes(1); expect(words()).toContain('1 class to check');
   });
+  it('a microphone that ends by itself: what was said is read at once; with nothing usable the coach is told, with the other ways (F2)', async () => {
+    const mic = engine(); await show('voice', { engine: mic }); await wait(3000); await act(async () => { (mic.start.mock.calls[0] as unknown as [() => void])[0](); }); await wait(2700); expect(words()).toContain('1 class to check');
+    await act(async () => { root.render(<></>); }); const dead = engine(); dead.stop.mockRejectedValue(new Error('Nothing recorded')); await show('voice', { engine: dead }); await tap('Done speaking'); await wait(1); expect(words()).toContain('We couldn’t read that just now'); expect(find('⌨ Text')).toBeTruthy(); await tap('Try again'); await wait(1); expect(words()).toContain('I’m listening'); expect(dead.start).toHaveBeenCalledTimes(2);
+  });
+  it('another way after a failed reading: the recording is let go, and coming back begins again (F6, V6-R-55)', async () => {
+    const { services } = await show('voice', { hear: vi.fn(async () => ({ problem: 'offline' as const })) }); await tap('Done speaking'); await wait(1); expect(kept()).toBe(true); await tap('⌨ Text'); await wait(1); expect(kept()).toBe(false); await tap('Close'); expect(services.hear).toHaveBeenCalledTimes(1);
+  });
   it('the day’s limit is said, and there is no Try again', async () => { await show('voice', { hear: vi.fn(async () => ({ problem: 'limit' as const })) }); await tap('Done speaking'); await wait(1); expect(words()).toContain('You’ve reached today’s limit'); expect(find('Try again')).toBeUndefined(); });
+  it('the month’s limit is not called today’s (QA-DEF-14984)', async () => { await show('voice', { hear: vi.fn(async () => ({ problem: 'month' as const })) }); await tap('Done speaking'); await wait(1); expect(words()).toContain('This month’s limit is reached'); expect(words()).not.toContain('today'); expect(find('Try again')).toBeUndefined(); });
   it('closing while it reads: the answer that comes later opens nothing', async () => {
     let answer!: (w: { words: string }) => void; const { services, on } = await show('voice', { hear: vi.fn(() => new Promise<{ words: string }>(done => { answer = done; })) }); await tap('Done speaking'); await tap('Close'); expect(on.close).toHaveBeenCalledTimes(1); expect(services.engine!.cancel).toHaveBeenCalled();
     await act(async () => { root.render(<></>); answer({ words: 'Mon 4 pm Clay' }); }); await wait(3000); expect(services.read).not.toHaveBeenCalled();
@@ -78,15 +89,19 @@ describe('Tell us by voice', () => {
 });
 describe('Show us a photo', () => {
   const shot = async (over: Partial<SheetServices> = {}) => { picker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'blob:one' }] }); const r = await show('photo', over); await tap('Choose from my photos'); await wait(1); return r; };
-  it('without a camera a photo can still be chosen, looked at, and taken again', async () => {
-    await shot(); expect(step()).toBe('Snap'); expect(words()).toContain('Are the days and times clear?'); expect(words()).toContain('Google reads the photo'); await tap('Take it again'); expect(words()).toContain('Fit the whole timetable inside the corners.'); expect(find('Take photo')).toBeTruthy();
+  it('without a camera the reason is said, with other ways and no camera picture (V6-R-60); a photo can still be chosen and looked at', async () => {
+    await show('photo'); await wait(1); const none = () => { expect(all().querySelector('[role=alert]')!.textContent).toContain('We can’t open your camera'); for (const way of ['Choose from my photos', '🎙 Voice', '⌨ Text', '✋ Manual']) expect(find(way)).toBeTruthy(); expect(find('Take photo')).toBeUndefined(); expect(all().querySelector('video')).toBeNull(); }; none(); await shot(); expect(step()).toBe('Snap'); expect(words()).toContain('Are the days and times clear?'); expect(words()).toContain('Google reads the photo'); await tap('Take it again'); await wait(1); none();
   });
   it('is read only after Use this photo, and stands above the classes, small until it is tapped', async () => {
-    const { services } = await shot(); expect(services.see).not.toHaveBeenCalled(); await tap('Use this photo'); await wait(2700); expect(services.see).toHaveBeenCalledExactlyOnceWith('a', 'blob:one'); expect(words()).toContain('Your photo'); expect(words()).toContain('Photo is deleted when you save.');
+    const { services } = await shot(); expect(services.see).not.toHaveBeenCalled(); await tap('Use this photo'); await wait(2700); expect(services.see).toHaveBeenCalledExactlyOnceWith('a', 'blob:one', expect.any(Function)); expect(words()).toContain('Your photo'); expect(words()).toContain('Photo is deleted when you save.');
     await tap('See the whole photo'); expect(find('Make the photo smaller').getAttribute('aria-expanded')).toBe('true');
   });
   it('a camera that is off says so, and a photo can still be chosen', async () => {
     vi.stubGlobal('navigator', { onLine: true, mediaDevices: { getUserMedia: vi.fn(async () => { throw Object.assign(new Error('no'), { name: 'NotAllowedError' }); }) } }); await show('photo'); await wait(1); expect(words()).toContain('Your camera is off for this app'); expect(find('Choose from my photos')).toBeTruthy(); expect(find('Try again')).toBeUndefined();
+  });
+  it('a camera that another app holds, or takes over later, says so too', async () => {
+    vi.stubGlobal('navigator', { onLine: true, mediaDevices: { getUserMedia: vi.fn(async () => { throw Object.assign(new Error('busy'), { name: 'NotReadableError' }); }) } }); await show('photo'); await wait(1); expect(words()).toContain('We can’t open your camera'); expect(words()).toContain('Another app may be using it.');
+    const track = new EventTarget() as EventTarget & { stop(): void }; track.stop = () => undefined; await act(async () => { root.render(<></>); }); vi.stubGlobal('navigator', { onLine: true, mediaDevices: { getUserMedia: vi.fn(async () => Object.assign(new MediaStream(), { getTracks: () => [track] })) } }); await show('photo'); await wait(1); expect(find('Take photo')).toBeTruthy(); await act(async () => { track.dispatchEvent(new Event('ended')); }); expect(words()).toContain('We can’t open your camera');
   });
   it('the photo is let go when the sheet closes', async () => { const gone = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined); await shot(); await act(async () => { root.render(<></>); }); expect(gone).toHaveBeenCalledWith('blob:one'); gone.mockRestore(); });
 });

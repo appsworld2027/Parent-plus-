@@ -32,7 +32,11 @@ describe('the time row', () => {
   it('closes on Time again, on a touch elsewhere, when the focus moves on, and on Escape; what was picked stays', async () => {
     await show(); const open = async () => { if (!row()) await act(async () => { time().click(); }); expect(row()).not.toBeNull(); };
     await open(); await pick('Hour', '6'); await act(async () => { time().click(); }); expect(row()).toBeNull(); expect(time().value).toBe('6:00 PM');
-    await open(); await act(async () => { document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); }); expect(row()).toBeNull();
+    await open(); const on = (at: Element, what: string) => act(async () => { at.dispatchEvent(new Event(what, { bubbles: true })); await vi.advanceTimersByTimeAsync(1); });
+    // What is pressed stands still until the finger is up again and the press has counted (QA-DEF-14983).
+    const add = find('+ Add this class'); await on(add, 'pointerdown'); await on(add, 'focusin'); expect(row()).not.toBeNull(); await on(add, 'pointerup'); expect(row()).not.toBeNull(); await on(document.body, 'click'); expect(row()).toBeNull();
+    await open(); await on(document.body, 'pointerdown'); await on(document.body, 'pointercancel'); expect(row()).toBeNull(); /* the finger scrolls */
+    await open(); await on(document.body, 'pointerdown'); await on(document.body, 'pointerup'); await act(async () => { await vi.advanceTimersByTimeAsync(450); }); expect(row()).toBeNull(); /* a press that is no click */
     await open(); await act(async () => { name().dispatchEvent(new Event('focusin', { bubbles: true })); }); expect(row()).toBeNull();
     await open(); await act(async () => { find('Hour').dispatchEvent(new Event('pointerdown', { bubbles: true })); }); expect(row()).not.toBeNull();
     const over = vi.fn(); document.addEventListener('keyup', over); await act(async () => { find('Hour').dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true })); }); document.removeEventListener('keyup', over);
