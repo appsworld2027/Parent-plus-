@@ -16,7 +16,7 @@ const NAME_MAX = 60, WRONG = { letters: 'names.other-letters', short: 'names.too
 const without = (s: Spellings, student: string): Spellings => ({ ...s, said: s.said.filter(x => x.student !== student) });
 const last = lastSpellings; seen.onForget(forgetSpellings);
 /** `settled`: the screen may be drawn. `late`: the answers did not come in time; what they bring stands under everything that was drawn, so that no button moves under a finger (P284 on #873). */
-export type Spelt = { s: Spellings; settled: boolean; late: boolean; /** Saves an answer. Throws what the server refuses. */ say: (a: Spelling & { name: string }) => Promise<void>; /** The child's name was corrected: what was written for the old one counts no more. */ renamed: (student: string) => void };
+export type Spelt = { s: Spellings; settled: boolean; late: boolean; /** Saves an answer. Throws what the server refuses. One answer alone is not taken for the whole list. */ say: (a: Spelling & { name: string }) => Promise<void>; /** The child's name was corrected: what was written for the old one counts no more. */ renamed: (student: string) => void };
 /** What the coach has said, settled once when the screen opens: a short wait, then it stays, but for the coach's own answers. When it cannot be read, nothing is asked and nothing is claimed. */
 export function useSpellings(academy: string | null): Spelt {
   const [now, setNow] = useState<{ academy: string; s: Spellings; late: boolean } | null>(null), [, again] = useState(0), returned = useReturned(), before = academy ? last.get(academy) : undefined;
@@ -28,7 +28,7 @@ export function useSpellings(academy: string | null): Spelt {
     readSpellings(academy).then(s => { if (live) { settle(s, false); again(n => n + 1); } }, () => { if (live) settle(NOTHING_KNOWN, true); }).finally(() => clearTimeout(wait));
     return () => { live = false; clearTimeout(wait); };
   }, [academy, returned]);
-  const say = useCallback(async ({ name, ...a }: Spelling & { name: string }) => { if (!academy) return; await saveSpelling(supabase as unknown as Client, { ...a, name }); const all = put(last.get(academy) ?? NOTHING_KNOWN, a); last.set(academy, all); setNow(was => ({ academy, s: put(was?.academy === academy ? was.s : all, a), late: was?.academy === academy && was.late })); }, [academy]);
+  const say = useCallback(async ({ name, ...a }: Spelling & { name: string }) => { if (!academy) return; await saveSpelling(supabase as unknown as Client, { ...a, name }); const known = last.get(academy), all = put(known ?? NOTHING_KNOWN, a); if (known) last.set(academy, all); setNow(was => ({ academy, s: put(was?.academy === academy ? was.s : all, a), late: was?.academy === academy && was.late })); }, [academy]);
   const renamed = useCallback((student: string) => {
     if (!academy || !supabase) return; const known = last.get(academy); if (known) last.set(academy, without(known, student));
     const show = (from: (was: Spellings) => Spellings) => setNow(was => ({ academy, s: from(was?.academy === academy ? was.s : last.get(academy) ?? NOTHING_KNOWN), late: was?.academy === academy && was.late }));

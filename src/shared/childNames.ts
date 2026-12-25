@@ -49,8 +49,14 @@ const GLUED = '\u0002';
 const joinedOn = (rest: string) => TAILS.includes(rest) || ENDINGS.includes(rest) || (rest[0] === 'ा' && (ENDINGS.includes(rest.slice(1)) || TAILS.includes(rest.slice(1))));
 /** An ordinary word, alone or with an ending. */
 const isOrdinary = (word: string) => ORDINARY.some(o => word.startsWith(o) && (word === o || joinedOn(word.slice(o.length))));
+const memories: (() => void)[] = [];
+/** Remembers what a word gives: the names of an academy come back in every text. Only for functions of the word alone. */
+function remembered<T>(work: (key: string) => T): (key: string) => T {
+  const kept = new Map<string, T>(); memories.push(() => kept.clear());
+  return key => { const hit = kept.get(key); if (hit !== undefined || kept.has(key)) return hit as T; const made = work(key); if (kept.size >= 5000) kept.clear(); kept.set(key, made); return made; };
+}
 /** A name as it stands before an ending: without its last virama, or with the m that a nasal sign becomes. */
-const stemsOf = (name: string): string[] => [name, name.replace(/[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]$/, ''), name.replace(/ം$/, 'മ').replace(/ం$/, 'మ').replace(/ಂ$/, 'ಮ'), ...(letters(name) >= 4 ? [name.replace(/[\u0902\u0A02\u0A82]$/, '')] : [])].filter(s => letters(s) >= 2);
+const stemsOf = remembered((name: string): string[] => [name, name.replace(/[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]$/, ''), name.replace(/ം$/, 'മ').replace(/ం$/, 'మ').replace(/ಂ$/, 'ಮ'), ...(letters(name) >= 4 ? [name.replace(/[\u0902\u0A02\u0A82]$/, '')] : [])].filter(s => letters(s) >= 2));
 /** How a word of an Indian script is this name: 2, the name alone or with a known ending (मीराने, மீராவின்); 1, a word that starts with it (सईसाठी, ધ્રુવે, आरवी), or has another vowel at its end (सीतेसोबत); 0, not. When in
  *  doubt it is the name: the coach can reword, a name that was read cannot be taken back (P125, 24 Dec, provisional). Same in the database (name_form). */
 function form(said: string, name: string): 0 | 1 | 2 {
@@ -108,7 +114,7 @@ type Parts = { /** An Urdu name's part as written: its key folds letters into on
 export const LIST_WORDS: readonly string[] = ['class', 'batch', 'group', 'new'];
 const NOT_NAMES = new Set(LIST_WORDS);
 const known = new Map<string, Parts>();
-const memories: (() => void)[] = [() => known.clear()];
+memories.push(() => known.clear());
 /** Signed out: no name stays in memory. */
 export const forgetNames = () => memories.forEach(f => f());
 function partsOf(name: string): Parts {
@@ -155,6 +161,23 @@ export const ownNameOf = (child: { id?: string; name: string }): string => [chil
 /** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */
 export const childNamesOf = (rows: readonly { id?: string; name: string; archived_at?: string | null; left?: boolean }[]): ChildName[] => rows.flatMap(r => [r.name, ...spellingsBy(r.id)].map(name => (r.left || r.archived_at ? { name, left: true } : name)));
 
+/** The parts of a list of names, ready to be looked up. `wholes`: names of more than one word, by their first. `parts`: all but those of an Indian script, which a word can also begin with. */
+type NameList = { parts: Set<string>; /** By their first letter: whatever begins with a name, or with what is left of it, has the same. */ indian: Map<string, string[]>; firsts: Set<string>; wholes: Map<string, string[]> };
+const lists = new Map<string, { now: NameList; left: NameList | null }>(); memories.push(() => lists.clear());
+/** What the names of a list are, as one word: a renamed or added child makes another. */
+const idOf = (children: readonly ChildName[]) => children.map(c => (typeof c === 'string' ? `+${c}` : `${c.left ? '-' : '+'}${c.name}`)).join('\u0000');
+function listOf(children: readonly ChildName[]) {
+  const id = idOf(children), hit = lists.get(id); if (hit) return hit;
+  const made = (names: string[]): NameList => {
+    const all = [...new Set(names)].map(partsOf), keys = [...new Set(all.flatMap(p => [...p.keys]))], wholes = new Map<string, string[]>(), indian = new Map<string, string[]>();
+    for (const p of keys) if (INDIAN.test(p)) indian.set(p[0], [...(indian.get(p[0]) ?? []), p]);
+    for (const { order, whole } of all) if (whole.includes(' ')) wholes.set(order[0], [...(wholes.get(order[0]) ?? []), whole]);
+    return { parts: new Set(keys.filter(p => !INDIAN.test(p))), indian, firsts: new Set(all.flatMap(p => p.first ?? [])), wholes };
+  };
+  const gone = children.flatMap(c => (typeof c !== 'string' && c.left ? [c.name] : [])), both = { now: made(children.flatMap(c => (typeof c === 'string' ? [c] : c.left ? [] : [c.name]))), left: gone.length ? made(gone) : null };
+  if (lists.size >= 8) lists.delete(lists.keys().next().value!); lists.set(id, both); return both;
+}
+
 /** The text as it is read: without the app's own opening and dates, and with what stands between two children marked. */
 const readable = (text: string) => tidy(text).replace(OPENING, '').replace(APP_DATE, '$1').replace(/['’]s(?![A-Za-z0-9])/gi, '').replace(BETWEEN, ` ${APART} `);
 /** `least` 1: also a word that only begins with a name in an Indian script, and two words in small letters that make one. 2: only the name itself, alone or with a known ending. Same in the database (names_at). */
@@ -165,24 +188,27 @@ function namesAt(text: string, children: readonly ChildName[], own: string | nul
   const big = (list: string[]) => list.map(w => (capitals.has(w) || stands.has(w) || INDIAN.test(w) ? w : APART)), glue = (list: string[]) => list.map(w => (INDIAN.test(w) ? GLUED + w : w));
   const hears = (list: string[], theirs: string[]) => {
     const words = new Set(list), indian = list.filter(w => INDIAN.test(w) && !WEEKDAYS.some(d => w.startsWith(d)));
-    return (p: string) => SMALL.has(p) ? words.has(p) && capitals.has(p)
+    const is = (p: string) => SMALL.has(p) ? words.has(p) && capitals.has(p)
       // The longer name wins where it is as close; a shorter one only when it is closer, in Devanagari (ईशाने is ईशा, not ईशान; in Gujarati ઈશાને can be both). So a word that is this child's own name is not the other child's.
       : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); if (w === p) return true; if (theirs.includes(w)) return false; if (least === 2) return form(w[0] === GLUED ? w : GLUED + w, p) === 2 && !isOrdinary(w) && !theirs.some(q => form(w, q) === 2); return as > 0 && !theirs.some(q => { const own = form(w, q); return own >= as && (letters(q) >= letters(p) || (own > as && DEVANAGARI.test(p))); }); })
       // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
       : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`) && least === 1);
+    /** A word of the text, or one without its s, that `fits` and is heard. */
+    return { is, begins: [...new Set(indian.map(w => (w[0] === GLUED ? w[1] : w[0])))], words: (fits: (p: string) => boolean) => [...words].some(w => (fits(w) && is(w)) || (w.endsWith('s') && fits(w.slice(0, -1)) && is(w.slice(0, -1)))) };
   };
   // Side by side in capitals ("Sai Ram"), in small letters unless both are ordinary words ("a good win"), and in an Indian script only words of three letters or more.
   const theirs = [...(mine?.keys ?? [])], rest = mine && mine.orders.reduce(withoutOwn, order), together = glue(runsOf(big(order), 3)).filter(w => least === 1 || !INDIAN.test(w)), here = { order, heard: hears([...order, ...joined, ...glue(closedUp(said)), ...together, ...(least === 1 ? lowRunsOf(order) : [])], theirs), alone: rest && hears(rest, []) };
   // The same with the capitalised words only, for children who have left.
   const gone = children.some(c => typeof c !== 'string' && c.left) ? { order: big(order), heard: hears([...big(order), ...joined.filter(w => !order.includes(w)), ...glue(said.split(/\s+/).filter(w => capital(w) || caseless(w)).flatMap(closedUp)), ...together], theirs), alone: rest && hears(big(rest), []) } : here;
-  return children.some(child => {
-    const its = partsOf(typeof child === 'string' ? child : child.name), { order: words, heard, alone } = typeof child !== 'string' && child.left ? gone : here, running = ` ${words.join(' ')} `;
+  const { now, left } = listOf(children), named = (list: NameList, { order: words, heard, alone }: typeof here) => {
     // The whole name of a child who shares a first name: "Mira K" in a note for Mira S.
-    if (its.whole.includes(' ') && running.includes(` ${its.whole} `) && !mine?.whole.includes(` ${its.whole} `)) return true;
+    const running = ` ${words.join(' ')} `; if ([...new Set(words)].some(w => list.wholes.get(w)?.some(n => running.includes(` ${n} `) && !mine?.whole.includes(` ${n} `)))) return true;
     // Another child's first name that is this child's last name: "Dev helped Aarav" in a note for Aarav Dev.
-    if (mine && alone && its.first && !mine.firsts.has(its.first) && mine.keys.has(its.first) && alone(its.first)) return true;
-    return [...its.keys].some(p => !mine?.keys.has(p) && heard(p));
-  });
+    if (mine && alone && [...mine.keys].some(p => list.firsts.has(p) && !mine.firsts.has(p) && alone.is(p))) return true;
+    // Of the parts in letters like ours only those can be heard that stand in the text: they are looked up, not walked through (QA-DEF-13778).
+    return heard.words(p => list.parts.has(p) && !mine?.keys.has(p)) || heard.begins.some(c => list.indian.get(c)?.some(p => !mine?.keys.has(p) && heard.is(p)));
+  };
+  return named(now, here) || (!!left && named(left, gone));
 }
 /** true: `text` names one of `children`. `own`: the name of the child it is for, when it goes to one family; that name, and a last name another child shares with it, are theirs to read.
  *  For the public page and the coach's own name, where the whole text is refused. What goes to families is asked with `namesIn`, or `mayNameAChild` where nobody can be asked. */
@@ -194,11 +220,6 @@ const BLOCKS = [0x980, 0xA00, 0xA80, 0xB00, 0xB80, 0xC00, 0xC80, 0xD00];
 const LATIN_SOUNDS: [RegExp, string][] = [[/^rhea/, 'riya'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/([bdgjkst])h/g, '$1'], [/ee/g, 'i'], [/oo|ou/g, 'u'], [/w/g, 'v'], [/([^0-9])\1+/g, '$1'], [/y$/, 'i']];
 const INDIAN_SOUNDS: [RegExp, string][] = [[/[़ऽःॱ]/g, ''], [/म्$/, 'ं'], [/ृ/g, '्रि'], [/ऋ/g, 'रि'], [/[ङञणनऩम]्(?=[क-ह])/g, 'ं'], [/([क-ह])्\1/g, '$1'], [/्$/, '']];
 export const SOUNDS_FROM = 'ीूईऊॆऎॊऒॅऍॉऑैौऐऔँंशषणऩऱळऴ॰ৰৱ', SOUNDS_TO = 'िुइउेएोओेएोओेोएओंंससननरललंरव';
-/** Remembers what a word gives: the names of an academy come back in every text. Only for functions of the word alone. */
-function remembered<T>(work: (key: string) => T): (key: string) => T {
-  const kept = new Map<string, T>(); memories.push(() => kept.clear());
-  return key => { const hit = kept.get(key); if (hit !== undefined || kept.has(key)) return hit as T; const made = work(key); if (kept.size >= 5000) kept.clear(); kept.set(key, made); return made; };
-}
 /** How a word sounds, written one way. `w`: a key of wordsOf. Same in the database (name_sound). */
 export const soundOf = remembered(makeSound);
 function makeSound(w: string): string {
@@ -312,7 +333,7 @@ type Roster = { mine: string[]; names: [string, { gone: boolean; first: boolean 
 const rosters = new Map<string, Roster>(); memories.push(() => rosters.clear());
 /** The parts of these names, kept for the last few lists. By what the names are, never by the list itself: a renamed or added child makes a new one. */
 function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
-  const id = `${own ?? ''}\u0000${children.map(c => (typeof c === 'string' ? `+${c}` : `${c.left ? '-' : '+'}${c.name}`)).join('\u0000')}`, hit = rosters.get(id); if (hit) return hit;
+  const id = `${own ?? ''}\u0000${idOf(children)}`, hit = rosters.get(id); if (hit) return hit;
   const its = own ? ownOf(own) : null, mine = [...(its?.keys ?? [])], raws = new Map(its?.raws ?? []), parts = new Map<string, { gone: boolean; first: boolean }>(), written = (p: string) => raws.get(p) ?? p;
   for (const c of children) {
     const its = partsOf(typeof c === 'string' ? c : c.name), gone = typeof c !== 'string' && !!c.left; its.raws.forEach((v, k) => raws.set(k, v));

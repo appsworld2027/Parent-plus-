@@ -8,6 +8,7 @@ import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { seen } from '../shell/seen';
+import { lastSpellings } from '../names/known';
 import { useSpellings } from '../names/Spelling';
 import { offRead } from '../growth/offRead';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
@@ -45,7 +46,8 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return;
-    if (!spelt.settled) { shell.go('review'); return; } // Review waits for the names; Today does not guess
+    // Not read yet, or not to be read: only Review can say so. A server without this question has answered: nothing is known, and it sends.
+    if (!spelt.settled || !lastSpellings.has(academy.id)) { shell.go('review'); return; }
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
     const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: spelt.s, t });
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }

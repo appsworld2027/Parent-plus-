@@ -11,6 +11,12 @@ test('a coach’s message waits on the owner’s Today, and goes out from there'
   await expect(page.getByText('Ready for your approval', { exact: true })).toBeVisible(); await expect(page.getByText(NOTE.note, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-bell-dot')).toBeVisible();
   await button(page, 'Approve and send all').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'queue_parent_feedback').map(c => [c[1].target_observation, c[1].selected_students])).toEqual([['n1', ['k0', 'k1']]]);
 });
+// How the children's names are written is read before one tap may send. Until that is known, or when it cannot be read, Review is opened, which can say so; a server without the question sends as before (P125, 24 Dec).
+for (const [what, answer, sends] of [['is slow', 'never', false], ['fails', { fail: 500, code: '57014', message: 'Fictional failure' }, false], ['is not on this server', { fail: 404, code: 'PGRST202', message: 'Could not find the function' }, true]] as [string, unknown, boolean][]) test(`"Approve and send all" while the list of spellings ${what}: ${sends ? 'sent' : 'Review opens and nothing is sent'}`, async ({ page }) => {
+  await openToday(page, who, { rpcs: { v6_waiting_for_owner: [{ ...NOTE, note: 'आज सबने अच्छा गाया' }], queue_parent_feedback: [{}, {}], v6_child_spellings: answer } });
+  await expect(button(page, 'Approve and send all')).toBeVisible(); await page.waitForTimeout(1500); await button(page, 'Approve and send all').click();
+  await expect(page.getByTestId(sends ? 'v6-sent' : 'v6-review')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'queue_parent_feedback')).toHaveLength(sends ? 1 : 0);
+});
 test('"Review one by one" opens that message', async ({ page }) => { await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE] } }); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review').getByText(NOTE.note, { exact: true })).toBeVisible(); });
 test('while and after a coach teaches, the owner is neither asked to mark the class nor praised for it', async ({ page }) => {
   await openToday(page, who, { now: at('2026-12-21', '16:20'), tables: { academy_staff: STAFF } }); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(page.getByText('Class in progress', { exact: true })).toHaveCount(0); await expect(page.getByText('End class', { exact: true })).toHaveCount(0);

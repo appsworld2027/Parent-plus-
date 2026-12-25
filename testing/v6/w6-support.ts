@@ -38,7 +38,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const body = typeof init?.body === 'string' ? JSON.parse(init.body) : null, name = path.split('/').pop()!, now = w.__data;
       if (path.includes('/rpc/') || path.includes('/functions/v1/')) w.__calls.push([name, body]); else if (method !== 'GET' && path.includes('/rest/v1/')) w.__calls.push([`${method} ${name}`, body]);
-      if (path.includes('/rpc/') && name in (now.rpcs ?? {})) return reply(now.rpcs[name]);
+      if (path.includes('/rpc/') && name in (now.rpcs ?? {})) return now.rpcs[name] === 'never' ? new Promise(() => {}) : reply(now.rpcs[name]); // 'never': no answer comes
       if (path.includes('/functions/v1/') && name in (now.functions ?? {})) return reply(now.functions[name]);
       if (path.includes('/rest/v1/') && !path.includes('/rpc/')) {
         const single = String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object');

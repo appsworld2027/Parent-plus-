@@ -22,15 +22,16 @@ const NUMBER_WORDS: [string, string][] = [['zero', '0'], ['oh', '0'], ['one', '1
   ['shunya', '0'], ['ek', '1'], ['teen', '3'], ['char', '4'], ['paanch', '5'], ['chhe', '6'], ['saat', '7'], ['aath', '8'], ['nau', '9'],
   ['zeero', '0'], ['won', '1'], ['tu', '2'], ['too', '2'], ['fore', '4'], ['fiv', '5'], ['siks', '6'], ['sevn', '7'], ['sevan', '7'], ['ate', '8'], ['nein', '9'], ['nain', '9']];
 const WORD_SET = new Set(NUMBER_WORDS.map(w => w[0]));
+const WORD_FORMS = NUMBER_WORDS.map(([w, d]) => ({ d, own: w !== 'oh', once: new RegExp(`\\b${w}\\b`, 'g'), twice: new RegExp(`\\bdouble\\s+${w}\\b`, 'g'), thrice: new RegExp(`\\btriple\\s+${w}\\b`, 'g') }));
 export function normalisePublicText(low: string): string {
   let n = ` ${low} `;
   // Letters standing in for digits inside a digit token (9845O12345, 43S1O): o→0, s→5, i/l→1, only when the token has 3+ digits.
   n = n.replace(/(?<![a-z0-9])[0-9osil]*[0-9][0-9osil]*(?![a-z0-9])/g, m => ((m.match(/[0-9]/g) ?? []).length >= 3 ? m.replace(/o/g, '0').replace(/s/g, '5').replace(/[il]/g, '1') : m));
   n = n.replace(/\s*(\[at\]|\(at\)|\{at\})\s*/g, '@').replace(/\s*(\[dot\]|\(dot\)|\{dot\})\s*/g, '.').replace(/([a-z0-9._-]+)\s+at\s+([a-z0-9-]+)\s+dot\s+([a-z]{2,})/g, '$1@$2.$3');
   n = n.replace(/([a-z])([0-9])/g, '$1 $2').replace(/([0-9])([a-z])/g, '$1 $2');
-  for (const [w, d] of NUMBER_WORDS) { n = n.replace(new RegExp(`\\bdouble\\s+${w}\\b`, 'g'), d + d).replace(new RegExp(`\\btriple\\s+${w}\\b`, 'g'), d + d + d); }
+  for (const { d, twice, thrice } of WORD_FORMS) n = n.replace(twice, d + d).replace(thrice, d + d + d);
   n = n.replace(/\bdouble\s+([0-9])\b/g, '$1$1').replace(/\btriple\s+([0-9])\b/g, '$1$1$1');
-  for (const [w, d] of NUMBER_WORDS) if (w !== 'oh') n = n.replace(new RegExp(`\\b${w}\\b`, 'g'), d);
+  for (const { d, own, once } of WORD_FORMS) if (own) n = n.replace(once, d);
   return n;
 }
 // Longest run of number words; a run that just counts up (one two three …) is not a phone number.
@@ -88,9 +89,8 @@ export function learnerTokens(roster: string[]): string[] {
   if (TOKEN_CACHE.size >= 32) TOKEN_CACHE.delete(TOKEN_CACHE.keys().next().value as string);
   TOKEN_CACHE.set(key, tokens); return [...tokens];
 }
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const namesLearner = (text: string, tokens: string[]) => { const key = nameKey(text), texts = [key, joinSingleLetters(key)];
-  return tokens.some(tok => { const re = new RegExp(`(^|[${SEP}])${escape(tok)}s?($|[${SEP}])`, 'u'); return texts.some(t => re.test(t)); }); };
+// A whole word of the text, alone or with an s. The words are looked up: a pattern for each of 800 name parts and each text took most of the time (QA-DEF-13778). Tokens come from learnerTokens, so none holds a separator.
+const namesLearner = (text: string, tokens: string[]) => { const key = nameKey(text), words = new Set([key, joinSingleLetters(key)].flatMap(t => t.split(SPLIT))); return tokens.some(tok => words.has(tok) || words.has(`${tok}s`)); };
 
 /** `learnerNames`: the same children, whole names: the rule for families (src/shared/childNames.ts) is asked too, as the server does (202612231991). Give it wherever the names are known. */
 export function validatePublic(text: string, ctx: { learnerTokens: string[]; learnerNames?: readonly string[]; coachIdentity: string }): PublicTextError | null {

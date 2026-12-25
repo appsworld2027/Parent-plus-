@@ -80,7 +80,11 @@ describe.skipIf(RED)('the same rule as the app', () => {
   it('the same small words', async () => { expect((await one<string[]>('select coach_private.small_words()'))[0]).toEqual([...SMALL_WORDS]); expect((await one<string[]>('select coach_private.name_endings()'))[0]).toEqual(ENDINGS.slice(0, 15)); });
   it('nobody outside the database can call it, and it is quick with 500 children', async () => {
     await as(owner); expect(await fails(`select coach_private.text_names_child('a','{b}')`)).toMatch(/^42501 /); await db.exec('reset role');
-    const at = Date.now(); await one(`select coach_private.text_names_child($1, array(select 'Fictional' || g || ' Surname' || g from generate_series(1,500) g))`, ['We worked on balance today and everyone tried hard. '.repeat(9)]); expect(Date.now() - at).toBeLessThan(3000);
-    const again = Date.now(); await one(`select coach_private.text_names_child($1, array(select 'कल्पित' || chr(2325 + g % 30) || g || ' नाम' || g from generate_series(1,500) g))`, ['हमने आज संतुलन पर काम किया। '.repeat(9)]); expect(Date.now() - again).toBeLessThan(3000);
+    // Against the same call with 50 children, not a fixed time: a slow machine is slow for both (3,055 ms against 3,000 on GitHub, 24 Dec). Ten times the children may take 25 times as long, not a hundred.
+    const took = async (kids: string, text: string, n: number) => { const at = performance.now(); await one(`select coach_private.text_names_child($1, array(select ${kids} from generate_series(1,${n}) g))`, [text.repeat(9)]); return performance.now() - at; };
+    for (const [kids, text] of [[`'Fictional' || g || ' Surname' || g`, 'We worked on balance today and everyone tried hard. '], [`'कल्पित' || chr(2325 + g % 30) || g || ' नाम' || g`, 'हमने आज संतुलन पर काम किया। ']]) {
+      await took(kids, text, 50); const few = Math.min(await took(kids, text, 50), await took(kids, text, 50)), many = await took(kids, text, 500);
+      expect(many, `50 children ${Math.round(few)} ms, 500 children ${Math.round(many)} ms`).toBeLessThan(25 * few); expect(many).toBeLessThan(12_000);
+    }
   });
 });
