@@ -9,7 +9,7 @@ a. S3: nobody is signed in, a reset link gets no answer, the page is loaded agai
    This is what is left of 14972. Way out: when nobody was signed in, keep that in the note, and let a sign-in made with a password clear it.
 b. S4: the old password chosen again: "We could not reach the server, please try again." Untrue; the service said same_password. authText has no line for it; Admin has one.
 By reading, S4: the new-password page of V6 off and of the parent app does not say whose password it is.
-RAN: types, 131 unit, 151 component, 22 browser (password, sign-out, reconnect), my 3 earlier and 13 new browser cases (1 red: a). NOT RUN: a real e-mail, hosted, real phone, full suites (GitHub: 6 checks still running at 13:25 UTC).
+RAN: types, 131 unit, 151 component, 22 browser (password, sign-out, reconnect), my 3 earlier and 12 new browser cases (1 red: a). NOT RUN: a real e-mail, hosted, real phone, full suites (GitHub: 6 checks still running at 13:16 UTC).
 The rest of this file is about the first head; its points 1 to 4 are repaired, but for (a).
 
 P311 on #901 (v6/w2-password), head bfc688031fd4ac08dcd4fefa20908b39ff35e484, base 23220aa44, 25 Dec 2026. Fictional addresses, a pretend login service; nothing hosted.
