@@ -63,6 +63,10 @@ describe('the microphone, tapped twice while the browser asks', () => {
     const b = browser(); await draw(screen()); await act(async () => { find(/record/i)!.click(); find(/record/i)!.click(); }); await b.allow(); expect(b.started).toHaveBeenCalledTimes(1); expect(toast.mock.calls).toEqual([]);
   });
   it('another way chosen while the browser asks: it does not record, and nothing is said', async () => { const b = browser(); await draw(schedule()); await tap(/record/i); await tap(/Text/); await b.allow(); expect(b.started).not.toHaveBeenCalled(); expect(b.stopped).toHaveBeenCalled(); expect(toast.mock.calls).toEqual([]); });
+  it('back to Voice and tapped again while the first request still waits: the second one records, and nobody reads that it cannot (P306, #894)', async () => {
+    const b = browser(); await draw(schedule()); await tap(/record/i); await tap(/Text/); await tap(/Voice/); await tap(/record/i); await b.allow();
+    expect(toast.mock.calls).toEqual([]); expect(b.started).toHaveBeenCalledTimes(1);
+  });
 });
 describe('a class that could not be saved', () => {
   const add = async () => { let fail!: () => void; await draw(<ScheduleScreen academy="a1" addDay="Mon" added={[]} onBack={() => {}} onRead={() => {}} onAdd={() => new Promise(done => { fail = () => done(false); })} onPreview={() => {}} onLater={() => {}} engine={null} />); await type('Class name', 'Clay'); await type('Time', '4pm'); await tap('+ Add this class'); hold.mockClear(); return async () => { await act(async () => { fail(); }); await settle(); }; };
