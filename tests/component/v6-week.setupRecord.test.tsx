@@ -5,7 +5,7 @@ const scope = vi.hoisted(() => ({ now: 'tab' as 'tab' | 'persistent' }));
 vi.mock('../../src/auth/sessionPolicy', () => ({ webSessionScope: () => scope.now }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('expo-secure-store', () => ({ getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }));
-import { recordSetup, sendKeptSetups, setupItems, type SetupClient } from '../../src/v6/week/setupRecord';
+import { recordSetup, sendKeptSetups, type SetupClient } from '../../src/v6/week/setupRecord';
 
 const [coach, other, academy, art, clay] = [1, 2, 11, 21, 22].map(n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`), UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const items = [{ batch: art, day: 0, start: '16:00' }, { batch: art, day: 2, start: '16:00' }];
@@ -59,9 +59,11 @@ describe('where it is kept, and for whom', () => {
   it('is sent only while the same person is signed in', async () => { for (const who of [null, other]) { const s = server([], who); await recordSetup({ user: coach, academy, way: 'voice', items }, s); expect(s.rpc).not.toHaveBeenCalled(); } expect(kept()).not.toBe(''); });
   it('what is damaged on the device is left out', async () => { await recordSetup({ user: coach, academy, way: 'voice', items }, server([LOST])); const k = sessionStorage.key(0)!; for (const v of ['{', '7', '[null,{"user":1}]', `[{"user":"${coach}","id":"x","academy":"${academy}","way":"voice","items":[]}]`]) { sessionStorage.setItem(k, v); const s = server([]); await sendKeptSetups(coach, s); expect(s.rpc).not.toHaveBeenCalled(); } });
 });
-describe('which saved class a sitting became', () => {
-  it('by the class’s name as saving reads it, never an archived one', () => {
-    const week = [{ day: 'Mon' as const, start: '16:00', end: '17:00', name: ' ART ' }, { day: 'Sun' as const, start: '10:00', end: '11:00', name: 'Clay' }, { day: 'Tue' as const, start: '10:00', end: '11:00', name: 'Not saved' }];
-    expect(setupItems(week, [{ id: other, name: 'Art', archived_at: '2026-01-01' }, { id: art, name: 'Art', archived_at: null }, { id: clay, name: 'clay', archived_at: null }])).toEqual([{ batch: art, day: 0, start: '16:00' }, { batch: clay, day: 6, start: '10:00' }]);
+describe('the person changes while records are on their way', () => {
+  it('the rest is not sent under another sign-in, and a refusal then is not believed', async () => {
+    const down = server([LOST, LOST]); await recordSetup({ user: coach, academy, way: 'voice', items }, down); await recordSetup({ user: coach, academy, way: 'text', items }, down);
+    let who = coach; const s = server([]); s.auth.getSession = async () => ({ data: { session: { user: { id: who } } } });
+    s.rpc.mockImplementationOnce(async () => { who = other; return { error: { code: '42501' }, status: 403 }; }); await sendKeptSetups(coach, s); expect(s.rpc).toHaveBeenCalledTimes(1); who = coach; s.rpc.mockClear();
+    s.rpc.mockImplementationOnce(async () => { who = other; return OK; }); await sendKeptSetups(coach, s); expect(s.rpc.mock.calls.map(c => c[1].p_way)).toEqual(['voice']); who = coach; s.rpc.mockClear(); await sendKeptSetups(coach, s); expect(s.rpc.mock.calls.map(c => c[1].p_way)).toEqual(['text']);
   });
 });

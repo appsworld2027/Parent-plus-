@@ -97,6 +97,15 @@ describe('only classes that are there', () => {
   });
 });
 
+describe('a class that was there before this setup', () => {
+  /** A weekly class of `n` dates, first written `ago`. */
+  const weekly = async (batch: string, from: string, ago: string, n = 4) => { await db.exec('reset role'); await db.query(`insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at,created_at) select b.academy_id,b.id,$2::timestamptz+g*interval '7 days',$2::timestamptz+g*interval '7 days'+interval '1 hour',now()-$3::interval+g*interval '1 second' from public.batches b, generate_series(0,$4::int-1) g where b.id=$1`, [batch, from, ago, n]); await as(owner); };
+  const NEW = item(clay, 3, '16:00'), OLD = item(art, 4, '16:00'), THU = '2026-12-31T10:30:00Z', FRI = '2027-01-01T10:30:00Z';
+  it('is left out beside new ones and not counted, whatever the app says', async () => { await weekly(art, FRI, '20 days'); await weekly(clay, THU, '5 minutes'); expect(await record(first, [OLD, NEW])).toEqual({ classes: 1, sessions: 1 }); expect((await all()).items.map(i => (i as unknown as { batch_id: string }).batch_id)).toEqual([clay]); });
+  it('a record that comes nine days late is still whole, also when the week was carried on in between', async () => { await weekly(art, FRI, '9 days'); await weekly(clay, THU, '9 days 5 minutes'); await weekly(clay, '2027-01-28T10:30:00Z', '1 minute', 1); expect(await record(first, [OLD, NEW])).toEqual({ classes: 2, sessions: 2 }); });
+  it('one old date that was moved to that day does not make the class an old one', async () => { await weekly(clay, '2027-02-04T10:30:00Z', '40 days', 1); await weekly(clay, THU, '1 minute'); await weekly(art, FRI, '1 minute'); expect(await record(first, [OLD, NEW])).toEqual({ classes: 2, sessions: 2 }); });
+});
+
 describe('what may be sent', () => {
   const bad: [string, unknown][] = [['nothing', null], ['json null', 'null'], ['an empty list', []], ['an object', { batch: art, day: 0, start: '16:00' }], ['a word', '"x"'], ['a list of words', ['x']], ['a list in a list', [[art, 0, '16:00']]], ['null in the list', [null]],
     ['no day', [{ batch: art, start: '16:00' }]], ['no class', [{ day: 0, start: '16:00' }]], ['no hour', [{ batch: art, day: 0 }]], ['day 7', [item(art, 7, '16:00')]], ['day -1', [item(art, -1, '16:00')]], ['half a day', [{ batch: art, day: 0.5, start: '16:00' }]], ['a day in words', [{ batch: art, day: '0', start: '16:00' }]],
@@ -154,6 +163,13 @@ describe('when something goes away or is joined', () => {
 it('holds no words: only ids, a way, days, hours, counts and the moment', async () => {
   await db.exec('reset role'); const r = await db.query<{ c: string }>(`select column_name || ' ' || data_type c from information_schema.columns where table_schema='public' and table_name = any($1) order by table_name desc, ordinal_position`, [TABLES]);
   expect(r.rows.map(x => x.c)).toEqual(['id uuid', 'academy_id uuid', 'user_id uuid', 'way text', 'classes smallint', 'sessions smallint', 'created_at timestamp with time zone', 'setup_id uuid', 'academy_id uuid', 'batch_id uuid', 'day smallint', 'starts time without time zone']);
+});
+it('setups of one academy wait for each other: the call holds the academy until it ends', async () => {
+  const held = async () => (await db.query(`select 1 from pg_locks where locktype='advisory' and granted and (classid::bigint << 32 | objid::bigint) = hashtextextended($1, 202612254000)`, [academy])).rows.length;
+  await db.exec('reset role'); expect(await held()).toBe(0); await as(owner); await record(first, ART); await db.exec('reset role'); expect(await held()).toBe(1);
+});
+it('only a signed-in person has the right to call it at all', async () => {
+  await db.exec('reset role'); expect((await db.query(`select r, has_function_privilege(r, 'public.record_class_setup(uuid,uuid,text,jsonb)', 'execute') ok from unnest(array['anon','authenticated','service_role']) r`)).rows).toEqual([{ r: 'anon', ok: false }, { r: 'authenticated', ok: true }, { r: 'service_role', ok: false }]);
 });
 it('every link to another table has an index that begins with it', async () => {
   const r = await db.query<{ c: string }>(`select c.conrelid::regclass || ' ' || pg_get_constraintdef(c.oid) c from pg_constraint c where c.contype='f' and c.conrelid = any(array['public.class_setups','public.class_setup_items']::regclass[])
