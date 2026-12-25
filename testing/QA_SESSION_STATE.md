@@ -1307,13 +1307,14 @@ The historical P28 handoff above remains the source for earlier defects. These r
 ## Q307 round 3: repairs on #894, and names between two Indian scripts (session P307, 25 Dec 2026)
 
 **Target:** `97ac9f36a` on the real local services (SQL 2300, 3300 and 3400 loaded); the look on `64dc40330`, which differs only in `parts.tsx` and `pictures.tsx`.
-**Result:** 8 checks: 7 PASS, 1 FAIL. 14905 and 13720 are fixed. Corrected words after Back go, once. New: 14906 (S3, V6 off only).
+**Result:** 8 checks: 7 PASS, 1 FAIL. 14905 and 13720 are fixed. Corrected words after Back go, once. New: 14906 (S3, V6 off only), 14907 (S3, numbered by P309).
 **13720:** no spelling saved, the server alone lets 25 of 32 names go and the app says so each time; saved, 0 of 32 go.
 **Evidence:** `testing/results/2026-12-25/Q307c-v6-batch15-fix/`. Probes: `testing/v6/w7/p7g-corrected`, `p7_pairs.py`, `p7-pairs.check.ts`, `p7h-pairs`, `p7i-off`.
 
 | ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | QA-DEF-14906 | S3 | Coach + Parent | V6 off 18093 | V6 off: no word that a name in another script could not be checked | Malayalam list, Tamil note, no spelling: Collect Feedback, Save | The coach is told that the name could not be checked, or the text is stopped | Saved without a word about names. The month card, announcements and the send screen have no such line either (read in the code) | testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-N4--off.png; testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-PAIRS--screen.txt | 97ac9f36a | src/observations, src/today/CoachAnnounce.tsx, src/reports/ChildCardPanel.tsx | Open (retest after fix) |
+| QA-DEF-14907 | S3 | Coach | Real local services 18092, 390 wide | The line about names not checked shows three children and "1 more": the child in the text can be the hidden one | A class of four, names in Urdu, none written in Hindi; a group note in Hindi that names عائشہ; read the line above Approve and send | The coach can read which names could not be checked, also the fourth and later ones | "We could not check these names in your language: زینب, ثنا, یوسف and 1 more." The child in the text is the one behind "1 more" | testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-N3--line.png; testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-PAIRS--screen.txt | 97ac9f36a | src/v6/names/Spelling.tsx SHOWN = 3 | Open (retest after fix) |
 <!-- Q307-3 end -->
 
 <!-- Q280P start -->
