@@ -1,0 +1,53 @@
+// @vitest-environment happy-dom
+// P311 on #902: the note of a reset under way, against random timing. The real AuthProvider; a pretend login service and a slow store, both keep what was written when the app stops, and nothing that was still to come. Copy to tests/component/zz-p311-note.test.tsx.
+// BROKEN=1 takes a copy in which the note is dropped at every start, signed in or not: LOST must then be found.
+// SEED, RUNS; OLD=1 takes src/auth/AuthProviderOld.tsx (= AuthProvider.tsx of 62d49a92f). Fictional accounts.
+// One step of the store takes 0 to 3 steps of time; nobody types a password in 14.
+// LOST: the link's own sign-in is the one stored, and at the end nobody is asked for a new password. WRONG: somebody is asked who did not come by the link.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { expect, it, vi } from 'vitest';
+const sb = vi.hoisted(() => {
+  const s: any = { cb: null, store: null, kept: new Map(), epoch: 0, now: 0, due: [] as { at: number; go: () => void; epoch: number }[], lag: () => 0, link: null };
+  s.wait = (n: number) => { const epoch = s.epoch; return n <= 0 ? Promise.resolve() : new Promise<void>(go => s.due.push({ at: s.now + n, go, epoch })); };
+  const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
+  const auth = { onAuthStateChange: (cb: any) => { s.cb = cb; return { data: { subscription: { unsubscribe: () => { if (s.cb === cb) s.cb = null; } } } }; },
+    getSession: async () => { await s.wait(s.lag()); return { data: { session: s.store }, error: null }; }, getUser: async () => ({ data: { user: s.store?.user ?? null }, error: null }), signOut: async () => ({ error: null }),
+    exchangeCodeForSession: async () => { const epoch = s.epoch, l = s.link; if (l.how === 'never') return new Promise(() => {}); await s.wait(l.late); if (epoch !== s.epoch) return new Promise(() => {}); if (l.how === 'refused') return { data: {}, error: { status: 403 } };
+      s.store = l.session; s.signedIn = 'link'; await s.wait(s.lag()); if (epoch !== s.epoch) return new Promise(() => {}); s.cb?.('PASSWORD_RECOVERY', l.session); await s.wait(s.lag()); return { data: { session: l.session, user: l.session.user }, error: null }; }, startAutoRefresh: () => {}, stopAutoRefresh: () => {} };
+  let queue: Promise<unknown> = Promise.resolve(); s.fresh = () => { queue = Promise.resolve(); };
+  const serial = (f: () => any) => { const epoch = s.epoch, r = queue.then(async () => { await s.wait(s.lag()); if (epoch !== s.epoch) return new Promise(() => {}); return f(); }); queue = r.catch(() => undefined); return r; };
+  s.device = { getItem: (k: string) => serial(() => s.kept.get(k) ?? null), setItem: (k: string, v: string) => serial(() => { s.kept.set(k, v); }), removeItem: (k: string) => serial(() => { s.kept.delete(k); }) };
+  return { s, client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
+});
+const s = sb.s;
+vi.mock('../../src/auth/client', () => ({ supabase: sb.client, authRedirect: () => 'https://example.test/' }));
+vi.mock('../../src/config', async load => ({ ...await load<object>(), appConfig: { configured: true, environment: 'test', url: 'https://login.example.test', publishableKey: 'sb_publishable_fictional' } }));
+vi.mock('../../src/auth/membership', () => ({ loadStaffAcademy: async () => null }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: sb.s.device }));
+vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+let seed = Number(process.env.SEED ?? 1); const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, int = (n: number) => Math.floor(rnd() * n);
+const of = (name: string, sid: string) => ({ access_token: `h.${btoa(JSON.stringify({ session_id: sid })).replace(/=/g, '')}.s`, refresh_token: sid, sid, user: { id: name, email: `${name}@example.test`, email_confirmed_at: '2026-12-01T00:00:00Z' } });
+it('random timing', async () => {
+  const P = (await (process.env.BROKEN ? import('../../src/auth/AuthProviderBroken' as string) : process.env.OLD ? import('../../src/auth/AuthProviderOld' as string) : import('../../src/auth/AuthProvider'))) as typeof import('../../src/auth/AuthProvider'); let auth: any, seen: string[] = []; const Probe = () => { auth = P.useAuth(); const who = auth.recovery ? auth.resetOf?.id ?? '?' : ''; if (who && !seen.includes(who)) seen.push(who); return null; };
+  const count: Record<string, number> = {}, bad: Record<string, string[]> = {}, add = (k: string, x?: string) => { count[k] = (count[k] ?? 0) + 1; if (x) (bad[k] ??= []).push(x); };
+  let host: HTMLElement, root: Root; const mount = async () => { host = document.createElement('div'); root = createRoot(host); await act(async () => { root.render(<FeedbackProvider><P.AuthProvider><Probe /></P.AuthProvider></FeedbackProvider>); }); };
+  const settle = async () => { for (let i = 0; i < 4; i++) await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); }); };
+  for (let run = 0; run < Number(process.env.RUNS ?? 1500); run++) {
+    const slow = int(4); s.lag = () => (slow ? int(slow + 1) : 0); s.epoch++; s.fresh(); s.due = []; s.now = 0; s.kept.clear(); s.signedIn = ''; seen = [];
+    const before = rnd() < 0.3 ? of('asha', 'asha-0') : rnd() < 0.15 ? of('ravi', 'ravi-0') : null, how = ['good', 'good', 'refused', 'never'][int(4)], who = rnd() < 0.25 ? 'ravi' : 'mira'; s.store = before; s.link = { how, late: 1 + int(30), session: of('ravi', 'ravi-link') };
+    const inAt = rnd() < 0.6 ? int(35) : -1, stop = rnd() < 0.65 ? 1 + int(60) : -1, again = rnd() < 0.7 ? 62 + int(20) : -1; let at = -1; let asked: string[] = [];
+    globalThis.history.replaceState({}, '', '/auth/recovery?module=coach&code=fictional'); await mount(); await settle(); let ins = 0;
+    const signIn = async (sid: string) => { const x = of(who, sid), epoch = s.epoch; s.store = x; s.signedIn = 'password'; ins++; at = s.now; await s.wait(s.lag()); if (epoch === s.epoch && s.cb) s.cb('SIGNED_IN', x); };
+    for (let t = 1; t < 105; t++) { s.now = t; await act(async () => { const now = s.due.filter((d: any) => d.at <= t); s.due = s.due.filter((d: any) => d.at > t); for (const d of now) if (d.epoch === s.epoch) d.go(); await Promise.resolve(); }); await settle();
+      if (t === stop) { s.epoch++; s.due = []; s.fresh(); act(() => root.unmount()); asked = [...seen]; seen = []; globalThis.history.replaceState({}, '', '/'); await mount(); await settle(); }
+      if ((t === inAt && !s.store) || (t === again && !s.store)) { await act(async () => { void signIn(`${who}-${t}`); }); await settle(); } }
+    const line = `run ${run}: before ${before?.sid ?? 'nobody'}, link ${how} after ${s.link.late}, ${who} signs in at ${inAt}/${again} (${ins}), stopped at ${stop}, store slow ${slow} | stored ${s.store?.sid} | asked ${JSON.stringify(asked)} then ${JSON.stringify(seen)}, at the end ${auth.resetOf?.id ?? 'nobody'} | note ${[...s.kept].filter(([k]: any) => /recovery/.test(k)).map((x: any) => x[1])}`;
+    add('runs'); if (stop > 0) add('stopped'); if (s.store?.sid === 'ravi-link') { add('the link signed in'); if (stop > 0) add('the link signed in, and the app was stopped'); if (auth.resetOf?.id !== 'ravi') add('LOST', line); }
+    if ([...asked, ...seen].some(x => x !== 'ravi')) { const loaded = stop > 0 && stop <= at ? stop : 0, quick = at - loaded < 14 || (stop > at && stop - at < 14); add(quick ? 'WRONG, but signed in within 14 steps of a page load, or stopped within 14 of the sign-in' : 'WRONG', line); } if (s.store && s.store.sid !== 'ravi-link' && s.store.user.id === 'ravi' && auth.resetOf) add('the same person, signed in by password, is asked', line); if (s.store && s.signedIn === 'password' && !auth.resetOf) add('signed in by password, not asked');
+    act(() => root.unmount());
+  }
+  console.log(JSON.stringify(count, null, 1)); for (const [k, v] of Object.entries(bad)) console.log(`${k}: ${v.length}\n   ${v.slice(0, 6).join('\n   ')}`); if (!process.env.OLD && !process.env.BROKEN) expect([count.LOST ?? 0, count.WRONG ?? 0]).toEqual([0, 0]);
+}, 170_000);

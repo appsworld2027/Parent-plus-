@@ -63,3 +63,10 @@ SQL 202612253600, blob a6ff9bf7ade00bf236abf3cfadb0eb232ee6ee6e: PASS (the same 
 - The later small changes (the owner was asked, only the look afterwards failed; the kept answers of localParts) read and found right.
 OPEN, not blocking because the live rule does the same: Gujarati -j and -y (14969, above). The sentence "asked about already" in 05-DECISIONS.md, the SQL comment and src/shared/childNames.ts is not true and must not close the point.
 NOT RUN: the full suites, the other browser tests, the hosted database, a real phone, a reader of Gujarati, the narrower rule in SQL.
+
+ADDED: the faster tests (50f450fa0 from v6/test-speed, and 996a1f3a6). PASS, no test got weaker. The verdict on 3ceb4145 stays MERGE.
+- No expect was taken away in any changed test file; localParts keeps its last answers, gives each caller a copy, and still throws on a date that is none.
+- names-twins-db and names-shared-db store their children without the triggers of the tables. Undoing the rule for like names in the app, two ways: old and new tests turn the same 21 of 51 red (twins; 53 s before, 8 s now). names-shared-db sees neither, before and after.
+- names-own-endings-db: its random check does 40 rounds in the suite, 500 in the earlier head of this pull request. I ran it here with RUNS=500 and KIDS=400: result below.
+ Test Files  1 passed (1)
+      Tests  39 passed (39)
