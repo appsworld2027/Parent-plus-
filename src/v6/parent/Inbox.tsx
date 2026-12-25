@@ -15,12 +15,18 @@ import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
 import { Page } from '../shell/Frame';
 import { draftAnswer } from './courseAnswers';
+import { NameQuestion, useAskOnPress, useNameAnswers, useRefusal } from '../names/NameQuestion';
+import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
+import { newestSpellings } from '../names/known';
+import { usePeople } from '../students/usePeople';
+import { namesForEnquiry } from './enquiryNames';
 import { answered, dismiss, loadEnquiries, withCountry, type EnquiryClient, type Row } from './enquiries';
 
 const client = supabase as unknown as EnquiryClient | null, STEP = 20;
 type Open = { row: Row; kind: 'reply' | 'invite' };
 export function Inbox() {
   const { t } = useLook(), own = useEmptyLine('inbox'), shell = useShell(), [rows, setRows] = useState<Row[] | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<Open | null>(null), [shown, setShown] = useState(STEP), [removing, setRemoving] = useState<Row | null>(null), [busy, setBusy] = useState(false), [kept, setKept] = useState(false);
+  const list = usePeople(), spelt = useSpellings(list.academy); // read here, so that the check is ready when a reply opens
   const returned = useReturned(), load = useCallback(() => { setFailed(false); seen.read('inbox', () => loadEnquiries(client)).then(setRows).catch(() => setFailed(true)); }, []);
   useEffect(load, [load, returned]);
   const first = (r: Row) => r.parent_first_name?.trim() || r.child_name;
@@ -39,17 +45,24 @@ export function Inbox() {
           <Btn small title={t('inbox.remove')} label={t('inbox.remove-name', { name: first(r) })} onPress={() => { setKept(false); setRemoving(r); }} /></Together></Card>)}
     {!!rows && rows.length > shown && <Btn style={{ marginTop: 11 }} title={t('inbox.more')} onPress={() => setShown(n => n + STEP)} />}
     <Ask visible={!!removing} title={removing ? t('inbox.remove-name', { name: first(removing) }) : ''} message={t('inbox.remove-note')} yes={t('inbox.remove')} no={t('inbox.keep')} busy={busy} onNo={() => setRemoving(null)} onYes={() => { if (removing) void remove(removing); }} />
-    {open && <Answer key={`${open.row.id}-${open.kind}`} {...open} name={first(open.row)} onClose={(sent, copied) => { setOpen(null); if (copied) shell.toast(t('inbox.copied')); if (sent) void answered(client, open.row).then(load); }} />}
+    {open && <Answer key={`${open.row.id}-${open.kind}`} {...open} list={list} spelt={spelt} name={first(open.row)} onClose={(sent, copied) => { setOpen(null); if (copied) shell.toast(t('inbox.copied')); if (sent) void answered(client, open.row).then(load); }} />}
   </Page>;
 }
-function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (sent: boolean, copied?: boolean) => void }) {
+function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: ReturnType<typeof usePeople>; spelt: Spelt; name: string; onClose: (sent: boolean, copied?: boolean) => void }) {
   const { t, coach } = useLook(), phone = withCountry(row.guardian_phone), link = `${globalThis.location?.origin || PICTURE_BASE}/parent`;
   // A question the coach's course knows brings its answer into the draft; the coach reads it, changes it and sends it.
   // An enquiry does not say which class it is about, so a coach of several subjects gets V6's ordinary draft.
   const { pack } = useCourse(), answer = kind === 'reply' && (coach.subjects?.length ?? 1) < 2 ? draftAnswer(row.note ?? '', pack) : null, draft = t(answer ? 'inbox.reply-answer' : kind === 'reply' ? 'inbox.reply-draft' : 'inbox.invite-draft', { name: row.parent_first_name?.trim() || '', subject: coach.subjectName, link, answer: answer ?? '' }).replace(' ,', ',');
   const [typed, setWords] = useState<string | null>(null), words = typed ?? draft, [problem, setProblem] = useState(false);
   const web = Platform.OS === 'web';
+  // No child of the academy is named to somebody who is no family here (V6-R-26): refused, or asked about when the button is pressed, as in every message.
+  const kids = list.people?.roster.students.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })) ?? null, text = words.trim(), judged = () => (kids ? namesForEnquiry(text, row, kids) : { certain: true, ask: [] });
+  const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false);
+  const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
+    if (!kids || !press.press()) return;
+    // The coach's spellings came late or not at all: once more, just before the words go. Else nothing is waited for: a phone copies only right after the tap.
+    if ((!spelt.settled || spelt.late) && list.academy) { setChecking(true); await newestSpellings(list.academy); setChecking(false); if (!answers.of(text, judged(), row.id).ready) { press.ask(); return; } }
     try {
       if (web) { await globalThis.navigator.clipboard.writeText(words.trim()); onClose(true, true); } else if ((await Share.share({ message: words.trim() })).action !== Share.dismissedAction) onClose(true);
     } catch { setProblem(true); }
@@ -57,8 +70,10 @@ function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (s
   const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };
   return <Sheet visible unsaved={typed !== null && typed.trim() !== draft.trim() && !!typed.trim()} onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
-    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
-    <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!words.trim()} onPress={() => { void approve(); }} />
+    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} error={kids && names.stopped ? refusal(t('inbox.names-a-child'), names.named) : null} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
+    {list.failed && <><Banner>{t('inbox.names-unread')}</Banner><Btn small title={t('shell.try-again')} onPress={list.reload} style={{ marginBottom: 10 }} /></>}
+    {!!kids && (press.asking || !!names.undo) && <NameQuestion text={text} to={row.id} names={names} answers={answers} />}{unchecked(false)}
+    <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!text || !kids || names.stopped || press.waits || checking} onPress={() => { void approve(); }} />{unchecked(true)}
     <Btn style={{ marginTop: 10 }} title={t('inbox.call', { phone })} onPress={call} />
     <Btn style={{ marginTop: 10 }} kind="ghost" title={t('inbox.not-yet')} onPress={() => onClose(false)} />
     {problem && <Quiet style={{ marginTop: 8 }}>{t('inbox.could-not-open', { phone })}</Quiet>}

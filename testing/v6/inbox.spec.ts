@@ -6,7 +6,7 @@ const row = (over: object = {}) => ({ id: 'r1', child_name: 'Priya’s child', g
 const NEW = 'visitor_requests';
 async function open(page: Page, who: Subject = SUBJECTS[0], rows: unknown = [row()], more: Data = {}) {
   await page.addInitScript(() => { (window as any).__opened = []; window.open = ((u: string) => { (window as any).__opened.push(String(u)); return null; }) as never; });
-  await openToday(page, who, { ...more, tables: { [NEW]: rows as unknown[] }, rpcs: { mark_visitor_request_seen: true } });
+  await openToday(page, who, { ...more, tables: { [NEW]: rows as unknown[] }, rpcs: { mark_visitor_request_seen: true, ...more.rpcs } });
   await openMenu(page); await button(page, /Enquiries/).click(); await expect(page.getByTestId('v6-inbox')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
 }
 const opened = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).__opened);
@@ -35,7 +35,39 @@ test('words the coach typed are not lost on Back without a question; an untouche
   await open(page); await button(page, 'Reply to Priya').click(); await page.goBack(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await expect(page.getByTestId('v6-inbox')).toBeVisible();
   await button(page, 'Reply to Priya').click(); const words = page.getByLabel('Your message', { exact: true }); await words.fill('Hello Priya, yes, 4 PM.');
   await page.goBack(); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible(); await button(page, 'Keep editing').click(); await expect(words).toHaveValue('Hello Priya, yes, 4 PM.');
-  await page.goBack(); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible(); await button(page, 'Leave').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+  // A person's Back: one step from where the app is. page.goBack() first reads the history and then goes to that entry; with the app's own step back in between, that is the page already shown, and nothing happens.
+  await page.evaluate(() => history.back()); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible(); await button(page, 'Leave').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+});
+// V6-R-26 on the way to somebody who is no family here (QA-DEF-13781). Children of this academy: Aarav, Mira S, Mira K, Kabir, Diya, Rohan.
+const YES = 'Approve and copy', copied = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
+for (const [kind, opens] of [['Reply', 'Reply to Priya'], ['Invite', 'Invite Priya to connect']] as const) test(`${kind}: a child of the academy is not named to a stranger`, async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page); await page.evaluate(() => navigator.clipboard.writeText('before')); await button(page, opens).click(); const words = page.getByLabel('Your message', { exact: true }), sheet = page.getByTestId('v6-sheet');
+  await words.fill('Hello Priya, Kabir and Rohan love this class.'); await expect(sheet.getByText('This person is not one of your families yet', { exact: false })).toBeVisible(); await expect(sheet).toContainText('“Kabir”'); await expect(button(page, YES)).toBeDisabled();
+  await words.fill('Hello Priya, everybody loves this class.'); await expect(button(page, YES)).toBeEnabled(); await button(page, YES).click(); await expect(sheet).toHaveCount(0); expect(await copied(page)).toBe('Hello Priya, everybody loves this class.');
+});
+test('Reply: a word that looks like a child’s name is asked about once, on the button; "Yes" stops it, "No" lets it go', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page); await page.evaluate(() => navigator.clipboard.writeText('before')); await button(page, 'Reply to Priya').click(); const words = page.getByLabel('Your message', { exact: true }), sheet = page.getByTestId('v6-sheet'), ask = sheet.getByText('Is “Rohanbhai” another child’s name?', { exact: false });
+  await words.fill('Hello Priya, Rohanbhai says hello.'); await expect(ask).toHaveCount(0); await button(page, YES).click(); await expect(ask).toBeVisible(); await expect(sheet).toBeVisible(); expect(await copied(page)).toBe('before');
+  await button(page, 'Yes').click(); await expect(button(page, YES)).toBeDisabled(); await button(page, 'No, not another child').click(); await button(page, YES).click(); await expect(sheet).toHaveCount(0); expect(await copied(page)).toBe('Hello Priya, Rohanbhai says hello.');
+});
+test('Reply: the child the parent asks about may be named, after a question when a child here has that name', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page, SUBJECTS[0], [row({ note: 'Is there a place for my daughter Diya?' })]); await button(page, 'Reply to Priya').click(); await page.getByLabel('Your message', { exact: true }).fill('Hello Priya, Diya can come on Monday.');
+  await button(page, YES).click(); await expect(page.getByText('Is “Diya” another child’s name?', { exact: false })).toBeVisible(); await button(page, 'No, not another child').click(); await button(page, YES).click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); expect(await copied(page)).toBe('Hello Priya, Diya can come on Monday.');
+});
+test('Reply: when the list of children cannot be read nothing goes, and the coach reads why', async ({ page, context }) => {
+  await openToday(page, SUBJECTS[0], { tables: { [NEW]: [row()] }, rpcs: { mark_visitor_request_seen: true } }); await page.evaluate(() => { (window as any).__data.tables.students = { fail: 500 }; });
+  await openMenu(page); await button(page, /Enquiries/).click(); await context.grantPermissions(['clipboard-read', 'clipboard-write']); await button(page, 'Reply to Priya').click(); const line = page.getByText('We could not read your list of children, so the names in this message are not checked.', { exact: false });
+  await expect(line).toBeVisible(); await expect(button(page, YES)).toBeDisabled(); await page.evaluate(() => { (window as any).__data.tables.students = [{ id: 'k1', name: 'Kabir', archived_at: null }]; }); await button(page, 'Try again').click(); await expect(line).toHaveCount(0); await button(page, YES).click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+});
+test('Reply: names nobody wrote in the coach’s language are said before the button', async ({ page }) => {
+  await open(page, SUBJECTS[0], [row()], { rpcs: { v6_child_spellings: { scripts: ['devanagari'], said: [] } } }); await button(page, 'Reply to Priya').click(); await page.getByLabel('Your message', { exact: true }).fill('नमस्ते Priya, सोमवार को आइए।');
+  await expect(page.getByTestId('v6-sheet').getByText('We could not check these names in your language:', { exact: false })).toBeVisible(); await expect(button(page, YES)).toBeEnabled();
+});
+test('Reply: the coach’s own spelling of a name counts, also when it comes late', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await openToday(page, SUBJECTS[0], { tables: { [NEW]: [row()] }, rpcs: { v6_child_spellings: { scripts: ['devanagari'], said: [{ student: 'k5', script: 'devanagari', written: 'गोलू' }] } } });
+  await page.evaluate(() => { navigator.clipboard.writeText('before'); const inner = window.fetch; window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/v6_child_spellings')) await new Promise(r => setTimeout(r, 3000)); return inner(i, o); }; });
+  await openMenu(page); await button(page, /Enquiries/).click(); await button(page, 'Reply to Priya').click(); await page.getByLabel('Your message', { exact: true }).fill('नमस्ते, गोलू को यह बहुत पसंद है।'); await button(page, YES).click();
+  await expect(page.getByTestId('v6-sheet').getByText('This person is not one of your families yet', { exact: false })).toBeVisible(); await expect(button(page, YES)).toBeDisabled(); expect(await copied(page)).toBe('before');
 });
 // The course's own answer is a draft: the coach reads it, changes it and sends it (V6-R-31).
 for (const [i, [note, answer]] of ([['What should we buy?', 'Plain paper, two pencils, an eraser and crayons are enough to begin.'], ['We speak another language at home. Does that matter?', 'No. Listening for sounds works in any language, and stories in your own language help too.'], ['What should they wear?', 'Close-fitting comfortable clothes, bare feet or grip socks, hair tied back, and no jewellery or belts.'], ['Do you teach heading?', 'No. The ball stays on the ground and there is no slide tackling. Children learn control, passing and kind play first.']] as const).entries()) test(`a question the course knows brings its answer as the coach’s draft, ${SUBJECTS[i].id}`, async ({ page }) => {
