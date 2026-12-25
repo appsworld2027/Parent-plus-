@@ -22,6 +22,8 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
   const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
   // Words of the message the server asks about: this screen does not hold the list of children (V6-R-27).
   const [said, setSaid] = useState(nothingSaid), about = text.trim(), names = judge(said, about, { certain: false, ask: [] }), answer = (word: string, isName: boolean) => { setError(''); setSaid(all => saidOf(all, about, { [word]: isName })); };
+  /** A message whose answer was lost, and the messages that were there before it. */
+  const doubt = useRef<{ body: string; before: Set<string> } | null>(null);
   const lock = useRef(false), reportKey = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!client) { setSignedOut(true); return; }
@@ -31,13 +33,20 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
       if (m.error || st.error) throw m.error ?? st.error; setSignedOut(false); setMsgs(((m.data ?? []) as Msg[]).slice().reverse()); setBlockedBy((st.data?.blocked_by ?? null) as Side | null); setFailed(false); if (((m.data ?? []) as Msg[]).some(x => x.sender !== role)) void markThreadRead(client, link);
     } catch { setFailed(true); }
   }, [client, link, role]);
-  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); void load(); }, [load]);
+  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); doubt.current = null; void load(); }, [load]);
   async function run<R extends { ok: true } | { ok: false; reason: string }>(fn: () => Promise<R>, done: string | ((r: Extract<R, { ok: true }>) => string), after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice(''); setOffline(false); const r = await fn();
-    if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
+    if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(!(r as { unsure?: true }).unsure && typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
   const send = () => { const bad = checkBody(text, t); if (bad) { setError(bad); return; } if (names.next || names.stopped) { setError(t(names.stopped ? 'conversation.names-another-child' : 'names.answer-first')); return; }
-    void run(async () => { const r = await sendMessage(client, link, text, t, names.ordinary); if (!r.ok && r.ask) setSaid(all => saidOf(all, about, Object.fromEntries(r.ask!.map(w => [w, null])))); return r; }, t('conversation.message-saved'), () => setText('')); };
+    const body = text.trim(), before = doubt.current?.body === body ? doubt.current.before : new Set((msgs ?? []).map(m => m.id)), notKnown = { ok: false as const, reason: t('conversation.not-known'), unsure: true as const };
+    /** Is it there? null: the conversation cannot be read. */
+    const stored = async () => { try { const m = await client!.from('family_messages').select('id,sender,body,created_at').eq('link_id', link).order('created_at', { ascending: false }).limit(50); return m.error ? null : ((m.data ?? []) as Msg[]).some(x => x.sender === role && x.body === body && !before.has(x.id)); } catch { return null; } };
+    void run(async () => {
+      if (doubt.current?.body === body) { const there = await stored(); if (there === null) return notKnown; doubt.current = null; if (there) return { ok: true as const }; }
+      const r = await sendMessage(client, link, text, t, names.ordinary);
+      if (!r.ok && r.unsure) { const there = await stored(); if (there) return { ok: true as const }; doubt.current = { body, before }; return there === null ? notKnown : { ok: false as const, reason: t('conversation.not-arrived'), unsure: true as const }; }
+      if (!r.ok && r.ask) setSaid(all => saidOf(all, about, Object.fromEntries(r.ask!.map(w => [w, null])))); return r; }, t('conversation.message-saved'), () => setText('')); };
   const unblock = () => { void run(() => unblockThread(client, link, t), t('conversation.now-unblocked')); };
   const block = () => { void run(() => blockThread(client, link, t), t('conversation.now-blocked'), () => setAsking(null)); };
   const changeReason = (v: string) => { setReason(v.slice(0, 300)); reportKey.current = null; };

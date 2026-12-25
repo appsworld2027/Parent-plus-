@@ -1,7 +1,7 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, gateActivity, loadPack, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
-import { classFacts, ideaOf, kitToAsk, noneForAges, offeredTo, planOf, weeksFit, what, type ClassFacts } from '../src/v6/classes/picked';
+import { ALL_PACK_CODES, gateActivity, loadPack, needsOf, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
+import { about, classFacts, ideaOf, kitToAsk, noneForAges, offeredTo, planOf, weeksFit, what, type ClassFacts } from '../src/v6/classes/picked';
 import { addActivityToPlan, type SessionPlan } from '../src/teaching';
 import { fourWeeks } from '../src/v6/classes/month';
 
@@ -25,7 +25,7 @@ describe('the lesson', () => {
   it('is the one of the week parents are shown, for every course and every age; a week that only repeats brings something new instead', async () => {
     for (const code of ALL_PACK_CODES) { const pack = await loadPack(code);
       for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) { const f = { course: code, ageBand, week: 0, slot: 0 }, month = fourWeeks(pack, f), had: string[] = []; if (!month) continue;
-        month.weeks.forEach((w, week) => { const id = planOf(pack, { ...f, week }, base.sessions[0])!.templateId; if (w.templateIds.some(x => !had.includes(x))) expect(w.templateIds, `${code} ${ageBand} week ${week + 1}`).toContain(id); had.push(id); }); } }
+        month.weeks.forEach((w, week) => { const id = planOf(pack, { ...f, week }, base.sessions[0])!.templateId; if (w.templateIds.some(x => !had.includes(x)) && w.templateIds.every(x => !needsOf(pack, x, []).length)) /* asked without its dates, a class counts as having had nothing (QA-DEF-14018) */ expect(w.templateIds, `${code} ${ageBand} week ${week + 1}`).toContain(id); had.push(id); }); } }
   });
   it('changes from class to class through the month, and is the same whenever it is asked', async () => {
     const pack = await loadPack('drawing'), sessions = many(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11']), ids = sessions.map(s => planOf(pack, facts({ sessions }, s.id), s)!.templateId);
@@ -103,10 +103,11 @@ describe('"Not yet" is an answer too: what needs that kit is taken away', () => 
   });
 });
 describe('a lesson the coach saved', () => {
-  const stillFits = (pack: ExpertisePack, f: ClassFacts, plan: SessionPlan) => planFits(pack, plan, what(f));
+  const stillFits = (pack: ExpertisePack, f: ClassFacts, plan: SessionPlan) => planFits(pack, plan, about(pack, f)) /* as the screens ask */;
   const gym = () => loadPack('gymnastics'), kit = [{ batch_id: 'b1', item: 'mats', have: true }];
   it('stays while it fits the class, and not after its ages, kit or subject changed', async () => {
-    const pack = await gym(), f = facts({ ...aged([10]), kit }), rolls = { ...planOf(pack, f, base.sessions[0])!, templateId: 'gy-rolls' };
+    const pack = await gym(), sessions = [ses('s1', 'b1', '2026-12-21'), ses('s2', 'b1', '2026-12-28')], f = facts({ ...aged([10]), kit, sessions }, 's2'), rolls = { ...planOf(pack, f, sessions[1])!, templateId: 'gy-rolls' };
+    expect(stillFits(pack, facts({ ...aged([10]), kit, sessions }, 's1'), rolls), 'in the first class: balance comes first (QA-DEF-14018)').toBe(false);
     expect(stillFits(pack, f, rolls)).toBe(true); expect(stillFits(pack, facts({ ...aged([4]), kit }), rolls)).toBe(false); expect(stillFits(pack, facts({ ...aged([10]), kit: [{ batch_id: 'b1', item: 'mats', have: false }] }), rolls)).toBe(false); expect(stillFits(await loadPack('drawing'), f, rolls)).toBe(false);
   });
   it('nor with an added idea that does not', async () => {

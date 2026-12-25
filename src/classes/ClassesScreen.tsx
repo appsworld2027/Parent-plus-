@@ -136,7 +136,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   async function sendCancelNotice(session: ClassSession) {
     if (saving.current) return; saving.current = true; setBusy(true); setError(''); setNotice('');
     try {
-      const n = changeNotice({ ...session, status: 'scheduled' }, withStatus(session, 'cancelled', academy.timezone), batchNames()[session.batch_id] ?? 'Class', session.starts_at, academy.timezone, new Date(), cancelNote(session.cancel_reason ?? ''));
+      const n = changeNotice({ ...session, status: 'scheduled' }, withStatus(session, 'cancelled', academy.timezone), batchNames()[session.batch_id] ?? 'Class', session.starts_at, academy.timezone, new Date(), cancelNote(session.cancel_reason ?? ''), undefined, context?.students);
       if (n) {
         const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, session.id, n.message) }); if (r.error) throw r.error;
         const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message);
@@ -153,7 +153,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     try {
       const after = withStatus(session, 'scheduled', academy.timezone);
       await saveClass(academy.id, after, academy.timezone);
-      const n = told ? changeNotice(session, after, batchNames()[session.batch_id] ?? 'Class', session.starts_at, academy.timezone, new Date()) : null;
+      const n = told ? changeNotice(session, after, batchNames()[session.batch_id] ?? 'Class', session.starts_at, academy.timezone, new Date(), '', undefined, context?.students) : null;
       setRestoredHere(m => { const x = new Map(m); if (n) x.set(session.id, n); else x.delete(session.id); return x; });
       setSentHere(x => { const y = new Set(x); y.delete(session.id); return y; }); setCancelledHere(x => { const y = new Set(x); y.delete(session.id); return y; });
       setToldBack(x => { const y = new Set(x); y.delete(session.id); return y; }); setNotice(RESTORED, { kind: 'success', title: 'Class restored' });
@@ -199,7 +199,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     catch (e) { failure = e; }
     const now = new Date(); const names = batchNames();
     const notices = holiday ? holidayNotices(saved, names, academy.timezone, now, familyNote)
-      : saved.flatMap(s => { const n = changeNotice(s, withStatus(s, status, academy.timezone), names[s.batch_id] ?? 'Class', s.starts_at, academy.timezone, now, familyNote); return n ? [n] : []; });
+      : saved.flatMap(s => { const n = changeNotice(s, withStatus(s, status, academy.timezone), names[s.batch_id] ?? 'Class', s.starts_at, academy.timezone, now, familyNote, undefined, context?.students); return n ? [n] : []; });
     const failed = await sendNotices(notices);
     // A holiday notice goes out at once: mark each cancelled class told only after its batch's notice was sent; a failed batch keeps "not told" and its send button.
     if (holiday && status === 'cancelled') {
@@ -280,7 +280,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       // The instructor is saved only when it changed, so a database without the P5 update keeps saving classes as before.
       const previousInstructor = (context?.sessions.find(s => s.id === draft.id)?.instructor ?? '').trim(); let instructorFailed = false;
       if ((draft.instructor ?? '').trim() !== previousInstructor) { try { await setClassInstructor(draft.id, draft.instructor ?? ''); } catch { instructorFailed = true; } }
-      const before = context?.sessions.find(s => s.id === draft.id); const notices = changeNotice(before, draft, batchNames()[draft.batch] ?? 'Class', classValues(draft, academy.timezone).starts, academy.timezone, new Date(), familyNote);
+      const before = context?.sessions.find(s => s.id === draft.id); const notices = changeNotice(before, draft, batchNames()[draft.batch] ?? 'Class', classValues(draft, academy.timezone).starts, academy.timezone, new Date(), familyNote, undefined, context?.students);
       const failed = notices ? await sendNotices([notices]) : []; const told = notices ? noticeSummary(1 - failed.length, failed.length) : '';
       setNotice(`Class saved. ${draft.startDate} ${draft.startTime} – ${draft.endDate} ${draft.endTime} (${academy.timezone}). ${told}${instructorFailed ? ' The instructor name could not be saved; open Edit class to try again.' : ''}`.trim(), { kind: instructorFailed ? 'info' : 'success', title: 'Class saved' }); setFamilyNote(''); setDate(nextDate); setSelectedDate(nextDate); await reload(); }
     catch (failure) { setError(classFailure(failure, 'The class save could not be confirmed. Keep your entries and retry. Once attendance is recorded, class times are protected.')); onViewChange(); }
@@ -491,7 +491,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         {session.status === 'cancelled' && !!session.cancel_reason && <Text style={s.body}>Cancelled: {session.cancel_reason}</Text>}
         {noticeHeld(session, cancelledHere, sentHere) && <><Text style={s.body}>{NOT_TOLD}</Text><Button title={sendNoticeLabel(eligibleStudents(context, session, academy.timezone).length)} disabled={busy || loading} onPress={() => { void sendCancelNotice(session); }} /></>}
         {session.status === 'cancelled' && (sentHere.has(session.id) || session.notice_state === 'sent') && <Text style={s.body}>{QUEUED_ONCE}</Text>}
-        {(() => { const owed = session.status === 'cancelled' || toldBack.has(session.id) ? null : restoredHere.get(session.id) ?? backOnNotice(session, batchNames()[session.batch_id] ?? 'Class', academy.timezone, new Date()); return owed && <><Text style={s.body}>{RESTORE_ASK}</Text><Button title={RESTORE_SEND} disabled={busy || loading} onPress={() => { void sendRestoreNotice(session, owed); }} /></>; })()}
+        {(() => { const owed = session.status === 'cancelled' || toldBack.has(session.id) ? null : restoredHere.get(session.id) ?? backOnNotice(session, batchNames()[session.batch_id] ?? 'Class', academy.timezone, new Date(), context?.students); return owed && <><Text style={s.body}>{RESTORE_ASK}</Text><Button title={RESTORE_SEND} disabled={busy || loading} onPress={() => { void sendRestoreNotice(session, owed); }} /></>; })()}
         <View style={s.row}>
         <Button title={`Attendance for ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading || session.status === 'cancelled'} onPress={() => { void openAttendance(session); }} />
         <Button title={`Edit class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => edit(session)} />

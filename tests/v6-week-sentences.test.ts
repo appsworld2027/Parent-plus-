@@ -63,6 +63,92 @@ describe('more everyday sentences', () => {
     ['Monday 4 pm Batch A', ['Batch A Mon 16:00']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
+describe('the sentences of the review of #881 (P267)', () => {
+  test.each([
+    ['Except Sunday beginners daily at 4 pm', ['Beginners Mon Tue Wed Thu Fri Sat 16:00']],
+    ['beginners Monday to Saturday except Wednesday at 4 pm', ['Beginners Mon Tue Thu Fri Sat 16:00']],
+    ['beginners Monday to Friday at 4 pm, except Wednesday and Thursday', ['Beginners Mon Tue Fri 16:00']],
+    ['Monday to Friday 4 pm beginners except Wednesday and Saturday 10 am advanced', ['Beginners Mon Tue Thu Fri 16:00', 'Advanced Sat 10:00']],
+    ['Beginners on Monday at 4 pm with Meera and advanced on Saturday at 10 am', ['Beginners Mon 16:00', 'Advanced Sat 10:00']],
+    ['Beginners on Monday at 4 pm at Baner with Meera', ['Beginners Mon 16:00 @ Baner']],
+    ['Mon 4pm Kids with parents', ['Kids with parents Mon 16:00']],
+    ['Kids on Monday at 4 pm for beginners', ['Kids for beginners Mon 16:00']],
+    ['Monday 4 pm, 5 pm and 6 pm beginners', ['Beginners Mon 16:00', 'Beginners Mon 17:00', 'Beginners Mon 18:00']],
+    ['On Monday I have two classes, beginners at 4 pm and advanced at 5 pm', ['Beginners Mon 16:00', 'Advanced Mon 17:00']],
+    ['I have 3 batches: beginners Monday 4 pm, kids Tuesday 5 pm and advanced Saturday 10 am', ['Beginners Mon 16:00', 'Kids Tue 17:00', 'Advanced Sat 10:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+const SIX = 'Mon Tue Wed Thu Fri Sat', FIVE = 'Mon Tue Wed Thu Fri', ALL = `${SIX} Sun`;
+describe('every day, and the days left out: never the opposite days (QA-DEF-14464)', () => {
+  test.each([
+    ['Dance every day at 6 pm except Sunday', [`Dance ${SIX} 18:00`]],
+    ['Dance every day at 6 pm', [`Dance ${ALL} 18:00`]],
+    ['Yoga daily 7 am', [`Yoga ${ALL} 07:00`]],
+    ['yoga daily 7 am except Saturday and Sunday', [`Yoga ${FIVE} 07:00`]],
+    ['yoga daily 7 am except weekends', [`Yoga ${FIVE} 07:00`]],
+    ['every day but Sunday 6 pm dance', [`Dance ${SIX} 18:00`]],
+    ['Yoga Monday to Friday 7 am but not Wednesday', ['Yoga Mon Tue Thu Fri 07:00']],
+    ['Yoga Monday to Friday but not on Wednesday at 7 am', ['Yoga Mon Tue Thu Fri 07:00']],
+    ['Yoga weekdays 7 am', [`Yoga ${FIVE} 07:00`]],
+    ['Yoga on weekdays at 7 am and art on weekends at 10 am', [`Yoga ${FIVE} 07:00`, 'Art Sat Sun 10:00']],
+    ['Yoga on weekdays and Saturday at 7 am', [`Yoga ${SIX} 07:00`]],
+    ['Dance every day at 6 pm, Sunday off', [`Dance ${SIX} 18:00`]],
+    ['Dance every day at 6 pm. No class on Sunday', [`Dance ${SIX} 18:00`]],
+    ['Dance every day at 6 pm and art every day at 7 pm. Sunday closed', [`Dance ${SIX} 18:00`, `Art ${SIX} 19:00`]],
+    ['Monday to Saturday, Wednesday off, 4 pm art', ['Art Mon Tue Thu Fri Sat 16:00']],
+    ['Dance every day at 6 pm but Sunday at 10 am', [`Dance ${SIX} 18:00`, 'Dance Sun 10:00']],
+    ['Dance except Monday to Wednesday daily 6 pm', ['Dance Thu Fri Sat Sun 18:00']],
+    ['Dance roz shaam 6 baje, Sunday ko chhodkar', [`Dance ${SIX} 18:00`]],
+    ['Dance har din shaam 6 baje, Sunday ko chhutti', [`Dance ${SIX} 18:00`]],
+    ['Mon 4pm Art. Monday off', ['Art Mon 16:00']], // a day said by its name stays: only "every day" and "Monday to Friday" give way
+    ['No class on Wednesday at 4 pm, Tue 5 pm Art', ['Art Tue 17:00']],
+    ['every day at 4 pm but on Saturday and Sunday at 10 am, art', [`Art ${FIVE} 16:00`, 'Art Sat Sun 10:00']],
+    ['Everyday 4 pm beginners and 5 pm advanced except Sunday', [`Beginners ${SIX} 16:00`, `Advanced ${SIX} 17:00`]],
+    ['Mon-Fri 4pm art, not Wed', ['Art Mon Tue Thu Fri 16:00']],
+    ["I don't teach on Sunday. Every day 5 pm art", [`Art ${SIX} 17:00`]],
+    ['Weekends off, daily 5 pm art', [`Art ${FIVE} 17:00`]],
+    ['Monday through Friday 4 pm art', [`Art ${FIVE} 16:00`]],
+    ['every Monday except public holidays 4 pm art', ['Art Mon 16:00']],
+    ['twice a week Monday and Thursday 4 pm art', ['Art Mon Thu 16:00']],
+    ['every alternate day 4 pm art', ['? Alternate day art (day)']],
+    ['Never late kids Mon 4 pm', ['Never late kids Mon 16:00']],
+    ['weekend batch Sat 10 am', ['Weekend batch Sat 10:00']],
+    ['weekend batch 10 am', ['Weekend batch Sat Sun 10:00']],
+    ['Daily drawing Mon 4 pm', ['Daily drawing Mon 16:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('a name that is a school class (QA-DEF-14465)', () => {
+  test.each([
+    ['Class 5 on Monday at 4 pm and Class 6 on Tuesday at 5 pm', ['Class 5 Mon 16:00', 'Class 6 Tue 17:00']],
+    ['Mon 4 pm Class 5', ['Class 5 Mon 16:00']],
+    ['class 10 maths Monday 4 pm', ['Class 10 maths Mon 16:00']],
+    ['Class A Monday 4 pm', ['Class A Mon 16:00']],
+    ['5th class Mon 4 pm', ['5th class Mon 16:00']],
+    ['beginners class Monday 4 pm', ['Beginners Mon 16:00']],
+    ['class on Monday at 4 pm', ['My class Mon 16:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('"with ..." after a comma is a remark too (P267)', () => {
+  test.each([
+    ['Beginners on Monday at 4 pm, with Meera on Tuesday at 5 pm', ['Beginners Mon 16:00', 'Beginners Tue 17:00']],
+    ['Yoga Mon 4 pm with mats, Tue 5 pm with mats', ['Yoga Mon 16:00', 'Yoga Tue 17:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('Hindi letters', () => {
+  test.each([
+    ['सोमवार और बुधवार को शाम 4 बजे बिगिनर्स और शनिवार को सुबह 10 बजे एडवांस्ड', ['बिगिनर्स Mon Wed 16:00', 'एडवांस्ड Sat 10:00']],
+    ['चित्रकला मंगलवार शाम ५ बजे', ['चित्रकला Tue 17:00']],
+    ['रविवार सुबह नौ बजे योगा।गुरुवार शाम छह बजे नृत्य', ['योगा Sun 09:00', 'नृत्य Thu 18:00']],
+    ['मंडे टू फ्राइडे शाम 4 से 5 बजे डांस', ['डांस Mon Tue Wed Thu Fri 16:00']],
+    ['रोज़ शाम 6 बजे डांस, रविवार को छोड़कर', [`डांस ${SIX} 18:00`]],
+    ['सोमवार 4 बजे बिगिनर्स और मंगलवार शाम 5 बजे डांस', ['डांस Tue 17:00', '? बिगिनर्स']],
+    ['हर दिन शाम 6 बजे डांस, रविवार को नहीं', [`डांस ${SIX} 18:00`]],
+    ['सोमवार से शुक्रवार शाम 5 बजे चित्रकला और शिल्प', [`चित्रकला और शिल्प ${FIVE} 17:00`]],
+    ['शनिवार सुबह 10 बजे क्लास 5', ['Class 5 Sat 10:00']],
+    ['मैं सोमवार को शाम 4 बजे ड्रॉइंग सिखाती हूँ', ['ड्रॉइंग Mon 16:00']],
+    ['इतवार को छुट्टी, सोमवार शाम 4 बजे डांस', ['डांस Mon 16:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
 describe('one class at two hours', () => {
   test('a second hour or a second day with its hour is the same class again', () => {
     expect(read('Art Monday at 4 pm and 6 pm')).toEqual(['Art Mon 16:00', 'Art Mon 18:00']);

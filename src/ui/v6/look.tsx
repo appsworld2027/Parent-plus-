@@ -6,7 +6,7 @@ import { LOOK, createLibrary, loadThemeCopy, themeCopyNow, type AppTextKey, type
 import { INK, type Ink } from './ink';
 
 export type LookColours = Ink & { main: string; accent: string; glow: string; base: string; panelFrom: string; panelTo: string; activityFrom: string; activityTo: string; bandFrom: string; bandTo: string; bandText: string };
-export type LookCoach = { name: string; /** What the character is drawn for. */ subject: string; /** Every subject the coach teaches, the main one first. */ subjects?: readonly string[]; /** The nearest subject with its own themes (V6-R-10). */ home: string; subjectName: string; gender: string; /** An id from the library's list, when known (V6-R-35). */ specialisation?: string };
+export type LookCoach = { name: string; /** "What kids and parents call you", only when the coach answered it: src/v6/shell/called.ts. */ called?: string; /** What the character is drawn for. */ subject: string; /** Every subject the coach teaches, the main one first. */ subjects?: readonly string[]; /** The nearest subject with its own themes (V6-R-10). */ home: string; subjectName: string; gender: string; /** An id from the library's list, when known (V6-R-35). */ specialisation?: string };
 export type Look = {
   /** Words, looks and pictures. `t` is the short way to a line of app wording. */
   lib: Library; t: Library['text']; c: LookColours; coach: LookCoach;

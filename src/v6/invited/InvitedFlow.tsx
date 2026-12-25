@@ -14,7 +14,7 @@ import { Card, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { ErrorCard, HereOffline, Loading } from '../../ui/v6/states';
 import { Toast } from '../../ui/v6/Toast';
 import { Opening } from '../more/Opening';
-import { badInviteText, classLine, classSummary, goBack, goNext, screenFor, type AssignedClass, type BadInvite, type SavedStep, type Screen } from './flow';
+import { badInviteText, classLine, classSummary, goBack, goNext, screenFor, verifyByCode, type AssignedClass, type BadInvite, type SavedStep, type Screen } from './flow';
 import { QuietChip, Seg } from './parts';
 import { invitedService, type InviteState } from './service';
 import { supabaseProfileStore, type ProfileStore } from './profileStore';
@@ -115,7 +115,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
       <Quiet>{t('a_invite.owner-owner-role-coach', { owner: invite.owner })}</Quiet>
       <Quiet style={{ marginTop: 8 }}>{t('a_invite.you-will-join-their-workspace-you-will-not-g')}</Quiet>
     </Card>
-    {primary(t('a_invite.accept-and-verify-my-number'), () => { void accept(); }, 11)}
+    {primary(t(verifyByCode() ? 'a_invite.accept-and-verify-my-number' : 'a_invite.accept'), () => { void accept(); }, 11)}
     {note}
     <Quiet style={{ marginTop: 10 }}>{t('a_invite.not-expecting-this-close-the-page-nothing-is')}</Quiet>
   </>);

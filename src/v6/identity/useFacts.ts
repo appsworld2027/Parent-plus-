@@ -1,4 +1,5 @@
 // The one set of words and facts every format shows: the same character, accent and facts on the page, card, poster and brochure.
+import { parentName, toParents } from '../shell/called';
 import { useLook } from '../shell';
 import { dayList, daysOf, batchNames, hourList, minutesOf, placeOf, venueOf } from './facts';
 import { gainsOf } from './gains';
@@ -10,9 +11,10 @@ export function useFacts(data: Identity) {
   const drawn = DRAWN.includes(coach.subject), days = daysOf(data.timings), batches = batchNames(data.timings);
   const venue = venueOf(modes);
   return {
-    name: coach.name, subject: coach.subjectName,
+    /** `parentName` and `withCoach`: as parents read it. */
+    name: coach.called || coach.name, parentName: parentName(coach, t), withCoach: toParents(coach, n => t('common.with-coach-name', n)), subject: coach.subjectName,
     tag: drawn ? t(`card.tag-${coach.subject}` as never) : coach.subjectName,
-    headline: lib.themeText('page.headline', { name: coach.name }), about: lib.themeText('page.about'),
+    headline: toParents(coach, n => lib.themeText('page.headline', n)), about: lib.themeText('page.about'),
     gains: gainsOf(coach.subject, t).split(' · '),
     age: v.age_group.trim(), area: v.area.trim(), place: placeOf(v.area),
     venue: venue ? t(venue) : '',

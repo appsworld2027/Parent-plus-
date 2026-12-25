@@ -44,5 +44,5 @@ export function offersConnectionRetry(error:string) { return !!error&&!PARENT_VA
 export const FEED_FAILED='Coach updates could not load. Your family records are here; retry to load them.';
 export function parentFailure(error:unknown) {
   const code=error&&typeof error==='object'&&'code'in error?String(error.code):'';
-  return ['42P01','PGRST205','PGRST202'].includes(code)?'Your Parent workspace is not enabled on the shared database yet. Your Coach records are unchanged.':'This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.';
+  return ['42P01','PGRST205','PGRST202'].includes(code)?'Your Parent workspace is not enabled yet. Your Coach records are unchanged.':'This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.';
 }

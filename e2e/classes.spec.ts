@@ -113,7 +113,7 @@ test('unsaved class edits are guarded before navigating away', async ({ page }) 
 test('missing classes migration shows a setup error instead of a fake empty schedule', async ({ page }) => {
   await backend(page, { academy: true, missingClassMigration: true }); await login(page);
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('classes database update is needed');
+  await expect(page.getByRole('alert')).toContainText('Classes are not available yet.');
   await expect(page.getByText(/No classes scheduled/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Add a class', exact: true })).toBeDisabled();
 });

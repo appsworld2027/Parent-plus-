@@ -50,7 +50,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | What | Where | Why |
 |---|---|---|
 | **All wording, founders' working copy** | Database, `library_copy`: 692 lines, each with up to 9 versions and one chosen | Founders edit it at any time |
-| **All wording, published** | Database, `library_release`: one full copy per Publish | The app reads one small file; exact history and undo |
+| **All wording, published** | Database, `library_release`: per Publish, the lines whose words are not the app's own (from `202612253100` on; before, a full copy of every line) | The app reads one small file and shows its own words for every other line, so an app update never brings earlier words back; history and undo |
 | Safety copy of the wording | Files shipped inside the app | First opening, no network, or a database problem never leaves a blank screen |
 | Themes, palettes, fonts, sizes, avatar recipes | Files shipped inside the app | They change with design work and must pass the contrast check |
 | The list of pictures: subject, gender, address | Database, `library_picture` (the image files themselves are not in the database) | One list the app, tools and founders can read |
@@ -93,12 +93,12 @@ Subjects V6 does not draw yet (dance, music, chess and others) use the shared se
 | Whole app | Every other line, by screen, with search |
 
 - **Edit or add a version**, and tap the one to use. It saves as a draft at once.
-- **Publish** sends all drafts together as a new version. **History** goes back to any older version.
+- **Publish** sends all drafts together as a new version. **History** goes back to any older version, or to the wording that came with the app.
 - If an edit was not saved, Publish and Go back try it once more, then stop and say so; the words stay on the page.
 - Two founders cannot overwrite each other silently: the second is told the line changed.
 - The page and the database both refuse an empty line, one without a word of its own, one too long for its place, or a wrong placeholder. A line that sounds like a promise gets a warning, not a refusal.
 - **Who can enter:** the app's existing platform admins (`coach_private.provider_admins`) with a confirmed e-mail. The database checks this on every action, not only the page.
-- New lines added by later app versions appear by themselves and never replace a founder's wording.
+- New and changed lines of a later app arrive by themselves when the page is opened. The words in use change only where they are still the app's own; what a founder wrote, or a version they chose, stays. The page says how many lines have newer words, and they wait for Publish like any draft. `public/admin/copy-seed.json` carries a number that `scripts/build-copy-seed.mjs` raises with every change, so an older copy of the page never brings old words back.
 
 After changing the shipped wording files, run `node scripts/build-copy-seed.mjs`. `npm run check:library` fails when a V6 screen holds words of its own.
 

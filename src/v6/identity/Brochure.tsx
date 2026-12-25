@@ -18,7 +18,7 @@ function Sheet({ facts, names }: { facts: Facts; names: string[] }) {
   const { t, c } = useLook(), quiet = c.paperMuted, { gains, glance, named } = useLines(facts, names);
   return <Paper padding={16}>
     <Title size={22} color={c.paperInk}>{t('brochure.subject-programme', { subject: facts.subject })}</Title>
-    <T size={13} color={quiet}>{t('common.with-coach-name', { name: facts.name })}</T>
+    <T size={13} color={quiet}>{facts.withCoach}</T>
     {gains.length > 0 && <T weight={700} color={c.paperInk} style={{ marginTop: 10 }}>{t('brochure.what-your-child-will-gain')}</T>}
     {gains.map(gain => <T key={gain} size={13} color={quiet}>{`✓ ${gain}`}</T>)}
     {!named && <><T weight={700} color={c.paperInk} style={{ marginTop: 10 }}>{t('common.at-a-glance')}</T>

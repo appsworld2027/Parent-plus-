@@ -38,6 +38,10 @@ describe('Approve and send all', () => {
     expect(calls.find(c => c[0] === 'queue_parent_feedback')![1].selected_students).toEqual(['k1']);
     expect(await sendAll({ academyId: 'a1', drafts: [draft('o', 'student', 'k2')], kids, everyone, owner: true, client })).toEqual({ ok: true, sent: 1, children: ['k2'] });
   });
+  test('a message that is too long opens the review, which shows which one and by how much; nothing goes (review of #876)', async () => {
+    const s = server(), long: DraftRows = { draftId: 'd2', batchId: 'b1', items: [item('i3', 'k1', 'We drew circles. '.repeat(200))] };
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, long], kids, client: s.client })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
+  });
   test('a word that may be a child’s name opens the review, which asks; nothing goes, also when only the server knows the word', async () => {
     const s = server(), like: DraftRows = { draftId: 'd2', batchId: 'b1', items: [item('i3', 'k1', 'Aarav danced with Zoyabhai.')] };
     expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, like], kids, client: s.client })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);

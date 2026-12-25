@@ -9,6 +9,8 @@ import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts
 import type { Mark, Marks } from '../../classes/model';
 import { declaredCoachType, declaredTeachingFields } from '../../persona';
 import type { AboutCoach, WeekFrom } from '../coachType';
+import type { SavedNote } from '../students/ownerReview';
+import type { Team } from './team';
 import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
 
 type Res = { data: unknown; error: unknown; count?: number | null };
@@ -20,6 +22,9 @@ export type LoadInput = {
   batchNames?: typeof staffBatchNames;
   /** Does anybody else work in this academy? Asked for its owner only. */
   staff?: () => Promise<boolean | undefined>;
+  /** Messages that coaches saved for the owner to send. Asked for the owner only. */
+  forOwner?: () => Promise<SavedNote[]>;
+  team?: () => Promise<Team>;
 };
 
 const DAY = 86_400_000, PAGE = 1000;
@@ -72,8 +77,9 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     return { at: typeof prefs.lastSeenAt === 'string' ? prefs.lastSeenAt : null, about };
   }, { at: null });
   const others = soft(async () => input.staff?.(), undefined);
+  const savedNotes = soft(async () => (await input.forOwner?.()) ?? [], []), who = soft(async () => input.team?.(), undefined);
 
-  const [b, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others]);
+  const [b, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff, forOwner, team] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others, savedNotes, who]);
   const s = dates.filter(x => Date.parse(x.starts_at) >= from && Date.parse(x.starts_at) <= until);
   const kids = known.filter(k => !k.archived_at); // `known` also has those who left: a note may name none of them
   const names = new Map(kids.map(k => [k.id, k.name]));
@@ -89,9 +95,9 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
         sendable: !isSafetyFlag(i.flag_category) && !i.name_unclear && (scope === 'batch' || !!i.student_id) };
     }),
   }));
-  const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)!, ...(isPaused(d.batchId, id) ? { paused: true } : {}) }))]));
+  const draftKids = Object.fromEntries([...draftRows.map(d => d.batchId), ...forOwner.map(n => n.batch)].map(batch => [batch, [...(inClass.get(batch) ?? [])].map(id => ({ id, name: names.get(id)!, ...(isPaused(batch, id) ? { paused: true } : {}) }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, ...(facts.unread && !Object.keys(facts.started).length ? { courseUnknown: true } : {}), runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })), lastFeedbackAt, lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')), saved: perChild(attended),
-    teach: { timezone, academy: academyId, since, now: now.toISOString(), ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff };
+    teach: { timezone, academy: academyId, since, now: now.toISOString(), ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff, ...(forOwner.length ? { forOwner } : {}), ...(team ? { team } : {}) };
 }

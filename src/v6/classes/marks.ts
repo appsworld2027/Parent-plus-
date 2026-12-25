@@ -52,6 +52,6 @@ export function useMarks(c: OneClass | null, owner: string, academy: string) {
     const end = await keepAttendance({ owner, academy, session: session.current, want, note: t('outbox.own-change'), ...(reason === undefined ? {} : { reason }) });
     await classDrafts.clear(id).catch(() => undefined); return end;
   };
-  return { marks: now?.marks ?? null, /** What the academy has: taps still on this phone are not marks yet. */ saved: now?.saved ?? null, corrects: changes.length > 0, changed,
+  return { marks: now?.marks ?? null, /** What the academy has: taps still on this phone are not marks yet. */ saved: now?.saved ?? null, /** The same with those Done has kept on this phone until they can go, as Today counts them (QA-DEF-13856). */ done: now?.done ?? null, corrects: changes.length > 0, changed,
     /** The server refused Done later. Who has another mark there than here. */ refused: !!now?.refused, differ: now?.refused ? changes.map(x => x.student_id) : [], /** Nothing here differs from what is saved: no draft and no refusal is left behind. */ settled: () => Promise.all([dropAttendance(owner, id), classDrafts.clear(id)]).catch(() => undefined), failed, retry: useCallback(() => setAgain(n => n + 1), []), mark, save };
 }

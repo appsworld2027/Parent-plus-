@@ -5,7 +5,9 @@ import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, sent, v6
 const toTry = async (page: Page) => { await press(page, 'Try this today', 'try'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
   // The one activity of the course that V6's picture shows, saved by the coach so that it leads (V6-R-38).
-  const { whole } = await lesson(subject), idea = whole.activities.find(a => a.tags?.pictureId === `activity/${subject}`)!; await open(page, { subject, data: { ...week(subject), class_kit: idea.equipment.filter(e => e !== 'open floor space').map(item => ({ batch_id: 'b1', item, have: true })), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
+  const { whole } = await lesson(subject), idea = whole.activities.find(a => a.tags?.pictureId === `activity/${subject}`)!; const data = week(subject); if (subject === 'gymnastics') { const mon = data.class_sessions[0], back = (iso: string) => new Date(Date.parse(iso) - 7 * 864e5).toISOString(), line = whole.sessionTemplates.find(t => t.id === 'gy-tiptoe-paths')!; data.class_sessions.unshift({ ...mon, id: 'mon0', starts_at: back(mon.starts_at), ends_at: back(mon.ends_at) }); // the beam comes after a line on the floor (QA-DEF-14018)
+    data.session_plans = [{ id: 'p0', session_id: 'mon0', status: 'approved', version: 1, source_plan_id: null, created_at: back(mon.starts_at), updated_at: back(mon.starts_at), plan: { pack: 'gymnastics', curriculumVersion: 1, templateId: line.id, title: line.title, objective: line.objective, minutes: 60, stages: line.stages.map(s => ({ ...s, minutes: 15 })), materials: [], observe: [] } }]; }
+  await open(page, { subject, data: { ...data, class_kit: idea.equipment.filter(e => e !== 'open floor space').map(item => ({ batch_id: 'b1', item, have: true })), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
   await toTry(page); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(1); const v6 = await v6At(browser, 'try', key);
   await v6.evaluate(idea => {
     const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.objective, steps = [idea.preparation.filter(x => x !== 'None.').join(' '), ...idea.steps].filter(Boolean); // what it is under the title; what to get ready opens the steps (QA-DEF-14002)
@@ -56,4 +58,15 @@ test('every idea put aside once already: the words always say what stands there 
     const was = await now(); expect(was).not.toBe(''); await press(page, 'Not for me'); const said = page.getByText(/^Put aside\. /); await expect(said).toBeVisible(); const words = await said.innerText(); await expect(said).toHaveCount(0, { timeout: 5000 });
     expect(await now() !== was, `${was}: ${words}`).toBe(words.endsWith('Here is another one'));
   }
+});
+const NO_IDEAS = 'This course has no ideas for these ages yet. You can write your own plan for this class.';
+for (const [years, said] of [[10, 1], [6, 0]] as const) test(`QA-DEF-14460: phonetics for children of ${years}: ideas of another age ${said ? 'are named as such' : 'are not spoken of'}, on Try this today and on Ideas`, async ({ page }) => {
+  const data = week('phonetics'); data.students.forEach(s => { s.age_years = years; }); await open(page, { subject: 'phonetics', data }); await toTry(page);
+  const now = page.getByTestId('v6-try'); await expect(now.getByText('How to run it', { exact: true })).toBeVisible(); await expect(now.getByText(NO_IDEAS, { exact: true })).toHaveCount(said); await fits(page, 'try', 390);
+  await press(page, 'Back'); await press(page, /Explore Class Activities/, 'ideas'); await expect(page.getByTestId('v6-ideas').getByText(NO_IDEAS, { exact: true })).toHaveCount(said); await fits(page, 'ideas', 390);
+  if (said) { const ideas = page.getByTestId('v6-ideas'), y = async (words: string) => (await ideas.getByText(words, { exact: true }).boundingBox())!.y; expect(await y(NO_IDEAS), 'above every idea').toBeLessThan(await y('Try this today')); }
+});
+test('QA-DEF-14423: when the coach has put every idea aside the app says so, and does not speak of safety', async ({ page }) => {
+  const { whole } = await lesson('phonetics'); await open(page, { subject: 'phonetics', data: { ...week('phonetics'), coach_saved_items: whole.activities.map(a => ({ item_id: a.id, state: 'not_relevant', state_on: '2026-12-20', saved_on: null, times_aside: 2 })) } }); await toTry(page);
+  for (const id of ['try', 'ideas']) { const now = page.getByTestId(`v6-${id}`); await expect(now.getByText('You have put every idea for this class aside.', { exact: true })).toBeVisible(); await expect(now.getByText(/safe/)).toHaveCount(0); if (id === 'try') { await press(page, 'Back'); await press(page, /Explore Class Activities/, 'ideas'); } }
 });
