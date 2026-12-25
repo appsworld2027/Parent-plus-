@@ -1,0 +1,14 @@
+DIFF E07 Drawing on Monday at 5 => Drawing [Mon] null-null @null {}
+DIFF H07 सोमवार और शुक्रवार शाम 4 बजे जूनियर बैच, उन्हीं दिनों शाम 6 बजे सीनियर बैच => जूनियर बैच [Mon,Fri] 16:00-null @null {} ; उन्हीं दिनों सीनियर बैच [Mon,Fri] 18:00-null @null {}
+DIFF M07 Friday ko 5 baje painting => Painting [Fri] null-null @null {}
+Chess on Monday and Thursday 4 pm at City Club => Chess [Mon,Thu] 16:00-null @City Club {}
+Handwriting Monday, Tuesday, Thursday 3 pm to 5 pm at the community hall => Community hall [Thu] 15:00-17:00 @null {} ; Handwriting [Mon,Tue] null-null @null {}
+Yoga on Tuesday and Friday at Rose Garden at 6 am => Yoga [Tue,Fri] 06:00-null @Rose Garden {}
+Drawing on Monday and Clay on Thursday at 4 pm => Clay [Thu] 16:00-null @null {} ; Drawing [Mon] null-null @null {}
+Drawing Monday and Thursday 4 pm at City Club, Clay Tuesday and Friday 5 pm at Green Park => Drawing [Mon,Thu] 16:00-null @City Club {} ; Clay [Tue,Fri] 17:00-null @Green Park {}
+Craft on Friday, sorry, Saturday at 5 pm => Craft [Sat] 17:00-null @null {}
+Seniors Tuesday Thursday 7 pm. Juniors on the same days at 5 pm => Seniors [Tue,Thu] 19:00-null @null {} ; Juniors [Tue,Thu] 17:00-null @null {}
+Tiny Tots on Monday 10 am, and the same day at 4 pm Big Kids => Tiny Tots [Mon] 10:00-null @null {} ; Big Kids [Mon] 16:00-null @null {}
+Monday and Thursday 4 pm City Club juniors => City Club juniors [Mon,Thu] 16:00-null @null {}
+No Limits Dance on Monday at 5 pm => No Limits Dance [Mon] 17:00-null @null {}
+39 of 42
