@@ -43,11 +43,11 @@ test('UN-02/03 the list shows today’s class; cancelling sends nothing; the coa
   expect(await page.evaluate(() => (window as any).__coachFixture.classes[0].notice_state)).toBe('sent');
   await expect(page.getByTestId('week-item').filter({ hasText: 'Fictional Clay Class' }).first()).toContainText('cancelled');   // My week reloaded
 });
-test('UN-03 a failed send is shown, marks nothing, and a retry sends once', async ({ page }) => {
+test('UN-03 a send without an answer is shown, marks nothing, and a retry sends once', async ({ page }) => {
   await openToday(page);
-  await page.evaluate(() => { (window as any).__announceFixture.fails = 1; });
+  await page.evaluate(() => { (window as any).__announceFixture.fails = 2; });
   await unwell(page).click(); await cancelDay(page).click(); await sendClay(page).click();
-  await expect(page.getByText('Could not send. Nothing was marked as sent.')).toBeVisible();
+  await expect(page.getByText('We cannot see yet whether these families have been told. Try again: it is not sent twice.')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__coachFixture.classes[0].notice_state)).toBe('not_sent');
   await sendClay(page).click();
   await expect(page.getByText('Sent in Parent Plus.')).toBeVisible();
