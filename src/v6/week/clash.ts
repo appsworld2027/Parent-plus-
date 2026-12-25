@@ -4,7 +4,7 @@ import { CLASS_MINUTES, DAYS, nameKey, sameClass, timeLabel, type Day, type Sitt
 
 type Hours = { start: string; end?: string };
 const minutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const hhmm = (at: number) => `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
+export const hhmm = (at: number) => `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
 const span = (x: Hours) => { const from = minutes(x.start), to = x.end ? minutes(x.end) : from + CLASS_MINUTES; return { from, to: to > from ? to : to + 1440 }; };
 const together = (a: Hours, b: Hours) => { const x = span(a), y = span(b); return x.from < y.to && y.from < x.to; };
 

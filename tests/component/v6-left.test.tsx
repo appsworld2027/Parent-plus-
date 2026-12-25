@@ -4,13 +4,13 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-const h = vi.hoisted(() => ({ drafts: (() => undefined) as (v: boolean) => void, logout: vi.fn(async () => null), pick: (() => undefined) as (v: unknown) => void, read: vi.fn(async () => ({ week: [], problem: 'unreadable' })), photo: vi.fn(async () => ['Asha']), known: (() => undefined) as (v: string[]) => void, page: [] as string[] }));
+const h = vi.hoisted(() => ({ drafts: (() => undefined) as (v: boolean) => void, logout: vi.fn(async () => null), pick: (() => undefined) as (v: unknown) => void, read: vi.fn(async () => ({ problem: 'empty' })), photo: vi.fn(async () => ['Asha']), known: (() => undefined) as (v: string[]) => void, page: [] as string[] }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ logout: h.logout, session: { user: { id: 'u1' } }, academy: { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' } }) }));
 vi.mock('../../src/v6/growth/settingsSignOut', () => ({ hasUnsentDrafts: () => new Promise<boolean>(done => { h.drafts = done; }) }));
 vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: () => new Promise(done => { h.pick = done; }) }));
-vi.mock('../../src/v6/week/service', async real => ({ ...await real<object>(), readPhoto: h.read }));
+vi.mock('../../src/v6/week/service', async real => ({ ...await real<object>(), seePhoto: h.read }));
 vi.mock('../../src/v6/students/service', async real => ({ ...await real<object>(), namesInPhoto: h.photo }));
 vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people: { roster: { students: [], batches: [], enrolments: [] } }, failed: false, reload: () => {}, academy: 'a1', userId: 'u1', role: { role: 'owner' }, timezone: 'Asia/Kolkata' }) }));
 vi.mock('../../src/coachpage/service', async real => ({ ...await real<object>(), loadChildNames: () => new Promise<string[]>(done => { h.known = done; }), savePage: async () => { h.page.push('save'); }, publishPage: async () => { h.page.push('publish'); } }));
@@ -49,8 +49,8 @@ describe('Settings', () => {
 });
 describe('a photo of the timetable', () => {
   it('is not sent to be read when the coach left while choosing it', async () => {
-    await draw(<ShellContext.Provider value={shell}><ScheduleScreen academy="a1" added={[]} onBack={() => {}} onRead={() => {}} onAdd={() => true} onPreview={() => {}} onLater={() => {}} engine={null} /></ShellContext.Provider>);
-    await tap('📷 Photo'); await tap('Choose a photo'); await vi.waitFor(() => expect(h.pick.length).toBe(1)); await draw(null); await act(async () => { h.pick({ canceled: false, assets: [{ uri: 'file:///x.jpg' }] }); }); await settle(); expect(h.read).not.toHaveBeenCalled();
+    await draw(<ShellContext.Provider value={shell}><ScheduleScreen academy="a1" added={[]} week={[]} onBack={() => {}} onRead={() => true} onAdd={() => true} onPreview={() => {}} onLater={() => {}} /></ShellContext.Provider>);
+    await tap('📷 Photo'); await tap('Tap to open the camera'); const pick = [...document.querySelectorAll<HTMLElement>('[role=dialog] [role=button]')].find(b => b.textContent === 'Choose from my photos')!; await act(async () => { pick.click(); }); await vi.waitFor(() => expect(h.pick.length).toBe(1)); await draw(null); await act(async () => { h.pick({ canceled: false, assets: [{ uri: 'file:///x.jpg' }] }); }); await settle(); expect(h.read).not.toHaveBeenCalled();
   });
 });
 describe('a photo of the children’s names', () => {

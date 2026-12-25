@@ -8,7 +8,7 @@ import { classRows, nameKey, weekCounts, DAYS, type Day, type Sitting } from './
 export type SaveDeps = {
   now(): Date;
   batches(): Promise<{ id: string; name: string; archived_at: string | null }[]>;
-  sessionsFrom(iso: string): Promise<{ id: string; batch_id: string; starts_at: string }[]>;
+  sessionsFrom(iso: string): Promise<{ id: string; batch_id: string; starts_at: string; ends_at?: string; status?: string }[]>;
   holidays(): Promise<string[]>;
   saveBatch(id: string, name: string): Promise<void>;
   saveClass(draft: ClassDraft): Promise<void>;

@@ -62,7 +62,7 @@ function Shelled({ earlier }: Props) {
   const n = visit.current.n, back = useCallback(() => { if (visit.current.n === n) attempt({ type: 'back' }); }, [attempt, n]);
   useBack(SCREEN, back, ready ? behind || (at.route === 'today' ? 0 : 1) : 0);
   const shell = useMemo<Shell>(() => { const mine = <A extends unknown[]>(go: (...a: A) => void) => (...a: A) => { if (visit.current.n === n) go(...a); }; return {
-    route: at.route, params: at.params, waiting, setWaiting, hold, leave, go: mine((route, params) => attempt({ type: 'go', route, params })), replace: mine((route, params) => { held.current = false; move({ type: 'replace', route, params }); }),
+    route: at.route, params: at.params, waiting, setWaiting, hold, leave, go: mine((route, params) => attempt({ type: 'go', route, params })), to: mine(route => attempt({ type: 'to', route })), replace: mine((route, params) => { held.current = false; move({ type: 'replace', route, params }); }),
     back, behind: behind > 0, tab: mine(route => attempt({ type: 'tab', route })), earlier: mine((screen, params) => attempt({ type: 'earlier', screen, params })),
     toast: (message, ms = 2300) => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: ms }),
   }; }, [at, n, behind, back, waiting, attempt, hold, leave, show]);

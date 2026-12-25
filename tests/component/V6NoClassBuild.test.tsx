@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/ui/v6/look', () => ({ useLook: () => ({ lib: { text: (k: string) => k }, c: {}, coach: { name: 'Ananya' } }) }));
 vi.mock('../../src/ui/v6/kit', () => ({ Btn: () => null, T: ({ children }: React.PropsWithChildren) => <span>{children}</span> }));
 vi.mock('../../src/ui/v6/parts', () => ({ Banner: () => null, Label: () => null }));
-vi.mock('../../src/v6/shell/Frame', () => ({ FullScreen: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
+vi.mock('../../src/v6/shell/Frame', () => ({ Page: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
 import { BuildScreen } from '../../src/v6/week/BuildScreen';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

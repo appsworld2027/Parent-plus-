@@ -130,12 +130,12 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
   </View>;
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
-export function TitleBar({ title, names, sub, onBack, back, right, main: given }: { title: string; /** What Back says, when it is not only "Back". */ back?: string; /** Buttons at the end of the line (V6.4): HeadButton. */ right?: React.ReactNode; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
+export function TitleBar({ title, names, sub, onBack, back, right, main: given }: { title?: string; /** What Back says, when it is not only "Back". */ back?: string; /** Buttons at the end of the line (V6.4): HeadButton. */ right?: React.ReactNode; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   useBack(STEP, onBack);
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
     {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={back ?? look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
-    <View style={{ flex: 1 }}><T accessibilityRole="header" aria-level={1} names={names} size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
+    <View style={{ flex: 1 }}>{!!title && <T accessibilityRole="header" aria-level={1} names={names} size={23} weight={800} line={1.1} track={-0.02}>{title}</T>}
       {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>{right}
   </View>;
 }

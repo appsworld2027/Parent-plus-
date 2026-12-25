@@ -4,9 +4,9 @@ import { toParents } from '../shell/called';
 import React, { useEffect, useState } from 'react';
 import { Dimensions, Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { Btn, T, useReducedMotion } from '../../ui/v6/kit';
+import { Btn, HeadButton, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { BrowserBar, Card, Chips, Facts, LaterLink, ListRow, Mark, PageTop, Paper, PaperTabs, Quiet, TAB_MS } from '../../ui/v6/parts';
+import { BrowserBar, Chips, Facts, LaterLink, ListRow, Mark, PageTop, Paper, PaperTabs, Quiet, TAB_MS } from '../../ui/v6/parts';
 import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
 import { agesOfClass } from '../../curriculum';
@@ -15,12 +15,13 @@ import { useCourse } from '../classes/lesson';
 import { CourseHeld, DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { fourWeeks } from '../classes/month';
 import { gainsOf } from '../identity/gains';
+import { HelpWindow } from '../help/HelpWindow';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
 import { classRows, timeLabel, weekCounts, DAYS, type Sitting } from './week';
 
-type Props = { coachName: string; week: Sitting[]; facts: PageFacts; onContinue: () => void; onSkip: () => void; onCard: () => void; onWhatsApp: () => void; onLibrary: () => void };
+type Props = { coachName: string; week: Sitting[]; facts: PageFacts; /** Make it yours. */ onEdit: () => void; /** Today. */ onDone: () => void; onCard: () => void; onWhatsApp: () => void };
 
 /** A draft has no page name yet, so only the part of the address every page shares is shown; `/c/` is the one the app serves. */
 export const pageAddress = () => `${globalThis.location?.host || 'parent-plus-varcel.vercel.app'}/c/…`;
@@ -61,10 +62,10 @@ function WhatsAppTop({ name, sign }: { name: string; sign: React.ReactNode }) {
     {sign}
   </View>;
 }
-export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, onCard, onWhatsApp, onLibrary }: Props) {
+export function PageReadyScreen({ coachName, week, facts, onEdit, onDone, onCard, onWhatsApp }: Props) {
   // The words of a subject only for a coach who teaches it: an Other subject borrows the nearest colours, never its promises (V6-R-10).
   const { lib, c, coach } = useLook(), subject = coach.subject, still = useReducedMotion(), fit = useFit();
-  const [tab, setTab] = useState<'0' | '1' | '2' | '3'>('0'), [touched, setTouched] = useState(false);
+  const [tab, setTab] = useState<'0' | '1' | '2' | '3'>('0'), [touched, setTouched] = useState(false), [help, setHelp] = useState(false);
   useEffect(() => {
     if (still || touched) return;
     const next = setTimeout(() => setTab(t => String((Number(t) + 1) % 4) as typeof t), TAB_MS);
@@ -93,7 +94,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
   const panel = [[c.panelFrom, 0], [c.panelTo, 1]] as const;
   const title = (text: string) => <Ink size={17} weight={700} track={-0.01} line={1.2} accessibilityRole="header">{text}</Ink>;
   const tabs = (['profprev.about', 'profprev.programme', 'common.batches', 'profprev.faq'] as const).map((key, i) => ({ id: String(i) as typeof tab, name: lib.text(key) }));
-  return <Page title={lib.text('profprev.your-coaching-page-is-ready')} sub={lib.text('profprev.this-is-how-parents-will-see-you-it-grows-wi')} back={false}>
+  return <Page title={lib.text('profprev.your-coaching-page-is-ready')} sub={lib.text('profprev.this-is-how-parents-will-see-you-it-grows-wi')} back={false} right={<HeadButton title={lib.text('help.help')} onPress={() => setHelp(true)} />}>
       <Paper top={4} style={{ marginBottom: 14 }}>
         <BrowserBar address={pageAddress()} />
         <PageTop tag={coach.subjectName} title={headline} action={lib.text('common.enquire-now')} minHeight={140} titleSize={21} padding={[16, 16]} />
@@ -133,12 +134,9 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           </View>
         </Pressable>
       </View>
-<Card><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <CoachAvatar size={48} />
-        <View style={{ flex: 1 }}><T size={17} weight={700} track={-0.01} line={1.2}>{coachName}</T><Quiet>{`${lib.look.theme.name} · ${lib.look.palette.name}`}</Quiet></View>
-      </View></Card>
-      <Btn title={lib.text('profprev.edit-with-the-full-library')} onPress={onLibrary} style={{ marginTop: 11 }} />
-      <Btn kind="main" title={lib.text('profprev.looks-good-continue')} onPress={onContinue} style={{ marginTop: 10 }} />
-      <LaterLink title={lib.text('profprev.skip-to-today')} onPress={onSkip} />
+      <Btn title={lib.text('profprev.edit-my-look')} onPress={onEdit} style={{ marginTop: 11 }} />
+      <Btn kind="main" title={lib.text('profprev.looks-good')} onPress={onDone} style={{ marginTop: 10 }} />
+      <LaterLink title={lib.text('profprev.skip-to-today')} onPress={onDone} />
+      <HelpWindow visible={help} onClose={() => setHelp(false)} />
   </Page>;
 }

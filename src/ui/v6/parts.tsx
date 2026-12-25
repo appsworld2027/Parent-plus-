@@ -189,6 +189,12 @@ export function PictureChoice({ picture, name, on, onPress }: { picture: React.R
   const { c } = useLook();
   return <Tappable role="radio" aria-checked={on} onPress={onPress} style={[{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4 }, on && { boxShadow: `0 0 0 2px ${c.chosenGlow}` }]}>{picture}<T size={11.5} color={on ? c.ink : c.muted} style={{ textAlign: 'center' }}>{name}</T></Tappable>;
 }
+/** V6.4: an avatar with its name under it, in a sliding row. The name shows on the one that is chosen, pointed at or focused; a screen reader always has it. */
+export function NamedChoice({ picture, name, on, onPress }: { picture: React.ReactNode; name: string; on: boolean; onPress: () => void }) {
+  const { c } = useLook(), [near, setNear] = React.useState(false);
+  return <View onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)} onFocus={() => setNear(true)} onBlur={() => setNear(false)}><Tappable role="radio" aria-checked={on} label={name} onPress={onPress} style={{ width: 80, alignItems: 'center', gap: 6, paddingVertical: 2, borderRadius: 16 }}>
+    <View style={{ margin: 3, borderRadius: 30, boxShadow: on ? `0 0 0 3px ${c.main}` : `0 0 0 2px ${c.line}` }}>{picture}</View><T size={11.5} weight={600} line={1.25} color={on ? c.ink : c.muted} style={{ minHeight: 29, textAlign: 'center', opacity: on || near ? 1 : 0 }}>{name}</T></Tappable></View>;
+}
 /** An avatar of 52 on its own in a row of six. V6's ring is a little taller than wide. */
 export function RoundChoice({ picture, label, on, onPress }: { picture: React.ReactNode; label: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tappable role="radio" aria-checked={on} label={label} onPress={onPress} style={{ width: 60, height: 64.6, borderRadius: '50%', borderWidth: 2, padding: 2, borderColor: on ? c.main : 'transparent' }}>{picture}</Tappable>; }
 /** The three-colour strip of a theme. */

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// V6.4, the manual form of "Tell us when you teach": the time row (CHG-01, 15, 17), the empty boxes (CHG-16), the clash (CHG-02), the exact repeat (CHG-13), the button (CHG-14). Fictional data only.
+// V6.4, the manual form of "Tell us when you teach": the clash (CHG-01), the exact repeat (CHG-02), the empty boxes and the button (CHG-13), the time row (CHG-14, 15), the days in one row (CHG-16), the dark lists (CHG-17). Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

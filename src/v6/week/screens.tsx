@@ -1,5 +1,5 @@
 // The four V6 screens of this lane under the prototype's route names, and where unfinished setup opens.
-// V6-R-13: after Confirm my week: building, the page snapshot, Make it yours, Today. V6-R-14: I'll add this later and Skip to Today always work.
+// V6-R-13: after Confirm my week, or Save my classes for a first week: building, the page snapshot, Today. V6-R-14: I'll add this later and Skip to Today always work.
 // V6-R-23: Add a class from an empty day returns to that day. V6-ACT-34.
 import { calledFrom, parentName } from '../shell/called';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -14,7 +14,7 @@ import { liveGateDeps } from '../../onboarding/HomeGateMount';
 import { Btn, Stage } from '../../ui/v6/kit';
 import { ErrorCard, Loading } from '../../ui/v6/states';
 import { LookPreview, useLook } from '../../ui/v6/look';
-import { useShell } from '../shell/context';
+import { useShell, type Shell } from '../shell/context';
 import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { useReturned } from '../shell/seen';
@@ -23,8 +23,11 @@ import { markSaved, setFacts, setMissed, setWeek, useCoach, useKeptWeek, useWeek
 import { keptWeek } from './kept';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveDeps, type SaveResult } from './save';
-import { rememberWeekWay } from './came';
+import { arrive, recordWays } from './arrive';
+import { existingWeek } from './existing';
+import { sendKeptSetups } from './setupRecord';
 import { ScheduleScreen } from './ScheduleScreen';
+import type { SheetWay } from './ClassSheet';
 import { NameAgain } from './NameAgain';
 import { useOpening } from '../../ui/v6/back';
 import { useStill } from '../../ui/v6/still';
@@ -71,32 +74,42 @@ function useGrouped() {
 /** Skipping is an answer: the coach is not asked again at the next sign-in. */
 const done = () => { if (supabase) void setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'done'); };
 
+/** V6 empties what is behind when the week is confirmed (QA-DEF-13510); Building has its own Back to the classes. */
+const build = (shell: Pick<Shell, 'tab' | 'replace'>) => { shell.tab('today'); shell.replace('build'); };
+
 function Schedule({ academy, timezone, user, params }: Ready) {
   const shell = useShell(), { week } = useWeekStore(user), say = useGrouped(), still = useStill();
   const addDay = (DAYS as readonly string[]).includes(params.day ?? '') ? params.day as Day : null;
   // Setup opened the app here, so step 2 is not behind this screen: Back shows it again (QA-DEF-13334).
   const [naming, setNaming] = useState(false), role = useAuth().academy?.role, first = !shell.behind && !addDay && role === 'owner';
+  // What a new class is compared with (V6-R-59, 63). Not known: nothing is said about it, and a week from the sheet is shown before it is saved.
+  const [real, setReal] = useState<Sitting[] | null>(null);
+  useEffect(() => { let here = true; existingWeek(liveSaveDeps(academy, timezone), new Date(), timezone).then(w => { if (here) setReal(w); }, () => undefined); return () => { here = false; }; }, [academy, timezone]);
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
-    if (!addDay) { setWeek(now => merge(now, more)); return true; }
+    more = more.map(s => ({ ...s, way: 'manual' as const })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
     const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still() }).catch(() => null);
     if (!result || result.failed) return false;
     if (result.left) return 'left';
     if (result.nothingNew) return 'there';
-    say(result);
+    void recordWays({ user, academy, week: more, batches: liveSaveDeps(academy, timezone).batches }); say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
     return result.startsLater ?? true;
   }
   if (naming) return <NameAgain academy={academy} onBack={() => setNaming(false)} />;
-  return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onTitleBack={first ? () => setNaming(true) : undefined} onLater={later} onAdd={add}
-    onRead={(found, missed, from) => { rememberWeekWay(from); setWeek(now => merge(now, found)); setMissed(missed); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
+  function read(found: Sitting[], way: SheetWay) {
+    const to = arrive({ week, real, found, way }); if (!to.next) return false;
+    setWeek(now => merge(now, to.week)); setMissed([]); if (to.next === 'build') build(shell); else shell.go('b_review'); return true;
+  }
+  return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} week={addDay ? real ?? [] : merge(real ?? [], week)} onBack={shell.back} onTitleBack={first ? () => setNaming(true) : undefined} onLater={later} onAdd={add}
+    onRead={read} onPreview={() => shell.go('b_review')} />;
 }
 function Review({ user }: Ready) {
   const shell = useShell(), { week, saved, missed } = useWeekStore(user), nothingWaits = !week.length && saved.length > 0;
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => { shell.tab('today'); shell.replace('build'); /* V6 empties what is behind when the week is confirmed: Back goes to Today (QA-DEF-13510) */ }} />;
+  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => build(shell)} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
@@ -106,24 +119,25 @@ function Build({ academy, timezone, user }: Ready) {
     const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
     if (r.error) throw r.error; return r.data ?? [];
   } }, new Date(), timezone);
-  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
+  const joined = useAuth().academy?.role === 'coach', edit = () => { if (joined || !week.length) return shell.tab('classes'); /* they are real classes: made just now, or given by the academy */ shell.tab('today'); shell.go('b_schedule'); shell.go('b_review'); };
+  if (joined) return <BuildScreen onBack={edit} jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
     // With no week of their own (an invited coach) there is nothing to save: the classes they were given are counted.
     week: async () => {
       const deps = liveSaveDeps(academy, timezone);
       const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await given(deps);
-      if (!result.failed) { done(); if (sittings.length) { say(result); markSaved(sittings); } }
+      if (!result.failed) { done(); if (sittings.length) { if (week.length) void recordWays({ user, academy, week, batches: deps.batches }); say(result); markSaved(sittings); } }
       return result;
     },
     plan: () => planReady(coach.home),
   };
-  return <BuildScreen jobs={jobs} onReady={() => shell.replace('profprev')} onLater={() => shell.tab('today')} />;
+  return <BuildScreen onBack={edit} jobs={jobs} onReady={() => shell.replace('profprev')} onLater={() => shell.tab('today')} />;
 }
 function Ready_({ coach, user }: Ready) {
   const shell = useShell(), { week, saved, facts } = useWeekStore(user), { lib } = useLook();
   return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={parentName({ name: firstNameFor(coach.name) || coach.name.trim().split(/\s+/)[0] || '', called: calledFrom(coach.callName, coach.name) }, lib.text)}
-    onContinue={() => shell.go('personalise')} onSkip={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} onLibrary={() => shell.go('library')} />;
+    onEdit={() => shell.go('personalise')} onDone={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} />;
 }
 /** The next class has a plan when the subject's ready course loads and has lessons. */
 export async function planReady(subject: string): Promise<boolean> {
@@ -141,6 +155,7 @@ export const lane: LaneModule = {
   screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build, 'build.building-your-coaching-space'), profprev: withCoach(Ready_, PAGE_READY) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
   start: async ({ userId, academyId, role }) => {
+    void sendKeptSetups(userId); // what the server has not heard yet (V6-R-57)
     const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
     // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost.
     if ((await keptWeek(userId)).length) return 'b_review';

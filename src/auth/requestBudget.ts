@@ -9,7 +9,8 @@ export function requestBudgetMs(url: string): number {
   const rpc = /\/rest\/v1\/rpc\/([a-z_]+)(?:\?|$)/.exec(url)?.[1];
   if (rpc && FEE_WRITES.has(rpc)) return FEE_WRITE_BUDGET_MS;
   if (url.endsWith('/functions/v1/scan-roster')) return 65_000;
-  if (url.endsWith('/functions/v1/voice-draft')) return 45_000;
+  if (/\/functions\/v1\/(?:voice-draft|week-voice)$/.test(url)) return 45_000; // both may transcribe for up to 40 s
+  if (url.endsWith('/functions/v1/week-read')) return 25_000; // src/v6/week/reading.ts gives up by itself after 20 s
   if (url.includes('/storage/v1/object/parentplus-class-media/')) return 90_000;
   return 15_000;
 }

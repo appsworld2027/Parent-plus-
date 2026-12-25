@@ -1,0 +1,47 @@
+// @vitest-environment happy-dom
+// V6.4 on Your week and Building your coaching space (CHG-03, 04), and the way from the sheet to saved classes (V6-R-54, 57, 59). Fictional data only.
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
+vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
+import { BuildScreen } from '../../src/v6/week/BuildScreen';
+import { ReviewScreen } from '../../src/v6/week/ReviewScreen';
+import { existingWeek } from '../../src/v6/week/existing';
+import { arrive, recordWays } from '../../src/v6/week/arrive';
+import type { Sitting } from '../../src/v6/week/week';
+import { mount, press, shell, show, text } from './v6LookHarness';
+mount();
+const sit = (day: Sitting['day'], start: string, end: string, name: string, way?: Sitting['way']): Sitting => ({ day, start, end, name, ...(way ? { way } : {}) }), none = () => undefined;
+
+it('Your week: a class at the same time as another says so under it, on the days they share (CHG-03)', async () => {
+  await show(<ReviewScreen week={[sit('Mon', '16:00', '17:00', 'Beginners'), sit('Wed', '16:00', '17:00', 'Beginners'), sit('Mon', '16:30', '17:30', 'Clay'), sit('Fri', '16:00', '17:00', 'Dance')]} onRemove={none} onAdd={none} onConfirm={none} />);
+  expect(text()).toContain('Same time as Clay on Mon'); expect(text()).toContain('Same time as Beginners on Mon'); expect(text().match(/Same time as/g)).toHaveLength(2);
+});
+describe('Building your coaching space', () => {
+  it('has a Back to the classes, a small line above the title and one heading (CHG-04)', async () => {
+    await show(<BuildScreen jobs={{ week: () => new Promise(none), plan: async () => true }} onReady={none} onLater={none} />); await press('Back to your classes'); expect(shell.back).toHaveBeenCalledTimes(1);
+    expect(text().indexOf('One moment, Ananya.')).toBeLessThan(text().indexOf('Building your coaching space')); expect([...document.querySelectorAll('[role=heading],h1')].map(e => e.textContent)).toEqual(['Building your coaching space']);
+  });
+});
+describe('what the coach teaches already', () => {
+  it('is read from the next two weeks: weekday, start, end and name, without cancelled classes and other people’s', async () => {
+    const now = new Date('2026-12-25T06:00:00Z'), s = (batch_id: string, starts_at: string, ends_at: string, status = 'scheduled') => ({ id: starts_at, batch_id, starts_at, ends_at, status });
+    const week = await existingWeek({ batches: async () => [{ id: 'a', name: 'Beginners', archived_at: null }, { id: 'z', name: 'Old', archived_at: '2026-01-01' }], sessionsFrom: async () => [s('a', '2026-12-28T10:30:00Z', '2026-12-28T11:30:00Z'), s('a', '2027-01-04T10:30:00Z', '2027-01-04T11:30:00Z'), s('a', '2026-12-30T10:30:00Z', '2026-12-30T12:00:00Z', 'cancelled'), s('a', '2026-12-29T17:30:00Z', '2026-12-29T19:00:00Z'), s('z', '2026-12-28T10:30:00Z', '2026-12-28T11:30:00Z'), s('a', '2027-02-05T10:30:00Z', '2027-02-05T11:30:00Z')] }, now, 'Asia/Kolkata');
+    expect(week).toEqual([sit('Mon', '16:00', '17:00', 'Beginners'), sit('Tue', '23:00', '23:59', 'Beginners')]);
+  });
+});
+describe('Save my classes', () => {
+  const found = [sit('Mon', '16:00', '17:00', 'Beginners'), sit('Wed', '16:00', '17:00', 'Beginners')];
+  it('the first week goes straight to Building; a week with classes already goes to Your week; nothing new goes nowhere', () => {
+    expect(arrive({ week: [], real: [], found, way: 'voice' })).toEqual({ next: 'build', week: found.map(s => ({ ...s, way: 'voice' })) });
+    expect(arrive({ week: [sit('Tue', '16:00', '17:00', 'Clay', 'manual')], real: [], found, way: 'text' }).next).toBe('b_review'); expect(arrive({ week: [], real: [sit('Mon', '16:00', '17:00', 'beginners')], found, way: 'photo' })).toEqual({ next: 'b_review', week: [{ ...found[1], way: 'photo' }] });
+    expect(arrive({ week: [], real: found, found, way: 'photo' })).toEqual({ next: null, week: [] }); expect(arrive({ week: [], real: null, found, way: 'photo' }).next).toBe('b_review'); // the classes could not be read: the coach looks first
+  });
+  it('after the save each way is told once, with its own classes, and by hand is told too (V6-R-57)', async () => {
+    const setup = vi.fn(async () => undefined), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', week: [{ ...found[0], way: 'voice' }, { ...found[1], way: 'voice' }, sit('Fri', '09:00', '10:00', 'Clay', 'manual'), sit('Sat', '09:00', '10:00', 'Lost', 'text')], batches: async () => [{ id: 'b1', name: 'beginners', archived_at: null }, { id: 'b2', name: 'Clay', archived_at: null }] }, { setup, came });
+    expect(setup.mock.calls).toEqual([[{ user: 'u', academy: 'a', way: 'voice', items: [{ batch: 'b1', day: 0, start: '16:00' }, { batch: 'b1', day: 2, start: '16:00' }] }], [{ user: 'u', academy: 'a', way: 'manual', items: [{ batch: 'b2', day: 4, start: '09:00' }] }]]); expect(came).toHaveBeenCalledExactlyOnceWith('voice');
+  });
+  it('and a failure there reaches nobody', async () => { const setup = vi.fn(); await expect(recordWays({ user: 'u', academy: 'a', week: found, batches: async () => { throw new Error('offline'); } }, { setup, came: vi.fn() })).resolves.toBeUndefined(); expect(setup).not.toHaveBeenCalled(); });
+});

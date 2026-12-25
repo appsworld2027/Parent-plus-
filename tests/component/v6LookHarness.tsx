@@ -7,7 +7,7 @@ import { LookProvider, nextChoice, type LookCoach } from '../../src/ui/v6/look';
 import { ShellContext, type Shell } from '../../src/v6/shell/context';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-export const shell = { go: vi.fn(), back: vi.fn(), tab: vi.fn() };
+export const shell = { go: vi.fn(), to: vi.fn(), back: vi.fn(), tab: vi.fn() };
 /** Every look the screen asked to be saved, in order. */
 export const saved: CoachLook[] = [];
 let host: HTMLDivElement, root: Root;

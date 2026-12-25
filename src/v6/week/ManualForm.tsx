@@ -1,11 +1,10 @@
 // The manual form of "Tell us when you teach" and "Add a class" (V6.4 CHG-01, 02, 13 to 17): days, a time that is picked, a name, and what the week already holds then.
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet } from '../../ui/v6/parts';
 import { SECOND_TAP_MS } from '../../ui/v6/Sheet';
-import { useUnsaved } from '../shell/context';
 import { clashOf, clockText, timeRange, type Clash } from './clash';
 import { DayRow, TimeBox, TimeRow, useTimeRow } from './TimeRow';
 import { dayText } from './text';
@@ -13,9 +12,10 @@ import { draftsToSittings } from './drafts';
 import { DEFAULT_NAME, type Day, type Sitting } from './week';
 
 /** `onAdd`: true when the class is in the week now, so the form is empty again; anything else keeps what was typed. */
-export function ManualForm({ week, startDay = null, onAdd, say, busy = false }: { /** Every class the new one is compared with. */ week: readonly Sitting[]; startDay?: Day | null; onAdd: (classes: Sitting[]) => Promise<boolean>; say: (message: string) => void; busy?: boolean }) {
+export function ManualForm({ week, startDay = null, toTime = false, onTyped, onAdd, say, busy = false }: { /** Opened from the sheet: the keyboard goes to the time. */ toTime?: boolean; /** A name was typed that leaving would lose. */ onTyped?: (typed: boolean) => void; /** Every class the new one is compared with. */ week: readonly Sitting[]; startDay?: Day | null; onAdd: (classes: Sitting[]) => Promise<boolean>; say: (message: string) => void; busy?: boolean }) {
   const { lib, t } = useLook(), [days, setDays] = useState<Day[]>(startDay ? [startDay] : []), [at, setAt] = useState(''), [name, setName] = useState(''), added = useRef(0), time = useTimeRow(at, setAt);
-  useUnsaved(!!name.trim());
+  const typed = !!name.trim(); useEffect(() => { onTyped?.(typed); }, [typed]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!toTime) return; const next = setTimeout(() => time.box.current?.focus(), 0); return () => clearTimeout(next); }, [toTime]); // eslint-disable-line react-hooks/exhaustive-deps -- after the sheet has given the keyboard back
   const more = (at && days.length && draftsToSittings([{ name: name.replace(/\s+/g, ' ').trim() || DEFAULT_NAME, days, start: at, end: null, place: null, chk: {} }])) || [], clash = clashOf(week, { days, start: more[0]?.start ?? '', name: more[0]?.name ?? '' }), repeat = !!clash?.repeat, full = days.length > 0 && !!at && !!name.trim();
   async function add() {
     if (Date.now() - added.current < SECOND_TAP_MS) return; // the second of two quick taps finds the form empty already (QA-DEF-13332)
