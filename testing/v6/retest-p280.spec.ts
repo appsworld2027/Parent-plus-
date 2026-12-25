@@ -12,6 +12,7 @@ test('13332: two quick taps on “+ Add this class” add one class; a second cl
   for (const d of ['Mon', 'Wed']) await button(page, d).click(); await pickTime(page, '4 PM'); const name = page.getByLabel('Class name', { exact: true }); await name.fill('Beginners');
   await button(page, '+ Add this class').dblclick(); await expect(page.getByText('Added so far', { exact: true })).toBeVisible(); await expect(name).toHaveValue('');
   await button(page, '+ Add this class').click(); await expect(page.getByText('My class', { exact: true })).toHaveCount(0);
+  await page.waitForTimeout(500); // a person fills in the next class slower than the 400 ms in which a second tap is ignored (SECOND_TAP_MS)
   for (const d of ['Mon', 'Wed']) await button(page, d).click(); await pickTime(page, '4 PM'); await name.fill('Advanced'); await button(page, 'Add anyway').click(); await expect(name).toHaveValue(''); await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible();
   await expect(page.getByText('Beginners', { exact: true })).toHaveCount(1); await expect(page.getByText('Advanced', { exact: true })).toHaveCount(1); await expect(page.getByText('My class', { exact: true })).toHaveCount(0);
 });
