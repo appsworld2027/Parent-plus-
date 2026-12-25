@@ -1,0 +1,29 @@
+P311 on #899 (v6/w11-build), head 49313fb404495a05973fcf454a1fdb4ed650c968, SQL 202612253600 blob 09814c7e113c7002b8a9b4956b7f876312ac672f, 25 Dec 2026. Fictional data, nothing hosted.
+
+VERDICT: HOLD for the names rule, app and SQL. SQL: FAIL for this blob. Repair ready: own-endings.patch.txt. All else in the pull request is right.
+
+THE FAULT (A8, new with this change): a word goes in silence with an ending, though the child's own bare word is REFUSED, because a classmate is called so too.
+  Tanu Anne Nair (तनू ऐन नायर) beside Ann Tara (ऐन तारा): in a note for Tanu "ऐन" is refused, "ऐनशी" was asked about with 3500 and goes now. The same for a child written last name first (साबा, चेतन, दिपक): "साबाशी".
+  160 of 5,503 opened notes in 2,100 random classes (names-app36). App and SQL alike.
+  And in SQL only: names_emphasised gets the list of questions from before names_own_ended, so a word that was just let go counts as asked and is not looked at again: "अतुलाही" goes in SQL, the app asks (names-bare36, first row).
+THE REPAIR: (1) names_own_ended and namesIn let a word go only when the own bare word is not stopped in this class; (2) name_check hands the new list to names_emphasised.
+  With it: blob d5f4b6691c46a0ea71728b52c214aa31691142f0, names_own_ended 6e514a93cf4254923a1f077467a69b18, name_check 1d7c784158c79be00032c680de62de02. 0 such notes left (105,000 notes in the app); 14913 still does its work (1,881 opened, before 1,943).
+  App = SQL in 1,944 notes (without it 1 differed). names-own-endings-db 31, names-twins-db 51 PASS (one line of the first changed, to find 3500's function again). It is P311's own, so somebody else has to look at it.
+
+RIGHT ON THE HEAD AS SENT
+- Opened by 3600: always a word written for this child, letter for letter, with an ending, and never a longer name of a classmate: 375,000 notes in the app (old rule beside new), 6,474 through SQL on a real Postgres 16. Nothing that was refused is let go.
+  My first 156,000 notes could not have seen a leak (the guard taken out stayed green); the generator was repaired, and with the guard out it is red.
+- 14963: 16,340 words of 800 names with an ending and -ही or -च, to the class: 0 in silence. 351 common names with 93 everyday words that end so (नाही, काही, सच, સમય): 0 new questions.
+- Answers, correction of a name, class message, sending; twice, rollback, again; nobody signed in may call the functions: 58 cases OK. A note to a class of 40, saved and sent: 0.26 and 0.24 s (3500: 0.21 and 0.32).
+- 14961, 14962: my two cases are green. 14914 and the button "Approve as a correction": read; tests PASS.
+SPEED: 40 children 0.2 to 0.7 s, 100 children up to 2 s, 400 children up to 4.1 s (3500: up to 2.1 s); a hosted request ends after 8 s. Fine for today's classes, worth a thought before an academy of 400.
+
+KNOWN, as today, for a later batch
+a. The other side of the fault: Sumit Ravi beside Ravi: "रवि" is refused, "रविसोबत" goes in silence, with 3300, 3500 and 3600.
+b. "मेघानं" (by Megha) goes in silence to Meghana's family: नं is no listed ending, and the word sounds like Meghana.
+c. An invited coach who put the owner's "not sent" away (14959, needs SQL).
+
+RAN on 49313fb4: types; 112 unit and database, 55 component PASS (1 red: c); 900 more random coaches with 14950: 0 wrong. 58 browser (leaving, review) PASS, with the repair in. GitHub: browserless-report is red on this head because both suites were stopped at the script's limit of 13 minutes (scripts/test-report.mjs), not because a test failed (2,428 of 2,428 finished ones passed).
+  It was green on a4c2680c and 23220aa4. The names database tests are slow: names-twins-db alone took 112 s here, names-own-endings-db builds the same database once more.
+NOT RUN: full suites, hosted, real phone, native speaker, letters other than Hindi, Marathi and Gujarati.
+HOW: names-cmp36 (SQL, 28 classes in about 2 minutes), names-app36 (copy childNames.ts of the old head to src/shared/zzOld.ts first), names-bare36, names-answer36, names-speed36, names-class36; each says it in its first lines.
