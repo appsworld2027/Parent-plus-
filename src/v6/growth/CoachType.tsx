@@ -15,7 +15,8 @@ import { useRead } from './notifRead';
 
 export function CoachTypeRow() {
   const { t } = useLook(), { academy, session } = useAuth(), role = appRole(academy), user = session?.user.id ?? '';
-  const read = useRead(`${user}-${academy?.id ?? ''}-${role}`, async () => loadKind(user, academy?.id ?? '', role, supabase as unknown as Parameters<typeof loadKind>[3], guessFor(user, academy?.id ?? '')), 'kind');
+  const load = () => loadKind(user, academy?.id ?? '', role, supabase as unknown as Parameters<typeof loadKind>[3], guessFor(user, academy?.id ?? ''));
+  const read = useRead(`${user}-${academy?.id ?? ''}-${role}`, load, 'kind');
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), lock = useRef(false), now = read.value;
   if (!academy) return null;
   const close = () => { if (!busy) setOpen(false); };
@@ -24,7 +25,9 @@ export function CoachTypeRow() {
     if (kind === now.kind && (now.corrected || !toStore(kind))) { setOpen(false); return; } // nothing new to keep
     lock.current = true; setBusy(true); setFailed(false);
     const r = await saveDeclaredCoachType(supabase!, toStore(kind));
-    lock.current = false; setBusy(false); setFailed(!r.ok); if (r.ok) setOpen(false); read.reload();
+    // An answer that got lost says nothing about the save: what is there now does (QA-DEF-14422).
+    const there = r.ok ? null : await load().catch(() => null), ok = r.ok || (!!there && (toStore(kind) ? there.corrected && there.kind === kind : !there.corrected));
+    lock.current = false; setBusy(false); setFailed(!ok); if (ok) setOpen(false); read.reload();
   };
   return <View testID="v6-coach-type"><ListRow plain={now ? t('settings.coach-type-is', { type: t(KIND_WORDS[now.kind]) }) : t('settings.coach-type')} onPress={role === 'Owner' ? () => { if (now) { setFailed(false); setOpen(true); } else read.reload(); } : undefined} />
     <Sheet visible={open} title={t('settings.coach-type')} onClose={close}><Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('settings.coach-type-note')}</Quiet>

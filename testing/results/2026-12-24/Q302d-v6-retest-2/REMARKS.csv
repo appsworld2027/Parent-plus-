@@ -1,0 +1,3 @@
+test_id,screen,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q302D-SCR18,Try this today,Content and wording,"""Why it works"" repeats the line under the title word for word (""Build words in order.""), where V6 gives a reason (""Trains the ear before the eye, the base of reading."")","One sentence of reason for each activity in the course library, or leave the card out until there is one",Medium,Large,testing/results/2026-12-24/Q302d-v6-retest-2/evidence/SCR-18.webp,Claude Code Q302d
+Q302D-D14012,Fees,Usability and flow,"Confirm paid now asks how the family paid (QA-DEF-14606). V6 marks it at once. It is one more tap, and clear",none,Low,Small,testing/results/2026-12-24/Q302d-v6-retest-2/evidence/SCR-28-45-49.webp,Claude Code Q302d

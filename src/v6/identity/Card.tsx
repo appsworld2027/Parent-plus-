@@ -13,7 +13,7 @@ import type { Identity } from './useIdentity';
 function VisitingCard({ facts }: { facts: Facts }) {
   const { t } = useLook(), character = useCharacter();
   return <ShareCard ratio={1.7}>
-    <Title size={22}>{t('profprev.coach-name', { name: facts.name })}</Title><Quiet>{facts.tag}</Quiet>
+    <Title size={22}>{facts.parentName}</Title><Quiet>{facts.tag}</Quiet>
     <View style={{ marginTop: 12 }}>{cardFacts(facts).map(x => <T key={x} size={12} line={1.9}>{x}</T>)}</View>
     {!character && <View style={{ position: 'absolute', right: 16, bottom: 16 }}><CoachAvatar size={72} /></View>}
   </ShareCard>;

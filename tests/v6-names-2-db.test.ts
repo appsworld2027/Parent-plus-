@@ -10,7 +10,7 @@ import { CASES, LEFT_CASES } from './child-names-cases';
 import { GUEST_CLASS_BESIDE_CHILDREN, GUEST_CLASS_NAMES } from './class-words-cases';
 import { academy, left, namesDatabase, owner, shown } from './support/namesDatabase';
 
-const RED = process.env.NAMES2_RED === '1', FILE = '202612231997_v6_names_and_class_words', NEXT = '202612231998_v6_names_begin', /** Re-creates the rule and its list of ordinary words once more: the app is compared with the last one. */ ASK = '202612251000_v6_names_ask', SPELT = '202612251400_v6_names_spelt', RED3 = process.env.NAMES3_RED === '1';
+const RED = process.env.NAMES2_RED === '1', FILE = '202612231997_v6_names_and_class_words', NEXT = '202612231998_v6_names_begin', /** Re-creates the rule and its list of ordinary words once more: the app is compared with the last one. */ ASK = '202612251000_v6_names_ask', SPELT = '202612252300_v6_names_joined', RED3 = process.env.NAMES3_RED === '1';
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 let db: PGlite, token = '';
 if (process.env.WRITE_CLASS_WORDS === '1') for (const file of [FILE]) { const f = `supabase/candidates/${file}.sql`; let sql = readFileSync(f, 'utf8'); for (const [tag, list] of [['words', CLASS_WORDS.join(' ')], ['pairs', CLASS_PAIRS.join(',')], ['endings', ENDINGS.join(' ')], ['days', WEEKDAYS.join(' ')], ['tails', TAILS.join(' ')], ['ordinary', ORDINARY.join(' ')], ['english', PLAIN_ENGLISH.join(' ')]]) sql = sql.replace(new RegExp(`\\$${tag}\\$[^$]*\\$${tag}\\$`), () => `$${tag}$${list}$${tag}$`); writeFileSync(f, sql); }

@@ -1,0 +1,23 @@
+{
+ "dance": ["Feel the beat. Move your way.","Small steps. Big expression.","Count, move, smile. Dance with confidence."],
+ "music": ["Small sounds. Big feelings.","Listen closely. Play with heart.","One beat at a time. A world of music."],
+ "chess": ["Think first. Then move.","One move at a time. A plan takes shape.","Small pieces. Big ideas."],
+ "maths": ["Small numbers. Big ideas.","Count it, see it. Think it through.","One step at a time. A world of patterns."],
+ "storytelling": ["Once upon a time. Your story begins.","Small voices. Big stories.","Imagine it. Tell it your way."],
+ "yoga": ["Slow breath. Calm mind.","Stretch gently. Stand tall.","One pose at a time. Move with care."],
+ "handwriting": ["Steady hands. Clear letters.","One stroke at a time. Writing with care.","Small loops. Proud pages."],
+ "tuition": ["Ask questions. Understand deeply.","One concept at a time. Learning with confidence.","Steady practice. Clear thinking."],
+ "skating": ["Steady feet. Smooth glides.","Balance first. Confidence next.","One push. One glide."],
+ "martial_arts": ["Strong stance. Calm mind.","Respect first. Technique next.","Step by step. Focus and control."],
+ "painting": ["One brush. A thousand colours.","Dip, dab, dream. Paint it your way.","Little brushes. Bright worlds."],
+ "craft": ["Fold it. Cut it. Make it yours.","Busy hands. Bright ideas.","Something old. Something new."],
+ "calligraphy": ["Slow strokes. Beautiful words.","Thick and thin. Steady and calm.","One letter at a time. A page to keep."],
+ "sketching": ["Look twice. Draw once.","A pencil. A page. A whole world.","Light, line, shadow. See it come alive."],
+ "spoken_english": ["Say hello. Say it your way.","Small sentences. Big conversations.","Speak a little. Every day."],
+ "hindi": ["अ से अनार। A world of words.","सुनो, बोलो। Listen, then speak.","Little matras. Big meanings."],
+ "singing": ["Breathe in. Let it sing.","One note. Then a melody.","Small voices. Beautiful songs."],
+ "cricket": ["Eyes on the ball. Play it straight.","Catch it softly. Throw it true.","Take your turn. Back your team."],
+ "badminton": ["Light feet. Soft hands.","Watch the shuttle. Find the space.","One rally more. One smile more."],
+ "tennis": ["Bounce, turn, swing. Smile and repeat.","Small court. Big rallies.","Move your feet. Meet the ball."],
+ "basketball": ["Eyes up. Hands ready.","Bounce, pass, share. Play together.","Small steps. Smooth shots."]
+}

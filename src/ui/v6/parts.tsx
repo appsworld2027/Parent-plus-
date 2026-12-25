@@ -111,9 +111,9 @@ export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8
     <T size={22} weight={800} color={ink}>→</T></Between></Tappable>;
 }
 /** The subject's band with the four week pictures. */
-export function RoadmapBand({ title, sub, action, onPress, top = 8 }: { title: string; sub: string; action: string; onPress: () => void; top?: number }) {
+export function RoadmapBand({ course, title, sub, action, onPress, top = 8 }: { /** Whose pictures stand beside the words. */ course: string; title: string; sub: string; action: string; onPress: () => void; top?: number }) {
   const { c } = useLook(), stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
-  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures />
+  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures course={course} />
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
       <View><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View>
       <View style={{ backgroundColor: c.white, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 11 }}><T size={12} weight={700} color={c.pillInk}>{action}</T></View></View></Tappable>;
@@ -223,8 +223,8 @@ export function WeekDots({ days, label }: { days: readonly { letter: string; sta
 export function RhythmCard({ weeks, done, planned, days, top }: { weeks: number; done: number; planned: number; /** Monday first. */ days: readonly ('done' | 'planned' | 'free')[]; top?: number }) {
   const { t, lib, coach } = useLook(); if (weeks < 2) return null;
   const week = t('common.done-of-planned-this-week', { done, planned });
-  return <Card top={top}><Between><View style={{ flexShrink: 1 }}><Label>{t('common.your-teaching-rhythm')}</Label><Title>{`🔥 ${lib.toneText('rhythm.title', { name: coach.name, weeks })}`}</Title></View><Chip on title={week} /></Between>
-    <WeekDots label={week} days={days.map((state, i) => ({ letter: [...t('shell.week-letters')][i], state }))} /></Card>;
+  return <Card top={top}><Between><View style={{ flexShrink: 1 }}><Label>{t('common.your-teaching-rhythm')}</Label><Title>{`🔥 ${lib.toneText('rhythm.title', { name: coach.name, weeks })}`}</Title></View>{planned > 0 && <Chip on title={week} />}</Between>
+    <WeekDots label={planned > 0 ? week : t('common.your-teaching-rhythm')} days={days.map((state, i) => ({ letter: [...t('shell.week-letters')][i], state }))} /></Card>;
 }
 
 // ---------- messages ----------
@@ -245,7 +245,7 @@ export function PageTop({ tag, title, sub, action, onPress, level = 2, minHeight
   // On a narrow phone the words end where the character's hair begins, and the picture keeps its height when they need one line more (QA-DEF-14011). Where no such column is left, as on the tall
   // page, and at V6's own width, everything stands as V6 draws it: 210 points, over the picture's faded side.
   const file = who?.files[who.files.length - 1], free = w ? Math.floor(w - padding[1] - (file ? 0.85 * minHeight * file.width / file.height : 96)) : 210, beside = useWindowDimensions().width < 372 && free >= 150 && free < 210, room = beside ? free : 210;
-  return <Panel style={{ minHeight }}><View testID="v6-page-top" onLayout={e => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} share={beside ? Math.min(1, minHeight / h) : 1} solid={0.62} />{!who && <View style={{ position: 'absolute', right: 16, bottom: 16 }}><CoachAvatar size={72} /></View>}{/* V6-R-46 */}<View style={Platform.OS === 'web' ? { maxWidth: room, minWidth: 'min-content' } as unknown as ViewStyle : { maxWidth: big ? undefined : room }}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" aria-level={level} size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
+  return <Panel style={{ minHeight }}><View testID="v6-page-top" onLayout={e => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} share={beside ? Math.min(1, minHeight / h) : 1} solid={0.62} />{!who && <View aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={{ position: 'absolute', right: 16, bottom: 16 }}><CoachAvatar size={72} /></View>}{/* V6-R-46 */}<View style={Platform.OS === 'web' ? { maxWidth: room, minWidth: 'min-content' } as unknown as ViewStyle : { maxWidth: big ? undefined : room }}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" aria-level={level} size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
     {!!sub && <T size={12} color={c.white} style={{ marginVertical: 8 }}>{sub}</T>}{!!action && <Tappable reach={tall(5.5)} onPress={onPress} style={pill}>{words}</Tappable>}</View></View></Panel>;
 }
 /** Three facts next to each other. */

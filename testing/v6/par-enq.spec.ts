@@ -5,7 +5,7 @@ import { SUBJECTS, button } from './w6-support';
 
 const open = async (page: Page, answers = guestAnswers(SUBJECTS[0])) => { await openGuest(page, answers); await button(page, 'Enquire now').click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible(); };
 const box = (page: Page, name: string) => page.getByLabel(name, { exact: true });
-const agree = (page: Page) => page.getByRole('checkbox', { name: 'I agree to share these details with Ananya only.' });
+const agree = (page: Page) => page.getByRole('checkbox', { name: 'I agree to share these details with Coach Ananya only.' });
 const fill = async (page: Page) => { await box(page, 'Your name').fill('Priya'); await box(page, 'Child age').fill('6'); await box(page, 'Message').fill('Is there a trial class on Saturday?'); await box(page, 'Phone number').fill('98765 43210'); await agree(page).click(); };
 const sends = async (page: Page) => (await guestCalls(page)).filter(c => c[0] === 'submit_page_enquiry');
 /** In the prototype: the two added rows as empty space of the same height, so everything else is compared where it stands. */
@@ -36,5 +36,9 @@ for (const [name, answer] of [['a refusal', false], ['a failed request', { fail:
   await open(page, { ...guestAnswers(SUBJECTS[0]), submit_page_enquiry: answer }); await fill(page); await button(page, 'Send to the coach').click();
   await expect(page.getByText('This could not be sent.', { exact: false })).toBeVisible(); await expect(box(page, 'Message')).toHaveValue('Is there a trial class on Saturday?');
   await setAnswer(page, 'submit_page_enquiry', true); await button(page, 'Send to the coach').click(); await expect(page.getByText('Thank you.', { exact: true })).toBeVisible();
+});
+test('the coach switched the page off meanwhile: the parent reads that, not "try again" (QA-DEF-14207)', async ({ page }) => {
+  await open(page, { ...guestAnswers(SUBJECTS[0]), submit_page_enquiry: false }); await fill(page); await setAnswer(page, 'public_coach_page_v2', null); await button(page, 'Send to the coach').click();
+  await expect(page.getByText('This page is not open. Ask the coach for a new link.', { exact: true })).toBeVisible(); await expect(page.getByText('This could not be sent.', { exact: false })).toHaveCount(0); await expect(box(page, 'Message')).toHaveValue('Is there a trial class on Saturday?');
 });
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, guestAnswers(SUBJECTS[0], size)); await button(page, 'Send to the coach').click(); await nothingCut(page, 'par_enq'); });

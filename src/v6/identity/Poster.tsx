@@ -13,7 +13,7 @@ function Art({ facts }: { facts: Facts }) {
   return <ShareCard ratio={0.85} poster>
     {!character && <View style={{ marginBottom: 14 }}><CoachAvatar size={96} /></View>}
     <T accessibilityRole="header" size={32} weight={700} line={1} track={-0.03} color={c.accent}>{t('creative.join')}{'\n'}<T size={32} weight={700} line={1} track={-0.03} color={c.white}>{t('common.subject-classes', { subject: facts.subject })}</T></T>
-    <T style={{ marginVertical: 6 }}>{t('common.with-coach-name', { name: facts.name })}</T>
+    <T style={{ marginVertical: 6 }}>{facts.withCoach}</T>
     {/* V6's "New batch · admissions open" waits until something records it (QA-DEF-13442). */}
   </ShareCard>;
 }

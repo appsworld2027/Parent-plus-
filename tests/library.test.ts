@@ -41,7 +41,7 @@ describe('content library: words', () => {
   });
   it('a subject V6 does not draw yet uses the shared words with its own name', async () => {
     const lib = createLibrary({ subject: 'dance', subjectName: 'Dance', themeCopy: await loadThemeCopy('dance') });
-    expect(lib.themeText('poster.headline')).toBe('Come and try Dance!');
+    expect(lib.themeText('poster.headline')).toBe('Come and try dance!');
     expect(await loadThemeCopy('constructor')).toEqual(await loadThemeCopy('dance'));
   });
 });

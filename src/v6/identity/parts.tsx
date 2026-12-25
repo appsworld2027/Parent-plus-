@@ -1,4 +1,5 @@
 // What all eight identity screens have in common: the frame, the states, who may use them, and the Share button.
+import { useOnline } from '../../ui/useOnline';
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
@@ -34,15 +35,17 @@ const drawing = (box: unknown) => { const svg = (box as HTMLElement | null)?.que
 /** The three facts on the visiting card, on the screen and in the file. */
 export const cardFacts = (f: Facts) => [f.days && `🗓 ${f.days}`, f.hours && `🕓 ${f.hours}`, f.area && `📍 ${f.area}`].filter(Boolean) as string[];
 export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; data: Identity; facts: Facts; top?: number }) {
-  const { t, c, lib } = useLook(), font = useFace(), who = useCharacter(), avatar = useRef<React.ComponentRef<typeof View>>(null), shell = useShell(), [busy, setBusy] = useState(false), lock = useRef(false);
+  const { t, c, lib } = useLook(), font = useFace(), who = useCharacter(), avatar = useRef<React.ComponentRef<typeof View>>(null), shell = useShell(), online = useOnline(), [busy, setBusy] = useState(false), lock = useRef(false);
   const press = async () => {
     if (lock.current) return;
+    // The names that must stay off the file are read first; without a connection that only fails after seconds.
+    if (data.url && !online) { shell.toast(t('share.offline')); return; }
     lock.current = true; setBusy(true);
     try {
       if (data.url) {
         const theme = { key: 'v4' as const, base: c.base, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
-        const snap = assetSnapshot({ coachName: facts.name, ownName: data.published?.coach_name ?? '', activity: facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings, ...(kind === 'brochure' && { title: t('brochure.subject-programme', { subject: facts.subject }), by: t('common.with-coach-name', { name: facts.name }), fee: data.published?.price_note.trim(), gains: facts.gains, glance: glanceOf(facts, t) }) }, data.url);
-        const out = await shareFile(kind, snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, 358, 3), avatar: drawing(avatar.current), words: { coach: t('profprev.coach-name', { name: facts.name }), with: t('common.with-coach-name', { name: facts.name }), tag: facts.tag,
+        const snap = assetSnapshot({ coachName: kind === 'brochure' ? facts.parentName : facts.name /* the brochure prints it in its last line */, ownName: data.published?.coach_name ?? '', activity: facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings, ...(kind === 'brochure' && { title: t('brochure.subject-programme', { subject: facts.subject }), by: facts.withCoach, fee: data.published?.price_note.trim(), gains: facts.gains, glance: glanceOf(facts, t) }) }, data.url);
+        const out = await shareFile(kind, snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, 358, 3), avatar: drawing(avatar.current), words: { coach: facts.parentName, with: facts.withCoach, tag: facts.tag,
           facts: cardFacts(facts), join: t('creative.join'), classes: t('common.subject-classes', { subject: facts.subject }), scan: t('card.scan-to-enquire') } });
         if (typeof out === 'object') shell.toast(t(out.onPage ? 'share.not-in-public' : 'share.not-in-public-other', { what: t(`page.field-${out.unfit}`) }));
         else if (out !== 'shared') shell.toast(t(out === 'saved' ? 'share.saved' : 'share.file-failed'));

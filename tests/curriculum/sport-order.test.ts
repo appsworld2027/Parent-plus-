@@ -27,7 +27,8 @@ describe('skating: kit check, falling, stopping, and only then the rest', () => 
   });
   it('the list of ideas opens when the three lessons are behind the class; harder ones wait until the coach says the level', () => {
     const ids = (taught: string[], level?: 'intermediate') => safeCourse(sk, { ageBand: '9-12', equipment: KITS.all, taught, level }).activities.filter(wheels).map(a => a.id), HARD = ['sk-a-back-wall', 'sk-a-one-foot', 'sk-a-toe-drag'];
-    expect(ids([])).toEqual([]); expect(ids(FIRST.slice(0, 2))).toEqual([]); expect(ids(FIRST)).toEqual(expect.arrayContaining(['sk-a-glide', 'sk-a-cone-curve', 'sk-a-lemons'])); for (const x of HARD) expect(ids(FIRST)).not.toContain(x); expect(ids(FIRST, 'intermediate')).toEqual(expect.arrayContaining(HARD));
+    expect(ids([])).toEqual([]); expect(ids(FIRST.slice(0, 2))).toEqual([]); expect(ids(FIRST)).toContain('sk-a-glide'); const GLIDED = [...FIRST, 'sk-glide'], AFTER = ['sk-a-cone-curve', 'sk-a-lemons']; for (const x of AFTER) expect(ids(FIRST), 'gliding first (QA-DEF-14018)').not.toContain(x);
+    expect(ids(GLIDED)).toEqual(expect.arrayContaining(AFTER)); for (const x of HARD) { expect(ids(GLIDED)).not.toContain(x); expect(ids(FIRST, 'intermediate')).not.toContain(x); } expect(ids(GLIDED, 'intermediate')).toEqual(expect.arrayContaining(HARD));
   });
   it('not told what a class had means it had nothing, in the picker itself', () => {
     const s = { coachId: 'c', date: '2026-12-21', ageBand: '9-12' as const, equipment: KITS.all }, had: string[] = [];
@@ -46,7 +47,7 @@ describe('skating: kit check, falling, stopping, and only then the rest', () => 
 describe('smaller findings of the sport review', () => {
   const course = (c: string) => COURSE_FILES[c as 'yoga']!(), text = (x: unknown) => JSON.stringify(x);
   it('breakfalls ask for thick mats by name: a yoga mat is not enough, and thick mats do for every other lesson with mats', async () => {
-    const m = await course('martial_arts'), ids = (equipment: string[]) => { const c = safeCourse(m, { ageBand: '9-12', equipment }); return [...c.sessionTemplates, ...c.activities].map(x => x.id); }, FALLS = ['mr-breakfall', 'mr-side-breakfall', 'mr-a-breakfall', 'mr-a-side-slap'];
+    const m = await course('martial_arts'), ids = (equipment: string[]) => { const c = safeCourse(m, { ageBand: '9-12', equipment, taught: ['mr-breakfall'] }); return [...c.sessionTemplates, ...c.activities].map(x => x.id); }, FALLS = ['mr-breakfall', 'mr-side-breakfall', 'mr-a-breakfall', 'mr-a-side-slap'];
     for (const thin of ['mats', 'yoga mat']) { for (const id of FALLS) expect(ids([thin]), thin).not.toContain(id); expect(ids([thin])).toContain('mr-kicks'); }
     expect(ids(['thick mats'])).toEqual(expect.arrayContaining([...FALLS, 'mr-kicks'])); expect(safeCourse(m, { ageBand: '9-12', equipment: ['thick mats'], lacks: ['mats'] }).sessionTemplates.map(t => t.id)).not.toContain('mr-breakfall');
   });

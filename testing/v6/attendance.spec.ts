@@ -21,9 +21,9 @@ test('Back with unsaved marks asks first; staying keeps them on the screen, leav
   await press(page, 'Keep editing'); await expect(chip(page, 'Aarav', 'Present')).toHaveAttribute('aria-pressed', 'true');
   await press(page, 'Back'); await press(page, /^Leave/, 'class'); await expect(page.getByText('0 of 6 marked', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_attendance_checked')).toEqual([]);
 });
-test('offline: Done says the marks wait on this phone, leaves without a second question, and the class shows none saved', async ({ page, context }) => {
+test('offline: Done says the marks wait on this phone, leaves without a second question, and the class counts them as Today does (QA-DEF-13856)', async ({ page, context }) => {
   await open(page); await toAttendance(page); for (const k of KIDS.drawing) await chip(page, k, 'Present').click(); await context.setOffline(true); await press(page, 'Done', 'class');
-  await expect(page.getByText('Not saved yet. Keep this page open: it saves by itself when you’re online')).toBeVisible(); await expect(page.getByText('Leave without saving?')).toHaveCount(0); await expect(page.getByText('0 of 6 marked', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not saved yet. Keep this page open: it saves by itself when you’re online')).toBeVisible(); await expect(page.getByText('Leave without saving?')).toHaveCount(0); await expect(page.getByText('6 of 6 marked', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_attendance_checked')).toEqual([]);
   await context.setOffline(false); await expect(page.getByText('6 of 6 marked', { exact: true })).toBeVisible();
 });
 test('two children with the same name can be told apart (V6-R-25)', async ({ page }) => {

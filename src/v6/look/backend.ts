@@ -27,9 +27,10 @@ export function lookBackend(client: { from(table: string): unknown }, userId: st
   };
   return {
     async load() {
-      const [look, profile, person, classes] = await Promise.all([read('coach_look', CHOICES.map(c => COLUMNS[c][0]).join(',')), read('coach_profile', 'gender,expertise,class_name'), read('profiles', 'display_name', 'id'), classNames()]);
+      const [look, profile, person, classes, call] = await Promise.all([read('coach_look', CHOICES.map(c => COLUMNS[c][0]).join(',')), read('coach_profile', 'gender,expertise,class_name'), read('profiles', 'display_name', 'id'), classNames(),
+        read('coach_profile', 'call_name').catch(() => null)]); // read by itself: without it parents read "Coach" and the first name
       const row = look && Object.fromEntries(CHOICES.map(c => [c, look[COLUMNS[c][0]]?.split(':')[1] ?? null])) as CoachLook;
-      return { row, gender: profile?.gender ?? null, expertise: profile?.expertise ?? [], name: person?.display_name ?? '', classes: [...classes, ...(profile?.class_name ? [profile.class_name as string] : [])] };
+      return { row, gender: profile?.gender ?? null, expertise: profile?.expertise ?? [], name: person?.display_name ?? '', ...(call?.call_name && { called: call.call_name as string }), classes: [...classes, ...(profile?.class_name ? [profile.class_name as string] : [])] };
     },
     async save(patch) {
       const row: Record<string, unknown> = { user_id: userId };
