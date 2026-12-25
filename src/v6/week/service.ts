@@ -3,7 +3,7 @@ import { supabase } from '../../auth/client';
 import { saveClass } from '../../classes/service';
 import { addBatchStudents, loadRoster, saveBatch } from '../../roster/service';
 import { loadHolidayDates } from '../../holidays/rules';
-import { scanRoster } from '../../onboarding/service';
+import { lastScan, scanRoster } from '../../onboarding/service';
 import { loadMyPage, type MyPage } from '../../coachpage/service';
 import { validatePage, type PageValues } from '../../coachpage/page';
 import { normalizeVoiceMime, type RecordedAudio } from '../../voice/service';
@@ -52,15 +52,26 @@ export async function keepWeekAhead(academy: string, timezone: string): Promise<
 }
 
 /** The words in a photo or a recording, or the plain reason there are none. */
-export type Heard = { words: string; problem?: undefined } | { problem: 'empty' | 'unavailable' | 'limit' | 'offline' };
+export type Heard = { words: string; problem?: undefined } | { problem: 'empty' | 'unavailable' | 'limit' | 'month' | 'offline' };
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 const heard = (words: string): Heard => (words.trim() ? { words } : { problem: 'empty' });
 
-/** The photo goes to the existing register reader, which keeps no copy; only the lines it read are used. The sheet that showed it lets it go. */
-export async function seePhoto(academy: string, uri: string): Promise<Heard> {
-  if (offline()) return { problem: 'offline' };
-  try { return heard((await scanRoster(academy, uri)).rawLines.join('\n')); }
-  catch (e) { const text = e instanceof Error ? e.message : ''; return { problem: /limit/i.test(text) ? 'limit' : /readable|JPEG/i.test(text) ? 'empty' : 'unavailable' }; }
+const PAUSE_MS = 10_250, usedUp = new Map<string, string>(), pause = (ms: number) => new Promise<void>(ok => { setTimeout(ok, ms); }), utcDay = () => new Date().toISOString().slice(0, 10);
+/** The photo goes to the existing register reader, which keeps no copy; only the lines it read are used. The sheet that showed it lets it go.
+ *  The reader takes no photo for ten seconds after the last, and says so with the same word as for the day's limit: those seconds are waited out, and only what is refused after them is the day's limit (QA-DEF-14984).
+ *  `still`: false once the coach has closed the sheet or gone another way; then the photo is not sent. */
+export async function seePhoto(academy: string, uri: string, still: () => boolean = () => true): Promise<Heard> {
+  const rest = (lastScan.get(academy) ?? -PAUSE_MS) + PAUSE_MS - Date.now(); if (rest > 0) await pause(Math.min(rest, PAUSE_MS));
+  for (let again = false; ; again = true) {
+    if (!still()) return { problem: 'unavailable' }; if (offline()) return { problem: 'offline' };
+    try { return heard((await scanRoster(academy, uri)).rawLines.join('\n')); }
+    catch (e) {
+      const { code = '', message = '' } = e as { code?: string; message?: string }; if (code === 'LIMIT_MONTH') return { problem: 'month' };
+      if (code !== 'LIMIT') return { problem: /readable|JPEG/i.test(message) ? 'empty' : 'unavailable' };
+      if (again) usedUp.set(academy, utcDay()); if (usedUp.get(academy) === utcDay()) return { problem: 'limit' };
+      await pause(PAUSE_MS); // a photo this page knows nothing of may have gone just before: another phone, or before a reload
+    }
+  }
 }
 export async function hearVoice(academy: string, audio: RecordedAudio): Promise<Heard> {
   if (offline()) return { problem: 'offline' };
@@ -70,7 +81,7 @@ export async function hearVoice(academy: string, audio: RecordedAudio): Promise<
     const r = await client().functions.invoke('week-voice', { body, timeout: 60000 });
     if (r.error) {
       let code = ''; try { code = (await r.error.context?.json())?.code ?? ''; } catch { /* no body */ }
-      return { problem: code === 'NO_SPEECH' ? 'empty' : code.startsWith('LIMIT') ? 'limit' : 'unavailable' };
+      return { problem: code === 'NO_SPEECH' ? 'empty' : code === 'LIMIT_MONTH' ? 'month' : code.startsWith('LIMIT') ? 'limit' : 'unavailable' };
     }
     return heard(String((r.data as { transcript?: unknown })?.transcript ?? ''));
   } catch { return { problem: 'unavailable' }; }

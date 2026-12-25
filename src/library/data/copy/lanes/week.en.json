@@ -134,6 +134,7 @@
  "cap.could-not-read": "We couldn’t read that just now",
  "cap.try-in-a-moment": "Nothing is lost while this stays open. Try again in a moment.",
  "cap.limit": "You’ve reached today’s limit",
+ "cap.limit-month": "This month’s limit is reached",
  "cap.limit-message": "You can still add your classes by hand.",
  "cap.no-class-found": "We couldn’t find a class",
  "cap.closer-photo": "Try a closer, brighter photo that shows days and times.",

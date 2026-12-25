@@ -81,6 +81,7 @@ describe('Tell us by voice', () => {
     const { services } = await show('voice', { hear: vi.fn(async () => ({ problem: 'offline' as const })) }); await tap('Done speaking'); await wait(1); expect(kept()).toBe(true); await tap('⌨ Text'); await wait(1); expect(kept()).toBe(false); await tap('Close'); expect(services.hear).toHaveBeenCalledTimes(1);
   });
   it('the day’s limit is said, and there is no Try again', async () => { await show('voice', { hear: vi.fn(async () => ({ problem: 'limit' as const })) }); await tap('Done speaking'); await wait(1); expect(words()).toContain('You’ve reached today’s limit'); expect(find('Try again')).toBeUndefined(); });
+  it('the month’s limit is not called today’s (QA-DEF-14984)', async () => { await show('voice', { hear: vi.fn(async () => ({ problem: 'month' as const })) }); await tap('Done speaking'); await wait(1); expect(words()).toContain('This month’s limit is reached'); expect(words()).not.toContain('today'); expect(find('Try again')).toBeUndefined(); });
   it('closing while it reads: the answer that comes later opens nothing', async () => {
     let answer!: (w: { words: string }) => void; const { services, on } = await show('voice', { hear: vi.fn(() => new Promise<{ words: string }>(done => { answer = done; })) }); await tap('Done speaking'); await tap('Close'); expect(on.close).toHaveBeenCalledTimes(1); expect(services.engine!.cancel).toHaveBeenCalled();
     await act(async () => { root.render(<></>); answer({ words: 'Mon 4 pm Clay' }); }); await wait(3000); expect(services.read).not.toHaveBeenCalled();
@@ -92,7 +93,7 @@ describe('Show us a photo', () => {
     await show('photo'); await wait(1); const none = () => { expect(all().querySelector('[role=alert]')!.textContent).toContain('We can’t open your camera'); for (const way of ['Choose from my photos', '🎙 Voice', '⌨ Text', '✋ Manual']) expect(find(way)).toBeTruthy(); expect(find('Take photo')).toBeUndefined(); expect(all().querySelector('video')).toBeNull(); }; none(); await shot(); expect(step()).toBe('Snap'); expect(words()).toContain('Are the days and times clear?'); expect(words()).toContain('Google reads the photo'); await tap('Take it again'); await wait(1); none();
   });
   it('is read only after Use this photo, and stands above the classes, small until it is tapped', async () => {
-    const { services } = await shot(); expect(services.see).not.toHaveBeenCalled(); await tap('Use this photo'); await wait(2700); expect(services.see).toHaveBeenCalledExactlyOnceWith('a', 'blob:one'); expect(words()).toContain('Your photo'); expect(words()).toContain('Photo is deleted when you save.');
+    const { services } = await shot(); expect(services.see).not.toHaveBeenCalled(); await tap('Use this photo'); await wait(2700); expect(services.see).toHaveBeenCalledExactlyOnceWith('a', 'blob:one', expect.any(Function)); expect(words()).toContain('Your photo'); expect(words()).toContain('Photo is deleted when you save.');
     await tap('See the whole photo'); expect(find('Make the photo smaller').getAttribute('aria-expanded')).toBe('true');
   });
   it('a camera that is off says so, and a photo can still be chosen', async () => {

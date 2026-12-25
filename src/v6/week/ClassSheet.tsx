@@ -22,11 +22,11 @@ import { DayRow, TimeBox, TimeRow, useTimeRow } from './TimeRow';
 import { classRows, timeLabel, type Sitting } from './week';
 
 export type SheetWay = 'voice' | 'photo' | 'text';
-export type SheetServices = { engine: RecorderEngine | null; /** The recording's words. */ hear: (academy: string, audio: RecordedAudio) => Promise<Heard>; /** The photo's words. */ see: (academy: string, uri: string) => Promise<Heard>; /** Words to classes. */ read: (academy: string, way: SheetWay, words: string) => Promise<Draft[]> };
+export type SheetServices = { engine: RecorderEngine | null; /** The recording's words. */ hear: (academy: string, audio: RecordedAudio) => Promise<Heard>; /** The photo's words. */ see: (academy: string, uri: string, still: () => boolean) => Promise<Heard>; /** Words to classes. */ read: (academy: string, way: SheetWay, words: string) => Promise<Draft[]> };
 export const WAYS: readonly SheetWay[] = ['voice', 'photo', 'text'];
 export const RECORD_SECONDS = 90, /** The three lines of "AI reads" light one after another; the classes come after the last one. */ LINE_MS = 800, READ_MS = 2600;
 const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {}) as unknown as ViewStyle;
-type Why = 'blocked' | 'none' | 'offline' | 'limit' | 'error' | 'empty';
+type Why = 'blocked' | 'none' | 'offline' | 'limit' | 'month' | 'error' | 'empty';
 const EMPTY: Draft = { name: '', days: [], start: null, end: null, place: null, chk: {} };
 const refused = (e: unknown) => /NotAllowed|Security|Permission/i.test(`${(e as Error)?.name} ${(e as Error)?.message}`), noDevice = (e: unknown) => /NotFound/i.test((e as Error)?.name ?? '');
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)), clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
@@ -80,7 +80,7 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
     try {
       if (way === 'text') heard.current = text.trim();
       if (!heard.current) {
-        const got = way === 'voice' ? await services.hear(academy, audio.current!) : await services.see(academy, held.current); if (!still()) return;
+        const got = way === 'voice' ? await services.hear(academy, audio.current!) : await services.see(academy, held.current, still); if (!still()) return;
         if (got.problem) return end(got.problem === 'unavailable' ? 'error' : got.problem);
         heard.current = got.words; audio.current = null; // the words are here: the recording is not needed any more (V6-R-55)
       }
@@ -135,7 +135,7 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
     <View>{([`cap.${way}-reading`, 'cap.finding', 'cap.putting-together'] as const).map((key, i) => <Light key={key} on={i < lines} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onGood}>✓</T></View><T>{t(key)}</T></Light>)}</View></Middle></View>;
   if (shown !== 'tell' && shown !== 'read' && shown !== 'check') {
     const [icon, head, line] = ({
-      blocked: ['🔒', way === 'voice' ? 'cap.microphone-off' : 'cap.camera-off', 'cap.allow-it'], none: way === 'photo' ? ['📷', 'cap.no-camera', 'cap.no-camera-message'] : ['🎙', 'cap.no-voice', 'cap.use-another-way'], offline: ['📡', 'cap.offline', 'cap.offline-message'], limit: ['⚠️', 'cap.limit', 'cap.limit-message'],
+      blocked: ['🔒', way === 'voice' ? 'cap.microphone-off' : 'cap.camera-off', 'cap.allow-it'], none: way === 'photo' ? ['📷', 'cap.no-camera', 'cap.no-camera-message'] : ['🎙', 'cap.no-voice', 'cap.use-another-way'], offline: ['📡', 'cap.offline', 'cap.offline-message'], limit: ['⚠️', 'cap.limit', 'cap.limit-message'], month: ['⚠️', 'cap.limit-month', 'cap.limit-message'],
       error: ['⚠️', 'cap.could-not-read', 'cap.try-in-a-moment'], empty: ['🔎', 'cap.no-class-found', way === 'photo' ? 'cap.closer-photo' : 'cap.mention-a-day'] } as const satisfies Record<Why, readonly [string, AppTextKey, AppTextKey]>)[shown];
     body = <View role="alert" style={{ flexGrow: 1 }}><Middle><T size={44} aria-hidden>{icon}</T><Head>{t(head)}</Head><Quiet center>{t(line)}</Quiet></Middle></View>;
     foot = <>{(shown === 'offline' || shown === 'error' || shown === 'empty') && <Btn kind="main" title={t(shown === 'empty' ? `cap.${way}-again` : 'cap.try-again')} onPress={again} />}
