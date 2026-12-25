@@ -1,0 +1,29 @@
+// Browser tests for docs/product/schedule-changes (SC-01, 02, 04, 07). Rules: tests/schedule-changes.test.ts. SC-08 NOT RUN.
+import { expect, test, type Page } from '@playwright/test';
+import { backend, login } from './support/backend';
+import { istSafeNow, soonToday } from './support/time';
+
+const BATCH = '00000000-0000-0000-0000-000000000031';
+const posts = (page: Page) => page.evaluate(() => (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? []);
+async function open(page: Page, failPosts = 0) {
+  // One class starting 2 hours from now so it is upcoming (families are only told about classes that have not started).
+  const now = istSafeNow(); await page.clock.install({ time: now }); // one IST day for the whole test (#497 pattern)
+  const starts = soonToday(undefined, now);
+  await page.addInitScript(([c, fails]) => { if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: {} })); (window as unknown as { __announceFixture: unknown }).__announceFixture = { posts: [], fails }; },
+    [[{ id: '00000000-0000-0000-0000-000000000901', batch_id: BATCH, starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: 'scheduled', attendance_revision: 0 }], failPosts] as const);
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('button', { name: 'Holidays', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Mark this day as a holiday', exact: true })).toBeEnabled();
+}
+const holiday = (page: Page) => page.getByRole('button', { name: 'Mark this day as a holiday', exact: true });
+test('P306, 13789: cancelled and told, put on again through Edit class: families are told once, and the class no longer offers it, also after a reload', async ({ page }) => {
+  await open(page); await page.getByRole('button', { name: 'Mark this day as a holiday', exact: true }).click(); await page.getByRole('button', { name: 'Cancel classes', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Families of 1 batch notified.');
+  await page.getByRole('button', { name: /^Edit class Fictional Clay Class at/ }).click();
+  await page.getByRole('radio', { name: 'Class status scheduled', exact: true }).click(); await page.getByRole('button', { name: 'Save class', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Families of 1 batch notified.'); await expect(page.getByText('Scheduled', { exact: true })).toBeVisible();
+  await expect.poll(async () => (await posts(page)).length).toBe(2); expect((await posts(page))[1]).toMatch(/is on again\.$/);
+  const offer = page.getByRole('button', { name: 'Tell families the class is on again', exact: true }); await expect(offer).toHaveCount(0);
+  await page.reload(); await page.getByRole('tab', { name: 'Schedule', exact: true }).click(); await expect(page.getByText('Scheduled', { exact: true })).toBeVisible(); await expect(offer).toHaveCount(0);
+});
