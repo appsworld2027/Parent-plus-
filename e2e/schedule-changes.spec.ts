@@ -42,7 +42,7 @@ test('SC-07 declining the holiday dialog changes nothing and tells no one', asyn
   expect(await posts(page)).toEqual([]);
 });
 test('SN-06 failed notice is reported, retry sends only the failed notice', async ({ page }) => {
-  await open(page, 1);
+  await open(page, 2); // a message that gets no answer is tried once more by itself
   await holiday(page).click(); await page.getByRole('button', { name: 'Cancel classes', exact: true }).click();
   await expect(page.getByText('Families have not been told yet', { exact: true })).toBeVisible();
   await expect(page.getByTestId('action-feedback')).toContainText('1 family notice could not be sent.');
@@ -51,4 +51,16 @@ test('SN-06 failed notice is reported, retry sends only the failed notice', asyn
   await page.getByRole('button', { name: 'Send notice to families', exact: true }).click();
   await expect(page.getByText('Families have not been told yet', { exact: true })).toHaveCount(0);
   expect(await posts(page)).toHaveLength(1);
+});
+test('a class moved, moved back and moved to the same time again: families are told each time, under a key of its own (QA-DEF-13783)', async ({ page }) => {
+  await open(page); const edit = page.getByRole('button', { name: /^Edit class Fictional Clay Class at/ }), first = (await edit.getAttribute('aria-label') ?? await edit.innerText()).slice(-5), later = `${first.slice(0, 3)}${first.slice(3) === '30' ? '40' : '30'}`;
+  for (const [i, time] of [later, first, later].entries()) {
+    await edit.click(); await page.getByLabel('Start time (HH:MM, 24 hour)').fill(time); await page.clock.runFor(2000); await page.getByRole('button', { name: 'Save class', exact: true }).click();
+    await expect(page.getByTestId('action-feedback')).toContainText('Families of 1 batch notified.'); await expect.poll(async () => (await posts(page)).length).toBe(i + 1); await expect(page.getByRole('button', { name: `Edit class Fictional Clay Class at ${time}`, exact: true })).toBeEnabled();
+  }
+  const [a, , c] = await posts(page), keys = await page.evaluate(() => (window as unknown as { __announceFixture: { keys?: string[] } }).__announceFixture.keys ?? []); expect(a).toBe(c); expect(new Set(keys).size).toBe(3);
+});
+test('nobody is connected: a changed class says so instead of "notified" (QA-DEF-13788)', async ({ page }) => {
+  await open(page); await page.evaluate(() => { (window as unknown as { __connected: number }).__connected = 0; }); await holiday(page).click(); await page.getByRole('button', { name: 'Cancel classes', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('nobody has been told'); await expect(page.getByTestId('action-feedback')).not.toContainText('notified');
 });
