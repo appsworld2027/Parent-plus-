@@ -9,6 +9,7 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 | Read | For |
 |---|---|
 | [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | **The current work:** V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
+| [08-BACKLOG.md](08-BACKLOG.md) | **What is built, feature by feature, and the one list of open work** |
 | [01-PRODUCT-SPEC.md](01-PRODUCT-SPEC.md) | What the product is, who it is for, the journeys, the rules |
 | [02-DESIGN-SPEC.md](02-DESIGN-SPEC.md) | Colours, type, positions, components, characters, pictures, motion |
 | [03-SCREENS.md](03-SCREENS.md) | All 54 screens: purpose, text, controls, picture to match |

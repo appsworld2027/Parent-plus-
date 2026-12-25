@@ -1,0 +1,29 @@
+# Test report
+
+Generated: 2026-12-25T19:08:12.484Z
+Overall: FAIL
+
+| Suite | Files | Total | Passed | Failed | Skipped | Runner | Exit code |
+|---|---:|---:|---:|---:|---:|---|---:|
+| TypeScript | 0 | 1 | 1 | 0 | 0 | PASS | 0 |
+| Unit and in-memory database | 753 | 11152 | 11151 | 1 | 0 | FAIL | 1 |
+| Component and journey | 326 | 2569 | 2569 | 1 | 0 | FAIL | n/a |
+| **All** | | **13722** | **13721** | **2** | **0** | **FAIL** | |
+
+Dependency audit: Captured (npm exit code 1; vulnerability findings are tracked separately from test pass/fail).
+
+## Failures
+
+- **Unit and in-memory database — documentation governance DG-07 MASTER_INDEX statuses use only DRAFT, IN REVIEW, APPROVED, SUPERSEDED, ARCHIVED and the entry points name it:** AssertionError: | `docs/product/coach-v6/08-BACKLOG.md` | **V6 status by feature 
+    at /home/runner/work/Parent-plus-/Parent-plus-/tests/docs-governance.test.ts:38:41
+    at file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:1632:35
+    at file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:26
+    at file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3338:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3333:10)
+    at file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3318:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3276:10)
+    at file:///home/runner/work/Parent-plus-/Parent-plus-/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:3922:64
+- **Unit and in-memory database — Runner process:** process exited with code 1
+- **Component and journey — Runner output:** process terminated by signal SIGTERM; No fresh JSON report was produced; any prior report was removed before execution.
