@@ -85,7 +85,7 @@ describe('why a message may not go', () => {
   it('reaches the V6 screens in their own words', async () => {
     await expect(sendApproved({ id: 'i1', academy: 'a', batch: 'b', child: 'k1', text: 'Meera helped.', starts: [], inClass: kids, everyone: kids, skills: [], milestone: '' }, refuses, t)).rejects.toThrow('Other words.');
     const drafts = [{ draftId: 'd', batchId: 'b', items: [{ id: 'i1', studentId: 'k1', text: 'Meera helped.', scope: 'student', sendable: true }] }] as never;
-    expect(await sendAll({ academyId: 'a', drafts, kids: { b: kids }, everyone: kids, owner: true, client: refuses, t })).toEqual({ ok: false, message: 'Other words.' });
+    expect(await sendAll({ academyId: 'a', drafts, kids: { b: kids }, everyone: kids, owner: true, spellings: { scripts: [], said: [] }, client: refuses, t })).toEqual({ ok: false, message: 'Other words.' });
   });
 });
 

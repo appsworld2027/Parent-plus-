@@ -2,7 +2,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { namesIn, soundOf } from '../src/shared/childNames';
+import { childNamesOf, forgetNames, knowSpellings, namesIn, ownNameOf, soundOf } from '../src/shared/childNames';
 import { academy, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 
 const FILE = '202612253300_v6_names_answer_stands', BEFORE = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined'];
@@ -34,6 +34,15 @@ describe('a short e or o at the start is the long one (QA-DEF-13762), here as in
     for (const w of words) for (const [a, b] of [[name, w], [w.replace(/ने$/, ''), name]]) { const text = `आज ${b} छान गायला`, app = namesIn(text, [a]); expect([a, b, app.certain || app.ask.includes(b)]).toEqual([a, b, true]); expect((await db.query('select certain, ask from coach_private.name_check($1,$2,$3)', [text, [a], []])).rows[0]).toEqual({ certain: app.certain, ask: app.ask }); }
   });
   it('and nothing else sounds different', async () => { for (const w of ['एक', 'आज', 'अदिति', 'आए', 'अब', 'और', 'ओम', 'आओ', 'रिऑन', 'अनाया', 'mira', 'आदित्य']) expect([w, await one('select coach_private.name_sound($1)', [w])]).toEqual([w, soundOf(w)]); expect(namesIn('अब सब आओ', ['एबी', 'ओवी'])).toEqual({ certain: false, ask: [] }); });
+});
+describe('two children of one first name, only the other one is written in the coach’s language (QA-DEF-13779)', () => {
+  it('that first name may stand in both their notes; the whole name, another first name and a spelling of one’s own stay apart; here as in the app', async () => {
+    const das = await kid('Riya Das'), shah = await kid('riya  Shah'), diya = await kid('Diya Rao'); await as(owner); await save(shah, 'riya  Shah', 'रीया शाह'); await save(diya, 'Diya Rao', 'दिया राव'); knowSpellings([{ student: shah, script: 'devanagari', written: 'रीया शाह' }, { student: diya, script: 'devanagari', written: 'दिया राव' }], academy);
+    const all = [{ id: das, name: 'Riya Das' }, { id: shah, name: 'riya  Shah' }, { id: diya, name: 'Diya Rao' }], app = (k: string, t: string) => namesIn(t, childNamesOf(all.filter(x => x.id !== k)), ownNameOf(all.find(x => x.id === k)!, all)).certain, note = async (k: string, t: string) => (await fails(`select public.save_observation($1,$2,0,$3,null,'student',array[$4]::uuid[],$5,'recorded')`, [academy, `00000000-0000-0000-0000-${String(key++).padStart(12, '0')}`, shown, k, t])).slice(0, 5);
+    const both = async (k: string, t: string, stopped: boolean) => expect([t, app(k, t), await note(k, t)]).toEqual([t, stopped, stopped ? '22023' : '']);
+    await both(das, 'रीया ने अच्छा गाया', false); await both(das, 'रीयाने गायले', false); await both(shah, 'रीया ने अच्छा गाया', false); await both(das, 'रीया शाह ने गाया', true); await both(das, 'दिया ने गाया', true); await both(diya, 'रीया ने गाया', true);
+    await save(das, 'Riya Das', 'रिया दास'); knowSpellings([{ student: das, script: 'devanagari', written: 'रिया दास' }]); await both(das, 'रिया ने गाया', false); forgetNames();
+  });
 });
 it('the file travels in plain letters, and refuses a database that is not at 202612252300', async () => {
   const sql = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'); expect(sql).toMatch(/^[\t\n\x20-\x7E]*$/);

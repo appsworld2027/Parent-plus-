@@ -50,7 +50,7 @@ describe('the server', () => {
     await expect(saveSpelling(server(null, { code: 'P0409', message: 'x' }), { student: 'c', name: 'Farah', script: 'urdu', written: 'فرح' })).rejects.toMatchObject({ code: 'P0409' }); expect(childNamesOf([kids[2]])).toEqual(['Farah', 'فرح']);
   });
   it('without the function nothing is asked; any other fault is a fault', async () => {
-    expect(await loadSpellings(server(null, { code: 'PGRST202', message: 'no function' }), 'home')).toEqual({ scripts: [], said: [] });
+    expect(await loadSpellings(server(null, { code: 'PGRST202', message: 'no function' }), 'home')).toBe(NOTHING_KNOWN);
     await expect(loadSpellings(server(null, { code: '42501', message: 'no' }), 'home')).rejects.toMatchObject({ code: '42501' });
   });
 });

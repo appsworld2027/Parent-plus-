@@ -13,9 +13,9 @@ const SCRIPTS = Object.keys(LETTERS) as Script[], FINDS = Object.fromEntries(SCR
 /** `written` null: the coach skipped it. */
 export type Spelling = { student: string; script: Script; written: string | null; /** Someone else's answer that this coach may not change: the owner's stands (202612253300). */ kept?: true };
 /** `scripts`: the ones this coach writes to families in, from what they sent; [] when not known. */
-export type Spellings = { scripts: readonly Script[]; said: readonly Spelling[] };
-/** Not read, or a server without the question: this very object. Then nothing is asked and nothing is said. */
-export const NOTHING_KNOWN: Spellings = { scripts: [], said: [] };
+export type Spellings = { scripts: readonly Script[]; said: readonly Spelling[]; /** They could not be read: nobody knows what was written. */ unread?: true };
+/** Not read, or a server without the question. Then nothing is asked, and where a name is written in other letters than the text the screens say that it could not be checked (QA-DEF-13784). */
+export const NOTHING_KNOWN: Spellings = { scripts: [], said: [], unread: true };
 type Rpc = { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 
 /** The scripts a text is written in. English words stand in every language, so Latin counts only when nothing else does. Same in the database (text_scripts). */

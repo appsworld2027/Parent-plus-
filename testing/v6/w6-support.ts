@@ -26,7 +26,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await backend(page, { academy: true });
   const kids = KIDS[who.id].map((name, i) => ({ id: `k${i}`, name, archived_at: null }));
   const tables = { batches: BATCHES, class_sessions: SESSIONS, students: kids, enrolments: kids.map((k, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: k.id, starts_on: '2026-01-01', ends_on: null })), batch_teaching_paths: [{ batch_id: 'b1', created_at: at('2026-12-20', '09:00') }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }], ...data.tables };
-  const rpcs = { get_my_coach_page: { eligible: true, status: 'off', token: null, values: {}, removed: [] }, list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], v6_role_requests: [], v6_child_spellings: { fail: 404, code: 'PGRST202', message: 'Could not find the function' }, ...data.rpcs }; // nobody asks or wrote, unless the test says so
+  const rpcs = { get_my_coach_page: { eligible: true, status: 'off', token: null, values: {}, removed: [] }, list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], v6_role_requests: [], v6_child_spellings: { scripts: [], said: [] }, ...data.rpcs }; // nobody asks or wrote, unless the test says so
   await page.addInitScript(([d, coach]) => {
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
@@ -38,7 +38,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const body = typeof init?.body === 'string' ? JSON.parse(init.body) : null, name = path.split('/').pop()!, now = w.__data;
       if (path.includes('/rpc/') || path.includes('/functions/v1/')) w.__calls.push([name, body]); else if (method !== 'GET' && path.includes('/rest/v1/')) w.__calls.push([`${method} ${name}`, body]);
-      if (path.includes('/rpc/') && name in (now.rpcs ?? {})) return now.rpcs[name] === 'never' ? new Promise(() => {}) : reply(now.rpcs[name]); // 'never': no answer comes
+      if (path.includes('/rpc/') && name in (now.rpcs ?? {})) return now.rpcs[name] === 'never' ? new Promise(done => { const before = w.__late; w.__late = (body: any) => { before?.(body); done(reply(body)); }; }) : reply(now.rpcs[name]); // 'never': no answer comes, unless the test gives it with `__late`
       if (path.includes('/functions/v1/') && name in (now.functions ?? {})) return reply(now.functions[name]);
       if (path.includes('/rest/v1/') && !path.includes('/rpc/')) {
         const single = String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object');

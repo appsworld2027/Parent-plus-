@@ -162,11 +162,18 @@ export async function backend(page: Page, options: { onboardingStep?: string | n
       } else if (url.pathname.endsWith('/rpc/mark_class_notice_sent')) {
         const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
         if (c?.notice_state === 'not_sent') { c.notice_state = 'sent'; persistClasses(); data = true; } else data = false;
+      } else if (url.pathname.endsWith('/rpc/tell_class_families')) {
+        // As the database does it: the message and the mark "told" in one step, for the class as the coach sees it; the same key once only.
+        const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 }), keys = (f.keys ??= []);
+        const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
+        if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
+        else if (!c || c.status !== payload.became || Date.parse(c.starts_at) !== Date.parse(payload.begins)) { status = 500; data = { code: 'P0409', message: 'This class changed meanwhile' }; }
+        else { const dup = keys.includes(payload.key_in), connected = (window as unknown as { __connected?: number }).__connected ?? 1; if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } if (connected) { c.notice_state = 'sent'; persistClasses(); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: connected, told: connected > 0 }]; }
       } else if (url.pathname.endsWith('/rpc/send_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 });
         const keys = (f.keys ??= []);
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
-        else { const dup = keys.includes(payload.key_in); if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: 0 }]; }
+        else { const dup = keys.includes(payload.key_in); if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: (window as unknown as { __connected?: number }).__connected ?? 1 }]; }
       } else if (url.pathname.endsWith('/rpc/post_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number } }).__announceFixture ??= { posts: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.posts.push(payload.message); data = 'a1'; }

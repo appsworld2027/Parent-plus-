@@ -1,7 +1,7 @@
 // What the coach has said about how names are written, read once for all screens (05-DECISIONS section 19). No picture and no component: also Today's one-tap approval and the class sheets use it.
 import { supabase } from '../../auth/client';
 import { forgetNames } from '../../shared/childNames';
-import { loadSpellings, type Spellings } from '../../shared/ownSpelling';
+import { NOTHING_KNOWN, loadSpellings, type Spellings } from '../../shared/ownSpelling';
 
 type Client = Parameters<typeof loadSpellings>[0];
 /** The last read answers of an academy, for the next screen. */
@@ -16,9 +16,9 @@ export function readSpellings(academy: string): Promise<Spellings> {
   reading.set(academy, read); return read;
 }
 const SHORT_MS = 2500;
-/** Just before something is changed or sent: the newest answers, or what is known when they do not come at once. The database has the last word in any case. Null: nothing is known. */
-export async function newestSpellings(academy: string): Promise<Spellings | null> {
-  if (!academy || !supabase) return null; let timer: ReturnType<typeof setTimeout> | undefined;
+/** Just before something is changed or sent: the newest answers, or what is known when they do not come at once (`fresh` false). The database has the last word in any case. */
+export async function newestSpellings(academy: string): Promise<{ s: Spellings; fresh: boolean }> {
+  const known = () => ({ s: lastSpellings.get(academy) ?? NOTHING_KNOWN, fresh: false }); if (!academy || !supabase) return known(); let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<null>(done => { timer = setTimeout(() => done(null), SHORT_MS); });
-  try { return await Promise.race([readSpellings(academy), late]) ?? lastSpellings.get(academy) ?? null; } catch { return lastSpellings.get(academy) ?? null; } finally { clearTimeout(timer); }
+  try { const s = await Promise.race([readSpellings(academy), late]); return s && !s.unread ? { s, fresh: true } : known(); } catch { return known(); } finally { clearTimeout(timer); }
 }

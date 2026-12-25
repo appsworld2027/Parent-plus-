@@ -386,6 +386,25 @@ test('a spelling another phone saved a moment ago stops the cancel before the cl
   await press(page, 'Cancel and tell parents'); await expect(page.getByText(NO_CHILD)).toBeVisible(); expect(await sent(page, 'cancel_class')).toEqual([]); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
   await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('हॉल बंद है'); await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
 });
+const NOT_READ = 'We could not check the children’s names in your language just now. Please read once more.', STOPPED = 'We could not check the names yet, so nothing was changed. Please try again in a moment.';
+for (const how of ['slow', 'fails']) test(`the spellings are not known (${how}): said before the class is changed, and it is not changed; once they are there it is, and parents are told (QA-DEF-13759, 13784)`, async ({ page }) => {
+  await page.addInitScript(h => { (window as any).__spelt = h; }, how); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('हॉल बंद है');
+  await expect(page.getByText(NOT_READ, { exact: true })).toBeVisible(); await press(page, 'Cancel and tell parents'); await expect(page.getByText(STOPPED, { exact: true })).toBeVisible(); expect(await sent(page, 'cancel_class')).toEqual([]); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+  if (how === 'slow') await page.evaluate(() => (window as any).__answer()); else await spelt(page); await page.waitForTimeout(100); await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible(); expect(await sent(page, 'cancel_class')).toHaveLength(1);
+});
+test('words in the letters of the names need no spelling: with the spellings failing the class is cancelled and parents are told', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).__spelt = 'fails'; }); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await expect(page.getByText(NOT_READ, { exact: true })).toHaveCount(0);
+  await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
+});
+for (const [what, go, changes, choose] of [['cancel', /^Cancel the class/, 'cancel_class', 'Cancel and tell parents'], ['move', /^Reschedule/, 'move_class', 'Move and tell parents']] as const) test(`${what}: "Not now" while the names are checked changes nothing and tells nobody (P267 on #889)`, async ({ page }) => {
+  await early(page); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, go); if (what === 'cancel') await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); else await page.getByRole('radio', { name: 'Tue 22', exact: true }).click();
+  await page.evaluate(() => { (window as any).__spelt = 'slow'; }); await press(page, choose); await page.waitForTimeout(300); await press(page, 'Not now'); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await page.evaluate(() => (window as any).__answer()); await page.waitForTimeout(600);
+  expect(await sent(page, changes)).toEqual([]); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+});
+test('a late answer moves no button of the message sheet, which stands on the lower edge (QA-DEF-13785)', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).__spelt = 'slow'; }); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('आज सबने अच्छा गाया'); await expect(page.getByText(NOT_READ, { exact: true })).toBeVisible();
+  const at = async () => Promise.all(['Approve and send', 'Not now'].map(async name => Math.round((await page.getByRole('button', { name, exact: true }).boundingBox())!.y))), before = await at(); await page.evaluate(() => (window as any).__answer()); await expect(page.getByText(LINE)).toBeVisible(); await expect(page.getByText(NOT_READ, { exact: true })).toHaveCount(0); expect(await at()).toEqual(before);
+});
 test('Classes opened first knows the saved spellings: the name is stopped while it is typed', async ({ page }) => {
   await early(page, { k3: 'कब्बू' }); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('कब्बू बीमार है'); await expect(page.getByText(NO_CHILD)).toBeVisible();
 });

@@ -156,8 +156,13 @@ export function knowSpellings(said: readonly { student: string; script: string; 
   for (const { student, script, written } of said) { const mine = spelt.get(student) ?? new Map<string, string>(); if (written) mine.set(script, written); else mine.delete(script); spelt.set(student, mine); }
 }
 const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values() ?? [])] : []);
-/** The child a note is about: every way their name is written is theirs. Same in the database (child_own_name). */
-export const ownNameOf = (child: { id?: string; name: string }): string => [child.name, ...spellingsBy(child.id)].join(AND);
+const firstWord = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/)[0];
+/** The child a note is about: every way their name is written is theirs. Also the first word of how another child of the same first name is written, in letters nobody wrote this child in: Riya Das is रिया when Riya Shah is
+ *  (QA-DEF-13779). Same in the database (child_own_name). */
+export const ownNameOf = (child: { id?: string; name: string }, everyone: readonly { id?: string; name: string }[] = []): string => {
+  const mine = child.id ? spelt.get(child.id) : undefined, alike = everyone.filter(o => o.id !== child.id && firstWord(o.name) === firstWord(child.name)).flatMap(o => [...((o.id && spelt.get(o.id)) || [])].flatMap(([script, w]) => (mine?.has(script) ? [] : [firstWord(w)])));
+  return [child.name, ...spellingsBy(child.id), ...alike].join(AND);
+};
 /** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */
 export const childNamesOf = (rows: readonly { id?: string; name: string; archived_at?: string | null; left?: boolean }[]): ChildName[] => rows.flatMap(r => [r.name, ...spellingsBy(r.id)].map(name => (r.left || r.archived_at ? { name, left: true } : name)));
 

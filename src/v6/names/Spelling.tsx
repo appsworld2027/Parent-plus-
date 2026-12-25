@@ -88,11 +88,13 @@ export function useSpellingsOfNew(academy: string | null, names: readonly string
 const PAUSE_MS = 800;
 type Going = readonly { text: string; child?: string | null }[]; type Kids = readonly { id: string; name: string; left?: boolean }[];
 /** Whose names could not be checked in these messages. */
-export function uncheckedIn(spelt: Spelt, items: Going, everyone: Kids): Kids { const here = everyone.filter(k => !k.left), ids = new Set(items.flatMap(i => notChecked(i.text, here.filter(k => k.id !== i.child), spelt.s))); return spelt.s === NOTHING_KNOWN ? [] : here.filter(k => ids.has(k.id)); }
+export function uncheckedIn(spelt: Spelt, items: Going, everyone: Kids): Kids { const here = everyone.filter(k => !k.left), ids = new Set(items.flatMap(i => notChecked(i.text, here.filter(k => k.id !== i.child), spelt.s))); return here.filter(k => ids.has(k.id)); }
 /** Before Approve: whose names nobody wrote in the letters of these messages; each goes to one child's family, or to the class (`child` null). It stops nothing. */
-export function NotChecked({ spelt, under = false, items, everyone }: { spelt: Spelt; /** The place under the buttons, for answers that came late. */ under?: boolean; items: Going; everyone: Kids }) {
-  const { t } = useLook(); if (spelt.late !== under) return null; const names = uncheckedIn(spelt, items, everyone).map(k => k.name); if (!names.length) return null;
+export function NotChecked({ spelt, under = false, keep = false, items, everyone }: { spelt: Spelt; /** The place under the buttons, for answers that came late. */ under?: boolean; /** On a sheet, which grows upwards: the place is there from the start and stays, so that no answer moves a button (QA-DEF-13785). */ keep?: boolean; items: Going; everyone: Kids }) {
+  const { t } = useLook(); if (spelt.late !== under) return null; const names = uncheckedIn(spelt, items, everyone).map(k => k.name);
+  if (keep) return uncheckedIn({ ...spelt, s: NOTHING_KNOWN }, items, everyone).length ? <View style={{ marginTop: 14, minHeight: PLACE }}>{spelt.settled && <NotChecked spelt={spelt} under={under} items={items} everyone={everyone} />}</View> : null;
+  if (!names.length) return null; if (spelt.s.unread) return <Quiet style={{ marginTop: under ? 14 : 8 }}>{t('names.not-read')}</Quiet>;
   const list = names.length > SHOWN ? t('names.and-more', { names: names.slice(0, SHOWN).join(', '), count: names.length - SHOWN }) : names.length === 1 ? names[0] : t('names.list-and', { names: names.slice(0, -1).join(', '), last: names.at(-1)! });
   return <Quiet style={{ marginTop: under ? 14 : 8 }}>{t(names.length === 1 ? 'names.not-checked-one' : 'names.not-checked', { names: list })}</Quiet>;
 }
-const SHOWN = 3;
+const SHOWN = 3, PLACE = 104; // four lines of the largest text and the space above them

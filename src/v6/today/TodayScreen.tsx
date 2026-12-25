@@ -8,7 +8,7 @@ import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { seen } from '../shell/seen';
-import { lastSpellings } from '../names/known';
+import { lastSpellings, newestSpellings } from '../names/known';
 import { useSpellings } from '../names/Spelling';
 import { offRead } from '../growth/offRead';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
@@ -28,7 +28,7 @@ export function TodayScreen() {
   useEffect(() => { if (rows && academy && role === 'Owner') keepGuess(userId, academy.id, guessOfRows(rows, new Date())); }, [rows, academy?.id, role, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- an academy is told by its id
   useEffect(() => { if (rows && view && academy) keepType(userId, academy.id, type); }, [type, rows, view, academy?.id, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- an academy is told by its id
   const [busy, setBusy] = useState(false), lock = useRef(false), [ended, setEnded] = useState<readonly string[]>([]);
-  const spelt = useSpellings(academy && role === 'Owner' && (rows?.forOwner?.length || rows?.drafts.some(d => d.items.length)) ? academy.id : null);
+  useSpellings( /* read ahead of the button */ academy && role === 'Owner' && (rows?.forOwner?.length || rows?.drafts.some(d => d.items.length)) ? academy.id : null);
   // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
   // a failed read otherwise leaves it as it was.
   useEffect(() => {
@@ -46,10 +46,10 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return;
-    // Not read yet, or not to be read: only Review can say so. A server without this question has answered: nothing is known, and it sends.
-    if (!spelt.settled || !lastSpellings.has(academy.id)) { shell.go('review'); return; }
+    // Not read yet: a moment for the answer. Not known after that, for whatever reason: only Review can say so (QA-DEF-13780).
+    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (known.unread) { shell.go('review'); return; }
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
-    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: spelt.s, t });
+    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: known, t });
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }

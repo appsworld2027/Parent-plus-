@@ -16,6 +16,7 @@ import { manualSessions, timeLabel } from '../week/week';
 import { asksForAnswer, unanswered } from '../../shared/nameAnswers';
 import { newestSpellings } from '../names/known';
 import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
+import { notChecked } from '../../shared/ownSpelling';
 import { NameQuestion, useNameAnswers, useAskOnPress, useRefusal } from '../names/NameQuestion';
 import { actionsFor, addDays, clashAt, namesForGroup, classesOf, dateNumber, dayOf, type ClassAction, type OneClass } from './model';
 import { classWhen, familiesWhen } from '../../classes/scheduleNotice';
@@ -53,17 +54,19 @@ const TO_READ_MS = 8000; // it asks the coach to do something
 /** One write at a time; a refusal keeps the sheet and what was typed. */
 function useWork({ c, data, onClose, hold }: SheetProps) {
   const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [error, setError] = useState(''), [opened] = useState(() => Date.now()), [say] = useState(() => t), lock = useRef(false), [attempt] = useState<Attempt>(() => ({ unsure: false })), { reload } = data;
+  const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   useEffect(() => () => { if (attempt.unsure) reload(); }, [attempt, reload]); // put away without knowing: the class is read again
 
   const run = async (change: ((attempt: Attempt) => Promise<boolean>) | null, tell: (() => Promise<Sent>) | null, done: keyof typeof REACHED | 'classes.cancelled' | 'classes.moved' | 'classes.back', /** When the server asks about a word: finds the word. false: it does not say which. */ ask?: () => Promise<boolean>, /** How many children the message is for. */ all = c.students.length, /** The words that go to families, judged once more with the newest spellings before anything is changed. */ check?: { texts: string[]; ordinary: string[]; ask: () => void }) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
     /** Why the words may not go, by what is known now: the screen then shows the word itself. */
     const stops = async () => {
-      if (!check) return ''; await newestSpellings(data.academyId); const found = check.texts.map(x => namesForGroup(x, everyone(data)));
-      if (found.some(f => f.certain)) return 'named'; if (!unanswered(found.flatMap(f => f.ask), check.ordinary).length) return ''; check.ask(); return 'ask';
+      if (!check) return ''; const { s, fresh } = await newestSpellings(data.academyId), kids = everyone(data).filter(k => !k.archived_at), found = check.texts.map(x => namesForGroup(x, everyone(data)));
+      if (found.some(f => f.certain)) return 'named'; if (unanswered(found.flatMap(f => f.ask), check.ordinary).length) { check.ask(); return 'ask'; }
+      return !fresh && check.texts.some(x => notChecked(x, kids, s).length) ? 'unread' : ''; // what somebody may have written for these children is not known
     };
-    // A class is not cancelled or moved with words that parents then cannot be told (QA-DEF-13759).
-    if (change && tell && await stops()) { lock.current = false; setBusy(false); reload(); return; } // read again: a class named after a child is "your class" from now on
+    // A class is not cancelled or moved with words that parents then cannot be told (QA-DEF-13759), nor after "Not now".
+    if (change && tell) { const why = await stops(); if (!here.current) return; if (why) { if (why === 'unread') setError(t('names.not-read-yet')); else reload(); lock.current = false; setBusy(false); return; } } // read again: a class named after a child is "your class" from now on
     if (change) hold(true);
     try {
       const owed = change ? await change(attempt) : true; let told = true, sent: Sent = {}; // not owed: another phone has told them already
@@ -83,7 +86,7 @@ function useWork({ c, data, onClose, hold }: SheetProps) {
 function Exactly({ text }: { text: string }) { const { t } = useLook(); return <Card top={12}><Label>{t('classes.parents-will-read')}</Label><Quiet style={{ marginTop: 4 }}>{text}</Quiet></Card>; }
 /** Whose names could not be checked in these words. Known before the buttons are drawn it stands above them, else under them, so that none moves (P284). */
 function Unchecked({ text, spelt, data, children }: React.PropsWithChildren<{ text: string; spelt: Spelt; data: Classes }>) {
-  const [late] = useState(!spelt.settled || spelt.late), line = (under: boolean) => !!text && <NotChecked spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={everyone(data).map(k => ({ id: k.id, name: k.name, left: !!k.archived_at }))} />;
+  const [late] = useState(!spelt.settled || spelt.late), line = (under: boolean) => !!text && <NotChecked keep={under} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={everyone(data).map(k => ({ id: k.id, name: k.name, left: !!k.archived_at }))} />;
   return <>{line(false)}{children}{line(true)}</>;
 }
 function Answers({ yes, onYes, disabled, error, onNo }: { yes: string; onYes: () => void; disabled: boolean; error: string; onNo: () => void }) {

@@ -5,7 +5,7 @@ Usage: python3 scripts/qa_report.py [--date YYYY-MM-DD] [--base-url URL]
 Output: testing/results/reports/<date>/QA_Report.html and QA_Report.xlsx
 
 Inputs: testing/test-pack/scenarios.csv; run result CSVs (testing/**/*results*.csv);
-REMARKS.csv files; screenshots testing/**/<test_id>--<step>.png; defect tables in
+REMARKS.csv files; screenshots testing/**/<test_id>--<step>.png or .webp; defect tables in
 testing/QA_SESSION_STATE.md; testing/PROTOTYPE_PARITY.md.
 --base-url (e.g. https://raw.githubusercontent.com/<owner>/<repo>/<branch>/) makes
 image links absolute, for a copy published outside the repository.
@@ -21,6 +21,7 @@ NONUI_TYPES = {"unit", "database", "database/integration", "security", "authoriz
                "performance", "concurrency", "integration", "load", "component", "data integrity", "reliability"}
 IMPACT_ORDER = {"high": 0, "h": 0, "medium": 1, "m": 1, "low": 2, "l": 2}
 EFFORT_ORDER = {"small": 0, "s": 0, "medium": 1, "m": 1, "large": 2, "l": 2}
+PICTURES = (".png", ".webp")
 DEF_RE = re.compile(r"QA-DEF-\d+(?:/\d+)*")
 CAT_ALIAS = {"wording": "Content and wording", "usability": "Usability and flow", "a11y": "Accessibility",
              "visual": "Visual and prototype parity", "performance": "Performance and reliability"}
@@ -73,7 +74,7 @@ def md_tables(text: str):
 
 def index_screenshots(root: Path):
     idx = collections.defaultdict(list); by_name = {}
-    for p in sorted((root / "testing").rglob("*.png")):
+    for p in sorted(p for p in (root / "testing").rglob("*") if p.suffix.lower() in PICTURES):
         rel = p.relative_to(root).as_posix()
         if rel.startswith(("testing/results/reports/", "testing/archive/reports/", "testing/reports/")):
             continue
@@ -86,7 +87,7 @@ def index_screenshots(root: Path):
 def png_refs(text: str, root: Path, by_name):
     out = []
     for tok in re.split(r"[;,\s]+", text or ""):
-        if tok.endswith(".png"):
+        if tok.lower().endswith(PICTURES):
             if (root / tok).is_file():
                 out.append(tok)
             elif Path(tok).name in by_name:
@@ -113,7 +114,7 @@ def scenario_screenshots(row, root, shots):
         if path.is_absolute() or ".." in path.parts:
             continue
         if token.startswith("testing/"):
-            if path.suffix.lower() == ".png" and (root / path).is_file():
+            if path.suffix.lower() in PICTURES and (root / path).is_file():
                 matches.append(path.as_posix())
             elif len(path.parts) >= 3:
                 directory = path.parent.parent if path.parent.name in {"diagnostics", "findings", "screenshots"} else path.parent
@@ -121,7 +122,7 @@ def scenario_screenshots(row, root, shots):
                 if "--" in path.name and "*" in path.name:
                     matches.extend(image for image in shots.get(path.name.split("--", 1)[0], [])
                                    if Path(image).is_relative_to(directory))
-        elif path.suffix.lower() == ".png":
+        elif path.suffix.lower() in PICTURES:
             matches.extend(image for directory in run_dirs for image in shots.get(path.stem.split("--", 1)[0], [])
                            if Path(image).name == path.name and Path(image).is_relative_to(directory))
     if not matches:
