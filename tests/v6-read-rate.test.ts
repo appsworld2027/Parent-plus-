@@ -1,6 +1,6 @@
 // The measuring script of V6.4 (testing/v6/v64/read-rate.mts) counts right, wrong, missed and invented classes, and the marks, as the sentence file says. Fictional data only.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -27,5 +27,19 @@ it('runs over a file and prints both readers side by side; without a key it asks
     const run = (...a: string[]) => spawnSync(process.execPath, ['testing/v6/v64/read-rate.mts', file, ...a], { encoding: 'utf8', env: { ...process.env, GROQ_API_KEY: '' } });
     const plain = run(); expect(plain.stderr).toBe(''); expect(plain.status).toBe(0); expect(plain.stdout).toMatch(/fixed rules\s+all\s+2\b/); expect(plain.stdout).toMatch(/fixed rules\s+hi\s+1\b/); expect(plain.stdout).toMatch(/AI\s+NOT RUN/);
     const asked = run('--ai'); expect(asked.status).toBe(2); expect(asked.stderr).toMatch(/GROQ_API_KEY/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}, 60_000);
+it('asks the AI through the function’s own question and checks, tries once more after a refusal, keeps the raw answers and scores them again without asking', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'read-rate-ai-')), file = join(dir, 's.json'), raw = join(dir, 'raw.json'), fake = join(dir, 'fake.mjs');
+  try {
+    writeFileSync(file, JSON.stringify({ sentences: [{ id: 'A', kind: 'en', way: 'text', text: 'Beginners Mon Wed at 4', expect: [c({ worked_out: ['time'] })] }, { id: 'B', kind: 'hinglish', way: 'voice', text: 'koi class nahin hai', expect: [] }, { id: 'C', kind: 'en', way: 'voice', text: 'Art Friday 5 pm', expect: [c({ name: 'Art', days: ['Fri'], start: '17:00' })] }] }));
+    // Stands in for the provider: the first question is refused, "Art" is answered with something that has no form. No connection is made.
+    writeFileSync(fake, `let n = 0; globalThis.fetch = async (url, init) => { if (url !== 'https://api.groq.com/openai/v1/chat/completions') throw new Error('elsewhere'); if (!n++) return new Response('busy', { status: 429, headers: { 'retry-after': '0' } });
+      const { words } = JSON.parse(JSON.parse(init.body).messages[1].content), classes = /Beginners/.test(words) ? [{ name: 'Beginners', days: ['Mon', 'Wed'], start: '16:00', end: null, place: null, worked_out: [] }, { name: 'Violin', days: [], start: null, end: null, place: null, worked_out: [] }] : [];
+      return new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: /Art/.test(words) ? 'no' : JSON.stringify({ classes }) } }] }), { headers: { 'x-ratelimit-remaining-tokens': '100', 'x-ratelimit-reset-tokens': '10ms' } }); };`);
+    const run = (...a: string[]) => spawnSync(process.execPath, ['--import', fake, 'testing/v6/v64/read-rate.mts', file, ...a], { encoding: 'utf8', env: { ...process.env, GROQ_API_KEY: 'fake' } });
+    const asked = run('--ai', '--every', '0', '--save', raw); expect(asked.stderr).toBe(''); expect(asked.stdout).toMatch(/AI\s+all\s+3\s+2\s+67%\s+2\s+67%\s+1\s+0\s+0\s+0\s+1\/1\s+1\n/); expect(asked.status).toBe(1); // one without an answer
+    const kept = JSON.parse(readFileSync(raw, 'utf8')); expect(kept.A.answer.classes).toHaveLength(2); expect(kept.A.status).toBe(200); expect(kept.C.answer).toBeNull();
+    const again = run('--saved', raw); expect(again.stdout).toBe(asked.stdout);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 60_000);
