@@ -101,7 +101,7 @@ test.describe('what goes wrong matches V6, and each has a way on', () => {
   });
   test('no camera, or another app has it: said in words, with every other way (V6-R-60; V6 draws no such state)', async ({ page }, info) => {
     await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Could not start video source', 'NotReadableError'); }; }); await atStepThree(page); await button(page, '📷 Photo').click(); await button(page, 'Tap to open the camera').click();
-    await expect(sheet(page).getByRole('heading', { name: 'We can’t open your camera', exact: true })).toBeVisible(); await expect(button(page, 'Take photo')).toHaveCount(0); for (const way of ['🎙 Voice', '⌨ Text', '✋ Manual', 'Choose from my photos']) await expect(sheet(page).getByRole('button', { name: way, exact: true })).toBeVisible(); await page.screenshot({ path: info.outputPath('app.png') });
+    await expect(sheet(page).getByRole('heading', { name: 'We can’t open your camera', exact: true })).toBeVisible(); await expect(button(page, 'Take photo')).toHaveCount(0); for (const way of ['🎙 Voice', '⌨ Text', '✋ Manual', 'Choose from my photos']) await expect(sheet(page).getByRole('button', { name: way, exact: true })).toBeVisible(); await page.waitForTimeout(500); await page.screenshot({ path: info.outputPath('app.png') });
   });
   test('the microphone is taken away while the coach speaks: what was said is read, nothing hangs (F2)', async ({ page }) => {
     await page.addInitScript(() => { const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async c => { const s = await ask(c); (window as any).__mic = s; return s; }; });
