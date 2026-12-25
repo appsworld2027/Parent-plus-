@@ -26,8 +26,8 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   addDay?: Day | null;
   added: Sitting[]; onBack: () => void;
   /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void; onRead: (week: Sitting[], missed: Missed[], /** How it came in. */ from: Way) => void;
-  /** Resolves false when the class could not be saved, 'there' when it was on the schedule already, or the first date when today's hour has gone (add mode). */
-  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
+  /** Resolves false when the class could not be saved, 'there' when it was on the schedule already, 'left' when the coach left first and nothing was made, or the first date when today's hour has gone (add mode). */
+  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | 'left' | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
   const { lib, c } = useLook(), { toast, hold } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<Way>(adding ? 'manual' : 'voice');
@@ -62,12 +62,12 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
     if (busy) return;
     if (listening) return stop();
     if (!engine) { toast(lib.text('b_schedule.voice-unavailable')); return; }
-    try { await engine.start(); } catch { toast(lib.text('b_schedule.no-microphone')); return; }
+    try { await engine.start(); } catch { if (live.current) toast(lib.text('b_schedule.no-microphone')); return; }
     setListening(true); cap.current = setTimeout(() => { void stop(); }, RECORD_SECONDS * 1000);
   }
   const photo = (uri?: string) => work(async () => {
     let from = uri;
-    if (!from) { const ImagePicker = await import('expo-image-picker'); const image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return; from = image.assets[0].uri; }
+    if (!from) { const ImagePicker = await import('expo-image-picker'); const image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return; from = image.assets[0].uri; if (!live.current) return; }
     const r = await readPhoto(academy, from); if (live.current) take(r, 'photo');
   });
   // Dropping a picture on the box works where there is a mouse.
@@ -88,6 +88,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
     await work(async () => {
       if (adding) hold(false); // saving leaves this screen by itself
       const saved = await onAdd(week); if (!saved) { hold(typed); toast(lib.text('b_schedule.not-saved')); return; }
+      if (saved === 'left') return;
       if (saved === 'there') { hold(typed); toast(lib.text('b_schedule.already-there', { name: week[0].name })); return; }
       if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: v6Date(saved.date, { year: false }) }));
       else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));

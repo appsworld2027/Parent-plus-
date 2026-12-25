@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
+import { useStill } from '../../ui/v6/still';
 import { useLook, useShell } from '../shell';
 import { Correct } from './Correct';
 import { publish, showNewClasses, unpublish, type Published } from './actions';
@@ -32,7 +33,7 @@ function Snapshot({ data, facts }: { data: Identity; facts: Facts }) {
 }
 
 function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts; reload: () => Promise<void>; /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean> }) {
-  const { t } = useLook(), { toast, earlier } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
+  const { t } = useLook(), { toast, earlier } = useShell(), still = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
@@ -48,7 +49,8 @@ function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts
   const toggle = () => once(async () => {
     setProblem(null);
     if (data.live) { const off = await unpublish(); toast(t(off ? 'page.unpublished' : off === null ? 'page.not-known' : 'page.not-changed')); return; }
-    const r = await publish(data, { activity: facts.subject, about: facts.about });
+    const r = await publish(data, { activity: facts.subject, about: facts.about }, still());
+    if ('left' in r) return;
     if (r.ok) { toast(t('page.published')); if (r.replaced.length) setProblem(r); }
     else if ('fields' in r) setProblem(r);
     else toast(t(r.unknown ? 'page.not-known' : 'page.not-changed'));

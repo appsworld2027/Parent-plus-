@@ -27,6 +27,7 @@ import { rememberWeekWay } from './came';
 import { ScheduleScreen } from './ScheduleScreen';
 import { NameAgain } from './NameAgain';
 import { useOpening } from '../../ui/v6/back';
+import { useStill } from '../../ui/v6/still';
 import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
@@ -71,15 +72,16 @@ function useGrouped() {
 const done = () => { if (supabase) void setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'done'); };
 
 function Schedule({ academy, timezone, user, params }: Ready) {
-  const shell = useShell(), { week } = useWeekStore(user), say = useGrouped();
+  const shell = useShell(), { week } = useWeekStore(user), say = useGrouped(), still = useStill();
   const addDay = (DAYS as readonly string[]).includes(params.day ?? '') ? params.day as Day : null;
   // Setup opened the app here, so step 2 is not behind this screen: Back shows it again (QA-DEF-13334).
   const [naming, setNaming] = useState(false), role = useAuth().academy?.role, first = !shell.behind && !addDay && role === 'owner';
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
     if (!addDay) { setWeek(now => merge(now, more)); return true; }
-    const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true }).catch(() => null);
+    const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still() }).catch(() => null);
     if (!result || result.failed) return false;
+    if (result.left) return 'left';
     if (result.nothingNew) return 'there';
     say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });

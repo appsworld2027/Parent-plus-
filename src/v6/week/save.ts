@@ -2,6 +2,7 @@
 // Every id is worked out from what is saved, so a double tap, a retry or a second phone repeats the same writes and copies nothing.
 import { planWeekdays, DEFAULT_WEEKS } from '../../classes/repeat';
 import { localParts, type ClassDraft } from '../../classes/model';
+import { always } from '../../ui/v6/still';
 import { classRows, nameKey, weekCounts, DAYS, type Day, type Sitting } from './week';
 
 export type SaveDeps = {
@@ -17,7 +18,7 @@ export type SaveDeps = {
 };
 /** A class whose hour has already gone today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
-export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
+export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** The coach had left before anything was written: nothing was. */ left?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
@@ -40,11 +41,12 @@ async function inTurns<T>(list: T[], width: number, run: (item: T) => Promise<vo
   await Promise.all(Array.from({ length: Math.min(width, list.length) }, async () => { while (next < list.length) await run(list[next++]); }));
 }
 
-async function write(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, byHand: boolean): Promise<SaveResult> {
+async function write(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, byHand: boolean, still: () => boolean): Promise<SaveResult> {
   const now = deps.now(), today = localParts(now.toISOString(), timezone).date;
   const [batches, sessions, holidays] = await Promise.all([
     deps.batches(), deps.sessionsFrom(new Date(now.getTime() - 86_400_000).toISOString()), deps.holidays().catch(() => [] as string[]),
   ]);
+  if (!still()) return { ...weekCounts(week), failed: 0, error: null, left: true };
   const have = new Set(sessions.map(s => s.id));
   let failed = 0, error: unknown = null;
   const fail = (e: unknown) => { failed++; error ??= e; };
@@ -86,10 +88,10 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
 }
 
 const running = new Map<string, Promise<SaveResult>>();
-export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, { byHand = false }: { /** Added with "Add a class", not confirmed as a week. */ byHand?: boolean } = {}): Promise<SaveResult> {
+export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, { byHand = false, still = always }: { /** Asked once, before the first write: is the coach still there? */ still?: () => boolean; /** Added with "Add a class", not confirmed as a week. */ byHand?: boolean } = {}): Promise<SaveResult> {
   const key = stableId(academy, JSON.stringify(week), String(byHand));
   const busy = running.get(key); if (busy) return busy;
-  const job = write(academy, timezone, week, deps, byHand).finally(() => running.delete(key));
+  const job = write(academy, timezone, week, deps, byHand, still).finally(() => running.delete(key));
   running.set(key, job);
   return job;
 }
