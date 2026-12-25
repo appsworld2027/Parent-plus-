@@ -62,6 +62,17 @@ function leftOut(text: string): string {
     // "every day at 6 pm but Sunday at 10 am": that day has its own hour, and not the other one.
     .replace(new RegExp(`\\bbut\\s+(?:on\\s+)?(${list})(?=\\s*(?:at\\s+)?\\d)`, 'gi'), 'except $1 phir $1');
 }
+/** "Craft on Monday, no sorry, Tuesday": the day before the correction was not meant. After a list of days it is not clear which of them; then nothing is changed. */
+const NOT_THAT = new RegExp(`(?<!\\b(?:except|not)\\s+(?:on\\s+)?|${DAY}\\s*(?:,|and|aur|&)?\\s*)\\b${DAY}[\\s,]*(?:(?:oh|no|nahin?|actually)\\b[\\s,]*)*(?:sorry|i\\s+mean)\\b[\\s,]*(?:on\\s+)?(?=${DAY})`, 'gi');
+/** "Teens football same days 6 pm": the days of the class before, put in its place. Not plainly there ("daily", "except Sunday", the first class): the words are only taken out, and the coach is asked. */
+const SAME_DAYS = /\b(?:the\s+)?(?:same|unhi|unhin|usi)\s+(?:days?|dino?n?)\b(?=\s*(?:$|[,.;|\n\d]|(?:at|ko|from|and|aur|but|in)\b))/gi, DAYS_SAID = new RegExp(`${DAY}(?:\\s*(?:,|and\\b|aur\\b|&|-|to\\b)?\\s*(?:on\\s+)?${DAY})*`, 'gi');
+function sameDays(text: string): string {
+  const said = [...text.matchAll(DAYS_SAID)];
+  return text.replace(SAME_DAYS, (_all, at: number) => {
+    const last = said.filter(d => d.index < at).pop(), end = last ? last.index + last[0].length : 0;
+    return last && !/\b(?:except|every\s?day|daily|roz\w*|har\s+\w+|all|weekday|weekend)\b/i.test(`${text.slice(Math.max(0, last.index - 20), last.index)}|${text.slice(end, at)}`) ? last[0] : '';
+  });
+}
 export function plainWords(text: string): string {
   let out = hindiLetters(text).replace(/[\u2012-\u2015]/g, '-')
     // "4 p.m. Advanced" ends a sentence as well as an abbreviation: keep that full stop. "4 p.m. and" and "4 p.m. on" do not end one.
@@ -76,5 +87,5 @@ export function plainWords(text: string): string {
   out = out.replace(/(day|\d|am|pm|baje)\s+se\s+(?=\d|(?:mon|tues?|wed|thu|fri|sat|sun)\w*)/gi, '$1 to ')
     .replace(/\bbetween\s+(\d{1,2}(?:[:.][0-5]\d)?\s*(?:am|pm)?)\s*(?:and|aur|&)\s*(?=\d)/gi, '$1-');
   out = leftOut(out);
-  return partOfDay(out).replace(BESIDE_TIME, '').replace(/(?<![\d:.])(\d{1,2}(?:[:.][0-5]\d)?)\s*(and|aur|&)\s*(?=\d{1,2}(?:[:.][0-5]\d)?\s*(am|pm)\b)/gi, '$1 $3 $2 ');
+  return sameDays(partOfDay(out.replace(NOT_THAT, ''))).replace(BESIDE_TIME, '').replace(/(?<![\d:.])(\d{1,2}(?:[:.][0-5]\d)?)\s*(and|aur|&)\s*(?=\d{1,2}(?:[:.][0-5]\d)?\s*(am|pm)\b)/gi, '$1 $3 $2 ');
 }

@@ -269,3 +269,30 @@ describe('the last small sentences (QA-DEF-14473, P308)', () => {
   test.each([['Art 2 hours Monday 5 pm', '2 hours'], ['Art Monday 5 pm 90 minutes', '90 minutes'], ['Art for two hours Monday 5 pm', 'for two hours'], ['Art Monday 5 pm for half an hour more', 'for half an hour']])('%s: how long is still asked about', (text, words) => { const m = notRead(text); expect(m.length ? m[0].unclear : `end ${parseWeek(text)[0].end}`).toBe(text.includes('half an') ? 'end 17:30' : words); });
   test('"Sunday School" without an hour is asked about by its name', () => { expect(read('Sunday School on Sunday')).toEqual(['? Sunday School']); });
 });
+describe('days, a place and "same days" (QA-DEF-14985, 14986)', () => {
+  test.each([
+    ['Chess on Monday and Thursday 4 pm at City Club', ['Chess Mon Thu 16:00 @ City Club']],
+    ['Chess on Monday, Wednesday and Thursday 4 pm at City Club', ['Chess Mon Wed Thu 16:00 @ City Club']],
+    ['Chess on Monday and Thursday at City Club 4 pm', ['Chess Mon Thu 16:00 @ City Club']],
+    ['Chess on Monday and Thursday 4 pm at Kothrud', ['Chess Mon Thu 16:00 @ Kothrud']],
+    ['Clay on Monday and Chess on Thursday 4 pm at City Club', ['Chess Thu 16:00 @ City Club', '? Clay']],
+    ['Beginners Monday and Wednesday 5 pm, Teens football same days 6 pm', ['Beginners Mon Wed 17:00', 'Teens football Mon Wed 18:00']],
+    ['Beginners Monday and Wednesday 5 pm. Teens football on the same days at 6 pm', ['Beginners Mon Wed 17:00', 'Teens football Mon Wed 18:00']],
+    ['Beginners Monday and Wednesday 5 pm and Teens football on the same days at 6 pm', ['Beginners Mon Wed 17:00', 'Teens football Mon Wed 18:00']],
+    ['Beginners Monday to Friday 5 pm. Teens football same days 6 pm', ['Beginners Mon Tue Wed Thu Fri 17:00', 'Teens football Mon Tue Wed Thu Fri 18:00']],
+    ['Junior batch somvaar aur budhvaar shaam 5 baje, Senior batch same days shaam 6 baje', ['Junior batch Mon Wed 17:00', 'Senior batch Mon Wed 18:00']],
+    ['Teens football same days 6 pm', ['? Teens football (day)']],
+    ['Senior batch same days ko 6 pm', ['? Senior batch (day)']],
+    ['Beginners Monday and Wednesday 5 pm, Teens football same days', ['Beginners Mon Wed 17:00', '? Teens football']],
+    ['Chess Monday 5 pm. Clay daily 6 pm. Dance same days 7 pm', ['Chess Mon 17:00', 'Clay Mon Tue Wed Thu Fri Sat Sun 18:00', '? Dance (day)']], // which days is not looked up further back
+    ['Same Days Club Mon 4 pm', ['Same Days Club Mon 16:00']],
+    ['Craft on Monday, no sorry, Tuesday at 4 pm', ['Craft Tue 16:00']],
+    ['Craft on Monday, sorry, Tuesday at 4 pm', ['Craft Tue 16:00']],
+    ['Craft Monday, no, I mean Tuesday 4 pm', ['Craft Tue 16:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test('a correction after "not Wednesday" takes no other day out', () => { expect(read('Karate is Monday and Wednesday 5 pm, sorry, not Wednesday, I mean Monday and Thursday').join()).toContain('Mon'); });
+  test('"same days" said many times is the same days, and takes no time worth naming', () => {
+    expect(read('Art Monday 4 pm. Clay same days 5 pm. Dance same days 6 pm')).toEqual(['Art Mon 16:00', 'Clay Mon 17:00', 'Dance Mon 18:00']);
+    const from = performance.now(); parseWeek(`Art Monday 4 pm${', same days'.repeat(25)}`); expect(performance.now() - from).toBeLessThan(1000);
+  });
+});

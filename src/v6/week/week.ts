@@ -136,9 +136,9 @@ function letters(a: string, b: string): number { let row = Array.from({ length: 
 const likeADay = (w: string) => !w.includes(IN_NAME) && (/(?:[dn]ay|dey)$/i.test(w) && w.length > 4 && DAY_NAMES.some(d => letters(w.toLowerCase(), d) <= 2)) || /\p{L}(?:v|w)a+r$/iu.test(w) && /a{2}r$/i.test(w) || (/वार$/.test(w) && w !== 'परिवार');
 const unknownIn = (raw: string): string | undefined => UNKNOWN.exec(raw)?.[0].replace(/\s+/g, ' ').trim() || wordsOf(raw).find(likeADay);
 /** What a piece names, its time left out. */
-function about(piece: string): { name: string; days: Day[]; wide: Day[]; out: Day[]; off: boolean } {
+function about(piece: string): { name: string; days: Day[]; wide: Day[]; out: Day[]; off: boolean; /** Only where it is follows the day and the hour: "Thursday 4 pm at City Club". */ where: boolean } {
   const time = readTime(piece), { days, rest, wide, out } = readDays((time ? piece.replace(time.match, GAP) : piece.replace(UNREAD_HOUR, ' ')).replace(BARE_HOUR, '$1 ')), { name } = placed(rest);
-  return { name: name === DEFAULT_NAME ? '' : name, days, wide, out, off: dayOff(rest) };
+  return { name: name === DEFAULT_NAME ? '' : name, days, wide, out, off: dayOff(rest), where: /^\s*at\s/i.test(rest) };
 }
 // QA-DEF-14402: "beginners on Monday at 4 pm and advanced on Saturday at 10 am" is two classes, "Monday and Wednesday" and "Art and Craft" are not.
 const JOINER = /\s*(?:\b(?:(?:and|aur)(?:\s+(?:then|also|phir))?|then|phir|plus|also|but|while|or)\b|&|\s\+(?=\s))\s*/gi;
@@ -153,7 +153,7 @@ const ownName = (text: string) => { const { name } = about(text); return wordsOf
 function another(before: string, after: string): boolean {
   const a = { ...about(before), name: ownName(before) }, b = { ...about(after), name: ownName(after) }, timed = !!readTime(before);
   if (!timed && b.off && b.days.length && a.wide.length) return true; // "Monday to Saturday and Sunday off"
-  if (!timed) return a.days.length > 0 && b.days.length > 0 && ((!!a.name && !!b.name && nameKey(a.name) !== nameKey(b.name)) || BARE_HOUR.test(before));
+  if (!timed) return a.days.length > 0 && b.days.length > 0 && ((!!a.name && !!b.name && !b.where && nameKey(a.name) !== nameKey(b.name)) || BARE_HOUR.test(before));
   if (readTime(after) || UNREAD_HOUR.test(after)) return true;
   if (b.off) return b.days.length > 0 || OFF.has(wordsOf(after)[0]?.toLowerCase() ?? '');
   if (b.days.length) return !(ENDS_IN_DAY.test(before) && (!b.name || !a.name)); // "at 4 pm on Monday and Wednesday"
