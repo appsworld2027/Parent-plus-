@@ -14,7 +14,7 @@ export function useCamera(on: boolean) {
     if (!on) return; const devices = WEB ? globalThis.navigator?.mediaDevices : undefined; if (!devices?.getUserMedia) { setState('none'); return; }
     let live = true; setState('asking'); const release = (s: MediaStream | null) => s?.getTracks().forEach(t => t.stop());
     devices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: LONGEST } } }).then(s => {
-      if (!live) return release(s); stream.current = s; if (video.current) { video.current.srcObject = s; void video.current.play?.()?.catch(() => undefined); } setState('live');
+      if (!live) return release(s); stream.current = s; if (video.current) { video.current.srcObject = s; void video.current.play?.()?.catch(() => undefined); } setState('live'); s.getTracks().forEach(t => t.addEventListener?.('ended', () => { if (live) setState('none'); })); // another app took it
     }, e => { if (live) setState(refused(e) ? 'off' : 'none'); });
     return () => { live = false; release(stream.current); stream.current = null; };
   }, [on]);
@@ -25,7 +25,7 @@ export function useCamera(on: boolean) {
     }
     const v = video.current; if (!v) return null;
     if (!v.videoWidth) await new Promise(done => { v.addEventListener('loadeddata', done, { once: true }); setTimeout(done, 3000); }); // tapped before the first picture came, as after Take it again
-    if (!v.videoWidth) return null;
+    if (!v.videoWidth) { setState('none'); return null; } // it gives no picture
     const share = Math.min(1, LONGEST / Math.max(v.videoWidth, v.videoHeight)), canvas = document.createElement('canvas'); canvas.width = Math.round(v.videoWidth * share); canvas.height = Math.round(v.videoHeight * share);
     canvas.getContext('2d')!.drawImage(v, 0, 0, canvas.width, canvas.height);
     const file = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', 0.9)); return file && URL.createObjectURL(file);

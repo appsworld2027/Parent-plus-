@@ -4,34 +4,41 @@ import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { MAX_VOICE_SECONDS, type RecordedAudio } from './service';
 
-export type RecorderEngine = { start(): Promise<void>; stop(): Promise<RecordedAudio>; cancel(): void };
+/** How long a recorder is waited for that was told to stop. */
+const STOP_WAIT_MS = 3000;
+export type RecorderEngine = { /** `ended`: the recording stopped without being asked to; stop() then gives what was recorded. */ start(ended?: () => void): Promise<void>; stop(): Promise<RecordedAudio>; cancel(): void };
 
 // Web records with MediaRecorder. Native returns null for now (expo-audio is installed;
 // the native engine needs a device to verify), so native tutors use the upload fallback.
 export function createWebEngine(): RecorderEngine | null {
   const g = globalThis as any;
   if (Platform.OS !== 'web' || !g.navigator?.mediaDevices?.getUserMedia || typeof g.MediaRecorder === 'undefined') return null;
-  let rec: any = null, stream: any = null, chunks: Blob[] = [], startedAt = 0, turn = 0;
+  let rec: any = null, stream: any = null, chunks: Blob[] = [], startedAt = 0, endedAt = 0, turn = 0, asked = false, over: Promise<void> = Promise.resolve();
   const release = () => { stream?.getTracks?.().forEach((t: any) => t.stop()); stream = null; };
   return {
-    async start() {
+    async start(ended) {
       const mine = ++turn, given = await g.navigator.mediaDevices.getUserMedia({ audio: true });
       // Left while the browser was asking: the microphone is given back at once and never records.
       if (mine !== turn) { given.getTracks?.().forEach((t: any) => t.stop()); throw new Error('Cancelled'); }
-      stream = given;
-      chunks = []; rec = new g.MediaRecorder(stream);
-      rec.ondataavailable = (e: any) => { if (e.data?.size) chunks.push(e.data); };
+      stream = given; asked = false; endedAt = 0;
+      const heard: Blob[] = chunks = []; rec = new g.MediaRecorder(stream);
+      rec.ondataavailable = (e: any) => { if (e.data?.size) heard.push(e.data); };
+      // Listened for from the start: a call or a pulled headset ends the recording without anybody asking.
+      over = new Promise<void>(done => { rec.onerror = rec.onstop = () => { done(); if (mine !== turn || endedAt) return; endedAt = Date.now(); release(); if (!asked) ended?.(); }; });
       rec.start(); startedAt = Date.now();
     },
-    stop() {
-      return new Promise<RecordedAudio>((resolve, reject) => {
-        if (!rec) { reject(new Error('Not recording')); return; }
-        rec.onstop = () => { const mime = (rec.mimeType || 'audio/webm').split(';')[0]; const seconds = (Date.now() - startedAt) / 1000; release(); rec = null; resolve({ blob: new Blob(chunks, { type: mime }), seconds, mime }); };
-        rec.onerror = () => { release(); reject(new Error('Recording failed')); };
-        rec.stop();
-      });
+    async stop() {
+      if (!rec) throw new Error('Not recording');
+      const mine = rec; asked = true; let late: ReturnType<typeof setTimeout> | undefined;
+      try { if (mine.state !== 'inactive') mine.stop(); } catch { /* it has ended by itself: what it heard is used */ }
+      await Promise.race([over, new Promise<void>(done => { late = setTimeout(done, STOP_WAIT_MS); })]); clearTimeout(late);
+      if (rec !== mine) return new Promise<never>(() => undefined); // left meanwhile: as before, nobody is told anything
+      const mime = (mine.mimeType || 'audio/webm').split(';')[0], blob = new Blob(chunks, { type: mime }), seconds = ((endedAt || Date.now()) - startedAt) / 1000;
+      release(); rec = null; chunks = [];
+      if (!blob.size) throw new Error('Nothing recorded');
+      return { blob, seconds, mime };
     },
-    cancel() { turn++; try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch { /* already stopped */ } rec = null; release(); },
+    cancel() { turn++; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch { /* already stopped */ } rec = null; chunks = []; release(); },
   };
 }
 

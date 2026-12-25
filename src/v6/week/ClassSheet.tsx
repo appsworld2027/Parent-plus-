@@ -56,11 +56,11 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
   async function record() {
     const mine = ++turn.current; stopping.current = false; engine?.cancel(); audio.current = null; heard.current = ''; setSeconds(null); setStep('tell');
     if (!engine) { setStep('none'); return; }
-    try { await engine.start(); } catch (e) { if (mine === turn.current) show(refused(e) ? 'blocked' : noDevice(e) ? 'none' : 'error'); return; }
+    try { await engine.start(() => { if (mine === turn.current) void stopped.current(); }); } catch (e) { if (mine === turn.current) show(refused(e) ? 'blocked' : noDevice(e) ? 'none' : 'error'); return; }
     if (mine === turn.current) setSeconds(0);
   }
   /** From nothing, in this way: at first, after "Say it again", and when another way is chosen. */
-  function begin() { heard.current = ''; setClasses([]); setEditing(-1); setQuit(false); if (way === 'voice') { void record(); go('title'); return; } turn.current++; dropPhoto(); setStep('tell'); go(way === 'text' ? 'text' : 'title'); }
+  function begin() { heard.current = ''; audio.current = null; dropPhoto(); /* what another way was given is let go (V6-R-55) */ setClasses([]); setEditing(-1); setQuit(false); if (way === 'voice') { void record(); go('title'); return; } turn.current++; setStep('tell'); go(way === 'text' ? 'text' : 'title'); }
   const start = useRef(begin); start.current = begin;
   useEffect(() => { start.current(); return () => { turn.current++; engine?.cancel(); }; }, [way, engine]);
   useEffect(() => () => { audio.current = null; heard.current = ''; if (held.current.startsWith('blob:')) URL.revokeObjectURL(held.current); }, []);
@@ -119,7 +119,7 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
       <T weight={700} style={{ textAlign: 'center' }}>{t('cap.tap-when-done')}</T><View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.start-again')} onPress={() => { void record(); }} /></View></>;
   }
   const pick = async () => { const mine = turn.current, ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled || mine !== turn.current) return; keepPhoto(image.assets[0].uri); setStep('tell'); };
-  const cameraOff = way === 'photo' && step === 'tell' && !photo && camera.state === 'off', shown: typeof step = cameraOff ? 'blocked' : step;
+  const noPicture = way === 'photo' && step === 'tell' && !photo, shown: typeof step = noPicture && camera.state === 'off' ? 'blocked' : noPicture && !camera.ready && camera.state === 'none' ? 'none' : step;
   if (shown === 'tell' && way === 'photo') {
     body = <><Quiet style={{ marginBottom: 10 }}>{t(photo ? 'cap.are-they-clear' : 'cap.fit-the-timetable')}</Quiet><Finder video={photo ? undefined : camera.video}>{!!photo && <Image source={{ uri: photo }} accessibilityLabel={t('cap.photo-source')} resizeMode="contain" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} />}</Finder><View style={{ marginTop: 8 }}>{note}</View></>;
     foot = photo ? <View style={{ flexDirection: 'row', gap: 8 }}>{button('cap.photo-again', () => { dropPhoto(); go('title'); })}{button('cap.use-photo', () => { void read(); }, 'main')}</View>
@@ -135,12 +135,12 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
     <View>{([`cap.${way}-reading`, 'cap.finding', 'cap.putting-together'] as const).map((key, i) => <Light key={key} on={i < lines} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onGood}>✓</T></View><T>{t(key)}</T></Light>)}</View></Middle></View>;
   if (shown !== 'tell' && shown !== 'read' && shown !== 'check') {
     const [icon, head, line] = ({
-      blocked: ['🔒', way === 'voice' ? 'cap.microphone-off' : 'cap.camera-off', 'cap.allow-it'], none: ['🎙', 'cap.no-voice', 'cap.use-another-way'], offline: ['📡', 'cap.offline', 'cap.offline-message'], limit: ['⚠️', 'cap.limit', 'cap.limit-message'],
+      blocked: ['🔒', way === 'voice' ? 'cap.microphone-off' : 'cap.camera-off', 'cap.allow-it'], none: way === 'photo' ? ['📷', 'cap.no-camera', 'cap.no-camera-message'] : ['🎙', 'cap.no-voice', 'cap.use-another-way'], offline: ['📡', 'cap.offline', 'cap.offline-message'], limit: ['⚠️', 'cap.limit', 'cap.limit-message'],
       error: ['⚠️', 'cap.could-not-read', 'cap.try-in-a-moment'], empty: ['🔎', 'cap.no-class-found', way === 'photo' ? 'cap.closer-photo' : 'cap.mention-a-day'] } as const satisfies Record<Why, readonly [string, AppTextKey, AppTextKey]>)[shown];
     body = <View role="alert" style={{ flexGrow: 1 }}><Middle><T size={44} aria-hidden>{icon}</T><Head>{t(head)}</Head><Quiet center>{t(line)}</Quiet></Middle></View>;
     foot = <>{(shown === 'offline' || shown === 'error' || shown === 'empty') && <Btn kind="main" title={t(shown === 'empty' ? `cap.${way}-again` : 'cap.try-again')} onPress={again} />}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{WAYS.filter(w => w !== way).map(w => <Btn key={w} wide={false} title={t(`b_schedule.${w}`)} onPress={() => onWay(w)} style={{ flexGrow: 1, flexBasis: 0, paddingHorizontal: 10, minWidth: 'min-content' as never }} />)}<Btn wide={false} title={t('b_schedule.manual')} onPress={onManual} style={{ flexGrow: 1, flexBasis: 0, paddingHorizontal: 10, minWidth: 'min-content' as never }} /></View>
-      {/* A photo from the gallery needs no camera. */}{shown === 'blocked' && way === 'photo' && <View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.choose-photo')} onPress={() => { void pick(); }} /></View>}</>;
+      {/* A photo from the gallery needs no camera. */}{(shown === 'blocked' || shown === 'none') && way === 'photo' && <View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.choose-photo')} onPress={() => { void pick(); }} /></View>}</>;
   }
   if (step === 'check') {
     const rows = classes.map(x => ({ name: x.name, start: x.start ?? '', end: x.end ?? undefined, days: x.days })), others = classRows(withoutRepeats(rows.flatMap(r => r.days.map(day => ({ day, name: r.name, start: r.start, end: '' }))), week)).map(r => ({ name: r.name, start: r.start, end: r.end as string | undefined, days: r.days })), all = [...rows, ...others].filter(r => r.start);

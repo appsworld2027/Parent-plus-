@@ -123,6 +123,8 @@
  "cap.putting-together": "Putting your classes together",
  "cap.microphone-off": "Your microphone is off for this app",
  "cap.camera-off": "Your camera is off for this app",
+ "cap.no-camera": "We can’t open your camera",
+ "cap.no-camera-message": "Another app may be using it. Choose from your photos, or use another way below.",
  "cap.allow-it": "Allow it in your phone settings, or use another way below.",
  "cap.no-voice": "Voice isn’t available on this phone",
  "cap.use-another-way": "Use another way below.",
