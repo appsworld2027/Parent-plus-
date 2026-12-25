@@ -158,29 +158,30 @@ export function knowSpellings(said: readonly { student: string; script: string; 
 const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values() ?? [])] : []);
 /** Is this word the first name itself, as the rule hears it? Not a middle name written alone, a last name written first, or a whole name joined by a sign (P266). */
 const isFirst = (name: string, word: string): boolean => { if (/[-.'\u2019]/.test(word)) return false; const r = namesIn(word, [name]); return r.certain || r.ask.length > 0; };
+const firstWord = (name: string) => nameWords(name)[0];
 const nameWords = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/), hears = remembered((both: string) => { const [name, word] = both.split('\n'); return isFirst(name, word); });
-/** One name typed in two ways: only ee and i, oo and u, iya and ia (Mira and Meera, Riya and Ria). All else is another name, because the coach's language writes it differently: Aman and Amaan, Harry and Hari, Kay and Kai
- *  (P306 on #895). Same in the database (name_typed_alike). */
-const typedAs = (w: string) => w.replace(/([b-df-hj-np-tv-z])ee/g, '$1i').replace(/oo/g, 'u').replace(/iya/g, 'ia');
-const typedAlike = (a: string, b: string): boolean => a === b || (/^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && typedAs(a) === typedAs(b));
-/** What of `written`, the way to write the child typed as `theirs`, is as well a word of the name `mine`: '' or a name of its own, first name first. A first name is lent to a first name and a later word to a later one (a first name
- *  that is this child's last name stays the other child's). Words are matched by their place: as many written as typed, in the same order or, where that finds nothing, last name first; with another number only the first. A written word
- *  that can be another word of their name is not lent. Same in the database (names_lent). */
-function lentBy(mine: string, theirs: string, written: string): string {
-  const own = nameWords(mine), typed = nameWords(theirs), words = nameWords(written), n = words.length, heard = (w: string, name: string) => hears(`${name}\n${w}`);
-  const pairs = typed.map((p, j) => own.flatMap((q, k) => ((k === 0 || j > 0) && typedAlike(q, p) ? [{ q, first: k === 0 }] : []))); if (!pairs.some(x => x.length)) return '';
-  const only = typed.filter((_, j) => !pairs[j].length), firsts: string[] = [], later: string[] = [];
+/** What of `written`, the way to write the child typed as `theirs`, is as well a word of the name `mine`: '' or a name of its own, first name first. Only a word typed exactly the same in both names is shared: Amit is not Ameet (P307,
+ *  QA-DEF-14908). A first name is lent to a first name and a later word to a later one (a first name that is this child's last name stays the other child's). Words are matched by their place: as many written as typed, in the same
+ *  order or, where that finds nothing, last name first; with another number only the first. Not lent: a written word that can be another word of their name, or (`taken`) a third child's first name. Same in the database (names_lent). */
+function lentBy(mine: string, theirs: string, written: string, taken: (w: string) => boolean): string {
+  const own = nameWords(mine), typed = nameWords(theirs), words = nameWords(written), n = words.length, heard = (w: string, name: string) => hears(`${name}\n${w}`), firsts: string[] = [], later: string[] = [];
+  const at = typed.map((p, j) => own.findIndex((q, k) => (k === 0 || j > 0) && q === p)); if (at.every(k => k < 0)) return '';
+  const only = typed.filter((_, j) => at[j] < 0);
   const lend = (w: string, j: number, turned: boolean) => {
-    const fits = pairs[j].filter(x => heard(w, x.q)); if (!fits.length || only.some(p => (turned || p[0] === fits[0].q[0]) && heard(w, p))) return;
-    (fits[0].first ? firsts : later).push(w);
+    if (at[j] < 0 || !heard(w, typed[j]) || only.some(p => (turned || p[0] === typed[j][0]) && heard(w, p))) return;
+    if (!(j === 0 && at[0] === 0 && !turned) && taken(w)) return; // the first word of a namesake is lent as before (QA-DEF-13779)
+    (at[j] === 0 ? firsts : later).push(w);
   };
-  if (n !== typed.length) { if (pairs[0].length) lend(words[0], 0, false); } else { words.forEach((w, i) => lend(w, i, false)); if (!firsts.length && !later.length) words.forEach((w, i) => lend(w, n - 1 - i, true)); }
+  if (n !== typed.length) lend(words[0], 0, false); else { words.forEach((w, i) => lend(w, i, false)); if (!firsts.length && !later.length) words.forEach((w, i) => lend(w, n - 1 - i, true)); }
   return firsts.length ? [...firsts, ...later].join(' ') : later.length ? [own[0], ...later].join(' ') : '';
 }
 /** The child a note is about: every way their name is written is theirs. Also what another child's written name shares with theirs, in letters nobody wrote this child in: Riya Das is रिया when Riya Shah is (QA-DEF-13779), and
  *  Kiran Patel is पटेल when Riya Patel is (QA-DEF-13794). Same in the database (child_own_name). */
 export const ownNameOf = (child: { id?: string; name: string }, everyone: readonly { id?: string; name: string }[] = []): string => {
-  const mine = child.id ? spelt.get(child.id) : undefined, lent = everyone.filter(o => o.id && o.id !== child.id).flatMap(o => [...(spelt.get(o.id!) ?? [])].flatMap(([script, w]) => (mine?.has(script) ? [] : [lentBy(child.name, o.name, w)])));
+  const mine = child.id ? spelt.get(child.id) : undefined, others = everyone.filter(o => o.id && o.id !== child.id), first = firstWord(child.name), asked = new Map<string, boolean>(); let firsts: string[] | undefined;
+  // First names of the others, typed and written; not of a namesake.
+  const taken = (w: string) => { const hit = asked.get(w); if (hit !== undefined) return hit; firsts ??= [...new Set(others.filter(o => firstWord(o.name) !== first).flatMap(o => [o.name, ...spellingsBy(o.id)].map(firstWord)))]; const r = namesIn(w, firsts), is = r.certain || r.ask.length > 0; asked.set(w, is); return is; };
+  const lent = others.flatMap(o => [...(spelt.get(o.id!) ?? [])].flatMap(([script, w]) => (mine?.has(script) ? [] : [lentBy(child.name, o.name, w, taken)])));
   return [child.name, ...spellingsBy(child.id), ...new Set(lent.filter(Boolean))].join(AND);
 };
 /** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */
@@ -355,8 +356,11 @@ const humpsOf = (show: string): string[] => (/^[A-Za-z]*[a-z][A-Z][A-Za-z]*$/.te
 /** How many consonants a word has in the rough form. Same in the database (name_consonants). */
 const consonants = (w: string) => roughOf(w, 'bare').replace(/[aeiou]/g, '').length;
 export type Names = { /** A child is named: refused. */ certain: boolean; /** Words of the text, as written, that may be a child's name: the coach says for each whether it is one. */ ask: string[]; /** The word of the text that is a name, when it is one word: shown to the coach, who wrote it. */ word?: string };
-type Roster = { mine: string[]; names: [string, { gone: boolean; first: boolean }][]; written: (p: string) => string; /** Words already judged for these children. */ known: Map<string, boolean> };
+type Roster = { /** Beside a child whose name is given: the others' written words that are read as one of theirs and are not (सुमीत beside सुमित). */ twins: string[]; asWritten: Set<string>; mine: string[]; names: [string, { gone: boolean; first: boolean }][]; written: (p: string) => string; /** Words already judged for these children. */ known: Map<string, boolean> };
 const rosters = new Map<string, Roster>(); memories.push(() => rosters.clear());
+/** The words of a name or a text in an Indian script, as they are written. */
+const indianWords = (text: string): string[] => tidy(text).normalize('NFC').toLowerCase().split(SPLIT).filter(w => INDIAN.test(w) && letters(w) >= 2);
+const WRITTEN_ON = [...new Set([...ENDINGS, ...TAILS])];
 /** The parts of these names, kept for the last few lists. By what the names are, never by the list itself: a renamed or added child makes a new one. */
 function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
   const id = `${own ?? ''}\u0000${idOf(children)}`, hit = rosters.get(id); if (hit) return hit;
@@ -365,7 +369,10 @@ function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
     const its = partsOf(typeof c === 'string' ? c : c.name), gone = typeof c !== 'string' && !!c.left; its.raws.forEach((v, k) => raws.set(k, v));
     for (const p of its.keys) if (!mine.includes(p) && !SMALL.has(p)) { const was = parts.get(p); parts.set(p, { gone: gone && was?.gone !== false, first: p === its.first || !!was?.first }); }
   }
-  const made: Roster = { mine, names: [...parts], written, known: new Map() };
+  // The key of an Indian word reads long and short vowels as one, so another child's spelling could pass as this child's own (QA-DEF-14909). Same in the database (name_twins).
+  const asWritten = new Set(own ? own.split(AND).flatMap(indianWords) : []), keys = new Set([...asWritten].map(canon));
+  const twins = keys.size ? [...new Set(children.flatMap(c => indianWords(typeof c === 'string' ? c : c.name)))].filter(w => !asWritten.has(w) && keys.has(canon(w))) : [];
+  const made: Roster = { twins, asWritten, mine, names: [...parts], written, known: new Map() };
   if (rosters.size >= 8) rosters.delete(rosters.keys().next().value!); rosters.set(id, made); return made;
 }
 /** What stands in a text for families: names, and words that look like one. The database asks the same (name_check). */
@@ -374,7 +381,7 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
     const word = readable(text).split(SPLIT).find(w => w && !w.includes('\u0001') && namesAt(w, children, own, 2));
     return { certain: true, ask: [], ...(word && { word }) };
   }
-  const { mine, names, written, known } = rosterOf(children, own);
+  const { twins, asWritten, mine, names, written, known } = rosterOf(children, own);
   const words: (Said | null)[] = readable(text).split(SPLIT).filter(Boolean).map(show => {
     const key = show.includes('\u0001') ? '' : wordsOf(show).order.join('');
     return !key ? null : { show, key, raw: ARABIC.test(show) ? show.normalize('NFC').toLowerCase() : key, big: capital(foldText(show)) || caseless(foldText(show)) || INDIAN.test(key) };
@@ -410,6 +417,10 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
       run = pair;
     }
   });
+  // Another child's own spelling, alone or with a known ending: asked about once, though it is read like this child's (QA-DEF-14909).
+  if (twins.length) for (const show of readable(text).split(SPLIT)) for (const w of indianWords(show)) {
+    if (!asWritten.has(w) && ![...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length)))) && twins.some(p => w === p || (w.startsWith(p) && WRITTEN_ON.includes(canon(w.slice(p.length)))))) ask.set(w, ask.get(w) ?? show);
+  }
   return { certain: false, ask: [...ask.values()] };
 }
 /** Where nobody can be asked (an earlier screen, a class name, a notice the app writes): a word that looks like a name counts as one. */
