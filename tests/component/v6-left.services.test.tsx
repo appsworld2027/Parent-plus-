@@ -2,7 +2,7 @@
 // The coach taps, the app first reads something, and meanwhile the coach leaves (P125, 25 Dec 2026): what others would see, or what starts the microphone or makes classes, is not done any more. Fictional data.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const page = vi.hoisted(() => ({ names: (() => undefined) as (v: string[]) => void, calls: [] as string[], fee: { monthly_fee_paise: 100 } }));
-vi.mock('../../src/auth/client', () => { const q: any = { select: () => q, eq: () => q, limit: async () => { page.calls.push('read fee'); return { data: [page.fee], error: null }; }, update: () => { page.calls.push('write fee'); return q; } }; return { supabase: { from: () => q, rpc: async (name: string) => { page.calls.push(name); return { data: true, error: null }; } } }; });
+vi.mock('../../src/auth/client', () => { const q: any = { select: () => q, eq: () => q, limit: async () => { page.calls.push('read fee'); return { data: [page.fee], error: null }; }, update: () => { page.calls.push('write fee'); return q; } }; return { supabase: { from: () => q, rpc: async (name: string) => { if (name === 'settle_fee_plan') return { data: null, error: { code: 'PGRST202' } }; page.calls.push(name); return { data: true, error: null }; } } }; });
 vi.mock('../../src/coachpage/service', async real => ({ ...await real<object>(), loadChildNames: () => new Promise<string[]>(done => { page.names = done; }), savePage: async () => { page.calls.push('save'); }, setBatchOnPage: async () => { page.calls.push('class'); }, publishPage: async () => { page.calls.push('publish'); } }));
 vi.mock('../../src/creative/ui', async real => ({ ...await real<object>(), brochureFile: async () => [{ name: 'fictional.pdf', blob: new Blob(['x']) }], saveFile: () => { page.calls.push('saved'); return true; } }));
 import { publish, shareFile } from '../../src/v6/identity/actions';
@@ -37,7 +37,7 @@ describe('a class added by hand', () => {
 });
 describe('a planned fee', () => {
   const unused = { batch: 'b1', planned: 200, now: 100, from: '2026-01-01' } as never;
-  it('is not put in use once the coach has left Fees while the fee of today was being read', async () => { let here = true; const job = settlePlannedFee('a1', unused, 'planned', '2026-12-25', 'r1', () => here); here = false; await job; expect(page.calls).toEqual(['read fee']); });
+  it('is not put in use once the coach has left Fees while the fee of today was being read (a server that needs two steps)', async () => { await settlePlannedFee('a1', unused, 'planned', '2026-12-25', 'r1', () => !page.calls.includes('read fee')); expect(page.calls).toEqual(['read fee']); });
 });
 describe('the microphone', () => {
   const mic = () => { const track = { stop: vi.fn() }, started = vi.fn(); let allow!: () => void; class Rec { state = 'inactive'; start() { this.state = 'recording'; started(); } stop() { this.state = 'inactive'; } }

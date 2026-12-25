@@ -5,7 +5,7 @@ import { feesChanged } from './changed';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
 import { shipped, type Words } from '../library';
-import { setFeePlan } from './moneyService';
+import { setFeePlan, settleFeePlan } from './moneyService';
 import { plansWait, type FeePlan, type Unused } from './duePlans';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice } from './model';
 
@@ -34,6 +34,8 @@ export async function settlePlannedFee(academy: string, u: Unused, take: 'planne
     const r = await supabase!.from('batches').update({ monthly_fee_paise: u.planned }).eq('id', u.batch).eq('academy_id', academy).eq('monthly_fee_paise', u.now).select('id');
     if (r.error) throw r.error; feesChanged(); if (!r.data?.length) throw new Error('Fee changed'); return;
   }
+  if (await settleFeePlan(academy, u.batch, u.now, take === 'planned' ? u.planned : u.now, today, request)) return;
+  if (!still()) return; // a server from before that step: read, then planned
   const now = await supabase!.from('batches').select('id,monthly_fee_paise').eq('id', u.batch).eq('academy_id', academy).limit(1); if (now.error) throw now.error;
   if ((now.data as { monthly_fee_paise: number }[] | null)?.[0]?.monthly_fee_paise !== u.now) { feesChanged(); throw new Error('Fee changed'); }
   if (!still()) return;
