@@ -76,7 +76,7 @@ describe('approve voice draft', () => {
   });
   it('VA-08 a failed save stops with a plain message, keeps the draft open and never closes it', async () => {
     const { c, calls } = client({ rpc: vi.fn(async (name: string) => (name === 'save_observation' ? { data: null, error: new Error('boom') } : ok(null))) });
-    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes, so nothing was sent just now. Try again.');
     expect(calls).toEqual([]);
     expect((c.rpc as any).mock.calls.map((x: any[]) => x[0])).not.toContain('finish_voice_draft');
   });
@@ -87,7 +87,7 @@ describe('approve voice draft', () => {
   });
   it('VA-10 a save that does not come back recorded is an error', async () => {
     const { c } = client({ rpc: vi.fn(async () => ok({ id: 'zzz', revision: 1, status: 'draft' })) });
-    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes, so nothing was sent just now. Try again.');
   });
   it('VA-11 discard calls discard_voice_note; failure gives a plain message', async () => {
     const { c, calls } = client();
@@ -110,7 +110,7 @@ describe('review fixes from the independent review', () => {
   it('VA-15 a failed assignment stops before any note is saved or sent', async () => {
     const seen: string[] = [];
     const { c } = client({ rpc: vi.fn(async (name: string) => { seen.push(name); return name === 'assign_voice_draft_item' ? { data: null, error: new Error('x') } : ok(null); }) });
-    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child, so nothing was sent just now. Try again.');
     expect(seen).toEqual(['assign_voice_draft_item']);
   });
   it('VA-16 if a later child fails after an earlier one was sent, the message says so and a retry is safe', async () => {

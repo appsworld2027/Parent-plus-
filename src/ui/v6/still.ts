@@ -8,6 +8,13 @@ export function useStill(shown: unknown = true): () => () => boolean {
   useLayoutEffect(() => () => { time.current++; }, [shown]);
   return useCallback(() => { const mine = time.current; return () => mine === time.current; }, []);
 }
+let questions = 0;
+/** The shell puts "Leave without saving?" over a screen. */
+export const questionAsked = () => { questions++; };
+/** As useStill, and no longer true once that question is shown: for a screen with unsaved words that also publishes, bills or tells somebody (QA-DEF-14951). After "Keep editing" it is pressed again. */
+export function useStillUnasked(shown: unknown = true): () => () => boolean {
+  const still = useStill(shown); return useCallback(() => { const here = still(), then = questions; return () => here() && then === questions; }, [still]);
+}
 /** For a service called without a screen. */
 export const always = () => true;
 /** What a service throws when it stopped for that reason: nothing went, and there is nothing to say. */

@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage } from '../../coachpage/service';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { Card, LinkCard, ListRow, Quiet } from '../../ui/v6/parts';
-import { useStill } from '../../ui/v6/still';
+import { useStillUnasked } from '../../ui/v6/still';
 import { useLook, useShell, useUnsaved } from '../shell';
 import { corrected, replacedWords, shownOnPage, type Correction } from './facts';
 import type { Facts } from './useFacts';
@@ -29,7 +29,7 @@ export function Correct(props: Props) {
 }
 
 function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props & Kept) {
-  const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false), still = useStill();
+  const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false), still = useStillUnasked();
   const classes = data.batches.filter(b => !b.archived_at);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
@@ -51,7 +51,7 @@ function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props &
     }
   });
   const save = () => once(async () => {
-    const here = still(), names = await loadChildNames(); if (!here()) return; // closed or left while the names were read; from here on it is one step, saved and published
+    const here = still(), names = await loadChildNames(); if (!here()) return; // closed, left or asked whether to leave while the names were read; from here on it is one step, saved and published
     const r = corrected(data.my.v1, { activity: facts.subject, about: facts.about }, names, edit);
     if ('fields' in r) { setProblem(t('page.fix', { what: r.fields.map(field).join(', ') })); return; }
     await savePage(r.values); onSaved();

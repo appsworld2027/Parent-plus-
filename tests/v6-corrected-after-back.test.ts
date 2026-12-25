@@ -61,7 +61,7 @@ const again = async (d: string, items: any[], text: (t: string) => string, { los
   return fresh.approveVoiceDraft({ academy, batch, draftId: d, items: items.map(i => ({ id: i.id, studentId: i.student_id, text: text(i.text), scope: 'student' as const, decision: i.student_id === kidA ? 'approve' as const : 'skip' as const, flag: null })), batchStudents: kids, everyone: kids, ordinary: {}, still: () => here }, c).then(() => 'sent', e => (e as Error).message);
 };
 describe('changed words after the app was closed, a refusal or a lost answer (P306 and P308 on #894)', () => {
-  const FIRST = 'Aarav read two pages.', THREE = () => 'Aarav read three pages.', WENT = 'Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters.';
+  const FIRST = 'Aarav read two pages.', THREE = () => 'Aarav read three pages.', WENT = 'Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters.';
   beforeEach(() => { here = true; });
   it('the app was closed after Back: the corrected words go, once', async () => { const { d, items } = await drafted(); expect(await go(d, items, t => t, 'save_observation')).toBe('left'); here = true; expect([await again(d, items, THREE), await told()]).toEqual(['sent', ['Aarav read three pages.']]); });
   it('sending was refused: the corrected words go, once', async () => { const { d, items } = await drafted(); expect(await again(d, items, t => t, { refuse: true })).not.toBe('sent'); expect([await again(d, items, THREE), await told()]).toEqual(['sent', ['Aarav read three pages.']]); });

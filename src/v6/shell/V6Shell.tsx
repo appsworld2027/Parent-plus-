@@ -8,6 +8,7 @@ import { coachV6 } from '../../ui/v6/flag';
 import { Stage } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
+import { questionAsked } from '../../ui/v6/still';
 import { Toast } from '../../ui/v6/Toast';
 import { OutboxHost } from '../outbox/Host';
 import { ShellContext, type Shell } from './context';
@@ -37,7 +38,7 @@ function Shelled({ earlier }: Props) {
   const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<(() => void) | null>(null);
   const held = useRef(false), hold = useCallback((on: boolean) => { held.current = on; }, []);
   const now = useRef(state); now.current = state;
-  const leave = useCallback((then: () => void) => { if (held.current) setAsking(() => then); else then(); }, []), attempt = useCallback((next: Move) => leave(() => move(next)), [leave]);
+  const leave = useCallback((then: () => void) => { if (held.current) { questionAsked(); setAsking(() => then); } else then(); }, []), attempt = useCallback((next: Move) => leave(() => move(next)), [leave]);
   const userId = auth.session?.user.id, academyId = auth.academy?.id ?? null, role = auth.academy?.role ?? 'coach';
   const [ready, setReady] = useState(() => !START_ORDER.some(l => lanes[l].start));
   useEffect(() => {
