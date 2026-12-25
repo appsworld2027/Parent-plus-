@@ -1,10 +1,33 @@
 # Coach Plus V6: lanes, owners and working rules
 
-Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd3oU3j1K`). This is the V6 branch and session register; only P125 edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
+Status: live. Owner: the V6 build orchestrator: P125 (`session_01GSzEde4HM8iVFcd3oU3j1K`) until its successor P309 takes over. This is the V6 branch and session register; only the orchestrator edits it. The product is in [README.md](README.md); the waves are in [04-BUILD-PLAN.md](04-BUILD-PLAN.md).
 
-## 0. Handover of the orchestrator (P125), 24 Dec 2026, 05:55 UTC
+## 0. Handover of the orchestrator: P125 to its successor, 25 Dec 2026, 04:30 UTC
 
-Enough to go on without the chat. Updated at every batch; the Git history of this section is the log.
+**START HERE (successor = P309, title "Active | P309 | V6 build orchestrator").** This block is the present; the list below it is the log.
+
+- **State:** fourteenth batch #889 MERGED 25 Dec 04:17 UTC, `v6/integration` = 946bfa8c054fbcddc4958ce7fccbaecdbf04379b. All 12 GitHub checks green on it. Local suites on its parent 25019c4ce: 10,474 unit (2 expected failures), 2,794 component. Reviews: P304, P266, P267, P306 MERGE. V6 list: 335 done, 0 open, 5 prototype only.
+- **This file's newest version is on `v6/batch-dec25b`** (946bfa8c0 + P280's last round + P306's cases + handovers + `scripts/v6-join/`; no app code). P308 merges it into `v6/w9-build`; it reaches `v6/integration` with the fifteenth batch.
+- **Preview still shows the thirteenth batch (95e21c74f).** The new one is NOT built.
+
+**Next, in this order**
+1. Tell P304, P306, P307, P308 (session ids below) with send_message that they report to you now; their parent is P125.
+2. While the founder is there (each step asks them for approval; if it times out, do not try again in that turn): build the preview of `v6/integration` at 946bfa8c0 (`mcp__Vercel__create_deployment`: slug `appsworld2027`, forceNew "1", requestBody name and project `parent-plus-varcel`, gitSource type github, org appsworld2027, repo Parent-plus-, ref v6/integration, sha). GitHub's `lab` check on the next pull request needs a successful Vercel status on this base commit; if it was red before the build, rerun its failed jobs.
+3. Also with the founder there, on `parentplus-dev` (zcgcnycnanqkbdlwojln) only, one at a time: a checkpoint line in SESSION_STATE.md pushed first, then `202612253200_*` (picture addresses, blob dc7589598) and `202612253300_v6_names_answer_stands` (blob 717594f3c3fac7615e982c7c3eca764c0c47ed15, checks its own fingerprints, after 2300). Both have P266's PASS for exactly these blobs. Read back, md5(prosrc) after 3300: child_own_name b7a2f8e66554e2673af149819ae3744c, name_first_word 61e9b87a71f1840b1a5cb25c7ca722ce, name_sound 001f5162aaa0bb5027d515d99c18e71f, v6_child_spellings 49d1207b84e92a693388292c75b5a1b1, v6_save_child_spelling 2145145e72c7275aae84f654749e6a6b. Record in DATABASE_CHANGES.md, SESSION_STATE.md and here. After 3300, never run 2300 again.
+4. Fifteenth batch: P308 opens a pull request from `v6/w9-build` (6c698fba2 so far, holds #891); P306 reviews it and SQL `202612253400` (planned fee in one step, NOT APPLIED, not reviewed); P307 tests. Merge = a fast-forward push of the exact tested and reviewed head to `v6/integration`, after all GitHub checks are green.
+5. Then for the founder: fresh rules workbook, new side-by-side pages, new preview; P304's whole review of draft #763 (`v6/integration` into `v6/development`, HOLD until then). `main` only with the founder's explicit word.
+
+**Working sessions:** P304 whole reviews session_01GSzEdgnkJJ8p4nQwS8tRz2 · P306 reviewer (behaviour, SQL, lesson order) session_01GSzEdeA6qtuHGqAXvAMnwv · P307 tester and look, branch `qa/v6-p307`, session_01GSzEdhGEmVCd4AAPx5nPvr · P308 builder session_01GSzEdgSXNHkXkfz5vfA113. Next free index P310. P300 is closed and handed over; it is not archived because it asked the founder about its scratch file `tests/zz.test.ts` (nobody needs it).
+
+**The founder's standing word:** V6 wins over every other document; every screen an exact copy of the locked prototype, with its rules; intelligence from the course library and the database, nothing fixed in a screen; speed without losing quality, more sessions are fine; everything into `v6/integration`, not `main`; "Pls go ahead with all approval u need from me" (24 Dec) covers reviewed steps on `parentplus-dev` only: not `main`, not money, not publishing courses in their name. Password reset on the admin pages for the three admins only. Report short, in plain English (AGENTS.md A13).
+
+**Waiting for the founder:** press "Load the newest courses" at /admin/courses.html (badminton, basketball and tennis changed), read and publish; open `/parent` themselves (Vercel's bot check stops robots; never go around it); is the public repository intended; a workflow file so that GitHub runs the offline tests in shared sign-in mode (14609); a sport coach and a native speaker to read; a family abroad's own time zone; `202612232000` in Supabase; Chrome's "Dangerous site" warning on the preview (they decided not to report it now).
+
+**P125's rulings, provisional:** when spellings cannot be read, Review opens and says so; the owner's spelling stands, an invited coach only adds where there is none, and a coach who corrects a child's name voids the old spelling; a class that is asked about stays in the list; a coach's own save goes on after leaving the screen, what others would see stops; wording releases hold only founders' changes; 14023 changes only the level label; the order that avoids hurting a child is a hard rule for 1 to 7 classes a week.
+
+**Tools:** joining branches: `scripts/v6-join/README.md`. Several worktrees share node_modules through bind mounts, which a restart of the container removes. Local suites: `npx vitest run --maxWorkers=2` and `npx vitest run -c vitest.component.config.mts --maxWorkers=2`, at the same time in two worktrees. Hosted errors use `P0409`, never `40001`.
+
+**Log**
 
 - **Goal (founder):** the whole coach journey is an exact copy of the V6 prototype in look, words and rules; what a coach reads (lessons, tips, ideas) comes from the course library and the coach's own data, nothing is fixed in a screen. Fast, many sessions, no loss of quality. Not in `main` for now.
 - **Done:** batches #806, #809, #816, #822 and #831 in `v6/integration`. #831 holds #790, #819, #820, #821, #823 to #830, #832, #833, #834 and the Google button as a simulator with one switch (founder; docs/engineering/AUTH_GOOGLE.md). Tests on 1c12434eb: 9,082 unit and 2,696 component PASS; browser suites on GitHub, see #831.
@@ -17,7 +40,7 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 - **Eleventh batch, #879 (`v6/batch-dec24i`), MERGED 24 Dec 21:25 UTC (217bb28fc):** #870, #872, #873 (names step; asks nothing until its SQL is live), #874 at 50519aca8 (who was told; SQL 1800 live, 1900 and 2200 wait for P266), #875, #877, #878 (SQL 2000 waits), #880, #881 (a spoken week with "and", setup faults), P305's 1492e90cc.
 - **Twelfth batch (`v6/batch-dec24j`), joined 22:25 UTC:** #873 at 7c2e1e681 with the names step and P300's one SQL file 2300 (14012, 14220, 14222), #872 at 14569857a (14203, 14205 to 14207, 14401, 14440, 14466, 14467, 14603 to 14605, 14614, 14615; SQL 2100, 2800), #874 at 1b950abdf (14013 to 14017, 14420, 14424), #881 at 099160504 (SQL 2500, 2700), #876, #883 at 26a3d8d0e, #882 (14442; SQL 2600), #878 at 7971b7a46 (14400; SQL 2400), #877, #880, #871.
 - **Twelfth and thirteenth batches, #884 (b3b29d0bd) and #887 (95e21c74f), MERGED 25 Dec 00:55 UTC:** 14018 to 14022, 14464, 14465, 13856, voice for invited coaches, fees, wording releases, the names step.
-- **Fourteenth batch (`v6/batch-dec25a`), on top:** P305 2633582c2, P300 efdfcbb3b (13758 for R-26, 13759, 13761, 13763, 13765 to 13767, 13769 to 13776), P281 ff577e3d2 (planned fee not in use), P291 2f66675da (14464, 14468 to 14470), P295 2601acdc2 (14441, 14405).
+- **Fourteenth batch, #889 (`v6/batch-dec25a`), MERGED 25 Dec 04:17 UTC (946bfa8c0):** P305 2633582c2, P300 efdfcbb3b (13758 for R-26, 13759, 13761, 13763, 13765 to 13767, 13769 to 13776), P281 ff577e3d2 (planned fee not in use), P291 2f66675da (14464, 14468 to 14470), P295 2601acdc2 (14441, 14405).
 - **SQL live since 25 Dec 00:50 UTC (numbers begin with 20261225):** 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900 (blob 4a048750b), 3000 (9a9ea3eff), 3100 (5b925236d), read back PASS. Never run again on their own: 202612231310, 202612251000, 1400, 1700, 1800, 2000, 2600, 3000 of 20261225, 202612231997, 202612231100, 202612232140, 202612232160, 202612231980, 202612160912, 202612051400. 3200 (two picture addresses, P266 PASS, read by nothing) goes with the next step.
 - **Final acceptance, results:** screens 47 of 54 pass (P301, P302), rules 41 of 49, stages 10 of 12, kinds of coach 12 of 13 (P303); no S1; no leak of child data (P304). S2: 14200 and 14402 repaired, 14600 repaired, 14012 in work.
 - **Retest of the last six rows, at the same time:** P280 R-26; P296 SCR-44 and R-37; P284 SCR-36 and R-44; P267 R-33. A row is Done only on the tester's PASS.
@@ -33,7 +56,7 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 
 **Session rule (founder, 25 Dec):** a session hands over at about 60% of its measured memory (`get_session`, `context_usage`), after a finished subject, or when it is idle with nothing to do; the orchestrator checks this at every batch. Hand over = push everything (`git status`, `git stash list`, `git log --branches --not --remotes`), at most 15 lines here, title "Closed | P<n> | ...", tag `closed`, archive.
 
-**Successors:** P306 reviews behaviour, SQL and lesson order (after P266, P267, P297). P307 tests and judges the look (after P280, P284, P301 to P303). P308 builds (after P281, P287, P291, P292, P295, P300). P304 stays for the whole reviews. P125 hands over after the fourteenth batch.
+**Successors:** P306 reviews behaviour, SQL and lesson order (after P266, P267, P297). P307 tests and judges the look (after P280, P284, P301 to P303). P308 builds (after P281, P287, P291, P292, P295, P300). P304 stays for the whole reviews. P309 orchestrates after P125.
 
 **Open list for P308 (fifteenth batch), in this order**
 1. The 7 places in #891's table where work goes on after the screen is left, in the class sheets, delivery, Review, saved notes, Send all, Inbox, message thread; helper `src/ui/v6/still.ts` (#891, P291).
