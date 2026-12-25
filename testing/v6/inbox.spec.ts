@@ -85,7 +85,9 @@ for (const [kind, opens, how] of [['Reply', 'Reply to Priya', 'fail'], ['Invite'
 test('Reply: left while the names are still read, nothing is copied and the enquiry stays unanswered', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await openToday(page, SUBJECTS[0], { tables: { [NEW]: [row()] }, rpcs: { mark_visitor_request_seen: true, v6_child_spellings: SAID } });
   await page.evaluate(() => navigator.clipboard.writeText('before')); await slowly(page, '/rpc/v6_child_spellings', 4000);
-  await openMenu(page); await button(page, /Enquiries/).click(); await button(page, 'Reply to Priya').click(); await page.waitForTimeout(1500); await button(page, YES).click(); await expect(page.getByText('Checking the children’s names…', { exact: true })).toBeVisible();
+  await openMenu(page); await button(page, /Enquiries/).click(); await button(page, 'Reply to Priya').click(); await page.waitForTimeout(1500); const before = await button(page, YES).boundingBox(); await button(page, YES).click(); await expect(page.getByText('Checking the children’s names…', { exact: true })).toBeVisible();
+  expect((await button(page, YES).boundingBox())!.y).toBeCloseTo(before!.y, 0); // no other button comes under the finger (QA-DEF-13793)
+  await expect(page.getByLabel('Your message', { exact: true })).not.toBeEditable(); // the words as at the tap go, so none can be typed that would be lost
   await button(page, 'Not now').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await page.waitForTimeout(3500);
   expect(await copied(page)).toBe('before'); expect((await calls(page)).filter(c => c[0] === 'mark_visitor_request_seen')).toEqual([]); await expect(page.getByText('Copied. Paste it in your chat with them')).toHaveCount(0);
 });
