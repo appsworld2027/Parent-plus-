@@ -19,6 +19,7 @@ import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion'
 import { NotChecked, uncheckedIn, useSpellings, type Spelt } from '../names/Spelling';
 import { Held, useLate } from '../names/late';
 import { TooLong } from '../names/TooLong';
+import { noAnswer } from '../../shared/noAnswer';
 import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
@@ -82,10 +83,11 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
     keep(userId, academy, params.batch, { ...now, sendId }); const outgoing = { ...words, id: sendId.id };
     /** What became of the first message is said in the form's own words: here the new ones can still go. */
     const plainly = (e: unknown) => { throw e instanceof FirstMessage ? new FirstMessage(t(e.how === 'went' ? 'review.first-went' : 'review.first-not-known'), e.how) : e; };
-    if (!sends) { await saveForOwner(outgoing, undefined, t, still).catch(plainly); if (!still()) throw new Left(); const waits = await askOwner(sendId.id, undefined, academy); for (const old of [now.replaces, sendId.after]) if (old) await giveBackSeen(old).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
+    if (!sends) { await saveForOwner(outgoing, undefined, t, still).catch(plainly); if (!still()) throw new Left(); const waits = await askOwner(sendId.id, undefined, academy).catch(e => { throw new Error(t(noAnswer(e) ? 'review.owner-not-known' : 'review.not-for-owner')); }); for (const old of [now.replaces, sendId.after]) if (old) await giveBackSeen(old).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
     await sendApproved(outgoing, undefined, t, still).catch(plainly);
     forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
   });
+  const cannot = busy || !!(names.next ?? names.undo) || tooManyLetters(message.text) > 0;
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
     <TooLong text={message.text} />
@@ -93,8 +95,9 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
     {unchecked(false)}
     {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
     {!place.under && stops}{(!names.stopped || place.under) && !!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
-    <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !!(names.next ?? names.undo) || tooManyLetters(message.text) > 0} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
-    {first && <Btn title={t(first === 'went' ? 'review.approve-correction' : 'review.approve-anyway')} disabled={busy || !!(names.next ?? names.undo) || tooManyLetters(message.text) > 0} onPress={() => { void send(true); }} style={{ marginTop: 10 }} />}
+    {/* The first message has gone: only a correction is left to send. Nobody knows: the coach may look again, or go on anyway. */}
+    <Btn kind="main" title={t(first === 'went' ? 'review.approve-correction' : !sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={cannot} onPress={() => { void send(first === 'went'); }} style={{ marginTop: 10 }} />
+    {first === 'unknown' && <Btn title={t('review.approve-anyway')} disabled={cannot} onPress={() => { void send(true); }} style={{ marginTop: 10 }} />}
     <Btn title={t('review.edit')} disabled={busy} onPress={shell.back} style={{ marginTop: 10 }} />
     {place.under && stops}{unchecked(true)}
   </>;

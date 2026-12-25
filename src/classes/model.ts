@@ -32,10 +32,17 @@ function formatterFor(timezone: string): Intl.DateTimeFormat {
   return f;
 }
 
+// Screens ask for the same few classes again and again, so the last answers are kept: a moment in a zone never changes. Each caller gets its own copy.
+const answers = new Map<string, { date: string; time: string }>();
 export function localParts(iso: string, timezone: string) {
+  const key = `${timezone}|${iso}`, known = answers.get(key);
+  if (known) return { ...known };
   const parts = formatterFor(timezone).formatToParts(new Date(iso));
   const get = (type: string) => parts.find(p => p.type === type)!.value;
-  return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  const answer = { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  if (answers.size >= 2000) answers.clear();
+  answers.set(key, answer);
+  return { ...answer };
 }
 
 // Native Date parsing uses the phone timezone. Explicitly resolve academy wall

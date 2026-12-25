@@ -6,7 +6,7 @@ import { childNamesOf, forgetNames, knowSpellings, namesIn, ownNameOf } from '..
 import { sayOrdinary } from '../src/shared/nameAnswers';
 import { academy, namesDatabase, owner, shown } from './support/namesDatabase';
 
-const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared'];
+const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings'];
 let db: PGlite, key = 20000;
 beforeAll(async () => { ({ db } = await namesDatabase(FILES)); }, 240_000);
 afterAll(async () => { await db?.close(); });
@@ -16,12 +16,12 @@ const next = () => `00000000-0000-0000-0000-${String(key++).padStart(12, '0')}`;
 const AND = String.fromCharCode(3);
 type Kid = { id: string; name: string; written?: string; first?: string };
 async function store(kids: Kid[]): Promise<void> {
-  await db.exec('reset role');
-  for (const k of kids) {
-    await db.query('insert into public.students(id,academy_id,name) values ($1,$2,$3)', [k.id, academy, k.name]);
-    await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2020-01-01')`, [academy, k.id, shown]);
-    if (k.written) await db.query(`insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) values ($1,'devanagari',$2,coach_private.spelling_name_hash($3),$4)`, [k.id, k.written, k.name, owner]);
-  }
+  // Without the triggers of the tables, as in names-ask-db: they read the coach's public page again for every child, which took 43 of the 46 seconds of the largest case and is not what these cases are about.
+  await db.exec('reset role; set session_replication_role = replica'); const ids = kids.map(k => k.id), names = kids.map(k => k.name), written = kids.map(k => k.written ?? null);
+  await db.query('insert into public.students(id,academy_id,name) select u.id, $1, u.name from unnest($2::uuid[], $3::text[]) u(id, name)', [academy, ids, names]);
+  await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) select $1, u.id, $2, '2020-01-01' from unnest($3::uuid[]) u(id)`, [academy, shown, ids]);
+  await db.query(`insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) select u.id, 'devanagari', u.written, coach_private.spelling_name_hash(u.name), $1 from unnest($2::uuid[], $3::text[], $4::text[]) u(id, name, written) where u.written is not null`, [owner, ids, names, written]);
+  await db.exec('set session_replication_role = origin');
 }
 const know = (kids: Kid[]) => knowSpellings(kids.filter(k => k.written).map(k => ({ student: k.id, script: 'devanagari', written: k.written! })), academy);
 const stops = (text: string, names: ReturnType<typeof childNamesOf>, own: string) => { const r = namesIn(text, names, own); return r.certain || r.ask.length > 0; };

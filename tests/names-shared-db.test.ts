@@ -18,7 +18,10 @@ type Kid = [name: string, written?: string, script?: string];
 async function stopped(kids: Kid[], text: string): Promise<[boolean, boolean]> {
   const all = kids.map(([name]) => ({ id: next(), name })), said = kids.flatMap(([, written, script = 'devanagari'], i) => (written ? [{ student: all[i].id, script, written }] : []));
   await db.exec('reset role');
+  // Without the triggers of the tables, as in names-ask-db: they read the coach's public page again for every child.
+  await db.exec('set session_replication_role = replica');
   for (const k of all) { await db.query('insert into public.students(id,academy_id,name) values ($1,$2,$3)', [k.id, academy, k.name]); await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2020-01-01')`, [academy, k.id, shown]); }
+  await db.exec('set session_replication_role = origin');
   await db.exec(`set request.jwt.claim.sub='${owner}'; set role authenticated`);
   for (const s of said) expect(await fails('select public.v6_save_child_spelling($1,$2,$3,$4)', [s.student, all.find(k => k.id === s.student)!.name, s.script, s.written])).toBe('');
   knowSpellings(said, academy); const app = namesIn(text, childNamesOf(all.slice(1)), ownNameOf(all[0], all));
