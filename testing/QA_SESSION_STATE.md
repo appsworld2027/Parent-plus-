@@ -1441,11 +1441,11 @@ The historical P28 handoff above remains the source for earlier defects. These r
 <!-- Q307-13 end -->
 
 <!-- Q307-handover start -->
-## P307: where the lane stands (25 Dec 2026, 17:34 UTC)
+## P307: where the lane stands (25 Dec 2026, 18:32 UTC)
 
 **Reports to:** P313 (session_01GSzEdeLbPCFfkKrus2eZMq) for V6.4, P314 for the rest. **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
 **Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (4e7d128c6): PASS, rounds Q307-1 to Q307-12. **Open from here:** 14983 to 14985 (S3), 14986 (S4), 14981 (S2), 14979, 14980 (S3), 14911, 14968 (S4).
-**Merged:** #902 and #763 (v6/development e3dc0a19f). 14979 to 14981 stay open and live, repair parked: do not test #903 now. **Next:** V6.4, #900 by P313 (session_01GSzEdeLbPCFfkKrus2eZMq), against section 8 of `docs/product/coach-v6/07-V6.4-CHANGES.md`, once P313 names a final commit: lines 2 to 8, all of `testing/v6/w8/README.md` again, plus line 7 in full, line 8 and a week made in two ways. Round 13 prepared it on 483d837ef. For a next names version: `p7_bare.py`, `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL and the app beside them, then `p7q-rows` on screen with the live app too.
+**Merged:** #902 and #763 (v6/development e3dc0a19f). 14979 to 14981 stay open and live, repair parked: do not test #903 now. **Next:** V6.4, #900 by P313 (session_01GSzEdeLbPCFfkKrus2eZMq), against section 8 of `docs/product/coach-v6/07-V6.4-CHANGES.md`, once P313 names a final commit: lines 2 to 8, all of `testing/v6/w8/README.md` again, plus line 7 in full, line 8 and a week made in two ways. Round 13 prepared it on 483d837ef. Round 14 (not yet a results folder): on 54f7c6a40 all walks of w8 pass, 14983 and 14984 repaired; on 7e741b1e1 14986 repaired in English and Hinglish, 14985 in part (days with commas only, and "in the" place). The one joined head of LANES.md is still to come: repeat all on it, then record. For a next names version: `p7_bare.py`, `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL and the app beside them, then `p7q-rows` on screen with the live app too.
 **How to run:** `testing/v6/w7/p7-run.sh` (its head lists seeds, ports and traps). **Traps met:** a parent with several children makes them brothers and sisters, who may be named; two runs in one second must not share an account; `wait` in a shell also waits for the servers.
 **Next free defect number:** 14987. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
 <!-- Q307-handover end -->
