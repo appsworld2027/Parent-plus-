@@ -1,0 +1,135 @@
+== T0
+>> child, send dropped [want new only] | 1st press: Please read the note below | DRAFT | First words a. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words b."]
+>> === OK | child, send dropped | ["Meera: New words b."]
+>> group, send dropped [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaa. | Group message. No child is named. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words bbbbb.","Justin: New words bbbbb.","Balwinder: New words bbbbb."]
+>> === OK | group, send dropped | ["Meera: New words bbbbb.","Justin: New words bbbbb.","Balwinder: New words bbbbb."]
+>> group, first arrives late [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaa. | Group message. No child is named. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words bbbbbbbbb.","Justin: New words bbbbbbbbb.","Balwinder: New words bbbbbbbbb."]
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Review retry changed"}
+>> === OK | group, first arrives late | ["Meera: New words bbbbbbbbb.","Justin: New words bbbbbbbbb.","Balwinder: New words bbbbbbbbb."]
+>> other child, send answer lost [want first, asked] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: REVIEW Please read the note below | DRAFT | New words bbbbbbbbbbbbb. | Private to Justin’s parent. Parents must have consented to updates. | Your first message has already gone: to parents, or kept for those who are not connected yet. You can send the new words too, as a correction. | Approve as a correction | Edit ["Meera: First words aaaaaaaaaaaaa."]
+>>    pressed "Approve as a correction": SENT page ["Meera: First words aaaaaaaaaaaaa.","Justin: New words bbbbbbbbbbbbb."]
+>> === OK then OK | other child, send answer lost | ["Meera: First words aaaaaaaaaaaaa.","Justin: New words bbbbbbbbbbbbb."]
+  1 passed (1.1m)
+== T1
+>> child, send answer lost [want first, asked] | 1st press: Please read the note below | DRAFT | First words aa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: REVIEW Please read the note below | DRAFT | New words bb. | Private to Meera’s parent. Parents must have consented to updates. | Your first message has already gone: to parents, or kept for those who are not connected yet. You can send the new words too, as a correction. | Approve as a correction | Edit ["Meera: First words aa."]
+>>    pressed "Approve as a correction": SENT page ["Meera: First words aa.","Meera: New words bb."]
+>> === OK then OK | child, send answer lost | ["Meera: First words aa.","Meera: New words bb."]
+>> group, send answer lost [want first, asked] | 1st press: Please read the note below | DRAFT | First words aaaaaa. | Group message. No child is named. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: REVIEW Please read the note below | DRAFT | New words bbbbbb. | Group message. No child is named. Parents must have consented to updates. | Your first message has already gone: to parents, or kept for those who are not connected yet. You can send the new words too, as a correction. | Approve as a correction | Edit ["Balwinder: First words aaaaaa.","Justin: First words aaaaaa.","Meera: First words aaaaaa."]
+>>    pressed "Approve as a correction": SENT page ["Balwinder: First words aaaaaa.","Justin: First words aaaaaa.","Meera: First words aaaaaa.","Balwinder: New words bbbbbb.","Justin: New words bbbbbb.","Meera: New words bbbbbb."]
+>> === OK then OK | group, send answer lost | ["Balwinder: First words aaaaaa.","Justin: First words aaaaaa.","Meera: First words aaaaaa.","Balwinder: New words bbbbbb.","Justin: New words bbbbbb.","Meera: New words bbbbbb."]
+>> save arrives late [want new only] | 1st press: Nothing is sent yet | DRAFT | First words aaaaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | Could not save the notes, so nothing was sent just now. Try again. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words bbbbbbbbbb."]
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Observation changed; reload"}
+>> === OK | save arrives late | ["Meera: New words bbbbbbbbbb."]
+>> child, answer lost, nothing can be read [want first, asked] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: REVIEW Nothing is sent yet | DRAFT | New words bbbbbbbbbbbbbb. | Private to Meera’s parent. Parents must have consented to updates. | Sending… | Edit ["Meera: First words aaaaaaaaaaaaaa."]
+>> === OK NO WAY ON | child, answer lost, nothing can be read | ["Meera: First words aaaaaaaaaaaaaa."]
+  1 passed (1.1m)
+== T2
+>> child, save dropped [want new only] | 1st press: Nothing is sent yet | DRAFT | First words aaa. | Private to Meera’s parent. Parents must have consented to updates. | Could not save the notes, so nothing was sent just now. Try again. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words bbb."]
+>> === OK | child, save dropped | ["Meera: New words bbb."]
+>> child, send 500 [want new only] | 1st press: Nothing is sent yet | DRAFT | First words aaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | Could not send to parents. Try again. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words bbbbbbb."]
+>> === OK | child, send 500 | ["Meera: New words bbbbbbb."]
+>> other child, send dropped [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Justin: New words bbbbbbbbbbb."]
+>> === OK | other child, send dropped | ["Justin: New words bbbbbbbbbbb."]
+>> group to child, send dropped [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaaaaaaaa. | Group message. No child is named. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Justin: New words bbbbbbbbbbbbbbb."]
+>> === OK | group to child, send dropped | ["Justin: New words bbbbbbbbbbbbbbb."]
+  1 passed (59.0s)
+== T3
+>> child, save answer lost [want new only] | 1st press: Nothing is sent yet | DRAFT | First words aaaa. | Private to Meera’s parent. Parents must have consented to updates. | Could not save the notes, so nothing was sent just now. Try again. | Approve and send | Edit
+>>    new words: SENT page ["Meera: New words bbbb."]
+>> === OK | child, save answer lost | ["Meera: New words bbbb."]
+>> child, first arrives late [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Review retry changed"}
+>>    new words: SENT page ["Meera: New words bbbbbbbb."]
+>> === OK | child, first arrives late | ["Meera: New words bbbbbbbb."]
+>> other child, first arrives late [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Justin: New words bbbbbbbbbbbb."]
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Reopen saved feedback before reviewing"}
+>> === OK | other child, first arrives late | ["Justin: New words bbbbbbbbbbbb."]
+>> child to group, first arrives late [want new only] | 1st press: Please read the note below | DRAFT | First words aaaaaaaaaaaaaaaa. | Private to Meera’s parent. Parents must have consented to updates. | We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. | Approve and send | Edit
+>>    new words: SENT page ["Justin: New words bbbbbbbbbbbbbbbb.","Balwinder: New words bbbbbbbbbbbbbbbb.","Meera: New words bbbbbbbbbbbbbbbb."]
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Reopen saved feedback before reviewing"}
+>> === OK | child to group, first arrives late | ["Justin: New words bbbbbbbbbbbbbbbb.","Balwinder: New words bbbbbbbbbbbbbbbb.","Meera: New words bbbbbbbbbbbbbbbb."]
+  1 passed (55.8s)
+== N2
+>> arrived, changed [want A then A+B] | after the first press: No messages yet. | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First a"] You · Fri, 25 Dec, 17:45 | First a | Your first message had arrived: it is above. Tap Send message to send these words too. | Send message
+>>    third press: ["First a","New b"] You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | Message saved. | Send message
+>> === OK arrived, changed: ["First a","New b"]
+>> not arrived, changed [want B] | after the first press: You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["New bb"] You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | Message saved. | Send message
+>> === OK not arrived, changed: ["New bb"]
+>> arrived, changed, cannot be read [want A then A+B] | after the first press: You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First aaa"] You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | We can’t check right now whether your first message arrived, so these words were not sent. Try again in a moment, or send them anyway: the family may then get both. | Send message | Send anyway
+>>    pressed Send anyway
+>>    third press: ["First aaa","New bbb"]  Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | Message saved. | Send message
+>> === OK arrived, changed, cannot be read: ["First aaa","New bbb"]
+>> not arrived, cannot be read [want none then B] | after the first press: | You · Fri, 25 Dec, 17:45 | New bb | You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: [] You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | We can’t check right now whether your first message arrived, so these words were not sent. Try again in a moment, or send them anyway: the family may then get both. | Send message | Send anyway
+>>    pressed Send anyway
+>>    third press: ["New bbbb"] Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | You · Fri, 25 Dec, 17:46 | New bbbb | Message saved. | Send message
+>> === OK not arrived, cannot be read: ["New bbbb"]
+>> arrived, left and back, changed [want A then A+B] | after the first press: You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | You · Fri, 25 Dec, 17:46 | New bbbb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First aaaaa"] You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | You · Fri, 25 Dec, 17:46 | New bbbb | You · Fri, 25 Dec, 17:46 | First aaaaa | Your first message had arrived: it is above. Tap Send message to send these words too. | Send message
+>>    third press: ["First aaaaa","New bbbbb"] 5 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | You · Fri, 25 Dec, 17:46 | New bbbb | You · Fri, 25 Dec, 17:46 | First aaaaa | You · Fri, 25 Dec, 17:46 | New bbbbb | Message saved. | Send message
+>> === OK arrived, left and back, changed: ["First aaaaa","New bbbbb"]
+>> arrived, the same words [want A] | after the first press: · Fri, 25 Dec, 17:46 | New bbbb | You · Fri, 25 Dec, 17:46 | First aaaaa | You · Fri, 25 Dec, 17:46 | New bbbbb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First aaaaaa"] You · Fri, 25 Dec, 17:45 | First a | You · Fri, 25 Dec, 17:45 | New b | You · Fri, 25 Dec, 17:45 | New bb | You · Fri, 25 Dec, 17:45 | First aaa | You · Fri, 25 Dec, 17:46 | New bbb | You · Fri, 25 Dec, 17:46 | New bbbb | You · Fri, 25 Dec, 17:46 | First aaaaa | You · Fri, 25 Dec, 17:46 | New bbbbb | You · Fri, 25 Dec, 17:46 | First aaaaaa | Message saved. | Send message
+>> === OK arrived, the same words: ["First aaaaaa"]
+  1 passed (1.9m)
+== VJ0
+>> saved, app closed | first press: REVIEW []
+>>    shown: DRAFT | They sang 0 song first | Group message. No child is 
+>> saved, app closed => SENT families ["3x They sang 0 songs then"] 
+>> send dropped, stays | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  []
+>>    shown: DRAFT | They sang 2 song first | Group message. No child is 
+>> send dropped, stays => SENT families ["3x They sang 2 songs then"] 
+>> send 500, app closed | first press:  Could not send to parents. Try again.  []
+>>    shown: DRAFT | They sang 4 song first | Group message. No child is 
+>> send 500, app closed => SENT families ["3x They sang 4 songs then"] 
+>> send answer lost, app closed | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  ["1x They sang 6 song first"]
+>>    shown: DRAFT | They sang 6 song first | Private to Meera’s parent. 
+>> send answer lost, app closed => REVIEW families ["1x They sang 6 song first"]  Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters. 
+>>    left out: e read the note below | Already gone, with the words you approved first. | Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters. | There is nothing to s
+>>    screen after Done: e read the note below | Already gone, with the words you approved first. | Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters. | There is nothing to send here | Close without sending | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 |
+>>    pressed: coachplus. | Fri, 25 Dec | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS
+>>    then buttons ‹ / Already gone, with the words you approved first. / Close without sending / Edit / 🏠 Today | Today still waits: 0 ["1x They sang 6 song first"]
+  1 passed (1.3m)
+== VJ1
+>> save answer lost, stays | first press:  Could not save the notes, so nothing was sent just now. Try again.  []
+>>    shown: DRAFT | They sang 1 song first | Group message. No child is 
+>> save answer lost, stays => SENT families ["3x They sang 1 songs then"] 
+>> send dropped, app closed | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  []
+>>    shown: DRAFT | They sang 3 song first | Private to Meera’s parent. 
+>> send dropped, app closed => SENT families ["1x They sang 3 songs then"] 
+>> send answer lost, stays | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  ["3x They sang 5 song first"]
+>>    shown: DRAFT | They sang 5 song first | Group message. No child is 
+>> send answer lost, stays => REVIEW families ["3x They sang 5 song first"]  Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters. 
+>>    left out: e read the note below | Already gone, with the words you approved first. | Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters. | There is nothing to s
+>>    screen after Done: e read the note below | Already gone, with the words you approved first. | Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters. | There is nothing to send here | Close without sending | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 |
+>>    pressed: coachplus. | Fri, 25 Dec | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS
+>>    then buttons ‹ / Already gone, with the words you approved first. / Close without sending / Edit / 🏠 Today | Today still waits: 0 ["3x They sang 5 song first"]
+>> closing answer lost, app closed | first press:  Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.  ["3x They sang 7 song first"]
+>>    nothing waits any more ["3x They sang 7 song first"]
+  1 passed (1.1m)
+== g1
+ Test Files  6 passed (6)
+      Tests  154 passed (154)
+== g2
+ Test Files  7 passed (7)
+      Tests  55 passed (55)
+== g3
+[21/88] testing/v6/review.spec.ts:37:1 › a failed send says so, keeps the words, and the next try is the same message
+[47/88] testing/v6/review.spec.ts:116:1 › a failed send keeps the message with the owner and asks to read it again
+  88 passed (2.2m)

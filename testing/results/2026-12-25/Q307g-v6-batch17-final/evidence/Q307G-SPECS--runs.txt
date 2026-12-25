@@ -1,0 +1,10 @@
+== f1
+ Test Files  8 passed (8)
+      Tests  162 passed (162)
+== f2
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+== f3
+[21/88] testing/v6/review.spec.ts:37:1 › a failed send says so, keeps the words, and the next try is the same message
+[46/88] testing/v6/review.spec.ts:116:1 › a failed send keeps the message with the owner and asks to read it again
+  88 passed (1.8m)

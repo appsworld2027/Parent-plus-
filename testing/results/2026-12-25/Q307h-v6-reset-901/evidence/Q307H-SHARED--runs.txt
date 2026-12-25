@@ -1,0 +1,28 @@
+== SH
+>> shown: B
+>> shown: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: nobody: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (
+>> => A old 200 A new 400 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>> => A old 400 A new 200 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+  2 passed (16.3s)
+== SR
+>> shown: B
+>> shown: B
+>> shown: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>> => A old 400 A new 200 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>> => A old 400 A new 200 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>> => A old 400 A new 200 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>> shown: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>> => A old 400 A new 200 | B old 200 B new 400 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+  4 passed (32.3s)

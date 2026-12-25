@@ -1,0 +1,119 @@
+== V0
+>> saved, app closed | first press: REVIEW []
+>>    shown: DRAFT | They sang 0 song first | Group message. No child is 
+>> saved, app closed => SENT families ["3x They sang 0 songs then"] 
+>> send dropped, stays | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  []
+>>    shown: DRAFT | They sang 2 song first | Group message. No child is 
+>> send dropped, stays => SENT families ["3x They sang 2 songs then"] 
+>> send 500, app closed | first press:  Could not send to parents. Try again.  []
+>>    shown: DRAFT | They sang 4 song first | Group message. No child is 
+>> send 500, app closed => SENT families ["3x They sang 4 songs then"] 
+>> send answer lost, app closed | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  ["1x They sang 6 song first"]
+>>    shown: DRAFT | They sang 6 song first | Private to Meera’s parent. 
+>> send answer lost, app closed => REVIEW families ["1x They sang 6 song first"]  Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. 
+>>    left out: ng is sent yet | Not sent. Tap to bring it back. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | There is nothing to send here | Close without sending | Done | 🏠 | Today | 📅 | Classes 
+>>    screen after Done: ng is sent yet | Not sent. Tap to bring it back. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | There is nothing to send here | Close without sending | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    pressed: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NE
+>>    then buttons ‹ / Not sent. Tap to bring it back. / Close without sending / Edit / 🏠 Today | Today still waits: 0 ["1x They sang 6 song first"]
+  1 passed (1.2m)
+== V1
+>> save answer lost, stays | first press:  Could not save the notes. Nothing was sent to parents. Try again.  []
+>>    shown: DRAFT | They sang 1 song first | Group message. No child is 
+>> save answer lost, stays => SENT families ["3x They sang 1 songs then"] 
+>> send dropped, app closed | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  []
+>>    shown: DRAFT | They sang 3 song first | Private to Meera’s parent. 
+>> send dropped, app closed => SENT families ["1x They sang 3 songs then"] 
+>> send answer lost, stays | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  ["3x They sang 5 song first"]
+>>    shown: DRAFT | They sang 5 song first | Group message. No child is 
+>> send answer lost, stays => REVIEW families ["3x They sang 5 song first"]  Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. 
+>>    left out: ng is sent yet | DRAFT | Don’t send this one | Group message. No child is named. Parents must have consented to updates. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | Approve and send 
+>>    then buttons ‹ / Approve and send / Edit / 🏠
+>> closing answer lost, app closed | first press:  Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.  ["3x They sang 7 song first"]
+>>    nothing waits any more ["3x They sang 7 song first"]
+  1 passed (1.1m)
+== V2
+>> Leave after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Leave => scheduled none []  closed
+>> nothing after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> !! back-nothing Error: locator.innerText: Error: strict mode violation: getByTestId('v6-sheet') resolved to 2 elements: | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Cancel the class | Only this date: Sat 26 Dec at 1:40 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 1:40 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now | Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing
+>> Stay after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Stay => scheduled none []  SHEET d it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 1:40 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now
+  1 passed (37.4s)
+== V3
+>> stays: stored 0, toast [], now | Messages with Meera’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Your message did not arrive. It is kept here; try again. | Send message | Block conversation | Report conversation | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left after 200 ms: stored 0, toast [], now  | 0 of 5 skills growing | PARENT | Connected | Updates you approve reach them in Parent Plus. Tap for messages. | Share feedback for Meera | Correct the name | › | In your language | मीरा | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    opened again: field "See you true 200" WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Your message did not arrive. It is kept here; try again. | Send message | Block conversation | Report conversation | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left after 1200 ms: stored 0, toast [], now  | 0 of 5 skills growing | PARENT | Connected | Updates you approve reach them in Parent Plus. Tap for messages. | Share feedback for Meera | Correct the name | › | In your language | मीरा | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    opened again: field "See you true 1200" WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Your message did not arrive. It is kept here; try again. | Send message | Block conversation | Report conversation | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  1 passed (39.8s)
+== V4
+>> Today 6 s after leaving: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 1 h 08 m 56 s | Fri, 2:50 – 3:20 PM | 3 studen stored ["3x आज सबने गाया"]
+  1 passed (15.8s)
+== V5
+>> first dropped, Back: requests 1, stored 0, toast [[61,""],[1861,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello first dropped Back" sent again, new 1
+>> first dropped, Back twice: requests 1, stored 0, toast [[60,""],[1920,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello first dropped Back twice" sent again, new 1
+>> first dropped, Today: requests 1, stored 0, toast [[60,""],[1920,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello first dropped Today" sent again, new 1
+>> all dropped, Back: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello all dropped Back" sent again, new 1
+>> all dropped, Back twice: requests 1, stored 0, toast [[60,""],[1920,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello all dropped Back twice" sent again, new 1
+>> all dropped, Today: requests 1, stored 0, toast [[60,""],[1921,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello all dropped Today" sent again, new 1
+>> refused 500, Back: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello refused 500 Back" sent again, new 1
+>> refused 500, Back twice: requests 1, stored 0, toast [[60,""],[1862,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello refused 500 Back twice" sent again, new 1
+>> refused 500, Today: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello refused 500 Today" sent again, new 1
+  1 passed (2.6m)
+== W1
+>> rows 10
+>>   server send_batch_announcement 500 {"code":"54000","details":null,"hint":null,"message":"Too many messages to this batch. Try again later."}
+>> V6 message: Send broadcast message | Goes to every family in Juniors, inside their app. | Your message | PARENTS WILL READ | Please bring water | This class has had too many messages in a short time, so this one was not sent. Please try again later. If it cannot wait, call the parents. | Approve and send | Not now
+>>   server tell_class_families 500 {"code":"54000","details":null,"hint":null,"message":"Too many messages to this batch. Try again later."}
+>> V6 cancel: toast ["Saved, but parents have not been told: this class has had too many messages in a short time. Tap the class later to tell them, or call them now"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> cancelled 14:00 not_sent
+>> after reload Parents have not been told about this change yet. 
+>> V6 off, cancelled and Send notice
+  1 passed (46.2s)
+== W2
+>> ==== LAST
+>> refused:  DRAFT | मीरा ने जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | We could not check the children’s names in your language just now. Please read once more. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> names can be read, pressed again: ‹ | Review and approve | Nothing is sent yet | DRAFT | मीरा ने जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left and back: REVIEW no line + About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. 
+>> tap where Edit stood => TODAY no line rows 0
+>> tap where Block stood => Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Block this conversation? Neither of you can send messages until you unblock it. No new messages either way. | Confirm block | Cancel | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! sheet 1 TimeoutError: locator.boundingBox: Timeout 8000ms exceeded. coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 1:47 – 2:17 PM | Beginners | 3 students | › | CHANGE BEGINNERS · 1:47 – 2:17 PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> harmless, not read: NOT-READ + no line
+>>   => SENT ["3x आज सबने अच्छा गाया"]
+>> tell sheet after 508 ms: 1ms yes 578 no 631 LINE > 606ms yes 578 no 631 NOT-READ > 1700ms yes 578 no 631 LINE
+>> refused:  DRAFT | मीरा ने जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | We could not check the children’s names in your language just now. Please read once more. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> names can be read, pressed again: ‹ | Review and approve | Nothing is sent yet | DRAFT | मीरा ने जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left and back: REVIEW no line + About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. 
+>> tap where Edit stood => TODAY no line rows 0
+>> tap where Block stood => Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Block this conversation? Neither of you can send messages until you unblock it. No new messages either way. | Confirm block | Cancel | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! sheet 2 TimeoutError: locator.boundingBox: Timeout 8000ms exceeded. coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 1 session | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 1:47 – 2:17 PM · CANCELLED | Beginners | 3 students | › | CHANGE BEGINNERS · 1:47 – 2:17 PM | Parents have not been told about this change yet. | Tell parents | › | Send broadcast message | › | Put the class back on | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> harmless, not read: NOT-READ + no line
+>>   => SENT ["3x आज सबने अच्छा गाया"]
+>> tell sheet after 554 ms: 1ms yes 578 no 631 LINE > 545ms yes 578 no 631 NOT-READ > 1638ms yes 578 no 631 LINE
+  1 passed (2.3m)
+== W3
+>> goes along focus: Rohan Zed in your language
+>> goes along => ["Rohan Zed=रोहन ज़ेड"] toast ["1 student added"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 6 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | R | Rohan Zed | Not in a class yet | › | Z | Zubin | Advanced | › | + Add st
+>> does not sound focus: Tanvi Zed in your language
+>> does not sound => ["Tanvi Zed=-"] toast ["Added. How you write Tanvi Zed was not saved. Open Tanvi Zed to write it there."] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 7 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | R | Rohan Zed | Not in a class yet | › | T | Tanvi Zed | Not in a class yet 
+>> another name typed after focus: Aarav Zed in your language
+>> another name typed after => ["Aarav Zed=आरव ज़ेड"] toast ["2 students added"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 9 children | A | Aarav Zed | Not in a class yet | › | B | Balwinder | Beginners | › | I | Ira Zed | Not in a class yet | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | 
+>> Skip, focus: DIV v6-spelling ""
+>> written, focus: DIV v6-spelling ""
+>> sheet closed with Escape, nothing saved, focus: BUTTON  ""
+>> Save sheet open, focus: INPUT  "Aarav Zed in your language"
+>> Save focus: DIV v6-spelling "" Correct the name | › | In your language | आरव ज़ेड | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes
+>> Take it away sheet open, focus: INPUT  "Aarav Zed in your language"
+>> Take it away focus: DIV v6-spelling "" Correct the name | › | In your language | Not written yet | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | 
+  1 passed (59.4s)
+== look17
+  73 passed (2.3m)

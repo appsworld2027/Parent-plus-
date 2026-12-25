@@ -1,0 +1,22 @@
+// @vitest-environment happy-dom
+// P311 on #895 (QA-DEF-14900, A8): a private message that did not arrive is kept for the coach who wrote it and in that conversation only. Copy to tests/component/zz-p311-kept-private.test.tsx. Fictional.
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { beforeEach, expect, it, vi } from 'vitest';
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+import { MessageThread } from '../../src/messages/MessageThread';
+import { seen } from '../../src/v6/shell/seen';
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+const tick = async () => { for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); }); };
+let refuse: () => void = () => {}; const lost = vi.fn();
+const client = () => { const mk = (t: string) => { const c: any = { select: () => c, eq: () => c, order: () => c, limit: () => c, maybeSingle: () => c, then: (f: any) => Promise.resolve({ data: t === 'family_messages' ? [] : null, error: null }).then(f) }; return c; };
+  return { from: mk, rpc: (n: string) => n === 'send_family_message' ? new Promise(done => { refuse = () => done({ data: null, error: { code: '42501', message: 'x' } }); }) : Promise.resolve({ data: true, error: null }) } as any; };
+const c = client(), field = (h: HTMLElement) => h.querySelector('[aria-label="Message"]') as HTMLInputElement;
+const show = async (link: string, role: 'coach' | 'parent' = 'coach') => { const h = document.createElement('div'); document.body.appendChild(h); const root = createRoot(h), draw = async (l: string) => { await act(async () => { root.render(<MessageThread link={l} role={role} otherName="Fictional" timezone="Asia/Kolkata" client={c} onLost={lost} />); }); await tick(); }; await draw(link); return { h, draw, close: async () => { await act(async () => { root.unmount(); }); } }; };
+const write = async (h: HTMLElement, v: string) => { const e = field(h); await act(async () => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); await act(async () => { (h.querySelector('[aria-label="Send message"]') as HTMLElement).click(); }); await tick(); };
+beforeEach(() => { seen.forget(); lost.mockClear(); document.body.innerHTML = ''; });
+it('control: left, refused, said once, and there again', async () => { const a = await show('l1'); await write(a.h, 'About Aarav'); await a.close(); refuse(); await tick(); expect(lost).toHaveBeenCalledTimes(1); expect(field((await show('l1')).h).value).toBe('About Aarav'); });
+it('signed out while it is on its way: the next coach reads nothing of it', async () => { const a = await show('l1'); await write(a.h, 'About Aarav'); await a.close(); seen.forget(); refuse(); await tick(); expect(lost).not.toHaveBeenCalled(); expect(field((await show('l1')).h).value).toBe(''); });
+it('kept, then signed out: gone', async () => { const a = await show('l1'); await write(a.h, 'About Aarav'); refuse(); await tick(); await a.close(); seen.forget(); expect(field((await show('l1')).h).value).toBe(''); });
+it('never in another family’s conversation, nor on the parent’s side', async () => { const a = await show('l1'); await write(a.h, 'About Aarav'); await a.close(); refuse(); await tick(); expect(field((await show('l2')).h).value).toBe(''); expect(field((await show('l1', 'parent')).h).value).toBe(''); });
+it('the same screen goes on to another family while it is on its way: the words do not go along', async () => { const a = await show('l1'); await write(a.h, 'About Aarav'); await a.draw('l2'); const now = field(a.h).value; refuse(); await tick(); const after = field(a.h).value; console.log('switched in place:', JSON.stringify({ now, after, lost: lost.mock.calls.length })); expect([now, after]).toEqual(['', '']); });

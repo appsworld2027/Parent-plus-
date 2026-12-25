@@ -1,0 +1,42 @@
+== R1
+>> Cancel: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 A, tab 1 after reload A | said [] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 200
+>> Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 A, tab 1 after reload A | said ["The new password of p7ztbmy36bmtr8jbg1@example.test was saved. Another account is signed in here."] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 400
+>> A signs out, Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 nobody, tab 1 after reload nobody | said ["Your new password was saved. Other devices will need to sign in again."] | tab 2: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | Your ses | another device of B still in: 400
+>> reload then Save: shown B, B, no form; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 A, tab 1 after reload A | said [] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 200
+>> refused link of the same account, signed in A
+>> refused link of another account, signed in A
+>>    used link in a new tab: new-password page: false | Link not used | signed in A
+>>    used link in a new tab: new-password page: false | Link not used | signed in A
+>>    used link in the same tab: new-password page: false | signed in A
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+>> / link hangs, loaded again, A signs in: asked for a new password false, after a reload false | signed in A | before: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | Sign in | or | Continue with Google | Create account
+>> / link dropped, loaded again, A signs in: asked for a new password false, after a reload false | signed in A | before: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. 
+>> / interrupted: form true, after reload true, names B true
+>> / A signs in in the first tab while the link is checked: A asked for a new password false | then the link answers: form in tab 2 true, names B true, names A false
+>> / form names B: true | This changes the password of B only. 
+>>    first tab loaded again: asked false signed in B
+>>    old password again: This is your old password. Choose another one.
+>>    another one: old 400 new 200
+>> menu: ‹ | Meera | Academy owner | Meera | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> fields: 0
+>> / used link while signed in, 390: said "Link not used | This link could not be used. Request a new one from this device, then open the newest email here." | asked false | signed in A | parts outside 0 | ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing &
+>> / used link while signed in, 320: said "Link not used | This link could not be used. Request a new one from this device, then open the newest email here." | asked false | signed in A | parts outside 0 | ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing &
+>>    after Dismiss still there: false
+  1 failed
+  12 passed (2.3m)
+== R2
+>> /parent link hangs, loaded again, A signs in: asked for a new password false, after a reload false | signed in A | before: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use email | Email address | Password 
+>> /parent link dropped, loaded again, A signs in: asked for a new password false, after a reload false | signed in A | before: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | This link could not be used. Request a new one from this device
+>> /parent A signs in in the first tab while the link is checked: A asked for a new password false | then the link answers: form in tab 2 true, names B true, names A false
+>> /parent interrupted: form true, after reload true, names B true
+>>    first tab loaded again: asked false signed in B
+>> /parent form names B: true | This changes the password of B only. 
+>>    old password again: This is your old password. Choose another one.
+>>    another one: old 400 new 200
+>> /parent used link while signed in, 390: said "Link not used | This link could not be used. Request a new one from this device, then open the newest email here." | asked false | signed in A | parts outside 0 | ! Link not used | This link could not be used. Request a new one from this device, then open the newest email here. | Dismiss | P | Parent P
+>> /parent used link while signed in, 320: said "Link not used | This link could not be used. Request a new one from this device, then open the newest email here." | asked false | signed in A | parts outside 0 | ! Link not used | This link could not be used. Request a new one from this device, then open the newest email here. | Dismiss | P | Parent P
+>>    after Dismiss still there: false
+  6 passed (1.2m)
+R1: the failed one is Settings, which did not find the menu item; repeated in R3

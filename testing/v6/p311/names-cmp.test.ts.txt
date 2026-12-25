@@ -1,0 +1,20 @@
+// P311 on #895 (QA-DEF-14908): makes random classes of children with similar names for names-cmp.sh. Copy to tests/; that script does it. Fictional use of common names.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { suggestSpelling } from '../src/shared/ownSpelling';
+let seed = Number(process.env.SEED ?? 311); const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
+const MORE = /const MORE = `([^`]+)`/.exec(readFileSync(process.env.PAIRS!, 'utf8'))![1].split(/\s+/);
+const FIRST = [...new Set([...MORE, ...'Ameet Ravee Meela Mila Dileep Dilip Sumeet Sumit Ajeet Ajit Preetam Pritam Aleesha Alisha Sooraj Suraj Roohi Ruhi Poorva Purva Anoop Anup Kareem Karim Naveen Navin Praveen Pravin Rupa Roopa Reeta Rita Neelam Nilam Ameer Amir Aneesh Anish Aneesha Anisha Maneesh Manish Maneesha Manisha Hareesh Harish Gireesh Girish Sateesh Satish Jagdeesh Jagdish Sheela Shila Veena Vina Leena Lina Priyanka Prianka Mariyam Mariam Sofiya Sofia Aliya Alia Diya Dia Tanoo Tanu'.split(' ')])];
+const LAST = 'Patel Shah Das Dev Rao Roy Bose Sen Kumar Khan Nair Iyer Mehta Joshi Rai Ray Gupta Goopta Singh Sood Sud Reddy Reddi Tara Kiran Mira Amit Ravi Sunil Shetty Shetti'.split(' ');
+/** Names that are near each other, so that one class holds several of them. */
+const bones = (n: string) => n.toLowerCase().replace(/h/g, '').replace(/(.)\1+/g, '$1').replace(/[aeiouy]/g, ''), groups = [...FIRST.reduce((m, n) => m.set(n[0] + bones(n), [...(m.get(n[0] + bones(n)) ?? []), n]), new Map<string, string[]>()).values()].filter(g => g.length > 1);
+/** A coach types the matras as they hear them: short and long i and u are often changed. */
+const heard = (w: string) => w.replace(/[िीુૂુिીિूु]/g, c => (rnd() < 0.3 ? ({ 'ि': 'ी', 'ी': 'ि', 'ु': 'ू', 'ू': 'ु', 'િ': 'ી', 'ી': 'િ', 'ુ': 'ૂ', 'ૂ': 'ુ' } as Record<string, string>)[c] ?? c : c));
+it('classes', () => {
+  const rows: string[] = [], q = (x: string) => `'${x.replace(/'/g, "''")}'`; let id = 0; const count = Number(process.env.CLASSES ?? 4000);
+  for (let c = 0; c < count; c++) { const near = pick(groups), last = pick(LAST), script = rnd() < 0.7 ? 'devanagari' as const : 'gujarati' as const, size = 2 + Math.floor(rnd() * 4), seen = new Set<string>();
+    for (let k = 0; k < size; k++) { const r = rnd(), f = rnd() < 0.8 ? pick(near) : pick(FIRST), l = rnd() < 0.45 ? last : pick(LAST), name = r < 0.12 ? f : r < 0.8 ? `${f} ${l}` : r < 0.92 ? `${f} ${pick(near)} ${l}` : `${l} ${f}`; if (seen.has(name)) continue; seen.add(name);
+      let w: string | null = null, begins: string | null = null; if (k > 0 && rnd() < 0.85) { const parts = name.split(' ').map(x => suggestSpelling(x, script)); if (parts.every(Boolean)) { let p = parts.map(x => heard(x!)); begins = p[0]; const v = rnd(); if (v < 0.12) p = p.reverse(); else if (v < 0.2) p = p.slice(0, 1); w = p.join(' '); } }
+      rows.push(`(${c},${++id},${q(name)},${w ? q(script) : 'null'},${w ? q(w) : 'null'},${begins ? q(begins) : 'null'})`); } }
+  writeFileSync(process.env.OUT!, `create table cls(c int, k int, name text, script text, written text, begins text);\ninsert into cls values\n${rows.join(',\n')};\n`);
+});

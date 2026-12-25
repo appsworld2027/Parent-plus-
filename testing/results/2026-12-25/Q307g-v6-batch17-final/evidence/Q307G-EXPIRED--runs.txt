@@ -1,0 +1,18 @@
+== X1
+>> asked 1, first sent into a cut line: We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. 
+>>    other child, new words: SENT ["Dilip Shah (available_to_parent): Drew a big tree."] 
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Reopen saved feedback before reviewing"}
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Reopen saved feedback before reviewing"}
+>> === OK fresh: ["Dilip Shah (available_to_parent): Drew a big tree."]
+  1 passed (25.6s)
+== X2
+>> asked 1, first sent into a cut line: We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice. 
+>>    answers taken out: 2
+>>    other child, new words: SENT ["Dilip Shah (available_to_parent): Drew a big tree."] 
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Reopen saved feedback before reviewing"}
+>>    the first request arrives late: 500 {"code":"P0409","details":null,"hint":null,"message":"Reopen saved feedback before reviewing"}
+>> === OK expired: ["Dilip Shah (available_to_parent): Drew a big tree."]
+  1 passed (23.0s)
+== X3
+>> no family connected, words changed: e read the note below | DRAFT | All drew two kites. | Group message. No child is named. Parents must have consented to updates. | Your first message has already gone: to parents, or kept for those who are not connected yet. You can send the new words too, as a correction. | Approve and send | Approve as a correction | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback ["Justin (awaiting_parent_link): All drew a kite.","Balwinder (awaiting_parent_link): All drew a kite.","Meera (awaiting_parent_link): All drew a kite."]
+  1 passed (14.2s)

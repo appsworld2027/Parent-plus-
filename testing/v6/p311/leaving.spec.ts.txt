@@ -1,0 +1,48 @@
+// P311 on #895: what is behind "Leave without saving?", and what becomes of a private message. Kept as .txt: copy to testing/v6/zz-p311-leaving.spec.ts. Fictional names only.
+import { expect, test, type Page } from '@playwright/test';
+import { KID, SUBJECTS, button, people, sent, signIn, tab } from './studentsBackend';
+import { open as openWeek, press, sent as told, toClasses } from './classesFixture';
+import { SUBJECTS as WHO, calls, go as goTo, open as openPage } from './identityFixture';
+
+/** The first request whose address holds `part` waits for `__go(how)`. 'lost': never reached the server. 'answer': it did, and answers. 'silent': it did, and the answer is lost. With `down`, later ones that hold it fail too. */
+const hold = (page: Page, part: string) => page.evaluate(part => { const w = window as any, inner = window.fetch.bind(window); let first = true; w.__down = []; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i);
+  if (w.__down.some((d: string) => url.includes(d))) throw new TypeError('Failed to fetch'); if (!url.includes(part) || !first) return inner(i, o); first = false; const how = await new Promise(done => { w.__go = done; });
+  if (how === 'lost') throw new TypeError('Failed to fetch'); const r = await inner(i, o); if (how === 'silent') throw new TypeError('Failed to fetch'); return r; }; }, part);
+const go = async (page: Page, how: 'lost' | 'answer' | 'silent', down: string[] = []) => { await page.evaluate(([h, d]) => { (window as any).__down = d; (window as any).__go(h); }, [how, down] as const); await page.waitForTimeout(500); };
+const question = (page: Page) => page.getByText('Leave without saving?', { exact: true });
+
+// Only a word the coach answered for is told to the server first; without one the message goes at the press, so nothing waits.
+for (const way of ['Escape', 'Back of the phone'] as const) test(`a message to the class does not go behind the question (${way})`, async ({ page }) => {
+  await openWeek(page, { refuse: { send_batch_announcement: "P0409 A word in this message may be a child's name. Say whether it is, or use another word." } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please be devoted today.');
+  await press(page, /^Approve and send/); await press(page, 'No, not a child'); await page.waitForTimeout(500); const before = (await told(page, 'send_batch_announcement')).length; await hold(page, 'v6_ordinary_words'); await press(page, /^Approve and send/); await page.waitForTimeout(300);
+  if (way === 'Escape') await page.keyboard.press('Escape'); else await page.goBack(); await expect(question(page)).toBeVisible(); await go(page, 'answer'); await page.waitForTimeout(800);
+  expect(await told(page, 'send_batch_announcement')).toHaveLength(before); await press(page, 'Keep editing'); await page.waitForTimeout(500); await press(page, /^Approve and send/); await expect.poll(async () => (await told(page, 'send_batch_announcement')).length).toBe(before + 1); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+});
+test('the public page is not changed and published behind the question', async ({ page }) => {
+  await openPage(page, WHO[0], { live: true }); await goTo(page, 'page'); await page.getByRole('button', { name: /^Correct what parents read/ }).click(); await page.getByLabel('Area', { exact: true }).fill('Koramangala'); await hold(page, '/students'); await button(page, 'Save').click(); await page.waitForTimeout(200);
+  await page.goBack(); await expect(question(page)).toBeVisible(); expect((await calls(page)).filter(c => /^(save|publish)_coach_page$/.test(c.name))).toEqual([]); await go(page, 'answer'); await page.waitForTimeout(500);
+  expect((await calls(page)).map(c => c.name).filter(n => /^(save|publish)_coach_page$/.test(n))).toEqual([]);
+});
+
+const connected = () => people(SUBJECTS[0], { families: [{ student_id: KID(0), student_name: 'Aarav', status: 'connected', link_id: 'l1', held_count: 0 }], family_thread_states: [], family_messages: [{ id: 'm1', link_id: 'l1', sender: 'parent', body: 'Will there be class on Friday?', created_at: '2026-12-21T03:00:00Z' }] });
+const talk = async (page: Page) => { await button(page, 'Messages with Aarav’s family').click(); await expect(page.getByText('Will there be class on Friday?', { exact: true })).toBeVisible(); }, field = (page: Page) => page.getByLabel('Message', { exact: true });
+const leaveWhileSending = async (page: Page) => { await signIn(page, SUBJECTS[0], { data: connected() }); await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await talk(page); await field(page).fill('Yes, at 4 PM.'); await hold(page, 'send_family_message'); await button(page, 'Send message').click(); await page.waitForTimeout(200); await button(page, 'Back').click(); await expect(button(page, 'Messages with Aarav’s family')).toBeVisible(); };
+const LOST = 'Your message to Aarav’s family did not arrive. It is kept in the conversation.';
+test('opened again and another message begun while the first is on its way: the lost one is still kept somewhere', async ({ page }) => {
+  await leaveWhileSending(page); await talk(page); await field(page).fill('And bring'); await go(page, 'lost', []); const line = await page.getByText(LOST, { exact: true }).count(); await field(page).fill('And bring a hat.'); await page.waitForTimeout(300);
+  const here = await page.getByText('Yes, at 4 PM.').count() + ((await field(page).inputValue()).includes('Yes, at 4 PM.') ? 1 : 0); await button(page, 'Back').click(); await talk(page); await page.waitForTimeout(400);
+  const back = await field(page).inputValue(); console.log('said kept:', line, '| shown in the conversation:', here, '| after coming back:', back); expect(line === 1 && !here && !back.includes('Yes, at 4 PM.')).toBe(false);
+});
+test('it arrived, but neither its answer nor the conversation can be read: not "did not arrive"', async ({ page }) => {
+  await leaveWhileSending(page); await go(page, 'silent', ['family_messages', 'send_family_message']); let said = 0; for (let i = 0; i < 40 && !said; i++) { await page.waitForTimeout(250); said = await page.getByText(LOST, { exact: true }).count(); } expect(await sent(page, 'send_family_message')).toHaveLength(1); console.log('unknown, said "did not arrive":', said); expect(said).toBe(0);
+});
+test('it arrived and only the answer was lost: nothing is said, nothing comes back into the field', async ({ page }) => {
+  await leaveWhileSending(page); await page.evaluate(() => { (window as any).__data.family_messages.unshift({ id: 'm9', link_id: 'l1', sender: 'coach', body: 'Yes, at 4 PM.', created_at: '2026-12-23T11:50:00Z' }); }); await go(page, 'silent', ['send_family_message']); await expect(page.getByText(LOST, { exact: true })).toHaveCount(0); await talk(page); await expect(field(page)).toHaveValue('');
+});
+test('lost, then found to have arrived late: pressing Send again does not send it twice', async ({ page }) => {
+  await leaveWhileSending(page); await go(page, 'silent'); await expect(page.getByText(LOST, { exact: true })).toBeVisible(); await page.evaluate(() => { (window as any).__data.family_messages.unshift({ id: 'm9', link_id: 'l1', sender: 'coach', body: 'Yes, at 4 PM.', created_at: '2026-12-23T11:50:00Z' }); });
+  await talk(page); await expect(field(page)).toHaveValue('Yes, at 4 PM.'); await button(page, 'Send message').click(); await expect(page.getByText('Message saved.', { exact: true })).toBeVisible(); expect(await sent(page, 'send_family_message')).toHaveLength(1);
+});
+test('kept words that the coach deletes do not come back', async ({ page }) => {
+  await leaveWhileSending(page); await go(page, 'lost'); await talk(page); await expect(field(page)).toHaveValue('Yes, at 4 PM.'); await field(page).fill(''); await button(page, 'Back').click(); await talk(page); await page.waitForTimeout(300); await expect(field(page)).toHaveValue('');
+});

@@ -1,0 +1,57 @@
+== U1
+>> one lost while writing: No messages yet. | Your message did not arrive. It is kept here; try again. | First: yes at four | Send or clear the words below first. Then you can send this one again. | Send message | box Second: bring a hat
+>>    second sent: ["Second: bring a hat"] You · Fri, 25 Dec, 16:16 | Second: bring a hat | Message saved. | Your message did not arrive. It is kept here; try again. | First: yes at four | Put it back in the box | Send message
+>>    put back, box: First: yes at four
+>>    first sent: ["Second: bring a hat","First: yes at four"] box "" You · Fri, 25 Dec, 16:16 | Second: bring a hat | You · Fri, 25 Dec, 16:16 | First: yes at four | Message saved. | Send message
+>> third lost, box: Third: hall closed | You · Fri, 25 Dec, 16:16 | Second: bring a hat | You · Fri, 25 Dec, 16:16 | First: yes at four | Your message did not arrive. It is kept here; try again. | Send message
+>>    opened again, box: Third: hall closed | You · Fri, 25 Dec, 16:16 | Second: bring a hat | You · Fri, 25 Dec, 16:16 | First: yes at four | Your message did not arrive. It is kept here; try again. | Send message
+>>    cleared: You · Fri, 25 Dec, 16:16 | Second: bring a hat | You · Fri, 25 Dec, 16:16 | First: yes at four | Send message
+>>    then: ["Fourth: come at five"] You · Fri, 25 Dec, 16:16 | Second: bring a hat | You · Fri, 25 Dec, 16:16 | First: yes at four | You · Fri, 25 Dec, 16:16 | Fourth: come at five | Message saved. | Send message
+  1 passed (39.1s)
+== U2
+>> arrived, nothing can be read: toast ["We don’t know yet if your message to Meera’s family arrived. It is kept in the conversation. Sending it again does not save it twice."] stored ["It rained today"]
+>>    opened, still unreadable: ‹ | Messages | Messages with Meera’s family | Loading… | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    opened, readable: box "It rained today" You · Fri, 25 Dec, 16:16 | It rained today | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    sent again: stored ["It rained today"] You · Fri, 25 Dec, 16:16 | It rained today | Message saved. | Send message
+  1 passed (28.6s)
+== U4
+>> columns observation_id,academy_id,asked_by,state,asked_at,decided_at
+>> coach, ask answer lost: ‹ | Review and approve | Nothing is sent yet | DRAFT | She drew a cat. | Private to Meera’s parent. Parents must have consented to updates. | Your academy’s owner sends messages to parents. Yours is saved for them. | Could not send to parents. Try again. | Approve and save for the owner | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    changed after the owner gave it back: ‹ | Review and approve | Nothing is sent yet | 📝 | Saved for the owner | No parent has seen it. It waits for your academy’s owner. | Back to Today | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    notes: ["She drew a cat. r1 waits:true","She drew two cats. r1 waits:true"]
+  1 passed (14.6s)
+== U6
+>> page Leave: question 1, calls behind it [], after [] 37ca2e
+>> page Keep editing: question 1, calls behind it [], after [] 37ca2e
+>>    area kept: Area Keep editing
+>>    pressed again: save_coach_page,publish_coach_page ‹ | Your coaching page | Preview what parents see | 127.0.0.1:18092/c/259fcce104a643c590179d8c22dd08b710635628bf904bb88cff7ddbb138b52c | DRAWING & ART | Little strokes, big imagination. | Fine motor skills · Colour sense · Creative thinking · Confidence | Enquire now → | 🗓 | Mon · Fri · Sat · Sun |
+>> page nothing: question 1, calls behind it [], after [] 37ca2e
+  1 passed (43.1s)
+== V7
+>> invoices, Back while they are made: question 0, still at ‹ | Monthly invoices | One per enrolment per month. | Dec | , said Please wait for the save to finish., before 0, then 0, after 5 | ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | ✓ Jan | ₹0 | of ₹6,500 | Due ₹6,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All 
+>> !! invoices Back Error: Command failed: psql -h /tmp -p 55432 -U postgres -qAt -F 	 -v ON_ERROR_STOP=1 -c delete from fee_invoices where academy_id='73d9a03a-4e14-4fb8-bb52-f588a7a1a9f8' | Due ₹6,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all months | Due | Paid | Voided | K | Kabir | Advanced · 2027-01 · ₹1,000 | Due | Z | Zubin | Advanced · 2027-01 · ₹1,000 | Due | M | Meera | Beginners · 2027-01 · ₹1,500 | Due | B | Balwinder | Beginners · 2027-01 · ₹1,500 | Due | J | Justin | Beginners · 2027-01 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! invoices Today TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Monthly invoices | One per enrolment per month. | Dec | ✓ Jan | Feb | Invoices for January 2027 | 0 invoices · ₹0 | Everyone enrolled already has an invoice. | Due on 10 Jan. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  1 passed (33.9s)
+== VE
+>> Leave after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Leave => scheduled none []  closed
+>> nothing after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> nothing => scheduled none []  SHEET Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing
+>> Stay after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Stay => scheduled none []  SHEET d it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 4:15 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now
+  1 passed (32.5s)
+== VL
+>> Leave question: 1
+>>    copied (empty) status new
+>> Keep editing question: 1
+>>    copied (empty) status new
+>>    pressed again: copied आप शनिवार को आइए status seen
+>> no answer question: 1
+>>    copied (empty) status new
+>> harmless slow2 1ms yes 499 no 723 LINE > 728ms yes 499 no 723 NOT-READ > 1819ms yes 499 no 723 -
+>> harmless slow6 1ms yes 499 no 723 LINE > 667ms yes 499 no 723 NOT-READ > 5762ms yes 499 no 723 -
+>> harmless e500 1ms yes 499 no 723 NOT-READ
+>> refused slow2 1ms yes 499 no 723 LINE > 606ms yes 499 no 723 NOT-READ > 1702ms yes 499off no 723 - WORD
+>> refused slow6 1ms yes 499 no 723 LINE > 727ms yes 499 no 723 NOT-READ > 5758ms yes 499off no 723 - WORD
+>> refused e500 1ms yes 499 no 723 NOT-READ
+  1 passed (1.2m)

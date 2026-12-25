@@ -1,0 +1,31 @@
+#!/bin/bash
+# P311 on #897 (QA-DEF-14950): the first message, for Ria, is still being sent while the coach chooses Dev. As numberFor does it: look, stop the first (a new version), look again, and only then send to Dev.
+# A disposable REAL Postgres 16, never a hosted database. Fictional data.   bash child-race.sh.txt <checkout> <empty work folder>   as root.
+# Read: "both" must be 0.
+C=$1; W=$2; P=$W/pg; B=/usr/lib/postgresql/16/bin; export PGOPTIONS='-c client_min_messages=error'; cd "$C" || exit 1
+mkdir -p "$P"; chown postgres "$P"
+su postgres -c "$B/initdb -D $P/d -A trust >/dev/null; $B/pg_ctl -D $P/d -o '-k $P -p 54315 -c listen_addresses= -c jit=off -c fsync=off' -l $P/log -w start >/dev/null"
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop >/dev/null"' EXIT
+q(){ psql -h "$P" -p 54315 -U postgres -At -q "$@" 2>&1; }
+id(){ printf '00000000-0000-0000-0000-%012d' "$1"; }
+f(){ q -v ON_ERROR_STOP=1 -f "$1" | grep -m1 ERROR; }
+f tests/fixtures/supabase-base.sql
+for x in supabase/migrations/*.sql; do case $(basename "$x") in 202612051[3-9]*|2026120[6-9]*|202612[1-3]*) ;; *) f "$x";; esac; done
+c(){ for x in "$@"; do f "supabase/candidates/$x.sql"; done; }
+c 202611290034_coach_plus_p5 202611300079_staff_assistant_attendance 202611300081_assistant_first_marks_only 202612010061_safety_indicator_and_card 202612010062_safety_card_no_consent 202612020010_enrolment_pause_resume 202612051510_staff_roles_matrix 202612070320_staff_coach_read
+f supabase/migrations/202612051610_observation_other_child_guard.sql
+c 202612070330_staff_admin_read 202612171200_staff_coach_access 202612202335_staff_coach_read_gaps 202612231910_v6_staff_coach_sends 202612231920_v6_owner_review
+O=$(id 1) A=$(id 11) K=$(id 31) R=$(id 21) D=$(id 22)
+q -c "insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ('$O','o@example.test',now(),false)" -c "insert into public.academies(id,owner_id,name) values ('$A','$O','Fictional A')" -c "insert into public.batches(id,academy_id,name) values ('$K','$A','Fictional Clay')" -c "insert into public.students(id,academy_id,name) values ('$R','$A','Ria Fiction'),('$D','$A','Dev Fiction')" -c "insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('$A','$R','$K','2020-01-01'),('$A','$D','$K','2020-01-01')"
+me="set request.jwt.claim.sub='$O'; set role authenticated;"
+save(){ echo "select revision from public.save_observation('$A','$1',$2,'$K',null,'student',array['$4']::uuid[],'$3','recorded');"; }
+send(){ echo "select 'sent' from public.queue_parent_feedback('$A','$1',$2,'$1',array['$3']::uuid[],'{}');"; }
+gone="select exists(select 1 from public.parent_feedback_handoffs where observation_id='X' and state<>'cancelled') as gone \\gset"
+one(){ local N M; N=$(id $((1000+$1))); M=$(id $((5000+$1)))
+  printf '%s\n%s\n' "$me" "$(save "$N" 0 'Drew a tree.' "$R")" | q >/dev/null
+  printf '%s\nselect pg_sleep(%s);\n%s\n' "$me" "$2" "$(send "$N" 1 "$R")" | q >/dev/null &
+  printf '%s\nselect pg_sleep(%s);\n%s\n\\if :gone\n\\q\n\\endif\n%s\n%s\n\\if :gone\n\\q\n\\endif\n%s\n%s\n' "$me" "$3" "${gone/X/$N}" "$(save "$N" 1 'Drew a tree. ' "$R")" "${gone/X/$N}" "$(save "$M" 0 'Drew a tree.' "$D")" "$(send "$M" 1 "$D")" | q >/dev/null &
+  wait; }
+for i in $(seq 1 120); do one "$i" "0.0$((i%4))$((i%7))" "0.0$((i%3))$((i%5))"; done
+q -c "select 'both: '||count(*) filter (where a and b)||', only Ria: '||count(*) filter (where a and not b)||', only Dev: '||count(*) filter (where b and not a)||', nobody: '||count(*) filter (where not a and not b) from (select exists(select 1 from public.parent_feedback_handoffs h where h.observation_id=('00000000-0000-0000-0000-'||lpad((1000+i)::text,12,'0'))::uuid) a, exists(select 1 from public.parent_feedback_handoffs h where h.observation_id=('00000000-0000-0000-0000-'||lpad((5000+i)::text,12,'0'))::uuid) b from generate_series(1,120) i) x"
+echo "deadlocks: $(grep -c deadlock "$P/log")"

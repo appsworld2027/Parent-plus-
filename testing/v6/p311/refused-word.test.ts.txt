@@ -1,0 +1,11 @@
+// P311 on #897 (QA-DEF-14910): the server refused, the app finds nothing: may the word it then shows be the child's own? Copy to tests/zz-p311-refused-word.test.ts. Fictional names.
+import { afterEach, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+import { forgetNames, knowSpellings } from '../src/shared/childNames';
+import { refusedWord } from '../src/v6/names/refusedWord';
+afterEach(forgetNames);
+const kids = [{ id: 'k', name: 'Kiran Patel' }, { id: 'o', name: 'Kiran Rao' }, { id: 'r', name: 'Riya Patel' }];
+// Zoe came into the class a minute ago on another phone: the server knows her, this list does not.
+for (const [text, wrong] of [['Kiran helped Zoe today', 'Kiran'], ['Kiran Patel helped Zoe today', 'Kiran'], ['Zoe and Kiran sang', 'Kiran']] as const) it(`"${text}": not ${wrong}, the child it is about`, () => { const word = refusedWord(text, 'k', kids); console.log(text, '->', word); expect(word).not.toBe(wrong); });
+it('a class with no namesake: nothing is guessed', () => { expect(refusedWord('Kiran helped Zoe today', 'k', [kids[0], { id: 'a', name: 'Aarav Rao' }])).toBeUndefined(); });
+it('the shared last name written for the other child, and Zoe', () => { knowSpellings([{ student: 'r', script: 'devanagari', written: 'रिया पटेल' }], 'a'); console.log('किरण पटेल ने Zoe ->', refusedWord('किरण पटेल ने Zoe को सिखाया', 'k', [kids[0], kids[2]])); });

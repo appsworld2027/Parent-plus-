@@ -1,0 +1,25 @@
+P311 on #902 (v6/w12-reset-small), head f1f1084640f00709a4d19b55f57fde537e53f591, base 62d49a92f, 25 Dec 2026. Fictional accounts, a pretend login service; nothing hosted.
+VERDICT: MERGE for this commit, once GitHub is green. It does not hold batch 18 (#899): when the two are joined, the joined head needs a short look.
+
+Right
+- 14975: the note of an unanswered link asks nobody else. reset-note-fuzz (random timing on the real AuthProvider; the app stopped at any moment; other people signing in; old and new on the same seeds): 24,000 runs, 0 times a person was asked who signed in at human speed (before: 397 in 4,000 runs).
+  What is left (179 of 24,000) needs a sign-in within some steps of the phone's store of a page load or of the stop. My browser case that was red on 62d49a92f is green.
+  Counted apart, not sorted by speed: 55 times the very person who asked for the reset signed in with the password instead and was still asked for a new one, for their own account (before: 236 in 4,000).
+- A reset that really signed in is still finished after a stop: 5,583 runs, see (1) for the 6 exceptions. The library marks the link's own sign-in as recovery always (auth-js 2.119, read), so it is not taken for a password sign-in.
+- 14976: "This is your old password. Choose another one." 14977: both pages name the account. 14978: the parent app says that a link was not used.
+- Two real tabs with a shared sign-in: only the link's account is changed, the other sign-in stays.
+
+FOUND, S4, does not block
+1. A reset can still be forgotten: 6 of 5,583 stopped runs (before: 1 on the same seeds). The link is answered while the app is still reading its older note; the clean-up then takes away the note that the link has just written. If the page is loaded again while the form is open, the workspace opens without a new password.
+   It takes an answer from the login service faster than one or two reads of the phone's store, so it is very rare. The old code has the same gap for somebody signed in before; forgetUnansweredLink adds a second.
+   Repair, tried in a copy: in both places, next to !linkBusy.current, also ask !heldNow.current before removeItem. 44,000 runs: 0 lost, the rest unchanged.
+
+RAN on this head: types; 221 unit, 170 component, 29 browser and 3 two-tab browser cases; check:library, check:v6, check:docs 0 problems.
+NOT RUN: a real e-mail, the hosted service, a real phone, the full suites, the head joined with #899.
+
+=== FINAL HEAD 4e7d128c6d96d09494307b47f614cd070c7c2461 (joined with 3ceb4145), 25 Dec 2026: MERGE, once GitHub is green ===
+- The join is clean: names, V6 screens, classes and SQL are as in 3ceb4145 (3600 is blob a6ff9bf7). New since f1f10846: the repair of (1), in both places, with two tests.
+- reset-note-fuzz, 44,000 runs: 0 lost, 0 other people asked at human speed. The code before the repair, same seed: 5 lost in 12,000, so the test does see the fault.
+- Types; 221 unit, 180 component, 29 + 3 browser cases pass; check:library, check:docs, check:v6 0 problems.
+Small, for a later commit: in DATABASE_CHANGES.md the heading above 202612253600 still says "CANDIDATE, NOT APPLIED", its text says it is on parentplus-dev.
+NOT RUN: a real e-mail, the hosted service (I did not look at the hosted 3600), a real phone, the full suites by me.

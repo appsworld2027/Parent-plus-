@@ -1,0 +1,6 @@
+// Lane P7X (P307), #899: the app's own answer for the rows of p7_emphasis.py, beside the database's (LABEL, W7_BUILD=<checkout>).
+import { readFileSync } from 'node:fs'; import { test } from 'vitest';
+const CLASS = 'Aarav,Aditi,Aditya,Amit,Ananya,Anika,Arjun,Asha,Ayaan,Dev,Devi,Diya,Ishaan,Isha,Jai,Kabir,Kavya,Kiran,Krish,Lata,Manav,Maya,Meera,Mohan,Neha,Nisha,Om,Pari,Pooja,Raj,Ravi,Riya,Rohan,Saanvi,Sachin,Sam,Sara,Sunita,Tara,Uma'.split(',');
+test('app beside database', async () => { const { namesIn } = await import(/* @vite-ignore */ `${process.env.W7_BUILD}/src/shared/childNames.ts`); let n = 0, differ = 0;
+  for (const [key, db] of Object.entries(JSON.parse(readFileSync(`/tmp/w7/svc/emph-${process.env.LABEL}.json`, 'utf8')) as Record<string, string>)) { const [, text, o, own] = key.split('|'), kids = o ? JSON.parse(o.replace(/'/g, '"')) : CLASS; const r = namesIn(text, kids, own && own !== 'None' ? own : undefined), app = r.certain ? 'refused' : r.ask.length ? 'asked' : 'goes'; n++; if (app !== db.split(' ')[0]) { differ++; console.log('DIFFERS', key, 'app', app, 'database', db); } if (new Set(r.ask).size !== r.ask.length) console.log('TWICE in the app', text, r.ask); }
+  console.log(`APP ${n} rows, differs ${differ}`); });

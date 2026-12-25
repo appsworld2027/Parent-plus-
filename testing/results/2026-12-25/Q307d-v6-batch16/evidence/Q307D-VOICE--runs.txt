@@ -1,0 +1,35 @@
+== Q1
+>> saved, app closed | first press: REVIEW []
+>>    shown: DRAFT | They sang 0 song first | Group message. No child is 
+>> saved, app closed => SENT families ["3x They sang 0 songs then"] 
+>> send dropped, stays | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  []
+>>    shown: DRAFT | They sang 2 song first | Group message. No child is 
+>> send dropped, stays => SENT families ["3x They sang 2 songs then"] 
+>> send 500, app closed | first press:  Could not send to parents. Try again.  []
+>>    shown: DRAFT | They sang 4 song first | Group message. No child is 
+>> send 500, app closed => SENT families ["3x They sang 4 songs then"] 
+>> send answer lost, app closed | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  ["1x They sang 6 song first"]
+>>    shown: DRAFT | They sang 6 song first | Private to Meera’s parent. 
+>> send answer lost, app closed => REVIEW families ["1x They sang 6 song first"]  Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. 
+>>    left out: ng is sent yet | Not sent. Tap to bring it back. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | There is nothing to send here | Close without sending | Done | 🏠 | Today | 📅 | Classes 
+>>    screen after Done: ng is sent yet | Not sent. Tap to bring it back. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | There is nothing to send here | Close without sending | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    pressed: coachplus. | Fri, 25 Dec | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS
+>>    then buttons ‹ / Not sent. Tap to bring it back. / Close without sending / Edit / 🏠 Today | Today still waits: 0 ["1x They sang 6 song first"]
+  1 passed (1.3m)
+== Q2
+>> save answer lost, stays | first press:  Could not save the notes. Nothing was sent to parents. Try again.  []
+>>    shown: DRAFT | They sang 1 song first | Group message. No child is 
+>> save answer lost, stays => SENT families ["3x They sang 1 songs then"] 
+>> send dropped, app closed | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  []
+>>    shown: DRAFT | They sang 3 song first | Private to Meera’s parent. 
+>> send dropped, app closed => SENT families ["1x They sang 3 songs then"] 
+>> send answer lost, stays | first press:  We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.  ["3x They sang 5 song first"]
+>>    shown: DRAFT | They sang 5 song first | Group message. No child is 
+>> send answer lost, stays => REVIEW families ["3x They sang 5 song first"]  Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. 
+>>    left out: ng is sent yet | Not sent. Tap to bring it back. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | There is nothing to send here | Close without sending | Done | 🏠 | Today | 📅 | Classes 
+>>    screen after Done: ng is sent yet | Not sent. Tap to bring it back. | Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters. | There is nothing to send here | Close without sending | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    pressed: coachplus. | Fri, 25 Dec | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS
+>>    then buttons ‹ / Not sent. Tap to bring it back. / Close without sending / Edit / 🏠 Today | Today still waits: 0 ["3x They sang 5 song first"]
+>> closing answer lost, app closed | first press:  Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.  ["3x They sang 7 song first"]
+>>    nothing waits any more ["3x They sang 7 song first"]
+  1 passed (1.2m)
