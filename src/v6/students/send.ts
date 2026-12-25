@@ -9,18 +9,18 @@ export type Outgoing = { /** From numberFor: a second tap, a retry and changed w
 const request = (m: Outgoing, t?: Words) => { const item: ReviewItem = { id: m.id, studentId: m.child, text: m.text, scope: m.child ? 'student' : 'batch', decision: 'approve', flag: null };
   return { academy: m.academy, batch: m.batch, draftId: null, items: [item], batchStudents: m.inClass, everyone: m.everyone, starts: m.starts, ordinary: { [m.id]: m.ordinary ?? [] }, ...(t && { t }) }; };
 /** The number a message was approved under, its child and words, and the children it was for. */
-export type First = { id: string; words: string; to?: string[]; /** The message the owner gave back, which this one replaces. */ after?: string };
+export type First = { id: string; words: string; to?: string[]; /** The words of it the coach said are no names: the server forgets that after ten minutes (QA-DEF-14958). */ ordinary?: string[]; /** The message the owner gave back, which this one replaces. */ after?: string };
 /** The number for these words after an earlier Approve (QA-DEF-14950). The same children: the same number, so the new words take the place of the first or the server refuses them. Other children: a saved note cannot
  *  change them, so the first is stopped before a new number is given. Throws FirstMessage when it has gone or nobody can say; the coach then decides (`anyway`). */
 export async function numberFor(first: First | undefined, m: Omit<Outgoing, 'id'>, { fresh, anyway = false, sends = true }: { fresh: string; anyway?: boolean; /** false: an invited coach, whose words go to the owner. */ sends?: boolean }, rc: ReviewClient = defaultReviewClient(), t: Words = shipped): Promise<First> {
-  const to = (m.child ? [m.child] : m.inClass.filter(k => !k.paused).map(k => k.id)).sort(), now = { id: fresh, words: `${m.child ?? ''} ${m.text}`, to }; if (!first || anyway) return now;
+  const to = (m.child ? [m.child] : m.inClass.filter(k => !k.paused).map(k => k.id)).sort(), now: First = { id: fresh, words: `${m.child ?? ''} ${m.text}`, to, ordinary: m.ordinary ?? [] }; if (!first || anyway) return now;
   const cut = first.words.indexOf(' '), child = first.words.slice(0, cut), text = first.words.slice(cut + 1).trim(), was = first.to ?? (child ? [child] : m.child ? [] : to) /* kept by an earlier version of the app */, same = child === (m.child ?? '') && was.join() === to.join();
   if (same && first.words === now.words) return first;
   // Given back by the owner: asked again under that number, the owner would not see it (QA-DEF-14955).
   if (same) return !sends && (await returnedToMe(m.academy, rc).catch(() => [])).some(n => n.id === first.id) ? { ...now, after: first.id } : { ...first, ...now, id: first.id };
   const read = async () => { const there = rc.stored ? await rc.stored(first.id).catch(() => undefined) : undefined; if (there === undefined || there?.gone === null) throw new FirstMessage(t('review.first-not-known'), 'unknown', first.id); if (there?.gone) throw new FirstMessage(t('review.first-went'), 'went', first.id); return there; };
   const there = await read(); if (!there || !sends) return now; // never saved: it was never sent either
-  const stopped = await stopFirst({ academy: m.academy, batch: m.batch, id: first.id, revision: there.revision, text, child: !!child, to: was }, rc);
+  const stopped = await stopFirst({ academy: m.academy, batch: m.batch, id: first.id, revision: there.revision, text, child: !!child, to: was, ordinary: first.ordinary ?? [] }, rc);
   await read(); if (!stopped) throw new FirstMessage(t('review.first-not-known'), 'unknown', first.id); return now;
 }
 /** An invited coach's approved words: only the academy's owner may send to families, so they are checked and saved, and go nowhere. */

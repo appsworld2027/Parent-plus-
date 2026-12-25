@@ -37,3 +37,18 @@ it('nobody knows whether it arrived: that is what the screen is told, not that i
   await open(); await type(FIRST); await press('Send message'); await close(); readable = false; await answer(0, 'lost'); expect(onLost.mock.calls).toEqual([['unknown']]); readable = true; await open();
 });
 it('known to be lost: told so', async () => { await open(); await type(FIRST); await press('Send message'); await close(); await answer(0, 'refused'); expect(onLost.mock.calls).toEqual([['lost']]); await open(); });
+
+const ARRIVED = 'Your first message had arrived: it is above. Tap Send message to send these words too.', UNKNOWN = 'We can’t check right now whether your first message arrived, so these words were not sent. Try again in a moment, or send them anyway: the family may then get both.', NEW = 'Yes, at 5 PM.';
+/** Neither the answer nor the conversation could be read; then the words are put right. */
+const doubted = async () => { await open(); await type(FIRST); await press('Send message'); readable = false; await answer(0, 'lost'); expect(box().value).toBe(FIRST); await type(NEW); };
+it('nobody knew whether it arrived, the words are changed, and it had: the new words do not go unasked (QA-DEF-14960)', async () => {
+  await doubted(); readable = true; rows.push({ id: 'late', sender: 'coach', body: FIRST, created_at: '2026-12-24T10:00:00Z' }); await press('Send message'); expect(sent).toEqual([FIRST]); expect(text()).toContain(ARRIVED); expect(text()).toContain(FIRST); expect(box().value).toBe(NEW);
+  await press('Send message'); await answer(1, 'answer'); expect(rows.map(r => r.body)).toEqual([FIRST, NEW]); expect(box().value).toBe('');
+});
+it('it had not arrived: the new words go at once', async () => { await doubted(); readable = true; await press('Send message'); expect(sent).toEqual([FIRST, NEW]); await answer(1, 'answer'); expect(rows.map(r => r.body)).toEqual([NEW]); });
+it('it still cannot be read: the coach decides, and a second tap on Send does not', async () => {
+  await doubted(); await press('Send message'); expect(sent).toEqual([FIRST]); expect(text()).toContain(UNKNOWN); await press('Send message'); expect(sent).toEqual([FIRST]); await press('Send anyway'); expect(sent).toEqual([FIRST, NEW]); readable = true; await answer(1, 'answer'); expect(text()).toContain('Message saved.'); expect(host.querySelector('[aria-label="Send anyway"]')).toBeNull();
+});
+it('changed, left and opened again: what is not known stays not known', async () => { await doubted(); await close(); readable = true; rows.push({ id: 'late', sender: 'coach', body: FIRST, created_at: '2026-12-24T10:00:00Z' }); await open(); expect(box().value).toBe(NEW); await press('Send message'); expect(sent).toEqual([FIRST]); expect(text()).toContain(ARRIVED); });
+it('changed, sent while it cannot be read, left and opened again: still looked for', async () => { await doubted(); await press('Send message'); await close(); readable = true; rows.push({ id: 'late', sender: 'coach', body: FIRST, created_at: '2026-12-24T10:00:00Z' }); await open(); await press('Send message'); expect(sent).toEqual([FIRST]); expect(text()).toContain(ARRIVED); });
+it('the box is emptied and the words are written anew: looked for too', async () => { await doubted(); await type(''); await type(NEW); readable = true; rows.push({ id: 'late', sender: 'coach', body: FIRST, created_at: '2026-12-24T10:00:00Z' }); await press('Send message'); expect(sent).toEqual([FIRST]); expect(text()).toContain(ARRIVED); });

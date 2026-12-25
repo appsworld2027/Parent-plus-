@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 import { MessageThread } from '../../src/messages/MessageThread';
+import { seen } from '../../src/v6/shell/seen';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 const tick = async () => { for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); }); };
@@ -19,7 +20,7 @@ function backend(state: { arrives: boolean; lost: boolean; readable: boolean; ro
   return { client: { from, rpc } as any, sent, rows };
 }
 const mount = async (c: any) => { await act(async () => { root.render(<MessageThread link="l1" role="coach" otherName="Fictional Parent" timezone="Asia/Kolkata" client={c} />); }); await tick(); };
-beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { seen.forget(); /* what an earlier case left on its way is not this coach's */ host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });
 
 describe('a message whose answer was lost', () => {
