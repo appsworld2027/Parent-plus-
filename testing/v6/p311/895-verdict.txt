@@ -1,3 +1,7 @@
+WITHDRAWN, 25 Dec 2026, 08:50 UTC: the PASS for SQL blob 01a1cdb96 and the MERGE below. HOLD for the names rule: P307's QA-DEF-14908 (Amit beside Ameet). names-cmp.sh, 3300 against 3500 on a real Postgres,
+1,500 classes, 16,327 notes: 143 let a classmate's first name out that 3300 refuses (Karim/Kareem, Hina/Heena, Pia/Piya, Girish/Gireesh). My miss: P306's check only, no pairs of my own. The rest below stands.
+#896 (4099effd1, link in a new tab): right; 249 unit and 15 browser tests PASS; no real e-mail, no hosted address list.
+
 P311 on #895, 25 Dec 2026. Fictional data, nothing hosted.
 
 VERDICT: MERGE for head 60a3ed32cbeba8e0a5fb6998b3d8929fa982e303, once its GitHub checks are green and P307 has passed it. 9856125eb is overtaken: it still held Kay/Kai (P306).
@@ -25,3 +29,4 @@ RAN on 60a3ed32: types; my cases; 97 unit and database, 122 browser (leaving, he
 NOT RUN: full suites, hosted database, real phone, screen reader, V6 off. Not judged: the look of the page top and pictures (P307).
 
 HOW: words.test, names-line.test to tests/zz-*.ts; kept-private.test to tests/component/zz-*.tsx; leaving.spec to testing/v6/zz-*.spec.ts; bash words-race.sh.txt <checkout> as root.
+Names, 3300 against 3500: bash names-cmp.sh.txt <checkout> <folder with this folder's and P306's files> <empty work folder> [classes] [seed], as root; "1 FIRST NAME" must be 0.
