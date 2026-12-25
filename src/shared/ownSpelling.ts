@@ -11,7 +11,7 @@ export const LETTERS = {
 export type Script = keyof typeof LETTERS;
 const SCRIPTS = Object.keys(LETTERS) as Script[], FINDS = Object.fromEntries(SCRIPTS.map(s => [s, new RegExp(`[${LETTERS[s]}]{2}`, 'u')])) as Record<Script, RegExp>;
 /** `written` null: the coach skipped it. */
-export type Spelling = { student: string; script: Script; written: string | null };
+export type Spelling = { student: string; script: Script; written: string | null; /** Someone else's answer that this coach may not change: the owner's stands (202612253300). */ kept?: true };
 /** `scripts`: the ones this coach writes to families in, from what they sent; [] when not known. */
 export type Spellings = { scripts: readonly Script[]; said: readonly Spelling[] };
 /** Not read, or a server without the question: this very object. Then nothing is asked and nothing is said. */
@@ -34,10 +34,10 @@ export async function loadSpellings(client: Rpc, academy: string): Promise<Spell
   const r = await client.rpc('v6_child_spellings', { target_academy: academy });
   if (r.error) { if (['PGRST202', '42883'].includes(String((r.error as { code?: unknown }).code ?? ''))) return NOTHING_KNOWN; throw r.error; }
   const d = (r.data ?? {}) as { scripts?: unknown; said?: unknown }, known = (s: unknown): s is Script => SCRIPTS.includes(s as Script);
-  const said = (Array.isArray(d.said) ? d.said as Spelling[] : []).filter(x => typeof x?.student === 'string' && known(x.script)).map(x => ({ student: x.student, script: x.script, written: typeof x.written === 'string' && x.written ? x.written : null }));
+  const said = (Array.isArray(d.said) ? d.said as Spelling[] : []).filter(x => typeof x?.student === 'string' && known(x.script)).map(x => ({ student: x.student, script: x.script, written: typeof x.written === 'string' && x.written ? x.written : null, ...(x.kept === true && { kept: true as const }) }));
   knowSpellings(said, academy); return { scripts: Array.isArray(d.scripts) ? d.scripts.filter(known) : [], said };
 }
-/** `name`: the one on the screen; corrected meanwhile, the server refuses (P0409). 22023: not 2 to 60 letters of that script. 42501: not theirs. */
+/** `name`: the one on the screen; corrected meanwhile, or written by the owner before an invited coach, the server refuses (P0409). 22023: not 2 to 60 letters of that script. 42501: not theirs. */
 export async function saveSpelling(client: Rpc, a: { student: string; name: string; script: Script; written: string | null }): Promise<void> {
   const written = a.written === null ? null : a.written.replace(/\s+/g, ' ').trim(), r = await client.rpc('v6_save_child_spelling', { target_student: a.student, was: a.name, script_in: a.script, written_in: written });
   if (r.error) throw r.error; knowSpellings([{ student: a.student, script: a.script, written }]);

@@ -11,7 +11,7 @@ import { academy, link, mira, namesDatabase, owner, parent, shown } from './supp
 import { readFileSync } from 'node:fs';
 import { ENGLISH_NAMES } from '../src/shared/englishNames';
 
-const FILE = '202612251000_v6_names_ask', /** Other spellings (QA-DEF-13722, 13737). NAMES_SPELT_RED=1 runs without it. */ SPELT = process.env.NAMES_SPELT_RED === '1' ? [] : ['202612252300_v6_names_joined', '202612252300_v6_names_joined'], RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const FILE = '202612251000_v6_names_ask', /** Other spellings (QA-DEF-13722, 13737). NAMES_SPELT_RED=1 runs without it. */ SPELT = process.env.NAMES_SPELT_RED === '1' ? [] : ['202612252300_v6_names_joined', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands'], RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 let db: PGlite, key = 5000;
 beforeAll(async () => { ({ db } = await namesDatabase(['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', ...(RED ? [] : [FILE, FILE, ...SPELT])])); /* twice: re-runnable */ }, 240_000);
 afterAll(async () => { await db?.close(); });

@@ -37,7 +37,7 @@ export function useSpellings(academy: string | null): Spelt {
   return { s: mine?.s ?? NOTHING_KNOWN, settled: !academy || !supabase || !!mine, late: !!mine?.late, say, renamed };
 }
 const WAIT_MS = 1000;
-const why = (e: unknown) => ((e as { code?: unknown } | null)?.code === 'P0409' ? 'student.name-changed-meanwhile' as const : 'student.not-saved' as const);
+const why = (e: unknown) => { const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown }; return code !== 'P0409' && code !== '40001' /* the same, as boundedFetch hands it on */ ? 'student.not-saved' as const : /answer already/.test(String(message)) ? 'names.has-answer' as const : 'student.name-changed-meanwhile' as const; };
 /** The field for the coach's own spelling. `save` may throw: then the words stay. */
 function Write({ name, script, was, save, onSkip, onRemove, onTyped }: { name: string; script: Script; was: string; save: (written: string) => Promise<void>; onSkip?: () => void; /** Takes a saved spelling away. */ onRemove?: () => Promise<void>; /** What stands in the field, for a screen that would lose it. */ onTyped?: (text: string) => void }) {
   const { t } = useLook(), [text, setText] = useState(was), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null), [sure, setSure] = useState(''), lock = useRef(false), field = useRef<React.ComponentRef<typeof FieldBox>>(null), clean = text.trim().replace(/\s+/g, ' ');
@@ -69,7 +69,7 @@ export function SpellingOfChild({ child, spelt: { s, say } }: { child: { id: str
   const said = s.said.filter(a => a.student === child.id && (a.written || s.scripts.includes(a.script))), one = said.find(a => a.script === open), was = one ? one.written ?? suggestSpelling(child.name, one.script) : '';
   const shut = () => { setOpen(null); setTyped(''); }, set = async (script: Script, written: string | null) => { await say({ student: child.id, name: child.name, script, written }); shut(); };
   return <>{ask && <SpellingRow key={`${child.id} ${ask}`} name={child.name} script={ask} onAnswer={written => say({ student: child.id, name: child.name, script: ask, written })} />}
-    {said.map(a => <LinkCard key={a.script} title={title(a.script)} sub={a.written ?? t('names.not-written-yet')} onPress={() => { setTyped(''); setOpen(a.script); }} />)}
+    {said.map(a => a.kept ? <Quiet key={a.script} style={{ marginTop: 11 }}>{t('names.kept', { where: title(a.script), word: a.written ?? '' })}</Quiet> : <LinkCard key={a.script} title={title(a.script)} sub={a.written ?? t('names.not-written-yet')} onPress={() => { setTyped(''); setOpen(a.script); }} />)}
     <Sheet visible={!!one} title={one ? title(one.script) : ''} unsaved={!!typed.trim() && typed.trim() !== was} onClose={shut}>{one && <><Quiet style={{ marginTop: 6 }}>{t('names.why-we-ask')}</Quiet><Write name={child.name} script={one.script} was={was} save={written => set(one.script, written)} onRemove={one.written ? () => set(one.script, null) : undefined} onTyped={setTyped} /></>}</Sheet></>;
 }
 /** While names are being added: asks once typing has paused, one name after the other. `save` hands each answer to its child once the child is saved. */

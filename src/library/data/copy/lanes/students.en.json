@@ -86,6 +86,8 @@
  "names.in-your-language-short": "In your language",
  "names.in-english": "{name} in English letters",
  "names.in-english-short": "In English letters",
+ "names.kept": "{where}: {word}. Only the owner of the academy can change it.",
+ "names.has-answer": "This name is written already. Ask the owner of the academy to change it.",
  "names.not-written-yet": "Not written yet",
  "names.other-letters": "Write it in the letters you use for parents.",
  "names.too-short": "Write the whole name, not one letter.",

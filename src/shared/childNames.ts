@@ -218,7 +218,8 @@ export const namesAChild = (text: string, children: readonly ChildName[], own?: 
 // One spelling for the sounds that are written in more than one way. All Indian scripts are read as one, letter by letter (their Unicode blocks stand in the same order), so രവി and रवि are one word here.
 const BLOCKS = [0x980, 0xA00, 0xA80, 0xB00, 0xB80, 0xC00, 0xC80, 0xD00];
 const LATIN_SOUNDS: [RegExp, string][] = [[/^rhea/, 'riya'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/([bdgjkst])h/g, '$1'], [/ee/g, 'i'], [/oo|ou/g, 'u'], [/w/g, 'v'], [/([^0-9])\1+/g, '$1'], [/y$/, 'i']];
-const INDIAN_SOUNDS: [RegExp, string][] = [[/[़ऽःॱ]/g, ''], [/म्$/, 'ं'], [/ृ/g, '्रि'], [/ऋ/g, 'रि'], [/[ङञणनऩम]्(?=[क-ह])/g, 'ं'], [/([क-ह])्\1/g, '$1'], [/्$/, '']];
+/** The short e and o of English names at the start of a word (ऍड्रियन, ऑस्कर) are written as अॅ and आॅ by `canon`: as the ordinary ए and ओ (QA-DEF-13762). */
+const INDIAN_SOUNDS: [RegExp, string][] = [[/अे/g, 'ए'], [/आे|अो/g, 'ओ'], [/[़ऽःॱ]/g, ''], [/म्$/, 'ं'], [/ृ/g, '्रि'], [/ऋ/g, 'रि'], [/[ङञणनऩम]्(?=[क-ह])/g, 'ं'], [/([क-ह])्\1/g, '$1'], [/्$/, '']];
 export const SOUNDS_FROM = 'ीूईऊॆऎॊऒॅऍॉऑैौऐऔँंशषणऩऱळऴ॰ৰৱ', SOUNDS_TO = 'िुइउेएोओेएोओेोएओंंससननरललंरव';
 /** How a word sounds, written one way. `w`: a key of wordsOf. Same in the database (name_sound). */
 export const soundOf = remembered(makeSound);
