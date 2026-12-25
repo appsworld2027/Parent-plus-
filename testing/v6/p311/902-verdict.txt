@@ -4,6 +4,7 @@ VERDICT: MERGE for this commit, once GitHub is green. It does not hold batch 18 
 Right
 - 14975: the note of an unanswered link asks nobody else. reset-note-fuzz (random timing on the real AuthProvider; the app stopped at any moment; other people signing in; old and new on the same seeds): 24,000 runs, 0 times a person was asked who signed in at human speed (before: 397 in 4,000 runs).
   What is left (179 of 24,000) needs a sign-in within some steps of the phone's store of a page load or of the stop. My browser case that was red on 62d49a92f is green.
+  Counted apart, not sorted by speed: 55 times the very person who asked for the reset signed in with the password instead and was still asked for a new one, for their own account (before: 236 in 4,000).
 - A reset that really signed in is still finished after a stop: 5,583 runs, see (1) for the 6 exceptions. The library marks the link's own sign-in as recovery always (auth-js 2.119, read), so it is not taken for a password sign-in.
 - 14976: "This is your old password. Choose another one." 14977: both pages name the account. 14978: the parent app says that a link was not used.
 - Two real tabs with a shared sign-in: only the link's account is changed, the other sign-in stays.
