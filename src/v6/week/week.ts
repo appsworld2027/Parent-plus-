@@ -63,6 +63,12 @@ const GAP = ' \u0001 ';
 const EXCEPT = new RegExp(`\\b(?:except|excluding|apart from|other than)\\s+(?:for\\s+|on\\s+)?${DAY_WORD}\\b(?:\\s*(?:,|-|to\\b|${JOIN})?\\s*${DAY_WORD}\\b(?!\\s*(?:at\\s+)?\\d))*`, 'gi'); // "and Saturday 10 am" starts another class
 /** All seven days, unless a day is named beside it ("Daily drawing Mon 4 pm"). One "weekday" or "weekend" describes a batch and stays in its name. */
 const EVERY = /\b(?:every\s?day|daily|all\s+(?:7\s+|seven\s+)?days|(?:7|seven)\s+days\s+a\s+week|roz(?:a+na)?|har\s+(?:din|roz))\b/gi;
+/** "Sunday School on Sunday": the first day is part of the name, so it gets a sign that no day has, and className takes it away again. Only where the same day is said once more; "Sunday School" is one always, on a Sunday when no day is said beside it. */
+const HOURS = '(?:\\s*(?:at\\s+|from\\s+)?\\d[\\d:.]*\\s*(?:am|pm)?(?:\\s*(?:-|to)\\s*\\d[\\d:.]*\\s*(?:am|pm)?)?)?', IN_NAME = '\u2060';
+const NAMED_DAY = new RegExp(`\\b(${DAY_WORD})((?:\\s+(?!(?:${DAY_WORD}|on|every|at|from|to|and|aur|plus|but|except|not|no|off|morning|afternoon|evening|night)\\b)\\p{L}+){1,3}${HOURS}\\s+(?:on|every)\\s+\\1s?\\b)`, 'giu');
+const SCHOOL = new RegExp(`\\b(sunday\\s+(?:school|स्कूल))(?![\\p{L}])(${HOURS}\\s*(?:(?:on|every)\\s+)?${DAY_WORD}\\b)?`, 'giu');
+const inName = (day: string) => day[0] + IN_NAME + day.slice(1);
+const dayInName = (text: string) => text.replace(SCHOOL, (_all, name: string, day?: string) => `${inName(name)}${day ?? ' on Sunday '}`).replace(NAMED_DAY, (_all, day: string, rest: string) => inName(day) + rest);
 /** What is left is a name, a place or nothing. "with Meera" beside the day or hour is a remark, not part of a name. */
 const tidy = (rest: string) => rest.replace(/(?:\b(?:at|on|every|from)\s+)+(?=\u0001)/gi, '').replace(REMARK, ' \u0001 $1 ').replace(/\u0001/g, ' ');
 const REMARK = /(?:^(?=[^\u0001]*\u0001)|\u0001(\s*at\s+\S+)?)\s*with\b[^\u0001]*/gi;
@@ -103,7 +109,7 @@ function className(rest: string): string {
   // "Class 5" and "Class A" are names (QA-DEF-14465).
   while (words.length && FILLER.has(words[0].toLowerCase()) && !(/^every$/i.test(words[0]) && words[1] && !FILLER.has(words[1].toLowerCase())) && !(/^(?:class|क्लास|कक्षा)$/i.test(words[0]) && /^(?:[\d०-९]{1,2}(?:st|nd|rd|th)?|[a-h]|i{2,3}|iv|vi{0,3}|ix|xi{0,2})$/i.test(words[1] ?? ''))) words.shift();
   while (words.length && fillsEnd(words[words.length - 1]) && !/^\d{1,2}(?:st|nd|rd|th)$/i.test(words[words.length - 2] ?? '')) words.pop();
-  const said = words.join(' '), name = (/[\u0900-\u097F]/.test(said) ? asWritten(said) : said).slice(0, NAME_MAX).trim();
+  const said = words.join(' ').replaceAll(IN_NAME, ''), name = (/[\u0900-\u097F]/.test(said) ? asWritten(said) : said).slice(0, NAME_MAX).trim();
   return name ? big(name) : DEFAULT_NAME;
 }
 // One line or sentence may hold several classes, split by commas. A piece without a time belongs to its neighbour:
@@ -117,11 +123,16 @@ const BARE_HOUR = new RegExp(`(\\b${DAY_WORD}|\\bat|\\bko|^)\\s+\\d{1,2}(?:[:.][
 /** An hour said without am or pm, wherever it stands: "6 baje", "10:00". */
 const UNREAD_HOUR = /(?<![\d:.])\d{1,2}(?:[:.][0-5]\d)?\s*(?:baje|o\s?['’]?\s?clock)|(?<![\d:.])\d{1,2}:[0-5]\d(?!\d|\s*(?:am|pm))/i;
 /** Words that speak of a day or an hour and were not read. They are asked about, never dropped: the day or the hour may be another one. */
-const UNKNOWN = new RegExp(`\\bhalf\\s+(?:past\\b|\\d{1,2}\\b)|\\bquarter\\s+(?:past|to)\\b|\\b(?:sa+(?:dh|rh)e|paune|dedh|dhai|midday|midnight|alternate|every\\s+(?:other|second|third|fourth)|fortnight(?:ly)?|bi-?weekly|monthly|months?|weeks?(?!\\s+\\d)|tomorrow|today|tonight|except|excluding|till|until|onwards?|minutes?|mins|hours?|hrs?)\\b|\\b(?:first|second|third|fourth|last|1st|2nd|3rd|4th|around|about|approx(?:imately)?|roughly|nearly|almost|after|before)(?=\\s*\\u0001)|${UNREAD_HOUR.source}`, 'i');
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)', DATE = '(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?)?';
+/** "Mahine ke pehle Ravivar", "पहले रविवार": the first of the month, as "first Sunday". */
+const HINDI_NTH = '(?:(?:har\\s+|हर\\s+)?(?:mahin[ae]|महीने|महिने)\\s+(?:k[aei]|mein|के|का|की|में)\\s+)?(?:(?:p[ae]hl|d[ou]+sr|t[ei]+sr|chauth)[aei]|a+khi*ri|पहल[ाेी]|दूसर[ाेी]|तीसर[ाेी]|चौथ[ाेी]|आख़?िरी|अंतिम)(?=\\s*\\u0001)';
+/** "for two hours", "90 minutes": how long it is. "Happy Hours" and "Five Minutes Yoga" are names. */
+const HOW_LONG = '\\bfor\\s+(?:(?:about|half|an?|one|two|three|four|five|six|ten|fifteen|twenty|thirty|forty|sixty|ninety|\\d+(?:\\.5)?)\\s+)+(?:minutes?|mins|hours?|hrs?)\\b|(?<![\\d:.])\\d+(?:\\.5)?\\s*(?:minutes?|mins|hours?|hrs?)\\b';
+const UNKNOWN = new RegExp(`${HINDI_NTH}|\\b(?:from|since|starting|beginning)\\s+(?:(?:from|on|in|the)\\s+)*${DATE}${MONTH}(?![\\p{L}])|${DATE}${MONTH}\\s+se\\b|\\bmahin[ae]\\b|महीन[ाे]|\\bhalf\\s+(?:past\\b|\\d{1,2}\\b)|\\bquarter\\s+(?:past|to)\\b|\\b(?:sa+(?:dh|rh)e|saa+de|paune|dedh|dhai|midday|midnight|alternate|every\\s+(?:other|second|third|fourth)|fortnight(?:ly)?|bi-?weekly|monthly|months?|weeks?(?!\\s+\\d)|tomorrow|today|tonight|except|excluding|till|until|onwards?)\\b|${HOW_LONG}|\\b(?:first|second|third|fourth|last|1st|2nd|3rd|4th|around|about|approx(?:imately)?|roughly|nearly|almost|after|before)(?=\\s*\\u0001)|${UNREAD_HOUR.source}`, 'iu');
 const DAY_NAMES = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 function letters(a: string, b: string): number { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
 /** "Wedensday", "somvaarr": meant as a day, and not one that is known. */
-const likeADay = (w: string) => (/(?:[dn]ay|dey)$/i.test(w) && w.length > 4 && DAY_NAMES.some(d => letters(w.toLowerCase(), d) <= 2)) || /\p{L}(?:v|w)a+r$/iu.test(w) && /a{2}r$/i.test(w) || (/वार$/.test(w) && w !== 'परिवार');
+const likeADay = (w: string) => !w.includes(IN_NAME) && (/(?:[dn]ay|dey)$/i.test(w) && w.length > 4 && DAY_NAMES.some(d => letters(w.toLowerCase(), d) <= 2)) || /\p{L}(?:v|w)a+r$/iu.test(w) && /a{2}r$/i.test(w) || (/वार$/.test(w) && w !== 'परिवार');
 const unknownIn = (raw: string): string | undefined => UNKNOWN.exec(raw)?.[0].replace(/\s+/g, ' ').trim() || wordsOf(raw).find(likeADay);
 /** What a piece names, its time left out. */
 function about(piece: string): { name: string; days: Day[]; wide: Day[]; out: Day[]; off: boolean } {
@@ -211,7 +222,7 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
     const words = unknownIn(readDays(piece).raw), { name, days, off } = about(words ? piece.replace(words, ' ') : piece);
     if (!off && (days.length ? name || beside || words : name && (joined || words))) missed.push({ name, days, ...ask(words) });
   };
-  for (const segment of plainWords(text).split(/[;\n|]+|\.(?=\s|$)/)) {
+  for (const segment of dayInName(plainWords(text)).split(/[;\n|]+|\.(?=\s|$)/)) {
     let broad: Day[] = [], said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
     const { out: read, left } = pieces(segment);
     const heard = read.filter(part => { if (!NO_CLASS.test(part.text)) return true; const at = readTime(part.text)!; for (const d of about(part.text).days) free.push({ day: d, start: hhmm(at.from) }); return false; })

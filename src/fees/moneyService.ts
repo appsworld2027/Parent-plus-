@@ -37,6 +37,11 @@ export async function loadPaymentSettings(academy: string): Promise<{ upi_vpa: s
 export async function setFeePlan(academy: string, batch: string, paise: number, fromDay: string, request: string) {
   const r = await client().rpc('set_fee_plan', { target_academy: academy, target_batch: batch, new_fee_paise: paise, from_day: fromDay, plan_request: request }); feesAnswered(r.error); if (r.error) throw r.error;
 }
+/** The same, only while the class still has the fee that was shown (202612253400): one step. false: this server does not have that step. */
+export async function settleFeePlan(academy: string, batch: string, seen: number, paise: number, fromDay: string, request: string): Promise<boolean> {
+  const r = await client().rpc('settle_fee_plan', { target_academy: academy, target_batch: batch, seen_fee_paise: seen, new_fee_paise: paise, from_day: fromDay, plan_request: request });
+  if (['PGRST202', '42883'].includes(String((r.error as { code?: unknown } | null)?.code ?? ''))) return false; feesAnswered(r.error); if (r.error) throw r.error; return true;
+}
 export async function addFeeFollowup(academy: string, invoice: string, due: string | null) {
   const r = await client().rpc('add_fee_followup', { target_academy: academy, target_invoice: invoice, due_in: due }); if (r.error) throw r.error;
 }

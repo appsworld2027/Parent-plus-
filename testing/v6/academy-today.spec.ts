@@ -18,6 +18,9 @@ for (const [what, answer, sends] of [['is slow', 'never', false], ['fails', { fa
   await expect(page.getByTestId(sends ? 'v6-sent' : 'v6-review')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'queue_parent_feedback')).toHaveLength(sends ? 1 : 0);
   if (!sends) { await expect(page.getByText('We could not check the children’s names in your language just now. Please read once more.', { exact: true })).toBeVisible(); await expect(page.getByText(/No child is named/)).toHaveCount(0); await expect(page.getByText(/^Group message\./)).toBeVisible(); }
 });
+for (const [what, answer] of [['is slow', 'never'], ['fails', { fail: 500, code: '57014', message: 'Fictional failure' }], ['is not on this server', { fail: 404, code: 'PGRST202', message: 'Could not find the function' }]] as [string, unknown][]) test(`"Approve and send all" while the list of spellings ${what}, names and message in the same letters: nothing to say, so it is sent (P284)`, async ({ page }) => {
+  await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE], queue_parent_feedback: [{}, {}], v6_child_spellings: answer } }); await button(page, 'Approve and send all').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'queue_parent_feedback')).toHaveLength(1);
+});
 test('a tap before the spellings are there waits a moment for them and then sends', async ({ page }) => {
   await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE], queue_parent_feedback: [{}, {}], v6_child_spellings: 'never' } }); await expect(button(page, 'Approve and send all')).toBeVisible(); await page.waitForTimeout(1200);
   await button(page, 'Approve and send all').click(); await page.waitForTimeout(300); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.evaluate(() => { (window as any).__late({ scripts: [], said: [] }); }); await expect(page.getByTestId('v6-sent')).toBeVisible();

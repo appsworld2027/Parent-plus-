@@ -1,5 +1,6 @@
 // V6-SCR-21, route `classes`: compared with the locked prototype in all four subjects, and V6-R-20 to 24, V6-R-26, OD-6, OD-7, V6-FIX-12.
 import { expect, test, type Page } from '@playwright/test';
+import { reach } from './reach';
 import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClass, toClasses, v6At, week } from './classesFixture';
 
 /** The day as this browser's own calendar words write it: with or without a comma. */
@@ -109,6 +110,10 @@ test('a message that fails leaves the class cancelled, says so, and can be sent 
   await expect(page.getByText(/did not reach parents/)).toBeVisible(); await expect(page.getByText('Parents have not been told about this change yet.')).toBeVisible();
   await page.evaluate(() => { (window as any).__refuse = {}; }); await press(page, /^Tell parents/); await press(page, 'Approve and send');
   await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); expect(await sent(page, 'mark_class_notice_sent')).toEqual([{ target_session: 'mon1' }]); expect((await sent(page, 'cancel_class')).length).toBe(1);
+});
+for (const size of ['S', 'L'] as const) test(`Reschedule, ${size} text: every day answers in 44 by 44, also between two rows; V6 draws no such list (P284)`, async ({ page }) => {
+  await open(page, { size }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/); const days = page.getByRole('dialog').getByRole('radio'); await expect(days).toHaveCount(14); await page.waitForTimeout(600); // a sheet that has just come up takes no tap
+  const small: string[] = []; for (const d of await days.all()) { const r = await reach(d); if (r.w < 44 || r.h < 44) small.push(`${await d.textContent()}: ${r.w} by ${r.h}`); } expect(small).toEqual([]);
 });
 test('reschedule: another day and time, a clash is shown, and the exact words are approved first', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/);

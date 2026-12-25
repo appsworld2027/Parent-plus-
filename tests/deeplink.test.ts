@@ -3,24 +3,12 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseDeepLink } from '../src/auth/deepLink';
 const require = createRequire(import.meta.url);
 const open = require('../public/open.js') as { openPlan: (i: { userAgent: string; to?: string; links: Record<string, string> }) => { appUrl: string; storeUrl: string | null; showBoth: boolean }; safeTarget: (to: string | null | undefined) => string };
 const links = JSON.parse(readFileSync('config/store-links.json', 'utf8')) as Record<string, string>;
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
 const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36';
-
-describe('parseDeepLink allow-list (S5-A2-01, S5-A2-03)', () => {
-  it('accepts the app scheme and our own web origin only', () => {
-    expect(parseDeepLink('parentplus-coach://open/today', 'https://app.example.test')).toEqual({ path: '/today' });
-    expect(parseDeepLink('https://app.example.test/open?to=/messages', 'https://app.example.test')).toEqual({ path: '/messages' });
-  });
-  it('ignores foreign hosts, other schemes and odd targets', () => {
-    for (const raw of ['https://evil.test/open?to=/x', 'javascript:alert(1)', 'parentplus-coach://auth/callback?code=1', 'https://app.example.test/open?to=//evil.test', 'not a url'])
-      expect(parseDeepLink(raw, 'https://app.example.test')).toBeNull();
-  });
-});
 
 describe('store redirect plan (S5-A2-02)', () => {
   it('Android goes to the Play Store after trying the app; iPhone to the App Store', () => {

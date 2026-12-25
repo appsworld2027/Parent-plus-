@@ -11,11 +11,14 @@ export type RecorderEngine = { start(): Promise<void>; stop(): Promise<RecordedA
 export function createWebEngine(): RecorderEngine | null {
   const g = globalThis as any;
   if (Platform.OS !== 'web' || !g.navigator?.mediaDevices?.getUserMedia || typeof g.MediaRecorder === 'undefined') return null;
-  let rec: any = null, stream: any = null, chunks: Blob[] = [], startedAt = 0;
+  let rec: any = null, stream: any = null, chunks: Blob[] = [], startedAt = 0, turn = 0;
   const release = () => { stream?.getTracks?.().forEach((t: any) => t.stop()); stream = null; };
   return {
     async start() {
-      stream = await g.navigator.mediaDevices.getUserMedia({ audio: true });
+      const mine = ++turn, given = await g.navigator.mediaDevices.getUserMedia({ audio: true });
+      // Left while the browser was asking: the microphone is given back at once and never records.
+      if (mine !== turn) { given.getTracks?.().forEach((t: any) => t.stop()); throw new Error('Cancelled'); }
+      stream = given;
       chunks = []; rec = new g.MediaRecorder(stream);
       rec.ondataavailable = (e: any) => { if (e.data?.size) chunks.push(e.data); };
       rec.start(); startedAt = Date.now();
@@ -28,7 +31,7 @@ export function createWebEngine(): RecorderEngine | null {
         rec.stop();
       });
     },
-    cancel() { try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch { /* already stopped */ } rec = null; release(); },
+    cancel() { turn++; try { if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } catch { /* already stopped */ } rec = null; release(); },
   };
 }
 

@@ -5,6 +5,7 @@ import { sharingEntitlements, type ShareRole } from '../../sharing';
 import { appRole } from '../../auth/role';
 import { useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading } from '../../ui/v6/states';
+import { useStill } from '../../ui/v6/still';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { seen } from '../shell/seen';
@@ -20,7 +21,7 @@ import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
 
 export function TodayScreen() {
-  const auth = useAuth(), shell = useShell(), { t } = useLook();
+  const auth = useAuth(), shell = useShell(), still = useStill(), { t } = useLook();
   const academy = auth.academy, role = appRole(academy), userId = auth.session?.user.id ?? '';
   const { view, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata', role === 'Owner');
   // Worked out from these facts, never asked (V6-R-36). Its words are here before the cards are, so none changes in front of the coach.
@@ -44,14 +45,13 @@ export function TodayScreen() {
     lock.current = true; setBusy(true);
     try { await work(); } finally { lock.current = false; setBusy(false); }
   };
-  // The coach may open the review, or leave, while the names are read: then nothing goes.
-  const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const approve = () => once(async () => {
-    if (!academy || !rows) return;
-    // Not read yet: a moment for the answer. Not known after that, for whatever reason: only Review can say so (QA-DEF-13780).
-    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (!here.current) return; if (known.unread) { shell.go('review'); return; }
+    if (!academy || !rows) return; const here = still();
+    // Not read yet: a moment for the answer. Not known after that, for whatever reason: sendAll opens Review where that has to be said (QA-DEF-13780).
+    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (!here()) return;
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
-    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: known, t });
+    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: known, t, still: here });
+    if ('left' in r) return;
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }

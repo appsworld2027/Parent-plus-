@@ -254,7 +254,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     try {
       let rows = plan.rows;
       // A fee change that has reached its start day takes effect first; the amounts are then read again so billing never uses a stale fee.
-      try { await applyDueFeePlans(academy.id); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { /* billing continues; the server rejects a stale amount instead of billing it */ }
+      try { await applyDueFeePlans(academy.id).catch(e => { if (!feeRejected(e)) throw e; /* no plans here, or not for this person: the fees as they stand */ }); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { error(t('feerecords.no-server')); return; } // the server would bill the fee from before the plan: nobody knows today's (P281)
       const stopped = (why: string) => error(t('feerecords.made-so-far', { made, of: rows.length, why }));
       for (const row of rows) {
         const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: invoiceDueDate(plan.month, today), amount: row.amount } };

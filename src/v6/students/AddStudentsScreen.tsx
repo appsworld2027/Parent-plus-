@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { Btn, FieldBox } from '../../ui/v6/kit';
+import { useStill } from '../../ui/v6/still';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard } from '../../ui/v6/states';
@@ -23,6 +24,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
   const tried = useRef<NewChild[]>([]);
   useUnsaved(!!text.trim());
   const spelt = useSpellingsOfNew(academy, namesFrom(text));
+  const still = useStill();
   const once = async (what: 'save' | 'photo', job: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(what); try { await job(); } finally { lock.current = false; setBusy(''); } };
   const live = people?.roster.batches.filter(b => !b.archived_at) ?? [];
   // The class the coach came from, or the only one there is. With more than one, nobody is put in a class by guessing.
@@ -48,8 +50,8 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     if (unwritten) shell.toast(`${twice ? `${added} ` : ''}${t('names.spelling-not-saved', { name: unwritten })}`, 8000); else shell.toast(added); // it asks the coach to do something (QA-DEF-13775)
   });
   const photo = () => once('photo', async () => {
-    if (!academy) return;
-    const ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return;
+    if (!academy) return; const here = still();
+    const ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled || !here()) return;
     const names = await namesInPhoto(academy, image.assets[0].uri);
     if (typeof names === 'string') { shell.toast(t(names === 'unreadable' ? 'addstudents.photo-unreadable' : 'addstudents.photo-unavailable')); return; }
     setText(now => [now.trim(), ...names].filter(Boolean).join('\n')); shell.toast(t('addstudents.names-read'));

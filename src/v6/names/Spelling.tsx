@@ -85,11 +85,11 @@ export function useSpellingsOfNew(academy: string | null, names: readonly string
   useEffect(() => { const wait = setTimeout(() => setSettled(key), PAUSE_MS); return () => clearTimeout(wait); }, [key]);
   const next = settled === key ? names.find(n => !said[n] && scriptToAsk(n, null, s)) : undefined, script = next ? scriptToAsk(next, null, s) : null;
   // A spelling typed and not saved yet goes with its child, when it is one the server takes (QA-DEF-13775).
-  const [typed, setTyped] = useState<{ name: string; script: Script; text: string } | null>(null), half = typed && typed.name === next && !whyNotFits(typed.text, typed.script) && soundsLike(typed.name, typed.text) ? { [typed.name]: { script: typed.script, written: typed.text.trim() } } : {};
+  const [typed, setTyped] = useState<{ name: string; script: Script; text: string } | null>(null), open = typed && names.includes(typed.name) && !said[typed.name] ? typed : null /* also when another name was typed just before the button */, half = open && !whyNotFits(open.text, open.script) && soundsLike(open.name, open.text) ? { [open.name]: { script: open.script, written: open.text.trim() } } : {};
   const { stay, Place } = useStay();
   return {
     /** A spelling that stands in the field and does not go with its child: the coach is told. */
-    left: typed && typed.name === next && typed.text.trim() && !half[typed.name] ? typed.name : null,
+    left: open?.text.trim() && !half[open.name] ? open.name : null,
     row: <Place>{next && script ? <SpellingRow key={`${next} ${script}`} name={next} script={script} onTyped={text => setTyped({ name: next, script, text })} onAnswer={async written => { setTyped(null); setSaid(all => ({ ...all, [next]: { script, written } })); stay(); }} /> : null}</Place>,
     /** An answer that does not get there is asked for again on the child's own screen. */
     save: async (kids: readonly { id: string; name: string }[]) => { const all = { ...half, ...said }; for (const k of kids) if (all[k.name]) await say({ student: k.id, name: k.name, ...all[k.name] }).catch(() => undefined); },

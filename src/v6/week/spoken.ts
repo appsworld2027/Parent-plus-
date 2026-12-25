@@ -25,14 +25,14 @@ function partsOfAnHour(text: string): string {
       const plain = m.replace(/\s*(?:minutes|mins?)$/i, ''), n = words(plain); // "5 to 6 pm" is a range, "5 minutes to 6 pm" is not
       return (/to/i.test(way) && plain === m && !/^quarter$/i.test(m)) || !n || n > 59 ? all : at(h, /to/i.test(way) ? -n : n, half) ?? all; })
     .replace(new RegExp(`(?<![\\d:.])\\b${NUM}\\s+(thirty|fifteen|forty[ -]?five|[1-5]5|[2-5]0)(?=\\s*(?:am|pm|baje|o\\s?['’]?\\s?clock|in\\s+the)\\b)`, 'gi'), (all, h: string, m: string) => at(h, minute(m)) ?? all)
-    .replace(new RegExp(`\\b(sa+(?:dh|rh)e|sa+(?:v|w)a+|paune|pone)\\s+${NUM}\\b`, 'gi'), (all, w: string, h: string) => at(h, /^p/i.test(w) ? -15 : /e$/i.test(w) ? 30 : 15) ?? all)
+    .replace(new RegExp(`\\b(sa+(?:dh|rh|d)e|sa+(?:v|w)a+|paune|pone)\\s+${NUM}\\b`, 'gi'), (all, w: string, h: string) => at(h, /^p/i.test(w) ? -15 : /e$/i.test(w) ? 30 : 15) ?? all)
     .replace(/\b(?:dedh|derh)(?=\s+baje\b)/gi, '1:30').replace(/\b(?:a?dha+i)(?=\s+baje\b)/gi, '2:30')
     .replace(new RegExp(`\\bhalf\\s+${NUM}\\b`, 'gi'), (_all, h: string) => `half ${num(h)}`) // half past or half an hour before: not guessed
     .replace(/\b(?:till|until|up\s?to)\s+(?=\d)/gi, 'to ')
     .replace(new RegExp(`\\b(${Object.keys(NUMBERS).join('|')})\\s+(?=(?:to|se)\\s+(?:${NUM})\\s*(?:am|pm|baje)\\b)`, 'gi'), (_all, n: string) => `${num(n)} `)
     // "5 pm for 90 minutes": how long it is gives its end.
-    .replace(/(?<![\d:.])(\d{1,2})((?:[:.][0-5]\d)?)\s*(am|pm)\s+for\s+(?:(\d{2,3})\s*(?:minutes|mins?)|(\d(?:\.5)?)\s*(?:hours?|hrs?)|(an|one|two|three)\s+(and\s+a\s+half\s+)?hours?|(half\s+an\s+hour))\b/gi, (all, h: string, m: string, half: string, min?: string, hours?: string, word?: string, more?: string) => {
-      const long = min ? Number(min) : hours ? Number(hours) * 60 : word ? (word.toLowerCase() === 'an' ? 60 : num(word) * 60) + (more ? 30 : 0) : 30, from = (Number(h) % 12) * 60 + Number(m.slice(1)) + (/pm/i.test(half) ? 720 : 0), to = from + long;
+    .replace(/(?<![\d:.])(\d{1,2})((?:[:.][0-5]\d)?)\s*(am|pm)\s+for\s+(?:(\d{2,3})\s*(?:minutes|mins?)|(\d(?:\.5)?)\s*(?:hours?|hrs?)|(an|one|two|three)\s+(and\s+a\s+half\s+)?hours?|(half\s+an\s+hour))(\s+and\s+a\s+half)?\b/gi, (all, h: string, m: string, half: string, min?: string, hours?: string, word?: string, more?: string, short?: string, after?: string) => {
+      const long = (min ? Number(min) : hours ? Number(hours) * 60 : word ? (word.toLowerCase() === 'an' ? 60 : num(word) * 60) + (more ? 30 : 0) : 30) + (after && !min && !short ? 30 : 0), from = (Number(h) % 12) * 60 + Number(m.slice(1)) + (/pm/i.test(half) ? 720 : 0), to = from + long;
       return Number(h) < 1 || Number(h) > 12 || !long || to >= 1440 ? all : `${h}${m} ${half}-${Math.floor(to / 60) % 12 || 12}:${String(to % 60).padStart(2, '0')} ${to < 720 ? 'am' : 'pm'}`; })
     // "4 pm to 5:30": the end is the next such hour.
     .replace(/(?<![\d:.])(\d{1,2})((?:[:.][0-5]\d)?)\s*(am|pm)\s*(?:-|to)\s*(\d{1,2})((?:[:.][0-5]\d)?)(?![\d:.]|\s*(?:am|pm|baje|o\s?['’]?\s?clock|years?|yrs?|yr|kids|children)\b)/gi, (all, h: string, m: string, half: string, h2: string, m2: string) => {
@@ -54,7 +54,7 @@ function partOfDay(text: string): string {
 function leftOut(text: string): string {
   const list = `${DAY}(?:\\s*(?:,|and|aur|&)\\s*${DAY})*`;
   return text.replace(/\bevery\s+week(?:\s+on)?\b/gi, ' ').replace(/\bexcept\s+(?:on\s+)?(?:(?:public|national)\s+)?holidays\b/gi, ' ').replace(/\b(?:once|twice|thrice|(?:two|three|four|five|six|\d)\s+times)\s+(?:a|per)\s+week\b/gi, ' ')
-    .replace(new RegExp(`(${DAY})\\s+(?:through|thru|till|until|up\\s?to)\\s+(?=${DAY})`, 'gi'), '$1 to ').replace(/\bweekends\b/gi, 'saturday and sunday').replace(/\bweekdays\b/gi, 'monday to friday')
+    .replace(new RegExp(`(${DAY})\\s+(?:through|thru|till|until|up\\s?to)\\s+(?=${DAY})`, 'gi'), '$1 to ').replace(/\b(?:weekends|every\s+weekend)\b/gi, 'saturday and sunday').replace(/\b(?:weekdays|every\s+weekday)\b/gi, 'monday to friday')
     .replace(new RegExp(`\\b(${list})\\s+(?:ko\\s+)?(?:chh?od\\s?kar|chh?odke|ke\\s+(?:alawa|siva|sivay))\\b`, 'gi'), 'except $1')
     .replace(new RegExp(`\\b(?:without|leaving(?:\\s+out)?|leave(?:\\s+out)?|skip(?:ping)?|omit(?:ting)?|save|minus|barring|besides|not\\s+including)\\s+(?:on\\s+)?(?=${DAY})`, 'gi'), 'except ')
     .replace(new RegExp(`(?:\\b(?:but|and|aur)\\s+)?\\bnot\\s+(?:on\\s+)?(?=${DAY})`, 'gi'), 'except ')

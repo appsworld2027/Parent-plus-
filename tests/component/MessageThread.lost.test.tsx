@@ -41,4 +41,8 @@ describe('a message whose answer was lost', () => {
     const state = { arrives: false, lost: true, readable: false }, b = backend(state); state.readable = true; await mount(b.client); state.readable = false; await send('Hello'); state.readable = true; state.arrives = true; state.lost = false;
     await send(); expect(b.sent).toEqual(['Hello', 'Hello']); expect(shown('Hello')).toBe(1);
   });
+  it('the coach taps Send again and leaves while the conversation is looked through: it goes once, as every sent chat message does (05-DECISIONS section 14, P308)', async () => {
+    const state = { arrives: false, lost: true, readable: true }, b = backend(state); await mount(b.client); state.readable = false; await send('Hello'); Object.assign(state, { readable: true, arrives: true, lost: false });
+    await act(async () => { el('Send message').click(); root.render(<></>); }); await tick(); expect(b.sent).toEqual(['Hello', 'Hello']); expect(b.rows.length).toBe(1);
+  });
 });

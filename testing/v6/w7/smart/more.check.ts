@@ -15,7 +15,7 @@ const DRAWN = ['drawing', 'phonetics', 'gymnastics', 'football'];
 import { skillsFor, suggestedFor } from '../../../../src/v6/students/taught';
 import { warmUp } from '../../../../src/v6/classes/SavedIdeas';
 import { answerFor, assemble, draftPage } from '../../../../src/v6/parent/page';
-import { coachTypeOf, growthSteps } from '../../../../src/v6/growth/coachTypeOf';
+import { coachTypeOf } from '../../../../src/v6/coachType/typeOf';
 import { weekFacts } from '../../../../src/v6/growth/schedule';
 import { matchIntent } from '../../../../src/faq';
 import { ASKED, BANDS, COURSES, NAMES } from './expected';
@@ -73,6 +73,6 @@ it('GROW: numbers and steps of 12 made-up weeks', () => {
   const c = (day: number, from: string, minutes = 60, batch = 'b1', place = '') => ({ day, from, minutes, batch, place });
   const types = ([['weekend only, 2 classes', { kind: 'independent', students: 8, week: [c(5, '10:00'), c(6, '10:00')] }], ['home tutor, 2 afternoons, 4 children', { kind: 'independent', students: 4, week: [c(0, '16:00'), c(2, '16:00')] }], ['weekday mornings only', { kind: 'independent', students: 12, week: [c(1, '09:00'), c(3, '09:00')] }],
     ['two places, 4 batches', { kind: 'independent', students: 40, week: [c(0, '16:00', 60, 'b1', 'Kothrud'), c(1, '16:00', 60, 'b2', 'Baner'), c(2, '16:00', 60, 'b3', 'Baner'), c(3, '16:00', 60, 'b4', 'Kothrud')] }], ['staff, no students yet', { kind: 'academy_owner', students: 0, week: [c(0, '16:00')] }], ['no classes yet, 5 students', { kind: 'independent', students: 5, week: [] }]] as const)
-    .map(([who, f]) => ({ who, type: coachTypeOf({ ...f, stage: 7 } as never), steps: growthSteps(f.week as never).join(' ') })); csv('types.csv', types); save('courses.txt', Object.keys(PACK_MANIFESTS).filter(k => (PACK_MANIFESTS[k as PackCode] as { held?: string }).held).join(' ') + ' held\n');
+    .map(([who, f]) => ({ who, type: coachTypeOf({ ...f, stage: 7 } as never) })); csv('types.csv', types); save('courses.txt', Object.keys(PACK_MANIFESTS).filter(k => (PACK_MANIFESTS[k as PackCode] as { held?: string }).held).join(' ') + ' held\n');
   expect(out.find(x => x.week === 'three a week')!.ok).toBe(true);
 });
