@@ -20,7 +20,7 @@ const NUM = `(\\d{1,2}|${Object.keys(NUMBERS).join('|')})`, num = (n: string) =>
 function partsOfAnHour(text: string): string {
   const at = (hour: string, minutes: number, half = '') => { const h = num(hour); if (h < 1 || h > 12) return null; const before = minutes < 0, to = before ? (h === 1 ? 12 : h - 1) : h, turned = before && h === 12 && half ? (/am/i.test(half) ? ' pm' : ' am') : half; return `${to}:${String(before ? 60 + minutes : minutes).padStart(2, '0')}${turned}`; };
   const words = (w: string) => ({ half: 30, quarter: 15, five: 5, ten: 10, twenty: 20 } as Record<string, number>)[w.toLowerCase()] ?? Number(w), minute = (w: string) => ({ thirty: 30, fifteen: 15 } as Record<string, number>)[w.toLowerCase()] ?? (/^forty/i.test(w) ? 45 : Number(w));
-  return text.replace(/\b(?:12\s+noon|(?<=\bat\s+)noon)\b/gi, () => at('twelve', 0, ' pm')!).replace(/\b(half|quarter)\s+past\s+to\b/gi, '$1 past')
+  return text.replace(/\b(?:12\s+noon|(?<=\bat\s+)noon)\b/gi, () => `${num('twelve')} pm`).replace(/\b(half|quarter)\s+past\s+to\b/gi, '$1 past')
     .replace(new RegExp(`\\b(?:a\\s+)?(half|quarter|(?:five|ten|twenty|[1-5]?\\d)(?:\\s*(?:minutes|mins?))?)\\s+(past|to)\\s+${NUM}\\b(\\s*(?:am|pm)\\b)?`, 'gi'), (all, m: string, way: string, h: string, half?: string) => {
       const plain = m.replace(/\s*(?:minutes|mins?)$/i, ''), n = words(plain); // "5 to 6 pm" is a range, "5 minutes to 6 pm" is not
       return (/to/i.test(way) && plain === m && !/^quarter$/i.test(m)) || !n || n > 59 ? all : at(h, /to/i.test(way) ? -n : n, half) ?? all; })
@@ -30,6 +30,10 @@ function partsOfAnHour(text: string): string {
     .replace(new RegExp(`\\bhalf\\s+${NUM}\\b`, 'gi'), (_all, h: string) => `half ${num(h)}`) // half past or half an hour before: not guessed
     .replace(/\b(?:till|until|up\s?to)\s+(?=\d)/gi, 'to ')
     .replace(new RegExp(`\\b(${Object.keys(NUMBERS).join('|')})\\s+(?=(?:to|se)\\s+(?:${NUM})\\s*(?:am|pm|baje)\\b)`, 'gi'), (_all, n: string) => `${num(n)} `)
+    // "5 pm for 90 minutes": how long it is gives its end.
+    .replace(/(?<![\d:.])(\d{1,2})((?:[:.][0-5]\d)?)\s*(am|pm)\s+for\s+(?:(\d{2,3})\s*(?:minutes|mins?)|(\d(?:\.5)?)\s*(?:hours?|hrs?)|(an|one|two|three)\s+(and\s+a\s+half\s+)?hours?|(half\s+an\s+hour))\b/gi, (all, h: string, m: string, half: string, min?: string, hours?: string, word?: string, more?: string) => {
+      const long = min ? Number(min) : hours ? Number(hours) * 60 : word ? (word.toLowerCase() === 'an' ? 60 : num(word) * 60) + (more ? 30 : 0) : 30, from = (Number(h) % 12) * 60 + Number(m.slice(1)) + (/pm/i.test(half) ? 720 : 0), to = from + long;
+      return Number(h) < 1 || Number(h) > 12 || !long || to >= 1440 ? all : `${h}${m} ${half}-${Math.floor(to / 60) % 12 || 12}:${String(to % 60).padStart(2, '0')} ${to < 720 ? 'am' : 'pm'}`; })
     // "4 pm to 5:30": the end is the next such hour.
     .replace(/(?<![\d:.])(\d{1,2})((?:[:.][0-5]\d)?)\s*(am|pm)\s*(?:-|to)\s*(\d{1,2})((?:[:.][0-5]\d)?)(?![\d:.]|\s*(?:am|pm|baje|o\s?['’]?\s?clock|years?|yrs?|yr|kids|children)\b)/gi, (all, h: string, m: string, half: string, h2: string, m2: string) => {
       const a = (Number(h) % 12) * 60 + Number(m.slice(1)), b = (Number(h2) % 12) * 60 + Number(m2.slice(1)); if (Number(h2) < 1 || Number(h2) > 12 || (b <= a && /pm/i.test(half))) return all;

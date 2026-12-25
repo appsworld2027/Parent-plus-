@@ -83,7 +83,7 @@ function readDays(text: string): Said {
 const wordsOf = (text: string) => text.split(/\s+/).map(w => w === '&' ? w : w.replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N}\p{M})+]+$/gu, '')).filter(Boolean);
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 // After "at" these speak of a time or a level, not of a place; the second list ends a place.
-const NO_PLACE = /^(?:\d+|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
+const NO_PLACE = /^(?:\d+|about|around|approx(?:imately)?|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
 const AFTER_PLACE = new Set(['on', 'every', 'from', 'and', 'for', 'with', 'then', 'also']);
 const SOMEONES_HOME = /^\S+['’]s?\s+(?:home|house|flat|place)$/iu;
 /** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
@@ -117,7 +117,7 @@ const BARE_HOUR = new RegExp(`(\\b${DAY_WORD}|\\bat|\\bko|^)\\s+\\d{1,2}(?:[:.][
 /** An hour said without am or pm, wherever it stands: "6 baje", "10:00". */
 const UNREAD_HOUR = /(?<![\d:.])\d{1,2}(?:[:.][0-5]\d)?\s*(?:baje|o\s?['’]?\s?clock)|(?<![\d:.])\d{1,2}:[0-5]\d(?!\d|\s*(?:am|pm))/i;
 /** Words that speak of a day or an hour and were not read. They are asked about, never dropped: the day or the hour may be another one. */
-const UNKNOWN = new RegExp(`\\bhalf\\s+(?:past\\b|\\d{1,2}\\b)|\\bquarter\\s+(?:past|to)\\b|\\b(?:sa+(?:dh|rh)e|paune|dedh|dhai|midday|midnight|alternate|every\\s+(?:other|second|third|fourth)|fortnight(?:ly)?|bi-?weekly|monthly|months?|weeks?(?!\\s+\\d)|tomorrow|today|tonight|except|excluding|till|until)\\b|${UNREAD_HOUR.source}`, 'i');
+const UNKNOWN = new RegExp(`\\bhalf\\s+(?:past\\b|\\d{1,2}\\b)|\\bquarter\\s+(?:past|to)\\b|\\b(?:sa+(?:dh|rh)e|paune|dedh|dhai|midday|midnight|alternate|every\\s+(?:other|second|third|fourth)|fortnight(?:ly)?|bi-?weekly|monthly|months?|weeks?(?!\\s+\\d)|tomorrow|today|tonight|except|excluding|till|until|onwards?|minutes?|mins|hours?|hrs?)\\b|\\b(?:first|second|third|fourth|last|1st|2nd|3rd|4th|around|about|approx(?:imately)?|roughly|nearly|almost|after|before)(?=\\s*\\u0001)|${UNREAD_HOUR.source}`, 'i');
 const DAY_NAMES = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 function letters(a: string, b: string): number { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
 /** "Wedensday", "somvaarr": meant as a day, and not one that is known. */
