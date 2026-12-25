@@ -1159,5 +1159,172 @@
    "a": "Jayanagar",
    "d": 0
   }
- ]
+ ],
+ "HELP": [
+  [
+   "Profile",
+   [
+    [
+     "What is my profile?",
+     "One page about your coaching: your programme, your batches and answers to common questions. It is what parents see before they contact you."
+    ],
+    [
+     "How can I use it?",
+     "Share its link, or let parents scan your QR code. They can read about your classes and send an enquiry without making an account."
+    ],
+    [
+     "Why do I need one?",
+     "It answers the usual questions about timings, place and age group, so you repeat yourself less and look professional from the first message."
+    ]
+   ]
+  ],
+  [
+   "WhatsApp",
+   [
+    [
+     "What is the WhatsApp card?",
+     "Your name, avatar and page link in one card, made for chats and parent groups."
+    ],
+    [
+     "How do I use it?",
+     "Tap the WhatsApp card on this screen, then share it in a chat or group. Parents tap the link to open your page and enquire."
+    ],
+    [
+     "What is it for?",
+     "Reaching parents who are not in front of you. One parent can also forward it to another."
+    ]
+   ]
+  ],
+  [
+   "QR code",
+   [
+    [
+     "What is the QR code?",
+     "A square code that opens your coaching page when a phone camera points at it."
+    ],
+    [
+     "How do I use it?",
+     "Tap the QR card on this screen to open it. Show it on your phone, or put it on a poster or at your class entrance."
+    ],
+    [
+     "What is it for?",
+     "Meeting parents in person. They scan and see your classes, with nothing to type."
+    ]
+   ]
+  ],
+  [
+   "Set up",
+   [
+    [
+     "How do I set up my personal profile?",
+     "Tap Edit my profile look on this screen to choose an avatar, theme, colours and tone. For more choices, open the full library from there. Tap Profile to come back, then tap Looks good. Your QR and WhatsApp cards use the same details."
+    ],
+    [
+     "Can I change it later?",
+     "Yes. On Today, tap Personalize under your picture and change anything you like."
+    ],
+    [
+     "Where do enquiries from parents go?",
+     "Open the menu on Today and choose Enquiries."
+    ]
+   ]
+  ]
+ ],
+ "CAPN": {
+  "voice": {
+   "t": "Tell us by voice",
+   "a": "Speak",
+   "i": "🎙",
+   "src": "What you said",
+   "rd": "Listening to what you said",
+   "again": "Say it again",
+   "hint": "Say it the way you’d tell a friend.",
+   "tap": "Tap to speak"
+  },
+  "photo": {
+   "t": "Show us a photo",
+   "a": "Snap",
+   "i": "📷",
+   "src": "Your photo",
+   "rd": "Looking at your photo",
+   "again": "Take it again",
+   "hint": "Photograph a timetable, notebook page or WhatsApp screenshot.",
+   "tap": "Tap to open the camera"
+  },
+  "text": {
+   "t": "Tell us in your words",
+   "a": "Write",
+   "i": "⌨",
+   "src": "What you wrote",
+   "rd": "Reading what you wrote",
+   "again": "Change my words",
+   "hint": "Write it the way you’d text a friend.",
+   "tap": "Tap to write"
+  }
+ },
+ "CFAIL": {
+  "blocked": {
+   "voice": [
+    "🔒",
+    "Your microphone is off for this app",
+    "Allow it in your phone settings, or use another way below."
+   ],
+   "photo": [
+    "🔒",
+    "Your camera is off for this app",
+    "Allow it in your phone settings, or use another way below."
+   ]
+  },
+  "offline": {
+   "voice": [
+    "📡",
+    "You’re offline",
+    "Nothing is lost while this stays open. Connect, then try again."
+   ],
+   "photo": [
+    "📡",
+    "You’re offline",
+    "Nothing is lost while this stays open. Connect, then try again."
+   ],
+   "text": [
+    "📡",
+    "You’re offline",
+    "Nothing is lost while this stays open. Connect, then try again."
+   ]
+  },
+  "error": {
+   "voice": [
+    "⚠️",
+    "We couldn’t read that just now",
+    "Nothing is lost while this stays open. Try again in a moment."
+   ],
+   "photo": [
+    "⚠️",
+    "We couldn’t read that just now",
+    "Nothing is lost while this stays open. Try again in a moment."
+   ],
+   "text": [
+    "⚠️",
+    "We couldn’t read that just now",
+    "Nothing is lost while this stays open. Try again in a moment."
+   ]
+  },
+  "empty": {
+   "voice": [
+    "🔎",
+    "We couldn’t find a class",
+    "Mention a day and a time, like “Monday at 4 pm, Beginners”."
+   ],
+   "photo": [
+    "🔎",
+    "We couldn’t find a class",
+    "Try a closer, brighter photo that shows days and times."
+   ],
+   "text": [
+    "🔎",
+    "We couldn’t find a class",
+    "Mention a day and a time, like “Monday at 4 pm, Beginners”."
+   ]
+  }
+ }
 }
