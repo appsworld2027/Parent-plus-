@@ -14,6 +14,7 @@ import parentCopy from './data/copy/lanes/parent.en.json';
 import moreACopy from './data/copy/lanes/more-a.en.json';
 import moreBCopy from './data/copy/lanes/more-b.en.json';
 import outboxCopy from './data/copy/lanes/outbox.en.json';
+import helpCopy from './data/copy/lanes/help.en.json';
 import tones from './data/copy/tones.en.json';
 import anyCopy from './data/copy/themes/any.en.json';
 import courseHeadlines from './data/copy/courses.en.json'; // the courses' own first lines, one for each tone; tests/v6-course-headlines.test.ts keeps them the same
@@ -26,7 +27,7 @@ import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
 
 // Shared wording first, then one file per lane so two lanes never edit the same file.
-const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy };
+const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy, ...helpCopy };
 export type AppTextKey = keyof typeof app;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
