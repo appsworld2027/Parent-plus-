@@ -154,7 +154,16 @@ Expected results: `EXPECTED-4.md`, written before the run. The 78 sentences of t
 | Q303-4-PHONEAPP | NOT RUN | Not done Only the browser is here; a browser cannot open the app without a connection |
 | Q303-4-UNKNOWN | FAIL | "Alternate", "every second", "fortnightly" and "bar" are asked about. "On the first Sunday" becomes a class on every Sunday; "around", "for 90 minutes", "onwards" become part of the name; no notice QA-DEF-14472 (S4) |
 
-Still open from this session: 14471 and 14472, both S4. V6-R-26 was not tested again.
+## 14471 and 14472 on `v6/w8-week` @ `44d1236a`, at P125's request
+Expected results: `EXPECTED-5.md`, written before the run. 42 new sentences: 25 right, 14 asked about, 3 wrong without a word (14473); on `3b8e719f`: 14, 4, 24.
+| Row | Result | Seen |
+|---|---|---|
+| Q303-5-REST | FAIL | The names stay whole. Left: see 14473. Old and new build alike QA-DEF-14473 (S4) |
+| Q303-5-14471 | PASS | "Every Child Can Draw", "Every Little Step", "Every Beat Counts", "Every Voice Choir" stay whole, also beside "every Monday", and in the database. "Every day" and "every Monday" are no name; "every evening" is asked about. "Every weekday" goes into the name (14473)  |
+| Q303-5-14472 | PASS | English: every such word is asked about ("We did not understand “first” for Dance on the first. Check the day and time."). The class stays in the list on every Sunday until the coach removes it. "For 45 minutes" and "for 90 minutes" are saved with the right end. When nothing is read: "We couldn’t read that", for 2.3 seconds. In Hindi "the first Sunday of the month" is not asked about (14473)  |
+| Q303-5-OLDLISTS | PASS | All that were right are right. None is wrong without a word but the one whose expectation was not clear  |
+
+Still open from this session: 14473 (S4). V6-R-26 was not tested again.
 
 ## For P125 to rule on (first round; all answered on 24 Dec)
 - **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
