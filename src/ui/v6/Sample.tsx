@@ -26,7 +26,7 @@ function HeroToday() {
 }
 const Road = ({ top = 0 }: { top?: number }) => { const { coach } = useLook(), [title, sub] = WEEK[coach.home]; return <P.RoadmapBand course={coach.home} top={top} title={title} sub={sub} action="Explore →" onPress={none} />; };
 const PageHead = () => { const { coach } = useLook(); return <P.PageTop tag="Drawing & Art" title="Little strokes, big imagination." sub="Fine motor skills · Colour sense · Creative thinking · Confidence" action="Enquire now →" key={coach.home} />; };
-const AvatarRow = () => { const { chosen } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, paddingBottom: 8 }}>{LOOK.avatars.map(a => <P.RoundChoice key={a.id} on={a.id === chosen.avatar} label={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={52} soft whole />} />)}</View>; };
+const AvatarRow = () => { const { chosen } = useLook(); return <View style={{ flexDirection: 'row', gap: 4, paddingTop: 2, paddingHorizontal: 11 }}>{LOOK.avatars.map(a => <P.NamedChoice key={a.id} on={a.id === chosen.avatar} name={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>; };
 const Themes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 2, paddingBottom: 8 }}>{LOOK.themes.filter(x => x.subject === coach.home).map(x => <P.ThemeChoice key={x.id} name={x.name} fits={x.fits} on={x.id === lib.look.theme.id} colours={[x.colors.panelFrom, x.colors.panelTo, x.colors.activityFrom]} onPress={none} />)}</View>; };
 const Palettes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 12 }}>{LOOK.palettes.filter(x => x.subject === coach.home).map(x => <P.PaletteChoice key={x.id} main={x.main} accent={x.accent} label={x.name} on={x.id === lib.look.palette.id} onPress={none} />)}</View>; };
 export const PARTS: Record<string, React.ComponentType> = {
@@ -62,7 +62,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   mainButton: () => <Btn kind="main" title="▶ Start class" onPress={none} />,
   plainButton: () => <Btn title="Sign out" onPress={none} />,
   later: () => <View style={{ marginTop: -34, alignSelf: 'flex-start' }}><P.LaterLink title="Reset to the original look" onPress={none} /></View>,
-  mic: () => <View style={{ width: 78 }}><P.RoundButton icon="🎙" label="Start recording" onPress={none} /></View>,
+  mic: () => <View style={{ width: 78 }}><P.RoundButton plain icon="🎙" label="Tap to speak" onPress={none} /></View>,
   box: () => <FieldBox showLabel={false} label="Your schedule" multiline numberOfLines={4} defaultValue="Mon Wed Fri 4pm Beginners" />,
   field: () => <FieldBox showLabel={false} label="Your name" defaultValue="Priya (parent)" />,
   progress: () => <View style={{ width: 324 }}><P.ProgressBar top={0} share={0.6} label="3 of 5" /></View>,
@@ -74,7 +74,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   card: () => <P.ShareCard ratio={1.7}><P.Title size={22}>Coach Ananya</P.Title><P.Quiet>Drawing & Art</P.Quiet></P.ShareCard>,
   avatarRow: AvatarRow,
   themes: Themes,
-  groupLabel: () => <P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel>,
+  groupLabel: () => <View style={{ width: 326 /* inside a card */ }}><P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel></View>,
   palettes: Palettes,
   pills: () => <P.Together>{['Small', 'Medium', 'Large'].map(x => <P.Pill key={x} title={x} on={x === 'Medium'} onPress={none} />)}</P.Together>,
   avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },

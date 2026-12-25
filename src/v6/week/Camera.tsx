@@ -23,7 +23,9 @@ export function useCamera(on: boolean) {
       const ImagePicker = await import('expo-image-picker'), may = await ImagePicker.requestCameraPermissionsAsync(); if (!may.granted) return 'off';
       const image = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); return image.canceled ? null : image.assets[0].uri;
     }
-    const v = video.current; if (!v?.videoWidth) return null;
+    const v = video.current; if (!v) return null;
+    if (!v.videoWidth) await new Promise(done => { v.addEventListener('loadeddata', done, { once: true }); setTimeout(done, 3000); }); // tapped before the first picture came, as after Take it again
+    if (!v.videoWidth) return null;
     const share = Math.min(1, LONGEST / Math.max(v.videoWidth, v.videoHeight)), canvas = document.createElement('canvas'); canvas.width = Math.round(v.videoWidth * share); canvas.height = Math.round(v.videoHeight * share);
     canvas.getContext('2d')!.drawImage(v, 0, 0, canvas.width, canvas.height);
     const file = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', 0.9)); return file && URL.createObjectURL(file);

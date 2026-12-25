@@ -7,7 +7,7 @@ import { SHEET, useBack } from '../../ui/v6/back';
 import { Btn, FieldBox, T, Tap, useBottomSpace, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
 import { Appear, Light, Wave } from '../../ui/v6/motion';
-import { Label, LaterLink, Quiet, Title } from '../../ui/v6/parts';
+import { Label, LaterLink, Quiet } from '../../ui/v6/parts';
 import type { AppTextKey } from '../../library';
 import type { RecorderEngine } from '../../voice/Recorder';
 import type { RecordedAudio } from '../../voice/service';
@@ -43,7 +43,7 @@ function useSpots() {
 }
 
 export function ClassSheet({ way, academy, week, services, onWay, onClose, onManual, onSave }: { way: SheetWay; academy: string; /** The classes the coach has already, for "Same time as ...". */ week: readonly Sitting[]; services: SheetServices; onWay: (way: SheetWay) => void; onClose: () => void; onManual: () => void; /** Every class is complete. */ onSave: (classes: Sitting[], way: SheetWay) => void }) {
-  const { lib, t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), { engine } = services;
+  const { lib, t, c, scale } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), { engine } = services;
   const [step, setStep] = useState<'tell' | 'read' | 'check' | Why>('tell'), [text, setText] = useState(''), [photo, setPhoto] = useState<string | null>(null), [said, setSaid] = useState(''), [classes, setClasses] = useState<Draft[]>([]);
   const [editing, setEditing] = useState(-1), [quit, setQuit] = useState(false), [seconds, setSeconds] = useState<number | null>(null), [lines, setLines] = useState(0), { spot, go } = useSpots();
   // `turn`: the one thing under way. What answers for an earlier turn (another way chosen, begun again, closed) is not listened to.
@@ -113,10 +113,10 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
 
   let body: React.ReactNode = null, foot: React.ReactNode = null;
   if (step === 'tell' && way === 'voice') {
-    body = <Middle under={note}><Title center size={21}>{t('cap.listening')}</Title><Quiet center>{`${t('cap.say-it')}\n${t('cap.say-it-example')}`}</Quiet><Wave on={running} color={c.main} />
+    body = <Middle under={note}><Head>{t('cap.listening')}</Head><View><Quiet center>{t('cap.say-it')}</Quiet><Quiet center>{t('cap.say-it-example')}</Quiet></View><Wave on={running} color={c.main} />
       <T role="timer" size={44} weight={800} track={-0.03} style={{ fontVariant: ['tabular-nums'] }}>{`${Math.floor((seconds ?? 0) / 60)}:${String((seconds ?? 0) % 60).padStart(2, '0')}`}</T><Quiet center>{t('cap.up-to-90')}</Quiet></Middle>;
     foot = <><Pressable accessibilityRole="button" accessibilityLabel={t('cap.done-speaking')} accessibilityState={{ disabled: !running }} disabled={!running} onPress={() => { void stop(); }} style={{ alignSelf: 'center', width: 78, height: 78, borderRadius: 39, backgroundColor: c.bad, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /></Pressable>
-      <T weight={700} style={{ textAlign: 'center' }}>{t('cap.tap-when-done')}</T><View style={{ marginBottom: -6 }}><LaterLink top={0} title={t('cap.start-again')} onPress={() => { void record(); }} /></View></>;
+      <T weight={700} style={{ textAlign: 'center' }}>{t('cap.tap-when-done')}</T><View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.start-again')} onPress={() => { void record(); }} /></View></>;
   }
   const pick = async () => { const mine = turn.current, ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled || mine !== turn.current) return; keepPhoto(image.assets[0].uri); setStep('tell'); };
   const cameraOff = way === 'photo' && step === 'tell' && !photo && camera.state === 'off', shown: typeof step = cameraOff ? 'blocked' : step;
@@ -125,22 +125,22 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
     foot = photo ? <View style={{ flexDirection: 'row', gap: 8 }}>{button('cap.photo-again', () => { dropPhoto(); go('title'); })}{button('cap.use-photo', () => { void read(); }, 'main')}</View>
       : <><Pressable accessibilityRole="button" accessibilityLabel={t('cap.take-photo')} accessibilityState={{ disabled: !camera.ready }} disabled={!camera.ready} onPress={() => { const mine = turn.current; void camera.shoot().then(uri => { if (mine !== turn.current || !uri) return; if (uri === 'off') show('blocked'); else keepPhoto(uri); }).catch(() => undefined); }}
         style={{ alignSelf: 'center', width: 68, height: 68, borderRadius: 34, borderWidth: 5, borderColor: c.glow, backgroundColor: c.white, boxShadow: `0 0 0 3px ${c.white}`, opacity: camera.ready ? 1 : 0.4 }}>{null}</Pressable>
-        <View style={{ marginBottom: -6 }}><LaterLink top={4} title={t('cap.choose-photo')} onPress={() => { void pick(); }} /></View></>;
+        <View style={{ marginBottom: -6 }}><LaterLink wide top={4} title={t('cap.choose-photo')} onPress={() => { void pick(); }} /></View></>;
   }
   if (step === 'tell' && way === 'text') {
-    body = <><Quiet>{t('cap.write-it')}</Quiet><View ref={spot('text')} style={{ marginVertical: 10 }}><FieldBox showLabel={false} label={t('cap.in-your-words')} placeholder={t('cap.write-example')} value={text} onChangeText={setText} multiline numberOfLines={7} maxLength={2000} /></View>{note}</>;
+    body = <><Quiet>{t('cap.write-it')}</Quiet><View ref={spot('text')} style={{ marginVertical: 10 }}><FieldBox showLabel={false} label={t('cap.in-your-words')} placeholder={t('cap.write-example')} value={text} onChangeText={setText} multiline numberOfLines={7} maxLength={2000} style={{ minHeight: 24 + 7 * 19.6 * scale }} /></View>{note}</>;
     foot = <Btn kind="main" title={t('cap.set-up-my-classes')} disabled={!words} onPress={() => { void read(); }} />;
   }
-  if (step === 'read') body = <View role="status" accessibilityLiveRegion="polite" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30}>✨</T></View><Title center size={21}>{t('cap.setting-up')}</Title>
+  if (step === 'read') body = <View role="status" accessibilityLiveRegion="polite" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30} color={c.onMain}>✨</T></View><Head>{t('cap.setting-up')}</Head>
     <View>{([`cap.${way}-reading`, 'cap.finding', 'cap.putting-together'] as const).map((key, i) => <Light key={key} on={i < lines} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onGood}>✓</T></View><T>{t(key)}</T></Light>)}</View></Middle></View>;
   if (shown !== 'tell' && shown !== 'read' && shown !== 'check') {
     const [icon, head, line] = ({
       blocked: ['🔒', way === 'voice' ? 'cap.microphone-off' : 'cap.camera-off', 'cap.allow-it'], none: ['🎙', 'cap.no-voice', 'cap.use-another-way'], offline: ['📡', 'cap.offline', 'cap.offline-message'], limit: ['⚠️', 'cap.limit', 'cap.limit-message'],
       error: ['⚠️', 'cap.could-not-read', 'cap.try-in-a-moment'], empty: ['🔎', 'cap.no-class-found', way === 'photo' ? 'cap.closer-photo' : 'cap.mention-a-day'] } as const satisfies Record<Why, readonly [string, AppTextKey, AppTextKey]>)[shown];
-    body = <View role="alert" style={{ flexGrow: 1 }}><Middle><T size={44} aria-hidden>{icon}</T><Title center size={21}>{t(head)}</Title><Quiet center>{t(line)}</Quiet></Middle></View>;
+    body = <View role="alert" style={{ flexGrow: 1 }}><Middle><T size={44} aria-hidden>{icon}</T><Head>{t(head)}</Head><Quiet center>{t(line)}</Quiet></Middle></View>;
     foot = <>{(shown === 'offline' || shown === 'error' || shown === 'empty') && <Btn kind="main" title={t(shown === 'empty' ? `cap.${way}-again` : 'cap.try-again')} onPress={again} />}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{WAYS.filter(w => w !== way).map(w => <Btn key={w} wide={false} title={t(`b_schedule.${w}`)} onPress={() => onWay(w)} style={{ flexGrow: 1, flexBasis: 0, paddingHorizontal: 10, minWidth: 'min-content' as never }} />)}<Btn wide={false} title={t('b_schedule.manual')} onPress={onManual} style={{ flexGrow: 1, flexBasis: 0, paddingHorizontal: 10, minWidth: 'min-content' as never }} /></View>
-      {/* A photo from the gallery needs no camera. */}{shown === 'blocked' && way === 'photo' && <View style={{ marginBottom: -6 }}><LaterLink top={0} title={t('cap.choose-photo')} onPress={() => { void pick(); }} /></View>}</>;
+      {/* A photo from the gallery needs no camera. */}{shown === 'blocked' && way === 'photo' && <View style={{ marginBottom: -6 }}><LaterLink wide top={0} title={t('cap.choose-photo')} onPress={() => { void pick(); }} /></View>}</>;
   }
   if (step === 'check') {
     const rows = classes.map(x => ({ name: x.name, start: x.start ?? '', end: x.end ?? undefined, days: x.days })), others = classRows(withoutRepeats(rows.flatMap(r => r.days.map(day => ({ day, name: r.name, start: r.start, end: '' }))), week)).map(r => ({ name: r.name, start: r.start, end: r.end as string | undefined, days: r.days })), all = [...rows, ...others].filter(r => r.start);
@@ -152,13 +152,13 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
     foot = editing >= 0 ? <Quiet center>{t('cap.tap-done')}</Quiet> : <><Btn kind="main" title={!open ? t('cap.save') : open === 1 ? t('cap.complete-one') : t('cap.complete', { count: open })} disabled={!classes.length} onPress={save} />
       <Quiet center>{`${sessions === 1 ? t('cap.one-session') : t('cap.sessions', { count: sessions })} ${t(`cap.${way}-deleted`)}`}</Quiet></>;
   }
-  if (quit) foot = <><T weight={700}>{t(step === 'check' ? 'cap.leave-title' : 'cap.leave-words')}</T><View style={{ flexDirection: 'row', gap: 8 }}>{button('cap.leave', leave)}<View ref={spot('stay')} style={{ flex: 1 }}><Btn kind="main" title={t(step === 'check' ? 'cap.keep-checking' : 'cap.keep-writing')} onPress={stay} /></View></View></>;
+  if (quit) foot = <><T weight={700}>{t(step === 'check' ? 'cap.leave-title' : 'cap.leave-words')}</T><View style={{ flexDirection: 'row', gap: 8 }}><View style={{ flex: 1 }}><Btn title={t('cap.leave')} onPress={leave} /></View><View ref={spot('stay')} style={{ flex: 1 }}><Btn kind="main" title={t(step === 'check' ? 'cap.keep-checking' : 'cap.keep-writing')} onPress={stay} /></View></View></>;
 
   useEffect(() => { if (!WEB) AccessibilityInfo.announceForAccessibility(title); }, [title]);
   return <Modal visible transparent animationType="none" aria-label={t(`cap.${way}-title`)} onRequestClose={() => (quit ? stay() : close())}>
     <View testID="v6-class-sheet" style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.window, paddingTop: Math.max(50, top + 14) }, frame]}>
       <View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={close} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-      <Appear ms={200} style={{ flex: 1 }}><View {...(WEB ? {} : { role: 'dialog' as const, accessibilityViewIsModal: true, accessibilityLabel: title })} style={{ flex: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.glow, overflow: 'hidden', boxShadow: `0 24px 60px ${c.windowShade}` }}>
+      <Appear ms={200} style={{ flex: 1 }}><View {...(WEB ? {} : { role: 'dialog' as const, accessibilityViewIsModal: true, accessibilityLabel: title })} style={{ flex: 1, borderRadius: 26, borderWidth: 1, borderColor: c.line, backgroundColor: c.glow, overflow: 'hidden', boxShadow: `0 24px 60px ${c.windowShade}` }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 8 }}>
           <View ref={spot('title')} {...(WEB ? { tabIndex: -1 as const } : {})} style={[{ flex: 1 }, NO_RING]}><T accessibilityRole="header" aria-level={2} size={20} weight={800} line={1.15} track={-0.02}>{title}</T></View>
           <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={t('cap.close')} onPress={close} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={c.main}>×</T></Tap>
@@ -170,6 +170,7 @@ export function ClassSheet({ way, academy, week, services, onWay, onClose, onMan
     </View>
   </Modal>;
 }
+function Head({ children }: React.PropsWithChildren) { return <T accessibilityRole="header" aria-level={3} size={21} weight={700} line={1.2} track={-0.01} style={{ textAlign: 'center' }}>{children}</T>; }
 /** In the middle of the sheet, 12 between its parts. `under`: a small line at the bottom that moves nothing. */
 function Middle({ children, under }: React.PropsWithChildren<{ under?: React.ReactNode }>) {
   return <View style={{ flexGrow: 1, alignItems: 'center' }}><View style={{ flexGrow: 1, flexBasis: 0 }} /><View style={{ alignItems: 'center', gap: 12, paddingVertical: 10 }}>{children}</View><View style={{ flexGrow: 1, flexBasis: 0, justifyContent: 'flex-end', minHeight: under ? (WEB ? 'min-content' as never : 34) : 0 }}>{under}</View></View>;
@@ -199,14 +200,14 @@ function CheckRow({ value: x, same, editSpot, onEdit, onRight }: { value: Draft;
   </View>;
 }
 function EditRow({ value: x, nameSpot, onChange, onRemove, onDone }: { value: Draft; nameSpot: (el: unknown) => void; onChange: (next: Partial<Draft>) => void; onRemove: () => void; onDone: () => void }) {
-  const { t, c } = useLook();
+  const { t, c, scale } = useLook();
   // A new start keeps how long the class was, when the coach said its end.
   const time = useTimeRow(x.start ?? '', start => { const to = x.start && x.end ? minutes(start) + minutes(x.end) - minutes(x.start) : 0; onChange({ start, end: to && to < 1440 ? clock(to) : null }); });
   const label = (text: string) => <T aria-hidden size={12.5} color={c.muted} style={{ marginTop: 10, marginBottom: 4 }}>{text}</T>;
   return <View style={[line, { borderBottomColor: c.line }]}>
-    {label(t('cap.class-name'))}<View ref={nameSpot}><FieldBox showLabel={false} label={t('cap.class-name')} value={x.name} onChangeText={name => onChange({ name })} maxLength={100} /></View>
+    {label(t('cap.class-name'))}<View ref={nameSpot}><FieldBox showLabel={false} label={t('cap.class-name')} value={x.name} onChangeText={name => onChange({ name })} maxLength={100} style={{ height: 41.5, fontSize: 12.5 * scale }} /></View>
     {label(t('cap.days-label'))}<DayRow top={0} high={9} days={x.days} onChange={days => onChange({ days })} />
-    {label(t('cap.start-time'))}<TimeBox time={time} /><TimeRow time={time} top={8} bottom={0} />
+    {label(t('cap.start-time'))}<TimeBox small time={time} /><TimeRow time={time} top={8} bottom={0} />
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}><Btn small kind="ghost" title={t('b_review.remove')} label={x.name ? `${t('b_review.remove')} ${x.name}` : undefined} onPress={onRemove} /><Btn small kind="accent" title={t('cap.done')} onPress={() => { time.close(); onDone(); }} style={{ flex: 1 }} /></View>
   </View>;
 }

@@ -89,10 +89,11 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   async function add(more: Sitting[]) {
     more = more.map(s => ({ ...s, way: 'manual' as const })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
     const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still() }).catch(() => null);
+    if (result) void recordWays({ user, academy, created: result.created });
     if (!result || result.failed) return false;
     if (result.left) return 'left';
     if (result.nothingNew) return 'there';
-    void recordWays({ user, academy, week: more, batches: liveSaveDeps(academy, timezone).batches }); say(result);
+    say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
     return result.startsLater ?? true;
   }
@@ -127,7 +128,8 @@ function Build({ academy, timezone, user }: Ready) {
     week: async () => {
       const deps = liveSaveDeps(academy, timezone);
       const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await given(deps);
-      if (!result.failed) { done(); if (sittings.length) { if (week.length) void recordWays({ user, academy, week, batches: deps.batches }); say(result); markSaved(sittings); } }
+      void recordWays({ user, academy, created: result.created }); // also what a save that failed half way did make
+      if (!result.failed) { done(); if (sittings.length) { say(result); markSaved(sittings); } }
       return result;
     },
     plan: () => planReady(coach.home),

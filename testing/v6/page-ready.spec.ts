@@ -4,7 +4,7 @@ import { backend } from '../../e2e/support/backend';
 import { loadPack } from '../../src/curriculum';
 import { DRAFT_NOTICE_EN, agesOfClass } from '../../src/curriculum';
 import { fourWeeks } from '../../src/v6/classes/month';
-import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
+import { SAMPLE, SUBJECTS, atStepThree, button, compare, fillWeek, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
 /** The founder's words of 16 Dec stand under a sport coach's page (QA-DEF-13411); V6 has no such line. */
 const noticed = (v6: Page, who: Subject) => v6.evaluate(words => { if (words) document.querySelector('#p1 .pvw')!.insertAdjacentHTML('afterend', `<div class="banner" style="margin:0 0 14px">${words}</div>`); }, ['gym', 'gymnastics', 'football'].includes(who.id) ? DRAFT_NOTICE_EN : '');
@@ -87,7 +87,7 @@ test('journey: from Create account to the snapshot', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill('Ananya'); await page.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click(); await button(page, 'Continue').click();
   await expect(page.getByTestId('v6-academy')).toBeVisible(); await button(page, 'Continue').click();
   await expect(page.getByTestId('v6-b_schedule')).toBeVisible({ timeout: 15000 });
-  await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Mon Wed Fri 4pm Beginners'); await button(page, 'Read my schedule').click();
+  await fillWeek(page, 'Mon Wed Fri 4pm Beginners');
   await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 15000 });
   await expect(page.getByTestId('v6-profprev')).toBeVisible(); await expect(page.getByText('Coach Ananya', { exact: true }).first()).toBeVisible();
 });
@@ -97,7 +97,7 @@ for (const width of [320, 430]) test(`${width} points wide: nothing is pushed of
     .filter(c => { const r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }).map(c => c.getAttribute('aria-label') ?? c.textContent))).toEqual([]);
   await atStepThree(page); await fits('v6-b_schedule');
   await button(page, '✋ Manual').click(); await fits('v6-b_schedule');
-  await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await button(page, 'Read my schedule').click(); await fits('v6-b_review');
+  await fillWeek(page, SAMPLE); await fits('v6-b_review');
   await button(page, 'Confirm my week').click(); await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15000 }); await fits('v6-build');
   await button(page, 'Your profile is ready →').click(); await fits('v6-profprev');
 });

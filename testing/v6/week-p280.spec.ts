@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { stableId } from '../../src/v6/week/save';
-import { SUBJECTS, button, fixtures } from './week-support';
+import { SUBJECTS, button, fillWeek, fixtures } from './week-support';
 
 test('students with no class are put in the class the coach describes, and the snapshot still shows the week', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('__fictional_roster', JSON.stringify({ contacts: [], batches: [], enrolments: [],
@@ -12,7 +12,7 @@ test('students with no class are put in the class the coach describes, and the s
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await button(page, 'Sign in').click();
   await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
-  await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Mon 4pm Art'); await button(page, 'Read my schedule').click();
+  await fillWeek(page, 'Mon 4pm Art');
   await button(page, 'Confirm my week').click();
   await expect(page.getByText('2 students added to Art.', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as any).__coachFixture.roster.enrolments.length)).toBe(2);

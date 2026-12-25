@@ -18,7 +18,9 @@ export type SaveDeps = {
 };
 /** A class whose hour has already gone today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
-export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** The coach had left before anything was written: nothing was. */ left?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
+/** A weekly sitting that was not there before this save and is now. day: 0 Monday to 6 Sunday. */
+export type Created = { batch: string; day: number; start: string; way?: Sitting['way'] };
+export type SaveResult = { /** Only what this save made: a class the coach had already is not in it, also when weeks were added to it (V6-R-57). */ created?: Created[];  classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** The coach had left before anything was written: nothing was. */ left?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
@@ -47,7 +49,8 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     deps.batches(), deps.sessionsFrom(new Date(now.getTime() - 86_400_000).toISOString()), deps.holidays().catch(() => [] as string[]),
   ]);
   if (!still()) return { ...weekCounts(week), failed: 0, error: null, left: true };
-  const have = new Set(sessions.map(s => s.id));
+  const have = new Set(sessions.map(s => s.id)), slot = (batch: string, date: string, start: string) => `${batch}|${(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7}|${start}`, made = new Set<string>();
+  const old = new Set(sessions.map(s => { const at = localParts(s.starts_at, timezone); return slot(s.batch_id, at.date, at.time.slice(0, 5)); }));
   let failed = 0, error: unknown = null;
   const fail = (e: unknown) => { failed++; error ??= e; };
   const ids = new Map<string, string | null>();
@@ -68,6 +71,7 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     const before = drafts.length; let gap: ClassDraft | null = null;
     for (const item of plan.items) {
       const id = stableId(academy, 'class', batch, item.date, row.start);
+      if (have.has(id)) old.add(slot(batch, item.date, row.start)); // also when it was moved to another day
       const past = item.date === today && row.start <= nowTime;
       if (past) { const first = plan.items.find(i => i.date > today && weekday(i.date) === weekday(today)); if (first) startsLater ??= { day: DAYS[(weekday(today) + 6) % 7], date: first.date }; }
       if (past) continue;
@@ -76,7 +80,7 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     // The class of this date was moved away and nothing else of the row is new: a coach who adds it by hand means that empty date (the nearest). Confirming a week again leaves moved classes moved.
     if (byHand && gap && drafts.length === before) { let n = 1, id = ''; do id = stableId(academy, 'class', batch, (gap as ClassDraft).startDate, row.start, 'again', n++); while (have.has(id)); drafts.push({ ...(gap as ClassDraft), id }); }
   }
-  await inTurns(drafts, 6, async d => { try { await deps.saveClass(d); } catch (e) { fail(e); } });
+  await inTurns(drafts, 6, async d => { try { await deps.saveClass(d); made.add(slot(d.batch, d.startDate, d.startTime)); } catch (e) { fail(e); } });
   // "Tell us when you teach and we group everyone": students added before any class go into the first class said.
   let grouped: SaveResult['grouped'];
   const first = week[0], into = first && ids.get(nameKey(first.name));
@@ -84,7 +88,9 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     try { const waiting = await deps.ungrouped(); if (waiting.length) { await deps.enrol(into, waiting); grouped = { name: first.name, count: waiting.length }; } }
     catch (e) { fail(e); }
   }
-  return { ...weekCounts(week), failed, error, startsLater, ...(drafts.length || failed ? {} : { nothingNew: true as const }), ...(grouped ? { grouped } : {}) };
+  const created = classRows(week).flatMap(r => r.days.flatMap(d => { const batch = ids.get(nameKey(r.name)), day = DAYS.indexOf(d), key = `${batch}|${day}|${r.start}`, way = week.find(s => s.day === d && s.start === r.start && nameKey(s.name) === nameKey(r.name))?.way;
+    return batch && made.has(key) && !old.has(key) ? [{ batch, day, start: r.start, ...(way ? { way } : {}) }] : []; }));
+  return { ...weekCounts(week), failed, error, startsLater, created, ...(drafts.length || failed ? {} : { nothingNew: true as const }), ...(grouped ? { grouped } : {}) };
 }
 
 const running = new Map<string, { job: Promise<SaveResult>; asks: (() => boolean)[] }>();

@@ -69,7 +69,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
 
       {way !== 'manual' && <Card>
         <Quiet center>{lib.text(`cap.${way}-hint`)}</Quiet>
-        <View ref={card} style={{ marginTop: 10 }}><RoundButton icon={ICON[way]} label={lib.text(`cap.${way}-tap`)} onPress={() => setSheet(way)} /></View>
+        <View ref={card} style={{ marginTop: 10 }}><RoundButton plain icon={ICON[way]} label={lib.text(`cap.${way}-tap`)} onPress={() => setSheet(way)} /></View>
         <T weight={700} style={{ textAlign: 'center', marginTop: 10 }}>{lib.text(`cap.${way}-tap`)}</T>
         <Quiet center>{lib.text('cap.ai-sets-up')}</Quiet>
       </Card>}

@@ -54,10 +54,10 @@ function Group({ title, children }: React.PropsWithChildren<{ title: string }>) 
 /** What the choices look like together: the panel of the coach's page with their own picture, avatar, greeting and headline (V6.4 CHG-05). */
 function Preview() {
   const { lib, c, coach } = useLook(), { inTone, headline } = useInTone(), [high, setHigh] = useState(168), tone = lib.look.tone, who = useCharacter();
-  return <Panel style={{ marginTop: 4, marginBottom: 12, minHeight: 168, borderRadius: 22, borderWidth: 1, borderColor: c.line }}><View testID="v6-look-preview" onLayout={e => setHigh(e.nativeEvent.layout.height)} style={{ minHeight: 166, justifyContent: 'center', paddingVertical: 18, paddingHorizontal: 16 }}>
+  return <Panel style={{ marginTop: 4, marginBottom: 1 /* and the card's own 11 */, minHeight: 168, borderRadius: 22, borderWidth: 1, borderColor: c.line }}><View testID="v6-look-preview" onLayout={e => setHigh(e.nativeEvent.layout.height)} style={{ minHeight: 166, justifyContent: 'center', paddingVertical: 18, paddingHorizontal: 16 }}>
     {who && <CharacterScene height={high} solid={0.62} />}
     <View style={{ maxWidth: 210 }}><View style={{ marginBottom: 10 }}><CoachAvatar size={48} /></View>
       <T size={14} weight={600} color={c.white}>{inTone(tone).toneText('today.greeting', { name: coach.name })}</T>
-      <T size={23} weight={700} line={1.08} track={-0.02} color={c.white} style={{ marginTop: 3 }}>{headline(tone)}</T></View>
+      <T size={23} weight={700} line={1.08} track={-0.02} color={c.white} style={{ marginTop: 3 }}>{headline(tone).split('\n').map((l, i) => <React.Fragment key={i}>{i > 0 && '\n'}{l}</React.Fragment>)}</T></View>
   </View></Panel>;
 }

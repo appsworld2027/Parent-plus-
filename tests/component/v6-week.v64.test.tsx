@@ -39,9 +39,12 @@ describe('Save my classes', () => {
     expect(arrive({ week: [sit('Tue', '16:00', '17:00', 'Clay', 'manual')], real: [], found, way: 'text' }).next).toBe('b_review'); expect(arrive({ week: [], real: [sit('Mon', '16:00', '17:00', 'beginners')], found, way: 'photo' })).toEqual({ next: 'b_review', week: [{ ...found[1], way: 'photo' }] });
     expect(arrive({ week: [], real: found, found, way: 'photo' })).toEqual({ next: null, week: [] }); expect(arrive({ week: [], real: null, found, way: 'photo' }).next).toBe('b_review'); // the classes could not be read: the coach looks first
   });
-  it('after the save each way is told once, with its own classes, and by hand is told too (V6-R-57)', async () => {
-    const setup = vi.fn(async () => undefined), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', week: [{ ...found[0], way: 'voice' }, { ...found[1], way: 'voice' }, sit('Fri', '09:00', '10:00', 'Clay', 'manual'), sit('Sat', '09:00', '10:00', 'Lost', 'text')], batches: async () => [{ id: 'b1', name: 'beginners', archived_at: null }, { id: 'b2', name: 'Clay', archived_at: null }] }, { setup, came });
+  it('after the save each way is told once, with only the classes that were made, and by hand is told too (V6-R-57)', async () => {
+    const setup = vi.fn(async () => undefined), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', created: [{ batch: 'b1', day: 0, start: '16:00', way: 'voice' }, { batch: 'b1', day: 2, start: '16:00', way: 'voice' }, { batch: 'b2', day: 4, start: '09:00', way: 'manual' }] }, { setup, came });
     expect(setup.mock.calls).toEqual([[{ user: 'u', academy: 'a', way: 'voice', items: [{ batch: 'b1', day: 0, start: '16:00' }, { batch: 'b1', day: 2, start: '16:00' }] }], [{ user: 'u', academy: 'a', way: 'manual', items: [{ batch: 'b2', day: 4, start: '09:00' }] }]]); expect(came).toHaveBeenCalledExactlyOnceWith('voice');
   });
-  it('and a failure there reaches nobody', async () => { const setup = vi.fn(); await expect(recordWays({ user: 'u', academy: 'a', week: found, batches: async () => { throw new Error('offline'); } }, { setup, came: vi.fn() })).resolves.toBeUndefined(); expect(setup).not.toHaveBeenCalled(); });
+  it('nothing made: no record at all; and a failure there reaches nobody', async () => {
+    const setup = vi.fn(async () => { throw new Error('offline'); }), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', created: [] }, { setup, came }); await recordWays({ user: 'u', academy: 'a' }, { setup, came }); expect(setup).not.toHaveBeenCalled(); expect(came).not.toHaveBeenCalled();
+    await expect(recordWays({ user: 'u', academy: 'a', created: [{ batch: 'b1', day: 0, start: '16:00', way: 'text' }] }, { setup, came })).resolves.toBeUndefined();
+  });
 });

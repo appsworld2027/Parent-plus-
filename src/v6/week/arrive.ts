@@ -2,7 +2,8 @@
 import type { WeekFrom } from '../coachType';
 import { rememberWeekWay } from './came';
 import { withoutRepeats } from './clash';
-import { recordSetup, setupItems } from './setupRecord';
+import type { Created } from './save';
+import { recordSetup } from './setupRecord';
 import type { Sitting } from './week';
 
 /** `real`: the classes there are already, null when they could not be read. The first week goes straight on; else the coach sees it with the rest first. */
@@ -11,11 +12,10 @@ export function arrive({ week, real, found, way }: { week: readonly Sitting[]; r
   return { next: !more.length ? null : week.length || !real || real.length ? 'b_review' : 'build', week: more };
 }
 type Tell = { setup: typeof recordSetup; came: typeof rememberWeekWay };
-/** In the background after the save. Never fails, and nobody waits for it. */
-export async function recordWays({ user, academy, week, batches }: { user: string; academy: string; week: readonly Sitting[]; batches: () => Promise<{ id: string; name: string; archived_at: string | null }[]> }, { setup, came }: Tell = { setup: recordSetup, came: rememberWeekWay }): Promise<void> {
+/** In the background after the save, with what the save made and nothing else: a class the coach had already was not set up today. Never fails, and nobody waits for it. */
+export async function recordWays({ user, academy, created = [] }: { user: string; academy: string; created?: readonly Created[] }, { setup, came }: Tell = { setup: recordSetup, came: rememberWeekWay }): Promise<void> {
   try {
-    const first = week.find(s => s.way)?.way; if (first) came(first);
-    const saved = await batches(), ways = [...new Set(week.flatMap(s => s.way ?? []))];
-    for (const way of ways) { const items = setupItems(week.filter(s => s.way === way), saved); if (items.length) await setup({ user, academy, way, items }); }
+    const ways = [...new Set(created.flatMap(s => s.way ?? []))]; if (ways.length) came(ways[0]);
+    for (const way of ways) await setup({ user, academy, way, items: created.filter(s => s.way === way).map(({ batch, day, start }) => ({ batch, day, start })) });
   } catch { /* the classes are saved; how they came in is only for our own learning */ }
 }

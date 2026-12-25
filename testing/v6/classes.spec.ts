@@ -1,6 +1,7 @@
 // V6-SCR-21, route `classes`: compared with the locked prototype in all four subjects, and V6-R-20 to 24, V6-R-26, OD-6, OD-7, V6-FIX-12.
 import { expect, test, type Page } from '@playwright/test';
 import { reach } from './reach';
+import { pickTime } from './week-support';
 import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClass, toClasses, v6At, week } from './classesFixture';
 
 /** The day as this browser's own calendar words write it: with or without a comma. */
@@ -36,7 +37,7 @@ test('V6-R-21: actions come with the tap, go with a second tap and with another 
 });
 test('V6-R-23: a class added on an empty day is listed on that day, with its actions', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class');
-  await page.getByLabel('Time', { exact: true }).fill('4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class');
+  await pickTime(page, '4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class');
   await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(page.getByRole('button', { name: /^Tue 22, 1 class/ })).toHaveAttribute('aria-pressed', 'true');
   await press(page, /, Sketching,/); for (const a of ['Provide feedback', 'Send broadcast message', 'Cancel the class', 'Reschedule to another day or time']) await expect(page.getByText(a, { exact: true })).toBeVisible();
   const dates = (await sent(page, 'save_class_session')).map(a => a.begins_at.slice(0, 10)); expect(dates.length).toBeGreaterThan(1); expect(dates.slice(0, 2)).toEqual(['2026-12-22', '2026-12-29']); // weekly
@@ -46,11 +47,11 @@ test('leaving the add form returns to that day with nothing saved', async ({ pag
   await expect(page.getByRole('button', { name: /^Thu 24, 0 classes/ })).toHaveAttribute('aria-pressed', 'true'); expect(await sent(page, 'save_class_session')).toEqual([]);
 });
 test('adding a class for an hour already gone today says from which date it starts', async ({ page }) => {
-  await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await page.getByLabel('Time', { exact: true }).fill('4 PM'); await press(page, '+ Add this class');
+  await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await pickTime(page, '4 PM'); await press(page, '+ Add this class');
   await expect(page.getByText('Class added. Tue classes start on Tue, 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
 });
 test('a class that is on the schedule already is not called added (QA-DEF-14602)', async ({ page }) => {
-  const add = async () => { await page.getByLabel('Time', { exact: true }).fill('4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class'); };
+  const add = async () => { await pickTime(page, '4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class'); };
   await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await add(); await expect(page.getByTestId('v6-classes')).toBeVisible();
   const before = (await sent(page, 'save_class_session')).length;
   // From an empty Thursday, for Tuesday at 4 again.
