@@ -6,7 +6,7 @@ import { childNamesOf, forgetNames, knowSpellings, namesIn, ownNameOf } from '..
 import { sayOrdinary } from '../src/shared/nameAnswers';
 import { academy, namesDatabase, owner, shown } from './support/namesDatabase';
 
-const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings'];
+const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings', '202612253700_v6_names_particles'];
 let db: PGlite, key = 20000;
 beforeAll(async () => { ({ db } = await namesDatabase(FILES)); }, 240_000);
 afterAll(async () => { await db?.close(); });
