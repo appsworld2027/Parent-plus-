@@ -1,0 +1,20 @@
+#!/bin/bash
+# P311 on #903: the notes of names-37.test.ts judged by 202612253600 and 202612253700 on a real, disposable Postgres 16, beside what the app says before and after. Fictional data, never a hosted database.
+# bash names-37.sh.txt <checkout> <names.sql that names-cmp.sh left> <notes> [connections] [port]     as root.
+C=$1 N=$2 O=$3 K=${4:-3} PORT=${5:-54361}; P=$(mktemp -d /dev/shm/n37.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; S=$C/supabase/candidates; F=$S/202612253700_v6_names_particles.sql
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null; rm -rf "$P"' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p $PORT -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p "$PORT" -U postgres -qAt "$@" 2>&1 | grep -v NOTICE; }
+fp(){ q -c "select md5(string_agg(p.oid::regprocedure||md5(prosrc)||coalesce(proacl::text,'')||coalesce(proconfig::text,'')||prosecdef::text,'|' order by p.oid::regprocedure::text)) from pg_proc p where pronamespace in ('coach_private'::regnamespace,'public'::regnamespace) and proname not in ('name_only','old_check')"; }
+q -f "$N" >/dev/null; q -f "$S/202612253500_v6_names_shared.sql"; q -f "$S/202612253600_v6_own_name_endings.sql"
+q -c "select pg_get_functiondef('coach_private.name_check(text,text[],text[])'::regprocedure)" > "$P/c.sql"; q -c "select pg_get_functiondef('coach_private.names_classmate(text,text[],text[])'::regprocedure)" > "$P/m.sql"
+sed 's/names_classmate(/old_classmate(/' "$P/m.sql" > "$P/om.sql"; sed 's/coach_private.name_check(/coach_private.old_check(/g; s/names_classmate(/old_classmate(/' "$P/c.sql" > "$P/oc.sql"
+echo "blob $(git hash-object "$F")"; b=$(fp); q -f "$F"; o=$(fp); q -f "$F"; t=$(fp); q -f "$P/c.sql"; q -f "$P/m.sql"; r=$(fp); q -f "$F"; a=$(fp); echo "twice = once: $([ $o = $t ] && echo yes || echo NO); rolled back = before: $([ $b = $r ] && echo yes || echo NO); again = once: $([ $o = $a ] && echo yes || echo NO)"
+q -c "select p.proname||': visitor '||has_function_privilege('anon',oid,'execute')||', signed in '||has_function_privilege('authenticated',oid,'execute')||', '||proconfig::text from pg_proc p where proname in ('name_only','names_classmate','name_check')"
+q -f "$P/om.sql"; q -f "$P/oc.sql"; q -c "create function public.v(c boolean, a text[]) returns text language sql immutable as \$\$ select case when c then 'refused' when cardinality(a)>0 then 'asked' else 'goes' end \$\$" -c "create table g(i serial, d jsonb)" -c "create table r(i int, x text, y text)"
+python3 -I -c "
+import json
+for l in open('$O'): print('insert into g(d) values (\$j\$'+json.dumps(json.loads(l),ensure_ascii=False).replace(chr(3),'\\\\u0003').replace(chr(2),'\\\\u0002')+'\$j\$);')" > "$P/g.sql"; q -f "$P/g.sql"
+for k in $(seq 0 $((K-1))); do q -c "insert into r select g.i, public.v(p.certain,p.ask), public.v(n.certain,n.ask) from g, lateral (select array(select case when jsonb_typeof(z)='string' then z#>>'{}' when z->>'left' = 'true' then (z->>'name') else z->>'name' end from jsonb_array_elements(d->'o') z) os, case when d->>'w'='' then '{}'::text[] else array[d->>'w'] end ow) x, lateral coach_private.old_check(d->>'t', x.os, x.ow) p, lateral coach_private.name_check(d->>'t', x.os, x.ow) n where g.i % $K = $k" & done; wait
+q -c "select count(*)||' notes; SQL opened by 3700 (stopped before, goes now): '||count(*) filter (where x<>'goes' and y='goes')||'; refused before, not now: '||count(*) filter (where x='refused' and y<>'refused')||'; more stopped: '||count(*) filter (where x='goes' and y<>'goes')||'; app after and SQL 3700 differ: '||count(*) filter (where y<>d->>'b')||'; app before and SQL 3600 differ: '||count(*) filter (where x<>d->>'a')||'; app after goes, SQL 3600 stops: '||count(*) filter (where x<>'goes' and d->>'b'='goes') from r join g using (i)"
+q -c "select 'DIFFER app '||(d->>'b')||' sql '||y||' (before '||(d->>'a')||'/'||x||'): '||(d->>'t')||' | own '||replace(d->>'w',E'\x03',' / ')||' | '||(d->>'o') from r join g using (i) where y<>d->>'b' limit 8"

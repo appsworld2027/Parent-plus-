@@ -1,0 +1,12 @@
+P311 on #903 (v6/w13-names-gu), head f6b8de4d12cfc43925121195d0cef7244deb140c, base 4e7d128c6, 25 Dec 2026. Fictional names; nothing hosted.
+VERDICT: MERGE for this commit, once GitHub is green. SQL 202612253700, blob 27dfd28da640e9d58f7c25f2288b7b01d36fba11: PASS.
+1. Nothing that was stopped goes in silence. App, 501,261 random notes (names-37.test, seeds 1 to 3; English, Devanagari, Gujarati; with and without spellings; to a child and to a class): 0 opened, 0 refusals softer, 7,848 more asked. SQL, 900 of them: 0 opened, 0 softer, 300 more stopped.
+2. App and SQL agree in 900 of 900 (300 of them are notes whose answer changed); before the change too.
+3. The changed line in names-own-endings-db.test is right: it only allows MORE to be asked, where a later word of the child's name is a classmate's first name. The checks for silence are untouched.
+4. The app side is safe without 3700 (names-37-newer-app): the app asks, the answer is kept, save and send go through on 3600. With 3700 and an older app that does not ask, the save is refused with the plain question; after the answer it goes.
+5. Speed, one note: 500 children 1.3 to 1.7 s (3600: 1.6 to 2.2 s); 100 children about 0.5 s; 30 Gujarati words with only and too no slower.
+SQL file: twice = once, rolled back = before, again = once; the functions are closed to visitors and signed-in people.
+14981: my 5,460 Gujarati words, 0 silent (before: 812). Of my 100 everyday Gujarati words beside all 462 names at once, 26 are asked about (before: 18); beside P307's 40 names nothing was measured here but the narrower rule adds none.
+RAN: types; 143 tests in the three names files on a database and 535 in eight others.
+OPEN, written down by P315: the bare name with -y (ઇશાય) for a name nobody wrote in Gujarati.
+NOT RUN: the full suites, browser tests, the hosted database, a reader of Gujarati.
