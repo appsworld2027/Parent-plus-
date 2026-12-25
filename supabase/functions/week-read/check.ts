@@ -33,27 +33,27 @@ export function checkClasses(answer: unknown, words: string): ReadClass[] | null
 }
 
 // Does a name come from the coach's words? Compared by how it sounds, because "ड्रॉइंग" may come back as "Drawing": both are written in Latin letters, and then only the consonants that both spellings keep are
-// compared (vowels, h, v, w and y differ from one spelling to the next). A small slip of the pen counts as the same word. A name made of anything the coach did not say, also a translated one, does not pass.
+// compared (vowels, h, y and an English w differ from one spelling to the next). A small slip of the pen counts as the same word. A name made of anything the coach did not say, also a translated one, does not pass.
 const LETTERS: Record<string, string> = { क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'n', च: 'ch', छ: 'ch', ज: 'j', झ: 'jh', ञ: 'n', ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n', प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ल: 'l', ळ: 'l', व: 'v', श: 'sh', ष: 'sh', स: 's', ह: 'h' };
 const VOWELS: Record<string, string> = { अ: 'a', आ: 'a', इ: 'i', ई: 'i', उ: 'u', ऊ: 'u', ऋ: 'ri', ए: 'e', ऐ: 'e', ओ: 'o', औ: 'o', ऑ: 'o', ऍ: 'e', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ri', 'े': 'e', 'ै': 'e', 'ो': 'o', 'ौ': 'o', 'ॉ': 'o', 'ॅ': 'e', 'ं': 'n', 'ँ': 'n' };
 const NUMBERS = [['one', 'ek', 'एक'], ['two', 'do', 'दो'], ['three', 'teen', 'तीन'], ['four', 'char', 'chaar', 'चार'], ['five', 'panch', 'paanch', 'पांच', 'पाँच'], ['six', 'chhe', 'छह', 'छः'], ['seven', 'saat', 'सात'], ['eight', 'aath', 'आठ'], ['nine', 'nau', 'नौ'], ['ten', 'das', 'दस'], ['eleven', 'gyarah', 'ग्यारह'], ['twelve', 'barah', 'बारह']];
 /** Words an AI adds to a name without inventing anything. A name of these alone still has to be said. */
-const PLAIN = new Set(['class', 'classes', 'batch', 'batches', 'group']);
+const PLAIN = new Set(['class', 'classes', 'batch', 'batches', 'group', 'क्लास', 'कक्षा', 'बैच', 'ग्रुप', 'की', 'का', 'के'].map(w => w.normalize('NFKC')));
 const latin = (w: string) => (/[\u0900-\u097f]/.test(w) ? [...w.normalize('NFD').replace(/\u093c/g, '')].map((ch, i, all) => (LETTERS[ch] ? LETTERS[ch] + (LETTERS[all[i + 1]] ? 'a' : '') : VOWELS[ch] ?? '')).join('') : w.normalize('NFD').replace(/\p{M}/gu, ''));
-const sounds = (w: string, soft: boolean, buzz: boolean, hard: boolean) => {
-  let s = w.replace(/[ts]ion/g, 'sn').replace(/gh(?=t)/g, '').replace(/^kn/, 'n').replace(/sch/g, 'sk').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/sh/g, 's').replace(/ch/g, hard ? 'k' : '1').replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k').replace(/x/g, 'ks');
-  if (soft) s = s.replace(/g(?=[eiy])/g, 'j'); if (buzz) s = s.replace(/(?<=[aeiou])s(?=[aeiou])/g, 'j');
-  return s.replace(/z/g, 'j').replace(/m(?=[bpf])/g, 'n').replace(/[aeiouvwyh]/g, '').replace(/(.)\1+/g, '$1');
-};
+/** `letters` turns one letter an English spelling leaves open into the other way of saying it: a soft g, an s that buzzes, a ch said as k, a w that is heard as v. */
+const OPEN: ((s: string) => string)[] = [s => s.replace(/g(?=[eiy])/g, 'j'), s => s.replace(/(?<=[aeiou])s(?=[aeiou])/g, 'j'), s => s.replace(/ch/g, 'k'), s => s.replace(/w/g, 'v')];
+const sounds = (w: string, letters: typeof OPEN) => letters.reduce((s, f) => f(s), w.replace(/[ts]ion/g, 'sn').replace(/gh(?=t)/g, '').replace(/^kn/, 'n').replace(/sch/g, 'sk').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/sh/g, 's').replace(/ch(?=r)/g, 'k'))
+  .replace(/ch/g, '1').replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k').replace(/x/g, 'ks').replace(/z/g, 'j').replace(/m(?=[bpf])/g, 'n').replace(/[aeiouwyh]/g, '').replace(/(.)\1+/g, '$1');
 function apart(a: string, b: string): number { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
-type Heard = { word: string; latin: string; sounds: Set<string> };
-const hear = (word: string): Heard => { const l = latin(word), yn = [false, true]; return { word, latin: l, sounds: new Set(yn.flatMap(a => yn.flatMap(b => yn.map(c => sounds(l, a, b, c)))).filter(Boolean)) }; };
+type Heard = { word: string; hindi: boolean; latin: string; /** As written first, then every other way of saying it. */ sounds: string[] };
+const hear = (word: string): Heard => { const l = latin(word); return { word, hindi: /[\u0900-\u097f]/.test(word), latin: l, sounds: Array.from({ length: 2 ** OPEN.length }, (_, n) => sounds(l, OPEN.filter((_f, i) => n & (1 << i)))) }; };
 const tokens = (t: string): string[] => (t.normalize('NFKC').toLowerCase().match(/\p{L}[\p{L}\p{M}]*|\p{N}+/gu) ?? []).map(w => { const n = NUMBERS.findIndex(all => all.includes(w)); return n >= 0 ? String(n + 1) : w.replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966)); });
 const same = (a: Heard, b: Heard): boolean => {
   if (a.word === b.word) return true; if (/\d/.test(a.word + b.word)) return false;
   const short = Math.min(a.latin.length, b.latin.length), long = Math.max(a.latin.length, b.latin.length); if (short < 3 || long - short > Math.max(3, long / 2)) return false;
   const off = apart(a.latin, b.latin); if (off <= (short >= 8 ? 2 : short >= 5 ? 1 : 0)) return true;
-  return [...a.sounds].some(s => b.sounds.has(s) && (s.length > 2 || off <= Math.floor(long / 2))); // one or two consonants are too little by themselves
+  const near = (s: string) => s.length > 2 || (!!s && off <= Math.floor(long / 2)); // one or two consonants are too little by themselves
+  return a.hindi === b.hindi ? a.sounds[0] === b.sounds[0] && near(a.sounds[0]) : a.sounds.some(s => b.sounds.includes(s) && near(s));
 };
 /** Two words written as one: "skate boarding" is "Skateboarding". A letter or number beside a word ("Batch A") stays its own word. */
 const joined = (a: string | undefined, b: string | undefined) => (a && b && a.length > 2 && b.length > 2 ? a + b : '');

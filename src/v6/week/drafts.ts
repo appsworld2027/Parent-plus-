@@ -7,7 +7,7 @@ export type Draft = { name: string; days: Day[]; start: string | null; /** Null:
 const HOUR = /^(?:[01]\d|2[0-3]):[0-5]\d$/, LAST = 24 * 60 - 1;
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)), clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 const anHourOn = (start: string) => clock(Math.min(minutes(start) + CLASS_MINUTES, LAST));
-export const isHour = (t: unknown): t is string => typeof t === 'string' && HOUR.test(t);
+const isHour = (t: unknown): t is string => typeof t === 'string' && HOUR.test(t);
 
 /** Words about an hour ("around 4", "for 2 hours"); any other words that were not understood are about the day ("alternate", "from January"). */
 const ABOUT_HOUR = /\d\s*:|\b(?:around|about|approx\w*|roughly|nearly|almost|after|before|half|quarter|sa+(?:dh|rh)e|saa+de|paune|dedh|dhai|mid(?:day|night)|tonight|till|until|onwards?|baje|o\s?['’]?\s?clock|minutes?|mins|hours?|hrs?)\b|साढ़े|डेढ़|ढाई|पौने|बजे/iu;
@@ -20,6 +20,18 @@ export function readByRules(words: string): Draft[] {
     // The class was made at its hour, and some of its words were not understood: a mark on it.
     if (m.of) { for (const d of out) if (d.start === m.of && nameKey(d.name) === nameKey(m.name)) d.chk[ABOUT_HOUR.test(m.unclear ?? '') ? 'time' : 'days'] = true; continue; }
     out.push({ ...named(m.name), days: m.days, start: m.time ?? null, end: null, place: null });
+  }
+  return out;
+}
+
+/** What week-read answered. The server checked the answer already; one that has not its form at all is not used in part. */
+export function draftsOf(answer: unknown): Draft[] | null {
+  const list = (answer as { classes?: unknown } | null)?.classes; if (!Array.isArray(list)) return null;
+  const out: Draft[] = [], word = (v: unknown) => v === null || typeof v === 'string', hour = (v: unknown) => v === null || isHour(v);
+  for (const c of list as { name: string | null; days: Day[]; start: string | null; end: string | null; place: string | null; worked_out: Mark[] }[]) {
+    if (!c || !word(c.name) || !word(c.place) || !hour(c.start) || !hour(c.end) || !Array.isArray(c.days) || !c.days.every(d => DAYS.includes(d)) || !Array.isArray(c.worked_out)) return null;
+    const marks = (['name', 'days', 'time'] as const).filter(m => c.worked_out.includes(m) || (m === 'name' && !c.name));
+    out.push({ name: c.name || DEFAULT_NAME, days: DAYS.filter(d => c.days.includes(d)), start: c.start, end: c.end, place: c.place, chk: Object.fromEntries(marks.map(m => [m, true])) });
   }
   return out;
 }
