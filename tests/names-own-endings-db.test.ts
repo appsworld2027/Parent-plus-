@@ -70,7 +70,7 @@ describe('random classes', () => {
     for (let i = 0; i < Number(process.env.RUNS ?? 40); i++) {
       forgetNames(); const all = make(2 + (i % 4)), me = all[0]; if (i % 4) near(all); know(all); const own = ownNameOf(me, all), names = childNamesOf(all.slice(1)) as string[], word = `${pick([me, me, all[1], ...all]).first}${pick([pick(WRITTEN), pick(WRITTEN), pick(OTHER), ''])}`, text = `${word} आज गायले`;
       const was = (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check_3500($1,$2,$3)', [text, names, [own]])).rows[0], now = await inDb(text, names, own), app = namesIn(text, names, own), stopped = (r: { certain: boolean; ask: string[] }) => r.certain || r.ask.length > 0;
-      if (now.certain !== app.certain || [...new Set(now.ask)].sort().join() !== [...app.ask].sort().join()) wrong.push(`differ, ${show(all)}: ${text}: ${JSON.stringify(now)} / ${JSON.stringify(app)}`);
+      if (now.certain !== app.certain || [...now.ask].sort().join() !== [...app.ask].sort().join()) wrong.push(`differ, ${show(all)}: ${text}: ${JSON.stringify(now)} / ${JSON.stringify(app)}`);
       if (!stopped(was) && stopped(now)) { more++; const base = word.replace(/(?:ही|च)$/, ''), b = (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check_3500($1,$2,$3)', [base, names, [own]])).rows[0];
         if (!(base !== word && stopped(b)) && !all.slice(1).some(o => o.written?.split(' ').some(w => word.startsWith(w)))) wrong.push(`stopped more, ${show(all)}: ${text}`); }
       if (stopped(await inDb(word.replace(/(?:ही|च)$/, ''), names, own)) && !stopped(now)) wrong.push(`silent with its particle, ${show(all)}: ${text}`);

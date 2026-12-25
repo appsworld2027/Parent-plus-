@@ -36,7 +36,7 @@ end $f$;
   revoke all on function coach_private.name_ended(text, text), coach_private.name_bases(text[]), coach_private.names_classmate(text, text[], text[]) from public, anon, authenticated;
 
   select md5(p.prosrc), pg_get_functiondef(p.oid) into now_is, f from pg_proc p where p.oid = to_regprocedure('coach_private.name_check(text, text[], text[])');
-  if now_is is distinct from '8d994c93db28c31ccc110df9a7a6798d' then
+  if now_is is distinct from '347ee155c7f752447f9e8d2beaffca10' then
     if now_is is distinct from 'd3117fd9da6d84230eb69f9195716f9a' then raise exception 'not as 202612253500 leaves it: name_check'; end if;
     for r in select * from (values
       ($p$name_near(others, word_keys || array($p$, $p$name_near(others, word_keys || coach_private.name_bases(word_keys) || array($p$),
@@ -55,14 +55,15 @@ end $f$;
       excused as materialized (select e.s, e.k, e.p from explained e where (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(e.q, array[coalesce(raw_v[array_position(raw_k, e.p)], e.p)], '{}') c)),
       found as (select distinct on (lower(normalize(l.s, NFC))) l.s, l.y from alike l$p$),
       ($p$        where not exists (select 1 from part q where q.own and case$p$, $p$        where not exists (select 1 from excused e where e.s = l.s and e.k = l.k and e.p = l.p) and not exists (select 1 from part q where q.own and case$p$),
-      ($p$  ask := ask || coach_private.name_twins(said, others, owns);$p$, $p$  ask := ask || coach_private.names_classmate(said, others, owns) || coach_private.name_twins(said, others, owns);$p$)) v(was, becomes) loop
+      ($p$  ask := ask || coach_private.name_twins(said, others, owns);$p$, $p$  -- Each word once: two rules may ask about the same one.
+  ask := array(select (array_agg(u.v order by u.i))[1] from unnest(ask || coach_private.names_classmate(said, others, owns) || coach_private.name_twins(said, others, owns)) with ordinality u(v, i) group by lower(normalize(u.v, NFC)) order by min(u.i));$p$)) v(was, becomes) loop
       if char_length(f) - char_length(replace(f, r.was, '')) <> char_length(r.was) then raise exception 'the piece is not there once: name_check, %', left(btrim(r.was), 40); end if;
       f := replace(f, r.was, r.becomes);
     end loop;
     execute f;
   end if;
 
-  for r in select * from (values ('coach_private.name_ended(text, text)', 'f670b05a4408369b4a56f2492bfd753a'), ('coach_private.name_bases(text[])', '43d4f0a780410796786d1ccaf7e3941a'), ('coach_private.names_classmate(text, text[], text[])', '23d60a3a1c63cc8ded086515b97347a3'), ('coach_private.name_check(text, text[], text[])', '8d994c93db28c31ccc110df9a7a6798d')) v(fn, after) loop
+  for r in select * from (values ('coach_private.name_ended(text, text)', 'f670b05a4408369b4a56f2492bfd753a'), ('coach_private.name_bases(text[])', '43d4f0a780410796786d1ccaf7e3941a'), ('coach_private.names_classmate(text, text[], text[])', '23d60a3a1c63cc8ded086515b97347a3'), ('coach_private.name_check(text, text[], text[])', '347ee155c7f752447f9e8d2beaffca10')) v(fn, after) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.fn);
     if now_is is distinct from r.after then wrong := concat_ws(', ', wrong, r.fn || ' ' || now_is); end if;
   end loop;
