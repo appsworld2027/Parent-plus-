@@ -5,7 +5,8 @@ import { feesChanged } from './changed';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
 import { shipped, type Words } from '../library';
-import { plansWait, type FeePlan } from './duePlans';
+import { setFeePlan } from './moneyService';
+import { plansWait, type FeePlan, type Unused } from './duePlans';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice } from './model';
 
 export function feeFailure(error: unknown, fallback: string, t: Words = shipped) {
@@ -26,6 +27,16 @@ export function feeFailure(error: unknown, fallback: string, t: Words = shipped)
 export function feeRejected(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   return staleCode(code) || ['22023', '23505', '42501', '42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code);
+}
+/** The planned fee instead of the one typed by hand, or the typed one for good: planned from today; issued invoices keep their amount. Only while the fee is still the one that was shown. */
+export async function settlePlannedFee(academy: string, u: Unused, take: 'planned' | 'typed', today: string, request: string): Promise<void> {
+  if (take === 'planned' && u.from >= today) { // On its first day the plan is there already and planning it again changes nothing (202612171100): the class's own fee is saved, which only the owner may.
+    const r = await supabase!.from('batches').update({ monthly_fee_paise: u.planned }).eq('id', u.batch).eq('academy_id', academy).eq('monthly_fee_paise', u.now).select('id');
+    if (r.error) throw r.error; feesChanged(); if (!r.data?.length) throw new Error('Fee changed'); return;
+  }
+  const now = await supabase!.from('batches').select('id,monthly_fee_paise').eq('id', u.batch).eq('academy_id', academy).limit(1); if (now.error) throw now.error;
+  if ((now.data as { monthly_fee_paise: number }[] | null)?.[0]?.monthly_fee_paise !== u.now) { feesChanged(); throw new Error('Fee changed'); }
+  await setFeePlan(academy, u.batch, take === 'planned' ? u.planned : u.now, today, request);
 }
 /** The server puts every plan in force whose day has come, by its own date. False: this person may not, or the server has no plans. No answer throws, so that an old amount is never taken for the fee of today.
  * Called while a screen reads, so what was read before is not dropped here. */
@@ -52,7 +63,7 @@ export async function loadFeeContext(academy: string): Promise<FeeContext> {
   ]);
   // A fee saved ahead of its start day waits for this: before it, a first fee stays 0 and nobody can be billed (QA-DEF-14012).
   const batches = plansWait(asKept, plans, new Date()) && await applyDue(academy) ? await classes() : asKept;
-  return { students, batches, enrolments, pauses: await loadPauses(academy) } as FeeContext;
+  return { students, batches, enrolments, plans, pauses: await loadPauses(academy) } as FeeContext;
 }
 export async function listInvoices(academy: string, month: string, cursor?: Pick<Invoice, 'id' | 'created_at'>) {
   if (!supabase) throw new Error('Client unavailable');

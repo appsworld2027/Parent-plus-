@@ -7,7 +7,9 @@ import { localParts } from '../../classes/model';
 import { deviceStorage } from '../../deviceStorage';
 import type { PendingFee } from '../../fees/model';
 import { createPendingFees } from '../../fees/pending';
-import { allMonthInvoices, loadFeeContext } from '../../fees/service';
+import { allMonthInvoices, loadFeeContext, settlePlannedFee } from '../../fees/service';
+import { plansUnused, type Unused } from '../../fees/duePlans';
+import { AskRow } from '../names/AskRow';
 import { feeOverview, withoutFee, type NoFee, type StudentFee } from '../../fees/summary';
 import { formatFee } from '../../roster/model';
 import { Btn, Chip, Tap } from '../../ui/v6/kit';
@@ -34,11 +36,11 @@ export function Fees() {
   const [unsure, setUnsure] = useState<PendingFee | null>(null); // kept here too: when the phone is offline the list, which also reads it, cannot be read again
   const list = `fees ${academy?.id} ${month}`;
   const read = useRead(`${allowed ? academy?.id ?? '' : ''}-${month}`, async () => {
-    if (!academy || !allowed) return { list: 0, rows: [] as StudentFee[], others: [] as NoFee[], pending: null as PendingFee | null };
+    if (!academy || !allowed) return { list: 0, rows: [] as StudentFee[], others: [] as NoFee[], unused: [] as Unused[], pending: null as PendingFee | null };
     // Only the list may be from before; a payment without an answer is always read from the phone itself.
     const [listed, pending] = await Promise.all([seen.read(list, async () => {
       const [context, invoices] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month)]), { rows } = feeOverview(context, invoices, month, today, t);
-      return { list: Date.now() + ++reads.current / 1000, rows, others: withoutFee(context, rows, today) };
+      return { list: Date.now() + ++reads.current / 1000, rows, others: withoutFee(context, rows, today), unused: plansUnused(context.batches, context.plans ?? [], today) };
     }), store.read(owner, academy.id)]);
     return { ...listed, pending };
   });
@@ -59,6 +61,8 @@ export function Fees() {
   // The second tap of a double tap on Confirm paid would land on what has just come up: on an answer nobody chose, or beside the question and close it.
   const [stands, setStands] = useState(false); useEffect(() => { if (!paying) { setStands(false); return; } const wait = setTimeout(() => setStands(true), STANDS_MS); return () => clearTimeout(wait); }, [paying]);
   const pay = (by: PaidBy) => { const r = paying; if (!r || !academy) return; setPaying(null); void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today, by) }); };
+  // V6 does not draw this line (05-DECISIONS): a planned fee that a fee typed by hand kept from starting.
+  const taking = useRef(false), [notTaken, setNotTaken] = useState(false), settle = async (u: Unused, take: 'planned' | 'typed') => { if (taking.current || !academy) return; taking.current = true; setBusy(true); setNotTaken(false); try { await settlePlannedFee(academy.id, u, take, today, randomUUID()); } catch { setNotTaken(true); } taking.current = false; setBusy(false); read.reload(); };
   const v = read.value, shown = useRef(v); shown.current = v;
   // Nothing is sent until the list has been read again; when it cannot be, the fees already confirmed wait for it and the others go on.
   const old = !!asked && asked.list === v?.list, waits = busy || (old && asked!.value === v && !read.stale), before = useLostRead();
@@ -79,6 +83,10 @@ export function Fees() {
         {!!problem && !waits && <Banner>{t(problem === 'fees.changed' && isOld ? 'fees.changed-old' : problem)}</Banner>}
         {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
         {asks && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={waits} onPress={() => void send(stuck!)} /></>}
+        {notTaken && <Banner>{t('fees.planned-not-saved')}</Banner>}
+        {v.unused.map(u => { const answer = (take: 'planned' | 'typed') => () => { if (!waits && !stuck) void settle(u, take); };
+          const answers = [...(appRole(academy) === 'Owner' || u.from < today ? [{ id: 'use', title: t('fees.use-planned'), onPress: answer('planned') }] : []), ...(u.now > 0 ? [{ id: 'keep', title: t('fees.keep-typed', { amount: formatFee(u.now) }), onPress: answer('typed') }] : [])];
+          return answers.length ? <AskRow key={u.batch} calm top={0} question={t('fees.planned-not-used', { amount: formatFee(u.planned), name: u.name })} answers={answers} /> : null; })}
         {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={own?.title ?? t('fees.no-fees-yet')} message={own?.text ?? t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
           : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.no-fees-staff')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> /* an admin confirms fees; only the owner adds students */}
         <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
