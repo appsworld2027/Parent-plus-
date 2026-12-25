@@ -1,0 +1,4 @@
+npx vitest run tests/v4plus/perf-budget.test.ts, folder w33, "W4 L11 weekly plan view x20 (400 child names)", budget 50, limit 100
+first three, machine load 3.5 to 3.9: 40.29 / 39.49 / 41.23 ms
+three more, load about 7: 76.04 / 42.48 / 50.18 ms
+all 52 tests passed each time

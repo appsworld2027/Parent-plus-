@@ -24,6 +24,6 @@ test('two classes said in one sentence are two, and what had no hour or no day i
 });
 test('a word about the day or the hour that is not known is asked about before Confirm (QA-DEF-14464, 14468)', async ({ page }, info) => {
   await toReview(page, SUBJECTS[0], 'Music Friday half past 5 pm. Art alternate Mondays 4 pm. Dance every day 6 pm bar Sunday');
-  for (const text of ['Music', 'Fri · 5:30 PM', 'We did not understand “alternate” for Art alternate. Check the day and time.', 'We did not understand “Sunday” for Dance bar. Check the day and time.']) await expect(page.getByText(text, { exact: true })).toBeVisible();
+  for (const text of ['Music', 'Fri · 5:30 PM', 'We did not understand “alternate” for Art alternate. Check the day and time.', 'We did not understand “Sunday”. Add Dance bar with its days and time.']) await expect(page.getByText(text, { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('asked.png') }); await button(page, 'Remove Art alternate').click(); await expect(page.getByText('“alternate”', { exact: false })).toHaveCount(0);
 });
