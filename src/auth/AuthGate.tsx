@@ -179,20 +179,18 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         const outcome = recoverOutcome(result.error);
         if (outcome.ok) { setMessage(outcome.message); setRecoverSent(true); recoverUntil.current = Date.now() + recoveryResendWaitMs(appConfig.environment); } else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
       } else {
-        const result = await supabase.auth.updateUser({ password });
-        if (result.error) throw result.error;
+        // For the account of the link only, with the link's own key (QA-DEF-14970). Every other session ends; best effort.
+        const who = auth.resetOf?.email ?? '', { othersEnded, otherAccount } = await auth.saveNewPassword(password);
         setPassword(''); setConfirm('');
-        // End every other session; this device stays signed in. Best effort: the service may already have done so.
-        let othersEnded = false;
-        try { othersEnded = !(await supabase.auth.signOut({ scope: 'others' })).error; } catch { /* This device keeps its session. */ }
-        feedback.show({ kind: 'success', title: 'Password updated', message: shipped(othersEnded ? 'auth.password-saved-everywhere' : 'auth.password-saved'), source: 'auth-password' });
+        feedback.show({ kind: 'success', title: 'Password updated', message: otherAccount && who ? shipped('auth.password-saved-other', { email: who }) : shipped(othersEnded ? 'auth.password-saved-everywhere' : 'auth.password-saved'), source: 'auth-password' });
         auth.finishRecovery();
       }
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : '';
       if (code === 'email_not_confirmed') setNeedsConfirm(true);
       // The whole error, so a 429 with no code still shows RATE (QA-DEF-2802); recovery adds the support path (QA-DEF-3804).
-      const text = safeAuthFailure('AUTH_FAILURE', mode === 'recover' ? recoverOutcome(error).message : authText(error)); // recovery never shows RATE (C9)
+      const ended = mode === 'updatePassword' && typeof error === 'object' && error !== null && 'status' in error && (error.status === 401 || error.status === 403); // the link's key is no longer accepted
+      const text = safeAuthFailure('AUTH_FAILURE', mode === 'recover' ? recoverOutcome(error).message : ended ? LINK_UNUSABLE : authText(error)); // recovery never shows RATE (C9)
       // The message goes under the field that needs fixing: an unconfirmed email under Email, a refused sign-in under Password.
       if (code === 'email_not_confirmed') setFe({ email: text }); else if (code === 'invalid_credentials') setFe({ password: text }); else if (code === 'weak_password') setFe({ password: text }); else setFailure(text);
     } finally { inFlight.current = false; setBusy(false); }
@@ -265,7 +263,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const cancelRecovery = () => { void (async () => { const failed = await auth.logout({ keepDrafts: true }); if (failed) setFailure(failed); })(); };
   if (look6 && mode === 'recover') return <PasswordForm page="recover" failure={failure || auth.error || ''} message={message} busy={busy} email={email} onEmail={edit('email', setEmail)} error={fe.email} onSend={() => { void submit(); }} onBack={() => choose('login')}
     canEnterCode={recoverSent} codeOpen={recoverSent && codeOpen} onOpenCode={() => setCodeOpen(true)} code={code} onCode={setCode} onVerify={() => { void verifyCode(); }} />;
-  if (look6 && mode === 'updatePassword') return <PasswordForm page="new-password" failure={failure || auth.error || ''} message={message} busy={busy} password={password} confirm={confirm} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)} errors={fe} help={help} minimum={V6_MIN_PASSWORD_CHARS}
+  if (look6 && mode === 'updatePassword') return <PasswordForm page="new-password" account={auth.resetOf?.email} failure={failure || auth.error || ''} message={message} busy={busy} password={password} confirm={confirm} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)} errors={fe} help={help} minimum={V6_MIN_PASSWORD_CHARS}
     reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur} onSave={() => { void submit(); }} onCancel={cancelRecovery} />;
   return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} tagline={mode === 'login'} screen={mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Reset password' : 'New password'}>
     {visit !== null || mode !== 'login'
@@ -302,7 +300,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   </Page>;
 }
 
-// Render priority matters: loading and password recovery precede the workspace.
+// Render priority matters: password recovery and loading precede the workspace.
 // The database still enforces ownership; hiding a screen is not an access policy.
 export function AuthGate({ render }: { render: (exitPreview?: () => void) => React.ReactNode }) {
   const auth = useAuth();
@@ -328,9 +326,10 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
   useEffect(() => { const done = !!auth.session && !!auth.academy; noteSetupFinished(done); if (done) void wipeForFinishedUser(deviceStorage).catch(() => undefined); }, [auth.session, auth.academy]);
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
+  // Before loading: a sign-in in another tab makes the workspace load again, and must not take away what was typed here.
+  if (auth.recovery && auth.session) return <AuthForm key="reset" forceRecovery onPreview={() => {}} />;
   if ((auth.loading || auth.academyLoading) && coachV6() && !parent) return <Opening />;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
-  if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session && !entered && !parent && !savedMode && !auth.error && (!invite || coachV6())) return <Welcome invited={!!invite} onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={() => { setSavedMode(null); setEntered(false); }} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).

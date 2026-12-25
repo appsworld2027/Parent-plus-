@@ -54,3 +54,27 @@ for (const [name, start, heading] of [['a new password', 'recover', 'v6-new-pass
     const tab = await context.newPage(); await backend(tab, { academy: false }); await tab.goto(link.href);
     await expect(tab.getByTestId(heading)).toBeVisible(); await expect(tab).not.toHaveURL(/code=|sb_flow_id/);
   });
+// QA-DEF-14970 and 14972: the link's account and no other. Fictional accounts; the answers of the login service are pretended.
+const OTHER = { id: '00000000-0000-0000-0000-000000000009', email: 'ravi@example.test' };
+/** Every key that a new password was sent with, and the accounts the page named, in order. */
+const watch = (page: Page, refuse = false) => page.addInitScript(([refuse, other]) => {
+  const w = window as unknown as { keys: string[]; named: string[] }; w.keys = []; w.named = []; const real = window.fetch;
+  window.fetch = async (i, o) => { const url = String((i as Request).url ?? i); if (/\/user$/.test(url) && o?.method === 'PUT') w.keys.push(new Headers(o.headers).get('authorization') ?? '');
+    if (/grant_type=pkce/.test(url)) { await new Promise(d => setTimeout(d, 600)); if (refuse) return new Response(JSON.stringify({ error_code: 'flow_state_expired', msg: 'x' }), { status: 403 }); const j = await (await real(i, o)).json(); return new Response(JSON.stringify({ ...j, access_token: 'link.key.ravi', user: { ...j.user, ...other } }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+    return real(i, o); };
+  setInterval(() => { const e = document.querySelector('[data-testid=v6-new-password]'), n = e && (/password of (\S+) only/.exec(e.textContent ?? '')?.[1] ?? 'nobody'); if (n && w.named.at(-1) !== n) w.named.push(n); }, 15);
+}, [refuse, OTHER] as const);
+const seen = (page: Page) => page.evaluate(() => { const w = window as unknown as { keys: string[]; named: string[] }; return { keys: w.keys, named: w.named }; });
+test('somebody else signs in to this browser while the page of the link is open: the page and the save stay with the link', async ({ page }) => {
+  await watch(page); await PAGES['new-password'](page); await expect(page.getByText('This changes the password of ravi@example.test only.')).toBeVisible();
+  await page.getByLabel('New password', { exact: true }).fill('eight888');
+  // What another tab does where the sign-in is shared: the stored sign-in becomes somebody else's, and this tab reads it when it is looked at again.
+  await page.evaluate(() => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) { const v = area.getItem(k)!; if (v.includes('link.key.ravi')) area.setItem(k, v.replaceAll('link.key.ravi', 'other.key.asha').replaceAll('00000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000001').replaceAll('ravi@example.test', 'asha@example.test')); } document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(1000); await page.getByLabel('Confirm password', { exact: true }).fill('eight888'); await expect(page.getByLabel('New password', { exact: true })).toHaveValue('eight888');
+  await button(page, 'Save new password').click(); await expect(page.getByTestId('v6-new-password')).toBeHidden(); expect(await seen(page)).toEqual({ keys: ['Bearer link.key.ravi'], named: ['ravi@example.test'] });
+  await expect(page.getByText('The new password of ravi@example.test was saved. Another account is signed in here.')).toBeVisible();
+});
+test('a refused link never asks a signed-in coach for a new password', async ({ page }) => {
+  await backend(page, { academy: true }); await page.goto('/'); await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await watch(page, true); await page.goto('/auth/recovery?code=used-link'); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.waitForTimeout(1500); expect((await seen(page)).named).toEqual([]); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
