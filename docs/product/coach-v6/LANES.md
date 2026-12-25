@@ -44,6 +44,12 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 6. Look (P284): `DayActions.tsx:137` days answer in 36 points and `parent/Screens.tsx:59` in 43 (want 44); `ParentSchedule.tsx:29` "in India time"; `students.en.json` review.too-long for an owner; `Welcome.tsx:70`; `ui/v6/parts.tsx:247`.
 7. 14616: six dead files: growth/coachTypeOf.ts, auth/deepLink.ts, onboarding/inviteText.ts, onboarding/onbLib.ts, ui/EditableBox.tsx, ui/contrast.ts (P304). `testing/v6/w7/courses-gate-kit.check.ts:7` must use tests/support/courses.ts (P287).
 
+8. `src/v6/parent/Inbox.tsx`: use `still.ts` in place of its own ref (tidying only). `src/curriculum/packs/tennis.ts:102` "Smooth swings on both sides" comes before the backhand (P297). `Welcome.tsx:70` as under 6. 05-DECISIONS section 14: "A class that is asked about stays in the list, with the question and Remove beside it; Confirm saves it (P125, provisional)." "Happy Hours", "Power Hour" and "Five Minutes Yoga" are asked about for no reason (`week.ts:120`).
+9. FIRST, before items 3 to 8: P306's three cases on #891 (saveWeek: Cancel and add again while the first reading runs saves nothing; the microphone tapped twice; a failed save after leaving makes the next screen ask "Leave without saving?"), with tests that Publish, ShareButton, Fees and Add a class hand over `still()`.
+10. From P280's last round: 13794 (S3, brothers and sisters: "किरण पटेल ने" refused when only the other child is spelled; `child_own_name` in SQL 3300, `ownNameOf` in childNames.ts), 13795 (S3, a late refusal still moves the buttons), 13797 (S4, two untrue sentences while the names cannot be read), 13796 (S4).
+11. Earlier screens: a browser test for 13789; after Restore class the offered text can name an old time (`restoredHere`, P306); `src/classes/service.ts:46` markNoticeSent is unused.
+Items 2 (first half), 3 and the Today part of 1 were partly done in the fourteenth batch: look at the code first.
+
 **Known and kept:** 14008, 14221 (avatar outfits, `src/ui/v6/pictures.tsx:53`), 14023 (level label), "Why it works" repeats the line under the title, QA-DEF-13804; a family abroad is saved as Asia/Kolkata (`src/parent/service.ts:11`), so greeting and "today" follow India (founder).
 
 **For people:** a sport coach has not read `BUILDS_ON` (`src/curriculum/packs/safety.ts`); no real voice, photo, transcription, real phone or screen reader was used. 14609, second half: GitHub never runs the offline tests in shared sign-in mode; needs a workflow file, so the founder must ask for it.
@@ -56,6 +62,8 @@ Enough to go on without the chat. Updated at every batch; the Git history of thi
 - Look (P284): own worktree at the head, own temporary `zz-*.spec.ts` with `rules()` from extra-rules.ts, undo one fix and see its test fail. V6 draws only 390.
 - Side by side (P281): `node scripts/build-v6-side-by-side.mjs --out <folder> --app <sha> --checked "<result>"`, or `--from <folder>` with pictures made with `V6_GALLERY=<folder>`. The founder's pages are of df7ca29c8: make new ones for the final commit.
 - QA join: report files conflict each time: take one side, then `testing/v6/accept3/finish.py`, `scripts/qa_import_lanes.py`, `qa_report.py --date 2026-12-24`, `qa_consolidate.py`.
+
+- Lesson order (P297): `npx vitest run -c testing/v6/w7/order.vitest.mts`, 7 sports, 900 plans each. In `walk` (course.ts) the order is pool with `under`, then `missed`, then `score`; a join that loses it gives no type error. Fictional coaches: testing/v6/w7/smart/seeds/README.md (P296).
 
 **Traps:** a held course lives in `packs/held.ts` and is loaded by its own SQL file; a new movement course needs a new version of 202612233030. Course and copy seeds are built by their scripts, never merged by hand. Admin pages hold the hosted address. A changed sentence is also tested in testing/v4 and seen-offline.spec. No notice may hold a word that can be a child's name. An invited coach has no Voice until a class is assigned.
 

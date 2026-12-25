@@ -156,11 +156,13 @@ export function knowSpellings(said: readonly { student: string; script: string; 
   for (const { student, script, written } of said) { const mine = spelt.get(student) ?? new Map<string, string>(); if (written) mine.set(script, written); else mine.delete(script); spelt.set(student, mine); }
 }
 const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values() ?? [])] : []);
+/** Is this word the first name itself, as the rule hears it? Not a middle name written alone, a last name written first, or a whole name joined by a sign (P266). */
+const isFirst = (name: string, word: string): boolean => { if (/[-.'\u2019]/.test(word)) return false; const r = namesIn(word, [name]); return r.certain || r.ask.length > 0; };
 const firstWord = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/)[0];
 /** The child a note is about: every way their name is written is theirs. Also the first word of how another child of the same first name is written, in letters nobody wrote this child in: Riya Das is रिया when Riya Shah is
  *  (QA-DEF-13779). Same in the database (child_own_name). */
 export const ownNameOf = (child: { id?: string; name: string }, everyone: readonly { id?: string; name: string }[] = []): string => {
-  const mine = child.id ? spelt.get(child.id) : undefined, alike = everyone.filter(o => o.id !== child.id && firstWord(o.name) === firstWord(child.name)).flatMap(o => [...((o.id && spelt.get(o.id)) || [])].flatMap(([script, w]) => (mine?.has(script) ? [] : [firstWord(w)])));
+  const mine = child.id ? spelt.get(child.id) : undefined, alike = everyone.filter(o => o.id !== child.id && firstWord(o.name) === firstWord(child.name)).flatMap(o => [...((o.id && spelt.get(o.id)) || [])].flatMap(([script, w]) => (mine?.has(script) || !isFirst(firstWord(o.name), firstWord(w)) ? [] : [firstWord(w)])));
   return [child.name, ...spellingsBy(child.id), ...alike].join(AND);
 };
 /** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */

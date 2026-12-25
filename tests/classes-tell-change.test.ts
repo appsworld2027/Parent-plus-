@@ -35,6 +35,10 @@ test('moved, moved back and moved again to the same hour: each is told, also whe
   Object.assign(db.cls.s1, { status: 'scheduled', state: 'sent' }); for (const [at, message, key] of [['16', 'Now 4 PM', 'k1'], ['14', 'Now 2 PM', 'k2'], ['16', 'Now 4 PM', 'k3']]) { db.cls.s1.at = at; expect(await tellChange('b1', now('s1'), message, key, true)).toBe(2); }
   expect(words()).toEqual(['Now 4 PM', 'Now 2 PM', 'Now 4 PM']);
 });
+test('moved while the class still says "sent" from before, and every answer gets lost: the new time is stored all the same, never only called told (P306 on #889)', async () => {
+  Object.assign(db.cls.s1, { status: 'scheduled', state: 'sent', at: '16' }); db.lose = ['tell_class_families', 'tell_class_families', 'tell_class_families'];
+  expect(await tellChange('b1', now('s1'), 'Now 4 PM', 'k1', true).catch(() => 'thrown')).toBe(2); expect(words()).toEqual(['Now 4 PM']);
+});
 test('told by another phone meanwhile: not a second time', async () => { db.said.push({ key: 'other', batch: 'b1', message: 'Off' }); db.cls.s1.state = 'sent'; expect(await tellChange('b1', now('s1'), 'Off', 'k1')).toBeNull(); expect(words()).toEqual(['Off']); });
 test('nobody is connected: 0, and no class counts as told', async () => { db.connected = 0; expect(await tellChange('b1', now('s1', 's2'), 'Off', 'k1')).toBe(0); expect([db.cls.s1.state, db.cls.s2.state]).toEqual(['not_sent', 'not_sent']); expect(db.pushes).toBe(0); });
 test('an answer lost, and pressed again: one message, every class marked', async () => {

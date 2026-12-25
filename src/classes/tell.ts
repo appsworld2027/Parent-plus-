@@ -12,7 +12,7 @@ export async function tellChange(batchId: string, sessions: Pick<ClassSession, '
     // The first stores the message, the others find it under its key and are marked.
     const tell = () => tellFamilies({ id: s.id, batchId, session: { status: s.status, starts_at: s.starts_at } }, message, 0, {}, '', [], key);
     let r = await tell(); if (r.told === false && r.recipients) r = await tell(); // an older message with these words was found, and something newer has gone out since: this one is new
-    const now = mine && r.duplicate === true && r.recipients == null ? await sendUnderKey(batchId, message, key) : r;
+    const now = mine && r.recipients == null ? await sendUnderKey(batchId, message, key) : r;
     if (reached === undefined || (now.recipients ?? 0) > (reached ?? 0)) reached = now.recipients ?? null;
   }
   return sessions.length ? reached ?? null : (await sendUnderKey(batchId, message, key)).recipients ?? null;
