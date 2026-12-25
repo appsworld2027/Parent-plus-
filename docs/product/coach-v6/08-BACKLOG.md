@@ -1,6 +1,6 @@
 # Coach Plus V6: what is built, and the backlog
 
-Status: live. Written 25 Dec 2026 by P314 on the founder's word ("take those pendencies and create a backlog to be completed"), when all V6 sessions were completed. This is the one list of open V6 work. Faults are described in full in [testing/QA_SESSION_STATE.md](../../../testing/QA_SESSION_STATE.md); decisions are in [05-DECISIONS.md](05-DECISIONS.md); the history of the build is in [LANES.md](LANES.md). When an item is done, take it out here in the same change.
+Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's word ("take those pendencies and create a backlog to be completed"), when all V6 sessions were completed. This is the one list of open V6 work. Faults are described in full in [testing/QA_SESSION_STATE.md](../../../testing/QA_SESSION_STATE.md); decisions are in [05-DECISIONS.md](05-DECISIONS.md); the history of the build is in [LANES.md](LANES.md). When an item is done, take it out here in the same change.
 
 ## 1. What is built, feature by feature
 
@@ -37,7 +37,7 @@ Status: live. Written 25 Dec 2026 by P314 on the founder's word ("take those pen
 | A2 | 14991: "Add a class" from an empty day, refused in the middle and left, may keep 2 of 8 weeks | S3 | Put `result.partly` in `unfinished` of `store.ts`; needs A1 |
 | A3 | 14992: holidays over all eight weeks still count as a class made | S4 | Count what was made (`save.ts`, `weekCounts`), say why. An hour already gone today is not a holiday |
 | A4 | 14994: "3 classes to check", then "Created 2 classes" for two of one name | S4 | Small product decision: count cards or names |
-| A5 | 14993 and 14986 rest: the fixed rules make a class of a place, or keep a correction | S3 / S4 | `week.ts`; compare `testing/v6/v64/read-rate.mts` before and after. `week-read` uses the same rules |
+| A5 | 14993 (rest of 14985): the fixed rules make a class of a place after days with only commas or "in the". 14986: only its Hindi part is left | S3 / S4 | `week.ts`; compare `testing/v6/v64/read-rate.mts` before and after. `week-read` uses the same rules |
 | A6 | V6.4 without a number: waiting students may go into the next class saved after a failed save and Back; the server's name check slows with long lists (47 ms at the limit) | S4 | Reproduce first |
 | A7 | 14995: a class begun by a broken-off save and finished later beside a new class is missing in the setup record (V6-R-57) | S4 | A record of their own for `owed` classes |
 | A8 | 14996: the first write arrives and its answer is lost: the class is missing in the setup record, or, if removed, leaves one date in the schedule | S4 | Look at the week (`lookWeek`) after a failed write |
@@ -131,9 +131,9 @@ As recorded on 25 Dec 2026. No S1. Next free number: 14999.
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | waits for a retest or a repair |
 | 14986 | S4 | The fixed rules keep "same days" in the name, and lose the name after a correction | waits for a retest or a repair |
 
-### Older faults, found before V6 (47: 2 S2, 27 S3, 18 S4)
+### Older faults, found before V6
 
-The two S2: 5505, a copied photo link works for some seconds after sign-out (kept by a provisional ruling); 6205, a holiday fails in silence, only on the earlier screens. Most are in the earlier screens, which V6 replaced. Retest them on V6 or close them.
+The S2: 5505, a copied photo link works for some seconds after sign-out (kept by a provisional ruling); 6205, a holiday fails in silence, only on the earlier screens; 1902 (Type instead leaves the voice flow) and 2905 (Reports shows only Attendance), both only on the earlier screens. Repaired in code and never tried again: 2104 and 4101 (S2). Also open: 2413 (S3, Waitlist and seats says Not built yet) and 2902 (S3, no compass in the top bar). Most are in the earlier screens, which V6 replaced. Retest them on V6 or close them.
 
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
