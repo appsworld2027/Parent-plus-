@@ -1,0 +1,84 @@
+WRONG  every Every Child Can Draw Monday 4 pm
+         got ["Child Can Draw|Mon|16:00"] want ["Every Child Can Draw|Mon|16:00"]
+WRONG  every Monday 4 pm Every Child Can Draw
+         got ["Child Can Draw|Mon|16:00"] want ["Every Child Can Draw|Mon|16:00"]
+WRONG  every Every Little Step on Friday at 5 pm
+         got ["Little Step|Fri|17:00"] want ["Every Little Step|Fri|17:00"]
+WRONG  every Every Beat Counts every Tuesday 6 pm
+         got ["Beat Counts|Tue|18:00"] want ["Every Beat Counts|Tue|18:00"]
+WRONG  every Every Friday 5 pm Every Voice Choir
+         got ["Voice Choir|Fri|17:00"] want ["Every Voice Choir|Fri|17:00"]
+RIGHT  every Clay every Monday and Thursday 4 pm
+         got ["Clay|Mon Thu|16:00"]
+RIGHT  every Every day 7 am Yoga
+         got ["Yoga|Mon Tue Wed Thu Fri Sat Sun|07:00"]
+SAID   every Every evening at 6 pm dance
+         got [] want ["Dance|Mon Tue Wed Thu Fri Sat Sun|18:00"] said [{"name":"Dance","days":[],"time":"18:00"}]
+WRONG  every Every weekday 7 am yoga
+         got ["Weekday yoga|Mon Tue Wed Thu Fri|07:00"] want ["Yoga|Mon Tue Wed Thu Fri|07:00"]
+WRONG  every Every Child Can Draw every Monday at 4 pm and Every Child Can Sing on Tuesday at 5 pm
+         got ["Child Can Draw|Mon|16:00","Child Can Sing|Tue|17:00"] want ["Every Child Can Draw|Mon|16:00","Every Child Can Sing|Tue|17:00"]
+WRONG  month Dance on the first Sunday 6 pm
+         got ["Dance on the first|Sun|18:00"] want []
+SAID   month Dance first Sunday of the month 6 pm
+         got ["Dance first of the month|Sun|18:00"] want [] said [{"name":"Dance first of the month","days":[],"of":"18:00","unclear":"month"}]
+SAID   month Art last Saturday of every month 10 am
+         got ["Art last of every month|Sat|10:00"] want [] said [{"name":"Art last of every month","days":[],"of":"10:00","unclear":"month"}]
+WRONG  month Art 2nd and 4th Saturday 10 am
+         got ["Art 2nd and 4th|Sat|10:00"] want []
+SAID   month Chess every third Friday at 5 pm
+         got ["Chess every third|Fri|17:00"] want [] said [{"name":"Chess every third","days":[],"of":"17:00","unclear":"every third"}]
+WRONG  month Yoga Monday 7 am, dance on the last Sunday 6 pm
+         got ["Dance on the last|Sun|18:00","Yoga|Mon|07:00"] want ["Yoga|Mon|07:00"]
+WRONG  month Mahine ke pehle Ravivar shaam 5 baje kathak
+         got ["Mahine ke pehle kathak|Sun|17:00"] want []
+WRONG  month महीने के पहले रविवार शाम 5 बजे कथक
+         got ["महीने के पहले कथक|Sun|17:00"] want []
+WRONG  about Yoga Monday around 5 pm
+         got ["Yoga around|Mon|17:00"] want []
+WRONG  about Yoga Monday about 5 pm
+         got ["Yoga about|Mon|17:00"] want []
+WRONG  about Chess Friday at approximately 6 pm
+         got ["Chess|Fri|18:00"] want []
+RIGHT  about Somvar shaam karib 5 baje yoga
+         got [] said [{"name":"Karib yoga","days":["Mon"],"unclear":"5 baje"}]
+WRONG  about Yoga Monday 5 pm onwards
+         got ["Yoga onwards|Mon|17:00"] want []
+RIGHT  about Yoga Monday from 5 pm
+         got ["Yoga|Mon|17:00"]
+WRONG  about Yoga Monday after 5 pm
+         got ["Yoga after|Mon|17:00"] want []
+WRONG  long Yoga Monday 5 pm for 90 minutes
+         got ["Yoga for 90 minutes|Mon|17:00-18:00"] want ["Yoga|Mon|17:00-18:30"]
+WRONG  long Yoga Monday 5 pm for one hour
+         got ["Yoga for one hour|Mon|17:00-18:00"] want ["Yoga|Mon|17:00-18:00"]
+WRONG  long Yoga Monday 5 pm for 2 hours
+         got ["Yoga for 2 hours|Mon|17:00-18:00"] want ["Yoga|Mon|17:00-19:00"]
+WRONG  long Yoga Monday 5 pm for 45 mins
+         got ["Yoga for 45 mins|Mon|17:00-18:00"] want ["Yoga|Mon|17:00-17:45"]
+WRONG  long Chess for 30 minutes on Tuesday at half past 4 pm
+         got ["Chess for 30 minutes|Tue|16:30-17:30"] want ["Chess|Tue|16:30-17:00"]
+WRONG  long Yoga Monday 5 pm for an hour and a half
+         got ["Yoga for an hour and a half|Mon|17:00-18:00"] want ["Yoga|Mon|17:00-18:30"]
+RIGHT  long Yoga Monday 5 pm to 6:15 pm
+         got ["Yoga|Mon|17:00-18:15"]
+WRONG  long Beginners Monday 4 pm for 45 minutes and advanced Monday 5 pm for 90 minutes
+         got ["Advanced for 90 minutes|Mon|17:00-18:00","Beginners for 45 minutes|Mon|16:00-17:00"] want ["Advanced|Mon|17:00-18:30","Beginners|Mon|16:00-16:45"]
+RIGHT  names First Steps Dance Monday 5 pm
+         got ["First Steps Dance|Mon|17:00"]
+RIGHT  names Last Minute Revision Friday 6 pm
+         got ["Last Minute Revision|Fri|18:00"]
+RIGHT  names All Around Fitness Monday 6 am
+         got ["All Around Fitness|Mon|06:00"]
+RIGHT  names Art for All Saturday 10 am
+         got ["Art for All|Sat|10:00"]
+RIGHT  names Dance for 6 year olds Monday 4 pm
+         got ["Dance for 6 year olds|Mon|16:00"]
+RIGHT  names Maths for Class 5 Tuesday 6 pm
+         got ["Maths for Class 5|Tue|18:00"]
+RIGHT  names After School Art Monday 4 pm
+         got ["After School Art|Mon|16:00"]
+RIGHT  names Second Innings Cricket Sunday 7 am
+         got ["Second Innings Cricket|Sun|07:00"]
+RIGHT  names All About Clay Wednesday 5 pm
+         got ["All About Clay|Wed|17:00"]

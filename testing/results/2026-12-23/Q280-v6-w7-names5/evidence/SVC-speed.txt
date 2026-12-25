@@ -1,0 +1,23 @@
+load 5.34 4.63 2.80 8/656 20155 | jit on | statement_timeout for this role none
+== 40 children, 80 names to compare
+English 60 letters class message 0.36 s 200 | note 0.23 s 200 | private, parent of two 0.3 s 200 | month card 0.27 s 200 | words to ask 0.22 s 200
+English 500 letters class message 0.34 s 200 | note 0.35 s 200 | private, parent of two 0.36 s 200 | month card 0.58 s 200 | words to ask 0.29 s 200
+English 2000 letters note 0.66 s 200 | private, parent of two 0.02 s 22023 Message must be 1 to 1000 characters | month card 1.25 s 200 | words to ask 0.61 s 200
+English 2000, another child at the end note (0.66, '22023 This note names another child. Take that name out. Nicknames') private (0.01, '22023 Message must be 1 to 1000 characters')
+Hindi 60 letters class message 0.21 s 200 | note 0.3 s 200 | private, parent of two 0.23 s 200 | month card 0.62 s 200 | words to ask 0.25 s 200
+Hindi 500 letters class message 0.34 s 200 | note 0.4 s 200 | private, parent of two 0.38 s 200 | month card 0.72 s 200 | words to ask 0.37 s 200
+Hindi 2000 letters note 0.95 s 200 | private, parent of two 0.02 s 22023 Message must be 1 to 1000 characters | month card 2.04 s 200 | words to ask 1.29 s 200
+Hindi 2000, another child at the end note (1.41, '22023 This note names another child. Take that name out. Nicknames') private (0.02, '22023 Message must be 1 to 1000 characters')
+== 200 children, 400 names to compare
+English 60 letters class message 0.58 s 200 | note 0.84 s 200 | private, parent of two 0.85 s 200 | month card 0.77 s 200 | words to ask 0.75 s 200
+English 500 letters class message 1.01 s 200 | note 0.85 s 200 | private, parent of two 1.0 s 200 | month card 1.27 s 200 | words to ask 0.66 s 200
+English 2000 letters note 1.1 s 200 | private, parent of two 0.02 s 22023 Message must be 1 to 1000 characters | month card 2.48 s 200 | words to ask 1.1 s 200
+English 2000, another child at the end note (0.91, '22023 This note names another child. Take that name out. Nicknames') private (0.02, '22023 Message must be 1 to 1000 characters')
+Hindi 60 letters class message 0.61 s 200 | note 0.57 s 200 | private, parent of two 0.58 s 200 | month card 1.4 s 200 | words to ask 1.15 s 200
+Hindi 500 letters class message 1.07 s 200 | note 0.82 s 200 | private, parent of two 0.84 s 200 | month card 1.89 s 200 | words to ask 0.99 s 200
+Hindi 2000 letters note 2.03 s 200 | private, parent of two 0.02 s 22023 Message must be 1 to 1000 characters | month card 4.98 s 200 | words to ask 1.81 s 200
+Hindi 2000, another child at the end note (1.25, '22023 This note names another child. Take that name out. Nicknames') private (0.02, '22023 Message must be 1 to 1000 characters')
+load 8.29 5.55 3.22 7/664 20692
+
+986 letters, private, parent of two, 200 children: 1.82 s SENT
+976 letters, private, parent of two, 200 children: 0.86 s 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
