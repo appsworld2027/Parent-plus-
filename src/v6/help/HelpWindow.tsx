@@ -32,7 +32,7 @@ function Window({ onClose }: { onClose: () => void }) {
           <Segments items={GROUPS.map(g => ({ id: g.id, name: t(`help.group-${g.id}`) }))} value={group} onChange={id => { setGroup(id); setOpen(null); }} />
           <View style={{ height: 10 }} />
           {GROUPS.find(g => g.id === group)!.questions.map((q, i, all) => <View key={q} style={{ borderBottomWidth: open === q && i < all.length - 1 ? 1 : 0, borderBottomColor: c.line }}>
-            <Pressable accessibilityRole="button" aria-expanded={open === q} accessibilityLabel={t(`help.${q}`)} onPress={() => setOpen(now => (now === q ? null : q))} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', borderBottomWidth: open !== q && i < all.length - 1 ? 1 : 0, borderBottomColor: c.line }}>
+            <Pressable accessibilityRole="button" aria-expanded={open === q} accessibilityLabel={t(`help.${q}`)} onPress={() => setOpen(now => (now === q ? null : q))} style={{ minHeight: 44.5, flexDirection: 'row', alignItems: 'center', borderBottomWidth: open !== q && i < all.length - 1 ? 1 : 0, borderBottomColor: c.line }}>
               <View aria-hidden style={{ width: 0, height: 0, borderStyle: 'solid', borderTopWidth: 4.5, borderBottomWidth: 4.5, borderLeftWidth: 7.5, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: c.ink, marginRight: 6.5, transform: [{ rotate: open === q ? '90deg' : '0deg' }] }} /><T size={13.5} weight={600} style={{ flex: 1 }}>{t(`help.${q}`)}</T></Pressable>
             {open === q && <Quiet style={{ paddingBottom: 13 }}>{t(`help.${q}-answer`)}</Quiet>}</View>)}
         </TextSize></ScrollView>

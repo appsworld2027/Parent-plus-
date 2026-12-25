@@ -7,7 +7,7 @@ import { SHEET, useBack } from '../../ui/v6/back';
 import { Btn, FieldBox, T, Tap, useBottomSpace, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
 import { Appear, Light, Wave } from '../../ui/v6/motion';
-import { Label, LaterLink, Quiet } from '../../ui/v6/parts';
+import { FieldReach, Label, LaterLink, Quiet } from '../../ui/v6/parts';
 import type { AppTextKey } from '../../library';
 import type { RecorderEngine } from '../../voice/Recorder';
 import type { RecordedAudio } from '../../voice/service';
@@ -181,8 +181,8 @@ function Given({ title, again, onAgain, photo, words }: { title: string; again: 
   useEffect(() => { if (photo) Image.getSize(photo, (w, h) => setShape(w / h || 1.4), () => undefined); }, [photo]);
   const high = wide / shape;
   return <View style={{ borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Label style={{ flex: 1 }}>{title}</Label><Btn small kind="ghost" title={again} onPress={onAgain} /></View>
-    {photo ? <><Pressable accessibilityRole="button" accessibilityLabel={t(big ? 'cap.make-it-smaller' : 'cap.see-the-photo')} aria-expanded={big} onPress={() => setBig(v => !v)} onLayout={e => setWide(e.nativeEvent.layout.width)} style={{ marginTop: 8, height: big ? high : Math.min(112, high || 112), borderRadius: 8, overflow: 'hidden' }}><Image accessible={false} source={{ uri: photo }} resizeMode="cover" style={{ width: '100%', height: high || 112 }} /></Pressable>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Label style={{ flex: 1 }}>{title}</Label><Btn small kind="ghost" reach={{ top: 8, right: 6, bottom: 4, left: 6 }} title={again} onPress={onAgain} /></View>
+    {photo ? <><Pressable accessibilityRole="button" accessibilityLabel={t(big ? 'cap.make-it-smaller' : 'cap.see-the-photo')} aria-expanded={big} onPress={() => setBig(v => !v)} onLayout={e => setWide(e.nativeEvent.layout.width)} style={{ /* V6 has the 8 above the photo inside the button */ height: big ? high + 8 : Math.min(112, high + 8 || 112), paddingTop: 8, borderRadius: 8, overflow: 'hidden' }}><Image accessible={false} source={{ uri: photo }} resizeMode="cover" style={{ width: '100%', height: high || 104, borderRadius: 6 }} /></Pressable>
       <Quiet size={12} style={{ marginTop: 4 }}>{t(big ? 'cap.tap-to-shrink' : 'cap.tap-to-see')}</Quiet></> : <T size={14.5} line={1.5} style={{ marginTop: 4 }}>{words}</T>}
   </View>;
 }
@@ -205,7 +205,7 @@ function EditRow({ value: x, nameSpot, onChange, onRemove, onDone }: { value: Dr
   const time = useTimeRow(x.start ?? '', start => { const to = x.start && x.end ? minutes(start) + minutes(x.end) - minutes(x.start) : 0; onChange({ start, end: to && to < 1440 ? clock(to) : null }); });
   const label = (text: string) => <T aria-hidden size={12.5} color={c.muted} style={{ marginTop: 10, marginBottom: 4 }}>{text}</T>;
   return <View style={[line, { borderBottomColor: c.line }]}>
-    {label(t('cap.class-name'))}<View ref={nameSpot}><FieldBox showLabel={false} label={t('cap.class-name')} value={x.name} onChangeText={name => onChange({ name })} maxLength={100} style={{ height: 41.5, fontSize: 12.5 * scale }} /></View>
+    {label(t('cap.class-name'))}<View ref={nameSpot}><FieldReach by={2} grow><FieldBox showLabel={false} label={t('cap.class-name')} value={x.name} onChangeText={name => onChange({ name })} maxLength={100} style={{ height: 41.5, fontSize: 12.5 * scale }} /></FieldReach></View>
     {label(t('cap.days-label'))}<DayRow top={0} high={9} days={x.days} onChange={days => onChange({ days })} />
     {label(t('cap.start-time'))}<TimeBox small time={time} /><TimeRow time={time} top={8} bottom={0} />
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}><Btn small kind="ghost" title={t('b_review.remove')} label={x.name ? `${t('b_review.remove')} ${x.name}` : undefined} onPress={onRemove} /><Btn small kind="accent" title={t('cap.done')} onPress={() => { time.close(); onDone(); }} style={{ flex: 1 }} /></View>

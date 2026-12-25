@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View, type ViewStyle } from 'react-native';
 import { T, Tap } from '../../ui/v6/kit';
-import { ListBox, PickBox } from '../../ui/v6/parts';
+import { FieldReach, ListBox, PickBox } from '../../ui/v6/parts';
 import { SHEET, useBack } from '../../ui/v6/back';
 import { useLook } from '../../ui/v6/look';
 import { clockText, pickTime } from './clash';
@@ -24,7 +24,7 @@ export function useTimeRow(value: string, onPick: (time: string) => void) {
   useEffect(() => {
     if (!open || !WEB) return;
     node(row.current)?.scrollIntoView?.({ block: 'nearest' });
-    const elsewhere = (e: Event) => { const at = e.target as Node; if (!node(row.current)?.contains(at) && at !== box.current as unknown) setOpen(false); };
+    const elsewhere = (e: Event) => { const at = e.target as Node; if (!node(row.current)?.contains(at) && at !== box.current as unknown && (at as Element).closest?.('label')?.control !== box.current as unknown) setOpen(false); };
     const escape = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.stopPropagation(); close(true); };
     document.addEventListener('pointerdown', elsewhere); document.addEventListener('focusin', elsewhere); document.addEventListener('keyup', escape, true);
     return () => { document.removeEventListener('pointerdown', elsewhere); document.removeEventListener('focusin', elsewhere); document.removeEventListener('keyup', escape, true); };
@@ -38,7 +38,7 @@ export function TimeBox({ time, small = false }: { time: Row; /** In the sheet's
   const { t, c } = useLook(), shown = time.value && clockText(time.value), shape: ViewStyle = { width: 92, height: small ? 41.5 : 43.6, borderWidth: 1, borderRadius: 14, borderColor: !WEB && time.open ? c.main : c.line, backgroundColor: c.field, paddingHorizontal: 10, justifyContent: 'center' };
   if (!WEB) return <Pressable ref={time.box as never} accessibilityRole="button" accessibilityLabel={shown ? t('b_schedule.time-opens-now', { time: shown }) : t('b_schedule.time-opens')} accessibilityState={{ expanded: time.open }} onPress={time.toggle} style={shape}><T color={shown ? c.ink : c.placeholder}>{shown || t('b_schedule.time-box')}</T></Pressable>;
   const web = { readOnly: true, 'aria-haspopup': true, 'aria-expanded': time.open, onClick: time.toggle, onKeyPress: (e: { key: string; preventDefault: () => void }) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); time.toggle(); } } as object;
-  return <PickBox size={small ? 12.5 : 14} ref={time.box as never} accessibilityLabel={t('b_schedule.time-opens')} placeholder={t('b_schedule.time-box')} value={shown} {...web} style={shape} />;
+  return <FieldReach by={small ? 2 : 1}><PickBox size={small ? 12.5 : 14} ref={time.box as never} accessibilityLabel={t('b_schedule.time-opens')} placeholder={t('b_schedule.time-box')} value={shown} {...web} style={shape} /></FieldReach>;
 }
 /** V6's own list boxes in a browser. A phone's app shows the values themselves under the row's button. */
 function Choice({ label, values, value, onChange }: { label: string; values: readonly string[]; value: string; onChange: (v: string) => void }) {
@@ -59,7 +59,7 @@ export function TimeRow({ time, top = 0, bottom = 10, roomy = 12 }: { time: Row;
 }
 /** A chip without the space V6's lists of chips have around them. */
 function Plate({ title, on, onPress, style }: { title: string; on: boolean; onPress: () => void; style: ViewStyle }) {
-  const { c } = useLook(); return <Tap reach={{ top: 5.5, right: 1.5, bottom: 5.5, left: 1.5 }} aria-pressed={on} accessibilityLabel={title} onPress={onPress} style={{ minWidth: 0, minHeight: 33.5, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, ...style }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink} numberOfLines={1}>{title}</T></Tap>;
+  const { c } = useLook(); return <Tap reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} aria-pressed={on} accessibilityLabel={title} onPress={onPress} style={{ minWidth: 0, minHeight: 33.5, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, ...style }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink} numberOfLines={1}>{title}</T></Tap>;
 }
 /** The seven days beside each other, whatever the phone's width. */
 export function DayRow({ days, onChange, top = 6, high = 7 }: { days: readonly Day[]; onChange: (days: Day[]) => void; top?: number; high?: number }) {

@@ -2,7 +2,7 @@
 // the place in a long page kept (CHG-10) and Looks good to Today (CHG-18), beside the locked prototype. Fictional data.
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure } from './compare';
-import { SUBJECTS, button, compare, protoScreen, toReview, type Subject } from './week-support';
+import { SUBJECTS, button, byHand, compare, protoScreen, toReview, type Subject } from './week-support';
 
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
   await toReview(page, who, 'Mon Wed Fri 4pm Beginners'); await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 15_000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
@@ -34,6 +34,26 @@ for (const who of SUBJECTS) test(`${who.id}: Your week with two classes at the s
 test('Building: Back goes to the classes, which are saved (CHG-04)', async ({ page }) => {
   await toReview(page, SUBJECTS[0], 'Mon Wed Fri 4pm Beginners'); await button(page, 'Confirm my week').click(); await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15_000 });
   await button(page, 'Back to your classes').click(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(page.getByTestId('v6-b_schedule')).toHaveCount(0);
+});
+/** Every class written waits this long. */
+const slow = (page: Page, ms: number) => page.evaluate(ms => { const w = window as any, inner = w.fetch; w.__slow = ms; w.fetch = async (i: any, n: any) => { if (/save_class_session/.test(String(i?.url ?? i))) await new Promise(ok => setTimeout(ok, w.__slow)); return inner(i, n); }; }, ms);
+const made = (page: Page) => page.evaluate(() => { const saves = (window as any).__v6.saves as { id: string; starts_at: string }[]; return { twice: saves.length - new Set(saves.map(s => s.id)).size, when: [...new Set(saves.map(c => new Date(c.starts_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })))].sort() }; });
+const row = (page: Page, name: string) => page.getByTestId('v6-b_review').getByText(name, { exact: true });
+test('Back while the week is being saved: what is made stands in the week, a class added then is saved by the next save, and the count is of all of them (F1)', async ({ page }, info) => {
+  test.setTimeout(90_000); await toReview(page, SUBJECTS[0], 'Mon 4pm Art, Tue 5pm Clay'); await slow(page, 500); await button(page, 'Confirm my week').click(); await expect(page.getByTestId('v6-build')).toBeVisible(); await page.waitForTimeout(400);
+  await button(page, 'Back to your classes').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible(); await expect(row(page, 'Being saved')).toHaveCount(2); await expect(button(page, 'Remove Art')).toHaveCount(0); await expect(button(page, 'Confirm my week')).toBeDisabled(); await page.screenshot({ path: info.outputPath('saving.png') });
+  await button(page, '+ Add a class').click(); await button(page, '✋ Manual').click(); await byHand(page, ['Sat'], '10 AM', 'Pottery'); await button(page, 'Preview my week').click(); await expect(row(page, 'Already in your week')).toHaveCount(2, { timeout: 15_000 }); await expect(button(page, 'Remove Pottery')).toBeVisible(); await page.screenshot({ path: info.outputPath('made.png') });
+  await page.evaluate(() => { (window as any).__slow = 0; }); await button(page, 'Confirm my week').click(); await expect(page.getByText('Created 3 classes and 3 weekly sessions', { exact: true })).toBeVisible({ timeout: 15_000 }); expect(await made(page)).toEqual({ twice: 0, when: ['Mon 16:00', 'Sat 10:00', 'Tue 17:00'] });
+  const setups = await page.evaluate(() => ((window as any).__v6.setups ?? []).flatMap((s: any) => s.p_items.map((i: any) => `${i.day} ${i.start}`))); expect(setups.sort()).toEqual(['0 16:00', '1 17:00', '5 10:00']); // each once
+});
+test('Back while the week is being saved: a class removed then is never made (F1)', async ({ page }) => {
+  test.setTimeout(90_000); await toReview(page, SUBJECTS[0], 'Mon Tue Wed Thu Fri Sat 4pm Art, Sun 5pm Clay'); await slow(page, 500); await button(page, 'Confirm my week').click(); await page.waitForTimeout(400); await button(page, 'Back to your classes').click(); await button(page, 'Remove Clay').click(); await expect(row(page, 'Clay')).toHaveCount(0);
+  await expect(page.getByTestId('v6-classes')).toBeVisible({ timeout: 15_000 }); /* nothing waits any more */ expect((await made(page)).when).toEqual(['Fri', 'Mon', 'Sat', 'Thu', 'Tue', 'Wed'].map(d => `${d} 16:00`));
+});
+test('the app closed while the week is being saved: what was made is not a draft, the rest is, and the next save makes only that (F1)', async ({ page }) => {
+  test.setTimeout(90_000); await toReview(page, SUBJECTS[0], 'Mon Tue Wed Thu Fri Sat 4pm Art, Sun 5pm Clay'); await slow(page, 700); await button(page, 'Confirm my week').click(); await expect.poll(async () => (await made(page)).when.length, { timeout: 15_000 }).toBe(6); await page.reload();
+  await expect(page.getByTestId('v6-b_review')).toBeVisible({ timeout: 15_000 }); await expect(button(page, 'Remove Clay')).toBeVisible(); await expect(row(page, 'Already in your week')).toHaveCount(1, { timeout: 10_000 }); await expect(button(page, 'Remove Art')).toHaveCount(0);
+  await button(page, 'Confirm my week').click(); await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15_000 }); expect(await made(page)).toEqual({ twice: 0, when: ['Sun 17:00'] });
 });
 test('Looks good goes to Today, not to Make it yours (CHG-18)', async ({ page }) => {
   await toReady(page); await expect(button(page, 'Edit with the full library')).toHaveCount(0); await button(page, 'Looks good').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
