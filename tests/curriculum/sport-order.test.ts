@@ -40,6 +40,15 @@ describe('skating: kit check, falling, stopping, and only then the rest', () => 
     for (const [name, equipment] of Object.entries(KITS)) if (name !== 'all') for (let d = 10; d < 30; d++) expect(wheels(pickItem(sk, 'activities', { coachId: 'c', date: `2026-12-${d}`, ageBand: '9-12', equipment, taught: FIRST }).item!), name).toBe(false);
     for (const week of [1, 2, 3, 4]) expect(pickLesson(sk, { coachId: 'c', date: '2026-12-21', ageBand: '6-8', equipment: KITS.all, week }).item!.id).toBe('sk-kit-check');
   });
+  it('One-foot moments: never before the coach has said a level above beginner, and then only after gliding (QA-DEF-14018, P297)', () => {
+    const s = { ageBand: '9-12' as const, equipment: [...KITS.all, 'floor tape', 'cones'] }, GLIDED = [...FIRST, 'sk-glide', 'sk-turns'], may = (taught: string[], level?: 'beginner' | 'intermediate') => planFits(sk, buildPlan({ pack: { ...sk, physical: false }, minutes: 45, templateId: 'sk-one-foot' }), { ...s, taught, level });
+    expect(may(GLIDED)).toBe(false); expect(may(GLIDED, 'beginner')).toBe(false); expect(may(FIRST, 'intermediate')).toBe(false); expect(may(GLIDED, 'intermediate')).toBe(true);
+    const had: string[] = []; for (let n = 0; n < 60; n++) had.push(pickLesson(sk, { coachId: 'c', date: '2026-12-21', ...s, week: (Math.floor(n / 5) % 4) + 1, taught: had }).item!.id); expect(had).toContain('sk-glide'); expect(had).not.toContain('sk-one-foot');
+  });
+  it('kicking to a pad waits for a kicking lesson into the air (P297)', async () => {
+    const m = await COURSE_FILES.martial_arts!(), ids = (taught: string[]) => safeCourse(m, { ageBand: '9-12', equipment: ['mats', 'kick pad'], taught }).activities.map(a => a.id);
+    expect(ids(['mr-stance', 'mr-punch-block'])).not.toContain('mr-a-pad'); for (const x of ['mr-kicks', 'mr-knee-chamber']) expect(ids([x]), x).toContain('mr-a-pad');
+  });
   it('a saved plan on wheels waits as well', () => { const plan = (id: string) => buildPlan({ pack: { ...sk, physical: false }, minutes: 45, templateId: id }), s = { ageBand: '6-8' as const, equipment: [...KITS.all, 'floor tape'] };
     expect(planFits(sk, plan('sk-glide'), { ...s, taught: FIRST.slice(0, 1) })).toBe(false); expect(planFits(sk, plan('sk-fall'), { ...s, taught: FIRST.slice(0, 1) })).toBe(true); expect(planFits(sk, plan('sk-glide'), { ...s, taught: FIRST })).toBe(true); });
 });
