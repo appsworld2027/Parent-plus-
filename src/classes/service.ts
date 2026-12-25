@@ -41,12 +41,6 @@ export async function loadClasses(academy: string, date: string, timezone: strin
   for (const result of results) if (result.error) throw result.error;
   return { sessions: results[0].data ?? [], batches: results[1].data ?? [], students: results[2].data ?? [], enrolments: results[3].data ?? [], pauses: await loadPauses(academy) } as ClassContext;
 }
-// S-33/S-34: the coach told families about a cancelled class; flips the stored notice state once (a second call changes nothing).
-// An older database without the function keeps working: the notice itself was already sent.
-export async function markNoticeSent(session: string): Promise<void> {
-  if (!supabase) return;
-  try { await supabase.rpc('mark_class_notice_sent', { target_session: session }); } catch { /* the notice was sent; the stored flag is best effort */ }
-}
 export async function saveClass(academy: string, draft: ClassDraft, timezone: string) {
   if (!supabase) throw new Error('Client unavailable');
   const { starts, ends } = classValues(draft, timezone);

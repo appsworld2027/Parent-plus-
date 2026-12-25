@@ -14,7 +14,7 @@ vi.mock('../../src/safety/ClassSafetyCard', () => ({ ClassSafetyCard: () => null
 vi.mock('../../src/classshare/ClassCloseKit', () => ({ ClassCloseKit: () => null }));
 vi.mock('../../src/holidays/HolidaysCard', () => ({ HolidaysCard: () => null }));
 vi.mock('../../src/today/pushNotify', () => ({ notifyFamilies: async () => {} }));
-vi.mock('../../src/classes/service', async importOriginal => ({ ...(await importOriginal<object>()), loadClasses: (...a: unknown[]) => loadClasses(...a), loadScheduleOverview: async () => [], cancelClass: async () => {}, markNoticeSent: async () => {} }));
+vi.mock('../../src/classes/service', async importOriginal => ({ ...(await importOriginal<object>()), loadClasses: (...a: unknown[]) => loadClasses(...a), loadScheduleOverview: async () => [], cancelClass: async () => {} }));
 import { ClassesScreen } from '../../src/classes/ClassesScreen';
 import { ActionFeedback, FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;

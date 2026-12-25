@@ -57,6 +57,10 @@ describe('QA-DEF-2602 restore a cancelled class', () => {
     expect(sends()[0].args.message).toMatch(/is on again\./); expect(typeof sends()[0].args.key_in).toBe('string');
     expect(button(/^Tell families the class is on again$/)).toBeUndefined();
   });
+  it('RST-N-20 moved on another phone after it was restored here: the offered words name the time it has now (P306)', async () => {
+    await mount(session()); const moved = session({ status: 'scheduled', cancel_reason: null, notice_state: null, starts_at: '2026-12-31T15:30:00Z', ends_at: '2026-12-31T16:30:00Z' }); saveClass.mockImplementation(async () => { loadClasses.mockResolvedValue(context([moved])); });
+    await press(/^Restore class Fictional Clay at 20:00$/); await press(/^Tell families the class is on again$/); expect(sends()[0].args.message).toContain('9 PM'); expect(sends()[0].args.message).not.toContain('8 PM');
+  });
   it('RST-N-03 a repeat cycle (server says duplicate) is not reported as a failure', async () => {
     fake.sendResult = { data: [{ duplicate: true }], error: null };
     await mount(session());
