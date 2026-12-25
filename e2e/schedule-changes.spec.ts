@@ -64,3 +64,13 @@ test('nobody is connected: a changed class says so instead of "notified" (QA-DEF
   await open(page); await page.evaluate(() => { (window as unknown as { __connected: number }).__connected = 0; }); await holiday(page).click(); await page.getByRole('button', { name: 'Cancel classes', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('nobody has been told'); await expect(page.getByTestId('action-feedback')).not.toContainText('notified');
 });
+test('P306, 13789: cancelled and told, put on again through Edit class: families are told once, and the class no longer offers it, also after a reload', async ({ page }) => {
+  await open(page); await page.getByRole('button', { name: 'Mark this day as a holiday', exact: true }).click(); await page.getByRole('button', { name: 'Cancel classes', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Families of 1 batch notified.');
+  await page.getByRole('button', { name: /^Edit class Fictional Clay Class at/ }).click();
+  await page.getByRole('radio', { name: 'Class status scheduled', exact: true }).click(); await page.getByRole('button', { name: 'Save class', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Families of 1 batch notified.'); await expect(page.getByText('Scheduled', { exact: true })).toBeVisible();
+  await expect.poll(async () => (await posts(page)).length).toBe(2); expect((await posts(page))[1]).toMatch(/is on again\.$/);
+  const offer = page.getByRole('button', { name: 'Tell families the class is on again', exact: true }); await expect(offer).toHaveCount(0);
+  await page.reload(); await page.getByRole('tab', { name: 'Schedule', exact: true }).click(); await expect(page.getByText('Scheduled', { exact: true })).toBeVisible(); await expect(offer).toHaveCount(0);
+});
