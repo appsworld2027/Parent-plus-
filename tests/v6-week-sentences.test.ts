@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { classRows, notRead, parseWeek, stillMissing } from '../src/v6/week/week';
 
 /** "Beginners Mon Wed 16:00" per class, and after a "?" what the coach is told was not read. */
-const read = (t: string) => [...classRows(parseWeek(t)).map(r => `${r.name} ${r.days.join(' ')} ${r.start}${r.place ? ` @ ${r.place}` : ''}`), ...notRead(t).map(m => `? ${m.name || m.days.join(' ') || m.time}${m.time ? ' (day)' : ''}`)];
+const read = (t: string) => [...classRows(parseWeek(t)).map(r => `${r.name} ${r.days.join(' ')} ${r.start}${r.place ? ` @ ${r.place}` : ''}`), ...notRead(t).map(m => `? ${m.name || m.days.join(' ') || m.time}${m.time ? ' (day)' : ''}${m.unclear ? ` “${m.unclear}”` : ''}`)];
 const TWO = ['Beginners Mon Wed 16:00', 'Advanced Sat 10:00'];
 
 describe('two classes in one sentence', () => {
@@ -54,7 +54,7 @@ describe('more everyday sentences', () => {
     ['raviwar subah 9 baje skating aur somwar shaam 6 baje karate', ['Skating Sun 09:00', 'Karate Mon 18:00']],
     ['Monday aur Thursday shaam 5 baje se 6 baje tak beginners', ['Beginners Mon Thu 17:00']],
     ['Mera beginners batch Monday aur Wednesday ko 4 pm hai aur advanced batch Saturday ko 10 am hai', ['Beginners batch Mon Wed 16:00', 'Advanced batch Sat 10:00']],
-    ['Monday ko shaam 5 baje beginners aur 6 baje advanced', ['Beginners Mon 17:00', '? Advanced']],
+    ['Monday ko shaam 5 baje beginners aur 6 baje advanced', ['Beginners Mon 17:00', '? Advanced “6 baje”']],
     ['beginners on Monday at 4 and Wednesday at 5 pm', ['Beginners Wed 17:00', '? Mon']],
     ['chess at 10 am and 5 pm on Saturday and Sunday', ['Chess Sat Sun 10:00', 'Chess Sat Sun 17:00']],
     ['beginners at 4 pm and advanced at 6 pm on Monday', ['Advanced Mon 18:00', '? Beginners (day)']],
@@ -110,11 +110,11 @@ describe('every day, and the days left out: never the opposite days (QA-DEF-1446
     ['Monday through Friday 4 pm art', [`Art ${FIVE} 16:00`]],
     ['every Monday except public holidays 4 pm art', ['Art Mon 16:00']],
     ['twice a week Monday and Thursday 4 pm art', ['Art Mon Thu 16:00']],
-    ['every alternate day 4 pm art', ['? Alternate day art (day)']],
+    ['every alternate day 4 pm art', ['? Alternate day art (day) “alternate”']],
     ['Never late kids Mon 4 pm', ['Never late kids Mon 16:00']],
     ['weekend batch Sat 10 am', ['Weekend batch Sat 10:00']],
     ['weekend batch 10 am', ['Weekend batch Sat Sun 10:00']],
-    ['Daily drawing Mon 4 pm', ['Daily drawing Mon 16:00']],
+    ['Daily drawing Mon 4 pm', ['Daily drawing Mon 16:00', '? Daily drawing “Mon”']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
 describe('a name that is a school class (QA-DEF-14465)', () => {
@@ -141,13 +141,51 @@ describe('Hindi letters', () => {
     ['रविवार सुबह नौ बजे योगा।गुरुवार शाम छह बजे नृत्य', ['योगा Sun 09:00', 'नृत्य Thu 18:00']],
     ['मंडे टू फ्राइडे शाम 4 से 5 बजे डांस', ['डांस Mon Tue Wed Thu Fri 16:00']],
     ['रोज़ शाम 6 बजे डांस, रविवार को छोड़कर', [`डांस ${SIX} 18:00`]],
-    ['सोमवार 4 बजे बिगिनर्स और मंगलवार शाम 5 बजे डांस', ['डांस Tue 17:00', '? बिगिनर्स']],
+    ['सोमवार 4 बजे बिगिनर्स और मंगलवार शाम 5 बजे डांस', ['डांस Tue 17:00', '? बिगिनर्स “4 बजे”']],
     ['हर दिन शाम 6 बजे डांस, रविवार को नहीं', [`डांस ${SIX} 18:00`]],
     ['सोमवार से शुक्रवार शाम 5 बजे चित्रकला और शिल्प', [`चित्रकला और शिल्प ${FIVE} 17:00`]],
-    ['शनिवार सुबह 10 बजे क्लास 5', ['Class 5 Sat 10:00']],
+    ['शनिवार सुबह 10 बजे क्लास 5', ['क्लास 5 Sat 10:00']],
     ['मैं सोमवार को शाम 4 बजे ड्रॉइंग सिखाती हूँ', ['ड्रॉइंग Mon 16:00']],
     ['इतवार को छुट्टी, सोमवार शाम 4 बजे डांस', ['डांस Mon 16:00']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('a day left out, in three more words (QA-DEF-14464)', () => {
+  test.each([
+    ['Dance every day without Sunday 6 pm', [`Dance ${SIX} 18:00`]], ['Dance every day leaving Sunday 6 pm', [`Dance ${SIX} 18:00`]], ['Dance every day at 6 pm, skip Sunday', [`Dance ${SIX} 18:00`]],
+    ['Dance daily 6 pm, we skip Saturday and Sunday', [`Dance ${FIVE} 18:00`]], ['Dance every day leaving out Sunday at 6 pm', [`Dance ${SIX} 18:00`]], ['Dance Monday to Saturday not including Wednesday 6 pm', ['Dance Mon Tue Thu Fri Sat 18:00']],
+    ['Dance every day at 6 pm, Sunday skip', [`Dance ${SIX} 18:00`]], ['Dance every day 6 pm omit Sunday', [`Dance ${SIX} 18:00`]],
+    ['Yoga without music Mon 4 pm', ['Yoga without music Mon 16:00']], ['रविवार के अलावा रोज शाम 6 बजे डांस', [`डांस ${SIX} 18:00`]],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('half and quarter hours (QA-DEF-14468, 14469)', () => {
+  test.each([
+    ['Music Friday half past 5 pm', ['Music Fri 17:30']], ['Music Friday quarter past 5 pm', ['Music Fri 17:15']], ['Music on Friday at quarter to 6 pm', ['Music Fri 17:45']], ['Music on Friday at a quarter to six pm', ['Music Fri 17:45']],
+    ['Music Friday quarter to 12 pm', ['Music Fri 11:45']], ['Music Friday quarter to 1 pm', ['Music Fri 12:45']], ['Music Friday half past five in the evening', ['Music Fri 17:30']], ['Music Friday half past 4 to half past 5 pm', ['Music Fri 16:30']],
+    ['Music Friday 20 minutes past 5 pm', ['Music Fri 17:20']], ['Music Friday 10 minutes to 6 pm', ['Music Fri 17:50']], ['Class 5 10 am Monday', ['Class 5 Mon 10:00']], ['Dance at noon on Monday', ['Dance Mon 12:00']], ['Dance Monday 12 noon', ['Dance Mon 12:00']], ['Music Friday five thirty pm', ['Music Fri 17:30']], ['Music Friday 5 30 pm', ['Music Fri 17:30']], ['Music Friday shaam 5:30', ['Music Fri 17:30']],
+    ['Friday shaam saadhe paanch baje music', ['Music Fri 17:30']], ['Friday shaam sava paanch baje music', ['Music Fri 17:15']], ['Friday shaam paune chhe baje music', ['Music Fri 17:45']], ['Friday dopahar dedh baje music', ['Music Fri 13:30']], ['Friday dopahar dhai baje music', ['Music Fri 14:30']],
+    ['शुक्रवार शाम साढ़े पाँच बजे संगीत', ['संगीत Fri 17:30']], ['शुक्रवार शाम सवा पाँच बजे संगीत', ['संगीत Fri 17:15']], ['शुक्रवार शाम पौने छह बजे संगीत', ['संगीत Fri 17:45']], ['शुक्रवार शाम साढ़े 5 से 7 बजे संगीत', ['संगीत Fri 17:30']],
+    ['Friday 4 pm till 5 pm music', ['Music Fri 16:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test.each([['Mon 4 pm to half past 5 art', '16:00', '17:30'], ['Mon 4 pm to 5:30 art', '16:00', '17:30'], ['Mon 11 am to 1 art', '11:00', '13:00'], ['ten to six pm Monday art', '10:00', '18:00']])('%s', (text, start, end) => { expect(parseWeek(text)).toEqual([{ day: 'Mon', start, end, name: 'Art' }]); expect(notRead(text)).toEqual([]); });
+  test('the end of the hour is right too', () => { expect(parseWeek('Music Friday half past 4 to quarter past 5 pm')[0]).toMatchObject({ start: '16:30', end: '17:15' }); expect(parseWeek('Friday 4 pm till 5:30 pm music')[0]).toMatchObject({ start: '16:00', end: '17:30' }); });
+});
+describe('a time or day word that is not known is asked about, never dropped', () => {
+  test.each([
+    ['Music Friday half 5', ['? Music “half 5”']], ['Friday saadhe paanch baje music', ['? Music “5:30 baje”']], ['शुक्रवार साढ़े पाँच बजे संगीत', ['? संगीत “5:30 बजे”']],
+    ['Art alternate Mondays 4 pm', ['Art alternate Mon 16:00', '? Art alternate “alternate”']], ['Art every second Monday 4 pm', ['Art every second Mon 16:00', '? Art every second “every second”']], ['Art first Monday of the month 4 pm', ['Art first of the month Mon 16:00', '? Art first of the month “month”']],
+    ['Art Monday and Wedensday 4 pm', ['Art and Wedensday Mon 16:00', '? Art and Wedensday “Wedensday”']], ['Dance at midnight on Monday', ['? Dance “midnight”']], ['Dance fortnightly Monday 4 pm', ['Dance fortnightly Mon 16:00', '? Dance fortnightly “fortnightly”']],
+    // "Every day" with one day named, joined by a word that is not known: which of the two is meant is asked, and no class is made on the wrong one.
+    ['Dance every day 6 pm bar Sunday', ['? Dance bar “Sunday”']], ['Dance Monday to Friday 6 pm unless Wednesday', ['? Dance unless “Wednesday”']], ['Dance daily at 6 pm Sunday excluded', ['? Dance excluded “Sunday”']],
+    ['Mon 4 pm art till June', ['Art till June Mon 16:00', '? Art till June “till”']], ['Mon 4 pm Pune batch', ['Pune batch Mon 16:00']], ['Mon 4 pm week 1 basics', ['Week 1 basics Mon 16:00']], ['Half marathon Sat 6 am', ['Half marathon Sat 06:00']], ['Monkey dance Mon 4 pm', ['Monkey dance Mon 16:00']],
+    ['Mon 4 pm Birthday club', ['Birthday club Mon 16:00']], ['Mon 4 pm Class 5', ['Class 5 Mon 16:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test('it is asked until that class is taken off or, where none was made, one of that name is there', () => {
+    const one = notRead('Art alternate Mondays 4 pm'), week = parseWeek('Art alternate Mondays 4 pm'); expect(stillMissing(one, week)).toEqual(one); expect(stillMissing(one, [])).toEqual([]);
+    const none = notRead('Music Friday half 5'); expect(stillMissing(none, [])).toEqual(none); expect(stillMissing(none, parseWeek('Fri 5:30 pm Music'))).toEqual([]);
+  });
+});
+describe('a school class in Hindi letters stays as written (QA-DEF-14470)', () => {
+  test.each([['कक्षा 5 सोमवार शाम 4 बजे', ['कक्षा 5 Mon 16:00']], ['कक्षा ५ सोमवार शाम ४ बजे', ['कक्षा ५ Mon 16:00']], ['सोमवार शाम 4 बजे डांस क्लास', ['डांस Mon 16:00']]])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
 describe('one class at two hours', () => {
   test('a second hour or a second day with its hour is the same class again', () => {
@@ -179,7 +217,7 @@ describe('what was not read is said', () => {
     ['beginners at 4 pm and advanced on Saturday at 10 am', ['Advanced Sat 10:00', '? Beginners (day)']],
     ['Mon 4pm Art and Tuesday', ['Art Mon 16:00', '? Tue']],
     ['Monday 4 and Wednesday 5 pm beginners', ['Beginners Wed 17:00', '? Mon']],
-    ['beginners Monday 4 baje aur advanced Saturday 10 am', ['Advanced Sat 10:00', '? Beginners']],
+    ['beginners Monday 4 baje aur advanced Saturday 10 am', ['Advanced Sat 10:00', '? Beginners “4 baje”']],
     ['4 pm, Art Tue 5 pm', ['Art Tue 17:00', '? 16:00 (day)']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
   test('a day off after "and" is no class', () => { expect(read('Mon 4pm Art and Sunday off')).toEqual(['Art Mon 16:00']); expect(read('Mon and Wed 4pm Art and no class on Sunday')).toEqual(['Art Mon Wed 16:00']); expect(read('Monday 4 pm Art aur Sunday ko chhutti')).toEqual(['Art Mon 16:00']); });
