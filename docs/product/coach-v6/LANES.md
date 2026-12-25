@@ -4,7 +4,28 @@ Status: live. Owner: the V6 build orchestrator: P309 (`session_01GSzEddh5QNT7ZMr
 
 ## 0. Handover of the orchestrator: P125 to its successor, 25 Dec 2026, 04:30 UTC
 
-**START HERE (P309 took over 25 Dec, 04:37 UTC, and found this handover correct).** This block is the present; the list below it is the log.
+**START HERE. V6.4 IS CLOSED (P313, 25 Dec 2026).** This block is the present; everything below it is the log.
+
+- **State:** `v6/integration` = 807e43d62 (#904, 19:58 UTC), on top of d80cdcf64 (#900, V6.4, 19:12 UTC). 12 of 12 GitHub checks green on both. On d80cdcf64: P311 MERGE (`testing/v6/p311/900-verdict.txt`); P307 PASS for section 8, lines 2 to 8 (`testing/results/2026-12-25/Q307o-v64-final`); third look at the screens MERGE. `main` 27403d96e untouched; `v6/development` e3dc0a19f does not hold V6.4 yet.
+- **What is open is in one list:** [08-BACKLOG.md](08-BACKLOG.md). Founder, 25 Dec: no new repairs and no new sessions now. First when work starts again: 14990.
+- **NOT RUN:** section 8 line 1 (Voice, Photo, Text on a real phone, by a person); iOS Safari; screen reader; the real AI on its newest text (28 of 36 unseen sentences); on the preview: Today, "Your profile is ready", Voice and Text.
+- **Hosted, `parentplus-dev` only:** SQL 202612254000 and 4010 live; `week-read` version 1 (82a7904b5) live, the repository is AHEAD of it on purpose; SQL 202612253700 NOT applied. Steps and way back: backlog B1, B2 and DATABASE_CHANGES.md.
+- **Given to the founder, 25 Dec 19:40 UTC:** preview of d80cdcf64 (dpl_9GsgLLL3VDNzME3QTGZy47gHobdN), four pages "Coach Plus V6 beside the app" (391 comparisons, all passed, 54 of 54 screens each) and the rules workbook (65 of 65 rules, 54 of 54 screens; 83 of 84 actions, "Try an example" is not in the app on purpose).
+- **Waits for the founder:** the try on a real phone; Zero Data Retention in the Groq account (free) before real coaches; deleting the Groq key once pasted in chat. Know: about 200 free AI readings a day for all together, then the fixed rules; "Looks good" goes to Today, so fewer coaches see Make it yours in set-up.
+
+| Branch (P313) | Parent | How it came in | Status |
+|---|---|---|---|
+| `v6/v64-docs` | `v6/integration` | #898 | MERGED |
+| `v6/v64-build` d80cdcf64 | `v6/integration` | #900 | MERGED |
+| `v6/v64-lock` 59f185bac, `v6/v64-screens` a9753bbed (both local only) | `v6/v64-build` | joined, #900 | MERGED |
+| `v6/v64-server` de9a1b4d1 | `v6/v64-build` | joined, #900; its function text NOT deployed | MERGED |
+| `v6/v64-resched` c097f13e5, `v6/sync-dec25` cd7f9ba1d (P314) | `v6/v64-build` | joined, #900 | MERGED |
+| `v6/final-dec25` (P314), with `v6/w13-names-gu` (#903) | `v6/integration` | #904 | MERGED |
+| `v6/v64-small` (local only, no commit of its own) | `v6/v64-build` | nothing to merge | ALREADY INTEGRATED |
+| `v6/v64-close` (this record, documents only) | `v6/integration` | its own pull request | MERGED when you read this in `v6/integration` |
+| `v6/lib-lessons-3` | `v6/integration` | held: nobody reviewed its lessons for children's safety | BLOCKED (backlog C4) |
+
+**Older start block (P309 took over 25 Dec, 04:37 UTC, and found this handover correct).**
 
 - **State:** fourteenth batch #889 MERGED 25 Dec 04:17 UTC, `v6/integration` = 946bfa8c054fbcddc4958ce7fccbaecdbf04379b. All 12 GitHub checks green on it. Local suites on its parent 25019c4ce: 10,474 unit (2 expected failures), 2,794 component. Reviews: P304, P266, P267, P306 MERGE. V6 list: 335 done, 0 open, 5 prototype only.
 - **This file's newest version is on `v6/batch-dec25b`** (946bfa8c0 + P280's last round + P306's cases + handovers + `scripts/v6-join/`; no app code). P308 merges it into `v6/w9-build`; it reaches `v6/integration` with the fifteenth batch.
