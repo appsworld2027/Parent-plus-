@@ -96,6 +96,7 @@
  "names.sounds-different": "“{word}” does not sound like {name}. Every message with this word will be stopped. Save it only if this is the name.",
  "review.group-message": "Group message. Parents must have consented to updates.",
  "names.save-anyway": "Save it",
+ "names.typed-not-saved": "“{word}” was not saved for {name}. You can write the name on the child’s page.",
  "names.remove": "Take it away",
  "names.why-we-ask": "So that other families never read this name by mistake. Parents do not see this. If you skip it, we cannot check the name.",
  "names.not-checked": "We could not check these names in your language: {names}. Please read once more. You can write them on the child’s page.",

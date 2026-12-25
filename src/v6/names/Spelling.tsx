@@ -5,7 +5,7 @@ import { supabase } from '../../auth/client';
 import { NOTHING_KNOWN, whyNotFits, soundsLike, notChecked, saveSpelling, scriptToAsk, suggestSpelling, type Script, type Spelling, type Spellings } from '../../shared/ownSpelling';
 import { Btn, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { LinkCard, Quiet } from '../../ui/v6/parts';
+import { LinkCard, Quiet, itemOf } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { seen, useReturned } from '../shell/seen';
 import { AskRow } from './AskRow';
@@ -68,8 +68,9 @@ export function SpellingOfChild({ child, spelt: { s, say } }: { child: { id: str
   // Every answer that is there, one line for each: a coach may write in two languages (QA-DEF-13766).
   const said = s.said.filter(a => a.student === child.id && (a.written || s.scripts.includes(a.script))), one = said.find(a => a.script === open), was = one ? one.written ?? suggestSpelling(child.name, one.script) : '';
   const shut = () => { setOpen(null); setTyped(''); }, set = async (script: Script, written: string | null) => { await say({ student: child.id, name: child.name, script, written }); shut(); };
-  return <>{ask && <SpellingRow key={`${child.id} ${ask}`} name={child.name} script={ask} onAnswer={written => say({ student: child.id, name: child.name, script: ask, written })} />}
-    {said.map(a => a.kept ? <Quiet key={a.script} style={{ marginTop: 11 }}>{t('names.kept', { where: title(a.script), word: a.written ?? '' })}</Quiet> : <LinkCard key={a.script} title={title(a.script)} sub={a.written ?? t('names.not-written-yet')} onPress={() => { setTyped(''); setOpen(a.script); }} />)}
+  // The answer stands on the line that takes the question's place: so does the keyboard (QA-DEF-13776).
+  return <>{ask && <View {...itemOf(`spelling ${ask}`)}><SpellingRow key={`${child.id} ${ask}`} name={child.name} script={ask} onAnswer={written => say({ student: child.id, name: child.name, script: ask, written })} /></View>}
+    {said.map(a => a.kept ? <Quiet key={a.script} style={{ marginTop: 11 }}>{t('names.kept', { where: title(a.script), word: a.written ?? '' })}</Quiet> : <LinkCard key={a.script} item={`spelling ${a.script}`} title={title(a.script)} sub={a.written ?? t('names.not-written-yet')} onPress={() => { setTyped(''); setOpen(a.script); }} />)}
     <Sheet visible={!!one} title={one ? title(one.script) : ''} unsaved={!!typed.trim() && typed.trim() !== was} onClose={shut}>{one && <><Quiet style={{ marginTop: 6 }}>{t('names.why-we-ask')}</Quiet><Write name={child.name} script={one.script} was={was} save={written => set(one.script, written)} onRemove={one.written ? () => set(one.script, null) : undefined} onTyped={setTyped} /></>}</Sheet></>;
 }
 /** While names are being added: asks once typing has paused, one name after the other. `save` hands each answer to its child once the child is saved. */
@@ -78,9 +79,12 @@ export function useSpellingsOfNew(academy: string | null, names: readonly string
   useEffect(() => { const wait = setTimeout(() => setSettled(key), PAUSE_MS); return () => clearTimeout(wait); }, [key]);
   const next = settled === key ? names.find(n => !said[n] && scriptToAsk(n, null, s)) : undefined, script = next ? scriptToAsk(next, null, s) : null;
   // A spelling typed and not saved yet goes with its child, when it is one the server takes (QA-DEF-13775).
-  const [typed, setTyped] = useState<{ name: string; script: Script; text: string } | null>(null), half = typed && typed.name === next && !whyNotFits(typed.text, typed.script) && soundsLike(typed.name, typed.text) ? { [typed.name]: { script: typed.script, written: typed.text.trim() } } : {};
+  const [typed, setTyped] = useState<{ name: string; script: Script; text: string } | null>(null), open = typed && names.includes(typed.name) && !said[typed.name] && typed.text.trim() ? typed : null, fits = open && !whyNotFits(open.text, open.script) && soundsLike(open.name, open.text);
+  const half = open && fits ? { [open.name]: { script: open.script, written: open.text.trim() } } : {};
   return {
     row: next && script ? <SpellingRow key={`${next} ${script}`} name={next} script={script} onTyped={text => setTyped({ name: next, script, text })} onAnswer={async written => { setTyped(null); setSaid(all => ({ ...all, [next]: { script, written } })); }} /> : null,
+    /** Typed, not saved, and not to be taken without a second look: the coach is told. */
+    unsaved: open && !fits ? { name: open.name, word: open.text.trim() } : null,
     /** An answer that does not get there is asked for again on the child's own screen. */
     save: async (kids: readonly { id: string; name: string }[]) => { const all = { ...half, ...said }; for (const k of kids) if (all[k.name]) await say({ student: k.id, name: k.name, ...all[k.name] }).catch(() => undefined); },
   };

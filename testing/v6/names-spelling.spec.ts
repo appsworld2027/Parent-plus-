@@ -101,6 +101,15 @@ test('typed and not saved: the sheet asks before it is lost, and in Add students
   const p = await page.context().browser()!.newPage(); await signIn(p, SUBJECTS[0], { data: known(HINDI) }); await tab(p, 'Students'); await button(p, /^(\+ )?Add students$/).click(); await p.getByLabel('Student names', { exact: true }).fill('Nandni'); await expect(ask(p, 'Nandni')).toBeVisible(); await own(p);
   await p.getByLabel('Nandni in your language', { exact: true }).fill('नन्दनी'); await button(p, 'Add these students').click(); await expect.poll(async () => (await answers(p)).map(a => a[2])).toEqual(['नन्दनी']); await p.close();
 });
+test('Add students: a typed spelling that does not sound like the name is not saved, and the coach reads that (QA-DEF-13775)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: known(HINDI) }); await tab(page, 'Students'); await button(page, /^(\+ )?Add students$/).click(); await page.getByLabel('Student names', { exact: true }).fill('Nandni'); await expect(ask(page, 'Nandni')).toBeVisible(); await own(page); await page.getByLabel('Nandni in your language', { exact: true }).fill('और');
+  await button(page, 'Add these students').click(); await expect(page.getByTestId('v6-students')).toBeVisible(); await expect(page.getByText(/“और” was not saved for Nandni\. You can write the name on the child’s page\./)).toBeVisible(); expect(await answers(page)).toEqual([]);
+});
+test('after Save, and after a suggestion or Skip, the keyboard stands on the line with the answer (QA-DEF-13776)', async ({ page }) => {
+  for (const how of ['field', 'Save', 'Skip']) { const p = await page.context().browser()!.newPage(); await signIn(p, SUBJECTS[0], { data: known(HINDI) }); await student(p, 'Kabir');
+    if (how === 'Skip') { await button(p, 'Skip').focus(); await p.keyboard.press('Enter'); } else { await own(p); await p.getByLabel('Kabir in your language', { exact: true }).fill('कबीर'); if (how === 'Save') { await button(p, 'Save').focus(); } await p.keyboard.press('Enter'); }
+    await expect(p.getByRole('button', { name: /In your language/ })).toBeFocused(); await p.close(); }
+});
 test('Review does not say that no child is named where names could not be checked (QA-DEF-13769)', async ({ page }) => {
   const data = known(HINDI); (data.families as { status: string }[]).forEach(f => { f.status = 'connected'; }); await signIn(page, SUBJECTS[0], { data }); await review(page); await expect(button(page, 'Edit')).toBeVisible(); await expect(page.getByText(/^We could not check these names/)).toBeVisible(); await expect(page.getByText(/No child is named/)).toHaveCount(0); await expect(page.getByText('Group message. Parents must have consented to updates.', { exact: true })).toBeVisible();
 });

@@ -17,6 +17,7 @@ import { namesInPhoto, newChildren } from './service';
 import { usePeople } from './usePeople';
 import { useSpellingsOfNew } from '../names/Spelling';
 
+const TO_READ_MS = 8000; // it asks the coach to do something
 export function AddStudentsScreen({ params }: { params: Params }) {
   const { t } = useLook(), shell = useShell(), { academy, userId, role, people, failed, reload } = usePeople();
   const [text, setText] = useState(''), [busy, setBusy] = useState<'' | 'save' | 'photo'>(''), [left, setLeft] = useState(0), lock = useRef(false);
@@ -43,10 +44,11 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     const end = await keepStudents({ owner: userId, academy, kids, batch }).catch((e: { left?: { kids: NewChild[] } }) => (e.left?.kids.length ? e.left.kids : kids));
     if (typeof end !== 'string') { back(end); reload(); return; }
     if (end === 'kept') { shell.replace('students'); shell.toast(t(KEPT())); return; }
-    void spelt.save(kids);
+    void spelt.save(kids); const lost = spelt.unsaved;
     const twice = repeated(names, people.roster.students.filter(s => !s.archived_at && !kids.some(k => k.id === s.id)).map(s => s.name));
     shell.replace('students');
-    shell.toast(twice ? t('addstudents.two-named-both-kept', { name: twice }) : names.length === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count: names.length }));
+    const added = twice ? t('addstudents.two-named-both-kept', { name: twice }) : names.length === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count: names.length });
+    if (lost) shell.toast(`${added.replace(/[.!]?$/, '.')} ${t('names.typed-not-saved', lost)}`, TO_READ_MS); else shell.toast(added);
   });
   const photo = () => once('photo', async () => {
     if (!academy) return; const here = still();

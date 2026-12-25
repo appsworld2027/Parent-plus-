@@ -17,11 +17,11 @@ const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
 /** `reach`: how far outside its drawing it answers a tap, where the drawing is smaller than 44 by 44 (see Tap in kit.tsx). */
 /** Names what a row or card is about, so that the keyboard stays with it when it is drawn again (keptFocus.ts). */
-const about = (item?: string) => (Platform.OS === 'web' && item !== undefined ? { dataSet: { v6item: item } } : {}) as object;
+export const itemOf = (item?: string) => (Platform.OS === 'web' && item !== undefined ? { dataSet: { v6item: item } } : {}) as object;
 function Tappable({ onPress, label, item, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; under?: boolean; item?: string; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
-  if (!onPress) return <View {...about(item)} style={style}>{children}</View>;
+  if (!onPress) return <View {...itemOf(item)} style={style}>{children}</View>;
   const { role = 'button', ...aria } = rest;
-  return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...about(item)} {...aria} style={style}>{children}</Tap>;
+  return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...itemOf(item)} {...aria} style={style}>{children}</Tap>;
 }
 
 // ---------- words ----------
@@ -47,8 +47,8 @@ export function Card({ children, item, onPress, label, next = false, chosen = fa
   return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
 }
 /** A card that only leads somewhere: a title, an optional line, an arrow. */
-export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
-  return <Card onPress={onPress} top={top}><Between><View style={{ flexShrink: 1 }}><Title>{title}</Title>{!!sub && <Quiet>{sub}</Quiet>}</View>{!!arrow && <T size={arrowSize}>{arrow}</T>}</Between></Card>;
+export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top, item }: { item?: string; title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
+  return <Card onPress={onPress} top={top} item={item}><Between><View style={{ flexShrink: 1 }}><Title>{title}</Title>{!!sub && <Quiet>{sub}</Quiet>}</View>{!!arrow && <T size={arrowSize}>{arrow}</T>}</Between></Card>;
 }
 /** The large glass panel at the top of Today, the plan and a finished class. Give `title` for the headline version; `accentTitle` is its second, coloured part. */
 export function Hero({ children, minHeight = 238, top = 6, over, title, accentTitle, titleSize = 31, padding = [20, 18], maxWidth = 230 }: React.PropsWithChildren<{ minHeight?: number; top?: number; over?: React.ReactNode; title?: string; accentTitle?: string; titleSize?: number; padding?: readonly [number, number]; maxWidth?: number | null }>) {
