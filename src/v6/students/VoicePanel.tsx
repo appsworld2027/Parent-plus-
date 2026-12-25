@@ -40,7 +40,7 @@ export function VoicePanel({ batch, kids, shown, chosen, voice, onVoice, engine:
   async function tap() {
     if (busy) return; if (listening) return stop(); if (saved.current) return read(null);
     if (!engine) { toast(t('feedback.voice-unavailable')); return; }
-    try { await engine.start(); } catch { toast(t('feedback.no-microphone')); return; }
+    try { await engine.start(); } catch { if (live.current) toast(t('feedback.no-microphone')); return; }
     stopping.current = false; setListening(true); cap.current = setTimeout(() => { void stop(); }, MAX_VOICE_SECONDS * 1000);
   }
   const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);

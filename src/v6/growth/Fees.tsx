@@ -13,6 +13,7 @@ import { AskRow } from '../names/AskRow';
 import { feeOverview, withoutFee, type NoFee, type StudentFee } from '../../fees/summary';
 import { formatFee } from '../../roster/model';
 import { Btn, Chip, Tap } from '../../ui/v6/kit';
+import { useStill } from '../../ui/v6/still';
 import { useLook } from '../../ui/v6/look';
 import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading, OfflineBanner } from '../../ui/v6/states';
@@ -62,7 +63,7 @@ export function Fees() {
   const [stands, setStands] = useState(false); useEffect(() => { if (!paying) { setStands(false); return; } const wait = setTimeout(() => setStands(true), STANDS_MS); return () => clearTimeout(wait); }, [paying]);
   const pay = (by: PaidBy) => { const r = paying; if (!r || !academy) return; setPaying(null); void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today, by) }); };
   // V6 does not draw this line (05-DECISIONS): a planned fee that a fee typed by hand kept from starting.
-  const taking = useRef(false), [notTaken, setNotTaken] = useState(false), settle = async (u: Unused, take: 'planned' | 'typed') => { if (taking.current || !academy) return; taking.current = true; setBusy(true); setNotTaken(false); try { await settlePlannedFee(academy.id, u, take, today, randomUUID()); } catch { setNotTaken(true); } taking.current = false; setBusy(false); read.reload(); };
+  const still = useStill(), taking = useRef(false), [notTaken, setNotTaken] = useState(false), settle = async (u: Unused, take: 'planned' | 'typed') => { if (taking.current || !academy) return; taking.current = true; setBusy(true); setNotTaken(false); try { await settlePlannedFee(academy.id, u, take, today, randomUUID(), still()); } catch { setNotTaken(true); } taking.current = false; setBusy(false); read.reload(); };
   const v = read.value, shown = useRef(v); shown.current = v;
   // Nothing is sent until the list has been read again; when it cannot be, the fees already confirmed wait for it and the others go on.
   const old = !!asked && asked.list === v?.list, waits = busy || (old && asked!.value === v && !read.stale), before = useLostRead();

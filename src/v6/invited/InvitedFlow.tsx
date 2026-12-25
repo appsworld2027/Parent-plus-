@@ -18,6 +18,7 @@ import { badInviteText, classLine, classSummary, goBack, goNext, screenFor, veri
 import { QuietChip, Seg } from './parts';
 import { invitedService, type InviteState } from './service';
 import { supabaseProfileStore, type ProfileStore } from './profileStore';
+import { useStill } from '../../ui/v6/still';
 import type { RpcLike } from './service';
 
 type Props = { token: string; client: RpcLike | null; store?: ProfileStore; onDone: () => void; onClose: () => void; /** Off inside the shell, which shows messages itself. */ toast?: boolean };
@@ -59,7 +60,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   }, [client, token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, [load]);
 
-  const { t, c } = useLook();
+  const { t, c } = useLook(), still = useStill(view.k === 'at' ? view.screen : view.k);
   const subject = view.k === 'at' ? v.expertise[0] ?? view.invite.subject : null;
   useEffect(() => { if (subject) onSubject(subject); }, [subject, onSubject]);
 
@@ -71,7 +72,8 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   const show = (screen: Screen) => { setProblem(''); setView(x => x.k === 'at' ? { ...x, screen } : x); };
   /** Saves where the coach is, then moves. A failed save keeps them here. */
   const move = (to: SavedStep) => once(async () => {
-    if (!await invitedService.saveStep(client, token, to)) { setProblem(t('a_invite.not-saved')); return; }
+    const here = still(), ok = await invitedService.saveStep(client, token, to); if (!here()) return; // gone back meanwhile: not pulled on
+    if (!ok) { setProblem(t('a_invite.not-saved')); return; }
     if (to === 'done') onDone(); else show(screenFor(to));
   });
   const accept = () => once(async () => {
@@ -150,7 +152,9 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
         edited.current = true; setV(prev => ({ ...prev, expertise: r.next })); return true; }}
       link={{ client: null as never, initialToken: null, linkedName: null, onLinked: () => undefined }} onBack={back}
       onNext={() => { setTouched(new Set(['name', 'expertise'])); if (!valid.ok) return; void once(async () => {
-        if (!await store.save(valid.value) || !await invitedService.saveStep(client, token, 'classes')) { setSaveError({ name: t('a_invite.not-saved') }); return; }
+        const here = still(), kept = await store.save(valid.value); if (!here()) return;
+        const on = kept && await invitedService.saveStep(client, token, 'classes'); if (!here()) return;
+        if (!on) { setSaveError({ name: t('a_invite.not-saved') }); return; }
         show('classes');
       }); }} />;
   }

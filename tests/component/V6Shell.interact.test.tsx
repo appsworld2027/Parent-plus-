@@ -131,3 +131,13 @@ it('a preview for a coach whose gender is known starts with that avatar, not the
   await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toBe('n2 drawing.ink-night; n2 drawing.ink-night; n2 drawing.ink-night; ');
 });
 it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });
+it('work that ends on a screen the coach has left does not move them, and leaves the question about unsaved words alone', async () => {
+  let done!: () => void; const Slow = () => { const s = useShell(); return <div>V6 SLOW<button aria-label="save" onClick={() => { void new Promise<void>(r => { done = r; }).then(() => { s.replace('today'); s.back(); s.go('class', { id: 'late' }); }); }} /><button aria-label="back" onClick={s.back} /></div>; };
+  lanes.classes = { screens: { classes: Classes, class: Slow } }; await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('class'); await click('save'); await click('back'); expect(shown()).toContain('V6 CLASSES'); await click('type');
+  await act(async () => { done(); }); await flush(); expect(shown()).toContain('V6 CLASSES'); expect(document.body.textContent).not.toContain('Leave without saving?');
+  await click('class'); expect(document.body.textContent).toContain('Leave without saving?'); // still guarded
+});
+it('two moves in one tap both count', async () => {
+  const Twice = () => { const s = useShell(); return <div>V6 TWICE<button aria-label="two" onClick={() => { s.tab('today'); s.go('class', { id: 'after' }); }} /></div>; };
+  lanes.classes = { screens: { classes: Twice, class: Class } }; await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('two'); expect(shown()).toContain('V6 CLASS after');
+});
