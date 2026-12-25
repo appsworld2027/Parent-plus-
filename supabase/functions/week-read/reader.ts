@@ -1,6 +1,7 @@
-// The question to the provider: Groq's free plan, one model, a fixed answer form (05-DECISIONS section 22). The same rules, form and model are measured by testing/v6/v64/read-rate.mts.
+// The question to the provider: Groq's free plan, one model and a second for when it is full, a fixed answer form (05-DECISIONS section 22). The same rules, form and model are measured by testing/v6/v64/read-rate.mts.
 import { DAYS, MARKS, type Way } from './check.ts';
-export const MODEL = 'openai/gpt-oss-120b', URL_CHAT = 'https://api.groq.com/openai/v1/chat/completions';
+/** The free plan counts questions for each model, 100 a day (05-DECISIONS section 22). */
+export const MODEL = 'openai/gpt-oss-120b', SECOND_MODEL = 'openai/gpt-oss-20b', URL_CHAT = 'https://api.groq.com/openai/v1/chat/completions';
 export type Words = { words: string; way: Way; language?: string };
 export type Reader = (said: Words, signal: AbortSignal) => Promise<unknown>;
 
@@ -32,12 +33,15 @@ One entry for each class: the same name at the same start time on several days i
 When coaches put themselves right ("no", "sorry", "I mean", "nahi nahi", "arre", "not ... but"), only the last word counts: change the entry, never add a second one with the old day or hour.
 Leave out classes the coach says they do not have, days off, fees, phone numbers and names of children. Never add a class, a day or an hour that was not said.`;
 
-/** Whatever goes wrong is told as "provider": the words, the answer and the provider's own text stay here. */
+/** A server fault later than this leaves too little of the 14 seconds (handler.ts) for a second question. */
+const AT_ONCE_MS = 5000;
+/** Whatever goes wrong is told as "provider": the words, the answer and the provider's own text stay here. The second model is asked once, with the same question, when the first is full or fails at once; there is no third try. */
 export const createGroqReader = (key: string, requestFetch: typeof fetch = fetch): Reader => async ({ words, way, language }, signal) => {
+  const ask = (model: string) => requestFetch(URL_CHAT, { method: 'POST', signal, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({
+    model, temperature: 0, reasoning_effort: 'low', max_completion_tokens: 3000, response_format: { type: 'json_schema', json_schema: { name: 'weekly_classes', strict: true, schema: SCHEMA } },
+    messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify({ way, ...(language ? { language } : {}), words }) }] }) });
   try {
-    const r = await requestFetch(URL_CHAT, { method: 'POST', signal, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({
-      model: MODEL, temperature: 0, reasoning_effort: 'low', max_completion_tokens: 3000, response_format: { type: 'json_schema', json_schema: { name: 'weekly_classes', strict: true, schema: SCHEMA } },
-      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify({ way, ...(language ? { language } : {}), words }) }] }) });
+    const from = Date.now(); let r = await ask(MODEL); if (r.status === 429 || (r.status >= 500 && Date.now() - from < AT_ONCE_MS)) r = await ask(SECOND_MODEL);
     const choice = r.ok ? (await r.json())?.choices?.[0] : null;
     if (choice?.finish_reason === 'stop' && typeof choice.message?.content === 'string') return JSON.parse(choice.message.content);
   } catch { /* told below */ }
