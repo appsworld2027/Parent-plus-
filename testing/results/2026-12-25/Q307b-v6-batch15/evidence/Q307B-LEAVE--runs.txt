@@ -1,0 +1,200 @@
+==== L1
+>> ==== SHEET message
+>>    no Not now to press
+>> message names-slow2-left: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>>    no Not now to press
+>> message names-slow6-left: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>>    no Not now to press
+>> message names-drop-left: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>>    no Not now to press
+>> message names-e500-left: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>> message names-slow2-back: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>> message names-slow2-stays: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>> message write-slow2-left: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving SHEET  family in Beginners, inside their app. | Your message | PARENTS WILL READ | आज सबने अच्छा गाया ।।।।। | Approve and send | Not now | now closed
+>> message write-drop1-left: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast ["We cannot see yet whether that was saved. Check your connection and press again: it is not done twice."] | at leaving SHEET  family in Beginners, inside their app. | Your message | PARENTS WILL READ | आज सबने अच्छा गाया ।।।।। | Approve and send | Not now | now closed
+>> message write-lost-left: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।।"] | toast ["We cannot see yet whether that was saved. Check your connection and press again: it is not done twice."] | at leaving SHEET y family in Beginners, inside their app. | Your message | PARENTS WILL READ | आज सबने अच्छा गाया ।।।। | Approve and send | Not now | now closed
+>> message nothing-wrong: scheduled 11:42 none => scheduled 11:42 none | new messages ["1x आज सबने अच्छा गाया ।।।"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+  1 passed (1.8m)
+==== L2
+>> ==== SHEET cancel
+>> cancel names-slow2-left: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast [] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>> cancel names-slow6-left: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast [] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>>    no Not now to press
+>> cancel names-drop-left: scheduled 11:42 none => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>> cancel names-e500-left: scheduled 11:42 not_sent => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>> cancel names-slow2-back: scheduled 11:42 not_sent => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>> cancel names-slow2-stays: scheduled 11:42 not_sent => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>> cancel write-slow2-left: scheduled 11:42 not_sent => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET  Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है | Cancel and tell parents | Not now | now closed
+>> cancel write-drop1-left: scheduled 11:42 not_sent => scheduled 11:42 not_sent | new messages [] | toast [] | at leaving SHEET at 11:42 AM India time is cancelled. Reason: हॉल बंद है | That did not save. Please try again. | Cancel and tell parents | Not now | now closed
+>>    no Not now to press
+>> cancel write-lost-left: scheduled 11:42 none => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+>> cancel nothing-wrong: scheduled 11:42 not_sent => cancelled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+  1 passed (1.8m)
+==== L3
+>> ==== SHEET move
+>> move names-slow2-left: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast [] | at leaving SHEET ners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>> move names-slow6-left: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast [] | at leaving SHEET ners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>>    no Not now to press
+>> move names-drop-left: scheduled 11:42 none => scheduled 20:00 sent | new messages ["1x Class update: Beginners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM."] | toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+>> move names-e500-left: scheduled 11:42 none => scheduled 20:00 sent | new messages ["1x Class update: Beginners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM."] | toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET ners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>> move names-slow2-back: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast [] | at leaving SHEET ners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>> move names-slow2-stays: scheduled 11:42 none => scheduled 20:00 sent | new messages ["1x Class update: Beginners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM."] | toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET ners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>> move write-slow2-left: scheduled 11:42 none => scheduled 20:00 sent | new messages ["1x Class update: Beginners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM."] | toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET ners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>> move write-drop1-left: scheduled 11:42 none => scheduled 11:42 none | new messages [] | toast [] | at leaving SHEET  time, not Sat 26 Dec at 11:42 AM. | That did not save. Please try again. | Move and tell parents | Not now | Sat 26 · 8 – 8:30 PM | now closed
+>>    no Not now to press
+>> move write-lost-left: scheduled 11:42 none => scheduled 20:00 sent | new messages ["1x Class update: Beginners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM."] | toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+>> move nothing-wrong: scheduled 11:42 none => scheduled 20:00 sent | new messages ["1x Class update: Beginners is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 11:42 AM."] | toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+  1 passed (1.8m)
+==== L4
+>> ==== SHEET back
+>> back names-slow2-left: cancelled 11:42 sent => cancelled 11:42 sent | new messages [] | toast [] | at leaving SHEET NTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again. | Put it back and tell parents | Not now | now closed
+>> back names-slow6-left: cancelled 11:42 sent => cancelled 11:42 sent | new messages [] | toast [] | at leaving SHEET NTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again. | Put it back and tell parents | Not now | now closed
+>>    no Not now to press
+>> back names-drop-left: cancelled 11:42 sent => scheduled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again."] | toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET NTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again. | Put it back and tell parents | Not now | now closed
+>>    no Not now to press
+>> back names-e500-left: cancelled 11:42 sent => scheduled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again."] | toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+>> back names-slow2-back: cancelled 11:42 sent => cancelled 11:42 sent | new messages [] | toast [] | at leaving SHEET NTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again. | Put it back and tell parents | Not now | now closed
+>> back names-slow2-stays: cancelled 11:42 sent => scheduled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again."] | toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET NTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again. | Put it back and tell parents | Not now | now closed
+>> back write-slow2-left: cancelled 11:42 sent => scheduled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again."] | toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | at leaving SHEET NTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again. | Put it back and tell parents | Not now | now closed
+>> back write-drop1-left: cancelled 11:42 sent => cancelled 11:42 sent | new messages [] | toast [] | at leaving SHEET  on Sat 26 Dec at 11:42 AM India time is on again. | That did not save. Please try again. | Put it back and tell parents | Not now | now closed
+>>    no Not now to press
+>> back write-lost-left: cancelled 11:42 sent => scheduled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again."] | toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+>> back nothing-wrong: cancelled 11:42 sent => scheduled 11:42 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:42 AM India time is on again."] | toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | at leaving closed | now closed
+  1 passed (1.8m)
+==== L5
+>> ==== SHEET tell
+>>    no Not now to press
+>> tell names-slow2-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>>    no Not now to press
+>> tell names-slow6-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>>    no Not now to press
+>> tell names-drop-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>>    no Not now to press
+>> tell names-e500-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>> tell names-slow2-back: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>> tell names-slow2-stays: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+>> tell write-slow2-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving SHEET  READ | Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है | Approve and send | Not now | now closed
+>> tell write-drop1-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving SHEET  READ | Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है | Approve and send | Not now | now closed
+>> tell write-lost-left: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | at leaving SHEET  READ | Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है | Approve and send | Not now | now closed
+>> tell nothing-wrong: cancelled 11:40 not_sent => cancelled 11:40 sent | new messages ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: हॉल बंद है"] | toast ["Sent to the parents of 1 of 3 children. Please call the others."] | at leaving closed | now closed
+  1 passed (1.7m)
+==== T1
+>>   67 ms POST send_batch_announcement
+>>   73 ms failed send_batch_announcement
+>>   74 ms tapped
+>>   226 ms before Not now, enabled true
+>>   307 ms Not now pressed, sheets 0
+>> trace 150: posts 1, stored 0
+>>   29 ms POST send_batch_announcement
+>>   31 ms tapped
+>>   32 ms failed send_batch_announcement
+>>   533 ms before Not now, enabled true
+>>   589 ms Not now pressed, sheets 0
+>> trace 500: posts 1, stored 0
+  2 passed (18.9s)
+==== L6
+>> ==== REVIEW FORM
+>> form save_observation slow2: left from REVIEW, rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+>>    again, staying: SENT ["2x आज सबने अच्छा गाया ।"]
+>> form save_observation slow6: left from REVIEW, rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+>>    again, staying: SENT ["2x आज सबने अच्छा गाया ।।"]
+>> form save_observation drop: left from REVIEW, rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+>>    again, staying: SENT ["2x आज सबने अच्छा गाया ।।।"]
+>> form save_observation e500: left from REVIEW, rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+>>    again, staying: SENT ["2x आज सबने अच्छा गाया ।।।।"]
+>> form queue_parent_feedback slow2: left from REVIEW, rows ["2x आज सबने अच्छा गाया ।।।।।"], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+>> form queue_parent_feedback drop1: left from REVIEW, rows [], toast ["We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice."], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+>>    again, staying: SENT ["2x आज सबने अच्छा गाया ।।।।।।"]
+>> form queue_parent_feedback lost: left from REVIEW, rows ["2x आज सबने अच्छा गाया ।।।।।।।"], toast ["We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice."], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | ⚡ Quick | 🎙 Voice | ⌨ T
+  1 passed (1.8m)
+==== L7
+>> ==== VOICE DRAFT
+>> draft save_observation slow2: rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    shown again: ने अच्छा गाया । | Group message. No child is named. Parents must have consented to updates. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    again, staying: SENT ["3x आज सबने अच्छा गाया ।"]
+>> draft save_observation slow6: rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    shown again: ने अच्छा गाया ।। | Group message. No child is named. Parents must have consented to updates. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    again, staying: SENT ["3x आज सबने अच्छा गाया ।।"]
+>> draft save_observation drop: rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    shown again: ने अच्छा गाया ।।। | Group message. No child is named. Parents must have consented to updates. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    again, staying: SENT ["3x आज सबने अच्छा गाया ।।।"]
+>> draft queue_parent_feedback slow2: rows ["3x आज सबने अच्छा गाया ।।।।"], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    not waiting any more ["3x आज सबने अच्छा गाया ।।।।"]
+>> draft queue_parent_feedback lost: rows ["3x आज सबने अच्छा गाया ।।।।।"], toast ["We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice."], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    shown again: ने अच्छा गाया ।।।।। | Group message. No child is named. Parents must have consented to updates. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    again, staying: SENT ["3x आज सबने अच्छा गाया ।।।।।"]
+  1 passed (1.2m)
+==== L8
+>> ==== SAVED NOTES
+>> saved v6_waiting_for_owner slow2: rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    again from Today: SENT ["3x आज सबने अच्छा गाया ।"]
+>> saved v6_waiting_for_owner slow6: rows [], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>>    again from Today: SENT ["3x आज सबने अच्छा गाया ।।"]
+>>    no Back
+>> saved v6_waiting_for_owner drop: rows [], toast [], now Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in
+>>    again from Today: SENT ["3x आज सबने अच्छा गाया ।।।"]
+>>    no Back
+>> saved v6_waiting_for_owner e500: rows [], toast [], now Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in
+>>    again from Today: SENT ["3x आज सबने अच्छा गाया ।।।।"]
+>> saved queue_parent_feedback slow2: rows ["3x आज सबने अच्छा गाया ।।।।।"], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting
+>> saved queue_parent_feedback lost: rows ["3x आज सबने अच्छा गाया ।।।।।।"], toast [], now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️
+  1 passed (1.5m)
+==== L9
+>> ==== SEND ALL
+>> all v6_child_spellings slow2 left Hindi: TODAY rows [], toast [], no line now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | M
+>> all v6_child_spellings slow6 left Hindi: TODAY rows [], toast [], no line now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | M
+>> all v6_child_spellings drop left Hindi: TODAY rows [], toast [], no line now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | M
+>> all v6_child_spellings e500 left Hindi: TODAY rows [], toast [], no line now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | M
+>> all queue_parent_feedback slow2 left Hindi: TODAY rows ["3x आज सबने अच्छा गाया ।।।।।।।।।।।","3x आज सबने अच्छा गाया ।।।।।।।।।।।।"], toast [], no line now coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | M
+>> all v6_child_spellings drop stays English: SENT rows ["3x Lovely singing by all today !!!!!!!!!!!!!","3x Lovely singing by all today !!!!!!!!!!!!!!"], toast [], no line now ✅ | Sent to parents. | That’s feedback from 1 class this week. | 2 families are
+>> all v6_child_spellings slow6 stays English: SENT rows ["3x Lovely singing by all today !!!!!!!!!!!!!!!","3x Lovely singing by all today !!!!!!!!!!!!!!!!"], toast [], no line now ✅ | Sent to parents. | That’s feedback from 1 class this week. | 2 families are
+>> all v6_child_spellings e500 stays English: SENT rows ["3x Lovely singing by all today !!!!!!!!!!!!!!!!!","3x Lovely singing by all today !!!!!!!!!!!!!!!!!!"], toast [], no line now ✅ | Sent to parents. | That’s feedback from 1 class this week. | 2 families are
+>> all v6_child_spellings drop stays Hindi: REVIEW rows [], toast [], NOT-READ + no line now ‹ | Review and approve | Nothing is sent yet | DRAFT | आज सबने अच्छा गाया ।।।।।।
+>> all v6_child_spellings e500 stays Hindi: REVIEW rows [], toast [], NOT-READ + no line now ‹ | Review and approve | Nothing is sent yet | DRAFT | आज सबने अच्छा गाया ।।।।।।
+>> all v6_child_spellings slow6 stays Hindi: REVIEW rows [], toast [], no line + "NO CHILD IS NAMED" now ‹ | Review and approve | Nothing is sent yet | DRAFT | आज सबने अच्छा गाया ।।।।।।
+  1 passed (1.8m)
+==== L10
+>> ==== PRIVATE
+>> private slow2: new 1, toast [] now ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing
+>> private slow6: new 1, toast [] now ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing
+>> private lost: new 1, toast [] now ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing
+>> private drop1: new 0, toast [] now ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing
+  1 passed (47.1s)
+==== L11
+>> ==== ENQUIRY
+>>    press: true
+>> enquiry slow2 left: copied (empty), status new, closed
+>>    press: true
+>> enquiry slow2 stays: copied आप शनिवार को आइए, status seen, closed
+>>    press: true
+>> enquiry slow6 left: copied (empty), status new, closed
+>>    press: true
+>> enquiry slow6 stays: copied (empty), status new, SHEET fore it’s sent | We could not read how the children’s names are written in your language, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now |
+>>    press: true
+>> enquiry drop left: copied (empty), status new, closed
+>>    press: true
+>> enquiry drop stays: copied (empty), status new, SHEET  the names in this message are not checked. | Try again | Approve and copy | We could not check the children’s names in your language just now. Please read once more. | Call +919000000001 | Not now |
+>>    press: true
+>> enquiry e500 left: copied (empty), status new, closed
+>>    press: true
+>> enquiry e500 stays: copied (empty), status new, SHEET  the names in this message are not checked. | Try again | Approve and copy | We could not check the children’s names in your language just now. Please read once more. | Call +919000000001 | Not now |
+  1 passed (1.0m)
+==== M1
+>> Leave after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Leave => scheduled none []  closed
+>> nothing after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> nothing => cancelled sent ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: Rain"] Class cancelled. Parents of 1 of 3 children were told. Please call the others. closed
+>> Stay after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Stay => cancelled sent ["1x Class update: Beginners on Sat 26 Dec at 11:40 AM India time is cancelled. Reason: Rain"] Class cancelled. Parents of 1 of 3 children were told. Please call the others. closed
+  1 passed (35.2s)
+==== M2
+>> stays: stored 0, toast [], now | Messages with Meera’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Your message did not arrive. It is kept here; try again. | Send message | Block conversation | Report conversation | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left after 200 ms: stored 0, toast [], now  | 0 of 5 skills growing | PARENT | Connected | Updates you approve reach them in Parent Plus. Tap for messages. | Share feedback for Meera | Correct the name | › | In your language | मीरा | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    opened again: field "" with Meera’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Block conversation | Report conversation | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left after 1200 ms: stored 0, toast [], now  | 0 of 5 skills growing | PARENT | Connected | Updates you approve reach them in Parent Plus. Tap for messages. | Share feedback for Meera | Correct the name | › | In your language | मीरा | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    opened again: field "" with Meera’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Block conversation | Report conversation | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  1 passed (38.8s)
+==== M3
+>> Today 6 s after leaving: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting | Nothing is sent until you say so. | Whole group | आज सबने गाया | Approve and send all | Review one by one | NEXT CLASS | in 1 h 04 m 36 s | Fri, 12:50 – 1:20 PM | → | A stored ["3x आज सबने गाया"]
+>> pressed: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 1 h 04 m 33 s | Fri, 12:50 – 1:20 PM | 3 students · choose a course | → | MAKE IT YOUR stored ["3x आज सबने गाया"]
+  1 passed (18.4s)

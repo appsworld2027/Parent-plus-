@@ -112,7 +112,7 @@ test('a private message: whose names could not be checked is said, not the child
 });
 test('a private message only the server refuses, for a last name two children share: the word is shown (QA-DEF-14910)', async ({ page }) => {
   const mine = connected() as any, students = mine.students.map((s: any, i: number) => ({ ...s, name: i === 0 ? 'Kiran Patel' : i === 1 ? 'Riya Patel' : s.name }));
-  await open(page, SUBJECTS[0], { data: { ...mine, students, 'rpc v6_child_spellings': [{ scripts: ['devanagari'], said: [{ student: students[1].id, script: 'devanagari', written: 'रिया पटेल' }] }] } }, 'Kiran Patel'); await page.getByRole('button', { name: /^Messages with / }).click();
+  await signIn(page, SUBJECTS[0], { data: { ...mine, students, 'rpc v6_child_spellings': [{ scripts: ['devanagari'], said: [{ student: students[1].id, script: 'devanagari', written: 'रिया पटेल' }] }] } }); await tab(page, 'Students'); await page.getByText('Kiran Patel', { exact: true }).click(); await page.getByRole('button', { name: /^Messages with / }).click();
   await page.evaluate(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => (String(i?.url ?? i).endsWith('/rpc/send_family_message') ? new Response(JSON.stringify({ code: '22023', message: 'This message names another child. Take that name out.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }) : inner(i, o)); });
   await page.getByLabel('Message', { exact: true }).fill('किरण पटेल ने अच्छा गाया'); await button(page, 'Send message').click(); await expect(page.getByText(/^About “पटेल”: /)).toBeVisible();
 });
