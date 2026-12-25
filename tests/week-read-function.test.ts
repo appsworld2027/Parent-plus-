@@ -88,7 +88,7 @@ describe('what the server lets through', () => {
   test('an end without a start says nothing', () => { expect(check([c({ start: null, end: '17:00' })])[0]).toMatchObject({ start: null, end: null }); });
   test('the same class twice is one; a day already there is not added again', () => { expect(check([c({}), c({}), c({ name: 'BEGINNERS', days: ['Wed', 'Fri'] })])).toEqual([c({}), c({ name: 'BEGINNERS', days: ['Fri'] })]); });
   test('at most 30', () => { const many = Array.from({ length: 40 }, (_, i) => c({ start: `10:${String(i).padStart(2, '0')}` })); expect(check(many)).toHaveLength(30); });
-  test('a mark stands only on something that is there', () => { expect(check([c({ name: null, days: [], worked_out: ['name', 'days', 'time', 'time'] })])[0].worked_out).toEqual(['time']); });
+  test('a mark stands only on something that is there', () => { expect(check([c({ name: null, days: [], worked_out: ['name', 'days', 'time', 'time'] })], 'Beginners at 4')[0].worked_out).toEqual(['time']); });
   describe('a guess is marked, whatever the AI says', () => {
     const marks = (words: string, ...classes: object[]) => check(classes.map(o => c({ days: ['Mon'], ...o })), words).map(x => x.worked_out.join()), A = { name: 'Advanced', days: ['Tue'] };
     test.each<[string, object[], string[]]>([
@@ -111,7 +111,17 @@ describe('what the server lets through', () => {
     const best = Math.min(...[0, 1, 2].map(() => { const from = performance.now(); check(names, words); return performance.now() - from; })); expect(best).toBeLessThan(100);
   });
   test('a name or a place that is not in the words is taken away, the day and the hour stay for the coach to complete', () => {
-    expect(check([c({ name: 'Violin' })])).toEqual([c({ name: null })]); expect(check([c({ name: 'Beginners Violin', worked_out: ['name'] })])[0]).toMatchObject({ name: null, worked_out: [] }); expect(check([c({ place: 'Baner' })])[0].place).toBeNull();
+    expect(check([c({ name: 'Violin' })])).toEqual([c({ name: null })]); expect(check([c({ name: 'Violin', worked_out: ['name'] })], 'Beginners Monday Wednesday 4 pm')[0]).toMatchObject({ name: null, worked_out: [] }); expect(check([c({ place: 'Baner' })])[0].place).toBeNull();
+  });
+  test('of a name that was said in part the said part stays, marked: better than no name', () => { expect(check([c({ name: 'Beginners Violin' })])[0]).toMatchObject({ name: 'Beginners', worked_out: ['name'] }); expect(check([c({ name: 'Violin Class of Batch' })], 'my class of the batch Monday 4 pm')[0].name).toBeNull(); });
+  test('a mark on what was said plainly goes: an hour the words hold with its half of the day, a name said letter for letter for this class alone', () => {
+    const w = 'Beginners shaam 4 baje, Monday Wednesday', all = ['name', 'time']; expect(check([c({ worked_out: all })], w)[0].worked_out).toEqual([]); expect(check([c({ name: 'Beginers', worked_out: all })], w)[0].worked_out).toEqual(['name']); expect(check([c({ worked_out: ['days'] })], w)[0].worked_out).toEqual(['days']);
+    expect(check([c({ worked_out: ['name'] }), c({ start: '17:00', worked_out: ['name'] })], `${w}, 5 pm`).map(x => x.worked_out)).toEqual([['name'], ['name']]);
+  });
+  test('an hour before six in the morning that nobody called morning is the afternoon’s, marked', () => {
+    const at = (words: string, o: object) => { const [x] = check([c({ days: ['Mon'], ...o })], words); return [x.start, x.end, x.worked_out.join()]; };
+    expect(at('Beginners Monday at 5', { start: '05:00' })).toEqual(['17:00', null, 'time']); expect(at('Beginners Monday 4 to 5', { start: '04:00', end: '05:00' })).toEqual(['16:00', '17:00', 'time']);
+    expect(at('Beginners Monday 5 am', { start: '05:00' })).toEqual(['05:00', null, '']); expect(at('Beginners somvar subah 5 baje', { start: '05:00' })).toEqual(['05:00', null, '']); expect(at('Beginners Monday 05:00', { start: '05:00' })).toEqual(['05:00', null, '']); expect(at('Beginners Monday at 6', { start: '06:00' })).toEqual(['06:00', null, 'time']);
   });
   test('someone’s home is Home: the name before it may be a child’s', () => { expect(check([c({ place: 'Mira’s house' })], 'Beginners Monday 4 pm at Mira’s house')[0].place).toBe('Home');
     for (const [w, to] of [['Beginners Monday 4 pm at Mira’s house', 'Home'], ['Beginners somvar 4 pm Mira ke ghar', 'Home'], ['Beginners Monday 4 pm', null]]) expect(check([c({ place: 'Home' })], w!)[0].place).toBe(to); });

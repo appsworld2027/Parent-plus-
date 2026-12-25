@@ -59,11 +59,20 @@ function daysIn(bits: Bit[]): { from: number; day: string | null }[] {
   return out;
 }
 
-export function evidence(heard: Listener, classes: readonly Class[]) {
+export function evidence(heard: Listener) {
   const text = heard.text.replace(/(?<=\d\s?|\p{L}\s)([ap])\s?\.\s?m(?!\p{L})/gu, '$1 m'), at = new Map(heard.tokens.map(t => [t.from, t.word]));
   // Words as names.ts knows them, "4.30" and the signs in one row; "p.m." is "pm".
   const bits: Bit[] = []; for (const m of text.matchAll(/\d{1,2}[:.]\d\d(?!\d)|\p{L}[\p{L}\p{M}]*|\d+|[^\s\p{L}\p{N}]/gu)) { const word = at.get(m.index) ?? m[0], had = bits.at(-1); if (word === 'm' && had && /^[ap]$/.test(had.word) && /^\d|baje|clock/.test(bits.at(-2)?.word ?? '')) had.word += 'm'; else bits.push({ word: /[:.]/.test(m[0]) ? m[0] : word, from: m.index }); }
-  const hours = hoursIn(bits), days = daysIn(bits), names = [...new Set(classes.map(c => c.name).filter(n => n !== null))];
+  const hours = hoursIn(bits), days = daysIn(bits);
+  return {
+    /** The hour was said, but nothing about the half of the day. */
+    bare(start: string): boolean { const t = minutes(start); return hours.some(h => h.value === null && h.clock === t % 720) && !hours.some(h => h.value === t); },
+    /** What was plainly said of each of these classes. */
+    of: (classes: readonly Class[]) => plainly(heard, text, bits, hours, days, classes),
+  };
+}
+function plainly(heard: Listener, text: string, bits: Bit[], hours: Hour[], days: { from: number; day: string | null }[], classes: readonly Class[]) {
+  const names = [...new Set(classes.map(c => c.name).filter(n => n !== null))];
   type Place = { name: string; from: number; to: number };
   const places: Place[] = names.flatMap(name => heard.find(name).map(p => ({ name, ...p }))).sort((a, b) => a.from - b.from), groups: { names: Set<string>; from: number; to: number }[] = [];
   for (const p of places) { const g = groups.at(-1); if (g && (p.from < g.to || bits.filter(b => b.from >= g.to && b.from < p.from).every(b => LINK.has(b.word)))) { g.names.add(p.name); g.to = Math.max(g.to, p.to); } else groups.push({ names: new Set([p.name]), from: p.from, to: p.to }); }

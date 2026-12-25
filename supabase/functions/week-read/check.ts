@@ -1,4 +1,4 @@
-// What the AI answered, before anyone sees it: only real days, real hours and short names, each class once. What does not hold is dropped, never put right by guessing; an end at midnight, which the app cannot keep, is left out and the class stays.
+// What the AI answered, before anyone sees it: only real days, real hours and short names, each class once. What does not hold is dropped, never put right by guessing (the one exception: an hour before six that nobody called morning is the afternoon's, and marked); an end at midnight, which the app cannot keep, is left out and the class stays.
 import { listen } from './names.ts';
 import { evidence } from './said.ts';
 export const WAYS = ['voice', 'photo', 'text'] as const, DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const, MARKS = ['name', 'days', 'time'] as const;
@@ -14,24 +14,27 @@ const hour = (v: unknown): string | null | undefined => (v === null || v === und
 const listOf = <T extends string>(v: unknown, all: readonly T[]): T[] | undefined => (Array.isArray(v) && v.every(x => (all as readonly unknown[]).includes(x)) ? all.filter(x => v.includes(x)) : undefined);
 const SOMEONES_HOME = /^.+['’]s?\s+(?:home|house|flat|place)$/iu, A_HOME = /(?<!\p{L})(?:homes?|houses?|flat|place|ghar)(?!\p{L})|घर|होम/iu;
 
+const later = (t: string) => `${Number(t.slice(0, 2)) + 12}${t.slice(2)}`;
+
 /** Null: the answer has not the form that was asked for. */
 export function checkClasses(answer: unknown, words: string): ReadClass[] | null {
   const list = (answer as { classes?: unknown } | null)?.classes; if (!Array.isArray(list)) return null;
-  const out: ReadClass[] = [], seen = new Set<string>(), heard = listen(words);
+  const out: ReadClass[] = [], cut = new Set<ReadClass>(), seen = new Set<string>(), heard = listen(words), plain = evidence(heard);
   for (const v of list) {
     if (out.length === MOST) break; if (!v || typeof v !== 'object') continue;
-    const c = v as Record<string, unknown>, said = text(c.name, NAME_MAX), where = text(c.place, PLACE_MAX), start = hour(c.start), until = c.end === '24:00' || c.end === '00:00' ? null : hour(c.end), all = listOf(c.days, DAYS), marks = listOf(c.worked_out, MARKS);
+    const c = v as Record<string, unknown>, said = text(c.name, NAME_MAX), where = text(c.place, PLACE_MAX), given = hour(c.start), last = c.end === '24:00' || c.end === '00:00' ? null : hour(c.end), night = !!given && given < '06:00' && plain.bare(given), start = night ? later(given) : given, until = night && last && last < '12:00' ? later(last) : last, all = listOf(c.days, DAYS), marks = listOf(c.worked_out, MARKS);
     if (said === undefined || where === undefined || start === undefined || until === undefined || !all || !marks || (start && until && until <= start)) continue;
-    // A name or place the coach did not give is taken away. The day and hour stay: the coach sees a class to complete, not one that is missing without a word.
+    // A name or place the coach did not give is taken away; of a name said in part, the said part stays. The day and hour stay: the coach sees a class to complete, not one that is missing without a word.
     // A child's name that the coach did say ("Mira's class") passes this check: only the rules for the AI speak against it, and the coach sees it before anything is saved.
-    const name = said && heard.find(said).length ? said : null, place = !where ? null : SOMEONES_HOME.test(where) || /^home$/i.test(where) ? (A_HOME.test(words) ? 'Home' : null) : heard.find(where).length ? where : null; // before "home" may stand a child's name
+    const name = !said ? null : heard.find(said).length ? said : heard.part(said), place = !where ? null : SOMEONES_HOME.test(where) || /^home$/i.test(where) ? (A_HOME.test(words) ? 'Home' : null) : heard.find(where).length ? where : null; // before "home" may stand a child's name
     const key = (d: string) => `${d}|${start}|${name?.normalize('NFKC').toLowerCase()}`, days = all.filter(d => !seen.has(key(d)));
     if ((!name && !all.length && !start) || (all.length ? !days.length : seen.has(key('')))) continue;
     for (const d of days.length ? days : ['']) seen.add(key(d));
-    out.push({ name, days, start, end: start ? until : null, place, worked_out: marks });
+    const one: ReadClass = { name, days, start, end: start ? until : null, place, worked_out: marks }; out.push(one); if (name && name !== said) { cut.add(one); one.worked_out = MARKS.filter(m => m === 'name' || marks.includes(m)); }
   }
-  // The AI may mark more than it had to, never less: what the words do not plainly say of this class is marked here (V6-R-58).
-  const plain = evidence(heard, out);
-  for (const c of out) c.worked_out = MARKS.filter(m => (m === 'name' ? !!c.name && c.worked_out.includes(m) : m === 'days' ? c.days.length > 0 && (c.worked_out.includes(m) || !plain.days(c)) : !!c.start && (c.worked_out.includes(m) || !plain.hour(c))));
+  // What the words do not plainly say of this class is marked here, whatever the AI says (V6-R-58). Its own mark on an hour is not needed for that; on a name it goes when the name was said just so and stands on this class alone;
+  // on days it stays ("every other Monday" is said plainly and is still no weekly Monday).
+  const own = plain.of(out), once = (c: ReadClass) => out.filter(o => o.name === c.name).length === 1;
+  for (const c of out) c.worked_out = MARKS.filter(m => (m === 'name' ? !!c.name && c.worked_out.includes(m) && !(once(c) && !cut.has(c) && heard.exact(c.name)) : m === 'days' ? c.days.length > 0 && (c.worked_out.includes(m) || !own.days(c)) : !!c.start && !own.hour(c)));
   return out;
 }

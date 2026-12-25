@@ -38,6 +38,7 @@ export function score(s: Sentence, read: readonly Found[]): Score {
   return { ...out, missed: open.size, invented: left.size };
 }
 
+type Kept = { ms?: number; status?: number; /** Tokens of the question and of the answer. */ tokens?: [number, number]; answer: unknown };
 type Reader = { name: string; read(s: Sentence): Promise<Found[] | null> };
 async function main(args: string[]): Promise<number> {
   const value = (flag: string) => { const i = args.indexOf(flag); return i < 0 ? undefined : args[i + 1]; }, file = args[0], ask_ = args.includes('--ai'), saved = value('--saved'), ai = ask_ || !!saved, key = process.env.GROQ_API_KEY ?? '';
@@ -48,19 +49,20 @@ async function main(args: string[]): Promise<number> {
   const drafts = await load<typeof import('../../../src/v6/week/drafts')>('./src/v6/week/drafts.ts');
   type Draft = ReturnType<typeof drafts.readByRules>[number];
   const asFound = (all: Draft[]): Found[] => all.map(({ chk, ...d }) => ({ ...d, worked_out: (['name', 'days', 'time'] as const).filter(m => chk[m]) }));
+  let raw: Record<string, Kept> = {};
   const readers: Reader[] = [{ name: 'fixed rules', read: async s => asFound(drafts.readByRules(s.text)) }];
   if (ai) {
     const { createGroqReader } = await load<typeof import('../../../supabase/functions/week-read/reader')>('./supabase/functions/week-read/reader.ts'), { checkClasses } = await load<typeof import('../../../supabase/functions/week-read/check')>('./supabase/functions/week-read/check.ts');
-    const wait = (ms: number) => new Promise(ok => setTimeout(ok, ms)), raw: Record<string, { ms?: number; status?: number; answer: unknown }> = saved ? JSON.parse(readFileSync(saved, 'utf8')) : {}; let next = 0, status = 0;
+    const wait = (ms: number) => new Promise(ok => setTimeout(ok, ms)); if (saved) raw = JSON.parse(readFileSync(saved, 'utf8')); let next = 0, status = 0, tokens: [number, number] | undefined;
     const seconds = (h: string | null) => [...(h ?? '').matchAll(/([\d.]+)(ms|h|m|s)/g)].reduce((n, [, v, u]) => n + Number(v) * { h: 3600, m: 60, s: 1, ms: 0.001 }[u as 'h' | 'm' | 's' | 'ms'], 0);
     // The free plan counts requests and tokens by the minute; the provider says what is left. A question holds a place for its longest answer.
-    const ask = createGroqReader(key, async (url, init) => { const r = await fetch(url, init), left = Number(r.headers.get('x-ratelimit-remaining-tokens') ?? NaN); status = r.status; next = Math.max(next, Date.now() + 1000 * (r.status === 429 ? Number(r.headers.get('retry-after') ?? 60) + 1 : left < 6000 ? seconds(r.headers.get('x-ratelimit-reset-tokens')) + 1 : 0)); return r; });
+    const ask = createGroqReader(key, async (url, init) => { const r = await fetch(url, init), left = Number(r.headers.get('x-ratelimit-remaining-tokens') ?? NaN), used = ((await r.clone().json().catch(() => null)) as { usage?: { prompt_tokens: number; completion_tokens: number } } | null)?.usage; status = r.status; tokens = used && [used.prompt_tokens, used.completion_tokens]; next = Math.max(next, Date.now() + 1000 * (r.status === 429 ? Number(r.headers.get('retry-after') ?? 60) + 1 : left < 6000 ? seconds(r.headers.get('x-ratelimit-reset-tokens')) + 1 : 0)); return r; });
     const found = (answer: unknown, s: Sentence) => { const classes = checkClasses(answer, s.text), all = classes && drafts.draftsOf({ classes }); return all ? asFound(all) : null; };
     readers.push({ name: 'AI', async read(s) {
       for (let again = 0; !saved && again < 2; again++) {
-        await wait(Math.max(0, next - Date.now())); const from = Date.now(); next = from + every; status = 0;
+        await wait(Math.max(0, next - Date.now())); const from = Date.now(); next = from + every; status = 0; tokens = undefined;
         try { raw[s.id] = { answer: await ask({ words: s.text, way: s.way }, AbortSignal.timeout(14_000)) }; } catch { raw[s.id] = { answer: null }; }
-        Object.assign(raw[s.id], { ms: Date.now() - from, status }); if (args.includes('--save')) writeFileSync(value('--save')!, JSON.stringify(raw, null, 1)); if (raw[s.id].answer) break;
+        Object.assign(raw[s.id], { ms: Date.now() - from, status, ...(tokens ? { tokens } : {}) }); if (args.includes('--save')) writeFileSync(value('--save')!, JSON.stringify(raw, null, 1)); if (raw[s.id].answer) break;
       }
       return found(raw[s.id]?.answer, s);
     } });
@@ -80,7 +82,9 @@ async function main(args: string[]): Promise<number> {
       if (kind === 'all') { rates.push(good.length); if (r.name === 'AI') silent = mute; }
     }
   }
+  const used = Object.values(raw).filter(r => r.tokens);
   if (!ai) console.log(row('AI', 'NOT RUN'));
+  if (used.length) { const avg = (n: (r: (typeof used)[number]) => number) => Math.round(used.reduce((a, r) => a + n(r), 0) / used.length), slow = used.map(r => r.ms ?? 0).sort((a, b) => a - b); console.log(`\nA question: ${avg(r => r.tokens![0])} + ${avg(r => r.tokens![1])} tokens on average, at most ${Math.max(...used.map(r => r.tokens![0] + r.tokens![1]))}; ${slow[slow.length >> 1]} ms in the middle, ${slow.at(-1)} ms at most.`); }
   console.log('\nwhole: every class of the sentence right, none missed or invented. + marks: and every "We guessed" right. marks: right classes with the right marks.');
   if (args.includes('--show')) console.log(`\n${detail.join('\n')}`);
   return ai && (silent || rates[1] < rates[0]) ? 1 : 0;
