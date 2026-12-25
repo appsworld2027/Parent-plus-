@@ -1,0 +1,8 @@
+P311 on #904 (v6/final-dec25), head 15f326272dd134e59ecfe4c61002418ea68f013e, 25 Dec 2026. The join only.
+VERDICT: HOLD for exactly this commit, for one word in a document. The code and SQL of the join are right.
+- Red: tests/docs-governance.test.ts, DG-07 (GitHub, and the same here). In docs/MASTER_INDEX.md the row of 08-BACKLOG.md has the status "LIVE (founder, 25 Dec 2026)"; allowed are DRAFT, IN REVIEW, APPROVED, SUPERSEDED, ARCHIVED. Tried in a copy with "APPROVED (founder, 25 Dec 2026)": 10 of 10 pass, check:docs 0 problems.
+- With that one word changed and nothing else: MERGE, once GitHub is green.
+- The join: holds d80cdcf64, f6b8de4d1, v6/integration 4e7d128c6 and review/v6-p311 3e4dec1c. Outside testing/ it is the plain join of d80cdcf64 and f6b8de4d1 and three documents. SQL blobs: 3600 a6ff9bf7, 3700 27dfd28d, 4000 b2c6ac69, 4010 13ff6cbb, all as reviewed.
+- GitHub's browserless-report was red for two reasons: this test, and one component part stopped at the time limit. The whole component suite was run here on this head: 372 files, 3,016 tests, all pass.
+RAN also: types; 1,553 unit and database tests of names, week and setups; check:docs, v6, scenarios, library, qa 0 problems; no new suite collects the records.
+NOT RUN: the whole unit suite here (GitHub: 11,151 of 11,152, the one above), browser tests on this head (148 on d80cdcf64), the hosted database.
