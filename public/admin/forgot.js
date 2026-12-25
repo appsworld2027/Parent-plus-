@@ -44,20 +44,25 @@
   form('fp3', function () {
     if (!ses) throw new Error(OLD);
     var a = $('fpn').value; if (Array.from(a).length < MIN) throw new Error('Use at least ' + MIN + ' characters.'); if (new TextEncoder().encode(a).length > MAX_BYTES) throw new Error('This password is too long.'); if (a !== $('fpr').value) throw new Error('The two passwords are not the same.');
-    return call('/auth/v1/user', { password: a }, 'PUT').then(function (r) {
+    // Back waits: a password on its way counts, so nobody may leave thinking it was given up.
+    var back = $('fpback'), free = function () { back.disabled = false; }; back.disabled = true; say('Saving. Please wait.', true);
+    var saving = call('/auth/v1/user', { password: a }, 'PUT').then(function (r) {
       if (!r.ok) throw new Error(r.code === 'same_password' ? 'This is your old password. Choose another one.' : r.code === 'weak_password' ? 'This password is too easy to guess. Choose another one.' : r.status === 401 || r.status === 403 ? OLD : 'Not saved. Try again.');
       // Saved. Other devices are signed out; if that fails the password is still the new one.
       return call('/auth/v1/logout?scope=others').catch(function () {}).then(function () { $('fpn').value = $('fpr').value = ''; try { sessionStorage.setItem('cp_admin', JSON.stringify(ses)); } catch (e) { /* private window: sign in with the new password */ } location.replace(location.pathname); });
     });
+    saving.then(free, free); return saving;
   });
   $('forgot').addEventListener('click', function () { $('fpem').value = $('em').value; step(1); });
   $('fpagain').addEventListener('click', function () { $('fpem').value = mail; step(1); });
-  $('fpback').addEventListener('click', function () { ses = null; ['fpwho', 'fpn', 'fpr'].forEach(function (x) { $(x).value = ''; }); say(''); document.body.classList.remove('fp'); $('em').focus(); });
+  $('fpback').addEventListener('click', function () { if (this.disabled) return; ses = null; ['fpwho', 'fpn', 'fpr'].forEach(function (x) { $(x).value = ''; }); say(''); document.body.classList.remove('fp'); $('em').focus(); });
 
+  // A second link put into the address of this tab changes only the part behind #, so the page has to be loaded again to read it and to take its key out of the address.
+  window.addEventListener('hashchange', function () { if (/[#&](access_token|error)=/.test(location.hash)) location.reload(); });
   // The link of the e-mail, opened here. Its key leaves the address at once, so it does not stay in the history.
   var h = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
   if (h.get('error') || (h.get('type') === 'recovery' && h.get('access_token'))) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* the page still works */ }
-    if (h.get('error')) step(1, OLD); else { signedIn({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: h.get('expires_in') }); open_().catch(function (x) { step(1, x.message); }); }
+    if (h.get('error')) step(1, OLD); else { signedIn({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: h.get('expires_in') }); open_().catch(function (x) { step(1, x.message === NOT_ADMIN || x.message === OLD ? x.message : 'The link could not be checked, and it works only once. Ask for a new e-mail.'); }); }
   }
 })();

@@ -140,6 +140,7 @@
  "auth.resend": "Resend confirmation email",
  "auth.resend-in": "Resend confirmation email in {seconds} s",
  "auth.password-saved": "Your new password was saved.",
+ "auth.password-saved-other": "The new password of {email} was saved. Another account is signed in here.",
  "auth.password-saved-everywhere": "Your new password was saved. Other devices will need to sign in again.",
  "auth.to-continue": "To continue, {steps}.",
  "auth.step-then": "{first}, then {next}",

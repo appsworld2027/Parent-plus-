@@ -28,7 +28,7 @@ Check it without an e-mail or an account: open `https://zcgcnycnanqkbdlwojln.sup
 
 On the web the app asks the SDK to put the request's id (`sb_flow_id`) in the link (`appendPkceFlowIdToRedirects`, `src/auth/client.ts`). Without it, a link opened in a new tab said "This link could not be used". It stays off in the phone app, whose exact entries refuse an address with anything added.
 
-Admin takes the link of the e-mail only; there is no box for a code or a pasted link (founder, 25 Dec 2026). A link changes the password of its own account and no other: both pages show the account the login service gives for the link, and the save uses the link's own key.
+Admin takes the link of the e-mail only; there is no box for a code or a pasted link (founder, 25 Dec 2026). A link changes the password of its own account and no other: both pages show the account the login service gives for the link, and the save uses the link's own key. In the app this holds also when somebody else signs in to the same browser meanwhile (`src/auth/linkKey.ts`; `updateUser` of the SDK takes whatever sign-in the browser holds, so a reset must not use it, QA-DEF-14970). A refused link never opens the new-password page (QA-DEF-14972).
 
 ## Historical native setup reference
 

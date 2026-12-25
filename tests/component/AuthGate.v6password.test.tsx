@@ -3,15 +3,15 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const state = vi.hoisted(() => ({ error: '', module: 'coach', recovery: false, session: null as null | { user: { id: string; email?: string } } }));
+const state = vi.hoisted(() => ({ error: '', module: 'coach', recovery: false, busy: false, session: null as null | { user: { id: string; email?: string } } }));
 const api = vi.hoisted(() => ({ signUp: vi.fn(), resetPasswordForEmail: vi.fn(), verifyOtp: vi.fn(), updateUser: vi.fn(), signOut: vi.fn(), resend: vi.fn(), signInWithPassword: vi.fn() }));
-const gate = vi.hoisted(() => ({ logout: vi.fn(), finishRecovery: vi.fn() }));
+const gate = vi.hoisted(() => ({ logout: vi.fn(), finishRecovery: vi.fn(), saveNewPassword: vi.fn() }));
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: api }, authRedirect: () => 'https://example.test/' }));
 vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, isGoogleSimulated: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/auth/visit', () => ({ readVisit: async () => 'first', markVisited: async () => {} }));
 vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => null, forgetCoachInvite: () => {} }));
 vi.mock('../../src/auth/AuthProvider', () => ({
-  useAuth: () => ({ module: state.module, session: state.session, academy: null, loading: false, academyLoading: false, recovery: state.recovery, error: state.error, dismissError: () => { state.error = ''; }, finishRecovery: gate.finishRecovery, refreshAcademy: () => {}, reload: () => {}, logout: gate.logout }),
+  useAuth: () => ({ module: state.module, session: state.session, academy: null, loading: false, academyLoading: state.busy, recovery: state.recovery, error: state.error, dismissError: () => { state.error = ''; }, finishRecovery: gate.finishRecovery, saveNewPassword: gate.saveNewPassword, resetOf: state.recovery ? { id: 'coach-1', email: 'coach@example.test' } : null, refreshAcademy: () => {}, reload: () => {}, logout: gate.logout }),
   safeAuthFailure: (_c: string, m: string) => `${m} Reference: PP-TEST1`, SESSION_ENDED: 'Your session ended. Please sign in again.', LINK_UNUSABLE: 'This link could not be used.',
 }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
@@ -22,7 +22,7 @@ vi.mock('react-native-safe-area-context', async () => { const R = await import('
 import { AuthGate } from '../../src/auth/AuthGate';
 import { AUTH_COPY, CHECK_EMAIL_WHY } from '../../src/auth/flows';
 import { greeting } from '../../src/auth/signinCopy';
-import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { ActionFeedback, FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement, root: Root;
@@ -31,13 +31,13 @@ const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).fi
 const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement | null;
 const click = (t: string) => act(async () => { btn(t)!.click(); });
 const type = (label: string, value: string) => act(async () => { const el = input(label)!; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); });
-const mount = () => act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); });
+const mount = () => act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /><ActionFeedback /></FeedbackProvider>); });
 const heading = () => host.querySelector('[role=heading]')?.textContent;
 const noOldLook = () => { expect(at('old-page')).toBeNull(); expect(at('old-switcher')).toBeNull(); };
 beforeEach(() => {
   process.env.EXPO_PUBLIC_COACH_V6 = 'on';
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
-  Object.assign(state, { error: '', module: 'coach', recovery: false, session: null });
+  Object.assign(state, { error: '', module: 'coach', recovery: false, session: null, busy: false });
   for (const f of [...Object.values(api), ...Object.values(gate)]) f.mockReset();
   api.resetPasswordForEmail.mockResolvedValue({ error: null }); api.signOut.mockResolvedValue({ error: null }); gate.logout.mockResolvedValue(null);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
@@ -83,6 +83,18 @@ describe('New password', () => {
   it('says whose password is changed: the account of the link, as the login service gave it (founder, 25 Dec 2026)', async () => {
     await open(); expect(host.textContent).toContain('This changes the password of coach@example.test only.');
   });
+  it('names the account of the link, and keeps what was typed, when somebody else signs in in another tab (QA-DEF-14970)', async () => {
+    await open(); await type('New password', 'eight888'); state.session = { user: { id: 'coach-2', email: 'other@example.test' } }; state.busy = true; await mount(); state.busy = false; await mount();
+    expect(host.textContent).toContain('This changes the password of coach@example.test only.'); expect(host.textContent).not.toContain('other@example.test'); expect(input('New password')!.value).toBe('eight888');
+  });
+  it('says whose password was saved when another account is signed in here', async () => {
+    gate.saveNewPassword.mockResolvedValue({ othersEnded: true, otherAccount: true }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
+    expect(document.body.textContent).toContain('The new password of coach@example.test was saved. Another account is signed in here.'); expect(gate.finishRecovery).toHaveBeenCalledTimes(1);
+  });
+  it('a link whose key ended says to ask for a new one', async () => {
+    gate.saveNewPassword.mockRejectedValue({ status: 403, code: 'session_not_found' }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
+    expect(host.textContent).toContain('This link could not be used.'); expect(gate.finishRecovery).not.toHaveBeenCalled();
+  });
   it('has the V6 look and every word it had before', async () => {
     await open(); expect(at('v6-new-password')).not.toBeNull(); noOldLook();
     const { title, line } = greeting('updatePassword', 'first', false);
@@ -91,11 +103,11 @@ describe('New password', () => {
   it('a new password needs at least 8 characters, as at sign-up (V6, 05-DECISIONS section 2), and both entries must match', async () => {
     await open(); await click('Save new password'); expect(host.textContent).toContain('To continue, choose a password of at least 8 characters.');
     await type('New password', 'seven77'); await type('Confirm password', 'seven77'); await click('Save new password'); expect(host.textContent).toContain('Choose a password with at least 8 characters.');
-    await type('New password', 'eight888'); await click('Save new password'); expect(host.textContent).toContain('The passwords do not match.'); expect(api.updateUser).not.toHaveBeenCalled();
+    await type('New password', 'eight888'); await click('Save new password'); expect(host.textContent).toContain('The passwords do not match.'); expect(gate.saveNewPassword).not.toHaveBeenCalled();
   });
   it('saves, ends other sessions and finishes', async () => {
-    api.updateUser.mockResolvedValue({ error: null }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
-    expect(api.updateUser).toHaveBeenCalledWith({ password: 'eight888' }); expect(api.signOut).toHaveBeenCalledWith({ scope: 'others' }); expect(gate.finishRecovery).toHaveBeenCalledTimes(1);
+    gate.saveNewPassword.mockResolvedValue({ othersEnded: true, otherAccount: false }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
+    expect(gate.saveNewPassword).toHaveBeenCalledWith('eight888'); expect(api.updateUser).not.toHaveBeenCalled(); expect(gate.finishRecovery).toHaveBeenCalledTimes(1);
   });
   it('Show reveals both entries, Hide hides them; Cancel signs out and keeps drafts', async () => {
     await open(); await click('Show password'); expect(input('New password')!.type).not.toBe('password'); expect(input('Confirm password')!.type).not.toBe('password');

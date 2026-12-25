@@ -7,19 +7,20 @@ import client from '../config/public-client.json';
 const read = (f: string) => readFileSync(`public/admin/${f}`, 'utf8'), $ = (s: string) => document.querySelector(s) as any;
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setTimeout(r, 0)); };
 const ADMIN = 'asha@example.test';
-let calls: { url: string; body: any; method?: string; auth?: string }[], answers: Record<string, { status: number; body: any }>, went: string[];
+let calls: { url: string; body: any; method?: string; auth?: string }[], answers: Record<string, { status: number; body: any }>, went: string[], reloads = 0, hold: Promise<void> | null = null;
 const sent = (part: string) => calls.filter(c => c.url.includes(part)), puts = () => calls.filter(c => c.method === 'PUT');
 const LINK = '#access_token=tok&expires_in=3600&refresh_token=ren&token_type=bearer&type=recovery';
 
 async function open(page: string, hash = '', first: typeof answers = {}, signedIn = '') {
-  document.body.innerHTML = read(page).replace(/^[\s\S]*<body>|<script[\s\S]*$/g, ''); $('#in').hidden = false; sessionStorage.clear(); if (signedIn) sessionStorage.setItem('cp_admin', signedIn); calls = []; answers = { ...first }; went = [];
+  document.body.innerHTML = read(page).replace(/^[\s\S]*<body>|<script[\s\S]*$/g, ''); $('#in').hidden = false; sessionStorage.clear(); if (signedIn) sessionStorage.setItem('cp_admin', signedIn); calls = []; answers = { ...first }; went = []; reloads = 0; hold = null;
   (globalThis as any).fetch = async (url: string, init: any) => {
-    const body = init?.body ? JSON.parse(init.body) : null; calls.push({ url, body, method: init?.method, auth: init?.headers?.Authorization });
+    const body = init?.body ? JSON.parse(init.body) : null; if (hold && init?.method === 'PUT') await hold; calls.push({ url, body, method: init?.method, auth: init?.headers?.Authorization });
     const key = Object.keys(answers).find(k => url.includes(k)), a = key ? answers[key] : url.includes('library_admin_email') ? { status: 200, body: body.p_email.trim().toLowerCase() === ADMIN } : url.includes('library_admin_check') ? { status: 200, body: true }
       : url.includes('/user') ? { status: 200, body: { id: 'u1', email: ADMIN } } : { status: 200, body: {} };
+    if (!a.status) throw new TypeError('Failed to fetch');
     return { ok: a.status < 400, status: a.status, text: async () => JSON.stringify(a.body), json: async () => a.body };
   };
-  const loc = { hash, search: '', pathname: `/admin/${page === 'index.html' ? '' : page}`, origin: 'https://preview.example.test', replace: (u: string) => { went.push(u); } };
+  const loc = { hash, search: '', pathname: `/admin/${page === 'index.html' ? '' : page}`, origin: 'https://preview.example.test', replace: (u: string) => { went.push(u); }, reload: () => { reloads++; } };
   new Function('location', 'history', read('forgot.js'))(loc, { replaceState: () => { loc.hash = ''; } }); await settle(); return loc;
 }
 const fill = (id: string, v: string) => { $(id).value = v; }, submit = async (id: string) => { $(id).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await settle(); };
@@ -78,6 +79,17 @@ for (const page of ['index.html', 'courses.html']) describe(`Forgot password on 
   });
   it('a link of somebody who is not an admin changes nothing', async () => {
     await open(page, LINK, { library_admin_check: { status: 200, body: false } }); expect($('#fp3').hidden).toBe(true); expect($('#fpmsg').textContent).toContain('not an admin'); await choose('longenough1'); expect(puts()).toEqual([]);
+  });
+  it('no answer just when the link is opened: it works only once, so a new e-mail is needed (QA-DEF-14971)', async () => {
+    await open(page, LINK, { library_admin_check: { status: 0, body: null } }); expect($('#fp1').hidden).toBe(false); expect($('#fpmsg').textContent).toBe('The link could not be checked, and it works only once. Ask for a new e-mail.');
+  });
+  it('Back waits while the new password is being saved, and answers again after a refusal (QA-DEF-14971)', async () => {
+    await open(page, LINK); let end = () => {}; hold = new Promise<void>(r => { end = r; }); answers['/user'] = { status: 500, body: {} }; await choose('longenough1');
+    expect($('#fpback').disabled).toBe(true); expect($('#fpmsg').textContent).toBe('Saving. Please wait.'); $('#fpback').click(); expect(document.body.classList.contains('fp')).toBe(true);
+    hold = null; end(); await settle(); expect($('#fpback').disabled).toBe(false); expect($('#fpmsg').textContent).toBe('Not saved. Try again.');
+  });
+  it('a second link put into the address of the same tab is read as well (QA-DEF-14973)', async () => {
+    const loc = await open(page); loc.hash = '#something'; window.dispatchEvent(new Event('hashchange')); expect(reloads).toBe(0); loc.hash = LINK; window.dispatchEvent(new Event('hashchange')); expect(reloads).toBe(1); loc.hash = '';
   });
   it('an old link opened here says so', async () => { await open(page, '#error=access_denied&error_code=otp_expired'); expect($('#fpmsg').textContent).toContain('too old'); expect($('#fp1').hidden).toBe(false); });
   it('Back returns to the sign-in form and forgets what was typed', async () => { await ask(ADMIN); $('#fpback').click(); expect(document.body.classList.contains('fp')).toBe(false); $('#forgot').click(); expect($('#fp1').hidden).toBe(false); expect($('#fpmsg').textContent).toBe(''); });

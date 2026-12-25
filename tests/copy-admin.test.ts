@@ -88,6 +88,8 @@ describe('Admin page and phone', () => {
   it('the page uses the public client values and the same rules as the database', async () => {
     expect([page.URL_, page.KEY]).toEqual([client.supabaseUrl, client.supabasePublishableKey]);
     await db.exec('reset role'); const l = { max: 20, vars: ['name'] };
+    // A line that names an account keeps the address (QA-DEF-14974).
+    for (const [t, ok] of [['This changes the password of {email} only.', true], ['This changes your password.', false]] as const) expect(!page.problem(t, { vars: ['email'], max: 60 }), t).toBe(ok);
     for (const t of ['Fine', 'Hi {name}', '', ' a', 'Hi {x}', 'Hi {name', 'a}b', 'x'.repeat(21), 'a\tb', '{}', '{name}', '{name} !', '\u200b', '\u00a0', '\u3164', '👋', '4', 'नमस्ते {name}']) expect(!!page.problem(t, l), JSON.stringify(t)).toBe((await db.query<any>('select coach_private.library_text_problem($1,$2,20) x', [t, ['name']])).rows[0].x !== null);
     expect(page.hint('The best art class')).toBeTruthy(); expect(seed.flatMap((x: any) => x.options.map((o: string) => page.problem(o, x))).filter(Boolean)).toEqual([]);
   });
