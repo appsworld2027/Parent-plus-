@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // P311 on #902: the note of a reset under way, against random timing. The real AuthProvider; a pretend login service and a slow store, both keep what was written when the app stops, and nothing that was still to come. Copy to tests/component/zz-p311-note.test.tsx.
-// BROKEN=1 takes a copy in which the note is dropped at every start, signed in or not: LOST must then be found.
+// Both copies must exist, also when they are not used. BROKEN=1 takes a copy in which the note is dropped at every start, signed in or not: LOST must then be found.
 // SEED, RUNS; OLD=1 takes src/auth/AuthProviderOld.tsx (= AuthProvider.tsx of 62d49a92f). Fictional accounts.
 // One step of the store takes 0 to 3 steps of time; nobody types a password in 14.
 // LOST: the link's own sign-in is the one stored, and at the end nobody is asked for a new password. WRONG: somebody is asked who did not come by the link.

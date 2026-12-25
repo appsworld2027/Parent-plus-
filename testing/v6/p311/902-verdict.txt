@@ -16,3 +16,10 @@ FOUND, S4, does not block
 
 RAN on this head: types; 221 unit, 170 component, 29 browser and 3 two-tab browser cases; check:library, check:v6, check:docs 0 problems.
 NOT RUN: a real e-mail, the hosted service, a real phone, the full suites, the head joined with #899.
+
+=== FINAL HEAD 4e7d128c6d96d09494307b47f614cd070c7c2461 (joined with 3ceb4145), 25 Dec 2026: MERGE, once GitHub is green ===
+- The join is clean: names, V6 screens, classes and SQL are as in 3ceb4145 (3600 is blob a6ff9bf7). New since f1f10846: the repair of (1), in both places, with two tests.
+- reset-note-fuzz, 44,000 runs: 0 lost, 0 other people asked at human speed. The code before the repair, same seed: 5 lost in 12,000, so the test does see the fault.
+- Types; 221 unit, 180 component, 29 + 3 browser cases pass; check:library, check:docs, check:v6 0 problems.
+Small, for a later commit: in DATABASE_CHANGES.md the heading above 202612253600 still says "CANDIDATE, NOT APPLIED", its text says it is on parentplus-dev.
+NOT RUN: a real e-mail, the hosted service (I did not look at the hosted 3600), a real phone, the full suites by me.
