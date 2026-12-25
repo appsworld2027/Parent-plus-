@@ -31,3 +31,10 @@ RAN on 49313fb4: types; 112 unit and database, 55 component PASS (1 red: c); 900
   It was green on a4c2680c and 23220aa4. The names database tests are slow: names-twins-db alone took 112 s here, names-own-endings-db builds the same database once more.
 NOT RUN: full suites, hosted, real phone, native speaker, letters other than Hindi, Marathi and Gujarati.
 HOW: names-cmp36 (SQL, 28 classes in about 2 minutes), names-app36 (copy childNames.ts of the old head to src/shared/zzOld.ts first), names-bare36, names-answer36, names-speed36, names-class36; each says it in its first lines.
+
+Follow-up, 25 Dec 2026 (question from P309): does any path without sign-in reach name_check?
+Answer: NO, by the source of the functions (names-anon.sh.txt, disposable Postgres 16, names database up to 3300; 3400, 3500 and 3600 at 49313fb40 grant nothing to visitors).
+- 16 public functions are open to a visitor; none reaches name_check, directly, through another function or through a trigger on a table it writes.
+- Control: the same search finds 28 public functions for signed-in people, save_observation and queue_parent_feedback among them. PLANT=1 adds two visitor paths, one direct and one through a trigger: both are reported.
+- Each of the 28 is revoked from anon by name in a repository SQL file, and no file grants one of them to anon.
+NOT RUN: the grants as they are on the hosted database; dynamic SQL is not followed; the 3 s limit itself is not checked here.
