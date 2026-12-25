@@ -369,8 +369,8 @@ const MARK_FIRST = /^[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962
 const endedOwn = (w: string, asWritten: ReadonlySet<string>): string[] => [...asWritten].filter(q => { const rest = w.slice(q.length); return rest !== '' && w.startsWith(q) && !MARK_FIRST.test(rest) && WRITTEN_ON.includes(canon(rest)); });
 /** This child's written name with any listed ending. */
 const endsOwn = (w: string, asWritten: ReadonlySet<string>): boolean => [...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length))));
-/** "Even" and "only", written behind any other ending (निशानेही, निशानेच; Gujarati જ, ય). Same in the database (name_bases). */
-const EMPHASIS = /(?:ही|हि|च|જ|ય)$/;
+/** The word without its last one or two "even" and "only" (निशानेही, निशानेहीच). Not without a च behind an everyday word (आशाच), and no Gujarati જ and ય: they end too many everyday words (સમય), and what they stand behind is asked about already (QA-DEF-14969). Same in the database (name_bases). */
+const barer = (w: string): string[] => { const out: string[] = []; for (let now = w; out.length < 2; out.push(now)) { const next = now.endsWith('च') && isOrdinary(canon(now)) ? now : now.replace(/(?:ही|हि|च)$/, ''); if (next === now || letters(next) < 2) break; now = next; } return out; };
 /** The parts of these names, kept for the last few lists. By what the names are, never by the list itself: a renamed or added child makes a new one. */
 function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
   const id = `${own ?? ''}\u0000${idOf(children)}`, hit = rosters.get(id); if (hit) return hit;
@@ -415,9 +415,10 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
       if (w.key.startsWith(q) && letters(q) >= 3 && consonants(written(p)) <= consonants(q) && (scriptOf(p) !== scriptOf(q) ? rank(p) < 2 : rank(p) === 0 && !(soundOf(w.key).startsWith(soundOf(p)) && letters(soundOf(p)) > letters(soundOf(q))))) return true;
       return INDIAN.test(q) ? INDIAN.test(p) && form(w.key, q) === 2 && form(w.key, p) < 2 && w.key[q.length] !== 'ं' && (DEVANAGARI.test(p) || letters(p) <= letters(q) || !soundOf(w.key).startsWith(soundOf(p))) : letters(q) > letters(p) && w.key.startsWith(q) && q.startsWith(p);
     });
-    return names.some(([p, is]) => (!is.gone || w.big) && looksLike(w, p, is.first, whole, written(p)) && !owns(p)
-      // This child's own spelling, letter for letter, with a listed ending is theirs beside a name that also sounds like the bare own one (सुमितने for Sumit, beside Sumeet); not one that explains only the longer word (रविना beside a Ravina) (QA-DEF-14913). Same in the database (name_check, excused).
-      && !ended.some(q => stopsAlone(q, written(p))));
+    const explain = names.filter(([p, is]) => (!is.gone || w.big) && looksLike(w, p, is.first, whole, written(p)));
+    // This child's own spelling, letter for letter, with a listed ending is theirs beside names that all sound like the bare own one too (सुमितने for Sumit, beside Sumeet); one that explains only the longer word is another child (रविना beside a
+    // Ravina, दीपको for Dip beside a Deepak), also where `owns` would take it for this child's (QA-DEF-14913). Same in the database (name_check, excused).
+    return explain.some(([p]) => !owns(p)) && !ended.some(q => explain.every(([p]) => stopsAlone(q, written(p))));
   };
   words.forEach((w, i) => {
     if (w && !free(w)) check(w, false);
@@ -437,7 +438,10 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
   for (const show of readable(text).split(SPLIT)) for (const w of indianWords(show)) {
     if (ask.has(w) || asWritten.has(w)) continue;
     if (once('also', w, () => {
-      const base = w.replace(EMPHASIS, ''); if (base !== w && letters(base) >= 2) { const r = namesIn(base, children, own); if (r.certain || r.ask.length) return true; }
+      const stopped = (x: string) => { const r = namesIn(x, children, own); return r.certain || r.ask.length > 0; };
+      for (const x of barer(w)) { if (stopped(x)) return true; if (asWritten.has(x)) break; }
+      // This child's own word with an ending, where the bare one is stopped because a classmate is called so too: रविसोबत for Sumit Ravi, beside a Ravi (QA-DEF-14965, 14966).
+      if ([...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length))) && stopped(q))) return true;
       return theirs.length > 0 && !endsOwn(w, asWritten) && theirs.some(p => w.startsWith(p) && WRITTEN_ON.includes(canon(w.slice(p.length))));
     })) ask.set(w, show);
   }

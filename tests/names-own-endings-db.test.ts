@@ -47,10 +47,28 @@ describe('-ही and -च behind an ending hide no child (QA-DEF-14963; P304\u2
     [['Sumit Das', 'सुमित दास'], [['Sumeet Rao', 'सुमीत राव']], ['सुमीतनेही', 'सुमीतनेच'], ['सुमितनेही', 'सुमितनेच', 'सुमितही']],
   ] as [[string, string] | null, [string, string?][], string[], string[]][]) it(`${own ? `in a note for ${own[1]}` : 'to the class'}, beside ${others[0][1] ?? others[0][0]}`, async () => { const said = await kid(own, others); for (const w of asked) expect([w, ...await said(w)]).toEqual([w, true, true, true, true]); for (const w of free) expect([w, ...await said(w)]).toEqual([w, false, false, false, false]); });
 });
+describe('the child\u2019s bare own word is a classmate\u2019s too: an ending does not make it theirs alone (QA-DEF-14965, 14966, P311)', () => {
+  for (const [what, mine, others, bare, words] of [
+    ['Tanu Anne beside Ann', ['Tanu Anne Nair', 'तनू ऐन नायर'], [['Ann Tara', 'ऐन तारा']], 'ऐन', ['ऐनशी', 'ऐनने', 'ऐनही', 'ऐनला']],
+    ['Atula Roy, last name first, beside three more', ['Atula Roy', 'रॉय अतुला'], [['Atula Sen', 'अतुला सेन'], ['Atul Rao', 'अतुल राव'], ['Atula Das', 'अतुला दास']], 'अतुला', ['अतुलाही', 'अतुलाने', 'अतुलानेही']],
+    ['Sumit Ravi beside Ravi', ['Sumit Ravi', 'सुमित रवि'], [['Ravi Rao', 'रवि राव']], 'रवि', ['रविसोबत', 'रविही', 'रविने', 'रविनेही', 'रविनेहीच']],
+  ] as [string, [string, string], [string, string?][], string, string[]][]) it(what, async () => { const kids = await class_(mine, ...others); expect(await bothOf([bare, ...words].map(w => `${w} आज छान गायले`), kids)).toEqual([bare, ...words].map(w => [`${w} आज छान गायले`, true, true])); });
+  it('where the bare word is theirs, two particles are too; and they hide nobody', async () => { const kids = await class_(['Sumit Das', 'सुमित दास'], ['Sumeet Rao', 'सुमीत राव']); expect(await bothOf(['सुमितनेहीच गायले', 'सुमीतनेहीच गायले', 'सुमितहीच आला'], kids)).toEqual([['सुमितनेहीच गायले', false, false], ['सुमीतनेहीच गायले', true, true], ['सुमितहीच आला', false, false]]); });
+});
+describe('everyday words are not asked about more than before (QA-DEF-14969, P307)', () => {
+  it('beside Sam, Raj, Asha and thirty-seven more', async () => {
+    const names = 'Aarav,Aditi,Aditya,Amit,Ananya,Anika,Arjun,Asha,Ayaan,Dev,Devi,Diya,Ishaan,Isha,Jai,Kabir,Kavya,Kiran,Krish,Lata,Manav,Maya,Meera,Mohan,Neha,Nisha,Om,Pari,Pooja,Raj,Ravi,Riya,Rohan,Saanvi,Sachin,Sam,Sara,Sunita,Tara,Uma'.split(',');
+    const said = 'આજે બધાએ સરસ ગાયું;સમય પર આવજો;રોજ અભ્યાસ કરો;કાલેય વર્ગ છે;ઘરેય અભ્યાસ કરો;પાણીય લાવજો;વિજય મેળવ્યો;સાંજે પાંચ વાગ્યે આવજો;કાગળ લાવજો;બધાજ બાળકો આવ્યા;સૂરજ દોર્યો;રાજય વિશે શીખ્યા;ચાય ન આપશો;જય બોલો;પરિચય આપ્યો;आज सगळ्यांनीच छान चित्र काढले;वेळेवरच या;आजही वर्ग चार वाजताच आहे;सर्वांनीही मदत केली;पाणीही आणा;पाचच मिनिटे उशीर;सोमवारीच फी द्या;आज सभी ने बहुत अच्छा गाया;यही गाना कल भी गाएँगे;सच में बहुत मेहनत की;मंच पर खड़े होकर बोले;वही किताब लाएँ;सही जवाब दिया'.split(';'); await as3500();
+    const rows = (await db.query<{ was: boolean; now: boolean }>('select w.certain or cardinality(w.ask) > 0 was, n.certain or cardinality(n.ask) > 0 as now from unnest($1::text[]) with ordinality u(t, i), coach_private.name_check_3500(t, $2, $3) w, coach_private.name_check(t, $2, $3) n order by i', [said, names, []])).rows;
+    expect(said.filter((t, i) => rows[i].now && !rows[i].was)).toEqual([]); expect(said.filter((t, i) => stops(t, names as never, '') !== rows[i].now)).toEqual([]);
+  });
+  it('not everyday: "only Asha" is asked about in a class with an Asha, whose bare name is refused', async () => { const kids: Kid[] = [{ id: next(), name: 'Asha Rao' }]; know(kids); for (const w of ['आशा', 'आशाच']) { const d = await inDb(`${w} छान गायली`, ['Asha Rao'], ''); expect([w, stops(`${w} छान गायली`, ['Asha Rao'], ''), d.certain || d.ask.length > 0]).toEqual([w, true, true]); } });
+});
 describe('a word that can be both is asked about', () => {
   for (const [what, mine, others, word] of [
     ['रविना is Ravi with an ending and a child', ['Ravi Das', 'रवि दास'], [['Ravina Rao', 'रविना राव']], 'रविना'], ['the same, Ravina not written yet', ['Ravi Das', 'रवि दास'], [['Ravina Rao']], 'रविना'],
     ['a near name beside a longer one', ['Ravi Das', 'रवि दास'], [['Ravee Rao', 'रवी राव'], ['Ravina Sen']], 'रविना'],
+    ['दीपको is Dip and Deepak', ['Dip Dev', 'देव दीप'], [['Deepak Dev'], ['Deepa Dev', 'देव दीपा'], ['Deep Dipak Nair']], 'दीपको'], ['મનનાં is Man and Manan', ['Man', 'મન'], [['Manan', 'મનન'], ['Minu Isha', 'મિનુ ઇશા']], 'મનનાં'],
     ['a name in two words', ['Ravi Das', 'रवि दास'], [['Ravi Na', 'रवि ना']], 'रविना'],
   ] as [string, [string, string], [string, string?][], string][]) it(what, async () => { const kids = await class_(mine, ...others); expect(await both(`${word} आज गायले`, kids)).toEqual([true, true]); });
 });
@@ -72,9 +90,10 @@ describe('random classes', () => {
       const was = (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check_3500($1,$2,$3)', [text, names, [own]])).rows[0], now = await inDb(text, names, own), app = namesIn(text, names, own), stopped = (r: { certain: boolean; ask: string[] }) => r.certain || r.ask.length > 0;
       if (now.certain !== app.certain || [...now.ask].sort().join() !== [...app.ask].sort().join()) wrong.push(`differ, ${show(all)}: ${text}: ${JSON.stringify(now)} / ${JSON.stringify(app)}`);
       if (!stopped(was) && stopped(now)) { more++; const base = word.replace(/(?:ही|च)$/, ''), b = (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check_3500($1,$2,$3)', [base, names, [own]])).rows[0];
-        if (!(base !== word && stopped(b)) && !all.slice(1).some(o => o.written?.split(' ').some(w => word.startsWith(w)))) wrong.push(`stopped more, ${show(all)}: ${text}`); }
+        const bare = own.split(AND).flatMap(n => n.split(' ')).some(q => /[\u0900-\u097F]/.test(q) && word.startsWith(q) && stops(q, names as never, own));
+        if (!(base !== word && stopped(b)) && !bare && !all.slice(1).some(o => o.written?.split(' ').some(w => word.startsWith(w)))) wrong.push(`stopped more, ${show(all)}: ${text}`); }
       if (stopped(await inDb(word.replace(/(?:ही|च)$/, ''), names, own)) && !stopped(now)) wrong.push(`silent with its particle, ${show(all)}: ${text}`);
-      if (stopped(was) && !stopped(now)) { freed++;
+      if (stopped(was) && !stopped(now)) { freed++; for (const q of own.split(AND).flatMap(n => n.split(' '))) if (/[\u0900-\u097F]/.test(q) && word.startsWith(q) && WRITTEN.includes(word.slice(q.length)) && stopped(await inDb(q, names, own))) wrong.push(`the bare word is stopped, ${show(all)}: ${text}`);
         const exact = own.split(AND).flatMap(n => n.split(' ')).filter(w => /[\u0900-\u097F]/.test(w)); if (!exact.some(q => word.startsWith(q) && WRITTEN.includes(word.slice(q.length)))) wrong.push(`not own, ${show(all)}: ${text}`);
         for (const o of all.slice(1)) for (const w of [o.first!, ...(o.written?.split(' ') ?? [])]) if (!exact.includes(w) && (word === w || (word.startsWith(w) && WRITTEN.includes(word.slice(w.length))))) wrong.push(`${o.name}'s, ${show(all)}: ${text}`); }
     }
