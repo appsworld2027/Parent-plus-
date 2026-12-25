@@ -110,7 +110,7 @@ describe('review fixes from the independent review', () => {
   it('VA-15 a failed assignment stops before any note is saved or sent', async () => {
     const seen: string[] = [];
     const { c } = client({ rpc: vi.fn(async (name: string) => { seen.push(name); return name === 'assign_voice_draft_item' ? { data: null, error: new Error('x') } : ok(null); }) });
-    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child, so nothing was sent just now. Try again.');
     expect(seen).toEqual(['assign_voice_draft_item']);
   });
   it('VA-16 if a later child fails after an earlier one was sent, the message says so and a retry is safe', async () => {

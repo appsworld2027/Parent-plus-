@@ -103,7 +103,7 @@
  "review.nobody-in-class": "No children are enrolled in this class, so there is no one to send the group note to.",
  "review.group-names-a-child": "A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.",
  "review.note-is-empty": "A note cannot be empty. Write something or skip it.",
- "review.not-assigned": "Could not assign a note to that child. Nothing was sent to parents. Try again.",
+ "review.not-assigned": "Could not assign a note to that child, so nothing was sent just now. Try again.",
  "review.not-known": "We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.",
  "review.words-went": "Your first message has already gone: to parents, or kept for those who are not connected yet. The new words were not sent. Tap Edit, then “Don’t send this one”, and write a new one if it still matters.",
  "review.first-unknown": "We can’t check right now whether your first message was sent, so the new words were not sent. Try again in a moment.",

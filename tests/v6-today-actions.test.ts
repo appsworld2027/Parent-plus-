@@ -82,7 +82,7 @@ describe('Approve and send all', () => {
     expect(s.calls).toEqual([]);
   });
   test('a failure is told to the coach in words', async () => {
-    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: server(['save_observation']).client })).toMatchObject({ ok: false, message: expect.stringContaining('Nothing was sent') });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: server(['save_observation']).client })).toMatchObject({ ok: false, message: expect.stringContaining('nothing was sent just now') });
   });
 });
 
