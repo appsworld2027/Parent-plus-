@@ -36,7 +36,7 @@ test('the time row: opens at 4 PM, closes at a tap elsewhere and at Escape, keep
   await timeBox(page).focus(); await page.keyboard.press('Enter'); await expect(row).toBeVisible(); await page.keyboard.press('Escape'); await expect(row).toHaveCount(0); await expect(timeBox(page)).toBeFocused(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
 });
 test('Use another time instead takes the offer; the class is then added without a question (CHG-01)', async ({ page }) => {
-  await atStepThree(page); await button(page, '✋ Manual').click(); await byHand(page, ['Mon', 'Wed'], '4 PM', 'Beginners'); await expect(page.getByLabel('Class name', { exact: true })).toHaveValue('');
+  await atStepThree(page); await button(page, '✋ Manual').click(); await byHand(page, ['Mon', 'Wed'], '4 PM', 'Beginners'); await expect(page.getByLabel('Class name', { exact: true })).toHaveValue(''); await page.waitForTimeout(500); // the form takes no second tap so soon (QA-DEF-13332), and the test is quicker than a person
   await button(page, 'Mon').click(); await pickTime(page, '4:30 PM'); await page.getByLabel('Class name', { exact: true }).fill('Clay'); await expect(page.getByText('You already teach at this time', { exact: true })).toBeVisible(); await expect(button(page, 'Add anyway')).toBeVisible();
   await page.getByRole('button', { name: /^Use .* instead$/ }).click(); await expect(page.getByTestId('v6-clash')).toBeEmpty(); await expect(timeBox(page)).toBeFocused(); await button(page, '+ Add this class').click();
   await button(page, 'Preview my week').click(); await expect(page.getByText('Clay', { exact: true })).toBeVisible(); await expect(page.getByText(/^Same time as/)).toHaveCount(0);
