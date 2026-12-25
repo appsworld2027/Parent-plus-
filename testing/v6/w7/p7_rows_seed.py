@@ -8,5 +8,5 @@ for part in 'abc':
         A,B=f'{a} Shah',f'{o} Rao'; k[A]=kid(O,A,[b]); k[B]=kid(O,B,[b])
         if part in 'ac': must(spell(O,k[B],B,'devanagari',f'{wo} राव')); rows.append([A,wo,B])
         if part in 'bc': must(spell(O,k[A],A,'devanagari',f'{wa} शाह')); rows.append([B,wa,A])
-    sql(f"update enrolments set starts_on=starts_on-20 where academy_id='{O.ac}'"); cls(O,b,'70 min'); cls(O,b,'1 day'); p=parent(O,[(k[r[0]],r[0].split()[0]) for r in rows],f'rowp{n}{part}')
+    sql(f"update enrolments set starts_on=starts_on-20 where academy_id='{O.ac}'"); cls(O,b,'70 min'); cls(O,b,'1 day'); ps=[parent(O,[(k[r[0]],r[0].split()[0])],f'rowp{n}{part}{i}') for i,r in enumerate(rows)]; p=ps[0] # a family of its own for every child: a brother or sister may be named
     json.dump(dict(owner=O.email,ac=O.ac,coach='',pm=p.email,kids=k,b=b,a=b,rows=rows),open(f'/tmp/w7/sxa/near{n}{part}.json','w'),ensure_ascii=False); print(O.email,len(rows))
