@@ -34,7 +34,7 @@ export function CoachLooks({ page, children }: React.PropsWithChildren<{ page: P
 /** V6's plain button takes the paper's ink. */
 function PaperBtn({ title, onPress }: { title: string; onPress: () => void }) {
   const { c } = useLook(), shape: ViewStyle = { alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised };
-  return <Pressable accessibilityRole="button" accessibilityLabel={title} hitSlop={4} onPress={onPress} style={shape}><T size={13.5} weight={700} color={c.paperInk}>{title}</T></Pressable>;
+  return <Tap reach={{ top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={title} onPress={onPress} style={shape}><T size={13.5} weight={700} color={c.paperInk}>{title}</T></Tap>;
 }
 /** V6-FIX-07: one address bar. A guest already has the browser's own; only the coach's preview draws one, and tapping it goes back. */
 export function OpenPage({ page }: { page: ParentPage }) {

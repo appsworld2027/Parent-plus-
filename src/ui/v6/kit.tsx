@@ -41,8 +41,10 @@ export function Tap({ reach, border: line, under = false, press, children, style
   const flat = StyleSheet.flatten(typeof style === 'function' ? undefined : style), border = line ?? (typeof flat?.borderWidth === 'number' ? flat.borderWidth : 0);
   const across: ViewStyle = { position: 'absolute', left: -reach.left - border, right: -reach.right - border };
   const space = Platform.OS === 'web' && CHOICES.includes(String(props.role ?? props.accessibilityRole)) ? { onKeyDown: (e: Key) => { if (e.key !== ' ') return; e.preventDefault?.(); if (!e.repeat && !props.disabled) props.onPress?.(e as never); } } as object : undefined;
+  // Both marks stay: how it moves, and what it is about (keptFocus.ts).
+  const mark = moves ? pressMark(press) as { dataSet?: object } : {}, own = (props as { dataSet?: object }).dataSet; if (mark.dataSet && own) mark.dataSet = { ...own, ...mark.dataSet };
   const Box = (phone ? PressableThatMoves : Pressable) as typeof Pressable;
-  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...(moves ? pressMark(press) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
+  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...mark} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
     style={phone ? [typeof style === 'function' ? style({ pressed: false } as never) : style, { transform: [{ scale }] }] as never : under && Platform.OS === 'web' ? [style as StyleProp<ViewStyle>, UNDER] : style}>
     {Platform.OS === 'web' && (under ? <><View aria-hidden style={{ ...across, zIndex: -2, top: -reach.top - border, bottom: '50%' }} /><View aria-hidden style={{ ...across, zIndex: -1, top: -border - 1, bottom: -reach.bottom - border }} /></>
       : <View aria-hidden style={{ ...across, top: -reach.top - border, bottom: -reach.bottom - border }} />)}{children}
@@ -147,12 +149,12 @@ export function Steps({ at, names, main: given }: { at: number; names: readonly 
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>{names.map((n, i) => <T key={n} size={11} weight={i + 1 === at ? 700 : 400} color={i + 1 === at ? v6.ink : v6.muted}>{n}</T>)}</View>
   </View>;
 }
-export function Chip({ title, on = false, onPress, accent: given, role = 'button', paper = false }: { title: string; on?: boolean; /** Left out: a label, not a button. */ onPress?: () => void; accent?: string; role?: 'button' | 'checkbox' | 'radio'; /** On the parent page. */ paper?: boolean }) {
+export function Chip({ title, on = false, onPress, accent: given, role = 'button', paper = false, roomy = false }: { /** In a list V6 does not draw: the rows stand 45 apart, so each answers in a full 44. */ roomy?: boolean; title: string; on?: boolean; /** Left out: a label, not a button. */ onPress?: () => void; accent?: string; role?: 'button' | 'checkbox' | 'radio'; /** On the parent page. */ paper?: boolean }) {
   const look = useLook(), [first, setFirst] = useState(true), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
   const shape: ViewStyle = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 33.5 /* as at Medium: with Small text the rows would be too close for a finger */, justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
   if (!onPress) return <View style={shape}>{words}</View>;
   // V6 draws the rows 36.5 apart, so a chip between two rows has only that. The first and the last row reach out to a full 44, at every text size.
   // In a browser the reach lies under the other chips (`under`); on a phone the first row is known by its place.
-  const high = Math.max(33.5, 17.5 * look.scale + 16), out = 45 - high, up = Math.max(0, 42.5 - high), web = Platform.OS === 'web'; // up: with the space below it 44, and the heading above stays free
-  return <Tap under accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: web || first ? up : 1.5, right: 2, bottom: out, left: 2 }} {...(web ? {} : { onLayout: e => setFirst(e.nativeEvent.layout.y < 10) } satisfies Pick<PressableProps, 'onLayout'>)} onPress={onPress} style={shape}>{words}</Tap>;
+  const high = Math.max(33.5, 17.5 * look.scale + 16), out = 45 - high, up = Math.max(0, 42.5 - high), web = Platform.OS === 'web', room = Math.max(3, 45 - high); // up: with the space below it 44, and the heading above stays free
+  return <Tap under accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={roomy ? { top: room / 2, right: 2, bottom: room / 2, left: 2 } : { top: web || first ? up : 1.5, right: 2, bottom: out, left: 2 }} {...(web ? {} : { onLayout: e => setFirst(e.nativeEvent.layout.y < 10) } satisfies Pick<PressableProps, 'onLayout'>)} onPress={onPress} style={roomy ? { ...shape, marginTop: room } : shape}>{words}</Tap>;
 }

@@ -67,7 +67,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     <View style={{ flexGrow: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
       <View onLayout={e => setLogo(topSpace + 20 + e.nativeEvent.layout.height)}><Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
         {/* In the free space under the logo, so nothing of V6's moves; on a dark ground, because it stands on a face (QA-DEF-14441). Online it has no height. */}
-        <View style={{ marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 22, backgroundColor: v6.base }}><HereOffline below={8} /></View></View>
+        <HereOffline below={8} ground={v6.base} /></View>
       <View onLayout={e => setButtons(e.nativeEvent.layout.height)} style={{ marginTop: 'auto' }}>
         {!still && <View testID="v6-dots" aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {SLIDES.map((s, i) => <Dot key={s.picture} clock={clock} i={i} />)}

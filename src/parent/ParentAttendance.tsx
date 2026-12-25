@@ -32,7 +32,7 @@ export function ParentAttendance({owner,child,initialDay,timezone='Asia/Kolkata'
  }
  const visible=state.day===day?state.rows:[];
  return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Class attendance</Text>
-  <Text style={s.text}>Choose a class date. Class times are {zoneName(timezone)}.</Text>
+  <Text style={s.text}>Choose a class date. Class times are in {zoneName(timezone)}.</Text>
   <TextInput accessibilityLabel="Attendance class date" value={day} onChangeText={value=>{if(value!==day){generation.current++;setDay(value);}}} maxLength={10} autoCapitalize="none" style={s.input}/>
   <Pressable accessibilityRole="button" onPress={()=>setRevision(x=>x+1)} style={s.button}><Text style={s.text}>Refresh attendance</Text></Pressable>
   {state.loading&&<ActivityIndicator accessibilityLabel="Loading attendance"/>}

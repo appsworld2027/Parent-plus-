@@ -4,4 +4,4 @@ import { tooLongBy, tooManyLetters } from '../../shared/noteLimit';
 import { useLook } from '../../ui/v6/look';
 import { Banner } from '../../ui/v6/parts';
 
-export function TooLong({ text }: { text: string }) { const { t } = useLook(), count = tooManyLetters(text); return count ? <Banner>{t('review.too-long', tooLongBy(count))}</Banner> : null; }
+export function TooLong({ text, theirs = false }: { text: string; /** Another coach's words, which cannot be changed here. */ theirs?: boolean }) { const { t } = useLook(), count = tooManyLetters(text); return count ? <Banner>{t(theirs ? 'review.too-long-theirs' : 'review.too-long', tooLongBy(count))}</Banner> : null; }

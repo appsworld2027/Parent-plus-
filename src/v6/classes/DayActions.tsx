@@ -137,7 +137,7 @@ function MoveSheet(props: SheetProps) {
   return <Sheet visible onClose={onClose} title={t('classes.reschedule')}>
     <Quiet style={{ marginTop: 6, marginBottom: 8 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, tz) })}</Quiet>
     <Label>{t('classes.new-day')}</Label>
-    <Chips style={{ marginTop: 3, marginBottom: 12 }}>{Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).map(d => <Chip key={d} role="radio" title={`${dayText(lib, dayOf(d))} ${dateNumber(d)}`} on={d === date} onPress={() => setDate(d)} />)}</Chips>
+    <Chips style={{ marginTop: -4, marginBottom: 12 }}>{Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).map(d => <Chip key={d} roomy role="radio" title={`${dayText(lib, dayOf(d))} ${dateNumber(d)}`} on={d === date} onPress={() => setDate(d)} />)}</Chips>
     <FieldBox label={t('classes.new-time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} error={!from ? t('b_schedule.use-a-time') : past ? t('classes.time-has-gone') : null} />
     {!!clash && <Banner>{t('classes.clashes-with', { name: clash.name, time: clash.hours })}</Banner>}
     {tell && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}{(press.asking || !!names.undo) && <NameQuestion text={words} names={names} answers={answers} />}

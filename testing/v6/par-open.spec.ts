@@ -1,6 +1,7 @@
 // V6-SCR-52, route `par_open`: the coach page a parent opens from a link (V6-R-32), and the coach's own preview of it. V6-FIX-07, V6-R-44, V6-R-46.
 import { expect, test, type Page } from '@playwright/test';
 import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, publicFor, sameAs, setAnswer } from './parent-support';
+import { reach } from './reach';
 import { SUBJECTS, button } from './w6-support';
 
 /** `bar`: the address of the coach's preview; '' for a guest, whose browser already shows one (V6-FIX-07). */
@@ -45,6 +46,11 @@ test('no account, and the browser’s own Back works between the screens', async
 });
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openGuest(page, guestAnswers(SUBJECTS[2], size)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); await nothingCut(page, 'par_open');
+});
+test('Ask a question and Enquire now answer in 44 by 44 (P284)', async ({ page }) => { await openGuest(page, guestAnswers(SUBJECTS[0])); for (const name of ['Ask a question', 'Enquire now']) { const r = await reach(button(page, name)); expect(r.h, name).toBeGreaterThanOrEqual(44); expect(r.w, name).toBeGreaterThanOrEqual(44); } });
+for (const size of ['M', 'L'] as const) for (const who of SUBJECTS) test(`at 320 the headline stands beside the character, ${who.id}, ${size} (P284)`, async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await openGuest(page, guestAnswers(who, size)); const top = page.getByTestId('v6-page-top'), picture = (await top.locator('img').boundingBox())!; await page.screenshot({ path: info.outputPath('page.png') });
+  expect(await top.getByRole('heading').evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return Math.max(...[...r.getClientRects()].map(b => b.right)); })).toBeLessThanOrEqual(picture.x + picture.width * 0.2);
 });
 test('a coach who never said where they teach is not called a studio; one who teaches at families’ homes or online is called that (QA-DEF-13441)', async ({ page }) => {
   for (const [modes, word] of [[[], null], [['home'], 'Home'], [['online'], 'Online']] as const) {

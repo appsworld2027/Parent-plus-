@@ -42,7 +42,7 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
   const leave = () => run(async () => { await giveBackSeen(note.id); shell.tab('today'); }, t('student.not-saved'));
   return <>
     <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
-    <TooLong text={note.text} />
+    <TooLong text={note.text} theirs={owner} />
     {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready) && audience(child, note.text)}
     {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
     {unchecked(false)}

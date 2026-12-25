@@ -50,7 +50,7 @@ function Write({ name, script, was, save, onSkip, onRemove, onTyped }: { name: s
     await work(() => save(clean));
   };
   return <View style={{ marginTop: 11 }}>
-    <FieldBox label={t(script === 'latin' ? 'names.in-english' : 'names.in-your-language', { name })} value={text} ref={field} onChangeText={v => { setText(v); setProblem(null); onTyped?.(v); }} maxLength={NAME_MAX + 1} autoCorrect={false} editable={!busy} error={problem} onSubmitEditing={() => { void press(); }} />
+    <FieldBox label={t(script === 'latin' ? 'names.in-english' : 'names.in-your-language', { name })} value={text} ref={field} onChangeText={v => { setText(v); setProblem(null); onTyped?.(v); }} maxLength={NAME_MAX + 1} autoCorrect={false} editable={!busy} error={problem} blurOnSubmit={false} onSubmitEditing={() => { void press(); }} />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}><Btn small rows kind="accent" title={t(sure && sure === clean ? 'names.save-anyway' : 'names.save')} disabled={busy || !clean} onPress={() => { void press(); }} />{onRemove && <Btn small rows title={t('names.remove')} disabled={busy} onPress={() => { void work(onRemove); }} />}{onSkip && <Btn small rows title={t('names.skip')} disabled={busy} onPress={onSkip} />}</View>
   </View>;
 }

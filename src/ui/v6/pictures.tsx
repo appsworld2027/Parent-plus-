@@ -70,7 +70,8 @@ export function CharacterScene({ height, share = 1, solid = 0.55, opacity = 1, k
   const { lib } = useLook(), who = useCharacter(kind); if (!who || !height) return null;
   const f = size(who), tall = height * share, width = tall * f.width / f.height, uri = lib.picture(who.id, width, 2) ?? '';
   // The browser sizes it as a share of the panel, as V6 does: a measured height is a whole number there and would move the picture by half a point.
-  if (web) { const mask = `linear-gradient(to left, #000 ${solid * 100}%, transparent)`; return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, height: `${share * 100}%`, aspectRatio: f.width / f.height }}><Drawn uri={uri} style={{ opacity, maskImage: mask, WebkitMaskImage: mask }} /></View>; }
+  if (web) { // Drawn smaller than the panel, its upper edge fades as well: V6 has no such edge.
+    const top = share < 1, mask = `linear-gradient(to left, #000 ${solid * 100}%, transparent)${top ? ', linear-gradient(to top, #000 78%, transparent)' : ''}`; return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, height: `${share * 100}%`, aspectRatio: f.width / f.height }}><Drawn uri={uri} style={{ opacity, maskImage: mask, WebkitMaskImage: mask, ...(top && { maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }) }} /></View>; }
   return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0 }}><Faded uri={uri} width={width} height={tall} solid={solid} from="right" opacity={opacity} /></View>;
 }
 /** Outside the four subjects V6 draws there is no fitting activity picture yet: none is shown, rather than another subject's (V6-R-07). */
