@@ -38,3 +38,20 @@ Answer: NO, by the source of the functions (names-anon.sh.txt, disposable Postgr
 - Control: the same search finds 28 public functions for signed-in people, save_observation and queue_parent_feedback among them. PLANT=1 adds two visitor paths, one direct and one through a trigger: both are reported.
 - Each of the 28 is revoked from anon by name in a repository SQL file, and no file grants one of them to anon.
 NOT RUN: the grants as they are on the hosted database; dynamic SQL is not followed; the 3 s limit itself is not checked here.
+
+=== 996a1f3a69c338c5978c65d2b61e52e459c2f1e7, 25 Dec 2026 (not the final head; it still has to be joined with 62d49a92f) ===
+SQL 202612253600, blob a6ff9bf7ade00bf236abf3cfadb0eb232ee6ee6e: PASS against 202612253500. Nothing it lets go was found wrong. One open point (14969 below) is as it is live today, and is not closed.
+No verdict on a merge yet: that is given on the final head, if it holds this blob.
+- 14965 and 14966: closed. names-bare36: refused bare is never silent with an ending. Undoing the repair in the app turns 2 of the builder's tests red; undoing "explains the bare word too" turns 4 red.
+- names-cmp36, seeds 7001, 7002, 7003 (16 + 16 + 24 classes): 2,763 notes; 206 opened, all on the child's own word, 0 suspect; refused stays refused; 0 classmate's written word silent. Own word with a listed ending or bare, still stopped: 108 of 1,212 (3500: 254).
+- App = SQL: 2,763 notes, 0 differ. App old against new, 110,001 notes: 0 suspect, 0 opened without the own word, 0 opened where the bare own word is stopped.
+- names-answer36: 58 OK, 0 wrong; twice = once, rolled back = before, again = once (the list of new helper functions in my script had to be brought up to date first). The helpers are closed to visitors and signed-in people.
+- Speed, one note: 500 children 1.6 s plain, 2.0 s at worst (3500: 1.1 and 1.0 s); 100 children 0.4 to 0.5 s. 40 families: save 0.14 s, send 0.25 s.
+- Builder's tests: 83 (names-own-endings-db, names-shared-db) and 746 in the 21 other names files, all pass; types pass.
+
+OPEN, 14969: Gujarati "only" and "too" (-j, -y) behind an ending. The documents say that what they stand behind "is asked about already". It is not.
+- "ઇશાને" (to Isha) is asked about, "ઇશાનેજ" (to Isha only) goes in silence; so do માયાનેજ, રાજનેજ, ઓમનીજ. App and SQL alike. For a classmate who has no Gujarati spelling: 68 of 462 names, 812 of 5,460 words. Hindi and Marathi -hi and -ch: 0 of 8,190.
+- Not new for users: 3500, which is live, lets the same words go. 49313fb40 asked about them (400 of 400); this head lets them go again.
+- A narrower rule closes it: ask only when the word without -j or -y is a stopped word WITH A LISTED ENDING behind it (Isha + ne + j). "Samay" (sam + y) has no ending between and stays free. Measured in the app only: 812 silent > 0; of 100 everyday Gujarati words beside P307's 40 names one more is asked about (માયાનીજ); beside all 462 names at once six more.
+Small: no test turns red when the exception for -ch behind an everyday word is taken out of the app.
+NOT RUN: the final head; the narrower rule in SQL; the full suites; browser tests; the hosted database; a reader of Gujarati.
