@@ -1,0 +1,51 @@
+#!/bin/bash
+# P311 on #895 (QA-DEF-14908): 202612253300 against 202612253500 directly, on a real, disposable Postgres 16. Every note that 3300 refuses or asks about and 3500 lets through (or only asks about) is listed.
+# bash names-cmp.sh.txt <checkout with node_modules> <folder with P306's and P311's files> <empty work folder> [classes] [seed] [connections]     as root. Fictional data, never a hosted database.
+# Each child in turn gets a note with one written word of a classmate; judged as save_observation judges it (child_names, child_own_name, name_check). It leaves res.jsonl and cls.jsonl for names-app.test.ts.txt, which asks the app the same.
+# Allowed to open: only a classmate's LATER name, which this child has too. "FIRST NAME" must be 0.
+set -u; C=$1 H=$2 W=$3; P=$(mktemp -d /dev/shm/cmp.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; F=$C/supabase/candidates/202612253500_v6_names_shared.sql
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null; rm -rf "$P"; rm -f "$C"/tests/p311-cmp.test.ts "$C"/tests/p306-dump.test.ts' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54312 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54312 -U postgres -qAt -v ON_ERROR_STOP=1 "$@" 2>&1 | grep -v NOTICE; }
+cp "$H/names-dump.test.ts.txt" "$C/tests/p306-dump.test.ts"; cp "$H/names-cmp.test.ts.txt" "$C/tests/p311-cmp.test.ts"; cd "$C" || exit 1
+OUT=$W/names.sql npx vitest run tests/p306-dump.test.ts 2>&1 | grep -E "Tests"; PAIRS=$H/names-pairs.test.ts.txt OUT=$W/cls.sql CLASSES=${4:-4000} SEED=${5:-311} npx vitest run tests/p311-cmp.test.ts 2>&1 | grep -E "Tests|Error"
+q -f "$W/names.sql" >/dev/null; q -c "select pg_get_functiondef('coach_private.child_own_name(uuid)'::regprocedure)" | sed '1s/child_own_name/own_3300/' > "$W/old.sql"; q -f "$W/old.sql"; q -c "select pg_get_functiondef('coach_private.name_check(text,text[],text[])'::regprocedure)" | sed '1s/name_check/check_3300/' > "$W/oldcheck.sql"; q -f "$W/oldcheck.sql"
+echo "blob $(git hash-object "$F")"; q -f "$F"; q -f "$W/cls.sql"
+cat > "$W/cmp.sql" <<'SQL'
+create function uid(a int, b int) returns uuid language sql immutable as $$ select (lpad(a::text,8,'0')||'-0000-0000-0000-'||lpad(b::text,12,'0'))::uuid $$;
+set session_replication_role = replica;
+insert into public.academies(id,owner_id,name) select uid(7,c), uid(9,c), 'Fictional '||c from (select distinct c from cls) x;
+insert into public.students(id,academy_id,name) select uid(8,k), uid(7,c), name from cls;
+insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) select uid(8,k), script, written, coach_private.spelling_name_hash(name), '00000000-0000-0000-0000-000000000001' from cls where written is not null;
+set session_replication_role = origin; analyze;
+create function verdict(txt text, others text[], own text) returns text language sql stable as $$ select case when c.certain then 'refused' when cardinality(c.ask) > 0 then 'asked' else 'goes' end from coach_private.name_check(txt, others, array[own]) c $$;
+create function verdict_3300(txt text, others text[], own text) returns text language sql stable as $$ select case when c.certain then 'refused' when cardinality(c.ask) > 0 then 'asked' else 'goes' end from coach_private.check_3300(txt, others, array[own]) c $$;
+create table own(c int, k int, name text, o text, n text, others text[], mine_written text);
+create table res(c int, k int, mine text, mine_written text, theirs text, written text, w text, txt text, class text, was text, now text);
+\q
+@@RES
+insert into own select c, k, name, coach_private.own_3300(uid(8,k)) o, coach_private.child_own_name(uid(8,k)) n, coach_private.child_names(uid(7,c), array[uid(8,k)]) others, (select written from cls y where y.k=cls.k) mine_written from cls where c % N = PART;
+insert into res select a.c, a.k, a.name, a.mine_written, b.name, b.written, w.w, x.txt, (select string_agg(x.name||coalesce(' = '||x.written,''), ', ' order by x.k) from cls x where x.c=a.c) class,
+  verdict_3300(x.txt, a.others, a.o), verdict(x.txt, a.others, a.n)
+  from own a join cls b on b.c=a.c and b.k<>a.k and b.written is not null cross join lateral unnest(regexp_split_to_array(b.written,' ')||split_part(b.name,' ',1)) with ordinality w(w,i)
+  cross join lateral (select case when w.w ~ '^[A-Za-z]' then w.w||' sang well' when b.script='gujarati' then case (a.k+i)%3 when 0 then w.w||'ને મદદ કરી' else w.w||' આજે ગાયું' end else case (a.k+i)%4 when 0 then w.w||'ने गायले' when 1 then w.w||'सोबत खेळला' else w.w||' ने गाया' end end txt) x where a.c % N = PART;
+@@END
+select count(*)||' notes in '||(select count(distinct c) from cls)||' classes; 3300: '||(select string_agg(was||' '||n, ', ') from (select was, count(*) n from res group by 1 order by 1) x)||'; 3500: '||(select string_agg(now||' '||n, ', ') from (select now, count(*) n from res group by 1 order by 1) x) from res;
+-- `begins`: how that child's first name was written, wherever it stands.
+create table opened as select r.*, exists(select 1 from cls x where x.c=r.c and x.name<>r.mine and x.begins=r.w) as is_first,
+  lower(split_part(mine,' ',1)) = any(regexp_split_to_array(lower(r.theirs),' ')) or exists(select 1 from cls x where x.c=r.c and x.name<>r.mine and lower(split_part(x.name,' ',1))=lower(split_part(r.mine,' ',1))) as same_first
+  from res r where (was<>'goes' and now='goes') or (was='refused' and now='asked');
+select 'stricter now: '||count(*)||', of them the word is not exactly a classmate''s written word, or is exactly one of mine (must be 0): '||count(*) filter (where w ~ '^[A-Za-z]' or w = any(regexp_split_to_array(coalesce(mine_written,''),' '))) from res where (now<>'goes' and was='goes') or (now='refused' and was='asked');
+-- Without 3300: a classmate's first name as it is written, not mine as written, and my first name typed otherwise. With 3500 it must never go in silence.
+create table silent as select r.* from res r where now='goes' and exists(select 1 from cls x where x.c=r.c and x.k<>r.k and (x.begins=r.w or lower(split_part(x.name,' ',1))=lower(r.w)) and lower(split_part(x.name,' ',1))<>lower(split_part(r.mine,' ',1))) and r.w <> all(regexp_split_to_array(coalesce(mine_written,''),' '));
+select 'another first name in silence: '||count(*)||' (3300: '||(select count(*) from res r where was='goes' and exists(select 1 from cls x where x.c=r.c and x.k<>r.k and (x.begins=r.w or lower(split_part(x.name,' ',1))=lower(r.w)) and lower(split_part(x.name,' ',1))<>lower(split_part(r.mine,' ',1))) and r.w <> all(regexp_split_to_array(coalesce(mine_written,''),' ')))||')' from silent;
+select 'opened: '||count(*)||', of them the word is somebody''s FIRST NAME and mine is typed otherwise: '||count(*) filter (where is_first and not same_first)||'; first name typed the same: '||count(*) filter (where is_first and same_first)||'; only a later name: '||count(*) filter (where not is_first) from opened;
+\o OPENED
+select distinct case when is_first and not same_first then '1 FIRST NAME' when is_first then '2 same first name' else '3 later name' end||' | note for '||mine||': '||txt||' | '||was||' > '||now||' | class: '||class from opened order by 1;
+select distinct '4 silent | note for '||mine||coalesce(' = '||mine_written,'')||': '||txt||' | '||was||' > '||now||' | class: '||class from silent;
+select distinct '5 stricter | note for '||mine||coalesce(' = '||mine_written,'')||': '||txt||' | '||was||' > '||now||' | class: '||class from res where (now<>'goes' and was='goes') or (now='refused' and was='asked');
+\o
+SQL
+sed -i "s#OPENED\$#$W/opened.txt#" "$W/cmp.sql"; q -f <(sed '/^\\q$/,$d' "$W/cmp.sql"); N=${6:-4}; for i in $(seq 0 $((N-1))); do q -f <(sed '1,/^@@RES/d; /^@@END/,$d' "$W/cmp.sql" | sed "s/% N = PART/% $N = $i/") & done; wait; q -f <(sed '1,/^@@END/d' "$W/cmp.sql")
+q -c "\\copy (select json_build_object('c',r.c,'k',r.k,'txt',r.txt,'now',r.now,'own',o.n) from res r join own o using (k)) to '$W/res.jsonl'"; q -c "\\copy (select json_build_object('c',c,'k',k,'name',name,'script',script,'written',written) from cls order by k) to '$W/cls.jsonl'"
+for k in 1 2 3 4 5; do echo "== kind $k: $(grep -c "^$k " "$W/opened.txt")"; grep "^$k " "$W/opened.txt" | shuf -n 12 --random-source=<(yes) | cut -c1-330; done

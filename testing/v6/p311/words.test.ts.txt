@@ -1,0 +1,110 @@
+// P311 on #895: changed words of a voice note. The app's own approveVoiceDraft, sendSaved and askOwner against the real SQL functions and the real read rules, on a DISPOSABLE in-memory Postgres (PGlite).
+// Kept as .txt so that no suite collects it: copy to tests/zz-p311-words.test.ts. Fictional names only.
+import type { PGlite } from '@electric-sql/pglite';
+import { readFileSync, readdirSync } from 'node:fs';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { supabaseDatabase } from './support/supabaseDatabase';
+vi.mock('../src/auth/client', () => ({ supabase: null })); vi.mock('../src/today/pushNotify', () => ({ notifyFamilies: async () => undefined }));
+import type { ReviewClient } from '../src/voice/service';
+
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const [owner, coach, academy, batch, ria, dev] = [1, 2, 11, 31, 21, 22].map(id);
+let db: PGlite;
+const cand = (f: string) => readFileSync(`supabase/candidates/${f}.sql`, 'utf8');
+const as = (u: string) => db.exec(`reset role; set request.jwt.claim.sub='${u}'; set role authenticated;`);
+beforeAll(async () => {
+  db = await supabaseDatabase();
+  for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
+  for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612020010_enrolment_pause_resume', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
+  await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612202335_staff_coach_read_gaps', '202612231910_v6_staff_coach_sends', '202612231920_v6_owner_review', '202612040010_voice_notes', '202612050030_voice_batch_safety', '202612050040_voice_retention', '202612050042_voice_no_direct_storage_delete', '202612252100_v6_staff_voice']) { try { await db.exec(cand(f)); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); } }
+  await db.exec('reset role');
+  for (const [u, e] of [[owner, 'o'], [coach, 'c']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
+  await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A')`, [academy, owner]);
+  await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Clay')`, [batch, academy]);
+  await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Ria Fiction'),($3,$2,'Dev Fiction')`, [ria, academy, dev]);
+  await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2020-01-01'),($1,$4,$3,'2020-01-01')`, [academy, ria, batch, dev]);
+  await as(owner); await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [academy, batch]); await db.exec('reset role');
+}, 90_000);
+beforeEach(async () => { await db.exec('reset role; begin'); });
+afterEach(async () => { await db.exec('rollback; reset role'); });
+afterAll(async () => { await db?.close(); });
+
+type Item = { id: string; student_id: string | null; text: string; scope: 'student' | 'batch' };
+const drafted = async (who: string, items: object[]) => {
+  await as(who); const note = (await db.query<{ n: string }>('select public.create_voice_note($1,$2,null,60) n', [academy, batch])).rows[0].n;
+  await db.exec("reset role; set request.jwt.claim.sub=''; set role service_role;");
+  const d = (await db.query<{ d: string }>('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5) d', [note, 'Fictional words', 'en', JSON.stringify(items), ''])).rows[0].d;
+  await db.exec('reset role'); return { d, items: (await db.query<Item>('select id,student_id,text,scope from public.voice_draft_items where draft_id=$1 order by text', [d])).rows };
+};
+const RIA = { studentId: ria, text: 'Ria read two pages.' }, DEV = { studentId: dev, text: 'Zebra drawn by Dev.' }, ALL = { studentId: null, text: 'We painted two walls.', scope: 'batch' };
+type Hook = (name: string, args: any, run: () => Promise<any>) => Promise<any>;
+const rpc = async (who: string, name: string, a: any) => {
+  await as(who); await db.exec('savepoint r'); const k = Object.keys(a ?? {});
+  try { const rows = (await db.query<any>(`select * from public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join()})`, Object.values(a ?? {}))).rows;
+    return { error: null, data: name === 'save_observation' ? rows[0] : name === 'queue_parent_feedback' ? rows.map(r => Object.values(r)[0]) : rows }; }
+  catch (e) { await db.exec('rollback to savepoint r'); return { data: null, error: { code: (e as any).code, message: (e as Error).message } }; }
+};
+/** As defaultReviewClient reads it, under the caller's own read rules. */
+const stored = async (who: string, n: string) => { await as(who); const o = (await db.query<{ revision: number }>('select revision from public.observations where id=$1', [n])).rows[0], w = (await db.query("select id from public.parent_feedback_handoffs where observation_id=$1 and state<>'cancelled' limit 1", [n])).rows; return o ? { revision: Number(o.revision), gone: w.length > 0 } : null; };
+const client = (who: string, hook: Hook = (_n, _a, run) => run(), read: (n: string) => Promise<any> = n => stored(who, n)): ReviewClient => ({ pending: async () => [], coachId: async () => who, rpc: (name, a) => hook(name, a, () => rpc(who, name, a)) as never, stored: read });
+const kids = [{ id: ria, name: 'Ria Fiction' }, { id: dev, name: 'Dev Fiction' }], t = (k: string) => k;
+/** A fresh copy of the app each time: it remembers nothing. */
+const approve = async (who: string, d: string, items: Item[], words: Record<string, string>, c: ReviewClient, o: { skip?: string[]; owner?: boolean } = {}) => {
+  vi.resetModules(); const { approveVoiceDraft } = await import('../src/voice/service'), { askOwner } = await import('../src/v6/students/ownerReview');
+  return approveVoiceDraft({ academy, batch, draftId: d, items: items.map(i => ({ id: i.id, studentId: i.student_id, text: words[i.id] ?? i.text, scope: i.scope, decision: o.skip?.includes(i.id) ? 'skip' as const : 'approve' as const, flag: null })), batchStudents: kids, everyone: kids, ordinary: {}, t: t as never,
+    ...(o.owner && { saveOnly: true, saved: async (n: string) => { await askOwner(n, c); } }) }, c).then(() => 'sent', e => (e as Error).message);
+};
+const told = async () => { await db.exec('reset role'); return (await db.query<{ n: string }>("select snapshot->>'note' n from public.parent_feedback_handoffs where state<>'cancelled' order by 1")).rows.map(r => r.n); };
+const note = async (n: string) => { await db.exec('reset role'); return (await db.query<{ note: string; revision: number }>('select note, revision from public.observations where id=$1', [n])).rows[0]; };
+const lost: Hook = async (name, _a, run) => { if (name !== 'queue_parent_feedback') return run(); await run(); throw new TypeError('Failed to fetch'); };
+/** The request never reached the server while the coach waited; `late()` lets it arrive now. */
+const onTheWay = () => { let late = async () => {}; const hook: Hook = async (name, a, run) => { if (name !== 'queue_parent_feedback') return run(); late = async () => { await rpc(owner, name, a); }; throw new TypeError('Failed to fetch'); }; return { hook, late: () => late() }; };
+
+describe('one family never gets the old and the new words both', () => {
+  for (const when of ['before the new words are saved', 'between reading and saving', 'between saving and sending', 'after the new words went'] as const) it(`the first request arrives late, ${when}`, async () => {
+    const { d, items } = await drafted(owner, [RIA]), i = items[0], way = onTheWay(); expect(await approve(owner, d, items, {}, client(owner, way.hook))).toBe('review.not-known');
+    if (when === 'before the new words are saved') await way.late();
+    const c = client(owner, async (name, a, run) => { if (when === 'between saving and sending' && name === 'queue_parent_feedback') await way.late(); return run(); }, async n => { const s = await stored(owner, n); if (when === 'between reading and saving') await way.late(); return s; });
+    const said = await approve(owner, d, items, { [i.id]: 'Ria read three pages.' }, c); if (when === 'after the new words went') await way.late();
+    const has = await told(); expect(has).toHaveLength(1); console.log(when, '|', said, '|', has, '|', JSON.stringify(await note(i.id)));
+    expect(said).toBe(has[0] === 'Ria read three pages.' ? 'sent' : 'review.words-went');
+  });
+  it('a message to the class: lost answer, changed words: both families keep the first', async () => {
+    const { d, items } = await drafted(owner, [ALL]); await approve(owner, d, items, {}, client(owner, lost)); expect(await approve(owner, d, items, { [items[0].id]: 'We painted three walls.' }, client(owner))).toBe('review.words-went'); expect(await told()).toEqual([ALL.text, ALL.text]);
+  });
+  it('two notes, the first lost and changed, the second never sent: what the coach reads, and leaving out the first sends the second', async () => {
+    const { d, items } = await drafted(owner, [RIA, DEV]); await approve(owner, d, items, {}, client(owner, lost)); expect(await told()).toEqual([RIA.text]);
+    expect(await approve(owner, d, items, { [items[0].id]: 'Ria read three pages.' }, client(owner))).toBe('review.words-went'); expect(await told()).toEqual([RIA.text]);
+    expect(await approve(owner, d, items, {}, client(owner), { skip: [items[0].id] })).toBe('sent'); expect(await told()).toEqual([RIA.text, DEV.text]);
+  });
+  it('the second of two is the one that went: the first goes now; what is said', async () => {
+    const { d, items } = await drafted(owner, [RIA, DEV]); await approve(owner, d, [items[1]], {}, client(owner, lost));
+    const said = await approve(owner, d, items, { [items[1].id]: 'Zebra drawn well by Dev.' }, client(owner)); console.log('second went |', said, '|', await told()); expect(await told()).toEqual([RIA.text, DEV.text]);
+  });
+});
+describe('what the coach reads is true', () => {
+  it('it had gone, and what is saved cannot be read just now: not "Nothing was sent to parents"', async () => {
+    const { d, items } = await drafted(owner, [RIA]); await approve(owner, d, items, {}, client(owner, lost)); expect(await told()).toEqual([RIA.text]);
+    const said = await approve(owner, d, items, { [items[0].id]: 'Ria read three pages.' }, client(owner, undefined, async () => { throw new TypeError('Failed to fetch'); })); expect(await told()).toEqual([RIA.text]); expect(said).not.toBe('review.notes-not-saved');
+  });
+});
+describe('an invited coach, whose words the owner sends', () => {
+  const lostEnd: Hook = async (name, _a, run) => { if (name === 'finish_voice_draft') throw new TypeError('Failed to fetch'); return run(); };
+  const first = async () => { const x = await drafted(coach, [RIA]); expect(await approve(coach, x.d, x.items, {}, client(coach, lostEnd), { owner: true })).toBe('review.not-for-owner'); return x; };
+  const ownerSends = async () => { const { sendSaved, savedForOwner } = await import('../src/v6/students/ownerReview'), c = client(owner), [n] = await savedForOwner(academy, c); return n ? { n, go: () => sendSaved(academy, n, kids, c).then(() => 'sent', e => (e as Error).message) } : null; };
+  it('still waiting: the owner reads and sends the new words only; a screen with the old ones is refused', async () => {
+    const { d, items } = await first(), old = await ownerSends(); expect(old?.n.text).toBe(RIA.text);
+    expect(await approve(coach, d, items, { [items[0].id]: 'Ria read three pages.' }, client(coach), { owner: true })).toBe('sent'); expect(await old!.go()).toBe('No longer waiting'); expect(await told()).toEqual([]);
+    const now = await ownerSends(); expect(now?.n.text).toBe('Ria read three pages.'); expect(await now!.go()).toBe('sent'); expect(await told()).toEqual(['Ria read three pages.']);
+  });
+  it('the owner has sent the first words: the family keeps them, and the coach is told', async () => {
+    const { d, items } = await first(); expect(await (await ownerSends())!.go()).toBe('sent');
+    expect(await approve(coach, d, items, { [items[0].id]: 'Ria read three pages.' }, client(coach), { owner: true })).toBe('review.words-went'); expect(await told()).toEqual([RIA.text]); expect((await note(items[0].id)).note).toBe(RIA.text);
+  });
+  it('the owner gave it back: changed words wait for the owner again, or the coach is not told that they do', async () => {
+    const { d, items } = await first(); await rpc(owner, 'v6_give_back', { target_observation: items[0].id });
+    const said = await approve(coach, d, items, { [items[0].id]: 'Ria read three pages.' }, client(coach), { owner: true }), waits = await ownerSends(), back = (await rpc(coach, 'v6_given_back', { target_academy: academy })).data as any[];
+    console.log('given back |', said, '| owner sees', waits?.n.text ?? 'nothing', '| coach sees as not sent', back?.map(b => b.note)); expect(said === 'sent' && !waits).toBe(false);
+  });
+});

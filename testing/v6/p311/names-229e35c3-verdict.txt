@@ -1,0 +1,22 @@
+FINAL, 25 Dec 2026: head a197ec5ed30c4a719060088a7d421755277fe0ff, SQL blob 38ec3bc245133f58c222fb6d8cdb301dbaff90f6: nothing against it. Code and SQL are exactly names-endings.patch.txt. Run again on it: 120 new classes (2,133 notes), 0 first
+names opened, 0 gaps, app = SQL; 51 cases OK; twice, rollback, again right; 119 unit and database tests and types PASS. The repair is P311's own, so P307's look at it is still needed. The rest of this file is about the head before.
+
+P311 on the names rule of #895, second round, 25 Dec 2026. Head 229e35c3a033245cb0f7297eb3f5ab77d99bed15, SQL blob e7d0d0b50803a4bbcdfbdb5f2aa427066ea3a8d7. Fictional data, nothing hosted.
+
+VERDICT: HOLD for one small gap in name_twins and childNames.ts, repair ready (names-endings.patch.txt). All else in the file is right. 14908 is closed; 14909 is closed for the bare word and the listed endings, not for the others.
+
+THE GAP: Sumit (सुमित) beside Sumeet (सुमीत). For Sumit's family "सुमीतनेही", "सुमीतलाही", "सुमीतनं", "सुमीतनेच", "सुमीतभाई", "सुमीतऔर" go in silence; the same endings on any other child's name (कबीरनेही) are asked about. The new rule asks only for
+endings of a fixed list, the general rule for any ending. The same today with 3300, so nothing gets worse with this file.
+THE REPAIR: ask when the word begins with her exact spelling and the general rule, asked about her name alone, would stop it. Blob with it 38ec3bc245133f58c222fb6d8cdb301dbaff90f6, name_twins 77ea15d83bda8775f0b78a6a167a14ab.
+Tried by me: no gap left in 42 endings; 51 cases below OK; 110 random classes: 0 first names open, app = SQL in 1,965 notes; names-twins and names-shared 87 PASS; रविवार still goes beside रवि. It is my own patch, so somebody else has to look at it.
+
+3300 AGAINST 3500 (names-cmp.sh, real Postgres 16, 1,100 classes, 18,966 notes with the file as sent): a classmate's first name typed otherwise: 0 opened (143 in 16,327 with blob 01a1cdb96). Opened: 21 a first name typed exactly the same, 261 a later
+name typed exactly the same; every different one judged by a second rule (names-judge.py): 0 without that reason, 0 that are a third child's first name. Stricter: 418, all exactly a classmate's written word and not one of this child's.
+Still silent, as today: a word that is written the same for both names (गौरी for Gouri and Gauri), where a namesake of this child is written so.
+APP = SQL: 2,887 notes, own names too: 0 differ.
+ANSWER: opens only that word, that text, that child; not a class message; not a certain name; not after his name is corrected; answered it is saved and sent. A child who has left is still protected.
+FILE: twice = once, rollback of both functions = before, again = once; search_path empty; nobody signed in and no visitor may call the four functions.
+SPEED (names-many.sh): 40 children, whole check 0.31 s (3300: 0.21); 400 children 1.1 to 1.3 s (3300: 1.0 to 1.1). child_own_name at most 0.28 s.
+RAN on 229e35c3: types; 21 names files, 770 unit and database tests; 51 browser tests (names-late, names-spelling) PASS. NOT RUN: hosted database, real phone, full suites, a native speaker, spellings in other letters than Hindi and Gujarati.
+
+HOW: names-cmp.sh.txt, then names-answer.sh.txt and names-many.sh.txt with the names.sql it leaves; about a minute each for 150 classes.

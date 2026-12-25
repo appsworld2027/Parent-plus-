@@ -1,0 +1,23 @@
+import re,sys
+bad=[];n=0
+for f in sys.argv[1:]:
+    for l in open(f):
+        if l[0] not in '23': continue
+        n+=1
+        m=re.match(r"\d [^|]*\| note for (.*?): (.*?) \| (\w+) > (\w+) \| class: (.*)$",l.strip()); mine,txt,was,now,cl=m.groups()
+        kids=[(a.strip(),(b or '').strip()) for a,b in (re.match(r"([^=]*)(?:=(.*))?$",x).groups() for x in cl.split(', '))]
+        w=txt.split(' ')[0]; my=mine.lower().split(); why=set()
+        for name,wr in kids:
+            if name==mine or not wr: continue
+            t=name.lower().split(); ws=wr.split()
+            for x in ws:
+                if not w.startswith(x): continue
+                for i,y in enumerate(ws):
+                    if y!=x: continue
+                    if len(ws)==len(t): why|={t[i],t[len(t)-1-i]}
+                    else: why.add(t[0])
+        shared=why&set(my)
+        firsts={k[0].lower().split()[0] for k in kids if k[0]!=mine}-{my[0]}
+        if not shared: bad.append(('not shared',l.strip()[:300]))
+        elif shared<=firsts: bad.append(('third first name',l.strip()[:300]))
+print(n,'opened kinds judged,',len(bad),'not explained'); [print(*b) for b in bad[:12]]

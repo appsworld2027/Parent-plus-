@@ -1,0 +1,65 @@
+#!/bin/bash
+# P311 on #895 (QA-DEF-14908, 14909): 202612253500 through save_observation, v6_ordinary_words and queue_parent_feedback, on a real, disposable Postgres 16. Fictional data, never a hosted database.
+# bash names-answer.sh.txt <checkout> <names.sql that names-cmp.sh left in its work folder>    as root, under a minute. Read: every line says OK; "twice" = "once", "rolled back" = "before", "again" = "once".
+set -u; C=$1 N=$2; P=$(mktemp -d /dev/shm/ans.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; F=$C/supabase/candidates/202612253500_v6_names_shared.sql
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null; rm -rf "$P"' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54313 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54313 -U postgres -qAt "$@" 2>&1; }
+q -v ON_ERROR_STOP=1 -f "$N" >/dev/null
+fp(){ q -c "select md5(string_agg(x,'|' order by x)) from (select p.oid::regprocedure||md5(prosrc)||coalesce(proconfig::text,'')||coalesce(proacl::text,'')||provolatile::text||prosecdef::text x from pg_proc p where pronamespace in ('coach_private'::regnamespace,'public'::regnamespace) and proname not in ('names_lent','name_twins') union all select c.oid::regclass||coalesce(relacl::text,'')||relrowsecurity::text from pg_class c where relnamespace in ('coach_private'::regnamespace,'public'::regnamespace)) q"; }
+q -c "select pg_get_functiondef('coach_private.child_own_name(uuid)'::regprocedure)||';'||pg_get_functiondef('coach_private.name_check(text,text[],text[])'::regprocedure)" > "$P/back.sql"
+echo "before      $(fp)"; q -f "$F" | grep -v NOTICE; echo "once        $(fp)"; q -f "$F" | grep -v NOTICE; echo "twice       $(fp)"; q -f "$P/back.sql"; echo "rolled back $(fp)"; q -f "$F" | grep -v NOTICE; echo "again       $(fp)"
+q -c "select p.proname||' search_path '||coalesce(array_to_string(proconfig,','),'NONE')||', definer '||prosecdef||', signed in may call '||has_function_privilege('authenticated',p.oid,'execute')||', visitor '||has_function_privilege('anon',p.oid,'execute') from pg_proc p where proname in ('names_lent','name_twins','child_own_name','name_check') order by 1"
+O=00000000-0000-0000-0000-000000000001; AC=00000000-0000-0000-0000-000000000011; BA=00000000-0000-0000-0000-000000000031
+k(){ printf '00000000-0000-0000-0001-%012d' $1; }; n=0
+kid(){ echo "insert into public.students(id,academy_id,name) values ('$(k $1)','$AC','$2'); insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('$AC','$(k $1)','$BA','2020-01-01');"; [ -n "${3:-}" ] && echo "insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) values ('$(k $1)','${4:-devanagari}','$3',coach_private.spelling_name_hash('$2'),'$O');"; }
+me="set request.jwt.claim.sub='$O'; set role authenticated;"
+save(){ n=$((n+1)); echo "savepoint s; $me select case when (public.save_observation('$AC','$(k $((9000+n)))',0,'$BA',null,'${3:-student}',array['$(k $1)'${4:-}]::uuid[],'$2','recorded')).id is not null then 'SAVED' end; reset role; rollback to s;"; }
+send(){ n=$((n+1)); echo "$me select 'saved' from public.save_observation('$AC','$(k $((9000+n)))',0,'$BA',null,'student',array['$(k $1)']::uuid[],'$2','recorded'); select 'SENT '||count(*) from public.queue_parent_feedback('$AC','$(k $((9000+n)))',1,'$(k $((9000+n)))',array['$(k $1)']::uuid[],'{}'); reset role;"; }
+say(){ echo "$me select public.v6_ordinary_words('$(k $1)','$2',array['$3']); reset role;"; }
+t(){ local r; r=$( { echo "\\set VERBOSITY sqlstate"; echo "begin;"; echo "$3"; echo "rollback;"; } | q | grep -E "SAVED|SENT|ERROR" | tr -d ' ' | sed 's/^psql.*ERROR:/ERROR:/' | head -1); [ "$r" = "$2" ] && echo "OK    $1" || echo "WRONG $1: $r, expected $2"; }
+two="$(kid 1 'Sumit Shah' 'सुमित शाह'; kid 2 'Sumeet Rao' 'सुमीत राव'; kid 3 'Sumit Das' 'सुमित दास')"; T='सुमीत ने गाया'
+A=ERROR:P0409 R=ERROR:22023
+t "Sumit, his own word" SAVED "$two $(save 1 'सुमित ने गाया')"
+t "Sumeet's word for Sumit: asked" $A "$two $(save 1 "$T")"
+t "answered: it is saved" SAVED "$two $(say 1 "$T" 'सुमीत') $(save 1 "$T")"
+t "the answer is for this text only" $A "$two $(say 1 "$T" 'सुमीत') $(save 1 'सुमीत ने खाया')"
+t "and for this child only" $A "$two $(say 1 "$T" 'सुमीत') $(save 3 "$T")"
+t "and for this word only: another look-alike word in the same text" $A "$two $(kid 4 'Ravi Shah' 'रवि शाह') $(say 1 'सुमीत और सूमीत ने गाया' 'सूमित') $(save 1 'सुमीत और सूमीत ने गाया')"
+t "an answer about his own word does not open hers" $A "$two $(say 1 "$T" 'सुमित') $(save 1 "$T")"
+t "not for a message to the class" $R "$two $(say 1 "$T" 'सुमीत') $(save 1 "$T" batch ",'$(k 3)'")"
+t "no answer opens a certain name" $R "$two $(kid 4 'Kabir Rao' 'कबीर राव') $(say 1 'कबीर ने गाया' 'कबीर') $(save 1 'कबीर ने गाया')"
+t "his name corrected after the answer: no longer read like his" $R "$two $(say 1 "$T" 'सुमीत') update public.students set name='Rahul Shah' where id='$(k 1)'; $(save 1 "$T")"
+t "her name corrected: her old spelling counts no more" SAVED "$two update public.students set name='Farah Rao' where id='$(k 2)'; $(save 1 "$T")"
+t "answered, saved and sent" "SENT1" "$two $(say 1 "$T" 'सुमीत') $(send 1 "$T")"
+t "she has left: still asked" $A "$two update public.students set archived_at=now() where id='$(k 2)'; $(save 1 "$T")"
+pair(){ t "$1 beside $3: $4" "${5:-$R}" "$(kid 1 "$1 Shah" ${2:+"$2 शाह"}; kid 2 "$3 Rao" "$4 राव") $(save 1 "$4 ने गाया")"; }
+while IFS='|' read a wa b wb; do pair $a '' $b $wb; pair $b '' $a $wa; done <<'P'
+Suraj|सुरज|Sooraj|सूरज
+Anita|अनिता|Aneeta|अनीता
+Kavita|कविता|Kavitha|कविथा
+Shreya|श्रेया|Shriya|श्रिया
+Isha|इशा|Eesha|ईशा
+Tanya|तान्या|Taniya|तानिया
+Nitin|नितिन|Neeteen|नीतीन
+Rishi|ऋषि|Rushi|रुषि
+Arya|आर्या|Aarya|आर्य
+Sana|सना|Sanna|सन्ना
+Vir|विर|Veer|वीर
+Mohit|मोहित|Mohith|मोहिथ
+Zara|ज़ारा|Zaara|ज़ारा
+Yusuf|युसुफ|Yousuf|यूसुफ
+P
+pair Suraj सुरज Sooraj सूरज $A; pair Anita अनिता Aneeta अनीता $A; pair Isha इशा Eesha ईशा; pair Yusuf युसुफ Yousuf यूसुफ $A
+t "shared last name" SAVED "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel' 'रिया पटेल') $(save 1 'किरण पटेल ने गाया')"
+t "a shared last name that sounds like a third child's first name, nobody wrote it" $R "$(kid 1 'Kiran Amit'; kid 2 'Riya Amit' 'रिया अमित'; kid 3 'Ameet Rao') $(save 1 'अमित ने गाया')"
+t "the same, and that child has left" $R "$(kid 1 'Kiran Amit'; kid 2 'Riya Amit' 'रिया अमित'; kid 3 'Ameet Rao') update public.students set archived_at=now() where id='$(k 3)'; $(save 1 'अमित ने गाया')"
+t "the last name is the other child's first name" $R "$(kid 1 'Kiran Tara'; kid 2 'Tara Tara' 'तारा तारा') $(save 1 'तारा ने गाया')"
+t "last name first, and the first name of the other child" $R "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel' 'पटेल रिया') $(save 1 'रिया ने गाया')"
+t "a sentence with both children's names" $R "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel' 'रिया पटेल') $(save 1 'रिया पटेल ने गाया')"
+echo "== her word with an ending, a sign or an invisible letter, for Sumit who is written: beside the same endings on a name that is not like his (Kabir): only what is refused or asked there and GOES here is a gap"
+q -c "with e(e) as (select unnest(array['','ने','ला','चा','ची','चे','च्या','ना','शी','हून','सोबत','साठी','कडे','नेही','नेच','लाही','चाच','जी','जींनी','राव','भाई','दादा','को','का','की','के','से','में','पर','और','तर','ही','च','नेपण','नं','कडून','बरोबर','मुळे','ं','ा','ी','े','ो'])),
+ v as (select e, p, coach_private.name_check(p.w||e||' गाया', array[p.n||' Rao',p.w||' राव'], array[E'Sumit Shah\x03सुमित शाह']) c from e, (values ('Sumeet','सुमीत'),('Kabir','कबीर')) p(n,w)),
+ r as (select e, (p).n, case when (c).certain then 'refused' when cardinality((c).ask)>0 then 'asked' else 'GOES' end a from v)
+ select 'सुमीत'||a.e||': '||a.a||', कबीर'||a.e||': '||b.a||case when a.a='GOES' and b.a<>'GOES' then '   <== GAP' else '' end from r a join r b using (e) where a.n='Sumeet' and b.n='Kabir' order by (a.a='GOES' and b.a<>'GOES') desc, 1"
+q -c "select 'sign or invisible letter in सुमीत that GOES: '||coalesce(string_agg(x,' '),'none') from unnest(array[U&'\\0938\\0941\\200D\\092E\\0940\\0924', U&'\\0938\\0941\\200B\\092E\\0940\\0924', U&'\\0938\\0941\\092E\\0940\\0924\\200D', U&'\\0938\\0941\\00AD\\092E\\0940\\0924','सुमीऽत','सुऽमीत','#सुमीत','@सुमीत','सुमीत2','सुमीत/सुमित','सुमीत-ने','सुमीत’s','सुमीत।']) x, coach_private.name_check(x||' गाया', array['Sumeet Rao','सुमीत राव'], array[E'Sumit Shah\x03सुमित शाह']) c where not c.certain and cardinality(c.ask)=0"

@@ -1,0 +1,15 @@
+#!/bin/bash
+# P311 on #899 (QA-DEF-14969): the silent Gujarati words that names-guj36.test.ts found in the app (its OUT file), judged by the SQL of 202612253500 and 202612253600, and through save_observation's own check. A real, disposable Postgres 16; fictional names.
+# bash names-guj36-sql.sh.txt <checkout> <names.sql that names-cmp.sh left> <OUT file>     as root.
+C=$1 N=$2 O=$3; P=$(mktemp -d /dev/shm/guj36.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; S=$C/supabase/candidates
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null; rm -rf "$P"' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54355 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54355 -U postgres -qAt "$@" 2>&1 | grep -v NOTICE; }
+q -f "$N" >/dev/null; q -f "$S/202612253500_v6_names_shared.sql"
+python3 -I -c "
+import json,sys
+print('create table g(i serial, d jsonb);')
+for l in open('$O'): print('insert into g(d) values (\$j\$'+json.dumps(json.loads(l),ensure_ascii=False).replace(chr(3),'\\\\u0003').replace(chr(2),'\\\\u0002')+'\$j\$);')" > "$P/g.sql"; q -f "$P/g.sql"
+J="select '%: '||string_agg(v||' '||n, ', ') from (select case when c.certain then 'refused' when cardinality(c.ask)>0 then 'asked' else 'goes' end v, count(*) n from g, lateral (select array(select case when jsonb_typeof(o)='string' then o#>>'{}' else o->>'name' end from jsonb_array_elements(d->'others') o) os) x, lateral coach_private.name_check((d->>'x')||' આજે સરસ', x.os, array[d->>'own']) c group by 1) z"
+q -c "${J/\%/3500}"; q -f "$S/202612253600_v6_own_name_endings.sql"; q -c "${J/\%/3600}"
+q -c "select 'one by one, 3600: '||w||' '||case when c.certain then 'refused' when cardinality(c.ask)>0 then 'asked' else 'GOES' end from unnest(array['ઇશા','ઇશાને','ઇશાનેજ','ઇશાનેય','માયાને','માયાનેજ','રાજને','રાજનેજ','ઓમની','ઓમનીજ']) w, coach_private.name_check(w||' આજે મદદ કરી', array['Isha Patel','Maya Shah','Raj Das','Om Rao'], array['Omkar Bose']) c"

@@ -1,0 +1,36 @@
+SECOND HEAD, 25 Dec 2026: 62d49a92f8f61934c281d554678d6eeff328c257 (repairs 14970 to 14974). VERDICT: MERGE, once its GitHub checks are green. Read afresh: AuthProvider, linkKey, AuthGate, forgot.js, copy.js.
+Right
+- The save goes to the login service with the link's own key and no other. Two real tabs with the shared sign-in of the preview: Ravi's reset open, somebody else signs in in the other tab: Ravi's address and what was typed stay; only Ravi's password is changed and
+  only Ravi's sessions end; the other sign-in stays. The same for Cancel, and when the other one signs out again before the save. (reset-link-app2.spec, "tabs")
+- A refused link, and one that never answers, leaves a signed-in coach where they were, also after loading the page again. A good link of another account shows only that account.
+- Refusals while saving (weak password, key too old, too many, error 500, no connection): the page stays and nothing is claimed. Admin: 42 cases on both pages OK, a second link in the same tab is read now.
+Found, both older (the same on bfc688031)
+a. S3: nobody is signed in, a reset link gets no answer, the page is loaded again, then somebody signs in with their password: they are asked for a new password for their own account. The note is plain "pending" there, without a sign-in to compare with, and counts for whoever comes next.
+   This is what is left of 14972. Way out: when nobody was signed in, keep that in the note, and let a sign-in made with a password clear it.
+b. S4: the old password chosen again: "We could not reach the server, please try again." Untrue; the service said same_password. authText has no line for it; Admin has one.
+By reading, S4: the new-password page of V6 off and of the parent app does not say whose password it is.
+RAN: types, 131 unit, 151 component, 22 browser (password, sign-out, reconnect), my 3 earlier and 12 new browser cases (1 red: a). NOT RUN: a real e-mail, hosted, real phone, full suites (GitHub: 6 checks still running at 13:16 UTC).
+The rest of this file is about the first head; its points 1 to 4 are repaired, but for (a).
+
+P311 on #901 (v6/w2-password), head bfc688031fd4ac08dcd4fefa20908b39ff35e484, base 23220aa44, 25 Dec 2026. Fictional addresses, a pretend login service; nothing hosted.
+
+VERDICT: MERGE.
+
+Admin, both real pages in a real browser (reset-link.mjs, 22 cases on each): no way found to change the password of an account other than the one shown.
+- Another admin signed in, another address typed, the address changed by hand in the page: the save uses the key of the link, for the account shown. After saving, the other sign-in is not kept.
+- No admin; error 500, 401, no address, no connection for "whose link": no password can be set. Expired or used link: said in plain words.
+- The key leaves the address at once; not in the history (away and Back), not in storage before the password is saved. An address with HTML in it stays text.
+- Back to sign in forgets the key and the address. While the link is being checked nothing can be saved.
+Main app: a good link of another account shows only that account, never the one signed in before.
+
+FOUND, all older than this pull request, none lets one account change another
+1. S3, main app (src/auth/AuthProvider.tsx, not touched here): a coach is signed in, and a reset link that this browser asked for is opened and refused (used or expired). They are held on "Choose a new password" for their OWN account, though the link was refused.
+   "pending" is stored before the link is exchanged, and the start of the session reads it before the refusal takes it away. Same on 23220aa44. Where the sign-in is shared between tabs (the preview) a new tab is enough; else the same tab.
+   Whoever holds an unlocked, signed-in browser gets the form for a new password that way, without a good link. Case: reset-link-app.spec, second test.
+2. S4, Admin: a second link put into the address bar of the same tab is not read (only the part behind # changes, the page does not load again): the first account stays, shown truly, and the key stays in the address. A link clicked in the e-mail goes by way of the login service and is right.
+   Way out: on hashchange, load the page again.
+3. S4, by reading: at /admin a founder can rewrite "This changes the password of {email} only." without {email}; the check refuses unknown placeholders, not missing ones.
+4. S4: no connection just when the link is opened: the link is used up, and "Try again" means a new e-mail.
+
+RAN: types; 165 unit (admin-forgot, auth, links), check:library; 117 component; 15 browser (password) PASS. GitHub: every check green.
+NOT RUN: a real e-mail on this version, the hosted service, real phone, full suites (GitHub ran them).
