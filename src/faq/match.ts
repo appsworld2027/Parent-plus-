@@ -33,7 +33,7 @@ const OFFTOPIC = ['park', 'parking', 'car', 'transport', 'bus', 'van', 'pickup',
 const SIZE_NOUNS = ['bachche', 'bacche', 'students', 'kids', 'children', 'learners'];
 // Known words are never typo-matched (so "charge" stays "charge"); unknown 5+ letter words may be one edit from a vocabulary word.
 const VOCAB = new Set([...Object.values(W).flat(), ...OFFTOPIC, ...SIZE_NOUNS, 'kaise', 'kaisa', 'lena', 'sakte', 'sakta', 'skte', 'kitne', 'kitna', 'teach', 'teaches', 'taught',
-  'discount', 'discounts', 'offer', 'holiday', 'holidays', 'changing', 'strength', 'group', 'size']);
+  'watch', 'match', 'catch', 'discount', 'discounts', 'offer', 'holiday', 'holidays', 'changing', 'strength', 'group', 'size']);
 
 export function lev(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 1) return 2;
@@ -69,4 +69,16 @@ export function matchIntent(question: string): Intent | null {
   if (has(W.bring)) return 'bring';
   if (has(W.join)) return 'join';
   return null;
+}
+
+// Words that change nothing about what is asked when a fact answers it (QA-DEF-13610).
+const PLAIN = new Set(('start starts begin begins end ends finish open held happen happens run runs conduct conducted take takes taken given offer offered teach teaches come coming go going exactly exact current know share details detail info information want ' +
+  'chalti chalta hota hoti hote hoga lagti lagega kaunsa kaunsi kya kitna kitne suitable right minimum maximum min max group groups kids children students learners each per one single okay ok allowed eligible join admission old over under above below from till until or not also usually regular first ' +
+  'tak ko pe par kis ek aa aate aake aana kitni kitne honi hona chahiye sakta sakti sakte bachcha bachche bachchi bache lagte lagta lagti lagegi lagenge padega padta padhate milegi milega milti batao bataiye wala wali karna kare ' +
+  'limit requirement criteria range bracket structure need needs too by olds part town cover left more already batch batches possible only option available anything something list their own last lesson lessons total person homes coaching teaching free early late latest earliest ' +
+  'am pm session sessions monthly weekly should could would must may she he they them her his him us s d t m re ll so if then else thing things').split(' '));
+/** What the question speaks of beside this intent: "is the studio clean?" is about more than the place. `facts`: words of the coach's own answer, which do not count. */
+export function besides(question: string, intent: Exclude<Intent, 'size'>, facts = ''): string[] {
+  const words = (s: string) => s.slice(0, QUESTION_MAX).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim().split(' ').filter(Boolean), own = new Set([...words(facts), ...W[intent]]);
+  return words(question).filter(x => !STOP.has(x) && !PLAIN.has(x) && !/^\d+(am|pm|yrs?|th)?$/.test(x) && !own.has(x) && !(!VOCAB.has(x) && x.length >= 5 && W[intent].some(w => w.length >= 5 && lev(x, w) <= 1)));
 }

@@ -1,8 +1,10 @@
+import type { FeePlan } from './duePlans';
 import type { Batch, Enrolment, Student } from '../roster/model';
 import { parseFee } from '../roster/model';
 import { isPausedAllMonth, type Pause } from '../roster/pauses';
+import { shipped, type Words } from '../library';
 
-export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[]; pauses?: Pause[] };
+export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[]; pauses?: Pause[]; plans?: FeePlan[] };
 export type Invoice = { id: string; academy_id: string; enrolment_id: string; billing_month: string; due_on: string;
   amount_paise: number; paid_paise: number; balance_paise: number; excess_paise: number; test_paise: number; credit_paise?: number;
   student_name: string; batch_name: string; created_at: string; created_by: string | null;
@@ -57,23 +59,23 @@ export function paymentAmount(text: string, balance: number) {
   return amount !== null && amount > 0 && amount <= balance ? amount : null;
 }
 // Prototype v4 (views `inv` and `reverse`) copy for the receipt form and the reversal. No money moves; no auto-refund (D-23 open).
-export function receiptProblem(text: string, date: string, balance: number, today: string): string | null {
+export function receiptProblem(text: string, date: string, balance: number, today: string, t: Words = shipped): string | null {
   const amount = parseFee(text);
-  if (amount === null || amount <= 0) return 'Enter an amount above zero with up to 2 decimals.';
-  if (amount > balance) return 'That is more than the balance. Overpayment rules are not decided (D-23).';
-  if (!validDay(date) || date > today) return 'The date cannot be empty or in the future.';
+  if (amount === null || amount <= 0) return t('feerecords.amount-above-zero');
+  if (amount > balance) return t('feerecords.more-than-balance');
+  if (!validDay(date) || date > today) return t('feerecords.date-not-future');
   return null;
 }
-export function reverseReasonProblem(reason: string): string | null {
-  if (!reason.trim()) return 'A reason is required.';
-  return reason.length > 500 ? 'Keep the reason to 500 characters or fewer.' : null;
+export function reverseReasonProblem(reason: string, t: Words = shipped): string | null {
+  if (!reason.trim()) return t('feerecords.reason-is-required');
+  return reason.length > 500 ? t('feerecords.reason-too-long') : null;
 }
 const LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // QA-PC-007: "December 2026" for "2026-12" or "2026-12-01"; anything else is shown as it is.
 export const monthLong = (month: string) => /^\d{4}-(0[1-9]|1[0-2])/.test(month) ? `${LONG[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}` : month;
-export function operationSummary(operation: FeeOperation) {
-  if (operation.kind === 'invoice') return `Create invoice for ${monthLong(operation.month)}, due ${operation.due}`;
-  if (operation.kind === 'collection') return `Record monthly fee for ${operation.month.slice(0,7)} by ${operation.method}`;
-  if (operation.kind === 'payment') return `Manual ${operation.method} payment dated ${operation.date}`;
-  return operation.kind === 'reverse' ? 'Reverse a manual payment record' : 'Void an invoice';
+export function operationSummary(operation: FeeOperation, t: Words = shipped) {
+  if (operation.kind === 'invoice') return t('feerecords.op-invoice', { month: monthLong(operation.month), day: operation.due });
+  if (operation.kind === 'collection') return t('feerecords.op-collection', { month: operation.month.slice(0, 7), method: operation.method });
+  if (operation.kind === 'payment') return t('feerecords.op-payment', { method: operation.method, day: operation.date });
+  return t(operation.kind === 'reverse' ? 'feerecords.op-reverse' : 'feerecords.op-void');
 }

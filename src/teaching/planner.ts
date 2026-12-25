@@ -1,5 +1,5 @@
 // Module M11 next-class plan (requirements 11.02–11.09, 11.11, 12.07). Pure: same input → same plan.
-import { textGuardError, type Activity, type AgeBand, type ExpertisePack, type Level, type PackCode, type SessionTemplate, type StageKind } from '../curriculum';
+import { gateActivity, textGuardError, type Activity, type AgeBand, type ExpertisePack, type Level, type PackCode, type SessionTemplate, type StageKind } from '../curriculum';
 
 export type PlanStage = { kind: StageKind; title: string; minutes: number; steps: string[] };
 export type SessionPlan = {
@@ -44,13 +44,17 @@ const packBands = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates
 // Strictest wins (QA #457). Kit: while gated, only the ground-level kit AND only what the coach stated (intersection); once
 // both are known, the stated kit. Age: a stated band is always honoured (an invalid band or one the pack does not serve gives
 // nothing); unknown age = content made for every band the pack serves.
+// Until age AND kit are known, a skill with a safety rule (a roll, a kick, a breakfall) waits, although its lesson asks for no more than floor and mats:
+// nobody has said yet that there are mats (24 Dec 2026).
+const SHOWN = ['title', 'objective', 'stages', 'preparation', 'steps', 'easier', 'harder'];
+const namesSkill = (pack: ExpertisePack, item: GateItem) => !gateActivity(pack.code, Object.entries(item).filter(([k]) => SHOWN.includes(k)).map(([, v]) => JSON.stringify(v)).join(' \n '), {}).allowed;
 export function fitsGate(pack: ExpertisePack, s: SafetyInput, item: GateItem): boolean {
   if (!pack.physical) return true;
   const stated = hasKit(s) ? new Set(s.equipment!.map(norm)) : null;
   const pre = new Set(SAFE_PRE_KIT.map(norm));
   const kit = isGated(pack, s) ? (stated ? new Set([...pre].filter(e => stated.has(e))) : pre) : stated!;
   const age = hasAge(s) ? AGE_BANDS.includes(s.ageBand as string) && item.ageBands.includes(s.ageBand!) : packBands(pack).every(b => item.ageBands.includes(b));
-  return age && item.equipment.every(e => kit.has(norm(e)));
+  return age && item.equipment.every(e => kit.has(norm(e))) && !(isGated(pack, s) && namesSkill(pack, item));
 }
 // The reason names what is missing; an age the pack does not serve is said plainly (not "add equipment").
 function gateReason(pack: ExpertisePack, s: SafetyInput): string {
@@ -144,6 +148,10 @@ export function reusePlan(plan: SessionPlan, targetPack: PackCode, batchId: stri
   return { ...rest, batchId, stages: plan.stages.map(s => ({ ...s, steps: [...s.steps] })), materials: [...plan.materials], observe: [...plan.observe] };
 }
 
+const ideaLine = (idea: Activity) => `Try this: ${idea.title} (`;
+// True when this idea is already one of the plan's steps, so adding it twice never repeats it.
+export const planHasIdea = (plan: SessionPlan, idea: Activity): boolean => plan.stages.some(s => s.steps.some(x => x.startsWith(ideaLine(idea))));
+
 // 12.07: put a Try This idea into the explore stage, borrowing minutes from the main stage (kept at 5+) so the total holds.
 export function addActivityToPlan(plan: SessionPlan, idea: Activity, pack: ExpertisePack): SessionPlan {
   if (pack.code !== plan.pack || !pack.activities.some(a => a.id === idea.id)) throw new Error('This idea belongs to another pack.');
@@ -153,6 +161,6 @@ export function addActivityToPlan(plan: SessionPlan, idea: Activity, pack: Exper
   const main = stages.find(s => s.kind === 'main');
   const need = idea.minutes - explore.minutes;
   if (need > 0 && main && main !== explore) { const take = Math.min(need, Math.max(0, main.minutes - 5)); main.minutes -= take; explore.minutes += take; }
-  explore.steps = [`Try this: ${idea.title} (${Math.min(idea.minutes, explore.minutes)} min)`, ...idea.steps, ...explore.steps];
+  explore.steps = [`${ideaLine(idea)}${Math.min(idea.minutes, explore.minutes)} min)`, ...idea.steps, ...explore.steps];
   return { ...plan, stages };
 }

@@ -1,0 +1,24 @@
+import { test } from '@playwright/test';
+import { b, classNow, dump, onboard, signIn, sql, watch } from './real';
+test('main path, real services', async ({ page }) => {
+  const log = watch(page), email = `main${Date.now().toString(36)}@example.test`; let n = 20; const d = (x: string, w?: number) => dump(page, `real-${String(++n).padStart(2, '0')}-${x}`, w);
+  const step = async (name: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { console.log('!!', name, String(e).slice(0, 250)); } await d(name); if (log.length) console.log('   E:', log.splice(0).join(' || ')); };
+  await onboard(page, { email, name: 'Ananya Rao', gender: 'Female' });
+  await step('added', async () => { await b(page, /^Add Students/).click(); await page.getByLabel('Student names').fill('Aarav\nMira S\nKabir'); await b(page, 'Add these students').click(); await page.waitForTimeout(1500); });
+  classNow(email, 10); await page.reload(); await page.getByTestId('v6-today').waitFor();
+  await step('course', () => b(page, /Pick a course/).click());
+  await step('confirmed', () => b(page, /Use this course|Use /).first().click());
+  await step('classes', () => b(page, /Classes$/).last().click());
+  await step('class', () => b(page, /^Open /).first().click());
+  await step('start', () => b(page, /Start class/).first().click());
+  await step('attendance', () => b(page, /attendance/i).first().click());
+  await step('marked', async () => { await b(page, /all present/i).first().click(); });
+  await step('done', () => b(page, /^Done|^Save/).first().click());
+  await step('today3', async () => { await page.reload(); await page.waitForTimeout(1500); });
+  await step('end', () => b(page, /End class/).first().click());
+  await step('share', () => b(page, /Share how it went/).first().click());
+  await step('preview', async () => { await b(page, /^Focus/).first().click(); await b(page, 'Strong').click(); await b(page, 'Preview message').click(); });
+  await step('sent', () => b(page, /Approve/).first().click());
+  await step('signedin-again', async () => { await page.evaluate(() => { localStorage.clear(); }); await signIn(page, email); await page.getByTestId('v6-today').waitFor(); });
+  console.log(sql(`select 'obs', o.status, left(o.note,200) from observations o join academies a on a.id=o.academy_id join auth.users u on u.id=a.owner_id where u.email='${email}'`).join('\n'));
+});

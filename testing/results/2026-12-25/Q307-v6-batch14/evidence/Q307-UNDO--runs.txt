@@ -1,0 +1,46 @@
+==== undo-e2e
+[3/5] e2e/schedule-changes.spec.ts:44:1 › SN-06 failed notice is reported, retry sends only the failed notice
+  1) e2e/schedule-changes.spec.ts:55:1 › a class moved, moved back and moved to the same time again: families are told each time, under a key of its own (QA-DEF-13783)
+  2) e2e/schedule-changes.spec.ts:63:1 › nobody is connected: a changed class says so instead of "notified" (QA-DEF-13788)
+    Error: expect(locator).toContainText(expected) failed
+  2 failed
+  3 passed (53.9s)
+==== undo-v6
+  1) testing/v6/classes.spec.ts:404:1 › a late answer moves no button of the message sheet, which stands on the lower edge (QA-DEF-13785)
+  2) testing/v6/fees.spec.ts:47:59 › a planned fee that did not start because another was typed: said, and used with one tap, from 2026-12-05 (P266)
+    Error: expect(locator).toBeVisible() failed
+  3) testing/v6/fees.spec.ts:47:59 › a planned fee that did not start because another was typed: said, and used with one tap, from 2026-12-21 (P266)
+    Error: expect(locator).toBeVisible() failed
+  4) testing/v6/fees.spec.ts:58:59 › the typed fee is kept: it is the plan from today, and the line is gone, from 2026-12-05
+    Error: expect(locator).toBeVisible() failed
+  5) testing/v6/fees.spec.ts:58:59 › the typed fee is kept: it is the plan from today, and the line is gone, from 2026-12-21
+    Error: expect(locator).toBeVisible() failed
+  6) testing/v6/fees.spec.ts:66:62 › Use the planned fee: the fee was changed on another phone meanwhile, so nothing is saved and the list shows it (P267)
+  7) testing/v6/fees.spec.ts:70:1 › the planned fee could not be saved: said, and the line stays ───
+  8) testing/v6/week.spec.ts:25:1 › a word about the day or the hour that is not known is asked about before Confirm (QA-DEF-14464, 14468)
+    Error: expect(locator).toBeVisible() failed
+  8 failed
+  9 passed (1.9m)
+==== undo-v6b
+  1) testing/v6/academy-today.spec.ts:15:511 › "Approve and send all" while the list of spellings is not on this server: Review opens and nothing is sent
+    Error: expect(locator).toBeVisible() failed
+  2) testing/v6/academy-today.spec.ts:15:511 › "Approve and send all" while the list of spellings fails: Review opens and nothing is sent
+    Error: expect(locator).toBeVisible() failed
+  3) testing/v6/academy-today.spec.ts:15:511 › "Approve and send all" while the list of spellings is slow: Review opens and nothing is sent
+    Error: expect(locator).toBeVisible() failed
+  4) testing/v6/names-spelling.spec.ts:94:1 › an everyday word is saved only after a second look; each mistake has its own sentence (QA-DEF-13763, 13774)
+    Error: expect(locator).toBeVisible() failed
+  4 failed
+  1 passed (34.6s)
+==== undo-act
+ ❯ tests/v6-today-actions.test.ts (16 tests | 2 failed) 110ms
+ FAIL  tests/v6-today-actions.test.ts > Approve and send all > a name that could not be checked in the language of a message opens the review, which says it; nothing is sent (QA-DEF-13758)
+ FAIL  tests/v6-today-actions.test.ts > Approve and send all > a message that is too long opens the review, which shows which one and by how much; nothing goes (review of #876)
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+==== undo-comp
+ ❯ tests/component/UnwellCard.dayCancel.test.tsx (15 tests | 2 failed) 393ms
+ FAIL  tests/component/UnwellCard.dayCancel.test.tsx > Send each notice yourself (S-34 T2/T3) > nobody is connected: it is said, and no class is marked as told (QA-DEF-13788)
+ FAIL  tests/component/UnwellCard.dayCancel.test.tsx > Send each notice yourself (S-34 T2/T3) > the same day cancelled a second time is a new message (QA-DEF-13782)
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)

@@ -8,6 +8,7 @@ import { loadStaffBatches } from '../staff/staffBatches';
 import { notifyFamilies } from './pushNotify';
 import { announcementLimit, announcementProblem } from './announcementRules';
 import { loadAudience, type Audience } from '../messages/announcementService';
+import { sayWhyNot } from '../shared/nameAnswers';
 import { isOnline } from '../ui/useOnline';
 type Batch = { id: string; name: string };
 // S-39: the server refuses the same text to the same class on the same day (23505, HTTP 409); that is not a failure to retry.
@@ -52,7 +53,7 @@ export function CoachAnnounce({ academyId }: { academyId: string }) {
       if (r.error) throw r.error;
       void notifyFamilies(batch, text.trim());
       setNote(`Posted to ${batches.find(b => b.id === batch)?.name ?? 'batch'}.`); setText('');
-    } catch (failure) { setNote(announceFailure(failure)); }
+    } catch (failure) { setNote((await sayWhyNot(supabase as never, failure, { batch, student: null }, text.trim())) ?? announceFailure(failure)); }
     setBusy(false);
   }
   return <View style={s.card}>

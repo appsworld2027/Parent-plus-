@@ -1,0 +1,51 @@
+-- signed in, child open
+   local: parentplus.visited.v1(1b)
+   session: sb-127-auth-token(58b) ; v6look.de5176fd-b072-4af3-a266-67ef0b36c1d5(58b) ; v6look.de5176fd-b072-4af3-a266-67ef0b36c1d5.my053jv0-wlnj5q4j1f.0(161b HAS Ananya) ; sb-127-auth-token.my053jpp-agu7qpt7sh.0(1500b HAS access_token) ; sb-127-auth-token.my053jpp-agu7qpt7sh.1(1000b HAS @example)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+-- feedback half written
+   local: parentplus.visited.v1(1b)
+   session: sb-127-auth-token(58b) ; v6look.de5176fd-b072-4af3-a266-67ef0b36c1d5(58b) ; v6look.de5176fd-b072-4af3-a266-67ef0b36c1d5.my053jv0-wlnj5q4j1f.0(161b HAS Ananya) ; sb-127-auth-token.my053jpp-agu7qpt7sh.0(1500b HAS access_token) ; sb-127-auth-token.my053jpp-agu7qpt7sh.1(1000b HAS @example)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+screen after sign-out: Teach. We’ll do the rest. Tell us when you teach. Everything else follows. Your schedule, sorted. Classes, plans and what’s next, on one home screen. Your week 
+-- after sign-out
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+browser Back: undefined about:blank
+reload: Teach. We’ll do the rest. Tell us when you teach. Everything else follows. Your schedule, sorted. Classes, plans and wha
+-- after reload
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+own words offered again after sign-in: 
+server ended the session, same tab: coachplus. 📅 Wed, 23 Dec 2026 🔔 ☰ ● CLASS IN PROGRESS Beginners 6:18 – 7:18 PM · 6:29 PM now 49 min 0 of 6 marked present ✓ Mark attendance ✎ Quick note End class YOUR PLAN From shapes to characters · Build a character
+-- server ended session
+   local: parentplus.visited.v1(1b)
+   session: sb-127-auth-token.my053s5i-hlkzychlzm.0(1500b HAS access_token) ; sb-127-auth-token.my053s5i-hlkzychlzm.1(999b HAS @example) ; sb-127-auth-token(58b) ; v6look.de5176fd-b072-4af3-a266-67ef0b36c1d5(58b) ; v6look.de5176fd-b072-4af3-a266-67ef0b36c1d5.my053sa0-c24372fao0.0(161b HAS Ananya)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+reloaded: ‹ Sign up as a Coach Parent coachplus. Sign in Email Password Show Forgot password? Your session ended. Please sign in again. Contact support Sign in Create account
+-- server ended session, reloaded
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+second coach Today names the first coach’s people: null
+second coach Students: coachplus. 📅 Wed, 23 Dec 2026 🔔 ☰ Students 0 children 🙂 Picture your students here Bring your existing students when you’re ready. They can exist before any class. Add students 🏠 Today 📅 Classes 
+second coach Feedback: coachplus. 📅 Wed, 23 Dec 2026 🔔 ☰ Feedback Juniors 🙂 No students yet Add the children in this class first. Add students 🏠 Today 📅 Classes 👥 Students 💬 Feedback
+-- second coach signed in
+   local: parentplus.pkce.v1.sb-127-auth-token-flow-c697f77167b6472c49a43cc2896d08e9-code-verifier(166b) ; parentplus.visited.v1(1b)
+   session: sb-127-auth-token.my0542ck-7rxfggab46.1(915b HAS priv-) ; parentplus.onb.draft.v1.index.my0543jn-8e93iqhdd2.0(48b) ; parentplus.onb.draft.v1.index(58b) ; sb-127-auth-token-code-verifier.my05425j-4znn5aa9j3.0(204b) ; v6look.5568318f-0409-4565-8e29-9685ae8c4f44(58b) ; pp.location.v1(58b) ; sb-127-auth-token-context-827de30c-1dc4-44de-bd6c-da0ccb34a0ba-flows-code-verifier(58b) ; pp.location.v1.my05437n-opkcsp45j1.0(31b) ; sb-127-auth-token-code-verifier(58b) ; v6look.5568318f-0409-4565-8e29-9685ae8c4f44.my0543mk-za7t04xqis.0(159b) ; sb-127-auth-token(58b) ; pp.onb.subject.v1.my0543fx-5m8xikv8uw.0(7b) ; parentplus.onb.draft.v1.5568318f-0409-4565-8e29-9685ae8c4f44(58b) ; pp.onb.subject.v1(58b) ; parentplus.onb.draft.v1.5568318f-0409-4565-8e29-9685ae8c4f44.my0543jn-xpjkmuf4iw.0(399b) ; sb-127-auth-token-context-827de30c-1dc4-44de-bd6c-da0ccb34a0ba-flows-code-verifier.my05425j-68wzm75nd4.0(130b) ; sb-127-auth-token.my0542ck-7rxfggab46.0(1500b HAS access_token)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+left from the first coach: []
+-- second coach signed out
+   local: parentplus.visited.v1(1b)
+   session: pp.onb.subject.v1.my0543fx-5m8xikv8uw.0(7b) ; parentplus.onb.draft.v1.index.my0543jn-8e93iqhdd2.0(48b) ; parentplus.onb.draft.v1.5568318f-0409-4565-8e29-9685ae8c4f44(58b) ; parentplus.onb.draft.v1.index(58b) ; parentplus.onb.draft.v1.5568318f-0409-4565-8e29-9685ae8c4f44.my0543jn-xpjkmuf4iw.0(399b) ; pp.onb.subject.v1(58b)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/ title: Coach Plus state: null
+-- parent signed in
+   local: parentplus.visited.v1(1b)
+   session: parentplus.family-child.v1(143b) ; sb-127-auth-token.my054duh-eth22kkkaq.1(1000b HAS @example) ; pp.location.v1(58b) ; sb-127-auth-token(58b) ; pp.location.v1.my054dmt-wxai1j4hy8.0(32b) ; sb-127-auth-token.my054duh-eth22kkkaq.0(1500b HAS access_token)
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/parent title: Parent Plus — Family space state: null
+parent out: Sign up as a Coach Sign up as a Parent ✓ Signed out You've signed out. Dismiss Parent Plus Welcome back. Sign in to cont
+-- parent signed out
+   local: parentplus.visited.v1(1b)
+   session: 
+   indexedDB:  caches:  cookies: 0 workers: 0 url: http://127.0.0.1:18092/parent title: Parent Plus — Family space state: null

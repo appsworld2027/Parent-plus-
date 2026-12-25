@@ -10,19 +10,21 @@ const tz = 'Asia/Kolkata';
 const att = [3, 10].map(d => ({ status: 'present', starts_at: `2026-11-${String(d).padStart(2, '0')}T12:00:00Z` }));
 const self = 'Fictional Ria Shah';
 describe('names in other scripts, short names, promise precision', () => {
-  it('CC-21 Devanagari names match as whole words (combining marks stay inside the word)', () => {
+  it('CC-21 Devanagari names match as whole words or as the start of one, never inside an ordinary word', () => {
     expect(mentionsOtherChild('आरव के साथ मिट्टी बनाई', ['आरव'], self)).toBe(true);
-    expect(mentionsOtherChild('आरवी के साथ', ['आरव'], self)).toBe(false);
+    // Until 24 Dec 2026 this was false. Now a word that starts with the name counts as the name (P125, provisional, V6-R-26); a child's own longer name stays theirs.
+    expect(mentionsOtherChild('आरवी के साथ', ['आरव'], self)).toBe(true); expect(mentionsOtherChild('आरवी नाची', ['आरव'], 'आरवी')).toBe(false); expect(mentionsOtherChild('परीक्षा कल है', ['परी'], self)).toBe(false);
   });
   it('CC-22 NFC and NFD forms of the same name match both ways', () => {
     expect(mentionsOtherChild('Played with José today', ['José'], self)).toBe(true);
     expect(mentionsOtherChild('Played with José today', ['José'], self)).toBe(true);
   });
-  it('CC-23 short names (Om, Jo, Ai) match only as the whole word; a short part of a longer name does not', () => {
+  it('CC-23 short names (Om, Jo, Ai) match only as the whole word, also as a part of a longer name (V6-R-26, 23 Dec 2026)', () => {
     for (const nm of ['Om', 'Jo', 'Ai']) expect(mentionsOtherChild(`Sat next to ${nm} today`, [nm], self)).toBe(true);
     expect(mentionsOtherChild('Whole class did a homework', ['Om'], self)).toBe(false);
-    expect(mentionsOtherChild('Joined the group', ['Jo'], self)).toBe(false);
-    expect(mentionsOtherChild('Sat with om today', ['Om Sharma'], self)).toBe(false);
+    // With a capital it may be "Jobhai": this card cannot ask, so it counts (P125 on QA-DEF-13580, 05-DECISIONS.md section 19). In small letters it is a word.
+    expect(mentionsOtherChild('Joined the group', ['Jo'], self)).toBe(true); expect(mentionsOtherChild('She joined the group', ['Jo'], self)).toBe(false);
+    expect(mentionsOtherChild('Sat with om today', ['Om Sharma'], self)).toBe(true);
     expect(mentionsOtherChild('Sat with Sharma today', ['Om Sharma'], self)).toBe(true);
   });
   it('CC-24 a curly apostrophe is treated like a straight one', () => {

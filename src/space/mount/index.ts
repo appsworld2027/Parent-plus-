@@ -12,7 +12,7 @@ export { AssetHost, SHARE_SUBTITLE, SHARE_TITLE, SpaceShareEntry } from './Asset
 export type { AssetData } from './AssetMount';
 export { assetLoaderFor, toAssetSnapshot } from './service';
 export { FAQ_SUBTITLE, FAQ_TITLE, FaqHost, SpaceFaqEntry } from './FaqMount';
-export { REMINDERS_SUBTITLE, REMINDERS_TITLE, RemindersHost, SpaceRemindersEntry } from './RemindersMount';
+export { REMINDERS_SUBTITLE, REMINDERS_TITLE, RemindersHost, useReminders, SpaceRemindersEntry } from './RemindersMount';
 export { SpaceReminderNotice, reminderInputFor } from './ReminderNoticeMount';
 export type { ReminderInput } from './ReminderNoticeMount';
 export { SpaceTimeEntry, TIME_TITLE } from './ScheduleChangeMount';

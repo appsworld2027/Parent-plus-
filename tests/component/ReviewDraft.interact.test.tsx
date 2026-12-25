@@ -64,7 +64,7 @@ describe('ReviewDraft', () => {
     let fail = true;
     const f = fake({ rpc: vi.fn(async (n: string, a: any) => n === 'save_observation' ? (fail ? { data: null, error: new Error('x') } : { data: { id: a.target_observation, revision: 1, status: 'recorded' }, error: null }) : n === 'queue_parent_feedback' ? { data: ['h'], error: null } : { data: null, error: null }) });
     const done = vi.fn(); await mount({ draft: draft(false), client: f.c, onFinished: done });
-    await click('Send to parents'); expect(text()).toContain('Nothing was sent to parents. Try again.'); expect(done).not.toHaveBeenCalled();
+    await click('Send to parents'); expect(text()).toContain('so nothing was sent just now. Try again.'); expect(done).not.toHaveBeenCalled();
     fail = false; await click('Send to parents'); expect(done).toHaveBeenCalledWith('sent');
   });
   it('RD-07 discard removes the recording and the draft and reports discarded', async () => {

@@ -1,0 +1,54 @@
+==== I1
+>> cancelled, at coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24
+>> added again: 1 class, 8 dates toast ["Class added on Wed"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | WED 30 · 4 – 5 PM | Clay Again | 0 students
+>> cancelled only: 0 class, 0 dates
+>> fails after leaving: asks 0 0 class, 0 dates coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 children | B | Balwinder | Beginners | › | J | Justin | Beginne
+  1 passed (47.5s)
+==== I2
+>> week, two taps: toast [] microphones open 1 Listening. Tap to stop
+>> another way chosen: open 0
+>> left while the browser asks: open 0
+>> feedback, two taps: toast [] open 1 ced | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Kabir | Zubin | ■ | Listening. Tap to stop. | Names are matched to your students. Anything unclear is shown for you to fix. | Preview message | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left while recording: open 0 asks 0
+  1 passed (19.7s)
+==== I3
+>> goes along focus: Rohan Zed in your language
+>> goes along => ["Rohan Zed=रोहन ज़ेड"] toast ["1 student added"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 6 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | R | Rohan Zed | Not in a class yet | › | Z | Zubin | Advanced | › | + Add st
+>> does not sound focus: Tanvi Zed in your language
+>> does not sound => ["Tanvi Zed=-"] toast ["Added. How you write Tanvi Zed was not saved. Open Tanvi Zed to write it there."] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 7 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | R | Rohan Zed | Not in a class yet | › | T | Tanvi Zed | Not in a class yet
+>> another name typed after focus: Aarav Zed in your language
+>> another name typed after => ["Aarav Zed=आरव ज़ेड"] toast ["2 students added"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 9 children | A | Aarav Zed | Not in a class yet | › | B | Balwinder | Beginners | › | I | Ira Zed | Not in a class yet | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners |
+>> Skip, focus: DIV v6-spelling ""
+>> written, focus: DIV v6-spelling ""
+>> sheet closed with Escape, nothing saved, focus: BUTTON  ""
+>> Save sheet open, focus: INPUT  "Aarav Zed in your language"
+>> Save focus: BODY  "" Correct the name | › | In your language | आरव ज़ेड | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes
+>> Take it away sheet open, focus: INPUT  "Aarav Zed in your language"
+>> Take it away focus: BODY  "" Correct the name | › | In your language | Not written yet | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 |
+  1 passed (56.9s)
+==== I6
+>> ==== LAST
+>> refused:  DRAFT | मीरा ने जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | We could not check the children’s names in your language just now. Please read once more. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> names can be read, pressed again:  जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | We could not check the children’s names in your language just now. Please read once more. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left and back: REVIEW no line + About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded.
+>> tap where Edit stood => REVIEW no line + About “जस्टिन”: A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.  rows 0
+>> tap where Block stood => | Messages | Messages with Meera’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Tell us what happened. The other person is not told who reported. | Send report | Cancel | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> sheet: taps where Approve and Not now stood => SHEET st message | Goes to every family in Beginners, inside their app. | Your message | About “जस्टिन”: This goes to every family, so it cannot name a child. Take the name out. | Approve and send | Not now kept जस्टिन ने आज सबसे अच्छा गाया now [195,717.640625] was [195,599.640625]
+>> harmless, not read: NOT-READ + no line
+>>   => SENT ["3x आज सबने अच्छा गाया"]
+>> tell sheet after 339 ms: 1ms yes 578 no 631 - > 728ms yes 578 no 631 NOT-READ > 1816ms yes 578 no 631 LINE
+>> refused:  DRAFT | मीरा ने जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | We could not check the children’s names in your language just now. Please read once more. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> names can be read, pressed again:  जस्टिन के साथ गाया | Private to Meera’s parent. Parents must have consented to updates. | Written by Teacher | About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back | We could not check the children’s names in your language just now. Please read once more. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> left and back: REVIEW no line + About “जस्टिन”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded.
+>> tap where Edit stood => REVIEW no line + About “जस्टिन”: A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.  rows 0
+>> tap where Block stood => | Messages | Messages with Meera’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Tell us what happened. The other person is not told who reported. | Send report | Cancel | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> sheet: taps where Approve and Not now stood => SHEET st message | Goes to every family in Beginners, inside their app. | Your message | About “जस्टिन”: This goes to every family, so it cannot name a child. Take the name out. | Approve and send | Not now kept जस्टिन ने आज सबसे अच्छा गाया now [195,717.640625] was [195,599.640625]
+>> harmless, not read: NOT-READ + no line
+>>   => SENT ["3x आज सबने अच्छा गाया"]
+>> tell sheet after 345 ms: 0ms yes 578 no 631 - > 728ms yes 578 no 631 NOT-READ > 1819ms yes 578 no 631 LINE
+  1 passed (1.7m)
+==== I8
+>> opened, names unread: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:53 AM India time is cancelled. Reason: जस्टिन बीमार है | Approve and send | Not now | We could not check the children’s names in your language just now. Please read once more.
+>> pressed: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:53 AM India time is cancelled. Reason: जस्टिन बीमार है | The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Approve and send | Not now | We could not check the children’s names in your language just now. Please read once more. messages 0
+>> names can be read: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 11:53 AM India time is cancelled. | Approve and send | Not now messages 0
+  1 passed (15.5s)

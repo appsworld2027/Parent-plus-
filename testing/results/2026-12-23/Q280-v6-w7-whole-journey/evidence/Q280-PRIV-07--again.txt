@@ -1,0 +1,23 @@
+COACH: POST /rest/v1/rpc/send_batch_announcement
+  request {"target_batch":"03ed344d-13ab-48ff-84e1-8d74a4a7a1c6","message":"Om led the class walk","key_in":"924b4fec-3fbc-4c78-a3c2-f6125a34ae93"}
+  answer 200 [{"announcement_id":"a1fb35c3-0c45-4a77-9b91-93e7fc6d0d0c","duplicate":false,"recipients":1}]
+COACH: POST /rest/v1/rpc/send_batch_announcement
+  request {"target_batch":"d7ba5ae2-7a5b-4a1b-bcf2-45d6c40fdb21","message":"Class update: Mira and Kabir on Wed 23 Dec at 21:30 is on again.","key_in":"740df980-24f8-4798-ae49-b1715f629d91"}
+  answer 200 [{"announcement_id":"83e30767-281a-4886-8c4b-a46b94c6d351","duplicate":false,"recipients":1}]
+PARENT of Mira: POST /rest/v1/rpc/get_parent_announcements
+  request {}
+  answer 200 [{"id":"421767c1-974d-412e-8ba7-cd9380b06871","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om was brilliant today, well done Om","created_at":"2026-12-23T12:58:57.968545+00:00"}, 
+ {"id":"7869468c-84be-46a6-bb34-6da4c09deb93","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Mira and Kabir","body":"Class update: Mira and Kabir on Wed 23 Dec at 21:30 is cancelled. Reason: Teacher is away","created_at":"2026-12-23T13:03:14.092363+00:00"}, 
+ {"id":"83e30767-281a-4886-8c4b-a46b94c6d351","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Mira and Kabir","body":"Class update: Mira and Kabir on Wed 23 Dec at 21:30 is on again.","created_at":"2026-12-23T13:06:57.900717+00:00"}, 
+ {"id":"a1fb35c3-0c45-4a77-9b91-93e7fc6d0d0c","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om led the class walk","created_at":"2026-12-23T13:06:55.020226+00:00"}, 
+ {"id":"d276c42b-1dd5-4497-92c2-28cba11743e8","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om led the group now","created_at":"2026-12-23T13:06:42.576748+00:00"}, 
+ {"id":"f022d69d-9387-4af4-b9a4-990c001a18ad","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om led the group today","created_at":"2026-12-23T13:06:27.320694+00:00"}]
+PARENT of Mira: POST /rest/v1/rpc/get_parent_announcements
+  request {}
+  answer 200 [{"id":"421767c1-974d-412e-8ba7-cd9380b06871","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om was brilliant today, well done Om","created_at":"2026-12-23T12:58:57.968545+00:00"}, 
+ {"id":"7869468c-84be-46a6-bb34-6da4c09deb93","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Mira and Kabir","body":"Class update: Mira and Kabir on Wed 23 Dec at 21:30 is cancelled. Reason: Teacher is away","created_at":"2026-12-23T13:03:14.092363+00:00"}, 
+ {"id":"83e30767-281a-4886-8c4b-a46b94c6d351","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Mira and Kabir","body":"Class update: Mira and Kabir on Wed 23 Dec at 21:30 is on again.","created_at":"2026-12-23T13:06:57.900717+00:00"}, 
+ {"id":"a1fb35c3-0c45-4a77-9b91-93e7fc6d0d0c","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om led the class walk","created_at":"2026-12-23T13:06:55.020226+00:00"}, 
+ {"id":"d276c42b-1dd5-4497-92c2-28cba11743e8","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om led the group now","created_at":"2026-12-23T13:06:42.576748+00:00"}, 
+ {"id":"f022d69d-9387-4af4-b9a4-990c001a18ad","child_id":"a4bbf845-e1cd-4f87-8721-2e03b0093c7a","batch_name":"Beginners","body":"Om led the group today","created_at":"2026-12-23T13:06:27.320694+00:00"}]
+parent’s screen: "Om led the class walk" true; class message: Class update: Mira and Kabir on Wed 23 Dec at 21:30 is on again. || Class update: Mira and Kabir on Wed 23 Dec at 21:30 is cancelled. Reason: Teacher is away

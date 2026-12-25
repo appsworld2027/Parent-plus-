@@ -25,6 +25,6 @@ test('pending request can be rejected by coach and never creates a readable conn
 });
 test('missing security update pauses linking and feed while preserving private family records',async({page})=>{
  await parentBackend(page);await login(page);await page.evaluate(()=>{const state=window.__parentFixture;state.identityMissing=true;state.families.push({id:'family',owner_id:'00000000-0000-0000-0000-000000000001',name:'Family',parent_name:'Parent',timezone:'Asia/Kolkata'});state.children.push({id:'child',family_id:'family',name:'Ria',born_on:null,color:'sun',archived_at:null});sessionStorage.setItem('__fictional_parent',JSON.stringify(state));});
- await page.getByRole('button',{name:'Menu',exact:true}).click(); await page.getByRole('button',{name:'Settings and account',exact:true}).click(); await page.getByRole('link',{name:'Open Parent space',exact:true}).click();await expect(page.getByRole('alert')).toContainText('security update014');
+ await page.getByRole('button',{name:'Menu',exact:true}).click(); await page.getByRole('button',{name:'Settings and account',exact:true}).click(); await page.getByRole('link',{name:'Open Parent space',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Connecting with a coach is not available right now.');
  await expect(page.getByRole('tab',{name:'Choose child Ria',exact:true})).toBeVisible();
 });

@@ -7,7 +7,7 @@ export type RepeatInput = { batch: string; startDate: string; startTime: string;
 export type RepeatItem = { date: string; startTime: string; endTime: string; draft: ClassDraft };
 export type RepeatSkip = { date: string; reason: 'holiday' | 'already scheduled' | 'clock change'; detail: string };
 export type RepeatPlan = { ok: true; items: RepeatItem[]; skipped: RepeatSkip[] } | { ok: false; reason: string };
-export type RepeatContext = { timezone: string; existing: { batch_id: string; starts_at: string }[]; holidayDates?: string[]; newId: () => string };
+export type RepeatContext = { timezone: string; existing: { batch_id: string; starts_at: string }[]; holidayDates?: string[]; /** V6 knows no public holidays: the date is planned like any other and the coach cancels it if there is no class. */ publicHolidays?: 'taught'; newId: () => string };
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const validDate = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const t = Date.parse(`${d}T12:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d && Number(d.slice(0, 4)) >= 2000 && Number(d.slice(0, 4)) <= 2100; };
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -29,7 +29,7 @@ function planDates(dates: string[], i: { batch: string; startTime: string; endTi
   const off = new Set(ctx.holidayDates ?? []);
   const items: RepeatItem[] = [], skipped: RepeatSkip[] = [];
   for (const date of dates) {
-    const name = nationalHoliday(date); if (name || off.has(date)) { skipped.push({ date, reason: 'holiday', detail: name ?? 'Marked as a holiday.' }); continue; }
+    const name = ctx.publicHolidays === 'taught' ? null : nationalHoliday(date); if (name || off.has(date)) { skipped.push({ date, reason: 'holiday', detail: name ?? 'Marked as a holiday.' }); continue; }
     let starts: string;
     try { starts = wallTime(date, i.startTime, ctx.timezone); wallTime(date, i.endTime, ctx.timezone); } catch (e) { skipped.push({ date, reason: 'clock change', detail: e instanceof Error ? e.message : 'The time changes with the clock.' }); continue; }
     if (taken.has(starts)) { skipped.push({ date, reason: 'already scheduled', detail: 'A class is already scheduled then.' }); continue; }

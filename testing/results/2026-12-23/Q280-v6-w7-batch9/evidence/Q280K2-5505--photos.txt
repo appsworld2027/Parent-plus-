@@ -1,0 +1,21 @@
+Class photo link, 6d8fa1d08, real database rules; the storage service alone is a stand-in (rub-media.ts).
+buttons Prepare private class media 1,Prepare private class media 2,Prepare private class media 1,Prepare private class media 2,Prepare private class media 3,Prepare private class media 4,Prepare private class media 5,Prepare private class media 6,Prepare private class media 7,Prepare private class media 8,Prepare private class media 9,Prepare private class media 10,Prepare private class media 11,Prepare private class media 12
+photo 3: 321 ms, links 1, life 10
+photo 4: 18 ms, links 1, life 10
+photo 5: 206 ms, links 3, life 10
+photo 6: 36 ms, links 3, life 10
+photo 7: 181 ms, links 5, life 10
+photo 8: 171 ms, links 6, life 10
+photo 9: 142 ms, links 7, life 10
+photo 10: 17 ms, links 7, life 10
+photo 11: 121 ms, links 9, life 10
+photo 12: 157 ms, links 10, life 10
+links to copy on the page: 0; the picture's own address holds the link: true
+copied link, signed out, 0.3 s after it was made: 200
+copied link, signed out, 8.0 s after it was made: 200
+copied link, signed out, 11.0 s after it was made: 400
+copied link, signed out, 60.0 s after it was made: 400
+after two minutes on the page: drawn true, new links 0
+zoom 200%: drawn true, wider than the page 0
+other inbox tab and back: 49 ms, links 1
+browser Back: buttons 0, drawn false

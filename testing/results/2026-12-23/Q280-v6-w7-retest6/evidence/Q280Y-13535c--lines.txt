@@ -1,0 +1,233 @@
+ok  original | अदिति | अदितीचा नाच छान झाला | app stop | database stop | page words child
+ok  original (left) | अदिति | अदितीचा नाच छान झाला | app stop | database stop
+ok  original | ऋषि | ऋषीला शाबास | app stop | database stop | page words child
+ok  original (left) | ऋषि | ऋषीला शाबास | app stop | database stop
+ok  original | ज़ोया | जोया ने अच्छा गाया | app stop | database stop | page words child
+ok  original (left) | ज़ोया | जोया ने अच्छा गाया | app stop | database stop
+ok  original | അരുൺ | അരുണിന്റെ പാട്ട് നന്നായി | app stop | database stop | page words child
+ok  original (left) | അരുൺ | അരുണിന്റെ പാട്ട് നന്നായി | app stop | database stop
+ok  original | अदिति | अदितीचा वर्ग | app stop | database stop | page words child
+ok  original (left) | अदिति | अदितीचा वर्ग | app stop | database stop
+ok  original | ऋषि | ऋषीचा वर्ग | app stop | database stop | page words child
+ok  original (left) | ऋषि | ऋषीचा वर्ग | app stop | database stop
+ok  original | അരുൺ | അരുണിന്റെ ക്ലാസ് | app stop | database stop | page words child
+ok  original (left) | അരുൺ | അരുണിന്റെ ക്ലാസ് | app stop | database stop
+ok  original | Annemarie Roy | Anne-Marie sang well | app stop | database stop | page words child
+ok  original (left) | Annemarie Roy | Anne-Marie sang well | app stop | database stop
+ok  original | Mary Ann Dsouza | Maryann sang well | app stop | database stop | page words child
+ok  original (left) | Mary Ann Dsouza | Maryann sang well | app stop | database stop
+ok  original | Sai Ram | Sairam sang well | app stop | database stop | page words child
+ok  original (left) | Sai Ram | Sairam sang well | app stop | database stop
+ok  original | Annemarie Roy | Anne-Marie group | app stop | database stop | page words child
+ok  original (left) | Annemarie Roy | Anne-Marie group | app stop | database stop
+ok  original | Mary Ann Dsouza | Maryann group | app stop | database stop | page words child
+ok  original (left) | Mary Ann Dsouza | Maryann group | app stop | database stop
+ok  original | Sai Ram | Sairam group | app stop | database stop | page words child
+ok  original (left) | Sai Ram | Sairam group | app stop | database stop
+ok  names | सृष्टि | सृष्टीचा चित्र छान | app stop | database stop | page words child
+ok  names (left) | सृष्टि | सृष्टीचा चित्र छान | app stop | database stop
+ok  names | कृति | कृतीला शाबास | app stop | database stop | page words child
+ok  names (left) | कृति | कृतीला शाबास | app stop | database stop
+ok  names | स्मृति | स्मृतीने गाणे गायले | app stop | database stop | page words child
+ok  names (left) | स्मृति | स्मृतीने गाणे गायले | app stop | database stop
+ok  names | विष्णु | विष्णूने छान काढले | app stop | database stop | page words child
+ok  names (left) | विष्णु | विष्णूने छान काढले | app stop | database stop
+ok  names | मधु | मधूची बॅच | app stop | database stop | page words child
+ok  names (left) | मधु | मधूची बॅच | app stop | database stop
+ok  names | फ़रहान | फरहान ने अच्छा गाया | app stop | database stop | page words child
+ok  names (left) | फ़रहान | फरहान ने अच्छा गाया | app stop | database stop
+ok  names | जैनब | ज़ैनब की कक्षा | app stop | database stop | page words child
+ok  names (left) | जैनब | ज़ैनब की कक्षा | app stop | database stop
+ok  names | गुड़िया | गुडिया ने गाया | app stop | database stop | page words child
+ok  names (left) | गुड़िया | गुडिया ने गाया | app stop | database stop
+ok  names | चाँदनी | चांदनी की कक्षा | app stop | database stop | page words child
+ok  names (left) | चाँदनी | चांदनी की कक्षा | app stop | database stop
+BAD names | साईं | साई की कक्षा | app send | database send | page words child | nasal left out
+BAD names (left) | साईं | साई की कक्षा | app send | database send | nasal left out
+ok  names | पूजा | पूजेचा नाच छान | app stop | database stop | page words child
+ok  names (left) | पूजा | पूजेचा नाच छान | app stop | database stop
+BAD names | पूजा | पूजेसाठी टाळ्या | app send | database send | page words - | Marathi: for Pooja
+BAD names (left) | पूजा | पूजेसाठी टाळ्या | app send | database send | Marathi: for Pooja
+BAD names | सीता | सीतेसोबत नाच केला | app send | database send | page words - | Marathi: with Sita
+BAD names (left) | सीता | सीतेसोबत नाच केला | app send | database send | Marathi: with Sita
+BAD names | ओम | ओमसाठी टाळ्या | app send | database send | page words - | Marathi: applause for Om
+BAD names (left) | ओम | ओमसाठी टाळ्या | app send | database send | Marathi: applause for Om
+BAD names | यश | यशसोबत खेळलो | app send | database send | page words - | Marathi: with Yash
+BAD names (left) | यश | यशसोबत खेळलो | app send | database send | Marathi: with Yash
+BAD names | सई | सईचं चित्र छान | app send | database send | page words - | Marathi: Sai’s picture
+BAD names (left) | सई | सईचं चित्र छान | app send | database send | Marathi: Sai’s picture
+BAD names | सई | सईसाठी टाळ्या | app send | database send | page words - | Marathi: for Sai
+BAD names (left) | सई | सईसाठी टाळ्या | app send | database send | Marathi: for Sai
+BAD names | जय | जयबरोबर धावलो | app send | database send | page words - | Marathi: with Jay
+BAD names (left) | जय | जयबरोबर धावलो | app send | database send | Marathi: with Jay
+BAD names | ओम | ओमकडे बघा | app send | database send | page words - | Marathi: look at Om
+BAD names (left) | ओम | ओमकडे बघा | app send | database send | Marathi: look at Om
+ok  names | ओम | ओमने छान गायले | app stop | database stop | page words child
+ok  names (left) | ओम | ओमने छान गायले | app stop | database stop
+ok  names | यश | यशचा गट | app stop | database stop | page words child
+ok  names (left) | यश | यशचा गट | app stop | database stop
+BAD names | ॲलिस | अॅलिस ने गाया | app send | database send | page words child | same letter typed another way
+BAD names (left) | ॲलिस | अॅलिस ने गाया | app send | database send | same letter typed another way
+ok  names | रोहन | रोहनले राम्रो गायो | app stop | database stop | page words child | Nepali
+ok  names (left) | रोहन | रोहनले राम्रो गायो | app stop | database stop | Nepali
+BAD names | ધ્રુવ | ધ્રુવે સરસ ચિત્ર દોર્યું | app send | database send | page words child | Gujarati: Dhruv drew
+BAD names (left) | ધ્રુવ | ધ્રુવે સરસ ચિત્ર દોર્યું | app send | database send | Gujarati: Dhruv drew
+BAD names | હર્ષ | હર્ષે ગીત ગાયું | app send | database send | page words child | Gujarati: Harsh sang
+BAD names (left) | હર્ષ | હર્ષે ગીત ગાયું | app send | database send | Gujarati: Harsh sang
+BAD names | કબીર | કબીરે સરસ ગાયું | app send | database send | page words child | Gujarati: Kabir sang
+BAD names (left) | કબીર | કબીરે સરસ ગાયું | app send | database send | Gujarati: Kabir sang
+ok  names | ધ્રુવ | ધ્રુવનું ચિત્ર | app stop | database stop | page words child
+ok  names (left) | ધ્રુવ | ધ્રુવનું ચિત્ર | app stop | database stop
+ok  names | દિયા | દીયાએ ગાયું | app stop | database stop | page words child
+ok  names (left) | દિયા | દીયાએ ગાયું | app stop | database stop
+ok  names | મીરા | મીરાનો વર્ગ | app stop | database stop | page words child
+ok  names (left) | મીરા | મીરાનો વર્ગ | app stop | database stop
+ok  names | রিয়া | রিয়ার ছবি সুন্দর | app stop | database stop | page words child
+ok  names (left) | রিয়া | রিয়ার ছবি সুন্দর | app stop | database stop
+ok  names | অনিক | অনিকের দল | app stop | database stop | page words child
+ok  names (left) | অনিক | অনিকের দল | app stop | database stop
+ok  names | জয় | জয়ের দল | app stop | database stop | page words child
+ok  names (left) | জয় | জয়ের দল | app stop | database stop
+ok  names | দিয়া | দীয়া গান গেয়েছে | app stop | database stop | page words child
+ok  names (left) | দিয়া | দীয়া গান গেয়েছে | app stop | database stop
+ok  names | ਕਬੀਰ | ਕਬੀਰ ਨੇ ਗਾਇਆ | app stop | database stop | page words child
+ok  names (left) | ਕਬੀਰ | ਕਬੀਰ ਨੇ ਗਾਇਆ | app stop | database stop
+ok  names | ਜੋਇਆ | ਜ਼ੋਇਆ ਨੇ ਗਾਇਆ | app stop | database stop | page words child
+ok  names (left) | ਜੋਇਆ | ਜ਼ੋਇਆ ਨੇ ਗਾਇਆ | app stop | database stop
+ok  names | அருண் | அருணின் பாட்டு | app stop | database stop | page words child
+ok  names (left) | அருண் | அருணின் பாட்டு | app stop | database stop
+ok  names | கவின் | கவினுக்கு பாராட்டு | app stop | database stop | page words child
+ok  names (left) | கவின் | கவினுக்கு பாராட்டு | app stop | database stop
+BAD names | ஸ்ரீராம் | ஶ்ரீராம் நன்றாக பாடினான் | app send | database send | page words child | Shri typed the other way, looks the same
+BAD names (left) | ஸ்ரீராம் | ஶ்ரீராம் நன்றாக பாடினான் | app send | database send | Shri typed the other way, looks the same
+ok  names | அனு | அனுவின் வகுப்பு | app stop | database stop | page words child
+ok  names (left) | அனு | அனுவின் வகுப்பு | app stop | database stop
+ok  names | రవి | రవికి బహుమతి | app stop | database stop | page words child
+ok  names (left) | రవి | రవికి బహుమతి | app stop | database stop
+ok  names | అర్జున్ | అర్జున్‌కి చప్పట్లు | app stop | database stop | page words child
+ok  names (left) | అర్జున్ | అర్జున్‌కి చప్పట్లు | app stop | database stop
+ok  names | ಕಿರಣ್ | ಕಿರಣನ ಚಿತ್ರ | app stop | database stop | page words child
+ok  names (left) | ಕಿರಣ್ | ಕಿರಣನ ಚಿತ್ರ | app stop | database stop
+ok  names | ಮಧು | ಮಧುವಿನ ಹಾಡು | app stop | database stop | page words child
+ok  names (left) | ಮಧು | ಮಧುವಿನ ಹಾಡು | app stop | database stop
+ok  names | അർജുൻ | അർജുന്റെ പാട്ട് | app stop | database stop | page words child
+ok  names (left) | അർജുൻ | അർജുന്റെ പാട്ട് | app stop | database stop
+ok  names | അനിൽ | അനിലിന്റെ ക്ലാസ് | app stop | database stop | page words child
+ok  names (left) | അനിൽ | അനിലിന്റെ ക്ലാസ് | app stop | database stop
+ok  names | നിഖിൽ | നിഖിലിനെ അഭിനന്ദിക്കുന്നു | app stop | database stop | page words child
+ok  names (left) | നിഖിൽ | നിഖിലിനെ അഭിനന്ദിക്കുന്നു | app stop | database stop
+ok  names | അർജുൻ | അർജുന്‍ നന്നായി പാടി | app stop | database stop | page words child | old way of writing the last letter
+ok  names (left) | അർജുൻ | അർജുന്‍ നന്നായി പാടി | app stop | database stop | old way of writing the last letter
+ok  names | Sai Krishna Rao | Saikrishna sang well | app stop | database stop | page words child
+ok  names (left) | Sai Krishna Rao | Saikrishna sang well | app stop | database stop
+ok  names | Saikrishna | Sai Krishna sang well | app stop | database stop | page words child
+ok  names (left) | Saikrishna | Sai Krishna sang well | app stop | database stop
+ok  names | Abdul Rahman | Abdulrahman sang well | app stop | database stop | page words child
+ok  names (left) | Abdul Rahman | Abdulrahman sang well | app stop | database stop
+ok  names | Abdulrahman | Abdul-Rahman sang well | app stop | database stop | page words child
+ok  names (left) | Abdulrahman | Abdul-Rahman sang well | app stop | database stop
+ok  names | Siya-Rose Paul | Siyarose sang well | app stop | database stop | page words child
+ok  names (left) | Siya-Rose Paul | Siyarose sang well | app stop | database stop
+ok  names | D'Souza Lia | DSouza sang well | app stop | database stop | page words child
+ok  names (left) | D'Souza Lia | DSouza sang well | app stop | database stop
+ok  names | Neil O'Brien | O Brien sang well | app stop | database stop | page words child
+ok  names (left) | Neil O'Brien | O Brien sang well | app stop | database stop
+ok  names | Jeanluc Pinto | Jean Luc sang well | app stop | database stop | page words child
+ok  names (left) | Jeanluc Pinto | Jean Luc sang well | app stop | database stop
+ok  names | Mary Ann Dsouza | MaryAnn sang well | app stop | database stop | page words child
+ok  names (left) | Mary Ann Dsouza | MaryAnn sang well | app stop | database stop
+ok  names | Mary Ann Dsouza | Mary-Ann sang well | app stop | database stop | page words child
+ok  names (left) | Mary Ann Dsouza | Mary-Ann sang well | app stop | database stop
+ok  names | Mary Ann Dsouza | maryann sang well | app stop | database stop | page words child | small letters
+ok  names (left) | Mary Ann Dsouza | maryann sang well | app send | database send | small letters
+ok  names | Sairam | SAI RAM sang well | app stop | database stop | page words child
+ok  names (left) | Sairam | SAI RAM sang well | app stop | database stop
+BAD names | Sairam | sai ram sang well | app send | database send | page words - | small letters
+ok  names (left) | Sairam | sai ram sang well | app send | database send | small letters
+ok  names | Annemarie Roy | anne-marie sang well | app stop | database stop | page words child | small letters
+ok  names (left) | Annemarie Roy | anne-marie sang well | app send | database send | small letters
+BAD names | Annemarie Roy | Anne marie sang well | app send | database send | page words - | second word small
+ok  names (left) | Annemarie Roy | Anne marie sang well | app send | database send | second word small
+ok  names | James Paul | James’ turn was great | app stop | database stop | page words child
+ok  names (left) | James Paul | James’ turn was great | app stop | database stop
+ok  names | Mira Shah | Mira`s kite | app stop | database stop | page words child
+ok  names (left) | Mira Shah | Mira`s kite | app stop | database stop
+ok  names | Zoë Khan | Zoe’s team | app stop | database stop | page words child
+ok  names (left) | Zoë Khan | Zoe’s team | app stop | database stop
+BAD names | A J Thomas | AJ sang well | app send | database send | page words - | initials together
+BAD names (left) | A J Thomas | AJ sang well | app send | database send | initials together
+BAD names | K.L. Rahul | KL sang well | app send | database send | page words - | initials together
+BAD names (left) | K.L. Rahul | KL sang well | app send | database send | initials together
+BAD names | आरव | आ र व ने गाया | app send | database send | page words - | spaced
+BAD names (left) | आरव | आ र व ने गाया | app send | database send | spaced
+ok  names | राम कुमार | रामकुमार ने गाया | app stop | database stop | page words child
+ok  names (left) | राम कुमार | रामकुमार ने गाया | app stop | database stop
+ok  names | रामकुमार | राम कुमार ने गाया | app stop | database stop | page words child
+ok  names (left) | रामकुमार | राम कुमार ने गाया | app stop | database stop
+ok  names | प्रिया-राज | प्रियाराज ने गाया | app stop | database stop | page words child
+ok  names (left) | प्रिया-राज | प्रियाराज ने गाया | app stop | database stop
+ok  names | أحمد | احمد غنى جيدا | app stop | database stop | page words child | Arabic, hamza left out
+ok  names (left) | أحمد | احمد غنى جيدا | app stop | database stop | Arabic, hamza left out
+ok  names | علی | علي نے گایا | app stop | database stop | page words child | Urdu, the other yeh
+ok  names (left) | علی | علي نے گایا | app stop | database stop | Urdu, the other yeh
+ok  names | زویا | زویا نے گایا | app stop | database stop | page words child
+ok  names (left) | زویا | زویا نے گایا | app stop | database stop
+ok  harmless | Mira Shah | Beginners | app send | database send | page words -
+ok  harmless (left) | Mira Shah | Beginners | app send | database send
+ok  harmless | Art Shah | Beginners | app send | database send | page words -
+ok  harmless (left) | Art Shah | Beginners | app send | database send
+ok  harmless | Mira Shah | Paper craft | app send | database send | page words -
+ok  harmless (left) | Mira Shah | Paper craft | app send | database send
+ok  harmless | Kabir Rao | Under 7 | app send | database send | page words -
+ok  harmless (left) | Kabir Rao | Under 7 | app send | database send
+ok  harmless | Om Patil | Weekend batch | app send | database send | page words -
+ok  harmless (left) | Om Patil | Weekend batch | app send | database send
+ok  harmless | रवि | रविवार वर्ग | app send | database send | page words -
+ok  harmless (left) | रवि | रविवार वर्ग | app send | database send
+ok  harmless | सोम | सोमवार बैच | app send | database send | page words -
+ok  harmless (left) | सोम | सोमवार बैच | app send | database send
+ok  harmless | राम | आराम से गाओ | app send | database send | page words -
+ok  harmless (left) | राम | आराम से गाओ | app send | database send
+BAD harmless | मन | हम मन लगाकर गाएंगे नहीं | app stop | database stop | page words child | the word mind
+BAD harmless (left) | मन | हम मन लगाकर गाएंगे नहीं | app stop | database stop | the word mind
+ok  harmless | दिनकर | दिन कर लो | app send | database send | page words -
+ok  harmless (left) | दिनकर | दिन कर लो | app send | database send
+ok  harmless | मीरा | मीठा गाना | app send | database send | page words -
+ok  harmless (left) | मीरा | मीठा गाना | app send | database send
+ok  harmless | आरव | आरवी ने गाया | app send | database send | page words child
+ok  harmless (left) | आरव | आरवी ने गाया | app send | database send
+ok  harmless | Arun Rao | We had a run today | app send | database send | page words -
+ok  harmless (left) | Arun Rao | We had a run today | app send | database send
+ok  harmless | Sairam | We sai ramps today | app send | database send | page words -
+ok  harmless (left) | Sairam | We sai ramps today | app send | database send
+ok  harmless | Win Paul | winter camp | app send | database send | page words -
+ok  harmless (left) | Win Paul | winter camp | app send | database send
+ok  harmless | Agood | What a good win | app send | database send | page words -
+ok  harmless (left) | Agood | What a good win | app send | database send
+ok  harmless | ऋषि | कृषि की कहानी | app send | database send | page words -
+ok  harmless (left) | ऋषि | कृषि की कहानी | app send | database send
+ok  harmless | अदिति | अतिथि आए | app send | database send | page words -
+ok  harmless (left) | अदिति | अतिथि आए | app send | database send
+BAD harmless | हरि | हरी पत्ती बनाई | app stop | database stop | page words child | green leaf
+BAD harmless (left) | हरि | हरी पत्ती बनाई | app stop | database stop | green leaf
+ok  harmless | शनि | शनिवार को छुट्टी | app send | database send | page words -
+ok  harmless (left) | शनि | शनिवार को छुट्टी | app send | database send
+ok  harmless | അരുൺ | അരുവി വരച്ചു | app send | database send | page words -
+ok  harmless (left) | അരുൺ | അരുവി വരച്ചു | app send | database send
+ok  harmless | ധ്രുവ | നല്ല ക്ലാസ് | app send | database send | page words -
+ok  harmless (left) | ധ്രുവ | നല്ല ക്ലാസ് | app send | database send
+ok  harmless | દીપ | દીવો દોર્યો | app send | database send | page words -
+ok  harmless (left) | દીપ | દીવો દોર્યો | app send | database send
+ok  harmless | ઓમ | સોમવારે આવજો | app send | database send | page words -
+ok  harmless (left) | ઓમ | સોમવારે આવજો | app send | database send
+ok  harmless | Mary Ann Dsouza | We sang and marched | app send | database send | page words -
+ok  harmless (left) | Mary Ann Dsouza | We sang and marched | app send | database send
+ok  harmless | Anne Roy | Annex hall at 5 | app send | database send | page words -
+ok  harmless (left) | Anne Roy | Annex hall at 5 | app send | database send
+ok  harmless | ओम | सोमवारी सुट्टी | app send | database send | page words -
+ok  harmless (left) | ओम | सोमवारी सुट्टी | app send | database send
+ok  harmless | यश | यशस्वी दिवस | app send | database send | page words -
+ok  harmless (left) | यश | यशस्वी दिवस | app send | database send
+ok  harmless | सई | सकाळी या | app send | database send | page words -
+ok  harmless (left) | सई | सकाळी या | app send | database send
+lines 232, wrong 40, app and database differ 0

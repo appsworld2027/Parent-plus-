@@ -1,0 +1,31 @@
+>> MAIL rub-beg ["25 21:00 ; 1 ; Tear and paste a picture ; -"]
+>> 0 classes 1500 shows Tear and paste a picture | db Tear and paste a picture ; my words 0 ; 1
+>> 1 classes 3000 shows Tear and paste a picture | db Tear and paste a picture ; my words 1 ; 1
+>> 2 classes 6000 shows Tear and paste a picture | db Tear and paste a picture ; my words 2 ; 1
+>> 3 classes 1500 shows Tear and paste a picture | db Tear and paste a picture ; my words 3 ; 1
+>> 4 classes 3000 shows Tear and paste a picture | db Tear and paste a picture ; my words 4 ; 1
+>> 5 classes 6000 shows Tear and paste a picture | db Tear and paste a picture ; my words 5 ; 1
+>> 6 today 1500 shows Tear and paste a picture · Fill the fish | db Tear and paste a picture ; my words 6 ; 1
+>> 7 today 3000 shows Tear and paste a picture · Fill the fish | db Tear and paste a picture ; my words 7 ; 1
+>> 8 today 6000 shows Tear and paste a picture · Fill the fish | db Tear and paste a picture ; my words 8 ; 1
+>> 9 reload 1500 shows Tear and paste a picture · Fill the fish | db Tear and paste a picture ; my words 9 ; 1
+>> 10 reload 3000 shows Tear and paste a picture · Fill the fish | db Tear and paste a picture ; my words 10 ; 1
+>> 11 reload 6000 shows Tear and paste a picture · Fill the fish | db Tear and paste a picture ; my words 11 ; 1
+>> before it begins Tear and paste a picture Scissor skills ; stood 0 ; 1
+>> stood open while it began Tear and paste a picture Tear and paste a picture ; stood 0 ; 1
+>> opened again Tear and paste a picture Tear and paste a picture ; stood 0 ; 1
+>> before it begins Tear and paste a picture Scissor skills ; stood 1 ; 1
+>> stood open while it began Tear and paste a picture Tear and paste a picture ; stood 1 ; 1
+>> opened again Tear and paste a picture Tear and paste a picture ; stood 1 ; 1
+first save cut off, run 1: database Tear and paste a picture ; words f1
+opened again: Tear and paste a picture ; words f1
+first save cut off, run 2: database Tear and paste a picture ; words f2
+opened again: Tear and paste a picture ; words f2
+(run 1 with the app files late was read too soon: see the watched runs below)
+(run 2 with the app files late was read too soon: see the watched runs below)
+Today, app files 0 ms late, run 1: saved after 2353 ms; the screen shows the new lesson true; Tear and paste a picture ; words 1 0; coachTypes-894249002be asked +990, craft-53481b4f1af9648f asked +1318, PATCH +1500 ms
+Today, app files 3000 ms late, run 1: saved after 8019 ms; the screen shows the new lesson true; Tear and paste a picture ; words 1 3000; coachTypes-894249002be asked +1243, craft-53481b4f1af9648f asked +4316, PATCH +7500 ms
+Today, app files 6000 ms late, run 1: saved after 10584 ms; the screen shows the new lesson true; Tear and paste a picture ; words 1 6000; coachTypes-894249002be asked +779, craft-53481b4f1af9648f asked +4084, PATCH +10191 ms
+Today, app files 0 ms late, run 2: saved after 2257 ms; the screen shows the new lesson true; Tear and paste a picture ; words 2 0; coachTypes-894249002be asked +865, craft-53481b4f1af9648f asked +1190, PATCH +1332 ms
+Today, app files 3000 ms late, run 2: saved after 7327 ms; the screen shows the new lesson true; Tear and paste a picture ; words 2 3000; coachTypes-894249002be asked +869, craft-53481b4f1af9648f asked +3970, PATCH +7049 ms
+Today, app files 6000 ms late, run 2: saved after 10889 ms; the screen shows the new lesson true; Tear and paste a picture ; words 2 6000; coachTypes-894249002be asked +1264, craft-53481b4f1af9648f asked +4552, PATCH +10639 ms

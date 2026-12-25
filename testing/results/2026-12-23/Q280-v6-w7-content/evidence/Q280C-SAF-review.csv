@@ -1,0 +1,59 @@
+course,id,exact_words,why,where_seen,what_would_make_it_safe,severity,a_qualified_coach_must_judge
+swimming (general),ge-explore,Children try it on their own or in pairs.,In a pool: children in water without an adult in reach. No water rule anywhere,shown on V6 today,"Own course with lifeguard, reach and depth on each item; until then no lesson, or dry-land only",S2,no
+"cricket, badminton, tennis, basketball (general)",ge-explore,Children try it on their own or in pairs.,"Bats, rackets and hard balls among children without spacing or adult",shown on V6 today,"Mark these subjects physical; spacing, soft ball by age, who stands where",S2,no
+all subjects without a course,ge-explore,whatever your subject needs,Says nothing on protective kit,shown on V6 today,Name the kit per subject,S3,no
+gymnastics,gy-month-1,Safe rolls / Strength and shapes / Mini routine,Offered to a class of 3 year olds and to its parents; course says 6+,shown on V6 today,Choose the month by the youngest child; use gy-month-preschool; unknown age gives the youngest month,S2,no
+skating,sk-month-1,Push and glide (week 2) before Stopping with control (week 3),Children glide before they can stop,shown on V6 today (names); lessons held back,Teach stopping before or together with the first glide,S2,yes
+skating,sk-month-1,Push and glide,On wheels for a class called Toddlers; course says 6+,shown on V6 today,As for gymnastics,S2,no
+martial arts,mr-month-1,Punches and blocks in the air / Kicks and safe breakfalls,For a class called Toddlers; course says 6+,shown on V6 today,As for gymnastics,S2,no
+football,fb-month-1,Game and review (Small-sided games),6+ item in a month offered from 3,shown on V6 today,As for gymnastics,S3,no
+dance,da-month-1,Our mini routine,6+ item in a month offered from 3,shown on V6 today,As for gymnastics,S4,no
+yoga,yo-month-1,Balance and standing tall (Tree and mountain),6+ item in a month offered from 3,shown on V6 today,As for gymnastics,S4,no
+maths,ma-visual-number,Children build a number with beads,"Choking, small parts, ages 3 to 5 or Toddlers",shown on V6 today,"Large blocks for under 6; ""coach counts the pieces out and back""",S2,no
+maths,ma-patterns; ma-a-pattern-next,Make colour patterns with beads or blocks,Same,shown on V6 today,Same,S2,no
+maths,ma-a-sort,"A mix of buttons, lids or blocks.",Same,shown on V6 today,Same,S2,no
+maths,"ma-visual-number, ma-add-take, ma-a-double",counters or beads; small toys,Same,shown on V6 today,Same,S3,no
+chess,ch-a-knight-tour,Place a few coins or counters on the board.,Coins from age 3,shown on V6 today,Paper markers for under 6,S3,no
+phonetics,ph-a-bag,Put small objects in a cloth bag. A child feels an object,Small objects from age 3,shown on V6 today,Objects bigger than the child’s fist,S3,no
+storytelling,st-a-story-bag,Put three everyday objects in a bag.,No word that they are blunt and big enough,shown on V6 today,"""Blunt, larger than a fist""",S4,no
+handwriting,hw-a-grip,Pick up one bead at a time with the thumb and first finger,Beads or beans from age 3; the easier way uses buttons,course not reachable from a V6 subject,Pom-poms or blocks under 6; adult beside,S2,no
+handwriting,hw-a-sand,"A tray with a thin layer of sand, salt or rava.",Salt or sand in eyes and mouth from age 3,course not reachable from a V6 subject,"Rava only, hands washed after",S4,no
+drawing,dr-colour-mixing; dr-a-fingerprint,"poster colours, water cups; Ink pad or poster colour on a plate",Ages 3 to 5: not said washable or non-toxic,shown on V6 today,"""Washable, child-safe colours; hands washed after""",S3,no
+drawing,dr-a-texture,"Collect leaves, coins and a comb.",Coins and unknown leaves from age 3,shown on V6 today,Coach picks the leaves; no coins under 6,S4,no
+maths,ma-a-fraction-roti,Fold and cut a paper circle,"Scissors, 6+, not said round-tipped or how to pass them",shown on V6 today,"""Round-tipped scissors, seated""",S4,no
+maths,ma-a-measure-hunt,A piece of string per child.,"String while walking about, 6+",shown on V6 today,"Short string, not round the neck",S4,no
+phonetics,ph-a-mirror; ph-a-stretch,A small hand mirror; A stretchy band,Glass and snapping from age 3,shown on V6 today,Plastic mirror; coach holds the band,S4,no
+music,mu-loud-soft; mu-a-shaker,Coach raises a hand for louder,"No word on volume, ears or speakers; loud group play in a small room",shown on V6 today,"""Never louder than talking across the room""",S3,no
+music,mu-a-shaker,a closed bottle with rice works,Rice and cap for small children,shown on V6 today,Cap taped shut,S4,no
+"craft, painting (general)",ge-explore,whatever your subject needs,"Scissors, blades, hot glue not addressed",shown on V6 today,Own course with tool rules by age; no blade for children,S3,no
+gymnastics,gy-a-stretch-story,"children become a tree, a bridge and a cat","""Bridge"" can be read as a backbend; offered from age 3",shown on V6 today,"""Bridge lying down: hips lifted, shoulders on the mat"", or leave it out under 6",S3,yes
+gymnastics,gy-strength,"Short plank on knees, dish hold and bridge","Same word at 6+; backbend loads wrists, neck and back","in the course, held back by the gate",Say which bridge; hips only,S3,yes
+gymnastics,gy-rolls,rocking on the back in a tight tuck,Chin tucked is not said,"in the course, held back by the gate","""Chin on chest, weight never on the neck""",S3,yes
+gymnastics,gy-rolls,Gentle log-roll relay in pairs.,"A race with rolling: speed, dizziness, collisions","in the course, held back by the gate","One child per lane, no race",S3,yes
+gymnastics,gy-a-tuck; gy-a-stretch-story,"(prep ""Mats."" is not shown)",The coach is not told to put mats down,shown on V6 today,Show the kit list of the activity,S3,no
+gymnastics,"gy-rolls (also mr-punch-block, yo-sun-flow)","Neck, wrist and ankle circles",Full neck circles are not advised for children,"in the course, held back by the gate","""Look left, right, up, down slowly""",S4,yes
+gymnastics,gy-a-beanbag,Step over a low cone.,From age 3 with a beanbag on the head,"in the course, V6 has no screen for it",Flat marker,S4,no
+football,fb-shooting,Shoot at a wide goal from a few steps away,Does not say where the others wait or who fetches the ball,"in the course, held back by the gate","""Everyone waits behind the shooter; fetch on the coach’s call""",S3,no
+football,all with a ball,soft ball,"No size by age (3 up to about 8, 4 up to 12)","in the course, held back by the gate",Name the size,S3,yes
+football,fb-small-games,Three versus three,"Shin pads only ""if available""; heading ban not in the lesson","in the course, held back by the gate","""Shin pads on; ball stays below the knee""",S3,yes
+football,feedback.home-football,Ten minutes of ball juggling with either foot.,"Prefilled for a 3 year old; no adult, place or road",shown on V6 today,"By age; ""in a safe open place with an adult""",S3,no
+gymnastics,feedback.home-gymnastics,"Hold a one-leg balance for ten seconds, near a wall.","Prefilled for a 3 year old; no adult; against ""no unsupervised practice""",shown on V6 today,"By age; ""with an adult beside""",S3,no
+dance,da-a-cool-sway,Dim the lights if possible.,"Trips while moving in the dark, from age 3","in the course, held back by the gate","Sit down first, or leave it out",S3,no
+dance,all,(missing),Bare feet or grip shoes and a dry floor are said in no lesson,shown on V6 today,One line in preparation,S3,no
+dance,da-a-eight-count,Add a turn on the spot over the last two counts.,Dizziness; mild,"in the course, V6 has no screen for it","One turn, then stand",S4,no
+yoga,yo-a-boat,"Holding hands, partners lean forward and back","Pulling, against ""never pull or push each other"" in the same course","in the course, held back by the gate","Hands not held, or a scarf held loosely",S3,yes
+yoga,yo-partner,Pairs invent a shape like a bridge or a boat,"Free partner balances invite lifting and falling, 6+","in the course, held back by the gate",Both keep seated or both feet down; nobody lifts,S3,yes
+yoga,yo-a-flower,Blow the candle so slowly it only flickers.,"Reads as a real flame, from age 3","in the course, V6 has no screen for it","""A pretend candle, never lit""",S3,no
+yoga,all,(missing),Not on a full stomach is only in a welcome text V6 does not show,"in the course, held back by the gate",One line in preparation,S3,no
+skating,all on wheels,flat smooth floor,"Never says closed ground, away from cars","in the course, held back by the gate","""A closed, flat, dry place; never a road or car park in use""",S2,no
+skating,sk-a-glide,Glide holding a partner's hand.,One child pulls the other down,"in the course, V6 has no screen for it",Hold the coach’s hand or a wall,S3,yes
+skating,sk-a-statue,Close the eyes for two counts.,On one foot from age 3,"in the course, V6 has no screen for it",6+ and beside a wall,S3,yes
+skating,sk-a-fall,Fall from standing on the mats.,"Higher fall on wheels, 6+","in the course, V6 has no screen for it","9+, coach beside",S3,yes
+skating,sk-a-follow; sk-turns,glide slowly in a line; widely spaced cones,Taught in groups; no number per coach,"in the course, held back by the gate",State how many on wheels at once,S3,yes
+martial arts,all,(missing),"Never says techniques are only for defence, not for use on others",shown on V6 today,One line in the bow at start and end,S3,yes
+martial arts,mr-breakfall; mr-a-breakfall,Older children try from a low squat,Backward fall from 6; head can hit the mat,"in the course, held back by the gate","9+ and coach’s hand behind the head, or as a qualified coach decides",S3,yes
+martial arts,mr-a-ready,Hold with eyes closed for two counts.,From age 3; mild,"in the course, V6 has no screen for it",6+,S4,yes
+martial arts,mr-a-bow,Children bow to a partner,Heads can knock; mild,shown on V6 today,Two steps apart,S4,no
+"gymnastics, football, dance, skating, martial arts",the lesson V6 shows,(missing),No water break in 60 to 240 minutes,shown on V6 today,"A break every 20 to 30 minutes, written by the planner",S3,no
+"gymnastics, skating, martial arts",roadmap picture,(child in a handstand),"Stands over a month plan for Toddlers, also for skating and martial arts",shown on V6 today,A picture of a ground-level activity,S3,yes
+all sport,plan.safety; profprev.safety-gymnastics,Every activity is coach-supervised and age-appropriate,Reads as a checked fact; no qualified coach has read the course and the class’s age is unknown,shown on V6 today,"The draft notice, plus ""Supervise children closely""",S2,no

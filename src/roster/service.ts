@@ -1,20 +1,21 @@
 import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
+import { shipped, type Words } from '../library';
 import { loadStaffBatches } from '../staff/staffBatches';
 import type { BatchDraft, Roster, StudentDraft } from './model';
 import { parseBatchFee } from './model';
 import type { Pause } from './pauses';
 
-export function rosterFailure(error: unknown, fallback: string) {
+export function rosterFailure(error: unknown, fallback: string, t: Words = shipped) {
   const code = typeof error === 'object' && error && 'code' in error ? error.code : '';
   // QA-DEF-2401: saveBatch marks the server's one-active-name refusal; other 23505s keep the fallback.
   const duplicate = typeof error === 'object' && error && 'duplicateBatchName' in error;
   const message = duplicate ? 'A class with this name already exists.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(String(code))
-    ? 'This part of Students is not ready on the server yet. Your entries are not lost; try again later.' : fallback;
+    ? t('enrolment.not-ready-on-server') : fallback;
   let reference = 'unavailable';
   try { reference = diagnostics.record('ROSTER_FAILURE').reference; } catch { /* Preserve the original recovery path. */ }
-  return `${message} Reference: ${reference}`;
+  return t('enrolment.with-reference', { message, reference });
 }
 // All four reads must succeed before a load is accepted. These are parallel API
 // requests, not one database snapshot; filters do not replace server ownership rules.
@@ -35,7 +36,7 @@ export async function loadRoster(academy: string): Promise<Roster> {
   // P247 (QA-DEF-6345): a Coach has no row policy on batches (the fee column): the Students screen read 0 batches for them. They read staff_batch_list.
   const coachBatches = await loadStaffBatches(academy);
   const [students, contacts, batches, enrolments, pauses] = await Promise.all([
-    rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
+    rows('students','id,name,age_years,archived_at,created_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at,created_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
     coachBatches ? Promise.resolve(coachBatches as unknown[]) : rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
     loadPauses(academy),
   ]);

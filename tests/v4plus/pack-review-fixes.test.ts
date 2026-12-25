@@ -1,9 +1,10 @@
 // QA P137 review of PR #458 (FIX FIRST): regression tests for each finding, written before the fixes.
 import { describe, expect, it } from 'vitest';
 import {
-  createPackCache, gateActivity, PACK_LOADERS, preGateActivities, preGateTemplates, resolveCurriculum, loadPack,
+  createPackCache, gateActivity, preGateActivities, preGateTemplates, resolveCurriculum, loadPack,
   type ExpertisePack, type PackCode,
 } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { packStructureErrors } from '../../src/curriculum/loader';
 import { football } from '../../src/curriculum/packs/football';
 import { yoga } from '../../src/curriculum/packs/yoga';
@@ -11,7 +12,7 @@ import { gymnastics } from '../../src/curriculum/packs/gymnastics';
 import { ALL_PACK_CODES } from '../../src/curriculum/registry';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-const all = async () => Promise.all(ALL_PACK_CODES.map(async c => [c, await PACK_LOADERS[c]()] as const));
+const all = async () => Promise.all(ALL_PACK_CODES.map(async c => [c, await PACK_LOADERS[c]!()] as const));
 
 describe('surviving mutations', () => {
   it('(a) the safe alternative comes from the STRICTEST matching rule, whatever the rule order', () => {
@@ -98,7 +99,7 @@ describe('LOW loader hardening', () => {
   });
   it('a fetch that never settles times out to general and is retried next time', async () => {
     let calls = 0;
-    const cache = createPackCache({ ...PACK_LOADERS, chess: () => { calls++; return calls === 1 ? new Promise(() => {}) : PACK_LOADERS.chess(); } }, { timeoutMs: 20 });
+    const cache = createPackCache({ ...PACK_LOADERS, chess: () => { calls++; return calls === 1 ? new Promise(() => {}) : PACK_LOADERS.chess!(); } }, { timeoutMs: 20 });
     const first = await cache.loadResult('chess');
     expect(first.fellBack).toBe('load-failed');
     expect((await cache.load('chess')).code).toBe('chess');

@@ -4,6 +4,7 @@ import {Text} from '../ui/Typography';
 import {mondayOf,type AttendanceSession,type AttendanceStatus} from './attendance';
 import {loadAttendancePage} from './attendanceService';
 import {classTimeLabel,sessionLabel} from './attendanceTime';
+import {zoneName} from '../shared/zoneName';
 import {diagnostics} from '../diagnostics';
 function failure(message:string) {
  try{return `${message} Reference: ${diagnostics.record('PARENT_ATTENDANCE_FAILURE').reference}`;}
@@ -31,13 +32,13 @@ export function ParentAttendance({owner,child,initialDay,timezone='Asia/Kolkata'
  }
  const visible=state.day===day?state.rows:[];
  return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Class attendance</Text>
-  <Text style={s.text}>Choose a class date. Class times are shown in your local time.</Text>
+  <Text style={s.text}>Choose a class date. Class times are in {zoneName(timezone)}.</Text>
   <TextInput accessibilityLabel="Attendance class date" value={day} onChangeText={value=>{if(value!==day){generation.current++;setDay(value);}}} maxLength={10} autoCapitalize="none" style={s.input}/>
   <Pressable accessibilityRole="button" onPress={()=>setRevision(x=>x+1)} style={s.button}><Text style={s.text}>Refresh attendance</Text></Pressable>
   {state.loading&&<ActivityIndicator accessibilityLabel="Loading attendance"/>}
   {!!state.error&&<Text role="alert" style={s.text}>{state.error}</Text>}
   {!state.loading&&!state.error&&state.day===day&&!visible.length&&<Text style={s.text}>No shared classes for this date.</Text>}
-  {visible.map(row=><View key={row.session_id} style={s.row}><Text style={s.title}>{row.workspace_name} · {row.batch_name}</Text><Text style={s.text}>{classTimeLabel(row.starts_at,timezone)} · {sessionLabel(row.session_status,row.ends_at)}</Text><Text style={s.text}>{row.attendance_status===null?'Attendance not recorded':`Coach recorded: ${attendanceLabel(row.attendance_status)}`}</Text></View>)}
+  {visible.map(row=><View key={row.session_id} style={s.row}><Text style={s.title}>{row.workspace_name} · {row.batch_name}</Text><Text style={s.text}>{classTimeLabel(row.starts_at,timezone)} · {sessionLabel(row.session_status,row.ends_at,new Date(),row.starts_at)}</Text><Text style={s.text}>{row.attendance_status===null?'Attendance not recorded':`Coach recorded: ${attendanceLabel(row.attendance_status)}`}</Text></View>)}
   {state.more&&state.day===day&&<Pressable accessibilityRole="button" disabled={state.loading} onPress={()=>{void more();}} style={s.button}><Text style={s.text}>Load more attendance</Text></Pressable>}
  </View>;
 }

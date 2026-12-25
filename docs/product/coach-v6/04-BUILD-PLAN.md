@@ -2,6 +2,8 @@
 
 Status: **APPROVED** to start (founder directive, 23 Dec 2026). Built by Claude Code in this repository. Owner of progress: [TRACE.csv](TRACE.csv).
 
+> **Next batch, 25 Dec 2026:** V6.4. Order of work, backend, database and finish line: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
+
 ## 1. Where it is built
 
 Same repository, new root branch. A new repository would lose the working sign-in, database, privacy rules and thousands of tests, which are exactly the "pre-built modules".
@@ -29,12 +31,12 @@ main                      released app
 | Lock | What it does | How |
 |---|---|---|
 | 1. The prototype is frozen | Nobody can quietly edit the reference | `prototype/LOCK.json` holds its fingerprint; `npm run check:v6` fails if it differs |
-| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv` |
+| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv`. Screens a coach can reach that V6 does not draw are listed there too: kind `extra screen`, ids `V6-XSC-..`, no reference picture (05-DECISIONS section 1, rules 3 and 4; added 23 Dec 2026) |
 | 3. Nothing is called done without proof | A row turns `Done` only with code, a test and evidence | The check fails if any of the three is empty or missing from the repository |
 | 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
 | 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |
 
-`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. A new screen adds one spec in `testing/v6/`.
+`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. On GitHub it is its own check, `v6-screens`, in three parts beside `foundation` (founder decision, 23 Dec 2026); all four must be green, and a cancelled one is not a pass. A new screen adds one spec in `testing/v6/`.
 
 **Definition of done for a screen:** matches the picture for all four subjects · works at Small, Medium and Large text · loading, empty, offline and error states · real data, no sample values · rules on it tested · a different agent compared it with the picture and said so in writing.
 

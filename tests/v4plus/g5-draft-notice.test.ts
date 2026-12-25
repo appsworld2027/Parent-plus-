@@ -3,13 +3,14 @@
 // safety guards (supervision, age band, equipment, gated skills) are separate and unchanged. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import type { ReleaseState } from '../../src/curriculum';
-import { getPack, loadPack, packReleaseState, PACK_LOADERS, resolveCurriculum, DRAFT_NOTICE_EN } from '../../src/curriculum';
+import { getPack, loadPack, packReleaseState, resolveCurriculum, DRAFT_NOTICE_EN } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { tr, NEEDS_NATIVE_REVIEW, STRING_KEYS } from '../../src/identity';
 import * as curriculum from '../../src/curriculum';
 
 describe('flag is data for the notice only', () => {
   it.each(['gymnastics', 'skating', 'martial_arts'] as const)('%s carries reviewRequired and is physical', async code => {
-    const pack = await PACK_LOADERS[code]();
+    const pack = await PACK_LOADERS[code]!();
     expect(pack.physical).toBe(true);
     expect(pack.review.reviewRequired).toBe(true);
   });

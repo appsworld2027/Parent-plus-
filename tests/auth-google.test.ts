@@ -1,7 +1,8 @@
 // FB16 S5 A1 (AI-drafted, not separately approved): Google sign-in and sign-up behind a flag, fake provider in tests.
 // Apple sign-in is not built (paid Apple Developer account, no-budget directive). No client id or secret lives in the repo.
 import { describe, expect, it, vi } from 'vitest';
-import { googleAuthEnabled, startGoogleSignIn, GOOGLE_FAILED } from '../src/auth/googleAuth';
+import publicClient from '../config/public-client.json';
+import { googleAuthEnabled, googleSimulated, simulateGoogleSignIn, startGoogleSignIn, GOOGLE_FAILED } from '../src/auth/googleAuth';
 
 describe('googleAuthEnabled (S5-A1-01)', () => {
   it('off wins; on shows the button; unset follows whether the Google client is configured', () => {
@@ -35,5 +36,29 @@ describe('startGoogleSignIn (S5-A1-02, S5-A1-03)', () => {
   it('the message never reveals provider detail', async () => {
     const r = await startGoogleSignIn(client({ data: {}, error: { code: 'secret_provider_detail' } }) as never, { redirectTo: 'x://y', open: async () => {} });
     expect(JSON.stringify(r)).not.toContain('secret_provider_detail');
+  });
+});
+
+describe('what the app is set to', () => {
+  // Chrome marked our address as dangerous on 24 Dec 2026. A Google button that is not Google's, beside a password, is what a fake sign-in page has: never on an address people open.
+  it('shows Google only when it is Google: true or false, never the simulation', () => { expect(typeof (publicClient as { googleAuth?: unknown }).googleAuth).toBe('boolean'); });
+});
+
+describe('the simulation (founder, 24 Dec 2026)', () => {
+  const dev = 'https://dev.example.co';
+  it('stands only where it was asked for, on the development project; the real connection or "off" always wins', () => {
+    expect(googleSimulated(undefined, 'simulated', dev, dev)).toBe(true); expect(googleSimulated('simulated', false, 'https://other.example.co', dev)).toBe(true);
+    expect(googleSimulated(undefined, 'simulated', 'https://other.example.co', dev)).toBe(false); expect(googleSimulated(undefined, 'simulated', undefined, dev)).toBe(false);
+    for (const flag of ['on', 'off']) expect(googleSimulated(flag, 'simulated', dev, dev)).toBe(false);
+    for (const set of [true, false, undefined]) expect(googleSimulated(undefined, set, dev, dev)).toBe(false);
+  });
+  it('makes a new practice account each time, marked as simulated, and asks Google nothing', async () => {
+    const signUp = vi.fn(async (_: { email: string; password: string; options: unknown }) => ({ data: { session: {} }, error: null })), client = { auth: { signUp, signInWithOAuth: vi.fn() } };
+    expect(await simulateGoogleSignIn(client)).toEqual({ ok: true }); await simulateGoogleSignIn(client);
+    const [a, b] = signUp.mock.calls.map(c => c[0]); expect(a.email).toMatch(/^google-practice-[0-9a-f]{16}@example\.test$/); expect(a.password.length).toBeGreaterThan(48);
+    expect(a.email).not.toBe(b.email); expect(a.password).not.toBe(b.password); expect(a.options).toEqual({ data: { google_simulated: true } }); expect(client.auth.signInWithOAuth).not.toHaveBeenCalled();
+  });
+  it('a refusal, an account without a session, or a lost line says one neutral thing', async () => {
+    for (const signUp of [async () => ({ data: null, error: { code: 'secret_detail' } }), async () => ({ data: { session: null }, error: null }), async () => { throw new Error('offline'); }]) expect(await simulateGoogleSignIn({ auth: { signUp } } as never)).toEqual({ ok: false, message: GOOGLE_FAILED });
   });
 });

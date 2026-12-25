@@ -19,7 +19,8 @@ const remind = (page: Page) => page.getByRole('button', { name: /^Remind familie
 test('CR-02 one tap posts the reminder to the batch', async ({ page }) => {
   await open(page); await remind(page).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Families notified.');
-  const sent = await posts(page); expect(sent).toHaveLength(1); expect(sent[0]).toMatch(/^Reminder: Fictional Clay Class class (today|tomorrow|\w{3} \d+ \w{3}) at \d\d:\d\d \(Room 1\)\. See you there!$/);
+  // The class shares a word with a child's name (Fictional Ria), so families read "your class" (V6-R-26).
+  const sent = await posts(page); expect(sent).toHaveLength(1); expect(sent[0]).toMatch(/^Reminder: your class (today|tomorrow|\w{3} \d+ \w{3}) at \d\d:\d\d \(Room 1\)\. See you there!$/);
 });
 test('CR-03 a cancelled class has no reminder button', async ({ page }) => {
   await open(page, { status: 'cancelled' }); await page.waitForTimeout(1000);

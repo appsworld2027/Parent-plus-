@@ -1,0 +1,10 @@
+enrolments (class, from, last day, pauses), after each step in the app
+Kabir  leave with last day 2026-12-21 (attendance on the 22nd): refused, Beginners 2026-12-03 -
+       leave today: Beginners 2026-12-03 2026-12-24 ; undo: Beginners 2026-12-03 -
+       leave yesterday: Beginners 2026-12-03 2026-12-23 ; add back to Beginners: 400, unchanged ; add to Advanced: Advanced 2026-12-24 -
+Zoya   move: Advanced 2026-12-24 - ; Beginners 2026-12-03 2026-12-24
+Mira S pause: 2026-12-24..open ; bring back: that pause cancelled
+Dev    two quick taps on pause: one pause ; two on bring back: one cancelled ; two on move: one new enrolment
+Ira    (two classes, alone in Weekend Club) leaves it: Weekend Club .. 2026-12-23 ; Beginners unchanged
+Om     offline: unchanged ; again with a connection: last day 2026-12-24
+Before and after the leaving and the move: attendance 2 rows for each of 7 children; invoices Kabir 1500 with 500 paid, Mira 1500 with 500 paid, Zoya 1500: all kept

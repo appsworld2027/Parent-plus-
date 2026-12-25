@@ -38,11 +38,12 @@ const type = async (label: string, value: string) => { const el = input(label); 
 const blur = async (label: string) => { const el = input(label); await act(async () => { el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); el.dispatchEvent(new FocusEvent('blur')); }); };
 const click = async (role: string, name: string) => { await act(async () => { named(role, name).click(); }); };
 const press = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
-const wait = async (ms: number) => { await act(async () => { await new Promise(r => setTimeout(r, ms)); }); };
+const wait = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); }; // the clock runs as usual and is moved on here
 const cont = () => press('Continue');
 const continueOff = () => host.querySelector('[aria-label="Continue"]')?.getAttribute('aria-disabled') === 'true';
 async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); await act(async () => {}); }
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
   Object.defineProperty(globalThis.navigator, 'language', { configurable: true, value: 'en-IN' }); Object.defineProperty(globalThis.navigator, 'languages', { configurable: true, value: ['en-IN'] });
   rpc.mockReset(); upsert.mockClear(); refresh.mockClear(); eq.mockClear(); logout.mockClear(); storageSet.mockClear(); mem.clear(); state.profile = null; state.profileError = null; state.geo = 'ok';
@@ -50,7 +51,7 @@ beforeEach(() => {
   rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: { id: 'a1' }, error: null } : { error: null });
   Object.defineProperty(globalThis.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok: (p: unknown) => void, no: (e: unknown) => void) => state.geo === 'ok' ? ok({ coords: { latitude: 12.97161, longitude: 77.59461 } }) : no({ code: 1 }) } });
 });
-afterEach(() => { act(() => root.unmount()); host.remove(); globalThis.sessionStorage.removeItem('parentplus.coach-invite'); });
+afterEach(() => { act(() => root.unmount()); host.remove(); globalThis.sessionStorage.removeItem('parentplus.coach-invite'); vi.useRealTimers(); });
 
 async function profileStep(role = 'I am a teacher', gender: string | null = 'Female') {
   await click('radio', role);
@@ -122,6 +123,12 @@ describe('W3 step 1 (A1-A5, R07-R11)', () => {
     await type('Your name', 'Meera Iyer'); expect(input('Display name (optional)').getAttribute('placeholder')).toBe('e.g. Coach Meera');
     await click('radio', 'I am a teacher'); await click('radio', 'Female'); await click('checkbox', 'Drawing'); await cont();
     expect(rpc).toHaveBeenCalledWith('save_coach_profile_extras', { p_role_kind: 'teacher', p_call_name: 'Meera', p_phone_e164: null });
+  });
+  it('a refused save of the name kids use is said and Continue tries again; only a missing function is passed over (QA-DEF-14003)', async () => {
+    let answer: { code: string } | null = { code: '42501' };
+    rpc.mockImplementation(async (name: string) => ({ error: name === 'save_coach_profile_extras' ? answer : null }));
+    await mount(); await profileStep(); await type('Display name (optional)', 'Coach Meera'); await cont(); expect(step()).toBe('Step 1 of 3'); expect(host.querySelector('[role=alert]')).toBeTruthy();
+    answer = { code: 'PGRST202' }; await cont(); expect(step()).toBe('Step 2 of 3');
   });
   it('A1 a typed display name is saved as typed', async () => {
     await mount(); await profileStep(); await type('Display name (optional)', 'Coach Meera'); await cont();

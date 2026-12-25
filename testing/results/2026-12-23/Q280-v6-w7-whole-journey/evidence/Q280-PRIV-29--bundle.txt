@@ -1,0 +1,11 @@
+Patterns searched in on/ and real/: service_role, sb_secret_, JWT, private keys, provider keys, SECRET/PASSWORD/API_KEY assignments, postgres:// addresses. Matches:
+(end)
+Source maps: 0
+E-mails:
+      1 Spngmm@gmail.com
+      2 a@b.co
+      1 nicolas.charpentier079@gmail.com
+      2 you@example.com
+Keys:
+sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5
+sb_publishable_example_public_test_key

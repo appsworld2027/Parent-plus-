@@ -3,6 +3,10 @@ import { ActivityIndicator, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { InvitedFlow } from '../v6/invited';
+import { coachV6 } from '../ui/v6/flag';
+import { peekCoachInvite, rememberInvitedBuild } from './inviteCapture';
+import { forgetInviteOnSignOut } from './inviteSignOut';
 import { inviteService, type InviteProfile } from './links';
 import { Btn, ui } from './ui';
 
@@ -10,7 +14,18 @@ import { Btn, ui } from './ui';
 // Nothing about the academy is shown unless the invite is valid for this account; every failure reads the same.
 type Client = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 type State = { kind: 'loading' } | { kind: 'bad'; note: string } | { kind: 'ready'; academy: string; cls: string | null; profile: InviteProfile | null; note: string } | { kind: 'joined'; academy: string } | { kind: 'declined' };
-export function CoachInviteScreen({ token, client = supabase as unknown as Client | null, onDone, onClose }: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
+export function CoachInviteScreen(p: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
+  const client = p.client === undefined ? supabase as unknown as Client | null : p.client;
+  return coachV6() ? <HeldInvite {...p} client={client} /> : <EarlierInviteScreen {...p} client={client} />;
+}
+// Signing out takes the stored invite with it (review P267). The sign-in gate may still hold the token in memory, so it is closed here.
+forgetInviteOnSignOut(supabase?.auth);
+function HeldInvite({ token, client, onDone, onClose }: { token: string; client: Client | null; onDone: () => void; onClose: () => void }) {
+  const [held] = useState(() => peekCoachInvite() === token);
+  useEffect(() => { if (!held) onClose(); }, [held]); // eslint-disable-line react-hooks/exhaustive-deps -- once
+  return held ? <InvitedFlow token={token} client={client} onDone={() => { rememberInvitedBuild(); onDone(); }} onClose={onClose} /> : null;
+}
+function EarlierInviteScreen({ token, client = null, onDone, onClose }: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
   const [st, setSt] = useState<State>({ kind: 'loading' }), [busy, setBusy] = useState(false);
   const lock = useRef(false);
   useEffect(() => {

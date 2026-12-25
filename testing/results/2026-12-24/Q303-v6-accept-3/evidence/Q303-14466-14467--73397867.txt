@@ -1,0 +1,20 @@
+201 names, 10 disagree
+Ravi2 stored Ravi
+Ravi2 Sen stored Ravi
+Ravi2 B. Rao stored Ravi
+Ravi2 राव stored Ravi
+Ravi2 Khan-Ali stored Ravi
+1Ravi stored Ravi
+1Ravi Sen stored Ravi
+1Ravi B. Rao stored Ravi
+1Ravi राव stored Ravi
+1Ravi Khan-Ali stored Ravi
+ok   14401 visitor sql=1 sir: [["Football coaching with Rohan Sir."],["I agree to share these details with Rohan Sir only."]]
+ok   14401 visitor sql=1 maam: [["Football coaching with Meera Ma’am."],["I agree to share these details with Meera Ma’am only."]]
+ok   14401 visitor sql=1 empty: [["Football coaching with Coach Farida."],["I agree to share these details with Coach Farida only."]]
+ok   14401 visitor sql=1 appu: [["Football coaching with Appu."],["I agree to share these details with Appu only."]]
+ok   14401 visitor sql=1 initial: [["Football coaching with Coach Anand."],["I agree to share these details with Coach Anand only."]]
+ok   14401 visitor sql=1 dots: [["Football coaching with Coach ABKumar."],["I agree to share these details with Coach ABKumar only."]]
+brochure file, box empty:
+with Coach Rohan
+Updates arrive privately in Parent Plus after Coach Rohan reviews them.

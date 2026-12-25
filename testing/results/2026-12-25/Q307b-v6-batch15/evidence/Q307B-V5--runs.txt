@@ -1,0 +1,7 @@
+creative.spec.ts "matches V6", four subjects
+GitHub, v6-screens (1), 5e3a793dd: 4 failed, 644 passed
+Here, 97ac9f36a: 4 failed
+  drawing    16222 points differ at 101,186 (272 by 70): V6 #9c8f85, app #514f59
+  gymnastics 16716 points differ at 102,186 (271 by 70): V6 #62686d, app #3c4a55
+  two more   16439 at 101,186 and 17094 at 102,186
+Here, 97ac9f36a with `top = share < 1` in src/ui/v6/pictures.tsx:74 turned off: 4 passed

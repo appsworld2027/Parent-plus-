@@ -1,0 +1,117 @@
+==== look
+  1) testing/v6/zz-p307.spec.ts:15:26 › today, then review unread, football S ──────────────────────
+    Error: Approve and send all: answers in 155 by 40
+    Expected: >= 44
+    Received:    40
+  2) testing/v6/zz-p307.spec.ts:15:26 › today, then review unread, drawing S ───────────────────────
+    Error: Approve and send all: answers in 155 by 40
+    Expected: >= 44
+    Received:    40
+  3) testing/v6/zz-p307.spec.ts:15:26 › today, then review unread, drawing M ───────────────────────
+    Error: Approve and send all: answers in 165 by 41
+    Expected: >= 44
+    Received:    41
+  4) testing/v6/zz-p307.spec.ts:15:26 › today, then review unread, football M ──────────────────────
+    Error: Approve and send all: answers in 165 by 41
+    Expected: >= 44
+    Received:    41
+  5) testing/v6/zz-p307.spec.ts:20:26 › fees, planned fee, drawing M ───────────────────────────────
+    Error: Use the planned fee: answers in 150 by 41
+    Expected: >= 44
+    Received:    41
+    Error: Use the planned fee: answers in 150 by 41
+    Expected: >= 44
+    Received:    41
+  6) testing/v6/zz-p307.spec.ts:20:26 › fees, planned fee, football M ──────────────────────────────
+    Error: Use the planned fee: answers in 150 by 41
+    Expected: >= 44
+    Received:    41
+    Error: Use the planned fee: answers in 150 by 41
+    Expected: >= 44
+    Received:    41
+  7) testing/v6/zz-p307.spec.ts:45:3 › class sheet, 320 wide, the answer comes, M ──────────────────
+    Error: the button moved
+    Expected: <= 1
+    Received:    19.21875
+  8) testing/v6/zz-p307.spec.ts:38:167 › class sheet message, M ────────────────────────────────────
+    Error: the button moved
+    Expected: <= 1
+    Received:    1.015625
+  9) testing/v6/zz-p307.spec.ts:38:167 › class sheet cancel, M ─────────────────────────────────────
+    Error: the button moved
+    Expected: <= 1
+    Received:    1.015625
+  10) testing/v6/zz-p307.spec.ts:15:26 › today, then review unread, drawing L ──────────────────────
+    Error: Approve and send all: answers in 180 by 43
+    Expected: >= 44
+    Received:    43
+  11) testing/v6/zz-p307.spec.ts:15:26 › today, then review unread, football L ─────────────────────
+    Error: Approve and send all: answers in 180 by 43
+    Expected: >= 44
+    Received:    43
+  12) testing/v6/zz-p307.spec.ts:20:26 › fees, planned fee, drawing L ──────────────────────────────
+    Error: Use the planned fee: answers in 165 by 43
+    Expected: >= 44
+    Received:    43
+    Error: Use the planned fee: answers in 165 by 43
+    Expected: >= 44
+    Received:    43
+  13) testing/v6/zz-p307.spec.ts:20:26 › fees, planned fee, football L ─────────────────────────────
+    Error: Use the planned fee: answers in 165 by 43
+    Expected: >= 44
+    Received:    43
+    Error: Use the planned fee: answers in 165 by 43
+    Expected: >= 44
+    Received:    43
+  14) testing/v6/zz-p307.spec.ts:38:167 › class sheet message, L ───────────────────────────────────
+    Error: the button moved
+    Expected: <= 1
+    Received:    11.953125
+  15) testing/v6/zz-p307.spec.ts:45:3 › class sheet, 320 wide, the answer comes, L ─────────────────
+    Error: the button moved
+    Expected: <= 1
+    Received:    52.734375
+  16) testing/v6/zz-p307.spec.ts:38:167 › class sheet cancel, L ────────────────────────────────────
+    Error: the button moved
+    Expected: <= 1
+    Received:    11.953125
+  16 failed
+  21 passed (1.1m)
+==== moves
+MOVE short S 320: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short S 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short S 360: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short M 320: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short M 360: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short M 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short L 320: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short L 360: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE short L 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday S 320: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday S 360: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday S 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday M 320: 1.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday M 360: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday M 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE everyday L 320: 12.0 up; the old middle / lower edge now hits: Approve and send / Not now
+MOVE everyday L 360: 12.0 up; the old middle / lower edge now hits: Approve and send / Not now
+MOVE everyday L 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE long S 320: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE long S 360: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE long S 390: 0.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE long M 320: 19.2 up; the old middle / lower edge now hits: Approve and send / Not now
+MOVE long M 360: 1.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE long M 390: 1.0 up; the old middle / lower edge now hits: Approve and send / Approve and send
+MOVE long L 320: 52.7 up; the old middle / lower edge now hits: Not now / Not now
+STACK today S 320: Approve and send all drawn 32 at y 234, answers 155 by 40; Review one by one drawn 32 at y 274, answers 142 by 45
+STACK today M 320: Approve and send all drawn 34 at y 241, answers 165 by 41; Review one by one drawn 34 at y 282, answers 152 by 46
+MOVE long L 360: 32.3 up; the old middle / lower edge now hits: Not now / Not now
+MOVE long L 390: 12.0 up; the old middle / lower edge now hits: Approve and send / Not now
+STACK today L 320: Approve and send all drawn 36 at y 252, answers 180 by 43; Review one by one drawn 36 at y 295, answers 165 by 48
+STACK today S 360: Approve and send all drawn 32 at y 234, answers 150 by 45; Review one by one drawn 32 at y 234, answers 142 by 45
+STACK today M 360: Approve and send all drawn 34 at y 241, answers 165 by 41; Review one by one drawn 34 at y 282, answers 152 by 46
+STACK today L 360: Approve and send all drawn 36 at y 252, answers 180 by 43; Review one by one drawn 36 at y 295, answers 165 by 48
+STACK today S 390: Approve and send all drawn 32 at y 234, answers 150 by 45; Review one by one drawn 32 at y 234, answers 142 by 45
+STACK today M 390: Approve and send all drawn 34 at y 241, answers 160 by 46; Review one by one drawn 34 at y 241, answers 152 by 46
+STACK today L 390: Approve and send all drawn 36 at y 252, answers 180 by 43; Review one by one drawn 36 at y 295, answers 165 by 48
+  37 passed (54.2s)

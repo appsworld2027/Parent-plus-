@@ -1,0 +1,49 @@
+// What each course must hold to be used by a real home tutor in India (Q280 round 4). WRITTEN BEFORE reading #783 (sport) or #781 (arts, language).
+// Safety of sport: SAFETY in expected.ts, also written before any course was read.
+/** `order`: a beginner meets these in this order. `must`: missing means the course is not usable. `wrong`: a mistake a teacher of the subject would laugh at or a parent would complain about. */
+export type CourseNeeds = { order: string[]; must: string[]; wrong: string[] };
+export const COURSES: Record<string, CourseNeeds> = {
+  swimming: { order: ['water confidence and safe entry', 'breathing out in water', 'float and stand up again', 'kick and glide', 'arms, then breathing with the stroke'], must: ['adult within reach and lifeguard or qualified teacher in every water lesson', 'stand-up from float taught before gliding', 'pool rules', 'nothing in water as home practice'], wrong: ['breath-holding or underwater distance games', 'diving in', 'unsupervised pairs in water', 'floats called safety devices'] },
+  cricket: { order: ['catching and throwing', 'grip and stance', 'bowling action without run-up', 'straight bat shots', 'running and calling', 'small game'], must: ['soft ball first', 'space behind and beside the batter', 'both batting and bowling and fielding'], wrong: ['hard ball without helmet', 'bouncers', 'long bowling spells'] },
+  badminton: { order: ['grip', 'shuttle control', 'ready position and footwork', 'low serve or high serve', 'overhead clear', 'rally'], must: ['racket spacing', 'forehand and backhand grip'], wrong: ['smash first', 'service above the waist called correct'] },
+  tennis: { order: ['ball sense', 'ready position', 'forehand', 'backhand', 'rally', 'serve'], must: ['softer, slower balls and small court for children', 'racket spacing', 'loose balls cleared'], wrong: ['full court hard balls for beginners', 'serve first'] },
+  basketball: { order: ['ball handling', 'dribble', 'pass and catch', 'stop and pivot', 'set shot', 'lay-up', 'small game'], must: ['smaller ball or lower target by age', 'no contact'], wrong: ['dunk or hanging on the rim', 'carry or double dribble taught as right'] },
+  football: { order: ['touches', 'dribble', 'pass and receive', 'turn', 'shoot', 'small game'], must: ['a ball in most lessons', 'inside of the foot pass', 'no heading under 12'], wrong: ['heading', 'slide tackle', 'laps as punishment'] },
+  gymnastics: { order: ['shapes', 'balances', 'jump and land', 'rocks and rolls', 'link into a routine'], must: ['landing with bent knees', 'mat for rolls', 'adult spotting said'], wrong: ['roll on the head', 'forced stretching', 'children spotting children'] },
+  skating: { order: ['kit check', 'fall and get up', 'balance and march', 'STOP before speed', 'glide', 'turns'], must: ['helmet, knee, elbow, wrist guards', 'closed flat surface', 'stopping before gliding fast'], wrong: ['road or slope', 'pulling each other'] },
+  martial_arts: { order: ['respect and rules', 'stance', 'guard', 'hand techniques in the air', 'kicks in the air', 'short form'], must: ['control, no contact', 'a style-neutral wording or a named style', 'only for defence'], wrong: ['sparring', 'chokes, locks, throws', 'promise of self-defence ability'] },
+  yoga: { order: ['settle and breathe', 'standing poses', 'balance poses', 'floor poses', 'relax'], must: ['no holding of breath', 'poses explained so a tutor can check them', 'familiar Indian names beside the English'], wrong: ['headstand, shoulder stand, plough', 'kapalbhati or bhastrika for children', 'claims of cure'] },
+  painting: { order: ['brush and water control', 'mixing colours', 'washes and shapes', 'layers', 'a finished picture'], must: ['primary to secondary mixing right', 'poster or water colours sold in India', 'clean-up'], wrong: ['wrong mixes (red and green make brown is right; blue and yellow make green)', 'oil or spirit paints for children'] },
+  craft: { order: ['tear and stick', 'cut lines', 'fold', 'shape clay', 'join and make something'], must: ['scissors by age with an adult', 'things found at home'], wrong: ['craft knife, hot glue gun by children', 'beads and buttons for 3 to 5'] },
+  calligraphy: { order: ['posture and pen angle', 'basic strokes', 'letter families', 'spacing', 'words and a card'], must: ['a named script or hand', 'pen angle', 'Devanagari only if right'], wrong: ['copying whole alphabets from day one'] },
+  sketching: { order: ['lines and pressure', 'basic forms', 'proportion', 'light and shade', 'from observation'], must: ['pencil grades explained (HB, 2B)', 'light source'], wrong: ['tracing as drawing'] },
+  drawing: { order: ['lines and shapes', 'shapes into things', 'colour', 'characters', 'scene'], must: ['steps a child can follow'], wrong: ['grading a child’s picture'] },
+  phonetics: { order: ['listening', 'letter sounds in a teaching order (s, a, t, p, i, n or similar)', 'blend three sounds', 'segment', 'digraphs', 'tricky words', 'sentences'], must: ['pure sounds, not letter names', 'short vowels', 'blending CVC words that use taught sounds only'], wrong: ['"buh", "cuh" with an added vowel', 'words using sounds not yet taught', 'claims of a trademarked method'] },
+  spoken_english: { order: ['greet and introduce', 'questions and answers', 'daily routines', 'describe', 'role play', 'short talk'], must: ['model sentences to say', 'more speaking than writing', 'gentle correction', 'Indian situations'], wrong: ['grammar tables as lessons', 'wrong English in the models'] },
+  hindi: { order: ['swar', 'vyanjan', 'two and three letter words without matra', 'matra', 'sentences', 'story or poem'], must: ['correct Devanagari in the lesson', 'matras one at a time', 'words that fit the letters taught'], wrong: ['spelling mistakes', 'wrong order (matra before letters)', 'transliteration only'] },
+  storytelling: { order: ['listen', 'retell', 'characters and voice', 'beginning, middle, end', 'own story', 'perform'], must: ['at least one full short story or clear outline', 'Indian stories'], wrong: ['frightening stories for 3 to 5', 'copyrighted text'] },
+  music: { order: ['beat', 'rhythm', 'high and low', 'notes', 'a tune', 'play together'], must: ['says which notes or bols', 'taal or common time named', 'works with voice or simple instruments'], wrong: ['wrong counts of taal (teentaal 16, dadra 6, keherwa 8)', 'loud practice without breaks'] },
+  singing: { order: ['posture and breath', 'warm-up', 'sa and pitch match', 'sargam up and down', 'alankar', 'a song'], must: ['sa re ga ma pa dha ni sa right', 'voice care', 'range that suits children'], wrong: ['breath holding contests', 'shouting', 'film lyrics copied'] },
+  chess: { order: ['board and pieces', 'moves of each piece', 'check, checkmate, stalemate', 'values and safe captures', 'opening principles', 'forks and pins', 'simple endings'], must: ['correct rules', 'positions given so a tutor can set them up'], wrong: ['tactics before the moves', 'wrong castling, en passant or promotion rule', 'impossible positions'] },
+  maths: { order: ['count and compare', 'number bonds', 'add and subtract', 'place value', 'tables', 'fractions', 'problems'], must: ['right answers', 'objects before symbols', 'different content for 4, 8 and 12', 'rupees and Indian examples'], wrong: ['arithmetic mistakes', 'speed drills that shame'] },
+  handwriting: { order: ['posture and grip', 'pre-writing strokes', 'letter families', 'size and line', 'spacing', 'speed'], must: ['left-handed children', 'four-line notebook used in India'], wrong: ['forcing a left-hander to change', 'pages of copying as punishment'] },
+  tuition: { order: ['settle and plan', 'homework with hints', 'find the gap', 'practise', 'revise'], must: ['hint before answer', 'works for several classes and boards at once'], wrong: ['doing the homework for the child', 'marks promised'] },
+  dance: { order: ['beat', 'basic steps', 'levels and directions', 'join steps', 'short routine'], must: ['counts for every step', 'a named form where one is claimed, with its right basics (Bharatanatyam: aramandi, tatta adavu; Kathak: tatkar, 16 counts)'], wrong: ['forced splits or back bends', 'adult film steps for children'] },
+  general: { order: [], must: ['steps that help although the subject is unknown', 'never names another subject’s content'], wrong: ['"whatever your subject needs" as the only thing to bring'] },
+};
+/** For every course. */
+export const EVERY = [
+  'E1 the first lesson works with a new class, in a small room, with things found at home or bought for little',
+  'E2 every step says what the tutor does and what the children do; a new tutor could teach it tomorrow without looking anything up',
+  'E3 easier and harder versions really differ, and the harder one stays safe for the age it is tagged with',
+  'E4 facts are right (rules, spelling, sums, names)',
+  'E5 the month builds: week 4 uses weeks 1 to 3; lessons named in a month exist and serve that age',
+  'E6 feedback words are things a parent understands and a tutor of the subject really looks for; no scores, no labels on a child',
+  'E7 answers for parents promise nothing (no results, marks, rank, cure or weight) and state no fact the coach did not give',
+  'E8 ages: a 3 to 5 lesson has steps of a few minutes; a 13+ lesson is not childish',
+  'E9 activities are different from each other, not the same game with another name; none copied from another course with a word changed',
+  'E10 plain English; no gender, religion or caste assumption; no brand or trademark; no real person’s name as example child',
+  'E11 materials listed are the materials used in the steps',
+  'E12 home practice is safe without the coach',
+] as const;
+/** Verdict per course: USE (a tutor can use it now), USE AFTER FIXES (named), DO NOT USE. A course with one unsafe item or a wrong core fact cannot be USE. */

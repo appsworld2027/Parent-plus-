@@ -3,8 +3,9 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { paged } from '../reports/AcademyReportCard';
-import { EXPORT_ORDER, EXPORT_TABLES, buildExport, type RpcLike } from './rules';
+import { EXPORT_ORDER, EXPORT_TABLES, buildExport, readForExport, type RpcLike } from './rules';
 
 // Settings: a full backup of your records as one file. Account closure lives in DataRequestsCard (account_requests, verified-state model;
 // S-45 PROVISIONAL decision P28, G8 P96). The older closure-requests table is kept (additive only) but no screen writes it.
@@ -14,15 +15,21 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
 export const download = (filename: string, json: string): boolean => {
   try { if (Platform.OS !== 'web' || typeof document === 'undefined') return false; const url = URL.createObjectURL(new Blob([json], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); return true; } catch { return false; }
 };
-export function AccountDataCard({ academy, academyName, save = download, client = supabase as unknown as Client | null }: { academy: string; academyName: string; save?: (name: string, json: string) => boolean; client?: Client | null }) {
-  const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
+type Props = { academy: string; academyName: string; save?: (name: string, json: string) => boolean; client?: Client | null };
+/** The engine, shared by this card and the V6 one (src/v6/extra/YourData.tsx). */
+export function useAccountData({ academy, academyName, save = download, client = supabase as unknown as Client | null }: Props) {
+  const { t: words } = useLook(), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
   async function exportData() {
     if (busy || !client) return; setBusy(true); setErr(''); setMsg('');
     try {
-      const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); });
-      const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Coach Plus in your browser to save the file.');
-    } catch { setErr('The export could not be built. Nothing was changed. Try again.'); } finally { setBusy(false); }
+      const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await readForExport(k, () => paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); }));
+      const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? words('yourdata.backup-saved', { file: file.filename }) : words('yourdata.backup-web-only'));
+    } catch { setErr(words('yourdata.backup-failed')); } finally { setBusy(false); }
   }
+  return { busy, msg, err, exportData };
+}
+export function AccountDataCard(props: Props) {
+  const { busy, msg, err, exportData } = useAccountData(props);
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Full backup</Text>
     <Text style={s.small}>Download your students, contacts, classes, attendance and notes as one file you keep.</Text>

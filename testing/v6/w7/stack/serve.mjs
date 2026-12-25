@@ -1,0 +1,3 @@
+import {createServer} from 'node:http';import {existsSync,statSync,readFileSync} from 'node:fs';import {join,extname} from 'node:path';
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ttf':'font/ttf','.ico':'image/x-icon'};
+for(const [d,p] of [['on',18090],['off',18091]])createServer((q,r)=>{let f=join('/tmp/claude-0/s/088294314898/scratchpad',d,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!existsSync(f)||statSync(f).isDirectory())f=join('/tmp/claude-0/s/088294314898/scratchpad',d,'index.html');r.setHeader('Content-Type',T[extname(f)]??'application/octet-stream');r.end(readFileSync(f))}).listen(p,'127.0.0.1');

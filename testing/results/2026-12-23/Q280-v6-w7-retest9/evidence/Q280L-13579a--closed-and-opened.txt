@@ -1,0 +1,19 @@
+>> offline, Read my schedule [v6-b_review d1] ‹ | Your week | 📡 You’re offline. Connect to the internet to go on.
+>> review 📡 You’re offline. Connect to the internet to go on. 
+>> build offline [v6-build d1] 📡 You’re offline. Connect to the internet to go on.
+>> build on [v6-build d1] BUILDING YOUR COACHING SPACE | One moment, Bela. | ✓ | Drafted your own page for parents | ✓ | Created 1 class and 1 weekly session | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week | Your profile is ready → ["8"] ["1"]
+>> building line 📡 You’re offline. Connect to the internet to go on. 
+>> page ready line 📡 You’re offline. Connect to the internet to go on. 
+>> Back 0 ms after step 3 came [4,{"v6":2}] [v6-b_schedule d2] ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> Back 150 ms after step 3 came [4,null] LEFT about:blank
+>> Back 500 ms after step 3 came [4,{"v6":2}] [v6-b_schedule d2] ‹ | Name your academy | Profile | Academy | Classes | Shown 
+>> Back 0 ms after step 3 came [4,{"v6":2}] [v6-b_schedule d2] ‹ | Tell us when you teach | Profile | Academy | Classes | W
+>> 13507 /Classes$/ Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> 13507 /Students$/ Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> 13507 /Feedback$/ Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> said ‹ | Advanced | Thu · 2:03 – 3:03 PM | 📡 You’re offline. Changes are saved on this phone and sync later. | PLAN | Lines that dance | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 2 marked | ▶ Start class
+>> names said coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Changes are saved on this phone and sync later. | Students | 4 children | A | Aarav | Beginners | › | K | Kabir | Advanced | › | M | Mira S | Beginners | › | Z | Zoya | Advanced | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Stu
+>> kept ["parentplus.outbox.v1=[{\"kind\":\"attendance\",\"key\":\"c3a3fe77-b642-42f6-8655-b821f3b424a0\",\"owner\":\"6136fcc1-ab6e-4e23-abe0-8cb530cf12dc\",\"academy\":\"074494b6-619a-4d9b-add2-57dcb8e135e"] 
+>> opened again offline ‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Check your connection and retry. | Details | Retry | Contact support 
+>> online  Aarav:1 Kabir:1 Mira S:1 Zoya:1 ‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Check your connection and retry. | Details | Retry | Contact s ["parentplus.outbox.v1=[{\"kind\":\"attendance\",\"key\":\"c3a3fe77-b642-42f6-8655-b821f3b424a0\",\"owner\":\"6136fcc1-ab6e-4e23-abe0-8cb530cf12dc\",\"academy\":\"074494b6-619a-4d9b-add2-57dcb8e135e"]
+>> second tab Advanced Kabir present, Advanced Zoya present Aarav:1 Kabir:1 Mira S:1 Nila:1 Omi:1 Zoya:1 ["2"]

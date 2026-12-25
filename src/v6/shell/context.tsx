@@ -1,0 +1,39 @@
+// What a V6 screen can ask the shell for.
+import { createContext, useContext, useEffect } from 'react';
+import type { Params } from './nav';
+import type { EarlierScreen, RouteName, Tab } from './routes';
+
+export type Shell = {
+  route: RouteName | null; params: Params;
+  /** Next screen; Back returns here. */
+  go: (route: RouteName, params?: Params) => void;
+  /** Next screen without a way back to this one (a finished form). */
+  replace: (route: RouteName, params?: Params) => void;
+  back: () => void;
+  /** Another screen is behind this one, so Back returns to it. false: Back goes to Today, as when setup opened the app here (QA-DEF-13334). */
+  behind: boolean;
+  /** One of the four tabs, with nothing behind it. */
+  tab: (tab: Tab) => void;
+  /** An earlier screen that V6 has no place for (05-DECISIONS section 3), for example Support. */
+  earlier: (screen: EarlierScreen, params?: Params) => void;
+  /** The short V6 confirmation at the bottom, gone after 2.3 seconds. */
+  /** `ms`: longer than V6's 2.3 seconds, for words that ask the coach to do something. */
+  toast: (message: string, ms?: number) => void;
+  /** The red dot on the bell (V6-R-02). The lane that knows what waits sets it. */
+  waiting: boolean; setWaiting: (on: boolean) => void;
+  /** Unsaved work on this screen: leaving asks first. Use useUnsaved. */
+  hold: (on: boolean) => void;
+  /** A step back inside one screen: at once, or after the same question when there is unsaved work. */
+  leave: (then: () => void) => void;
+};
+export const ShellContext = createContext<Shell | null>(null);
+export function useShell(): Shell {
+  const shell = useContext(ShellContext);
+  if (!shell) throw new Error('V6 screens open inside V6Shell');
+  return shell;
+}
+/** While `dirty`, moving to another screen asks before the work is lost. */
+export function useUnsaved(dirty: boolean) {
+  const hold = useContext(ShellContext)?.hold; // a part that is also drawn outside the shell has nothing to hold
+  useEffect(() => { hold?.(dirty); return () => hold?.(false); }, [dirty, hold]);
+}

@@ -33,8 +33,9 @@ export function FeedbackProvider({ children }: React.PropsWithChildren) {
 
 // Hosts reserve a fixed row outside their ScrollView. Unlike an overlay this
 // remains visible without covering navigation or buttons the coach must tap.
-export function ActionFeedback() {
-  const { notice, dismiss } = useFeedback();
+/** only: a page that shows its own results takes the notices of this one source and leaves the rest. */
+export function ActionFeedback({ only }: { only?: string } = {}) {
+  const { notice: latest, dismiss } = useFeedback(), notice = !only || latest?.source === only ? latest : null;
   const { height } = useWindowDimensions();
   useEffect(() => {
     if (!notice) return;

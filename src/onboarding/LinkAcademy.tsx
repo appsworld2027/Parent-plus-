@@ -8,7 +8,8 @@ import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
 import { inviteService } from '../spaces/links';
 import { forgetCoachInvite } from '../spaces/inviteCapture';
-import { INVITE_COPY, classifyInput, inviteCardTitle, lookupAcademies, previewInvite, type Lookup } from './inviteLookup';
+import { useLook } from '../ui/v6/look';
+import { classifyInput, inviteCardTitle, inviteNote, lookupAcademies, previewInvite, type Lookup } from './inviteLookup';
 
 type Client = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 export type LinkAcademyProps = {
@@ -17,6 +18,7 @@ export type LinkAcademyProps = {
   initialToken?: string | null;
   linkedName: string | null;
   onLinked: (academyName: string) => void;
+  onUnlinked?: () => void;
   /** Test seam: the clipboard read. Default: navigator.clipboard.readText, called only when the Paste button is tapped (S31). */
   readClipboard?: () => Promise<string>;
   debounceMs?: number;
@@ -26,8 +28,9 @@ type Shown = { k: 'none' } | { k: 'checking' } | { k: 'card'; card: Card } | { k
 const ownOrigin = (): string | undefined => { try { return globalThis.location?.origin; } catch { return undefined; } };
 const defaultRead = async (): Promise<string> => { const cb = (globalThis as { navigator?: { clipboard?: { readText?: () => Promise<string> } } }).navigator?.clipboard; if (!cb?.readText) throw new Error('no clipboard'); return cb.readText(); };
 
-export function LinkAcademy({ client, initialToken = null, linkedName, onLinked, readClipboard = defaultRead, debounceMs = 450 }: LinkAcademyProps) {
-  const [text, setText] = useState('');
+/** Everything the section does, with no look: the earlier screen below and the V6 screen (AcademyLinkV6) share it. */
+export function useLinkAcademy({ client, initialToken = null, linkedName, onLinked, readClipboard = defaultRead, debounceMs = 450 }: LinkAcademyProps) {
+  const { t: words } = useLook(), [text, setText] = useState('');
   const [shown, setShown] = useState<Shown>({ k: 'none' });
   const [hint, setHint] = useState('');
   const run = useRef(0);
@@ -38,7 +41,7 @@ export function LinkAcademy({ client, initialToken = null, linkedName, onLinked,
     const p = await previewInvite(client, token);
     if (run.current !== my) return;
     if (p.status === 'valid') setShown({ k: 'card', card: { token, academyName: p.academyName, area: p.area } });
-    else setShown({ k: 'note', message: INVITE_COPY[p.status] });
+    else setShown({ k: 'note', message: inviteNote(p.status, words) });
   }
   useEffect(() => { // the deferred deep link: the card is ready before the coach touches the field
     if (!initialToken || opened.current === initialToken || linkedName) return;
@@ -47,29 +50,34 @@ export function LinkAcademy({ client, initialToken = null, linkedName, onLinked,
   useEffect(() => {
     if (opened.current && !text) return; // a prefilled card stays until the coach types or taps Not this one
     const my = ++run.current;
-    const cls = classifyInput(text, ownOrigin());
+    const cls = classifyInput(text, ownOrigin(), words);
     if (cls.kind === 'idle') { setShown({ k: 'none' }); return; }
     if (cls.kind === 'note') { setShown({ k: 'note', message: cls.message }); return; }
     if (cls.kind === 'token') { void showToken(cls.token, my); return; }
     setShown({ k: 'none' });
-    const t = setTimeout(() => { void lookupAcademies(client, cls.query).then((r: Lookup) => { if (run.current !== my) return; setShown(r.kind === 'rows' ? { k: 'rows', rows: r.rows } : r.kind === 'slow' ? { k: 'note', message: INVITE_COPY.slow } : { k: 'none' }); }); }, debounceMs);
+    const t = setTimeout(() => { void lookupAcademies(client, cls.query).then((r: Lookup) => { if (run.current !== my) return; setShown(r.kind === 'rows' ? { k: 'rows', rows: r.rows } : r.kind === 'slow' ? { k: 'note', message: inviteNote('slow', words) } : { k: 'none' }); }); }, debounceMs);
     return () => clearTimeout(t);
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function edit(v: string) { opened.current = null; setHint(''); setText(v.slice(0, 2000)); }
   async function paste() {
     setHint('');
-    try { const t = await readClipboard(); if (t) { edit(t); return; } setHint('Nothing to paste yet.'); } catch { setHint('Paste with your keyboard, or press and hold in the box.'); }
+    try { const t = await readClipboard(); if (t) { edit(t); return; } setHint(words('b_academy.nothing-to-paste')); } catch { setHint(words('b_academy.paste-with-keyboard')); }
   }
-  async function join(card: Card) {
+  /** True once they are linked. */
+  async function join(card: Card): Promise<boolean> {
     setShown({ k: 'joining', card });
     const r = await inviteService.accept(client, card.token);
-    if (!r.ok) { setShown({ k: 'note', message: INVITE_COPY.unavailable }); return; }
-    forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); onLinked(r.academyName);
+    if (!r.ok) { setShown({ k: 'note', message: inviteNote('unavailable', words) }); return false; }
+    forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); onLinked(r.academyName); return true;
   }
   function notThis() { if (shown.k === 'card' || shown.k === 'joining') forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); }
 
   const card = shown.k === 'card' || shown.k === 'joining' ? shown.card : null;
+  return { text, shown, hint, card, edit, paste, join, notThis };
+}
+export function LinkAcademy(props: LinkAcademyProps) {
+  const { linkedName } = props, { text, shown, hint, card, edit, paste, join, notThis } = useLinkAcademy(props);
   return <View style={s.wrap} testID="link-academy">
     <Text accessibilityRole="header" style={s.title}>Teach at another academy too? <Text style={s.opt}>Optional.</Text></Text>
     {linkedName ? <Text accessibilityLiveRegion="polite" style={s.ok}>✓ Linked to {linkedName}</Text> : <>
@@ -80,7 +88,7 @@ export function LinkAcademy({ client, initialToken = null, linkedName, onLinked,
       {!!hint && <Text accessibilityLiveRegion="polite" style={s.note}>{hint}</Text>}
       {shown.k === 'checking' && <Text accessibilityLiveRegion="polite" style={s.note}>Checking…</Text>}
       {shown.k === 'note' && <Text accessibilityLiveRegion="polite" testID="link-note" style={s.note}>{shown.message}</Text>}
-      {shown.k === 'rows' && <View accessibilityRole="list" style={s.rows}>
+      {shown.k === 'rows' && shown.rows.length > 0 && <View accessibilityRole="list" style={s.rows}>
         {shown.rows.map(r => <Text key={`${r.name}|${r.area}`} accessibilityRole="text" style={s.row}>{r.name} · {r.area}</Text>)}
         <Text style={s.note}>To join one, ask the academy for its invite link or code.</Text></View>}
       {card && <View style={s.card}>

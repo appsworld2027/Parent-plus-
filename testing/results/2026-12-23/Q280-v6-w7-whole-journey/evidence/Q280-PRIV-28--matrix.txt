@@ -1,0 +1,265 @@
+link request by B: (200, 'requested')
+== TABLE READS (every table; rows holding any id of academy A)
+Coach B: 120 tables, 17 refused outright, rows holding an id of A: 0
+Removed coach R: 120 tables, 17 refused outright, rows holding an id of A: 2
+    academy_links ['academy_id'] {"id": "227617c5-fdc8-4708-9ad5-deba4a838f98", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "coach_user_id": "cfb1041a-0b0b-4414-a645-cb888a682e24", "coach_space_id": "d09554ed-4e25-4929-80e6-f5c782dc9993", "status": "ended", "confirmed_by_owner_at": 
+    academy_staff ['academy_id', 'batch_ids', 'granted_by'] {"id": "d23f73be-fd9e-4cbf-9a02-7777a37a3bc7", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "user_id": "cfb1041a-0b0b-4414-a645-cb888a682e24", "role": "coach", "batch_ids": ["b0384137-538b-460b-80e9-95e35fef1b02"], "granted_by": "d1f8d260-f71c-4643-9a
+Guest: 120 tables, 118 refused outright, rows holding an id of A: 0
+Parent P: 120 tables, 17 refused outright, rows holding an id of A: 6
+    family_children ['family_id', 'id'] {"id": "3fe2ce1b-97de-48f8-b74a-620cfce14b4c", "family_id": "672f8bb7-71dd-4625-8a3e-6aa252089137", "name": "Child pm", "born_on": null, "color": "sun", "archived_at": null, "created_at": "2026-12-23T12:54:16.282963+00:00"}
+    parent_coach_links ['academy_id', 'child_id', 'coach_approved_by', 'family_id', 'id', 'parent_user_id', 'student_id'] {"id": "6319ba43-7290-4c6e-b3de-9c989630862f", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "student_id": "903731f0-c4ec-436f-b852-942702fd645c", "family_id": "672f8bb7-71dd-4625-8a3e-6aa252089137", "child_id": "3fe2ce1b-97de-48f8-b74a-620cfce14b4c", 
+    parent_connection_requests ['academy_id', 'child_id', 'family_id', 'link_id', 'parent_user_id', 'reviewed_by', 'student_id'] {"id": "f27e1148-0685-46d1-b18a-7f3671aa7b31", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "student_id": "903731f0-c4ec-436f-b852-942702fd645c", "family_id": "672f8bb7-71dd-4625-8a3e-6aa252089137", "child_id": "3fe2ce1b-97de-48f8-b74a-620cfce14b4c", 
+    parent_families ['id', 'owner_id'] {"id": "672f8bb7-71dd-4625-8a3e-6aa252089137", "owner_id": "7c09f0b3-cf87-4e4b-b920-0f43f5d97f39", "parent_name": "Parent pm", "name": "Fam", "timezone": "Asia/Kolkata", "created_at": "2026-12-23T12:54:16.210229+00:00"}
+    parent_feedback_feed ['child_id', 'id', 'snapshot'] {"id": "d2ea3956-c3e0-4fbc-9e2c-80ec6762e0fd", "child_id": "3fe2ce1b-97de-48f8-b74a-620cfce14b4c", "snapshot": {"note": "Mira mixed three greens.", "batch_id": "b0384137-538b-460b-80e9-95e35fef1b02", "revision": 1, "media_ids": [], "session_id": null, "student
+    parent_feedback_handoffs ['academy_id', 'id', 'observation_id', 'request_id', 'reviewed_by', 'snapshot', 'student_id'] {"id": "d2ea3956-c3e0-4fbc-9e2c-80ec6762e0fd", "request_id": "924aa9a7-da97-4c10-8729-4dde3122eb64", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "observation_id": "924aa9a7-da97-4c10-8729-4dde3122eb64", "observation_revision": 1, "student_id": "90373
+== filled for A: {'academies': 1, 'academy_invites': 2, 'academy_link_requests': 1, 'academy_links': 2, 'academy_staff': 2, 'announcement_deliveries': 2, 'batch_announcements': 1, 'batch_teaching_path_drafts': 1, 'batches': 2, 'broadcast_log': 1, 'class_runs': 1, 'class_sessions': 3, 'coach_look': 1, 'coach_media_consent_events': 2, 'coach_media_consents': 2, 'coach_onboarding': 1, 'coach_profile': 1, 'coach_role_requests': 2, 'enrolments': 3, 'family_children': 2, 'feedback_facts': 1, 'observation_recipients': 2, 'observation_versions': 2, 'observations': 2, 'parent_coach_links': 2, 'parent_connection_requests': 2, 'parent_feedback_handoffs': 1, 'profiles': 1, 'student_contacts': 3, 'students': 3, 'week_voice_uses': 1}
+== not filled (reads prove less): ['academy_assistant_batches', 'academy_assistant_invite_batches', 'academy_assistant_invites', 'academy_assistant_log', 'academy_assistants', 'academy_holidays', 'academy_lookup_attempts', 'academy_payment_settings', 'account_closure_requests', 'account_requests', 'attendance', 'attendance_history', 'batch_teaching_paths', 'batch_venue_notes', 'batch_venue_private', 'checkin_dismissals', 'child_cards', 'class_claims', 'class_media', 'class_merges', 'class_reschedules', 'coach_faq', 'coach_faq_published', 'coach_faq_removals', 'coach_followups', 'coach_invited_path', 'coach_page_daily_stats', 'coach_page_removals', 'coach_page_snapshots', 'coach_pages', 'coach_persona', 'coach_photos', 'coach_private_lessons', 'coach_reminder_prefs', 'coach_reminder_sent', 'coach_saved_items', 'enrolment_pauses', 'family_events', 'family_messages', 'family_moments', 'family_thread_reads', 'family_thread_reports', 'family_thread_states', 'family_todos', 'fee_credit_notes', 'fee_invoice_balances', 'fee_invoice_disputes', 'fee_invoices', 'fee_payment_claims', 'fee_payment_reversals', 'fee_payments', 'fee_plan_versions', 'fee_reminders', 'feedback_reactions', 'growth_scenarios', 'library_copy', 'library_item', 'library_picture', 'library_release', 'makeup_offers', 'makeup_requests', 'makeup_slots', 'owner_notices', 'page_turnoff_requests', 'parent_families', 'parent_feedback_feed', 'parent_signals', 'pending_changes', 'product_events', 'provider_decisions', 'provider_documents', 'provider_listings', 'provider_profiles', 'push_settings', 'push_subscriptions', 'session_plans', 'student_safety_cards', 'student_safety_notes', 'support_cases', 'trial_requests', 'visitor_requests', 'voice_draft_items', 'voice_drafts', 'voice_notes', 'workshop_enrolments', 'workshop_invoice_lines', 'workshop_invoices', 'workshop_notices', 'workshops']
+== DIRECT WRITES with ids of A
+Coach B {'DELETE 200': 2, 'DELETE 403': 28, 'DELETE 500': 1, 'PATCH 200': 6, 'PATCH 400': 2, 'PATCH 403': 22, 'PATCH 500': 1, 'POST 400': 2, 'POST 403': 28, 'POST 500': 1} took effect: []
+Removed coach R {'DELETE 200': 2, 'DELETE 403': 28, 'DELETE 500': 1, 'PATCH 200': 6, 'PATCH 400': 2, 'PATCH 403': 22, 'PATCH 500': 1, 'POST 400': 2, 'POST 403': 28, 'POST 500': 1} took effect: []
+Guest {'DELETE 401': 30, 'DELETE 500': 1, 'PATCH 400': 2, 'PATCH 401': 28, 'PATCH 500': 1, 'POST 400': 2, 'POST 401': 28, 'POST 500': 1} took effect: []
+Parent P {'DELETE 200': 2, 'DELETE 403': 28, 'DELETE 500': 1, 'PATCH 200': 6, 'PATCH 400': 2, 'PATCH 403': 22, 'PATCH 500': 1, 'POST 400': 2, 'POST 403': 27, 'POST 409': 1, 'POST 500': 1} took effect: [('PATCH', 'family_children', 200, '[{"id": "3fe2ce1b-97de-48f8-b74a-620cfce14b4c", "family_id": "672f8bb7-71dd-4625-8a3e-6aa252089137", "name": "Child pm", "born_on": null, "color": "sun", "archived_at": null, "created_at": "2026-12-23')]
+rows of A changed by direct writes: []
+== FUNCTIONS with ids of A
+v6_invite_state 
+     Coach B: 200 {"status": "used"}
+     Removed coach R: 200 {"status": "used"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_invite_state"}
+     Parent P: 200 {"status": "used"}
+v6_accept_invite 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_accept_invite"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite not available"}
+v6_invited_step 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_invited_step"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite not available"}
+v6_invited_classes 
+     Coach B: 200 []
+     Removed coach R: 200 []
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_invited_classes"}
+     Parent P: 200 []
+v6_ask_role_change 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_ask_role_change"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_role_requests"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_request_seen 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_role_request_seen"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+invite_preview 
+     Coach B: 200 {"status": "used"}
+     Removed coach R: 200 {"status": "used"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function invite_preview"}
+     Parent P: 200 {"status": "used"}
+list_academy_link_requests 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function list_academy_link_requests"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+decide_academy_link_request 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function decide_academy_link_request"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+my_academy_link_requests 
+     Coach B: 200 [{"area": "Zone 6b2bc475", "academy_name": "Asha Verma 6b2bc475"}]
+     Removed coach R: 200 []
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function my_academy_link_requests"}
+     Parent P: 200 []
+reserve_week_voice 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function reserve_week_voice"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function reserve_week_voice"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function reserve_week_voice"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function reserve_week_voice"}
+start_class 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function start_class"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+end_class 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function end_class"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+move_class 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function move_class"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+cancel_class 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function cancel_class"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+mark_class_notice_sent 
+     Coach B: 200 false
+     Removed coach R: 200 false
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function mark_class_notice_sent"}
+     Parent P: 200 false
+v6_save_feedback_facts 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_save_feedback_facts"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+queue_parent_feedback 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function queue_parent_feedback"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+save_observation 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Observation unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Observation unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function save_observation"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Observation unavailable"}
+v6_academy_members 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_academy_members"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+set_staff_role 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function set_staff_role"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+grant_staff_role 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite this person with a private link"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite this person with a private link"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function grant_staff_role"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite this person with a private link"}
+grant_assistant 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite this person with a private link"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite this person with a private link"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function grant_assistant"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Invite this person with a private link"}
+get_teaching_path_draft 
+     Coach B: 200 []
+     Removed coach R: 200 []
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_teaching_path_draft"}
+     Parent P: 200 []
+save_teaching_path_draft 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function save_teaching_path_draft"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+clear_teaching_path_draft 
+     Coach B: 204 null
+     Removed coach R: 204 null
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function clear_teaching_path_draft"}
+     Parent P: 204 null
+library_admin_check 
+     Coach B: 200 false
+     Removed coach R: 200 false
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_admin_check"}
+     Parent P: 200 false
+library_copy_list 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_copy_list"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_copy_history 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_copy_history"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_copy_publish 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_copy_publish"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_copy_restore 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_copy_restore"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_copy_save 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_copy_save"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_copy_sync 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_copy_sync"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+send_batch_announcement 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function send_batch_announcement"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function announcement_audience"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+set_batch_on_page 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not allowed"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not allowed"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function set_batch_on_page"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not allowed"}
+list_staff 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function list_staff"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_coach_families 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Academy unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Academy unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_coach_families"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Academy unavailable"}
+issue_parent_link_invite 
+     Coach B: 403 {"code": "42501", "details": null, "hint": null, "message": "Student unavailable"}
+     Removed coach R: 403 {"code": "42501", "details": null, "hint": null, "message": "Student unavailable"}
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function issue_parent_link_invite"}
+     Parent P: 403 {"code": "42501", "details": null, "hint": null, "message": "Student unavailable"}
+get_coach_parent_requests 
+     Coach B: 200 []
+     Removed coach R: 200 []
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_coach_parent_requests"}
+     Parent P: 200 []
+v6_page_extra 
+     Coach B: 200 null
+     Removed coach R: 200 null
+     Guest: 200 null
+     Parent P: 200 null
+coach_home_ready 
+     Coach B: 200 true
+     Removed coach R: 200 false
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_home_ready"}
+     Parent P: 200 false
+coach_onboarding_get 
+     Coach B: 200 "launchpad"
+     Removed coach R: 200 "launchpad"
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_onboarding_get"}
+     Parent P: 200 null
+get_parent_announcements 
+     Coach B: 200 []
+     Removed coach R: 200 []
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_parent_announcements"}
+     Parent P: 200 [{"id": "3ed05e13-307c-40a1-a278-210f7d9cfa4c", "child_id": "3fe2ce1b-97de-48f8-b74a-620cfce14b4c", "batch_name": "Beginners", "body": "Bring a water bottle", "created_at
+get_parent_coach_connections 
+     Coach B: 200 []
+     Removed coach R: 200 []
+     Guest: 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_parent_coach_connections"}
+     Parent P: 200 [{"id": "6319ba43-7290-4c6e-b3de-9c989630862f", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "student_id": "903731f0-c4ec-436f-b852-942702fd645c", "child_id": "3
+rows of A changed by functions: []
+== Coach C2 (still in A, class Advanced only) reads
+   students 200 1 []
+   observations 200 0 []
+   class_runs 200 0 []
+   feedback_facts 200 0 []
+   parent_feedback_handoffs 200 0 []
+   class_sessions 200 1 []
+   student_contacts 200 1 []
+   batches 200 0 []
+   fee_invoices 200 0 []
+   visitor_requests 200 0 []

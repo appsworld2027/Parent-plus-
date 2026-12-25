@@ -1,0 +1,45 @@
+== (d) every table, rows of an academy or person that is not mine, whole shared database
+Coach B sees {'academies': 1, 'batches': 1, 'class_sessions': 1, 'coach_onboarding': 1, 'coach_profile': 1, 'enrolments': 1, 'library_item': 47, 'library_picture': 68, 'profiles': 1, 'student_contacts': 1, 'students': 1} | foreign rows: 0 []
+Removed coach R sees {'academies': 1, 'academy_links': 1, 'academy_staff': 1, 'coach_onboarding': 1, 'coach_profile': 1, 'library_item': 47, 'library_picture': 68, 'profiles': 1} | foreign rows: 2 [('academy_links', '{"id": "227617c5-fdc8-4708-9ad5-deba4a838f98", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "coach_user_id": "cfb1041a-0b0b-4414-a645-cb888a682e24", "coach_space_id": "d09554ed-4e25-4929-80e6'), ('academy_staff', '{"id": "d23f73be-fd9e-4cbf-9a02-7777a37a3bc7", "academy_id": "ca80d54e-d91b-4bec-b057-e508dad80c82", "user_id": "cfb1041a-0b0b-4414-a645-cb888a682e24", "role": "coach", "batch_ids": ["b0384137-538b-46')]
+Guest sees {'library_item': 47, 'library_picture': 68} | foreign rows: 0 []
+Parent P sees {'family_children': 1, 'library_item': 47, 'library_picture': 68, 'parent_coach_links': 1, 'parent_connection_requests': 1, 'parent_families': 1, 'parent_feedback_feed': 1, 'parent_feedback_handoffs': 1} | foreign rows: 0 []
+rows in the database per table: {'session_plans': '0', 'fee_plan_versions': '0', 'fee_payment_claims': '0', 'fee_reminders': '0', 'academy_staff': '3', 'trial_requests': '0', 'coach_private_lessons': '0', 'workshops': '0', 'workshop_invoices': '0', 'workshop_invoice_lines': '0', 'workshop_enrolments': '0', 'workshop_notices': '0', 'checkin_dismissals': '0', 'visitor_requests': '0', 'child_cards': '0', 'owner_notices': '0', 'coach_saved_items': '0', 'profiles': '16', 'coach_persona': '11', 'coach_pages': '10', 'coach_page_snapshots': '1', 'coach_page_removals': '0', 'coach_page_daily_stats': '0', 'growth_scenarios': '0', 'coach_faq': '0', 'coach_faq_published': '0', 'coach_faq_removals': '0', 'product_events': '0', 'coach_reminder_prefs': '0', 'academy_invites': '7', 'class_merges': '0', 'pending_changes': '0', 'batch_venue_private': '0', 'class_claims': '0', 'page_turnoff_requests': '0', 'coach_profile': '16', 'academy_lookup_attempts': '5', 'batch_teaching_path_drafts': '1', 'coach_onboarding': '16', 'library_copy': '0', 'library_item': '47', 'academy_link_requests': '1', 'library_picture': '68', 'coach_look': '2', 'library_release': '0', 'week_voice_uses': '1', 'coach_invited_path': '3', 'coach_role_requests': '3', 'class_runs': '3', 'feedback_facts': '1', 'fee_payment_reversals': '0', 'fee_invoices': '0', 'fee_payments': '0', 'academy_links': '3', 'observations': '9', 'attendance': '2', 'observation_versions': '9', 'academies': '15', 'batches': '21', 'students': '40', 'student_contacts': '4', 'enrolments': '22', 'observation_recipients': '13', 'class_sessions': '448', 'coach_photos': '0', 'coach_media_consents': '2', 'fee_invoice_balances': '0', 'class_media': '0', 'parent_feedback_handoffs': '4', 'parent_feedback_feed': '0', 'coach_media_consent_events': '2', 'parent_families': '3', 'family_children': '3', 'family_moments': '0', 'family_todos': '0', 'family_events': '0', 'parent_signals': '0', 'parent_connection_requests': '2', 'parent_coach_links': '2', 'provider_profiles': '10', 'provider_documents': '0', 'provider_decisions': '0', 'provider_listings': '0', 'push_subscriptions': '0', 'batch_announcements': '4', 'student_safety_notes': '0', 'feedback_reactions': '0', 'attendance_history': '2', 'batch_teaching_paths': '3', 'broadcast_log': '4', 'makeup_offers': '0', 'batch_venue_notes': '0', 'fee_invoice_disputes': '0', 'fee_credit_notes': '0', 'coach_followups': '0', 'class_reschedules': '4', 'family_messages': '0', 'family_thread_states': '0', 'family_thread_reports': '0', 'support_cases': '0', 'account_closure_requests': '0', 'account_requests': '0', 'academy_holidays': '0', 'academy_assistants': '0', 'academy_assistant_batches': '0', 'academy_assistant_log': '0', 'student_safety_cards': '0', 'academy_assistant_invites': '1', 'academy_assistant_invite_batches': '1', 'family_thread_reads': '0', 'enrolment_pauses': '0', 'voice_notes': '2', 'voice_drafts': '2', 'voice_draft_items': '2', 'announcement_deliveries': '2', 'makeup_slots': '0', 'makeup_requests': '0', 'coach_reminder_sent': '0', 'academy_payment_settings': '0', 'push_settings': '2'}
+== parents P (Mira) and Q (Om), same class
+P feed ['Mira mixed three greens.']
+Q feed []
+P reads handoffs of Q child: 0
+P students/observations/contacts/facts: [0, 0, 0, 0, 0, 0, 0, 0]
+== (a) drafts and approval
+draft queued by the owner: (500, {'code': 'P0409', 'details': None, 'hint': None, 'message': 'Reopen saved feedback before reviewing'})
+P sees draft: False
+recorded, not queued. P sees: False
+queued. P sees: True Q sees: False
+edited after sending: 200 P now sees ['Mira approved words']
+old approval against new text: (500, {'code': 'P0409', 'details': None, 'hint': None, 'message': 'Reopen saved feedback before reviewing'})
+same request again: 200 new rows for P: 0
+second request, same words: 200 P sees it 1 time(s)
+queue to a child outside the note: (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Recipient is outside saved feedback'})
+group note with whole name: (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'Remove Mira Sen from this note. Nicknames are not detected, so please check.'})
+group note with FIRST name, direct call by the owner: 200
+  queued: 200 Q (Om) sees it: True
+note about Om naming Mira, direct call by the owner: 200
+  queued: 200 Q sees: True
+broadcast twice, same key: (200, [{'announcement_id': '9adae898-3d1f-4ede-8039-704af306257e', 'duplicate': False, 'recipients': 2}]) (200, [{'announcement_id': '9adae898-3d1f-4ede-8039-704af306257e', 'duplicate': True, 'recipients': 2}])
+P sees it 1 time(s)
+broadcast naming a child, direct call: 200 P sees: True
+== a parent as attacker
+P writes a note: (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Observation unavailable'})
+P queues draft: (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Feedback unavailable'})
+P reads draft by id: (200, [])
+P broadcasts: (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'})
+== consent withdrawn and child left
+before: P feed 4 announcements 3
+P withdraws: feed [] handoffs 0 announcements [] paths [] child cards [] links [False]
+coach sends after withdrawal: 200 P sees []
+P announcements []
+P message: (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'This connection has ended'})
+before: Q feed 2 announcements 4
+Om leaves (archive): (200, True)
+Q feed ['Mira led today', 'Om did better than Mira today'] handoffs 2 announcements [] connections 1
+save a note for Om after he left: (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'Selected students changed; review recipients'})
+group message that names a child who has left (whole name): 200

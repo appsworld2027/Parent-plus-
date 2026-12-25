@@ -1,0 +1,11 @@
+// Lane RTN, round 10: V6-R-33: every screen of a coach opened for the first time while the server answers with a failure, while it does not answer, and with nothing in it (real local services).
+import { test } from '@playwright/test';
+import { onboard } from './real';
+import { API, PATHS, all, coach, mail, say, shot, step, tap } from './rtn-kit';
+test.use({ timezoneId: 'Asia/Kolkata' });
+const J = { status: 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"message":"Fictional outage"}' }, skip = /^(today|prep|reminders)$/;
+for (const mode of ['500', 'hang'] as const) test('cold ' + mode, async ({ page }) => { test.setTimeout(400_000); await coach(page, 'c' + mode);
+  for (const n of Object.keys(PATHS).filter(x => !skip.test(x))) await step(n, async () => { await page.unroute(API).catch(() => undefined); await page.goto('/'); await page.getByTestId('v6-today').waitFor(); await page.waitForTimeout(700); await page.route(API, r => r.request().method() === 'OPTIONS' ? r.fallback() : mode === '500' ? r.fulfill(J) : undefined as any);
+    let miss = ''; for (const x of PATHS[n]) { try { await tap(page, x); } catch { miss = `stopped before ${x}`; break; } await page.waitForTimeout(500); } await page.waitForTimeout(mode === '500' ? 2500 : 300); const s = await all(page); await shot(page, `cold-${mode}-${n}`); say(mode, n, miss, 'grey', await page.getByTestId('v6-loading').count(), 'again', await page.getByRole('button', { name: /try again|retry/i }).count(), s.replace(/🏠.*?Feedback/, '').slice(0, 260)); }); });
+test('empty', async ({ page }) => { test.setTimeout(200_000); await onboard(page, { email: mail('emp'), name: 'Ananya Rao', gender: 'Female', week: null }).catch(() => undefined); await page.goto('/'); await page.waitForTimeout(1500);
+  for (const n of ['today', 'classes', 'students', 'feedback', 'fees', 'records', 'growth', 'glance', 'observe', 'opps', 'notif', 'academy', 'enquiries', 'kit', 'page']) await step(n, async () => { await tap(page, /Today$/); for (const x of PATHS[n]) { await tap(page, x); await page.waitForTimeout(600); } await page.waitForTimeout(500); say('empty', n, (await all(page)).replace(/🏠.*?Feedback/, '').slice(0, 230)); await shot(page, 'empty-' + n); }); });

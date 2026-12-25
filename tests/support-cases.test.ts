@@ -1,5 +1,5 @@
 // G8 support cases rules and service (SC-01..07). Fictional data only.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { scrubProblemText, alertCaseOwner, CATEGORIES, OUTCOMES, checkSummary, checkProblemText, buildProblemReport, openCase, closeCase, sortOpen, type RpcLike, type SupportCase } from '../src/support/rules';
 const rpc = (r: { data?: unknown; error?: unknown } | 'throw') => { const calls: [string, unknown][] = []; const c: RpcLike & { calls: typeof calls } = { calls, rpc: async (n, a) => { calls.push([n, a]); if (r === 'throw') throw new Error('offline'); return { data: r.data ?? null, error: (r.error as any) ?? null }; } }; return c; };
 const k = (id: string, urgency: 'normal' | 'urgent', at: string): SupportCase => ({ id, category: 'other', urgency, summary: id, status: 'open', outcome: null, created_at: at });
@@ -32,6 +32,11 @@ describe('support case rules', () => {
   it('SC-02 summary length counts characters, not UTF-16 units (review M2)', () => { expect(checkSummary('😀'.repeat(300))).toBeNull(); expect(checkSummary('😀'.repeat(301))).toContain('300'); });
 });
 describe('G8 P96 name matching survives lookalike letters (S-43)', () => {
+  it('SC-22 a long name list is not searched name by name: only names whose first word is in the text cost a search, and none is missed', () => {
+    const names = [...Array.from({ length: 2000 }, (_, i) => `Kid${i} Fictional`), 'Ria Sen', '\u039F\u03B4\u03C5\u03C3\u03C3\u03B5\u03CD\u03C2', 'Stra\u00DFer', '\u212Aabir'], built = vi.spyOn(globalThis, 'RegExp');
+    let out = ''; try { out = scrubProblemText('ria sen, KID1999, \u039F\u0394\u03A5\u03A3\u03A3\u0395\u038E\u03A3, stra\u1E9Eer and kabir: could not save', names); expect(built.mock.calls.length).toBeLessThan(20); } finally { built.mockRestore(); }
+    expect(out).toBe('[name], [name], [name], [name] and [name]: could not save');
+  });
   it('SC-17 fullwidth letters in the text still match a known name', () => { expect(scrubProblemText('\uFF32\uFF49\uFF41 could not save', ['Ria Sen'])).toBe('[name] could not save'); });
   it('SC-18 dotless and dotted i lookalikes still match a known name', () => { expect(scrubProblemText('R\u0131a and R\u0130A could not save', ['Ria Sen'])).toBe('[name] and [name] could not save'); });
 });

@@ -1,0 +1,4 @@
+// Lane RTP: the brochure's PDF on the fixtures (the app makes files only for an https address, which the local stack has not).
+import { test } from '@playwright/test';
+import { SUBJECTS, button, go, open } from '../identityFixture';
+for (const i of [0, 2]) test('pdf ' + i, async ({ page }) => { await open(page, SUBJECTS[i], { live: true }); await go(page, 'brochure'); await page.waitForTimeout(800); const d = page.waitForEvent('download', { timeout: 15000 }); await button(page, 'Share').click(); const f = await d; await f.saveAs(`/tmp/claude-0/s/088294314898/scratchpad/rtp10/b${i}.pdf`); await page.waitForTimeout(700); await page.screenshot({ path: `/tmp/claude-0/s/088294314898/scratchpad/shots/rtp10/pdf-${i}.png` }); console.log(f.suggestedFilename(), (await page.locator('body').innerText()).slice(0, 200).replace(/\n/g, '|')); });

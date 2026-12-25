@@ -1,0 +1,10 @@
+audience | status | words | child | end of child id
+batch | recorded | Today the group worked on shapes to characters. Skills we saw: colour mixing. Confidence: steady, effort: good. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things. | Mira | 1992
+batch | recorded | Today the group worked on shapes to characters. Skills we saw: colour mixing. Confidence: steady, effort: good. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things. | Mira | b805
+batch | recorded | Today the group worked on shapes to characters. Skills we saw: colour mixing. Confidence: steady, effort: good. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things. | Aarav | 9499
+student | recorded | Aarav worked on shapes to characters. Skills we saw: focus. Confidence: growing. Milestone: Drew a kite on his own. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things. | Aarav | 9499
+
+attendance
+Mira | 1992 | present
+Mira | b805 | absent
+Aarav | 9499 | present

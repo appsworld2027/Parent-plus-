@@ -5,21 +5,28 @@ import { randomUUID } from 'expo-crypto';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { formatFee } from '../roster/model';
+import type { Words } from '../library';
+import { useWords } from '../ui/v6/look';
 import { feePlanInput, reconciliationLines, settingsInput, type Reconciliation } from './money';
 import { isTransientFailure } from '../auth/retry';
 import { loadPaymentSettings, loadReconciliation, savePaymentSettings, setFeePlan } from './moneyService';
 
 // R6 E: a network failure or timeout (no database code) is not the coach's mistake, so it must not say "check the details".
 // Saving the same details again is harmless (one settings row per academy).
-const settingsFailure = (failure: unknown) => isTransientFailure(failure) ? 'Could not reach the server. Nothing was saved. Try again.' : 'Not saved. Check the details and try again.';
-export function PaymentSettingsForm({ academy }: { academy: string }) {
+const settingsFailure = (failure: unknown, t: Words) => t(isTransientFailure(failure) ? 'feerecords.no-server' : 'feerecords.details-not-saved');
+export function usePaymentSettings(academy: string) {
+  const t = useWords();
   const [vpa, setVpa] = useState(''), [payee, setPayee] = useState(''), [message, setMessage] = useState(''), [saving, setSaving] = useState(false), lock = useRef(false);
-  useEffect(() => { let live = true; loadPaymentSettings(academy).then(v => { if (live && v) { setVpa(v.upi_vpa); setPayee(v.payee_name); } }).catch(() => { if (live) setMessage('Saved details could not be loaded. You can still enter them.'); }); return () => { live = false; }; }, [academy]);
+  useEffect(() => { let live = true; loadPaymentSettings(academy).then(v => { if (live && v) { setVpa(v.upi_vpa); setPayee(v.payee_name); } }).catch(() => { if (live) setMessage(t('feerecords.saved-details-not-loaded')); }); return () => { live = false; }; }, [academy, t]);
   async function save() {
-    if (lock.current) return; const r = settingsInput(vpa, payee); if (!r.ok) { setMessage(r.message); return; }
+    if (lock.current) return; const r = settingsInput(vpa, payee, t); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
-    try { await savePaymentSettings(academy, r.vpa, r.payee); setMessage('Saved. Families see this name and UPI id when they pay.'); } catch (failure) { setMessage(settingsFailure(failure)); } finally { lock.current = false; setSaving(false); }
+    try { await savePaymentSettings(academy, r.vpa, r.payee); setMessage(t('feerecords.details-saved')); } catch (failure) { setMessage(settingsFailure(failure, t)); } finally { lock.current = false; setSaving(false); }
   }
+  return { vpa, setVpa, payee, setPayee, message, saving, save };
+}
+export function PaymentSettingsForm({ academy }: { academy: string }) {
+  const { vpa, setVpa, payee, setPayee, message, saving, save } = usePaymentSettings(academy);
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Payment details</Text>
     <Text style={s.body}>Families pay you directly by UPI. We never hold the money.</Text>
     <TextInput accessibilityLabel="UPI id" placeholder="UPI id, for example name@bank" value={vpa} onChangeText={setVpa} editable={!saving} autoCapitalize="none" maxLength={80} style={s.input} />
@@ -29,16 +36,22 @@ export function PaymentSettingsForm({ academy }: { academy: string }) {
 }
 
 type BatchFee = { id: string; name: string; monthly_fee_paise: number | null };
-export function FeePlanVersionCard({ academy, batches, today, onChanged }: { academy: string; batches: BatchFee[]; today: string; onChanged: () => void }) {
+type VersionProps = { academy: string; batches: BatchFee[]; today: string; onChanged: () => void };
+export function useFeePlanVersion({ academy, batches, today, onChanged }: VersionProps) {
+  const t = useWords();
   const [batch, setBatch] = useState(batches[0]?.id ?? ''), [amount, setAmount] = useState(''), [from, setFrom] = useState(today), [message, setMessage] = useState(''), [saving, setSaving] = useState(false);
   const request = useRef(randomUUID()), lock = useRef(false), current = batches.find(b => b.id === batch);
-  if (!batches.length) return <View style={s.card}><Text style={s.body}>Add a batch before setting a fee plan.</Text></View>;
   async function save() {
-    if (lock.current) return; const r = feePlanInput(amount, from, today); if (!r.ok) { setMessage(r.message); return; }
+    if (lock.current) return; const r = feePlanInput(amount, from, today, t); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
-    try { await setFeePlan(academy, batch, r.paise, r.fromDay, request.current); request.current = randomUUID(); setAmount(''); setMessage(`Saved from ${r.fromDay}. Past invoices are not changed.`); onChanged(); }
-    catch (e) { setMessage((e as { code?: string })?.code === '22023' ? 'Check the fee (up to Rs 1,00,000 a month) and the start date (today or later). Nothing was saved.' : 'Not saved. Refresh and try again.'); } finally { lock.current = false; setSaving(false); }
+    try { await setFeePlan(academy, batch, r.paise, r.fromDay, request.current); request.current = randomUUID(); setAmount(''); setMessage(t('feerecords.fee-saved-from', { day: r.fromDay })); onChanged(); }
+    catch (e) { setMessage(t((e as { code?: string })?.code === '22023' ? 'feerecords.check-the-fee' : 'feerecords.refresh-and-retry')); } finally { lock.current = false; setSaving(false); }
   }
+  return { batch, setBatch, amount, setAmount, from, setFrom, message, saving, current, save };
+}
+export function FeePlanVersionCard(props: VersionProps) {
+  const { batches } = props, { batch, setBatch, amount, setAmount, from, setFrom, message, saving, current, save } = useFeePlanVersion(props);
+  if (!batches.length) return <View style={s.card}><Text style={s.body}>Add a batch before setting a fee plan.</Text></View>;
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Fee plan versions</Text>
     <View style={s.row}>{batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={b.name} accessibilityState={{ selected: b.id === batch }} onPress={() => setBatch(b.id)} style={[s.chip, b.id === batch && s.chipOn]}><Text style={s.body}>{b.name}</Text></Pressable>)}</View>
     <Text style={s.body}>Current fee: {current?.monthly_fee_paise != null ? `${formatFee(current.monthly_fee_paise)} a month` : 'not set'}</Text>
@@ -48,10 +61,14 @@ export function FeePlanVersionCard({ academy, batches, today, onChanged }: { aca
     <Btn label="Save new fee" onPress={() => { void save(); }} disabled={saving} /></View>;
 }
 
-export function ReconciliationCard({ academy, month, onOpenInvoice }: { academy: string; month: string; onOpenInvoice: (invoice: string) => void }) {
+export function useReconciliation(academy: string, month: string) {
   const [data, setData] = useState<Reconciliation | null>(null), [failed, setFailed] = useState(false);
   const load = useCallback(async () => { try { setData(await loadReconciliation(academy, month)); setFailed(false); } catch { setFailed(true); } }, [academy, month]);
   useEffect(() => { void load(); }, [load]);
+  return { data, failed, load };
+}
+export function ReconciliationCard({ academy, month, onOpenInvoice }: { academy: string; month: string; onOpenInvoice: (invoice: string) => void }) {
+  const { data, failed, load } = useReconciliation(academy, month);
   if (failed) return <View style={s.card}><Text style={s.body}>Reconciliation could not be loaded.</Text><Btn label="Retry" onPress={() => { void load(); }} /></View>;
   if (!data) return <View style={s.card}><Text style={s.body}>Loading…</Text></View>;
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Reconciliation {data.month}</Text>

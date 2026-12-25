@@ -904,10 +904,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-today.a1d3429026.jpg"
+    "path": "/library/screen-today.2b707e072e.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "screen/attendance",
@@ -918,10 +918,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-attendance.1a472a0a10.jpg"
+    "path": "/library/screen-attendance.2042fb844b.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "screen/feedback",
@@ -932,10 +932,10 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-feedback.ce27cf125e.jpg"
+    "path": "/library/screen-feedback.dd5d61de47.jpg"
    }
   ],
-  "status": "needs-original"
+  "status": "ready"
  },
  {
   "id": "screen/fees",
@@ -946,7 +946,63 @@
    {
     "width": 520,
     "height": 938,
-    "path": "/library/screen-fees.b8b9d104bb.jpg"
+    "path": "/library/screen-fees.f4cc4ff1de.jpg"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "road/drawing",
+  "kind": "road",
+  "subject": "drawing",
+  "alt": "Paint brushes in a blue cup",
+  "files": [
+   {
+    "width": 121,
+    "height": 110,
+    "path": "/library/road-drawing.d9760d23e6.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "road/phonetics",
+  "kind": "road",
+  "subject": "phonetics",
+  "alt": "Letter blocks A, B and C",
+  "files": [
+   {
+    "width": 116,
+    "height": 112,
+    "path": "/library/road-phonetics.35406110aa.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "road/gymnastics",
+  "kind": "road",
+  "subject": "gymnastics",
+  "alt": "Outline of a gymnast in a handstand",
+  "files": [
+   {
+    "width": 122,
+    "height": 116,
+    "path": "/library/road-gymnastics.cf3d647dfe.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "road/football",
+  "kind": "road",
+  "subject": "football",
+  "alt": "A winding path up to two flags",
+  "files": [
+   {
+    "width": 133,
+    "height": 157,
+    "path": "/library/road-football.02af52eedc.jpg"
    }
   ],
   "status": "needs-original"

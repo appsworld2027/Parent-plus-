@@ -48,7 +48,7 @@ describe('approve voice draft', () => {
   });
   it('VA-03 text with no child blocks approval and nothing is sent', async () => {
     const { c, calls } = client();
-    await expect(approveVoiceDraft({ ...base, items: items([{ decision: 'approve' }]) }, c)).rejects.toThrow('Choose a child for every note you approve, or skip it.');
+    await expect(approveVoiceDraft({ ...base, items: items([{ decision: 'approve' }]) }, c)).rejects.toThrow('Choose who this is about first');
     expect(calls).toEqual([]);
   });
   it('VA-04 an undecided item blocks approval and nothing is sent', async () => {
@@ -76,7 +76,7 @@ describe('approve voice draft', () => {
   });
   it('VA-08 a failed save stops with a plain message, keeps the draft open and never closes it', async () => {
     const { c, calls } = client({ rpc: vi.fn(async (name: string) => (name === 'save_observation' ? { data: null, error: new Error('boom') } : ok(null))) });
-    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes, so nothing was sent just now. Try again.');
     expect(calls).toEqual([]);
     expect((c.rpc as any).mock.calls.map((x: any[]) => x[0])).not.toContain('finish_voice_draft');
   });
@@ -87,7 +87,7 @@ describe('approve voice draft', () => {
   });
   it('VA-10 a save that does not come back recorded is an error', async () => {
     const { c } = client({ rpc: vi.fn(async () => ok({ id: 'zzz', revision: 1, status: 'draft' })) });
-    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes, so nothing was sent just now. Try again.');
   });
   it('VA-11 discard calls discard_voice_note; failure gives a plain message', async () => {
     const { c, calls } = client();
@@ -110,7 +110,7 @@ describe('review fixes from the independent review', () => {
   it('VA-15 a failed assignment stops before any note is saved or sent', async () => {
     const seen: string[] = [];
     const { c } = client({ rpc: vi.fn(async (name: string) => { seen.push(name); return name === 'assign_voice_draft_item' ? { data: null, error: new Error('x') } : ok(null); }) });
-    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child, so nothing was sent just now. Try again.');
     expect(seen).toEqual(['assign_voice_draft_item']);
   });
   it('VA-16 if a later child fails after an earlier one was sent, the message says so and a retry is safe', async () => {
@@ -151,12 +151,22 @@ describe('G2 fix 4: content-free push and one delivery record per child after ap
   });
   it('VP-02 nothing approved means no push', async () => {
     const { c, notify } = withNotify();
-    await expect(approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c)).rejects.toThrow('There is nothing to send.');
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c)).rejects.toThrow('There is nothing to send here');
     expect(notify).not.toHaveBeenCalled();
   });
   it('VP-03 a failed push never fails the approval (the in-app update is the source of truth)', async () => {
     const { c } = withNotify({ notify: vi.fn(async () => { throw new Error('push down'); }) });
     await expect(approveVoiceDraft({ ...base, items: items() }, c)).resolves.toMatchObject({ approved: ['i1', 'i2'] });
+  });
+  it('VP-05 the coach is told once the update is stored: phone notices that are slow, or never answer, hold up nothing (QA-DEF-13553)', async () => {
+    const { c, calls, notify } = withNotify({ notify: vi.fn(() => new Promise<void>(() => undefined)) }), late = Symbol('late');
+    const done = await Promise.race([approveVoiceDraft({ ...base, items: items() }, c), new Promise(r => setTimeout(() => r(late), 200))]);
+    expect(done).toMatchObject({ approved: ['i1', 'i2'] }); expect(calls[calls.length - 1].name).toBe('finish_voice_draft'); expect(c.notify).toHaveBeenCalledTimes(1); expect(notify).not.toHaveBeenCalled(); // the slow one was asked, once
+  });
+  it('VP-06 a notice that fails at once or later is no error anywhere', async () => {
+    const lost = vi.fn(); process.on('unhandledRejection', lost);
+    for (const broken of [() => { throw new Error('no function'); }, () => new Promise<void>((_, no) => setTimeout(() => no(new Error('push down')), 5))]) await expect(approveVoiceDraft({ ...base, items: items() }, withNotify({ notify: vi.fn(broken) as never }).c)).resolves.toMatchObject({ approved: ['i1', 'i2'] });
+    await new Promise(r => setTimeout(r, 30)); process.off('unhandledRejection', lost); expect(lost).not.toHaveBeenCalled();
   });
   it('VP-04 no push while the draft could not be closed; the retry sends it once', async () => {
     let fail = true;
@@ -195,7 +205,7 @@ describe('G2 fix 4: content-free push and one delivery record per child after ap
 describe('G2 fix 7: a child is never named into another family\'s note', () => {
   it('VX-01 a note for one child that names another child of the class is refused and nothing is sent', async () => {
     const { c, calls } = client();
-    await expect(approveVoiceDraft({ ...base, batchStudents: [{ id: 'kidA', name: 'Aarav Rao' }, { id: 'kidB', name: 'Diya Shah' }], items: [{ id: 'i1', studentId: 'kidA', text: 'Aarav shared his book with Diya today.', decision: 'approve' }] }, c)).rejects.toThrow(/Remove Diya from Aarav Rao’s note\. Nicknames are not detected/);
+    await expect(approveVoiceDraft({ ...base, batchStudents: [{ id: 'kidA', name: 'Aarav Rao' }, { id: 'kidB', name: 'Diya Shah' }], items: [{ id: 'i1', studentId: 'kidA', text: 'Aarav shared his book with Diya today.', decision: 'approve' }] }, c)).rejects.toThrow(/This note names another child\. Take that name out\. Nicknames are not detected/);
     expect(calls).toEqual([]);
   });
   it('VX-02 a note naming only its own child (full or first name) still goes', async () => {

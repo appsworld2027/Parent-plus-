@@ -21,6 +21,20 @@ test('all eight slides match V6 in words, place, size and colour', async ({ page
     await page.clock.runFor(4500);
   }
 });
+test('without a connection Welcome says so at once, and no word, button or picture moves for it (QA-DEF-14441)', async ({ page, context }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await expect(page.getByTestId('v6-welcome')).toBeVisible(); await page.waitForTimeout(800); const before = await measure(page, '[data-testid=v6-welcome]');
+  await context.setOffline(true); const line = page.getByText('📡 You’re offline. Connect to the internet to go on.', { exact: true }); await expect(line).toBeVisible();
+  await page.screenshot({ path: info.outputPath('welcome-offline.png') });
+  await page.getByTestId('v6-offline').evaluate(e => { e.style.visibility = 'hidden'; e.querySelectorAll('*').forEach(x => { (x as HTMLElement).style.visibility = 'hidden'; }); }); // the line itself aside, all of it is as before
+  expect(differences(before, await measure(page, '[data-testid=v6-welcome]'), PHONE_OWN)).toEqual([]);
+  await context.setOffline(false); await expect(page.getByTestId('v6-offline')).toHaveCount(0);
+});
+for (const [size, width] of [['L', 320], ['M', 390]] as const) test(`the offline line on Welcome stands clear of the words and the buttons, ${width} wide (QA-DEF-14441)`, async ({ page, context }) => {
+  await page.setViewportSize({ width, height: size === 'L' ? 640 : 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/'); await expect(page.getByTestId('v6-welcome')).toBeVisible(); await context.setOffline(true);
+  const line = (await page.getByTestId('v6-offline').boundingBox())!, title = (await page.getByTestId('v6-slide-0').getByRole('heading').boundingBox())!; expect(line.x).toBeGreaterThanOrEqual(0); expect(line.x + line.width).toBeLessThanOrEqual(width); expect(line.y + line.height).toBeLessThan(title.y);
+  expect(await page.getByTestId('v6-offline').evaluate(e => getComputedStyle(e).backgroundColor), 'readable on the picture').toBe('rgb(8, 18, 28)');
+  expect(await page.getByTestId('v6-offline').evaluate(e => { const line = e.firstElementChild!.getBoundingClientRect(), ground = e.getBoundingClientRect(); return [ground.left - line.left, ground.right - line.right, ground.top - line.top, ground.bottom - line.bottom].map(Math.round); }), 'no second frame around the line (P284)').toEqual([0, 0, 0, 0]);
+});
 test('Get started opens Create account; the other button opens Sign in', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'I already have an account', exact: true }).click();

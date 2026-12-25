@@ -1,0 +1,6 @@
+Is "with Coach मीरा" found as text in real-hindi-name-brochure.pdf?
+PDFium 5 (pypdfium2, the engine of Chrome): no
+Poppler (pdftotext): no
+pdfminer.six: no
+MuPDF (PyMuPDF): yes
+The words stand in the file as /ActualText around a picture (2 in this file, 6 in the long one).

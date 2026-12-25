@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coachV6Enabled } from '../src/ui/v6/flag';
-import { SLIDES, SLIDE_MS, slideTimes } from '../src/onboarding/welcomeSlides';
+import { SLIDES, SLIDE_MS, fadeStops, slideTimes } from '../src/onboarding/welcomeSlides';
 import { existsSync, readFileSync } from 'node:fs';
 import { PICTURES } from '../src/library';
 
@@ -23,5 +23,11 @@ describe('V6 screens', () => {
   });
   it('a slide is fully shown before the next one starts, and the last ends with the loop', () => {
     SLIDES.forEach((_, i) => { const [a, b, c, d] = slideTimes(i); expect(a).toBe(i * SLIDE_MS); expect(a < b && b < c && c < d).toBe(true); expect(d).toBeLessThanOrEqual(SLIDES.length * SLIDE_MS); });
+  });
+  it('the dark part of the fade starts at the headline on every phone; at V6\'s height and above it is V6\'s own (QA-DEF-13550)', () => {
+    const v6 = [[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]];
+    expect(fadeStops(812)).toEqual(v6); expect(fadeStops(932)).toEqual(v6);
+    for (const h of [480, 568, 640, 667, 740, 811]) { const stops = fadeStops(h), dark = stops[3][0] * h, headline = h - 324;
+      expect(Math.abs(dark - headline)).toBeLessThanOrEqual(2); expect(stops.every(([x], n) => !n || x >= stops[n - 1][0])).toBe(true); expect(stops.map(x => x[1])).toEqual(v6.map(x => x[1])); }
   });
 });

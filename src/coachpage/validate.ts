@@ -3,7 +3,9 @@
 // order; tests/v4plus/coachpage-parity-db.test.ts runs the same corpora through both (fixed rows, the prototype's full lists, every
 // decimal-digit script, 400 generated mixes). The server decides; this mirror only shows the coach the same field error earlier.
 // Pattern-based: what it does NOT catch is listed in the PR's residual risk (W3 moderation follow-up).
-import { CONFUSABLES_PACKED, DIGIT_ZEROS, STRIP_RANGES } from './unicodeData';
+import { namesAChild } from '../shared/childNames';
+import { SEP, foldText, joinSingleLetters, nameKey } from './fold';
+export { CONFUSABLES_FROM, CONFUSABLES_TO, SEPARATOR_RANGES, foldText, joinSingleLetters, nameKey } from './fold';
 
 export type PublicTextKind = 'contact' | 'address' | 'claim' | 'child';
 export type PublicTextError = { kind: PublicTextKind; message: string };
@@ -15,43 +17,21 @@ export const PUBLIC_TEXT_MESSAGES: Record<PublicTextKind, string> = {
 };
 const err = (kind: PublicTextKind): PublicTextError => ({ kind, message: PUBLIC_TEXT_MESSAGES[kind] });
 
-// 1. Fold (same steps as coach_private.fold_text): odd spaces → space; NFKD; every Default_Ignorable_Code_Point and every Mark removed
-//    (STRIP_RANGES, generated); NFKC; a small supplement of lookalikes UTS #39 does not map to Latin (IPA, small capitals); every
-//    non-ASCII decimal digit → 0-9 (DIGIT_ZEROS, generated). Data: src/coachpage/unicodeData.ts (the server holds the same tables).
-const ODD_SPACES = /[   -   　]/g;
-const range = (a: number, b: number) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`;
-const STRIP = new RegExp(`[${STRIP_RANGES.map(([a, b]) => range(a, b)).join('')}]`, 'gu');
-const strip = (s: string) => s.normalize('NFKD').replace(STRIP, '');
-// Supplement: lookalikes that UTS #39 leaves out or maps to a non-Latin letter. Must equal the translate() pair in fold_text and conf_round.
-export const CONFUSABLES_FROM = 'аеорсухіјкмнтвѕԁһӏԛԝАЕОРСУХІКМНТВЅοαειικνρτυΑΒΕΙΚΜΝΟΡΤΧɑɐıɩɡʏʙᴄᴅᴇɪᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡᴢᴀĸ';
-export const CONFUSABLES_TO = 'aeopcyxijkmhtbsdhlqwAEOPCYXIKMHTBSoaeiikvptuABEIKMNOPTXaaiigybcdeiklmnoprstuvwzak';
-const SUPPLEMENT = new Map([...CONFUSABLES_FROM].map((c, i) => [c, CONFUSABLES_TO[i]]));
-const supplement = (s: string) => { let o = ''; for (const ch of s) o += SUPPLEMENT.get(ch) ?? ch; return o; };
-const digitValue = (c: number) => { for (const z of DIGIT_ZEROS) if (c >= z && c <= z + 9) return String(c - z); return null; };
-export function foldText(text: string): string {
-  const t = supplement(strip(String(text ?? '').replace(ODD_SPACES, ' ')).normalize('NFKC'));
-  let out = ''; for (const ch of t) out += digitValue(ch.codePointAt(0)!) ?? ch; return out;
-}
-// UTS #39 skeleton for name matching (coach_private.name_key): map confusables, supplement, NFKD, strip; twice, lower-casing between.
-let CONF: Map<string, string> | null = null;
-const confusables = () => CONF ??= new Map(CONFUSABLES_PACKED.split(';').map(r => { const [s, t] = r.split(':'); return [String.fromCodePoint(parseInt(s, 16)), t.split(' ').map(h => String.fromCodePoint(parseInt(h, 16))).join('')]; }));
-const confRound = (s: string) => { const m = confusables(); let o = ''; for (const ch of s) o += m.get(ch) ?? ch; return strip(supplement(o)); };
-export const nameKey = (text: string) => confRound(confRound(foldText(text)).toLowerCase()).toLowerCase();
-
 // 2. Normalise for contact, claim and address checks (same steps as coach_private.normalise_public_text).
 const NUMBER_WORDS: [string, string][] = [['zero', '0'], ['oh', '0'], ['one', '1'], ['two', '2'], ['three', '3'], ['four', '4'], ['five', '5'], ['six', '6'], ['seven', '7'], ['eight', '8'], ['nine', '9'],
   ['shunya', '0'], ['ek', '1'], ['teen', '3'], ['char', '4'], ['paanch', '5'], ['chhe', '6'], ['saat', '7'], ['aath', '8'], ['nau', '9'],
   ['zeero', '0'], ['won', '1'], ['tu', '2'], ['too', '2'], ['fore', '4'], ['fiv', '5'], ['siks', '6'], ['sevn', '7'], ['sevan', '7'], ['ate', '8'], ['nein', '9'], ['nain', '9']];
 const WORD_SET = new Set(NUMBER_WORDS.map(w => w[0]));
+const WORD_FORMS = NUMBER_WORDS.map(([w, d]) => ({ d, own: w !== 'oh', once: new RegExp(`\\b${w}\\b`, 'g'), twice: new RegExp(`\\bdouble\\s+${w}\\b`, 'g'), thrice: new RegExp(`\\btriple\\s+${w}\\b`, 'g') }));
 export function normalisePublicText(low: string): string {
   let n = ` ${low} `;
   // Letters standing in for digits inside a digit token (9845O12345, 43S1O): o→0, s→5, i/l→1, only when the token has 3+ digits.
   n = n.replace(/(?<![a-z0-9])[0-9osil]*[0-9][0-9osil]*(?![a-z0-9])/g, m => ((m.match(/[0-9]/g) ?? []).length >= 3 ? m.replace(/o/g, '0').replace(/s/g, '5').replace(/[il]/g, '1') : m));
   n = n.replace(/\s*(\[at\]|\(at\)|\{at\})\s*/g, '@').replace(/\s*(\[dot\]|\(dot\)|\{dot\})\s*/g, '.').replace(/([a-z0-9._-]+)\s+at\s+([a-z0-9-]+)\s+dot\s+([a-z]{2,})/g, '$1@$2.$3');
   n = n.replace(/([a-z])([0-9])/g, '$1 $2').replace(/([0-9])([a-z])/g, '$1 $2');
-  for (const [w, d] of NUMBER_WORDS) { n = n.replace(new RegExp(`\\bdouble\\s+${w}\\b`, 'g'), d + d).replace(new RegExp(`\\btriple\\s+${w}\\b`, 'g'), d + d + d); }
+  for (const { d, twice, thrice } of WORD_FORMS) n = n.replace(twice, d + d).replace(thrice, d + d + d);
   n = n.replace(/\bdouble\s+([0-9])\b/g, '$1$1').replace(/\btriple\s+([0-9])\b/g, '$1$1$1');
-  for (const [w, d] of NUMBER_WORDS) if (w !== 'oh') n = n.replace(new RegExp(`\\b${w}\\b`, 'g'), d);
+  for (const { d, own, once } of WORD_FORMS) if (own) n = n.replace(once, d);
   return n;
 }
 // Longest run of number words; a run that just counts up (one two three …) is not a phone number.
@@ -97,8 +77,6 @@ const NAMED_PLACE = /\b(?!(?:Main|The|Our|My|This|That|Every|Each|One|Old|New|Sw
 // 3. Children: name parts of 2+ characters (V4 CP-05: a two-letter first name is caught; D-V4P-L5-05 superseded), whole word, optional possessive "s"; dotted or spaced single letters joined.
 // Word boundaries use ONE explicit separator list (same code points in the SQL), not the engine's letter classes: Postgres counts the
 // Devanagari virama as punctuation and JavaScript counts it as a mark, so "letter" would differ between the two sides.
-export const SEPARATOR_RANGES: [number, number][] = [[0x09, 0x0d], [0x20, 0x40], [0x5b, 0x60], [0x7b, 0x7e], [0xa0, 0xbf], [0x964, 0x965], [0x2000, 0x206f], [0x20a0, 0x20cf], [0x2100, 0x214f], [0x2190, 0x2bff], [0x3000, 0x303f], [0x1f000, 0x1faff]];
-const SEP = SEPARATOR_RANGES.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join('');
 const SPLIT = new RegExp(`[${SEP}]+`, 'u');
 // Memoised on the roster's CONTENT (P148 perf fix): the same names always give the same tokens, so a repeat call copies the
 // cached list instead of re-normalising every name (~3.6 ms for 400 names). Each caller gets its own copy (callers may sort it).
@@ -111,20 +89,26 @@ export function learnerTokens(roster: string[]): string[] {
   if (TOKEN_CACHE.size >= 32) TOKEN_CACHE.delete(TOKEN_CACHE.keys().next().value as string);
   TOKEN_CACHE.set(key, tokens); return [...tokens];
 }
-const SINGLES = new RegExp(`(?<![^${SEP}])[^${SEP}](?:[-._\u00b7\\s]+[^${SEP}](?![^${SEP}])){2,}`, 'gu');
-const joinSingleLetters = (key: string) => key.replace(SINGLES, m => m.replace(/[-._\u00b7\s]+/g, ''));
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const namesLearner = (text: string, tokens: string[]) => { const key = nameKey(text), texts = [key, joinSingleLetters(key)];
-  return tokens.some(tok => { const re = new RegExp(`(^|[${SEP}])${escape(tok)}s?($|[${SEP}])`, 'u'); return texts.some(t => re.test(t)); }); };
+// A whole word of the text, alone or with an s. The words are looked up: a pattern for each of 800 name parts and each text took most of the time (QA-DEF-13778). Tokens come from learnerTokens, so none holds a separator.
+const namesLearner = (text: string, tokens: string[]) => { const key = nameKey(text), words = new Set([key, joinSingleLetters(key)].flatMap(t => t.split(SPLIT))); return tokens.some(tok => words.has(tok) || words.has(`${tok}s`)); };
 
-export function validatePublic(text: string, ctx: { learnerTokens: string[]; coachIdentity: string }): PublicTextError | null {
+/** `learnerNames`: the same children, whole names: the rule for families (src/shared/childNames.ts) is asked too, as the server does (202612231991). Give it wherever the names are known. */
+export function validatePublic(text: string, ctx: { learnerTokens: string[]; learnerNames?: readonly string[]; coachIdentity: string }): PublicTextError | null {
   const fold = foldText(text); if (!fold.trim()) return null;
   const low = fold.toLowerCase(), n = normalisePublicText(low);
   if (/[0-9]{10,}/.test(n) || phoneLike(n) || numberWordRun(low) >= 6 || CONTACT.some(re => re.test(n))) return err('contact');
   if (CLAIM.test(n)) return err('claim');
   if (ADDRESS.some(re => re.test(n)) || NAMED_PLACE.test(fold)) return err('address');
-  if (namesLearner(text, ctx.learnerTokens)) return err('child');
+  if (namesLearner(text, ctx.learnerTokens) || namesAChild(text, ctx.learnerNames ?? [])) return err('child');
   return null;
+}
+
+/** The coach's own name. The words of `own`, the name on their page and account, are theirs also where a child has the same; nothing else is, and every other rule stays (coach_persona_name_check, 202612231991). Without `own` no word is theirs. */
+export function validateCoachName(name: string, roster: readonly string[], own: string): PublicTextError | null {
+  const mine = new Set(learnerTokens(own ? [own] : []));
+  return validatePublic(name, { learnerTokens: learnerTokens([...roster]).filter(t => !mine.has(t)), coachIdentity: '' })
+    // The rule for families too, without the children whose every name part is the coach's own. A name the short parts fold away (जो) or fold into the coach's (आरवी, आरव) is asked by itself.
+    ?? (namesAChild(name, roster.filter(n => learnerTokens([n]).some(t => !mine.has(t)) || n.split(/\s+/).some(w => namesAChild(w, [w], own))), own) ? err('child') : null);
 }
 
 // 4. Whole page: a mobile number cut across two fields (98765 in one, 43210 in another). Returns the fields to mark.

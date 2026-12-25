@@ -1,0 +1,41 @@
+== list in English, message in the script: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in the script, message in English: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in the script, small letters: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in English with a last name, name alone in the script: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in the script, same script with ending: 87 | refused 68 | asked 19 | SENT 0 | app and database differ 0
+== others: 62 | refused 3 | asked 38 | SENT 21 | app and database differ 0
+SENT | list in English, message in the script | Oishee | ঐশীর গান | Bengali, own habit | 
+asked | list in English, message in the script | Karthik | கார்த்திக்கின் படம் | Tamil silent | கார்த்திக்கின்
+asked | list in English, message in the script | Arjun | అర్జున్‌కు అభినందనలు | Telugu silent | అర్జున్కు
+SENT | list in the script, message in English | ঐশী | Oishee sang well today | Bengali, own habit | 
+asked | list in the script, message in English | கார்த்திக் | Karthik sang well today | Tamil silent | Karthik
+asked | list in the script, message in English | అర్జున్ | Arjun sang well today | Telugu silent | Arjun
+SENT | list in the script, small letters | ঐশী | well done oishee | Bengali, own habit | 
+asked | list in the script, small letters | கார்த்திக் | well done karthik | Tamil silent | karthik
+asked | list in the script, small letters | అర్జున్ | well done arjun | Telugu silent | arjun
+SENT | list in English with a last name, name alone in the script | Oishee Kapoor | ঐশী | Bengali, own habit | 
+asked | list in English with a last name, name alone in the script | Karthik Kapoor | கார்த்திக் | Tamil silent | கார்த்திக்
+asked | list in English with a last name, name alone in the script | Arjun Kapoor | అర్జున్ | Telugu silent | అర్జున్
+asked | list in the script, same script with ending | கார்த்திக் | கார்த்திக்கின் படம் | Tamil silent | கார்த்திக்கின்
+asked | list in the script, same script with ending | అర్జున్ | అర్జున్‌కు అభినందనలు | Telugu silent | అర్జున్కు
+SENT | others | Sam Dey | দের গান | three-letter last name | 
+SENT | others | Yusuf | یوسف نے گایا | Urdu, list English | 
+SENT | others | عائشہ | आयशा ने अच्छा गाया | Urdu list, Devanagari | 
+SENT | others | حمزہ | हमज़ा ने गाया | Urdu list, Devanagari | 
+SENT | others | بلال | बिलाल ने गाया | Urdu list, Devanagari | 
+SENT | others | زینب | ज़ैनब ने गाया | Urdu list, Devanagari | 
+SENT | others | روہن | रोहन ने गाया | Urdu list, Devanagari | 
+SENT | others | سارہ | सारा ने गाया | Urdu list, Devanagari | 
+SENT | others | आयशा | عائشہ نے اچھا گایا | Devanagari list, Urdu | 
+SENT | others | हमज़ा | حمزہ نے گایا | Devanagari list, Urdu | 
+SENT | others | बिलाल | بلال نے گایا | Devanagari list, Urdu | 
+SENT | others | ज़ैनब | زینب نے گایا | Devanagari list, Urdu | 
+SENT | others | रोहन | روہن نے گایا | Devanagari list, Urdu | 
+SENT | others | सारा | سارہ نے گایا | Devanagari list, Urdu | 
+SENT | others | ആദി | ஆதி பாடினான் | two Indian scripts | 
+SENT | others | उज्ज्वल | उज्जवल ने गाया | the usual typed spelling | 
+SENT | others | Zahra | Zara sang | spelling | 
+SENT | others | Riya | Ria sang | spelling | 
+SENT | others | Vivaan | Vihaan sang | another name, may go | 
+SENT | others | Dhriti | Dhruti sang | spelling | 
+SENT | others | Shreya | Shriya sang | spelling | 

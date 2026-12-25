@@ -1,0 +1,20 @@
+gymnastics V6 plan may choose from gy-body-awareness,gy-flexibility | V6 off gy-body-awareness,gy-flexibility
+martial_arts V6 plan may choose from mr-stance,mr-listen-move,mr-strong-voice | V6 off mr-stance,mr-listen-move,mr-strong-voice
+yoga V6 plan may choose from yo-tall-still | V6 off yo-seated-shapes,yo-feelings,yo-tall-still
+skating V6 plan may choose from sk-posture,sk-bend-sway,sk-space-signals | V6 off sk-posture,sk-bend-sway,sk-space-signals
+badminton V6 plan may choose from bd-light-feet | V6 off bd-light-feet
+football V6 plan may choose from fb-ready-moves | V6 off fb-ready-moves
+dance V6 plan may choose from da-beat-clap | V6 off da-beat-clap
+Sunshine Group -> unknown | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Little ones -> unknown | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Babies -> unknown | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Tiny Tots -> 3-5 | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Toddlers -> 3-5 | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Under 7 -> 3-5 | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Teens -> 13+ | martial_arts: Stance, bow and focus/Punches and blocks in the air/Kicks and safe breakfalls/Our short form | skating: Kit, balance and falling safely/Stopping with control/Push, glide and stop/Gentle turns | gymnastics: none
+Seniors -> unknown | martial_arts: Bow and listen/Strong stances/Animal shapes, calm feet/Clear voice, kind hands | skating: Ready shape/Bend and sway/Signals and space/Put it all together | gymnastics: Body awareness and balance/Animal moves/Stretch and calm/Play it all together
+Class 5 -> 9-12 | martial_arts: Stance, bow and focus/Punches and blocks in the air/Kicks and safe breakfalls/Our short form | skating: Kit, balance and falling safely/Stopping with control/Push, glide and stop/Gentle turns | gymnastics: Body awareness and balance/Rolling and landing safely/Strength and control/Bring it all together
+Ages 6-8 -> 6-8 | martial_arts: Stance, bow and focus/Punches and blocks in the air/Kicks and safe breakfalls/Our short form | skating: Kit, balance and falling safely/Stopping with control/Push, glide and stop/Gentle turns | gymnastics: Body awareness and balance/Rolling and landing safely/Strength and control/Bring it all together
+13+ -> 13+ | martial_arts: Stance, bow and focus/Punches and blocks in the air/Kicks and safe breakfalls/Our short form | skating: Kit, balance and falling safely/Stopping with control/Push, glide and stop/Gentle turns | gymnastics: none
+=== yoga loaded as yoga v5; basicKit a small bell,animal picture cards,pose picture cards,a soft toy for each child
+ideas: yo-a-hand-trace [] kit=open floor space ; yo-a-kind-thought [] kit=open floor space ; yo-a-mountain-rain [head,fall] kit=open floor space ; yo-a-shoulder-smile [] kit=open floor space

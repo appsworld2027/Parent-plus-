@@ -1,0 +1,8 @@
+student_safety_cards (emergency_contact / pickup), read after each save
+RUN 1 (Aarav)  before: Aunt Test 90000 00001 / Only the aunt PICKWORD
+               phone 1 saves emergency contact "First phone 111"; phone 2, opened before that, saves pick-up "Second phone changed only this"
+               after:  Aunt Test 90000 00001 / Second phone changed only this
+RUN 2 (Ira)    before: Aunt Test 90000 00001 / Only the aunt
+               after phone 1: NEW number 90000 00002 / Only the aunt
+               after phone 2: Aunt Test 90000 00001 / Only the aunt or uncle
+Both phones said "Safety card saved. Only you can see it."

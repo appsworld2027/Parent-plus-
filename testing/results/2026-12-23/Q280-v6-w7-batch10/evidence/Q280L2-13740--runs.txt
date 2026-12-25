@@ -1,0 +1,82 @@
+== rud-back
+>> b-off toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0 · CANCELLED seen]
+>> db Fri 22:45 cancelled sent read-off
+>> b-fail before: SHEET Put the class back on | Only this date: Fri 25 Dec at 10:45 PM. | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 10:45 PM is on again. | Put it back and tell parents | Not now
+>> b-fail toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> db Fri 22:45 scheduled not_sent read-off families ["Class update: Beginners on Fri 25 Dec at 10:45 PM is cancelled. Reason: Hall is closed"]
+>> after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> second phone [Parents have not been told about this change yet. · Tell parents 1]
+>> next day [Parents have not been told about this change yet. · Tell parents 1] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 6 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 10:4
+>> coach [Parents have not been told about this change yet. · Tell parents 0] | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 10:45 – 11:15 PM | Beginners | 4 students | › | CHANGE BEGINNERS · 10:45 – 11:15 PM | Parents have not been told about this change yet. | Provide feedback | › | Send broadcast message | ›
+>> admin [Parents have not been told about this change yet. · Tell parents 0] This week · 6 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 10:45 – 11:15 PM | Beginners | 4 students | › | CHANGE BEGINNERS · 10:45 – 11:15 PM | Parents have not been told about this change yet. | Provide feedback | ›
+>> v6 off Coach Plus | Studio 6b2d5341 | · Owner | 🔔 | 6 | ☰ | Good evening | Meera | Thursday 24 December · 22:47:17 | Beginners batch | Open → | Thursday, 24 Dec · 23:20 · Beginners | Peek at your plan → | ⚠ | Mark attendance for 1 class | Your class has finished | → | Edit | CLASS COMPLETE | A little progress today. | Capture what made this class special. | Personalize | 💡 Suggested activity | Explore your next 4 weeks | → | Not now | Show fewer like this | Your own page | A draft is ready to look at
+>> b-told before: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners is now on Fri 25 Dec at 10:45 PM. | Approve and send | Not now
+>> b-told toast ["Sent to parents"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> db Fri 22:45 scheduled sent families ["Class update: Beginners on Fri 25 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Fri 25 Dec at 10:45 PM."]
+>> after telling [Parents are told only after you confirm. · Tell parents 0]
+>> b-off2 toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0 · CANCELLED seen]
+>> db Fri 22:45 cancelled sent read-off families ["Class update: Beginners on Fri 25 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Fri 25 Dec at 10:45 PM.","Class update: Beginners on Fri 25 Dec at 10:45 PM is cancelled. Reason: Hall is closed"]
+>> b-on2 before: SHEET Put the class back on | Only this date: Fri 25 Dec at 10:45 PM. | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 10:45 PM is on again. | Put it back and tell parents | Not now
+>> b-on2 toast ["The class is back on. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> db Fri 22:45 scheduled sent families ["Class update: Beginners on Fri 25 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Fri 25 Dec at 10:45 PM.","Class update: Beginners on Fri 25 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners on Fri 25 Dec at 10:45 PM is on again."]
+>> family P | Parent Plus | ↻ | Good evening, Parent | Thursday, 24 December | Mi | Mira | ＋ Add child | 4 new updates from your coach | Mark as read | From coaches | Refresh | Your coach is connected | Reviewed updates will appear here. Check your class media choices in Explore if your coach has included photos or videos. | Manage coach media choices | Today’s class | Beginners | Tell your coach in one tap. | Running late | Missing today | Dropped off | Beginners | Tell your coach in one tap. | Running late | Missing today | Dropped off | Mira | Class attendance | Choose a class date. Class times are shown in your local time. | Refresh attendance | Studio 6b2d5341 · Beginners | Thu, 24 Dec · 21:15 · held | Attendance not recorded | Studio 6b2d5341 · Beginners | Thu, 24 Dec · 23:20 · upcoming | Attendance not recorded | Fees | Nothing is due for Mira. | Messages with Studio 6b2d5341 | Saved in the
+>> n-off-untold toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1 · CANCELLED seen]
+>> db Sat 22:45 cancelled not_sent 0
+>> n-on-nothing before: SHEET Put the class back on | Only this date: Sat 26 Dec at 10:45 PM. | Put the class back on | Not now
+>> n-on-nothing toast ["The class is back on"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> db Sat 22:45 scheduled none families []
+>> n-moved toast ["Class moved. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> n-moved-off toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0 · CANCELLED seen]
+>> n-moved-on before: SHEET Put the class back on | Only this date: Sun 27 Dec at 6:15 PM. | PARENTS WILL READ | Class update: Beginners on Sun 27 Dec at 6:15 PM is on again. | Put it back and tell parents | Not now
+>> n-moved-on toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> db Sun 18:15 scheduled not_sent read-off
+>> n-moved-told before: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners is now on Sun 27 Dec at 6:15 PM. | Approve and send | Not now
+>> n-moved-told toast ["Sent to parents"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> db Sun 18:15 scheduled sent families ["Class update: Beginners is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 10:45 PM.","Class update: Beginners on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Sun 27 Dec at 6:15 PM."]
+>> n-m1 toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0 · CANCELLED seen]
+>> n-m2 before: SHEET Put the class back on | Only this date: Mon 28 Dec at 10:45 PM. | PARENTS WILL READ | Class update: Beginners on Mon 28 Dec at 10:45 PM is on again. | Put it back and tell parents | Not now
+>> n-m2 toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> n-m3 toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1 · CANCELLED seen]
+>> n-m4 before: SHEET Put the class back on | Only this date: Mon 28 Dec at 10:45 PM. | Put the class back on | Not now
+>> n-m4 toast ["The class is back on"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> db Mon 22:45 scheduled not_sent read-off
+>> n-m5 before: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners is now on Mon 28 Dec at 10:45 PM. | Approve and send | Not now
+>> n-m5 toast ["Sent to parents"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> db Mon 22:45 scheduled sent families ["Class update: Beginners is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 10:45 PM.","Class update: Beginners on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Sun 27 Dec at 6:15 PM.","Class update: Beginners on Mon 28 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Mon 28 Dec at 10:45 PM."]
+>> n-c1 toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0 · CANCELLED seen]
+>> certain name before SHEET Put the class back on | Only this date: Tue 29 Dec at 10:45 PM. | About “PM”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Put the class back on | Not now
+>> n-c3 toast ["The class is back on"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> db Tue 22:45 scheduled not_sent read-off families ["Class update: Beginners is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 10:45 PM.","Class update: Beginners on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Sun 27 Dec at 6:15 PM.","Class update: Beginners on Mon 28 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners is now on Mon 28 Dec at 10:45 PM.","Class update: Beginners on Tue 29 Dec at 10:45 PM is cancelled. Reason: Hall is closed"]
+>> tell, certain name SHEET Tell parents | PARENTS WILL READ | Class update: Beginners is now on Tue 29 Dec at 10:45 PM. | About “PM”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Approve and send | Not now
+>> all ["Fri 22:45 scheduled none","Sat 22:45 scheduled none","Sun 18:15 scheduled sent","Mon 22:45 scheduled sent","Tue 22:45 scheduled not_sent read-off"]
+  2 passed (2.4m)
+
+== rud-off
+>> told ["Fri 22:45 scheduled none","Sat 22:45 scheduled none","Sun 22:45 cancelled sent read-off","Mon 22:45 cancelled sent read-off","Tue 22:45 scheduled none"] ["Class update: Beginners on Mon 28 Dec at 10:45 PM is cancelled. Reason: Hall is closed"]
+>> restored [" Restored. No duplicate class was created. "," Restored. No duplicate class was created. "," Families were told this class was cancelled. They have not been told it is on again. "," Tell families the class is on again "] ["Fri 22:45 scheduled none","Sat 22:45 scheduled none","Sun 22:45 cancelled sent read-off","Mon 22:45 scheduled not_sent read-off","Tue 22:45 scheduled none"]
+>> after reload ["nothing about families"] offer 0
+>> told on again ["nothing about families"] ["Fri 22:45 scheduled none","Sat 22:45 scheduled none","Sun 22:45 cancelled sent read-off","Mon 22:45 scheduled not_sent read-off","Tue 22:45 scheduled not_sent read-off"] ["Class update: Beginners on Tue 29 Dec at 10:45 PM is cancelled. Reason: Hall is closed","Class update: Beginners on Tue 29 Dec at 10:45 PM is on again."]
+>> the same class in V6 [Parents have not been told about this change yet. · Tell parents 1]
+>> holiday [" Holiday set: 2 classes cancelled. Families of 2 batches notified. "," Holiday set: 2 classes cancelled. Families of 2 batches notified. "] ["Fri 22:45 scheduled sent","Sat 18:15 cancelled sent read-off","Sun 22:45 cancelled sent read-off","Mon 22:45 scheduled none","Tue 22:45 scheduled none"] ["Sat 23:45 cancelled sent read-off"] ["Holiday: no Beginners class on Sat 26 Dec."] ["Holiday: no Advanced class on Sat 26 Dec."]
+>> h-Beginners before: SHEET Put the class back on | Only this date: Sat 26 Dec at 6:15 PM. | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 6:15 PM is on again. | Put it back and tell parents | Not now
+>> h-Beginners toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1 · CANCELLED seen]
+>> db ["Fri 22:45 scheduled sent","Sat 18:15 scheduled not_sent read-off","Sun 22:45 cancelled sent read-off","Mon 22:45 scheduled none","Tue 22:45 scheduled none"]
+>> h-told-Beginners before: SHEET Tell parents | PARENTS WILL READ | Class update: Beginners is now on Sat 26 Dec at 6:15 PM. | Approve and send | Not now
+>> h-told-Beginners toast ["Sent to parents"] | closed [Parents are told only after you confirm. · Tell parents 0 · CANCELLED seen]
+>> db ["Fri 22:45 scheduled sent","Sat 18:15 scheduled sent","Sun 22:45 cancelled sent read-off","Mon 22:45 scheduled none","Tue 22:45 scheduled none"] ["Holiday: no Beginners class on Sat 26 Dec.","Class update: Beginners is now on Sat 26 Dec at 6:15 PM."]
+>> h-Advanced before: SHEET Put the class back on | Only this date: Sat 26 Dec at 11:45 PM. | PARENTS WILL READ | Class update: Advanced on Sat 26 Dec at 11:45 PM is on again. | Put it back and tell parents | Not now
+>> h-Advanced toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> db ["Sat 23:45 scheduled not_sent read-off"]
+>> h-told-Advanced before: SHEET Tell parents | PARENTS WILL READ | Class update: Advanced is now on Sat 26 Dec at 11:45 PM. | Approve and send | Not now
+>> h-told-Advanced toast ["Sent to parents"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> db ["Sat 23:45 scheduled sent"] ["Holiday: no Advanced class on Sat 26 Dec.","Class update: Advanced is now on Sat 26 Dec at 11:45 PM."]
+>> over, untold [Parents have not been told about this change yet. · Tell parents 0 · CANCELLED seen] 0
+>> over, back ["scheduled\tnone"]
+  2 passed (1.8m)
+
+== rud-twice-off_again
+>> restored: offer 1
+>> after reload: offer 0 Fri 23:16 scheduled not_sent read-off ["Class update: Beginners on Fri 25 Dec at 11:16 PM is cancelled. Reason: Hall is closed"]
+>> told Sat 23:16 scheduled not_sent read-off ["Class update: Beginners on Sat 26 Dec at 11:16 PM is cancelled. Reason: Hall is closed","Class update: Beginners on Sat 26 Dec at 11:16 PM is on again."]
+>> in V6 [Parents have not been told about this change yet. · Tell parents 1]
+  1 passed (55.6s)

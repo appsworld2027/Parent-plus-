@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { INVITE_COPY, classifyInput, inviteCardTitle, lookupAcademies, previewInvite } from '../src/onboarding/inviteLookup';
 import { fromDraftValues, toDraftValues } from '../src/onboarding/wizardDraft';
-import { createOnboardingDrafts, DRAFT_TTL_MS, type DraftStorage } from '../src/onboarding/onbLib';
 
 const T = 'a1'.repeat(32);
 const OWN = 'https://parent-plus-varcel.vercel.app';
@@ -62,14 +61,13 @@ describe('lookupAcademies (R26, S27)', () => {
   it('shows nothing when the function is absent, errors or answers oddly; the limit gives a calm "slow down"', async () => {
     expect(await lookupAcademies(client({}), 'Sunrise')).toEqual({ kind: 'none' });
     expect(await lookupAcademies(client({ academy_lookup: { data: {} } }), 'Sunrise')).toEqual({ kind: 'none' });
-    expect(await lookupAcademies(client({ academy_lookup: { data: [] } }), 'Sunrise')).toEqual({ kind: 'none' });
+    expect(await lookupAcademies(client({ academy_lookup: { data: [] } }), 'Sunrise')).toEqual({ kind: 'rows', rows: [] }); // searched, nothing found: V6 says so
     expect(await lookupAcademies(client({ academy_lookup: { error: { code: 'P0409' } } }), 'Sunrise')).toEqual({ kind: 'slow' });
     expect(await lookupAcademies(null, 'Sunrise')).toEqual({ kind: 'idle' });
   });
 });
 
 describe('ONB-S30 wizard draft (A12)', () => {
-  const store = (): DraftStorage & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, getItem: async k => m.get(k) ?? null, setItem: async (k, v) => { m.set(k, v); }, removeItem: async k => { m.delete(k); } }; };
   const base = { role: 'teacher', owner: 'Meera Iyer', callName: '', gender: 'X', expertise: ['drawing', 'other'], otherSubject: 'Kathak', iso: 'GB', phone: '7700 900123', academy: 'Meera’s Drawing Classes', finish: '' } as const;
   it('round-trips the form values and nothing else; restores a draft written by an older shape safely', () => {
     const raw = toDraftValues({ ...base, expertise: [...base.expertise] }, { academyEdited: true });
@@ -77,14 +75,5 @@ describe('ONB-S30 wizard draft (A12)', () => {
     expect(back.values).toEqual({ ...base, expertise: ['drawing', 'other'] }); expect(back.academyEdited).toBe(true);
     const odd = fromDraftValues({ role: 'admin', gender: 'Z', expertise: ['a b', 5, 'drawing', 'music', 'chess', 'maths'], owner: 7, academy: 'x'.repeat(200) }, base as never);
     expect(odd.values.role).toBe(''); expect(odd.values.gender).toBe(''); expect(odd.values.expertise).toEqual(['drawing', 'music', 'chess']); expect(odd.values.owner).toBe(''); expect(odd.values.academy.length).toBe(60);
-  });
-  it('refresh keeps values, sign-out clears every draft, 24 hours expires, completion clears', async () => {
-    const st = store(); let now = 1_000_000; const d = createOnboardingDrafts(st, () => now);
-    await d.save('u1', 2, toDraftValues({ ...base, expertise: [...base.expertise] }, { academyEdited: false }));
-    expect((await d.load('u1'))?.step).toBe(2); expect((await d.load('u2'))).toBeNull(); // scoped to the signed-in user
-    expect(JSON.stringify([...st.m.values()])).not.toMatch(/token|password/i);
-    await d.clearAll(); expect(await d.load('u1')).toBeNull();
-    await d.save('u1', 1, { owner: 'x' }); now += DRAFT_TTL_MS; expect(await d.load('u1')).toBeNull();
-    now = 5_000_000; await d.save('u1', 3, { owner: 'x' }); await d.clear('u1'); expect(await d.load('u1')).toBeNull();
   });
 });

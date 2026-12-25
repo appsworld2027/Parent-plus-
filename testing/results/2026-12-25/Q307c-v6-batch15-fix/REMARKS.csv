@@ -1,0 +1,4 @@
+test_id,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q307C-N3,"Trust, privacy and safety","The line names three children and ""1 more""; the child in the text can be the hidden one","Name all of them, or let the coach open the list",Medium,Small,testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-N3--line.png,Claude Code Q307c
+Q307C-2,Content and wording,"""Try again"" cannot help after the app was opened again",Say: write it as a new note,Low,Small,testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-2--refused.png,Claude Code Q307c
+Q307C-V1,Visual and prototype parity,No issue found,,Low,Small,testing/results/2026-12-25/Q307c-v6-batch15-fix/evidence/Q307C-V1--parent-320.png,Claude Code Q307c

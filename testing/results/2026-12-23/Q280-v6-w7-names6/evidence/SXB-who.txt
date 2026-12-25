@@ -1,0 +1,68 @@
+=== who.txt
+== the owner wrote it
+ok saved | owner | Adrian एड्रियन | SENT | in the database [['devanagari', 'एड्रियन', 't']]
+ok P0409 | invited coach | Adrian अदिति | 500 P0409 This name has an answer already | in the database [['devanagari', 'एड्रियन', 't']]
+ok P0409 | invited coach | Adrian None | 500 P0409 This name has an answer already | in the database [['devanagari', 'एड्रियन', 't']]
+ok P0409 | invited coach | Adrian एड्रीयन | 500 P0409 This name has an answer already | in the database [['devanagari', 'एड्रियन', 't']]
+ok P0409 | invited coach | Adrian एड्रियन | 500 P0409 This name has an answer already | in the database [['devanagari', 'एड्रियन', 't']]
+ok saved | invited coach, another script | Adrian એડ્રિયન | SENT | in the database [['devanagari', 'एड्रियन', 't'], ['gujarati', 'એડ્રિયન', 'f']]
+NOT AS EXPECTED P0409 | admin replaces the owner | Adrian एड्रीयन | 403 42501 Student unavailable | in the database [['devanagari', 'एड्रियन', 't'], ['gujarati', 'એડ્રિયન', 'f']]
+ok saved | owner changes it | Adrian अड्रियन | SENT | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રિયન', 'f']]
+ok saved | owner changes the coach’s Gujarati one | Adrian એડ્રીયન | SENT | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+ok P0409 | invited coach on it now | Adrian એડ્રિયન | 500 P0409 This name has an answer already | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+told: owner [('devanagari', 'अड्रियन', False), ('gujarati', 'એડ્રીયન', False)] | invited [('devanagari', 'अड्रियन', True), ('gujarati', 'એડ્રીયન', True)] | admin []
+== nobody wrote it
+ok saved | invited coach | Karen कैरेन | SENT | in the database [['devanagari', 'कैरेन', 'f']]
+ok saved | corrects own | Karen करेन | SENT | in the database [['devanagari', 'करेन', 'f']]
+ok saved | takes own away | Karen None | SENT | in the database [['devanagari', '(skipped)', 'f']]
+ok saved | writes again | Karen कैरेन | SENT | in the database [['devanagari', 'कैरेन', 'f']]
+ok P0409 | second invited coach over the first | Karen करन | 500 P0409 This name has an answer already | in the database [['devanagari', 'कैरेन', 'f']]
+told: first [('devanagari', 'कैरेन', False)] second [('devanagari', 'कैरेन', True)] owner [('devanagari', 'कैरेन', False)]
+ok saved | owner changes it | Karen कॅरेन | SENT | in the database [['devanagari', 'कॅरेन', 't']]
+ok P0409 | first coach on it now | Karen कैरेन | 500 P0409 This name has an answer already | in the database [['devanagari', 'कॅरेन', 't']]
+== skipped by the owner
+ok saved | owner skips | Leon None | SENT | in the database [['devanagari', '(skipped)', 't']]
+ok saved | invited coach adds | Leon लियोन | SENT | in the database [['devanagari', 'लियोन', 'f']]
+ok saved | owner takes it away | Leon None | SENT | in the database [['devanagari', '(skipped)', 't']]
+ok saved | invited coach adds again | Leon लियोन | SENT | in the database [['devanagari', 'लियोन', 'f']]
+== after a corrected name
+ok saved | owner | Zubin ज़ुबिन | SENT | in the database [['devanagari', 'ज़ुबिन', 't']]
+SENT
+ok P0409 | invited coach, old name | Zubin साइरस | 500 P0409 The name was changed meanwhile | in the database [['devanagari', 'ज़ुबिन', 't']]
+ok saved | invited coach, new name | Zubin साइरस | SENT | in the database [['devanagari', 'साइरस', 'f']]
+SENT
+back to the first name: [] [['devanagari', 'साइरस', 'f']]
+ok saved | invited coach on the first name | Zubin ज़ूबिन | SENT | in the database [['devanagari', 'ज़ूबिन', 'f']]
+invited coach corrects the name of a child the owner answered: SENT | counts 0 | told []
+name put back: [('devanagari', 'अड्रियन', False), ('gujarati', 'એડ્રીયન', False)]
+== others
+ok 42501 | coach of another class | Adrian अदिति | 403 42501 Student unavailable | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+ok 42501 | coach of another class, skip | Diya None | 403 42501 Student unavailable | in the database []
+   reads (200, {'said': [], 'scripts': []})
+ok 42501 | coach of another academy | Adrian अदिति | 403 42501 Student unavailable | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+ok 42501 | coach of another academy, skip | Diya None | 403 42501 Student unavailable | in the database []
+   reads (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'})
+ok 42501 | parent | Adrian अदिति | 403 42501 Student unavailable | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+ok 42501 | parent, skip | Diya None | 403 42501 Student unavailable | in the database []
+   reads (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'})
+ok 42501 | removed coach | Adrian अदिति | 403 42501 Student unavailable | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+ok 42501 | removed coach, skip | Diya None | 403 42501 Student unavailable | in the database []
+   reads (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'})
+ok 42501 | guest | Adrian अदिति | 401 42501 permission denied for function v6_save_child_spelling | in the database [['devanagari', 'अड्रियन', 't'], ['gujarati', 'એડ્રીયન', 't']]
+ok 42501 | guest, skip | Diya None | 401 42501 permission denied for function v6_save_child_spelling | in the database []
+   reads (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function v6_child_spe
+== two at once, 12 times: whatever wins, the owner’s stands
+0 {'owner': 'SENT', 'coach': '500 P0409 This name has an answer already'} [['devanagari', 'दिया', 't']]
+1 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+2 {'owner': 'SENT', 'coach': '500 P0409 This name has an answer already'} [['devanagari', 'दिया', 't']]
+3 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+4 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+5 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+6 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+7 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+8 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+9 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+10 {'coach': 'SENT', 'owner': 'SENT'} [['devanagari', 'दिया', 't']]
+11 {'owner': 'SENT', 'coach': 'SENT'} [['devanagari', 'दिया', 't']]
+not the owner’s in 0
+two invited coaches at once [['devanagari', 'कॅरेन', 't'], ['tamil', 'கேரன்', 'f']]

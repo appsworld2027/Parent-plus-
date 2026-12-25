@@ -1,0 +1,13 @@
+=== names.txt
+108 of rva_names.py: 108 names, 1680 sentences; refused 1276, asked 404, silent 0 | without the spelling silent 812 | worse with than without 0
+62 of svc_fresh.py: 62 names, 959 sentences; refused 729, asked 230, silent 0 | without the spelling silent 156 | worse with than without 0
+round19-names.py: 351 names, 6318 sentences; refused 5955, asked 363, silent 0 | without the spelling silent 0 | worse with than without 0
+round23-names.py: 262 names, 4391 sentences; refused 3872, asked 519, silent 0 | without the spelling silent 669 | worse with than without 0
+fresh, this round: 45 names, 692 sentences; refused 532, asked 160, silent 0 | without the spelling silent 132 | worse with than without 0
+
+=== fresh-check.txt
+45 names; already in an older list: []
+Fri Dec 25 02:57:41 UTC 2026
+
+=== agree.txt
+app and database on all 14040 sentences of the five lists: different 0

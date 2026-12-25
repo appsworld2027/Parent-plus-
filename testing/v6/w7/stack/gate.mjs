@@ -1,0 +1,10 @@
+import {createServer,request} from 'node:http';import {appendFileSync} from 'node:fs';
+const H={'access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, apikey, content-type, prefer, range, accept-profile, content-profile, x-client-info, x-supabase-api-version, x-retry-count','access-control-allow-methods':'*, GET, POST, PATCH, PUT, DELETE, HEAD','access-control-expose-headers':'*, content-range, x-supabase-api-version'};
+createServer((q,r)=>{ if(q.method==='OPTIONS'){r.writeHead(204,{...H,'access-control-max-age':'600'});return r.end()}
+ const u=q.url, m=/^\/(auth|rest|functions|storage|realtime)\/v1(.*)$/.exec(u); if(!m){r.writeHead(404,H);return r.end()}
+ const b=[];q.on('data',c=>b.push(c)).on('end',()=>{ const body=Buffer.concat(b);
+  if(m[1]!=='auth'&&m[1]!=='rest'){ appendFileSync(new URL('./gate.log',import.meta.url),JSON.stringify({t:Date.now(),m:q.method,u,s:'stub'})+'\n'); r.writeHead(m[1]==='functions'?503:400,{...H,'content-type':'application/json'});return r.end(JSON.stringify({code:'SETUP',message:'not set up in the local stack'}))}
+  const h={...q.headers}; delete h.host; if(h.authorization&&h.authorization.includes('sb_publishable')) delete h.authorization; if(!body.length) delete h['content-length'];
+  const p=request({host:'127.0.0.1',port:m[1]==='auth'?9999:3300,path:m[2]||'/',method:q.method,headers:h},a=>{const c=[];a.on('data',x=>c.push(x)).on('end',()=>{const o=Buffer.concat(c);if(a.statusCode>=400||(m[1]==='rest'&&q.method!=='GET'&&q.method!=='HEAD'))appendFileSync(new URL('./gate.log',import.meta.url),JSON.stringify({t:Date.now(),m:q.method,u:u.slice(0,200),s:a.statusCode,sub:(()=>{try{return JSON.parse(Buffer.from((h.authorization||'').split('.')[1],'base64url')).email}catch{return null}})(),in:body.toString().slice(0,1500),out:a.statusCode>=400?o.toString().slice(0,300):undefined})+'\n');const hh={...a.headers,...H};delete hh['transfer-encoding'];hh['content-length']=o.length;if(q.method==='HEAD'||a.statusCode===204)delete hh['content-length'];r.writeHead(a.statusCode,hh);r.end(o)})});
+  p.on('error',()=>{r.writeHead(502,H);r.end()});p.end(body);});
+}).listen(54321,'127.0.0.1');

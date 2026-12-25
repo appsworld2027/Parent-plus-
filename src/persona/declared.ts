@@ -2,7 +2,7 @@
 // coach_persona stores only what the coach declared or edited; this file maps the stored row back to PersonaOverrides
 // for derivePersona and reads the declared coach type. Anything malformed is ignored, so the value stays suggested.
 import type { AccentKey, PackCode } from '../curriculum';
-import { learnerTokens, validatePublic } from '../coachpage';
+import { validateCoachName } from '../coachpage';
 import type { AvatarStyle, CoachType, PersonaOverrides } from './derive';
 import { LANGUAGES, type Language } from '../identity';
 
@@ -125,8 +125,7 @@ export function isStampText(v: unknown): v is string {
 export type NameContext = { roster: string[]; profileName: string };
 export const DISPLAY_NAME_CONTACT = 'Your display name cannot include phone numbers, emails, handles or links.';
 function displayNameError(name: string, ctx: NameContext): string | null {
-  const own = new Set(learnerTokens(ctx.profileName ? [ctx.profileName] : []));
-  const e = validatePublic(name, { learnerTokens: learnerTokens(ctx.roster).filter(t => !own.has(t)), coachIdentity: '' });
+  const e = validateCoachName(name, ctx.roster, ctx.profileName);
   return !e ? null : e.kind === 'contact' ? DISPLAY_NAME_CONTACT : e.message;
 }
 

@@ -10,7 +10,7 @@ import { useSpaceFlag } from './SpaceFlag';
 
 export const REMINDERS_TITLE = 'Reminders';
 export const REMINDERS_SUBTITLE = 'Choose which reminders you want (all off at first)';
-const TOGGLES: { key: keyof CoachReminders; label: string; hint: string }[] = [
+export const TOGGLES: { key: keyof CoachReminders; label: string; hint: string }[] = [
   { key: 'beforeClass', label: '30 minutes before class', hint: 'A notice with the batch name and time' },
   { key: 'endOfDay', label: 'End-of-day feedback', hint: 'After 6 pm: classes still to mark and feedback drafts' },
   { key: 'holiday', label: 'Holiday on a class day', hint: 'When a class is on a date from your holiday list' },
@@ -25,8 +25,9 @@ export function SpaceRemindersEntry({ onOpen }: { onOpen: () => void }) {
   </Pressable>;
 }
 
+// The engine, shared by the earlier screen below and the V6 one (src/v6/extra/Reminders.tsx). null: the feature is off, or the choices are not read yet.
 // syncClient: server opt-in client (pass reminderSyncClient() from ./service at the mount site; null/omitted = device only). Sync never blocks or breaks the toggles.
-export function RemindersHost({ kv, academy, syncClient = null }: { kv: ReminderKV; academy: string; syncClient?: ReminderSyncClient | null }) {
+export function useReminders({ kv, academy, syncClient = null }: { kv: ReminderKV; academy: string; syncClient?: ReminderSyncClient | null }) {
   const flag = useSpaceFlag();
   const [on, setOn] = useState<CoachReminders | null>(null);
   const [error, setError] = useState('');
@@ -42,6 +43,13 @@ export function RemindersHost({ kv, academy, syncClient = null }: { kv: Reminder
       setNote(synced.ok ? '' : synced.error);
     } else setError(r.error);
   };
+  return { on, toggle, error, note };
+}
+
+export function RemindersHost(props: { kv: ReminderKV; academy: string; syncClient?: ReminderSyncClient | null }) {
+  const r = useReminders(props);
+  if (!r) return null;
+  const { on, toggle, error, note } = r;
   return <View style={{ gap: 10 }}>
     <Text accessibilityRole="header" style={s.heading}>{REMINDERS_TITLE}</Text>
     <Text style={s.sub}>Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled reminder can reach you once it is switched on. Notices show on Today while the app is open.</Text>

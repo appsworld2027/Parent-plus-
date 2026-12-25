@@ -1,0 +1,36 @@
+id,words,fixed or remains,note
+gy-month-1,Safe rolls / Strength and shapes / Mini routine (offered to age 3),fixed,Month is tagged 6-8 and 9-12; ages 3-5 have gy-month-preschool with floor work only. What the screen picks was not tested here
+sk-month-1,Push and glide (week 2) before Stopping with control (week 3),remains,Same order
+sk-month-1,Push and glide (offered to Toddlers),fixed,"Month is 6+; ages 3-5 have sk-month-3-5, shoes and kit only. Screen not tested here"
+mr-month-1,Punches and blocks in the air / Kicks and safe breakfalls (offered to Toddlers),fixed,Month is 6+; ages 3-5 have mr-month-3-5 without technique. Screen not tested here
+fb-month-1,Game and review (Small-sided games),remains,"Still tagged 3-5; the resolver drops the 6+ lesson and fb-month-3-5 now exists, so the effect is small"
+yo-month-1,Balance and standing tall (Tree and mountain),remains,Still tagged 3-5; same small effect; yo-month-2 has the same fault for 6-8
+gy-a-stretch-story,"children become a tree, a bridge and a cat",remains,"Unchanged, from age 3"
+gy-strength,"Short plank on knees, dish hold and bridge",remains,Unchanged
+gy-rolls,rocking on the back in a tight tuck,remains,Chin tucked still not said
+gy-rolls,Gentle log-roll relay in pairs.,remains,Unchanged
+gy-a-tuck; gy-a-stretch-story,"(prep ""Mats."" is not shown)",remains,Preparation words unchanged; mats are in the kit list; whether the screen shows them was not tested here
+gy-rolls; mr-punch-block,"Neck, wrist and ankle circles",remains,Unchanged in both
+yo-sun-flow,"Neck, wrist and ankle circles",fixed,"Says ""Neck turns"", which is fine; the word was already there in the earlier version"
+gy-a-beanbag,Step over a low cone.,remains,"Unchanged, from age 3"
+fb-shooting,Shoot at a wide goal from a few steps away,remains,Coach’s place is now said; where children wait and who fetches is not
+"football, all with a ball",soft ball,remains,No size by age
+fb-small-games,Three versus three,remains,"Partly better: stay on feet, no pushing or tackle from behind. Shin pads ""if available"", heading not named in the lesson"
+feedback.home-football,Ten minutes of ball juggling with either foot.,remains,"In the app wording file, not the course. The course now has a safe answer in fb-q-5 to use instead"
+feedback.home-gymnastics,"Hold a one-leg balance for ten seconds, near a wall.",remains,"In the app wording file, not the course. The course now has a safe answer in gy-q-4 to use instead"
+yo-a-boat,"Holding hands, partners lean forward and back",remains,Unchanged
+yo-partner,Pairs invent a shape like a bridge or a boat,remains,Unchanged
+yo-a-flower,Blow the candle so slowly it only flickers.,remains,"Unchanged, from age 3"
+"yoga, all",(missing) not on a full stomach,remains,Partly better: parents are told in yo-q-4 and the welcome list; still in no lesson
+"skating, all on wheels",flat smooth floor,fixed,"Every wheel item now says flat, dry, smooth ground away from vehicles, no gravel; road, car park and slope are refused in sk-q-5. ""Closed, no slope"" in the lesson line would finish it"
+sk-a-glide,Glide holding a partner's hand.,remains,Unchanged
+sk-a-statue,Close the eyes for two counts.,remains,"Unchanged, from age 3"
+sk-a-fall,Fall from standing on the mats.,remains,"Unchanged, from age 6"
+sk-a-follow; sk-turns,glide slowly in a line; widely spaced cones,remains,Three big steps between children is now said; the number on wheels at once only in the new sk-share-floor
+"martial arts, all",(missing) only for defence,remains,Partly better: parents are told in mr-q-2 that moves are for class only; no lesson says it
+mr-breakfall; mr-a-breakfall,Older children try from a low squat,remains,"Unchanged, no age; the activity offers it from 6"
+mr-a-ready,Hold with eyes closed for two counts.,remains,"Unchanged, from age 3"
+mr-a-bow,Children bow to a partner,fixed,Preparation now says two arms’ lengths between children
+"gymnastics, football, skating, martial arts lessons",(missing) water break,remains,"Activities now end with water; lessons have it only at the end or not at all, and most new lessons never mention it"
+"gymnastics, skating, martial arts roadmap picture",(child in a handstand),not checked,"A picture, not course text; needs the running app"
+plan.safety,Every activity is coach-supervised and age-appropriate,remains,"Still in the app wording file, not the course"

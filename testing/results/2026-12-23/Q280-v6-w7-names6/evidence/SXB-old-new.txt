@@ -1,0 +1,8 @@
+=== old-new.txt
+lists: 56160 texts, different 0
+with hard and everyday: 59021 texts, different 2
+with 60,000 made-up ones: 119021 texts, different 2 | old: refused 54888, asked 15821, silent 48312
+app and database on 3000 of the made-up ones: the same 3000, different 0
+different and no short e or o in it: 0
+namesIn {"certain":false,"ask":[]} -> {"certain":false,"ask":["ऍड्रियन"]}; mayNameAChild false -> true | ऍड्रियन | ["Adrian","एड्रियन"] | own null
+namesIn {"certain":false,"ask":[]} -> {"certain":false,"ask":["अॅड्रियन"]}; mayNameAChild false -> true | अॅड्रियन | ["Adrian","एड्रियन"] | own null

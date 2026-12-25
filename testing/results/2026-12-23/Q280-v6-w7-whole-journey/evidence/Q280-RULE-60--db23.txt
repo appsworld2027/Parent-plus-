@@ -1,0 +1,7 @@
+## R-23/OD-7
+cancel a past class => 500 {"code": "P0409", "details": null, "hint": null, "message": "This class has already been taught"}
+move past class => 500 {"code": "P0409", "details": null, "hint": null, "message": "This class can no longer be moved"}
+cancel one => 200 true
+cancelled before/after 0 1
+other cancels => 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+announcements after cancel => 200 [{"body": "Mira Shah and Om Kapoor were late."}, {"body": "Kabir has not paid his fee."}]

@@ -4,12 +4,13 @@
 // and a blocked activity gets a safe alternative with a one-line "Supervise" reason. Packs are checked across ALL codes.
 import { describe, expect, it } from 'vitest';
 import { createPackCache } from '../../src/curriculum/loader';
-import { ALL_PACK_CODES, PACK_LOADERS, type AnyPack } from '../../src/curriculum/registry';
+import { ALL_PACK_CODES, type AnyPack } from '../../src/curriculum/registry';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from '../../src/curriculum/packs/safety';
 import { gymnastics } from '../../src/curriculum/packs/gymnastics';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-const all = async () => Promise.all(ALL_PACK_CODES.map(async c => [c, await PACK_LOADERS[c]()] as const));
+const all = async () => Promise.all(ALL_PACK_CODES.map(async c => [c, await PACK_LOADERS[c]!()] as const));
 
 describe('materials stay within declared equipment (P125 finding from L2)', () => {
   it('in every physical pack, each session template lists only materials that are in its own equipment', async () => {

@@ -1,0 +1,49 @@
+staff columns ['id:NO', 'academy_id:NO', 'user_id:NO', 'role:NO', 'batch_ids:NO', 'granted_by:NO', 'granted_at:NO', 'revoked_at:YES']
+owner | own class 204 None | second class 204 | stored [['Skating', 'helmets', 't'], ['Yoga', 'mats', 't']]
+own coach | own class 204 None | second class 403 | stored [['Skating', 'helmets', 't']]
+admin | own class 403 Class unavailable | second class 403 | stored []
+assistant | own class 403 Class unavailable | second class 403 | stored []
+other owner | own class 403 Class unavailable | second class 403 | stored []
+parent/plain account | own class 403 Class unavailable | second class 403 | stored []
+signed out | own class 401 permission denied for function save_clas | second class 401 | stored []
+after yes helmets, no guards, mat on other class [['Skating', 'helmets', 't'], ['Skating', 'wrist guards', 'f'], ['Yoga', 'yoga mat', 't']]
+owner reads 200 3
+own coach reads 200 2
+admin reads 200 3
+assistant reads 200 0
+other owner reads 200 0
+parent/plain account reads 200 0
+signed out reads 401 {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied f
+owner writes table directly 403 deletes 403
+own coach writes table directly 403 deletes 403
+admin writes table directly 403 deletes 403
+assistant writes table directly 403 deletes 403
+other owner writes table directly 403 deletes 403
+parent/plain account writes table directly 403 deletes 403
+signed out writes table directly 401 deletes 401
+owner sends empty list 400 {'code': '22023', 'details': None, 'hint': None, 'message': 'Choose the kit this class has
+owner sends html 400 {'code': '22023', 'details': None, 'hint': None, 'message': 'Choose the kit this class has
+owner sends null have 400 {'code': '22023', 'details': None, 'hint': None, 'message': 'Choose the kit this class has
+owner sends 13 items 400 {'code': '22023', 'details': None, 'hint': None, 'message': 'Choose the kit this class has
+owner sends phone number words 204 None
+owner sends other academy class 403 {'code': '42501', 'details': None, 'hint': None, 'message': 'Class unavailable'}
+coach after access ended 403 reads 0
+--- swimming course at the server
+swimming owner/coach library_course 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course"}
+swimming owner/coach library_course_item 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course_item"}
+swimming owner/coach library_course_rule 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course_rule"}
+swimming owner/coach library_course_release 200 []
+swimming owner/coach library_course_get 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+swimming owner/coach library_course_list 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+swimming owner/coach library_course_review 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+swimming owner/coach library_course_check 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+swimming owner/coach library_course_history 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+signed out library_course 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course"}
+signed out library_course_item 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course_item"}
+signed out library_course_rule 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course_rule"}
+signed out library_course_release 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_course_releas
+signed out library_course_get 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_course_get
+signed out library_course_list 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_course_lis
+signed out library_course_review 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_course_rev
+signed out library_course_check 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_course_che
+signed out library_course_history 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_course_his

@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { LOOK, PICTURES, createLibrary, loadThemeCopy, parseRelease } from '../src/library';
+import { describe, expect, it, vi } from 'vitest';
+import { LOOK, PICTURES, SPECIALISATIONS, createLibrary, loadThemeCopy, parseRelease } from '../src/library';
 import { resolveLook } from '../src/library/look';
 
 const make = async (subject: string, saved = {}, release: any = null) => createLibrary({ subject, subjectName: 'Drawing', saved, themeCopy: await loadThemeCopy(subject), release });
@@ -34,9 +34,14 @@ describe('content library: words', () => {
     expect(Object.keys(odd.copy)).toEqual(['app|hindi', 'app|ok']);
     expect((await make('drawing', {}, odd)).themeText('page.headline')).toBe('Little strokes, big imagination.');
   });
+  it('words that were loaded once are there at once for the next screen; nothing is there before', async () => {
+    vi.resetModules(); const { loadThemeCopy, themeCopyNow } = await import('../src/library');
+    expect(themeCopyNow('football')).toBeUndefined(); const set = await loadThemeCopy('football'); expect(themeCopyNow('football')).toBe(set);
+    await loadThemeCopy('dance'); expect(themeCopyNow('dance')).toBeUndefined();
+  });
   it('a subject V6 does not draw yet uses the shared words with its own name', async () => {
     const lib = createLibrary({ subject: 'dance', subjectName: 'Dance', themeCopy: await loadThemeCopy('dance') });
-    expect(lib.themeText('poster.headline')).toBe('Come and try Dance!');
+    expect(lib.themeText('poster.headline')).toBe('Come and try dance!');
     expect(await loadThemeCopy('constructor')).toEqual(await loadThemeCopy('dance'));
   });
 });
@@ -78,4 +83,18 @@ describe('content library: boundaries and guard', () => {
     ['words for a screen reader', "accessibilityLabel={lib.text('common.back')}", 'accessibilityLabel="Go back"', 'Go back'],
     ['words with a value in them', "title={lib.text('common.parent')}", 'title={`Parent ${p.mode}`}', 'Parent'],
   ])('stops words written inside a V6 screen (V6-R-41): %s', (_, a, b, said) => { const r = guard(screen(a, b)); expect(r.status).toBe(1); expect(r.stderr).toContain(`AccountForm.tsx`); expect(r.stderr).toContain(said); });
+});
+
+describe('specialisations (V6-R-35): one list, read by the look and by the course', () => {
+  it('holds every specialisation a course knows, each once, under its own subject', async () => {
+    const { PACK_MANIFESTS } = await import('../src/curriculum/packs/manifests');
+    const course = Object.values(PACK_MANIFESTS).flatMap(p => Object.keys(p.specialisations).map(id => `${p.code}/${id}`)).sort();
+    expect(SPECIALISATIONS.map(s => `${s.subject}/${s.id}`).sort()).toEqual(course);
+  });
+  it('points only at real themes, and only suggests: a theme the coach chose always wins', () => {
+    for (const s of SPECIALISATIONS) if (s.theme) expect(LOOK.themes.some(t => t.id === s.theme), s.id).toBe(true);
+    const look = (specialisation: string | undefined, saved = {}) => createLibrary({ subject: 'drawing', subjectName: 'Drawing', specialisation, saved }).look.theme.id;
+    expect(look(undefined)).toBe('drawing.studio-peach'); expect(look('sketching')).toBe('drawing.sketchbook'); expect(look('sketching', { theme: 'drawing.ink-night' })).toBe('drawing.ink-night');
+    expect(look('futsal')).toBe('drawing.studio-peach'); expect(look('something else')).toBe('drawing.studio-peach');
+  });
 });

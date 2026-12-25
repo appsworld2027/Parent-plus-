@@ -1,0 +1,30 @@
+62 names 959 sentences; refused 729 asked 230 silent 0 | without the spelling silent 156, whole names silent without it ['Beaumont', 'Brijnandan', 'Cedric', 'Eapen', 'Kunjumol', 'Lalthanpuii', 'Pynshngain', 'Rustomji', 'Tshering'] | worse with than without 0
+
+19 x back notice: asked
+43 x back notice: refused
+22 x cancel notice: asked
+40 x cancel notice: refused
+27 x class message of the invited coach: asked
+35 x class message of the invited coach: refused
+25 x class message: asked
+37 x class message: refused
+62 x class name for families: Your class/Your class
+28 x group feedback, saved: asked
+34 x group feedback, saved: refused
+25 x invited coach saves a note: asked
+37 x invited coach saves a note: refused
+23 x month card of another child: asked
+39 x month card of another child: refused
+21 x move notice: asked
+41 x move notice: refused
+27 x note for another child: asked
+35 x note for another child: refused
+62 x own month card: SENT
+62 x own note, saved: SENT
+62 x own note, sent: SENT
+62 x own private message: SENT
+23 x private message: asked
+39 x private message: refused
+62 x save the spelling: SENT
+62 names; not as expected 0
+family of Om read [] [] [['0']]

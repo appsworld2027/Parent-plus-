@@ -1,3 +1,5 @@
+import { childNamesOf, mayNameAChild } from '../shared/childNames';
+import { exact, shipped, type Words } from '../library';
 import { formatFee } from '../roster/model';
 import { localParts } from '../classes/model';
 import type { FeePayment, Invoice } from './model';
@@ -19,11 +21,13 @@ export function balanceAfter(invoice: Pick<Invoice, 'amount_paise'>, payments: F
   const counted = payments.filter(x => canReceipt(x) && before(x));
   return Math.max(0, invoice.amount_paise - counted.reduce((n, x) => n + x.amount_paise, 0));
 }
-export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata', balanceAfterPaise?: number): string {
-  const lines = [`${academy} — Fee receipt`, `Receipt no: ${receiptNumber(p)}`, `Student: ${invoice.student_name}`, `Batch: ${invoice.batch_name}`,
-    `Fee month: ${invoice.billing_month.slice(0, 7)}`, `Amount received: ${formatFee(p.amount_paise)}`,
-    `Date: ${receiptDate(p, timezone)}`, `Method: ${(p.method ?? p.mode).toUpperCase()}`];
-  if (p.reference) lines.push(`Reference: ${p.reference}`);
-  if (balanceAfterPaise !== undefined) lines.push(`Balance after this payment: ${formatFee(balanceAfterPaise)}`);
+/** The invoice as its family may read it: a class named after its children is "Your class" (V6-R-26). `students`: everyone in the academy; when they could not be read, the name is not guessed. */
+export const forFamily = <I extends Pick<Invoice, 'batch_name'>>(invoice: I, students: readonly { name: string; archived_at?: string | null }[] | null | undefined, t: Words = shipped): I => ({ ...invoice, batch_name: !students || mayNameAChild(invoice.batch_name, childNamesOf(students)) ? t('feerecords.your-class') : invoice.batch_name });
+export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata', balanceAfterPaise?: number, t: Words = shipped): string {
+  const lines = [exact(t, 'feerecords.receipt-head', { academy }), exact(t, 'feerecords.receipt-no', { number: receiptNumber(p) }), exact(t, 'feerecords.receipt-student', { name: invoice.student_name }), exact(t, 'feerecords.receipt-batch', { batch: invoice.batch_name }),
+    exact(t, 'feerecords.receipt-month', { month: invoice.billing_month.slice(0, 7) }), exact(t, 'feerecords.receipt-amount', { amount: formatFee(p.amount_paise) }),
+    exact(t, 'feerecords.receipt-date', { day: receiptDate(p, timezone) }), exact(t, 'feerecords.receipt-method', { method: (p.method ?? p.mode).toUpperCase() })];
+  if (p.reference) lines.push(exact(t, 'feerecords.reference', { reference: p.reference }));
+  if (balanceAfterPaise !== undefined) lines.push(exact(t, 'feerecords.receipt-balance', { amount: formatFee(balanceAfterPaise) }));
   return lines.join('\n');
 }

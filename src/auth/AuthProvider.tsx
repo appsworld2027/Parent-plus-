@@ -2,32 +2,41 @@ import { clearPendingLocation } from '../onboarding/location';
 import { loadStaffAcademy } from './membership';
 import { loadMySpaces, spaceToAcademy, type Space } from '../spaces/spaces';
 import { retryAfterShortFirstTry } from './retry';
-import { showsReference } from './flows';
+import { shipped } from '../library';
+import { AUTH_COPY, showsReference } from './flows';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
+import { onboardingDrafts } from '../onboarding/draftsDevice';
+import { SUBJECT_KEY } from '../onboarding/homeGate';
+import { forgetKeptWeek } from '../v6/week/kept';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
 import { linkFailureMessage, parseAuthLink } from './rules';
+import { endSessionsWithKey, sessionMark, setPasswordWithKey } from './linkKey';
 import { onSessionRejected } from './sessionSignals';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
 import { attendanceDrafts } from '../classes/localDrafts';
+import { removeNames, removeUnsentWork } from '../v6/outbox/signOut';
+import { seen } from '../v6/shell/seen';
 import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
 
 // M18 and M13: exact wording from the approved Login contracts (docs/product/login-session-stability).
 // ONB-R18 (founder, 21 Dec 2026): one plain sentence, whether or not drafts were kept.
 export const SIGNED_OUT_MESSAGE = "You've signed out.";
-export const SESSION_ENDED = 'Your session ended. Please sign in again.';
+export const SESSION_ENDED = shipped('reconnect.session-ended');
 // M16: a confirmation link that could not sign this device in. Never claims the email is unverified.
-export const LINK_NOT_SIGNED_IN = 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.';
-export const LINK_UNUSABLE = 'This link could not be used. Request a new one from this device, then open the newest email here.';
+export const LINK_NOT_SIGNED_IN = AUTH_COPY.LINK_OTHER_DEVICE;
+export const LINK_UNUSABLE = shipped('auth.link-unusable');
 // Which account is in the middle of a password reset. Kept on this device (this tab on web) so a
 // reload or app restart cannot open the workspace before a new password is saved (RC-03).
+// Holds the account id, or while a link is being checked "pending", with the mark of the sign-in that was here before: a link that
+// was refused, or never answered, must not ask that one for a new password (QA-DEF-14972).
 const RECOVERY_KEY = 'parentplus.recovery.pending.v1';
 export type Academy = { id: string; name: string; timezone: string; currency: string; role?: 'owner' | 'admin' | 'coach' };
 type AuthState = {
@@ -35,6 +44,9 @@ type AuthState = {
   session: Session | null; loading: boolean; academy: Academy | null;
   academyLoading: boolean; error: string; recovery: boolean;
   reload: () => void; logout: (options?: { keepDrafts?: boolean; everywhere?: boolean }) => Promise<string | null>; dismissError: () => void;
+  /** The account of the reset link while a new password is due: never the one that signed in meanwhile in another tab. */
+  resetOf: { id: string; email?: string } | null;
+  saveNewPassword: (password: string) => Promise<{ othersEnded: boolean; otherAccount: boolean }>;
   finishRecovery: () => void; refreshAcademy: () => void;
   // FB16 S4a-UI: the spaces this account can open (own first; empty until known or when none) and a way to open another one.
   spaces: Space[]; selectSpace: (id: string) => void;
@@ -61,12 +73,18 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   // session must not briefly reveal a workspace validated for the previous token.
   const [checkedSession, setCheckedSession] = useState('');
   const [error, setError] = useState('');
-  const [recovery, setRecovery] = useState(false);
+  // The sign-in the reset link gave. Its key saves the new password, whatever this browser's sign-in is by then.
+  const [held, setHeld] = useState<Session | null>(null);
+  const heldNow = useRef(held); heldNow.current = held;
+  const recovery = !!held;
+  const linkBusy = useRef(false);
   const [revision, setRevision] = useState(0);
   const draftCleanup = useRef<Promise<string | null>>(Promise.resolve(null));
   // True only while the coach themselves is signing out. Any other SIGNED_OUT
   // (service ended or revoked the session) must keep unsent drafts (C1.1a SS-04/05).
   const chosenSignOut = useRef(false);
+  // Whose unsent work a sign-out removes: by the time the event arrives the session is gone.
+  const lastUser = useRef<string | undefined>(undefined);
   // Cancel during a password reset ends the session but is not a request to delete drafts.
   const keepDraftsSignOut = useRef(false);
   // Set when the service (not the coach) ended the session, so a failing academy check
@@ -75,35 +93,49 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   const [recheck, setRecheck] = useState(0);
   const [recoveryChecked, setRecoveryChecked] = useState('');
 
+  // Nobody is signed in and no link is being checked: a link that was never answered signed nobody in, so its note must not ask whoever signs in next (QA-DEF-14975).
+  const forgetUnansweredLink = async () => {
+    try { if ((await deviceStorage.getItem(RECOVERY_KEY))?.startsWith('pending') && !linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } catch { /* No saved reset. */ }
+  };
+
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     let active = true;
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       // Do not await SDK calls inside this callback: the SDK holds its auth lock.
       if (!active) return;
-      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+      if (next) setHeld(was => event === 'PASSWORD_RECOVERY' || was?.user.id === next.user.id ? next : was);
+      if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames().catch(() => undefined);
+      if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
-        diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        diagnostics.clear(); setAcademy(null); setSpaces([]); setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
         void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
+        void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
-        draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear()]).then(() => null).catch(() => {
-          const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
+        draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(), removeUnsentWork(lastUser.current),
+          // Nothing typed at set-up (name, gender, subjects, academy) stays for the next person on a shared phone (P280 finding 17).
+          onboardingDrafts.clearAll(), deviceStorage.removeItem(SUBJECT_KEY)]).then(() => null).catch(() => {
+          const message = safeAuthFailure('SESSION_FAILURE', shipped('auth.drafts-not-cleared'));
           if (active) setError(message);
           return message;
         });
       }
+      if (next) lastUser.current = next.user.id;
       setSession(next); setLoading(false);
     });
     void supabase.auth.getSession().then(({ data: value, error: failure }) => {
       if (!active) return;
-      if (failure) setError(safeAuthFailure('SESSION_FAILURE', 'Your session could not be restored. Try again.'));
-      else { setError(''); setSession(value.session); }
+      if (failure) setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.session-not-restored')));
+      else {
+        // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
+        if (!value.session) { void forgetUnansweredLink(); void removeNames().catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
+        setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); }
       setLoading(false);
     }).catch(() => {
-      if (active) { setError(safeAuthFailure('SESSION_FAILURE', 'Your device could not restore the session. Try again.')); setLoading(false); }
+      if (active) { setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.device-not-restored'))); setLoading(false); }
     });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [revision]);
@@ -141,14 +173,19 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     if (!userId) { setRecoveryChecked(''); return; }
     let live = true;
     void (async () => {
-      try { const saved = await deviceStorage.getItem(RECOVERY_KEY); if (saved === userId || saved === 'pending') setRecovery(true); } catch { /* No saved reset. */ }
+      try {
+        const saved = await deviceStorage.getItem(RECOVERY_KEY), before = !!session && !!saved?.startsWith('pending:') && saved.split(':')[1] === sessionMark(session);
+        if (before && !saved?.endsWith(':due')) { if (!linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } // a link that signed in meanwhile has written its own note (QA-DEF-14982)
+        else if (saved === 'pending' && linkBusy.current && session && !heldNow.current) await deviceStorage.setItem(RECOVERY_KEY, `pending:${sessionMark(session)}`); // signed in by password while the link is checked: this one is not asked
+        else if (live && session && saved && (saved === userId || (saved.startsWith('pending') && !linkBusy.current))) setHeld(was => was ?? session);
+      } catch { /* No saved reset. */ }
       if (live) setRecoveryChecked(userId);
     })();
     return () => { live = false; };
   }, [userId]);
   useEffect(() => {
-    if (recovery && userId) void deviceStorage.setItem(RECOVERY_KEY, userId).catch(() => undefined);
-  }, [recovery, userId]);
+    if (held && !linkBusy.current) void deviceStorage.setItem(RECOVERY_KEY, held.user.id).catch(() => undefined);
+  }, [held]);
 
   // Unsent drafts belong to one coach and stay locked to them for 7 days (S-46): another coach signing in parks them, never deletes them.
   useEffect(() => {
@@ -173,7 +210,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         const user = await supabase.auth.getUser();
         if (user.error || !user.data.user) throw new Error('Session validation failed');
         if (!user.data.user.email_confirmed_at) {
-          if (active) setError('Please verify your email address before continuing.');
+          if (active) setError(shipped('auth.verify-email'));
           return;
         }
         if (module === 'parent') return;
@@ -187,7 +224,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // FB16 S4a-UI: not awaited and fail-soft, so a missing or failing my_spaces never delays or breaks sign-in; the shell simply shows no switcher.
         void loadMySpaces(supabase).then(list => { if (active) setSpaces(list); }, () => { if (active) setSpaces([]); });
       } catch {
-        if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', 'Your workspace could not be loaded. Check your connection and retry.'));
+        if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', shipped('auth.workspace-not-loaded')));
       } finally { if (active) { setCheckedSession(session.user.id); setAcademyLoading(false); } }
     })();
     return () => { active = false; };
@@ -227,15 +264,28 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Capture the exact PKCE flow before removing URL parameters. Without
         // it the SDK can use a newer email's fallback proof and burn this code.
         // Mark the reset as pending before the session exists, so a kill or restart cannot reach the workspace.
-        if (parsed.recovery) await deviceStorage.setItem(RECOVERY_KEY, 'pending').catch(() => undefined);
-        const result = await supabase!.auth.exchangeCodeForSession(parsed.code,parsed.flowId?{flowId:parsed.flowId}:undefined);
-        if (result.error) { await deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); throw result.error; }
+        let kept: string | null = null;
+        if (parsed.recovery) {
+          linkBusy.current = true;
+          const before = await supabase!.auth.getSession().then(r => r.data.session, () => null);
+          kept = await deviceStorage.getItem(RECOVERY_KEY).catch(() => null);
+          if (!before || kept !== before.user.id) kept = null; // only a reset of this very sign-in is still due if the new link fails
+          await deviceStorage.setItem(RECOVERY_KEY, before ? `pending:${sessionMark(before)}${kept ? ':due' : ''}` : 'pending').catch(() => undefined);
+        }
+        const result = await supabase!.auth.exchangeCodeForSession(parsed.code,parsed.flowId?{flowId:parsed.flowId}:undefined).catch((error: unknown) => ({ error, data: null }));
+        if (result.error || !result.data) {
+          if (parsed.recovery) await (kept ? deviceStorage.setItem(RECOVERY_KEY, kept) : deviceStorage.removeItem(RECOVERY_KEY)).catch(() => undefined);
+          throw result.error ?? new Error('No session');
+        }
         // A new session arrived by link: check the account and academy again.
-        if (active) { setRecovery(parsed.recovery); setError(''); setRecheck(value => value + 1); }
+        linkBusy.current = false;
+        const given = result.data.session;
+        if (parsed.recovery && given) await deviceStorage.setItem(RECOVERY_KEY, given.user.id).catch(() => undefined);
+        if (active) { setHeld(parsed.recovery ? given : null); setError(''); setRecheck(value => value + 1); }
       } catch {
         if (!active) return;
         setLinkFailed(recoveryLink ? 'recovery' : 'confirm'); // Reported once the stored session has been restored (see effect below).
-      }
+      } finally { linkBusy.current = false; }
     };
     if (Platform.OS === 'web') void handle(globalThis.location.href);
     else {
@@ -248,25 +298,48 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   const logout = useCallback(async (options?: { keepDrafts?: boolean; everywhere?: boolean }) => {
     if (!supabase) return null;
     dismiss();
+    const link = heldNow.current;
+    if (link) {
+      // Cancelling a reset while another account signed in in another tab: only the link's sign-in ends.
+      const here = await supabase.auth.getSession().then(r => r.data.session, () => null);
+      if (here && here.user.id !== link.user.id) {
+        await endSessionsWithKey(link.access_token, 'local');
+        setHeld(null); setSession(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        return null;
+      }
+    }
     try {
       // End this device session. Account deletion and other-device logout are separate.
       if (options?.keepDrafts) keepDraftsSignOut.current = true; else chosenSignOut.current = true;
       const result = await supabase.auth.signOut({ scope: options?.everywhere ? 'global' : 'local' });
       if (result.error) throw result.error;
-      setSession(null); setAcademy(null); setError(''); setRecovery(false); diagnostics.clear();
+      setSession(null); setAcademy(null); setError(''); setHeld(null); diagnostics.clear();
       const cleanupError = await draftCleanup.current;
       if (cleanupError) { setError(cleanupError); return cleanupError; }
       await diagnostics.flush();
       show({ kind: 'success', title: 'Signed out', message: SIGNED_OUT_MESSAGE, source: 'auth-sign-out' });
       return null;
-    } catch { return safeAuthFailure('AUTH_FAILURE', 'Sign-out could not complete. Please retry.'); }
+    } catch { return safeAuthFailure('AUTH_FAILURE', shipped('auth.sign-out-failed')); }
     finally { chosenSignOut.current = false; keepDraftsSignOut.current = false; }
   }, [show, dismiss]);
+
+  const saveNewPassword = useCallback(async (password: string) => {
+    const link = heldNow.current;
+    if (!supabase || !link) throw Object.assign(new Error('No reset link'), { status: 401, code: '' });
+    // The browser's sign-in is asked only for a renewed key of the same account; no other key is ever used.
+    const here = await supabase.auth.getSession().then(r => r.data.session, () => null), same = here?.user.id === link.user.id;
+    const token = same ? here!.access_token : link.access_token;
+    await setPasswordWithKey(token, password);
+    // Nobody else holds the link's own sign-in when another account is signed in here, so it ends too.
+    const othersEnded = await endSessionsWithKey(token, same ? 'others' : 'global');
+    if (here && !same) setSession(here);
+    return { othersEnded, otherAccount: !!here && !same };
+  }, []);
 
   return <Context.Provider value={{ module, session, loading, academy,
     academyLoading: academyLoading || (!!session && (checkedSession !== session.user.id || recoveryChecked !== session.user.id)), error, recovery,
     reload: () => { setLoading(true); setRevision(x => x + 1); }, logout,
-    dismissError: () => setError(''), finishRecovery: () => { setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); }, refreshAcademy: () => setRevision(x => x + 1),
+    dismissError: () => setError(''), resetOf: held ? { id: held.user.id, email: held.user.email } : null, saveNewPassword, finishRecovery: () => { setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); }, refreshAcademy: () => setRevision(x => x + 1),
     spaces, selectSpace: id => { const sp = spaces.find(x => x.id === id); if (sp) setAcademy(spaceToAcademy(sp)); } }}>{children}</Context.Provider>;
 }
 

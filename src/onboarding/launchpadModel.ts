@@ -1,6 +1,7 @@
 // ONB W3b (A11): pure helpers for the Step 3 Launchpad. No I/O, no clock.
 import { EXPERTISE_OPTIONS } from './profile';
 import { OTHER_SUBJECT } from './role';
+import { v6SubjectLabel } from './v6Subjects';
 
 export const MAX_LAUNCHPAD_STUDENTS = 12;
 export const PLACEHOLDER_SUBJECT = 'Phonetics'; // fictional example, used only when the coach has no subject yet
@@ -23,7 +24,7 @@ export function subjectLabel(expertise: readonly string[], otherSubject: string)
   const first = expertise[0];
   if (!first) return '';
   if (first === OTHER_SUBJECT) return otherSubject.trim();
-  return EXPERTISE_OPTIONS.find(o => o.code === first)?.label ?? '';
+  return EXPERTISE_OPTIONS.find(o => o.code === first)?.label ?? v6SubjectLabel(first) ?? '';
 }
 /** Initials for the three avatar previews on the students card (placeholders A B C when no name is known). */
 export function previewInitials(names: readonly string[]): string[] {

@@ -1,0 +1,15 @@
+Running 1 test using 1 worker
+[1/1] testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, plain
+testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, plain
+>> class after ‹ | Beginners | Thu · 10:58 – 11:58 AM | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | PLAN | Bring it all together | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE |
+>> plan ‹ | Prepare your class | Thu · 10:58 – 11:58 AM | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Make it your own. | Your plan | Save my plan | A little help, if you like | Letter creatures | A ready-to-review course
+>> names coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Students | 2 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Not sav
+>> list coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Students | 2 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students | 🏠 | Today | 📅 | Classes |
+>> attendance again ‹ | Attendance | Beginners | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | A | Aarav | Present | Absent | M | Mira S | Present | Absent | Done | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> kept ["parentplus.outbox.v1=[{\"kind\":\"attendance\",\"key\":\"b1be2368-c0cc-451a-8f84-14f2cef6f280\",\"o"] 0 marks, 0 children | Aarav,Mira S |  []
+>> online 2 marks, 2 children | Aarav,Mira S,Zed Offline,Yara Offline | 1 plan v1 Beginners Aarav present, Beginners Mira S absent ["rpc/save_session_plan"] [] coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 10:58 – 11:58 AM · 11:09 AM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR P
+>> today 15 s later 8 AM · 11:09 AM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR PLAN | Bring it all together · Finished piece | Tap to peek w
+>> today opened again 8 AM · 11:09 AM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR PLAN | Bring it all together · Finished piece | Tap to peek w
+>> students coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Students | 4 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | Y | Yara Offline | Beginners | › | Z | Zed Offline | Beginners | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> after a second drop and reload 2 marks, 2 children | Aarav,Mira S,Zed Offline,Yara Offline | 1 plan v1 Beginners Aarav present, Beginners Mira S absent
+  1 passed (1.0m)

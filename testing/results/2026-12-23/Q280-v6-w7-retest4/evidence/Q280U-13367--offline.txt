@@ -1,0 +1,19 @@
+{"offline": "profile", "count": 0, "words": "", "live": [], "after": 0}
+{"offline": "academy", "count": 0, "words": "", "live": [], "after": 0}
+{"offline": "b_schedule", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "b_review", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "build", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "profprev", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "personalise", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "invite", "count": 0, "words": "", "live": [], "after": 0}
+{"offline": "role", "count": 0, "words": "", "live": [], "after": 0}
+{"offline": "profile", "count": 0, "words": "", "live": [], "after": 0}
+{"offline": "assigned", "count": 0, "words": "", "live": [], "after": 0}
+{"offline": "sent", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "par_update", "count": 1, "words": "📡 You’re offline.", "live": ["live polite: 📡 You’re offline."], "after": 0}
+{"offline": "par_open", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "par_faq", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "par_enq", "count": 1, "words": "📡 You’re offline. Connect to the internet to go on.", "live": ["live polite: 📡 You’re offline. Connect to the internet to go on."], "after": 0}
+{"offline": "today", "count": 1, "words": "📡 You’re offline.", "live": ["live polite: 📡 You’re offline."], "after": 0}
+{"greeting": "500", "seen": ["Something went wrong"], "words": "‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | I’ll add this later"}
+{"greeting": "offline", "seen": ["Something went wrong"], "words": "‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | I’ll add this later"}

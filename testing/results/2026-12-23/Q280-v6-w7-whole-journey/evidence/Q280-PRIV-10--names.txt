@@ -1,0 +1,21 @@
+Om did brilliantly today       | broadcast: null | feedback: A group note goes to every fam
+Well done Mira                 | broadcast: Mira S | feedback: A group note goes to every fam
+well done mira                 | broadcast: Mira S | feedback: A group note goes to every fam
+Mira’s work was great          | broadcast: Mira S | feedback: A group note goes to every fam
+Joy Fernandes was great        | broadcast: Joy Fernandes | feedback: A group note goes to every fam
+They had joy today             | broadcast: Joy Fernandes | feedback: A group note goes to every fam
+आरव ने अच्छा किया              | broadcast: आरव शर्मा | feedback: A group note goes to every fam
+Zoe did well                   | broadcast: null | feedback: undefined
+Zoë did well                   | broadcast: Zoë Khan | feedback: A group note goes to every fam
+Jo tried hard                  | broadcast: Jo | feedback: A group note goes to every fam
+Bring your art folder          | broadcast: Art | feedback: A group note goes to every fam
+Ria was kind                   | broadcast: null | feedback: undefined
+See you in May                 | broadcast: May Roy | feedback: A group note goes to every fam
+李 did well                     | broadcast: null | feedback: A group note goes to every fam
+We will be late                | broadcast:  Will  Dsouza | feedback: A group note goes to every fam
+Kumar did well                 | broadcast: null | feedback: undefined
+Fernandes did well             | broadcast: null | feedback: undefined
+Miraa did well                 | broadcast: null | feedback: undefined
+Kabu did well                  | broadcast: null | feedback: undefined
+Patil finished first           | broadcast: null | feedback: undefined
+Kabirs work                    | broadcast: null | feedback: undefined

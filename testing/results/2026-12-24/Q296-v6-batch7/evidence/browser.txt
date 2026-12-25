@@ -1,0 +1,59 @@
+=> draw plan: no line
+=> swim plan: Your swimming course is still being checked. Until then you see general lessons.
+=> draw own: no line
+=> swim own: Your swimming course is still being checked. Until then you see general lessons.
+=> snapshot: Your swimming course is still being checked. Until then you see general lessons.
+  ✓  3 testing/v6/w7/smart/held.probe.ts:14:1 › setup (9.9s)
+=> draw try: no line
+=> swim try: Your swimming course is still being checked. Until then you see general lessons.
+=> draw ideas: no line
+=> away first: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Nice class, Kavya! 🎉 | That’s 2 this week. | NEXT, 2 MINUTES | Tell families it was good to be back | A warm line is a lovely way to restart. | Write feedback → | YOUR TEACHING RHYTHM | 🔥 6 weeks in a row | 2 of 2 
+=> swim ideas: Your swimming course is still being checked. Until then you see general lessons.
+=> draw course: no line
+=> swim course: Your swimming course is still being checked. Until then you see general lessons.
+=> draw prepare: no line
+  ✓  1 testing/v6/w7/smart/held.probe.ts:8:35 › draw (20.9s)
+=> swim prepare: Your swimming course is still being checked. Until then you see general lessons.
+  ✓  2 testing/v6/w7/smart/held.probe.ts:8:35 › swim (21.4s)
+  ✘  4 testing/v6/w7/smart/held.probe.ts:17:1 › away (12.1s)
+
+=> away first: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Kavya 👋 | No rush. | We kept it all safe. | Pick up with your next class | Your plan is ready when you are. | My schedule changed | Update your week in one minute. | Not yet. Remind me later | We won’t nag. Promi
+=> away then:  🔥 6 weeks in a row 
+=> away glance:  ⚡ You’re running a structured, consistent coaching programme. That’s a strong foundation to grow. 
+  ✓  1 testing/v6/w7/smart/held.probe.ts:17:1 › away (10.6s)
+
+  1 passed (12.0s)
+=> late2 before: Colour mixing magic ; after approval the plan shows: From shapes to characters 
+   today: Sun, 4:11 – 5:11 PM · Lines that dance 
+   feedback: Line control and use of shapes /  / Practise line control and use of shapes / Draw a long path across the page without lifting the crayon.
+   class: ‹ | Ages 6-8 | Thu · 4:11 – 5:11 PM | PLAN | From shapes to characters | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 3 marked | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+--
+=> late before: Scissor skills ; after approval the plan shows: Tear and paste a picture 
+   today: Sun, 4:11 – 5:11 PM · First folds 
+   feedback: Hand skills and focus /  / Practise hand skills and focus / Fold five sheets in half, edge to edge.
+   class: ‹ | Ages 6-8 | Thu · 4:11 – 5:11 PM | PLAN | Tear and paste a picture | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 3 marked | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+--
+=> ctrl before: Scissor skills ; after approval the plan shows: Tear and paste a picture 
+   today: Sun, 4:11 – 5:11 PM · First folds 
+   feedback: Hand skills and focus /  / Practise hand skills and focus / Fold five sheets in half, edge to edge.
+   class: ‹ | Ages 6-8 | Thu · 4:11 – 5:11 PM | PLAN | Tear and paste a picture | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 3 marked | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+=> late plan read before: Tear and paste a picture ; while it runs: Tear and paste a picture · Fill the fish 
+  ✓  2 testing/v6/w7/smart/late.probe.ts:7:34 › late during (16.8s)
+=> late2 plan read before: From shapes to characters ; while it runs: From shapes to characters · Build a character 
+  ✓  1 testing/v6/w7/smart/late.probe.ts:7:34 › late2 during (17.1s)
+=> ctrl plan read before: Tear and paste a picture ; while it runs: Tear and paste a picture · Fill the fish 
+  ✓  3 testing/v6/w7/smart/late.probe.ts:7:34 › ctrl during (13.5s)
+
+  3 passed (31.4s)
+=> none before: Thu, 6 – 7 PM Animals step by step 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Mandala from the middle  / Thu, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM Lines that dance 
+  ✓  2 testing/v6/w7/smart/course.probe.ts:7:108 › none (25.5s)
+=> idea before: Thu, 6 – 7 PM Animals step by step 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Mandala from the middle  / Thu, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM Lines that dance 
+  ✓  3 testing/v6/w7/smart/course.probe.ts:7:108 › idea (29.4s)
+=> idea2 before: Fri, 6 – 7 PM Scissor skills 
+   weeks: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+   next five: Fri, 6 – 7 PM Tear and paste a picture  / Sat, 6 – 7 PM First folds  / Fri, 6 – 7 PM Tear and paste a picture  / Fri, 6 – 7 PM Scissor skills  / Sat, 6 – 7 PM Paper bag puppet 
+  ✓  1 testing/v6/w7/smart/course.probe.ts:7:108 › idea2 (30.1s)

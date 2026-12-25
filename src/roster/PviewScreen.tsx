@@ -1,16 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
-import { familiesFailure, loadDeliveredUpdates } from './familiesService';
-import { parentPreview, type FamilyRow, type PreviewUpdate } from './families';
+import { parentPreview, type FamilyRow } from './families';
+import { useParentPreview } from './useFamilies';
 
 // v4 view "pview": what this parent sees. Nothing unless connected; then only this child's delivered updates.
 export function PviewScreen({ academy, row, className }: { academy: string; row: FamilyRow; className: string }) {
-  const [updates, setUpdates] = useState<PreviewUpdate[] | null>(null), [error, setError] = useState('');
-  const connected = row.status === 'connected';
-  const load = useCallback(async () => { setError(''); try { setUpdates(await loadDeliveredUpdates(academy, row.student_id)); } catch (e) { setError(familiesFailure(e)); } }, [academy, row.student_id]);
-  useEffect(() => { if (connected) void load(); }, [connected, load]);
+  const { updates, error, connected, load } = useParentPreview(academy, row);
   if (!connected) { const p = parentPreview({ status: row.status, childName: row.student_name, className, held: row.held_count, delivered: [] }); return <View style={s.card}><Text style={s.body}>{p.connected ? '' : p.message}</Text></View>; }
   if (error) return <View style={s.card}><Text accessibilityRole="alert" style={s.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => { void load(); }} style={s.button}><Text style={s.label}>Try again</Text></Pressable></View>;
   if (!updates) return <View style={s.card}><Text style={s.body}>Loading…</Text></View>;

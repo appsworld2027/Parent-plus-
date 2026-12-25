@@ -5,7 +5,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-type Res = { data?: unknown; error: { message: string } | null };
+type Res = { data?: unknown; error: { message: string; code?: string } | null };
 const rpc = vi.fn(); const loadClasses = vi.fn(); const notify = vi.fn();
 vi.mock('../../src/auth/client', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
 vi.mock('../../src/classes/service', () => ({ loadClasses: (...a: unknown[]) => loadClasses(...a) }));
@@ -30,7 +30,7 @@ const open = async (before: any[], after?: any[]) => {
 beforeEach(() => {
   rpc.mockReset(); loadClasses.mockReset(); notify.mockReset(); document.body.innerHTML = '';
   answers = { cancel_classes_for_day: () => ({ data: 3, error: null }), send_batch_announcement: () => ({ data: [{ duplicate: false }], error: null }), mark_class_notice_sent: () => ({ data: true, error: null }) };
-  rpc.mockImplementation(async (name: string, args: unknown) => (answers[name] ?? (() => ({ error: { message: `unexpected ${name}` } })))(args));
+  rpc.mockImplementation(async (name: string, args: unknown) => (answers[name] ?? (() => ({ error: { code: 'PGRST202', message: `not in this database: ${name}` } })))(args));
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2099-01-10T02:00:00Z'));
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
 });
@@ -69,7 +69,7 @@ describe('Cancel today’s classes: one call, nothing sent (S-33 T3, S-34)', () 
     expect(el('Send notice to Fictional Clay A families')).not.toBeNull(); expect(el('Send notice to Fictional Clay B families')).not.toBeNull();
   });
   it('fails closed: a refused day cancel cancels nothing, tells no family and marks nothing', async () => {
-    answers.cancel_classes_for_day = () => ({ error: { message: 'Workspace unavailable' } });
+    answers.cancel_classes_for_day = () => ({ error: { code: '42501', message: 'Workspace unavailable' } });
     await open([mk('s1', 'b1')]);
     await click('Cancel today’s classes');
     expect(calls('send_batch_announcement')).toHaveLength(0); expect(calls('mark_class_notice_sent')).toHaveLength(0);
@@ -96,13 +96,13 @@ describe('Send each notice yourself (S-34 T2/T3)', () => {
   it('one tap sends one in-app notice for the batch, then records each of its classes as told; the button is then gone', async () => {
     await open(three, three.map(s => ({ ...s, status: 'cancelled' })));
     await click('Cancel today’s classes'); await click('Send notice to Fictional Clay A families');
-    expect(calls('send_batch_announcement').map(a => a.target_batch)).toEqual(['b1']);
+    const sent = calls('send_batch_announcement'); expect([...new Set(sent.map(a => a.target_batch))]).toEqual(['b1']); expect(new Set(sent.map(a => a.key_in)).size).toBe(1); // asked once for each class, under one key: one message
     expect(calls('mark_class_notice_sent').map(a => a.target_session).sort()).toEqual(['s1', 's2']);
     expect(el('Send notice to Fictional Clay A families')).toBeNull(); expect(text()).toContain('Sent in Parent Plus.');
     expect(calls('send_batch_announcement').map(a => a.message).join(' ')).not.toMatch(/\b(unwell|ill|sick|fever|health)\b/i);
   });
   it('a failed send marks nothing, says so, and a retry reuses the same key; a duplicate answer sends no second push', async () => {
-    answers.send_batch_announcement = () => ({ error: { message: 'down' } });
+    answers.send_batch_announcement = () => ({ error: { code: '55000', message: 'down' } });
     await open(three, three.map(s => ({ ...s, status: 'cancelled' })));
     await click('Cancel today’s classes'); await click('Send notice to Fictional Clay B families');
     expect(calls('mark_class_notice_sent')).toHaveLength(0); expect(text()).toContain('Could not send. Nothing was marked as sent.');
@@ -117,4 +117,27 @@ describe('Send each notice yourself (S-34 T2/T3)', () => {
     await click('Cancel today’s classes'); await click('Send notice to Fictional Clay A families');
     expect(text()).toContain('Sent in Parent Plus.'); expect(notify).toHaveBeenCalledTimes(1);
   });
+  it('nobody is connected: it is said, and no class is marked as told (QA-DEF-13788)', async () => {
+    answers.send_batch_announcement = () => ({ data: [{ duplicate: false, recipients: 0 }], error: null }); await open([mk('s1', 'b1')], [mk('s1', 'b1', 'cancelled')]); answers.cancel_classes_for_day = () => ({ data: 1, error: null });
+    await click('Cancel today’s classes'); await click('Send notice to Fictional Clay A families'); expect(text()).toContain('nobody has been told'); expect(text()).not.toContain('Sent in Parent Plus.'); expect(calls('mark_class_notice_sent')).toEqual([]); expect(notify).not.toHaveBeenCalled();
+  });
+  it('the same day cancelled a second time is a new message (QA-DEF-13782)', async () => {
+    const once = async () => { await open([mk('s1', 'b1')], [mk('s1', 'b1', 'cancelled')]); await click('Cancel today’s classes'); await click('Send notice to Fictional Clay A families'); }; answers.cancel_classes_for_day = () => ({ data: 1, error: null });
+    await once(); await act(async () => { root.unmount(); }); root = createRoot(host); vi.setSystemTime(new Date('2099-01-10T02:05:00Z')); await once(); const [a, b] = calls('send_batch_announcement'); expect(b.message).toBe(a.message); expect(b.key_in).not.toBe(a.key_in);
+  });
+});
+describe('the answer to "Cancel today’s classes" is lost (QA-DEF-13787)', () => {
+  beforeEach(() => { answers.cancel_classes_for_day = () => ({ error: { message: 'Failed to fetch' } }); });
+  it('the classes are cancelled: the notices are offered', async () => { await open(three, three.map(s => ({ ...s, status: 'cancelled' }))); await click('Cancel today’s classes'); expect(text()).toContain('Today is cancelled'); expect(msg()).toBe('3 classes cancelled. No family has been told yet.'); expect(el('Send notice to Fictional Clay A families')).not.toBeNull(); });
+  it('they are not: it says so, and the button stays', async () => { await open([mk('s1', 'b1')], [mk('s1', 'b1')]); await click('Cancel today’s classes'); expect(msg()).toContain('No class was cancelled'); expect(el('Cancel today’s classes')).not.toBeNull(); });
+  it('nothing can be read either: it does not say that nothing happened; the next press finds the cancelled classes, without one another phone has told', async () => {
+    await open(three); loadClasses.mockRejectedValueOnce(new Error('offline')); await click('Cancel today’s classes'); expect(msg()).toContain('We cannot see yet'); expect(msg()).not.toContain('No class was cancelled');
+    answers.cancel_classes_for_day = () => ({ data: 0, error: null }); loadClasses.mockResolvedValueOnce(ctx([{ ...three[0], status: 'cancelled' }, three[1], { ...three[2], status: 'cancelled', notice_state: 'sent' }].map(x => x as any))); await click('Cancel today’s classes');
+    expect(el('Send notice to Fictional Clay A families')).not.toBeNull(); expect(el('Send notice to Fictional Clay B families')).toBeNull(); expect(msg()).toBe('1 class cancelled. No family has been told yet.');
+  });
+});
+it('a class that has had its ten messages of this hour: said, and no advice to send another (QA-DEF-13791)', async () => {
+  answers.send_batch_announcement = () => ({ error: { code: '54000', message: 'Too many messages to this batch. Try again later.' } });
+  await open(three, three.map(x => ({ ...x, status: 'cancelled' }))); await click('Cancel today’s classes'); await click('Send notice to Fictional Clay A families');
+  expect(msg()).toBe('This class has had too many messages in a short time, so this one was not sent. Please try again later. If it cannot wait, call the parents.');
 });

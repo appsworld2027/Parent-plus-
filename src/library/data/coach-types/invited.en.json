@@ -1,0 +1,29 @@
+{
+ "coachType": "invited", "version": 1, "label": "Invited coach",
+ "nextActions": [
+  {"id": "invited-next-see-the-classes-you-were-given", "title": "See the classes you were given", "text": "Your academy sets the days. Look at yours before the first one.", "goTo": "classes", "tags": {"stages": [2, 3, 4]}},
+  {"id": "invited-next-meet-your-students", "title": "Meet your students", "text": "Read the names before class. A child notices when you know theirs.", "goTo": "students", "tags": {"stages": [5]}},
+  {"id": "invited-next-get-your-first-plan-ready", "title": "Get your first plan ready", "text": "Your class is set. The children appear once the academy adds them.", "goTo": "plan", "tags": {"stages": [6]}},
+  {"id": "invited-next-prepare-your-next-class", "title": "Prepare your next class", "text": "Open the plan and add your own touch.", "goTo": "prep", "tags": {"stages": [7]}},
+  {"id": "invited-next-take-attendance-for-your-class", "title": "Take attendance for your class", "text": "Your academy sees it as soon as you save.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "invited-next-write-a-line-about-today", "title": "Write a line about today", "text": "The owner reads it before any parent does.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "invited-next-finish-the-note-you-began", "title": "Finish the note you began", "text": "Read it once more, then save it for the owner.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "invited-next-see-what-is-next-for-you", "title": "See what is next for you", "text": "Your assigned classes are up to date here.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "invited-next-check-which-classes-are-yours-now", "title": "Check which classes are yours now", "text": "The academy may have changed them while you were away.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "invited-tip-ask-about-the-house-rules", "title": "Ask about the house rules", "text": "Every academy greets, ends and tidies its own way. Ask before your first class."},
+  {"id": "invited-tip-learn-five-names-a-class", "title": "Learn five names a class", "text": "Greet those children by name at the door next time."},
+  {"id": "invited-tip-pass-on-what-you-notice", "title": "Pass on what you notice", "text": "A short note helps the owner and the coach who teaches after you."},
+  {"id": "invited-tip-bring-one-idea-of-your-own", "title": "Bring one idea of your own", "text": "A small activity you love makes the class yours too."}
+ ],
+ "growthIdeas": [
+  {"id": "invited-grow-save-ideas-that-worked", "title": "Save ideas that worked", "text": "Keep them here and use them again with another class.", "goTo": "ideas"},
+  {"id": "invited-grow-make-the-space-yours", "title": "Make the space yours", "text": "Choose the look and the tone that suit how you teach.", "goTo": "personalise"}
+ ],
+ "emptyStates": [
+  {"id": "invited-empty-no-classes-for-you-yet", "title": "No classes for you yet", "text": "They appear here once your academy gives them to you.", "place": "classes"},
+  {"id": "invited-empty-no-students-in-your-classes-yet", "title": "No students in your classes yet", "text": "Your academy adds the children. You will see them here.", "place": "students"},
+  {"id": "invited-empty-no-class-to-write-about-yet", "title": "No class to write about yet", "text": "Your first note can wait for your first class.", "goTo": "classes", "place": "feedback"}
+ ]
+}

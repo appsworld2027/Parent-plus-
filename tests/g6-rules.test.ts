@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { recentAbsences, draftCheckIn, checkCheckIn, sendCheckIn } from '../src/checkins/rules';
 import { academyAttendance, REPORT_DEFINITIONS } from '../src/reports/academyReport';
-import { buildExport, EXPORT_TABLES, requestClosure, cancelClosure } from '../src/account/rules';
+import { buildExport, EXPORT_ORDER, EXPORT_TABLES, readForExport, requestClosure, cancelClosure } from '../src/account/rules';
 const rpc = (r: { error?: unknown } | 'throw') => { const calls: [string, unknown][] = []; return { calls, rpc: async (n: string, a?: Record<string, unknown>) => { calls.push([n, a]); if (r === 'throw') throw new Error('x'); return { data: true, error: (r.error as any) ?? null }; } }; };
 const S = (id: string, at: string, status = 'scheduled') => ({ id, starts_at: at, status });
 const NOW = new Date('2026-11-30T10:00:00Z');
@@ -47,6 +47,11 @@ describe('export and closure', () => {
     expect(f.filename).toBe('fictional-studio-export-2026-11-30.json'); const j = JSON.parse(f.json);
     expect(j.academy).toBe('Fictional Studio'); expect(j.counts.students).toBe(1); expect(j.counts.batches).toBe(0); expect(Object.keys(j.tables)).toEqual([...EXPORT_TABLES]);
     expect(buildExport({}, '???', NOW).filename).toBe('academy-export-2026-11-30.json');
+  });
+  it('EX-02 (V6 W5) what was seen in each child is in the export, in a stable order', () => { expect(EXPORT_TABLES).toContain('feedback_facts'); expect(EXPORT_ORDER.feedback_facts).toEqual(['observation_id']); });
+  it('EX-03 only the facts table may be missing on an older server; every other failure stops the export', async () => {
+    const missing = async () => { throw { code: 'PGRST205' }; }; expect(await readForExport('feedback_facts', missing)).toEqual([]);
+    await expect(readForExport('students', missing)).rejects.toBeTruthy(); await expect(readForExport('feedback_facts', async () => { throw { code: '42501' }; })).rejects.toBeTruthy();
   });
   it('CL-01 closure is requested through a database function and can be cancelled', async () => {
     const c = rpc({}); expect((await requestClosure(c, 'a')).ok).toBe(true); expect(c.calls[0]).toEqual(['request_account_closure', { target_academy: 'a' }]);

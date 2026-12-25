@@ -1,0 +1,20 @@
+course,item_id,severity,old_words,status,new_words,note
+calligraphy,cl-more-families,S3,"Family five: v w x k z, all built from slanting strokes.",FIXED,"k: tall stem down, lift, then the two slanting arms. z: level, slant down to the left, level.","Heights for b, k, p, g, y and j are given too. Letter facts checked: right."
+calligraphy,cl-month-2,S3,"{ theme: 'A steady angle', templateIds: ['cl-pen-angle', 'cl-letter-families'] }",FIXED,"templateIds: ['cl-more-families', 'cl-brush-pressure']",
+calligraphy,cl-broad-pen-specialisation,S4,"'broad pen': ['cl-pen-angle', 'cl-letter-families', 'cl-dip-pen', 'cl-a-plus', 'cl-a-ruling']",FIXED,"'cl-letter-families', 'cl-more-families', 'cl-dip-pen'",
+handwriting,hw-print-words,S3,"Write ""dog"", ""hen"" and ""sun"" slowly. Say where each letter begins.",PARTLY,"Ages 3 to 5: say the word, trace it with a finger, then write only its first letter, large, with a crayon on plain paper.",The main step is right. The practice step still asks every age to write whole words (see new findings).
+handwriting,hw-letter-formation,S4,"materials: ['ruled paper', 'pencils', 'erasers'], observe: ['letter formation', 'pencil grip', 'focus']",FIXED,"crayons, plain paper and a tray of rava for ages 3 to 5",
+handwriting,hw-a-grip,S3,pom-poms or crumpled paper balls bigger than a bottle cap,FIXED,"as big as a lemon, too big to fit in a mouth",
+handwriting,hw-a-grid,S4,Only b and d.,FIXED,"Only b. Trace it with a finger while you say ""down, up, round"".",
+craft,cr-a-bottle-planter,S4,The coach puts in the stones. For ages 3 to 5 use torn cardboard instead.,FIXED,a few stones kept by the coach; torn cardboard for ages 3 to 5,
+craft,cr-a-clay-tiles,S3,An old pen and a comb.,FIXED,"A thick ice-cream stick, a comb and a few big leaves.",
+craft,cr-ask-2,S3,"cloth scraps, wool and bottle lids",FIXED,"Please no small lids, no glass and nothing with sharp edges.",
+craft,cr-fold-start,S4,turn a square into a boat and a dog face,FIXED,make a dog face from a square and a boat from a rectangle,
+painting,pt-a-sponge-clouds,S3,Cut an old sponge into pieces.,FIXED,Cut an old sponge into pieces as big as a child’s palm. The coach counts them out and back in.,
+drawing,dr-a-upside,S4,Half and half animal,FIXED,Three-part animal,
+drawing,dr-bring-together,S4,Ages 13 and over: lay out this month’s work and choose the piece you want to finish.,FIXED,"In the month ""Design and detail"", ages 9 and over: lay out this month’s work",
+drawing,dr-opportunities,S4,Weekend watercolour workshop,FIXED,Weekend comic workshop,
+calligraphy,cl-letter-families,S3,Mark the letter height as five widths of the pen tip. Rule the lines.,FIXED,"for h, l and d, and one five widths below for q. t rises only a little above the small letters",
+calligraphy,cl-letter-families,S3,Family one: i l t. Family two: n m h r u. Family three: o c e d q a.,FIXED,"b: down, lift, then the bowl. p: down below the line, lift, then the bowl.","The lesson now gives order and height, and month 2 includes it."
+calligraphy,cl-devanagari,S3,"Practise the curve of व, then ब and क. Then write ग, म and न.",PARTLY,"draw the bowl first, from the bar round to the left and back, then the upright bar","Unchanged. Letter height and the order for ग, म and न wait for a Devanagari calligrapher; accepted as not done."
+handwriting,hw-a-tall-small,S3,"Children place each letter card under tall, small or tail.",PARTLY,Skyline words,Unchanged. The remaining repeats are accepted as not done.

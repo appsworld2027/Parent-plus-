@@ -1,0 +1,5 @@
+Run 1, Back 80 ms after Approve: observations for the academy = recorded 1; requests save_observation x1, queue_parent_feedback x1; still 1 after Forward, Back, Back, reload.
+Run 2, Back on Sent: recorded 2 (1 new), Feedback emptied.
+Run 3, writes 2.5 s late, Back to Feedback: recorded 3 (1 new); the coach is then taken to Sent.
+Run 4, new coach, writes 3 s late, Back, Preview, Approve and send again: requests save_observation x2, queue_parent_feedback x2; select from observations = 1 row.
+Families were not connected, so nothing reached a parent; parent_feedback_handoffs is unique per request and child.

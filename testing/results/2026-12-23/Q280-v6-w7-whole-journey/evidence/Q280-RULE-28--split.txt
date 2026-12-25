@@ -1,0 +1,16 @@
+"Mira did very well today." => [ASK] Mira did very well today.
+"Mira Shah did very well today." => [Mira Shah] Mira Shah did very well today.
+"Mira Sen helped Kabir with the colours." => [ASK] Mira Sen helped Kabir with the colours.
+"Om drew a steady circle." => [Om Kapoor] Om drew a steady circle.
+"He finished his picture first." => [ASK] He finished his picture first.
+"Meera did very well today." => [ASK] Meera did very well today.
+"Kabir coloured inside the lines. He also shared his crayons." => [Kabir] Kabir coloured inside the lines. || [ASK] He also shared his crayons.
+"Everyone enjoyed the balance game." => [GROUP] Everyone enjoyed the balance game.
+"Everyone enjoyed it but Tara cried." => [Tara Iyer !distress] Everyone enjoyed it but Tara cried.
+"The children showed joy today." => [Joy Dutta] The children showed joy today.
+"Kabir fell and hurt his knee." => [Kabir !injury] Kabir fell and hurt his knee.
+"Kabir ran better than last week." => [Kabir !ranking] Kabir ran better than last week.
+"Kabeer mixed blue and green" => [ASK] Kabeer mixed blue and green
+"Tara and Asha worked together." => [ASK] Tara and Asha worked together.
+"kabir's circle was round; Tara's was not." => [ASK] kabir's circle was round; Tara's was not.
+"Today Asha smiled, um, you know, and drew a cat." => [Asha] Today Asha smiled, um, you know, and drew a cat.
