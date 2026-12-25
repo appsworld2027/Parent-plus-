@@ -15,7 +15,7 @@ async function take(page: Page, name: string) {
   await page.screenshot({ path: `${process.env.V6_WELCOME_PHOTOS}/${name}.png`, clip: CUT });
 }
 test('today', async ({ page }) => { // Wednesday: Monday and Tuesday taught, three classes still to come
-  const class_sessions = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-25', '2026-12-25'].map((d, i) => ({ id: `s${i}`, batch_id: 'b1', starts_at: at(d, i === 7 ? '18:00' : '16:00'), ends_at: at(d, i === 7 ? '19:00' : '17:00'), status: 'scheduled' }));
+  const class_sessions = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-25', '2026-12-25'].map((d, i) => ({ id: `s${i}`, batch_id: 'b1', starts_at: at(d, i === 7 ? '18:00' : '16:00'), ends_at: at(d, i === 7 ? '19:00' : '17:00'), status: 'scheduled', attendance_revision: i < 5 ? 1 : 0 })); // weeks in a row are counted from classes that were really held
   await openToday(page, SUBJECTS[0], { now: at('2026-12-23', '13:50'), tables: { class_sessions } });
   await expect(page.getByText('4 weeks in a row', { exact: false })).toBeVisible(); await expect(page.getByText('2 of 5 this week', { exact: true })).toBeVisible(); await take(page, 'today');
 });
@@ -25,7 +25,7 @@ test('attendance', async ({ page }) => {
   await take(page, 'attendance');
 });
 test('feedback', async ({ page }) => {
-  await signIn(page, COACHES[3]); await tab(page, 'Feedback'); for (const skill of ['First touch', 'Confidence']) await button(page, skill).click();
+  await signIn(page, COACHES[3]); await tab(page, 'Feedback'); for (const skill of [COACHES[3].skills[0], COACHES[3].skills[3]]) await button(page, skill).click();
   await take(page, 'feedback');
 });
 test('fees', async ({ page }) => {

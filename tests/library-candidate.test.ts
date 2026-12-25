@@ -10,12 +10,13 @@ const sql = readFileSync('supabase/candidates/202612231000_content_library.sql',
 const screens = readFileSync('supabase/candidates/202612231200_library_screens.sql', 'utf8');
 const road = readFileSync('supabase/candidates/202612231210_library_road.sql', 'utf8');
 const photos = readFileSync('supabase/candidates/202612240900_library_welcome_photos.sql', 'utf8');
+const again = readFileSync('supabase/candidates/202612253200_library_welcome_photos_2.sql', 'utf8');
 let db: PGlite;
 const as = async (user: string | null) => { await db.exec('reset role'); await db.exec(user ? `set request.jwt.claim.sub = '${user}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'); };
 const run = async (q: string) => { try { return { rows: (await db.query<any>(q)).rows, error: '' }; } catch (e: any) { return { rows: [], error: String(e.code) }; } };
 
 beforeAll(async () => {
-  db = await supabaseDatabase(); await db.exec('reset role'); for (const s of [sql, screens, sql, screens, road, road, photos, photos]) await db.exec(s);   // twice: re-runnable
+  db = await supabaseDatabase(); await db.exec('reset role'); for (const s of [sql, screens, sql, screens, road, road, photos, photos, again, again]) await db.exec(s);   // twice: re-runnable
   for (const [u, e] of [[ana, 'a'], [neha, 'n']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
 });
 

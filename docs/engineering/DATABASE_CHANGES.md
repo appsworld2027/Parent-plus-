@@ -557,3 +557,6 @@ The live functions are changed in place by small pieces: `name_sound`, `name_rou
 
 ## 25 Dec 2026 (Coach Plus V6, a published release holds only what founders changed): CANDIDATE, NOT APPLIED
 `202612253100_v6_wording_release_changed_only` (P125; V6-R-48): `library_copy_snapshot`, `library_copy_publish`, `library_copy_history` and `library_copy_restore` re-created with the same names, arguments and rights; new private `library_copy_words`, new column `library_release.changed_only`. A release holds the lines whose words are a founder's, so an app update never brings earlier words back. Releases already published keep working. Going back never drops a founder's version: with nine it asks to remove one (P266 on `202612252600`). Additive, no data changed, re-runnable. Apply after `202612253000`. Test: `tests/copy-release-changed-only.test.ts`.
+
+## 25 Dec 2026 (Coach Plus V6, two Welcome pictures taken again, S4): CANDIDATE, NOT APPLIED
+`202612253200_library_welcome_photos_2` (P295; QA-DEF-14405): data only, two addresses in `library_picture` (Today and Feedback). Nothing in the app reads them, so it can be applied at any time after `202612240900`. Re-runnable; rollback in the file. Test: `tests/library-candidate.test.ts`.

@@ -86,7 +86,7 @@ export const TryScreen: V6Screen = ({ params }) => {
   if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t(whyNoIdea(pack, facts, data.userId, today(), history ?? []))} /></Page>;
-  const steps = stepsOf(idea);
+  const steps = stepsOf(idea, t);
   const aside = async () => {
     setBusy(true); const ok = await asideIdea(idea.id, today()), after = ok ? await historyNow(data.userId) : null; setBusy(false);
     // What stands there now, chosen as this screen chooses it from what was saved, never foretold (QA-DEF-13586).
@@ -97,7 +97,7 @@ export const TryScreen: V6Screen = ({ params }) => {
     shell.toast(ok ? t('try.added-to-day-s-plan', { day: lib.text(`try.${next.day.toLowerCase()}` as AppTextKey) }) : t('prep.not-saved'));
   };
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>
-    {noIdeasForAges(pack, facts) && <Banner>{t('try.none-for-ages')}</Banner>}{/* made for younger children: said here as on Your plan (QA-DEF-14460) */}
+    {noIdeasForAges(pack, facts) && <Banner>{t('try.for-younger')}</Banner>}{/* made for younger children: said here as on Your plan (QA-DEF-14460) */}
     <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.objective} />
     <Card><Label>{t('try.how-to-run-it')}</Label>{steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
@@ -115,7 +115,7 @@ export const IdeasScreen: V6Screen = () => {
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
-    {(idea || more.length > 0) && noIdeasForAges(pack!, facts) && <Banner>{t('try.none-for-ages')}</Banner>}
+    {(idea || more.length > 0) && noIdeasForAges(pack!, facts) && <Banner>{t('try.for-younger')}</Banner>}
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t(whyNoIdea(pack!, facts, userId, today(), history ?? []))} />}
     {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
