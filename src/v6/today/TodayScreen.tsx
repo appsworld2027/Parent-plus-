@@ -44,10 +44,12 @@ export function TodayScreen() {
     lock.current = true; setBusy(true);
     try { await work(); } finally { lock.current = false; setBusy(false); }
   };
+  // The coach may open the review, or leave, while the names are read: then nothing goes.
+  const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const approve = () => once(async () => {
     if (!academy || !rows) return;
     // Not read yet: a moment for the answer. Not known after that, for whatever reason: only Review can say so (QA-DEF-13780).
-    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (known.unread) { shell.go('review'); return; }
+    const before = lastSpellings.get(academy.id), known = before && !before.unread ? before : (await newestSpellings(academy.id)).s; if (!here.current) return; if (known.unread) { shell.go('review'); return; }
     if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
     const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', spellings: known, t });
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }

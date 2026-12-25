@@ -22,6 +22,11 @@ test('a tap before the spellings are there waits a moment for them and then send
   await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE], queue_parent_feedback: [{}, {}], v6_child_spellings: 'never' } }); await expect(button(page, 'Approve and send all')).toBeVisible(); await page.waitForTimeout(1200);
   await button(page, 'Approve and send all').click(); await page.waitForTimeout(300); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.evaluate(() => { (window as any).__late({ scripts: [], said: [] }); }); await expect(page.getByTestId('v6-sent')).toBeVisible();
 });
+test('"Review one by one" while "Approve and send all" still reads the names: the review stays open and nothing is sent (P267 on #889)', async ({ page }) => {
+  await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE], queue_parent_feedback: [{}, {}], v6_child_spellings: 'never' } }); await expect(button(page, 'Approve and send all')).toBeVisible(); await page.waitForTimeout(1200);
+  await button(page, 'Approve and send all').click(); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review')).toBeVisible();
+  await page.evaluate(() => { (window as any).__late({ scripts: [], said: [] }); }); await page.waitForTimeout(1500); expect((await calls(page)).filter(c => c[0] === 'queue_parent_feedback')).toHaveLength(0); await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
+});
 test('"Review one by one" opens that message', async ({ page }) => { await openToday(page, who, { rpcs: { v6_waiting_for_owner: [NOTE] } }); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review').getByText(NOTE.note, { exact: true })).toBeVisible(); });
 test('while and after a coach teaches, the owner is neither asked to mark the class nor praised for it', async ({ page }) => {
   await openToday(page, who, { now: at('2026-12-21', '16:20'), tables: { academy_staff: STAFF } }); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(page.getByText('Class in progress', { exact: true })).toHaveCount(0); await expect(page.getByText('End class', { exact: true })).toHaveCount(0);
