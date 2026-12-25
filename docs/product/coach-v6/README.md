@@ -4,8 +4,11 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 
 **One rule: if V6 and any other document, screen or test disagree, V6 wins.** The only things above V6 are the platform limits in AGENTS.md section 2 item 1, child privacy (A8) and rules that need the founder's money or account.
 
+**Next step, approved 25 Dec 2026: V6.4.** [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) says what changes on six screens, in the backend and in the database, with the order of work. The lock is still V6.2 until its section 7 is done.
+
 | Read | For |
 |---|---|
+| [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | **The current work:** V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
 | [01-PRODUCT-SPEC.md](01-PRODUCT-SPEC.md) | What the product is, who it is for, the journeys, the rules |
 | [02-DESIGN-SPEC.md](02-DESIGN-SPEC.md) | Colours, type, positions, components, characters, pictures, motion |
 | [03-SCREENS.md](03-SCREENS.md) | All 54 screens: purpose, text, controls, picture to match |
@@ -14,6 +17,7 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 | [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md) | Words, looks and pictures: one library, where it is stored, how founders choose |
 | [TRACE.csv](TRACE.csv) | One row per screen, action, stage, persona, theme, picture, rule and fix, with build status |
 | [prototype/coach-plus-v6.html](prototype/coach-plus-v6.html) | The prototype, locked by [prototype/LOCK.json](prototype/LOCK.json) |
+| [prototype/next/coach-plus-v6.4.html](prototype/next/coach-plus-v6.4.html) | V6.4, approved and waiting for the lock; fingerprint in [NEXT.json](prototype/next/NEXT.json) |
 | `reference/` | Pictures of every screen, stage and persona; [layout.json](reference/layout.json) with positions; [content.json](reference/content.json) with all copy, themes and palettes |
 | `assets/` | The characters and pictures taken out of the prototype |
 
