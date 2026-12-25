@@ -174,9 +174,19 @@ describe('what the server lets through', () => {
   });
   test('a class of which nothing was said, no name, no day, no hour, is none', () => { const X = c({ name: 'Karate', days: ['Tue'], start: '18:00' }); expect(check([c({ days: ['Mon'] }), X, c({ name: null, days: ['Tue'], start: '18:00' })], 'Beginners Monday 4 pm').map(x => x.name)).toEqual(['Beginners']); expect(check([X], 'hello, good morning')).toEqual([]); expect(check([X], 'Tuesday')).toMatchObject([{ name: null, days: ['Tue'], worked_out: ['time'] }]); });
   test('a name is marked unless it was said letter for letter in the same letters, beside its class', () => { const m = (name: string, words: string, o: object = {}) => check([c({ name, days: ['Mon'], ...o })], words)[0].worked_out.includes('name'); expect(m('Drawing', 'ड्रॉइंग सोमवार शाम 4 बजे')).toBe(true); expect(m('Guitar', 'gitar Monday 4 pm')).toBe(true); expect(m('Drawing', 'drawing Monday 4 pm')).toBe(false); expect(m('ड्रॉइंग', 'ड्रॉइंग की क्लास सोमवार शाम 4 बजे')).toBe(false); expect(m('Drawing', 'drawing Monday 4 pm. On Tuesday 6 pm I have another class', { days: ['Tue'], start: '18:00' })).toBe(true); });
-  test('one word said a thousand times takes no longer', () => {
-    for (const [words, name] of [['a '.repeat(1000), (i: number) => `a${' a'.repeat(i)}`], ['chess\n5 pm\n'.repeat(180), () => 'chess'], ['a 5 pm mon '.repeat(181), (i: number) => `a${' class'.repeat(i % 16)}`]] as const) { const cl = Array.from({ length: 30 }, (_, i) => c({ name: name(i), start: `10:${String(i).padStart(2, '0')}` })); check(cl, words); const best = Math.min(...[0, 1, 2].map(() => { const from = performance.now(); check(cl, words); return performance.now() - from; })); expect(best).toBeLessThan(100); }
+  /** Judged against the same machine, not the clock: how many times longer the second words take than the first. The best of nine runs, in turns. */
+  const longer = (reader: typeof check, ...two: [string, (i: number) => string][]) => {
+    const all = two.map(([words, name]) => ({ words, list: Array.from({ length: 30 }, (_, i) => c({ name: name(i), start: `10:${String(i).padStart(2, '0')}` })) })), best = [Infinity, Infinity];
+    for (let run = 0; run < 9; run++) all.forEach(({ words, list }, k) => { const from = performance.now(); reader(list, words); best[k] = Math.min(best[k], performance.now() - from); }); return best[1] / best[0]; };
+  const many = (n: number): [string, (i: number) => string] => ['a '.repeat(n), i => `a${' a'.repeat(i)}`];
+  // Twice the words may take about twice the time; a reader that compares every word with every other takes four times.
+  test('one word said a thousand times takes no longer', () => { expect(longer(check, many(500), many(1000))).toBeLessThan(3); });
+  test('and that test would see a reader that compares every word with every other', () => {
+    const slow: typeof check = (_list, words) => { const all = (words ?? '').split(/\s+/); let same = 0; for (let k = 0; k < 40; k++) for (const x of all) for (const y of all) if (x === y) same++; return same < 0 ? check([], '') : []; };
+    expect(longer(slow, many(500), many(1000))).toBeGreaterThan(3);
   });
+  // The hours are compared with each other, so these grow faster than their length: what counts is that the most the function takes (2,000 characters) stays near the thousand words above.
+  test.each<[string, string, (i: number) => string]>([['a name and an hour', 'chess\n5 pm\n'.repeat(180), () => 'chess'], ['a name, an hour and a day', 'a 5 pm mon '.repeat(181), i => `a${' class'.repeat(i % 16)}`]])('%s said again and again stay near it', (_what, words, name) => { expect(longer(check, many(1000), [words, name])).toBeLessThan(6); });
   test('a class that ends at midnight keeps everything but that end', () => { for (const end of ['00:00', '24:00']) expect(check([c({ start: '22:30', end })])).toMatchObject([{ name: 'Beginners', start: '22:30', end: null }]); });
   test('2,000 characters in two scripts and 30 names take no time worth naming', () => {
     const pool = ['beginners', 'advanced', 'सोमवार', 'ड्रॉइंग', 'giraffe', 'cheerful', 'बैडमिंटन', 'phonics', 'swimming', 'जिमनास्टिक्स', 'wednesday', 'music']; let words = ''; for (let i = 0; words.length < 1980; i++) words += `${pool[i % pool.length]}${String.fromCharCode(97 + (i % 26), 97 + (i % 7))} `;
