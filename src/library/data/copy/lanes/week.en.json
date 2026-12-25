@@ -26,6 +26,7 @@
  "build.created-classes-and-sessions": "Created {classes} classes and {sessions} weekly sessions",
  "build.created-one-session": "Created 1 class and 1 weekly session",
  "build.created-one-class": "Created {classes} class and {sessions} weekly sessions",
+ "b_review.being-saved": "Being saved",
  "build.not-saved": "Some of your week isn’t saved yet. Nothing is lost.",
  "build.try-again": "Try again",
  "profprev.programme-theme": "Programme · {theme}",

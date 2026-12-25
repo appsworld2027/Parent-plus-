@@ -9,16 +9,17 @@ import { sameTimeAs } from './clash';
 import { dayText, heardText } from './text';
 import { classRows, rowKey, timeLabel, type Missed, type Sitting } from './week';
 
-export function ReviewScreen({ week, missed = [], onRemove, onAdd, onConfirm }: { week: Sitting[]; /** What the coach named without a time (QA-DEF-13487) or without a day (QA-DEF-14402). */ missed?: Missed[]; onRemove: (next: Sitting[]) => void; onAdd: () => void; onConfirm: () => void }) {
-  const { lib } = useLook(), rows = classRows(week), unclear = missed.filter(m => m.unclear), untimed = missed.filter(m => !m.unclear && !m.time), dayless = missed.filter(m => !m.unclear && m.time), named = (m: Missed) => m.name || (m.time ? timeLabel(m.time) : m.days.map(d => dayText(lib, d)).join(' · '));
+export function ReviewScreen({ week, missed = [], there = [], making = [], unsure = false, onRemove, onAdd, onConfirm }: { week: Sitting[]; /** What the coach named without a time (QA-DEF-13487) or without a day (QA-DEF-14402). */ missed?: Missed[]; /** Classes already, made by a save the coach went back from; shown, not to be removed here. */ there?: Sitting[]; /** Being made now, or `unsure`: not known whether they were made. */ making?: Sitting[]; unsure?: boolean; onRemove: (next: Sitting[]) => void; onAdd: () => void; onConfirm: () => void }) {
+  const { lib } = useLook(), rows = classRows(week), made = classRows(there), now = classRows(making), all = [...rows, ...made, ...now], unclear = missed.filter(m => m.unclear), untimed = missed.filter(m => !m.unclear && !m.time), dayless = missed.filter(m => !m.unclear && m.time), named = (m: Missed) => m.name || (m.time ? timeLabel(m.time) : m.days.map(d => dayText(lib, d)).join(' · '));
   return <Page title={lib.text('common.your-week')}>
     {untimed.length > 0 && <Banner>{lib.text('b_review.no-time-given', { classes: untimed.map(named).join(', ') })}</Banner>}
     {dayless.length > 0 && <Banner>{lib.text('b_review.no-day-given', { classes: dayless.map(named).join(', ') })}</Banner>}
     {unclear.map(m => <Banner key={`${m.name}|${m.days.join()}|${m.of ?? m.time ?? ''}|${m.unclear}`}>{lib.text(m.of ? 'b_review.not-understood' : 'b_review.not-understood-add' /* no class was made of it */, { words: m.unclear!, classes: m.of ? named(m) : m.name || lib.text('b_schedule.my-class') })}</Banner>)}
-    {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} same={sameTimeAs(r, rows)}
+    {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} same={sameTimeAs(r, all)}
       side={<Btn small kind="ghost" title={lib.text('b_review.remove')} label={`${lib.text('b_review.remove')} ${r.name}`} onPress={() => onRemove(week.filter(s => rowKey(s) !== r.key))} />} />)}
-    {!rows.length && <Card><Title>{lib.text('b_review.no-classes-yet')}</Title><Quiet>{lib.text('b_review.add-your-week-again')}</Quiet></Card>}
+    {[...made, ...now].map((r, i) => <ClassLine key={`there|${i}|${r.key}`} name={r.name} when={heardText(lib, r)} same={sameTimeAs(r, all)} side={i < made.length ? <Quiet>{lib.text('b_schedule.already-in-week')}</Quiet> : unsure ? undefined : <Quiet>{lib.text('b_review.being-saved')}</Quiet>} />)}
+    {!all.length && <Card><Title>{lib.text('b_review.no-classes-yet')}</Title><Quiet>{lib.text('b_review.add-your-week-again')}</Quiet></Card>}
     <Btn small kind="ghost" title={lib.text('b_review.add-a-class')} onPress={onAdd} style={{ alignSelf: 'flex-start', marginVertical: 10 }} />
-    <Btn kind="main" title={lib.text('b_review.confirm-my-week')} disabled={!rows.length} onPress={onConfirm} />
+    <Btn kind="main" title={lib.text('b_review.confirm-my-week')} disabled={!rows.length && !(unsure && now.length)} onPress={onConfirm} />
   </Page>;
 }
