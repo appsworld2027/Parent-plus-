@@ -95,7 +95,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
 
   // Nobody is signed in and no link is being checked: a link that was never answered signed nobody in, so its note must not ask whoever signs in next (QA-DEF-14975).
   const forgetUnansweredLink = async () => {
-    try { if ((await deviceStorage.getItem(RECOVERY_KEY))?.startsWith('pending') && !linkBusy.current) await deviceStorage.removeItem(RECOVERY_KEY); } catch { /* No saved reset. */ }
+    try { if ((await deviceStorage.getItem(RECOVERY_KEY))?.startsWith('pending') && !linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } catch { /* No saved reset. */ }
   };
 
   useEffect(() => {
@@ -175,7 +175,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     void (async () => {
       try {
         const saved = await deviceStorage.getItem(RECOVERY_KEY), before = !!session && !!saved?.startsWith('pending:') && saved.split(':')[1] === sessionMark(session);
-        if (before && !saved?.endsWith(':due')) { if (!linkBusy.current) await deviceStorage.removeItem(RECOVERY_KEY); }
+        if (before && !saved?.endsWith(':due')) { if (!linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } // a link that signed in meanwhile has written its own note (QA-DEF-14982)
         else if (saved === 'pending' && linkBusy.current && session && !heldNow.current) await deviceStorage.setItem(RECOVERY_KEY, `pending:${sessionMark(session)}`); // signed in by password while the link is checked: this one is not asked
         else if (live && session && saved && (saved === userId || (saved.startsWith('pending') && !linkBusy.current))) setHeld(was => was ?? session);
       } catch { /* No saved reset. */ }
