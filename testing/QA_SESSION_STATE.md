@@ -1426,14 +1426,28 @@ The historical P28 handoff above remains the source for earlier defects. These r
 | QA-DEF-14982 | S4 | Coach + Parent | test | A real reset is forgotten in a rare race (found by P311) | The link is answered while the app still reads an older note. Open the link, load the page again while the form is open | The form comes back | The workspace opens without a new password; 6 of 5,583 stopped runs | testing/results/2026-12-25/Q307m-v6-reset-902-final/evidence/Q307M-RESET--runs.txt | f1f108464 | src/auth/AuthProvider.tsx | Repaired in #902 (d45877f59) by P312; the race itself not retested by P307 |
 <!-- Q307-12 end -->
 
-<!-- Q307-handover start -->
-## P307: where the lane stands (25 Dec 2026, 16:58 UTC)
+<!-- Q307-13 start -->
+## Q307 round 13: V6.4 prepared, #900 (session P307, 25 Dec 2026)
 
-**Reports to:** P314 (session_01GSzEdgGytndVUBMNRyfZmc). **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
-**Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (4e7d128c6): PASS, rounds Q307-1 to Q307-12. **Open from here:** 14981 (S2), 14979, 14980 (S3), 14911, 14968 (S4).
-**Merged:** #902 and #763 (v6/development e3dc0a19f). 14979 to 14981 stay open and live, repair parked: do not test #903 now. **Next:** V6.4, #900 by P313 (session_01GSzEdeLbPCFfkKrus2eZMq), against section 8 of `docs/product/coach-v6/07-V6.4-CHANGES.md`, once P313 names a final commit. For a next names version: `p7_bare.py`, `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL and the app beside them, then `p7q-rows` on screen with the live app too.
+**Target:** `483d837ef`, not the final commit: no verdict for the merge yet. Lines 3, 4 and 5 of section 8 hold; line 6 but for 14984. 9 checks: 4 PASS, 3 FAIL, 2 NOT RUN.
+**Evidence:** `testing/results/2026-12-25/Q307n-v64-prepare/`. **Tools:** `testing/v6/w8/README.md`.
+
+| ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| QA-DEF-14983 | S3 | Coach | test | The first press on Add this class, or Done, is lost while the time row is open | Tell us when you teach, Manual; or a class being edited in the check step. Pick day and name, then the time, press Add this class. Or change a time, press Done | The class is added, or the edit closes | Only the row closes, the button moves away; nothing is added or said | testing/results/2026-12-25/Q307n-v64-prepare/evidence/Q307N-ROW--first-press-390.png | 483d837ef | src/v6/week/TimeRow.tsx useTimeRow | Open (retest after fix) |
+| QA-DEF-14984 | S3 | Coach | test | A photo sent again within 10 seconds is told "today’s limit" | V6.4 sheet, 2nd photo of the day. Photo that cannot be read, Take it again or Try again at once | Read, or the true reason and Try again | "You’ve reached today’s limit", no Try again | testing/results/2026-12-25/Q307n-v64-prepare/evidence/Q307N-PHOTO--limit-320.png | 483d837ef | src/v6/week/service.ts seePhoto; reserve_roster_scan | Open (retest after fix) |
+| QA-DEF-14985 | S3 | Coach | test | The fixed rules make a class of a place | AI is off, full or offline. "Chess on Monday and Thursday 4 pm at City Club" | Chess, Mon and Thu, 4 PM, City Club | City Club on Thu 4 PM, and Chess on Mon without a time; no mark | testing/results/2026-12-25/Q307n-v64-prepare/evidence/Q307N-RULES--run.txt | 483d837ef | src/v6/week/drafts.ts, week.ts | Open (retest after fix) |
+| QA-DEF-14986 | S4 | Coach | test | The fixed rules keep "same days" in the name, and lose the name after a correction | AI is off, full or offline. "Teens football same days at 6 pm"; "Craft on Monday, no sorry, Tuesday at 4 pm" | Teens football on those days; Craft on Tue | "Teens football same days", no days; "My class", marked | testing/results/2026-12-25/Q307n-v64-prepare/evidence/Q307N-RULES--run.txt | 483d837ef | src/v6/week/drafts.ts, week.ts | Open (retest after fix) |
+<!-- Q307-13 end -->
+
+<!-- Q307-handover start -->
+## P307: where the lane stands (25 Dec 2026, 17:34 UTC)
+
+**Reports to:** P313 (session_01GSzEdeLbPCFfkKrus2eZMq) for V6.4, P314 for the rest. **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
+**Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (4e7d128c6): PASS, rounds Q307-1 to Q307-12. **Open from here:** 14983 to 14985 (S3), 14986 (S4), 14981 (S2), 14979, 14980 (S3), 14911, 14968 (S4).
+**Merged:** #902 and #763 (v6/development e3dc0a19f). 14979 to 14981 stay open and live, repair parked: do not test #903 now. **Next:** V6.4, #900 by P313 (session_01GSzEdeLbPCFfkKrus2eZMq), against section 8 of `docs/product/coach-v6/07-V6.4-CHANGES.md`, once P313 names a final commit: lines 2 to 8, all of `testing/v6/w8/README.md` again, plus line 7 in full, line 8 and a week made in two ways. Round 13 prepared it on 483d837ef. For a next names version: `p7_bare.py`, `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL and the app beside them, then `p7q-rows` on screen with the live app too.
 **How to run:** `testing/v6/w7/p7-run.sh` (its head lists seeds, ports and traps). **Traps met:** a parent with several children makes them brothers and sisters, who may be named; two runs in one second must not share an account; `wait` in a shell also waits for the servers.
-**Next free defect number:** 14983. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
+**Next free defect number:** 14987. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
 <!-- Q307-handover end -->
 
 <!-- Q280P start -->

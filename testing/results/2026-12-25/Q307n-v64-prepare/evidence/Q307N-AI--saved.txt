@@ -1,0 +1,11 @@
+reader        language    sentences      whole       rate    + marks       rate      right      wrong     missed   invented      marks  no answer
+fixed rules   all                69         27        39%         27        39%         38         25         21         27      38/38          0
+fixed rules   en                 38         18        47%         18        47%         30         10         10         13      30/30          0
+fixed rules   hi                 15          7        47%          7        47%          7          5          4          5        7/7          0
+fixed rules   hinglish           16          2        13%          2        13%          1         10          7          9        1/1          0
+AI            all                69         52        75%         50        72%         65         18          1          2      63/65          0
+AI            en                 38         30        79%         29        76%         40         10          0          0      39/40          0
+AI            hi                 15         11        73%         11        73%         12          3          1          1      12/12          0
+AI            hinglish           16         11        69%         10        63%         13          5          0          1      12/13          0
+
+whole: every class of the sentence right, none missed or invented. + marks: and every "We guessed" right. marks: right classes with the right marks.
