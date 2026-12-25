@@ -60,8 +60,8 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false), [unread, setUnread] = useState<boolean | null>(null) /* the coach's spellings: null not asked again yet */;
   const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   /** The coach's spellings once more. Not known: nothing goes, as with an unread list, because no server checks these words. False also when the coach has left meanwhile. */
-  const known = async () => { setChecking(true); const got = await newestSpellings(list.academy!); if (!here.current) return false; setChecking(false); setUnread(!got); return !!got; };
-  const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
+  const known = async () => { setChecking(true); const { s } = await newestSpellings(list.academy!); if (!here.current) return false; setChecking(false); setUnread(!!s.unread); return !s.unread; };
+  const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked keep={under} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
     if (!kids || !press.press()) return;
     // The coach's spellings came late or not at all: once more, just before the words go. Else nothing is waited for: a phone copies only right after the tap.
