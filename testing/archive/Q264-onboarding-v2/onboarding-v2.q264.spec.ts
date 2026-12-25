@@ -2,7 +2,7 @@
 // Phase 1: written against brief copy only; selectors are tuned in phase 2 once the integration SHA is running. Fictional data only.
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { backend } from '../../../../e2e/support/backend';
+import { backend } from '../../../e2e/support/backend';
 import * as fs from 'fs';
 
 const SHOT = (id: string, size: string) => `testing/results/2026-12-21/Q264-onboarding-v2/evidence/${id}-${size}.png`;
