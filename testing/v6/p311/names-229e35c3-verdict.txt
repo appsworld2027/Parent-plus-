@@ -1,3 +1,6 @@
+FINAL, 25 Dec 2026: head a197ec5ed30c4a719060088a7d421755277fe0ff, SQL blob 38ec3bc245133f58c222fb6d8cdb301dbaff90f6: nothing against it. Code and SQL are exactly names-endings.patch.txt. Run again on it: 120 new classes (2,133 notes), 0 first
+names opened, 0 gaps, app = SQL; 51 cases OK; twice, rollback, again right; 119 unit and database tests and types PASS. The repair is P311's own, so P307's look at it is still needed. The rest of this file is about the head before.
+
 P311 on the names rule of #895, second round, 25 Dec 2026. Head 229e35c3a033245cb0f7297eb3f5ab77d99bed15, SQL blob e7d0d0b50803a4bbcdfbdb5f2aa427066ea3a8d7. Fictional data, nothing hosted.
 
 VERDICT: HOLD for one small gap in name_twins and childNames.ts, repair ready (names-endings.patch.txt). All else in the file is right. 14908 is closed; 14909 is closed for the bare word and the listed endings, not for the others.
