@@ -7,9 +7,8 @@ import { webSessionScope } from '../../auth/sessionPolicy';
 import { deviceStorage } from '../../deviceStorage';
 import { newRequestKey } from '../../messages/rules';
 import type { WeekFrom } from '../coachType';
-import { DAYS, nameKey, type Sitting } from './week';
 
-/** One weekly sitting of a saved class. day: 0 Monday to 6 Sunday. */
+/** One weekly sitting that saving made (`created` of save.ts), never one that was there before: the server can only partly tell them apart. day: 0 Monday to 6 Sunday. */
 export type SetupItem = { batch: string; day: number; start: string };
 type Setup = { user: string; id: string; academy: string; way: WeekFrom; items: SetupItem[] };
 type Answer = { error: { code?: string } | null; status?: number };
@@ -38,10 +37,13 @@ const forget = (id: string) => change(all => all.filter(s => s.id !== id));
 const forGood = (r: Answer) => r.status !== 401 && ['42501', '22023', '22P02', '23503', '23514'].includes(r.error?.code ?? '');
 async function send(user: string, setups: readonly Setup[], client: SetupClient | null): Promise<void> {
   try {
-    if (!client || !setups.length || (await client.auth.getSession()).data.session?.user.id !== user) return;
+    if (!client) return;
+    const signedIn = async () => (await client.auth.getSession()).data.session?.user.id === user;
     for (const s of setups) {
+      if (!await signedIn()) return; // someone else, or no one, since the last one went out
       const r = await client.rpc('record_class_setup', { p_id: s.id, p_academy: s.academy, p_way: s.way, p_items: s.items });
-      if (r.error && !forGood(r)) return; // no connection, or not in this database yet: all of them wait for the next opening
+      // No connection, not in this database yet, or a refusal that was meant for another person: all of them wait for the next opening.
+      if (r.error && (!forGood(r) || !await signedIn())) return;
       await forget(s.id);
     }
   } catch { /* as above */ }
@@ -56,9 +58,4 @@ export async function recordSetup({ user, academy, way, items }: { user: string;
   for (let i = 0; i < plain.length; i += MOST_ITEMS) setups.push({ user, id: newRequestKey(), academy, way, items: plain.slice(i, i + MOST_ITEMS) });
   if (!user || !setups.length) return;
   await change(all => [...all, ...setups]); await send(user, setups, client);
-}
-/** The saved classes the sittings went into, found by name as saveWeek does (save.ts). A sitting whose class is not there was not saved. */
-export function setupItems(week: readonly Sitting[], batches: readonly { id: string; name: string; archived_at: string | null }[]): SetupItem[] {
-  const live = new Map<string, string>(); for (const b of batches) if (!b.archived_at && !live.has(nameKey(b.name))) live.set(nameKey(b.name), b.id);
-  return week.flatMap(s => { const batch = live.get(nameKey(s.name)); return batch ? [{ batch, day: DAYS.indexOf(s.day), start: s.start }] : []; });
 }

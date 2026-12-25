@@ -1,9 +1,10 @@
 // V6.4 (07-V6.4-CHANGES 4.2): the week-read function turns a coach's words into classes. It stores nothing, logs nothing, and what the AI answers is checked before anyone sees it.
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { checkClasses, fromWords } from '../supabase/functions/week-read/check';
+import { checkClasses } from '../supabase/functions/week-read/check';
 import { createWeekReadHandler, quotaAnswer, type WeekReadDeps } from '../supabase/functions/week-read/handler';
-import { createGroqReader, MODEL, readerFor, SCHEMA, SYSTEM } from '../supabase/functions/week-read/reader';
+import { fromWords } from '../supabase/functions/week-read/names';
+import { createGroqReader, MODEL, readerFor, SCHEMA, SECOND_MODEL, SYSTEM } from '../supabase/functions/week-read/reader';
 
 const academy = '00000000-0000-4000-8000-000000000001', user = '00000000-0000-4000-8000-000000000002', SAID = 'Beginners Monday and Wednesday 4 pm at Kothrud';
 const one = { name: 'Beginners', days: ['Mon', 'Wed'], start: '16:00', end: null, place: 'Kothrud', worked_out: [] };
@@ -48,10 +49,10 @@ describe('who and when', () => {
   });
   test.each([['a list', []], ['a word', 'Beginners'], ['nothing', null], ['no classes in it', { items: [] }], ['classes that are no list', { classes: {} }]])('an answer that is %s is the provider’s fault', async (_what, answer) => { expect(await call(deps({ reader: async () => answer }))).toEqual({ status: 502, body: { code: 'PROVIDER' } }); });
   test('a provider that fails tells nothing about why', async () => { expect(await call(deps({ reader: async () => { throw new Error(`boom ${SAID}`); } }))).toEqual({ status: 502, body: { code: 'PROVIDER' } }); });
-  test('the whole answer comes within 20 seconds, whoever is slow', async () => {
+  test('the whole answer comes after 14 seconds at the latest, whoever is slow', async () => {
     vi.useFakeTimers(); const never = () => new Promise<never>(() => undefined);
     for (const slow of [{ reader: never }, { verifyUser: never }, { ownsAcademy: never }, { reserveQuota: never }]) {
-      let said: unknown = null; void call(deps(slow)).then(r => { said = r; }); await vi.advanceTimersByTimeAsync(19_000); expect(said).toMatchObject({ body: { code: 'reader' in slow ? 'PROVIDER' : 'UNAVAILABLE' } });
+      let said: unknown = null; void call(deps(slow)).then(r => { said = r; }); await vi.advanceTimersByTimeAsync(13_900); expect(said).toBeNull(); await vi.advanceTimersByTimeAsync(200); expect(said).toMatchObject({ body: { code: 'reader' in slow ? 'PROVIDER' : 'UNAVAILABLE' } });
     }
   });
   test('GET is refused, the browser’s question is answered', async () => { expect((await call(deps(), {}, { method: 'GET' })).status).toBe(405); expect((await call(deps(), {}, { method: 'OPTIONS' })).status).toBe(200); });
@@ -72,11 +73,17 @@ describe('the question to the provider', () => {
   test('a fault, a cut answer or no answer never carries its text along', async () => {
     for (const f of [answer('{"classes":[]}', 'stop', 429), answer('{"classes":[', 'length'), answer('{"classes":[]}', 'length'), answer('not json Beginners'), answer(null), answer('')]) { const e = await read(f).then(() => null, (x: unknown) => x); expect(e).toBeInstanceOf(Error); expect(String(e)).toBe('Error: provider'); }
   });
+  test('the first model is full (429) or fails at once (5xx): the second is asked once, the same way; anything else is a fault', async () => {
+    const run = async (...status: number[]) => { const f = vi.fn<typeof fetch>(); for (const s of status) f.mockImplementationOnce(s ? answer('{"classes":[]}', 'stop', s) : async () => { throw new Error('net'); }); const said = await read(f).then(() => 'ok', (e: unknown) => String(e)), bodies = f.mock.calls.map(x => JSON.parse(String(x[1]?.body))); return { said, models: bodies.map(b => b.model), bodies, signals: f.mock.calls.map(x => x[1]?.signal) }; };
+    for (const first of [429, 500, 503]) { const r = await run(first, 200); expect([r.said, ...r.models]).toEqual(['ok', MODEL, SECOND_MODEL]); expect({ ...r.bodies[1], model: MODEL }).toEqual(r.bodies[0]); expect(r.signals[1]).toBe(r.signals[0]); }
+    expect((await run(429, 429, 200))).toMatchObject({ said: 'Error: provider', models: [MODEL, SECOND_MODEL] }); for (const s of [400, 401, 0]) expect(await run(s, 200)).toMatchObject({ said: 'Error: provider', models: [MODEL] });
+    const slow = vi.fn<typeof fetch>(async () => { vi.setSystemTime(Date.now() + 6000); return new Response('', { status: 503 }); }); vi.useFakeTimers(); await expect(read(slow)).rejects.toThrow('provider'); expect(slow).toHaveBeenCalledTimes(1);
+  });
   test('only the free provider, only with its key', () => { expect(readerFor('')).toBeNull(); expect(readerFor('k')).toBeTypeOf('function'); });
 });
 
 describe('what the server lets through', () => {
-  const check = (classes: unknown[], words = 'Beginners, Advanced, Sketching and Clay on Monday 4 pm at Kothrud') => checkClasses({ classes }, words)!;
+  const check = (classes: unknown[], words = 'Beginners, Advanced, Sketching and Clay on Monday, Wednesday and Friday 4 pm at Kothrud') => checkClasses({ classes }, words)!;
   const c = (over: object) => ({ ...one, place: null, ...over });
   test('days once and in order; names trimmed', () => { expect(check([c({ name: '  Beginners ', days: ['Wed', 'Mon', 'Mon'] })])).toEqual([c({ name: 'Beginners' })]); });
   test.each([['a day that is none', { days: ['Mon', 'Funday'] }], ['days that are no list', { days: 'Mon' }], ['25:00', { start: '25:00' }], ['4 pm', { start: '4 pm' }], ['16:60', { start: '16:60' }], ['an end that is no hour', { end: 'later' }], ['an end before the start', { end: '15:00' }], ['an end at the start', { end: '16:00' }], ['a name of 101 characters', { name: 'Beginners '.repeat(11) }], ['a name that is a number', { name: 7 }], ['a name with a line in it', { name: 'Beginners\nMon' }], ['a place that is a number', { place: 7 }], ['a mark that is unknown', { worked_out: ['fee'] }], ['a class of nothing', { name: null, days: [], start: null, place: 'Kothrud' }]])('drops a class with %s and keeps the next', (_what, over) => {
@@ -87,23 +94,119 @@ describe('what the server lets through', () => {
   test('an end without a start says nothing', () => { expect(check([c({ start: null, end: '17:00' })])[0]).toMatchObject({ start: null, end: null }); });
   test('the same class twice is one; a day already there is not added again', () => { expect(check([c({}), c({}), c({ name: 'BEGINNERS', days: ['Wed', 'Fri'] })])).toEqual([c({}), c({ name: 'BEGINNERS', days: ['Fri'] })]); });
   test('at most 30', () => { const many = Array.from({ length: 40 }, (_, i) => c({ start: `10:${String(i).padStart(2, '0')}` })); expect(check(many)).toHaveLength(30); });
-  test('a mark stands only on something that is there', () => { expect(check([c({ name: null, days: [], worked_out: ['name', 'days', 'time', 'time'] })])[0].worked_out).toEqual(['time']); });
-  test('an hour from words that never say morning or evening is always marked', () => {
-    for (const w of ['Beginners Monday and Wednesday at 4', 'I am teaching Beginners Monday at 4']) expect(check([c({})], w)[0].worked_out).toEqual(['time']);
-    for (const w of ['Beginners Mon 4pm', 'Beginners Mon 4 p.m.', 'Beginners Mon 16:00', 'Beginners Mon shaam 4 baje', 'Beginners सोमवार शाम 4 बजे', 'Beginners Mon 4 in the evening', 'Beginners Mon 12 noon']) expect(check([c({})], w)[0].worked_out).toEqual([]);
+  test('a mark stands only on something that is there', () => { expect(check([c({ name: null, days: [], worked_out: ['name', 'days', 'time', 'time'] })], 'Beginners at 4')[0].worked_out).toEqual(['time']); });
+  describe('a guess is marked, whatever the AI says', () => {
+    const marks = (words: string, ...classes: object[]) => check(classes.map(o => c({ days: ['Mon'], ...o })), words).map(x => x.worked_out.join()), A = { name: 'Advanced', days: ['Tue'] };
+    test.each<[string, object[], string[]]>([
+      ['Beginners Monday 4 pm, Advanced Tuesday at 5', [{}, { ...A, start: '17:00' }], ['', 'time']], ['Beginners Monday 4 pm, Advanced Tuesday at 4', [{}, A], ['', 'time']], ['Beginners Monday 4 pm, Advanced Tuesday', [{}, A], ['', 'time']], ['Beginners Monday 4 pm, Advanced 6 pm', [{}, { ...A, days: ['Mon'], start: '18:00' }], ['', 'days']],
+      ['Good evening, I teach Beginners Monday at 4', [{}], ['time']], ['Morning Beginners Monday at 6', [{ start: '18:00' }], ['time']], ['Beginners Monday at 4, fees by 15.50', [{}], ['time']], ['Beginners Monday evening', [{ start: '17:00' }], ['time']], ['Beginners at 4 pm', [{ days: ['Mon', 'Wed'] }], ['days']], ['Beginners Monday 4 pm', [{ days: ['Tue'] }], ['days,time']],
+      ['I am teaching Beginners Monday at 4', [{}], ['time']], ['Beginners Monday 4 pm', [{ start: '17:00' }], ['time']], ['Beginners Monday', [{}], ['time']], ['Beginners Monday 10:00', [{ start: '10:00' }], ['time']], ['Beginners at 4 and Advanced at 6 pm on Monday', [{}, { ...A, days: ['Mon'], start: '18:00' }], ['days,time', '']],
+      ['Monday 4 pm and Tuesday at 5', [{ name: null }, { name: null, days: ['Tue'], start: '17:00' }], ['', 'time']],
+    ])('“%s”', (words, classes, want) => { expect(marks(words, ...classes)).toEqual(want); });
+    test.each<[string, object[]]>([
+      ['Beginners Monday 4pm', [{}]], ['Beginners Monday 4 p.m.', [{}]], ['Beginners Monday 16:00', [{}]], ['Beginners Monday 4-5 pm', [{}]], ['Beginners Monday 4 to 5:30 pm', [{}]], ['Beginners Monday 11 to 1 pm', [{ start: '11:00' }]], ['Beginners Monday 4 and 6 pm', [{}, { start: '18:00' }]], ['Beginners Monday four pm', [{}]], ['Beginners Monday 4 in the evening', [{}]], ['Beginners Monday evening at 4', [{}]], ['Beginners Monday 12 noon', [{ start: '12:00' }]], ['Beginners Monday half past 4 pm', [{ start: '16:30' }]], ['Beginners Monday four thirty pm', [{ start: '16:30' }]],
+      ['Beginners Monday shaam ko 4 baje', [{}]], ['Beginners somvar ko shaam saadhe 4 baje', [{ start: '16:30' }]], ['Beginners सोमवार शाम ४ बजे', [{}]], ['Beginners सोमवार को सुबह पौने आठ बजे', [{ start: '07:45' }]], ['Beginners सोमवार दोपहर डेढ़ बजे', [{ start: '13:30' }]], ['Beginners Monday raat 8 baje', [{ start: '20:00' }]],
+      ['Beginners and Advanced Monday 4 pm', [{}, { ...A, days: ['Mon'] }]], ['Monday 4 pm beginners, Tuesday 5 pm advanced', [{}, { ...A, start: '17:00' }]], ['Monday beginners 4 pm, Tuesday advanced 5 pm', [{}, { ...A, start: '17:00' }]], ['Beginners Monday 4 pm, Advanced same day 5 pm', [{}, { ...A, days: ['Mon'], start: '17:00' }]], ['On Monday Beginners at 4 pm and Advanced at 5 pm', [{}, { ...A, days: ['Mon'], start: '17:00' }]], ['Beginners 4 pm, Advanced 5 pm, both on Monday', [{}, { ...A, days: ['Mon'], start: '17:00' }]],
+      ['Mon | 4 pm Beginners | 5 pm Advanced\nTue | 5 pm Advanced', [{}, { ...A, days: ['Mon', 'Tue'], start: '17:00' }]], ['Beginners M W F 4 pm', [{ days: ['Mon', 'Wed', 'Fri'] }]], ['Beginners daily 4 pm', [{}]], ['Beginners Monday to Friday 4 pm', [{ days: ['Mon', 'Tue', 'Wed'] }]], ['Beginners weekend 4 pm', [{ days: ['Sat', 'Sun'] }]], ['Beginners har din shaam 4 baje', [{}]], ['Monday 4 pm', [{ name: null }]],
+    ])('said plainly, no mark: “%s”', (words, classes) => { expect(marks(words, ...classes)).toEqual(classes.map(() => '')); });
+  });
+  describe('every day against the words, class by class', () => {
+    const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], marked = (words: string, ...classes: object[]) => check(classes.map(o => c({ name: 'Chess', days: ['Mon'], start: null, ...o })), words).map(x => x.worked_out.includes('days'));
+    test.each([['Monday Mon mondays somvar somwar somvaar som सोमवार सोम मंडे', 'Mon'], ['Tuesday Tue Tues mangalvar mangalwar mangal मंगलवार मंगल ट्यूसडे ट्यूज़डे', 'Tue'], ['Wednesday Wed Weds budhvar budhwar budhvaar budh बुधवार बुध बुद्धवार वेडनेसडे वेन्सडे', 'Wed'], ['Thursday Thu Thur Thurs guruvar guruwar brihaspativar veervar गुरुवार गुरूवार बृहस्पतिवार वीरवार थर्सडे', 'Thu'],
+      ['Friday Fri shukravar shukrawar shukrvar shukra शुक्रवार शुक्र फ्राइडे फ्रायडे', 'Fri'], ['Saturday Sat shanivar shaniwar shanivaar shani शनिवार शनि शनिचर सैटरडे सेटरडे', 'Sat'], ['Sunday Sun ravivar raviwar itvar itwar रविवार इतवार संडे', 'Sun']])('%s', (forms, day) => {
+      for (const f of forms.split(' ')) for (const words of [`Chess ${f} 5 pm`, `${f} ko Chess`]) expect([f, ...WEEK.filter(d => !marked(words, { days: [d] })[0])]).toEqual([f, day]);
+    });
+    test('lists with commas, strokes and "aur"; guru and ravi count as days only there', () => {
+      const D = { days: ['Mon', 'Wed', 'Fri'] }, X = { days: ['Mon', 'Thu', 'Fri'] };
+      for (const w of ['som/budh/shukra', 'Som, Budh, Shukra', 'som budh aur shukra', 'सोम, बुध, शुक्र', 'सोम/बुध/शुक्र', 'सोमवार, बुधवार और शुक्रवार', 'Mon/Wed/Fri', 'M/W/F', 'mon, wed & fri']) { expect([w, marked(`Chess ${w} 5 pm`, D)[0], marked(`Chess ${w} 5 pm`, X)[0]]).toEqual([w, false, true]); }
+      expect(marked('Chess guru/ravi 5 pm', { days: ['Thu', 'Sun'] })).toEqual([true]); expect(marked('Chess som, guru, ravi 5 pm', { days: ['Mon', 'Thu', 'Sun'] })).toEqual([false]); expect(marked('Chess सोम, गुरु, रवि 5 pm', { days: ['Mon', 'Thu', 'Sun'] })).toEqual([false]); expect(marked('Ravi comes to Chess', { days: ['Sun'] })).toEqual([true]);
+    });
+    test.each<[string, string]>([['weekdays', 'Mon Tue Wed Thu Fri'], ['weekends', 'Sat Sun'], ['Monday to Friday', 'Mon Tue Wed Thu Fri'], ['Friday to Monday', 'Mon Fri Sat Sun'], ['somvar se guruvar', 'Mon Tue Wed Thu'], ['M W F', 'Mon Wed Fri'], ['T Th S', 'Tue Thu Sat'], ['every day except Sunday', 'Mon Tue Wed Thu Fri Sat'], ['roz, Sunday chhodkar', 'Mon Tue Wed Thu Fri Sat'], ['daily, Sunday off', 'Mon Tue Wed Thu Fri Sat'], ['Monday and Wednesday, sorry, not Wednesday, Monday and Thursday', 'Mon Thu']])('“%s” means just these: %s', (words, days) => { expect(WEEK.filter(d => !marked(`Chess ${words} 5 pm`, { days: [d] })[0]).join(' ')).toBe(days); });
+    test('what is said of the next class is not said of this one', () => {
+      const all = (words: string) => marked(words, { days: WEEK }, { name: 'dance', days: WEEK }); expect(all('Chess Monday 5 pm, dance every day 6 pm')).toEqual([true, false]); expect(all('Chess Monday 5 pm dance every day 6 pm')).toEqual([true, false]);
+      const T = [{ days: ['Mon', 'Tue'] }, { name: 'dance', days: ['Tue'] }]; for (const w of ['Chess on Monday. Tuesday dance 5 pm', 'Chess Monday 5 pm, dance Tuesday 6 pm', 'Mon Chess 5 pm\nTue dance 6 pm', 'Chess सोमवार शाम 6 बजे, dance मंगलवार शाम 7 बजे']) expect([w, ...marked(w, ...T)]).toEqual([w, true, false]);
+    });
+    test('“same” only of days, and only the days of the class before', () => { const two = (w: string, days: string[]) => marked(w, {}, { name: 'dance', days }); expect(two('Chess Monday 5 pm, dance same hall 6 pm', ['Mon'])).toEqual([false, true]); expect(two('Chess Monday 5 pm, dance same day 6 pm', ['Sun'])).toEqual([false, true]); expect(two('Chess Monday 5 pm, dance usi din 6 pm', ['Mon'])).toEqual([false, false]); });
+    test.each(['alternate Mondays', 'every other Monday', 'first Monday of the month'])('not every week is always marked: %s', w => { expect(marked(`Chess ${w} 5 pm`, {})).toEqual([true]); });
+    test.each([['sat with 5 kids, Chess', 'Sat'], ['in the sun Chess', 'Sun'], ['Mona and Sunny come to Chess', 'Mon'], ['Chess fried', 'Fri'], ['Chess Monday 5 pm. Last Saturday I was sick', 'Sat']])('no day of the class: “%s”', (words, d) => { expect(marked(words, { days: [d] })).toEqual([true]); });
+  });
+  describe('the hour of this class and no other', () => {
+    const marked = (words: string, start: string, over: object = {}) => check([c({ name: 'Chess', days: ['Mon'], start, ...over })], words)[0].worked_out.includes('time');
+    test.each<[string, string]>([['Chess at 5 on Monday and dance on Tuesday 5 pm', '17:00'], ['Chess Monday at 5. Call me after 5 pm for fees', '17:00'], ['Chess Monday. Then on Tuesday at 5 pm dance', '17:00'], ['Chess Class 6 in the evening on Monday', '18:00'], ['Chess evening 6 students Monday', '18:00'], ['Chess for age 5 to 7 evening Monday', '17:00'], ['Chess Monday evening 4 to 6 years', '16:00'], ['Chess under 6 evening Monday', '18:00'], ['Chess Monday 05:00', '17:00'], ['Chess Monday 4 pm and Wednesday 5 pm', '17:00'], ['Chess Monday 5 not 6 pm', '18:00'], ['Chess Monday 5 pm, no no, 6', '18:00'], ['Chess teen evening batch Monday', '15:00']])('“%s” does not say %s plainly', (w, start) => { expect(marked(w, start)).toBe(true); });
+    test('a class the AI told next to it keeps its hour to itself', () => { expect(check([c({ name: 'Chess', days: ['Mon'], start: '17:00' }), c({ name: 'dance', days: ['Tue'], start: '17:00' })], 'I teach Chess on Monday and at 5 pm I teach dance on Tuesday').map(x => x.worked_out)).toEqual([['time'], []]); });
+    test('a corrected hour stands where the coach put it', () => { expect(marked('Chess Monday 7 baje subah, arre nahi, 8 baje subah', '08:00')).toBe(false); expect(marked('Chess Monday 7 baje subah, arre nahi, 8 baje subah', '07:00')).toBe(true); });
+    test('rows of a table: the hour before the line’s end is of that row', () => { expect(check([c({ name: 'Chess', days: ['Mon', 'Wed', 'Fri'], end: '17:00' }), c({ name: 'dance', days: ['Tue', 'Thu'], start: '17:00', end: '18:00' })], 'Batch | Days | Time\nChess | M W F | 4:00 - 5:00 PM\ndance | T Th | 5:00 - 6:00 PM')).toMatchObject([{ end: '17:00', worked_out: [] }, { end: '18:00', worked_out: [] }]); });
+    test('“Chess class 5 pm” and “class 4 to 5 pm” are hours', () => { expect(marked('Chess class 5 pm Monday', '17:00')).toBe(false); expect(marked('Chess class 4 to 5 pm Monday', '16:00')).toBe(false); });
+  });
+  test('an end stays when it was said, or a length gives it; else it goes and the class stays', () => {
+    const end = (words: string, e: string, over: object = {}) => check([c({ days: ['Mon'], end: e, ...over })], words)[0].end; for (const [w, e] of [['Beginners Monday 4 to 5 pm', '17:00'], ['Beginners Monday 4 pm for 90 minutes', '17:30'], ['Beginners Monday 4 pm for an hour', '17:00'], ['Beginners Monday shaam 4 baje dedh ghanta', '17:30'], ['Beginners Monday 4 to 5', '17:00'], ['Beginners सोमवार शाम 4 बजे एक घंटा', '17:00']]) expect([w, end(w, e)]).toEqual([w, e]);
+    for (const [w, e] of [['Beginners Monday 4 pm', '17:00'], ['Beginners Monday 4 to 5 pm', '18:00'], ['Beginners Monday 4 pm for 90 minutes', '17:00'], ['Beginners Monday 4 pm, Wednesday 6 pm', '18:00']]) expect([w, end(w, e)]).toEqual([w, null]);
+  });
+  test('an end in the same hour as the start is said as plainly as any other', () => {
+    const at = (words: string, start: string, end: string) => { const [x] = check([c({ days: ['Mon'], start, end })], words); return [words, x.end, x.worked_out.join()]; };
+    for (const [w, a, b, m] of [['Beginners Monday 5:00-5:45 pm', '17:00', '17:45', ''], ['Beginners Monday 5.15 - 5.55 pm', '17:15', '17:55', ''], ['Beginners Monday subah 7 se 7:45', '07:00', '07:45', ''], ['Beginners Monday pm from 6 to 6:30', '18:00', '18:30', 'time'], ['Beginners Monday from 6 to 6:30 pm', '18:00', '18:30', ''], ['Beginners सोमवार ६ से ६:४५', '18:00', '18:45', 'time'], ['Beginners सोमवार शाम ६ से ६:४५', '18:00', '18:45', ''], ['Beginners Monday 12 to 12:45 pm', '12:00', '12:45', ''], ['Beginners Monday 11:30 to 12:15 pm', '11:30', '12:15', '']]) expect(at(w, a, b)).toEqual([w, b, m]);
+  });
+  test('two rows of a table with names alike and a “-do-”', () => {
+    const rows = 'Chess Jr.   Mon Wed   5:00-5:45 pm\nChess Sr.   -do-   6:00-7:00 pm', two = (a: string, b: string) => check([c({ name: a, days: ['Mon', 'Wed'], start: '17:00', end: '17:45' }), c({ name: b, days: ['Mon', 'Wed'], start: '18:00', end: '19:00' })], rows).map(x => [x.end, x.worked_out.join()]);
+    const line = (all: string) => check([c({ name: 'Chess Jr.', days: ['Mon', 'Wed'], start: '17:00', end: '17:45' }), c({ name: 'Chess Sr.', days: ['Mon', 'Wed'], start: '18:00', end: '19:00' })], all).map(x => [x.end, x.worked_out.join()]); // the photo's rows run together, or the days come again as a sign
+    for (const all of [rows.replace('\n', ' '), rows.replace('-do-', '"'), rows.replace('-do-', 'ditto'), rows.replace(/ {3}/g, ' | ')]) expect([all, ...line(all)]).toEqual([all, ['17:45', ''], ['19:00', '']]);
+    for (const [a, b] of [['Chess Jr.', 'Chess Sr.'], ['Chess Jr', 'Chess Sr']]) expect(two(a, b)).toEqual([['17:45', ''], ['19:00', '']]);
+    expect(check([c({ name: 'Chess Sr.', days: ['Tue'], start: '18:00' })], rows)[0].worked_out).toContain('days');
+  });
+  test('a day the coach says they do not teach is not the class’s', () => {
+    const at = (words: string, days: string[], start: string | null = '17:00') => check([c({ name: 'Chess', days, start })], words).map(x => x.worked_out.includes('days'));
+    for (const w of ['I do not teach Chess on Friday 5 pm', 'I don’t teach Chess on Friday', 'no classes for Chess on Friday', 'main Friday ko Chess nahi sikhata', 'शुक्रवार को Chess नहीं होती', 'Chess not on Friday']) expect([w, ...at(w, ['Fri'], null)]).toEqual([w]);
+    for (const w of ['Chess Monday 5 pm. I do not teach Chess on Friday', 'Chess Monday 5 pm, Friday ko class nahi hai', 'Chess Monday 5 pm, no class on Friday']) expect([w, at(w, ['Mon']), at(w, ['Mon', 'Fri'])]).toEqual([w, [false], [true]]);
+    for (const w of ['Chess Monday 4 pm, no wait, 5 not 4', 'I do not teach Chess on Friday but on Monday at 5 pm', 'Chess Monday 4 baje, nahi nahi, 5 baje', 'Chess Friday, sorry, not Friday, Monday 5 pm', 'I don’t teach on Sunday, Chess Monday 5 pm']) expect([w, at(w, ['Mon'])]).toEqual([w, [false]]);
+  });
+  test('day and hour in turn, without a comma: each day has its own hour', () => {
+    const at = (words: string, days: string[], start: string) => check([c({ name: 'Chess', days, start })], words)[0].worked_out.join(), w = 'Chess Monday Tuesday 5 pm Wednesday 6 pm', v = 'Chess 5 pm Monday 6 pm Wednesday';
+    expect([at(w, ['Mon', 'Tue'], '17:00'), at(w, ['Wed'], '18:00'), at(w, ['Wed'], '17:00'), at(w, ['Mon'], '18:00')]).toEqual(['', '', 'time', 'time']); expect(check([c({ name: 'U9 batch', days: ['Mon'], start: '17:00', end: '18:30' })], 'U9 batch Mon Wed 17:00-18:30')).toMatchObject([{ end: '18:30', worked_out: [] }]); // the 9 belongs to its letter
+    expect([at(v, ['Mon'], '17:00'), at(v, ['Wed'], '18:00'), at(v, ['Mon'], '18:00')]).toEqual(['', '', 'time']);
+  });
+  test('a class of which nothing was said, no name, no day, no hour, is none', () => { const X = c({ name: 'Karate', days: ['Tue'], start: '18:00' }); expect(check([c({ days: ['Mon'] }), X, c({ name: null, days: ['Tue'], start: '18:00' })], 'Beginners Monday 4 pm').map(x => x.name)).toEqual(['Beginners']); expect(check([X], 'hello, good morning')).toEqual([]); expect(check([X], 'Tuesday')).toMatchObject([{ name: null, days: ['Tue'], worked_out: ['time'] }]); });
+  test('a name is marked unless it was said letter for letter in the same letters, beside its class', () => { const m = (name: string, words: string, o: object = {}) => check([c({ name, days: ['Mon'], ...o })], words)[0].worked_out.includes('name'); expect(m('Drawing', 'ड्रॉइंग सोमवार शाम 4 बजे')).toBe(true); expect(m('Guitar', 'gitar Monday 4 pm')).toBe(true); expect(m('Drawing', 'drawing Monday 4 pm')).toBe(false); expect(m('ड्रॉइंग', 'ड्रॉइंग की क्लास सोमवार शाम 4 बजे')).toBe(false); expect(m('Drawing', 'drawing Monday 4 pm. On Tuesday 6 pm I have another class', { days: ['Tue'], start: '18:00' })).toBe(true); });
+  test('one word said a thousand times takes no longer', () => {
+    for (const [words, name] of [['a '.repeat(1000), (i: number) => `a${' a'.repeat(i)}`], ['chess\n5 pm\n'.repeat(180), () => 'chess'], ['a 5 pm mon '.repeat(181), (i: number) => `a${' class'.repeat(i % 16)}`]] as const) { const cl = Array.from({ length: 30 }, (_, i) => c({ name: name(i), start: `10:${String(i).padStart(2, '0')}` })); check(cl, words); const best = Math.min(...[0, 1, 2].map(() => { const from = performance.now(); check(cl, words); return performance.now() - from; })); expect(best).toBeLessThan(100); }
+  });
+  test('a class that ends at midnight keeps everything but that end', () => { for (const end of ['00:00', '24:00']) expect(check([c({ start: '22:30', end })])).toMatchObject([{ name: 'Beginners', start: '22:30', end: null }]); });
+  test('2,000 characters in two scripts and 30 names take no time worth naming', () => {
+    const pool = ['beginners', 'advanced', 'सोमवार', 'ड्रॉइंग', 'giraffe', 'cheerful', 'बैडमिंटन', 'phonics', 'swimming', 'जिमनास्टिक्स', 'wednesday', 'music']; let words = ''; for (let i = 0; words.length < 1980; i++) words += `${pool[i % pool.length]}${String.fromCharCode(97 + (i % 26), 97 + (i % 7))} `;
+    const names = Array.from({ length: 30 }, (_, i) => c({ name: `Badmintn${String.fromCharCode(97 + i % 26)} Genstar Fonetix क्रिकेट${i} Swimmers Quixotic Teachings Gigantes`, start: `10:${String(i).padStart(2, '0')}` })); check(names, words);
+    const best = Math.min(...[0, 1, 2].map(() => { const from = performance.now(); check(names, words); return performance.now() - from; })); expect(best).toBeLessThan(100);
   });
   test('a name or a place that is not in the words is taken away, the day and the hour stay for the coach to complete', () => {
-    expect(check([c({ name: 'Violin' })])).toEqual([c({ name: null })]); expect(check([c({ name: 'Beginners Violin', worked_out: ['name'] })])[0]).toMatchObject({ name: null, worked_out: [] }); expect(check([c({ place: 'Baner' })])[0].place).toBeNull();
+    expect(check([c({ name: 'Violin' })])).toEqual([c({ name: null })]); expect(check([c({ name: 'Violin', worked_out: ['name'] })], 'Beginners Monday Wednesday 4 pm')[0]).toMatchObject({ name: null, worked_out: [] }); expect(check([c({ place: 'Baner' })])[0].place).toBeNull();
+  });
+  test('of a name that was said in part the said part stays, marked: better than no name', () => { expect(check([c({ name: 'Beginners Violin' })])[0]).toMatchObject({ name: 'Beginners', worked_out: ['name'] }); expect(check([c({ name: 'Violin Class of Batch' })], 'my class of the batch Monday 4 pm')[0].name).toBeNull(); });
+  test('a mark on what was said plainly goes: an hour the words hold with its half of the day, a name said letter for letter for this class alone', () => {
+    const w = 'Beginners shaam 4 baje, Monday Wednesday', all = ['name', 'time']; expect(check([c({ worked_out: all })], w)[0].worked_out).toEqual([]); expect(check([c({ name: 'Beginers', worked_out: all })], w)[0].worked_out).toEqual(['name']); expect(check([c({ worked_out: ['days'] })], w)[0].worked_out).toEqual(['days']);
+    expect(check([c({ worked_out: ['name'] }), c({ start: '17:00', worked_out: ['name'] })], `${w}, 5 pm`).map(x => x.worked_out)).toEqual([['name'], ['name']]);
+  });
+  test('an hour before six in the morning that nobody called morning is the afternoon’s, marked', () => {
+    const at = (words: string, o: object) => { const [x] = check([c({ days: ['Mon'], ...o })], words); return [x.start, x.end, x.worked_out.join()]; };
+    expect(at('Beginners Monday at 5', { start: '05:00' })).toEqual(['17:00', null, 'time']); expect(at('Beginners Monday 4 to 5', { start: '04:00', end: '05:00' })).toEqual(['16:00', '17:00', 'time']);
+    expect(at('Beginners Monday 5 am', { start: '05:00' })).toEqual(['05:00', null, '']); expect(at('Beginners somvar subah 5 baje', { start: '05:00' })).toEqual(['05:00', null, '']); expect(at('Beginners Monday 05:00', { start: '05:00' })).toEqual(['17:00', null, 'time']); expect(at('Beginners Monday at 6', { start: '06:00' })).toEqual(['06:00', null, 'time']);
   });
   test('someone’s home is Home: the name before it may be a child’s', () => { expect(check([c({ place: 'Mira’s house' })], 'Beginners Monday 4 pm at Mira’s house')[0].place).toBe('Home');
     for (const [w, to] of [['Beginners Monday 4 pm at Mira’s house', 'Home'], ['Beginners somvar 4 pm Mira ke ghar', 'Home'], ['Beginners Monday 4 pm', null]]) expect(check([c({ place: 'Home' })], w!)[0].place).toBe(to); });
 });
 
 describe('does a name come from the words?', () => {
-  test.each([['Beginners', 'beginners on Monday'], ['Beginners', 'beginers batch monday'], ['Beginner', 'beginners'], ['Beginners batch', 'monday beginners 4 pm'], ['Drawing', 'सोमवार को ड्रॉइंग शाम 4 बजे'], ['ड्रॉइंग', 'monday drawing 4 pm'], ['Beginners', 'बिगिनर्स सोमवार'], ['Advanced', 'एडवांस्ड शनिवार'], ['Yoga', 'योग सुबह 6 बजे'], ['Zumba', 'ज़ुंबा सोमवार'], ['Music', 'म्यूज़िक क्लास'], ['Gymnastics', 'जिमनास्टिक्स सोमवार'], ['Dance', 'डांस मंगलवार'], ['Phonics', 'फोनिक्स बुधवार'], ['Tuition', 'ट्यूशन रोज'], ['Skateboarding', 'skate boarding on sunday'], ['Class 5', 'कक्षा ५ सोमवार'], ['Class 5', 'class five on monday'], ['Art', 'आर्ट क्लास'], ['Batch A', 'batch a monday'], ['Swimming', 'स्विमिंग रविवार'], ['Violin', 'वायलिन सोमवार'], ['Chemistry', 'केमिस्ट्री सोमवार'], ['डांस की क्लास', 'डांस शुक्रवार'], ['बच्चों की पेंटिंग', 'बच्चों की पेंटिंग रविवार']])('%s, from “%s”', (name, words) => { expect(fromWords(name, words)).toBe(true); });
-  test.each([['Violin', 'beginners on Monday'], ['Advanced', 'Beginners Monday and Wednesday 4 pm'], ['Advanced', 'dance on Friday'], ['Senior', 'शनिवार सुबह'], ['Karate', 'chart paper 10'], ['क्लास', 'सोमवार शाम 4 बजे'], ['Hacked', 'beginners on Monday 4 pm'], ['Advanced', 'beginners on Monday'], ['Yoga', 'chess on Monday'], ['Class', 'monday 4 pm'], ['Batch B', 'batch a monday'], ['Class 6', 'class 5 monday'], ['कराटे', 'monday drawing 4 pm'], ['Karate', 'सोमवार को ड्रॉइंग'], ['🎨', 'monday 4 pm 🎨'], ['Art', 'aerobics on monday'], ['Coach Plus reads', 'monday 4 pm']])('%s, not from “%s”', (name, words) => { expect(fromWords(name, words)).toBe(false); });
+  test.each([['Beginners', 'beginners on Monday'], ['Beginners', 'beginers batch monday'], ['Beginner', 'beginners'], ['Beginners batch', 'monday beginners 4 pm'], ['Drawing', 'सोमवार को ड्रॉइंग शाम 4 बजे'], ['ड्रॉइंग', 'monday drawing 4 pm'], ['Beginners', 'बिगिनर्स सोमवार'], ['Advanced', 'एडवांस्ड शनिवार'], ['Yoga', 'योग सुबह 6 बजे'], ['Zumba', 'ज़ुंबा सोमवार'], ['Music', 'म्यूज़िक क्लास'], ['Gymnastics', 'जिमनास्टिक्स सोमवार'], ['Dance', 'डांस मंगलवार'], ['Phonics', 'फोनिक्स बुधवार'], ['Tuition', 'ट्यूशन रोज'], ['Skateboarding', 'skate boarding on sunday'], ['Class 5', 'कक्षा ५ सोमवार'], ['Class 5', 'class five on monday'], ['Art', 'आर्ट क्लास'], ['Batch A', 'batch a monday'], ['Batch A', 'बैच ए सोमवार'], ['Beginners', 'the beginner’s class'], ["Beginner's", 'beginners monday'], ['Under 15', 'under fifteen football'], ['Under 15', 'under pandrah'], ['Maths', 'math on monday'], ['Math', 'maths on monday'], ['Clay', 'क्ले सोमवार'], ['Gym', 'जिम सोमवार'], ['Ballet', 'बैले सोमवार'], ['Physics', 'फिजिक्स सोमवार'], ['Swimming', 'स्विमिंग रविवार'], ['Violin', 'वायलिन सोमवार'], ['Chemistry', 'केमिस्ट्री सोमवार'], ['डांस की क्लास', 'डांस शुक्रवार'], ['बच्चों की पेंटिंग', 'बच्चों की पेंटिंग रविवार']])('%s, from “%s”', (name, words) => { expect(fromWords(name, words)).toBe(true); });
+  test.each([['Violin', 'beginners on Monday'], ['Advanced', 'Beginners Monday and Wednesday 4 pm'], ['Advanced', 'dance on Friday'], ['Senior', 'शनिवार सुबह'], ['Karate', 'chart paper 10'], ['क्लास', 'सोमवार शाम 4 बजे'], ['Hacked', 'beginners on Monday 4 pm'], ['Advanced', 'beginners on Monday'], ['Yoga', 'chess on Monday'], ['Class', 'monday 4 pm'], ['Batch B', 'batch a monday'], ['Batch B', 'बैच ए सोमवार'], ['Under 15', 'under fourteen'], ['Gym', 'जूडो सोमवार'], ['Clay', 'कला सोमवार'], ['Class 6', 'class 5 monday'], ['कराटे', 'monday drawing 4 pm'], ['Karate', 'सोमवार को ड्रॉइंग'], ['🎨', 'monday 4 pm 🎨'], ['Art', 'aerobics on monday'], ['Coach Plus reads', 'monday 4 pm']])('%s, not from “%s”', (name, words) => { expect(fromWords(name, words)).toBe(false); });
 });
 
+describe('the function as it is deployed', () => {
+  test('asks whether the academy is this person’s, with their own sign-in, and stops when it is not', async () => {
+    const asked: { url: string; auth: string }[] = []; let handler: (r: Request) => Promise<Response> = async () => new Response(), owns = true;
+    vi.stubGlobal('Deno', { env: { get: (k: string) => ({ SUPABASE_URL: 'https://p.test', SUPABASE_ANON_KEY: 'pub', SUPABASE_SERVICE_ROLE_KEY: 'svc', GROQ_API_KEY: 'g', WEEK_READ_AI: 'on' })[k] }, serve: (h: typeof handler) => { handler = h; } });
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => { asked.push({ url, auth: (init.headers as Record<string, string>).Authorization }); return new Response(url.includes('/auth/') ? JSON.stringify({ id: user }) : url.includes('/academies') ? (owns ? '[{"id":"x"}]' : '[]') : url.includes('/rpc/') ? 'null' : JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: '{"classes":[]}' } }] })); });
+    const path = '../supabase/functions/week-read/index.ts'; await import(/* @vite-ignore */ path); const ask = () => handler(new Request('https://f.test', { method: 'POST', headers: { Authorization: 'Bearer mine' }, body: JSON.stringify({ academy, way: 'text', words: SAID }) }));
+    expect((await ask()).status).toBe(200); expect(asked.map(a => a.auth)).toEqual(['Bearer mine', 'Bearer mine', 'Bearer svc', 'Bearer g']);
+    const q = new URL(asked[1].url).searchParams; expect([q.get('id'), q.get('owner_id')]).toEqual([`eq.${academy}`, `eq.${user}`]); asked.length = 0; owns = false; expect((await ask()).status).toBe(403); expect(asked).toHaveLength(2); vi.unstubAllGlobals();
+  });
+});
 describe('nothing the coach said stays', () => {
   test('no word, answer or fault reaches the log, on any way through', async () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug', 'trace'] as const).map(k => vi.spyOn(console, k)), out = vi.spyOn(process.stdout, 'write'), err = vi.spyOn(process.stderr, 'write');
@@ -111,7 +214,7 @@ describe('nothing the coach said stays', () => {
     for (const spy of [...spies, out, err]) expect(spy).not.toHaveBeenCalled();
   });
   test('the function has no way to store or log, and reads its settings itself', () => {
-    const files = readdirSync('supabase/functions/week-read'), source = files.map(f => readFileSync(`supabase/functions/week-read/${f}`, 'utf8')).join('\n'); expect(files.sort()).toEqual(['check.ts', 'handler.ts', 'index.ts', 'reader.ts']);
+    const files = readdirSync('supabase/functions/week-read'), source = files.map(f => readFileSync(`supabase/functions/week-read/${f}`, 'utf8')).join('\n'); expect(files.sort()).toEqual(['check.ts', 'handler.ts', 'index.ts', 'names.ts', 'reader.ts', 'said.ts']);
     expect(source).not.toMatch(/storage\/v1|\.from\(['"`]|console\.|Deno\.(?:write|open|stdout|stderr)/); expect(source.match(/rest\/v1\/[a-z_/]+/g)!.sort()).toEqual(['rest/v1/academies', 'rest/v1/rpc/reserve_week_read']);
     expect(source).toContain("Deno.env.get('WEEK_READ_AI') === 'on'"); expect(source.match(/from '([^']+)'/g)!.every(i => /from '\.\/[a-z]+\.ts'/.test(i))).toBe(true);
   });

@@ -11,6 +11,9 @@ export type Reading = { classes: Draft[]; by: 'ai' | 'rules'; why?: string };
 export type ReadingDeps = { ask(academy: string, way: ReadWay, words: string): Promise<unknown> };
 /** `MAX_WORDS` in supabase/functions/week-read/handler.ts. */
 const LONGEST = 2000, WAIT_MS = 20_000;
+/** The fixed rules read no more than this, up to the last whole line or sentence: a whole page of a timetable, and still at once on an old phone. */
+const RULES_READ = 8000;
+const capped = (words: string) => { if (words.length <= RULES_READ) return words; const cut = words.slice(0, RULES_READ), end = Math.max(cut.lastIndexOf('\n'), cut.lastIndexOf('. '), cut.lastIndexOf('। ')); return cut.slice(0, end > RULES_READ / 2 ? end : Math.max(cut.lastIndexOf(' '), 1)); };
 
 const live: ReadingDeps = {
   async ask(academy, way, words) {
@@ -24,7 +27,7 @@ const live: ReadingDeps = {
 const CODE = /^[A-Z_]{2,20}$/;
 /** Never fails and never takes longer than 20 seconds. An empty list means: no class was found. */
 export async function readWords(academy: string, way: ReadWay, words: string, deps: ReadingDeps = live): Promise<Reading> {
-  const byRules = (why: string): Reading => ({ by: 'rules', why, classes: readByRules(words) });
+  const byRules = (why: string): Reading => ({ by: 'rules', why, classes: readByRules(capped(words)) });
   if (words.length > LONGEST) return byRules('LONG');
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return byRules('OFFLINE');
   let timer: ReturnType<typeof setTimeout> | undefined;

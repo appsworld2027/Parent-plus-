@@ -31,6 +31,10 @@ describe('read by the fixed rules when AI cannot', () => {
   });
   test('offline it does not ask at all', async () => { vi.stubGlobal('navigator', { onLine: false }); await same(undefined, 'OFFLINE'); expect(live.invoke).not.toHaveBeenCalled(); });
   test('more words than the server takes are not cut and not sent', async () => { const r = await readWords(academy, 'photo', `${SAID}\n${'x '.repeat(1000)}`); expect(r.by).toBe('rules'); expect(r.classes[0]).toMatchObject({ days: ['Mon', 'Wed'], start: '16:00' }); expect(live.invoke).not.toHaveBeenCalled(); });
+  test('a very long text is read up to a length, ends at a whole line, and holds nobody up', async () => {
+    const line = 'Beginners Monday and Wednesday at 4 pm and Advanced Saturday 10 am\n', from = performance.now(), r = await readWords(academy, 'photo', line + 'word\n'.repeat(40_000) + 'Violin Sunday 9 am'); expect(performance.now() - from).toBeLessThan(2000); expect(r.classes.map(d => d.name)).toEqual(['Beginners', 'Advanced']);
+    const many = Array.from({ length: 400 }, (_, i) => `Group ${i} Monday 4 pm`).join('\n'); expect((await readWords(academy, 'photo', many)).classes.every(d => /^Group \d+$/.test(d.name) && d.start === '16:00')).toBe(true);
+  });
   test('after 20 seconds the coach waits no longer, and a late answer changes nothing', async () => {
     vi.useFakeTimers(); let late: (v: unknown) => void = () => undefined, got: unknown = null;
     void readWords(academy, 'voice', SAID, { ask: () => new Promise(ok => { late = ok; }) }).then(r => { got = r; }); await vi.advanceTimersByTimeAsync(19_900); expect(got).toBeNull(); await vi.advanceTimersByTimeAsync(200); expect(got).toMatchObject({ by: 'rules', why: 'LATE' });

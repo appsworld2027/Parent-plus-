@@ -9,7 +9,7 @@ vi.mock('expo-secure-store', () => ({}));
 import { createWeekReadHandler, quotaAnswer } from '../supabase/functions/week-read/handler';
 import { createGroqReader } from '../supabase/functions/week-read/reader';
 import { draftsToSittings, readWords, type ReadWay } from '../src/v6/week/reading';
-import { recordSetup, setupItems, type SetupClient } from '../src/v6/week/setupRecord';
+import { recordSetup, type SetupClient } from '../src/v6/week/setupRecord';
 import { supabaseDatabase } from './support/supabaseDatabase';
 
 const [owner, academy, batch] = [1, 11, 21].map(n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`);
@@ -48,7 +48,7 @@ it.each<[string, ReadWay, () => Promise<Response>]>([['read by AI', 'voice', asy
   // The coach keeps the class and its hour; saving is saveWeek's own work (tests/v6-week-save.test.ts), here its two rows.
   const week = draftsToSittings(read.classes.slice(0, 1).map(d => ({ ...d, name: 'Beginners', days: ['Mon' as const], start: '16:00', place: null })))!;
   await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Beginners') on conflict do nothing`, [batch, academy]); await db.query(`insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at) values ($1,$2,'2026-12-28T10:30:00Z','2026-12-28T11:30:00Z') on conflict do nothing`, [academy, batch]);
-  await recordSetup({ user: owner, academy, way, items: setupItems(week, [{ id: batch, name: 'Beginners', archived_at: null }]) }, client);
+  await recordSetup({ user: owner, academy, way, items: week.map(({ start }) => ({ batch, day: 0, start })) }, client);
   const all = await everything(); expect(all).not.toMatch(TOLD); expect(all.split('\n').filter(l => /beginners/i.test(l)).map(l => l.split(' ')[0])).toEqual(['public.batches']);
   expect((await db.query('select way, classes, sessions from public.class_setups')).rows).toEqual([{ way, classes: 1, sessions: 1 }]); expect(all).toMatch(/public\.week_read_uses/);
   expect([sessionStorage.length, localStorage.length]).toEqual([0, 0]); for (const s of spies) { expect(s).not.toHaveBeenCalled(); s.mockRestore(); }
