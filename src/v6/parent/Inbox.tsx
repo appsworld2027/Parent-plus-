@@ -1,6 +1,6 @@
 // V6-SCR-45 Enquiries. A family that writes from the page has no account yet, so an answer goes to the phone number they gave: the coach reads and
 // approves the words here, then copies them (a phone: the share sheet) or calls. The app opens no chat itself. Never a child's name, progress or picture.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Share, View } from 'react-native';
 import { supabase } from '../../auth/client';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
@@ -57,12 +57,15 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   const web = Platform.OS === 'web';
   // No child of the academy is named to somebody who is no family here (V6-R-26): refused, or asked about when the button is pressed, as in every message.
   const kids = list.people?.roster.students.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })) ?? null, text = words.trim(), judged = () => (kids ? namesForEnquiry(text, row, kids) : { certain: true, ask: [] });
-  const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false);
+  const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false), [unread, setUnread] = useState<boolean | null>(null) /* the coach's spellings: null not asked again yet */;
+  const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  /** The coach's spellings once more. Not known: nothing goes, as with an unread list, because no server checks these words. False also when the coach has left meanwhile. */
+  const known = async () => { setChecking(true); const got = await newestSpellings(list.academy!); if (!here.current) return false; setChecking(false); setUnread(!got); return !!got; };
   const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
     if (!kids || !press.press()) return;
     // The coach's spellings came late or not at all: once more, just before the words go. Else nothing is waited for: a phone copies only right after the tap.
-    if ((!spelt.settled || spelt.late) && list.academy) { setChecking(true); await newestSpellings(list.academy); setChecking(false); if (!answers.of(text, judged(), row.id).ready) { press.ask(); return; } }
+    if ((!spelt.settled || spelt.late) && unread !== false && list.academy) { if (!await known()) return; if (!answers.of(text, judged(), row.id).ready) { press.ask(); return; } }
     try {
       if (web) { await globalThis.navigator.clipboard.writeText(words.trim()); onClose(true, true); } else if ((await Share.share({ message: words.trim() })).action !== Share.dismissedAction) onClose(true);
     } catch { setProblem(true); }
@@ -72,10 +75,12 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
     <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} error={kids && names.stopped ? refusal(t('inbox.names-a-child'), names.named) : null} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
     {list.failed && <><Banner>{t('inbox.names-unread')}</Banner><Btn small title={t('shell.try-again')} onPress={list.reload} style={{ marginBottom: 10 }} /></>}
+    {!!kids && unread && <><Banner>{t('inbox.spellings-unread')}</Banner><Btn small title={t('shell.try-again')} disabled={checking} onPress={() => { void known(); }} style={{ marginBottom: 10 }} /></>}
     {!!kids && (press.asking || !!names.undo) && <NameQuestion text={text} to={row.id} names={names} answers={answers} />}{unchecked(false)}
-    <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!text || !kids || names.stopped || press.waits || checking} onPress={() => { void approve(); }} />{unchecked(true)}
+    <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!text || !kids || names.stopped || press.waits || checking || !!unread} onPress={() => { void approve(); }} />{unchecked(true)}
     <Btn style={{ marginTop: 10 }} title={t('inbox.call', { phone })} onPress={call} />
     <Btn style={{ marginTop: 10 }} kind="ghost" title={t('inbox.not-yet')} onPress={() => onClose(false)} />
+    {/* At the end, so that no button moves when it goes. */}{(checking || (!kids && !list.failed)) && <Quiet style={{ marginTop: 8 }}>{t('inbox.names-checking')}</Quiet>}
     {problem && <Quiet style={{ marginTop: 8 }}>{t('inbox.could-not-open', { phone })}</Quiet>}
   </Sheet>;
 }

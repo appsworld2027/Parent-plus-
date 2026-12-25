@@ -466,4 +466,4 @@ The screens where a coach speaks name the services that write down the words. V6
 |---|---|
 | The words of Reply and Invite to connect go through the same check as a class message: a child on the coach's list is refused, a word that looks like a child's name is asked about once, on the button | They go to somebody who is no family of the academy yet (V6-R-26) |
 | The parent's own first name and the child's name on the form are free. A child named only in the parent's note is asked about when a child here has that name | The parent wrote them; but in a free note the name may be of another child |
-| When the list of children cannot be read, nothing goes; the coach reads why and has "Try again" | Closed when unsure |
+| When the list of children, or how the coach writes their names, cannot be read, nothing goes; the coach reads why and has "Try again". Leaving the sheet while the names are read sends nothing | Closed when unsure: no server checks these words |

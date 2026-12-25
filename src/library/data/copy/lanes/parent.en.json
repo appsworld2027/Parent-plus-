@@ -48,6 +48,8 @@
  "inbox.approve-share": "Approve and share",
  "inbox.names-a-child": "This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out.",
  "inbox.names-unread": "We could not read your list of children, so the names in this message are not checked.",
+ "inbox.spellings-unread": "We could not read how the children’s names are written in your language, so the names in this message are not checked.",
+ "inbox.names-checking": "Checking the children’s names…",
  "inbox.copied": "Copied. Paste it in your chat with them",
  "par_faq.classes-run-each": "Classes run {each}.",
  "par_faq.days-at-times": "{days} at {times}"
