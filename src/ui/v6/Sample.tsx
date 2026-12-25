@@ -74,7 +74,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   card: () => <P.ShareCard ratio={1.7}><P.Title size={22}>Coach Ananya</P.Title><P.Quiet>Drawing & Art</P.Quiet></P.ShareCard>,
   avatarRow: AvatarRow,
   themes: Themes,
-  groupLabel: () => <View style={{ width: 326 /* inside a card */ }}><P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel></View>,
+  groupLabel: () => <View style={{ width: 326 /* inside a card */, maxWidth: '100%' }}><P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel></View>,
   palettes: Palettes,
   pills: () => <P.Together>{['Small', 'Medium', 'Large'].map(x => <P.Pill key={x} title={x} on={x === 'Medium'} onPress={none} />)}</P.Together>,
   avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },
