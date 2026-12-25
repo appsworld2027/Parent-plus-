@@ -1,0 +1,11 @@
+emph-{} 160 rows, changed 12 {'goes -> asked देवीकाही': 1, 'goes -> asked ઇશાનેજ': 1, 'goes -> asked ઇશાનેય': 1, 'goes -> asked માયાનેજ': 1, 'goes -> asked માયાનેય': 1, 'goes -> asked રાજનેજ': 1, 'goes -> asked રાજનેય': 1, 'goes -> asked ઓમનીજ': 1, 'goes -> asked ઓમનીય': 1, 'goes -> asked રવિજ': 1, 'goes -> asked રવિય': 1, 'goes -> asked રવિનેજ': 1}
+bare-{} 5676 rows, changed 66 {"['refused', 'goes'] -> ['refused', 'asked']": 66}
+emph-{}-bare 5934 rows, changed 66 {'goes -> asked': 66}
+own-{} 32 rows, changed 0 {}
+shared-{} 49 rows, changed 49 {"{'want': 'STOP', 'me': ' -> {'want': 'STOP', 'me': '": 36, "{'want': 'KNOW', 'me': ' -> {'want': 'KNOW', 'me': '": 6, "{'want': 'GO', 'me': 'Ki -> {'want': 'GO', 'me': 'Ki": 2, "{'want': 'GO', 'me': 'Ta -> {'want': 'GO', 'me': 'Ta": 2, "{'want': 'GO', 'me': 'Mi -> {'want': 'GO', 'me': 'Mi": 1, "{'want': 'GO', 'me': 'Ri -> {'want': 'GO', 'me': 'Ri": 1, "{'want': 'GO', 'me': 'Om -> {'want': 'GO', 'me': 'Om": 1}
+APP 160 rows, differs 0
+== SQL f36
+TOTAL
+   bare stopped, form GOES 66
+   bare stopped, form stopped 1386
+   near asked, classmate Das, ending लाही 8
