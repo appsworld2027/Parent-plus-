@@ -1,0 +1,46 @@
+ok   still online: no line: 
+ok   phone online: no line: 
+ok   still offline: line within 20 s: 0 s
+ok   phone offline: line within 20 s: 0 s
+ok   still buttons stay: ["[[16,668,358,43],[16,721,358,43]]","[[16,668,358,43],[16,721,358,43]]"]
+ok   still line inside the screen and on top: [{"x":29,"y":119.203125,"width":332,"height":17.5},"📡 You’re offline. Connect to the internet to go on."]
+ok   phone buttons stay: ["[[16,668,358,43],[16,721,358,43]]","[[16,668,358,43],[16,721,358,43]]"]
+ok   phone line inside the screen and on top: [{"x":29,"y":119.203125,"width":332,"height":17.5},"📡 You’re offline. Connect to the internet to go on."]
+ok   still still there on a later slide: 
+ok   still back online: line gone: 0 s
+ok   phone still there on a later slide: 
+ok   phone back online: line gone: 0 s
+ok   Create account says it as before: 
+ok   back on Welcome while offline: line at once: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. | Your week | becomes classes. | Say it,
+ok   small online: no line: 
+ok   small offline: line within 20 s: 0 s
+ok   small buttons stay: ["[[16,424,288,43],[16,477,288,43]]","[[16,424,288,43],[16,477,288,43]]"]
+ok   small line inside the screen and on top: [{"x":29,"y":119.203125,"width":262,"height":35},"📡 You’re offline. Connect to the internet to go on."]
+ok   wide online: no line: 
+ok   wide offline: line within 20 s: 0 s
+ok   wide buttons stay: ["[[462,617,356,43],[462,670,356,43]]","[[462,617,356,43],[462,670,356,43]]"]
+ok   wide line inside the screen and on top: [{"x":475,"y":158.203125,"width":330,"height":17.5},"📡 You’re offline. Connect to the internet to go on."]
+ok   small still there on a later slide: 
+ok   small back online: line gone: 0 s
+ok   wide still there on a later slide: 
+ok   wide back online: line gone: 0 s
+ok   large online: no line: 
+ok   R49 attendance: ‹ | Attendance | Beginners | A | Anika | Present | Absent | D | Dev | Present | Absent | I | Ira | Present | Absent | N | Neil | Present | Absent | R | Rehan | Present | Absent | S | Sana | Present | Absent | Done | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   large offline: line within 20 s: 0 s
+FAIL large buttons stay: ["[[16,576,358,62],[16,648,358,100]]","[[16,659,358,62],[16,731,358,100]]"]
+ok   large line inside the screen and on top: [{"x":29,"y":155.59375,"width":332,"height":70},"📡 You’re offline. Connect to the internet to go on."]
+ok   leaving: Your week (read by eye): ‹ | Your week | Karate | Mon · Wed · Thu · Fri · Sat · Sun · 5:45 PM | Remove | + Add a class | Confirm my week
+ok   R49 feedback: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Beginners · today | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Arnav | Aryan | Jai | Kabir | Neel | Veer | Skills I saw | Ball control | Balance | Focus | Coordination | Teamwork | Confidence · Effort | Growing | Steady | Strong | Effort: Low | Effort: Good | Effort: Great | Topic covered | Milestone (optional) | Next step | Try at home | Preview message | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   large still there on a later slide: 
+ok   large back online: line gone: 0 s
+ok   leaving: saved so: ["Karate|Fri|17:45","Karate|Mon|17:45","Karate|Sat|17:45","Karate|Sun|17:45","Karate|Thu|17:45","Karate|Wed|17:45"]
+ok   half: Your week (read by eye): ‹ | Your week | Beginners | Mon · 4:30 PM | Remove | Advanced | Tue · 6:15 PM | Remove | + Add a class | Confirm my week
+ok   hindi: Your week (read by eye): ‹ | Your week | कक्षा 5 | Mon · 4:30 PM | Remove | कथक | Thu · 6:45 PM | Remove | + Add a class | Confirm my week
+ok   R49 fees: ‹ | Fees | This month | Anvi | ₹2,000 · Due | Confirm paid | Ishaan | ₹2,000 · Due | Confirm paid | Tara | ₹2,000 · Due | Confirm paid | Ved | ₹2,000 · Due | Confirm paid | Zoya | ₹2,000 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   half: saved so: ["Advanced|Tue|18:15","Beginners|Mon|16:30"]
+ok   hindi: saved so: ["कक्षा 5|Mon|16:30","कथक|Thu|18:45"]
+ok   asked: Your week (read by eye): ‹ | Your week | We did not understand “alternate” for Yoga every alternate day. Check the day and time. | Chess | Tue · 5 PM | Remove | + Add a class | Confirm my week
+ok   every: Your week (read by eye): ‹ | Your week | Child Can Draw | Mon · 4 PM | Remove | Dance on the first | Sun · 6 PM | Remove | + Add a class | Confirm my week
+ok   asked: saved so: ["Chess|Tue|17:00"]
+ok   noon: no class read, stays on the first screen: 
+ok   noon: Your week (read by eye): ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Type or paste: days, time, class name. | Read my schedule | I’ll add this later

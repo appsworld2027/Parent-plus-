@@ -1,0 +1,12 @@
+ok   first: Your week (read by eye): ‹ | Your week | We did not understand “first” for Dance on the first. Check the day and time. | Yoga | Mon · 7 AM | Remove | Dance on the first | Sun · 6 PM | Remove | + Add a class | Confirm my week
+ok   every: Your week (read by eye): ‹ | Your week | Every Child Can Draw | Mon · 4 PM | Remove | Every Child Can Sing | Tue · 5 PM | Remove | + Add a class | Confirm my week
+ok   long: Your week (read by eye): ‹ | Your week | Beginners | Mon · 4 PM | Remove | Advanced | Mon · 5 PM | Remove | + Add a class | Confirm my week
+ok   bar: Your week (read by eye): ‹ | Your week | We did not understand “Sunday”. Add Dance bar with its days and time. | Yoga | Mon · 7 AM | Remove | + Add a class | Confirm my week
+ok   every: saved so: ["Every Child Can Draw|Mon|16:00-17:00","Every Child Can Sing|Tue|17:00-18:00"]
+ok   long: saved so: ["Advanced|Mon|17:00-18:30","Beginners|Mon|16:00-16:45"]
+ok   bar: saved so: ["Yoga|Mon|07:00-08:00"]
+ok   weekday: Your week (read by eye): ‹ | Your week | Every weekday yoga | Mon · Tue · Wed · Thu · Fri · 7 AM | Remove | + Add a class | Confirm my week
+ok   around: Your week (read by eye): ‹ | Your week | We did not understand “around” for Yoga around. Check the day and time. | Yoga around | Mon · 5 PM | Remove | + Add a class | Confirm my week
+ok   alone: told at once:  | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Type or paste: days, time, class name. | Read my schedule | I’ll add this later | We couldn’t read that. Try: Mon Wed 4pm Class name
+ok   alone: no class read, stays on the first screen: 
+ok   alone: Your week (read by eye): ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Type or paste: days, time, class name. | Read my schedule | I’ll add this later

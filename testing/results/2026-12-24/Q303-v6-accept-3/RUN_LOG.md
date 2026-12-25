@@ -140,7 +140,30 @@ Expected results: `EXPECTED-3.md`, written before the run; two more lists of sen
 | Q303-3-HALF | FAIL | 5 PM, 5 PM and 6 PM, with the names "Music half past", "Music quarter past", "Music at quarter to"; nothing is said. Old and new build alike QA-DEF-14468 (S3) |
 | Q303-3-HINDI | PASS | Days, ranges, hours in words and Hindi digits, days left out, full stops and mixed letters are right; "5 baje" alone is said. Half and quarter hours are not read; the screen says so, with a wrong reason (14469). "कक्षा 5" becomes "Class 5" (14470). No wrong day or hour  |
 
-Still open from this session: 14464 (S3, now only for "without", "leaving" and "skip"), 14468 (S3), 14405, 14441, 14469, 14470 (S4). No V6 rule stands against 14464 and 14468.
+## The last defects on `v6/batch-dec25a` @ `3b8e719f`, at P125's request
+Expected results: `EXPECTED-4.md`, written before the run. The 78 sentences of the last retest: 77 right; the other is the expectation that was not clear. 56 new sentences: 45 right, 4 said not to be read, 7 wrong without a word (14471, 14472).
+| Row | Result | Seen |
+|---|---|---|
+| Q303-4-14405 | PASS | Feedback picture: Coordination, Focus, Effort, Ball control, Balance, all words of the football course; same layout as the screen. Attendance and Fees agree too  |
+| Q303-4-14441 | PASS | The line stands under the logo at once, on a dark ground, on every slide, and goes when the connection is back. The buttons do not move; with double text size the page grows and scrolls. Create account says it as before  |
+| Q303-4-14464 | PASS | "Without", "leaving", "skip", "minus", "barring", "ke alawa" and के अलावा take the day away. "Bar Sunday" is asked about. "Karate every day leaving Tuesday at quarter to 6 pm" is saved on six days, 5:45 PM  |
+| Q303-4-14468 | PASS | All minutes right but "quarter to 12 noon", which is not read and is said (14472)  |
+| Q303-4-14469 | PASS | All right. साढ़े पाँच without morning or evening makes no class and is said  |
+| Q303-4-14470 | PASS | The first three stay as written, also in the database; the last is योग  |
+| Q303-4-NAMES | FAIL | "Every Child Can Draw" becomes "Child Can Draw", before and after the hour, and beside "every day"; no notice. "Everybody Dance", "Half Marathon Training", "Skip Rope", "Without Limits Dance", "Quarter Final Prep", "Early Birds Yoga", "Evening Ragas", "Second Steps Dance" stay whole QA-DEF-14471 (S4) |
+| Q303-4-PHONEAPP | NOT RUN | Not done Only the browser is here; a browser cannot open the app without a connection |
+| Q303-4-UNKNOWN | FAIL | "Alternate", "every second", "fortnightly" and "bar" are asked about. "On the first Sunday" becomes a class on every Sunday; "around", "for 90 minutes", "onwards" become part of the name; no notice QA-DEF-14472 (S4) |
+
+## 14471 and 14472 on `v6/w8-week` @ `44d1236a`, at P125's request
+Expected results: `EXPECTED-5.md`, written before the run. 42 new sentences: 25 right, 14 asked about, 3 wrong without a word (14473); on `3b8e719f`: 14, 4, 24.
+| Row | Result | Seen |
+|---|---|---|
+| Q303-5-REST | FAIL | The names stay whole. Left: see 14473. Old and new build alike QA-DEF-14473 (S4) |
+| Q303-5-14471 | PASS | "Every Child Can Draw", "Every Little Step", "Every Beat Counts", "Every Voice Choir" stay whole, also beside "every Monday", and in the database. "Every day" and "every Monday" are no name; "every evening" is asked about. "Every weekday" goes into the name (14473)  |
+| Q303-5-14472 | PASS | English: every such word is asked about ("We did not understand “first” for Dance on the first. Check the day and time."). The class stays in the list on every Sunday until the coach removes it. "For 45 minutes" and "for 90 minutes" are saved with the right end. When nothing is read: "We couldn’t read that", for 2.3 seconds. In Hindi "the first Sunday of the month" is not asked about (14473)  |
+| Q303-5-OLDLISTS | PASS | All that were right are right. None is wrong without a word but the one whose expectation was not clear  |
+
+Still open from this session: 14473 (S4). V6-R-26 was not tested again.
 
 ## For P125 to rule on (first round; all answered on 24 Dec)
 - **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
