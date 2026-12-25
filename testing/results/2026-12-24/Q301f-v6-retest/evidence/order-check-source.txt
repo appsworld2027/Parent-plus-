@@ -1,0 +1,21 @@
+// Q301f: the order check behind evidence/order-check.txt. Kept as text; it ran outside the repository with ROOT as the checkout.
+// import { it } from 'vitest';
+// import { ALL_PACK_CODES, loadPack, needsOf } from 'ROOT/src/curriculum';
+// import { batchFacts, classFacts, planOf } from 'ROOT/src/v6/classes/picked';
+// import { monthOffered } from 'ROOT/src/v6/classes/course';
+// import { stableId } from 'ROOT/src/v6/week/save';
+// const M = Date.UTC(2026, 11, 28) / 864e5, date = (d: number) => new Date((M + d) * 864e5).toISOString().slice(0, 10), at = (d: number, t = '16:00') => new Date(`${date(d)}T${t}:00+05:30`).toISOString();
+// const weekly = (d: number) => ({ id: stableId('a1', 'class', 'b1', date(d), '16:00'), batch_id: 'b1', starts_at: at(d), ends_at: at(d, '17:00') });
+// const DAYS: any = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
+// it('x', async () => { const codes = (process.env.CODES ?? '').split(',').filter(Boolean); let n = 0; const bad = new Map<string, number>();
+//   for (const code of ALL_PACK_CODES as readonly string[]) { const pack: any = await loadPack(code as any); if (codes.length ? !codes.includes(code) : !pack.physical) continue; const T = new Map(pack.sessionTemplates.map((t: any) => [t.id, t])) as Map<string, any>; const items = [...new Set([...pack.sessionTemplates, ...pack.activities ?? []].flatMap((x: any) => x.equipment ?? []))] as string[];
+//     for (const per of [4, 5, 6]) for (const age of [undefined, '3-5', '6-8', '9-12', '13+']) for (const have of [undefined, true, false]) for (const approved of [true, false]) for (const off of [null, ...DAYS[per], ...DAYS[per].map((d: number) => d + 7)]) {
+//       const all = [0, 7, 14, 21, 28].flatMap(w => DAYS[per].map((d: number) => weekly(w + d))); const base: any = { timezone: 'Asia/Kolkata', academy: 'a1', batches: [{ id: 'b1', name: 'B' }], students: [], enrolments: [], sessions: all, ...(age ? { ages: { b1: age } } : {}), kit: have === undefined ? [] : items.map(item => ({ batch_id: 'b1', item, have })) };
+//       const m = approved ? monthOffered(pack, batchFacts(base, [code] as any, 'b1', new Date(at(0, '09:00')))) : null, months = m ? { b1: [{ at: at(0, '09:00'), weeks: m.weeks.map((w: any) => ({ name: w.theme, lessons: w.templateIds.map((id: string) => T.get(id).title) })) }] } : {};
+//       const rows = { ...base, months, sessions: all.map(s => (off !== null && s.id === weekly(off).id ? { ...s, status: 'cancelled' } : s)) }, had: string[] = [], seq: string[] = []; let prev = ''; n++; const say = (k: string) => { const key = `${code} ${k}`; if (!bad.has(key)) console.log('BAD', key, `| per ${per} age ${age} kit ${have} approved ${approved} off ${off}`); bad.set(key, (bad.get(key) ?? 0) + 1); };
+//       if (m) { const read: string[] = []; for (const w of m.weeks) { const named = pack.sessionTemplates.find((t: any) => t.title === w.theme); if (named && !w.templateIds.includes(named.id)) say(`week named ${w.theme} without it`); for (const id of w.templateIds) { if (needsOf && needsOf(pack, id, [...read, ...w.templateIds]).length) say(`month: ${id} too early`); } read.push(...w.templateIds); } }
+//       for (const s of rows.sessions) { const p: any = planOf(pack, classFacts(rows, [code] as any, s), s as any), id = p?.templateId; if (!id) { say('no lesson'); continue; } seq.push(('status' in s ? '(x)' : '') + id); if ('status' in s) continue; const t = T.get(id);
+//         if (needsOf && needsOf(pack, id, had).length) say(`${id} too early`); if (t.levels?.length && !t.levels.includes('beginner')) say(`${id} above beginner`); for (const a of p.activities ?? p.items ?? []) { const x = typeof a === 'string' ? a : a.activityId ?? a.id; if (x && needsOf && needsOf(pack, x, [...had, id]).length) say(`part ${x} in ${id} too early`); }
+//         if (id === prev) say(`${id} twice running`); prev = id; had.push(id); }
+//       if (process.env.SHOW && off === null && approved && ((have === true && age === '9-12') || (have === undefined && age === undefined))) console.log('SEQ', code, per, age, have, seq.join(' '), '||', m?.weeks.map((w: any) => `${w.theme}: ${w.templateIds.join('+')}`).join(' / ')); } }
+//   console.log('DONE', n, JSON.stringify([...bad])); }, 600000);
