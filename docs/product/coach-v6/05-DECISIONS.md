@@ -459,3 +459,11 @@ The screens where a coach speaks name the services that write down the words. V6
 | Four written months start with the lesson the others need: tennis 9 to 12 and 13 and over, badminton 6 to 8, basketball 9 to 12. The names of the weeks stay | New names would need a change of the database's list of course lines |
 | The order of other lessons stays as the course is written. Not built yet: that the app prefers, for an extra lesson, one whose base the class has had | P297: a preference, not a rule |
 | In sports other than skating a new class may get a lesson marked intermediate from week 3, once it has had the lessons that one builds on (QA-DEF-14023, S4). The coach can change it. Before real families a qualified coach reads the list of what builds on what | P125, provisional: what a lesson builds on protects the child; the level is a label for the coach |
+
+### Children's names in a reply or an invitation to an enquiry (QA-DEF-13781; P295, 25 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| The words of Reply and Invite to connect go through the same check as a class message: a child on the coach's list is refused, a word that looks like a child's name is asked about once, on the button | They go to somebody who is no family of the academy yet (V6-R-26) |
+| The parent's own first name and the child's name on the form are free. A child named only in the parent's note is asked about when a child here has that name | The parent wrote them; but in a free note the name may be of another child |
+| When the list of children, or how the coach writes their names, cannot be read, nothing goes; the coach reads why and has "Try again". Leaving the sheet while the names are read sends nothing | Closed when unsure: no server checks these words |
