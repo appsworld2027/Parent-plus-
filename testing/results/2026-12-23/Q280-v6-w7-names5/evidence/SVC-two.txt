@@ -1,0 +1,36 @@
+== no spelling yet
+note for Mira Das | मीरा ने आज बहुत अच्छा गाया | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das | मीरा दास ने आज अच्छा गाया | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das | मीराला शाबास | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das | Mira sang well today | SENT
+   private message SENT | month card SENT | asks []
+save ['SENT', 'SENT', 'SENT', 'SENT']
+== both spelled
+note for Mira Das | मीरा ने आज बहुत अच्छा गाया | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das | मीरा दास ने आज अच्छा गाया | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das | मीराला शाबास | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das | Mira sang well today | SENT
+   private message SENT | month card SENT | asks []
+note for Mira Das (after the answer "not another child") | मीरा ने आज बहुत अच्छा गाया | SENT
+== first names only
+SENT
+SENT
+note for Mira D, spelled मीरा | मीरा ने आज बहुत अच्छा गाया | SENT
+SENT
+SENT
+note for Mira D beside Mira S, both मीरा | मीरा ने आज बहुत अच्छा गाया | SENT
+other child skipped
+SENT
+note for Mira D, Mira S skipped | मीरा ने आज बहुत अच्छा गाया | SENT
+== a longer and a shorter one
+note for John | जॉन ने गाया | SENT
+note for John | जॉनी ने गाया | 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check.
+note for Johnny Rao | जॉनी ने गाया | SENT
+note for Johnny Rao | जॉन ने गाया | 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check.
+note for Johnny Rao | जॉनीला शाबास | SENT
