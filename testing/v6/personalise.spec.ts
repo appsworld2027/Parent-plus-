@@ -1,13 +1,15 @@
 // V6-SCR-09 Make it yours compared with the locked prototype, and its rules. V6-ACT-12 to 17, 19; V6-R-39.
 import { expect, test } from '@playwright/test';
+import { SUBJECTS as SUBJECTS6 } from './classesFixture';
 import { differences, measure, prototype } from './compare';
 import { account, openPersonalise, signIn, SUBJECTS } from './lookFixture';
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
 const CHOICES = ['Woman, bun', 'Rose', 'Large', 'Friendly', 'Clean sans'];
 
 for (const [code, v6Code, gender] of SUBJECTS) {
+  const name = SUBJECTS6.find(s => s[0] === code)![2]; // V6.4's preview greets the coach
   test(`matches V6 in words, place, size and colour: ${code}`, async ({ page, browser }, info) => {
-    await signIn(page, account(code, gender)); await openPersonalise(page); await page.mouse.move(0, 0);
+    await signIn(page, { ...account(code, gender), name }); await openPersonalise(page); await page.mouse.move(0, 0);
     const v6 = await prototype(browser, 'personalise', { state: `S.exp='${v6Code}'` });
     await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
     expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-personalise]'), PHONE_OWN)).toEqual([]);

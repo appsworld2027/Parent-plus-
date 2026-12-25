@@ -51,12 +51,13 @@ test('adding a class for an hour already gone today says from which date it star
   await expect(page.getByText('Class added. Tue classes start on Tue, 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
 });
 test('a class that is on the schedule already is not called added (QA-DEF-14602)', async ({ page }) => {
-  const add = async () => { await pickTime(page, '4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class'); };
-  await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await add(); await expect(page.getByTestId('v6-classes')).toBeVisible();
+  const fill = async () => { await pickTime(page, '4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); };
+  await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await fill(); await press(page, '+ Add this class'); await expect(page.getByTestId('v6-classes')).toBeVisible();
   const before = (await sent(page, 'save_class_session')).length;
   // From an empty Thursday, for Tuesday at 4 again.
-  await press(page, /^Thu 24/); await press(page, '+ Add a class'); for (const day of ['Thu', 'Tue']) await page.getByRole('button', { name: day, exact: true }).click(); await add();
-  await expect(page.getByText('Sketching is already on your schedule at that time.', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_session')).toHaveLength(before);
+  await press(page, /^Thu 24/); await press(page, '+ Add a class'); for (const day of ['Thu', 'Tue']) await page.getByRole('button', { name: day, exact: true }).click(); await fill();
+  // V6.4 says it before the coach presses, and the button does nothing (V6-R-50).
+  await expect(page.getByText('This class is already in your week', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Already in your week', exact: true })).toBeDisabled(); expect(await sent(page, 'save_class_session')).toHaveLength(before);
 });
 test('cancel: that date only, and parents get the exact words only after the coach approves', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);

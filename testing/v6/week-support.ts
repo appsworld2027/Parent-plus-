@@ -82,7 +82,7 @@ export async function toReview(page: Page, who: Subject = SUBJECTS[0], words = S
 }
 export async function fillWeek(page: Page, words = SAMPLE, /** Just before Your week opens. */ last = async () => {}) {
   await button(page, '✋ Manual').click();
-  for (const one of words.split(', ')) { const [, days, time, name] = /^((?:[A-Z][a-z]{2} )+)(\S+) (.+)$/.exec(one)!; await byHand(page, days.trim().split(' '), time, name); await expect(page.getByLabel('Class name', { exact: true })).toHaveValue(''); }
+  for (const one of words.split(', ')) { const [, days, time, name] = /^((?:[A-Z][a-z]{2} )+)(\S+) (.+)$/.exec(one)!; await byHand(page, days.trim().split(' '), time, name); await expect(page.getByLabel('Class name', { exact: true })).toHaveValue(''); await page.waitForTimeout(500); /* the form takes no second tap so soon (QA-DEF-13332), and the test is quicker than a person */ }
   await last(); await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible();
 }
 export async function protoScreen(browser: Browser, who: Subject, route: string, state = '') {

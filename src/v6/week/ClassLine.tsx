@@ -14,6 +14,6 @@ export function SameTime({ classes }: { classes: { name: string; days: Day[] }[]
 export function ClassLine({ name, when, same = [], side }: { name: string; when: string; same?: { name: string; days: Day[] }[]; side?: React.ReactNode }) {
   const { c } = useLook();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: c.line }}>
-    <View style={{ flex: 1 }}><T weight={700}>{name}</T><T size={12.5} color={c.muted}>{when}</T><SameTime classes={same} /></View>{side}
+    <View style={{ flex: 1 }}><T weight={700}>{name}</T><T size={12.5} color={c.muted}>{when}</T><SameTime classes={same} /></View>{side && <View>{side}</View>}
   </View>;
 }
