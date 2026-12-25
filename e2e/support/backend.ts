@@ -159,6 +159,7 @@ export async function backend(page: Page, options: { onboardingStep?: string | n
           for (const c of left) Object.assign(c, { status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' });
           persistClasses(); data = left.length;
         }
+      } else if (url.pathname.endsWith('/rpc/apply_due_fee_plans')) { data = 0; // no planned fee waits
       } else if (url.pathname.endsWith('/rpc/mark_class_notice_sent')) {
         const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
         if (c?.notice_state === 'not_sent') { c.notice_state = 'sent'; persistClasses(); data = true; } else data = false;

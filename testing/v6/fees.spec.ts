@@ -62,6 +62,10 @@ for (const from of ['2026-12-05', '2026-12-21'] as const) test(`the typed fee is
   await button(page, 'Keep ₹1,500').dblclick(); await expect(line).toHaveCount(0); await expect(button(page, 'Confirm Mira K paid ₹1,500')).toBeVisible();
   expect((await calls(page)).filter(c => c[0] === 'set_fee_plan').map(c => c[1])).toMatchObject([{ target_batch: 'b1', new_fee_paise: 150000, from_day: '2026-12-21' }]);
 });
+for (const [answer, paise] of [['Use the planned fee', 300000], ['Keep ₹1,500', 150000]] as const) test(`${answer}, on a server that does it in one step: one request with the fee that was shown (202612253400, P308)`, async ({ page }) => {
+  const data = typed('2026-12-05'); await open(page, SUBJECTS[0], { ...data, rpcs: { ...data.rpcs, settle_fee_plan: 'p9' } }); await button(page, answer).dblclick();
+  await expect.poll(async () => (await calls(page)).filter(c => /fee_plan$/.test(c[0]))).toMatchObject([['settle_fee_plan', { target_batch: 'b1', seen_fee_paise: 150000, new_fee_paise: paise, from_day: '2026-12-21' }]]);
+});
 test('no fee at all cannot be a plan, so it is not offered to keep', async ({ page }) => { await open(page, SUBJECTS[0], typed('2026-12-05', 0)); await expect(button(page, 'Use the planned fee')).toBeVisible(); await expect(button(page, /^Keep/)).toHaveCount(0); });
 for (const answer of ['Use the planned fee', 'Keep ₹1,500']) test(`${answer}: the fee was changed on another phone meanwhile, so nothing is saved and the list shows it (P267)`, async ({ page }) => {
   await open(page, SUBJECTS[0], typed('2026-12-05')); await page.evaluate(() => { (window as any).__data.tables.batches[0].monthly_fee_paise = 180000; });
