@@ -1,0 +1,76 @@
+# P306, 25 Dec 2026: 202612253400 (blob d62d03e3) on a disposable real Postgres 16. Five scripts one after the other; paths at the top of race.sh. Load first: tests/fixtures/supabase-base.sql, the migrations up to 202612051200 and the candidates that tests/v6-planned-fee-one-step-db.test.ts names, into database 'live'. Fictional data, never a hosted database.
+
+### race.sh
+P=/dev/shm/p306; S=/tmp/claude-0/s/414649139196/scratchpad; cd $S/w9
+q(){ psql -h $P -p 54993 -U postgres -At -q -d $D "$@" 2>&1; }
+id(){ printf '00000000-0000-0000-0000-%012d' $1; }
+O=$(id 1) A=$(id 2) C=$(id 3) X=$(id 4) G=$(id 5) AC=$(id 11) B=$(id 31)
+as(){ echo "set request.jwt.claim.sub='$1'; set role authenticated;"; }
+T="(now() at time zone 'Asia/Kolkata')::date"
+settle(){ echo "select 'settled '||length(public.settle_fee_plan('$AC','$B',$1,$2,$T,'$(id $3)')::text);"; }
+plan(){ echo "select 'planned '||length(public.set_fee_plan('$AC','$B',$1,$T,'$(id $2)')::text);"; }
+reset(){ q -c "delete from public.fee_plan_versions; update public.batches set monthly_fee_paise=250000 where id='$B'; insert into public.fee_plan_versions(academy_id,batch_id,version,monthly_fee_paise,effective_from,created_by) values ('$AC','$B',1,0,'2000-01-01','$O'),('$AC','$B',2,300000,$T-3,'$O')"; }
+end(){ q -c "select 'fee '||monthly_fee_paise||', plans '||(select count(*) from public.fee_plan_versions where batch_id='$B') from public.batches where id='$B'"; }
+# race <name> <sql of 1, holds 1 s before commit> <sql of 2, starts 0.4 s later>
+race(){ echo "-- $1"; (q -c "\\set VERBOSITY sqlstate" -c "begin" >/dev/null; printf '\\set VERBOSITY sqlstate\nbegin;\n%s\nselect pg_sleep(1);\n%s\ncommit;\n' "$2" "$4" | q | grep -v '^$' | sed 's/^/   1: /') & sleep 0.4; printf '\\set VERBOSITY sqlstate\n%s\n' "$3" | q | grep -v '^$' | sed 's/^/   2: /'; wait; end | sed 's/^/   => /'; }
+
+### seed.sh
+. /tmp/claude-0/s/414649139196/scratchpad/race.sh; D=live
+F=supabase/candidates/202612253400_v6_planned_fee_one_step.sql
+for u in "$O:o" "$A:a" "$C:c" "$X:s" "$G:g"; do q -c "insert into auth.users(id,email,email_confirmed_at) values ('${u%%:*}','${u##*:}@example.test',now())"; done
+q -c "insert into public.academies(id,owner_id,name) values ('$AC','$O','Fictional Academy'),('$(id 12)','$X','Fictional Other')"
+q -c "insert into public.academy_staff(academy_id,user_id,role,granted_by) values ('$AC','$A','admin','$O'),('$AC','$C','coach','$O')"
+q -c "insert into public.academy_staff(academy_id,user_id,role,granted_by,revoked_at) values ('$AC','$G','admin','$O',now())"
+q -c "insert into public.batches(id,academy_id,name,monthly_fee_paise) values ('$B','$AC','Fictional Maths',0)"
+q -c "insert into public.students(id,academy_id,name) values ('$(id 21)','$AC','Fictional Mira')"
+q -v ON_ERROR_STOP=1 -f supabase/candidates/202611290034_teaching_path.sql | head -3
+fp(){ q -c "select md5(string_agg(x,'|' order by x)) from (select p.oid::regprocedure||md5(prosrc)||coalesce(proconfig::text,'')||coalesce(proacl::text,'')||prosecdef::text x from pg_proc p where pronamespace in ('coach_private'::regnamespace,'public'::regnamespace) union all select c.oid::regclass||coalesce(relacl::text,'')||relrowsecurity::text from pg_class c where relnamespace in ('coach_private'::regnamespace,'public'::regnamespace)) q"; }
+echo "before $(fp)"; q -v ON_ERROR_STOP=1 -f $F; a=$(fp); echo "once   $a"; q -v ON_ERROR_STOP=1 -f $F; echo "twice  $(fp)"
+q -c "drop function public.settle_fee_plan(uuid,uuid,bigint,bigint,date,uuid)"; echo "rolled $(fp)"; q -v ON_ERROR_STOP=1 -f $F; echo "again  $(fp)"
+q -c "select proacl, prosecdef, proconfig, (length(d)-length(replace(d,'for update','')))/10 as for_update from pg_proc p, lateral (select pg_get_functiondef(p.oid) d) x where proname='settle_fee_plan'"
+q -c "select has_function_privilege('anon',p.oid,'execute'), has_function_privilege('authenticated',p.oid,'execute') from pg_proc p where proname='settle_fee_plan'"
+
+### r1.sh
+. /tmp/claude-0/s/414649139196/scratchpad/race.sh; D=live
+own=$(as $O); adm=$(as $A); typed="update public.batches set monthly_fee_paise=280000 where id='$B' returning 'typed '||monthly_fee_paise;"
+echo "== RIGHTS"; for w in "owner:$O" "admin:$A" "coach:$C" "stranger:$X" "removed:$G"; do reset; printf '%s: ' ${w%%:*}; printf '\\set VERBOSITY sqlstate\n%s\n%s\n' "$(as ${w##*:})" "$(settle 250000 300000 1)" | q | tr '\n' ' '; end; done
+reset; printf 'visitor: '; printf '\\set VERBOSITY sqlstate\nset role anon;\n%s\n' "$(settle 250000 300000 1)" | q; printf 'signed in, no user: '; printf '\\set VERBOSITY sqlstate\nset role authenticated;\n%s\n' "$(settle 250000 300000 1)" | q
+echo "== RACES"
+reset; race "typed on phone 1, answered on phone 2 with the old fee" "$own $typed" "$adm $(settle 250000 300000 2)"
+reset; race "CONTROL: today's two steps for the same" "$own $typed" "$adm select 'saw '||monthly_fee_paise from public.batches where id='$B'; $(plan 300000 3)"
+reset; race "answered on phone 1, typed on phone 2" "$own $(settle 250000 300000 4)" "$adm $typed"
+reset; race "both answer: planned / planned" "$own $(settle 250000 300000 5)" "$adm $(settle 250000 300000 6)"
+reset; race "both answer: planned / keep typed" "$own $(settle 250000 300000 7)" "$adm $(settle 250000 250000 8)"
+reset; race "both answer: keep typed / planned" "$own $(settle 250000 250000 9)" "$adm $(settle 250000 300000 10)"
+reset; race "the same request twice at once" "$own $(settle 250000 300000 11)" "$own $(settle 250000 300000 11)"
+reset; race "administrator removed while waiting" "$own update public.batches set monthly_fee_paise=monthly_fee_paise where id='$B'; reset role; update public.academy_staff set revoked_at=now() where user_id='$A';" "$adm $(settle 250000 300000 12)"
+q -c "update public.academy_staff set revoked_at=null where user_id='$A'"
+reset; race "due plans put in force meanwhile" "$own select 'due '||public.apply_due_fee_plans('$AC');" "$adm $(settle 250000 300000 13)"
+
+### r2.sh
+. /tmp/claude-0/s/414649139196/scratchpad/race.sh; D=live2
+own=$(as $O); adm=$(as $A); n=200
+child="insert into public.students(id,academy_id,name) values ('$(id 22)','$AC','Fictional Kabir') on conflict do nothing;"
+st='[{"name":"Start","when":"Week 1","acts":["Lines"],"signs":["Holds the pencil"]}]'
+stages=$(q -c "select prosrc from pg_proc where proname='teaching_path_stages_ok'" | head -c 1500); echo "$stages" >&2
+for how in settle plan; do
+ f(){ n=$((n+1)); [ $how = settle ] && settle 250000 300000 $n || plan 300000 $n; }
+ echo "======== with $how"
+ reset; race "class row locked first (as publish_teaching_path and the trial functions), then a row of the academy" "select 'locked' from public.batches where id='$B' for update;" "$adm $(f)" "insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values (gen_random_uuid(),'$AC','$B',now()+interval '$n hours',now()+interval '$((n+1)) hours','scheduled') returning 'class made';"
+ reset; race "class only key-shared first, then a row of the academy" "select 'shared' from public.batches where id='$B' for key share;" "$adm $(f)" "insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values (gen_random_uuid(),'$AC','$B',now()+interval '$n days',now()+interval '$n days 1 hour','scheduled') returning 'class made';"
+ q -c "delete from public.enrolments"
+ reset; race "a child put in the class" "$own select 'added '||public.add_batch_students('$AC','$B',array['$(id 21)']::uuid[]);" "$adm $(f)"
+ reset; race "a class added by hand" "$own select 'saved' from public.save_class_session('$AC',gen_random_uuid(),'$B',now()+interval '$n hours 5 min',now()+interval '$n hours 50 min','','scheduled');" "$adm $(f)" "select 'saved' from public.save_class_session('$AC',gen_random_uuid(),'$B',now()+interval '$n hours 55 min',now()+interval '$n hours 59 min','','scheduled');"
+done
+
+### r3.sh
+. /tmp/claude-0/s/414649139196/scratchpad/race.sh; D=live
+own=$(as $O); adm=$(as $A); typed="update public.batches set monthly_fee_paise=280000 where id='$B' returning 'typed '||monthly_fee_paise;"
+reset; race "answered by the administrator, typed by the owner meanwhile" "$adm $(settle 250000 300000 40)" "$own $typed"
+echo "-- a plan of today, then typed by hand, then 'use the planned fee'"
+reset; q -c "update public.fee_plan_versions set effective_from=$T where version=2 and batch_id='$B'"; printf '%s\n%s\n' "$own" "$(settle 250000 300000 41)" | q; end
+echo "======== lighter lock: for no key update"
+psql -h $P -p 54993 -U postgres -qc "create database live3 template live2"; D=live3
+sed "s/and academy_id = target_academy for update;/and academy_id = target_academy for no key update;/" supabase/candidates/202612253400_v6_planned_fee_one_step.sql > $S/light.sql; diff supabase/candidates/202612253400_v6_planned_fee_one_step.sql $S/light.sql | head -4; q -v ON_ERROR_STOP=1 -f $S/light.sql
+reset; race "class only key-shared first" "select 'shared' from public.batches where id='$B' for key share;" "$adm $(settle 250000 300000 50)" "insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values (gen_random_uuid(),'$AC','$B',now()+interval '900 days',now()+interval '900 days 1 hour','scheduled') returning 'class made';"
+reset; race "typed on phone 1, answered on phone 2" "$own $typed" "$adm $(settle 250000 300000 51)"
