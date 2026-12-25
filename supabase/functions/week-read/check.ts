@@ -30,11 +30,14 @@ export function checkClasses(answer: unknown, words: string): ReadClass[] | null
     const key = (d: string) => `${d}|${start}|${name?.normalize('NFKC').toLowerCase()}`, days = all.filter(d => !seen.has(key(d)));
     if ((!name && !all.length && !start) || (all.length ? !days.length : seen.has(key('')))) continue;
     for (const d of days.length ? days : ['']) seen.add(key(d));
-    const one: ReadClass = { name, days, start, end: start ? until : null, place, worked_out: marks }; out.push(one); if (name && name !== said) { cut.add(one); one.worked_out = MARKS.filter(m => m === 'name' || marks.includes(m)); }
+    const one: ReadClass = { name, days, start, end: start ? until : null, place, worked_out: marks }; out.push(one); if (name !== said) cut.add(one);
   }
-  // What the words do not plainly say of this class is marked here, whatever the AI says (V6-R-58). Its own mark on an hour is not needed for that; on a name it goes when the name was said just so and stands on this class alone;
-  // on days it stays ("every other Monday" is said plainly and is still no weekly Monday).
+  // What the words do not plainly say of this class is marked here, whatever the AI says (V6-R-58), and never put right without a word; an end nobody said is taken away; a class of which nothing was said, no name, no day and no hour, is none.
+  // The AI's own mark on days stays; on a name it goes when the name was said just so, beside this class, and stands on this class alone. On an hour it is not needed.
   const own = plain.of(out), once = (c: ReadClass) => out.filter(o => o.name === c.name).length === 1;
-  for (const c of out) c.worked_out = MARKS.filter(m => (m === 'name' ? !!c.name && c.worked_out.includes(m) && !(once(c) && !cut.has(c) && heard.exact(c.name)) : m === 'days' ? c.days.length > 0 && (c.worked_out.includes(m) || !own.days(c)) : !!c.start && !own.hour(c)));
-  return out;
+  out.forEach((c, i) => {
+    const p = own[i], ai = c.worked_out; if (!p.end) c.end = null;
+    c.worked_out = MARKS.filter(m => (m === 'name' ? !!c.name && (cut.has(c) || !p.near || !heard.exact(c.name) || (ai.includes(m) && !once(c))) : m === 'days' ? c.days.length > 0 && (ai.includes(m) || !p.days) : !!c.start && !p.hour));
+  });
+  return out.filter((_, i) => own[i].said);
 }

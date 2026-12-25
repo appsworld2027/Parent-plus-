@@ -35,7 +35,7 @@ const alike = (a: Sound, b: Sound) => a.bones === b.bones && (a.bones.length > 2
 /** Two words written as one: "skate boarding" is "Skateboarding". A letter or number beside a word ("Batch A") stays its own word. */
 const joined = (a: string | undefined, b: string | undefined) => (a && b && a.length > 2 && b.length > 2 ? a + b : '');
 
-export type Listener = { text: string; tokens: Token[]; /** Where a name stands in the words, from and to; empty when it is not in them. */ find(name: string): { from: number; to: number }[]; /** Said letter for letter. */ exact(name: string): boolean; /** The words of a name that were said, where others were not; null when nothing is left that could be a name. */ part(name: string): string | null };
+export type Listener = { text: string; tokens: Token[]; /** Where a name stands in the words, from and to; empty when it is not in them. */ find(name: string): { from: number; to: number }[]; /** Said letter for letter, but for a "class" or "batch" and the way a number is written. */ exact(name: string): boolean; /** The words of a name that were said, where others were not; null when nothing is left that could be a name. */ part(name: string): string | null };
 /** Every word of the coach is listened to once, whatever the number of names. */
 export function listen(words: string): Listener {
   const text = plainText(words), all = tokens(text), known = new Map<string, Heard>(), byBones = new Map<string, Heard[]>(), bySize = new Map<string, Heard[]>(), stems = new Map<string, Heard[]>();
@@ -61,12 +61,12 @@ export function listen(words: string): Listener {
     }
     const list = [...out].sort((x, y) => x - y); cache.set(word, list); return list;
   };
-  const row = all.map(t => t.word).join(' ');
-  return { text, tokens: all, exact: name => ` ${row} `.includes(` ${tokens(plainText(name)).map(t => t.word).join(' ')} `), part(name) {
+  const bare = (l: Token[]) => ` ${l.map(t => t.word).filter(w => !PLAIN.has(w)).join(' ')} `, row = bare(all);
+  return { text, tokens: all, exact: name => row.includes(bare(tokens(plainText(name)))), part(name) {
     const left = name.split(/\s+/).filter(w => { const own = tokens(plainText(w)).map(t => t.word); return own.length > 0 && own.every(x => places(x).length > 0); });
     return left.some(w => w.length > 3 && !PLAIN.has(plainText(w))) ? left.join(' ') : null;
   }, find(name) {
-    const own = tokens(plainText(name)).map(t => t.word), where = own.map((w, i) => { const at = places(w); return at.length ? at : [...places(joined(own[i - 1], w)), ...places(joined(w, own[i + 1]))]; });
+    const own = [...new Set(tokens(plainText(name)).map(t => t.word))], where = own.map((w, i) => { const at = places(w); return at.length ? at : [...places(joined(own[i - 1], w)), ...places(joined(w, own[i + 1]))]; });
     if (!where.some(l => l.length) || !own.every((w, i) => where[i].length || PLAIN.has(w))) return [];
     // Where most of its words stand together.
     const hits = new Map<number, number[]>(); where.forEach((l, i) => l.forEach(at => hits.set(at, [...(hits.get(at) ?? []), i]))); const at = [...hits.keys()].sort((x, y) => x - y), reach = own.length + 2;

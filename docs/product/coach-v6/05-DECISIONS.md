@@ -520,6 +520,7 @@ The change document is [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md); its rulings GAP
 | Question | Answer, from the provider's own pages, read 25 Dec 2026 |
 |---|---|
 | Free? | The rate table lists 10 requests a minute, 100 a day, 8,000 tokens a minute and 200,000 a day for this model ([rate limits](https://console.groq.com/docs/rate-limits)). The page did not label which plan the table is for: check the account's own Limits page. All coaches share it; beyond it the fixed rules read, and nothing is charged |
+| When it is full? | The 100 questions a day are counted for each model, so `openai/gpt-oss-20b` (same supplier, key and terms) is asked once with the same question: about 200 readings a day for all coaches together, then the fixed rules |
 | Fixed answer form? | Yes, strict JSON schema ([structured outputs](https://console.groq.com/docs/structured-outputs)) |
 | Trains on the words? | No: "Groq is not permitted to use Inputs or Outputs for training or fine-tuning" ([services agreement](https://console.groq.com/docs/legal/services-agreement), 4.2, last modified 22 June 2026) |
 | Keeps the words? | "By default, Groq does not retain customer data for inference requests", but logs for faults or abuse may be kept up to 30 days, unless **Zero Data Retention** is switched on in Data Controls; the page says all customers may ([your data](https://console.groq.com/docs/your-data)) |
