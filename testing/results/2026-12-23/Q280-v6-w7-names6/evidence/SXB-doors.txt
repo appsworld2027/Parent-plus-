@@ -1,0 +1,93 @@
+=== doors-108.txt
+42 x back notice: asked
+66 x back notice: refused
+45 x cancel notice: asked
+63 x cancel notice: refused
+41 x class message of the invited coach: asked
+67 x class message of the invited coach: refused
+44 x class message: asked
+64 x class message: refused
+108 x class name for families: Your class/Your class
+42 x group feedback, saved: asked
+66 x group feedback, saved: refused
+47 x invited coach saves a note: asked
+61 x invited coach saves a note: refused
+42 x month card of another child: asked
+66 x month card of another child: refused
+45 x move notice: asked
+63 x move notice: refused
+48 x note for another child: asked
+60 x note for another child: refused
+108 x own month card: SENT
+108 x own note, saved: SENT
+108 x own note, sent: SENT
+108 x own private message: SENT
+42 x private message: asked
+66 x private message: refused
+108 x save the spelling: SENT
+108 names; not as expected 0
+family of Om read [] [] [['0']]
+
+=== doors-fresh.txt
+17 x back notice: asked
+28 x back notice: refused
+17 x cancel notice: asked
+28 x cancel notice: refused
+14 x class message of the invited coach: asked
+31 x class message of the invited coach: refused
+14 x class message: asked
+31 x class message: refused
+45 x class name for families: Your class/Your class
+18 x group feedback, saved: asked
+27 x group feedback, saved: refused
+20 x invited coach saves a note: asked
+25 x invited coach saves a note: refused
+16 x month card of another child: asked
+29 x month card of another child: refused
+17 x move notice: asked
+28 x move notice: refused
+20 x note for another child: asked
+25 x note for another child: refused
+45 x own month card: SENT
+45 x own note, saved: SENT
+45 x own note, sent: SENT
+45 x own private message: SENT
+18 x private message: asked
+27 x private message: refused
+45 x save the spelling: SENT
+45 names; not as expected 0
+family of Om read [] [] [['0']]
+
+=== doors-more.log
+NOT AS EXPECTED own note, saved | ('Aum', 'आज मैदान में ओमने बहुत अच्छा खेल हुआ') | (500, {'code': 'P0409', 'details': None, 'hint': None, 'message': "A word may be a child's name. Say whether it is, or use another word."})
+NOT AS EXPECTED own month card | ('Aum', 'आज मैदान में ओमको बहुत अच्छा खेल हुआ') | (500, {'code': 'P0409', 'details': None, 'hint': None, 'message': "A word may be a child's name. Say whether it is, or use another word."})
+26 x back notice: asked
+99 x back notice: refused
+31 x cancel notice: asked
+94 x cancel notice: refused
+34 x class message of the invited coach: asked
+91 x class message of the invited coach: refused
+32 x class message: asked
+93 x class message: refused
+125 x class name for families: Your class/Your class
+35 x group feedback, saved: asked
+90 x group feedback, saved: refused
+33 x invited coach saves a note: asked
+92 x invited coach saves a note: refused
+30 x month card of another child: asked
+95 x month card of another child: refused
+29 x move notice: asked
+96 x move notice: refused
+35 x note for another child: asked
+90 x note for another child: refused
+124 x own month card: SENT
+1 x own month card: asked
+124 x own note, saved: SENT
+1 x own note, saved: asked
+124 x own note, sent: SENT
+125 x own private message: SENT
+32 x private message: asked
+93 x private message: refused
+125 x save the spelling: SENT
+125 names; not as expected 2
+family of Om read [] [] [['0']]
