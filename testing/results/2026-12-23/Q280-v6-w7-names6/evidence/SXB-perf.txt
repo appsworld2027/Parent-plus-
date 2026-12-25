@@ -1,0 +1,19 @@
+=== perf.txt
+6.69 5.70 3.82 9/478 28268
+perf-budget W4 L11 parent preview (400 children, 2,000 items): 1.14 ms (budget 50, limit 100)
+perf-budget W4 L11 weekly plan view ×20 (400 child names): 16.02 ms (budget 50, limit 100)
+perf-budget W4 L11 group text check (1,000 characters, 400 names): 1.92 ms (budget 50, limit 100)
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+7.04 5.79 3.86 9/475 28331
+perf-budget W4 L11 parent preview (400 children, 2,000 items): 1.36 ms (budget 50, limit 100)
+perf-budget W4 L11 weekly plan view ×20 (400 child names): 11.55 ms (budget 50, limit 100)
+perf-budget W4 L11 group text check (1,000 characters, 400 names): 1.46 ms (budget 50, limit 100)
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+6.80 5.76 3.86 3/474 28403
+perf-budget W4 L11 parent preview (400 children, 2,000 items): 1.16 ms (budget 50, limit 100)
+perf-budget W4 L11 weekly plan view ×20 (400 child names): 10.32 ms (budget 50, limit 100)
+perf-budget W4 L11 group text check (1,000 characters, 400 names): 1.96 ms (budget 50, limit 100)
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
