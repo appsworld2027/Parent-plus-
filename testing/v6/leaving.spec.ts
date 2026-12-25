@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { BATCH, KID, SUBJECTS, button, people, sent, signIn, tab, uuid } from './studentsBackend';
 import { openMenu, openToday } from './w6-support';
 import { open as openWeek, press, sent as told, toClasses } from './classesFixture';
+import { SUBJECTS as WHO, calls, go as goTo, open as openPage } from './identityFixture';
 
 /** One request waits for `__go(how)`: 'lost', it never reached the server; 'answer', it did. */
 const hold = (page: Page, part: string) => page.evaluate(part => { const w = window as any, inner = window.fetch.bind(window); let first = true; window.fetch = async (i: any, o?: any) => {
@@ -52,4 +53,30 @@ test('a reply to an enquiry is not copied behind "Leave without saving?", and ca
   await page.evaluate(() => { navigator.clipboard.writeText('before'); const w = window as any, inner = window.fetch.bind(window), wait = new Promise(done => { w.__go = done; }); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/v6_child_spellings')) await wait; return inner(i, o); }; }); const copied = () => page.evaluate(() => navigator.clipboard.readText());
   await openMenu(page); await button(page, /Enquiries/).click(); await button(page, 'Reply to Priya').first().click(); await page.getByLabel('Your message', { exact: true }).fill('Please come on Saturday.'); await page.waitForTimeout(1200); await button(page, 'Approve and copy').click(); await page.waitForTimeout(200); await page.keyboard.press('Escape'); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible();
   await go(page, 'answer'); await page.waitForTimeout(700); expect(await copied()).toBe('before'); await press(page, 'Keep editing'); await page.waitForTimeout(500); await button(page, 'Approve and copy').click(); await expect.poll(copied).toBe('Please come on Saturday.');
+});
+
+const published = async (page: Page) => (await calls(page)).map(c => c.name).filter(n => /^(save|publish)_coach_page$/.test(n)), leaving = (page: Page) => page.getByText('Leave without saving?', { exact: true });
+for (const act of ['Save', 'Publish'] as const) test(`the public page is not changed or published behind "Leave without saving?" (${act}, QA-DEF-14951)`, async ({ page }) => {
+  await openPage(page, WHO[0], { live: act === 'Save' }); await goTo(page, 'page'); await page.getByRole('button', { name: /^Correct what parents read/ }).click(); await page.getByLabel('Area', { exact: true }).fill('Koramangala'); await hold(page, '/students'); await button(page, act).click(); await page.waitForTimeout(200);
+  await page.goBack(); await expect(leaving(page)).toBeVisible(); await go(page, 'answer'); await page.waitForTimeout(700); expect(await published(page)).toEqual([]);
+  await press(page, 'Keep editing'); await page.waitForTimeout(500); await expect(page.getByLabel('Area', { exact: true })).toHaveValue('Koramangala'); await button(page, act).click(); await expect.poll(() => published(page)).toContain('publish_coach_page');
+});
+test('a message lost while another is being written is shown in the conversation and can go after it (QA-DEF-14952)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: connected() }); await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await talk(page); const box = page.getByLabel('Message', { exact: true }); await box.fill('Yes, at 4 PM.'); await hold(page, 'send_family_message'); await button(page, 'Send message').click(); await page.waitForTimeout(200); await button(page, 'Back').click();
+  await talk(page); await box.fill('And bring'); await go(page, 'lost'); await page.evaluate(() => { (window as any).__down = false; }); await expect(page.getByText('Yes, at 4 PM.', { exact: true })).toBeVisible(); await box.fill('And bring a hat.'); await expect(page.getByText('Yes, at 4 PM.', { exact: true })).toBeVisible(); await expect(page.getByText('Send or clear the words below first. Then you can send this one again.', { exact: true })).toBeVisible();
+  await button(page, 'Send message').click(); await expect(page.getByText('Message saved.', { exact: true })).toBeVisible(); await button(page, 'Put it back in the box').click(); await expect(box).toHaveValue('Yes, at 4 PM.'); await button(page, 'Send message').click(); await expect(box).toHaveValue(''); expect(await sent(page, 'send_family_message')).toHaveLength(2);
+});
+test('it arrived, but neither its answer nor the conversation can be read: not "did not arrive" (QA-DEF-14954)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: connected() }); await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await talk(page); await page.getByLabel('Message', { exact: true }).fill('Yes, at 4 PM.'); await hold(page, 'send_family_message'); await button(page, 'Send message').click(); await page.waitForTimeout(200); await button(page, 'Back').click();
+  await page.evaluate(() => { const inner = window.fetch; window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('family_messages')) throw new TypeError('Failed to fetch'); return inner(i, o); }; }); await go(page, 'lost');
+  await expect(page.getByText('We don’t know yet if your message to Aarav’s family arrived. It is kept in the conversation. Sending it again does not save it twice.', { exact: true })).toBeVisible({ timeout: 15000 });
+});
+test('feedback changed after a lost answer, and the first had gone: said, and sent as a correction only when asked (QA-DEF-14950)', async ({ page }, info) => {
+  await signIn(page, SUBJECTS[0]); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await button(page, 'Mira S').click(); const box = page.getByLabel('Write feedback', { exact: true }), asked = () => sent(page, 'queue_parent_feedback'); await box.fill('Mira drew a tree.'); await button(page, 'Preview message').click();
+  await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__quiet = true; window.fetch = async (i: any, o?: any) => { const r = await inner(i, o); if (w.__quiet && String(i?.url ?? i).includes('queue_parent_feedback')) throw new TypeError('Failed to fetch'); return r; }; });
+  await page.waitForTimeout(600); await button(page, 'Approve and send').click(); await expect(page.getByText(/^We don’t know yet if this was sent\./)).toBeVisible(); const first = (await asked()).at(-1)![1].target_request, before = (await asked()).length;
+  await page.evaluate(id => { const w = window as any, inner = window.fetch; w.__quiet = false; w.__data.observations = [{ id, revision: 1 }]; w.__data.parent_feedback_handoffs = [{ id: 'h1' }]; let once = true;
+    window.fetch = async (i: any, o?: any) => { if (once && String(i?.url ?? i).endsWith('/rpc/save_observation')) { once = false; return new Response(JSON.stringify({ code: 'P0409', message: 'Observation changed; reload' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); } return inner(i, o); }; }, first);
+  await button(page, 'Edit').click(); await box.fill('Mira drew a tall tree.'); await button(page, 'Preview message').click(); await page.waitForTimeout(600); await button(page, 'Approve and send').click(); await expect(page.getByText(/^Your first message has already gone/)).toBeVisible(); expect(await asked()).toHaveLength(before);
+  await page.waitForTimeout(600); await page.screenshot({ path: info.outputPath('correction.png') }); await button(page, 'Approve as a correction').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await asked()).at(-1)![1].target_request).not.toBe(first);
 });

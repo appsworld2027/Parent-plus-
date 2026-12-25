@@ -34,7 +34,7 @@ export function Notif() {
   if (thread) {
     const family = t('notif.name-family', { name: thread.student_name });
     return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => { setThread(null); reload(); }} />
-      <Body><Conversation student={thread.student_id} link={thread.link_id} role="coach" onLost={() => shell.toast(t('conversation.lost-after-leaving', { name: family }), 8000)} otherName={family} timezone={academy?.timezone ?? 'Asia/Kolkata'} ended={!thread.thread_open} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>;
+      <Body><Conversation student={thread.student_id} link={thread.link_id} role="coach" onLost={how => shell.toast(t(how === 'lost' ? 'conversation.lost-after-leaving' : 'conversation.unknown-after-leaving', { name: family }), 8000)} otherName={family} timezone={academy?.timezone ?? 'Asia/Kolkata'} ended={!thread.thread_open} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>;
   }
   const row = (key: string, words: string, onPress: () => void) => <Card key={key} onPress={onPress}><Title>{words}</Title></Card>;
   return <Page title={t('common.notifications')}>

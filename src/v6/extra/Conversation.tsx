@@ -41,6 +41,7 @@ export function Conversation({ student, ...props }: MessageThreadProps & { /** T
     {m.offline && <T size={13} color={c.bad} style={near}>{t('conversation.offline')}</T>}
     {m.reported && <View style={near}><T size={12.5} weight={700}>{t('conversation.case-opened')}</T><Outcome top={2}>{t('conversation.reported')}</Outcome></View>}
     {ended && <Quiet style={near}>{t('conversation.ended')}</Quiet>}
+    {!m.blockedBy && !ended && m.waiting.map((k, i) => <View key={i} style={gap}><ErrorText size={13} message={k.error} /><T style={{ marginTop: 4 }}>{k.body}</T>{m.text.trim() ? <Quiet style={near}>{t('conversation.put-back-later')}</Quiet> : <Btn title={t('conversation.put-back')} disabled={m.busy} onPress={() => m.putBack(k)} style={near} />}</View>)}
     {!m.blockedBy && !ended && <View style={gap}>
       <FieldBox label={t('conversation.message')} showLabel={false} value={m.text} onChangeText={v => { m.setText(v.slice(0, 1000)); m.setError(''); }} placeholder={t('conversation.write')} multiline numberOfLines={3} />
       {!!asked && <AskRow question={t('names.is-it-another-child', { word: asked })} answers={[...(m.names.undo ? [] : [{ id: 'yes', title: t('names.yes'), onPress: () => m.answer(asked, true) }]), { id: 'no', title: t('names.no-other'), onPress: () => m.answer(asked, false) }]} />}

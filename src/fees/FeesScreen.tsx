@@ -50,11 +50,12 @@ function MethodChips({ value, onChange, disabled }: { value: Method; onChange: (
 export type FeeRecordsProps = {
   academy: { id: string; timezone: string; name?: string }; owner: string; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void; initialFilter?: FeeFilter; inPlace?: boolean;
+  /** Taken at "Create these invoices": is the coach still there once today's fees are read? */ still?: () => () => boolean;
 };
 export type FeeRecords = ReturnType<typeof useFeeRecords>;
 // Every state, request, check and message of the fee records. Two drawings use it: FeesScreen below and the V6 look (src/v6/extra/FeeRecords.tsx).
 // It stays in this file because only this file may build a WhatsApp link for fees (testing/v4/unit/privacy/channels.test.ts).
-export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onViewChange, initialFilter = 'All', inPlace = false }: FeeRecordsProps) {
+export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onViewChange, initialFilter = 'All', inPlace = false, still }: FeeRecordsProps) {
   const t = useWords();
   const today = localParts(new Date().toISOString(), academy.timezone).date;
   const [filterMonth, setFilterMonth] = useState(today.slice(0, 7));
@@ -250,11 +251,12 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   async function runBulk(plan: NonNullable<typeof bulk>) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setBulk(null); error(''); notice('');
-    let made = 0;
+    let made = 0; const here = still?.();
     try {
       let rows = plan.rows;
       // A fee change that has reached its start day takes effect first; the amounts are then read again so billing never uses a stale fee.
       try { await applyDueFeePlans(academy.id).catch(e => { if (!feeRejected(e)) throw e; /* no plans here, or not for this person: the fees as they stand */ }); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { error(t('feerecords.no-server')); return; } // the server would bill the fee from before the plan: nobody knows today's (P281)
+      if (here && !here()) return; // left, or asked whether to leave: nothing is billed yet
       const stopped = (why: string) => error(t('feerecords.made-so-far', { made, of: rows.length, why }));
       for (const row of rows) {
         const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: invoiceDueDate(plan.month, today), amount: row.amount } };

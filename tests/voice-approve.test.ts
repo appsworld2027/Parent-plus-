@@ -76,7 +76,7 @@ describe('approve voice draft', () => {
   });
   it('VA-08 a failed save stops with a plain message, keeps the draft open and never closes it', async () => {
     const { c, calls } = client({ rpc: vi.fn(async (name: string) => (name === 'save_observation' ? { data: null, error: new Error('boom') } : ok(null))) });
-    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes, so nothing was sent just now. Try again.');
     expect(calls).toEqual([]);
     expect((c.rpc as any).mock.calls.map((x: any[]) => x[0])).not.toContain('finish_voice_draft');
   });
@@ -87,7 +87,7 @@ describe('approve voice draft', () => {
   });
   it('VA-10 a save that does not come back recorded is an error', async () => {
     const { c } = client({ rpc: vi.fn(async () => ok({ id: 'zzz', revision: 1, status: 'draft' })) });
-    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes. Nothing was sent to parents. Try again.');
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Could not save the notes, so nothing was sent just now. Try again.');
   });
   it('VA-11 discard calls discard_voice_note; failure gives a plain message', async () => {
     const { c, calls } = client();

@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
-import { useStill } from '../../ui/v6/still';
+import { useStillUnasked } from '../../ui/v6/still';
 import { useLook, useShell } from '../shell';
 import { Correct } from './Correct';
 import { publish, showNewClasses, unpublish, type Published } from './actions';
@@ -33,7 +33,7 @@ function Snapshot({ data, facts }: { data: Identity; facts: Facts }) {
 }
 
 function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts; reload: () => Promise<void>; /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean> }) {
-  const { t } = useLook(), { toast, earlier } = useShell(), still = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
+  const { t } = useLook(), { toast, earlier } = useShell(), still = useStillUnasked(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
