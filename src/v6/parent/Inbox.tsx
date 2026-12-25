@@ -73,14 +73,14 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };
   return <Sheet visible unsaved={typed !== null && typed.trim() !== draft.trim() && !!typed.trim()} onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
-    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} error={kids && names.stopped ? refusal(t('inbox.names-a-child'), names.named) : null} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
+    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} editable={!checking} error={kids && names.stopped ? refusal(t('inbox.names-a-child'), names.named) : null} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
     {list.failed && <><Banner>{t('inbox.names-unread')}</Banner><Btn small title={t('shell.try-again')} onPress={list.reload} style={{ marginBottom: 10 }} /></>}
     {!!kids && unread && <><Banner>{t('inbox.spellings-unread')}</Banner><Btn small title={t('shell.try-again')} disabled={checking} onPress={() => { void known(); }} style={{ marginBottom: 10 }} /></>}
     {!!kids && (press.asking || !!names.undo) && <NameQuestion text={text} to={row.id} names={names} answers={answers} />}{unchecked(false)}
     <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!text || !kids || names.stopped || press.waits || checking || !!unread} onPress={() => { void approve(); }} />{unchecked(true)}
     <Btn style={{ marginTop: 10 }} title={t('inbox.call', { phone })} onPress={call} />
     <Btn style={{ marginTop: 10 }} kind="ghost" title={t('inbox.not-yet')} onPress={() => onClose(false)} />
-    {/* At the end, so that no button moves when it goes. */}{(checking || (!kids && !list.failed)) && <Quiet style={{ marginTop: 8 }}>{t('inbox.names-checking')}</Quiet>}
+    {/* Its room is always kept: the sheet stands on the bottom edge, so a line that comes would move every button (QA-DEF-13793). */}<Quiet style={{ marginTop: 8 }}>{checking || (!kids && !list.failed) ? t('inbox.names-checking') : '\u00a0'}</Quiet>
     {problem && <Quiet style={{ marginTop: 8 }}>{t('inbox.could-not-open', { phone })}</Quiet>}
   </Sheet>;
 }
