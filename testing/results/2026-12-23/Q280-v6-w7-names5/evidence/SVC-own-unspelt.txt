@@ -1,0 +1,18 @@
+== devanagari ('Tara Roy', 'तारा रॉय') ('Tara Bose', 'तारा बोस')
+neither answered | note SENT | private SENT
+only the namesake answered | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+own child skipped | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+after the answer "not another child" | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+own child answered | note SENT | private SENT
+== gujarati ('Riya Shah', 'રિયા શાહ') ('Riya Patel', 'રિયા પટેલ')
+neither answered | note SENT | private SENT
+only the namesake answered | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+own child skipped | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+after the answer "not another child" | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+own child answered | note SENT | private SENT
+== tamil ('Meena Raj', 'மீனா ராஜ்') ('Meena Devi', 'மீனா தேவி')
+neither answered | note SENT | private SENT
+only the namesake answered | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+own child skipped | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+after the answer "not another child" | note 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | private 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+own child answered | note SENT | private SENT
