@@ -5,7 +5,7 @@ import { CANCEL_REASON_MAX, CANCEL_REASON_MIN } from '../../classes/cancel';
 import { eligibleStudents, localParts, wallTime } from '../../classes/model';
 import { noticeKey } from '../../classes/unwell';
 import type { AppTextKey } from '../../library';
-import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
+import { Btn, Chip, ErrorText, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Chips, Label, ListRow, Quiet } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
@@ -13,7 +13,7 @@ import { Left, always, useStill } from '../../ui/v6/still';
 import { useShell } from '../shell/context';
 import { classTime } from '../today/model';
 import { dayText } from '../week/text';
-import { manualSessions, timeLabel } from '../week/week';
+import { TimeBox, TimeRow, useTimeRow } from '../week/TimeRow';
 import { asksForAnswer, tooMany, unanswered } from '../../shared/nameAnswers';
 import { newestSpellings } from '../names/known';
 import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
@@ -130,16 +130,18 @@ function CancelSheet(props: SheetProps) {
 function MoveSheet(props: SheetProps) {
   const { c, data, spelt, onClose } = props;
   const { t, lib } = useLook(), tz = data.timezone, today = localParts(data.now.toISOString(), tz).date, work = useWork(props), answers = useNameAnswers(), refusal = useRefusal();
-  const [date, setDate] = useState(c.date), [time, setTime] = useState(() => timeLabel(localParts(c.session.starts_at, tz).time));
-  const start = manualSessions([dayOf(date)], time, '')[0]?.start, length = Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at);
-  let from = ''; try { if (start) from = wallTime(date, start, tz); } catch { /* a time the clocks skip */ }
+  const [date, setDate] = useState(c.date), [start, setStart] = useState(() => localParts(c.session.starts_at, tz).time), time = useTimeRow(start, setStart);
+  const length = Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at);
+  let from = ''; try { from = wallTime(date, start, tz); } catch { /* a time the clocks skip */ }
   const to = from ? new Date(Date.parse(from) + length).toISOString() : '', same = !!from && Date.parse(from) === Date.parse(c.session.starts_at), past = !!from && Date.parse(from) <= data.now.getTime();
   const clash = from && !same ? clashAt(classesOf(data.rows!, data.now), c.id, from, to) : null, words = from && !same && !past ? moveWords(c, from, tz, data.now, work.say, everyone(data)) : '', names = answers.of(words, c.students.length ? namesForGroup(words, everyone(data)) : { certain: false, ask: [] }), stopped = names.stopped, press = useAskOnPress(words, names), tell = !!words && !stopped && !!c.students.length;
   return <Sheet visible onClose={onClose} title={t('classes.reschedule')}>
     <Quiet style={{ marginTop: 6, marginBottom: 8 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, tz) })}</Quiet>
     <Label>{t('classes.new-day')}</Label>
     <Chips style={{ marginTop: -4, marginBottom: 12 }}>{Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)).map(d => <Chip key={d} roomy role="radio" title={`${dayText(lib, dayOf(d))} ${dateNumber(d)}`} on={d === date} onPress={() => setDate(d)} />)}</Chips>
-    <FieldBox label={t('classes.new-time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} error={!from ? t('b_schedule.use-a-time') : past ? t('classes.time-has-gone') : null} />
+    {/* Picked, never typed (V6-R-61). */}<Label style={{ marginBottom: 6 }}>{t('classes.new-time')}</Label>
+    <TimeBox time={time} /><TimeRow time={time} top={10} bottom={0} />
+    {(!from || past) && <ErrorText message={t(!from ? 'b_schedule.use-a-time' : 'classes.time-has-gone')} style={{ marginTop: 4 }} />}
     {!!clash && <Banner>{t('classes.clashes-with', { name: clash.name, time: clash.hours })}</Banner>}
     {tell && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}{(press.asking || !!names.undo) && <NameQuestion text={words} names={names} answers={answers} />}
     <Unchecked text={tell ? words : ''} place={c.students.length ? words : ''} spelt={spelt} data={data}><Answers yes={t(c.students.length && !stopped ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words || (press.waits && !!names.next)} error={work.error} onNo={onClose} onYes={() => { if (!names.next || press.press()) void work.run((a, still) => moveOne(c, from, to, a, still), tell ? () => tellFamilies(c, words, work.opened, { starts_at: from }, data.academyId, names.ordinary) : null, tell ? 'classes.moved-and-told' : 'classes.moved', undefined, undefined, { texts: [words], ordinary: names.ordinary, ask: press.ask }); }} /></Unchecked>
