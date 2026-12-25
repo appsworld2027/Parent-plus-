@@ -1427,7 +1427,7 @@ The historical P28 handoff above remains the source for earlier defects. These r
 <!-- Q307-12 end -->
 
 <!-- Q307-handover start -->
-## P307: where the lane stands (25 Dec 2026, 16:20 UTC)
+## P307: where the lane stands (25 Dec 2026, 16:05 UTC)
 
 **Reports to:** P314 (session_01GSzEdgGytndVUBMNRyfZmc). **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
 **Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (4e7d128c6): PASS, rounds Q307-1 to Q307-12. **Open from here:** 14981 (S2), 14979, 14980 (S3), 14911, 14968 (S4).
