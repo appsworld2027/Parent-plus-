@@ -1309,6 +1309,7 @@ The historical P28 handoff above remains the source for earlier defects. These r
 **Target:** `97ac9f36a` on the real local services (SQL 2300, 3300 and 3400 loaded); the look on `64dc40330`, which differs only in `parts.tsx` and `pictures.tsx`.
 **Result:** 8 checks: 7 PASS, 1 FAIL. 14905 and 13720 are fixed. Corrected words after Back go, once. New: 14906 (S3, V6 off only), 14907 (S3, numbered by P309).
 **13720:** no spelling saved, the server alone lets 25 of 32 names go and the app says so each time; saved, 0 of 32 go.
+**GitHub, `v6-screens (1)` on 64dc40330:** one test failed (help-and-touch.spec.ts:38, Back 0 by 0), 647 passed; here the same test passes 40 of 40. It most likely measures the Back button of the sign-in screen while that goes away: a weakness of the test, no fault of the app seen.
 **Evidence:** `testing/results/2026-12-25/Q307c-v6-batch15-fix/`. Probes: `testing/v6/w7/p7g-corrected`, `p7_pairs.py`, `p7-pairs.check.ts`, `p7h-pairs`, `p7i-off`.
 
 | ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
