@@ -2,6 +2,8 @@
 
 Status: **APPROVED** to start (founder directive, 23 Dec 2026). Built by Claude Code in this repository. Owner of progress: [TRACE.csv](TRACE.csv).
 
+> **Next batch, 25 Dec 2026:** V6.4. Order of work, backend, database and finish line: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
+
 ## 1. Where it is built
 
 Same repository, new root branch. A new repository would lose the working sign-in, database, privacy rules and thousands of tests, which are exactly the "pre-built modules".
