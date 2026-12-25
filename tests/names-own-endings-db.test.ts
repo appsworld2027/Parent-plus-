@@ -1,4 +1,5 @@
 // QA-DEF-14913, 14963: the child's own exact spelling with a listed everyday ending is their own, also beside a near name (सुमितने for Sumit, beside Sumeet, सुमीत); nothing else goes that 202612253500 stops (14909, A8); and no ending with -ही or -च behind it hides another child.
+// QA-DEF-14979, 14980, 14981: 202612253700_v6_names_particles.sql on top of it. SHARED_RED=1 leaves that file out.
 // supabase/candidates/202612253600_v6_own_name_endings.sql on a DISPOSABLE in-memory database, beside the same rule of the app. OWN_ENDING_RED=1 leaves the file out. Fictional names only.
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
@@ -6,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { ENDINGS, TAILS, childNamesOf, forgetNames, knowSpellings, namesIn, ownNameOf } from '../src/shared/childNames';
 import { academy, namesDatabase } from './support/namesDatabase';
 
-const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', ...(process.env.OWN_ENDING_RED ? [] : ['202612253600_v6_own_name_endings'])];
+const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', ...(process.env.OWN_ENDING_RED ? [] : ['202612253600_v6_own_name_endings', ...(process.env.SHARED_RED ? [] : ['202612253700_v6_names_particles'])])];
 let db: PGlite, key = 20000;
 beforeAll(async () => { ({ db } = await namesDatabase(FILES)); }, 240_000);
 afterAll(async () => { await db?.close(); });
@@ -20,7 +21,7 @@ const stops = (text: string, names: ReturnType<typeof childNamesOf>, own: string
 const inDb = async (text: string, names: string[], own: string) => (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check($1,$2,$3)', [text, names, [own]])).rows[0];
 
 /** As 202612253500 leaves it, under another name, to compare within one database. */
-const PIECES = [...readFileSync('supabase/candidates/202612253600_v6_own_name_endings.sql', 'utf8').matchAll(/\(\$p\$([\s\S]*?)\$p\$, \$p\$([\s\S]*?)\$p\$\)/g)].map(m => [m[1], m[2]] as const);
+const PIECES = [...FILES.filter(f => /^202612253[67]00/.test(f)).map(f => readFileSync(`supabase/candidates/${f}.sql`, 'utf8')).join('\n').matchAll(/\(\$p\$([\s\S]*?)\$p\$, \$p\$([\s\S]*?)\$p\$\)/g)].map(m => [m[1], m[2]] as const);
 const as3500 = async () => { let f = (await db.query<{ f: string }>("select pg_get_functiondef('coach_private.name_check(text, text[], text[])'::regprocedure) f")).rows[0].f; for (const [was, becomes] of [...PIECES].reverse()) f = f.replace(becomes, () => was); await db.exec(f.replace('coach_private.name_check(', 'coach_private.name_check_3500(')); };
 const PAIRS = [['Sumit', 'सुमित', 'Sumeet', 'सुमीत'], ['Dilip', 'दिलिप', 'Dileep', 'दिलीप'], ['Anita', 'अनिता', 'Aneeta', 'अनीता'], ['Ravi', 'रवि', 'Ravee', 'रवी'], ['Mila', 'मिला', 'Meela', 'मीला']] as const, SAID = ['ने', 'चा', 'साठी', 'पासून', 'जी'];
 /** Many texts for one class in one call: each as `both` answers. */
@@ -54,6 +55,33 @@ describe('the child\u2019s bare own word is a classmate\u2019s too: an ending do
     ['Sumit Ravi beside Ravi', ['Sumit Ravi', 'सुमित रवि'], [['Ravi Rao', 'रवि राव']], 'रवि', ['रविसोबत', 'रविही', 'रविने', 'रविनेही', 'रविनेहीच']],
   ] as [string, [string, string], [string, string?][], string, string[]][]) it(what, async () => { const kids = await class_(mine, ...others); expect(await bothOf([bare, ...words].map(w => `${w} आज छान गायले`), kids)).toEqual([bare, ...words].map(w => [`${w} आज छान गायले`, true, true])); });
   it('where the bare word is theirs, two particles are too; and they hide nobody', async () => { const kids = await class_(['Sumit Das', 'सुमित दास'], ['Sumeet Rao', 'सुमीत राव']); expect(await bothOf(['सुमितनेहीच गायले', 'सुमीतनेहीच गायले', 'सुमितहीच आला'], kids)).toEqual([['सुमितनेहीच गायले', false, false], ['सुमीतनेहीच गायले', true, true], ['सुमितहीच आला', false, false]]); });
+});
+describe('a word of the child\u2019s own that is a classmate\u2019s name too protects no longer word (QA-DEF-14980, P307)', () => {
+  const MORE = ['मुळे', 'भाई', 'सारखे', 'ऐवजी', 'पर्यंत', 'बरोबर', 'विषयी', 'देखील', 'सुद्धा', 'कुमार', 'ने', 'ही'], rest = (w: string) => `${w} आज मजा आली`;
+  for (const [f, w] of [['Ravi', 'रवि'], ['Kiran', 'किरण']]) it(`Sumit ${f} beside ${f}`, async () => {
+    const kids = await class_([`Sumit ${f}`, `सुमित ${w}`], [`${f} Rao`, `${w} राव`]), asked = MORE.map(e => rest(w + e)), free = ['सुमित', 'सुमितमुळे', 'सुमितभाई', 'सुमितने', `सुमित ${w}`].map(rest);
+    expect(await bothOf([...asked, ...free], kids)).toEqual([...asked.map(t => [t, true, true]), ...free.map(t => [t, false, false])]);
+  });
+  it('typed in English, and in Gujarati and Tamil', async () => {
+    const one = await class_(['Sumit Ravi'], ['Ravi Rao']); expect(await bothOf(['Ravibhai sang', 'Raviji sang', 'रविमुळे मजा आली', 'Sumit Ravi sang', 'Sumit Ravi\u2019s drawing', 'Sumitbhai sang'], one)).toEqual([['Ravibhai sang', true, true], ['Raviji sang', true, true], ['रविमुळे मजा आली', true, true], ['Sumit Ravi sang', false, false], ['Sumit Ravi\u2019s drawing', false, false], ['Sumitbhai sang', false, false]]);
+    const gu = await class_(['Sumit Isha', 'સુમિત ઇશા'], ['Isha Rao', 'ઇશા રાવ']); expect(await bothOf(['ઇશાભાઈ સરસ', 'ઇશાપણ સરસ', 'ઇશાનેજ સરસ', 'સુમિતનેજ સરસ', 'સુમિતપણ સરસ'], gu)).toEqual([['ઇશાભાઈ સરસ', true, true], ['ઇશાપણ સરસ', true, true], ['ઇશાનેજ સરસ', true, true], ['સુમિતનેજ સરસ', false, false], ['સુમિતપણ સરસ', false, false]]);
+    const ta = await class_(['Sumit Ravi', 'சுமித் ரவி'], ['Ravi Rao', 'ரவி ராவ்']); expect(await bothOf(['ரவியால் நன்று', 'சுமித் நன்று'], ta)).toEqual([['ரவியால் நன்று', true, true], ['சுமித் நன்று', false, false]]);
+  });
+  it('a longer word of the child\u2019s own, and a first name two children share, stay theirs', async () => {
+    const one = await class_(['Tina Ann Annika', 'टीना ऐन ऐनिका'], ['Ann Rao', 'ऐन राव']); expect(await bothOf(['ऐनिकाने मजा आली', 'ऐनिकाही आली', 'ऐनमुळे मजा आली'], one)).toEqual([['ऐनिकाने मजा आली', false, false], ['ऐनिकाही आली', false, false], ['ऐनमुळे मजा आली', true, true]]);
+    const two = await class_(['Ravi Shah', 'रवि शाह'], ['Ravi Rao', 'रवि राव'], ['Meera Shah', 'मीरा शाह']); expect(await bothOf(['रविमुळे मजा आली', 'Ravibhai sang', 'शाहमुळे मजा आली'], two)).toEqual([['रविमुळे मजा आली', false, false], ['Ravibhai sang', false, false], ['शाहमुळे मजा आली', false, false]]);
+  });
+});
+describe('Gujarati -\u0a9c and -\u0aaf hide no child (QA-DEF-14981); -ही behind a classmate\u2019s word with an ending neither (14979)', () => {
+  it('to the class, and in a note', async () => {
+    const kids = await class_(['Omkar Bose'], ['Isha Patel'], ['Maya Shah'], ['Raj Das'], ['Om Rao'], ['Sam Sen'], ['Lata Roy'], ['Saanvi Nair']), end = (w: string) => `${w} આજે મદદ કરી`;
+    const asked = ['ઇશાને', 'ઇશાજ', 'ઇશાનેજ', 'ઇશાનેયજ', 'ઇશાનેય', 'ઇશાસાથેજ', 'ઇશામાંજ', 'માયાનેજ', 'માયાનીય', 'રાજનેજ', 'રાજનોય', 'ઓમનીજ', 'ઓમથીય', 'લતામાટેજ', 'સમનેજ'].map(end), free = ['સમય', 'રાજય', 'સાંજ', 'ચાય', 'વિષય', 'સમયનોજ', 'મનેય', 'તેનેજ', 'બધાનેય', 'રોજ', 'તેમજ', 'ઘરમાંજ'].map(end);
+    expect(await bothOf([...asked, ...free], kids)).toEqual([...asked.map(t => [t, true, true]), ...free.map(t => [t, false, false])]);
+  });
+  it('the child\u2019s own stay free', async () => { const kids = await class_(['Isha Das', 'ઇશા દાસ'], ['Eesha Rao', 'ઈશા રાવ'], ['Ish Sen']); expect(await bothOf(['ઇશા સરસ', 'ઇશાનેજ સરસ', 'ઈશાનેજ સરસ'], kids)).toEqual([['ઇશા સરસ', false, false], ['ઇશાનેજ સરસ', false, false], ['ઈશાનેજ સરસ', true, true]]); });
+  it('देवीकाही for Devika beside Devi', async () => { const kids = await class_(['Devika Das', 'देविका दास'], ['Devi Rao', 'देवी राव']), asked = ['देवीका', 'देवीकाही', 'देवीकाच', 'देवीकाहीच'], free = ['देविका', 'देविकाही', 'देविकाने']; expect(await bothOf([...asked, ...free].map(w => `${w} नाच`), kids)).toEqual([...asked.map(w => [`${w} नाच`, true, true]), ...free.map(w => [`${w} नाच`, false, false])]); });
+  it('म्य्राला for Myra: the database asks, as the app does', async () => { const kids = await class_(['Omkar Bose'], ['Myra Roy']); expect(await bothOf(['म्य्राला मदत केली', 'म्य्राने गायले'], kids)).toEqual([['म्य्राला मदत केली', true, true], ['म्य्राने गायले', true, true]]); });
+  it('-च that belongs to an everyday word is left there (रंगमंच, stage, beside Rangam)', async () => { const kids = await class_(['Omkar Bose', 'ओमकार बोस'], ['Rangam Rao', 'रंगम राव']); expect(await bothOf(['रंगमंच छान होता', 'रंगमच छान गायला'], kids)).toEqual([['रंगमंच छान होता', false, false], ['रंगमच छान गायला', true, true]]); });
 });
 describe('everyday words are not asked about more than before (QA-DEF-14969, P307)', () => {
   it('beside Sam, Raj, Asha and thirty-seven more', async () => {
@@ -91,7 +119,9 @@ describe('random classes', () => {
       if (now.certain !== app.certain || [...now.ask].sort().join() !== [...app.ask].sort().join()) wrong.push(`differ, ${show(all)}: ${text}: ${JSON.stringify(now)} / ${JSON.stringify(app)}`);
       if (!stopped(was) && stopped(now)) { more++; const base = word.replace(/(?:ही|च)$/, ''), b = (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check_3500($1,$2,$3)', [base, names, [own]])).rows[0];
         const bare = own.split(AND).flatMap(n => n.split(' ')).some(q => /[\u0900-\u097F]/.test(q) && word.startsWith(q) && stops(q, names as never, own));
-        if (!(base !== word && stopped(b)) && !bare && !all.slice(1).some(o => o.written?.split(' ').some(w => word.startsWith(w)))) wrong.push(`stopped more, ${show(all)}: ${text}`); }
+        // A later word of this child's name is a classmate's first name, and nobody wrote this child's in these letters (QA-DEF-14980).
+        const shared = all.slice(1).some(o => word.startsWith(o.first!) && me.name.split(' ').slice(1).includes(o.name.split(' ')[0]));
+        if (!(base !== word && stopped(b)) && !bare && !shared && !all.slice(1).some(o => o.written?.split(' ').some(w => word.startsWith(w)))) wrong.push(`stopped more, ${show(all)}: ${text}`); }
       if (stopped(await inDb(word.replace(/(?:ही|च)$/, ''), names, own)) && !stopped(now)) wrong.push(`silent with its particle, ${show(all)}: ${text}`);
       if (stopped(was) && !stopped(now)) { freed++; for (const q of own.split(AND).flatMap(n => n.split(' '))) if (/[\u0900-\u097F]/.test(q) && word.startsWith(q) && WRITTEN.includes(word.slice(q.length)) && stopped(await inDb(q, names, own))) wrong.push(`the bare word is stopped, ${show(all)}: ${text}`);
         const exact = own.split(AND).flatMap(n => n.split(' ')).filter(w => /[\u0900-\u097F]/.test(w)); if (!exact.some(q => word.startsWith(q) && WRITTEN.includes(word.slice(q.length)))) wrong.push(`not own, ${show(all)}: ${text}`);
@@ -106,7 +136,7 @@ it('children who all have a spelling, a long note with an emphasised word in eve
   await as3500(); const time = async (fn: string) => { let best = 1e9; for (let i = 0; i < 2; i++) { const t = performance.now(); await db.query(`select certain, ask from coach_private.${fn}($1,$2,$3)`, [text, names, [name]]); best = Math.min(best, performance.now() - t); } return Math.round(best); };
   const was = await time('name_check_3500'), now = await time('name_check'), t = performance.now(); namesIn(text, names, name); const app = Math.round(performance.now() - t); if (process.env.SHOW) process.stderr.write(`${kids.length} children: 3500 ${was} ms, 3600 ${now} ms, app ${app} ms\n`); expect(now).toBeLessThan(was * 1.6 + 500);
 }, 100_000);
-it('the file runs twice, and stops on a database that is not as tested', async () => {
-  const file = readFileSync('supabase/candidates/202612253600_v6_own_name_endings.sql', 'utf8'); await db.exec(file); await db.exec("savepoint x; create or replace function coach_private.name_twins(said text, others text[], owns text[]) returns text[] language sql immutable set search_path = '' as $$ select '{}'::text[] $$"); await expect(db.exec(file)).rejects.toThrow(/not as/); await db.exec('rollback to savepoint x');
-  expect((await db.query<{ n: number }>("select count(*)::int n from information_schema.routine_privileges where routine_name in ('name_ended', 'names_classmate', 'name_bases') and grantee in ('anon','authenticated','PUBLIC')")).rows[0].n).toBe(0);
+it('the last file runs twice, and stops on a database that is not as tested', async () => {
+  const file = readFileSync(`supabase/candidates/${FILES.at(-1)}.sql`, 'utf8'); await db.exec(file); await db.exec("savepoint x; create or replace function coach_private.name_twins(said text, others text[], owns text[]) returns text[] language sql immutable set search_path = '' as $$ select '{}'::text[] $$"); await expect(db.exec(file)).rejects.toThrow(/not as/); await db.exec('rollback to savepoint x');
+  expect((await db.query<{ n: number }>("select count(*)::int n from information_schema.routine_privileges where routine_name in ('name_ended', 'names_classmate', 'name_bases', 'name_only') and grantee in ('anon','authenticated','PUBLIC')")).rows[0].n).toBe(0);
 });
