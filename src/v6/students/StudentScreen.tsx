@@ -50,7 +50,7 @@ export function StudentScreen({ params }: { params: Params }) {
   // The family's existing conversation, opened in place as Notifications does: V6 draws none (05-DECISIONS ruling 3). The server gives it to the owner only.
   const link = owner && family?.status === 'connected' ? family.link_id : null;
   if (talking && link) return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => setTalking(false)} />
-    <Body><Conversation student={kid.id} link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
+    <Body><Conversation student={kid.id} link={link} role="coach" onLost={() => shell.toast(t('conversation.lost-after-leaving', { name: t('notif.name-family', { name: kid.name }) }), 8000)} otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
 
   // Kept screens V6 does not draw, opened in place (05-DECISIONS section 1, ruling 3; QA-DEF-13306). Coming back reads the child again.
   const back = () => { setBehind(null); retry(); };

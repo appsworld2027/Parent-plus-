@@ -1,7 +1,7 @@
 // "How do you write it in your language?" (QA-DEF-13739, 13719, 13720; P125's ruling of 24 Dec 2026, provisional): the coach's own spelling of a child's name counts like the typed name. Fictional names only.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { childNamesOf, forgetNames, namesIn } from '../src/shared/childNames';
-import { NOTHING_KNOWN, soundsLike, whyNotFits, fitsScript, loadSpellings, notChecked, saveSpelling, scriptToAsk, scriptsOf, suggestSpelling, type Script, type Spellings } from '../src/shared/ownSpelling';
+import { namesToSay, NOTHING_KNOWN, soundsLike, whyNotFits, fitsScript, loadSpellings, notChecked, saveSpelling, scriptToAsk, scriptsOf, suggestSpelling, type Script, type Spellings } from '../src/shared/ownSpelling';
 import { namesInNote } from '../src/voice/service';
 import { COMMON, WORLD } from './names-scripts-cases';
 
@@ -109,5 +109,13 @@ describe('an answer that is no good', () => {
   it('an everyday word does not sound like the name; the usual spelling and the suggestion do (QA-DEF-13763)', () => {
     for (const [name, w] of [['Balwinder', 'और'], ['Adrian', 'आज'], ['Meera', 'है'], ['Zubin', 'चिड़िया'], ['Adrian', 'अदिति']]) expect([w, soundsLike(name, w)]).toEqual([w, false]);
     for (const [name, w] of [['Balwinder', 'बलविंदर'], ['Meera', 'मीरा'], ['John', 'जॉन'], ['Rohan Das', 'रोहन दास'], ['Justin', suggestSpelling('Justin', 'devanagari')], ['रिया', 'Ria']]) expect([w, soundsLike(name, w)]).toEqual([w, true]);
+  });
+});
+describe('whose names the line says (QA-DEF-14907)', () => {
+  const kids = (...names: string[]) => names.map((name, i) => ({ id: `n${i}`, name }));
+  it('three and a number; one more is named, not counted', () => { expect(namesToSay(kids('Aarav', 'Diya', 'Kabir'), ['आज'])).toEqual({ names: ['Aarav', 'Diya', 'Kabir'], more: 0 }); expect(namesToSay(kids('Aarav', 'Diya', 'Kabir', 'Rohan'), ['आज'])).toEqual({ names: ['Aarav', 'Diya', 'Kabir', 'Rohan'], more: 0 }); expect(namesToSay(kids('Aarav', 'Diya', 'Kabir', 'Rohan', 'Zoya'), ['आज'])).toEqual({ names: ['Aarav', 'Diya', 'Kabir'], more: 2 }); });
+  it('first, and every one of them, the children that no rule of sound compares with these letters', () => {
+    expect(namesToSay(kids('Aarav', 'Diya', 'Kabir', 'Rohan', 'Zoya', 'عائشہ'), ['आयशा ने गाया'])).toEqual({ names: ['عائشہ', 'Aarav', 'Diya'], more: 3 });
+    expect(namesToSay(kids('Aarav', 'عائشہ', 'ஆதி', 'عمر', 'Diya', 'ആദി', 'Kabir'), ['आज'])).toEqual({ names: ['عائشہ', 'ஆதி', 'عمر', 'ആദി'], more: 3 });
   });
 });

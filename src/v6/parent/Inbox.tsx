@@ -41,9 +41,9 @@ export function Inbox() {
     {failed && !rows ? <ErrorCard onRetry={load} /> : !rows ? <Loading /> : !rows.length ? <EmptyCard icon="💬" title={own?.title ?? t('inbox.none-title')} message={own?.text ?? t('inbox.none')} action={t('inbox.see-my-page')} onPress={() => shell.go('page')} />
       : rows.slice(0, shown).map(r => <Card key={r.id}>
         <T weight={700}>{r.parent_first_name ? t('inbox.name-parent', { name: first(r) }) : first(r)}</T><Quiet>{r.note?.trim() || t('inbox.asked')}</Quiet>
-        <Together style={{ marginTop: 10, gap: 4 }}><Btn small title={t('inbox.reply')} label={t('inbox.reply-to', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'reply' })} />
-          <Btn small kind="main" title={t('inbox.invite-to-connect')} label={t('inbox.invite-name', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'invite' })} />
-          <Btn small title={t('inbox.remove')} label={t('inbox.remove-name', { name: first(r) })} onPress={() => { setKept(false); setRemoving(r); }} /></Together></Card>)}
+        <Together style={{ marginTop: 10, gap: 4 }}><Btn small rows title={t('inbox.reply')} label={t('inbox.reply-to', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'reply' })} />
+          <Btn small rows kind="main" title={t('inbox.invite-to-connect')} label={t('inbox.invite-name', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'invite' })} />
+          <Btn small rows title={t('inbox.remove')} label={t('inbox.remove-name', { name: first(r) })} onPress={() => { setKept(false); setRemoving(r); }} /></Together></Card>)}
     {!!rows && rows.length > shown && <Btn style={{ marginTop: 11 }} title={t('inbox.more')} onPress={() => setShown(n => n + STEP)} />}
     <Ask visible={!!removing} title={removing ? t('inbox.remove-name', { name: first(removing) }) : ''} message={t('inbox.remove-note')} yes={t('inbox.remove')} no={t('inbox.keep')} busy={busy} onNo={() => setRemoving(null)} onYes={() => { if (removing) void remove(removing); }} />
     {open && <Answer key={`${open.row.id}-${open.kind}`} {...open} list={list} spelt={spelt} name={first(open.row)} onClose={(sent, copied) => { setOpen(null); if (copied) shell.toast(t('inbox.copied')); if (sent) void answered(client, open.row).then(load); }} />}
@@ -59,10 +59,10 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   // No child of the academy is named to somebody who is no family here (V6-R-26): refused, or asked about when the button is pressed, as in every message.
   const kids = list.people?.roster.students.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })) ?? null, text = words.trim(), judged = () => (kids ? namesForEnquiry(text, row, kids) : { certain: true, ask: [] });
   const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false), [unread, setUnread] = useState<boolean | null>(null) /* the coach's spellings: null not asked again yet */;
-  const still = useStill();
+  const there = useStill(), backs = useRef(0), still = () => { const open = there(), at = backs.current; return () => open() && at === backs.current; }; // the question whether to leave stops it too (QA-DEF-14901)
   /** The coach's spellings once more. Not known: nothing goes, as with an unread list, because no server checks these words. False also when the coach has left meanwhile. */
-  const known = async () => { const here = still(); setChecking(true); const { s } = await newestSpellings(list.academy!); if (!here()) return false; setChecking(false); setUnread(!!s.unread); return !s.unread; };
-  const unchecked = (under: boolean) => !!kids && !!text && !names.stopped && <NotChecked keep={under} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
+  const known = async () => { const here = still(); setChecking(true); const { s } = await newestSpellings(list.academy!); setChecking(false); if (!here()) return false; setUnread(!!s.unread); return !s.unread; };
+  const unchecked = (under: boolean) => !!kids && !!text && (under || !names.stopped) && <NotChecked keep={under} silent={names.stopped} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
     if (!kids || !press.press()) return; const here = still();
     // The coach's spellings came late or not at all: once more, just before the words go. Else nothing is waited for: a phone copies only right after the tap.
@@ -72,7 +72,7 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
     } catch { setProblem(true); }
   };
   const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };
-  return <Sheet visible unsaved={typed !== null && typed.trim() !== draft.trim() && !!typed.trim()} onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
+  return <Sheet visible onAsk={() => { backs.current++; }} unsaved={typed !== null && typed.trim() !== draft.trim() && !!typed.trim()} onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
     <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} editable={!checking} error={kids && names.stopped ? refusal(t('inbox.names-a-child'), names.named) : null} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
     {list.failed && <><Banner>{t('inbox.names-unread')}</Banner><Btn small title={t('shell.try-again')} onPress={list.reload} style={{ marginBottom: 10 }} /></>}

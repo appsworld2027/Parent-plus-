@@ -5,6 +5,8 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { shipped } from '../library';
 import { useLook } from '../ui/v6/look';
+import { useStill } from '../ui/v6/still';
+import { seen } from '../v6/shell/seen';
 import { isUnauthorized, markThreadRead } from './inbox';
 import { SignInNote } from './SignInNote';
 import { nothingSaid, judge, saidOf } from '../shared/nameAnswers';
@@ -14,16 +16,22 @@ import { blockThread, newRequestKey, checkBody, checkReason, reportThread, sendM
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-export type MessageThreadProps = { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean; onSignIn?: () => void };
+/** A message sent and not arrived, by whom and in which conversation. It stays while the app is open, also when the coach has left meanwhile (QA-DEF-14900). */
+type Kept = { body: string; error: string; before: Set<string> | null }; const kept = new Map<string, Kept>(), onWay = new Map<string, Promise<unknown>>(); let era = 0;
+seen.onForget(() => { era++; kept.clear(); onWay.clear(); });
+export type MessageThreadProps = { /** It did not arrive, and this conversation is no longer open. */ onLost?: () => void;  link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean; onSignIn?: () => void };
 /** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Conversation.tsx). */
-export function useMessageThread({ link, role, client = supabase as unknown as Client | null }: MessageThreadProps) {
-  const { t } = useLook(), [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+export function useMessageThread({ link, role, onLost, client = supabase as unknown as Client | null }: MessageThreadProps) {
+  const { t } = useLook(), [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setWords] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
   const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
   // Words of the message the server asks about: this screen does not hold the list of children (V6-R-27).
   const [said, setSaid] = useState(nothingSaid), about = text.trim(), names = judge(said, about, { certain: false, ask: [] }), answer = (word: string, isName: boolean) => { setError(''); setSaid(all => saidOf(all, about, { [word]: isName })); };
+  /** What is typed now takes the place of what did not arrive. */
+  const setText = useCallback((v: string) => { const k = kept.get(`${role} ${link}`); if (k) { if (v.trim()) k.body = v; else kept.delete(`${role} ${link}`); } setWords(v); }, [role, link]);
   /** A message whose answer was lost, and the messages that were there before it. */
   const doubt = useRef<{ body: string; before: Set<string> } | null>(null);
+  const own = `${role} ${link}`, still = useStill(own), lost = useRef(onLost); lost.current = onLost;
   const lock = useRef(false), reportKey = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!client) { setSignedOut(true); return; }
@@ -33,7 +41,11 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
       if (m.error || st.error) throw m.error ?? st.error; setSignedOut(false); setMsgs(((m.data ?? []) as Msg[]).slice().reverse()); setBlockedBy((st.data?.blocked_by ?? null) as Side | null); setFailed(false); if (((m.data ?? []) as Msg[]).some(x => x.sender !== role)) void markThreadRead(client, link);
     } catch { setFailed(true); }
   }, [client, link, role]);
-  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); doubt.current = null; void load(); }, [load]);
+  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); doubt.current = null; void load();
+    const mine = still(), back = () => { const k = kept.get(own); if (!k) return; doubt.current = k.before && { body: k.body, before: k.before }; setText(k.body); setError(k.error); };
+    const way = onWay.get(own); if (way) void way.then(() => { if (mine()) { void load(); if (!typed.current.trim()) back(); } }); else back();
+  }, [load, own, still]);
+  const typed = useRef(''); typed.current = text;
   async function run<R extends { ok: true } | { ok: false; reason: string }>(fn: () => Promise<R>, done: string | ((r: Extract<R, { ok: true }>) => string), after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice(''); setOffline(false); const r = await fn();
     if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(!(r as { unsure?: true }).unsure && typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
@@ -42,11 +54,14 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
     const body = text.trim(), before = doubt.current?.body === body ? doubt.current.before : new Set((msgs ?? []).map(m => m.id)), notKnown = { ok: false as const, reason: t('conversation.not-known'), unsure: true as const };
     /** Is it there? null: the conversation cannot be read. */
     const stored = async () => { try { const m = await client!.from('family_messages').select('id,sender,body,created_at').eq('link_id', link).order('created_at', { ascending: false }).limit(50); return m.error ? null : ((m.data ?? []) as Msg[]).some(x => x.sender === role && x.body === body && !before.has(x.id)); } catch { return null; } };
-    void run(async () => {
+    const mine = still(), now = era, sending = async () => {
       if (doubt.current?.body === body) { const there = await stored(); if (there === null) return notKnown; doubt.current = null; if (there) return { ok: true as const }; }
       const r = await sendMessage(client, link, text, t, names.ordinary);
       if (!r.ok && r.unsure) { const there = await stored(); if (there) return { ok: true as const }; doubt.current = { body, before }; return there === null ? notKnown : { ok: false as const, reason: t('conversation.not-arrived'), unsure: true as const }; }
-      if (!r.ok && r.ask) setSaid(all => saidOf(all, about, Object.fromEntries(r.ask!.map(w => [w, null])))); return r; }, t('conversation.message-saved'), () => setText('')); };
+      if (!r.ok && r.ask) setSaid(all => saidOf(all, about, Object.fromEntries(r.ask!.map(w => [w, null])))); return r; };
+    void run(() => {
+      const way = sending().then(r => { if (now !== era) return r; if (r.ok) kept.delete(own); else { kept.set(own, { body, error: r.reason, before: doubt.current?.body === body ? doubt.current.before : null }); if (!mine()) lost.current?.(); } return r; });
+      const done = way.finally(() => { if (onWay.get(own) === done) onWay.delete(own); }); onWay.set(own, done); return way; }, t('conversation.message-saved'), () => setText('')); };
   const unblock = () => { void run(() => unblockThread(client, link, t), t('conversation.now-unblocked')); };
   const block = () => { void run(() => blockThread(client, link, t), t('conversation.now-blocked'), () => setAsking(null)); };
   const changeReason = (v: string) => { setReason(v.slice(0, 300)); reportKey.current = null; };

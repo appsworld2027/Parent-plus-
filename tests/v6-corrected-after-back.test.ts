@@ -53,3 +53,20 @@ describe('P306: Approve, a mistake seen, Back at once; then', () => {
   it('the words corrected: the corrected message goes', async () => { const { d, items } = await one(); expect(await go(d, items, t => t, 'save_observation')).toBe('left'); here = true; const r = await go(d, items, () => 'Aarav read three pages.'); expect({ r, told: await told() }).toEqual({ r: 'sent', told: ['Aarav read three pages.'] }); });
   it('edited first, then the first words of the draft again (after the app was closed it is still refused: only this memory knows the version)', async () => { const { d, items } = await one(); expect(await go(d, items, () => 'Aarav read three pages.', 'save_observation')).toBe('left'); here = true; const r = await go(d, items, t => t); expect({ r, told: await told() }).toEqual({ r: 'sent', told: ['Aarav read two pages.'] }); });
 });
+/** The app was closed in between: a new copy of it, which remembers nothing. `lost`: the family gets it, and the coach no answer; `refuse`: the server says no to sending. `blind`: this coach may not read what has gone. */
+const again = async (d: string, items: any[], text: (t: string) => string, { lost = false, refuse = false, blind = false } = {}) => {
+  vi.resetModules(); const fresh = await import('../src/voice/service'), inner = client();
+  const c: ReviewClient = { ...inner, rpc: async (name, a) => { if (name !== 'queue_parent_feedback' || !(lost || refuse)) return inner.rpc(name, a); if (refuse) return { data: null, error: { code: '42501', message: 'Feedback unavailable' } }; await inner.rpc(name, a); throw new TypeError('Failed to fetch'); },
+    stored: async n => { await asUser(owner); const o = (await db.query<{ revision: number }>('select revision from public.observations where id=$1', [n])).rows[0]; return o ? { revision: o.revision, gone: !blind && (await db.query("select 1 from public.parent_feedback_handoffs where observation_id=$1 and state<>'cancelled'", [n])).rows.length > 0 } : null; } };
+  return fresh.approveVoiceDraft({ academy, batch, draftId: d, items: items.map(i => ({ id: i.id, studentId: i.student_id, text: text(i.text), scope: 'student' as const, decision: i.student_id === kidA ? 'approve' as const : 'skip' as const, flag: null })), batchStudents: kids, everyone: kids, ordinary: {}, still: () => here }, c).then(() => 'sent', e => (e as Error).message);
+};
+describe('changed words after the app was closed, a refusal or a lost answer (P306 and P308 on #894)', () => {
+  const FIRST = 'Aarav read two pages.', THREE = () => 'Aarav read three pages.', WENT = 'Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters.';
+  beforeEach(() => { here = true; });
+  it('the app was closed after Back: the corrected words go, once', async () => { const { d, items } = await drafted(); expect(await go(d, items, t => t, 'save_observation')).toBe('left'); here = true; expect([await again(d, items, THREE), await told()]).toEqual(['sent', ['Aarav read three pages.']]); });
+  it('sending was refused: the corrected words go, once', async () => { const { d, items } = await drafted(); expect(await again(d, items, t => t, { refuse: true })).not.toBe('sent'); expect([await again(d, items, THREE), await told()]).toEqual(['sent', ['Aarav read three pages.']]); });
+  for (const blind of [false, true]) it(`it had gone and the answer was lost${blind ? ', and this coach cannot read that' : ''}: the family keeps the first words only, and the coach reads what helps; the first words again close the draft`, async () => {
+    const { d, items } = await drafted(); expect(await again(d, items, t => t, { lost: true })).toMatch(/know/); expect([await again(d, items, THREE, { blind }), await told()]).toEqual([WENT, [FIRST]]); expect([await again(d, items, THREE, { blind }), await told()]).toEqual([WENT, [FIRST]]);
+    if (!blind) { expect((await db.query<{ note: string }>('select note from public.observations')).rows).toEqual([{ note: FIRST }]); expect([await again(d, items, t => t), await told()]).toEqual(['sent', [FIRST]]); }
+  });
+});

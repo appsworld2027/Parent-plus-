@@ -38,9 +38,12 @@ export async function wordsToAsk(client: Rpc, to: { batch: string; student: stri
   try { const r = await ('link' in to ? client.rpc('v6_message_words_to_ask', { target_link: to.link, said: text }) : client.rpc('v6_words_to_ask', { target_batch: to.batch, target_student: to.student, said: text })); return !r.error && Array.isArray(r.data) ? (r.data as string[]) : []; }
   catch { return []; }
 }
+/** The class has had its messages for now: ten an hour, thirty a day (claim_broadcast). Pressing again does not help (QA-DEF-13791). */
+export const tooMany = (e: unknown): boolean => { const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown }; return code === '54000' && /too many messages/i.test(String(message ?? '')); };
 /** For an earlier screen, which has no question to show: what stopped the message, or null when it was something else. */
 export async function sayWhyNot(client: Rpc, e: unknown, to: { batch: string; student: string | null } | { link: string }, text: string): Promise<string | null> {
   if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return shipped('classes.names-a-child');
+  if (tooMany(e)) return shipped('classes.too-many-messages');
   if (!asksForAnswer(e)) return null;
   const word = (await wordsToAsk(client, to, text))[0]; return word ? shipped('names.looks-like', { word }) : shipped('names.unclear');
 }

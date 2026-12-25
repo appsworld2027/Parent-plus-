@@ -4,7 +4,7 @@ import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import type { Academy } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
-import { sayWhyNot } from '../shared/nameAnswers';
+import { sayWhyNot, tooMany } from '../shared/nameAnswers';
 import { refusalOf } from '../v6/outbox/outbox';
 import { loadClasses } from './service';
 import { noticeKey, unwellPlan, type UnwellPlan } from './unwell';
@@ -52,7 +52,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
   const send = (t: ToTell) => void run(async () => {
     setState(t.batchId, 'sending');
     try { setState(t.batchId, (await tellChange(t.batchId, t.sessions, t.message, t.key)) === 0 ? 'nobody' : 'sent'); }
-    catch (e) { setState(t.batchId, refusalOf(e) ? 'failed' : 'unsure'); const why = await sayWhyNot(supabase as never, e, { batch: t.batchId, student: null }, t.message); if (why) setMessage(`${why} Tell these families in your own words with an announcement.`); }
+    catch (e) { setState(t.batchId, refusalOf(e) ? 'failed' : 'unsure'); const why = await sayWhyNot(supabase as never, e, { batch: t.batchId, student: null }, t.message); if (why) setMessage(tooMany(e) ? why : `${why} Tell these families in your own words with an announcement.`); }
   });
   if (!open) return <View testID="unwell-card" style={s.card}><Pressable accessibilityRole="button" accessibilityLabel="I cannot teach today" onPress={start} style={s.secondary}><Text style={s.secondaryLabel}>I cannot teach today</Text></Pressable></View>;
   if (tell) return <View testID="unwell-card" style={s.card}>

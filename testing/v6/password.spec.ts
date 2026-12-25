@@ -42,3 +42,15 @@ test('a new password is saved, and the coach goes on to the next page', async ({
   await page.getByLabel('New password', { exact: true }).fill('eight888'); await page.getByLabel('Confirm password', { exact: true }).fill('eight888');
   await button(page, 'Save new password').click(); await expect(page.getByTestId('v6-profile')).toBeVisible();
 });
+// Founder, 25 Dec 2026: the link of the e-mail ended in "This link could not be used". It opens in a new tab, so it must carry the id of its own request.
+// The test follows the address the app itself asked for; earlier tests added the id by hand and could not see this.
+for (const [name, start, heading] of [['a new password', 'recover', 'v6-new-password'], ['the first page after sign-up', 'check-email', 'v6-profile']] as const)
+  test(`the link of the e-mail opens ${name} in a new tab of the same browser`, async ({ page, context }) => {
+    await page.addInitScript(() => { const real = window.fetch; window.fetch = (input, init) => { const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url); if (/\/(recover|signup)$/.test(u.pathname)) (window as unknown as { asked: string }).asked = u.searchParams.get('redirect_to') ?? ''; return real(input, init); }; });
+    if (start === 'recover') { await PAGES.recover(page); await page.getByLabel('Email address', { exact: true }).fill('coach@example.test'); await button(page, 'Send recovery email').click(); await expect(page.getByText(/^If an account exists/)).toBeVisible(); }
+    else { await PAGES['check-email'](page); await expect(page.getByTestId('v6-check-email')).toBeVisible(); }
+    const link = new URL(await page.evaluate(() => (window as unknown as { asked: string }).asked)); expect(link.pathname).toBe(start === 'recover' ? '/auth/recovery' : '/auth/callback');
+    link.searchParams.set('code', 'fictional-code');
+    const tab = await context.newPage(); await backend(tab, { academy: false }); await tab.goto(link.href);
+    await expect(tab.getByTestId(heading)).toBeVisible(); await expect(tab).not.toHaveURL(/code=|sb_flow_id/);
+  });
