@@ -17,7 +17,7 @@ const NAME_MAX = 60, WRONG = { letters: 'names.other-letters', short: 'names.too
 const without = (s: Spellings, student: string): Spellings => ({ ...s, said: s.said.filter(x => x.student !== student) });
 const last = lastSpellings; seen.onForget(forgetSpellings);
 /** `settled`: the screen may be drawn. `late`: the answers did not come in time; what they bring stands under everything that was drawn, so that no button moves under a finger (P284 on #873). */
-export type Spelt = { s: Spellings; settled: boolean; late: boolean; /** Saves an answer. Throws what the server refuses. One answer alone is not taken for the whole list. */ say: (a: Spelling & { name: string }) => Promise<void>; /** The child's name was corrected: what was written for the old one counts no more. */ renamed: (student: string) => void };
+export type Spelt = { s: Spellings; settled: boolean; late: boolean; /** Saves an answer. Throws what the server refuses. One answer alone is not taken for the whole list. */ say: (a: Spelling & { name: string }) => Promise<void>; /** The child's name was corrected: what was written for the old one counts no more. */ renamed: (student: string) => void; /** They could not be read when the screen opened, and have been read since, after the coach's own press: the screen knows them too (QA-DEF-14904). */ nowRead?: () => void };
 /** What the coach has said, settled once when the screen opens: a short wait, then it stays, but for the coach's own answers. When it cannot be read, nothing is asked and nothing is claimed. */
 export function useSpellings(academy: string | null): Spelt {
   const [now, setNow] = useState<{ academy: string; s: Spellings; late: boolean } | null>(null), [, again] = useState(0), returned = useReturned(), before = academy ? last.get(academy) : undefined;
@@ -35,7 +35,8 @@ export function useSpellings(academy: string | null): Spelt {
     const show = (from: (was: Spellings) => Spellings) => setNow(was => ({ academy, s: from(was?.academy === academy ? was.s : last.get(academy) ?? NOTHING_KNOWN), late: was?.academy === academy && was.late }));
     readSpellings(academy).then(s => show(() => s), () => show(was => without(was, student)));
   }, [academy]);
-  return { s: mine?.s ?? NOTHING_KNOWN, settled: !academy || !supabase || !!mine, late: !!mine?.late, say, renamed };
+  const nowRead = useCallback(() => { const known = academy ? last.get(academy) : undefined; if (known && !known.unread) setNow(was => (was && was.academy === academy && was.s.unread ? { ...was, s: known } : was)); }, [academy]);
+  return { s: mine?.s ?? NOTHING_KNOWN, settled: !academy || !supabase || !!mine, late: !!mine?.late, say, renamed, nowRead };
 }
 const WAIT_MS = 1000;
 const why = (e: unknown) => { const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown }; return code !== 'P0409' && code !== '40001' /* the same, as boundedFetch hands it on */ ? 'student.not-saved' as const : /answer already/.test(String(message)) ? 'names.has-answer' as const : 'student.name-changed-meanwhile' as const; };
@@ -68,14 +69,17 @@ function useStay() {
   const place = useRef<React.ComponentRef<typeof View>>(null);
   return { stay: () => { (place.current as unknown as { focus?: () => void } | null)?.focus?.(); }, Place: useCallback(({ children }: React.PropsWithChildren) => <View ref={place} testID="v6-spelling" tabIndex={-1} style={NO_RING}>{children}</View>, []) };
 }
+const SHEET_GONE_MS = 400;
 const NO_RING = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined;
 /** On the child's own screen: the question while it is open, then the answer, which can be corrected. Nothing for a coach who writes in the letters of the name. */
 export function SpellingOfChild({ child, spelt: { s, say } }: { child: { id: string; name: string }; spelt: Spelt }) {
   const { t } = useLook(), ask = scriptToAsk(child.name, child.id, s), [open, setOpen] = useState<Script | null>(null), [typed, setTyped] = useState(''), title = (x: Script) => t(x === 'latin' ? 'names.in-english-short' : 'names.in-your-language-short');
   // Every answer that is there, one line for each: a coach may write in two languages (QA-DEF-13766).
   const said = s.said.filter(a => a.student === child.id && (a.written || s.scripts.includes(a.script))), one = said.find(a => a.script === open), was = one ? one.written ?? suggestSpelling(child.name, one.script) : '';
-  const shut = () => { setOpen(null); setTyped(''); }, set = async (script: Script, written: string | null) => { await say({ student: child.id, name: child.name, script, written }); shut(); };
+  const shut = () => { setOpen(null); setTyped(''); }, set = async (script: Script, written: string | null) => { await say({ student: child.id, name: child.name, script, written }); shut(); after(); };
   const { stay, Place } = useStay();
+  // Once the sheet has gone the focus stands beside the answer, not on the page (QA-DEF-14903).
+  const after = () => { setTimeout(() => { if (Platform.OS !== 'web' || !document.activeElement || document.activeElement === document.body) stay(); }, SHEET_GONE_MS); };
   return <Place>{ask && <SpellingRow key={`${child.id} ${ask}`} name={child.name} script={ask} onAnswer={async written => { await say({ student: child.id, name: child.name, script: ask, written }); stay(); }} />}
     {said.map(a => a.kept ? <Quiet key={a.script} style={{ marginTop: 11 }}>{t('names.kept', { where: title(a.script), word: a.written ?? '' })}</Quiet> : <LinkCard key={a.script} title={title(a.script)} sub={a.written ?? t('names.not-written-yet')} onPress={() => { setTyped(''); setOpen(a.script); }} />)}
     <Sheet visible={!!one} title={one ? title(one.script) : ''} unsaved={!!typed.trim() && typed.trim() !== was} onClose={shut}>{one && <><Quiet style={{ marginTop: 6 }}>{t('names.why-we-ask')}</Quiet><Write name={child.name} script={one.script} was={was} save={written => set(one.script, written)} onRemove={one.written ? () => set(one.script, null) : undefined} onTyped={setTyped} /></>}</Sheet></Place>;

@@ -12,3 +12,7 @@ export function useReturned(): number {
   useEffect(() => { if (online && !was.current) { seen.reached(); setTimes(n => n + 1); } was.current = online; }, [online]);
   return times;
 }
+let times = 0; const hearing = new Set<() => void>();
+/** A message that waited has gone, or was given back: Today counts again, also when the coach went there before it was done (QA-DEF-14902). */
+export const messageWent = () => { times++; hearing.forEach(h => h()); };
+export const useWent = () => useSyncExternalStore(h => { hearing.add(h); return () => { hearing.delete(h); }; }, () => times, () => times);

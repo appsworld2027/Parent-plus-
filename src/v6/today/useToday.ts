@@ -9,7 +9,7 @@ import type { AboutCoach } from '../coachType';
 import { lastKnown, staffQuestion } from '../coachType/staff';
 import { academyMembers } from '../growth/academyRead';
 import { useKept, waitingAttendance } from '../outbox';
-import { seen, useReturned } from '../shell/seen';
+import { seen, useReturned, useWent } from '../shell/seen';
 import { deviceStorage } from '../../deviceStorage';
 import { createAbsence } from './absence';
 import { savedForOwner } from '../students/ownerReview';
@@ -32,7 +32,7 @@ const staffIn = staffQuestion(academy => academyMembers(supabase as never, acade
 /** `asks`: whether to ask who else works here, which only the owner's coach type needs. */
 export function useToday(academyId: string | null, userId: string, timezone: string, asks = false): Today {
   const [read, setRead] = useState<{ academy: string | null; rows: TodayRows } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
-  const returned = useReturned(), waits = useKept('attendance'), adds = useKept('students'); // what waited has arrived: count again (QA-DEF-13522)
+  const returned = useReturned(), waits = useKept('attendance'), adds = useKept('students'), went = useWent(); // what waited has arrived: count again (QA-DEF-13522)
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
   const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) }));
@@ -56,7 +56,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at, away, waiting } });
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [academyId, userId, timezone, again, returned, asks, waits, adds, visit]);
+  }, [academyId, userId, timezone, again, returned, asks, waits, adds, went, visit]);
   // One academy's figures are never shown under another.
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns

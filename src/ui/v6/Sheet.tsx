@@ -12,8 +12,8 @@ const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {
 /** The second of two quick taps: whatever it lands on has just come up under the finger, so it presses nothing (QA-DEF-14201, 14202). */
 export const SECOND_TAP_MS = 400;
 /** `unsaved`: typed work that closing would lose, so Back, Escape and a tap beside the sheet ask first, as leaving a screen does. */
-export function Sheet({ visible, onClose: close, title, unsaved = false, children }: React.PropsWithChildren<{ visible: boolean; onClose: () => void; title: string; unsaved?: boolean }>) {
-  const [asking, setAsking] = useState(false), onClose = () => { if (unsaved) setAsking(true); else close(); };
+export function Sheet({ visible, onClose: close, title, unsaved = false, onAsk, children }: React.PropsWithChildren<{ visible: boolean; onClose: () => void; title: string; unsaved?: boolean; /** The question whether to leave has come up: what the coach pressed and has not begun yet is not done behind it (QA-DEF-14901). */ onAsk?: () => void }>) {
+  const [asking, setAsking] = useState(false), onClose = () => { if (unsaved) { onAsk?.(); setAsking(true); } else close(); };
   useEffect(() => { if (!visible || !unsaved) setAsking(false); }, [visible, unsaved]);
   const [settled, setSettled] = useState(false);
   useEffect(() => { if (!visible) { setSettled(false); return; } const timer = setTimeout(() => setSettled(true), SECOND_TAP_MS); return () => clearTimeout(timer); }, [visible]);

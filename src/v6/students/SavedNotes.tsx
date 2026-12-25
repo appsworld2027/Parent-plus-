@@ -7,7 +7,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useStill } from '../../ui/v6/still';
 import { useShell } from '../shell/context';
 import { justMoved } from '../shell/moved';
-import { seen, useReturned } from '../shell/seen';
+import { messageWent, seen, useReturned } from '../shell/seen';
 import { keep } from './forms';
 import { emptyForm } from './model';
 import { NameUnanswered } from '../../voice/service';
@@ -34,9 +34,9 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
   const note = id ? notes.find(n => n.id === id) : notes[0];
   if (!note) return id ? <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.already-answered')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> : <>{none}</>;
   const child = note.oneChild ? everyone.find(k => k.id === note.kids[0] && !k.left) ?? null : null, gone = note.oneChild && !child, names = answers.of(note.text, owner ? namesInSaved(note, everyone) : { certain: false, ask: [] }, child?.id), away = pausedIn?.(note.batch) ?? [], nobody = !note.oneChild && note.kids.every(k => away.includes(k));
-  const run = async (job: () => Promise<void>, sorry: string) => { if (busy || justMoved()) return; setBusy(true); setProblem(''); setTried(note.id); seen.drop(key); try { await job(); } catch (e) {
+  const run = async (job: () => Promise<void>, sorry: string) => { if (busy || justMoved()) return; setBusy(true); setProblem(''); setTried(note.id); seen.drop(key); try { await job(); messageWent(); } catch (e) {
     // The server knows a name this phone could not read: the spellings are read once more, so that the word can be shown (QA-DEF-13797).
-    const named = /names another child|cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? '')); if (named) await newestSpellings(academy);
+    const named = /names another child|cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? '')); if (named) { await newestSpellings(academy); spelt.nowRead?.(); }
     setProblem(named ? t('review.names-a-child') : sorry); setAgain(n => n + 1); } finally { setBusy(false); } };
   const send = () => run(async () => { const to = await sendSaved(academy, note, everyone, undefined, away, names.ordinary, still()).catch(e => { if (e instanceof NameUnanswered) answers.add(note.text, e.words, child?.id); throw e; }); shell.replace('sent', { message: note.id, kids: to.join() }); }, t('review.not-sent-read-again'));
   const place = late(`${note.id} ${note.text}`, !names.ready, !uncheckedIn(spelt, [{ text: note.text }], everyone).length), stops = owner && <><NameQuestion text={note.text} to={child?.id} names={names} answers={answers} />{names.stopped && <Banner>{refusal(t('review.names-a-child'), names.named)}</Banner>}</>;

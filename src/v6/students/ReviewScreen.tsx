@@ -13,7 +13,7 @@ import { Page } from '../shell/Frame';
 import { Left, useStill } from '../../ui/v6/still';
 import { useShell } from '../shell/context';
 import { justMoved } from '../shell/moved';
-import { seen } from '../shell/seen';
+import { messageWent, seen } from '../shell/seen';
 import type { Params } from '../shell/nav';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { NotChecked, uncheckedIn, useSpellings, type Spelt } from '../names/Spelling';
@@ -137,7 +137,7 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
     let waits = true; approved.set(draft.draftId, Object.fromEntries(going.map(r => [r.id, r.text])));
     await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), ordinary: Object.fromEntries(going.map(r => [r.id, namesOf(r).ordinary])), t, still,
       ...(!sends && { saveOnly: true, saved: async (id: string) => { if (!await askOwner(id)) waits = false; } }) }); // only the owner sends to families (V6-R-24)
-    approved.delete(draft.draftId); onDone({ waits, message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
+    approved.delete(draft.draftId); messageWent(); onDone({ waits, message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
   });
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={going} everyone={everyoneOf(here)} />;
   const placeOf = (r: Row, names: ReturnType<typeof namesOf>) => late(`${r.id} ${r.child ?? ''} ${r.text}`, !names.ready, !uncheckedIn(spelt, [{ text: r.text }], everyoneOf(here)).length);

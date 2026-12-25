@@ -59,9 +59,9 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
   // No child of the academy is named to somebody who is no family here (V6-R-26): refused, or asked about when the button is pressed, as in every message.
   const kids = list.people?.roster.students.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })) ?? null, text = words.trim(), judged = () => (kids ? namesForEnquiry(text, row, kids) : { certain: true, ask: [] });
   const answers = useNameAnswers(), refusal = useRefusal(), names = answers.of(text, judged(), row.id), press = useAskOnPress(text, names), [late] = useState(!spelt.settled || spelt.late), [checking, setChecking] = useState(false), [unread, setUnread] = useState<boolean | null>(null) /* the coach's spellings: null not asked again yet */;
-  const still = useStill();
+  const there = useStill(), backs = useRef(0), still = () => { const open = there(), at = backs.current; return () => open() && at === backs.current; }; // the question whether to leave stops it too (QA-DEF-14901)
   /** The coach's spellings once more. Not known: nothing goes, as with an unread list, because no server checks these words. False also when the coach has left meanwhile. */
-  const known = async () => { const here = still(); setChecking(true); const { s } = await newestSpellings(list.academy!); if (!here()) return false; setChecking(false); setUnread(!!s.unread); return !s.unread; };
+  const known = async () => { const here = still(); setChecking(true); const { s } = await newestSpellings(list.academy!); setChecking(false); if (!here()) return false; setUnread(!!s.unread); return !s.unread; };
   const unchecked = (under: boolean) => !!kids && !!text && (under || !names.stopped) && <NotChecked keep={under} silent={names.stopped} spelt={{ ...spelt, late: late || spelt.late }} under={under} items={[{ text }]} everyone={kids} />;
   const approve = async () => {
     if (!kids || !press.press()) return; const here = still();
@@ -72,7 +72,7 @@ function Answer({ row, kind, name, list, spelt, onClose }: Open & { list: Return
     } catch { setProblem(true); }
   };
   const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };
-  return <Sheet visible unsaved={typed !== null && typed.trim() !== draft.trim() && !!typed.trim()} onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
+  return <Sheet visible onAsk={() => { backs.current++; }} unsaved={typed !== null && typed.trim() !== draft.trim() && !!typed.trim()} onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
     <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} editable={!checking} error={kids && names.stopped ? refusal(t('inbox.names-a-child'), names.named) : null} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
     {list.failed && <><Banner>{t('inbox.names-unread')}</Banner><Btn small title={t('shell.try-again')} onPress={list.reload} style={{ marginBottom: 10 }} /></>}
