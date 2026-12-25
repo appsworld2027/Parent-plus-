@@ -1,0 +1,7 @@
+test_id,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q307B-L9,Usability and flow,Today says that a message waits although it has gone,Read again when the work ends,Low,Small,testing/results/2026-12-25/Q307b-v6-batch15/evidence/Q307B-L9--waiting.png,Claude Code Q307b
+Q307B-V2,Visual and prototype parity,"No issue found; V6 draws only 390, compared on GitHub",,Low,Small,testing/results/2026-12-25/Q307b-v6-batch15/evidence/Q307B-V2--drawing.png,Claude Code Q307b
+Q307B-13797A,Content and wording,"Two sentences beside each other, one no longer true",Take the line away once the names are read,Low,Small,testing/results/2026-12-25/Q307b-v6-batch15/evidence/Q307B-13797A--refused.png,Claude Code Q307b
+Q307B-13776,Accessibility,Focus lost after Save in the names sheet,Give it back to the card,Medium,Small,testing/results/2026-12-25/Q307b-v6-batch15/evidence/Q307B-13776--save.png,Claude Code Q307b
+Q307B-L7,Performance and reliability,A dropped private message is lost in silence after leaving,Keep the words and say it,High,Medium,testing/results/2026-12-25/Q307b-v6-batch15/evidence/Q307B-L7--empty.png,Claude Code Q307b
+Q307B-L8,"Trust, privacy and safety",Families can be told of a cancellation while the coach is asked whether to leave,Wait for the answer,High,Small,testing/results/2026-12-25/Q307b-v6-batch15/evidence/Q307B-L8--question.png,Claude Code Q307b

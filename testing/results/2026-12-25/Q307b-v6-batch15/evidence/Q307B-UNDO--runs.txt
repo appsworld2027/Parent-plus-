@@ -1,0 +1,42 @@
+==== undo15c
+     × a message from the form is not sent after Back while it was being saved, and the words are still there 104ms
+     × words that were changed, approved and saved, but stopped by Back, are shown again: only those very words can go 115ms
+     × is not sent after Back while it was being read again 112ms
+     × sends nothing and opens nothing when the coach left while the spellings were read 42ms
+     × sends nothing when the coach left while the first was being saved 50ms
+     × the class is made, once 49ms
+     × Tell us when you teach: it records once, and nobody reads that it cannot 95ms
+   × no answer: nothing is billed, the owner reads it, and can press again 72ms
+   × in force, but the new fees cannot be read: nothing is billed 64ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/component/v6-bulk-due-fee.test.tsx > no answer: nothing is billed, the owner reads it, and can press again
+ FAIL  tests/component/v6-bulk-due-fee.test.tsx > in force, but the new fees cannot be read: nothing is billed
+ FAIL  tests/component/v6-left.p306.test.tsx > Add a class, cancelled and added again while the first reading still runs > the class is made, once
+ FAIL  tests/component/v6-left.p306.test.tsx > the microphone, tapped twice while the browser asks > Tell us when you teach: it records once, and nobody reads that it cannot
+ FAIL  tests/component/v6-left.send.test.tsx > Review > a message from the form is not sent after Back while it was being saved, and the words are still there
+ FAIL  tests/component/v6-left.send.test.tsx > Review of a draft > words that were changed, approved and saved, but stopped by Back, are shown again: only those very words can go
+ FAIL  tests/component/v6-left.send.test.tsx > a message a coach saved for the owner > is not sent after Back while it was being read again
+ FAIL  tests/component/v6-left.send.test.tsx > Today, Approve and send all > sends nothing and opens nothing when the coach left while the spellings were read
+ FAIL  tests/component/v6-left.send.test.tsx > Today, Approve and send all > sends nothing when the coach left while the first was being saved
+      Tests  9 failed | 41 passed (50)
+==== undo15u
+     × is not sent when the coach left while it was being saved 20ms
+     × is not even saved when the coach left before that 2ms
+     × is not shown to the owner either 3ms
+     × stops as a whole before the first has gone, and stays open 8ms
+     × for the owner: the same, by what the owner has been asked 4ms
+     × is not sent when the owner left during v6_waiting_for_owner 3ms
+     × is not sent when the owner left during v6_ordinary_words 1ms
+     × sends nothing when the owner left Today before the first went 6ms
+     × is not sent again after a lost answer, and the next sheet starts with it 702ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/v6-left-send.test.ts > one message from the form > is not sent when the coach left while it was being saved
+ FAIL  tests/v6-left-send.test.ts > one message from the form > is not even saved when the coach left before that
+ FAIL  tests/v6-left-send.test.ts > one message from the form > is not shown to the owner either
+ FAIL  tests/v6-left-send.test.ts > a draft of several messages > stops as a whole before the first has gone, and stays open
+ FAIL  tests/v6-left-send.test.ts > a draft of several messages > for the owner: the same, by what the owner has been asked
+ FAIL  tests/v6-left-send.test.ts > a message a coach saved for the owner > is not sent when the owner left during v6_waiting_for_owner
+ FAIL  tests/v6-left-send.test.ts > a message a coach saved for the owner > is not sent when the owner left during v6_ordinary_words
+ FAIL  tests/v6-left-send.test.ts > Approve and send all > sends nothing when the owner left Today before the first went
+ FAIL  tests/v6-left-send.test.ts > a message to a class > is not sent again after a lost answer, and the next sheet starts with it
+      Tests  9 failed | 25 passed (34)
