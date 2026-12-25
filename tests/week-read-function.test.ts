@@ -172,6 +172,11 @@ describe('what the server lets through', () => {
     for (const [day, ...words] of [['Mon', 'somvaar', 'सोम'], ['Tue', 'mangal', 'मंगल'], ['Wed', 'budh', 'बुध'], ['Thu', 'guru', 'गुरु'], ['Fri', 'shukra', 'शुक्र'], ['Sat', 'shani', 'शनि'], ['Sun', 'ravi', 'इतवार']])
       for (const w of words) expect(SYSTEM.split(/[;.]/).find(part => new RegExp(` ${day}$`).test(part) && part.includes(w)), `${w} is ${day}`).toBeTruthy();
   });
+  test('the AI is told the quarters in Devanagari too, and that a wish about the names of classes is no class name', async () => {
+    const { SYSTEM } = await import('../supabase/functions/week-read/reader');
+    for (const [word, hour] of [['साढ़े', '3:30'], ['सवा', '3:15'], ['पौने', '2:45'], ['डेढ़', '1:30'], ['ढाई', '2:30']]) expect(SYSTEM.split(/[,;]/).some(part => part.includes(word) && part.includes(hour)), word).toBe(true);
+    expect(SYSTEM).toContain('how to name the classes');
+  });
   test('a class of which nothing was said, no name, no day, no hour, is none', () => { const X = c({ name: 'Karate', days: ['Tue'], start: '18:00' }); expect(check([c({ days: ['Mon'] }), X, c({ name: null, days: ['Tue'], start: '18:00' })], 'Beginners Monday 4 pm').map(x => x.name)).toEqual(['Beginners']); expect(check([X], 'hello, good morning')).toEqual([]); expect(check([X], 'Tuesday')).toMatchObject([{ name: null, days: ['Tue'], worked_out: ['time'] }]); });
   test('a name is marked unless it was said letter for letter in the same letters, beside its class', () => { const m = (name: string, words: string, o: object = {}) => check([c({ name, days: ['Mon'], ...o })], words)[0].worked_out.includes('name'); expect(m('Drawing', 'ड्रॉइंग सोमवार शाम 4 बजे')).toBe(true); expect(m('Guitar', 'gitar Monday 4 pm')).toBe(true); expect(m('Drawing', 'drawing Monday 4 pm')).toBe(false); expect(m('ड्रॉइंग', 'ड्रॉइंग की क्लास सोमवार शाम 4 बजे')).toBe(false); expect(m('Drawing', 'drawing Monday 4 pm. On Tuesday 6 pm I have another class', { days: ['Tue'], start: '18:00' })).toBe(true); });
   test('one word said a thousand times takes no longer', () => {
