@@ -1414,14 +1414,26 @@ The historical P28 handoff above remains the source for earlier defects. These r
 **Evidence:** `testing/results/2026-12-25/Q307l-v6-reset-902/`. Probe: `testing/v6/w7/p7z-reset` ("small").
 <!-- Q307-11 end -->
 
+<!-- Q307-12 start -->
+## Q307 round 12: #902 joined with batch 18 (session P307, 25 Dec 2026)
+
+**Target:** `4e7d128c6`. **Result:** PASS for the merge: reset, wrong-account walk and Change password in Settings. 5 checks: 3 PASS, 1 FAIL (14981, in the live names rule, not in #902), 1 NOT RUN.
+**Registered for P311:** 14981 (S2) and 14982 (S4). **Evidence:** `testing/results/2026-12-25/Q307m-v6-reset-902-final/`.
+
+| ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| QA-DEF-14981 | S2 | Coach + Parent | database | Gujarati "only" (-જ) and "too" (-ય) behind an ending hide a child's name (found by P311) | Isha has no Gujarati spelling; SQL 202612253600, live since 25 Dec. Note or class message with "ઇશાનેજ ગમ્યું" | Asked about, as "ઇશાને" is | Sent without a question, app and database; also માયાનેજ, રાજનેજ, ઓમનીજ, and રવિજ beside Sumit Ravi | testing/results/2026-12-25/Q307m-v6-reset-902-final/evidence/Q307M-14981--gujarati.txt | 4e7d128c6 | barer in src/shared/childNames.ts, name_bases | Open (retest after fix) |
+| QA-DEF-14982 | S4 | Coach + Parent | test | A real reset is forgotten in a rare race (found by P311) | The link is answered while the app still reads an older note. Open the link, load the page again while the form is open | The form comes back | The workspace opens without a new password; 6 of 5,583 stopped runs | testing/results/2026-12-25/Q307m-v6-reset-902-final/evidence/Q307M-RESET--runs.txt | f1f108464 | src/auth/AuthProvider.tsx | Repaired in #902 (d45877f59) by P312; the race itself not retested by P307 |
+<!-- Q307-12 end -->
+
 <!-- Q307-handover start -->
-## P307: where the lane stands (25 Dec 2026, 15:55 UTC)
+## P307: where the lane stands (25 Dec 2026, 16:20 UTC)
 
 **Reports to:** P314 (session_01GSzEdgGytndVUBMNRyfZmc). **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
-**Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (f1f108464): PASS, rounds Q307-1 to Q307-11. **Open from here:** 14911, 14968 (S4), 14979, 14980 (S3).
+**Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (4e7d128c6): PASS, rounds Q307-1 to Q307-12. **Open from here:** 14981 (S2), 14979, 14980 (S3), 14911, 14968 (S4).
 **Next:** nothing assigned. For a next names version: `p7_bare.py`, `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL and the app beside them, then `p7q-rows` on screen with the live app too.
 **How to run:** `testing/v6/w7/p7-run.sh` (its head lists seeds, ports and traps). **Traps met:** a parent with several children makes them brothers and sisters, who may be named; two runs in one second must not share an account; `wait` in a shell also waits for the servers.
-**Next free defect number:** 14981. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
+**Next free defect number:** 14983. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
 <!-- Q307-handover end -->
 
 <!-- Q280P start -->
