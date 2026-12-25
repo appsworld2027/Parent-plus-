@@ -55,3 +55,11 @@ OPEN, 14969: Gujarati "only" and "too" (-j, -y) behind an ending. The documents 
 - A narrower rule closes it: ask only when the word without -j or -y is a stopped word WITH A LISTED ENDING behind it (Isha + ne + j). "Samay" (sam + y) has no ending between and stays free. Measured in the app only: 812 silent > 0; of 100 everyday Gujarati words beside P307's 40 names one more is asked about (માયાનીજ); beside all 462 names at once six more.
 Small: no test turns red when the exception for -ch behind an everyday word is taken out of the app.
 NOT RUN: the final head; the narrower rule in SQL; the full suites; browser tests; the hosted database; a reader of Gujarati.
+
+=== FINAL HEAD 3ceb4145e60be5aa11f2588e40093fba5b08e944 (996a1f3a6 joined with 62d49a92f), 25 Dec 2026: MERGE, once all GitHub checks are green ===
+SQL 202612253600, blob a6ff9bf7ade00bf236abf3cfadb0eb232ee6ee6e: PASS (the same file as above). This replaces my HOLD on 49313fb40.
+- src/shared, src/v6, src/classes, supabase and the names tests are identical to 996a1f3a6, so the results above stand. The join brings #901 as it was merged.
+- Run on this head: types pass; 209 unit and database tests, 85 component tests, 216 browser tests (password, feedback, academy-today, classes, leaving) pass; check:docs, check:v6, check:scenarios, check:library 0 problems.
+- The later small changes (the owner was asked, only the look afterwards failed; the kept answers of localParts) read and found right.
+OPEN, not blocking because the live rule does the same: Gujarati -j and -y (14969, above). The sentence "asked about already" in 05-DECISIONS.md, the SQL comment and src/shared/childNames.ts is not true and must not close the point.
+NOT RUN: the full suites, the other browser tests, the hosted database, a real phone, a reader of Gujarati, the narrower rule in SQL.
