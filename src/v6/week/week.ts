@@ -101,7 +101,7 @@ function placed(rest: string): { name: string; place?: string } {
 function className(rest: string): string {
   const words = wordsOf(rest.replace(/^.*\b(?:i|we)\s+(?:teach|have|take|run)\b/i, ' ')); // "My name is Vikram and I teach beginners"
   // "Class 5" and "Class A" are names (QA-DEF-14465).
-  while (words.length && FILLER.has(words[0].toLowerCase()) && !(/^(?:class|क्लास|कक्षा)$/i.test(words[0]) && /^(?:[\d०-९]{1,2}(?:st|nd|rd|th)?|[a-h]|i{2,3}|iv|vi{0,3}|ix|xi{0,2})$/i.test(words[1] ?? ''))) words.shift();
+  while (words.length && FILLER.has(words[0].toLowerCase()) && !(/^every$/i.test(words[0]) && words[1] && !FILLER.has(words[1].toLowerCase())) && !(/^(?:class|क्लास|कक्षा)$/i.test(words[0]) && /^(?:[\d०-९]{1,2}(?:st|nd|rd|th)?|[a-h]|i{2,3}|iv|vi{0,3}|ix|xi{0,2})$/i.test(words[1] ?? ''))) words.shift();
   while (words.length && fillsEnd(words[words.length - 1]) && !/^\d{1,2}(?:st|nd|rd|th)$/i.test(words[words.length - 2] ?? '')) words.pop();
   const said = words.join(' '), name = (/[\u0900-\u097F]/.test(said) ? asWritten(said) : said).slice(0, NAME_MAX).trim();
   return name ? big(name) : DEFAULT_NAME;

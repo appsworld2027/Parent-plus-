@@ -110,7 +110,7 @@ describe('every day, and the days left out: never the opposite days (QA-DEF-1446
     ['Monday through Friday 4 pm art', [`Art ${FIVE} 16:00`]],
     ['every Monday except public holidays 4 pm art', ['Art Mon 16:00']],
     ['twice a week Monday and Thursday 4 pm art', ['Art Mon Thu 16:00']],
-    ['every alternate day 4 pm art', ['? Alternate day art (day) “alternate”']],
+    ['every alternate day 4 pm art', ['? Every alternate day art (day) “alternate”']],
     ['Never late kids Mon 4 pm', ['Never late kids Mon 16:00']],
     ['weekend batch Sat 10 am', ['Weekend batch Sat 10:00']],
     ['weekend batch 10 am', ['Weekend batch Sat Sun 10:00']],
@@ -186,6 +186,12 @@ describe('a time or day word that is not known is asked about, never dropped', (
 });
 describe('a school class in Hindi letters stays as written (QA-DEF-14470)', () => {
   test.each([['कक्षा 5 सोमवार शाम 4 बजे', ['कक्षा 5 Mon 16:00']], ['कक्षा ५ सोमवार शाम ४ बजे', ['कक्षा ५ Mon 16:00']], ['सोमवार शाम 4 बजे डांस क्लास', ['डांस Mon 16:00']]])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('a name that begins with "Every" (P304)', () => {
+  test.each([
+    ['Every Child Can Draw Monday 4 pm', ['Every Child Can Draw Mon 16:00']], ['Mon 4 pm Every Child Can Draw and Tue 5 pm Clay', ['Every Child Can Draw Mon 16:00', 'Clay Tue 17:00']], ['Every Child Can Draw every Monday at 4 pm', ['Every Child Can Draw Mon 16:00']],
+    ['every Monday 4 pm art', ['Art Mon 16:00']], ['every week Monday 4 pm art', ['Art Mon 16:00']], ['every Monday evening 4 pm art', ['Art Mon 16:00']], ['every day 4 pm Every Child Can Draw', [`Every Child Can Draw ${ALL} 16:00`]],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
 describe('one class at two hours', () => {
   test('a second hour or a second day with its hour is the same class again', () => {

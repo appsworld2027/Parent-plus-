@@ -49,7 +49,7 @@ function partOfDay(text: string): string {
 /** Days left out, however it is said, as "except": "every day but Sunday", "but not on Wednesday", "Sunday ko chhodkar". */
 function leftOut(text: string): string {
   const list = `${DAY}(?:\\s*(?:,|and|aur|&)\\s*${DAY})*`;
-  return text.replace(/\bexcept\s+(?:on\s+)?(?:(?:public|national)\s+)?holidays\b/gi, ' ').replace(/\b(?:once|twice|thrice|(?:two|three|four|five|six|\d)\s+times)\s+(?:a|per)\s+week\b/gi, ' ')
+  return text.replace(/\bevery\s+week(?:\s+on)?\b/gi, ' ').replace(/\bexcept\s+(?:on\s+)?(?:(?:public|national)\s+)?holidays\b/gi, ' ').replace(/\b(?:once|twice|thrice|(?:two|three|four|five|six|\d)\s+times)\s+(?:a|per)\s+week\b/gi, ' ')
     .replace(new RegExp(`(${DAY})\\s+(?:through|thru|till|until|up\\s?to)\\s+(?=${DAY})`, 'gi'), '$1 to ').replace(/\bweekends\b/gi, 'saturday and sunday').replace(/\bweekdays\b/gi, 'monday to friday')
     .replace(new RegExp(`\\b(${list})\\s+(?:ko\\s+)?(?:chh?od\\s?kar|chh?odke|ke\\s+(?:alawa|siva|sivay))\\b`, 'gi'), 'except $1')
     .replace(new RegExp(`\\b(?:without|leaving(?:\\s+out)?|leave(?:\\s+out)?|skip(?:ping)?|omit(?:ting)?|save|minus|barring|besides|not\\s+including)\\s+(?:on\\s+)?(?=${DAY})`, 'gi'), 'except ')
