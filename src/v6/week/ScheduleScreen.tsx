@@ -38,9 +38,9 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   const typed = !!text.trim() || !!name.trim(); useUnsaved(typed);
   // The shell asks for its own Back; a Back of this screen's own asks here (QA-DEF-13369).
   const [leaving, setLeaving] = useState(false), titleBack = onTitleBack && (() => { if (typed) setLeaving(true); else onTitleBack(); });
-  const live = useRef(true), lock = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const live = useRef(true), lock = useRef(false), /** The browser is asking for the microphone: which request. */ asking = useRef<object | null>(null), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
-  const pickWay = (w: Way) => { if (listening || asking.current) { asking.current = false; clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
+  const pickWay = (w: Way) => { if (listening || asking.current) { asking.current = null; clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
 
   function take(r: Read, from: Way) {
     if (!r.problem) { hold(false); onRead(r.week, r.missed ?? [], from); return; } // what was typed is in the week now: nothing to ask
@@ -62,8 +62,8 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
     if (busy || asking.current) return; // a second tap while the browser asks is the same one (P306)
     if (listening) return stop();
     if (!engine) { toast(lib.text('b_schedule.voice-unavailable')); return; }
-    asking.current = true;
-    try { await engine.start(); } catch { if (live.current && asking.current) toast(lib.text('b_schedule.no-microphone')); return; } finally { asking.current = false; }
+    const mine = asking.current = {}; // another way chosen and back again: this request is no longer the one asked about
+    try { await engine.start(); } catch { if (live.current && asking.current === mine) toast(lib.text('b_schedule.no-microphone')); return; } finally { if (asking.current === mine) asking.current = null; }
     setListening(true); cap.current = setTimeout(() => { void stop(); }, RECORD_SECONDS * 1000);
   }
   const photo = (uri?: string) => work(async () => {
