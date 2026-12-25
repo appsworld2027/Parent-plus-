@@ -112,7 +112,37 @@ The verdicts above stay those of `ee1d6e378`.
 | Q303-RTexcept | FAIL | One class on Sunday only, with "Except" as its place; "Monday to Friday 7 am but not Wednesday" keeps Wednesday. No notice. The old build did the same QA-DEF-14464 |
 | Q303-RThindi | PASS | Hindi written in Latin letters is read. In Hindi letters nothing is read, and the screen says "We couldn’t read that. Try: Mon Wed 4pm Class name". A Hindi voice note that arrives in Hindi letters would end the same way (the real voice service is NOT RUN)  |
 
-## For P125 to rule on
+## Second round on `v6/batch-dec24j` @ `0cef22728`, at P125's request
+Expected results: `EXPECTED-2.md`, written before the run. The seven rules, two stages and the kind that failed on `ee1d6e378` **all PASS now**: V6-R-07, 15, 33, 36, 37, 44, 48; V6-STG-10, V6-STG-12; V6-PER-06. V6-R-26 was not part of this round.
+Database: the branch's own recipe, all SQL files up to `202612252800`, without `202612251400` and `1700`, which are never applied. JIT off.
+| Row | Result | Seen |
+|---|---|---|
+| Q303-2-R07 | PASS | Picture and words are of one course each time: football weeks beside the football path and ball, drawing beside brushes and shapes, chess without a picture. The academy owner of phonetics sees the drawing pictures for the class of the drawing coach  |
+| Q303-2-R15 | PASS | All stages and their order hold. Without a class to come: "Tell us when you teach.", a coach reads "Check which classes are yours now"; both lead there. With one: "Pick up with your next class". A saved message stands on the owner’s Today under "Ready for your approval" with its words; each family got it once, word for word; "Rohanbhai" was asked of the owner and nothing went  |
+| Q303-2-R18 | PASS | No count in the week whose only class was cancelled; "2 of 3 this week" where classes stand. A missed week shows no card and no blame  |
+| Q303-2-R33 | PASS | Every screen shows loading blocks, an error card with Try again, an offline line or its kept content, as in the first round; no blank page, no endless wait. The Menu names no coach type it could not read. Left: Welcome has no offline line (14441, S4). Verify your number is switched off  |
+| Q303-2-R36 | PASS | "at my home" and "at Kabir’s home, at Zoya’s home" make a home tutor; a studio stays independent; home and City Hall is multi-location. The coach’s own answer stays. After a lost answer Settings shows what is stored. No persona is asked  |
+| Q303-2-R37 | PASS | Older children: Try this and Ideas say "This course has no ideas for these ages yet. You can write your own plan for this class."; the young ones and drawing have no such line. No question blocks  |
+| Q303-2-R38 | PASS | "You have put every idea for this class aside." Safety is not named. The idea put aside twice did not return  |
+| Q303-2-R44 | PASS | The old words are in none of the nine answers and on no screen. Experience and qualifications: "The coach will answer this one directly." Fee and place come from the page. Card, poster and brochure were not opened again; they passed in the first round and were read on d02e3610  |
+| Q303-2-R48 | PASS | History offers "The wording that came with the app"; the app then shows the shipped line, all 2,474 lines are as shipped, the founder’s own words stay as a version. Later undos work. A version that is not there is refused; coach, administrator, invited coach, parent and guest are refused. No request left the machine  |
+| Q303-2-14403 | PASS | The button says "Accept"; no number is named; Your role follows  |
+| Q303-2-14405 | FAIL | The Feedback picture on Welcome is the same old one QA-DEF-14405 (S4), known open |
+| Q303-2-14461 | PASS | "… avatar" comes from the library now; without the mark stand only the coach’s own data and lines of the course library  |
+
+## The spoken week on `v6/batch-dec24k` @ `d7da6230`, at P125's request
+Expected results: `EXPECTED-3.md`, written before the run; two more lists of sentences were added after it and are marked in `g-week.check.ts`. 78 sentences: 62 right, 7 said not to be read, 9 wrong without a word, one of them only because my own expectation was not clear ("on Sunday at 10 am" after "every day"). The build before (`0cef22728`): 17, 23, 38.
+| Row | Result | Seen |
+|---|---|---|
+| Q303-3-REALVOICE | NOT RUN | Not done The voice service is not in the local stack; its answer was made up |
+| Q303-RT14464 | FAIL | Except, excluding, but, but not, apart from, other than, off, closed, holiday, not on, never on, chhodkar, chhutti: right, and a second class on the day left out stays. Both reported sentences are right. "Without", "leaving" and "skip Sunday" still make a class on Sunday only: "Dance every day leaving, Sun 6 PM" QA-DEF-14464 stays open for three words: without, leaving, skip |
+| Q303-RT14465 | PASS | "Class 5", "Class 5 A", "Class 10 maths", "Class B" stay; "a class on Monday" gives no name; "Class 5 pm" is an hour. Saved so  |
+| Q303-3-HALF | FAIL | 5 PM, 5 PM and 6 PM, with the names "Music half past", "Music quarter past", "Music at quarter to"; nothing is said. Old and new build alike QA-DEF-14468 (S3) |
+| Q303-3-HINDI | PASS | Days, ranges, hours in words and Hindi digits, days left out, full stops and mixed letters are right; "5 baje" alone is said. Half and quarter hours are not read; the screen says so, with a wrong reason (14469). "कक्षा 5" becomes "Class 5" (14470). No wrong day or hour  |
+
+Still open from this session: 14464 (S3, now only for "without", "leaving" and "skip"), 14468 (S3), 14405, 14441, 14469, 14470 (S4). No V6 rule stands against 14464 and 14468.
+
+## For P125 to rule on (first round; all answered on 24 Dec)
 - **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
 - **14424:** the kind "home tutor" can be chosen in Settings, but nothing a V6 coach says leads to it.
 - **14440:** seen only while the server refuses. Rated S3 because the label is untrue; as an S4, V6-R-33 would pass.

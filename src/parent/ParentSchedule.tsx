@@ -6,6 +6,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import type { AttendanceSession } from './attendance';
 import { loadAttendancePage } from './attendanceService';
 import { classTimeLabel } from './attendanceTime';
+import { zoneName } from '../shared/zoneName';
 
 const DAYS = 7;
 const dayOf = (at: string | number, timezone: string) => localParts(new Date(at).toISOString(), timezone).date;
@@ -25,6 +26,6 @@ export function ParentSchedule({ owner, child, childName, timezone }: { owner: s
   if (failed) return <View style={s.wrap}><Text role="alert" style={s.muted}>Class times could not be loaded.</Text><Pressable accessibilityRole="button" onPress={() => setAgain(n => n + 1)} style={s.button}><Text style={s.title}>Try again</Text></Pressable></View>;
   if (!rows) return <ActivityIndicator accessibilityLabel="Loading class times" />;
   if (!rows.length) return <Text style={s.muted}>{`No classes for ${childName} in the next ${DAYS} days.`}</Text>;
-  return <View style={s.wrap}>{rows.map(r => <View key={r.session_id} style={s.row}><Text style={s.title}>{r.batch_name}</Text><Text style={s.muted}>{classTimeLabel(r.starts_at, timezone)} · {r.workspace_name}</Text>{r.session_status === 'cancelled' && <Text style={s.title}>Cancelled</Text>}</View>)}</View>;
+  return <View style={s.wrap}><Text style={s.muted}>{`Class times are ${zoneName(timezone)}.`}</Text>{rows.map(r => <View key={r.session_id} style={s.row}><Text style={s.title}>{r.batch_name}</Text><Text style={s.muted}>{classTimeLabel(r.starts_at, timezone)} · {r.workspace_name}</Text>{r.session_status === 'cancelled' && <Text style={s.title}>Cancelled</Text>}</View>)}</View>;
 }
 const s = StyleSheet.create({ wrap: { gap: 10 }, row: { gap: 3, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.border }, title: { fontSize: 13.5, fontWeight: '800', color: c.text }, muted: { fontSize: 13, lineHeight: 20, color: c.muted }, button: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: c.border } });

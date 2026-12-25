@@ -45,27 +45,27 @@ const to = (status: string) => ({ status }) as never;
 
 describe('what families read about a class', () => {
   it('stays letter for letter what it was', () => {
-    expect(changeNotice(session(), to('cancelled'), 'Art A', AT, TZ, NOW, 'Reason: hall closed')).toEqual({ batchId: 'b1', message: 'Class update: Art A on Mon 7 Dec at 4 PM is cancelled. Reason: hall closed' });
-    expect(changeNotice(session({ status: 'cancelled' }), to('scheduled'), 'Art A', AT, TZ, NOW)?.message).toBe('Class update: Art A on Mon 7 Dec at 4 PM is on again.');
-    expect(changeNotice(session(), to('scheduled'), 'Art A', LATER, TZ, NOW, 'See you there')?.message).toBe('Class update: Art A is now on Tue 8 Dec at 4:30 PM, not Mon 7 Dec at 4 PM. See you there');
+    expect(changeNotice(session(), to('cancelled'), 'Art A', AT, TZ, NOW, 'Reason: hall closed')).toEqual({ batchId: 'b1', message: 'Class update: Art A on Mon 7 Dec at 4 PM India time is cancelled. Reason: hall closed' });
+    expect(changeNotice(session({ status: 'cancelled' }), to('scheduled'), 'Art A', AT, TZ, NOW)?.message).toBe('Class update: Art A on Mon 7 Dec at 4 PM India time is on again.');
+    expect(changeNotice(session(), to('scheduled'), 'Art A', LATER, TZ, NOW, 'See you there')?.message).toBe('Class update: Art A is now on Tue 8 Dec at 4:30 PM India time, not Mon 7 Dec at 4 PM. See you there');
     expect(holidayNotices([session()], { b1: 'Art A' }, TZ, NOW, 'Enjoy')[0].message).toBe('Holiday: no Art A class on Mon 7 Dec. Enjoy');
     expect(holidayNotices([session()], {}, TZ, NOW)[0].message).toBe('Holiday: no class on Mon 7 Dec.');
     const unwell = (note?: string) => unwellPlan([session()], '2026-12-07', { b1: 'Art A' }, TZ, NOW, note).notices[0].message;
-    expect(unwell()).toBe('Class update: your coach is unavailable, so Art A on Mon 7 Dec at 16:00 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.');
+    expect(unwell()).toBe('Class update: your coach is unavailable, so Art A on Mon 7 Dec at 16:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.');
     expect(unwell('Practise at home.')).toContain('is cancelled. Practise at home. We will share');
   });
   it('keeps a name and a note exactly as they were typed', () => {
-    expect(changeNotice(session(), to('cancelled'), 'Art  {when}', AT, TZ, NOW, 'Two  spaces {name}')?.message).toBe('Class update: Art  {when} on Mon 7 Dec at 4 PM is cancelled. Two  spaces {name}');
+    expect(changeNotice(session(), to('cancelled'), 'Art  {when}', AT, TZ, NOW, 'Two  spaces {name}')?.message).toBe('Class update: Art  {when} on Mon 7 Dec at 4 PM India time is cancelled. Two  spaces {name}');
     expect(cancelNote('Two  spaces $& {reason}')).toBe('Reason: Two  spaces $& {reason}');
     expect(cancelNote('x'.repeat(300))).toHaveLength(200);
   });
   it('uses the wording the founders published on a V6 screen', () => {
     const t = published({ 'classes.notice-cancelled': 'No {name} on {when}.', 'classes.notice-reason': 'Why: {reason}', 'classes.notice-moved': '{name}: {to}, not {from}.', 'classes.notice-back-on': '{name} is on, {when}.' });
     const c = { session: session(), toFamilies: 'Art A' } as never;
-    expect(cancelWords(c, 'hall closed', TZ, NOW, t)).toBe('No Art A on Mon 7 Dec at 4 PM. Why: hall closed');
-    expect(moveWords(c, LATER, TZ, NOW, t)).toBe('Art A: Tue 8 Dec at 4:30 PM, not Mon 7 Dec at 4 PM.');
-    expect(restoreWords(c, TZ, NOW, t)).toBe('Art A is on, Mon 7 Dec at 4 PM.');
-    expect(cancelWords(c, 'hall closed', TZ, NOW)).toBe('Class update: Art A on Mon 7 Dec at 4 PM is cancelled. Reason: hall closed');
+    expect(cancelWords(c, 'hall closed', TZ, NOW, t)).toBe('No Art A on Mon 7 Dec at 4 PM India time. Why: hall closed');
+    expect(moveWords(c, LATER, TZ, NOW, t)).toBe('Art A: Tue 8 Dec at 4:30 PM India time, not Mon 7 Dec at 4 PM.');
+    expect(restoreWords(c, TZ, NOW, t)).toBe('Art A is on, Mon 7 Dec at 4 PM India time.');
+    expect(cancelWords(c, 'hall closed', TZ, NOW)).toBe('Class update: Art A on Mon 7 Dec at 4 PM India time is cancelled. Reason: hall closed');
   });
 });
 
@@ -115,7 +115,7 @@ describe('staff, support, messages, set-up and the parent page (second part)', (
   const change = (over = {}) => ({ id: 'c', entity: 'batch', entityId: 'b', action: 'update', patch: {}, status: 'pending', createdAt: '2026-12-01T00:00:00Z', dueAt: '2026-12-02T09:30:00Z', exempt: false, mine: false, proposerName: 'Ria', ...over }) as never;
   it('a class that moved is told in V6’s words, with where it was, inside the message limit', () => {
     const long = changeNotice(session(), to('scheduled'), 'A'.repeat(100), LATER, TZ, NOW, 'b '.repeat(200))!.message;
-    expect(long).toMatch(/^Class update: A+ is now on Tue 8 Dec at 4:30 PM, not Mon 7 Dec at 4 PM\. b/); expect(long.length).toBeLessThanOrEqual(500);
+    expect(long).toMatch(/^Class update: A+ is now on Tue 8 Dec at 4:30 PM India time, not Mon 7 Dec at 4 PM\. b/); expect(long.length).toBeLessThanOrEqual(500);
   });
   it('uses the words given', async () => {
     const t = published({ 'conversation.is-blocked': 'Shut.', 'conversation.not-blocked': 'x', 'conversation.not-sent': 'Not gone.', 'staff.status-active': 'In', 'assistant.class-changed': 'Look again.', 'staff.choose-days': 'Days?', 'staff.choose-admin-or-coach': 'Which?', 'changes.field-room': 'moved to {value}', 'changes.live': 'Done.', 'staff.invite-too-many': 'Too many.',

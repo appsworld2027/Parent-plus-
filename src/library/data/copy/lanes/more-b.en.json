@@ -404,7 +404,7 @@
  "staff.coach-email": "Coach email",
  "staff.coach-email-hint": "Only this email can accept (optional)",
  "staff.no-classes-yet": "No classes yet: the coach joins first and you can give them a class later.",
- "staff.class-optional": "Class (optional)",
+ "staff.class-optional": "One class to start with. You can give them more after they join.",
  "staff.class": "Class {name}",
  "staff.asked-role": "{name} asked you to change their role.",
  "staff.done": "Done",

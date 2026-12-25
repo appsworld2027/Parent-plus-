@@ -2,7 +2,7 @@
 // taps "Send notice to N families"; the notice then goes once, in the app only, and the stored state flips to "sent" (mark_class_notice_sent).
 import { withStatus } from './holiday';
 import type { ClassSession } from './model';
-import { changeNotice, upcoming, type Notice } from './scheduleNotice';
+import { changeNotice, upcoming, type Children, type Notice } from './scheduleNotice';
 
 export const NOT_TOLD = 'Families have not been told about this change.';
 export const QUEUED_ONCE = 'In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.';
@@ -18,5 +18,5 @@ export const RESTORE_ASK = 'Families were told this class was cancelled. They ha
 export const RESTORE_SEND = 'Tell families the class is on again';
 export const RESTORE_NOT_TOLD = 'The notice could not be sent, so families have not been told the class is on again. Tap the button again.';
 /** The class is on, and families have read only that it is cancelled: the database remembers it, also after the page was loaded again (QA-DEF-13752). null: nothing to tell. */
-export const backOnNotice = (s: ClassSession, name: string, tz: string, now: Date): Notice | null =>
-  s.status === 'scheduled' && s.cancel_told && s.notice_state === 'not_sent' && upcoming(s.starts_at, now) ? changeNotice({ ...s, status: 'cancelled' }, withStatus(s, 'scheduled', tz), name, s.starts_at, tz, now) : null;
+export const backOnNotice = (s: ClassSession, name: string, tz: string, now: Date, children?: Children): Notice | null =>
+  s.status === 'scheduled' && s.cancel_told && s.notice_state === 'not_sent' && upcoming(s.starts_at, now) ? changeNotice({ ...s, status: 'cancelled' }, withStatus(s, 'scheduled', tz), name, s.starts_at, tz, now, '', undefined, children) : null;

@@ -52,14 +52,17 @@ describe('who may speak', () => {
 describe('whose a recording is', () => {
   const path = (n: string) => `${academy}/${n}.audio`, allowed = async (n: string) => (await one('select coach_private.voice_path_allowed($1) ok', [path(n)])).ok;
   it('its speaker’s alone: not the owner’s, not another coach’s of the same class, not a stranger’s', async () => {
-    const note = await speak(coach); expect(await allowed(note)).toBe(true); const { d, items } = await drafted(note, [{ studentId: ria, text: 'Held her balance.' }]);
+    const note = await speak(coach); expect(await allowed(note)).toBe(true);
+    // Asked while the recording is still there: once it is read, its audio is closed to everyone, and the question would prove nothing.
+    for (const who of [owner, second, otherOwner]) { await as(who); expect([who, await allowed(note)]).toEqual([who, false]); }
+    const { d, items } = await drafted(note, [{ studentId: ria, text: 'Held her balance.' }]);
     await as(coach); expect(await all()).toEqual([1, 1, 1]);
     for (const who of [owner, second, otherOwner]) { await as(who); expect(await all()).toEqual([0, 0, 0]); expect(await allowed(note)).toBe(false);
       for (const [q, p] of [[FINISH, [d, arr(items), '{}']], ['select public.discard_voice_note($1)', [note]], ['select public.assign_voice_draft_item($1,$2)', [items[0], ria]]] as [string, unknown[]][]) expect(await code(q, p)).toBe('42501'); }
     await as(null); expect(await code('select count(*) from public.voice_drafts')).toBe('42501');
   });
-  it('the owner’s is not the coach’s', async () => { const note = await speak(owner); await drafted(note, [{ studentId: ria, text: 'Held her balance.' }]); await as(owner); expect(await all()).toEqual([1, 1, 1]); await as(coach); expect(await all()).toEqual([0, 0, 0]); expect(await allowed(note)).toBe(false); });
-  it('closed to its speaker when their access ends', async () => { const note = await speak(coach); const { d, items } = await drafted(note, [{ studentId: ria, text: 'Held her balance.' }]); await db.exec(`update public.academy_staff set revoked_at=now() where user_id='${coach}'`); await as(coach); expect(await all()).toEqual([0, 0, 0]); expect(await code(FINISH, [d, arr(items), '{}'])).toBe('42501'); });
+  it('the owner’s is not the coach’s', async () => { const note = await speak(owner); expect(await allowed(note)).toBe(true); await as(coach); expect(await allowed(note)).toBe(false); await drafted(note, [{ studentId: ria, text: 'Held her balance.' }]); await as(owner); expect(await all()).toEqual([1, 1, 1]); await as(coach); expect(await all()).toEqual([0, 0, 0]); expect(await allowed(note)).toBe(false); });
+  it('closed to its speaker when their access ends', async () => { const note = await speak(coach), other = await speak(coach); expect(await allowed(other)).toBe(true); const { d, items } = await drafted(note, [{ studentId: ria, text: 'Held her balance.' }]); await db.exec(`update public.academy_staff set revoked_at=now() where user_id='${coach}'`); await as(coach); expect(await allowed(other)).toBe(false); expect(await all()).toEqual([0, 0, 0]); expect(await code(FINISH, [d, arr(items), '{}'])).toBe('42501'); });
 });
 describe('from the words to the owner', () => {
   it('an unclear line goes to a child of that class only; then the saved message waits for the owner and no family has it', async () => {
