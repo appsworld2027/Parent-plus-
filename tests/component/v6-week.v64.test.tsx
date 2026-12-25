@@ -25,6 +25,10 @@ it('Your week after Back on Building: what was made or is being made is shown in
   await show(<ReviewScreen week={[mon('Pottery', '10:00')]} there={[mon('Art', '16:00')]} making={[mon('Clay', '17:00')]} onRemove={none} onAdd={none} onConfirm={none} />);
   expect(text()).toContain('Already in your week'); expect(text()).toContain('Being saved'); expect([...document.querySelectorAll('[role=button],button')].map(b => b.getAttribute('aria-label')).filter(l => l?.startsWith('Remove'))).toEqual(['Remove Pottery']);
 });
+it('Your week: a class with some weeks made says that it is not finished yet, has no Remove, and Confirm finishes it', async () => {
+  await show(<ReviewScreen week={[]} unfinished={[sit('Mon', '16:00', '17:00', 'Art')]} onRemove={none} onAdd={none} onConfirm={none} />);
+  expect(text()).toContain('Not finished yet'); expect(text()).not.toContain('Remove'); expect(text()).not.toContain('Already in your week'); const confirm = [...document.querySelectorAll('[role=button],button')].find(b => b.getAttribute('aria-label') === 'Confirm my week' || b.textContent === 'Confirm my week')!; expect(confirm.getAttribute('aria-disabled')).not.toBe('true'); expect(confirm.hasAttribute('disabled')).toBe(false);
+});
 describe('Building your coaching space', () => {
   it('has a Back to the classes, a small line above the title and one heading (CHG-04)', async () => {
     await show(<BuildScreen jobs={{ week: () => new Promise(none), plan: async () => true }} onReady={none} onLater={none} />); await press('Back to your classes'); expect(shell.back).toHaveBeenCalledTimes(1);

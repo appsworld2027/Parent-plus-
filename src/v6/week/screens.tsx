@@ -23,7 +23,7 @@ import { known, setFacts, setMissed, setWeek, together, useCoach, weekState, use
 import { keptMaking, keptWeek } from './kept';
 import { confirmWeek, type Visit } from './confirm';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
-import { saveWeek, type SaveDeps, type SaveResult } from './save';
+import { lookWeek, saveWeek, type SaveDeps, type SaveResult } from './save';
 import { arrive, recordWays } from './arrive';
 import { existingWeek } from './existing';
 import { sendKeptSetups } from './setupRecord';
@@ -79,7 +79,7 @@ const done = () => { if (supabase) void setOnboardingStep((fn, args) => supabase
 const build = (shell: Pick<Shell, 'tab' | 'replace'>) => { shell.tab('today'); shell.replace('build'); };
 
 function Schedule({ academy, timezone, user, params }: Ready) {
-  const shell = useShell(), { week, making, saved } = useWeekStore(user), say = useGrouped(), still = useStill(), there = merge(saved, making);
+  const shell = useShell(), { week, making, saved, unfinished } = useWeekStore(user), say = useGrouped(), still = useStill(), there = merge(merge(saved, unfinished), making), begun = useRef<Sitting[]>([]);
   const addDay = (DAYS as readonly string[]).includes(params.day ?? '') ? params.day as Day : null;
   // Setup opened the app here, so step 2 is not behind this screen: Back shows it again (QA-DEF-13334).
   const [naming, setNaming] = useState(false), role = useAuth().academy?.role, first = !shell.behind && !addDay && role === 'owner';
@@ -88,10 +88,10 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   useEffect(() => { let here = true; existingWeek(liveSaveDeps(academy, timezone), new Date(), timezone).then(w => { if (here) setReal(w); }, () => undefined); return () => { here = false; }; }, [academy, timezone]);
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
-    more = more.map(s => ({ ...s, way: 'manual' as const })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
+    more = more.map(s => ({ ...s, way: 'manual' as const, ...(begun.current.some(b => sameDay(b) === sameDay(s) && b.owed) ? { owed: true as const } : {}) })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
     const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still() }).catch(() => null);
     if (result) void recordWays({ user, academy, created: result.created });
-    if (!result || result.failed) return false;
+    if (!result || result.failed) { if (result) begun.current = merge(begun.current, result.partly ?? []); /* saved again here, it is told of when its last week is there */ return false; }
     if (result.left) return 'left';
     if (result.nothingNew) return 'there';
     say(result);
@@ -108,22 +108,22 @@ function Schedule({ academy, timezone, user, params }: Ready) {
 }
 const sameDay = (s: Sitting) => `${s.day}|${sameClass(s)}`;
 function Review({ user, academy, timezone }: Ready) {
-  const shell = useShell(), { week, making, saved, untold, unsure, missed } = useWeekStore(user), nothingWaits = !week.length && !making.length && saved.length > 0;
-  // The app was closed while the week was saved: the classes that are there tell what was made (F1). Not read: nothing is said, and Confirm asks for them again.
-  useEffect(() => { let here = true; if (unsure) existingWeek(liveSaveDeps(academy, timezone), new Date(), timezone).then(w => { if (here && weekState().unsure) known(w); }, () => undefined); return () => { here = false; }; }, [unsure, academy, timezone]);
+  const shell = useShell(), { week, making, saved, unfinished, untold, unsure, missed } = useWeekStore(user), nothingWaits = !week.length && !unfinished.length && !making.length && saved.length > 0;
+  // The app was closed while the week was saved: the weeks that are there tell what was made and what is not finished (F1, S2-1). Not read: nothing is said, and Confirm asks for them again.
+  useEffect(() => { let here = true; if (unsure) lookWeek(academy, timezone, weekState().making, liveSaveDeps(academy, timezone)).then(r => { if (!here || !weekState().unsure) return; known(r.real ?? [], r.partly ?? []); void recordWays({ user, academy, created: r.created }); }, () => undefined); return () => { here = false; }; }, [unsure, academy, timezone, user]);
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} missed={stillMissing(missed, week)} there={untold} making={making} unsure={unsure} onRemove={left => { const gone = week.filter(s => !left.includes(s)).map(sameDay); setWeek(now => now.filter(s => !gone.includes(sameDay(s)))); }} onAdd={() => shell.go('b_schedule')} onConfirm={() => build(shell)} />;
+  return <ReviewScreen week={week} missed={stillMissing(missed, week)} there={untold} making={making} unsure={unsure} unfinished={unfinished} onRemove={left => { const gone = week.filter(s => !left.includes(s)).map(sameDay); setWeek(now => now.filter(s => !gone.includes(sameDay(s)))); }} onAdd={() => shell.go('b_schedule')} onConfirm={() => build(shell)} />;
 }
 function Build({ academy, timezone, user }: Ready) {
-  const shell = useShell(), { week, making } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped(), still = useStill(), visit = useRef<Visit>({});
+  const shell = useShell(), { week, making, unfinished } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped(), still = useStill(), visit = useRef<Visit>({});
   // A coach who joined an academy was given their classes: nothing is made, and there is no page of their own to show (QA-DEF-13346).
   const given = (deps: SaveDeps) => assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
     const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
     if (r.error) throw r.error; return r.data ?? [];
   } }, new Date(), timezone);
-  const joined = useAuth().academy?.role === 'coach', edit = () => { if (joined || !(week.length + making.length)) return shell.tab('classes'); /* they are real classes: made just now, or given by the academy */ shell.tab('today'); shell.go('b_schedule'); shell.go('b_review'); };
+  const joined = useAuth().academy?.role === 'coach', edit = () => { if (joined || !(week.length + making.length + unfinished.length)) return shell.tab('classes'); /* they are real classes: made just now, or given by the academy */ shell.tab('today'); shell.go('b_schedule'); shell.go('b_review'); };
   if (joined) return <BuildScreen onBack={edit} jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
