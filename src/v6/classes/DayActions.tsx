@@ -14,7 +14,7 @@ import { useShell } from '../shell/context';
 import { classTime } from '../today/model';
 import { dayText } from '../week/text';
 import { manualSessions, timeLabel } from '../week/week';
-import { asksForAnswer, unanswered } from '../../shared/nameAnswers';
+import { asksForAnswer, tooMany, unanswered } from '../../shared/nameAnswers';
 import { newestSpellings } from '../names/known';
 import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
 import { notChecked } from '../../shared/ownSpelling';
@@ -70,13 +70,13 @@ function useWork({ c, data, onClose, hold }: SheetProps) {
     if (change && tell) { const why = await stops(); if (!here()) return; if (why) { if (why === 'unread') setError(t('names.not-read-yet')); else reload(); lock.current = false; setBusy(false); return; } } // read again: a class named after a child is "your class" from now on
     if (change) hold(true);
     try {
-      const owed = change ? await change(attempt, here) : true; let told = true, sent: Sent = {}; // not owed: another phone has told them already
+      const owed = change ? await change(attempt, here) : true; let told = true, full = false, sent: Sent = {}; // not owed: another phone has told them already
       // Once the class is changed its families hear it, also after "Not now". If the message fails, the class says so and offers it again.
-      if (tell && owed) try { sent = await tell(change ? always : here); } catch (e) { if (!change) throw e; told = false; }
+      if (tell && owed) try { sent = await tell(change ? always : here); } catch (e) { if (!change) throw e; told = false; full = tooMany(e); }
       if (sent.told === false && sent.recipients) told = false; // an older message was found under this key: what the class is now still has to be told
       if (here()) onClose(); /* else another sheet may be open by now */ const few = told && done in REACHED && sent.recipients != null && sent.recipients < all ? REACHED[done as keyof typeof REACHED][sent.recipients ? 1 : 0] : null;
       const unknown = !!tell && owed && told && sent.recipients == null; // the answer was lost: nobody knows how many have it (QA-DEF-13772)
-      if (few) toast(t(few, { told: sent.recipients!, all }), TO_READ_MS); else if (unknown) toast(t('classes.told-how-many-unknown'), TO_READ_MS); else toast(t(told ? done : 'classes.changed-but-not-told')); reload();
+      if (few) toast(t(few, { told: sent.recipients!, all }), TO_READ_MS); else if (unknown) toast(t('classes.told-how-many-unknown'), TO_READ_MS); else if (full) toast(t('classes.changed-but-too-many'), TO_READ_MS); else toast(t(told ? done : 'classes.changed-but-not-told')); reload();
     } catch (e) {
       if (!here()) { if (e instanceof NotKnown) toast(t(problem(e)), TO_READ_MS); if (change) reload(); return; } // put away: only what may have gone all the same is said
       const word = asksForAnswer(e) && !!ask && await ask(); const why = problem(e), shown = why === 'classes.names-a-child' && await stops() === 'named'; if (shown && !change) reload(); setError(shown ? '' : t(asksForAnswer(e) && !word ? 'names.unclear' : why === 'classes.names-a-child' && !change && !check?.typed ? 'classes.notice-names-a-child' : why)); if (change) { if (!attempt.unsure) hold(false); reload(); } } // what stands behind the sheet is true again

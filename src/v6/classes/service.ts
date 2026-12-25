@@ -3,7 +3,7 @@ import { refusalOf } from '../outbox/outbox';
 import { answered } from './teachFacts';
 import { seen } from '../shell/seen';
 import { staleCode } from '../../auth/requestBudget';
-import { asksForAnswer, sayOrdinary, wordsToAsk } from '../../shared/nameAnswers';
+import { asksForAnswer, sayOrdinary, tooMany, wordsToAsk } from '../../shared/nameAnswers';
 import type { AgeBand } from '../../curriculum';
 import { supabase } from '../../auth/client';
 import { cancelClass, saveClass } from '../../classes/service';
@@ -27,7 +27,7 @@ export class NotKnown extends Error {}
 /** Why a write was refused, as a line of the library. */
 export function problem(e: unknown): AppTextKey {
   if (e instanceof NotKnown) return 'classes.not-known'; const code = String((e as { code?: unknown } | null)?.code ?? '');
-  if (asksForAnswer(e)) return 'names.answer-first'; if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return 'classes.names-a-child';
+  if (tooMany(e)) return 'classes.too-many-messages'; if (asksForAnswer(e)) return 'names.answer-first'; if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return 'classes.names-a-child';
   return code === '42501' ? 'classes.not-allowed' : ['P0409', '40001', '22023'].includes(code) ? 'classes.changed-meanwhile' : code === '23505' ? 'classes.same-time' : 'classes.not-saved';
 }
 export const when = (iso: string, tz: string) => `${v6Date(iso, { timeZone: tz, year: false })} at ${localParts(iso, tz).time}`;

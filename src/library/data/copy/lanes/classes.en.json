@@ -55,6 +55,8 @@
  "classes.sent-some": "Sent to the parents of {told} of {all} children. Please call the others.",
  "classes.told-how-many-unknown": "Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app.",
  "classes.changed-but-not-told": "Saved, but the message did not reach parents. Tap the class to send it again",
+ "classes.changed-but-too-many": "Saved, but parents have not been told: this class has had too many messages in a short time. Tap the class later to tell them, or call them now",
+ "classes.too-many-messages": "This class has had too many messages in a short time, so this one was not sent. Please try again later. If it cannot wait, call the parents.",
  "classes.not-allowed": "Only the academy can change this. Ask the owner.",
  "classes.changed-meanwhile": "This class changed meanwhile. Open it again and check.",
  "classes.same-time": "That class already has a session at this time.",

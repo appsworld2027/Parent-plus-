@@ -136,3 +136,8 @@ describe('the answer to "Cancel today’s classes" is lost (QA-DEF-13787)', () =
     expect(el('Send notice to Fictional Clay A families')).not.toBeNull(); expect(el('Send notice to Fictional Clay B families')).toBeNull(); expect(msg()).toBe('1 class cancelled. No family has been told yet.');
   });
 });
+it('a class that has had its ten messages of this hour: said, and no advice to send another (QA-DEF-13791)', async () => {
+  answers.send_batch_announcement = () => ({ error: { code: '54000', message: 'Too many messages to this batch. Try again later.' } });
+  await open(three, three.map(x => ({ ...x, status: 'cancelled' }))); await click('Cancel today’s classes'); await click('Send notice to Fictional Clay A families');
+  expect(msg()).toBe('This class has had too many messages in a short time, so this one was not sent. Please try again later. If it cannot wait, call the parents.');
+});

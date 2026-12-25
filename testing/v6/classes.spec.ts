@@ -423,3 +423,12 @@ test('how many parents have the message is not known: nobody is said to have bee
   await page.addInitScript(() => { (window as any).__blind = true; }); await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await press(page, 'Cancel and tell parents');
   await expect(page.getByText('Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app.')).toBeVisible(); await expect(page.getByText('Parents have been told', { exact: false })).toHaveCount(0);
 });
+const FULL = '54000 Too many messages to this batch. Try again later.';
+test('the class has had its ten messages of this hour: the sheet says so and keeps the words (QA-DEF-13791)', async ({ page }) => {
+  await open(page, { refuse: { send_batch_announcement: FULL } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring water'); await press(page, 'Approve and send');
+  await expect(page.getByText('This class has had too many messages in a short time, so this one was not sent. Please try again later. If it cannot wait, call the parents.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Your message', { exact: true })).toHaveValue('Please bring water');
+});
+for (const [what, go, yes, saved] of [['cancelled', /^Cancel the class/, 'Cancel and tell parents', 'cancel_class'], ['moved', /^Reschedule/, 'Move and tell parents', 'move_class']] as const) test(`a class ${what} when it has had its ten messages: saved, and the coach reads that parents do not know and why (QA-DEF-13791)`, async ({ page }) => {
+  await open(page, { refuse: { send_batch_announcement: FULL } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, go); if (what === 'cancelled') await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); else await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await press(page, yes);
+  await expect(page.getByText('Saved, but parents have not been told: this class has had too many messages in a short time. Tap the class later to tell them, or call them now', { exact: true })).toBeVisible(); expect(await sent(page, saved)).toHaveLength(1);
+});
