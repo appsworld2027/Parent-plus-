@@ -26,18 +26,18 @@ const LETTERS: Record<string, number> = { m: 1, t: 2, tu: 2, w: 4, th: 8, f: 16,
 /** Said of a day or an hour that is not meant. */
 const NOT_BEFORE = set('except excluding not no but without minus barring'), NOT_AFTER = set('off closed holiday band chhutti chutti chhodkar chhodke chhod alawa nahi nahin छुट्टी बंद छोड़कर अलावा नहीं'), PASS = set('on class classes the ko ke is hai has को के है');
 /** What the coach says after these counts, not what was said before. */
-const AGAIN = set('sorry mean wait oops arre अरे'), TWICE = set('no nahi nahin नहीं');
+const AGAIN = set('sorry mean wait oops arre अरे'), TWICE = set('no nahi nahin नहीं'), NAHI = set('nahi nahin नहीं'), BUT = set('but only lekin par sirf लेकिन सिर्फ');
 /** Not every week: never plain. */
 const IRREGULAR = set('alternate alternating fortnightly'), NTH = set('first second third fourth last other 1st 2nd 3rd 4th next dusre doosre दूसरे');
-const SAME = set('same wahi vahi usi unhi unhin वही उसी उन्हीं उन्ही'), ALL = set('both all dono donon sab sabhi दोनों सब सभी'), TIME = set('time timing timings samay समय');
+const SAME = set('same wahi vahi usi unhi unhin वही उसी उन्हीं उन्ही'), ALL = set('both all dono donon sab sabhi दोनों सब सभी'), TIME = set('time timing timings samay समय'), DITTO = set('〃 ditto');
 const LINK = set('and aur & और , / + plus class classes batch batches both dono दोनों क्लास बैच'), STOP = set('. ! ? । ;'), COMMA = set(', and aur & और | : / +');
 
-type Bit = { word: string; from: number; /** A number said as a word. */ spelled: boolean };
+type Bit = { word: string; from: number; /** A number said as a word. */ spelled: boolean; /** Joined to the letter before it: "U12". */ joined: boolean };
 type Hour = { first: number; last: number; clock: number; half: 'am' | 'pm' | null; value: number | null; not?: boolean };
 type DaySet = { first: number; last: number; days: number; not?: boolean };
 type Span = [from: number, to: number];
 type Class = { name: string | null; days: string[]; start: string | null; end: string | null };
-export type Plain = { /** Something of this class was said: its name, a day or its hour. */ said: boolean; near: boolean; days: boolean; hour: boolean; end: boolean };
+export type Plain = { /** Something of this class was said: its name, a day or its hour, and not only that it is not taught. */ said: boolean; near: boolean; days: boolean; hour: boolean; end: boolean };
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)), bit = (day: string) => 1 << DAYS.indexOf(day);
 
 function hoursIn(bits: Bit[]): Hour[] {
@@ -46,7 +46,7 @@ function hoursIn(bits: Bit[]): Hour[] {
   const isHour = (i: number) => {
     let j = i + 1; if (MINUTES[bits[j]?.word]) j++; if ((RANGE.has(bits[j]?.word) || AND.has(bits[j]?.word)) && num(j + 1)) { j += 2; if (MINUTES[bits[j]?.word]) j++; }
     const before = bits[i - 1]?.word ?? '', told = BETWEEN.has(bits[i + 1]?.word) || BETWEEN.has(bits[j]?.word), pair = RANGE.has(before) || AND.has(before) ? bits[i - 3]?.word ?? '' : '';
-    return !COUNTED.has(bits[j]?.word) && !COUNTED.has(bits[i + 1]?.word) && !COUNTS_AFTER.has(before) && !(num(i - 2) && COUNTS_AFTER.has(pair)) && (told || (!GROUPS.has(before) && !(num(i - 2) && GROUPS.has(pair)) && (!bits[i].spelled || before === 'at')));
+    return !bits[i].joined && !COUNTED.has(bits[j]?.word) && !COUNTED.has(bits[i + 1]?.word) && !COUNTS_AFTER.has(before) && !(num(i - 2) && COUNTS_AFTER.has(pair)) && (told || (!GROUPS.has(before) && !(num(i - 2) && GROUPS.has(pair)) && (!bits[i].spelled || before === 'at')));
   };
   for (let i = 0; i < bits.length; i++) {
     const w = bits[i].word, put = (last: number, h: number, m: number, value: number | null = null) => { out.push({ first: i, last, clock: (((h % 12) * 60 + m) + 720) % 720, half: null, value }); i = last; };
@@ -90,7 +90,7 @@ function daysIn(bits: Bit[]): DaySet[] {
   }
   // "Monday to Friday": the days between too.
   for (let k = out.length - 1; k > 0; k--) { const a = out[k - 1], b = out[k], from = Math.log2(a.days), to = Math.log2(b.days); if (b.first - a.last !== 2 || !RANGE.has(bits[a.last + 1].word) || !Number.isInteger(from) || !Number.isInteger(to)) continue; let days = 0; for (let d = from; ; d = (d + 1) % 7) { days |= 1 << d; if (d === to) break; } out.splice(k - 1, 2, { first: a.first, last: b.last, days }); }
-  for (const d of out) { let a = d.first - 1, b = d.last + 1; while (PASS.has(bits[a]?.word)) a--; while (PASS.has(bits[b]?.word)) b++; d.not = NOT_BEFORE.has(bits[a]?.word) || NOT_AFTER.has(bits[b]?.word); }
+  for (const d of out) { let a = d.first - 1, b = d.last + 1; while (PASS.has(bits[a]?.word)) a--; while (PASS.has(bits[b]?.word)) b++; d.not = (NOT_BEFORE.has(bits[a]?.word) && (bits[a].word !== 'but' || out.some(o => o.last === a - 1 && (o.days & (o.days - 1)) > 0))) || NOT_AFTER.has(bits[b]?.word); }
   return out;
 }
 const LENGTH: Record<string, number> = { 'half an': 0.5, aadha: 0.5, aadhe: 0.5, 'आधा': 0.5, 'आधे': 0.5, an: 1, one: 1, ek: 1, 'एक': 1, dedh: 1.5, 'डेढ': 1.5, 'डेढ़': 1.5, do: 2, two: 2, 'दो': 2, dhai: 2.5, 'ढाई': 2.5 };
@@ -98,18 +98,27 @@ const LENGTH: Record<string, number> = { 'half an': 0.5, aadha: 0.5, aadhe: 0.5,
 const lengthsIn = (text: string): number[] => [...text.matchAll(/(?<!\p{L})(half an|\p{L}[\p{L}\p{M}]*|\d+(?:\.\d+)?)[\s-]*(minutes?|mins?|मिनट|hours?|hrs?|ghant[ae]|घंट[ाे])(?![\p{L}\p{M}])(\s+and\s+a\s+half)?/gu)].map(([, n, unit, half]) => (LENGTH[n] ?? Number(n)) * (/^m|^मि/.test(unit) ? 1 : 60) + (half ? 30 : 0));
 
 export function evidence(heard: Listener) {
-  const text = heard.text.replace(/(?<=\d\s?|\p{L}\s)([ap])\s?\.\s?m(?!\p{L})/gu, '$1 m'), at = new Map(heard.tokens.map(t => [t.from, t.word]));
+  const text = heard.text.replace(/(?<=\d\s?|\p{L}\s)([ap])\s?\.\s?m(?!\p{L})/gu, '$1 m').replace(/-\s?do\.?\s?-|(?<=[\s|])["”〃]+(?=[\s|]|$)/g, m => '〃'.padEnd(m.length)), at = new Map(heard.tokens.map(t => [t.from, t.word]));
   // Words as names.ts knows them, "4.30", signs and new lines in one row; "p.m." is "pm".
-  const bits: Bit[] = []; for (const m of text.matchAll(/\d{1,2}[:.]\d\d(?!\d)|\p{L}[\p{L}\p{M}]*|\d+|\n|[^\s\p{L}\p{N}]/gu)) { const word = at.get(m.index) ?? m[0], had = bits.at(-1); if (word === 'm' && had && /^[ap]$/.test(had.word) && /^\d|baje|clock/.test(bits.at(-2)?.word ?? '')) had.word += 'm'; else bits.push({ word: /[:.]/.test(m[0]) ? m[0] : word, from: m.index, spelled: /^\p{L}/u.test(m[0]) }); }
+  const bits: Bit[] = []; for (const m of text.matchAll(/\d{1,2}[:.]\d\d(?!\d)|\p{L}[\p{L}\p{M}]*|\d+|\n|[^\s\p{L}\p{N}]/gu)) { const word = at.get(m.index) ?? m[0], had = bits.at(-1); if (word === 'm' && had && /^[ap]$/.test(had.word) && /^\d|baje|clock/.test(bits.at(-2)?.word ?? '')) had.word += 'm'; else bits.push({ word: /[:.]/.test(m[0]) ? m[0] : word, from: m.index, spelled: /^\p{L}/u.test(m[0]), joined: /\p{L}/u.test(text[m.index - 1] ?? '') }); }
   const hours = hoursIn(bits), days = daysIn(bits), lengths = lengthsIn(text), size = bits.length;
   const kind = new Array<'' | 'd' | 'h'>(size).fill(''); for (const d of days) kind.fill('d', d.first, d.last + 1); for (const h of hours) kind.fill('h', h.first, h.last + 1);
   const inside = <T extends { first: number }>(all: readonly T[], spans: readonly Span[]) => all.filter(x => spans.some(([a, b]) => x.first >= a && x.first < b)), any = (a: number, b: number) => kind.slice(a, b).some(Boolean);
-  // "Mon. 5 pm": the point belongs to the short word.
-  const stop = (i: number) => STOP.has(bits[i].word) && !(bits[i].word === '.' && kind[i - 1] === 'd' && bits[i - 1].word.length < 6 && !!kind[i + 1]);
+  // "Mon. 5 pm", "Chess Jr. Monday": the point belongs to the short word.
+  const stop = (i: number) => STOP.has(bits[i].word) && !(bits[i].word === '.' && ((kind[i - 1] === 'd' && bits[i - 1].word.length < 6 && !!kind[i + 1]) || (!kind[i - 1] && /^\p{L}{1,3}$/u.test(bits[i - 1]?.word ?? ''))));
   /** A comma or "and" parts what is said, except between two days or two hours. */
   const parts = (i: number) => { if (!COMMA.has(bits[i].word)) return false; let a = i - 1, b = i + 1; while (COMMA.has(bits[a]?.word)) a--; while (COMMA.has(bits[b]?.word) || PASS.has(bits[b]?.word)) b++; return !kind[a] || kind[a] !== kind[b]; };
   const cuts = bits.map((b, i) => (stop(i) ? 'stop' : b.word === '\n' ? 'line' : parts(i) ? 'comma' : '')), last = (a: number, b: number, ...what: string[]) => { for (let i = b - 1; i >= a; i--) if (what.includes(cuts[i])) return i; return -1; };
-  const clauses = ([a, b]: Span): Span[] => { const out: Span[] = []; let from = a; for (let i = a; i <= b; i++) if (i === b || cuts[i]) { if (i > from) out.push([from, i]); from = i + 1; } return out; };
+  /** The parts between commas; where days and hours come in turn ("Monday 5 pm Wednesday 6 pm") a new part begins with each. */
+  const clauses = ([a, b]: Span): Span[] => { const out: Span[] = []; let from = a, lead = '', other = false; for (let i = a; i <= b; i++) { const turn = i < b && other && kind[i] === lead; if (i === b || cuts[i] || turn) { if (i > from) out.push([from, i]); from = turn ? i : i + 1; lead = ''; other = false; } if (i < b && kind[i]) { lead ||= kind[i]; other ||= kind[i] !== lead; } } return out; };
+  // "I do not teach chess on Friday", "Friday ko chess nahi": every day of that part is denied, up to a "but". Not where the word stands beside a day of its own, or puts right what was said ("no wait", "5 not 4").
+  // Known limits: a denial without a day ("I stopped chess") is not seen, nor "I do not teach" in one part and its day behind a comma.
+  for (const [a, b] of clauses([0, size])) for (let i = a; i < b; i++) {
+    const { word } = bits[i], near = [bits[i - 1]?.word, bits[i + 1]?.word], hindi = NAHI.has(word); if (!hindi && word !== 'not' && word !== 'dont' && !(word === 'no' && GROUPS.has(near[1]))) continue;
+    if (near.includes(word) || near.some(w => AGAIN.has(w)) || kind[i + 1] === 'h') continue;
+    let from = hindi ? a : i, to = b; for (let j = a; j < b; j++) if (BUT.has(bits[j].word)) { if (j < i) from = Math.max(from, j); else { to = j; break; } }
+    const those = inside(days, [[from, to]]); if (!those.some(d => d.not)) for (const d of those) d.not = true;
+  }
   const mask = (all: readonly DaySet[]) => all.reduce((n, d) => (d.not ? n : n | d.days), 0) & ~all.reduce((n, d) => (d.not ? n | d.days : n), 0);
   /** Up to the end of the first sentence that says a day or an hour: what comes later ("Call me after 6") is about something else, as far as can be seen. */
   const sentence = (from: number, to: number): number => { let seen = false; for (let i = from; i < to; i++) { if (cuts[i] === 'stop' && seen) return i; seen ||= !!kind[i]; } return to; };
@@ -129,7 +138,7 @@ export function evidence(heard: Listener) {
       groups.forEach((g, i) => {
         const next = groups[i + 1]; let to = size, after = size;
         if (next) {
-          const line = last(g.to, next.from, 'stop', 'line'), comma = last(g.to, next.from, 'comma'), both = (from: number) => (['d', 'h'] as const).filter(k => kind.slice(from, next.from).includes(k)), follows = (k: 'd' | 'h') => { for (let j = next.to; j < size && !cuts[j]; j++) if (kind[j] === k) return true; return false; };
+          const line = last(g.to, next.from, 'stop', 'line'), comma = last(g.to, next.from, 'comma'), both = (from: number) => (['d', 'h'] as const).filter(k => kind.slice(from, next.from).includes(k)), follows = (k: 'd' | 'h') => { for (let j = next.to; j < size && !cuts[j]; j++) if (kind[j] === k || (k === 'd' && (SAME.has(bits[j].word) || DITTO.has(bits[j].word)))) return true; return false; };
           to = after = next.from;
           if (line >= 0 && any(line, next.from)) to = after = line + 1;
           else if (comma > line && any(comma, next.from)) { to = comma; after = both(comma).some(follows) ? next.from : comma + 1; } // when the next one has its own, whose this is cannot be seen
@@ -145,11 +154,11 @@ export function evidence(heard: Listener) {
       /** After "sorry", "no no" only what comes then counts, when there is something of the kind. */
       const lately = <T extends { first: number }>(found: T[], spans: readonly Span[]): T[] => { let k = -1; for (const [a, b] of spans) for (let i = a; i < b; i++) if (AGAIN.has(bits[i].word) || (TWICE.has(bits[i].word) && bits[i].word === bits[i + 1]?.word)) k = Math.max(k, i); const later = found.filter(x => x.first > k); return k >= 0 && later.length ? later : found; };
       const has = (spans: readonly Span[], test: (i: number) => boolean) => spans.some(([a, b]) => { for (let i = a; i < b; i++) if (test(i)) return true; return false; });
-      const week: number[] = []; groups.forEach((g, i) => { week.push(mask(lately(inside(days, g.spans), g.spans)) | (i > 0 && has(g.spans, j => SAME.has(bits[j].word) && DAY_WORD.has(bits[j + 1]?.word)) ? week[i - 1] : 0)); });
+      const week: number[] = []; groups.forEach((g, i) => { week.push(mask(lately(inside(days, g.spans), g.spans)) | (i > 0 && has(g.spans, j => (SAME.has(bits[j].word) && DAY_WORD.has(bits[j + 1]?.word)) || (DITTO.has(bits[j].word) && !inside(days, g.spans).length)) ? week[i - 1] : 0)); });
       const memo = new Map<string, Plain>();
       const judge = (c: Class): Plain => {
         const start = c.start === null ? null : minutes(c.start), end = c.end === null ? null : minutes(c.end), want = c.days.reduce((n, d) => n | bit(d), 0), at = (t: number) => (h: Hour) => h.value === t || (h.value === null && h.clock === t % 720);
-        const mine = groups.flatMap((g, i) => (c.name !== null && g.names.has(c.name) ? [i] : [])), said = mine.length > 0 || days.some(d => d.days & want) || (start !== null && hours.some(at(start)));
+        const mine = groups.flatMap((g, i) => (c.name !== null && g.names.has(c.name) ? [i] : [])), told = inside(days, mine.flatMap(i => groups[i].spans)), refused = want > 0 && !told.some(d => !d.not && d.days & want) && (want & ~told.reduce((n, d) => n | d.days, 0)) === 0, said = !refused && (mine.length > 0 || days.some(d => d.days & want) || (start !== null && hours.some(at(start))));
         // A class without a name that was said: all the words when it is the only one, else the one part that holds its day and its hour.
         const spans: Span[] = mine.length ? mine.flatMap(i => groups[i].spans) : classes.length === 1 ? [[0, sentence(0, size)]] : clauses([0, size]).filter(s => !groups.some(g => g.from < s[1] && g.to > s[0]) && (want & ~mask(inside(days, [s]))) === 0 && (start === null || inside(hours, [s]).some(at(start)))).slice(0, 1);
         const their = mine.length ? mine.reduce((n, i) => n | week[i], 0) : mask(lately(inside(days, spans), spans)), odd = has(spans, i => IRREGULAR.has(bits[i].word) || (NTH.has(bits[i].word) && kind[i + 1] === 'd')), here = inside(hours, spans), put = lately(here, spans);
