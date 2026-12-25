@@ -1,0 +1,20 @@
+#!/bin/bash
+# P306, for the next reviewer: checks 202612253500_v6_names_shared.sql on a real, disposable Postgres 16. Fictional data, never a hosted database.
+# bash names-check.sh.txt <checkout with node_modules> <this folder> <empty work folder>      Run as root (it starts the server as the user postgres); under a minute.
+# Read: "twice" = "once", "rolled back" = "before", "again" = "once"; under LEAKS names2 says SAVED only for "the same without a third child", "name corrected afterwards" and "another academy", and ERROR for all others (blob eeb3744f0 fails the first three); "4000 the same"; no name under DIFFERENT NAMES.
+set -u; C=$1 H=$2 W=$3; P=$(mktemp -d /dev/shm/names.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; F=$C/supabase/candidates/202612253500_v6_names_shared.sql
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m fast stop" >/dev/null' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54993 -k $P -c listen_addresses=' start" | tail -1
+q(){ psql -h "$P" -p 54993 -U postgres -qAt -v ON_ERROR_STOP=1 "$@"; }
+for t in dump random pairs; do cp "$H/names-$t.test.ts.txt" "$C/tests/p306-$t.test.ts"; done
+cd "$C" || exit 1; OUT=$W/names.sql npx vitest run tests/p306-dump.test.ts 2>&1 | grep Tests
+q -c "create database names"; q -d names -f "$W/names.sql" >/dev/null 2>"$W/load.err" || { echo "NOT LOADED"; grep -v NOTICE "$W/load.err" | head -5; exit 1; }; q -c "create database names2 template names"
+fp(){ q -d names2 -c "select md5(string_agg(x,'|' order by x)) from (select p.oid::regprocedure||md5(prosrc)||coalesce(proconfig::text,'')||coalesce(proacl::text,'')||provolatile::text||prosecdef::text x from pg_proc p where pronamespace in ('coach_private'::regnamespace,'public'::regnamespace) and proname not in ($1) union all select c.oid::regclass||coalesce(relacl::text,'')||relrowsecurity::text from pg_class c where relnamespace in ('coach_private'::regnamespace,'public'::regnamespace)) q"; }
+NEW="'name_typed_alike','names_lent'"; echo "blob $(git hash-object "$F")"; echo "before      $(fp "$NEW")"; q -d names2 -f "$F" 2>&1 | grep -v NOTICE; a=$(fp "''"); echo "once        $a"; q -d names2 -f "$F" 2>&1 | grep -v NOTICE; echo "twice       $(fp "''")"
+# The rollback the file names: child_own_name as 202612253300 leaves it; the new functions stay, unused.
+q -d names -c "select pg_get_functiondef('coach_private.child_own_name(uuid)'::regprocedure)" > "$W/back.sql"; q -d names2 -f "$W/back.sql"; echo "rolled back $(fp "$NEW")"; q -d names2 -f "$F" 2>&1 | grep -v NOTICE; echo "again       $(fp "''")"
+q -d names2 -c "select 'may be called by somebody signed in: '||count(*) from pg_proc p where proname in ($NEW,'child_own_name') and (has_function_privilege('authenticated',p.oid,'execute') or has_function_privilege('anon',p.oid,'execute'))"
+echo "LEAKS (names: 3300 only, names2: with the file)"; sed "s#^P=/dev/shm/[a-z0-9]*;#P=$P;#" "$H/names-leak.sh.txt" > "$W/leak.sh"; bash "$W/leak.sh"
+echo "APP AGAINST SQL"; OUT=$W/rnd npx vitest run tests/p306-random.test.ts 2>&1 | grep Tests; q -d names2 -f "$W/rnd.sql"; q -d names2 -f "$W/rnd.bad.sql" | cut -c1-300
+echo "DIFFERENT NAMES (first names that became free though Hindi writes the own one differently)"; grep DIFFERENTLY "$W/rnd.txt" | sed 's/ (OWN.*//' | sort -u | head -20
+echo "SPEED"; for c in "40 false" "400 true"; do set -- $c; for d in names names2; do echo "$1 children, one last name: $2, $d"; q -d $d -v ON_ERROR_STOP=0 -v n="$1" -v same="$2" -f "$H/names-speed.sql.txt" 2>&1 | grep -E "NOTICE|ERROR" | sed 's/.*NOTICE: *//'; done; done
