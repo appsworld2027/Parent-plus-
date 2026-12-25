@@ -1,12 +1,13 @@
 // P307: the look of the states batch fourteen added and V6 does not draw. Copy to testing/v6/zz-p307.spec.ts in a detached worktree and run with playwright.v6.config.ts (never collected here: no .spec, no .probe).
+// (In the copy, '../' in the imports becomes './'.)
 // EXPECTED (written first): at text sizes S, M and L and 320, 390 and 430 points wide every word is in Plus Jakarta Sans and a library colour, nothing is cut, lies over something else or leaves the phone, and every control answers in 44 by 44 points; a line that comes late moves no button.
 import { expect, test, type Page } from '@playwright/test';
-import { broken, looks, touch } from './extra-rules';
-import * as W from './w6-support';
-import * as K from './studentsBackend';
-import * as C from './classesFixture';
-import * as B from './week-support';
-import { reach } from './reach';
+import { broken, looks, touch } from '../extra-rules';
+import * as W from '../w6-support';
+import * as K from '../studentsBackend';
+import * as C from '../classesFixture';
+import * as B from '../week-support';
+import { reach } from '../reach';
 
 const S3 = ['S', 'M', 'L'] as const, shot = (t: string) => (n: string) => `${process.env.P7_OUT}/${t}-${n}.png`;
 const rules = async (page: Page, root: string, tag: string, subject = 'drawing') => { await looks(page, `[data-testid=${root}]`, { subject, shot: shot(tag) }); await page.setViewportSize({ width: 320, height: 812 }); await touch(page, `[data-testid=${root}]`); await page.setViewportSize({ width: 390, height: 812 }); };
