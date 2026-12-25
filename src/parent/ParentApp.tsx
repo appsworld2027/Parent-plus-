@@ -18,7 +18,7 @@ import { SignOutButton } from '../auth/SignOutButton';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { FeedbackReactions } from './FeedbackReactions';
 import { MessageThread } from '../messages/MessageThread';
-import { FeedbackProvider } from '../ui/ActionFeedback';
+import { ActionFeedback, FeedbackProvider } from '../ui/ActionFeedback';
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { FontLicense } from '../ui/FontLicense';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -252,7 +252,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   // Family events currently have no separate colour: use their selected child's saved colour.
   const nextBandColor=child?parentColors[child.color]:c.sky;
   const title=tab==='Home'?`${greeting}${family?`, ${family.parent_name.split(' ')[0]}`:''}`:tab==='Week'?'Your week':tab==='Together'?'Together time':'Explore';
-  return <SafeAreaView style={s.safe}><StatusBar style="light" /><View style={s.shell}>
+  return <SafeAreaView style={s.safe}><StatusBar style="light" /><ActionFeedback only="auth-link" /><View style={s.shell}>
     <ScrollView ref={parentScroll} testID="parent-scroll" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.scrollContent}>
     <ParentAuroraBackground style={s.header}>
       <View style={s.brandRow}><Pressable accessibilityRole="button" accessibilityLabel="My family setup" disabled={busy} onPress={()=>open('profile')} style={s.brand}><ParentAvatar letter={family?.parent_name.slice(0,1).toUpperCase()??'P'} /><Text style={s.brandText}>Parent Plus</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Refresh family records" disabled={loading||busy} onPress={()=>{void refresh();}} style={s.icon}><Text style={s.refreshGlyph}>↻</Text></Pressable></View>

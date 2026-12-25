@@ -93,6 +93,11 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   const [recheck, setRecheck] = useState(0);
   const [recoveryChecked, setRecoveryChecked] = useState('');
 
+  // Nobody is signed in and no link is being checked: a link that was never answered signed nobody in, so its note must not ask whoever signs in next (QA-DEF-14975).
+  const forgetUnansweredLink = async () => {
+    try { if ((await deviceStorage.getItem(RECOVERY_KEY))?.startsWith('pending') && !linkBusy.current) await deviceStorage.removeItem(RECOVERY_KEY); } catch { /* No saved reset. */ }
+  };
+
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     let active = true;
@@ -126,7 +131,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (failure) setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.session-not-restored')));
       else {
         // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
-        if (!value.session) { void removeNames().catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
+        if (!value.session) { void forgetUnansweredLink(); void removeNames().catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
         setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); }
       setLoading(false);
     }).catch(() => {
@@ -171,7 +176,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       try {
         const saved = await deviceStorage.getItem(RECOVERY_KEY), before = !!session && !!saved?.startsWith('pending:') && saved.split(':')[1] === sessionMark(session);
         if (before && !saved?.endsWith(':due')) { if (!linkBusy.current) await deviceStorage.removeItem(RECOVERY_KEY); }
-        else if (live && session && saved && (saved === userId || saved.startsWith('pending'))) setHeld(was => was ?? session);
+        else if (saved === 'pending' && linkBusy.current && session && !heldNow.current) await deviceStorage.setItem(RECOVERY_KEY, `pending:${sessionMark(session)}`); // signed in by password while the link is checked: this one is not asked
+        else if (live && session && saved && (saved === userId || (saved.startsWith('pending') && !linkBusy.current))) setHeld(was => was ?? session);
       } catch { /* No saved reset. */ }
       if (live) setRecoveryChecked(userId);
     })();

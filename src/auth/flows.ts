@@ -7,6 +7,7 @@ export const RESEND_WAIT_MS = 60_000;
 export const AUTH_COPY = {
   M3: PASSWORD_SHORT,
   M5: PASSWORD_WEAK,
+  SAME: shipped('auth.password-same'),
   M7: shipped('auth.sign-up-accepted'),
   M8: shipped('auth.wrong-email-or-password'),
   M9: shipped('auth.confirm-first'),
@@ -36,7 +37,7 @@ export function describeSignInFailure(codeOrError: unknown): { message: string; 
   const c = typeof codeOrError === 'string' ? codeOrError : codeOf(codeOrError);
   const status = typeof codeOrError === 'object' && codeOrError !== null && 'status' in codeOrError ? Number((codeOrError as { status?: unknown }).status) : 0;
   const message = c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || status === 429 ? AUTH_COPY.RATE
-    : c === 'invalid_credentials' || c === 'invalid_login_credentials' || c === 'user_not_found' || c === 'invalid_grant' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5 : AUTH_COPY.M11;
+    : c === 'invalid_credentials' || c === 'invalid_login_credentials' || c === 'user_not_found' || c === 'invalid_grant' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5 : c === 'same_password' ? AUTH_COPY.SAME : AUTH_COPY.M11;
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 

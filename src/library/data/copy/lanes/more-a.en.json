@@ -115,6 +115,7 @@
  "review.not-discarded": "Could not discard the recording. Try again.",
  "auth.password-short": "Choose a password with at least {count} characters.",
  "auth.password-too-long": "Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.",
+ "auth.password-same": "This is your old password. Choose another one.",
  "auth.password-weak": "This password is too easy to guess or has appeared in a data leak. Choose a different one.",
  "auth.enter-valid-email": "Enter a valid email address.",
  "auth.enter-your-password": "Enter your password.",

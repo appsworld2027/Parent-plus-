@@ -192,7 +192,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
       const ended = mode === 'updatePassword' && typeof error === 'object' && error !== null && 'status' in error && (error.status === 401 || error.status === 403); // the link's key is no longer accepted
       const text = safeAuthFailure('AUTH_FAILURE', mode === 'recover' ? recoverOutcome(error).message : ended ? LINK_UNUSABLE : authText(error)); // recovery never shows RATE (C9)
       // The message goes under the field that needs fixing: an unconfirmed email under Email, a refused sign-in under Password.
-      if (code === 'email_not_confirmed') setFe({ email: text }); else if (code === 'invalid_credentials') setFe({ password: text }); else if (code === 'weak_password') setFe({ password: text }); else setFailure(text);
+      if (code === 'email_not_confirmed') setFe({ email: text }); else if (code === 'invalid_credentials') setFe({ password: text }); else if (code === 'weak_password' || code === 'same_password') setFe({ password: text }); else setFailure(text);
     } finally { inFlight.current = false; setBusy(false); }
   }
   async function google() {
@@ -267,7 +267,8 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur} onSave={() => { void submit(); }} onCancel={cancelRecovery} />;
   return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} tagline={mode === 'login'} screen={mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Reset password' : 'New password'}>
     {visit !== null || mode !== 'login'
-      ? <View style={s.greet}><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{text.title}</Text>{!(mode === 'signup') && !!text.line && <Text style={[s.body,parent&&s.parentText]}>{text.line}</Text>}</View>
+      ? <View style={s.greet}><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{text.title}</Text>{!(mode === 'signup') && !!text.line && <Text style={[s.body,parent&&s.parentText]}>{text.line}</Text>}
+        {mode === 'updatePassword' && !!auth.resetOf?.email && <Text style={[s.body,parent&&s.parentText]}>{shipped('auth.new-password-account', { email: auth.resetOf.email })}</Text>}</View>
       : <View style={s.greet} />}
     {mode === 'recover' && <Text style={[s.body,parent&&s.parentText]}>{AUTH_COPY.SUPPORT}</Text>}
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}

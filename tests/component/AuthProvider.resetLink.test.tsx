@@ -79,4 +79,19 @@ describe('a refused link (QA-DEF-14972)', () => {
   it('does not end a reset that was already under way', async () => {
     sb.state.store = RAVI; sb.state.kept.set(KEPT, 'ravi'); link(); sb.state.exchange = async () => ({ data: {}, error: { status: 403 } }); await mount(); expect(auth.recovery).toBe(true); expect(sb.state.kept.get(KEPT)).toBe('ravi');
   });
+  it('never answered, nobody signed in: after a reload whoever signs in with a password is not asked for a new one (QA-DEF-14975)', async () => {
+    link(); sb.state.exchange = () => new Promise(() => {}); await mount(); expect(sb.state.kept.get(KEPT)).toBe('pending'); act(() => root.unmount());
+    globalThis.history.replaceState({}, '', '/'); await mount(); expect(sb.state.kept.has(KEPT)).toBe(false); await otherTab(ASHA); expect(auth.session?.user.id).toBe('asha'); expect(seen).toEqual([]);
+  });
+  it('still being checked, nobody signed in: who signs in with a password meanwhile is not asked for a new one (QA-DEF-14975)', async () => {
+    link(); let end = () => {}; const wait = new Promise<void>(r => { end = r; }); sb.state.exchange = async () => { await wait; return { data: {}, error: { status: 403 } }; }; await mount(); await otherTab(ASHA);
+    await act(async () => { end(); }); await flush(); expect(seen).toEqual([]); expect(auth.recovery).toBe(false); expect(sb.state.kept.has(KEPT)).toBe(false);
+  });
+  it('still being checked, somebody signs in with a password and loads the page again: not asked for a new one (QA-DEF-14975)', async () => {
+    link(); sb.state.exchange = () => new Promise(() => {}); await mount(); await otherTab(ASHA); act(() => root.unmount());
+    globalThis.history.replaceState({}, '', '/'); await mount(); expect(auth.session?.user.id).toBe('asha'); expect(seen).toEqual([]); expect(sb.state.kept.has(KEPT)).toBe(false);
+  });
+  it('a link that did sign in is still finished after a stop before its account was noted (RC-03)', async () => {
+    sb.state.kept.set(KEPT, 'pending'); sb.state.store = RAVI; await mount(); expect(seen).toEqual(['ravi@example.test']);
+  });
 });
