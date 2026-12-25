@@ -10,6 +10,10 @@ THE REPAIR: (1) names_own_ended and namesIn let a word go only when the own bare
   With it: blob d5f4b6691c46a0ea71728b52c214aa31691142f0, names_own_ended 6e514a93cf4254923a1f077467a69b18, name_check 1d7c784158c79be00032c680de62de02. 0 such notes left (105,000 notes in the app); 14913 still does its work (1,881 opened, before 1,943).
   App = SQL in 1,944 notes (without it 1 differed). names-own-endings-db 31, names-twins-db 51 PASS (one line of the first changed, to find 3500's function again). It is P311's own, so somebody else has to look at it.
 
+QA-DEF-14965 is the fault above, 14966 is point (a) under KNOWN. 14966 closes in the same place: own-endings-2.patch.txt (the whole repair, on 49313fb40) asks also about his own word with a listed ending where the bare one is stopped.
+  Blob 633659b495d967f0b33182866028b1cf7587c9fb, names_emphasised b2609991dae180dedbcf4254c3e548cd, names_own_ended 6e514a93cf4254923a1f077467a69b18, name_check 1d7c784158c79be00032c680de62de02.
+  130,681 notes in the app: 808 such went in silence before, 0 now; nothing more is let go. App = SQL in 741 notes; 58 cases, 31 tests of the file, types PASS; 400 children 3.4 s. It is P311's own as well.
+
 RIGHT ON THE HEAD AS SENT
 - Opened by 3600: always a word written for this child, letter for letter, with an ending, and never a longer name of a classmate: 375,000 notes in the app (old rule beside new), 6,474 through SQL on a real Postgres 16. Nothing that was refused is let go.
   My first 156,000 notes could not have seen a leak (the guard taken out stayed green); the generator was repaired, and with the guard out it is red.

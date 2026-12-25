@@ -1,0 +1,76 @@
+diff --git a/src/shared/childNames.ts b/src/shared/childNames.ts
+index 1d8d767d..9448387d 100644
+--- a/src/shared/childNames.ts
++++ b/src/shared/childNames.ts
+@@ -432,13 +432,16 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
+   // This child's own spelling, letter for letter, with a listed ending is theirs beside a near name (सुमितने for Sumit, beside Sumeet), unless it is another child's who does not only sound like them (रविना beside a Ravina) (QA-DEF-14913). Same in the database (names_own_ended).
+   // The verdict on a word is the same in every text for these children, so it is remembered as those above are.
+   const once = (kind: string, w: string, judge: () => boolean): boolean => { const id = `${kind}\n${w}`; let is = known.get(id); if (is === undefined) { is = judge(); known.set(id, is); rosters.set(roster.id, roster); /* judging one name at a time has pushed this list out */ } return is; };
+-  if (own && ask.size) for (const w of [...ask.keys()]) if (once('own', w, () => { const its = endedOwn(w, asWritten); return its.length > 0 && its.some(q => !wordsOfNames(children).some(p => stopsAlone(w, p) && !stopsAlone(q, p))); })) ask.delete(w);
++  /** Is the child's bare word stopped here, because a classmate is called so too? Then an ending does not make it theirs alone. */
++  const stopsBare = (q: string) => once('bare', q, () => { const r = namesIn(q, children, own); return r.certain || r.ask.length > 0; });
++  if (own && ask.size) for (const w of [...ask.keys()]) if (once('own', w, () => { const its = endedOwn(w, asWritten); return its.length > 0 && its.some(q => !wordsOfNames(children).some(p => stopsAlone(w, p) && !stopsAlone(q, p)) && !stopsBare(q)); })) ask.delete(w);
+   // What is stopped without -ही or -च is asked about with it: "निशानेही" was taken for the word निशान, or in a note for Ishaan for his own name (QA-DEF-14963). And a classmate's own spelling with a listed ending that is not, letter for
+   // letter, this child's (देवीका for Devika, देविका, beside a Devi). Same in the database (names_emphasised).
+   for (const show of readable(text).split(SPLIT)) for (const w of indianWords(show)) {
+     if (ask.has(w) || asWritten.has(w)) continue;
+     if (once('also', w, () => {
+       const base = w.replace(EMPHASIS, ''); if (base !== w && letters(base) >= 2) { const r = namesIn(base, children, own); if (r.certain || r.ask.length) return true; }
++      if (own && [...asWritten].some(q => w !== q && w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length))) && stopsBare(q))) return true; // रविसोबत for Sumit Ravi, beside a Ravi (QA-DEF-14966)
+       return theirs.length > 0 && !endsOwn(w, asWritten) && theirs.some(p => w.startsWith(p) && WRITTEN_ON.includes(canon(w.slice(p.length))));
+     })) ask.set(w, show);
+   }
+diff --git a/supabase/candidates/202612253600_v6_own_name_endings.sql b/supabase/candidates/202612253600_v6_own_name_endings.sql
+index 09814c7e..633659b4 100644
+--- a/supabase/candidates/202612253600_v6_own_name_endings.sql
++++ b/supabase/candidates/202612253600_v6_own_name_endings.sql
+@@ -38,6 +38,8 @@ begin
+       foreach p in array tried loop
+         if (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(x, array[p], '{}') c) and not (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(q, array[p], '{}') c) then free := false; exit; end if;
+       end loop;
++      -- His bare word is judged first: where that is stopped, because a classmate is called so too, an ending does not make it his alone.
++      if free and (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(q, others, owns) c) then free := false; end if;
+       exit when free;
+     end loop;
+     if not free then kept := kept || w; end if;
+@@ -67,6 +69,10 @@ begin
+       stopped := exists (select 1 from unnest(theirs) p where starts_with(r.w, p) and coach_private.name_canon(substr(r.w, char_length(p) + 1)) = any(ends))
+         and not exists (select 1 from unnest(mine) q where starts_with(r.w, q) and coach_private.name_canon(substr(r.w, char_length(q) + 1)) = any(ends));
+     end if;
++    -- His own word with a listed ending, where the bare one is stopped because a classmate is called so too (QA-DEF-14966).
++    if not stopped and cardinality(mine) > 0 then
++      stopped := exists (select 1 from unnest(mine) q where starts_with(r.w, q) and coach_private.name_canon(substr(r.w, char_length(q) + 1)) = any(ends) and (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(q, others, owns) c));
++    end if;
+     if stopped then found := found || r.s; end if;
+   end loop;
+   return found;
+@@ -74,13 +80,13 @@ end $f$;
+   revoke all on function coach_private.names_own_ended(text[], text[], text[]), coach_private.name_bases(text[]), coach_private.names_emphasised(text, text[], text[], text[]) from public, anon, authenticated;
+ 
+   select md5(p.prosrc), pg_get_functiondef(p.oid) into now_is, f from pg_proc p where p.oid = to_regprocedure('coach_private.name_check(text, text[], text[])');
+-  if now_is is distinct from '2966d891d53b893950da67025e7795ad' then
++  if now_is is distinct from '1d7c784158c79be00032c680de62de02' then
+     if now_is is distinct from 'd3117fd9da6d84230eb69f9195716f9a' then raise exception 'not as 202612253500 leaves it: name_check'; end if;
+     if char_length(f) - char_length(replace(f, was, '')) <> char_length(was) or char_length(f) - char_length(replace(f, near, '')) <> char_length(near) then raise exception 'the piece is not there once: name_check'; end if;
+-    execute replace(replace(f, near, 'name_near(others, word_keys || coach_private.name_bases(word_keys) || array('), was, '  ask := coach_private.names_own_ended(ask, others, owns) || coach_private.names_emphasised(said, ask, others, owns) || coach_private.name_twins(said, others, owns);');
++    execute replace(replace(f, near, 'name_near(others, word_keys || coach_private.name_bases(word_keys) || array('), was, '  ask := coach_private.names_own_ended(ask, others, owns);' || E'\n' || '  ask := ask || coach_private.names_emphasised(said, ask, others, owns) || coach_private.name_twins(said, others, owns);');
+   end if;
+ 
+-  for r in select * from (values ('coach_private.name_bases(text[])', '43d4f0a780410796786d1ccaf7e3941a'), ('coach_private.names_emphasised(text, text[], text[], text[])', '1c021d15aed2d5b2140ba6af202f354d'), ('coach_private.names_own_ended(text[], text[], text[])', 'e9d2e5f769682700d0f1ad3f9b9bf122'), ('coach_private.name_check(text, text[], text[])', '2966d891d53b893950da67025e7795ad')) v(fn, after) loop
++  for r in select * from (values ('coach_private.name_bases(text[])', '43d4f0a780410796786d1ccaf7e3941a'), ('coach_private.names_emphasised(text, text[], text[], text[])', 'b2609991dae180dedbcf4254c3e548cd'), ('coach_private.names_own_ended(text[], text[], text[])', '6e514a93cf4254923a1f077467a69b18'), ('coach_private.name_check(text, text[], text[])', '1d7c784158c79be00032c680de62de02')) v(fn, after) loop
+     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.fn);
+     if now_is is distinct from r.after then wrong := concat_ws(', ', wrong, r.fn || ' ' || now_is); end if;
+   end loop;
+diff --git a/tests/names-own-endings-db.test.ts b/tests/names-own-endings-db.test.ts
+index 5d6946c6..5fd6d1ce 100644
+--- a/tests/names-own-endings-db.test.ts
++++ b/tests/names-own-endings-db.test.ts
+@@ -27,7 +27,7 @@ const stops = (text: string, names: ReturnType<typeof childNamesOf>, own: string
+ const inDb = async (text: string, names: string[], own: string) => (await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check($1,$2,$3)', [text, names, [own]])).rows[0];
+ 
+ /** As 202612253500 leaves it, under another name, to compare within one database. */
+-const AS_3500 = `do $$ begin execute replace(replace(replace(pg_get_functiondef('coach_private.name_check(text, text[], text[])'::regprocedure), 'coach_private.name_check(', 'coach_private.name_check_3500('), 'coach_private.names_own_ended(ask, others, owns) || coach_private.names_emphasised(said, ask, others, owns)', 'ask'), ' || coach_private.name_bases(word_keys)', ''); end $$`;
++const AS_3500 = `do $$ begin execute replace(replace(replace(replace(pg_get_functiondef('coach_private.name_check(text, text[], text[])'::regprocedure), 'coach_private.name_check(', 'coach_private.name_check_3500('), '  ask := coach_private.names_own_ended(ask, others, owns);' || E'\\n', ''), ' || coach_private.names_emphasised(said, ask, others, owns)', ''), ' || coach_private.name_bases(word_keys)', ''); end $$`;
+ const PAIRS = [['Sumit', 'सुमित', 'Sumeet', 'सुमीत'], ['Dilip', 'दिलिप', 'Dileep', 'दिलीप'], ['Anita', 'अनिता', 'Aneeta', 'अनीता'], ['Ravi', 'रवि', 'Ravee', 'रवी'], ['Mila', 'मिला', 'Meela', 'मीला']] as const, SAID = ['ने', 'चा', 'साठी', 'पासून', 'जी'];
+ const both = async (text: string, kids: Kid[]) => { const name = ownNameOf(kids[0], kids), names = childNamesOf(kids.slice(1)), d = await inDb(text, names as string[], name); return [stops(text, names, name), d.certain || d.ask.length > 0]; };
+ const class_ = async (...rows: [string, string?][]) => { const kids: Kid[] = rows.map(([name, written]) => ({ id: next(), name, ...(written && { written }) })); await store(kids); know(kids); return kids; };
