@@ -1,0 +1,17 @@
+Nandini नन्दनी fits:ok soundsLike:false
+Nandini नन्दिनी fits:ok soundsLike:true
+Nandini नंदिनी fits:ok soundsLike:true
+Fathima फ़ातिमा fits:ok soundsLike:true
+Fathima फातिमा fits:ok soundsLike:true
+Aditya आदित्य fits:ok soundsLike:true
+Justin जस्टिन fits:ok soundsLike:false
+Balwinder बलविंदर fits:ok soundsLike:true
+Kabir चिड़िया fits:ok soundsLike:false
+Kabir कबीर fits:ok soundsLike:true
+Rose: saved without a warning: रोज़ रोज
+Mary: saved without a warning: मेरी
+Asha: saved without a warning: आशा
+Tara: saved without a warning: तारा
+Diya: saved without a warning: दिया
+Sona: saved without a warning: सोना
+Ram: saved without a warning: राम
