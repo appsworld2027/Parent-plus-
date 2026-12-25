@@ -50,6 +50,18 @@ Prefilled academy name with two suggestions; optional link to another academy by
 
 Four ways to give the week: Voice, Photo, Text, Manual. In add mode: the manual form only, day preselected, no stepper.
 
+**V6.4.** Voice, Photo and Text show one card with one round button; it opens **the class sheet** (V6-R-50 to 60):
+
+| Step | Voice | Photo | Text |
+|---|---|---|---|
+| 1 Speak / Snap / Write | "I’m listening", moving bars, timer to 90 seconds, Done speaking, Start again | Live camera with corner marks, Take photo, Choose from my photos; then Take it again, Use this photo | Text box, 2,000 characters; Set up my classes |
+| 2 AI reads | "Setting up your classes", three lines that light one after another | same | same |
+| 3 You check | "What you said" with Say it again | "Your photo" with Take it again; tap to enlarge | "What you wrote" with Change my words |
+
+Step 3, below: "N classes to check", one row per class with Edit; "We guessed the ..." with That’s right; "Add days", "Add a time"; + Add a class; Save my classes, or "Complete 1 class to continue". Closing asks "Leave without saving these classes?" States: microphone or camera off, offline, could not read, no class found; each with a way to try again and the other ways. The app’s lines that name who hears or reads stand in step 1 (05-DECISIONS sections 20 and 22).
+
+Manual form: the seven days in one row; Time (tap opens the time row: hour, minutes in fives, AM or PM) and Class name, both empty with hints; + Add this class takes the accent colour when all three are filled; the yellow clash message with See my classes on ..., Use 5:00 PM instead and Add anyway; an exact repeat reads Already in your week and cannot be added.
+
 - **Reached from:** Step 3 of 3; Today → Add a Batch; Classes → + Add a class
 - **On screen, top to bottom:** Tell us when you teach · Profile · Academy · Classes · We’ll do the rest. · Classes, plan and page follow from this one step. · Say it the way you’d tell a friend. · 🎙 · Tap the mic · SIMULATED · The real app records and transcribes. This demo uses a sample. · I’ll add this later
 - **Controls:** `sim:voice`; `skipsched`
@@ -58,7 +70,7 @@ Four ways to give the week: Voice, Photo, Text, Manual. In add mode: the manual 
 
 ### V6-SCR-06 · Your week (`b_review`) · wave W2
 
-One row per class: name, days, time, Remove. + Add a class. Confirm my week.
+One row per class: name, days, time, Remove. + Add a class. Confirm my week. **V6.4:** a class at the same time as another shows "Same time as ..." under it. Reached by the manual way, and by the sheet when classes were there already.
 
 - **Reached from:** After any of the four ways
 - **On screen, top to bottom:** Your week · Beginners · Mon · Wed · Fri · 4 PM · Remove · Intermediate · Mon · Wed · Fri · 5 PM · Remove · Advanced · Mon · Wed · Fri · 6 PM · Remove · + Add a class · Confirm my week
@@ -68,7 +80,7 @@ One row per class: name, days, time, Remove. + Add a class. Confirm my week.
 
 ### V6-SCR-07 · Building your space (`build`) · wave W2
 
-Four ticks appear in order, parent page first, then the button "Your profile is ready".
+Four ticks appear in order, parent page first, then the button "Your profile is ready". **V6.4:** Back at the top left returns to the classes; "One moment, (name)." is a small line above the title "Building your coaching space".
 
 - **Reached from:** Confirm my week
 - **On screen, top to bottom:** Building your coaching space · One moment, Ananya. · ✓ · Drafted your own page for parents · ✓ · Created 3 classes and 9 weekly sessions · ✓ · Prepared your plan for the next class · ✓ · Found a few smart observations for your week · Your profile is ready →
@@ -78,7 +90,7 @@ Four ticks appear in order, parent page first, then the button "Your profile is 
 
 ### V6-SCR-08 · Your coaching page is ready (`profprev`) · wave W2
 
-Snapshot of the page parents will see, tabs About / Programme / Batches / FAQ moving every 3 s, QR card and WhatsApp card.
+Snapshot of the page parents will see, tabs About / Programme / Batches / FAQ moving every 3 s, QR card and WhatsApp card. **V6.4:** Help at the top right opens a window with a question box and four groups (Profile, WhatsApp, QR code, Set up), answers from the content library only (V6-R-64); the profile card and "Edit with the full library" give way to "Edit my profile look", which opens Make it yours; "Looks good" goes to Today.
 
 - **Reached from:** Building → Your profile is ready
 - **On screen, top to bottom:** Your coaching page is ready · This is how parents will see you. It grows with every class. · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · Enquire now → · About · Programme · Batches · FAQ · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Fine motor skills · Colour sense · Creative thinking · Confidence · 👥 Age group · 5 – 12 years · 📍 Studio · Indiranagar · 🗓 Weekly · 3 batches · Coach Ananya · Scan QR code · Coach Ananya · Business profile · One tap to enquire. · Coach Ananya · Studio Peach · Mint · Edit with the full library · Looks good, continue · Skip to Today
@@ -88,9 +100,9 @@ Snapshot of the page parents will see, tabs About / Programme / Batches / FAQ mo
 
 ### V6-SCR-09 · Make it yours (`personalise`) · wave W2
 
-Avatar, theme, palette, text size, tone, font; full library; reset.
+Avatar, theme, palette, text size, tone, font; full library; reset. **V6.4:** title bar with Back, "See each change as you tap", Profile and Skip; a preview card (avatar, greeting, headline, coach picture) that changes with each tap; four titled cards: Avatar (one sliding row; the name shows under the chosen one), Theme and colours, Text size, Writing style and tone. A tap keeps the scroll position.
 
-- **Reached from:** Parent-page snapshot → Looks good; Today → Personalize
+- **Reached from:** Parent-page snapshot → Edit my profile look; Today → Personalize
 - **On screen, top to bottom:** Make it yours · Avatar · Theme · Studio Peach · Colour and sketching · Sketchbook · Pencil and line work · Ink Night · Ink and calligraphy · Colour palette · Mint · Text size · Small · Medium · Large · Writing style and tone · Playful · Friendly · Professional · Rounded (default) · Classic serif · Clean sans · Browse the full library · Avatars, themes, palettes, fonts and tones for Drawing · Continue to Today · Reset to the original look
 - **Controls:** `av:f1`; `av:f2`; `av:m1`; `av:m2`; `av:n1`; `av:n2`; `theme:0`; `theme:1`; `theme:2`; `pal:0`; `pal:1`; `pal:2`; `pal:3`; `pal:4`; `fz:S`; `fz:M`; `fz:L`; `tone:playful`; `tone:friendly`; `tone:professional`; `font:rounded`; `font:classic`; `font:clean`; opens Library; `finish:today`; `resettheme`
 - **Match:** [drawing](reference/screens/drawing__personalise.webp) · [full length](reference/screens/drawing__personalise__full.webp) · [phonetics](reference/screens/phonetics__personalise.webp) · [gymnastics](reference/screens/gym__personalise.webp) · [football](reference/screens/football__personalise.webp)
@@ -326,9 +338,9 @@ Celebration once, rhythm card, what the parent sees.
 
 ### V6-SCR-31 · Library (`library`) · wave W2
 
-Tabs: Avatars, Themes, Colours, Fonts & tone. Fixed sets for the subject taught.
+Tabs: Avatars, Themes, Colours, Fonts & tone. Fixed sets for the subject taught. **V6.4:** Profile and Skip at the top right; a tap keeps the scroll position.
 
-- **Reached from:** Make it yours → Browse the full library; snapshot → Edit with the full library
+- **Reached from:** Make it yours → Browse the full library
 - **On screen, top to bottom:** Library · Drawing · same set every time · Avatars · Themes · Colours · Fonts & tone · Illustrated, generic and never a likeness. Drawing outfit and accessory. · Woman, long hair · Woman, bun · Man, short hair · Man, beard · Neutral, wavy hair · Neutral, beanie · Other subjects get their own outfit and props automatically. · 🏠 · 📅 · 👥 · 💬
 - **Controls:** `libtab:avatars`; `libtab:themes`; `libtab:palettes`; `libtab:fonts`; `av:f1`; `av:f2`; `av:m1`; `av:m2`; `av:n1`; `av:n2`
 - **Match:** [drawing](reference/screens/drawing__library.webp) · [phonetics](reference/screens/phonetics__library.webp) · [gymnastics](reference/screens/gym__library.webp) · [football](reference/screens/football__library.webp) · [avatars](reference/screens/drawing__library_avatars.webp) · [fonts](reference/screens/drawing__library_fonts.webp) · [palettes](reference/screens/drawing__library_palettes.webp) · [themes](reference/screens/drawing__library_themes.webp)

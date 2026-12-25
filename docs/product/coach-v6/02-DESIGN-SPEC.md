@@ -134,3 +134,20 @@ With reduced motion on, all of it stops and the first picture stays.
 ## 9. Words
 
 Tone changes only the greeting and the library examples in V6: Playful "Hi Ananya 👋", Friendly "Hello, Ananya", Professional "Welcome, Coach Ananya". Spelling follows V6 as it stands ("Personalize" on Today, "personalise" on the profile step). Prototype-only words never ship: SIMULATED, SAMPLE, "demo code", "Prototype: nothing is saved or sent", "This demo uses a sample", FR.
+
+## 10. Parts that are new in V6.4
+
+Exact sizes and colours are in the prototype's own code (`.cap`, `.cph` to `.ced`, `.tpk`, `.clash`, `.hov`, `.mkp`, `.avn`, `.hdb`); this table says what each part is.
+
+| Part | Look | Rules |
+|---|---|---|
+| Class sheet | Rises from the bottom, 50 points free above, corners 28; dark layer behind; title 20 and a round close button; body scrolls, buttons stay at the bottom | One component for Voice, Photo and Text (V6-R-50). Everything behind it is out of reach while it is open |
+| Three-step bar | Three words under three lines: the current one in the main button colour, finished ones in the accent colour | Speak, Snap or Write · AI reads · You check |
+| Class row in the check step | Name, days and time, Edit; a yellow strip for a guess or something missing | "We guessed the ..." has That’s right; "Add ..." has no button, Edit opens it |
+| Time row | Hour, minutes in fives, AM and PM in one short bordered row; the lists use the app's dark background and light text | One component for the manual form and the edit step. Closes when the focus moves elsewhere or on Escape, and keeps what was picked. Opened on an empty box it starts at 4:00 PM, shown in the box |
+| Clash message | Yellow border, 16 corners, bold yellow first line | "You already teach at this time": the class, See my classes on ..., the next free start in steps of 30 minutes up to 8 PM, Add anyway |
+| Help window | Centred window, corners 26, question box, four group tabs, questions that open | Answers from the library; no match reads "No answer for that yet" |
+| Preview card | 168 high, coach picture behind, avatar 48, greeting, headline | Changes with every tap on Make it yours |
+| Header buttons | Small round-ended buttons at the top right: Profile, Skip, Help | 44 points to touch, as the app's other small buttons (05-DECISIONS section 14) |
+
+Reduced motion stops the moving bars and the rising of the sheet (V6-R-08).

@@ -211,6 +211,17 @@ Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. T
 | Martial arts | No contact, sparring, throws, chokes, weapons or board breaking; sitting breakfalls from 6 and squat or side breakfalls from 9, on thick mats; the class promise at each bow; the "strong voice" lesson needs a child-safety reader too |
 | Yoga | No breath holding or weight on the neck; warrior, triangle and sun flow from 9; one-leg balances from 6 |
 
+### Wording places that are new in V6.4
+
+| Place | Holds | File in `src/library/data/copy` |
+|---|---|---|
+| `cap.*` | The class sheet: titles, the three steps, hints, failure messages, "We guessed the ...", buttons | `lanes/week.en.json` |
+| `b_schedule.*`, `b_review.*`, `build.*` | Time row, clash message, "Same time as ...", Back to your classes | `lanes/week.en.json` |
+| `help.*` | Help on "Your coaching page is ready": four groups, each question and its answer | `lanes/help.en.json` |
+| `personalise.*`, `library.*`, `profprev.*` | New titles, Profile, Skip, Edit my profile look, Looks good | `lanes/look.en.json`, `app.en.json` |
+
+Which question a typed word leads to is a fixed rule in code; the words of every question and answer are the founders' to edit in Admin (V6-R-41, V6-R-64). They reach `library_copy` through the existing update; no new content table.
+
 ## Technical appendix
 
 | Term | What it is | Why | PM picture |

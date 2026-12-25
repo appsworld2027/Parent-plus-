@@ -61,15 +61,15 @@ Pictures of all 12 stages for each subject are in `reference/journey/`. V6 shows
 
 ## 4. Onboarding
 
-**Coach who finds the app:** Welcome → Create account → Your profile → Name your academy → Tell us when you teach → Your week → Building your space → Your coaching page is ready → Make it yours → Today.
+**Coach who finds the app:** Welcome → Create account → Your profile → Name your academy → Tell us when you teach → (Your week, when given by hand) → Building your space → Your coaching page is ready → Today. Make it yours is one tap away on the page snapshot (V6.4).
 
 **Coach invited by an academy:** Welcome → Your invitation → Verify your number (decision OD-5) → Your role → Your profile → Your classes → Building your space → Your coaching page is ready → Make it yours → Today.
 
 What matters in this flow:
 - Profile asks for a name, what kids and parents call the coach, up to three subjects, and gender. Gender sets the coach character shown across the app and the starting avatar. Continue works without choosing one; a neutral avatar is used.
-- The week can be given by voice, photo, text or by hand. All four end in the same short review: one row per class.
+- The week can be given by voice, photo, text or by hand. Voice, photo and text share one sheet with three steps: tell us, AI reads, you check (V6-R-50). By hand ends in Your week. Both show one row per class.
 - Building ends with a button, "Your profile is ready", which opens **the page parents will see**. Pride first, settings second.
-- Make it yours comes after that. Everything in it can be changed later from Today → Personalize.
+- Make it yours is a choice there, no longer a step (V6.4). Everything in it can be changed later from Today → Personalize.
 
 ## 5. Features by area
 
@@ -101,7 +101,7 @@ What matters in this flow:
 | V6-R-10 | An "Other" subject maps by a fixed table to the nearest ready course and theme |
 | V6-R-11 | Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found |
 | V6-R-12 | Coaches see classes, not sessions: one row per class name and time |
-| V6-R-13 | After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today |
+| V6-R-13 | The first week given by voice, photo or text goes from Save my classes straight to building; a week given by hand, or added to one, goes through Your week. Then: building, parent-page snapshot, Today. Make it yours is opened from the snapshot with Edit my profile look, and from Today with Personalize (V6.4) |
 | V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Today" always work |
 | V6-R-15 | Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting |
 | V6-R-16 | At most one card on Today carries the blue "next step" outline |
@@ -138,6 +138,22 @@ What matters in this flow:
 | V6-R-44 | The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed |
 | V6-R-45 | The library works offline; published wording that fails to load never blanks a screen |
 | V6-R-48 | Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone |
+| V6-R-50 | Voice, Photo and Text use one shared sheet with the same three steps |
+| V6-R-51 | AI is called once, only after the coach has finished |
+| V6-R-52 | The check step always shows what the coach gave next to the classes found |
+| V6-R-53 | Every class can be edited in place (name, days, start time), removed, or added |
+| V6-R-54 | Nothing is saved until the coach taps Save my classes |
+| V6-R-55 | The recording is never kept: it stays in the phone’s memory only until its words have arrived, so that a failed reading can be tried again, and is dropped then or when the coach leaves |
+| V6-R-56 | The photo and the typed text are not kept either: dropped when the classes are saved or the coach leaves the sheet (OPEN-2) |
+| V6-R-57 | Each setup records date, time and way (voice, photo, text, manual) in the background, once per class; the coach does not see it |
+| V6-R-58 | Anything the AI worked out is marked "We guessed the ..." with That's right and Edit. Missing details stay empty and must be completed before saving |
+| V6-R-59 | In the check step a clash shows “Same time as ...” under the class, as on Your week; the yellow message belongs to the manual form. An exact repeat is not saved twice |
+| V6-R-60 | With no microphone, camera or connection, or nothing found, the coach sees why and can try again or switch to another way. Nothing given is lost while the sheet is open |
+| V6-R-61 | Time is picked, not typed, with one shared time row everywhere a class time is set |
+| V6-R-62 | The time row closes when focus moves elsewhere and keeps what was picked |
+| V6-R-63 | A clash warns and offers the next free time, but the coach may still add the class. An exact repeat is blocked |
+| V6-R-64 | Help answers come from the content library only. No match means "No answer for that yet" |
+| V6-R-65 | From Make it yours and Library the coach can always go back to the profile or skip to Today |
 
 Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md).
 

@@ -493,3 +493,38 @@ The screens where a coach speaks name the services that write down the words. V6
 | The words of Reply and Invite to connect go through the same check as a class message: a child on the coach's list is refused, a word that looks like a child's name is asked about once, on the button | They go to somebody who is no family of the academy yet (V6-R-26) |
 | The parent's own first name and the child's name on the form are free. A child named only in the parent's note is asked about when a child here has that name | The parent wrote them; but in a free note the name may be of another child |
 | When the list of children, or how the coach writes their names, cannot be read, nothing goes; the coach reads why and has "Try again". Leaving the sheet while the names are read sends nothing | Closed when unsure: no server checks these words |
+
+## 22. V6.4 (P313, 25 Dec 2026; provisional and not separately approved unless a row says founder)
+
+The change document is [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md); its rulings GAP-01 to GAP-11 stand. This section adds what the independent review of #898 found and how each point is built.
+
+| Point | Ruling | Why |
+|---|---|---|
+| **"Looks good" now goes to Today**, not to Make it yours; Make it yours opens from "Edit my profile look" | Built as V6.4 draws it; V6-R-13 and the journeys follow. The founder is told, because fewer coaches will see Make it yours during setup | V6 wins. The change document did not name it (now CHG-18) |
+| Clash in the check step (V6-R-59) | "Same time as ..." under the class, as drawn; the yellow message is for the manual form | The prototype shows this |
+| Time row opened on an empty box | Shows 4:00 PM in the box, as drawn. It counts only once the coach taps Add this class or Done | A visible value and a tap of the coach; never set by the app alone |
+| Done in the edit step ends every "We guessed" mark of that class; Save my classes works with marks still open | As drawn | The coach has the class open, or sees the mark beside Save |
+| The recording | In memory until its words arrive, so Try again works; then dropped. Never in a file or a table | V6-R-55 with V6-R-60 |
+| Typed text and photo | Dropped on save **and on leaving**. V6.4 keeps typed text after the sheet is closed; the app does not. Closing the sheet with typed words asks first, as every screen with typed words does | V6-R-56; section 8 line 3 |
+| "Try an example", the word SIMULATED | Not in the app | Prototype only |
+| Times given by the coach that are not in fives (4:10 is, 4:12 is not) | Kept and shown as said; the row changes them only when the coach picks | Nothing the coach said is altered |
+| End time and place | Kept, shown in the class line, and the real end time is used for clashes (GAP-06, OPEN-4); without one, one hour | |
+| Who can set up classes | The owner of the academy, as in `batches`, `week-voice` and `scan-roster` today. An administrator can read the record; an invited coach cannot | The existing rule for adding classes |
+| A week that came in more than one way | One record per way: each class carries the way it came in | "By which way" is asked per class |
+| Extra list of who may be named | The line for Voice names Groq (hears and reads); for Photo Google (reads the photo) and Groq (finds the classes); for Text Groq | Section 20, GAP-05 |
+
+### Which AI reads the coach's words (OPEN-3)
+
+**Chosen: Groq, `openai/gpt-oss-120b`, on the free account the app already uses for speech.** It counts as chosen only when the measured pass rate is not below that of the fixed rules (07, section 8 line 2).
+
+| Question | Answer, from the provider's own pages, read 25 Dec 2026 |
+|---|---|
+| Free? | The rate table lists 10 requests a minute, 100 a day, 8,000 tokens a minute and 200,000 a day for this model ([rate limits](https://console.groq.com/docs/rate-limits)). The page did not label which plan the table is for: check the account's own Limits page. All coaches share it; beyond it the fixed rules read, and nothing is charged |
+| Fixed answer form? | Yes, strict JSON schema ([structured outputs](https://console.groq.com/docs/structured-outputs)) |
+| Trains on the words? | No: "Groq is not permitted to use Inputs or Outputs for training or fine-tuning" ([services agreement](https://console.groq.com/docs/legal/services-agreement), 4.2, last modified 22 June 2026) |
+| Keeps the words? | "By default, Groq does not retain customer data for inference requests", but logs for faults or abuse may be kept up to 30 days, unless **Zero Data Retention** is switched on in Data Controls; the page says all customers may ([your data](https://console.groq.com/docs/your-data)) |
+| Going away? | Not on the list of models to be removed ([deprecations](https://console.groq.com/docs/deprecations)) |
+| Hindi? | Not promised on the models page; measured with our own sentences |
+
+**Founder, before real coaches:** switch on Zero Data Retention in the Groq account (free). Until then only fictional words may be sent. A coach's own words can hold a child's name; the app sends the words only, with no account, academy or student details.
+

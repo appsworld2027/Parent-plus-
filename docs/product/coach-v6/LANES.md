@@ -213,6 +213,8 @@ As of 23 Dec 2026 12:40 UTC. `v6/integration` holds every lane and is the source
 | `v6/w0-foundation` | `v6/integration` | #727 | P266: fixes needed | Active, taken over by P271 |
 | `v6/integration` | `v6/development` | none yet | after W7 | Active |
 | `v6/orchestration` | `v6/integration` | none | docs only | Active |
+| `v6/v64-docs` (start 64dc40330): V6.4 documents and approved prototype | `v6/integration` | #898 | fresh reviewer for P313, 25 Dec: MERGE at 6ad9a8e88; its findings are built into 05-DECISIONS section 22 and 07 | MERGED 25 Dec, 11:53 UTC (23220aa44); 11 GitHub checks green |
+| `v6/v64-build` (start 23220aa44, with the records of 9c557e00f): the V6.4 build | `v6/integration` | opened with the first push | to come | Active, P313 |
 
 Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md`; never run SQL 202612231200 again after 202612231210; small purple labels near the top of Football Purple are below 4.5 to 1). W7: P280, independent test.
 | W7 lanes (all to `v6/integration`) | Session | Review | Purpose |
