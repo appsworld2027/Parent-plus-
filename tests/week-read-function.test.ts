@@ -155,7 +155,10 @@ describe('what the server lets through', () => {
   });
   test('a day the coach says they do not teach is not the class’s', () => {
     const at = (words: string, days: string[], start: string | null = '17:00') => check([c({ name: 'Chess', days, start })], words).map(x => x.worked_out.includes('days'));
-    for (const w of ['I do not teach Chess on Friday 5 pm', 'I don’t teach Chess on Friday', 'no classes for Chess on Friday', 'main Friday ko Chess nahi sikhata', 'शुक्रवार को Chess नहीं होती', 'Chess not on Friday']) expect([w, ...at(w, ['Fri'], null)]).toEqual([w]);
+    for (const w of ['I do not teach Chess on Friday 5 pm', 'I don’t teach Chess on Friday', 'no classes for Chess on Friday', 'main Friday ko Chess nahi sikhata', 'शुक्रवार को Chess नहीं होती', 'Chess not on Friday']) expect([w, ...at(w, ['Fri'], null)]).toEqual([w, true]);
+    // The "not" may belong to something else: the class stays, marked, and the coach decides. Dropping it would hide a class they teach.
+    for (const [w, name, days] of [['yoga nahi zumba Monday 6 pm', 'zumba', ['Mon']], ['chess friday shaam 5 baje online nahi', 'chess', ['Fri']], ['Friday ko chess 5 pm ghar pe nahi hall mein', 'chess', ['Fri']], ['I do not charge for chess on Friday 5 pm', 'chess', ['Fri']]] as const)
+      expect([w, check([c({ name, days: [...days], start: w.includes('6 pm') ? '18:00' : '17:00' })], w).map(x => [x.name, x.worked_out.includes('days')])]).toEqual([w, [[name, true]]]);
     for (const w of ['Chess Monday 5 pm. I do not teach Chess on Friday', 'Chess Monday 5 pm, Friday ko class nahi hai', 'Chess Monday 5 pm, no class on Friday']) expect([w, at(w, ['Mon']), at(w, ['Mon', 'Fri'])]).toEqual([w, [false], [true]]);
     for (const w of ['Chess Monday 4 pm, no wait, 5 not 4', 'I do not teach Chess on Friday but on Monday at 5 pm', 'Chess Monday 4 baje, nahi nahi, 5 baje', 'Chess Friday, sorry, not Friday, Monday 5 pm', 'I don’t teach on Sunday, Chess Monday 5 pm']) expect([w, at(w, ['Mon'])]).toEqual([w, [false]]);
   });
