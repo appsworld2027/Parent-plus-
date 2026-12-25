@@ -70,12 +70,12 @@ export function Logo({ size = 23, style, fit = false }: { /** On a line with oth
   const { main } = useLook().c;
   return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus" {...(fit && Platform.OS !== 'web' ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}>coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
-export function Btn({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, tag, style }: { /** V6's small tag after the title, such as SIMULATED. */ tag?: string; small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Btn({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, tag, tone, style }: { /** The colour of its words, in a coloured note. */ tone?: 'warn'; /** V6's small tag after the title, such as SIMULATED. */ tag?: string; small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
   return <Tap under={rows} reach={rows ? { top: 12, right: 4, bottom: 12, left: 4 } : small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? (tag ? `${title} ${tag}` : title)} accessibilityState={{ disabled }} disabled={disabled} press="button" onPress={onPress}
     style={[{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1 }, style]}>
     {tag ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}><T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink}>{title}</T><View style={{ marginLeft: 12, borderWidth: 1, borderColor: c.warn, borderRadius: 7, paddingVertical: 1, paddingHorizontal: 6 }}><T size={10} weight={700} color={c.warn}>{tag}</T></View></View>
-      : <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink} style={{ textAlign: 'center' }}>{title}</T>}
+      : <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : tone ? c[tone] : c.ink} style={{ textAlign: 'center' }}>{title}</T>}
   </Tap>;
 }
 const fill: ViewStyle = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 };
@@ -130,14 +130,19 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
   </View>;
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
-export function TitleBar({ title, names, sub, onBack, main: given }: { title: string; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
+export function TitleBar({ title, names, sub, onBack, back, right, main: given }: { title: string; /** What Back says, when it is not only "Back". */ back?: string; /** Buttons at the end of the line (V6.4): HeadButton. */ right?: React.ReactNode; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   useBack(STEP, onBack);
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
-    {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
+    {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={back ?? look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
     <View style={{ flex: 1 }}><T accessibilityRole="header" aria-level={1} names={names} size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
-      {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>
+      {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>{right}
   </View>;
+}
+/** V6.4's small button at the right of a title: Profile, Skip, Help. */
+export function HeadButton({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) {
+  const { c } = useLook();
+  return <Tap reach={{ top: 5, right: 4, bottom: 5, left: 4 }} accessibilityLabel={label ?? title} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.chip }}><T size={12.5} weight={700}>{title}</T></Tap>;
 }
 /** Three-part progress bar with its names underneath. `at` counts from 1. */
 export function Steps({ at, names, main: given }: { at: number; names: readonly string[]; main?: string }) {

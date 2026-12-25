@@ -8,6 +8,8 @@ const hhmm = (at: number) => `${String(Math.floor(at / 60)).padStart(2, '0')}:${
 const span = (x: Hours) => { const from = minutes(x.start), to = x.end ? minutes(x.end) : from + CLASS_MINUTES; return { from, to: to > from ? to : to + 1440 }; };
 const together = (a: Hours, b: Hours) => { const x = span(a), y = span(b); return x.from < y.to && y.from < x.to; };
 
+/** An hour is what the app gives a class whose end was not said (up to midnight). */
+export const isHourLong = (x: { start: string; end: string }) => minutes(x.end) - minutes(x.start) === CLASS_MINUTES || (x.end === '23:59' && minutes(x.start) > 23 * 60 - 1);
 /** "4:00 PM": as the time box shows it, always with its minutes. */
 export const clockText = (t: string) => { const [h, m] = t.split(':'); return `${Number(h) % 12 || 12}:${m} ${Number(h) < 12 ? 'AM' : 'PM'}`; };
 /** "4 – 5 PM", "11 AM – 12 PM". */
