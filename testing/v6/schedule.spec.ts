@@ -1,5 +1,5 @@
 // V6-SCR-05 Tell us when you teach, compared with the locked prototype, and its rules: the four ways and the manual form (V6.4 CHG-01, 02, 13 to 17). The sheet itself is v64-sheet.spec.ts.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SUBJECTS, atStepThree, button, byHand, compare, pickTime, protoScreen, sheet, timeBox, write } from './week-support';
 
 /** What a coach would type and pick, done in the prototype. */
@@ -34,6 +34,27 @@ test('the time row: opens at 4 PM, closes at a tap elsewhere and at Escape, keep
   await timeBox(page).click(); await expect(timeBox(page)).toHaveValue('4:00 PM'); await row.getByLabel('Hour', { exact: true }).selectOption('7'); await row.getByLabel('Minutes', { exact: true }).selectOption('35'); await button(page, 'AM').click(); await expect(timeBox(page)).toHaveValue('7:35 AM');
   await page.getByLabel('Class name', { exact: true }).click(); await expect(row).toHaveCount(0); await expect(timeBox(page)).toHaveValue('7:35 AM');
   await timeBox(page).focus(); await page.keyboard.press('Enter'); await expect(row).toBeVisible(); await page.keyboard.press('Escape'); await expect(row).toHaveCount(0); await expect(timeBox(page)).toBeFocused(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
+});
+/** A press as a person makes it: held for `ms`, with the mouse or a finger, on the place where the button is when the press begins. */
+async function press(page: Page, name: string, ms: number, touch: boolean) {
+  const at = button(page, name); await at.scrollIntoViewIfNeeded(); const b = (await at.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+  if (!touch) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up(); return; }
+  const cdp = await page.context().newCDPSession(page); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await page.waitForTimeout(ms); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach();
+}
+test.describe('a press while the time row is open', () => {
+  test.use({ hasTouch: true });
+  for (const [ms, touch] of [[60, false], [350, false], [60, true], [350, true]] as const) test(`${touch ? 'a finger' : 'the mouse'} held ${ms} ms counts the first time: a day, Add this class, and Done in the check step (QA-DEF-14983)`, async ({ page }) => {
+    test.setTimeout(60_000); await atStepThree(page); await button(page, '✋ Manual').click(); const row = page.getByRole('group', { name: 'Pick a time', exact: true });
+    await button(page, 'Mon').click(); await page.getByLabel('Class name', { exact: true }).fill('Clay'); await timeBox(page).click(); await expect(row).toBeVisible(); await press(page, 'Wed', ms, touch); await expect(button(page, 'Wed')).toHaveAttribute('aria-pressed', 'true'); await expect(row).toHaveCount(0);
+    await timeBox(page).click(); await expect(row).toBeVisible(); await press(page, '+ Add this class', ms, touch); await expect(page.getByLabel('Class name', { exact: true })).toHaveValue(''); await expect(row).toHaveCount(0); await expect(button(page, 'Preview my week')).toBeVisible();
+    await page.waitForTimeout(500); await write(page, 'Beginners Monday at 5 pm'); await button(page, 'Edit Beginners').click(); await timeBox(page).click(); await row.getByLabel('Hour', { exact: true }).selectOption('7'); await press(page, 'Done', ms, touch); await expect(button(page, 'Edit Beginners')).toBeVisible(); await expect(sheet(page).getByText(/7:00 PM|7 PM/)).toBeVisible();
+  });
+  test('a finger that scrolls from outside the row closes it and presses nothing; Tab out of it closes it too (QA-DEF-14983)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 560 }); await atStepThree(page); await button(page, '✋ Manual').click(); const row = page.getByRole('group', { name: 'Pick a time', exact: true }); await timeBox(page).click(); await expect(row).toBeVisible();
+    const b = (await button(page, 'Wed').boundingBox())!, cdp = await page.context().newCDPSession(page), x = b.x + b.width / 2, y = b.y + b.height / 2; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i < 9; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 14 }] }); await page.waitForTimeout(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(row).toHaveCount(0); await expect(button(page, 'Wed')).toHaveAttribute('aria-pressed', 'false');
+    await timeBox(page).click(); await expect(row).toBeVisible(); await row.getByLabel('Hour', { exact: true }).focus(); for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); await expect(row).toHaveCount(0); await expect(timeBox(page)).toHaveValue('4:00 PM');
+  });
 });
 test('Use another time instead takes the offer; the class is then added without a question (CHG-01)', async ({ page }) => {
   await atStepThree(page); await button(page, '✋ Manual').click(); await byHand(page, ['Mon', 'Wed'], '4 PM', 'Beginners'); await expect(page.getByLabel('Class name', { exact: true })).toHaveValue(''); await page.waitForTimeout(500); // the form takes no second tap so soon (QA-DEF-13332), and the test is quicker than a person

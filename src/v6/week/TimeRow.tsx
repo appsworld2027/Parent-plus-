@@ -12,6 +12,8 @@ import { dayText } from './text';
 const WEB = Platform.OS === 'web';
 const HOURS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
 type Box = { focus: () => void };
+/** A browser sends the click of a finger a moment after it is up; without a click by then there is none. */
+const CLICK_MS = 400;
 const node = (x: unknown) => x as HTMLElement | null;
 
 /** What the box and its row share. `onPick` gets "HH:MM". */
@@ -20,14 +22,18 @@ export function useTimeRow(value: string, onPick: (time: string) => void) {
   const close = (back = false) => { setOpen(false); if (back) box.current?.focus(); };
   const toggle = () => { if (open) return close(true); if (!value) onPick(pickTime('', 'open', '')); setOpen(true); };
   useBack(SHEET, open ? () => close(true) : undefined);
-  // It closes as soon as the finger or the keyboard is somewhere else, and keeps what was picked (V6-R-62). Escape closes only the row, not the sheet it may stand in.
+  // It closes as soon as the keyboard is somewhere else, or a press somewhere else has ended, and keeps what was picked (V6-R-62). Not while the finger is still down: the button under it would move away and the press be lost (QA-DEF-14983). Escape closes only the row, not the sheet it may stand in.
   useEffect(() => {
     if (!open || !WEB) return;
     node(row.current)?.scrollIntoView?.({ block: 'nearest' });
-    const elsewhere = (e: Event) => { const at = e.target as Node; if (!node(row.current)?.contains(at) && at !== box.current as unknown && (at as Element).closest?.('label')?.control !== box.current as unknown) setOpen(false); };
+    let pressing = false, later: ReturnType<typeof setTimeout> | undefined; const after = (ms: number) => { clearTimeout(later); later = setTimeout(() => setOpen(false), ms); };
+    const elsewhere = (e: Event) => { const at = e.target as Node; return !node(row.current)?.contains(at) && at !== box.current as unknown && (at as Element).closest?.('label')?.control !== box.current as unknown; };
+    const down = (e: Event) => { clearTimeout(later); pressing = elsewhere(e); }, up = () => { if (pressing) after(CLICK_MS); }, click = () => { if (pressing) after(0); }, cancel = () => { if (pressing) setOpen(false); };
+    const focus = (e: Event) => { if (!pressing && elsewhere(e)) setOpen(false); }, key = () => { pressing = false; };
+    const all = [['pointerdown', down], ['pointerup', up], ['pointercancel', cancel], ['click', click], ['focusin', focus], ['keydown', key]] as const;
     const escape = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.stopPropagation(); close(true); };
-    document.addEventListener('pointerdown', elsewhere); document.addEventListener('focusin', elsewhere); document.addEventListener('keyup', escape, true);
-    return () => { document.removeEventListener('pointerdown', elsewhere); document.removeEventListener('focusin', elsewhere); document.removeEventListener('keyup', escape, true); };
+    all.forEach(([what, on]) => document.addEventListener(what, on, true)); document.addEventListener('keyup', escape, true);
+    return () => { clearTimeout(later); all.forEach(([what, on]) => document.removeEventListener(what, on, true)); document.removeEventListener('keyup', escape, true); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- only while it is open
   return { value, onPick, open, box, row, toggle, close };
 }
