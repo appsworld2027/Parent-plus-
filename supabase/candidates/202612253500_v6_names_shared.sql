@@ -60,7 +60,7 @@ begin
   ends := coach_private.name_endings() || coach_private.name_tails();
   return array(select t.s from (select distinct on (x.w) x.s, x.w, x.i from (select z.s, lower(normalize(z.s, NFC)) w, z.i from regexp_split_to_table(coach_private.name_readable(said), sep) with ordinality z(s, i)) x
       where x.w ~ indian and x.w <> all(mine) and not exists (select 1 from unnest(mine) q where starts_with(x.w, q) and coach_private.name_canon(substr(x.w, char_length(q) + 1)) = any(ends))
-        and exists (select 1 from unnest(twins) p where x.w = p or (starts_with(x.w, p) and coach_private.name_canon(substr(x.w, char_length(p) + 1)) = any(ends))) order by x.w, x.i) t order by t.i);
+        and exists (select 1 from unnest(twins) p where starts_with(x.w, p) and (x.w = p or (select c.certain or cardinality(c.ask) > 0 from coach_private.name_check(x.w, array[p], '{}') c))) order by x.w, x.i) t order by t.i);
 end $f$;
   revoke all on function coach_private.names_lent(text, text[], text[], text[]), coach_private.name_twins(text, text[], text[]) from public, anon, authenticated;
   create or replace function coach_private.child_own_name(child uuid) returns text language sql stable security definer set search_path = '' as $f$
@@ -80,7 +80,7 @@ $f$;
     execute replace(f, was, was || E'\n  ask := ask || coach_private.name_twins(said, others, owns);');
   end if;
 
-  for r in select * from (values ('coach_private.names_lent(text, text[], text[], text[])', 'd01e404cee9e4b4be3924ee05736ff72'), ('coach_private.name_twins(text, text[], text[])', '206f1b9da9b1ef4acee996736408744b'), ('coach_private.child_own_name(uuid)', 'c3bddd53ffbf0e690699f2a6f20a2d47'), ('coach_private.name_check(text, text[], text[])', 'd3117fd9da6d84230eb69f9195716f9a')) v(fn, after) loop
+  for r in select * from (values ('coach_private.names_lent(text, text[], text[], text[])', 'd01e404cee9e4b4be3924ee05736ff72'), ('coach_private.name_twins(text, text[], text[])', '77ea15d83bda8775f0b78a6a167a14ab'), ('coach_private.child_own_name(uuid)', 'c3bddd53ffbf0e690699f2a6f20a2d47'), ('coach_private.name_check(text, text[], text[])', 'd3117fd9da6d84230eb69f9195716f9a')) v(fn, after) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.fn);
     if now_is is distinct from r.after then wrong := concat_ws(', ', wrong, r.fn || ' ' || now_is); end if;
   end loop;
