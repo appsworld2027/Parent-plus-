@@ -14,13 +14,12 @@ import { useRefusal } from '../names/NameQuestion';
 import { newestSpellings } from '../names/known';
 import { NotChecked, useSpellings } from '../names/Spelling';
 import { namesInNote } from '../../voice/service';
-import { useShell } from '../shell/context';
 import { usePeople } from '../students/usePeople';
 import { CardTitle, Outcome } from './parts';
 
 const gap = { marginTop: 12 }, near = { marginTop: 8 };
 export function Conversation({ student, ...props }: MessageThreadProps & { /** The child it is about: their own name may stand in it. */ student: string }) {
-  const { t, c } = useLook(), refusal = useRefusal(), shell = useShell(), m = useMessageThread({ ...props, onLost: () => shell.toast(t('conversation.lost-after-leaving', { name: props.otherName }), 8000) }), { people, academy } = usePeople(), spelt = useSpellings(academy), [late] = useState(!spelt.settled || spelt.late), [again, setAgain] = useState(0), { role, otherName, timezone, ended = false, onSignIn = signInAgain } = props;
+  const { t, c } = useLook(), refusal = useRefusal(), m = useMessageThread(props), { people, academy } = usePeople(), spelt = useSpellings(academy), [late] = useState(!spelt.settled || spelt.late), [again, setAgain] = useState(0), { role, otherName, timezone, ended = false, onSignIn = signInAgain } = props;
   // A name the server knows and this screen does not yet: read the spellings again, so that the refusal can show the word.
   useEffect(() => { if (m.error && academy) void newestSpellings(academy).then(() => setAgain(n => n + 1)); }, [m.error, academy]);
   const title = <CardTitle>{t('conversation.title', { name: otherName })}</CardTitle>;
