@@ -1391,7 +1391,7 @@ The historical P28 handoff above remains the source for earlier defects. These r
 
 | ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| QA-DEF-14978 | S4 | Parent | Real local services | Parent app: a used reset link while a parent is signed in is ignored without a word | Parent app, signed in. Open a used reset link | A sentence, as the coach app says "Link not used" | The app opens as if nothing had been asked | testing/results/2026-12-25/Q307j-v6-reset-901-final/evidence/Q307J-PLAIN--runs.txt | 62d49a92f | src/auth/AuthGate.tsx | Open (retest after fix) |
+| QA-DEF-14978 | S4 | Parent | Real local services | Parent app: a used reset link while a parent is signed in is ignored without a word | Parent app, signed in. Open a used reset link | A sentence, as the coach app says "Link not used" | The app opens as if nothing had been asked | testing/results/2026-12-25/Q307j-v6-reset-901-final/evidence/Q307J-PLAIN--runs.txt | 62d49a92f | src/auth/AuthGate.tsx | Fixed in #902, retested on f1f108464 (P307, 25 Dec) |
 <!-- Q307-9 end -->
 
 <!-- Q307-10 start -->
@@ -1407,14 +1407,21 @@ The historical P28 handoff above remains the source for earlier defects. These r
 | QA-DEF-14980 | S3 | Coach | Real local services | An ending that is not on the list still hides a classmate whose name is also a word of the child's (rest of 14966) | Sumit Kiran Das beside Kiran Rao, both written. Note for Sumit with "किरणमुळे मजा आली" | Stopped or asked about: किरण alone is refused | Sent without a question, app and database; also भाई, सारखे, ऐवजी, पर्यंत; 66 of 66 with मुळे. The live version does the same | testing/results/2026-12-25/Q307k-v6-batch18-final/evidence/Q307K-NAMES--screen.txt; testing/results/2026-12-25/Q307k-v6-batch18-final/evidence/Q307K-NAMES--tables.txt | 3ceb4145e | namesIn and name_check, WRITTEN_ON | Open (retest after fix) |
 <!-- Q307-10 end -->
 
-<!-- Q307-handover start -->
-## P307: where the lane stands (25 Dec 2026, 14:20 UTC)
+<!-- Q307-11 start -->
+## Q307 round 11: small faults of the password reset, #902 (session P307, 25 Dec 2026)
 
-**Reports to:** P314 (session_01GSzEdgGytndVUBMNRyfZmc), successor of P309 for batch 18. **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
-**Done:** #894, #895 (a197ec5ed), #897 (a4c2680c8), #901 (62d49a92f): PASS, rounds Q307-1 to Q307-9. **No verdict:** #899 at 49313fb40 (HOLD, 14965).
-**Next, when P314 sends the final head of #899 and the blob of 202612253600:** (1) read the difference to 49313fb40; (2) `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL, app beside database; also the rows of 14965, which these tables do not hold: ask P311 for them first; (3) on screen `p7q-rows` (28 rows and the hidden forms, three doors), new app with the SQL, live app a4c2680c8 with it, new app without it; (4) `p7y-batch18`, `p7t-changed`, `p7v-private`, `p7j-voice`; (5) 14968 and 14969; (6) PASS or FAIL for head and blob to P314.
+**Target:** `f1f108464`, without #899. **Result:** 7 checks: 5 PASS, 0 FAIL, 2 NOT RUN. 14975 to 14978 are fixed.
+**Evidence:** `testing/results/2026-12-25/Q307l-v6-reset-902/`. Probe: `testing/v6/w7/p7z-reset` ("small").
+<!-- Q307-11 end -->
+
+<!-- Q307-handover start -->
+## P307: where the lane stands (25 Dec 2026, 15:55 UTC)
+
+**Reports to:** P314 (session_01GSzEdgGytndVUBMNRyfZmc). **Branch:** `qa/v6-p307`, tests only, never merged by this lane.
+**Done:** #894, #895, #897, #899 (3ceb4145e), #901, #902 (f1f108464): PASS, rounds Q307-1 to Q307-11. **Open from here:** 14911, 14968 (S4), 14979, 14980 (S3).
+**Next:** nothing assigned. For a next names version: `p7_bare.py`, `p7_emphasis.py`, `p7_endings.py`, `p7_own.py`, `p7_shared.py` with and without the SQL and the app beside them, then `p7q-rows` on screen with the live app too.
 **How to run:** `testing/v6/w7/p7-run.sh` (its head lists seeds, ports and traps). **Traps met:** a parent with several children makes them brothers and sisters, who may be named; two runs in one second must not share an account; `wait` in a shell also waits for the servers.
-**Next free defect number:** 14979. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
+**Next free defect number:** 14981. **Never run here:** hosted database and e-mail, real phone, microphone, screen reader, native speaker.
 <!-- Q307-handover end -->
 
 <!-- Q280P start -->

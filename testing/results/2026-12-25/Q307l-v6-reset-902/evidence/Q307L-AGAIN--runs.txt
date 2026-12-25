@@ -1,0 +1,26 @@
+== K5
+>> after sending: Reset your password | Look for an e-mail to p7zamy356ntb2ca00@example.test. Open the link in it to set a new password for that account. Only the newest e-mail works, and only once. | Send another e-mail | E-mail sent. Look in the spam folder too. | Back to sign in || account shown: - | password form: false | address /admin/index.html | boxes: 0
+>> A signed in, form gone: true
+>> link opened: Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | Back to sign in || account shown: p7zamy356ntb2ca00@example.test | password form: true | address /admin/index.html | editable: false
+>> link of B in the tab where A is signed in: shown B | Reset your password | This changes the password of this account only. At least 8 characters. | Account | New password | New password again | Save new password | Back to sign in || account shown: p7zym
+>> saved: Coach Plus wording | Everything is published | Publish | Courses | History | Sign out | By subject and theme | Greetings and messages | Whole app | Drawing | Phonetics | Gymnastics | Football | Other subjects | Studio Peach | Sketchbook | Ink Night | Playful | Friendly | Professional | Drawing | Little strokes, big imagination. | About the programme | A gentle, structured art programme that builds hand skills, colour || account shown: - | password form: false | address /admin/index.html | old 400 new 200
+>> => A old 200 A new 400 | B old 400 B new 200 | now Coach Plus wording | Everything is published | Publish | Courses | History | Sign out | By subject and theme | Greetings and messages | Whole app | Drawing | Ph
+>> signed in by hand with the new one, sign-in form still there: false
+>> same link again: Reset your password | For admins only. We send an e-mail to set a new password. It is the same password as in the Coach Plus app. | E-mail | Send e-mail | That link is not right or too old. Ask for a new e-mail. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>> main app, expired: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 A, tab 1 after reload A | said ["The new password of p7ztbmy356z6fvxaz2@example.test was saved. Another account is signed in here."] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 400
+>> main app, login service silent: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> Cancel: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 A, tab 1 after reload A | said [] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 200
+>> reload then Save: shown B, B, no form; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 A, tab 1 after reload A | said [] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 200
+>> refused link of the same account, signed in A
+>>    used link in a new tab: new-password page: false | Link not used | signed in A
+>> A signs out, Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 nobody, tab 1 after reload nobody | said ["Your new password was saved. Other devices will need to sign in again."] | tab 2: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | Your ses | another device of B still in: 400
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+>> refused link of another account, signed in A
+>> second link in the same tab: first A then B | key in the address: false
+>>    used link in a new tab: new-password page: false | Link not used | signed in A
+>> => A old 200 | B old 400 new 200
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+  10 passed (1.5m)

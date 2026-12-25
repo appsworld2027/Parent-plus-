@@ -1,0 +1,6 @@
+== r1
+ Test Files  2 passed (2)
+      Tests  43 passed (43)
+== r2
+ Test Files  26 passed (26)
+      Tests  168 passed (168)
