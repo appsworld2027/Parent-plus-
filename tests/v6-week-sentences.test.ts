@@ -246,3 +246,24 @@ describe('what was not read is said', () => {
   });
   test('hours of the day that do not fit their words are left out, not guessed', () => { expect(parseWeek('Monday shaam 11 baje Art')).toEqual([]); expect(parseWeek('Monday 4 baje Art')).toEqual([]); });
 });
+describe('the last small sentences (QA-DEF-14473, P308)', () => {
+  /** With the end of the class: "Yoga Mon 17:00-18:30". */
+  const long = (t: string) => classRows(parseWeek(t)).map(r => `${r.name} ${r.days.join(' ')} ${r.start}-${r.end}`);
+  const asked = (t: string) => notRead(t).map(m => m.unclear);
+  test.each([
+    ['Mahine ke pehle Ravivar shaam 5 baje kathak', 'Mahine ke pehle'], ['महीने के पहले रविवार शाम 5 बजे कथक', 'महीने के पहले'], ['Kathak har mahine ke doosre Shanivar ko shaam 5 baje', 'har mahine ke doosre'],
+    ['Kathak aakhri Shanivar ko shaam 5 baje', 'aakhri'], ['कथक आखिरी शनिवार को शाम 5 बजे', 'आखिरी'], ['Kathak Monday shaam 5 baje mahine mein do baar', 'mahine'],
+    ['Yoga Monday 5 pm from January', 'from January'], ['Yoga from January Monday 5 pm', 'from January'], ['Yoga Monday 5 pm starting 5 January', 'starting 5 January'], ['Yoga Monday 5 pm from 5th of March', 'from 5th of March'], ['Yoga Monday 5 pm January se', 'January se'], ['योग सोमवार शाम 5 बजे जनवरी से', 'जनवरी से'],
+  ])('%s: asked about', (text, words) => { expect(asked(text)).toEqual([words]); expect(parseWeek(text)).toHaveLength(1); });
+  test.each([
+    ['Every weekday 7 am yoga', ['Yoga Mon Tue Wed Thu Fri 07:00-08:00']], ['Yoga on every weekday at 7 am', ['Yoga Mon Tue Wed Thu Fri 07:00-08:00']], ['Yoga every weekend at 7 am', ['Yoga Sat Sun 07:00-08:00']], ['Yoga every weekday 7 am except Friday', ['Yoga Mon Tue Wed Thu 07:00-08:00']],
+    ['Weekday batch 4 pm Monday', ['Weekday batch Mon 16:00-17:00']], ['Weekday yoga 7 am', ['Weekday yoga Mon Tue Wed Thu Fri 07:00-08:00']],
+    ['Yoga Monday 5 pm for an hour and a half', ['Yoga Mon 17:00-18:30']], ['Yoga Monday 5 pm for 2 hours and a half', ['Yoga Mon 17:00-19:30']], ['Yoga Monday 5 pm for one hour and a half and art Tuesday 6 pm', ['Yoga Mon 17:00-18:30', 'Art Tue 18:00-19:00']], ['Yoga Monday 5 pm for one and a half hours', ['Yoga Mon 17:00-18:30']],
+    ['Yoga Monday shaam saade 5 baje', ['Yoga Mon 17:30-18:30']], ['Monday shaam ko saade paanch baje yoga', ['Yoga Mon 17:30-18:30']],
+    ['Sunday School on Sunday 10 am', ['Sunday School Sun 10:00-11:00']], ['Sunday School on Sundays at 10 am', ['Sunday School Sun 10:00-11:00']], ['Sunday School at 10 am on Sunday', ['Sunday School Sun 10:00-11:00']], ['Sunday School 10 am', ['Sunday School Sun 10:00-11:00']], ['Sunday school on Sunday and Monday 10 am', ['Sunday school Mon Sun 10:00-11:00']],
+    ['Sunday School every Sunday at 10 am and art Monday 4 pm', ['Sunday School Sun 10:00-11:00', 'Art Mon 16:00-17:00']], ['Sunday School 10 am and art Monday 4 pm', ['Sunday School Sun 10:00-11:00', 'Art Mon 16:00-17:00']], ['Friday Dance on Friday 5 pm', ['Friday Dance Fri 17:00-18:00']],
+    ['Sunday art 10 am and Sunday music 11 am', ['Art Sun 10:00-11:00', 'Music Sun 11:00-12:00']], ['Monday art 4 pm, on Monday music 5 pm', ['Art Mon 16:00-17:00', 'Music Mon 17:00-18:00']],
+    ['March Past Monday 5 pm', ['March Past Mon 17:00-18:00']], ['Pehla Kadam Monday 5 pm', ['Pehla Kadam Mon 17:00-18:00']], ['May Flowers Monday 5 pm', ['May Flowers Mon 17:00-18:00']],
+  ])('%s: read', (text, want) => { expect(long(text)).toEqual(want); expect(notRead(text)).toEqual([]); });
+  test('"Sunday School" without an hour is asked about by its name', () => { expect(read('Sunday School on Sunday')).toEqual(['? Sunday School']); });
+});
