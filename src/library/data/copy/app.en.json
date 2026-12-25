@@ -518,6 +518,7 @@
  "auth.verify-code": "Verify code",
  "auth.choose-a-new-password": "Choose a new password.",
  "auth.new-password-line": "Enter your new password twice to finish resetting it.",
+ "auth.new-password-account": "This changes the password of {email} only.",
  "auth.new-password": "New password",
  "auth.at-least-characters": "At least {count} characters.",
  "auth.save-new-password": "Save new password"

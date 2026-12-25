@@ -14,9 +14,9 @@ Real email receipt and a real account's final password update require the owner 
 
 ## Correction, 25 December 2026: V6 preview links
 
-"No further Redirect URLs edit was needed" above holds for the main site only. Supabase sends an e-mail link back only to an address on its list; for any other address it uses the Site URL, `https://parent-plus-varcel.vercel.app`, which still runs the version before V6. The V6 preview was not on the list, so reset links asked for in the V6 app and on both admin pages ended on the old site (auth logs, 25 Dec 2026, 04:07 and 05:30 UTC).
+"No further Redirect URLs edit was needed" above holds for the main site only. Supabase sends an e-mail link back only to an address on its list; for any other address it uses the Site URL, `https://parent-plus-varcel.vercel.app`, which still runs the version before V6. The V6 preview was not on the list until the owner added it on 25 Dec 2026, so reset links asked for in the V6 app and on both admin pages ended on the old site (auth logs, 25 Dec 2026, 04:07 and 05:30 UTC).
 
-Owner step (Supabase, Authentication, URL Configuration, Redirect URLs): add this entry and keep the others. The `/**` is needed, because the link carries extra parts after the address.
+Owner step, DONE 25 Dec 2026 (Supabase, Authentication, URL Configuration, Redirect URLs): this entry was added; keep the others. The `/**` is needed, because the link carries extra parts after the address.
 
 ```text
 https://parent-plus-varcel-git-v6-integration-appsworld2027.vercel.app/**
@@ -27,6 +27,8 @@ Use the exact host, not a pattern for all previews: anybody can register a `verc
 Check it without an e-mail or an account: open `https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/verify?token=invalid-probe&type=recovery&redirect_to=<address>` with the address URL-encoded. The answer's `location` starts with that address when it is on the list, and with the Site URL when it is not.
 
 On the web the app asks the SDK to put the request's id (`sb_flow_id`) in the link (`appendPkceFlowIdToRedirects`, `src/auth/client.ts`). Without it, a link opened in a new tab said "This link could not be used". It stays off in the phone app, whose exact entries refuse an address with anything added.
+
+Admin takes the link of the e-mail only; there is no box for a code or a pasted link (founder, 25 Dec 2026). A link changes the password of its own account and no other: both pages show the account the login service gives for the link, and the save uses the link's own key. In the app this holds also when somebody else signs in to the same browser meanwhile (`src/auth/linkKey.ts`; `updateUser` of the SDK takes whatever sign-in the browser holds, so a reset must not use it, QA-DEF-14970). A refused link never opens the new-password page (QA-DEF-14972).
 
 ## Historical native setup reference
 

@@ -2,7 +2,7 @@
 // Create account's parts and keep their earlier words. Looks only: AuthGate owns every rule and request.
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { createLibrary } from '../library';
+import { createLibrary, shipped } from '../library';
 import { useLook } from '../ui/v6/look';
 import { SupportMail } from '../v6/extra/parts';
 import { Btn, ErrorText, FieldBox, T, v6 } from '../ui/v6/kit';
@@ -12,12 +12,14 @@ import type { BlurLike } from './passwordReveal';
 type Common = { failure: string; message: string; busy: boolean };
 export type PasswordFormProps = Common & (
   | { page: 'recover'; email: string; onEmail: (v: string) => void; error?: string; onSend: () => void; onBack: () => void; canEnterCode: boolean; codeOpen: boolean; onOpenCode: () => void; code: string; onCode: (v: string) => void; onVerify: () => void }
-  | { page: 'new-password'; password: string; confirm: string; onPassword: (v: string) => void; onConfirm: (v: string) => void; errors: { password?: string; confirm?: string }; help: string; minimum: number;
+  | { page: 'new-password'; /** The account of the link, as the login service gave it. */ account?: string; password: string; confirm: string; onPassword: (v: string) => void; onConfirm: (v: string) => void; errors: { password?: string; confirm?: string }; help: string; minimum: number;
       reveal: boolean; onReveal: () => void; onRevealPressIn: () => void; onFieldBlur: (e?: BlurLike) => void; onSave: () => void; onCancel: () => void }
   | { page: 'check-email'; resend: { title: string; disabled: boolean }; onResend: () => void; onBack: () => void });
 
 export function PasswordForm(p: PasswordFormProps) {
   const { lib: { release } } = useLook(), lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release }), [release]), words = errorWords(lib);
+  // A founder's wording that leaves the address out must not hide whose password it is (QA-DEF-14974).
+  const named = (text: string, email: string) => text.includes(email) ? text : shipped('auth.new-password-account', { email });
   const line = (text: string) => <T size={13} color={v6.muted} style={{ textAlign: 'center', marginBottom: 8 }}>{text}</T>;
   const outcome = <>
     {!!p.failure && <ErrorText size={13} message={p.failure} words={words} style={{ marginTop: 12 }} />}
@@ -39,6 +41,7 @@ export function PasswordForm(p: PasswordFormProps) {
     const secret = secretInput({ ...p, onSubmit: p.onSave });
     return <AccountPage testID="v6-new-password" lib={lib} title={lib.text('auth.choose-a-new-password')} large>
       {line(lib.text('auth.new-password-line'))}
+      {!!p.account && line(named(lib.text('auth.new-password-account', { email: p.account }), p.account))}
       <View style={{ gap: 10 }}>
         <View>
           <FieldBox label={lib.text('auth.new-password')} value={p.password} onChangeText={p.onPassword} error={p.errors.password} words={words} autoComplete="new-password" {...secret} side={<ShowPassword lib={lib} {...p} />} />
