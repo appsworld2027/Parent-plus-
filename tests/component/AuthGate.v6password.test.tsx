@@ -3,7 +3,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const state = vi.hoisted(() => ({ error: '', module: 'coach', recovery: false, session: null as null | { user: { id: string } } }));
+const state = vi.hoisted(() => ({ error: '', module: 'coach', recovery: false, session: null as null | { user: { id: string; email?: string } } }));
 const api = vi.hoisted(() => ({ signUp: vi.fn(), resetPasswordForEmail: vi.fn(), verifyOtp: vi.fn(), updateUser: vi.fn(), signOut: vi.fn(), resend: vi.fn(), signInWithPassword: vi.fn() }));
 const gate = vi.hoisted(() => ({ logout: vi.fn(), finishRecovery: vi.fn() }));
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: api }, authRedirect: () => 'https://example.test/' }));
@@ -79,7 +79,10 @@ describe('Enter the code', () => {
   });
 });
 describe('New password', () => {
-  const open = async () => { state.recovery = true; state.session = { user: { id: 'coach-1' } }; await mount(); };
+  const open = async () => { state.recovery = true; state.session = { user: { id: 'coach-1', email: 'coach@example.test' } }; await mount(); };
+  it('says whose password is changed: the account of the link, as the login service gave it (founder, 25 Dec 2026)', async () => {
+    await open(); expect(host.textContent).toContain('This changes the password of coach@example.test only.');
+  });
   it('has the V6 look and every word it had before', async () => {
     await open(); expect(at('v6-new-password')).not.toBeNull(); noOldLook();
     const { title, line } = greeting('updatePassword', 'first', false);

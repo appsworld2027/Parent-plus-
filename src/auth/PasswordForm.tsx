@@ -12,7 +12,7 @@ import type { BlurLike } from './passwordReveal';
 type Common = { failure: string; message: string; busy: boolean };
 export type PasswordFormProps = Common & (
   | { page: 'recover'; email: string; onEmail: (v: string) => void; error?: string; onSend: () => void; onBack: () => void; canEnterCode: boolean; codeOpen: boolean; onOpenCode: () => void; code: string; onCode: (v: string) => void; onVerify: () => void }
-  | { page: 'new-password'; password: string; confirm: string; onPassword: (v: string) => void; onConfirm: (v: string) => void; errors: { password?: string; confirm?: string }; help: string; minimum: number;
+  | { page: 'new-password'; /** The account of the link, as the login service gave it. */ account?: string; password: string; confirm: string; onPassword: (v: string) => void; onConfirm: (v: string) => void; errors: { password?: string; confirm?: string }; help: string; minimum: number;
       reveal: boolean; onReveal: () => void; onRevealPressIn: () => void; onFieldBlur: (e?: BlurLike) => void; onSave: () => void; onCancel: () => void }
   | { page: 'check-email'; resend: { title: string; disabled: boolean }; onResend: () => void; onBack: () => void });
 
@@ -39,6 +39,7 @@ export function PasswordForm(p: PasswordFormProps) {
     const secret = secretInput({ ...p, onSubmit: p.onSave });
     return <AccountPage testID="v6-new-password" lib={lib} title={lib.text('auth.choose-a-new-password')} large>
       {line(lib.text('auth.new-password-line'))}
+      {!!p.account && line(lib.text('auth.new-password-account', { email: p.account }))}
       <View style={{ gap: 10 }}>
         <View>
           <FieldBox label={lib.text('auth.new-password')} value={p.password} onChangeText={p.onPassword} error={p.errors.password} words={words} autoComplete="new-password" {...secret} side={<ShowPassword lib={lib} {...p} />} />
