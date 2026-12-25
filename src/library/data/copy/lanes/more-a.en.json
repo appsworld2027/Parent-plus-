@@ -105,6 +105,7 @@
  "review.note-is-empty": "A note cannot be empty. Write something or skip it.",
  "review.not-assigned": "Could not assign a note to that child. Nothing was sent to parents. Try again.",
  "review.not-known": "We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.",
+ "review.words-went": "Parents already have the words you approved first, so the new words were not sent. Tap Edit, leave this message out, and write a new one if it still matters.",
  "review.partly-sent": "Some notes were already sent to parents. Tap send again to finish; nothing is sent twice.",
  "review.notes-not-saved": "Could not save the notes. Nothing was sent to parents. Try again.",
  "review.draft-not-closed": "Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.",

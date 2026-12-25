@@ -53,6 +53,13 @@ export function notChecked(text: string, children: readonly { id: string; name: 
   return children.filter(c => { const typed = scriptsOf(c.name); return typed.length > 0 && scripts.some(x => !typed.includes(x) && !s.said.some(a => a.student === c.id && a.script === x && a.written)); }).map(c => c.id);
 }
 
+/** Whose names the line says (QA-DEF-14907): first, and never only counted, the children no rule of sound compares with these letters (Urdu beside Hindi, Malayalam beside Tamil); then up to three in all. One more is named, not counted. */
+export function namesToSay(children: readonly { name: string }[], texts: readonly string[]): { names: string[]; more: number } {
+  const written = [...new Set(texts.flatMap(scriptsOf))], silent = (name: string) => { const typed = scriptsOf(name); return !typed.includes('latin') && written.some(x => x !== 'latin' && !typed.includes(x)); };
+  const first = children.filter(c => silent(c.name)), all = [...first, ...children.filter(c => !first.includes(c))].map(c => c.name), said = Math.max(first.length, 3), shown = all.length <= said + 1 ? all.length : said;
+  return { names: all.slice(0, shown), more: all.length - shown };
+}
+
 // ---------- The suggestion: a first try the coach accepts or corrects, never used unseen ----------
 const BLOCK: Partial<Record<Script, number>> = { devanagari: 0x900, bengali: 0x980, gurmukhi: 0xA00, gujarati: 0xA80, odia: 0xB00, tamil: 0xB80, telugu: 0xC00, kannada: 0xC80, malayalam: 0xD00 };
 const TABLE = new Map(ENGLISH_NAMES.map(row => { const [name, ...own] = row.split(' '); return [name, own] as const; })), BACK = new Map([...TABLE].reverse().flatMap(([name, own]) => own.map(o => [o, name] as const)));

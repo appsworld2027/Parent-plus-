@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { supabase } from '../../auth/client';
-import { NOTHING_KNOWN, whyNotFits, soundsLike, notChecked, saveSpelling, scriptToAsk, suggestSpelling, type Script, type Spelling, type Spellings } from '../../shared/ownSpelling';
+import { NOTHING_KNOWN, whyNotFits, soundsLike, namesToSay, notChecked, saveSpelling, scriptToAsk, suggestSpelling, type Script, type Spelling, type Spellings } from '../../shared/ownSpelling';
 import { Btn, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { LinkCard, Quiet } from '../../ui/v6/parts';
@@ -102,15 +102,15 @@ type Going = readonly { text: string; child?: string | null }[]; type Kids = rea
 export function uncheckedIn(spelt: Spelt, items: Going, everyone: Kids): Kids { const here = everyone.filter(k => !k.left), ids = new Set(items.flatMap(i => notChecked(i.text, here.filter(k => k.id !== i.child), spelt.s))); return here.filter(k => ids.has(k.id)); }
 /** Before Approve: whose names nobody wrote in the letters of these messages; each goes to one child's family, or to the class (`child` null). It stops nothing. */
 export function NotChecked({ spelt, under = false, keep = false, silent = false, items, everyone }: { spelt: Spelt; /** The place under the buttons, for answers that came late. */ under?: boolean; /** On a sheet, which grows upwards: the place is there from the start and stays, so that no answer moves a button (QA-DEF-13785). */ keep?: boolean; /** Only the place: a refusal says more than the line (QA-DEF-13795). */ silent?: boolean; items: Going; everyone: Kids }) {
-  const { t } = useLook(), [longest, setLongest] = useState(0); if (spelt.late !== under) return null; const names = uncheckedIn(spelt, items, everyone).map(k => k.name);
-  const sentence = (of: string[]) => t(of.length === 1 ? 'names.not-checked-one' : 'names.not-checked', { names: of.length > SHOWN ? t('names.and-more', { names: of.slice(0, SHOWN).join(', '), count: of.length - SHOWN }) : of.length === 1 ? of[0] : t('names.list-and', { names: of.slice(0, -1).join(', '), last: of.at(-1)! }) });
+  const { t } = useLook(), [longest, setLongest] = useState(0); if (spelt.late !== under) return null; const kids = uncheckedIn(spelt, items, everyone);
+  const sentence = (of: Kids) => { const { names, more } = namesToSay(of, items.map(i => i.text)); return t(of.length === 1 ? 'names.not-checked-one' : 'names.not-checked', { names: more ? t('names.and-more', { names: names.join(', '), count: more }) : names.length === 1 ? names[0] : t('names.list-and', { names: names.slice(0, -1).join(', '), last: names.at(-1)! }) }); };
   if (keep) {
-    const all = uncheckedIn({ ...spelt, s: NOTHING_KNOWN }, items, everyone).map(k => k.name).sort((a, b) => b.length - a.length); if (!all.length) return null;
-    // While the answer is on its way, the room of the longest sentence it can bring is measured, and one line more: other names may break elsewhere (QA-DEF-13798).
-    return <Held top={14} least={PLACE}>{spelt.s.unread && <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' }} onLayout={e => setLongest(e.nativeEvent.layout.height + 14)}><Quiet>{`${sentence(all)}\n `}</Quiet></View>}
+    const all = uncheckedIn({ ...spelt, s: NOTHING_KNOWN }, items, everyone).slice().sort((a, b) => b.name.length - a.name.length); if (!all.length) return null;
+    // While the answer is on its way, the room of the longest sentence it can bring (all of them, or as many as are named) is measured, and one line more: other names may break elsewhere (QA-DEF-13798).
+    return <Held top={14} least={PLACE}>{spelt.s.unread && [all, all.slice(0, namesToSay(all, items.map(i => i.text)).names.length + 1)].map((of, i) => <View key={i} aria-hidden style={{ position: 'absolute', left: 0, right: 0, opacity: 0, pointerEvents: 'none' }} onLayout={e => { const h = e.nativeEvent.layout.height + 14; setLongest(was => Math.max(was, h)); }}><Quiet>{`${sentence(of)}\n `}</Quiet></View>)}
       <View style={{ minHeight: longest }}>{spelt.settled && !silent && <NotChecked spelt={spelt} under={under} items={items} everyone={everyone} />}</View></Held>;
   }
-  if (!names.length) return null; if (spelt.s.unread) return <Quiet style={{ marginTop: under ? 14 : 8 }}>{t('names.not-read')}</Quiet>;
-  return <Quiet style={{ marginTop: under ? 14 : 8 }}>{sentence(names)}</Quiet>;
+  if (!kids.length) return null; if (spelt.s.unread) return <Quiet style={{ marginTop: under ? 14 : 8 }}>{t('names.not-read')}</Quiet>;
+  return <Quiet style={{ marginTop: under ? 14 : 8 }}>{sentence(kids)}</Quiet>;
 }
-const SHOWN = 3, PLACE = 104; // at least four lines of the largest text and the space above them
+const PLACE = 104; // at least four lines of the largest text and the space above them
