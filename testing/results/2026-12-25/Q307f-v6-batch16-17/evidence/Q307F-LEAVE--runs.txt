@@ -1,0 +1,40 @@
+== U6
+>> page Leave: question 1, calls behind it [], after [] 57b2e3
+>> page Keep editing: question 1, calls behind it [], after [] 57b2e3
+>>    area kept: Area Keep editing
+>>    pressed again: save_coach_page,publish_coach_page ‹ | Your coaching page | Preview what parents see | 127.0.0.1:18492/c/ef39fcd3c1504616838a0f5282cb03d84289f1032c6c4a39a959d0634a428472 | DRAWING & ART | Little strokes, big imagination. | Fine motor skills · Colour sense · Creative thinking · Confidence | Enquire now → | 🗓 | Mon · Fri · Sat · Sun |
+>> page nothing: question 1, calls behind it [], after [] 57b2e3
+  1 passed (42.4s)
+== U5
+>> !! invoices Leave TimeoutError: locator.click: Timeout 8000ms exceeded. | Due ₹6,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all months | Due | Paid | Voided | J | Justin | Beginners · 2027-01 · ₹1,500 | Due | B | Balwinder | Beginners · 2027-01 · ₹1,500 | Due | Z | Zubin | Advanced · 2027-01 · ₹1,000 | Due | M | Meera | Beginners · 2027-01 · ₹1,500 | Due | K | Kabir | Advanced · 2027-01 · ₹1,000 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! invoices Keep editing TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Monthly invoices | One per enrolment per month. | Dec | ✓ Jan | Feb | Invoices for January 2027 | 0 invoices · ₹0 | Everyone enrolled already has an invoice. | Due on 10 Jan. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! invoices nothing TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Monthly invoices | One per enrolment per month. | Dec | ✓ Jan | Feb | Invoices for January 2027 | 0 invoices · ₹0 | Everyone enrolled already has an invoice. | Due on 10 Jan. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  1 passed (55.8s)
+== V7
+>> invoices, Back while they are made: question 0, still at ‹ | Monthly invoices | One per enrolment per month. | Dec | , said Please wait for the save to finish., before 0, then 0, after 5 | ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | ✓ Jan | ₹0 | of ₹6,500 | Due ₹6,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All 
+>> !! invoices Back Error: Command failed: psql -h /tmp -p 55432 -U postgres -qAt -F 	 -v ON_ERROR_STOP=1 -c delete from fee_invoices where academy_id='eb0b791b-4a50-4b91-843c-8ba27c075b0c' | Due ₹6,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all months | Due | Paid | Voided | J | Justin | Beginners · 2027-01 · ₹1,500 | Due | Z | Zubin | Advanced · 2027-01 · ₹1,000 | Due | M | Meera | Beginners · 2027-01 · ₹1,500 | Due | B | Balwinder | Beginners · 2027-01 · ₹1,500 | Due | K | Kabir | Advanced · 2027-01 · ₹1,000 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! invoices Today TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Monthly invoices | One per enrolment per month. | Dec | ✓ Jan | Feb | Invoices for January 2027 | 0 invoices · ₹0 | Everyone enrolled already has an invoice. | Due on 10 Jan. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  1 passed (35.3s)
+== VE
+>> Leave after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Leave => scheduled none []  closed
+>> nothing after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> nothing => scheduled none []  SHEET Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing
+>> Stay after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Stay => scheduled none []  SHEET d it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 3:57 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now
+  1 passed (32.2s)
+== VL
+>> Leave question: 1
+>>    copied (empty) status new
+>> Keep editing question: 1
+>>    copied (empty) status new
+>>    pressed again: copied आप शनिवार को आइए status seen
+>> no answer question: 1
+>>    copied (empty) status new
+>> harmless slow2 1ms yes 499 no 723 LINE > 617ms yes 499 no 723 NOT-READ > 1706ms yes 499 no 723 -
+>> harmless slow6 1ms yes 499 no 723 LINE > 727ms yes 499 no 723 NOT-READ > 5811ms yes 499 no 723 -
+>> harmless e500 0ms yes 499 no 723 NOT-READ
+>> refused slow2 1ms yes 499 no 723 LINE > 727ms yes 499 no 723 NOT-READ > 1816ms yes 499off no 723 - WORD
+>> refused slow6 1ms yes 499 no 723 LINE > 727ms yes 499 no 723 NOT-READ > 5812ms yes 499off no 723 - WORD
+>> refused e500 1ms yes 499 no 723 NOT-READ
+  1 passed (1.2m)

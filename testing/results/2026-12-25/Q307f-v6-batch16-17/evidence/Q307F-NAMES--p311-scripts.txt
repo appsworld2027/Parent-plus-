@@ -1,0 +1,212 @@
+before      9dfd575c4bc21a3f5770caf513fdcafd
+once        3aa1e916a4b54e910872659871639ea7
+twice       3aa1e916a4b54e910872659871639ea7
+rolled back 9dfd575c4bc21a3f5770caf513fdcafd
+again       3aa1e916a4b54e910872659871639ea7
+child_own_name search_path search_path="", definer true, signed in may call false, visitor false
+name_check search_path search_path="",enable_nestloop=off,jit=off, definer false, signed in may call false, visitor false
+name_twins search_path search_path="", definer false, signed in may call false, visitor false
+names_lent search_path search_path="", definer false, signed in may call false, visitor false
+OK    Sumit, his own word
+OK    Sumeet's word for Sumit: asked
+OK    answered: it is saved
+OK    the answer is for this text only
+OK    and for this child only
+OK    and for this word only: another look-alike word in the same text
+OK    an answer about his own word does not open hers
+OK    not for a message to the class
+OK    no answer opens a certain name
+OK    his name corrected after the answer: no longer read like his
+OK    her name corrected: her old spelling counts no more
+OK    answered, saved and sent
+OK    she has left: still asked
+OK    Suraj beside Sooraj: सूरज
+OK    Sooraj beside Suraj: सुरज
+OK    Anita beside Aneeta: अनीता
+OK    Aneeta beside Anita: अनिता
+OK    Kavita beside Kavitha: कविथा
+OK    Kavitha beside Kavita: कविता
+OK    Shreya beside Shriya: श्रिया
+OK    Shriya beside Shreya: श्रेया
+OK    Isha beside Eesha: ईशा
+OK    Eesha beside Isha: इशा
+OK    Tanya beside Taniya: तानिया
+OK    Taniya beside Tanya: तान्या
+OK    Nitin beside Neeteen: नीतीन
+OK    Neeteen beside Nitin: नितिन
+OK    Rishi beside Rushi: रुषि
+OK    Rushi beside Rishi: ऋषि
+OK    Arya beside Aarya: आर्य
+OK    Aarya beside Arya: आर्या
+OK    Sana beside Sanna: सन्ना
+OK    Sanna beside Sana: सना
+OK    Vir beside Veer: वीर
+OK    Veer beside Vir: विर
+OK    Mohit beside Mohith: मोहिथ
+OK    Mohith beside Mohit: मोहित
+OK    Zara beside Zaara: ज़ारा
+OK    Zaara beside Zara: ज़ारा
+OK    Yusuf beside Yousuf: यूसुफ
+OK    Yousuf beside Yusuf: युसुफ
+OK    Suraj beside Sooraj: सूरज
+OK    Anita beside Aneeta: अनीता
+OK    Isha beside Eesha: ईशा
+OK    Yusuf beside Yousuf: यूसुफ
+OK    shared last name
+OK    a shared last name that sounds like a third child's first name, nobody wrote it
+OK    the same, and that child has left
+OK    the last name is the other child's first name
+OK    last name first, and the first name of the other child
+OK    a sentence with both children's names
+== her word with an ending, a sign or an invisible letter, for Sumit who is written: beside the same endings on a name that is not like his (Kabir): only what is refused or asked there and GOES here is a gap
+सुमीत: asked, कबीर: refused
+सुमीतं: asked, कबीरं: asked
+सुमीतऔर: asked, कबीरऔर: asked
+सुमीतकडून: asked, कबीरकडून: asked
+सुमीतकडे: asked, कबीरकडे: asked
+सुमीतका: asked, कबीरका: refused
+सुमीतकी: asked, कबीरकी: refused
+सुमीतके: asked, कबीरके: refused
+सुमीतको: asked, कबीरको: refused
+सुमीतच: asked, कबीरच: asked
+सुमीतचा: asked, कबीरचा: refused
+सुमीतचाच: asked, कबीरचाच: asked
+सुमीतची: asked, कबीरची: refused
+सुमीतचे: asked, कबीरचे: refused
+सुमीतच्या: asked, कबीरच्या: refused
+सुमीतजी: asked, कबीरजी: refused
+सुमीतजींनी: asked, कबीरजींनी: asked
+सुमीततर: asked, कबीरतर: asked
+सुमीतदादा: asked, कबीरदादा: asked
+सुमीतनं: asked, कबीरनं: asked
+सुमीतना: asked, कबीरना: asked
+सुमीतने: asked, कबीरने: refused
+सुमीतनेच: asked, कबीरनेच: asked
+सुमीतनेपण: asked, कबीरनेपण: asked
+सुमीतनेही: asked, कबीरनेही: asked
+सुमीतपर: asked, कबीरपर: refused
+सुमीतबरोबर: asked, कबीरबरोबर: asked
+सुमीतभाई: asked, कबीरभाई: asked
+सुमीतमुळे: asked, कबीरमुळे: asked
+सुमीतमें: asked, कबीरमें: refused
+सुमीतराव: refused, कबीरराव: refused
+सुमीतला: asked, कबीरला: refused
+सुमीतलाही: asked, कबीरलाही: asked
+सुमीतशी: asked, कबीरशी: asked
+सुमीतसाठी: asked, कबीरसाठी: asked
+सुमीतसे: asked, कबीरसे: refused
+सुमीतसोबत: asked, कबीरसोबत: asked
+सुमीतही: asked, कबीरही: asked
+सुमीतहून: asked, कबीरहून: asked
+सुमीता: asked, कबीरा: asked
+सुमीती: asked, कबीरी: asked
+सुमीते: asked, कबीरे: asked
+सुमीतो: asked, कबीरो: asked
+sign or invisible letter in सुमीत that GOES: none
+      Tests  1 passed (1)
+      Tests  1 passed (1)
+blob 38ec3bc245133f58c222fb6d8cdb301dbaff90f6
+5096 notes in 300 classes; 3300: asked 690, goes 824, refused 3582; 3500: asked 785, goes 791, refused 3520
+stricter now: 116, of them the word is not exactly a classmate's written word, or is exactly one of mine (must be 0): 0
+another first name in silence: 25 (3300: 75)
+opened: 81, of them the word is somebody's FIRST NAME and mine is typed otherwise: 0; first name typed the same: 8; only a later name: 73
+== kind 1: 0
+== kind 2: 8
+2 same first name | note for Dipa Dipa Mehta: दिपाने गायले | refused > goes | class: Dipa Dipa Mehta, Rana Mehta = राणा मेहता, Dipa Mehta = मेहता दिपा
+2 same first name | note for Diya: दिया ने गाया | refused > goes | class: Diya, Diya Amit = अमीत दिया, Sonal Rai = सोनल रै
+2 same first name | note for Anisha Rao: अनिशासोबत खेळला | asked > goes | class: Anisha Rao, Anisha Sood = सुद अनिशा
+2 same first name | note for Prianka Ray: પ્રિયંકા આજે ગાયું | refused > goes | class: Prianka Roy, Prianka Bose = બોસે પ્રિયંકા, Prianka Ray
+2 same first name | note for Leela Mira: लीलासोबत खेळला | asked > goes | class: Lola Roy, Mila Mira = मिला मीरा, Leela Mehta = मेहता लीला, Leela Mira, Mira Leila = मीरा लेइला
+2 same first name | note for Prianka Roy: પ્રિયંકાને મદદ કરી | refused > goes | class: Prianka Roy, Prianka Bose = બોસે પ્રિયંકા, Prianka Ray
+2 same first name | note for Vinay: विनयसोबत खेळला | asked > goes | class: Vinay, Vinay Sud = सुद विनय
+2 same first name | note for Nayan Tara: नयानने गायले | refused > goes | class: Arti Tara, Nayan Tara, Nayan Bose = बोसे नयान
+== kind 3: 66
+3 later name | note for Myra Mehta: मेहता ने गाया | refused > goes | class: Myra Mehta, Amrit Rao, Amrit Mehta = अमृत मेहता, Amrit Amrit Mehta = अमृत अमृत मेहता
+3 later name | note for Arjuna Kiran: અર્જૂના આજે ગાયું | refused > goes | class: Arjuna Kiran, Shiv Arjuna Goopta = શિવ અર્જૂના ગૂપ્તા, Rosa Iyer = અય્યર રોસા
+3 later name | note for Rohita Sen: सेन ने गाया | refused > goes | class: Rohita Sen, Ritu Sen = रीतु सेन
+3 later name | note for Dev Dora: દોરા આજે ગાયું | refused > goes | class: Dara Shetty, Dara Dora Nair = દારા દોરા નાયર, Dev Dora
+3 later name | note for Raina Sunil: सूनिलसोबत खेळला | asked > goes | class: Raina Sunil, Anoop Sunil = अनूप सुनील, Anup Sunil = अनूप सूनिल, Anup Kumar = अनुप कुमार
+3 later name | note for Ananda Khan: खानने गायले | refused > goes | class: Anand, Ananda Khan, Sourabh Khan = सौरभ खान
+3 later name | note for Zahira Bose: बोसे ने गाया | refused > goes | class: Zahira Bose, Zara Bose = ज़ारा बोसे
+3 later name | note for Tina Reddy: રેડ્ડીને મદદ કરી | refused > goes | class: Tina Reddy, Beena Reddy = બિના રેડ્ડી, Beena Shah = બીના શાહ, Chetan = ચેતન
+3 later name | note for Sud Rehan: सुद ने गाया | refused > goes | class: Sud Rehan, Zoya Sud = ज़ोया सुद, Rina Sud = रिणा सुद
+3 later name | note for Lalita Sunil: सुनिल ने गाया | refused > goes | class: Lalita Sunil, Chetna Sunil = चेत्ना, Chetan Sunil = चेतन सुनिल, Chetna Khan = चेत्ना खान, Chetna Chetna Mira = चेत्ना चेत्ना मिरा
+3 later name | note for Leela Mehta: मेहताने गायले | refused > goes | class: Leela Mehta, Samira Leela Mehta = समिरा लीला मेहता, Laila Mehta = लैला मेहता, Lola Roy = लोला रॉय, Mahi Joshi = जोशि माही
+3 later name | note for Bela Sunil: સુનિલ આજે ગાયું | refused > goes | class: Bela Sunil, Shetty Bela = શેત્તી બેલા, Bala Sunil = બાલા સુનિલ
+== kind 4: 12
+4 silent | note for Priyanka Patel: प्रियंका ने गाया | goes > goes | class: Sera Patel, Priyanka Ravi = प्रियंका रावि, Prianka Reddi = प्रियंका रेद्दी, Priyanka Patel
+4 silent | note for Aliya Das: અલિયા આજે ગાયું | goes > goes | class: Aliya Das, Aliya Patel = અલિયા, Aliya Shetty, Alia Alia Rai = અલિયા અલિયા રૈ, Alia Singh = અલીયા સીંહ
+4 silent | note for Aliya Rai: अलिया ने गाया | goes > goes | class: Aliya Rai, Aliya = अलिया, Alia Aliya Rai = अलिया अलिया रै, Alia Rai = अलिया रै
+4 silent | note for Aliya Alia Amit: अलिया ने गाया | goes > goes | class: Aliya Alia Amit, Alia Dev = अलिया देव, Aliya Dev = अलिया देव, Alia Aliya Dev = अलीया अलीया देव
+4 silent | note for Aliya Shetty: અલિયા આજે ગાયું | goes > goes | class: Aliya Das, Aliya Patel = અલિયા, Aliya Shetty, Alia Alia Rai = અલિયા અલિયા રૈ, Alia Singh = અલીયા સીંહ
+4 silent | note for Rupa Tara: रूपा ने गाया | goes > goes | class: Rupa Tara, Yasha Amit = अमित याशा, Rupa Dev = रूपा देव, Roopa Iyer = रूपा अय्यर
+4 silent | note for Poorva Sen: पुर्वा ने गाया | goes > goes | class: Poorva Sen, Purva Sen = पूर्वा सेन, Purva = पुर्वा, Poorva Sood = पुर्वा सुद
+4 silent | note for Saba: साबा ने गाया | goes > goes | class: Saba, Saba Dev = साबा, Sabah Tara = साबा तारा
+4 silent | note for Sabah Ravi: साबा ने गाया | goes > goes | class: Sabah Ravi, Tara Sabah = साबा तारा, Saba Patel = साबा पटेल, Sabah Shetti = साबा शेत्ति
+4 silent | note for Sofiya Sofia Reddy: सोफियाने गायले | goes > goes | class: Sofiya Sofia Reddy, Sofia = सोफिया, Sofia Das = सोफिया, Shetti Sofiya = शेत्ति सोफिया, Sofiya Mehta = सोफिया मेहता
+4 silent | note for Sabah Kumar: साबा ने गाया | goes > goes | class: Sabah, Sabah Kumar, Sabah Sabah Amit = साबा साबा अमीत, Saba Kumar = साबा कूमार, Sabah Das = साबा दास
+4 silent | note for Sofiya Sofia Reddy: सोफियासोबत खेळला | goes > goes | class: Sofiya Sofia Reddy, Sofia = सोफिया, Sofia Das = सोफिया, Shetti Sofiya = शेत्ति सोफिया, Sofiya Mehta = सोफिया मेहता
+== kind 5: 98
+5 stricter | note for Veer Shetti = વીર શેત્તી: વિર આજે ગાયું | goes > asked | class: Vira Rao, Tushar Shetty = શેત્તી તુષર, Veer Shetti = વીર શેત્તી, Veer Shetty = વિર શેત્તિ, Vir Shetty = વિર શેત્તિ
+5 stricter | note for Aliya Patel = અલિયા: અલીયા આજે ગાયું | goes > asked | class: Aliya Das, Aliya Patel = અલિયા, Aliya Shetty, Alia Alia Rai = અલિયા અલિયા રૈ, Alia Singh = અલીયા સીંહ
+5 stricter | note for Jagdeesh Dev = जग्दीश देव: जग्दिश ने गाया | goes > asked | class: Jagdish Sen, Jagdeesh Dev = जग्दीश देव, Jagdeesh Sen = सेन जग्दिश, Jagdish
+5 stricter | note for Anila Shetti = अनीला शेत्ति: अनिला ने गाया | goes > asked | class: Anil Reddi, Anila Shetti = अनीला शेत्ति, Anil Anila Nair = नायर अनिला अनिल, Anila Shetty = शेत्ति अनिला, Anil Tara = अनी�
+5 stricter | note for Girish Roy: गिरीश ने गाया | goes > asked | class: Girish Roy, Gireesh Shah = गिरीश शाह, Girish Iyer = गीरीश अय्यर
+5 stricter | note for Devi Bose = देवि बोसे: देवी ने गाया | goes > asked | class: Dev, Divya = दिव्या, Devi Mehta = देवी मेहता, Devi Reddi = देवी रेद्दि, Devi Bose = देवि बोसे
+5 stricter | note for Veer Shetty = વિર શેત્તિ: વીર આજે ગાયું | goes > asked | class: Vira Rao, Tushar Shetty = શેત્તી તુષર, Veer Shetti = વીર શેત્તી, Veer Shetty = વિર શેત્તિ, Vir Shetty = વિર શેત્તિ
+5 stricter | note for Roohi Joshi = રુહિ જોશી: જોશિ આજે ગાયું | goes > asked | class: Ria Reddy, Kumar Joshi = કૂમાર જોશી, Roohi Joshi = રુહિ જોશી, Reya Joshi = રેયા જોશિ
+5 stricter | note for Poorva Sen: पूर्वा ने गाया | goes > asked | class: Poorva Sen, Purva Sen = पूर्वा सेन, Purva = पुर्वा, Poorva Sood = पुर्वा सुद
+5 stricter | note for Bhavna Mira = भाव्ना मीरा: मिरा ने गाया | goes > asked | class: Bhavna Das, Bhavna Sood = भाव्ना सुद, Rosie Mira = रोसीये मिरा, Bhavin Goopta = भविन गुप्ता, Bhavna Mira = भाव्ना मीरा
+5 stricter | note for Gauri Gouri Gupta = ગૌરી: ગૌરિને મદદ કરી | goes > asked | class: Gauri, Gouri Tara = ગૌરિ તારા, Gauri Gauri Ray, Gauri Ray = ગૌરી રય, Gauri Gouri Gupta = ગૌરી
+5 stricter | note for Anil Reddi: अनिल ने गाया | goes > asked | class: Anil Reddi, Anila Shetti = अनीला शेत्ति, Anil Anila Nair = नायर अनिला अनिल, Anila Shetty = शेत्ति अनिला, Anil Tara = अनील तारा
+SQL 3500 loaded: f
+   STOP note for Kay Shah, Kai Rao is काई राव: “काई” => refused
+   STOP note for Kai Rao, Kay Shah is के शाह: “के” => refused
+   STOP note for Kay Shah, Kai Shah is काय शाह: “काय” => refused
+   STOP note for Kay Shah, Kai Rao is કાઈ રાવ: “કાઈ” => refused
+   STOP note for Kay, Kai is काई: “काई” => refused
+   STOP note for Aman Khan, Amaan Sheikh is अमान शेख: “अमान” => refused
+   STOP note for Amaan Sheikh, Aman Khan is अमन खान: “अमन” => refused
+   STOP note for Aman Khan, Amaan Khan is अमान खान: “अमान” => refused
+   STOP note for Aman, Amaan is अमान: “अमान” => refused
+   STOP note for Aman Khan, Amaan Sheikh is અમાન શેખ: “અમાન” => refused
+   STOP note for Sai Rao, Saee Patil is सई पाटील: “सई” => refused
+   STOP note for Saee Patil, Sai Rao is साई राव: “साई” => refused
+   STOP note for Sai, Saee is सई: “सई” => refused
+   STOP note for Sai Rao, Saee Rao is સઈ રાવ: “સઈ” => refused
+   STOP note for Harry Dsouza, Hari Nair is हरि नायर: “हरि” => refused
+   STOP note for Hari Nair, Harry Dsouza is हैरी डिसूज़ा: “हैरी” => refused
+   STOP note for Harry, Hari is हरी: “हरी” => refused
+   STOP note for Hari Nair, Harry Nair is હેરી નાયર: “હેરી” => refused
+   STOP note for Kiran Patel, Riya Patel is रिया पटेल: “रिया” => refused
+   STOP note for Kiran Patel, Riya Patel is रिया पटेल: “रिया पटेल” => refused
+   STOP note for Tara Roy, Tara Bose is बोस तारा: “बोस” => refused
+   STOP note for Mira Das, Meera Sen is मीरा सेन: “सेन” => refused
+   STOP note for Mira Das, Meera Sen is मीरा सेन: “मीरा सेन” => refused
+   STOP note for Roy Thomas, Tara Roy is तारा रॉय: “तारा” => refused
+   STOP note for Tara Roy, Roy Thomas is रॉय थॉमस: “थॉमस” => refused
+   STOP note for Asha Kiran, Kiran Shah is किरण शाह: “शाह” => refused
+   STOP note for Anna Maria Pinto, Anna Maria Lobo is ॲना मारिया लोबो: “लोबो” => refused
+   STOP note for Rohan Shah, Rohaan Mehta is रोहान मेहता: “रोहान” => refused
+   STOP note for Arav Shah, Aarav Mehta is आरव मेहता: “आरव” => refused
+   STOP note for Kamal Shah, Kamaal Khan is कमाल खान: “कमाल” => refused
+   STOP note for Nisha Shah, Neesha Rao is नीशा राव: “राव” => refused
+   STOP note for Rima Das, Rhea Das is रिया दास: “रिया” => refused
+   STOP note for Dev Shah, Deva Rao is देवा राव: “देवा” => refused
+   STOP note for Ana Lobo, Anna Pinto is अन्ना पिंटो: “अन्ना” => refused
+   STOP note for Zara Khan, Zaara Ali is ज़ारा अली: “अली” => refused
+   STOP note for Veer Rao, Vir Das is বীর দাস: “দাস” => refused
+   KNOW note for Amit Shah, Ameet Rao is अमीत राव: “अमीत” => refused
+   KNOW note for Ameet Rao, Amit Shah is अमित शाह: “अमित” => refused
+   KNOW note for Sumit Shah, Sumeet Rao is सुमीत राव: “सुमीत” => refused
+   KNOW note for Mila Shah, Meela Rao is मीला राव: “मीला” => refused
+   KNOW note for Dilip Shah, Dileep Rao is दिलीप राव: “दिलीप” => refused
+   KNOW note for Ravi Shah, Ravee Rao is रावी राव: “रावी” => refused
+   GO note for Kiran Patel, Riya Patel is रिया पटेल: “किरण पटेल” => SENT
+   GO note for Kiran Patel, Riya Patel is રિયા પટેલ: “કિરણ પટેલે” => SENT
+   GO note for Tara Roy, Tara Roy is तारा रॉय: “तारा रॉय” => SENT
+   GO note for Mira Das, Meera Sen is मीरा सेन: “मीरा दास” => refused
+   GO note for Riya Das, Ria Shah is रिया शाह: “रिया दास” => refused
+   GO note for Tara Roy, Tara Bose is बोस तारा: “तारा” => SENT
+   GO note for Om Patel, Riya Patel is पटेल रिया: “ओम पटेल” => refused
+TOTAL {'STOP stopped': 36, 'KNOW stopped': 6, 'GO SENT': 4, 'GO stopped': 3}

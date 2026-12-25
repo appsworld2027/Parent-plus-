@@ -1,0 +1,8 @@
+// Lane P7R (P307), QA-DEF-14909 in the private message: what the coach reads before and after the first press. P7=near<n>c.
+import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import * as k from './sxa-kit';
+const P7 = process.env.P7 ?? '', { b, say } = k, m = k.main(P7), rows = JSON.parse(readFileSync(`/tmp/w7/sxa/${P7}.json`, 'utf8')).rows as [string, string, string][];
+test('message', async ({ page: p }) => { test.setTimeout(120_000); p.setDefaultTimeout(8000); p.on('response', async r => { if (/rpc\/(send_family_message|v6_message_words|v6_words)/.test(r.url()) && r.request().method() === 'POST') say('   call', r.url().split('/').pop(), r.request().postData()?.slice(0, 260), '=>', r.status(), (await r.text().catch(() => '')).slice(0, 160)); });
+  await k.signIn(p, m.owner); await p.getByTestId('v6-today').waitFor({ timeout: 25000 }); for (const [who, w] of rows.slice(0, 2)) { await k.home(p); await k.tab(p, 'Students'); await p.getByText(who, { exact: true }).first().click(); await b(p, /^Messages with /).click(); await p.locator('textarea:visible').last().fill(`${w} ने आज अच्छा गाया`); await p.waitForTimeout(900);
+    say(who, w, 'before:', (await k.words(p, 3000)).slice(-520)); for (const x of [320, 390]) { await p.setViewportSize({ width: x, height: 812 }); await p.waitForTimeout(200); await k.shot(p, `p7r-${process.env.TAG}-${x}`); } await b(p, /^Send message/).last().click(); await p.waitForTimeout(300); await k.shot(p, `p7r-${process.env.TAG}-pressed`); await p.waitForTimeout(1800); say('after:', (await k.words(p, 3000)).slice(-420)); } });

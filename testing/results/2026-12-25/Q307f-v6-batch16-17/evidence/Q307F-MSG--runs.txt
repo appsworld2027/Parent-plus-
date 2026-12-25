@@ -1,0 +1,36 @@
+== U1
+>> one lost while writing: No messages yet. | Your message did not arrive. It is kept here; try again. | First: yes at four | Send or clear the words below first. Then you can send this one again. | Send message | box Second: bring a hat
+>>    second sent: ["Second: bring a hat"] You · Fri, 25 Dec, 15:55 | Second: bring a hat | Message saved. | Your message did not arrive. It is kept here; try again. | First: yes at four | Put it back in the box | Send message
+>>    put back, box: First: yes at four
+>>    first sent: ["Second: bring a hat","First: yes at four"] box "" You · Fri, 25 Dec, 15:55 | Second: bring a hat | You · Fri, 25 Dec, 15:55 | First: yes at four | Message saved. | Send message
+>> third lost, box: Third: hall closed | You · Fri, 25 Dec, 15:55 | Second: bring a hat | You · Fri, 25 Dec, 15:55 | First: yes at four | Your message did not arrive. It is kept here; try again. | Send message
+>>    opened again, box: Third: hall closed | You · Fri, 25 Dec, 15:55 | Second: bring a hat | You · Fri, 25 Dec, 15:55 | First: yes at four | Your message did not arrive. It is kept here; try again. | Send message
+>>    cleared: You · Fri, 25 Dec, 15:55 | Second: bring a hat | You · Fri, 25 Dec, 15:55 | First: yes at four | Send message
+>>    then: ["Fourth: come at five"] You · Fri, 25 Dec, 15:55 | Second: bring a hat | You · Fri, 25 Dec, 15:55 | First: yes at four | You · Fri, 25 Dec, 15:55 | Fourth: come at five | Message saved. | Send message
+  1 passed (38.7s)
+== U2
+>> arrived, nothing can be read: toast ["We don’t know yet if your message to Meera’s family arrived. It is kept in the conversation. Sending it again does not save it twice."] stored ["It rained today"]
+>>    opened, still unreadable: ‹ | Messages | Messages with Meera’s family | Loading… | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>    opened, readable: box "It rained today" You · Fri, 25 Dec, 15:55 | It rained today | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    sent again: stored ["It rained today"] You · Fri, 25 Dec, 15:55 | It rained today | Message saved. | Send message
+  1 passed (31.0s)
+== VK
+>> first dropped, Back: requests 1, stored 0, toast [[60,""],[1920,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello first dropped Back" sent again, new 1
+>> first dropped, Back twice: requests 1, stored 0, toast [[61,""],[1868,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello first dropped Back twice" sent again, new 1
+>> first dropped, Today: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello first dropped Today" sent again, new 1
+>> all dropped, Back: requests 1, stored 0, toast [[63,""],[1920,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello all dropped Back" sent again, new 1
+>> all dropped, Back twice: requests 1, stored 0, toast [[60,""],[1861,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello all dropped Back twice" sent again, new 1
+>> all dropped, Today: requests 1, stored 0, toast [[60,""],[1866,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello all dropped Today" sent again, new 1
+>> refused 500, Back: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello refused 500 Back" sent again, new 1
+>> refused 500, Back twice: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello refused 500 Back twice" sent again, new 1
+>> refused 500, Today: requests 1, stored 0, toast [[60,""],[1861,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello refused 500 Today" sent again, new 1
+  1 passed (2.6m)

@@ -1,0 +1,255 @@
+name_check d3117fd9da6d84230eb69f9195716f9a
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविशी goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविसाठी goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविपासून goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविसोबत goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविही goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविच goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविनेही goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविलाही goes
+TOTAL
+   bare stopped, form GOES 729
+   bare stopped, form stopped 723
+   near asked, classmate Das, ending कडे 48
+   near asked, classmate Das, ending का 48
+   near asked, classmate Das, ending की 48
+   near asked, classmate Das, ending के 48
+   near asked, classmate Das, ending को 48
+   near asked, classmate Das, ending चा 48
+   near asked, classmate Das, ending ची 48
+   near asked, classmate Das, ending चे 48
+   near asked, classmate Das, ending जी 48
+   near asked, classmate Das, ending ने 48
+   near asked, classmate Das, ending पासून 48
+   near asked, classmate Das, ending ला 48
+   near asked, classmate Das, ending लाही 8
+   near asked, classmate Das, ending शी 48
+   near asked, classmate Das, ending साठी 48
+   near asked, classmate Das, ending से 48
+   near asked, classmate Das, ending सोबत 48
+   near asked, classmate Das, ending ही 48
+   near asked, classmate Patil, ending कडे 48
+   near asked, classmate Patil, ending का 48
+   near asked, classmate Patil, ending की 48
+   near asked, classmate Patil, ending के 48
+   near asked, classmate Patil, ending को 48
+   near asked, classmate Patil, ending चा 48
+   near asked, classmate Patil, ending ची 48
+   near asked, classmate Patil, ending चे 48
+   near asked, classmate Patil, ending जी 48
+   near asked, classmate Patil, ending ने 48
+   near asked, classmate Patil, ending पासून 48
+   near asked, classmate Patil, ending ला 48
+   near asked, classmate Patil, ending लाही 8
+   near asked, classmate Patil, ending शी 48
+   near asked, classmate Patil, ending साठी 48
+   near asked, classmate Patil, ending से 48
+   near asked, classmate Patil, ending सोबत 48
+   near asked, classmate Patil, ending ही 48
+   near asked, classmate Rao, ending कडे 48
+   near asked, classmate Rao, ending का 48
+   near asked, classmate Rao, ending की 48
+   near asked, classmate Rao, ending के 48
+   near asked, classmate Rao, ending को 48
+   near asked, classmate Rao, ending चा 48
+   near asked, classmate Rao, ending ची 48
+   near asked, classmate Rao, ending चे 48
+   near asked, classmate Rao, ending जी 48
+   near asked, classmate Rao, ending ने 48
+   near asked, classmate Rao, ending पासून 48
+   near asked, classmate Rao, ending ला 48
+   near asked, classmate Rao, ending लाही 8
+   near asked, classmate Rao, ending शी 48
+   near asked, classmate Rao, ending साठी 48
+   near asked, classmate Rao, ending से 48
+   near asked, classmate Rao, ending सोबत 48
+   near asked, classmate Rao, ending ही 48
+   near asked, classmate Shah, ending कडे 48
+   near asked, classmate Shah, ending का 48
+   near asked, classmate Shah, ending की 48
+   near asked, classmate Shah, ending के 48
+   near asked, classmate Shah, ending को 48
+   near asked, classmate Shah, ending चा 48
+   near asked, classmate Shah, ending ची 48
+   near asked, classmate Shah, ending चे 48
+   near asked, classmate Shah, ending जी 48
+   near asked, classmate Shah, ending ने 48
+   near asked, classmate Shah, ending पासून 48
+   near asked, classmate Shah, ending ला 48
+   near asked, classmate Shah, ending लाही 8
+   near asked, classmate Shah, ending शी 48
+   near asked, classmate Shah, ending साठी 48
+   near asked, classmate Shah, ending से 48
+   near asked, classmate Shah, ending सोबत 48
+   near asked, classmate Shah, ending ही 48
+   near: own form asked 3296
+   near: own form goes 928
+name_check 2966d891d53b893950da67025e7795ad
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविशी goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविसाठी goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविपासून goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविसोबत goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविमुळे goes
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविकडे goes
+!! Ravi Shah = शाह रवि beside Ravi Rao: रवि refused, रविशी goes
+!! Ravi Shah = शाह रवि beside Ravi Rao: रवि refused, रविसाठी goes
+TOTAL
+   bare stopped, form GOES 405
+   bare stopped, form stopped 1047
+   near asked, classmate Das, ending लाही 8
+   near asked, classmate Patil, ending लाही 8
+   near asked, classmate Rao, ending लाही 8
+   near asked, classmate Shah, ending पासून 8
+   near asked, classmate Shah, ending लाही 8
+   near asked, classmate Shah, ending शी 40
+   near asked, classmate Shah, ending साठी 40
+   near asked, classmate Shah, ending से 40
+   near asked, classmate Shah, ending सोबत 40
+   near: own form asked 200
+   near: own form goes 4024
+name_check 4b0bc8de90df58adc30f044284f0ad0f
+!! Sumit Ravi Shah = सुमित रवि शाह beside Ravi Rao: रवि refused, रविमुळे goes
+!! Ravi Shah = शाह रवि beside Ravi Rao: रवि refused, रविमुळे goes
+!! Pooja Ravi = पूजा रवि beside Ravi Rao: रवि refused, रविमुळे goes
+!! Sumit Kiran Shah = सुमित किरण शाह beside Kiran Rao: किरण refused, किरणमुळे goes
+!! Kiran Shah = शाह किरण beside Kiran Rao: किरण refused, किरणमुळे goes
+!! Pooja Kiran = पूजा किरण beside Kiran Rao: किरण refused, किरणमुळे goes
+!! Sumit Tara Shah = सुमित तारा शाह beside Tara Rao: तारा refused, तारामुळे goes
+!! Tara Shah = शाह तारा beside Tara Rao: तारा refused, तारामुळे goes
+TOTAL
+   bare stopped, form GOES 66
+   bare stopped, form stopped 1386
+   near asked, classmate Das, ending लाही 8
+   near asked, classmate Patil, ending लाही 8
+   near asked, classmate Rao, ending लाही 8
+   near asked, classmate Shah, ending पासून 8
+   near asked, classmate Shah, ending लाही 8
+   near asked, classmate Shah, ending शी 40
+   near asked, classmate Shah, ending साठी 40
+   near asked, classmate Shah, ending से 40
+   near asked, classmate Shah, ending सोबत 40
+   near: own form asked 200
+   near: own form goes 4024
+name_check d3117fd9da6d84230eb69f9195716f9a
+!! STOP निशानेही छान गायले ['Nisha Rao']  => goes
+!! STOP निशानेही छान गायले ['Nisha Rao', 'निशा राव']  => goes
+!! STOP ईशानेही छान गायले ['Isha Rao'] Ishaan Shah => goes
+!! STOP ईशानेही छान गायले ['Isha Rao', 'ईशा राव'] Ishaan Shah = ईशान शाह => goes
+!! STOP देवीका छान नाच ['Devi Rao', 'देवी राव'] Devika Shah = देविका शाह => goes
+!! STOP देवीकाही नाच ['Devi Rao', 'देवी राव'] Devika Shah = देविका शाह => goes
+!! STOP रविसोबत छान गायले ['Ravi Rao', 'रवि राव'] Sumit Ravi = सुमित रवि => goes
+!! STOP रविही छान गायले ['Ravi Rao', 'रवि राव'] Sumit Ravi = सुमित रवि => goes
+!! STOP रविनेही छान गायले ['Ravi Rao', 'रवि राव'] Sumit Ravi = सुमित रवि => goes
+!! STOP रविनेहीच छान गायले ['Ravi Rao', 'रवि राव'] Sumit Ravi = सुमित रवि => goes
+!! OWN सुमितने छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितने
+!! OWN सुमितचा छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितचा
+!! OWN सुमितची छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितची
+!! OWN सुमितचे छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितचे
+!! OWN सुमितसाठी छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितसाठी
+!! OWN सुमितपासून छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितपासून
+!! OWN सुमितजी छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितजी
+!! OWN सुमितला छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितला
+!! OWN सुमितही छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितही
+!! OWN सुमितको छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितको
+!! OWN सुमितका छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितका
+!! OWN सुमितके छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितके
+!! OWN सुमितकी छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितकी
+!! OWN सुमितसे छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितसे
+!! OWN निशाने छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाने
+!! OWN निशाला छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाला
+!! OWN निशाची छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाची
+!! OWN निशासाठी छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशासाठी
+!! OWN निशाही छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाही
+!! OWN રિયાએ સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાએ
+!! OWN રિયાને સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાને
+!! OWN રિયાનો સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાનો
+!! OWN રિયાની સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાની
+!! OWN રિયામાટે સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયામાટે
+TOTAL {'STOP DIFFERENT': 10, 'STOP ok': 26, 'OWN DIFFERENT': 24, 'OWN ok': 9, 'EVERYDAY hi goes': 19, 'EVERYDAY hi asked': 6, 'EVERYDAY mr goes': 28, 'EVERYDAY mr asked': 2, 'EVERYDAY gu goes': 16, 'EVERYDAY gu asked': 4}
+name_check 2966d891d53b893950da67025e7795ad
+!! STOP ऐनशी छान गायले ['Ann Tara', 'ऐन तारा'] Tanu Anne Nair = तनू ऐन नायर => goes
+!! STOP ऐनही छान गायले ['Ann Tara', 'ऐन तारा'] Tanu Anne Nair = तनू ऐन नायर => goes
+!! STOP अतुलाही छान गायले ['Atula Sen', 'अतुला सेन', 'Atul Rao', 'अतुल राव', 'Atula Das', 'अतुला दास'] Atula Roy = रॉय अतुला => goes
+!! STOP रविसोबत छान गायले ['Ravi Rao', 'रवि राव'] Sumit Ravi = सुमित रवि => goes
+TOTAL {'STOP ok': 32, 'STOP DIFFERENT': 4, 'OWN ok': 33, 'EVERYDAY hi goes': 19, 'EVERYDAY hi asked': 6, 'EVERYDAY mr goes': 27, 'EVERYDAY mr asked': 3, 'EVERYDAY gu goes': 14, 'EVERYDAY gu asked': 6}
+name_check 4b0bc8de90df58adc30f044284f0ad0f
+!! STOP देवीकाही नाच ['Devi Rao', 'देवी राव'] Devika Shah = देविका शाह => goes
+TOTAL {'STOP ok': 35, 'STOP DIFFERENT': 1, 'OWN ok': 33, 'EVERYDAY hi goes': 19, 'EVERYDAY hi asked': 6, 'EVERYDAY mr goes': 27, 'EVERYDAY mr asked': 3, 'EVERYDAY gu goes': 16, 'EVERYDAY gu asked': 4}
+name_twins [['77ea15d83bda8775f0b78a6a167a14ab']]
+!! for सुमीत, “सुमीतसाठी” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतसोबतच” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपसाठी” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपपासून” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपसोबतच” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतासाठी” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतासोबतच” expected SENT: ['asked', 'asked']
+   ordinary for अनिता: अनितांत शांत रहा => asked
+   ordinary for अनीता: अनितांत शांत रहा => asked
+!! for रवी, “रवीसाठी” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीसोबतच” expected SENT: ['asked', 'asked']
+   ordinary for रवि: रविवार को मिलते हैं => SENT
+   ordinary for रवी: रविवार को मिलते हैं => SENT
+   ordinary for रवि: रवीवार को मिलते हैं => SENT
+   ordinary for रवी: रवीवार को मिलते हैं => SENT
+   ordinary for रवि: रविवारी भेटू => SENT
+   ordinary for रवी: रविवारी भेटू => SENT
+!! for मिला, “मिलालाही” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलालाही” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलासाठी” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलासोबतच” expected SENT: ['asked', 'asked']
+   ordinary for मिला: मिलाकर रंग बनाया => SENT
+   ordinary for मीला: मिलाकर रंग बनाया => asked
+   ordinary for मिला: मिलाने में मदद की => SENT
+   ordinary for मीला: मिलाने में मदद की => asked
+TOTAL {'other ok': 160, 'own ok': 147, 'own DIFFERENT': 13, 'ordinary asked': 4, 'ordinary SENT': 8}
+SQL 3500 loaded: f
+   STOP note for Kay Shah, Kai Rao is काई राव: “काई” => refused
+   STOP note for Kai Rao, Kay Shah is के शाह: “के” => refused
+   STOP note for Kay Shah, Kai Shah is काय शाह: “काय” => refused
+   STOP note for Kay Shah, Kai Rao is કાઈ રાવ: “કાઈ” => refused
+   STOP note for Kay, Kai is काई: “काई” => refused
+   STOP note for Aman Khan, Amaan Sheikh is अमान शेख: “अमान” => refused
+   STOP note for Amaan Sheikh, Aman Khan is अमन खान: “अमन” => refused
+   STOP note for Aman Khan, Amaan Khan is अमान खान: “अमान” => refused
+   STOP note for Aman, Amaan is अमान: “अमान” => refused
+   STOP note for Aman Khan, Amaan Sheikh is અમાન શેખ: “અમાન” => refused
+   STOP note for Sai Rao, Saee Patil is सई पाटील: “सई” => refused
+   STOP note for Saee Patil, Sai Rao is साई राव: “साई” => refused
+   STOP note for Sai, Saee is सई: “सई” => refused
+   STOP note for Sai Rao, Saee Rao is સઈ રાવ: “સઈ” => refused
+   STOP note for Harry Dsouza, Hari Nair is हरि नायर: “हरि” => refused
+   STOP note for Hari Nair, Harry Dsouza is हैरी डिसूज़ा: “हैरी” => refused
+   STOP note for Harry, Hari is हरी: “हरी” => refused
+   STOP note for Hari Nair, Harry Nair is હેરી નાયર: “હેરી” => refused
+   STOP note for Kiran Patel, Riya Patel is रिया पटेल: “रिया” => refused
+   STOP note for Kiran Patel, Riya Patel is रिया पटेल: “रिया पटेल” => refused
+   STOP note for Tara Roy, Tara Bose is बोस तारा: “बोस” => refused
+   STOP note for Mira Das, Meera Sen is मीरा सेन: “सेन” => refused
+   STOP note for Mira Das, Meera Sen is मीरा सेन: “मीरा सेन” => refused
+   STOP note for Roy Thomas, Tara Roy is तारा रॉय: “तारा” => refused
+   STOP note for Tara Roy, Roy Thomas is रॉय थॉमस: “थॉमस” => refused
+   STOP note for Asha Kiran, Kiran Shah is किरण शाह: “शाह” => refused
+   STOP note for Anna Maria Pinto, Anna Maria Lobo is ॲना मारिया लोबो: “लोबो” => refused
+   STOP note for Rohan Shah, Rohaan Mehta is रोहान मेहता: “रोहान” => refused
+   STOP note for Arav Shah, Aarav Mehta is आरव मेहता: “आरव” => refused
+   STOP note for Kamal Shah, Kamaal Khan is कमाल खान: “कमाल” => refused
+   STOP note for Nisha Shah, Neesha Rao is नीशा राव: “राव” => refused
+   STOP note for Rima Das, Rhea Das is रिया दास: “रिया” => refused
+   STOP note for Dev Shah, Deva Rao is देवा राव: “देवा” => refused
+   STOP note for Ana Lobo, Anna Pinto is अन्ना पिंटो: “अन्ना” => refused
+   STOP note for Zara Khan, Zaara Ali is ज़ारा अली: “अली” => refused
+   STOP note for Veer Rao, Vir Das is বীর দাস: “দাস” => refused
+   KNOW note for Amit Shah, Ameet Rao is अमीत राव: “अमीत” => refused
+   KNOW note for Ameet Rao, Amit Shah is अमित शाह: “अमित” => refused
+   KNOW note for Sumit Shah, Sumeet Rao is सुमीत राव: “सुमीत” => refused
+   KNOW note for Mila Shah, Meela Rao is मीला राव: “मीला” => refused
+   KNOW note for Dilip Shah, Dileep Rao is दिलीप राव: “दिलीप” => refused
+   KNOW note for Ravi Shah, Ravee Rao is रावी राव: “रावी” => refused
+   GO note for Kiran Patel, Riya Patel is रिया पटेल: “किरण पटेल” => SENT
+   GO note for Kiran Patel, Riya Patel is રિયા પટેલ: “કિરણ પટેલે” => SENT
+   GO note for Tara Roy, Tara Roy is तारा रॉय: “तारा रॉय” => SENT
+   GO note for Mira Das, Meera Sen is मीरा सेन: “मीरा दास” => refused
+   GO note for Riya Das, Ria Shah is रिया शाह: “रिया दास” => refused
+   GO note for Tara Roy, Tara Bose is बोस तारा: “तारा” => SENT
+   GO note for Om Patel, Riya Patel is पटेल रिया: “ओम पटेल” => refused
+TOTAL {'STOP stopped': 36, 'KNOW stopped': 6, 'GO SENT': 4, 'GO stopped': 3}
