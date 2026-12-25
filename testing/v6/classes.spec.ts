@@ -1,7 +1,7 @@
 // V6-SCR-21, route `classes`: compared with the locked prototype in all four subjects, and V6-R-20 to 24, V6-R-26, OD-6, OD-7, V6-FIX-12.
 import { expect, test, type Page } from '@playwright/test';
 import { reach } from './reach';
-import { pickTime } from './week-support';
+import { pickTime, timeBox } from './week-support';
 import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClass, toClasses, v6At, week } from './classesFixture';
 
 /** The day as this browser's own calendar words write it: with or without a comma. */
@@ -120,13 +120,20 @@ for (const size of ['S', 'L'] as const) test(`Reschedule, ${size} text: every da
 test('reschedule: another day and time, a clash is shown, and the exact words are approved first', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/);
   const yes = page.getByRole('button', { name: 'Move and tell parents', exact: true }); await expect(yes).toBeDisabled();
-  await page.getByRole('radio', { name: 'Wed 23', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM');
+  await page.getByRole('radio', { name: 'Wed 23', exact: true }).click(); await pickTime(page, '5:30 PM');
   await expect(page.getByText('You already teach Intermediate then, 5 – 6 PM.')).toBeVisible();
   await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await expect(page.getByText(/You already teach/)).toHaveCount(0);
   const words = `Class update: Beginners is now on ${stamp('2026-12-22')} at 5:30 PM India time, not ${stamp(DAY)} at 4 PM.`; await expect(page.getByText(words, { exact: true })).toBeVisible();
   expect(await sent(page, 'move_class')).toEqual([]); await yes.click(); await expect(page.getByText('Class moved. Parents have been told')).toBeVisible();
   expect(await sent(page, 'move_class')).toEqual([{ target_session: 'mon1', begins_at: at('2026-12-22', '17:30'), finishes_at: at('2026-12-22', '18:30') }]); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual([words]);
   await press(page, /^Tue 22, 1 class/); await expect(page.getByText('5:30 – 6:30 PM', { exact: true })).toBeVisible();
+});
+for (const [size, width] of SIZES) test(`Reschedule: the time is picked in the shared time row, never typed (V6-R-61, 62), ${size} text at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, { size }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/); const box = timeBox(page), row = page.getByRole('group', { name: 'Pick a time', exact: true });
+  await expect(page.getByText('New time', { exact: true })).toBeVisible(); await expect(box).toHaveValue('4:00 PM'); await expect(box).toHaveAttribute('readonly', ''); await expect(row).toHaveCount(0);
+  await box.click(); await expect(row).toBeVisible(); await expect(row.getByLabel('Hour', { exact: true })).toHaveValue('4'); const at = (await row.boundingBox())!; expect(at.x).toBeGreaterThanOrEqual(0); expect(at.x + at.width).toBeLessThanOrEqual(width);
+  await row.getByLabel('Hour', { exact: true }).selectOption('7'); await row.getByLabel('Minutes', { exact: true }).selectOption('45'); await expect(box).toHaveValue('7:45 PM'); await page.keyboard.press('Escape'); await expect(row).toHaveCount(0); await expect(page.getByRole('dialog')).toBeVisible(); await expect(box).toHaveValue('7:45 PM');
+  await box.click(); await page.getByRole('radio', { name: 'Wed 23', exact: true }).click(); await expect(row).toHaveCount(0); await expect(page.getByRole('radio', { name: 'Wed 23', exact: true })).toBeChecked(); await expect(page.getByText('Wed 23 · 7:45 – 8:45 PM', { exact: true })).toBeVisible();
 });
 test('broadcast: nothing goes before approval, and a child’s name is stopped (V6-R-24, V6-R-26)', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/);
@@ -252,7 +259,7 @@ test('Tell parents asks on its button too, not before', async ({ page }) => {
 // A child whose name begins a word of the notice itself: the question comes on the button, nothing goes before the answer (P267).
 const sheets: { sheet: string; kids: string[]; word: string; button: string; rpc: string; gone: boolean; open: (page: Page) => Promise<void> }[] = [
   { sheet: 'cancel', kids: ['Canc'], word: 'cancelled', button: 'Cancel and tell parents', rpc: 'cancel_class', gone: false, open: async page => { await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); } },
-  { sheet: 'move', kids: ['Beg', 'Clas'], word: 'class', button: 'Move and tell parents', rpc: 'move_class', gone: false, open: async page => { await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM'); } },
+  { sheet: 'move', kids: ['Beg', 'Clas'], word: 'class', button: 'Move and tell parents', rpc: 'move_class', gone: false, open: async page => { await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await pickTime(page, '5:30 PM'); } },
   { sheet: 'put back', kids: ['Agai'], word: 'again', button: 'Put it back and tell parents', rpc: '', gone: true, open: async page => { await press(page, /^Put the class back on/); } },
 ];
 for (const { sheet, kids, word, button, rpc, gone, open: show } of sheets) test(`the ${sheet} sheet asks on its button, and nothing goes before the answer`, async ({ page }) => {
@@ -275,7 +282,7 @@ test('put back on, and the message does not go out: the class says parents have 
 const losing = (page: Page, name: string, how: 'after' | 'before' | 'gone') => page.evaluate(([name, how]) => { const w = window as any, inner = window.fetch.bind(window); let left = 1; w.__gone = false; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i); if (w.__gone && url.includes('.supabase.co')) throw new TypeError('Failed to fetch'); if (url.endsWith(`/rpc/${name}`) && left-- > 0) { if (how !== 'before') await inner(i, o); if (how === 'gone') w.__gone = true; throw new TypeError('Failed to fetch'); } return inner(i, o); }; }, [name, how] as const);
 const LOSES = [
   { what: 'cancel', rpc: 'cancel_class', button: 'Cancel and tell parents', done: 'Class cancelled. Parents have been told', shows: '4 – 5 PM · Cancelled', start: async (page: Page) => { await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); } },
-  { what: 'move', rpc: 'move_class', button: 'Move and tell parents', done: 'Class moved. Parents have been told', shows: '', start: async (page: Page) => { await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM'); } },
+  { what: 'move', rpc: 'move_class', button: 'Move and tell parents', done: 'Class moved. Parents have been told', shows: '', start: async (page: Page) => { await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await pickTime(page, '5:30 PM'); } },
   { what: 'put back', rpc: 'save_class_session', button: 'Put it back and tell parents', done: 'The class is back on. Parents have been told', shows: '4 – 5 PM', start: async (page: Page) => { await press(page, /^Put the class back on/); } },
 ];
 for (const { what, rpc, button, done, shows, start } of LOSES) {
