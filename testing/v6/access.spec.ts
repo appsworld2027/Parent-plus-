@@ -41,7 +41,7 @@ test('a class screen names the class for the screen reader only', async ({ page 
   await keepTitles(page); await CL.open(page, {}); await CL.toClass(page); await expect.poll(() => focus(page)).toMatch(/^main: Beginners/); expect((await titles(page)).filter(t => /Beginners|Ananya/.test(t))).toEqual([]);
 });
 test('Building: no title holds the coach\u2019s name', async ({ page }) => {
-  await keepTitles(page); await WK.toReview(page, WK.SUBJECTS[0]); await button(page, 'Confirm my week').click(); await expect(page.getByTestId('v6-build')).toBeVisible(); await expect.poll(() => focus(page)).toMatch(/Ananya/); expect((await titles(page)).filter(t => /Ananya/.test(t))).toEqual([]);
+  await keepTitles(page); await WK.toReview(page, WK.SUBJECTS[0]); await button(page, 'Confirm my week').click(); await expect(page.getByTestId('v6-build')).toBeVisible(); await expect.poll(() => focus(page)).toBe('main: Building your coaching space'); await expect(page.getByText('One moment, Ananya.', { exact: true })).toBeVisible(); expect((await titles(page)).filter(t => /Ananya/.test(t))).toEqual([]);
 });
 test('the focus is not taken from someone who is already typing when the title changes', async ({ page }) => {
   await ST.signIn(page); await ST.tab(page, 'Feedback'); const topic = page.getByLabel('Topic covered', { exact: true });

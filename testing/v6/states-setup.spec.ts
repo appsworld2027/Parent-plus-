@@ -2,7 +2,7 @@
 // under "Something went wrong", and because these steps have no bottom bar, Back and the way on stay. Never a ring.
 import { expect, test, type Page } from '@playwright/test';
 import { invited, shown } from './invitedBackend';
-import { button, SAMPLE, atStepThree } from './week-support';
+import { button, SAMPLE, atStepThree, fillWeek } from './week-support';
 
 /** From now on the coach's profile, or the assigned classes, does not answer or is refused; `again` answers. */
 async function answer(page: Page, how: 'never' | 'fail', ...ends: string[]) {
@@ -16,9 +16,9 @@ async function failed(page: Page) { await sees(page, 'Something went wrong'); aw
 
 /** From "Tell us when you teach" to each later step, and its title. */
 const STEPS: [string, string, (page: Page, stop: () => Promise<void>) => Promise<unknown>][] = [
-  ['b_review', 'Your week', async (page, stop) => { await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await stop(); await button(page, 'Read my schedule').click(); }],
-  ['build', '', async (page, stop) => { await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await button(page, 'Read my schedule').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible(); await stop(); await button(page, 'Confirm my week').click(); }],
-  ['profprev', 'Your coaching page is ready', async (page, stop) => { await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await button(page, 'Read my schedule').click(); await button(page, 'Confirm my week').click(); const on = page.getByRole('button', { name: /profile is ready/ }); await on.waitFor(); await stop(); await on.click(); }],
+  ['b_review', 'Your week', async (page, stop) => { await fillWeek(page, SAMPLE, stop); }],
+  ['build', '', async (page, stop) => { await fillWeek(page, SAMPLE); await expect(page.getByTestId('v6-b_review')).toBeVisible(); await stop(); await button(page, 'Confirm my week').click(); }],
+  ['profprev', 'Your coaching page is ready', async (page, stop) => { await fillWeek(page, SAMPLE); await button(page, 'Confirm my week').click(); const on = page.getByRole('button', { name: /profile is ready/ }); await on.waitFor(); await stop(); await on.click(); }],
 ];
 for (const [route, title, go] of STEPS) {
   test(`${route}: the shimmer under its own title`, async ({ page }, info) => { await atStepThree(page); await go(page, () => answer(page, 'never', ...COACH)); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await shimmer(page, title); await page.screenshot({ path: info.outputPath('app.png') }); });

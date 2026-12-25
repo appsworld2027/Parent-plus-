@@ -15,8 +15,8 @@ const full = (lane: Route['lane'], top: Top, earlier: EarlierScreen = 'Today') =
 
 export const ROUTES = {
   welcome: full('setup', 'none'), auth: full('setup', 'none'), b_profile: full('setup', 'title'), b_academy: full('setup', 'title'),
-  b_schedule: full('week', 'title', 'Schedule'), b_review: full('week', 'title', 'Schedule'), build: full('week', 'none'), profprev: full('week', 'title', 'Listing'),
-  personalise: full('look', 'none', 'Support'), library: r('look', 'title', null, 'Support'),
+  b_schedule: full('week', 'title', 'Schedule'), b_review: full('week', 'title', 'Schedule'), build: full('week', 'title'), profprev: full('week', 'title', 'Listing'),
+  personalise: full('look', 'title', 'Support'), library: r('look', 'title', null, 'Support'),
   a_invite: full('invited', 'title'), a_verify: full('invited', 'title'), a_role: full('invited', 'title'), a_profile: full('invited', 'title'), a_assigned: full('invited', 'title', 'Schedule'),
   today: r('today', 'bar', 'today', 'Today'),
   classes: r('classes', 'bar', 'classes', 'Schedule'), class: r('classes', 'title', 'classes', 'Schedule'), cancel: r('classes', 'title', 'classes', 'Schedule'), attendance: r('classes', 'title', 'classes', 'Schedule'),

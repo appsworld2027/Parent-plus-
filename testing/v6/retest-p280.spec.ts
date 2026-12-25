@@ -2,28 +2,31 @@
 import { expect, test, type Page } from '@playwright/test';
 import * as C from './classesFixture';
 import { at, button, calls, openToday, SUBJECTS } from './w6-support';
-import { atStepThree } from './week-support';
+import { atStepThree, pickTime, sheet } from './week-support';
 
 const back = (page: Page) => page.evaluate(() => { setTimeout(() => history.back()); });
 const ask = (page: Page) => page.getByText('Leave without saving?', { exact: true });
 
 test('13332: two quick taps on “+ Add this class” add one class; a second class at the same time needs its own name', async ({ page }) => {
   await atStepThree(page); await button(page, '⏰ Manual').or(page.getByRole('button', { name: /Manual/ })).first().click();
-  for (const d of ['Mon', 'Wed']) await button(page, d).click(); await page.getByLabel('Time', { exact: true }).fill('4 PM'); const name = page.getByLabel('Class name', { exact: true }); await name.fill('Beginners');
+  for (const d of ['Mon', 'Wed']) await button(page, d).click(); await pickTime(page, '4 PM'); const name = page.getByLabel('Class name', { exact: true }); await name.fill('Beginners');
   await button(page, '+ Add this class').dblclick(); await expect(page.getByText('Added so far', { exact: true })).toBeVisible(); await expect(name).toHaveValue('');
   await button(page, '+ Add this class').click(); await expect(page.getByText('My class', { exact: true })).toHaveCount(0);
-  await name.fill('Advanced'); await button(page, '+ Add this class').click(); await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible();
+  for (const d of ['Mon', 'Wed']) await button(page, d).click(); await pickTime(page, '4 PM'); await name.fill('Advanced'); await button(page, 'Add anyway').click(); await expect(name).toHaveValue(''); await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible();
   await expect(page.getByText('Beginners', { exact: true })).toHaveCount(1); await expect(page.getByText('Advanced', { exact: true })).toHaveCount(1); await expect(page.getByText('My class', { exact: true })).toHaveCount(0);
 });
 test('13369: a typed week is not lost on Back without the question; reading it asks nothing', async ({ page }) => {
-  await atStepThree(page); await button(page, '⌨ Text').click(); const box = page.getByLabel('Your schedule', { exact: true }); await box.fill('Mon Wed 4pm Beginners');
-  await button(page, 'Back').click(); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click(); await expect(box).toHaveValue('Mon Wed 4pm Beginners');
-  await back(page); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
-  await button(page, 'Read my schedule').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible(); await expect(ask(page)).toHaveCount(0);
+  await atStepThree(page); await button(page, '✋ Manual').click(); const name = page.getByLabel('Class name', { exact: true }); await name.fill('Beginners');
+  await button(page, 'Back').click(); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click(); await expect(name).toHaveValue('Beginners'); await name.fill('');
+  // V6.4: the words are written in a sheet, which asks in its own words (V6-R-56).
+  await button(page, '⌨ Text').click(); await button(page, 'Tap to write').click(); const box = page.getByLabel('Your classes in your own words', { exact: true }), lose = page.getByText('Leave without saving your words?', { exact: true }); await box.fill('Mon Wed 4pm Beginners');
+  await button(page, 'Close').click(); await expect(lose).toBeVisible(); await button(page, 'Keep writing').click(); await expect(box).toHaveValue('Mon Wed 4pm Beginners');
+  await back(page); await expect(lose).toBeVisible(); await button(page, 'Keep writing').click();
+  await button(page, 'Set up my classes').click(); await expect(sheet(page).getByText('Mon · Wed · 4 PM', { exact: true })).toBeVisible({ timeout: 8000 }); await expect(lose).toHaveCount(0);
 });
 test('13369: a name typed by hand is asked about too; adding the class from an empty day asks nothing', async ({ page }) => {
   await C.open(page); await C.toClasses(page); await page.getByRole('button', { name: /^Tue/ }).first().click(); await button(page, '+ Add a class').click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
-  await page.getByLabel('Time', { exact: true }).fill('4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Clay'); await button(page, 'Cancel').click(); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
+  await pickTime(page, '4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Clay'); await button(page, 'Cancel').click(); await expect(ask(page)).toBeVisible(); await button(page, 'Keep editing').click();
   await button(page, '+ Add this class').click(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(ask(page)).toHaveCount(0);
 });
 test('13350: “Remind me later” says when it will ask again', async ({ page }) => {

@@ -31,7 +31,7 @@ describe('saveWeek', () => {
   test('one batch per class name, eight weeks of each weekly sitting', async () => {
     const w = world();
     const r = await save(w.deps, 'Mon Fri 4pm Beginners, Mon 5pm Advanced, Tue 6pm Beginners');
-    expect(r).toEqual({ classes: 2, sessions: 4, failed: 0, error: null, startsLater: null });
+    expect(r).toEqual({ classes: 2, sessions: 4, failed: 0, error: null, startsLater: null, created: [['Beginners', 0, '16:00'], ['Beginners', 4, '16:00'], ['Advanced', 0, '17:00'], ['Beginners', 1, '18:00']].map(([name, day, start]) => ({ batch: w.batches.find(b => b.name === name)!.id, day, start })) });
     expect(w.batches.map(b => b.name)).toEqual(['Beginners', 'Advanced']);
     // 8 Mondays and 8 Fridays at 4, 8 Mondays at 5, 8 Tuesdays at 6. V6 knows no exception for a public holiday: the coach cancels that date if there is no class.
     expect(w.classes.size).toBe(32);
@@ -136,4 +136,21 @@ describe('a class added by hand where one was moved away (QA-DEF-14602)', () => 
   test('says so when every class was there already', async () => { const w = world(); await save(w.deps, 'Mon 4pm Beginners'); expect((await add(w.deps, 'Mon 4pm Beginners')).nothingNew).toBe(true); expect(w.classes.size).toBe(8); });
   test('a new day fills no date the coach moved away from', async () => { const w = await moved(); const r = await add(w.deps, 'Mon Tue 5pm Beginners'); expect(r.nothingNew).toBeUndefined(); expect([...w.classes.values()].filter(c => c.startDate === '2027-01-04' && c.startTime === '16:00')).toEqual([]); });
   test('confirming the same week again leaves a moved class moved', async () => { const w = await moved(); await save(w.deps, 'Mon 4pm Beginners'); expect(w.classes.size).toBe(8); });
+});
+describe('what a save really made (V6-R-57): only that is told as set up', () => {
+  const by = (text: string, way: 'voice' | 'manual') => parseWeek(text).map(s => ({ ...s, way })), put = (deps: SaveDeps, week: ReturnType<typeof by>) => saveWeek('academy-1', 'Asia/Kolkata', week, deps);
+  test('every new weekly sitting once, with its class, day, hour and way', async () => {
+    const w = world(), r = await put(w.deps, [...by('Mon Wed 4pm Art', 'voice'), ...by('Tue 5:30pm Clay', 'manual')]), id = (name: string) => w.batches.find(b => b.name === name)!.id;
+    expect(r.created).toEqual([{ batch: id('Art'), day: 0, start: '16:00', way: 'voice' }, { batch: id('Art'), day: 2, start: '16:00', way: 'voice' }, { batch: id('Clay'), day: 1, start: '17:30', way: 'manual' }]);
+  });
+  test('an old class confirmed again by voice is not made, also when weeks are added to it; a new one beside it is', async () => {
+    const w = world(); await put(w.deps, by('Mon 4pm Art', 'manual')); for (const [id, c] of [...w.classes].slice(4)) { if (c.startDate > '2027-01-10') w.classes.delete(id); }
+    const again = await put(w.deps, by('Mon 4pm Art', 'voice')); expect(again.nothingNew).toBeUndefined(); expect(again.created).toEqual([]);
+    expect((await put(w.deps, by('Mon 4pm Art, Mon 6pm Art, Fri 4pm Art', 'voice'))).created?.map(c => [c.day, c.start])).toEqual([[4, '16:00'], [0, '18:00']]);
+  });
+  test('a sitting of which no class could be saved is not there; the next try has it', async () => {
+    const w = world(), good = w.deps.saveClass; w.deps.saveClass = async d => { if (d.startTime === '17:00') throw new Error('no'); await good(d); };
+    expect((await put(w.deps, by('Mon 4pm Art, Mon 5pm Clay', 'voice'))).created?.map(c => c.start)).toEqual(['16:00']); w.deps.saveClass = good;
+    expect((await put(w.deps, by('Mon 4pm Art, Mon 5pm Clay', 'voice'))).created?.map(c => c.start)).toEqual(['17:00']);
+  });
 });

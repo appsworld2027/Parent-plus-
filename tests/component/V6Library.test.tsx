@@ -6,7 +6,7 @@ import { Library } from '../../src/v6/look/Library';
 import { coach, mount, on, press, saved, shell, show, text } from './v6LookHarness';
 
 // The page frame asks who is signed in (for the date on tab screens); these two screens have no tab bar date.
-vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { role: 'owner' } }) }));
 vi.mock('../../src/auth/client', () => ({ supabase: null })); // the frame of every screen shows what waits to be sent
 vi.mock('../../src/v6/look/saved', () => ({ useSaveState: () => 'saved' }));
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null }));
@@ -37,4 +37,6 @@ describe('Library', () => {
     expect([on('Professional'), on('Clean sans')]).toEqual([true, true]);
   });
   it('Back goes back', async () => { await show(<Library />); await press('Back'); expect(shell.back).toHaveBeenCalled(); });
+  it('Profile goes to the coach’s page and Skip to Today (CHG-07, V6-R-65)', async () => { await show(<Library />); await press('Back to your profile'); await press('Skip to Today'); expect([shell.to.mock.calls, shell.tab.mock.calls]).toEqual([[['profprev']], [['today']]]); });
+  it('a tap keeps the place on the screen (CHG-10)', async () => { await show(<Library />); await press('Themes'); const body = document.querySelector<HTMLElement>('[data-testid="v6-body"]')!; body.scrollTop = 120; await press('Ink Night'); expect(document.querySelector('[data-testid="v6-body"]')).toBe(body); expect(body.scrollTop).toBe(120); });
 });

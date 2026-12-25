@@ -25,7 +25,7 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 | Words | `Title`, `Label` (small capitals), `Quiet`, `ScreenTitle`, `SectionTitle`, `GroupLabel`; anything else `T` |
 | Cards and bands | `Card` (`next`: the one blue outline), `LinkCard`, `Hero` + `HeroMain` + `Tick`, `ActivityCard`, `NextClassBand`, `RoadmapBand`, `AddButtons`, `Doors` |
 | Lists and tiles | `ListRow` with `Mark` or `Initial`, `Rail`, `Tiles`, `Stats` |
-| Choices | `Segments`, `Days`, `Pill`, `Chip` in `Chips`, `PictureChoice`, `RoundChoice`, `ThemeChoice`, `PaletteChoice` |
+| Choices | `Segments`, `Days`, `Pill`, `Chip` in `Chips`, `PictureChoice`, `NamedChoice`, `ThemeChoice`, `PaletteChoice` |
 | Buttons and fields | `Btn` (main, plain, accent, ghost; `small`), `RoundButton`, `LaterLink`, `FieldBox` (`multiline` for a message box) |
 | Progress | `Steps`, `ProgressBar`, `TimeRing`, `RhythmCard` (Today and Sent), `WeekDots` |
 | States (`Loading` and `ErrorCard` are for the whole screen and change its top as V6 does; `part` on `ErrorCard` for one card) | `Loading`, `ErrorCard`, `EmptyCard`, `OfflineBanner` (Body shows it by itself), `Banner`, `Confetti`; `Ask` and `Sheet` |

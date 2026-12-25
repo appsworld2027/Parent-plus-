@@ -1,7 +1,7 @@
 // How V6 moves (02-DESIGN-SPEC.md section 8; the prototype's own CSS). One place for every time, distance and easing; testing/v6/motion.spec.ts compares them with the prototype.
 // In a browser the movements are V6's own keyframes. On a phone the same numbers run on Animated. With reduced motion nothing moves (V6-R-08).
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { INK } from './ink';
 import { useReducedMotion } from './reduced';
 
@@ -13,6 +13,7 @@ const CSS = `
 @keyframes v6-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes v6-light{to{opacity:1}}
 @keyframes v6-shine{to{background-position:-200% 0}}
+@keyframes v6-wave{to{transform:scaleY(1)}}
 @keyframes v6-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes v6-fall{to{transform:translateY(520px) rotate(300deg);opacity:0}}
 @keyframes v6-week{0%{opacity:0;transform:scale(1.06)}5%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1)}100%{opacity:0}}
@@ -52,4 +53,19 @@ export function Light({ on, style, children, ...rest }: React.PropsWithChildren<
   const still = useReducedMotion(), at = useRef(new Animated.Value(on ? 1 : 0.25)).current, was = useRef(on);
   useEffect(() => { if (web || was.current === on) return; was.current = on; Animated.timing(at, { toValue: on ? 1 : 0.25, duration: still || !on ? 0 : STEP_MS, easing: EASE, useNativeDriver: true }).start(); }, [at, on, still]);
   return <Animated.View {...rest} style={[style, web ? on && !still ? [{ opacity: 0.25 }, move('light', STEP_MS, { fill: 'forwards' })] : { opacity: on ? 1 : 0.25 } : { opacity: at }]}>{children}</Animated.View>;
+}
+/** The bars that move while the microphone listens: 19 of them, each at its own pace. They stand still until `on`, and with reduced motion. */
+const BARS = Array.from({ length: 19 }, (_, i) => ({ ms: 600 + (i * 29 % 50) * 10, delay: (i * 37 % 100) * 10 }));
+export function Wave({ on, color }: { on: boolean; color: string }) {
+  const still = useReducedMotion(), moves = on && !still;
+  return <View aria-hidden testID="v6-wave" style={{ flexDirection: 'row', gap: 4, alignItems: 'center', height: 62 }}>{BARS.map((b, i) => <Bar key={i} {...b} moves={moves} color={color} />)}</View>;
+}
+function Bar({ ms, delay, moves, color }: { ms: number; delay: number; moves: boolean; color: string }) {
+  const at = useRef(new Animated.Value(0.25)).current;
+  useEffect(() => {
+    if (web || !moves) { at.setValue(0.25); return; }
+    const leg = (toValue: number) => Animated.timing(at, { toValue, duration: ms, easing: Easing.inOut(Easing.ease), useNativeDriver: true }), run = Animated.sequence([Animated.delay(delay % ms), Animated.loop(Animated.sequence([leg(1), leg(0.25)]))]); run.start(); return () => run.stop();
+  }, [at, moves, ms, delay]);
+  const pace = { animationName: 'v6-wave', animationDuration: `${ms}ms`, animationDelay: `-${delay}ms`, animationTimingFunction: 'ease-in-out', animationIterationCount: 'infinite', animationDirection: 'alternate' } as unknown as ViewStyle;
+  return <Animated.View style={[{ width: 5, height: '100%', borderRadius: 4, backgroundColor: color, transform: [{ scaleY: web ? 0.25 : at }] }, web && moves && pace]} />;
 }

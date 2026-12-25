@@ -1,9 +1,9 @@
 // The shared V6 parts: cards, bands, tiles, rows, choices, progress. Sizes are the prototype's own numbers at 390 points (02-DESIGN-SPEC.md, reference/layout.json);
 // testing/v6/parts.spec.ts compares each one with the place it appears in the prototype. `top` is the space above a part: the larger of the two neighbours' margins in V6.
-import React from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useState } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useReducedMotion, useRoom, type Reach } from './kit';
+import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useFace, useReducedMotion, useRoom, type Reach } from './kit';
 import { useLook } from './look';
 import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
@@ -189,8 +189,12 @@ export function PictureChoice({ picture, name, on, onPress }: { picture: React.R
   const { c } = useLook();
   return <Tappable role="radio" aria-checked={on} onPress={onPress} style={[{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4 }, on && { boxShadow: `0 0 0 2px ${c.chosenGlow}` }]}>{picture}<T size={11.5} color={on ? c.ink : c.muted} style={{ textAlign: 'center' }}>{name}</T></Tappable>;
 }
-/** An avatar of 52 on its own in a row of six. V6's ring is a little taller than wide. */
-export function RoundChoice({ picture, label, on, onPress }: { picture: React.ReactNode; label: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tappable role="radio" aria-checked={on} label={label} onPress={onPress} style={{ width: 60, height: 64.6, borderRadius: '50%', borderWidth: 2, padding: 2, borderColor: on ? c.main : 'transparent' }}>{picture}</Tappable>; }
+/** V6.4: an avatar with its name under it, in a sliding row. The name shows on the one that is chosen, pointed at or focused; a screen reader always has it. */
+export function NamedChoice({ picture, name, on, onPress }: { picture: React.ReactNode; name: string; on: boolean; onPress: () => void }) {
+  const { c } = useLook(), [near, setNear] = React.useState(false);
+  return <View onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)} onFocus={() => setNear(true)} onBlur={() => setNear(false)}><Tappable role="radio" aria-checked={on} label={name} onPress={onPress} style={{ width: 80, alignItems: 'center', gap: 6, paddingVertical: 2, borderRadius: 16 }}>
+    <View style={{ margin: 3, borderRadius: 30, boxShadow: on ? `0 0 0 3px ${c.main}` : `0 0 0 2px ${c.line}` }}>{picture}</View><T size={11.5} weight={600} line={1.25} color={on ? c.ink : c.muted} style={{ minHeight: 29, textAlign: 'center', opacity: on || near ? 1 : 0 }}>{name}</T></Tappable></View>;
+}
 /** The three-colour strip of a theme. */
 export function ThemeStrip({ colours, height }: { colours: readonly [string, string, string]; height: number }) { return <View style={{ height, alignSelf: 'stretch' }}><Gradient angle={135} stops={[[colours[0], 0], [colours[1], 0.5], [colours[2], 1]]} /></View>; }
 export function ThemeChoice({ colours, name, fits, on, onPress }: { colours: readonly [string, string, string]; name: string; fits: string; on: boolean; onPress: () => void }) {
@@ -203,9 +207,9 @@ export function PaletteChoice({ main, accent, label, on, onPress }: { main: stri
   return <Tap reach={tall(5.5, 5.5)} border={3} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[{ width: 34, height: 34, borderRadius: 17, borderWidth: on || web ? 3 : 0, borderColor: on ? c.white : 'transparent', boxShadow: `0 0 0 1px ${c.line}` }, web ? { backgroundImage: cssGradient(135, halves) } as ViewStyle : { overflow: 'hidden' }]}>{!web && <Gradient angle={135} stops={halves} />}</Tap>;
 }
 /** The quiet underlined way out ("I'll add this later", V6-R-14). */
-export function LaterLink({ title, onPress, top = 34 }: { title: string; onPress: () => void; top?: number }) { const { c } = useLook(); return <Tap reach={tall(6)} onPress={onPress} style={{ alignSelf: 'center', marginTop: top, marginBottom: 6, padding: 8 }}><T size={12} color={c.muted} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{title}</T></Tap>; }
+export function LaterLink({ title, onPress, top = 34, wide = false }: { /** As wide as what it stands in. */ wide?: boolean; title: string; onPress: () => void; top?: number }) { const { c } = useLook(); return <Tap reach={tall(6)} onPress={onPress} style={{ alignSelf: wide ? 'stretch' : 'center', marginTop: top, marginBottom: 6, padding: 8 }}><T size={12} color={c.muted} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{title}</T></Tap>; }
 /** The large round microphone. */
-export function RoundButton({ icon, label, onPress, size = 78, iconSize = 30, disabled = false }: { icon: string; label: string; onPress: () => void; size?: number; iconSize?: number; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ alignSelf: 'center', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.main, opacity: disabled ? 0.4 : 1 }}><T size={iconSize} weight={800} color={c.onAccent}>{icon}</T></Pressable>; }
+export function RoundButton({ icon, label, onPress, size = 78, iconSize = 30, disabled = false, plain = false }: { /** V6.4's buttons that open the sheet: the sign is not bold. */ plain?: boolean; icon: string; label: string; onPress: () => void; size?: number; iconSize?: number; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ alignSelf: 'center', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.main, opacity: disabled ? 0.4 : 1 }}><T size={iconSize} weight={plain ? 400 : 800} color={plain ? c.onMain : c.onAccent}>{icon}</T></Pressable>; }
 
 // ---------- progress ----------
 /** share: 0 to 1. */
@@ -269,4 +273,14 @@ export function ShareCard({ ratio, children, poster = false }: React.PropsWithCh
   // With very large text the card grows until its words are whole.
   const web = Platform.OS === 'web', cell = (web ? { gridArea: '1 / 1' } : {}) as ViewStyle, shape = web ? { display: 'grid' } as unknown as ViewStyle : big ? { minHeight: (width - 32) / ratio } : { aspectRatio: ratio };
   return <Panel angle={135} style={{ ...shape, borderRadius: 20, borderWidth: 1, borderColor: c.line }}>{web && <View aria-hidden style={{ ...cell, aspectRatio: ratio, margin: -1 }} />}<View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ ...cell, flexGrow: 1, padding: 16, justifyContent: poster ? 'flex-end' : 'flex-start' }}><CharacterScene height={h} share={poster ? 0.78 : 1} opacity={poster ? 0.95 : 1} />{children}</View></Panel>;
+}
+/** A field that opens a choice instead of being typed in (V6.4: the time). In a browser. */
+export const PickBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { size?: number }>(function PickBox({ style, size = 14, ...rest }, ref) {
+  const { c, scale } = useLook(), family = useFace(), [focus, setFocus] = useState(false); return <TextInput ref={ref} placeholderTextColor={c.placeholder} {...rest} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} style={[style, { borderColor: focus ? c.main : c.line, color: c.ink, fontSize: size * scale, fontFamily: family, cursor: 'pointer' } as never]} />;
+});
+/** The browser's own list, in the look of the screen, its open list too (V6-R-65). */
+export function ListBox({ label, values, value, onChange }: { label: string; values: readonly string[]; value: string; onChange: (v: string) => void }) {
+  const { c, scale } = useLook(), family = useFace();
+  return <select aria-label={label} value={values.includes(value) ? value : ''} onChange={e => onChange(e.target.value)} style={{ fontFamily: family, fontSize: 14 * scale, lineHeight: 1.4, color: c.ink, backgroundColor: c.list, border: `1px solid ${c.line}`, borderRadius: 10, padding: '6px 8px', minHeight: 36, width: 'auto', flex: 'none' }}>
+    {!values.includes(value) && <option value="" hidden>{value}</option>}{values.map(v => <option key={v} value={v} style={{ color: c.ink, backgroundColor: c.list }}>{v}</option>)}</select>;
 }

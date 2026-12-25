@@ -7,6 +7,8 @@ export type Shell = {
   route: RouteName | null; params: Params;
   /** Next screen; Back returns here. */
   go: (route: RouteName, params?: Params) => void;
+  /** That screen again when it stands behind this one, else as `go`. */
+  to: (route: RouteName) => void;
   /** Next screen without a way back to this one (a finished form). */
   replace: (route: RouteName, params?: Params) => void;
   back: () => void;

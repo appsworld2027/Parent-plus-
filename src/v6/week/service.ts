@@ -7,7 +7,6 @@ import { scanRoster } from '../../onboarding/service';
 import { loadMyPage, type MyPage } from '../../coachpage/service';
 import { validatePage, type PageValues } from '../../coachpage/page';
 import { normalizeVoiceMime, type RecordedAudio } from '../../voice/service';
-import { notRead, parseWeek, type Missed, type Sitting } from './week';
 import type { SaveDeps } from './save';
 import { topUpWeek, type TopUpDeps } from './topUp';
 
@@ -21,7 +20,7 @@ export function liveSaveDeps(academy: string, timezone: string): SaveDeps {
       if (r.error) throw r.error; return r.data ?? [];
     },
     async sessionsFrom(iso) {
-      const r = await client().from('class_sessions').select('id,batch_id,starts_at,status').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').range(0, 999);
+      const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at,status').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').range(0, 999);
       if (r.error) throw r.error; return r.data ?? [];
     },
     holidays: () => loadHolidayDates(client() as never, academy),
@@ -52,34 +51,29 @@ export async function keepWeekAhead(academy: string, timezone: string): Promise<
   try { await topUpWeek(academy, timezone, deps); } catch { /* offline or refused: nothing is lost, the next opening tries again */ }
 }
 
-/** What a reader found. `problem` names the plain sentence to show; a class is never made up. */
-export type Read = { week: Sitting[]; /** Said without a time that could be read: the coach is told. */ missed?: Missed[]; problem?: 'unreadable' | 'unavailable' | 'limit' | 'offline' };
+/** The words in a photo or a recording, or the plain reason there are none. */
+export type Heard = { words: string; problem?: undefined } | { problem: 'empty' | 'unavailable' | 'limit' | 'offline' };
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
-const found = (text: string): Read => { const week = parseWeek(text); return week.length ? { week, missed: notRead(text) } : { week, problem: 'unreadable' }; };
-export const readText = (text: string): Read => found(text);
+const heard = (words: string): Heard => (words.trim() ? { words } : { problem: 'empty' });
 
-/** The photo goes to the existing register reader, which keeps no copy; only the lines it read are used. */
-export async function readPhoto(academy: string, uri: string): Promise<Read> {
-  if (offline()) return { week: [], problem: 'offline' };
-  try { return found((await scanRoster(academy, uri)).rawLines.join('\n')); }
-  catch (e) {
-    const text = e instanceof Error ? e.message : '';
-    return { week: [], problem: /limit/i.test(text) ? 'limit' : /readable|JPEG/i.test(text) ? 'unreadable' : 'unavailable' };
-  } finally { if (uri.startsWith('blob:')) URL.revokeObjectURL(uri); }
+/** The photo goes to the existing register reader, which keeps no copy; only the lines it read are used. The sheet that showed it lets it go. */
+export async function seePhoto(academy: string, uri: string): Promise<Heard> {
+  if (offline()) return { problem: 'offline' };
+  try { return heard((await scanRoster(academy, uri)).rawLines.join('\n')); }
+  catch (e) { const text = e instanceof Error ? e.message : ''; return { problem: /limit/i.test(text) ? 'limit' : /readable|JPEG/i.test(text) ? 'empty' : 'unavailable' }; }
 }
-
-export async function readVoice(academy: string, audio: RecordedAudio): Promise<Read> {
-  if (offline()) return { week: [], problem: 'offline' };
-  const mime = normalizeVoiceMime(audio.mime); if (!mime) return { week: [], problem: 'unavailable' };
+export async function hearVoice(academy: string, audio: RecordedAudio): Promise<Heard> {
+  if (offline()) return { problem: 'offline' };
+  const mime = normalizeVoiceMime(audio.mime); if (!mime) return { problem: 'unavailable' };
   try {
     const body = new FormData(); body.append('academy', academy); body.append('audio', new Blob([audio.blob], { type: mime }), 'week');
     const r = await client().functions.invoke('week-voice', { body, timeout: 60000 });
     if (r.error) {
       let code = ''; try { code = (await r.error.context?.json())?.code ?? ''; } catch { /* no body */ }
-      return { week: [], problem: code === 'NO_SPEECH' ? 'unreadable' : code.startsWith('LIMIT') ? 'limit' : 'unavailable' };
+      return { problem: code === 'NO_SPEECH' ? 'empty' : code.startsWith('LIMIT') ? 'limit' : 'unavailable' };
     }
-    return found(String((r.data as { transcript?: unknown })?.transcript ?? ''));
-  } catch { return { week: [], problem: 'unavailable' }; }
+    return heard(String((r.data as { transcript?: unknown })?.transcript ?? ''));
+  } catch { return { problem: 'unavailable' }; }
 }
 
 /** The coach's private page draft: library wording and the subject's name. A page that already holds anything is left as it is. */

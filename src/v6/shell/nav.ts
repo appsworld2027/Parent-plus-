@@ -6,7 +6,7 @@ export type Place = { route: RouteName; params: Params; earlier?: undefined } | 
 export type NavState = { at: Place; behind: Place[] };
 export type Move =
   | { type: 'go'; route: RouteName; params?: Params } | { type: 'replace'; route: RouteName; params?: Params } | { type: 'tab'; route: Tab }
-  | { type: 'back' } | { type: 'earlier'; screen: EarlierScreen; params?: Params };
+  | { type: 'to'; route: RouteName } | { type: 'back' } | { type: 'earlier'; screen: EarlierScreen; params?: Params };
 
 const place = (route: RouteName, params: Params = {}): Place => ({ route, params });
 export const START: NavState = { at: place('today'), behind: [] };
@@ -15,6 +15,8 @@ export const current = (s: NavState): Place => s.at;
 export function step(s: NavState, m: Move): NavState {
   switch (m.type) {
     case 'go': return { at: place(m.route, m.params), behind: s.at.route === m.route ? s.behind : [...s.behind, s.at] };
+    // Back to that screen when it stands behind this one, else on to it (V6.4: Profile in Make it yours).
+    case 'to': { const i = s.behind.map(p => p.route).lastIndexOf(m.route); return i < 0 ? step(s, { type: 'go', route: m.route }) : { at: s.behind[i], behind: s.behind.slice(0, i) }; }
     case 'replace': return { at: place(m.route, m.params), behind: s.behind };
     case 'tab': return { at: place(m.route), behind: [] };
     case 'earlier': return { at: { route: null, earlier: m.screen, params: m.params ?? {} }, behind: [...s.behind, s.at] };
