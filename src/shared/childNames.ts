@@ -158,12 +158,29 @@ export function knowSpellings(said: readonly { student: string; script: string; 
 const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values() ?? [])] : []);
 /** Is this word the first name itself, as the rule hears it? Not a middle name written alone, a last name written first, or a whole name joined by a sign (P266). */
 const isFirst = (name: string, word: string): boolean => { if (/[-.'\u2019]/.test(word)) return false; const r = namesIn(word, [name]); return r.certain || r.ask.length > 0; };
-const firstWord = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/)[0];
-/** The child a note is about: every way their name is written is theirs. Also the first word of how another child of the same first name is written, in letters nobody wrote this child in: Riya Das is रिया when Riya Shah is
- *  (QA-DEF-13779). Same in the database (child_own_name). */
+const nameWords = (name: string) => name.normalize('NFC').trim().toLowerCase().split(/\s+/), hears = remembered((both: string) => { const [name, word] = both.split('\n'); return isFirst(name, word); });
+/** One name typed in two ways: Mira and Meera, Riya and Ria. Never two names that only sound alike (San, Shan) or begin alike (Arun, Aruna). Same in the database (name_typed_alike). */
+const bones = (w: string) => w.replace(/[aeiouy]/g, '').replace(/([a-z])\1+/g, '$1');
+const typedAlike = (a: string, b: string): boolean => a === b || (/^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && bones(a) === bones(b) && (soundOf(a) === soundOf(b) || speltAlike(soundOf(a), soundOf(b))));
+/** What of `written`, the way to write the child typed as `theirs`, is as well a word of the name `mine`: '' or a name of its own, first name first. A first name is lent to a first name and a later word to a later one (a first name
+ *  that is this child's last name stays the other child's). Words are matched by their place: as many written as typed, in the same order or, where that finds nothing, last name first; with another number only the first. A written word
+ *  that can be another word of their name is not lent. Same in the database (names_lent). */
+function lentBy(mine: string, theirs: string, written: string): string {
+  const own = nameWords(mine), typed = nameWords(theirs), words = nameWords(written), n = words.length, heard = (w: string, name: string) => hears(`${name}\n${w}`);
+  const pairs = typed.map((p, j) => own.flatMap((q, k) => ((k === 0 || j > 0) && typedAlike(q, p) ? [{ q, first: k === 0 }] : []))); if (!pairs.some(x => x.length)) return '';
+  const only = typed.filter((_, j) => !pairs[j].length), firsts: string[] = [], later: string[] = [];
+  const lend = (w: string, j: number, turned: boolean) => {
+    const fits = pairs[j].filter(x => heard(w, x.q)); if (!fits.length || only.some(p => (turned || p[0] === fits[0].q[0]) && heard(w, p))) return;
+    (fits[0].first ? firsts : later).push(w);
+  };
+  if (n !== typed.length) { if (pairs[0].length) lend(words[0], 0, false); } else { words.forEach((w, i) => lend(w, i, false)); if (!firsts.length && !later.length) words.forEach((w, i) => lend(w, n - 1 - i, true)); }
+  return firsts.length ? [...firsts, ...later].join(' ') : later.length ? [own[0], ...later].join(' ') : '';
+}
+/** The child a note is about: every way their name is written is theirs. Also what another child's written name shares with theirs, in letters nobody wrote this child in: Riya Das is रिया when Riya Shah is (QA-DEF-13779), and
+ *  Kiran Patel is पटेल when Riya Patel is (QA-DEF-13794). Same in the database (child_own_name). */
 export const ownNameOf = (child: { id?: string; name: string }, everyone: readonly { id?: string; name: string }[] = []): string => {
-  const mine = child.id ? spelt.get(child.id) : undefined, alike = everyone.filter(o => o.id !== child.id && firstWord(o.name) === firstWord(child.name)).flatMap(o => [...((o.id && spelt.get(o.id)) || [])].flatMap(([script, w]) => (mine?.has(script) || !isFirst(firstWord(o.name), firstWord(w)) ? [] : [firstWord(w)])));
-  return [child.name, ...spellingsBy(child.id), ...alike].join(AND);
+  const mine = child.id ? spelt.get(child.id) : undefined, lent = everyone.filter(o => o.id && o.id !== child.id).flatMap(o => [...(spelt.get(o.id!) ?? [])].flatMap(([script, w]) => (mine?.has(script) ? [] : [lentBy(child.name, o.name, w)])));
+  return [child.name, ...spellingsBy(child.id), ...new Set(lent.filter(Boolean))].join(AND);
 };
 /** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */
 export const childNamesOf = (rows: readonly { id?: string; name: string; archived_at?: string | null; left?: boolean }[]): ChildName[] => rows.flatMap(r => [r.name, ...spellingsBy(r.id)].map(name => (r.left || r.archived_at ? { name, left: true } : name)));
