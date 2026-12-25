@@ -2,6 +2,7 @@
 import { buildNotificationPayload } from '../../contracts/notificationPayload';
 import { childNamesOf, namesIn, type Names } from '../../shared/childNames';
 import { asksForAnswer, sayOrdinary, unanswered, wordsToAsk } from '../../shared/nameAnswers';
+import { NotRead } from '../../shared/noAnswer';
 import { Left, always } from '../../ui/v6/still';
 import { NameUnanswered, defaultReviewClient, namesInNote, type ReviewClient } from '../../voice/service';
 
@@ -21,7 +22,7 @@ export const savedForOwner = (academy: string, rc: ReviewClient = defaultReviewC
 /** For the coach who wrote them: messages the owner did not send. */
 export const returnedToMe = (academy: string, rc: ReviewClient = defaultReviewClient()) => list(rc, 'v6_given_back', academy);
 /** true: the owner sees it waiting. false: it is saved, but the owner is not shown it (this server cannot, or they gave it back before: QA-DEF-14955), so the coach has to tell them. */
-export async function askOwner(id: string, rc: ReviewClient = defaultReviewClient(), academy = ''): Promise<boolean> { try { await call(rc, 'v6_ask_owner', { target_observation: id }); return !academy || !(await returnedToMe(academy, rc)).some(n => n.id === id); } catch (e) { if (missing(e)) return false; /* asked before, and the owner has answered since */ if (codeOf(e) === 'P0409') return true; throw e; } }
+export async function askOwner(id: string, rc: ReviewClient = defaultReviewClient(), academy = ''): Promise<boolean> { try { await call(rc, 'v6_ask_owner', { target_observation: id }); if (!academy) return true; const back = await returnedToMe(academy, rc).catch(() => { throw new NotRead(); }); return !back.some(n => n.id === id); } catch (e) { if (missing(e)) return false; /* asked before, and the owner has answered since */ if (codeOf(e) === 'P0409') return true; throw e; } }
 export const giveBack = async (id: string, rc: ReviewClient = defaultReviewClient()): Promise<void> => { await call(rc, 'v6_give_back', { target_observation: id }); };
 export const giveBackSeen = async (id: string, rc: ReviewClient = defaultReviewClient()): Promise<void> => { await call(rc, 'v6_give_back_seen', { target_observation: id }); };
 

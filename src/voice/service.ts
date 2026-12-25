@@ -280,7 +280,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       revision = v.revision as number;
     } catch (e) { const why = await refused(e, t('review.notes-not-saved')); if (sent) perhaps.add(why); throw why; }
     try { stay(); } catch (e) { leftAt.set(i.id, revision); throw e; } leftAt.delete(i.id);
-    if (a.saveOnly) { begun = true; try { await a.saved?.(i.id); } catch { throw new Error(t('review.not-for-owner')); } continue; }
+    if (a.saveOnly) { begun = true; try { await a.saved?.(i.id); } catch (e) { throw new Error(t(noAnswer(e) ? 'review.owner-not-known' : 'review.not-for-owner')); } continue; }
     try {
       const ask = async () => { const q = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] }); if (q.error) throw q.error; return q; };
       // No answer is no "no". The same request under its number is asked once more: the server answers what it already did and sends nothing twice.
@@ -295,7 +295,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   if (a.draftId) try {
     const done = await client.rpc('finish_voice_draft', { target_draft: a.draftId, approved_items: approved, skipped_items: skipped });
     if (done.error) throw new Error('x');
-  } catch { const why = new Error(t(a.saveOnly ? 'review.not-for-owner' : 'review.draft-not-closed')); if (!a.saveOnly) perhaps.add(why); throw why; }
+  } catch { const why = new Error(t(a.saveOnly ? 'review.owner-draft-not-closed' : 'review.draft-not-closed')); if (!a.saveOnly) perhaps.add(why); throw why; }
   if (sent > 0 && client.notify) {
     // Content-free by construction: the contract payload is the only thing a push may be, and it is checked before use.
     const payload = buildNotificationPayload(); assertNotificationPayload(payload);
