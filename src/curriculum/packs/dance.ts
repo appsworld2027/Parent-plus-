@@ -13,7 +13,7 @@ const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 5,
+  ...PACK_MANIFESTS.dance, version: 6,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {
@@ -24,7 +24,7 @@ const base: AnyPack = {
   sessionTemplates: [...withVersions([
     template({ id: 'da-beat-clap', title: 'Clap the beat', objective: 'Feel a steady beat with claps and small steps, no music needed.', ageBands: [...A, '13+'], equipment: ['open floor space'],
       stages: [stage('warmup', 'Name and clap', 1, 'The coach checks the floor: dry, with nothing to trip on. Bare feet or grip shoes; plain socks come off.', 'Each child says their name with a clap; the group claps it back.'),
-        stage('main', 'Clap and step', 3, 'Coach claps a steady count of eight; children clap, then step on the spot in time.'),
+        stage('main', 'Clap and step', 3, 'Coach claps a steady count of eight; children clap, then step on the spot in time.', 'Water break before the next game.'),
         stage('explore', 'Copy the leader', 2, 'A child claps a short pattern and the group copies it.'),
         stage('close', 'Calm breathing', 1, 'Stand still, breathe in for four counts and out for four.')],
       materials: ['open floor space'], observe: ['rhythm', 'listening', 'coordination'] }),
@@ -42,7 +42,7 @@ const base: AnyPack = {
       materials: ['music player'], observe: ['rhythm', 'listening', 'coordination'] }),
     template({ id: 'da-space-levels', title: 'High, middle and low', objective: 'Move at different levels and through the room with care.', ageBands: [...A, '13+'], equipment: ['open floor space', 'music player', 'cones'],
       stages: [stage('warmup', 'Travel warm-up', 1, 'Bare feet or non-slip socks, and a dry floor.', 'Walk, tiptoe and side-step around the room, keeping away from others.'),
-        stage('main', 'Level changes', 3, 'Reach high on tiptoe, move at middle height, then crouch low and stand slowly.', 'Coach shows each level first.'),
+        stage('main', 'Level changes', 3, 'Reach high on tiptoe, move at middle height, then crouch low and stand slowly.', 'Coach shows each level first.', 'Water break while the cones go down.'),
         stage('explore', 'Cone pathway', 2, 'Travel along a cone path, changing level at each cone.'),
         stage('close', 'Stretch and breathe', 1, 'Calm stretches on the floor and three slow breaths.')],
       materials: ['music player', 'cones'], observe: ['spatial awareness', 'body control', 'coordination'] }),
@@ -82,14 +82,14 @@ const base: AnyPack = {
     }, ['open floor space', 'music player'], ['rhythm', 'coordination', 'listening'], ['beginner', 'intermediate'], ['open floor space', 'music player']),
     lesson('da-kathak-start', 'Kathak: footwork and hands', 'Say and dance a slow tatkar of sixteen beats with simple hand positions.', SCHOOL, {
       warm: ['Ankles and arches', 'Circle the ankles, rise on the toes and lower slowly. The coach checks that the floor is smooth and dry. Bare feet, no socks and no ankle bells yet.'],
-      main: ['Tatkar', 'Say: ta thei thei tat, aa thei thei tat. Say it twice for sixteen beats.', 'Step flat-footed: right, left, right, left; then left, right, left, right.', 'Start slowly. Knees stay soft and the back tall.'],
+      main: ['Tatkar', 'Say: ta thei thei tat, aa thei thei tat. Say it twice for sixteen beats.', 'Step flat-footed: right, left, right, left; then left, right, left, right.', 'Start slowly. Knees stay soft and the back tall. Water break after the third round.'],
       practise: ['Add the arms', 'Keep the feet going and open one arm at a time at chest height, palm up.', 'The coach watches that heels are not hammered down.'],
       close: ['Namaskar', 'Slow the feet, stretch the calves, and close with folded hands.'],
       easier: 'Say the words and step on every second beat.', harder: 'Do one round slowly and one at double speed.',
     }, ['open floor space', 'music player'], ['rhythm', 'coordination', 'listening'], ['beginner'], ['open floor space', 'music player']),
     lesson('da-bharata-start', 'Bharatanatyam: first steps', 'Learn the greeting, a gentle half-sitting position and a first flat-footed step.', SCHOOL, {
       warm: ['Hips and knees', 'Slow knee bends with heels together, only as low as feels easy. The coach checks that knees point over the toes.'],
-      main: ['Sit and step', 'Greet first: this is namaskaram. Then aramandi: turn the feet out a little from the hips, bend both knees out over the toes, back straight, hands on the waist.', 'Go only as low as the knees stay over the toes. Nobody presses a child lower.', 'Tatta adavu, the first step: tap the floor flat with the right foot, then the left, softly, knees still bent. Say "tai ya tai hi".', 'Bare feet on a dry, smooth floor; on stone, a thin carpet fixed flat. Stop if heels, shins or knees hurt.', 'Do eight steps, stand up and rest.'],
+      main: ['Sit and step', 'Greet first: this is namaskaram. Then aramandi: turn the feet out a little from the hips, bend both knees out over the toes, back straight, hands on the waist.', 'Go only as low as the knees stay over the toes. Nobody presses a child lower.', 'Tatta adavu, the first step: tap the floor flat with the right foot, then the left, softly, knees still bent. Say "tai ya tai hi".', 'Bare feet on a dry, smooth floor; on stone, a thin carpet fixed flat. Stop if heels, shins or knees hurt.', 'Do eight steps, stand up and rest. Water break before the hands.'],
       practise: ['Two hands', 'Learn pataka, a flat palm with the thumb bent, and tripataka, with the ring finger bent. Use one to show a wave or a tree.'],
       close: ['Stretch and greet', 'Shake out the legs, stretch the thighs gently while holding a wall, and close with the greeting.'],
       easier: 'Do the step standing tall.', harder: 'Do the step at two speeds without rising.',
@@ -103,14 +103,14 @@ const base: AnyPack = {
     }, ['open floor space', 'music player'], ['rhythm', 'confidence', 'expression'], ['beginner', 'intermediate'], ['open floor space', 'music player']),
     lesson('da-film-combo', 'Film-style steps', 'Learn a short, cheerful set of steps with hands and expression.', SCHOOL, {
       warm: ['Shoulder party', 'Take off plain socks and check that the floor is dry.', 'Lift the shoulders on the beat, then clap low, middle and high while the coach counts.'],
-      main: ['Four little steps', 'Step-touch with a wrist turn. Then a shoulder shake. Then hands to the heart and open. Then turn on the spot by walking.', 'Give each eight counts. Learn one at a time.', 'Link them slowly without music first.'],
+      main: ['Four little steps', 'Step-touch with a wrist turn. Then a shoulder shake. Then hands to the heart and open. Then turn on the spot by walking.', 'Give each eight counts. Learn one at a time.', 'Link them slowly without music first, then take a water break.'],
       practise: ['Tell the song', 'Choose a feeling for each step and show it with the eyes.'],
       close: ['Fade out', 'Do it once very small and soft, then sit and stretch.'],
       easier: 'Dance two of the steps.', harder: 'Change the order and face a new wall each time.',
     }, ['open floor space', 'music player'], ['expression', 'coordination', 'rhythm'], ['beginner'], ['open floor space', 'music player']),
     lesson('da-ballet-start', 'Ballet: tall and light', 'Stand well, bend and stretch smoothly, and move the arms softly.', SCHOOL, {
       warm: ['String from the crown', 'Bare feet or soft ballet shoes on a dry floor.', 'Imagine a thread lifting the head. Breathe and let the shoulders drop. The coach looks for relaxed necks.'],
-      main: ['Bend and stretch', 'Stand with heels together and toes only a little apart, turning from the hips, never forcing the feet.', 'Hold a chair back. Bend the knees over the toes for four counts and stretch for four.', 'Slide one foot forward along the floor, point it, and slide back.'],
+      main: ['Bend and stretch', 'Stand with heels together and toes only a little apart, turning from the hips, never forcing the feet.', 'Hold a chair back. Bend the knees over the toes for four counts and stretch for four.', 'Slide one foot forward along the floor, point it, and slide back.', 'Water break before the arms.'],
       practise: ['Arms like water', 'Lift the arms to a round shape in front, open them wide and lower them slowly to the music.'],
       close: ['Curtsy or bow', 'Stretch the calves and feet, then thank the teacher with a bow.'],
       easier: 'Do it with feet side by side.', harder: 'Do the slides without the chair.',
@@ -124,7 +124,7 @@ const base: AnyPack = {
     }, ['open floor space', 'music player'], ['expression', 'body control'], ['beginner', 'intermediate'], ['open floor space', 'music player']),
     lesson('da-make-dance', 'Make your own dance', 'Create, shape and share a one-minute dance around an idea.', SENIOR, {
       warm: ['Move a word', 'Clear and dry the floor first. Bare feet or grip shoes.', 'The coach calls a word: storm, thread, crowd. Answer with one movement.'],
-      main: ['Build from an idea', 'Choose an idea. Find four movements that belong to it.', 'Change each one: bigger, slower, lower or facing away.', 'Decide a still beginning and a still ending.'],
+      main: ['Build from an idea', 'Choose an idea. Find four movements that belong to it.', 'Change each one: bigger, slower, lower or facing away.', 'Decide a still beginning and a still ending. Water break before you show it.'],
       practise: ['Show and shape', 'Show it. The watcher says what they saw. Keep, cut or repeat one part.'],
       close: ['Share', 'Dance it once more with full attention, then cool down with slow stretches.'],
       easier: 'Arrange four movements given by the coach.', harder: 'Make it work without any music.',
