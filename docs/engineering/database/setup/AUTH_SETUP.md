@@ -12,6 +12,22 @@ The exact `sb_flow_id` is validated and passed to the SDK before sensitive callb
 
 Real email receipt and a real account's final password update require the owner to complete the new email flow. Do not mistake fictional SDK/browser tests for those steps. No new database migration or verification bypass is part of this repair.
 
+## Correction, 25 December 2026: V6 preview links
+
+"No further Redirect URLs edit was needed" above holds for the main site only. Supabase sends an e-mail link back only to an address on its list; for any other address it uses the Site URL, `https://parent-plus-varcel.vercel.app`, which still runs the version before V6. The V6 preview was not on the list, so reset links asked for in the V6 app and on both admin pages ended on the old site (auth logs, 25 Dec 2026, 04:07 and 05:30 UTC).
+
+Owner step (Supabase, Authentication, URL Configuration, Redirect URLs): add this entry and keep the others. The `/**` is needed, because the link carries extra parts after the address.
+
+```text
+https://parent-plus-varcel-git-v6-integration-appsworld2027.vercel.app/**
+```
+
+Use the exact host, not a pattern for all previews: anybody can register a `vercel.app` name that fits a pattern.
+
+Check it without an e-mail or an account: open `https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/verify?token=invalid-probe&type=recovery&redirect_to=<address>` with the address URL-encoded. The answer's `location` starts with that address when it is on the list, and with the Site URL when it is not.
+
+On the web the app asks the SDK to put the request's id (`sb_flow_id`) in the link (`appendPkceFlowIdToRedirects`, `src/auth/client.ts`). Without it, a link opened in a new tab said "This link could not be used". It stays off in the phone app, whose exact entries refuse an address with anything added.
+
 ## Historical native setup reference
 
 The initial database migration and native redirect entries were owner-confirmed previously. Email/Confirm email were enabled, with anonymous sign-ins/manual linking disabled. Preserve them; the instructions below are reference, not a request to repeat native setup.
