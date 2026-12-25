@@ -50,10 +50,14 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 describe('the sheets of a class', () => {
   const session = { id: 'c1', batch_id: 'b1', academy_id: 'a1', status: 'scheduled', starts_at: '2099-01-05T10:30:00Z', ends_at: '2099-01-05T11:30:00Z', cancel_reason: null }, one = (id: string) => ({ id, batchId: 'b1', name: 'Clay', toFamilies: 'Clay', place: '', day: 'mon', date: '2099-01-05', hours: '4 – 5 PM', students: kids, session: { ...session, id }, begun: false, cancelled: false, over: false, running: false, startedAt: null, untold: false }) as never;
   const data = { rows: { timezone: 'Asia/Kolkata', batches: roster.batches, sessions: [], students: kids, enrolments, pauses: [], runs: [] }, now: new Date('2099-01-04T10:00:00Z'), today: '2099-01-04', failed: false, reload: () => {}, key: 'k', academyId: 'a1', userId: 'u1', timezone: 'Asia/Kolkata', manages: true, teaches: true } as never;
-  function Host() { const s = useSheets(data); return <><button onClick={() => s.open('broadcast', one('c1'))}>message</button><button onClick={() => s.open('cancel', one('c1'))}>cancel</button><button onClick={() => s.open('broadcast', one('c2'))}>other</button>{s.sheet}</>; }
+  function Host() { const s = useSheets(data); return <><button onClick={() => s.open('broadcast', one('c1'))}>message</button><button onClick={() => s.open('tell', { ...(one('c1') as object), cancelled: true, untold: true, session: { ...session, status: 'cancelled', cancel_reason: 'जस्टिन के लिए' } } as never)}>tell</button><button onClick={() => s.open('cancel', one('c1'))}>cancel</button><button onClick={() => s.open('broadcast', one('c2'))}>other</button>{s.sheet}</>; }
   it('a message is not sent after Not now while the answers about names are saved', async () => {
     h.hold = ['v6_ordinary_words']; await draw(<Host />); await tap('message'); await type('Bring paint for Aaravbhai.'); await tap('Approve and send'); await tap('No, not a child'); await tap('Approve and send'); expect(count('v6_ordinary_words')).toBe(1);
     await tap('Not now'); await free('v6_ordinary_words'); expect(count('send_batch_announcement')).toBe(0); expect(toasts).toEqual([]);
+  });
+  it('the server knows a name in the words that this phone could not read: the coach reads something they can do, not "take the name out" where nothing can be typed (QA-DEF-13797)', async () => {
+    h.reply = { v6_child_spellings: { data: null, error: { code: '57014', message: 'x' } }, tell_class_families: { data: null, error: { code: '22023', message: 'A message to a class cannot name a child. Take the name out.' } } }; await draw(<Host />); await tap('tell'); await tap('Approve and send');
+    expect(document.body.textContent).toContain('Tell them in your own words.'); expect(document.body.textContent).not.toContain('Take the name out.');
   });
   it('the same message goes when the sheet stays open', async () => { await draw(<Host />); await tap('message'); await type('Bring paint.'); await tap('Approve and send'); expect(count('send_batch_announcement')).toBe(1); });
   it('once the class is cancelled its families are told, also after Not now, and a sheet opened meanwhile stays open', async () => {
@@ -81,6 +85,11 @@ describe('Review of a draft', () => {
 });
 describe('a message a coach saved for the owner', () => {
   const note = { id: 'n1', batch_id: 'b1', note: 'Mira drew a tree.', revision: 1, audience: 'student', student_ids: ['k2'], coach_name: 'Asha' }, screen = <ReviewScreen params={{ saved: 'n1' } as never} />;
+  it('refused for a name this phone could not read: that is said, and the word is shown once the spellings can be read (QA-DEF-13797)', async () => {
+    const bad = { data: null, error: { code: '57014', message: 'x' } }; h.reply = { v6_waiting_for_owner: { data: [{ ...note, note: 'बल्लू के साथ खेला' }], error: null }, v6_child_spellings: bad, queue_parent_feedback: { data: null, error: { code: '22023', message: 'This note names another child' } } };
+    await draw(screen); await tap('Approve and send'); expect(document.body.textContent).toContain('This message names a child it is not about'); expect(document.body.textContent).not.toContain('The words may have changed');
+    h.reply.v6_child_spellings = { data: { scripts: ['devanagari'], said: [{ student: 'k1', script: 'devanagari', written: 'बल्लू' }] }, error: null }; await tap('Approve and send'); expect(document.body.textContent).toContain('About “बल्लू”');
+  });
   it('is not sent after Back while it was being read again', async () => { h.reply = { v6_waiting_for_owner: { data: [note], error: null } }; await draw(screen); h.hold = ['v6_waiting_for_owner']; await tap('Approve and send'); await draw(null); await free('v6_waiting_for_owner'); expect(count('queue_parent_feedback')).toBe(0); });
 });
 describe('Today, Approve and send all', () => {

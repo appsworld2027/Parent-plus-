@@ -58,7 +58,7 @@ function useWork({ c, data, onClose, hold }: SheetProps) {
   const still = useStill();
   useEffect(() => () => { if (attempt.unsure) reload(); }, [attempt, reload]); // put away without knowing: the class is read again
 
-  const run = async (change: ((attempt: Attempt, still: () => boolean) => Promise<boolean>) | null, tell: ((still: () => boolean) => Promise<Sent>) | null, done: keyof typeof REACHED | 'classes.cancelled' | 'classes.moved' | 'classes.back', /** When the server asks about a word: finds the word. false: it does not say which. */ ask?: () => Promise<boolean>, /** How many children the message is for. */ all = c.students.length, /** The words that go to families, judged once more with the newest spellings before anything is changed. */ check?: { texts: string[]; ordinary: string[]; ask: () => void }) => {
+  const run = async (change: ((attempt: Attempt, still: () => boolean) => Promise<boolean>) | null, tell: ((still: () => boolean) => Promise<Sent>) | null, done: keyof typeof REACHED | 'classes.cancelled' | 'classes.moved' | 'classes.back', /** When the server asks about a word: finds the word. false: it does not say which. */ ask?: () => Promise<boolean>, /** How many children the message is for. */ all = c.students.length, /** The words that go to families, judged once more with the newest spellings before anything is changed. */ check?: { texts: string[]; ordinary: string[]; ask: () => void; /** The coach typed them on this sheet and can change them. */ typed?: true }) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError(''); const here = still();
     /** Why the words may not go, by what is known now: the screen then shows the word itself. */
     const stops = async () => {
@@ -79,7 +79,7 @@ function useWork({ c, data, onClose, hold }: SheetProps) {
       if (few) toast(t(few, { told: sent.recipients!, all }), TO_READ_MS); else if (unknown) toast(t('classes.told-how-many-unknown'), TO_READ_MS); else toast(t(told ? done : 'classes.changed-but-not-told')); reload();
     } catch (e) {
       if (!here()) { if (e instanceof NotKnown) toast(t(problem(e)), TO_READ_MS); if (change) reload(); return; } // put away: only what may have gone all the same is said
-      const word = asksForAnswer(e) && !!ask && await ask(); const why = problem(e), shown = why === 'classes.names-a-child' && await stops() === 'named'; if (shown && !change) reload(); setError(shown ? '' : t(asksForAnswer(e) && !word ? 'names.unclear' : why)); if (change) { if (!attempt.unsure) hold(false); reload(); } } // what stands behind the sheet is true again
+      const word = asksForAnswer(e) && !!ask && await ask(); const why = problem(e), shown = why === 'classes.names-a-child' && await stops() === 'named'; if (shown && !change) reload(); setError(shown ? '' : t(asksForAnswer(e) && !word ? 'names.unclear' : why === 'classes.names-a-child' && !change && !check?.typed ? 'classes.notice-names-a-child' : why)); if (change) { if (!attempt.unsure) hold(false); reload(); } } // what stands behind the sheet is true again
     lock.current = false; setBusy(false);
   };
   // `say`: the wording as it was when the sheet opened. New wording that arrives meanwhile would change the key, and a retry would send twice.
@@ -109,7 +109,7 @@ function MessageSheet(props: SheetProps) {
     <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? refusal(t('classes.names-a-child'), names.named) : gap ? t('classes.fill-the-gap') : null} />
     {!!clean && !named && !gap && <Exactly text={clean} />}
     {!gap && (press.asking || !!names.undo) && <NameQuestion text={clean} names={names} answers={answers} />}
-    <Unchecked text={clean && !named && !gap ? clean : ''} spelt={spelt} data={data}><Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || named || press.waits || gap || nobody} error={work.error} onNo={onClose} onYes={() => { if (press.press()) void work.run(null, still => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean), data.academyId, names.ordinary, still), 'classes.sent-to-parents', async () => { const found = await askedByServer(c.batchId, clean); answers.add(clean, found); press.ask(); return found.length > 0; }, today.length, { texts: [clean], ordinary: names.ordinary, ask: press.ask }); }} /></Unchecked>
+    <Unchecked text={clean && !named && !gap ? clean : ''} spelt={spelt} data={data}><Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || named || press.waits || gap || nobody} error={work.error} onNo={onClose} onYes={() => { if (press.press()) void work.run(null, still => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean), data.academyId, names.ordinary, still), 'classes.sent-to-parents', async () => { const found = await askedByServer(c.batchId, clean); answers.add(clean, found); press.ask(); return found.length > 0; }, today.length, { texts: [clean], ordinary: names.ordinary, ask: press.ask, typed: true }); }} /></Unchecked>
   </Sheet>;
 }
 function CancelSheet(props: SheetProps) {
