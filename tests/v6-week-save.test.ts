@@ -1,7 +1,6 @@
 // V6-ACT-34: Confirm my week saves real batches and weekly classes once. Double tap, retry and holidays.
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { saveWeek, stableId, type SaveDeps } from '../src/v6/week/save';
-import { recordWays } from '../src/v6/week/arrive';
 import { parseWeek } from '../src/v6/week/week';
 
 // Wednesday 23 December 2026, 10:00 in India.
@@ -153,10 +152,5 @@ describe('what a save really made (V6-R-57): only that is told as set up', () =>
     const w = world(), good = w.deps.saveClass; w.deps.saveClass = async d => { if (d.startTime === '17:00') throw new Error('no'); await good(d); };
     expect((await put(w.deps, by('Mon 4pm Art, Mon 5pm Clay', 'voice'))).created?.map(c => c.start)).toEqual(['16:00']); w.deps.saveClass = good;
     expect((await put(w.deps, by('Mon 4pm Art, Mon 5pm Clay', 'voice'))).created?.map(c => c.start)).toEqual(['17:00']);
-  });
-  test('an old class confirmed again by voice: no record is sent, and which way the coach came is not changed', async () => {
-    const w = world(), setup = vi.fn(async () => undefined), came = vi.fn(), tell = async (week: ReturnType<typeof by>) => recordWays({ user: 'u', academy: 'academy-1', created: (await put(w.deps, week)).created }, { setup, came });
-    await tell(by('Mon 4pm Art', 'manual')); expect(setup).toHaveBeenCalledTimes(1); expect(came).toHaveBeenCalledExactlyOnceWith('manual');
-    await tell(by('Mon 4pm Art', 'voice')); expect(setup).toHaveBeenCalledTimes(1); expect(came).toHaveBeenCalledTimes(1);
   });
 });

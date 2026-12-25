@@ -10,6 +10,7 @@ import { BuildScreen } from '../../src/v6/week/BuildScreen';
 import { ReviewScreen } from '../../src/v6/week/ReviewScreen';
 import { existingWeek } from '../../src/v6/week/existing';
 import { arrive, recordWays } from '../../src/v6/week/arrive';
+import { saveWeek, type SaveDeps } from '../../src/v6/week/save';
 import type { Sitting } from '../../src/v6/week/week';
 import { mount, press, shell, show, text } from './v6LookHarness';
 mount();
@@ -42,6 +43,13 @@ describe('Save my classes', () => {
   it('after the save each way is told once, with only the classes that were made, and by hand is told too (V6-R-57)', async () => {
     const setup = vi.fn(async () => undefined), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', created: [{ batch: 'b1', day: 0, start: '16:00', way: 'voice' }, { batch: 'b1', day: 2, start: '16:00', way: 'voice' }, { batch: 'b2', day: 4, start: '09:00', way: 'manual' }] }, { setup, came });
     expect(setup.mock.calls).toEqual([[{ user: 'u', academy: 'a', way: 'voice', items: [{ batch: 'b1', day: 0, start: '16:00' }, { batch: 'b1', day: 2, start: '16:00' }] }], [{ user: 'u', academy: 'a', way: 'manual', items: [{ batch: 'b2', day: 4, start: '09:00' }] }]]); expect(came).toHaveBeenCalledExactlyOnceWith('voice');
+  });
+  it('an old class confirmed again by voice: no record is sent (review of 717d795fa)', async () => {
+    const batches: { id: string; name: string; archived_at: null }[] = [], classes: { id: string; batch_id: string; starts_at: string }[] = [], setup = vi.fn(async () => undefined), came = vi.fn();
+    const deps: SaveDeps = { now: () => new Date('2026-12-23T04:30:00Z'), batches: async () => batches, sessionsFrom: async () => [...classes], holidays: async () => [], saveBatch: async (id, name) => { batches.push({ id, name, archived_at: null }); }, saveClass: async d => { classes.push({ id: d.id, batch_id: d.batch, starts_at: new Date(`${d.startDate}T${d.startTime}:00+05:30`).toISOString() }); } };
+    const confirm = async (way: 'manual' | 'voice', ...more: Sitting[]) => recordWays({ user: 'u', academy: 'a', created: (await saveWeek('a', 'Asia/Kolkata', [sit('Mon', '16:00', '17:00', 'Art', way), ...more], deps)).created }, { setup, came });
+    await confirm('manual'); expect(setup).toHaveBeenCalledTimes(1); await confirm('voice'); expect(setup).toHaveBeenCalledTimes(1); expect(came).toHaveBeenCalledExactlyOnceWith('manual');
+    await confirm('voice', sit('Fri', '16:00', '17:00', 'Art', 'voice')); expect(setup).toHaveBeenLastCalledWith({ user: 'u', academy: 'a', way: 'voice', items: [{ batch: batches[0].id, day: 4, start: '16:00' }] });
   });
   it('nothing made: no record at all; and a failure there reaches nobody', async () => {
     const setup = vi.fn(async () => { throw new Error('offline'); }), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', created: [] }, { setup, came }); await recordWays({ user: 'u', academy: 'a' }, { setup, came }); expect(setup).not.toHaveBeenCalled(); expect(came).not.toHaveBeenCalled();
