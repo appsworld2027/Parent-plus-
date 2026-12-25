@@ -67,6 +67,12 @@ Items 2 (first half), 3 and the Today part of 1 were partly done in the fourteen
 
 **Traps:** a held course lives in `packs/held.ts` and is loaded by its own SQL file; a new movement course needs a new version of 202612233030. Course and copy seeds are built by their scripts, never merged by hand. Admin pages hold the hosted address. A changed sentence is also tested in testing/v4 and seen-offline.spec. No notice may hold a word that can be a child's name. An invited coach has no Voice until a class is assigned.
 
+**From P280, P292 and P300 (closed 25 Dec):**
+- P280's long handover: `testing/QA_SESSION_STATE.md`, "Handover P280", sections Q280-26 and Q280-27. Free defect numbers for its successor: 13798, 13799. The faults it lists for V6 off (13782, 13783, 13786 to 13791) were repaired by P292 in the fourteenth batch (#893); the browser retest on 18093 is NOT RUN and is P307's first task.
+- Names: slow or failing `v6_child_spellings` is where names slipped through; always test 2 s, 6 s, dropped and 500 on 18092, and read what the family reads. A fixture test is no proof. `newestSpellings` returns `{s, fresh}`; test `s.unread` too. Never apply 202612251000, 1400, 1700 or 202612231997 after 202612252300; 2300 never again after 3300. A native speaker must read `src/shared/englishNames.ts`.
+- `notice_state` stays `sent` after a move through `save_class_session`: never take it alone as proof of a new message. A mocked refusal needs an error code, or it counts as "no answer". Ten messages an hour to one class is the server's limit.
+- QA: commit the lane files before `qa_consolidate.py`; section markers Q280-<round> are never reused.
+
 **Branches, checked 25 Dec 03:00 UTC:** all 134 on GitHub were compared with `v6/batch-dec25a`; everything is in it except: `v6/lib-lessons-3` (HELD: extra lessons for missing ages, nobody has reviewed them for safety, beyond V6), `ci/qa-evidence-archive-cutover` (HELD, #436: a workflow file, needs the founder's word; overtaken), `qa/reports` and `qa/evidence-archive` (raw evidence of the robot runs, kept apart on purpose), and lanes still being written.
 
 ## 1. Rules for every lane
