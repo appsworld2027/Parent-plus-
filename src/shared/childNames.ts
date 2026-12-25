@@ -358,6 +358,8 @@ const consonants = (w: string) => roughOf(w, 'bare').replace(/[aeiou]/g, '').len
 export type Names = { /** A child is named: refused. */ certain: boolean; /** Words of the text, as written, that may be a child's name: the coach says for each whether it is one. */ ask: string[]; /** The word of the text that is a name, when it is one word: shown to the coach, who wrote it. */ word?: string };
 type Roster = { /** Beside a child whose name is given: the others' written words that are read as one of theirs and are not (सुमीत beside सुमित). */ twins: string[]; asWritten: Set<string>; mine: string[]; names: [string, { gone: boolean; first: boolean }][]; written: (p: string) => string; /** Words already judged for these children. */ known: Map<string, boolean> };
 const rosters = new Map<string, Roster>(); memories.push(() => rosters.clear());
+/** Would this word alone stop a note beside a child of this name? */
+const stopsAlone = (w: string, name: string): boolean => { const r = namesIn(w, [name]); return r.certain || r.ask.length > 0; };
 /** The words of a name or a text in an Indian script, as they are written. */
 const indianWords = (text: string): string[] => tidy(text).normalize('NFC').toLowerCase().split(SPLIT).filter(w => INDIAN.test(w) && letters(w) >= 2);
 const WRITTEN_ON = [...new Set([...ENDINGS, ...TAILS])];
@@ -419,7 +421,7 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
   });
   // Another child's own spelling, alone or with a known ending: asked about once, though it is read like this child's (QA-DEF-14909).
   if (twins.length) for (const show of readable(text).split(SPLIT)) for (const w of indianWords(show)) {
-    if (!asWritten.has(w) && ![...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length)))) && twins.some(p => w === p || (w.startsWith(p) && WRITTEN_ON.includes(canon(w.slice(p.length)))))) ask.set(w, ask.get(w) ?? show);
+    if (!asWritten.has(w) && ![...asWritten].some(q => w.startsWith(q) && WRITTEN_ON.includes(canon(w.slice(q.length)))) && twins.some(p => w.startsWith(p) && (w === p || stopsAlone(w, p)))) ask.set(w, ask.get(w) ?? show);
   }
   return { certain: false, ask: [...ask.values()] };
 }

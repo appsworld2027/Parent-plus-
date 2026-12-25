@@ -47,6 +47,17 @@ it('asked about, not refused for ever: the answer stands, in the app and the dat
   await sayOrdinary(client as never, kids[0].id, text, ['सुमीत']); expect(await save()).toBe('');
 });
 
+describe('whatever is written onto the other child’s spelling (P311)', () => {
+  for (const [text, stopped] of [['सुमीतनेही गायले', true], ['सुमीतलाही आवडले', true], ['सुमीतनं गायलं', true], ['सुमीतनेच गायले', true], ['सुमीतभाई आला', true], ['सुमितनेही गायले', false], ['सुमितलाही आवडले', false]] as const) it(`${text}, for Sumit beside Sumeet: ${stopped ? 'asked about' : 'goes'}`, async () => {
+    const kids: Kid[] = [{ id: next(), name: 'Sumit Shah', written: 'सुमित शाह' }, { id: next(), name: 'Sumeet Rao', written: 'सुमीत राव' }]; await store(kids); know(kids); const name = ownNameOf(kids[0], kids), names = childNamesOf([kids[1]]), d = await inDb(text, names as string[], name);
+    expect([stops(text, names, name), d.certain || d.ask.length > 0]).toEqual([stopped, stopped]);
+  });
+  it('Sunday is no Ravi, also beside a Ravee', async () => {
+    const kids: Kid[] = [{ id: next(), name: 'Ravi Das', written: 'रवि दास' }, { id: next(), name: 'Ravee Rao', written: 'रवी राव' }]; await store(kids); know(kids); const name = ownNameOf(kids[0], kids), names = childNamesOf([kids[1]]);
+    for (const text of ['रविवार को मिलते हैं', 'रवीवार को मिलते हैं']) { const d = await inDb(text, names as string[], name); expect([text, stops(text, names, name), d.certain || d.ask.length > 0]).toEqual([text, false, false]); }
+  });
+});
+
 describe('random classes', () => {
   const FIRST: [string, string[]][] = [['Amit', ['अमित']], ['Ameet', ['अमीत']], ['Sumit', ['सुमित']], ['Sumeet', ['सुमीत']], ['Riya', ['रिया', 'रीया']], ['Ria', ['रिया']], ['Mira', ['मिरा', 'मीरा']], ['Meera', ['मीरा']], ['Dev', ['देव']], ['Devika', ['देविका']], ['Ali', ['अली']], ['Aman', ['अमन']], ['Amaan', ['अमान']], ['Kay', ['के']], ['Kai', ['काई']], ['Tara', ['तारा']], ['Ravi', ['रवि']], ['Ravee', ['रवी']]];
   const LAST: [string, string][] = [['Patel', 'पटेल'], ['Shah', 'शाह'], ['Dev', 'देव'], ['Ali', 'अली'], ['Roy', 'रॉय'], ['Tara', 'तारा'], ['Amit', 'अमित'], ['Das', 'दास']];
