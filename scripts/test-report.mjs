@@ -1,14 +1,16 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const run = (cmd, args, timeout = 600000) =>
   spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout });
 
 // Same result shape as run(), without blocking, so independent suites can overlap.
-const runAsync = (cmd, args, timeout) =>
+const runAsync = (cmd, args, timeout, env = process.env) =>
   new Promise((resolve) => {
-    const child = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'inherit'], timeout });
+    const child = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'inherit'], timeout, env });
     child.once('error', (error) => resolve({ error, status: null, signal: null }));
     child.once('close', (status, signal) => resolve({ status, signal }));
   });
@@ -44,10 +46,12 @@ async function checkTypes() {
   };
 }
 
+const lostReporter = fileURLToPath(new URL('./lost-errors-reporter.mjs', import.meta.url));
 async function runSuite(name, args, outputFile) {
   // Remove prior output first: a failed process must never inherit a stale PASS report.
-  rmSync(outputFile, { force: true });
-  const result = await runAsync('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`], Math.max(1000, endBy - Date.now()));
+  const lostFile = `${outputFile}.lost`;
+  rmSync(outputFile, { force: true }); rmSync(lostFile, { force: true });
+  const result = await runAsync('npx', [...args, '--reporter=json', `--reporter=${lostReporter}`, `--outputFile=${outputFile}`], Math.max(1000, endBy - Date.now()), { ...process.env, REPORT_LOST_ERRORS: resolve(lostFile) });
   const processFailure = runnerFailure(result);
 
   let json = null;
@@ -94,6 +98,10 @@ async function runSuite(name, args, outputFile) {
       })),
   );
 
+  if (existsSync(lostFile)) {
+    for (const message of JSON.parse(readFileSync(lostFile, 'utf8'))) failures.push({ name: 'Error outside the tests', message });
+    rmSync(lostFile, { force: true });
+  }
   if (processFailure) {
     failures.push({ name: 'Runner process', message: processFailure });
   }

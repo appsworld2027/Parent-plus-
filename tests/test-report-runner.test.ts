@@ -46,6 +46,7 @@ const fakeNpxSource = [
   '  fs.mkdirSync(path.dirname(outputFile), { recursive: true });',
   '  fs.writeFileSync(outputFile, JSON.stringify(report));',
   '}',
+  "if (process.env['FAKE_' + suite + '_LOST']) fs.writeFileSync(process.env.REPORT_LOST_ERRORS, JSON.stringify([process.env['FAKE_' + suite + '_LOST']]));",
   "process.exit(Number((failing && process.env['FAKE_' + suite + '_EXIT']) || 0));",
 ].join('\n');
 
@@ -154,6 +155,11 @@ describe('test-report runner integrity', () => {
     const { result, report } = executeReport({ FAKE_NEED_OVERLAP: 'true' });
     expect(report).toContain('Overall: PASS');
     expect(result.status).toBe(0);
+  });
+
+  it('names an error that no test caught, although every test passed (vitest ends with 1 and its JSON says nothing)', () => {
+    const { result, report } = executeReport({ FAKE_UNIT_EXIT: '1', FAKE_UNIT_LOST: 'TypeError: from a timer' });
+    expect(result.status).toBe(1); expect(report).toContain('Overall: FAIL'); expect(report).toContain('Unit and in-memory database — Error outside the tests:** TypeError: from a timer'); expect(report).toContain('process exited with code 1');
   });
 
   it('checks the types beside the unit suite, not before it', () => {

@@ -47,14 +47,15 @@ export function createVoiceHandler(deps:VoiceDeps){
       const audio=await deps.loadAudio(note.audioPath,maxAudio);
       if(audio==='too_large'||(audio&&audio.length>maxAudio))return reply(413,{code:'INVALID_AUDIO'});
       if(!audio||!audio.length||!note.mime.startsWith('audio/'))return reply(400,{code:'INVALID_AUDIO'});
-      const signal=AbortSignal.timeout(deps.timeoutMs??40000);
+      // Not AbortSignal.timeout: that one cannot be stopped and goes off long after the answer.
+      const limit=new AbortController(),signal=limit.signal,timer=setTimeout(()=>limit.abort(new DOMException('timeout','TimeoutError')),deps.timeoutMs??40000);
       let result:{text:string;language:string};
       try{
         result=await Promise.race([deps.transcriber.transcribe(audio,note.mime,signal),new Promise<never>((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('timeout','TimeoutError'))))]);
       }catch(error){
         if(error instanceof DOMException&&(error.name==='TimeoutError'||error.name==='AbortError'))return reply(504,{code:'TIMEOUT'});
         return reply(502,{code:'PROVIDER'});
-      }
+      }finally{clearTimeout(timer);}
       const transcript=(result.text??'').trim();
       if(!transcript)return reply(422,{code:'NO_SPEECH'});
       const split=splitByChild(transcript,await deps.loadRoster(note));
