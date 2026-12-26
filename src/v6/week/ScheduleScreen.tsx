@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Btn, Steps, T } from '../../ui/v6/kit';
 import { v6Date } from '../../ui/v6/dates';
+import { closer, useTight } from '../../ui/v6/dock';
 import { Card, Label, LaterLink, Quiet, RoundButton, Segments, Space } from '../../ui/v6/parts';
 import { ScrollInside, type Reveal } from '../shell/Fixed';
 import { Page } from '../shell/Frame';
@@ -77,17 +78,20 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
         <T weight={700} style={{ textAlign: 'center', marginTop: 10 }}>{lib.text(`cap.${way}-tap`)}</T>
         <Quiet center>{lib.text('cap.ai-sets-up')}</Quiet>
       </Card>}
-      {way === 'manual' && <ManualForm week={week} startDay={addDay} toTime={toTime} onTyped={setTyped} onAdd={add} say={toast} busy={busy} />}
+      {way === 'manual' && <ManualForm after={adding ? 0 : 10} week={week} startDay={addDay} toTime={toTime} onTyped={setTyped} onAdd={add} say={toast} busy={busy} />}
       {way === 'manual' && !adding && rows.length > 0 && <>
-        <Label style={{ marginTop: 12, marginBottom: 2 }}>{lib.text('b_schedule.added-so-far')}</Label>
+        <Added>{lib.text('b_schedule.added-so-far')}</Added>
         <ScrollInside ref={list} min={104} label={lib.text('b_schedule.classes-added-so-far')}>{rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} side={<Remove name={r.name} onPress={() => onRemove?.(added.filter(s => rowKey(s) !== r.key))} />} />)}</ScrollInside>
         <Space />
         <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} />
       </>}
 
-      <LaterLink title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
+      <WayOut after={way !== 'manual' || adding ? 'card' : rows.length ? 'button' : 'form'} title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
       {sheet && <ClassSheet way={sheet} academy={academy} week={week} services={services} onWay={next => { setSheet(next); setWay(next); }} onClose={close}
         onManual={() => { setSheet(null); setWay('manual'); setToTime(true); }}
         onSave={(classes, from) => { hold(false); if (!onRead(classes, from)) { close(); toast(lib.text('b_schedule.is-in-week')); } }} />}
   </Page>;
 }
+/** V6.5's spaces on this screen: beside each other the margins of two parts count once, the larger; in the manual way, a column, they add up. */
+function Added({ children }: { children: string }) { return <Label style={{ marginTop: closer(11, useTight()) + 12, marginBottom: 2 }}>{children}</Label>; }
+function WayOut({ after, ...link }: { after: 'card' | 'form' | 'button'; title: string; onPress: () => void }) { const card = closer(11, useTight()); return <View style={{ marginBottom: -4 /* 2 under it here, not 6 */ }}><LaterLink top={after === 'button' ? 4 : after === 'form' ? card + 4 : card} {...link} /></View>; }

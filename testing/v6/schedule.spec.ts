@@ -21,9 +21,9 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
     for (const [name, title] of [['Advanced', 'clash'], ['Beginners', 'repeat']]) {
       if (title === 'clash') { await button(page, 'Mon').click(); await button(page, 'Wed').click(); await pickTime(page, '4 PM'); } await page.getByLabel('Class name', { exact: true }).fill(name);
       if (title === 'clash') await button(page, 'See my classes on Mon, Wed').click();
-      const v6 = await manual('Mon Wed Fri 4pm Beginners'); await v6.evaluate(fill(['Mon', 'Wed'], '4:00 PM', name)); await v6.evaluate(`document.querySelector('#p1 .clash details').open=true`); await expect(page.getByText('Added. Add another class or preview your week', { exact: true })).toHaveCount(0, { timeout: 10_000 });
+      const v6 = await manual('Mon Wed Fri 4pm Beginners'); await v6.evaluate(fill(['Mon', 'Wed'], '4:00 PM', name)); await v6.evaluate(`document.querySelector('#p1 .clash details').open=true;refit()` /* V6.5's own closer cards and fixed button: it does this at its next drawing, the app at once */); await expect(page.getByText('Added. Add another class or preview your week', { exact: true })).toHaveCount(0, { timeout: 10_000 });
       // The little triangle is the browser's own letter in V6, and letters are not in the photographs that are compared: its place is measured here, then it is left out.
-      const mark = (await page.getByTestId('v6-marker').boundingBox())!; expect.soft([Math.round(mark.x), Math.round(mark.y), Math.round(mark.width)]).toEqual([45, 440, 8]); await page.addStyleTag({ content: '[data-testid=v6-marker]{visibility:hidden}' });
+      const mark = (await page.getByTestId('v6-marker').boundingBox())!; expect.soft([Math.round(mark.x), Math.round(mark.y), Math.round(mark.width)]).toEqual([43, 447, 8]) /* the same place beside its words as in V6.4, on V6.5's closer card */; await page.addStyleTag({ content: '[data-testid=v6-marker]{visibility:hidden}' });
       expect.soft(await compare(page, v6, 'v6-b_schedule', n => info.outputPath(`${title}-${n}`)), title).toEqual([]);
     }
   });

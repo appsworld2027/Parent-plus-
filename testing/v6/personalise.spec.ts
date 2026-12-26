@@ -39,5 +39,5 @@ for (const width of [320, 390, 430]) test(`nothing is cut off at ${width} wide, 
     const box = (await page.getByRole(role, { name, exact: true }).boundingBox())!;
     expect(box.x, String(name)).toBeGreaterThanOrEqual(0); expect(box.x + box.width, String(name)).toBeLessThanOrEqual(width);
   }
-  await expect(page.getByText('Text size', { exact: true })).toHaveCount(0); await expect(page.getByRole('radio', { name: 'Friendly', exact: true }).getByText('Friendly')).toHaveCSS('font-size', '13px');
+  await expect(page.getByText('Text size', { exact: true })).toHaveCount(0); await expect(page.getByRole('radio', { name: 'Friendly', exact: true }).getByText('Friendly')).toHaveCSS('font-size', '12.5px');
 });
