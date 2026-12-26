@@ -38,13 +38,14 @@ function CodePicture({ label }: { label: string }) {
 
 /** V6.5 draws the 128-point code at 0.58 of its size. */
 function Code({ svg }: { svg: string }) { const { c, lib } = useLook(); return <View testID="v6-code" accessible accessibilityRole="image" accessibilityLabel={lib.text('qr.label')} style={{ width: 74, height: 74, padding: 4, borderRadius: 7, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white }}><SvgXml xml={svg} width={64} height={64} /></View>; }
-/** The page takes the free space of the screen, so that the cards and buttons stay in sight, and scrolls inside itself. On a small phone (`min`) it is less than the page needs (`least`): then the page and `note` under it scroll together in there (QA-DEF-15010). */
+/** The page takes the free space of the screen, so that the cards and buttons stay in sight, and scrolls inside itself. On a small phone (`min`) it is less than the page needs (`least`): then the page and its `note` scroll together in there (QA-DEF-15010), and the note stands first, so that it is seen as the screen opens (founder, 16 Dec). */
 function Preview({ min, least, note, children }: React.PropsWithChildren<{ min: number; least: number; note?: React.ReactNode }>) {
-  const [below, setBelow] = useState(0);
+  const [noteHigh, setNoteHigh] = useState(0), below = note ? noteHigh : 0;
   const fixed = useContext(FixedContext), box = useRef<Box>(null), high = useSyncExternalStore(fixed?.subscribe ?? (() => () => undefined), () => fixed?.high ?? min, () => min);
   useLayoutEffect(() => { if (!fixed) return; fixed.list = { box, inner: box, min, fill: true }; fixed.look(); return () => { fixed.list = null; fixed.look(); }; }, [fixed, min]);
+  const first = high < least + below - 0.5, said = !!note && <View onLayout={e => setNoteHigh(e.nativeEvent.layout.height)} style={first ? { paddingBottom: 10 } : { paddingTop: 10 }}>{note}</View>;
   return <View ref={box} testID="v6-preview" style={{ height: high }}><ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
-    <View style={{ height: Math.max(least, high - below) }}>{children}</View><View onLayout={e => setBelow(e.nativeEvent.layout.height)}>{note}</View></ScrollView></View>;
+    {first && said}<View style={{ height: Math.max(least, high - below) }}>{children}</View>{!first && said}</ScrollView></View>;
 }
 /** The two cards at V6.5's smaller size: a name that has no room ends in "…", whole for a screen reader. */
 const NAME = 12;
@@ -59,7 +60,7 @@ function useLarge() {
 export function PageReadyScreen({ coachName, page, code, onBack, onEdit, onDone, onCard, onWhatsApp }: Props) {
   const { lib, c, coach } = useLook(), { pack } = useCourse(), [help, setHelp] = useState(false), { large, el, see } = useLarge(), card = large ? LARGE : HALF, lines = large ? undefined : 1, noted = isDraftSport(pack) || courseHeld(coach.subject as PackCode);
   return <Page title={lib.text('profprev.your-coaching-page-is-ready')} sub={lib.text('profprev.this-is-how-parents-will-see-you-it-grows-wi')} onBack={onBack} right={<><HeadButton title={lib.text('help.help')} onPress={() => setHelp(true)} /><HeadButton title={lib.text('personalise.skip')} label={lib.text('personalise.skip-to-today')} onPress={onDone} /></>}>
-      <View style={{ marginTop: 4, marginBottom: noted ? 6 : 10 }}><Preview min={large ? 620 : 240} least={large ? 620 : 290} note={noted && <View style={{ paddingTop: 10 }}>{isDraftSport(pack) && <DraftNotice pack={pack} top={0} />}<CourseHeld course={coach.subject} /></View>}><View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' /* the page brings its own paper */ }}><CoachPage page={page} scrolls="panel" turning /></View></Preview></View>
+      <View style={{ marginTop: 4, marginBottom: noted ? 6 : 10 }}><Preview min={large ? 620 : 240} least={large ? 620 : 290} note={noted && <>{isDraftSport(pack) && <DraftNotice pack={pack} top={0} />}<CourseHeld course={coach.subject} /></>}><View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' /* the page brings its own paper */ }}><CoachPage page={page} scrolls="panel" turning /></View></Preview></View>
 
       <View style={{ flexDirection: 'row', flexWrap: large ? 'wrap' : 'nowrap', gap: 10, marginBottom: 12 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={[card, { borderColor: c.paperLine, backgroundColor: c.white }]}>
