@@ -19,9 +19,9 @@ export type SaveDeps = {
 /** A class whose hour has already gone today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
 /** A weekly sitting that was not there before this save and is now. day: 0 Monday to 6 Sunday. */
-export type Created = { batch: string; day: number; start: string; way?: Sitting['way'] };
+export type Created = { batch: string; day: number; start: string; way?: Sitting['way']; /** Begun by an earlier save. */ late?: true };
 /** `real`: the sittings asked for that are classes now, with all their weeks, new or there already. `partly`: some of their weeks are there and some are still missing; saving again makes just those. `stopped`: the coach went back before every sitting had begun; the rest was not touched. */
-export type SaveResult = { real?: Sitting[]; partly?: Sitting[]; stopped?: true; /** Only what this save made or finished (`owed`): a class the coach had already is not in it, also when weeks were added to it (V6-R-57). */ created?: Created[];  classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** The coach had left before anything was written: nothing was. */ left?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
+export type SaveResult = { real?: Sitting[]; partly?: Sitting[]; /** No date for it in all the weeks, only holidays: nothing was made of it (QA-DEF-14992). */ holiday?: Sitting[]; /** Its first write failed and nobody could look whether it arrived all the same (QA-DEF-14996). */ unseen?: Sitting[]; stopped?: true; /** Only what this save made or finished (`owed`): a class the coach had already is not in it, also when weeks were added to it (V6-R-57). */ created?: Created[];  classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Every class asked for was there already: nothing was written (QA-DEF-14602). */ nothingNew?: true; /** The coach had left before anything was written: nothing was. */ left?: true; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
@@ -46,10 +46,11 @@ async function inTurns<T>(list: T[], width: number, run: (item: T) => Promise<vo
 
 /** `fresh`: nothing of it is there yet. */
 type Begin = (sitting: Sitting, fresh: boolean) => void;
-async function write(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, byHand: boolean, still: () => boolean, go: () => boolean, begin: Begin): Promise<SaveResult> {
+async function write(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, byHand: boolean, still: () => boolean, go: () => boolean, begin: Begin, into?: string): Promise<SaveResult> {
   const now = deps.now(), today = localParts(now.toISOString(), timezone).date;
+  const read = () => deps.sessionsFrom(new Date(now.getTime() - 86_400_000).toISOString());
   const [batches, sessions, holidays] = await Promise.all([
-    deps.batches(), deps.sessionsFrom(new Date(now.getTime() - 86_400_000).toISOString()), deps.holidays().catch(() => [] as string[]),
+    deps.batches(), read(), deps.holidays().catch(() => [] as string[]),
   ]);
   if (!still()) return { ...weekCounts(week), failed: 0, error: null, left: true };
   const have = new Set(sessions.map(s => s.id)), slot = (batch: string, date: string, start: string) => `${batch}|${(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7}|${start}`, made = new Set<string>();
@@ -58,7 +59,7 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
   const fail = (e: unknown) => { failed++; error ??= e; };
   // One sitting (a class name on one weekday at one hour) is made as a whole: its group first, then its weeks in the order of their dates. A coach who goes back stops only what has not begun (F1).
   // It is made when its last week is there: the weekly top-up cannot be left to finish it, as it takes the shorter of two hours of one class and weekday for a time that was replaced (S2-1).
-  type Job = { sittings: Sitting[]; slot: string; key: string; drafts: ClassDraft[]; done: boolean };
+  type Job = { sittings: Sitting[]; slot: string; key: string; drafts: ClassDraft[]; done: boolean; off: boolean; tried?: true };
   const ids = new Map<string, string>(), groups = new Map<string, () => Promise<boolean>>(), jobs: Job[] = [], queued = new Set<string>();
   const nowTime = localParts(now.toISOString(), timezone).time, weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
   let startsLater: StartsLater | null = null;
@@ -83,37 +84,44 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     }
     // The class of this date was moved away and nothing else of the row is new: a coach who adds it by hand means that empty date (the nearest). Confirming a week again leaves moved classes moved.
     if (byHand && gap && !drafts.length) { let n = 1, id = ''; do id = stableId(academy, 'class', batch, (gap as ClassDraft).startDate, row.start, 'again', n++); while (have.has(id)); drafts.push({ ...(gap as ClassDraft), id }); }
-    for (const d of row.days) jobs.push({ sittings: week.filter(s => s.day === d && rowKey(s) === row.key), slot: `${batch}|${DAYS.indexOf(d)}|${row.start}`, key, drafts: drafts.filter(x => DAYS[(weekday(x.startDate) + 6) % 7] === d).sort((x, y) => x.startDate.localeCompare(y.startDate)), done: false });
+    for (const d of row.days) jobs.push({ sittings: week.filter(s => s.day === d && rowKey(s) === row.key), slot: `${batch}|${DAYS.indexOf(d)}|${row.start}`, key, drafts: drafts.filter(x => DAYS[(weekday(x.startDate) + 6) % 7] === d).sort((x, y) => x.startDate.localeCompare(y.startDate)), done: false, off: plan.skipped.some(x => x.reason === 'holiday' && DAYS[(weekday(x.date) + 6) % 7] === d) });
   }
   // "Tell us when you teach and we group everyone": students added before any class go into the first class said, as soon as that class is there, so also when the coach goes back.
   let grouped: SaveResult['grouped'], putIn: Promise<void> | null = null;
-  const first = week[0], group = async () => {
+  // `into`: the first class said, when that was in an earlier save that failed (backlog A6). It may be there already, or not at all yet: then they wait for it.
+  for (const j of jobs) j.off &&= !j.drafts.length && !old.has(j.slot);
+  const first = into ? { name: into } : week.find(s => jobs.some(j => !j.off && j.sittings.includes(s))) ?? week[0] ?? { name: '' }, firstKey = nameKey(first.name), home = ids.get(firstKey) ?? batches.find(b => !b.archived_at && nameKey(b.name) === firstKey)?.id, group = async () => {
     if (!deps.ungrouped || !deps.enrol) return;
-    try { const waiting = await deps.ungrouped(); if (waiting.length) { await deps.enrol(ids.get(nameKey(first.name))!, waiting); grouped = { name: first.name, count: waiting.length }; } }
+    try { const waiting = await deps.ungrouped(); if (waiting.length) { await deps.enrol(home!, waiting); grouped = { name: first.name, count: waiting.length }; } }
     catch (e) { fail(e); }
   };
   let stopped = false; for (const j of jobs) j.done = !j.drafts.length && old.has(j.slot);
   await inTurns(jobs, 6, async job => {
-    if (stopped || !go()) { stopped = true; return; }
+    if (job.off) return; if (stopped || !go()) { stopped = true; return; }
     job.sittings.forEach(s => begin(s, !old.has(job.slot))); if (!await groups.get(job.key)!()) return;
-    if (job.key === nameKey(first.name)) putIn ??= group();
-    for (const d of job.drafts) try { await deps.saveClass(d); made.add(job.slot); } catch (e) { fail(e); return; }
+    if (job.key === firstKey) putIn ??= group();
+    for (const d of job.drafts) try { job.tried = true; await deps.saveClass(d); made.add(job.slot); } catch (e) { fail(e); return; }
     job.done = true;
   });
+  if (!stopped && home && !ids.has(firstKey) && jobs.some(j => j.done)) putIn ??= group();
   await putIn;
+  // The answer of a write can be lost after it arrived: the schedule tells whether the class was begun.
+  const lost = jobs.filter(j => j.tried && !j.done && !made.has(j.slot) && !old.has(j.slot)), unseen: Sitting[] = [];
+  if (lost.length) try { const there = new Set((await read()).map(s => s.id)); for (const j of lost) if (j.drafts.some(d => there.has(d.id))) made.add(j.slot); } catch { unseen.push(...lost.flatMap(j => j.sittings)); }
+  const holiday = jobs.filter(j => j.off).flatMap(j => j.sittings);
   const fresh = (j: Job) => j.sittings.some(x => x.owed) || made.has(j.slot) && !old.has(j.slot);
-  const created = jobs.flatMap(j => { const [batch, day, start] = j.slot.split('|'), way = j.sittings[0]?.way; return j.done && fresh(j) ? [{ batch, day: Number(day), start, ...(way ? { way } : {}) }] : []; });
-  return { ...weekCounts(week), failed, error, startsLater, created, real: jobs.filter(j => j.done).flatMap(j => j.sittings), partly: jobs.filter(j => !j.done && (old.has(j.slot) || made.has(j.slot))).flatMap(j => fresh(j) ? j.sittings.map(x => ({ ...x, owed: true as const })) : j.sittings), ...(stopped ? { stopped: true as const } : {}), ...(jobs.some(j => j.drafts.length) || failed ? {} : { nothingNew: true as const }), ...(grouped ? { grouped } : {}) };
+  const created = jobs.flatMap(j => { const [batch, day, start] = j.slot.split('|'), way = j.sittings[0]?.way; return j.done && fresh(j) ? [{ batch, day: Number(day), start, ...(way ? { way } : {}), ...(j.sittings.some(x => x.owed) ? { late: true as const } : {}) }] : []; });
+  return { ...weekCounts(week.filter(s => !holiday.includes(s))), failed, error, startsLater, created, ...(holiday.length ? { holiday } : {}), ...(unseen.length ? { unseen } : {}), real: jobs.filter(j => j.done).flatMap(j => j.sittings), partly: jobs.filter(j => !j.done && (old.has(j.slot) || made.has(j.slot))).flatMap(j => fresh(j) ? j.sittings.map(x => ({ ...x, owed: true as const })) : j.sittings), ...(stopped ? { stopped: true as const } : {}), ...(jobs.some(j => j.drafts.length) || failed || holiday.length ? {} : { nothingNew: true as const }), ...(grouped ? { grouped } : {}) };
 }
 
 /** Nothing is written: `real` and `partly` tell what is there of these sittings, `created` which of those made are still to be told of. */
 export const lookWeek = (academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps) => write(academy, timezone, week, deps, false, always, () => false, () => undefined);
 const running = new Map<string, { job: Promise<SaveResult>; asks: (() => boolean)[]; goes: (() => boolean)[] }>();
-export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, { byHand = false, still = always, go = always, begin = () => undefined }: { /** Asked before each sitting begins: false once the coach has gone back. */ go?: () => boolean; /** Told of each sitting that begins now. */ begin?: Begin; /** Asked once, before the first write: is the coach still there? */ still?: () => boolean; /** Added with "Add a class", not confirmed as a week. */ byHand?: boolean } = {}): Promise<SaveResult> {
+export function saveWeek(academy: string, timezone: string, week: readonly Sitting[], deps: SaveDeps, { byHand = false, still = always, go = always, begin = () => undefined, into }: { /** The class that waiting students go into; else the first of this week. */ into?: string; /** Asked before each sitting begins: false once the coach has gone back. */ go?: () => boolean; /** Told of each sitting that begins now. */ begin?: Begin; /** Asked once, before the first write: is the coach still there? */ still?: () => boolean; /** Added with "Add a class", not confirmed as a week. */ byHand?: boolean } = {}): Promise<SaveResult> {
   const key = stableId(academy, JSON.stringify(week), String(byHand));
   // Cancelled, and the same class added again while the first press still reads: the job goes on while one of the presses still wants it (P306).
   const busy = running.get(key); if (busy) { busy.asks.push(still); busy.goes.push(go); return busy.job; }
-  const asks = [still], goes = [go], job = write(academy, timezone, week, deps, byHand, () => asks.some(here => here()), () => goes.some(on => on()), begin).finally(() => running.delete(key));
+  const asks = [still], goes = [go], job = write(academy, timezone, week, deps, byHand, () => asks.some(here => here()), () => goes.some(on => on()), begin, into).finally(() => running.delete(key));
   running.set(key, { job, asks, goes });
   return job;
 }

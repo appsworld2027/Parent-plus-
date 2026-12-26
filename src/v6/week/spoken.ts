@@ -73,6 +73,12 @@ function sameDays(text: string): string {
     return last && !/\b(?:except|every\s?day|daily|roz\w*|har\s+\w+|all|weekday|weekend)\b/i.test(`${text.slice(Math.max(0, last.index - 20), last.index)}|${text.slice(end, at)}`) ? last[0] : '';
   });
 }
+/** "4 pm sorry 5 pm", "Monday 4 pm, I mean Tuesday 5 pm": the hour before the correction was not meant, nor its day when another is said. After a list of days it is not clear which of them; then those words stay. */
+const AN_HOUR = '\\d{1,2}(?:[:.][0-5]\\d)?\\s*(?:am|pm)', HOURS_SAID = `(?:\\d{1,2}(?:[:.][0-5]\\d)?\\s*(?:am|pm)?\\s*(?:-|to)\\s*)?${AN_HOUR}`, I_MEAN = '[\\s,]*(?:(?:oh|no|nahin?|actually)\\b[\\s,]*)*(?:sorry|i\\s+mean)\\b[\\s,]*';
+const NOT_THAT_HOUR = new RegExp(`(?<![\\d:.])${HOURS_SAID}${I_MEAN}(?:at\\s+|from\\s+)?(?=${HOURS_SAID}\\b)`, 'gi');
+const NOT_THAT_DAY_HOUR = new RegExp(`(?<!\\b(?:except|not)\\s+(?:on\\s+)?|${DAY}\\s*(?:,|and|aur|&|-|to)?\\s*)\\b${DAY}\\s*(?:at\\s+|from\\s+)?${HOURS_SAID}${I_MEAN}(?:on\\s+)?(?=${DAY}\\s*(?:at\\s+|from\\s+)?${HOURS_SAID}\\b)`, 'gi');
+/** "4 pm in the community hall" is a place, as "at the community hall"; "4 pm in the evening" says the hour once more. "Art in the Park" is a name. */
+const PART_AGAIN = new RegExp(`\\b(am|pm)\\s+in\\s+the\\s+(?:${PARTS.map(p => p.words).join('|')})\\b`, 'gi'), IN_THE = new RegExp(`(\\b(?:am|pm)|\\b${DAY})\\s+in\\s+the\\s+(?!(?:${PARTS.map(p => p.words).join('|')})\\b)(?=\\p{L})`, 'giu');
 export function plainWords(text: string): string {
   let out = hindiLetters(text).replace(/[\u2012-\u2015]/g, '-')
     // "4 p.m. Advanced" ends a sentence as well as an abbreviation: keep that full stop. "4 p.m. and" and "4 p.m. on" do not end one.
@@ -87,5 +93,5 @@ export function plainWords(text: string): string {
   out = out.replace(/(day|\d|am|pm|baje)\s+se\s+(?=\d|(?:mon|tues?|wed|thu|fri|sat|sun)\w*)/gi, '$1 to ')
     .replace(/\bbetween\s+(\d{1,2}(?:[:.][0-5]\d)?\s*(?:am|pm)?)\s*(?:and|aur|&)\s*(?=\d)/gi, '$1-');
   out = leftOut(out);
-  return sameDays(partOfDay(out.replace(NOT_THAT, ''))).replace(BESIDE_TIME, '').replace(/(?<![\d:.])(\d{1,2}(?:[:.][0-5]\d)?)\s*(and|aur|&)\s*(?=\d{1,2}(?:[:.][0-5]\d)?\s*(am|pm)\b)/gi, '$1 $3 $2 ');
+  return sameDays(partOfDay(out.replace(NOT_THAT, ''))).replace(NOT_THAT_DAY_HOUR, '').replace(NOT_THAT_HOUR, '').replace(PART_AGAIN, '$1').replace(IN_THE, '$1 at the ').replace(BESIDE_TIME, '').replace(/(?<![\d:.])(\d{1,2}(?:[:.][0-5]\d)?)\s*(and|aur|&)\s*(?=\d{1,2}(?:[:.][0-5]\d)?\s*(am|pm)\b)/gi, '$1 $3 $2 ');
 }

@@ -10,16 +10,16 @@ const START = Date.parse('2026-12-23T04:30:00Z'), DAY = 86_400_000;
 function world() {
   let now = START;
   const batches: { id: string; name: string; archived_at: string | null }[] = [], classes = new Map<string, Row>();
-  let writes = 0, fail = 0;
+  let writes = 0, fail = 0, refused = '';
   const deps: SaveDeps & { sessionsBetween(from: string): Promise<Row[]> } = {
     now: () => new Date(now), batches: async () => batches, holidays: async () => [],
     sessionsFrom: async () => [...classes.values()], sessionsBetween: async () => [...classes.values()].map(c => ({ ...c })),
     saveBatch: async (id, name) => { batches.push({ id, name, archived_at: null }); },
-    saveClass: async d => { if (++writes === fail) throw new Error('line lost'); classes.set(d.id, { id: d.id, batch_id: d.batch, status: 'scheduled', room: d.room,
+    saveClass: async d => { if (++writes === fail) throw new Error('line lost'); if (batches.find(b => b.id === d.batch)!.name === refused) throw new Error('refused'); classes.set(d.id, { id: d.id, batch_id: d.batch, status: 'scheduled', room: d.room,
       starts_at: new Date(`${d.startDate}T${d.startTime}:00+05:30`).toISOString(), ends_at: new Date(`${d.endDate}T${d.endTime}:00+05:30`).toISOString() }); },
   };
   const dates = (hhmm = '16:00') => [...classes.values()].filter(c => c.starts_at === new Date(`${c.starts_at.slice(0, 10)}T${hhmm}:00+05:30`).toISOString()).map(c => c.starts_at.slice(0, 10)).sort();
-  return { deps, batches, classes, dates, later: (days: number) => { now += days * DAY; }, writes: () => writes, breakOn: (n: number) => { fail = writes + n; },
+  return { deps, batches, classes, dates, later: (days: number) => { now += days * DAY; }, writes: () => writes, breakOn: (n: number) => { fail = writes + n; }, refuse: (name: string) => { refused = name; },
     save: (text: string) => saveWeek('academy-1', 'Asia/Kolkata', parseWeek(text), deps), top: () => topUpWeek('academy-1', 'Asia/Kolkata', deps) };
 }
 
@@ -74,5 +74,13 @@ describe('the weekly timetable is kept topped up', () => {
     const w = world(); await w.save('Mon 4pm Art'); w.later(30); w.breakOn(2);
     await expect(w.top()).resolves.toMatchObject({ failed: 1 }); await w.top();
     expect(w.dates().at(-1)).toBe('2027-03-15'); expect(w.dates()).toContain('2027-03-01');
+  });
+  test('one class that is refused for good does not stop the others (QA-DEF-14990)', async () => {
+    const w = world(); await w.save('Mon 4pm Art, Tue 5pm Clay'); w.later(30); w.refuse('Art'); await expect(w.top()).resolves.toMatchObject({ failed: 1 });
+    expect(w.dates('16:00').at(-1)).toBe('2027-02-15'); expect(w.dates('17:00').at(-1)).toBe('2027-03-16');
+  });
+  test('two hours of one class on one day stop together, so that neither is taken for a time that was replaced', async () => {
+    const w = world(); await w.save('Mon 4pm Art, Mon 6pm Art'); w.later(30); w.breakOn(1); await w.top(); expect(w.dates('18:00').at(-1)).toBe('2027-02-15'); await w.top();
+    for (const at of ['16:00', '18:00']) expect(w.dates(at).at(-1)).toBe('2027-03-15');
   });
 });
