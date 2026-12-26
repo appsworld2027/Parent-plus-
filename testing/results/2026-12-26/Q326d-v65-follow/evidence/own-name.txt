@@ -1,0 +1,23 @@
+ok   K-01 before | ['diya-drawing-56', True]
+ok   K-01 a child Diya joins: same address, open | ['diya-drawing-56', True]
+ok   K-01 nothing noted as taken out | []
+ok   K-01 published again | diya-drawing-56
+ok   K-01 off (closed) and on | [True, 'diya-drawing-56']
+ok   K-02 a child is renamed to Diya | [403, 'Diya Rao (by SQL)', 'diya-drawing-57']
+ok   K-02 a child whose last name is Diya | diya-drawing-58
+ok   K-02 joins while the page is off | ['diya-drawing-59', 'diya-drawing-59']
+ok   K-02 in the same moment as Publish, 8 times | [True, True, True, True, True, True, True, True]
+ok   K-04 the child was there first | ['coach-drawing-zkrv', False]
+ok   K-05 given before the file: closed |
+ok   K-05 then another address without the name | coach-drawing-gqvt
+ok   K-05 an address the coach typed: closed | [404, "{'code': '42883', 'details': None, 'hint': 'No function matches the given name and argumen", 'diya-at-home-gkfcf', ['save_coach_page(p_activity text, p_about text, p_age_group text, p_area text, p_price_note text)', 'save_coach_page_v2(p jsonb)']]
+ok   K-06 a text that names the child is taken out, the address stays | [True, 'diya-drawing-69', '[]', ['about']]
+ok   K-07 signed in: refused | [404, 404]
+ok   K-07 anonymous: refused | [404, 404]
+ok   K-07 rights of anon | ['f', 'f']
+ok   K-07 rights of authenticated | ['f', 'f']
+ok   K-07 rights of service_role | ['f', 'f']
+ok   K-07 another coach never has that address | ['diya-drawing-71', 'ERROR:  That link name is taken. Try another.\nCONTEXT:  PL/pgSQL function coach_']
+ok   K-08 the file again: no error, no mark changed | psql:supabase/candidates/202612254120_v6_page_own_name_stays.sql:155: NOTICE:  column "made" of relation "page_addresses" already exists, skipping
+
+0 failed

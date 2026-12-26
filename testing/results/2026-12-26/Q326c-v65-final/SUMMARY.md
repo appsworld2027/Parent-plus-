@@ -24,7 +24,9 @@ The project's own suites, on both commits: 11,487 small tests, 3,131 component t
 | 15013 | Card, QR code, WhatsApp kit, brochure and poster: an iPhone may save the file instead of opening its share sheet | Only a real iPhone can tell. Not part of the V6.5 list |
 | 15014 | Card, QR code and poster are still shared, without a word, when the page was switched off on another phone | Rare. Not part of the V6.5 list |
 
-**Coming afterwards:** today a child who has the coach's first name closes the page's address, and the next publish gives another one. The founder has decided that the address stays open; that is a change of its own and was not in this build.
+**Since then:** all three are repaired in the follow-up build (v6/v65-follow, a03e87be4) and were tested again there: [Q326d-v65-follow](../Q326d-v65-follow/EXPECTED.md).
+
+**Coming afterwards:** today a child who has the coach's first name closes the page's address, and the next publish gives another one. The founder has decided that the address stays open; that is a change of its own and was not in this build. In the follow-up build it works, on a throwaway database.
 
 ## What only you can try, with a real phone
 

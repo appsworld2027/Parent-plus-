@@ -1,0 +1,20 @@
+K-03 control Your page: ‹ | Your page | Live · this is what parents see | coach.example.test/c/coach-drawing-mbdm | DRAWING & ART | Little strokes, big im
+K-03 later Your page: ‹ | Your page | Live · this is what parents see | coach.example.test/c/diya-drawing-34 | DRAWING & ART | Little strokes, big imagi
+K-03 control Share your page: ["coach.example.test/c/coach-drawing-mbdm"]
+K-03 later Share your page: ["coach.example.test/c/diya-drawing-34"]
+K-03 control given out: ["https://coach.example.test/c/coach-drawing-mbdm","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fcoach-drawing-mbdm"]
+K-03 later given out: ["https://coach.example.test/c/diya-drawing-34","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fdiya-drawing-34"]
+D-14 card: [[[["coach-plus-card.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 card and a new class: [[[["coach-plus-card.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 qr: [[[["coach-plus-qr.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 qr and a new class: [[[["coach-plus-qr.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 brochure: [[[["coach-plus-brochure.pdf"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 brochure and a new class: [[[["coach-plus-brochure.pdf"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 poster: [[[["coach-plus-poster.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 poster and a new class: [[[["coach-plus-poster.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 wa: [[[["coach-plus-dp.png","coach-plus-group.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+D-14 wa and a new class: [[[["coach-plus-dp.png","coach-plus-group.png"]],{"Publish your page to get a link to share.":2300}],"‹ | Your page | This is how parents will see it | coach.exam","bar says draft"]
+k3-control-qr.png READS https://coach.example.test/c/coach-drawing-mbdm
+k3-later-qr.png READS https://coach.example.test/c/diya-drawing-34
+k3-control-share.png READS https://coach.example.test/c/coach-drawing-mbdm
+k3-later-share.png READS https://coach.example.test/c/diya-drawing-34
