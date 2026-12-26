@@ -6,7 +6,7 @@
 1. reads the exported `/index.html` from the same deployment (502 only if that fails);
 2. validates the ref with `refFromPath` (64-character token or slug shape);
 3. calls two guest RPCs at once, `public_coach_page_v2` (published snapshot only) and `v6_page_extra` (name, subject and gender only are read), with the public client key from `config/public-client.json` (or `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`), 2.5 s timeout;
-4. injects the head built by `src/coachpage/serverHead.ts` and returns the HTML (kept 30 seconds, an old one 30 more; an answer without a page is not kept).
+4. injects the head built by `src/coachpage/serverHead.ts` and returns the HTML (kept 30 seconds, an old one 30 more; an answer without a page, or without the character's facts, is not kept).
 
 **Origin pinning (QA-13).** The function never trusts a request header for where to fetch or what to write. Trusted origins come only from `SERVER_HEAD_ORIGINS` (comma-separated hosts or `https://` origins; `http://` is refused) plus Vercel's own `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL`. A request whose host is not in that list (a spoofed `x-forwarded-host`) gets the default `index.html` from the first trusted origin, no RPC call and no head; with no trusted origin configured it returns 502. **Set `SERVER_HEAD_ORIGINS` for any custom domain not covered by the Vercel variables.** `buildServerHead` takes the page kind: only a slug page can ever be indexable (and only if `SERVER_HEAD_INDEXING` flips); a token page is always `noindex`.
 
