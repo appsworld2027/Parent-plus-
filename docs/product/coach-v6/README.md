@@ -4,11 +4,11 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 
 **One rule: if V6 and any other document, screen or test disagree, V6 wins.** The only things above V6 are the platform limits in AGENTS.md section 2 item 1, child privacy (A8) and rules that need the founder's money or account.
 
-**Now being built: V6.5**, approved and locked 26 Dec 2026. [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md): publish, celebrate and share the coaching page, main buttons always in reach; screens, back end, database and order of work. The prototype and the pictures here are V6.5; the app follows. TRACE.csv says which parts are built. V6.2 to V6.4 are built: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
+**V6.5 is built** (#907, merged into `v6/integration` on 26 Dec 2026, 21:01 UTC, 3e3057af8). The locked prototype and the pictures here are V6.5. [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) says what changed, from screen to database; TRACE.csv says which parts are built. Independent test of its section 10, 83 rows: 74 pass, 1 small one is repaired in the follow-up, 1 does not apply, 7 need a person with a real phone. What is open: [08-BACKLOG.md](08-BACKLOG.md). V6.2 to V6.4 are built: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
 
 | Read | For |
 |---|---|
-| [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) | **The current work:** everything changed so far, and V6.5 from screen to database |
+| [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) | **Built:** V6.5 from screen to database, with the rulings made on the way |
 | [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | Built: V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
 | [08-BACKLOG.md](08-BACKLOG.md) | **What is built, feature by feature, and the one list of open work** |
 | [01-PRODUCT-SPEC.md](01-PRODUCT-SPEC.md) | What the product is, who it is for, the journeys, the rules |

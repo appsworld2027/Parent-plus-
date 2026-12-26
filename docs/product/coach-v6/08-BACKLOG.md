@@ -2,7 +2,7 @@
 
 Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's word ("take those pendencies and create a backlog to be completed"), when all V6 sessions were completed. This is the one list of open V6 work. Faults are described in full in [testing/QA_SESSION_STATE.md](../../../testing/QA_SESSION_STATE.md); decisions are in [05-DECISIONS.md](05-DECISIONS.md); the history of the build is in [LANES.md](LANES.md). When an item is done, take it out here in the same change.
 
-> **Being built, 26 Dec 2026:** V6.5, in [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md); what the app had of it: [05-DECISIONS.md](05-DECISIONS.md) section 23. This list stays the one list of open faults. Vernacular items (B1, B2, 14986, 14473, 14911, 14968, 13729, 14906) are parked by the founder.
+> **V6.5 is built and merged (26 Dec 2026, #907)**; follow-up on the way: "Keep link working", files under Safari's rule, QA-DEF-15012 to 15014, 6207. V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md); what the app had of it: [05-DECISIONS.md](05-DECISIONS.md) section 23. This list stays the one list of open faults. Vernacular items (B1, B2, 14986, 14473, 14911, 14968, 13729, 14906) are parked by the founder.
 
 ## 1. What is built, feature by feature
 
@@ -22,9 +22,9 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 | Students: add, one child, private conversation | Built and tested | - |
 | Feedback by voice, quick or typed; review; sent | Built and tested | Voice with a real microphone; names in Indian languages (B1) |
 | Protection of children's names | Built and tested; one step left on the database | SQL 202612253700 |
-| V6.5: publish, celebrate and share the page; one page for coach and parent; one address for good; own picture in link previews | **Being built** | CHG-18 to 22, 25; database and server (09, section 5) |
-| V6.5: set-up screens: Your page is ready, lists that scroll inside, counts, one text size | **Being built** | CHG-23, 24, 26, 29, 30, with A1, A2, A5 |
-| V6.5: title bars of one height, main button always in sight, small texts | **Being built** | CHG-27, 28, 31 |
+| V6.5: publish, celebrate and share the page; one page for coach and parent; one address for good; own picture in link previews | Built and tested | CHG-18 to 22, 25; database and server (09, section 5) |
+| V6.5: set-up screens: Your page is ready, lists that scroll inside, counts, one text size | Built and tested | CHG-23, 24, 26, 29, 30, with A1, A2, A5 |
+| V6.5: title bars of one height, main button always in sight, small texts | Built and tested | CHG-27, 28, 31 |
 | V6.5: an age group for a class (OPEN-1) | Waits | The founder shows the screen in the prototype first |
 | Marketing: page, card, QR, WhatsApp, brochure, poster | Built and tested | One wording promise (13434) |
 | Growth, glance, observations, simulator, opportunities | Built and tested | - |
@@ -46,6 +46,7 @@ A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |
 | C1 | The open faults of section 3 | S3 / S4 | Retest what is repaired; then the rest. The first retest of all of them was on 26 Dec 2026 |
 | C2 | GitHub's `browserless-report` stops at 13 minutes and comes close (7.9 to 10.0 on four green runs) | - | Done as far as it goes without a workflow change (P318, 5ac43156): the type check runs beside the suites, 33 seconds less. Splitting the three slow files saves nothing (measured). A lasting margin needs a second machine: the founder's word |
+| C2b | GitHub's v6-screens: two of three parts reached their 40 minutes on slow machines | - | Five parts since the founder's word of 26 Dec (`v6/v65-follow`) |
 | C5 | The child-safety text check of the database compiles its patterns again at every call (more than 32 of them): about 25 ms a text, in Publish too (P318, measured) | S4 | Fewer patterns with exactly the same answers, reviewed by P316's successor; a task of its own after V6.5 |
 | C3 | 14609, second half: GitHub never runs the offline tests in shared sign-in mode | S3 | Needs a workflow change, so the founder's word |
 | C4 | Extra lessons for ages 3 to 5 and others (`v6/lib-lessons-3`) | - | Not reviewed for children's safety. A child-safety reader and a coach first; never merge unread |
