@@ -58,16 +58,34 @@ const rgb = (hex: string) => { const v = parseInt(hex.replace('#', ''), 16); ret
 const utf16 = (t: string) => Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0')).join('');
 const n = (v: number) => Number(v.toFixed(2));
 
+/** A font without shapes, for unseen text only: a number for each letter used, and the table that tells a reader which letter it is. */
+class Unseen {
+  private codes = new Map<string, string>();
+  write(t: string): string { return [...t].map(ch => { const known = this.codes.get(ch), code = known ?? (this.codes.size + 1).toString(16).toUpperCase().padStart(4, '0'); if (!known) this.codes.set(ch, code); return code; }).join(''); }
+  /** The four objects from `first` on; none when nothing was written. */
+  objects(first: number): string[] {
+    if (!this.codes.size) return [];
+    const rows = [...this.codes].map(([ch, code]) => `<${code}> <${utf16(ch)}>`), blocks: string[] = [];
+    for (let i = 0; i < rows.length; i += 100) { const part = rows.slice(i, i + 100); blocks.push(`${part.length} beginbfchar\n${part.join('\n')}\nendbfchar`); } // a block holds 100 at most
+    const map = `/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n${blocks.join('\n')}\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend`;
+    return [`<< /Type /Font /Subtype /Type0 /BaseFont /Unseen /Encoding /Identity-H /DescendantFonts [${first + 1} 0 R] /ToUnicode ${first + 3} 0 R >>`,
+      `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Unseen /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${first + 2} 0 R /DW 1000 >>`,
+      '<< /Type /FontDescriptor /FontName /Unseen /Flags 4 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 900 /Descent -200 /CapHeight 700 /StemV 80 >>',
+      `<< /Length ${map.length} >>\nstream\n${map}\nendstream`];
+  }
+}
+
 // One page being laid out top-down (y = distance from the top edge).
 class Page {
   ops: string[] = []; texts: PlacedText[] = []; y = M; image: PreparedPhoto | null = null; drawn: { bytes: Uint8Array; width: number; height: number }[] = [];
-  constructor(readonly letters?: Letters) {}
+  constructor(readonly letters?: Letters, readonly unseen = new Unseen()) {}
   width = (t: string, size: number, bold: boolean) => (this.letters && !printable(t) ? this.letters.width(t, size, bold) : textWidthPt(t, size, bold));
   rect(x: number, yTop: number, w: number, h: number, fill: string) { this.ops.push(`${rgb(fill)} rg ${n(x)} ${n(A4.h - yTop - h)} ${n(w)} ${n(h)} re f`); }
   text(t: string, x: number, baseline: number, size: number, fill: string, bg: string, bold = false) {
-    if (this.letters && !printable(t)) { // drawn as a picture; the words are noted beside it (ActualText), which only some readers use: Chrome's does not (QA-DEF-13804)
+    if (this.letters && !printable(t)) { // drawn as a picture; the same words stand under it as unseen text, as wide as the picture, so every reader finds them (QA-DEF-13804)
       const p = this.letters.picture(t, size, bold, fill, bg); this.drawn.push(p);
-      this.ops.push(`/Span << /ActualText <FEFF${utf16(t)}> >> BDC q ${n(p.w)} 0 0 ${n(p.h)} ${n(x)} ${n(A4.h - baseline + p.up - p.h)} cm /L${this.drawn.length} Do Q EMC`);
+      this.ops.push(`q ${n(p.w)} 0 0 ${n(p.h)} ${n(x)} ${n(A4.h - baseline + p.up - p.h)} cm /L${this.drawn.length} Do Q`);
+      this.ops.push(`q BT 3 Tr /F3 ${size} Tf ${n(100 * p.w / ([...t].length * size))} Tz ${n(x)} ${n(A4.h - baseline)} Td <${this.unseen.write(t)}> Tj ET Q`);
       this.texts.push({ text: t, x, y: baseline - size * 0.8, w: p.w, h: size * 1.1, size, fill, bg }); return;
     }
     const enc = winAnsi(t);
@@ -128,6 +146,7 @@ function writePdf(pages: Page[]): Uint8Array {
   objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
   let next = 5 + pages.length * 3; // after the pages, their contents and one photo each
+  const words = pages[0]?.unseen.objects(next) ?? [], unseen = words.length ? ` /F3 ${next} 0 R` : ''; words.forEach(o => { objs[next++] = o; }); // all pages of a file write with the first one's
   pages.forEach((p, i) => {
     const content = p.ops.join('\n'), pictures: string[] = [];
     p.drawn.forEach((d, k) => { const bytes = Array.from(d.bytes, c => String.fromCharCode(c)).join(''); objs[next] = `<< /Type /XObject /Subtype /Image /Width ${d.width} /Height ${d.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n${bytes}\nendstream`; pictures.push(`/L${k + 1} ${next++} 0 R`); });
@@ -137,7 +156,7 @@ function writePdf(pages: Page[]): Uint8Array {
       pictures.push(`/Im1 ${id} 0 R`);
     }
     const xobj = pictures.length ? ` /XObject << ${pictures.join(' ')} >>` : '';
-    objs[pageIds[i]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobj} >> /Contents ${pageIds[i] + 1} 0 R >>`;
+    objs[pageIds[i]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R${unseen} >>${xobj} >> /Contents ${pageIds[i] + 1} 0 R >>`;
     objs[pageIds[i] + 1] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
   });
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
@@ -195,9 +214,9 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   const unprintable = ctx.letters ? null : unprintableOf(snap, ['coachName', 'title', 'by', 'activity', 'ageGroup', 'area', 'about', 'timings', 'roadmapThemes', 'gains', 'glance'], edits);
   if (unprintable) return { ok: false, reason: 'unprintable', field: unprintable };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'Classes';
-  let p1 = new Page(ctx.letters); const first = [p1];
+  const unseen = new Unseen(); let p1 = new Page(ctx.letters, unseen); const first = [p1];
   /** Goes on on a new page when `need` points do not fit any more. */
-  const room = (need: number) => { if (p1.y + need <= A4.h - M) return; p1 = new Page(ctx.letters); p1.rect(0, 0, A4.w, 10, theme.accent); first.push(p1); };
+  const room = (need: number) => { if (p1.y + need <= A4.h - M) return; p1 = new Page(ctx.letters, unseen); p1.rect(0, 0, A4.w, 10, theme.accent); first.push(p1); };
   if (snap.title?.trim()) p1.titled(theme, snap.title, snap.by ?? '');
   else p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`, g.photo?.mime === 'image/jpeg' ? g.photo : null);
   const gains = (snap.gains ?? []).filter(g => g.trim());
@@ -212,7 +231,7 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   room(70); p1.heading('Fees', theme);
   p1.para(snap.feeText?.trim() || 'Fees: ask the coach', 12, theme.base, { maxLines: 2 });
 
-  const p2 = new Page(ctx.letters);
+  const p2 = new Page(ctx.letters, unseen);
   p2.rect(0, 0, A4.w, 10, theme.accent);
   const silent = snap.roadmapThemes?.length === 0; if (!silent) p2.heading('What we will cover', theme);
   const themes = (snap.roadmapThemes ?? []).filter(t => t.trim());
