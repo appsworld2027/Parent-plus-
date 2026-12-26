@@ -141,14 +141,16 @@ for (const size of ['L'] as const) for (const who of SUBJECTS) test(`QA-DEF-1401
   await toReady(page, who); const top = page.getByTestId('v6-page-top'), picture = (await top.locator('img').boundingBox())!;
   await page.screenshot({ path: info.outputPath('page.png') }); expect(await wordsEnd(page)).toBeLessThanOrEqual(picture.x + picture.width * 0.2);
 });
-for (const who of [SUBJECTS[0], SUBJECTS[2], SUBJECTS[3]]) test(`640 high, ${who.id}: both cards and both buttons are in sight without scrolling; the preview gives up the height, and all of it and the notice can be reached inside it (QA-DEF-15010)`, async ({ page }, info) => {
+for (const who of SUBJECTS) test(`640 and 812 high, 320 to 430 wide, ${who.id}: both cards and both buttons are in sight without scrolling; the preview gives up the height, and all of it and the notice can be reached inside it (QA-DEF-15009, 15010)`, async ({ page }, info) => {
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who);
-  for (const width of [320, 360]) {
-    await page.setViewportSize({ width, height: 640 }); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath(`${width}.png`) }); const bar = (await button(page, 'Edit my profile look').boundingBox())!.y; /* in the bar, or in its place when all fits */
-    for (const name of ['Digital visiting card: scan QR code', 'WhatsApp profile link']) { const b = (await button(page, name).boundingBox())!; expect(b.y + b.height, `${name} at ${width}`).toBeLessThanOrEqual(bar); }
+  for (const height of [640, 812]) for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath(`${width}x${height}.png`) }); const bar = (await button(page, 'Edit my profile look').boundingBox())!.y; /* in the bar, or in its place when all fits */
+    for (const name of ['Digital visiting card: scan QR code', 'WhatsApp profile link']) { const b = (await button(page, name).boundingBox())!; expect(b.y + b.height, `${name} at ${width} x ${height}`).toBeLessThanOrEqual(bar); }
+    const card = (await button(page, 'Digital visiting card: scan QR code').boundingBox())!, scan = (await page.getByText('Scan QR code', { exact: true }).boundingBox())!; expect(scan.y + scan.height, `Scan QR code at ${width} x ${height}`).toBeLessThanOrEqual(card.y + card.height); expect(scan.x).toBeGreaterThanOrEqual(card.x); expect(scan.x + scan.width).toBeLessThanOrEqual(card.x + card.width);
     for (const name of ['Edit my profile look', 'Looks good']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
     const box = page.getByTestId('v6-preview'); expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(239);
     await button(page, 'FAQ').click(); await expect(page.getByTestId('v6-page-panel')).toContainText('Questions parents ask');
-    if (who !== SUBJECTS[0]) { const note = box.getByText(/not yet reviewed/); await note.scrollIntoViewIfNeeded(); await expect(note).toBeInViewport({ ratio: 1 }); expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); }
+    if (['gym', 'gymnastics', 'football'].includes(who.id)) { const note = box.getByText(/not yet reviewed/); await note.scrollIntoViewIfNeeded(); await expect(note).toBeInViewport({ ratio: 1 }); expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); }
   }
 });
