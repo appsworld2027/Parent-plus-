@@ -13,7 +13,9 @@ const fakeNpxSource = [
   "const fs = require('node:fs');",
   "const path = require('node:path');",
   'const args = process.argv.slice(2);',
-  "if (args[0] === 'tsc') process.exit(0);",
+  // With FAKE_TYPES_WAIT the type check ends only once the unit suite has begun.
+  "if (args[0] === 'tsc') { const until = Date.now() + 8000; while (process.env.FAKE_TYPES_WAIT && !fs.existsSync('calls.txt') && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);",
+  "  process.exit(process.env.FAKE_TYPES_WAIT && !fs.existsSync('calls.txt') ? 4 : Number(process.env.FAKE_TYPES_EXIT || 0)); }",
   "if (args[0] !== 'vitest') { console.error('unexpected command'); process.exit(2); }",
   "const suite = args.includes('-c') ? 'COMPONENT' : 'UNIT';",
   "const outputArg = args.find((arg) => arg.startsWith('--outputFile='));",
@@ -152,6 +154,17 @@ describe('test-report runner integrity', () => {
     const { result, report } = executeReport({ FAKE_NEED_OVERLAP: 'true' });
     expect(report).toContain('Overall: PASS');
     expect(result.status).toBe(0);
+  });
+
+  it('checks the types beside the unit suite, not before it', () => {
+    const { result, report } = executeReport({ FAKE_TYPES_WAIT: 'true' });
+    expect(report).toContain('| TypeScript | 0 | 1 | 1 | 0 | 0 | PASS | 0 |'); expect(result.status).toBe(0);
+  });
+
+  it('fails when only the types fail, and still tells the result of every suite', () => {
+    const { result, report } = executeReport({ FAKE_TYPES_EXIT: '2' });
+    expect(result.status).toBe(1); expect(report).toContain('Overall: FAIL'); expect(report).toContain('TypeScript runner:** process exited with code 2');
+    expect(report).toContain('| Component and journey | 8 | 8 | 8 | 0 | 0 | PASS | 0 |'); expect(report).toContain('| Unit and in-memory database | 1 | 1 | 1 | 0 | 0 | PASS | 0 |');
   });
 
   it('still fails when only the component suite fails', () => {
