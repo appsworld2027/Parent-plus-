@@ -1,0 +1,68 @@
+F1-01 publish requests for two taps: 1
+F1-06 celebrated: true
+F1-06 message: 
+F1-06 really: ananya-drawing-3
+L4-02 after the tap no second move: {"where":"v6-pubshare,v6-bottombar","at":"‹ | Share your page | Choose where paren"}
+L4-02 Back leads to: ‹ | Your page | Live · this is what parents see | 
+L2-01 guest open: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the pro
+F1-11--off: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/ananya-drawing-2 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Happy with it? | Only you can see it until you publish. | Publish my page | Correct what parents read | Classes, ages, area, fee note | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Your page is off. The old link no longer works.
+F1-11 db: closed
+L2-02--closed: 🌱 | This page is not open | Ask the coach for a new link.
+L2-02 head: <meta name="description" content="">
+L4-04 second publish celebrates: true
+L2-03 same address: ["ananya-drawing-2","ananya-drawing-2"]
+F1-05 celebrated: false
+F1-05 message: We don’t know yet if your page changed. Check it here once you are back online.
+F1-08 celebrated: false
+F1-08 message: We don’t know yet if your page changed. Check it here once you are back online.
+F1-05 really: closed
+F1-08 really: ananya-drawing-4
+L2-03 guest open again: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches |
+C-20--correct: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/ananya-drawing-2 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Your page is live | Anyone with your link can see it. | Unpublish | Share | Correct what parents read | Classes, ages, area, fee note | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+C-20--correct-open: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/ananya-drawing-2 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Your page is live | Anyone with your link can see it. | Unpublish | Share | Correct what parents read | Classes, ages, area, fee note | ⌄ | Beginners | Shown | Leave off | Ages | Area | Fee note | Save | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-09 celebrated: false
+F1-09 message: Your page was not changed. Try again.
+F1-09 really: closed
+L4-04 correction celebrates: false
+L4-04--corrected: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/ananya-drawing-2 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Adyar | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Your page is live | Anyone with your link can see it. | Unpublish | Share | Correct what parents read | Classes, ages, area, fee note | ⌄ | Beginners | Shown | Leave off | Ages | Area | Fee note | Save | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-03 celebrated: true
+F1-03--note: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/ananya-drawing-7 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Your page is live | Anyone with your link can see it. | Unpublish | Share | Correct what parents read | Classes, ages, area, fee note | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-03 really: ananya-drawing-7
+F1-10--classes: coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Classes | This week · 1 session | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 4 – 5 PM | Beginners | 0 students | › | Tap a class to give feedback, message families, cancel or reschedule. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-10 celebrated elsewhere: false
+F1-10 really: ananya-drawing-5
+F1-09b celebrated: false
+F1-09b message: Your page was not changed. Try again.
+F1-09b really: closed
+F1-04 celebrated: false
+F1-04--message: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Happy with it? | Only you can see it until you publish. | Publish my page | Correct what parents read | Classes, ages, area, fee note | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-04 really: closed
+F1-12--bar: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/ananya-drawing-6 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Happy with it? | Only you can see it until you publish. | Publish my page | Correct what parents read | Classes, ages, area, fee note | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-12 really: closed
+L4-03 still there after 7 s, nothing moved: [1,true]
+L4-03 tree: - img
+- main "Your page is published":
+  - text: Coach Ananya Drawing & Art
+  - alert:
+    - heading "Your page is published" [level=1]
+    - text: Well done, Coach Ananya. Your classes now have a home that parents can visit.
+  - button "Share it now"
+  - status
+F1-03 celebrated: true
+F1-03--note: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/ananya-drawing-13 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Your page is live. These could not be shown, so they were changed or left out: about your classes. | Your page is live | Anyone with your link can see it. | Unpublish | Share | Correct what parents read | Classes, ages, area, fee note | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-03 alerts: ["Your page is live. These could not be shown, so they were changed or left out: about your classes."]
+F1-03 really: ananya-drawing-13
+F1-03 what guests get: null
+F1-04 message: Your page was not changed. Try again.
+F1-04 message: 
+F1-04 celebrated: false
+F1-04 really: closed
+F1-02--phone says: ["",["Not published. Please check: price note."]]
+F1-02--phone: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Happy with it? | Only you can see it until you publish. | Publish my page | Correct what parents read | Classes, ages, area, fee note | ⌄ | Beginners | Shown | Leave off | Ages | Area | Fee note | Not published. Please check: price note. | Save | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-02--email says: ["",["Not published. Please check: price note."]]
+F1-02--email: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Happy with it? | Only you can see it until you publish. | Publish my page | Correct what parents read | Classes, ages, area, fee note | ⌄ | Beginners | Shown | Leave off | Ages | Area | Fee note | Not published. Please check: price note. | Save | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F1-02 child celebrated: true
+F1-02--child: Coach Ananya | Drawing & Art | Your page is published | Well done, Coach Ananya. Your classes now have a home that parents can visit. | Share it now
+F1-02 child really: ananya-drawing-14
+F1-02 child: no Correct it
+F1-02--child-open: ‹ | Share your page | Choose where parents will find you | Scan to open | Show or print it | Open QR code | How your post will look | Coach Ananya | Drawing classes | 127.0.0.1:18092 | Hello! Here is my class page. | 9:41 ✓✓ | WhatsApp | Coach Ananya | Join Drawing classes | Scan to see my page | Instagram | Coach Ananya | Just now | My class page is live. Come and see! | 127.0.0.1:18092 | Drawing classes | Facebook | Copy page link | 127.0.0.1:18092/c/ananya-drawing-14 | Copy | More ways to share | Digital card and brochure | › | Back to Today | Nothing is posted until you choose. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
