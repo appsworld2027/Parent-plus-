@@ -17,8 +17,8 @@ def table(text, head):
         if line.startswith('|'): on = True; rows.append([clean(c) for c in line.strip().strip('|').split('|')])
         elif on: break
     return [r for r in rows[2:]]
-AREA = {**{n: 'Page and sharing' for n in (66, 67, 68, 69, 70, 71, 74)}, **{n: 'Look and themes' for n in (3, 4, 5, 6, 7, 8, 34, 35, 39, 40, 46, 49, 72, 73)}, **{n: 'Navigation' for n in (1, 2)}, **{n: 'Setup' for n in (9, 10, 11, 13, 14, 36, 37, *range(50, 64), 65)}, **{n: 'Today' for n in (15, 16, 17, 18, 19)},
-        **{n: 'Classes' for n in (12, 20, 21, 22, 23, 47)}, **{n: 'Students and feedback' for n in (24, 25, 26, 27)}, **{n: 'Growth' for n in (28, 29, 38)}, **{n: 'Coach page and parents' for n in (30, 31, 32, 64)}, 33: 'Every screen', **{n: 'App wording' for n in (41, 42, 43, 44, 45, 48)}}
+AREA = {**{n: 'Look and themes' for n in (3, 4, 5, 6, 7, 8, 34, 35, 39, 40, 46, 49, 72, 73)}, **{n: 'Navigation' for n in (1, 2)}, **{n: 'Setup' for n in (9, 10, 11, 13, 14, 36, 37, *range(50, 64), 65)}, **{n: 'Today' for n in (15, 16, 17, 18, 19)},
+        **{n: 'Classes' for n in (12, 20, 21, 22, 23, 47)}, **{n: 'Students and feedback' for n in (24, 25, 26, 27)}, **{n: 'Growth' for n in (28, 29, 38)}, **{n: 'Coach page and parents' for n in (30, 31, 32, 64, *range(66, 72), 74)}, 33: 'Every screen', **{n: 'App wording' for n in (41, 42, 43, 44, 45, 48)}}
 CHECK = {1: 'Count the tabs on every tab screen: four, in this order', 2: 'Add a waiting item: the red dot appears. Clear it: the dot goes', 3: 'Change the palette: all five places change together', 4: 'Same choice on two phones gives the same picture', 5: 'Switch gender: the list of themes does not change',
  6: 'Automatic search finds no colour value inside a screen file', 7: 'Automatic check: each picture is listed for one activity only', 8: 'Turn on reduced motion: nothing moves, first picture stays', 9: 'Choose a 4th subject: "You can choose up to 3"', 10: 'Each "Other" subject opens its mapped course and theme',
  11: 'Two letters show nothing; a private academy never appears', 12: 'Mon, Wed and Fri at 4 PM shows as one row', 13: 'Give a first week by voice, then one by hand: only the second shows Your week. Follow the screens in order', 14: 'Tap each skip: Today opens and nothing is lost', 15: 'Set the facts for each of the 12 stages: the right Today appears',
@@ -55,7 +55,7 @@ screens = []
 for b in re.split(r'^### ', scr, flags=re.M)[1:]:
     i, name = re.match(r'(V6-SCR-\d+) · (.+?) \(`', b).groups(); g = lambda k: clean((re.search(rf'\*\*{k}:\*\* (.+)', b) or [0, ''])[1]); does = clean(b.split('\n\n')[1])
     screens.append((i, name, does, g('Reached from'), re.sub(r' · ', '\n', g('On screen, top to bottom')).rstrip('.'), g('Controls'), T(i, 'wave'), show(i)))
-assert len(screens) == 54
+assert len(screens) == 56
 acts = [(r['id'], r['item'].split(': ', 1)[1], r['item'].split(':')[0], r['wave'], show(r['id'])) for r in trace.values() if r['kind'] == 'action' and r['wave'] != '-']
 stages = [(int(a), f, s, w) for a, f, s, w in table(spec, '## 3. The journey')]
 wb.remove(wb.active)
