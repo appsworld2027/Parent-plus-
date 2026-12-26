@@ -1,0 +1,90 @@
+S-drawing address: ananya-drawing-42
+S-drawing F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-drawing F2-01: {"opened":["","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-42"],"shared":[],"copied":[]}
+S-drawing F2-02 blocked message: 
+S-drawing F2-02 blocked: {"opened":[""],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-42","text":"Coaching page: https://coach.example.test/c/ananya-drawing-42","title":"Coaching page"}],"copied":[]}
+S-drawing F2-02 no sheet message: It did not open, so the link is copied. Paste it where you want to share it.
+S-drawing F2-02 no sheet: {"opened":[""],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-42"]}
+S-drawing F2-03 message: 
+S-drawing F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247667]}],"copied":[]}
+S-drawing F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-drawing F2-05: {"opened":["","https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-42"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-drawing F2-06 blocked message: 
+S-drawing F2-06 blocked: {"opened":[""],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-42","text":"Coaching page: https://coach.example.test/c/ananya-drawing-42","title":"Coaching page"}],"copied":["My class page is live. Come and see!"]}
+S-drawing F2-06 no sheet message: It did not open, so the link is copied. Paste it where you want to share it.
+S-drawing F2-06 no sheet: {"opened":[""],"shared":[],"copied":["My class page is live. Come and see!","https://coach.example.test/c/ananya-drawing-42"]}
+S-drawing F2-09 closed WhatsApp message: 
+S-drawing F2-09 closed WhatsApp: {"opened":[""],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-42","text":"Coaching page: https://coach.example.test/c/ananya-drawing-42","title":"Coaching page"}],"copied":[]}
+S-drawing F2-09 closed Instagram message: 
+S-drawing F2-09 closed Instagram: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247667]}],"copied":[]}
+S-drawing F2-04 message: Picture saved. Add it to your story in Instagram.
+S-drawing F2-04: ["coach-plus-story.png",{"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-42"]}]
+S-drawing F2-07 message: Link copied
+S-drawing F2-07: {"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-42"]}
+S-drawing F2-07 refused message: Could not copy. Open your page and copy the address.
+S-drawing F2-07 refused: {"opened":[],"shared":[],"copied":[]}
+S-drawing QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",112090]}],"copied":[]}
+S-drawing F2-08 Back from QR: v6-pubshare,v6-bottombar
+S-drawing F2-08 More ways: ‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR code | › | 🪪 Digital card | › |
+S-drawing F2-08 Back: v6-pubshare,v6-bottombar
+S-drawing F2-08 Back to Today: v6-today,v6-topbar,v6-bottombar
+S-phonetics address: neha-phonetics-2
+S-phonetics F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-phonetics F2-01: {"opened":["","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fneha-phonetics-2"],"shared":[],"copied":[]}
+S-phonetics F2-03 message: 
+S-phonetics F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2283604]}],"copied":[]}
+S-phonetics F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-phonetics F2-05: {"opened":["","https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fneha-phonetics-2"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-phonetics QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111883]}],"copied":[]}
+S-phonetics F2-08 Back from QR: v6-pubshare,v6-bottombar
+S-phonetics F2-08 More ways: ‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR code | › | 🪪 Digital card | › |
+S-phonetics F2-08 Back: v6-pubshare,v6-bottombar
+S-phonetics F2-08 Back to Today: v6-today,v6-topbar,v6-bottombar
+S-gymnastics address: arjun-gymnastics-2
+S-gymnastics F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-gymnastics F2-01: {"opened":["","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Farjun-gymnastics-2"],"shared":[],"copied":[]}
+S-gymnastics F2-03 message: 
+S-gymnastics F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2343518]}],"copied":[]}
+S-gymnastics F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-gymnastics F2-05: {"opened":["","https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Farjun-gymnastics-2"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-gymnastics QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111977]}],"copied":[]}
+S-gymnastics F2-08 Back from QR: v6-pubshare,v6-bottombar
+S-gymnastics F2-08 More ways: ‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR code | › | 🪪 Digital card | › |
+S-gymnastics F2-08 Back: v6-pubshare,v6-bottombar
+S-gymnastics F2-08 Back to Today: v6-today,v6-topbar,v6-bottombar
+S-football address: rahul-football-2
+S-football F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-football F2-01: {"opened":["","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Frahul-football-2"],"shared":[],"copied":[]}
+S-football F2-03 message: 
+S-football F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2238774]}],"copied":[]}
+S-football F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-football F2-05: {"opened":["","https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Frahul-football-2"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-football QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111704]}],"copied":[]}
+S-football F2-08 Back from QR: v6-pubshare,v6-bottombar
+S-football F2-08 More ways: ‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR code | › | 🪪 Digital card | › |
+S-football F2-08 Back: v6-pubshare,v6-bottombar
+S-football F2-08 Back to Today: v6-today,v6-topbar,v6-bottombar
+F2-11 wa really: closed
+F2-11 wa message: Publish your page to get a link to share.
+F2-11 wa: [{"opened":["","closed"],"shared":[],"copied":[]},"v6-page,v6-bottombar"]
+F2-11 ig really: closed
+F2-11 ig message: Publish your page to get a link to share.
+F2-11 ig: [{"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247607]}],"copied":[]},"v6-page,v6-bottombar"]
+F2-11 fb really: closed
+F2-11 fb message: Publish your page to get a link to share.
+F2-11 fb: [{"opened":["","closed"],"shared":[],"copied":["My class page is live. Come and see!"]},"v6-page,v6-bottombar"]
+F2-11 copy really: closed
+F2-11 copy message: Publish your page to get a link to share.
+F2-11 copy: [{"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-57"]},"v6-page,v6-bottombar"]
+L5-03--ask: ‹ | Ask & learn | Answers come from the coach’s own facts | What are the timings? | Where are the classes? | What are the fees? | What age is it for? | Can we try a class? | Is it safe? | Ask | If it can’t answer, it says so and sends you to the coach. It never guesses. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+L5-03 ask screen: v6-bottombar
+L5-01 Send message: This is a preview. Nothing was sent.
+L5-01--send: ‹ | Express interest | Goes straight to the coach | Your name | Child’s age | Message | Phone number | ✓ | I agree to share these details with Coach Ananya only. | Send to the coach | The coach sees your details. Nobody else does. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | This is a preview. Nothing was sent.
+L5-03--menu: ‹ | Ananya | Independent coach | Ananya | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+L5-01 calls: ["get_my_coach_page","public_coach_page_v2","v6_page_extra","get_shared_coach_faq_by_ref","get_my_coach_page","public_coach_page_v2","get_my_coach_page","public_coach_page_v2","v6_page_extra","get_shared_coach_faq_by_ref","get_my_coach_page","public_coach_page_v2","v6_academy_members"]
+L5-01 before, after: [{"events":["0\t0"],"enquiries":["0"]},{"events":["0\t0"],"enquiries":["0"]}]
+L5-02--signed-in: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach.
+L5-02 signed in, after: {"events":["1\t0"],"enquiries":["0"]}
+L5-02 signed in, calls: ["v6_academy_members","public_coach_page_v2","v6_page_extra","get_shared_coach_faq_by_ref","record_page_event_by_ref"]
+L5-02--token: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach.
+L5-02 token after: {"events":["2\t0"],"enquiries":["0"]}

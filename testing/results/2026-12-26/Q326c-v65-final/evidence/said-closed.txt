@@ -1,0 +1,8 @@
+pubshare draft: ["button 0",[],[],"‹ | Your page | This is how parents will see it | coach.example.test/c/ananya-drawing | DR"]
+pubshare elsewhere: ["button 1",["sheet coach-plus-story.png"],["Publish your page to get a link to share."],"‹ | Your page | Live · this is what parents see | coach.example.test/c/abababababababababa"]
+card draft: ["button 1",[],[],"‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR co"]
+card elsewhere: ["button 1",["sheet coach-plus-card.png"],[],"‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR co"]
+creative draft: ["button 1",[],[],"‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR co"]
+creative elsewhere: ["button 1",["sheet coach-plus-poster.png"],[],"‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR co"]
+qr draft: ["button 1",[],[],"‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR co"]
+qr elsewhere: ["button 1",["sheet coach-plus-qr.png"],[],"‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR co"]
