@@ -19,14 +19,12 @@ const sitting = (s: unknown): s is Sitting => { const x = s as Sitting; return !
 
 export async function forgetKeptWeek(): Promise<void> { try { await store.removeItem(KEY); } catch { /* a blocked store keeps nothing */ } }
 /** `making`: sittings a save had begun with when this was kept, so not known to be there or not. */
-export async function keepWeek(user: string, week: readonly Sitting[], making: readonly Sitting[] = []): Promise<void> {
+export async function keepWeek(user: string, week: readonly Sitting[], making: readonly Sitting[] = [], /** The coach said "later" after it could not be saved: the app opens on Today, and it waits under Classes (QA-DEF-14990). */ aside = false): Promise<void> {
   if (!user || !(week.length + making.length)) return forgetKeptWeek();
-  try { await store.setItem(KEY, JSON.stringify({ user, week, ...(making.length ? { making } : {}) })); } catch { /* full or blocked: the week is still in memory */ }
+  try { await store.setItem(KEY, JSON.stringify({ user, week, ...(making.length ? { making } : {}), ...(aside ? { aside } : {}) })); } catch { /* full or blocked: the week is still in memory */ }
 }
-async function kept(user: string, part: 'week' | 'making'): Promise<Sitting[]> {
-  try {
-    const all = JSON.parse((await store.getItem(KEY)) ?? 'null') as { user?: string; week?: unknown[]; making?: unknown[] } | null, list = all?.[part];
-    return all?.user === user && Array.isArray(list) ? list.filter(sitting) : [];
-  } catch { return []; }
-}
+type Kept = { user?: string; week?: unknown[]; making?: unknown[]; aside?: unknown };
+async function all(user: string): Promise<Kept | null> { try { const kept = JSON.parse((await store.getItem(KEY)) ?? 'null') as Kept | null; return kept?.user === user ? kept : null; } catch { return null; } }
+async function kept(user: string, part: 'week' | 'making'): Promise<Sitting[]> { const list = (await all(user))?.[part]; return Array.isArray(list) ? list.filter(sitting) : []; }
+export const keptAside = async (user: string) => (await all(user))?.aside === true;
 export const keptWeek = (user: string) => kept(user, 'week'), keptMaking = (user: string) => kept(user, 'making');

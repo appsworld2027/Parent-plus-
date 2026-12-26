@@ -51,10 +51,11 @@ export async function topUpWeek(academy: string, timezone: string, deps: TopUpDe
       if (!ids.has(id) && !(item.date === today && s.start <= here.time)) drafts.push({ ...item.draft, id });
     }
   }
-  let added = 0, failed = 0;
-  // One after another and in date order: if the line drops, the next run carries on from the last date written.
+  let added = 0, failed = 0; const over = new Set<string>(), group = (d: ClassDraft) => `${d.batch}|${weekday(d.startDate)}`;
+  // One after another and in date order: if the line drops, the next run carries on from the last date written. A class that is refused stops its own weekday, with its other hours there, or one of them would look replaced; the rest go on (QA-DEF-14990).
   for (const draft of drafts.sort((a, b) => a.startDate.localeCompare(b.startDate))) {
-    try { await deps.saveClass(draft); added++; } catch { failed++; break; }
+    if (over.has(group(draft))) continue;
+    try { await deps.saveClass(draft); added++; } catch { failed++; over.add(group(draft)); }
   }
   return { added, failed };
 }

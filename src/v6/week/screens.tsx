@@ -19,8 +19,8 @@ import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { useReturned } from '../shell/seen';
 import { coachFrom } from '../shell/V6Look';
-import { known, setFacts, setMissed, setWeek, together, useCoach, weekState, useKeptWeek, useWeekStore, type Coach } from './store';
-import { keptMaking, keptWeek } from './kept';
+import { added, known, putAside, setFacts, setMissed, setWeek, together, useCoach, weekState, useKeptWeek, useWeekStore, type Coach } from './store';
+import { keptAside, keptMaking, keptWeek } from './kept';
 import { confirmWeek, type Visit } from './confirm';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { lookWeek, saveWeek, type SaveDeps, type SaveResult } from './save';
@@ -79,7 +79,7 @@ const done = () => { if (supabase) void setOnboardingStep((fn, args) => supabase
 const build = (shell: Pick<Shell, 'tab' | 'replace'>) => { shell.tab('today'); shell.replace('build'); };
 
 function Schedule({ academy, timezone, user, params }: Ready) {
-  const shell = useShell(), { week, making, saved, unfinished } = useWeekStore(user), say = useGrouped(), still = useStill(), there = merge(merge(saved, unfinished), making), begun = useRef<Sitting[]>([]);
+  const shell = useShell(), { week, making, saved, unfinished } = useWeekStore(user), say = useGrouped(), still = useStill(), there = merge(merge(saved, unfinished), making);
   const addDay = (DAYS as readonly string[]).includes(params.day ?? '') ? params.day as Day : null;
   // Setup opened the app here, so step 2 is not behind this screen: Back shows it again (QA-DEF-13334).
   const [naming, setNaming] = useState(false), role = useAuth().academy?.role, first = !shell.behind && !addDay && role === 'owner';
@@ -88,10 +88,11 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   useEffect(() => { let here = true; existingWeek(liveSaveDeps(academy, timezone), new Date(), timezone).then(w => { if (here) setReal(w); }, () => undefined); return () => { here = false; }; }, [academy, timezone]);
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
-    more = more.map(s => ({ ...s, way: 'manual' as const, ...(begun.current.some(b => sameDay(b) === sameDay(s) && b.owed) ? { owed: true as const } : {}) })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
+    more = more.map(s => ({ ...s, way: 'manual' as const, ...(addDay && weekState().unfinished.some(b => sameDay(b) === sameDay(s) && b.owed) ? { owed: true as const } : {}) })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
     const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still() }).catch(() => null);
     if (result) void recordWays({ user, academy, created: result.created });
-    if (!result || result.failed) { if (result) begun.current = merge(begun.current, result.partly ?? []); /* saved again here, it is told of when its last week is there */ return false; }
+    if (!result || result.failed) { if (result) added(result.real ?? [], (result.partly ?? []).filter(s => s.owed)); /* saved again, here or later, it is told of when its last week is there */ return false; }
+    added(result.real ?? [], []);
     if (result.left) return 'left';
     if (result.nothingNew) return 'there';
     say(result);
@@ -137,7 +138,7 @@ function Build({ academy, timezone, user }: Ready) {
     },
     plan: () => planReady(coach.home),
   };
-  return <BuildScreen onBack={edit} jobs={jobs} onReady={() => shell.replace('profprev')} onLater={() => shell.tab('today')} />;
+  return <BuildScreen onBack={edit} jobs={jobs} onReady={() => shell.replace('profprev')} onLater={() => { putAside(); shell.tab('today'); }} />;
 }
 function Ready_({ coach, user }: Ready) {
   const shell = useShell(), { week, saved, facts } = useWeekStore(user), { lib } = useLook();
@@ -162,13 +163,13 @@ export const lane: LaneModule = {
   start: async ({ userId, academyId, role }) => {
     void sendKeptSetups(userId); // what the server has not heard yet (V6-R-57)
     const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
-    // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost.
-    if ((await keptWeek(userId)).length || (await keptMaking(userId)).length) return 'b_review';
+    // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds the screen back, and no waiting week holds it up (QA-DEF-14990).
+    const ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone)).catch(() => undefined); };
+    // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost. Put aside, it waits under Classes.
+    if ((await keptWeek(userId)).length || (await keptMaking(userId)).length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
     if (next) return 'b_schedule';
     const gate = liveGateDeps(academyId, role);
     if (!(await checkHomeGate(gate)).ready) return 'b_schedule';
-    // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds Today back.
-    void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone)).catch(() => undefined);
-    return null;
+    ahead(); return null;
   },
 };
