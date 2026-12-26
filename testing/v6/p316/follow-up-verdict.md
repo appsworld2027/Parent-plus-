@@ -18,6 +18,8 @@ Reviewed 26 Dec 2026. A verdict counts only for the commit named. Fictional data
 Ran on `a03e87be4`: type check clean; browser 343 of 343 (11 names); component 3,131 pass; unit 11,522 pass, 2 expected failures, **one file did not load**: `v6-screens-side-by-side.test.ts`, "Requiring @playwright/test second time" (15015). It is a fault of the test setup, repaired in `f23a09672`: the 11 files that name Playwright or the V6 tests, in one process, fail before (1 file) and pass after (11 of 11). On `bb504bfb7`: unit 11,496 and component 3,131 pass, browser 204 of 204.
 
 ## 2. `ci/fast-checks` = `f23a09672` (#908): **MERGE**
+**Corrected later the same day:** I missed T3, a cold start that the split brings to the earlier browser tests; see `909-verdict.md`.
+
 | Finding | Now |
 |---|---|
 | G1 | Closed. Only `.md` and `.csv` under `docs/` and test results leave the browsers out; the prototype and SQL bring them (asked of `plan`) |
