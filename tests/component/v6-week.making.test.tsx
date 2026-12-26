@@ -59,6 +59,10 @@ describe('Back on Building while the week is saved, the whole way', () => {
   test('Try again on the same screen asks for the whole week again and tells all of it', async () => {
     const a = academy(), one = a.visit(); a.on.bad = 'Clay'; setWeek([ART, CLAY]); expect((await one.save())?.failed).toBe(1); a.on.bad = ''; const r = await one.save(); expect([r?.failed, r?.classes, r?.created?.length]).toEqual([0, 2, 1]);
   });
+  test('Try again twice on the same screen: a class finished by the first is not told of by the second', async () => {
+    const a = academy(), one = a.visit(); a.on.refuse = (start, n) => start === '16:00' && n === 3; setWeek([ART, CLAY]); await one.save(); one.back(); const two = a.visit(); a.on.bad = 'Clay'; setWeek(w => [...w, DANCE]); a.on.refuse = start => start === '17:00'; a.on.bad = '';
+    const first = await two.save(); expect(first?.created?.map(c => c.start)).toEqual(['16:00']); a.on.refuse = () => false; expect((await two.save())?.created?.map(c => c.start)).toEqual(['17:00']);
+  });
   test('the classes cannot even be read: everything still waits; a week that was unsure after a reload is asked for again', async () => {
     const v: Visit = {}; setWeek([ART]); await expect(confirmWeek(v, () => true, async () => { throw new Error('offline'); })).rejects.toThrow('offline'); expect(now()).toEqual(['Art', '', '']);
     const a = academy(); begin(ART); doubt(); setWeek([CLAY]); expect((await a.visit().save())?.classes).toBe(2); expect(now()).toEqual(['', '', 'Art,Clay']);

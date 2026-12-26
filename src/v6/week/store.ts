@@ -24,8 +24,8 @@ export const begin = (one: Sitting, isNew = false) => { set({ week: less(state.w
 export const putAside = () => { set({ aside: true }); keep(); };
 /** "Add a class" from an empty day is no week to confirm: what it left half made waits as unfinished (QA-DEF-14991), and what it made waits no longer. */
 export const added = (real: readonly Sitting[], partly: readonly Sitting[]) => { if (!partly.length && !state.unfinished.length) return; set({ unfinished: together(less(state.unfinished, real), partly), ...(partly.length ? { aside: false } : {}) }); keep(); };
-/** The sittings as they are known now: one that an earlier save has begun carries that with it. */
-export const latest = (all: readonly Sitting[]) => { const now = new Map([...state.week, ...state.making, ...state.unfinished].map(s => [key(s), s])); return all.map(s => now.get(key(s)) ?? s); };
+/** The sittings as they are known now: one that an earlier save has begun carries that with it, one that is made does not any more. */
+export const latest = (all: readonly Sitting[]) => { const now = new Map([...state.saved, ...state.week, ...state.making, ...state.unfinished].map(s => [key(s), s])); return all.map(s => now.get(key(s)) ?? s); };
 export const setFirst = (first: string | undefined) => set({ first });
 /** Undefined once that class was taken off the week. */
 export const firstSaid = () => ([...state.week, ...state.making, ...state.unfinished, ...state.saved].some(s => state.first && nameKey(s.name) === nameKey(state.first)) ? state.first : undefined);
