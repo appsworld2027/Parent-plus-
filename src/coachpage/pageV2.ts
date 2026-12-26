@@ -103,8 +103,10 @@ export function pageSections(p: PublicPageV2): PageSection[] {
 }
 
 /** The page's address. Publishing leaves out one that names a child; a child who joined later may still be in it (often one with the coach's own first name), and then the other address of the same page is shared. */
-export const hasAddress = (slug: string | null | undefined, names: string[] = []) => !!slug && !slugError(slug, names);
-export const linkOf = (origin: string, slug: string, token: string, names: string[] = []) => `${origin}/c/${hasAddress(slug, names) ? slug : token}`;
+/** `own`: the one address the server says was made from the coach's own name. It stays when a child of that name joins later (founder, 26 Dec 2026, "Keep link working"); only the look at the children's names is left out for it, every other rule holds. The app never guesses it. */
+export const addressError = (slug: string, names: string[], own?: string | null) => slugError(slug, own && own === slug ? [] : names);
+export const hasAddress = (slug: string | null | undefined, names: string[] = [], own?: string | null) => !!slug && !addressError(slug, names, own);
+export const linkOf = (origin: string, slug: string, token: string, names: string[] = [], own?: string | null) => `${origin}/c/${hasAddress(slug, names, own) ? slug : token}`;
 
 // /c/<64-character token> (unlisted) or /c/<slug> (D-V4P-03).
 export type PageRef = { kind: 'token' | 'slug'; ref: string };

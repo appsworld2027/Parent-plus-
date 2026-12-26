@@ -11,6 +11,7 @@ export type AssetSnapshot = {
   status: PublishStatus;     // only 'published' renders anything (fail closed)
   version: number;           // published snapshot version; stamped on assets as sourceVersion (16.08)
   url: string;               // the public page link the QR encodes
+  ownAddress?: string;       // the part after /c/ that the server says is the coach's own name: a child of that name does not close it
   coachName: string;         // display name as published
   ownName?: string;          // the coach's name on their page: never printed; its words are the coach's also where a child has the same
   title?: string;            // the brochure's own title and the line under it, as its screen has them (V6)

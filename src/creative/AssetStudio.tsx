@@ -80,7 +80,7 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, pageOrigi
   const assets = made ?? current.assets;
   const stale = assets.some(a => isStale(a, snapshot));
   const qr = pageQr(snapshot, qrStyle, theme, pageOrigin, 220, learnerTokens);
-  const pageUrl = snapshot ? safePageUrl(snapshot.url, pageOrigin, learnerTokens) : null;
+  const pageUrl = snapshot ? safePageUrl(snapshot.url, pageOrigin, learnerTokens, snapshot.ownAddress) : null;
   const download = async (label: string, run: () => Promise<ExportResult>) => {
     setNote(null);
     const r = await run();
