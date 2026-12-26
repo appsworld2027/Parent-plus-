@@ -2,7 +2,7 @@
 // Makes the reference pack of the locked V6 prototype: pictures, layout.json, content.json (docs/product/coach-v6/README.md).
 // Usage: node scripts/build-v6-reference.mjs [--only <text,text>] [--proto <file>] [--out <dir>]   makes them again
 //        node scripts/build-v6-reference.mjs --compare [--only ...] [--proto <file>]             changes nothing; says how far a fresh run is from the pack
-// It makes the six screens V6.4 changed; the other pictures are older and were not touched. To make another screen again, add it to MANY.
+// It makes every picture of the pack (since V6.5: the title bar changed on all screens), except the eight Welcome slides, which V6.5 does not change.
 // Taken at rest (reduced motion). What only makes sense while it moves (building, AI reads, listening) is held at 3.6 s, the moment testing/v6/compare.ts uses.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -22,14 +22,30 @@ const READ = `act('capread',1);`, CHECK = `${READ}WAIT;`;
 const text = (words) => `${sheet('text')}${type('captxt', words)}`;
 const days = (list) => list.map((d) => `document.querySelector('#p1 [data-a="mday:${d}"]').click();`).join('');
 const manual = (list, time, name) => `${tab('manual')}${days(list)}document.querySelector('#p1 #mtime').value='${time}';${type('mname', name)}`;
-const MANY = ['b_schedule', 'b_review', 'build', 'profprev', 'personalise', 'library'].map((name) => ({ name, route: name, all: true, moving: name === 'build' }));
-const FULL = ['personalise', 'profprev'].map((name) => ({ name: `${name}__full`, route: name, full: true }));
+const ROUTES = [...new Set([...readFileSync(proto, 'utf8').matchAll(/\bSC\.(\w+)\s*=/g)].map((m) => m[1]))];
+/** Enquiries is shown with one enquiry in it. */
+const FILLED = { inbox: `S.enq=['Priya (parent)'];render();` };
+const MANY = ROUTES.map((name) => ({ name, route: name, all: true, moving: ['build', 'published'].includes(name), run: FILLED[name] }));
+const FULL = ['personalise', 'profprev', 'today', 'plan', 'students', 'feedback', 'page'].map((name) => ({ name: `${name}__full`, route: name, full: true }));
 const ONE = [
   ...['manual', 'photo', 'text', 'voice'].map((t) => ({ name: `b_schedule_${t}`, route: 'b_schedule', run: `${t === 'manual' ? 'S.sessions=[];' : ''}${tab(t)}` })),
   { name: 'addclass_Tue', route: 'classes', run: `act('addon:Tue',1);` },
   ...[1, 2, 3, 4].map((n) => ({ name: `profprev_tab${n}`, route: 'profprev', run: `ptab=${n - 1};render();` })),
   ...['avatars', 'themes', 'palettes', 'fonts'].map((t) => ({ name: `library_${t}`, route: 'library', run: `S.libtab='${t}';render();` })),
 ];
+ONE.push(
+  { name: 'classes_Mon', route: 'classes', run: `selDay='Mon';selCls='';render();` },
+  { name: 'classes_Mon_selected', route: 'classes', run: `selDay='Mon';selCls='';render();document.querySelector('#p1 [data-sel]').click();L[1]={route:'classes',stack:[]};L[2]={route:null,stack:[]};render();` },
+  { name: 'classes_Tue', route: 'classes', run: `selDay='Tue';selCls='';render();` },
+  { name: 'classes_Tue_added', route: 'classes', run: `act('addon:Tue',1);document.querySelector('#p1 #mtime').value='4:00 PM';${type('mname', 'Beginners')}act('sim:manual',1);` },
+  ...['quick', 'type', 'voice'].map((m) => ({ name: `feedback_${m}`, route: 'feedback', run: `S.fb.mode='${m}';render();` })),
+  ...['empty', 'error', 'loading', 'offline'].map((m) => ({ name: `state_${m}`, route: 'today', run: `S.sim='${m}';render();` })),
+  // New with V6.5.
+  { name: 'page_live', route: 'page', run: `S.f.pub=true;render();` },
+);
+/** The 12 stages of each subject, at their full length, and the 13 personas as they open. */
+const STAGE = Array.from({ length: 12 }, (_, i) => ({ name: `stage${i + 1}`, stage: i + 1, all: true, full: true, measured: true, folder: 'journey', file: (s) => `${s}__stage${String(i + 1).padStart(2, '0')}` }));
+const PERSONA = Array.from({ length: 13 }, (_, i) => ({ name: `p${i + 1}`, persona: `p${i + 1}`, folder: 'personas', file: () => `p${i + 1}` }));
 /** New with V6.4; also measured in layout.json, where only the sheet or window on top is listed. */
 const STATES = [
   ['cap_voice_tell', sheet('voice'), { moving: true }], ['cap_voice_read', sheet('voice') + READ, { moving: true }], ['cap_voice_check', sheet('voice') + CHECK],
@@ -50,11 +66,10 @@ const STATES = [
   { name: 'profprev_help_answer', route: 'profprev', run: `act('helpgo',1);${type('helpq', 'How do I use the QR code?')}act('helpask',1);`, measured: true },
   { name: 'profprev_help_none', route: 'profprev', run: `act('helpgo',1);${type('helpq', 'What fee should I charge?')}act('helpask',1);`, measured: true },
 ]);
-/** Screens a comparison may also open: not part of a normal run, to prove this script against pictures it did not make. */
-const OTHERS = compare ? ['b_academy', 'classes', 'students', 'fees', 'growth', 'par_faq', 'kit', 'settings'].map((name) => ({ name, route: name, all: true })) : [];
 
-const jobs = [...MANY, ...FULL, ...ONE, ...STATES, ...OTHERS].flatMap((s) => (s.all ? SUBJECTS : ['drawing']).map((subject) => ({ ...s, subject })));
-const only = value('--only', '').split(',').filter(Boolean), wanted = jobs.filter((j) => !compare || existsSync(join(pack, `screens/${j.subject}__${j.name}.webp`))).filter((j) => !only.length || only.some((o) => o === j.name || `${j.subject}/${j.name}` === o));
+const fileOf = (j) => `${j.folder ?? 'screens'}/${j.file?.(j.subject) ?? `${j.subject}__${j.name}`}.webp`;
+const jobs = [...MANY, ...FULL, ...ONE, ...STATES, ...STAGE, ...PERSONA].flatMap((s) => (s.all ? SUBJECTS : ['drawing']).map((subject) => ({ ...s, subject })));
+const only = value('--only', '').split(',').filter(Boolean), wanted = jobs.filter((j) => !compare || existsSync(join(pack, fileOf(j)))).filter((j) => !only.length || only.some((o) => o === j.name || `${j.subject}/${j.name}` === o));
 
 // ---- Opening, measuring, photographing ----
 const face = (w, f) => `@font-face{font-family:'Plus Jakarta Sans';font-weight:${w};src:url(data:font/ttf;base64,${readFileSync(resolve('assets/fonts', `PlusJakartaSans_${f}.ttf`)).toString('base64')})}`;
@@ -69,7 +84,8 @@ async function open(job) {
   await page.addStyleTag({ content: `${FONTS} *{caret-color:transparent!important}` });
   await page.evaluate(() => Promise.all([400, 500, 600, 700, 800].map((w) => document.fonts.load(`${w} 16px 'Plus Jakarta Sans'`))));
   // Stage 7: classes, students and course are there. Notes for reviewers off.
-  await page.evaluate(`S.exp='${job.subject}';S.fr=false;setStage(7);L[1]={route:'${job.route}',stack:[]};render()`);
+  if (job.persona) await page.evaluate(`S.fr=false;S.pid='${job.persona}';S.exp=P().exp;S.entry=PENTRY[S.pid]||'B';setStage(PSTAGE[S.pid]||7);render()`);
+  else await page.evaluate(`S.exp='${job.subject}';S.fr=false;setStage(${job.stage ?? 7});${job.stage ? '' : `L[1]={route:'${job.route}',stack:[]};`}render()`);
   for (const [i, part] of (job.run ?? '').split('WAIT;').entries()) { if (i) await page.clock.runFor(3000); await page.evaluate(`(()=>{${part}})()`); }
   await page.evaluate(() => { document.activeElement?.blur?.(); return Promise.all([...document.images].map((i) => i.decode().catch(() => undefined))); });
   if (job.moving) await page.evaluate((t) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; }), HOLD);
@@ -114,19 +130,22 @@ const apart = (a, b) => painter.evaluate(async (two) => { const [p, q] = await P
   if (p.w !== q.w || p.h !== q.h) return `size ${p.w}x${p.h} and ${q.w}x${q.h}`; let sum = 0, far = 0; for (let i = 0; i < p.d.length; i += 4) { const m = [0, 1, 2].map((k) => Math.abs(p.d[i + k] - q.d[i + k])); sum += m[0] + m[1] + m[2]; if (Math.max(...m) > 48) far++; } const n = p.d.length / 4; return `average ${(sum / n / 3).toFixed(2)}, clearly different ${(far / n * 100).toFixed(2)}%`; }, [a, b].map((f) => `data:image/webp;base64,${f.toString('base64')}`));
 
 const layout = JSON.parse(readFileSync(join(pack, 'layout.json'), 'utf8')), measured = {}, pictures = [];
-for (const job of wanted) {
-  const page = await open(job), key = `${job.subject}/${job.name}`, file = `screens/${job.subject}__${job.name}.webp`;
-  if (job.full) await grow(page);
-  const photo = await webp(await page.locator('#p1').screenshot()); pictures.push([file, photo]);
-  if (job.all || job.measured) { const [height, scrolls] = await grow(page); measured[key] = { height, ...(scrolls > 0 ? { scrolls } : {}), elements: await measure(page) }; }
+async function one(job, at) {
+  const page = await open(job), key = `${job.subject}/${job.name}`, file = fileOf(job);
+  let size; if (job.full) size = await grow(page);
+  const photo = await webp(await page.locator('#p1').screenshot()); pictures[at] = [file, photo];
+  if (job.all || job.measured) { const [height, scrolls] = size ?? await grow(page); sizes[at] = [key, { height, ...(scrolls > 0 ? { scrolls } : {}), elements: await measure(page) }]; }
   await page.close();
-  if (compare) {
-    const was = layout[key], now = measured[key]; let words = 'not measured';
-    if (was && now) { const same = was.elements.filter((e, i) => JSON.stringify(e) === JSON.stringify(now.elements[i])).length; words = `height ${was.height}/${now.height}, scrolls ${was.scrolls ?? 0}/${now.scrolls ?? 0}, elements ${was.elements.length}/${now.elements.length}, exactly the same ${same}`; }
-    console.log(`${key}: ${words}; picture ${await apart(readFileSync(join(pack, file)), photo)}`);
-    if (args.includes('--show') && was && now) was.elements.forEach((e, i) => { const [a, b] = [JSON.stringify(e), JSON.stringify(now.elements[i])]; if (a !== b) console.log(`  - ${a}\n  + ${b}`); });
-  }
+  if (!compare) return;
+  const was = layout[key], now = sizes[at]?.[1]; let words = 'not measured';
+  if (was && now) { const same = was.elements.filter((e, i) => JSON.stringify(e) === JSON.stringify(now.elements[i])).length; words = `height ${was.height}/${now.height}, scrolls ${was.scrolls ?? 0}/${now.scrolls ?? 0}, elements ${was.elements.length}/${now.elements.length}, exactly the same ${same}`; }
+  console.log(`${key}: ${words}; picture ${await apart(readFileSync(join(pack, file)), photo)}`);
+  if (args.includes('--show') && was && now) was.elements.forEach((e, i) => { const [a, b] = [JSON.stringify(e), JSON.stringify(now.elements[i])]; if (a !== b) console.log(`  - ${a}\n  + ${b}`); });
 }
+// Six at a time; the order of the files stays that of the list.
+const sizes = [], line = [...wanted.entries()];
+await Promise.all(Array.from({ length: 6 }, async () => { for (let next = line.shift(); next; next = line.shift()) await one(next[1], next[0]); }));
+Object.assign(measured, Object.fromEntries(sizes.filter(Boolean)));
 // ---- Words, themes and palettes. Only the parts already in content.json, and the three V6.4 brought. ----
 if (!compare && !only.length) {
   const page = await open({ subject: 'drawing', route: 'today' }), file = join(pack, 'content.json'), content = JSON.parse(readFileSync(file, 'utf8'));
@@ -136,7 +155,7 @@ if (!compare && !only.length) {
 }
 await browser.close();
 if (!compare) {
-  mkdirSync(join(out, 'screens'), { recursive: true }); for (const [file, photo] of pictures) writeFileSync(join(out, file), photo);
+  mkdirSync(join(out, 'screens'), { recursive: true }); for (const folder of ['journey', 'personas']) mkdirSync(join(out, folder), { recursive: true }); for (const [file, photo] of pictures) writeFileSync(join(out, file), photo);
   writeFileSync(join(out, 'layout.json'), `{\n${Object.entries({ ...layout, ...measured }).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}\n}\n`);
   console.log(`${pictures.length} pictures, ${Math.round(pictures.reduce((n, [, p]) => n + p.length, 0) / 1024)} KB; ${Object.keys(measured).length} screens measured`);
 }

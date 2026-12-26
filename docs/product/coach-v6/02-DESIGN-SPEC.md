@@ -49,13 +49,13 @@ Contrast measured: dark text on every accent is 8.7 to 1 or better. On main butt
 
 ## 3. Type
 
-Plus Jakarta Sans everywhere by default. The coach can choose Classic serif or Clean sans, and Small (92 %), Medium (100 %) or Large (112 %).
+Plus Jakarta Sans everywhere by default. The coach can choose Classic serif or Clean sans. **One text size since V6.5** (V6-R-72): the numbers below, everywhere. The phone's own text size setting still enlarges them.
 
 | Use | Size / weight |
 |---|---|
 | Logo | 23 / 800 |
 | Tab screen title | 24 / 700 |
-| Inner screen title | 23 / 800, subtitle 12 / 500 |
+| Inner screen title | 20 / 800, subtitle 12 / 500, one line each; too long ones get smaller, down to 15 and 10.5 (V6.5, section 11) |
 | Greeting | "Hi" 14 / 600, name 20 / 800 |
 | Card title | 17 / 700 |
 | Tile, action and status text | 14 / 600 |
@@ -83,7 +83,7 @@ Plus Jakarta Sans everywhere by default. The coach can choose Classic serif or C
 
 Side margin 16. Space between cards 11. Card padding 15. Card corner 22. Buttons are pills. Smallest touch area 44 by 44, even where the drawing is smaller.
 
-**Hero tiles.** Two equal columns that always fit. Icon square 32 on top, text 13 / 600 under it, at least 78 high. Checked at Small, Medium and Large text.
+**Hero tiles.** Two equal columns that always fit. Icon square 32 on top, text 13 / 600 under it, at least 78 high. Checked at the phone's own text sizes up to 200 percent.
 
 ## 5. Today, top to bottom
 
@@ -124,7 +124,8 @@ Illustrated avatars: six (woman long hair, woman bun, man short hair, man beard,
 | Welcome | Eight slides move in from the right, coach and app screen in turn; small progress dots above the button | 4.5 s each, 36 s loop |
 | Next class | Timer ticks | 1 s |
 | Roadmap band | Week pictures change | 3 s each |
-| Page snapshot | Tabs move on by themselves with a progress line; a tap chooses one | 3 s each |
+| Page snapshot | Tabs move on by themselves with a progress line until the coach touches it (V6.5); a tap chooses one | 3 s each |
+| Page published (V6.5) | Card, tick and paper appear; then it moves on to Share your page by itself | 0.5 s; moves on after 4 s |
 | Building | Ticks appear one by one, then the button | 0.7 s apart, button at 3 s |
 | Sent | Falling confetti once | 2.2 s |
 | Message at the bottom | Appears, then goes | 2.3 s |
@@ -151,3 +152,22 @@ Exact sizes and colours are in the prototype's own code (`.cap`, `.cph` to `.ced
 | Header buttons | Small round-ended buttons at the top right: Profile, Skip, Help | 44 points to touch, as the app's other small buttons (05-DECISIONS section 14) |
 
 Reduced motion stops the moving bars and the rising of the sheet (V6-R-08).
+
+## 11. Parts that are new in V6.5
+
+Sizes are the prototype's own (`.pt`, `.dock`, `.gl`, `.pfr`, `.pvf`, `.pbar`, `.pvc`, `.pbx`, `.shq`, `.sha`, `.shp`, `.tight`), at 390 points wide.
+
+| Part | Look | Rules |
+|---|---|---|
+| Title bar | 60 high on every inner screen, under the clock row: 12 above, 4 below, 16 at the sides, 10 between things. Back is 38 round. Title 20 / 800, line 1.2. Subtitle 12 / 500, line 1.35, 2 below the title. Buttons at the right (Profile, Skip, Help) have 12 at their sides and stand 6 apart | Title and subtitle take one line each. One that is too long gets smaller in steps of half a point, the title down to 15, the subtitle down to 10.5; what is still too long ends in "…", and a screen reader hears it whole. At the phone's very large text sizes the bar may grow: nothing is cut |
+| Fixed button bar | Solid, in the theme's base colour, with a line above; 11 above the button, 16 at the sides, 20 below it, or 11 when the bottom menu follows; two buttons stand 8 apart. A message stands above it: 88 from the bottom, 148 with the menu | One component for every screen (V6-R-73). A main button that is in sight stays in its place. One that would be out of sight until the coach scrolls moves into the bar, and the screen scrolls behind it. It is decided again when the screen grows, turns, or the keyboard opens. Welcome and buttons inside cards keep their place |
+| Tighter spacing | Only on a screen that would scroll otherwise: cards 7 apart with 10 and 13 inside (else 11 and 15), rows 8, section headings 11 above, 10 below the last thing | Spacing only. Words, buttons and pictures keep their size |
+| List that scrolls inside itself | The classes of Manual and Your week: as high as its rows; when the screen is full it scrolls, never under 104 high | The button moves down as classes are added, then stays. A class just added is scrolled into view. Reached with the keyboard as one group |
+| Preview that fills the screen | Your page is ready: takes the free space, at least 290 high, and scrolls inside itself; the two share cards and both buttons stay in sight | Its tabs turn by themselves every 3 s until the coach touches, scrolls or focuses it; then they wait for a tap |
+| Parent's page card | Address bar, head, four tabs, text; under it, always in sight: "Interested in Coach (name)'s classes?" 16, Enquire now and Ask a question side by side, one line of 12 | The same component in setup, on Your page and on the public page (V6-R-68) |
+| Publish bar | One line under the parent's card: heading and one line of 12.5 at the left, buttons at the right | Draft: Publish my page. Live: Unpublish, Share |
+| Celebration | In the middle of the screen: the coach's page as a card 206 high (picture 122, name 16, subject 12.5) in an oval of the accent colour, a green tick 54 round at its foot, 13 pieces of paper in main, accent and warning colour; title 28 / 800 | The card rises in 0.5 s, the tick at 0.4 s, the paper from 0.5 s. With reduced motion all of it stands still, and the screen waits for the tap |
+| Share previews | Three equal buttons, 232 high, corners 20, 9 apart: a WhatsApp message, an Instagram story, a Facebook post, each with the app's sign and name below | They are pictures: a screen reader hears "Share on WhatsApp" and so on, once |
+| Small texts | The three facts of the parent page 12.5 with the value 14 (were 11.5 and 13); its tabs 12.5 (were 12) | |
+
+**The app keeps its own corrections** where V6.5 still shows the old fault: V6-FIX-03, 07, 08, 09, 11, 12, 14 and 15 (GAP-18). The message at the bottom keeps 14 points free on both sides and wraps.
