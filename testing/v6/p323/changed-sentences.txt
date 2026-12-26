@@ -18,7 +18,6 @@ B. TRY AT HOME, offered on Feedback and sent to parents after the coach has read
 
 C. COACH WORDS, not for children
    Settings, Coach type and Let coaches find my academy, when the value cannot be read (QA-DEF-13853), new: Could not be read. Tap to try again.
-   Growth without a weekly class (QA-DEF-13855): the lines of At a glance in place of three zeros, for example Nothing to show yet. Add your schedule and these numbers appear.
 
 D. WHICH LESSON COMES WHEN (no words changed), QA-DEF-14023
    A lesson above beginner no longer fills a free place in a class's first four weeks: Fast arm, soft touch; Steep, not hard; Pass, dribble or shoot?; Make your own dance.

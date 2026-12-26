@@ -1,10 +1,9 @@
 // V6-SCR-40, route `growth`: the coach's numbers and the ways to grow.
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { appRole } from '../../auth/role';
 import { localParts } from '../../classes/model';
 import { useLook } from '../../ui/v6/look';
-import { Card, Label, LinkCard, Quiet, Stats, Title } from '../../ui/v6/parts';
+import { Card, Label, LinkCard, Stats } from '../../ui/v6/parts';
 import { ErrorCard, Loading } from '../../ui/v6/states';
 import { useIdeaHistory } from '../classes/lesson';
 import { doorIdea, hasDoorIdea, wordsNow, type GrowthDoor } from '../coachType';
@@ -29,7 +28,7 @@ export function Growth() {
   }, [idea, week, failed, says, history, entry, user, academy?.timezone]);
   const under = (door: GrowthDoor, own: string) => (idea?.door === door ? idea.text : own);
   return <Page title={t('common.growth')} sub={t('common.expand-your-classes')}>
-    {failed ? <ErrorCard part onRetry={reload} /> : !week || !open ? <Loading /> : <Card onPress={() => go('glance')}><Label>{t('growth.at-a-glance')}</Label>{week.sessions ? <WeekStats week={week} /> : <><Title>{t(week.single ? 'glance.single-dates' : 'glance.nothing-yet')}</Title><Quiet>{t(week.single ? 'glance.single-dates-message' : appRole(academy) === 'Owner' ? 'glance.nothing-yet-message' : 'glance.nothing-yet-staff')}</Quiet></>}</Card>}
+    {failed ? <ErrorCard part onRetry={reload} /> : !week || !open ? <Loading /> : <Card onPress={() => go('glance')}><Label>{t('growth.at-a-glance')}</Label><WeekStats week={week} /></Card>}
     {open && <>
       <LinkCard arrow={null} title={t('growth.smart-schedule-observations')} sub={under('observe', t('growth.quick-insights-from-your-current-schedule'))} onPress={() => go('observe')} />
       <LinkCard arrow={null} title={t('growth.business-growth-simulator')} sub={under('sim', t('common.explore-what-your-batches-could-look-like'))} onPress={() => go('sim')} />
