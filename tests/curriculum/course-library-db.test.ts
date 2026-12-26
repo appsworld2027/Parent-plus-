@@ -37,7 +37,7 @@ const aside = async (f: () => Promise<void>) => { await owner(); await db.exec('
 beforeAll(async () => {
   db = await supabaseDatabase(); await owner();
   for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202612131800_coach_persona', '202612141820_session_plans', '202612141870_pack_codes_skating_martial_arts', '202612160109_coach_persona_language', '202612160700_coach_persona_teaching_fields', '202612181000_coach_persona_profile_saved',
-    '202612231000_content_library', '202612231100_copy_admin', '202612233000_v6_course_library', '202612233000_v6_course_library', '202612233010_v6_course_codes', '202612233010_v6_course_codes']) await db.exec(file(`supabase/candidates/${f}.sql`));
+    '202612231000_content_library', '202612231100_copy_admin', '202612233000_v6_course_library', '202612233000_v6_course_library', '202612233010_v6_course_codes', '202612233010_v6_course_codes', '202612254200_v6_course_do_not', '202612254200_v6_course_do_not']) await db.exec(file(`supabase/candidates/${f}.sql`));
   for (const [u, e, ok] of [[founder, 'f', true], [coach, 'c', true], [unverified, 'u', false]] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,${ok ? 'now()' : 'null'})`, [u, `${e}@example.test`]);
   await db.query('insert into coach_private.provider_admins(user_id) values ($1),($2)', [founder, unverified]);
 }, 120_000);
@@ -260,7 +260,7 @@ describe('safety rules', () => {
     expect(rows).toHaveLength(rules.length); rows.forEach((row, i) => expect(row.hits ?? [], String(rules[i].match)).toEqual(words.flatMap((w, n) => (rules[i].match.test(w) ? [n + 1] : []))));
   });
   it('words are made plain in the same way', async () => {
-    await owner(); const odd = [...HOSTILE.map(h => h[1]), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'Headstands are not part of this course. Sit.', 'No child may skate without a helmet, ever.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
+    await owner(); const odd = [...HOSTILE.map(h => h[1]), ...['do-not', 'do-not-fresh', 'do-not-third'].flatMap(n => { const l = JSON.parse(file(`testing/v6/p323/${n}.lines.json`)) as { dangerous: string[]; harmless: string[] }; return [...l.dangerous, ...l.harmless]; }), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'Headstands are not part of this course. Sit.', 'No child may skate without a helmet, ever.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
     for (const t of odd) for (const said of [false, true]) expect(await one('select coach_private.library_course_plain($1,$2)', [t, said]), t).toBe(plainWords(t, said));
   });
   it('a pattern the database would read differently stops the load', () => { for (const re of [/a(?=b)/i, /a/, /\p{L}/iu]) expect(() => pattern(re)).toThrow('cannot be checked'); });

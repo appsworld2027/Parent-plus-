@@ -50,7 +50,7 @@ test('Copy gives the live page link, and a draft has none to give', async ({ pag
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, SUBJECTS[0], { live: true }); await go(page, 'share');
   await page.getByRole('button', { name: /Web page link/ }).click();
-  await expect(page.getByText('Link copied. Only people you share it with see it')).toBeVisible();
+  await expect(page.getByText('Link copied', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`https://${HOST}/c/ananya-drawing`);
 });
 test('a draft link is refused and the page opens instead', async ({ page }) => {

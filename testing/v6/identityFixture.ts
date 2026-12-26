@@ -66,6 +66,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
         keep('__v6_identity', state);
         return reply(rpc === 'set_batch_on_page' ? null : mine());
       }
+      if (path.endsWith('/rpc/v6_page_extra')) return reply({ name: who.coach, called: false, subject: who.id, gender: fake.noGender ? null : who.gender, look: {}, classes: [] }); // whose page it is, as the server says it
       const table = path.split('/rest/v1/')[1];
       if (table === 'batches' && fake.noLeftOffColumn && url.searchParams.get('select')?.includes('page_left_off')) return reply({ code: '42703', message: 'column does not exist' }, 400);
       if (table === 'coach_profile') return reply({ gender: fake.noGender ? null : who.gender, expertise: [who.id], call_name: fake.callName ?? (fake.accountName ?? who.coach).split(' ')[0] });
@@ -92,11 +93,12 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   await button(page, 'Dismiss notification').click({ timeout: 3000 }).catch(() => undefined);
 }
 
-export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share' | 'published' | 'pubshare';
+export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share' | 'published' | 'pubshare' | 'par_faq' | 'par_enq';
 export const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
 /** Reaches a screen the way a coach does: from Today. */
 export async function go(page: Page, screen: ScreenName) {
   if (screen === 'published' || screen === 'pubshare') { await go(page, 'page'); await button(page, screen === 'published' ? 'Publish my page' : 'Share').click(); }
+  else if (screen === 'par_faq' || screen === 'par_enq') { await go(page, 'page'); await button(page, screen === 'par_faq' ? 'Ask a question' : 'Enquire now').click(); }
   else if (screen === 'page') await button(page, 'View Your Profile').click();
   else {
     await page.getByRole('button', { name: /Marketing kit/ }).click();

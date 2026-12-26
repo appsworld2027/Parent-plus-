@@ -21,16 +21,22 @@ type P = { fee: Records; academy: FeeRecordsProps['academy']; owner: string };
 export function feeTitle({ view, invoice }: Records, t: Look['t']): { title: string; sub?: string } {
   switch (view) {
     case 'create': return { title: t('feerecords.monthly-invoices'), sub: t('feerecords.one-per-enrolment') };
-    case 'detail': return invoice ? { title: invoiceTitle(invoice), sub: t('feerecords.fixed-line', { batch: invoice.batch_name, amount: formatFee(invoice.amount_paise), day: v6Date(invoice.due_on, { year: false }) }) } : { title: t('feerecords.fee-details') };
+    case 'detail': return { title: invoice ? invoiceTitle(invoice) : t('feerecords.fee-details') };
     case 'collect': return { title: t('feerecords.record-fee-received') };
-    case 'plan': return { title: t('feerecords.fee-plan'), sub: t('feerecords.plan-line') };
+    case 'plan': return { title: t('feerecords.fee-plan') };
     case 'recon': return { title: t('feerecords.reconciliation') };
-    default: return { title: t('fees.fees'), sub: t('feerecords.outside-the-app') };
+    default: return { title: t('fees.fees') };
   }
 }
+/** What the page is about, whole: V6.5's title bar has one line, and these sentences are longer (V6.5 CHG-28). */
+function aboutPage({ view, invoice }: Records, t: Look['t']): string {
+  if (view === 'detail') return invoice ? t('feerecords.fixed-line', { batch: invoice.batch_name, amount: formatFee(invoice.amount_paise), day: v6Date(invoice.due_on, { year: false }) }) : '';
+  return view === 'plan' ? t('feerecords.plan-line') : ['create', 'collect', 'recon'].includes(view) ? '' : t('feerecords.outside-the-app');
+}
 export function FeeViews(p: P) {
-  const { t } = useLook(), { fee, academy } = p, { view } = fee, toList = () => fee.setView('list');
+  const { t } = useLook(), { fee, academy } = p, { view } = fee, toList = () => fee.setView('list'), about = aboutPage(fee, t);
   return <>
+    {!!about && <Quiet style={{ marginTop: 6, marginBottom: 8 }}>{about}</Quiet>}
     {fee.loading && <View accessible accessibilityLabel={t('feerecords.loading-fees')}><Loading /></View>}
     <Unfinished {...p} />
     {view === 'list' ? <List {...p} />
