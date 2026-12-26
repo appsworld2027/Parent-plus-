@@ -1,0 +1,32 @@
+>> told, the mark lost
+     class  In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.  · Send 0 · Tell on again 0
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Class update: Beginners on Sun 27 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+>> holiday, answers lost
+     class  In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown. // Families have not been told about this change. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.  · Send 1 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Holiday: no Juniors class on Wed 30 Dec."]
+>> after reload
+     class  In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.  · Send 0 · Tell on again 0
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Class update: Beginners on Sun 27 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+>> after reload
+     class  In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown. // Families have not been told about this change. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.  · Send 1 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Holiday: no Juniors class on Wed 30 Dec."]
+>> restored
+     class  Restored. No duplicate class was created. // Restored. No duplicate class was created. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again  · Send 0 · Tell on again 1
+     db    scheduled 10:00 not_sent cancel_told
+     read  ["1x Class update: Beginners on Sun 27 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+>> after reload
+     class  Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again  · Send 0 · Tell on again 1
+     db    scheduled 10:00 not_sent cancel_told
+     read  ["1x Class update: Beginners on Sun 27 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+  ✓  2 testing/v6/w7/rvc-off.probe.ts:16:1 › mark lost (31.5s)
+>> the last one restored, after reload
+     class  In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown. // Families have not been told about this change. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again  · Send 1 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Holiday: no Juniors class on Wed 30 Dec."]
+  ✓  1 testing/v6/w7/rvc-off.probe.ts:22:1 › holiday, answer lost (33.0s)
+
+  2 passed (34.0s)
