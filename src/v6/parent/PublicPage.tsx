@@ -7,6 +7,7 @@ import type { PageRef } from '../../coachpage/pageV2';
 import type { PageEventClient } from '../../analytics';
 import { supabase } from '../../auth/client';
 import { deviceStorage } from '../../deviceStorage';
+import { linkPicture } from '../../library/link';
 import { refreshRelease, savedRelease, type Release } from '../../library';
 import { SCREEN, useBack } from '../../ui/v6/back';
 import { Stage } from '../../ui/v6/kit';
@@ -44,7 +45,7 @@ export function PublicPage({ pageRef }: { pageRef: PageRef }) {
   useEffect(() => { void savedRelease(store).then(async kept => { if (kept) setRelease(kept); if (supabase) setRelease(await refreshRelease(guestWording, store, kept)); }).catch(nothing); }, []);
   useEffect(() => {
     let live = true; setState('loading');
-    const head = (p: ParentPage | null) => { if (typeof document === 'undefined') return; const h = headForLoad(p?.page ?? null, pageRef.kind); document.title = h.title;
+    const head = (p: ParentPage | null) => { if (typeof document === 'undefined') return; const h = headForLoad(p && { ...p.page, coach_name: p.name }, pageRef.kind, linkPicture(p) ?? undefined /* the name and the character api/coach-head.ts shows */); document.title = h.title;
       for (const [attr, key, value] of headMetaEntries(h)) { let el = document.head.querySelector(`meta[${attr}="${key}"]`); if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); } el.setAttribute('content', value); } };
     loadGuestPage(pageRef).then(p => { if (!live) return; setState(p); head(p); if (p) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); }).catch(() => { if (live) { setState('error'); head(null); } });
     return () => { live = false; };

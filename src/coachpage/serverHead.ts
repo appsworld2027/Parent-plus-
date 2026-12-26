@@ -3,16 +3,14 @@
 // coach_name, activity, age_group, area (and published). No photo, contact, price, about text, child data or token reaches the head.
 // `picture` is a path of our own files (src/library/link.ts); both kinds are 1200 x 630.
 // Every failure returns null; the caller then serves the site default with the present picture (defaultHead), and nothing about the coach (fail closed).
-import { OG_IMAGE_PATH, type PageRef } from './pageV2';
+import { OG_IMAGE_PATH, cleanLine as clean, headWords, type PageRef } from './pageV2';
 
 export type HeadSnapshot = { coach_name: string; activity: string; age_group: string; area: string };
 // D-V4P-03 decided by the founder on 14 Dec (readable address, may be indexed; published snapshot only). QA-DEF-6311 (17 Dec): the server head now says
 // index,follow for a slug page, matching the client head (pageV2 headFor). A token link stays noindex for good (also by X-Robots-Tag in vercel.json).
 export const SERVER_HEAD_INDEXING = true;
 
-const MAX_TITLE = 120, MAX_DESC = 300;
 export const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // https only; host characters only (no quotes, spaces or paths), so the origin is safe inside an attribute even before escaping.
 export const isSafeOrigin = (o: string) => /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i.test(o);
@@ -23,8 +21,8 @@ export function parsePublishedSnapshot(raw: unknown): HeadSnapshot | null {
   if (r.published === false) return null;
   const { coach_name, activity, age_group, area } = r;
   // A V6 page may have no area and no age group (V6-R-37), and a V6 coach has no name in the earlier profile.
-  if ([coach_name, age_group, area].some(x => x != null && typeof x !== 'string') || typeof activity !== 'string' || !clean(activity, MAX_TITLE)) return null;
-  const text = (x: unknown) => (typeof x === 'string' ? clean(x, MAX_TITLE) : '');
+  if ([coach_name, age_group, area].some(x => x != null && typeof x !== 'string') || typeof activity !== 'string' || !clean(activity)) return null;
+  const text = (x: unknown) => (typeof x === 'string' ? clean(x) : '');
   return { coach_name: text(coach_name), activity, age_group: text(age_group), area: text(area) };
 }
 
@@ -51,9 +49,7 @@ export const defaultHead = (origin: string): string => (isSafeOrigin(origin) ? p
 
 export function buildServerHead(p: HeadSnapshot | null, origin: string, kind: PageRef['kind'], indexing: boolean = SERVER_HEAD_INDEXING, picture: string = OG_IMAGE_PATH): string | null {
   if (!p || !isSafeOrigin(origin)) return null;
-  const title = clean([p.coach_name, p.activity].filter(Boolean).join(' · '), MAX_TITLE);
-  const description = clean(`${p.activity}${p.age_group && ` for ages ${p.age_group}`}${p.area && ` in ${p.area}`}.`, MAX_DESC);
-  const alt = clean(p.coach_name ? `${p.activity} by ${p.coach_name}` : p.activity, MAX_TITLE);
+  const { title, description, alt } = headWords(p);
   if (!title) return null;
   return [`<title>${escapeAttr(title)}</title>`, meta('name', 'robots', robotsFor(kind, indexing)), meta('name', 'description', description),
     meta('property', 'og:title', title), meta('property', 'og:description', description), meta('property', 'og:type', 'website'),

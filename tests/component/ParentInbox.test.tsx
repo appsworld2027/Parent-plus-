@@ -27,6 +27,10 @@ describe('ParentInbox', () => {
   it('each tab says whether it is the chosen one (QA-DEF-13743)', async () => {
     await show([]); const chosen = () => ['Updates', 'Schedule', 'Receipts'].map(x => tab(x).getAttribute('aria-selected')); expect(chosen()).toEqual(['true', 'false', 'false']); await act(async () => { tab('Receipts').click(); }); expect(chosen()).toEqual(['false', 'false', 'true']);
   });
+  it('updates that could not be read are never called "none yet" (QA-DEF-3701)', async () => {
+    const draw = (failed: boolean, feedback: unknown[]) => act(async () => { root.render(<ParentInbox failed={failed} feedback={feedback as never} childId="c1" childName="Ria" timezone="Asia/Kolkata" />); });
+    await draw(true, []); expect(host.textContent).toContain('Updates could not be loaded just now.'); expect(host.textContent).not.toContain('No updates yet'); await draw(false, []); expect(host.textContent).toContain('No updates yet'); await draw(true, [fb('1', 'c1', 'Ria did well')]); expect(host.textContent).toContain('Ria did well');
+  });
   it('schedule and receipts tabs show honest empty states', async () => {
     await show([]);
     await act(async () => { tab('Schedule').click(); }); expect(host.textContent).toContain('No classes scheduled');

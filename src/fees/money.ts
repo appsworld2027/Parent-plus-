@@ -1,6 +1,7 @@
 // V5 money: pure guards for what the server sends and what the coach types. No network, no React.
 import { shipped, type Words } from '../library';
 import { formatFee, parseFee } from '../roster/model';
+import { dayProblem } from './model';
 import { validVpa } from './upiLink';
 
 export type PaymentTarget = { invoice_id: string; amount_paise: number; vpa: string | null; payee: string | null; note: string; open_claim: boolean };
@@ -62,7 +63,7 @@ export function feePlanInput(amountText: string, fromDay: string, today: string,
   const paise = parseFee(amountText);
   if (paise === null || paise <= 0) return { ok: false, message: t('feerecords.fee-above-zero') };
   if (paise > MAX_MONTHLY_FEE_PAISE) return { ok: false, message: t('feerecords.fee-too-high') }; // QA-DEF-6314; the database enforces the same cap
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDay) || Number.isNaN(Date.parse(fromDay))) return { ok: false, message: t('feerecords.start-date-form') };
+  const wrong = dayProblem(fromDay); if (wrong && wrong !== 'early') return { ok: false, message: t(wrong === 'form' ? 'feerecords.start-date-form' : wrong === 'none' ? 'feerecords.no-such-date' : 'feerecords.date-too-late') };
   if (fromDay < today) return { ok: false, message: t('feerecords.start-date-past') };
   return { ok: true, paise, fromDay };
 }

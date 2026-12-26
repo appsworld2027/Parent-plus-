@@ -3,6 +3,7 @@ import { test, type Page } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { PASS, b, onboard, sql, watch } from './real';
 import { DIR, keep, read, type Seen } from './typ-kit';
+import { moreWays, publishPage } from './real';
 const HOST = 'coach.example.test', o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true }, id = Date.now().toString(36);
 test.use({ launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ['--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'] } });
 // A page code is only made for an https address: the same build under a fictional host.
@@ -33,12 +34,12 @@ test('fifty-four screens', async ({ browser }) => {
   for (const [n, x] of [['observe', /Smart schedule/], ['sim', /growth simulator/], ['opps', /Business expansion/], ['glance', /at a glance/i]] as const) { await home(); await tile(/^Growth|Growth.*Expand your/); await p.waitForTimeout(700); await step(n, () => tile(x)); }
   await home(); await step('notif', () => tile(/^Notifications$/)); await home(); await step('personalise', () => tile(/^Personalize/)); await step('library', () => tile(/Browse the full library/));
   for (const t of ['Themes', 'Palettes', 'Fonts']) await step(`library-${t}`, () => p.getByRole('tab', { name: new RegExp(t) }).or(b(p, new RegExp(t))).first().click(), p, 400);
-  await home(); await step('page-draft', () => tile(/View Your Profile/)); await step('page-refused', () => b(p, 'Publish').click(), p, 1500);
+  await home(); await step('page-draft', () => tile(/View Your Profile/)); await step('page-refused', () => publishPage(p), p, 1500);
   sql(`insert into coach_pages(user_id,activity,about,age_group,area) select id,'Hindi','Hindi reading and writing for children, one small group.','8 to 11 years','Vaishali Nagar, Jaipur' from auth.users where email='${email}' on conflict (user_id) do update set age_group=excluded.age_group,area=excluded.area`);
-  await home(); await tile(/View Your Profile/); await step('page-live', () => b(p, 'Publish').click(), p, 3500);
+  await home(); await tile(/View Your Profile/); await step('page-live', () => publishPage(p), p, 3500);
   for (const [n, x] of [['kit', null], ['card', /Digital card/], ['qr', /QR code/], ['wa', /WhatsApp kit/], ['brochure', /Brochure/], ['creative', /Poster/]] as const) { await home(); await tile(/^Menu$/); await tile(/Marketing kit/); await step(n, async () => { if (x) await tile(x); }, p, 1300);
     if (x) { const dl = p.waitForEvent('download', { timeout: 7000 }).catch(() => null); await b(p, 'Share').click().catch(() => {}); const f = await dl; if (f) { await f.saveAs(`${DIR}h-file-${n}-${f.suggestedFilename()}`); console.log('file', n, f.suggestedFilename()); } else console.log('file', n, 'none'); } }
-  await home(); await tile(/View Your Profile/); await step('share', () => tile(/Share it/));
+  await home(); await tile(/View Your Profile/); await step('share', () => moreWays(p));
   const token = sql(`select token from coach_pages p join auth.users u on u.id=p.user_id where u.email='${email}'`)[0], g = await (await browser.newContext(o)).newPage(); const guest = `http://127.0.0.1:18092/c/${token}`;
   await step('par_open', () => g.goto(guest), g, 2500); await g.screenshot({ path: `${DIR}shots/h-par_open-full.png`, fullPage: true }); await step('par_faq', () => b(g, 'Ask a question').click(), g);
   for (const q of ['What are the timings?', 'Where are the classes?', 'What are the fees?', 'What age is it for?', 'Can we try a class?', 'Is it safe?']) await b(g, q).first().click().catch(() => {}); await note(g, 'par_faq-answers', 700);

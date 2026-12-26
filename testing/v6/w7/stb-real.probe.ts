@@ -2,6 +2,7 @@
 import { test } from '@playwright/test';
 import { b, onboard, sql, watch } from './real';
 import { OUT, keep, sheet, toast } from './stb-pop';
+import { publishPage } from './real';
 test('pop-ups on real services', async ({ page, context }) => {
   test.setTimeout(170000); await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const log = watch(page), email = `stb${Date.now().toString(36)}@example.test`; await onboard(page, { email, name: 'Lata Nair', gender: 'Female' });
@@ -23,7 +24,7 @@ test('pop-ups on real services', async ({ page, context }) => {
   await step('r-opps', async () => { await menu(/Growth/); await b(page, /expansion opportunities/).click(); await toast(page, 'r-opps', () => b(page, /weekend batch/).click()); });
   await step('r-academy', async () => { await menu(/Academy/); await toast(page, 'r-academy', () => b(page, 'Invite a coach').click()); await page.screenshot({ path: `${OUT}r-academy-link.png` }); await toast(page, 'r-academy-copy', () => b(page, /Copy/).click()); });
   await step('r-share', async () => { await menu(/Marketing kit/); await b(page, /Create & share/).click(); await toast(page, 'r-share', () => b(page, /Web page link/).click()); });
-  await step('r-page', async () => { await menu(/Your page/); await toast(page, 'r-page', () => b(page, /Open as a parent sees it/).click()); await b(page, 'Publish').click(); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}r-page-problem.png` }); keep({ name: 'r-page-problem', words: (await page.getByTestId('v6-body').innerText()).replace(/\s*\n\s*/g, ' | ').slice(-500) }); });
+  await step('r-page', async () => { await menu(/Your page/); await toast(page, 'r-page', () => b(page, /Enquire now/).click()); await publishPage(page); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}r-page-problem.png` }); keep({ name: 'r-page-problem', words: (await page.getByTestId('v6-body').innerText()).replace(/\s*\n\s*/g, ' | ').slice(-500) }); });
   for (const [n, m] of [['r-inbox-empty', /Enquiries/], ['r-fees', /Fees/]] as const) await step(n, async () => { await menu(m); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}${n}.png` }); keep({ name: n, words: (await page.getByTestId('v6-body').innerText()).replace(/\s*\n\s*/g, ' | ').slice(0, 300) }); });
   await step('r-notif-empty', async () => { await tab('Today'); await b(page, 'Notifications').click(); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}r-notif-empty.png` }); keep({ name: 'r-notif-empty', words: (await page.getByTestId('v6-body').innerText()).replace(/\s*\n\s*/g, ' | ').slice(0, 300) }); });
   await step('r-signout', async () => { await menu(/Settings/); await b(page, 'Sign out').click(); await page.waitForTimeout(2000); await page.screenshot({ path: `${OUT}r-signout.png` }); keep({ name: 'r-signout', sheet: await page.getByTestId('v6-sheet').count(), words: (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 200) }); });

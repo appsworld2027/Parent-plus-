@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { test, type Page } from '@playwright/test';
 import { b, onboard, signIn, sql } from './real';
 import { API, OUT, academyOf, all, back, coach, mail, now, say, shot, step, tab, walk } from './rtg-kit';
+import { publishPage } from './real';
 test.use({ timezoneId: 'Asia/Kolkata' });
 const o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true, timezoneId: 'Asia/Kolkata' };
 const seenAt = (e: string, days: number) => sql(`update coach_persona set prefs=prefs||jsonb_build_object('lastSeenAt',to_char(now()-interval '${days} days','YYYY-MM-DD"T"HH24:MI:SS"Z"')) where user_id=(select id from auth.users where email='${e}')`);
@@ -32,6 +33,6 @@ test('13508 crash then Back', async ({ page }) => {
   await coach(page, 'crb'); await tab(page, 'Students'); await page.waitForTimeout(400); await b(page, /Aarav/).first().click(); await page.waitForTimeout(500); await page.evaluate(() => { const t = () => { throw new Error('test'); }; (Intl.DateTimeFormat.prototype as any).formatToParts = t; Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', { configurable: true, value: t }); }); await tab(page, 'Classes').catch(() => undefined); await page.waitForTimeout(1000); say('crash', await now(page, 60)); await shot(page, '13508-crash'); await back(page, 1200); say('Back from crash', page.url(), await now(page, 80));
 });
 test('13509 public page opening', async ({ browser }) => {
-  const s = await (await browser.newContext(o)).newPage(), c = await coach(s, 'pub'); await walk(s, 'page'); await s.waitForTimeout(800); if (await b(s, /^Publish/).count()) await b(s, /^Publish/).first().click(); await s.waitForTimeout(2500); const tok = sql(`select c.token from coach_pages c join auth.users u on u.id=c.user_id where u.email='${c.email}'`)[0]; say('token', !!tok);
+  const s = await (await browser.newContext(o)).newPage(), c = await coach(s, 'pub'); await walk(s, 'page'); await s.waitForTimeout(800); if (await b(s, 'Publish my page').count()) await publishPage(s); await s.waitForTimeout(2500); const tok = sql(`select c.token from coach_pages c join auth.users u on u.id=c.user_id where u.email='${c.email}'`)[0]; say('token', !!tok);
   const q = await (await browser.newContext(o)).newPage(); await q.route(/\.ttf/, async r => { await new Promise(x => setTimeout(x, 2500)); await r.continue().catch(() => undefined); }); await q.goto('/c/' + tok, { waitUntil: 'commit' }); const cdp = await q.context().newCDPSession(q); for (const t of [500, 1000]) { await q.waitForTimeout(t); writeFileSync(`${OUT}13509-${t}.png`, Buffer.from((await cdp.send('Page.captureScreenshot')).data, 'base64')); say('13509', t, await now(q, 80), await q.evaluate(() => [...document.querySelectorAll('[data-testid],[id]')].slice(0, 8).map(e => e.getAttribute('data-testid') || e.id))); } await q.waitForTimeout(4000); say('then', await now(q, 100)); await shot(q, '13509-then');
 });

@@ -7,7 +7,7 @@ const M = 'Menu', PATHS: (string | RegExp)[][] = [
   [/Classes$/, /^Open /], [/Classes$/, /^Open /, /^Plan/], [/Classes$/, /^Open /, /^Prepare/], [/Classes$/, /^Open /, /^Attendance/],
   [/Students$/, /Aarav/], [/Students$/, /Aarav/, /Share feedback for/], [/Students$/, /Aarav/, /Pause, move/], [/Students$/, /Aarav/, /Families connected/], [/Students$/, /Add students/],
   [/Your plan/], [/Build a character/], [/Quick note/], [/Mark attendance/],
-  [M, /Your page/], [M, /Your page/, /Open as a parent/], [M, /Your page/, /Share it/], [M, /Your page/, /Correct what/], [M, /Enquiries/],
+  [M, /Your page/], [M, /Your page/, /Enquire now/], [M, /Your page/, /^Share$/], [M, /Your page/, /Correct what/], [M, /Enquiries/],
   [M, /Marketing kit/], [M, /Marketing kit/, /[Cc]ard/], [M, /Marketing kit/, /QR/], [M, /Marketing kit/, /WhatsApp/], [M, /Marketing kit/, /[Bb]rochure/], [M, /Marketing kit/, /[Pp]oster/],
   [M, /Growth/, /at a glance/], [M, /Growth/, /Smart schedule/], [M, /Growth/, /simulator/], [M, /Growth/, /expansion/], [M, /Growth/, /Marketing kit/],
   [M, /Fees/, /Open fee records/], [M, /Academy/, /Invite a coach/], [M, /Academy/, /Ananya Rao/], [M, /Settings/, /Notifications: /], [M, /Settings/, /Support: /], [M, /Settings/, /Privacy: /], [M, /Settings/, /Coach type/], [M, /Settings/, /Let coaches/],

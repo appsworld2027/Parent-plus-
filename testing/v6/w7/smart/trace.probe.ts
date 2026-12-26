@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test, type Page } from '@playwright/test';
 import { reach } from '../../reach';
 import { b, classNow, onboard, signIn, sql, watch } from '../real';
+import { publishPage } from '../real';
 const DIR = process.env.SMART_SHOTS!, T = Date.now().toString(36), DRAFT = /Draft content/, HELD = /still being checked[^|\n]*/;
 const words = async (p: Page, wait = 900) => { await p.waitForTimeout(wait); return (await p.locator('body').innerText()).replace(/\s*\n\s*/g, ' | '); };
 const shot = (p: Page, n: string) => p.screenshot({ path: `${DIR}Q296b-${n}.png` });
@@ -57,7 +58,7 @@ test('sim: sliders', async ({ page }) => { await start(page, 'sim', ['Drawing & 
 test('voice of the week: a class without a time', async ({ page }) => { const email = `p296b-time${T}@example.test`; page.setDefaultTimeout(9000); let done = false;
   await onboard(page, { email, name: 'Asha Rane', gender: 'Female', week: 'Sat 10am Clay, Sunday Dance' }, async n => { if (n === 'week' && !done) { done = true; say('your week', await words(page)); await shot(page, 'time--week'); } }); say('classes made', sql(`select b.name||' '||count(*)||' '||min(to_char(s.starts_at at time zone 'Asia/Kolkata','Dy HH24:MI')) from class_sessions s join batches b on b.id=s.batch_id join academies a on a.id=s.academy_id join auth.users u on u.id=a.owner_id where u.email='${email}' group by b.name`)); });
 
-test('ask and learn', async ({ page }) => { await start(page, 'ask', ['Chess'], 'Mon Wed 4pm Juniors'); await b(page, 'View Your Profile').click(); await words(page); await b(page, 'Publish').click(); await words(page, 2000); const ref = sql(`select coalesce(token::text,'') from coach_pages order by updated_at desc limit 1`)[0]; say('ref', ref);
+test('ask and learn', async ({ page }) => { await start(page, 'ask', ['Chess'], 'Mon Wed 4pm Juniors'); await b(page, 'View Your Profile').click(); await words(page); await publishPage(page); await words(page, 2000); const ref = sql(`select coalesce(token::text,'') from coach_pages order by updated_at desc limit 1`)[0]; say('ref', ref);
   await page.goto(`/c/${ref}`); say('page', (await words(page, 2000)).slice(0, 300)); await b(page, 'Ask a question').click(); await words(page); const chips = page.locator('[role=button]').filter({ hasText: /\?$/ }), small: string[] = []; const n = await chips.count(); for (let i = 0; i < n; i++) { const r = await reach(chips.nth(i)); small.push(`${(await chips.nth(i).innerText())} ${r.w}x${r.h}`); } say('question chips', small); await shot(page, 'ask');
   for (const q of ['What will my child learn?', 'What should we bring?', 'What are the timings?']) { await page.getByLabel('Your question').fill(q); await b(page, 'Ask').click(); await page.waitForTimeout(400); } say('answers', (await words(page)).slice(0, 1200)); await shot(page, 'ask--answers'); });
 

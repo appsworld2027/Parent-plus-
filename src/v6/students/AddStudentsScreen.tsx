@@ -52,9 +52,11 @@ export function AddStudentsScreen({ params }: { params: Params }) {
   const photo = () => once('photo', async () => {
     if (!academy) return; const here = still();
     const ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled || !here()) return;
-    const names = await namesInPhoto(academy, image.assets[0].uri);
-    if (typeof names === 'string') { shell.toast(t(names === 'unreadable' ? 'addstudents.photo-unreadable' : 'addstudents.photo-unavailable')); return; }
-    setText(now => [now.trim(), ...names].filter(Boolean).join('\n')); shell.toast(t('addstudents.names-read'));
+    const read = await namesInPhoto(academy, image.assets[0].uri);
+    if (typeof read === 'string') { shell.toast(t(read === 'unreadable' ? 'addstudents.photo-unreadable' : 'addstudents.photo-unavailable')); return; }
+    setText(now => [now.trim(), ...read.names].filter(Boolean).join('\n'));
+    // A child that is not in the box is said, never left out in silence (QA-DEF-15000).
+    if (read.cut) shell.toast(t('addstudents.names-read-first-fifty'), 8000); else if (read.leftOut) shell.toast(read.leftOut === 1 ? t('addstudents.names-read-one-left-out') : t('addstudents.names-read-left-out', { count: read.leftOut }), 8000); else shell.toast(t('addstudents.names-read'));
   });
   return <Page title={t('addstudents.add-students')} sub={t('addstudents.type-paste-or-import')}>
     {failed ? <ErrorCard onRetry={reload} /> : appRole(role) !== 'Owner' ? <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} /> : <>

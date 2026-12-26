@@ -10,6 +10,9 @@ for (const who of SUBJECTS) for (const width of [320, 390]) test(`a guest reads 
   for (const tab of ['Programme', 'Batches', 'FAQ', 'About']) { await button(page, tab).click(); for (const name of ['Enquire now', 'Ask a question']) await expect(button(page, name)).toBeInViewport({ ratio: 1 }); await nothingCut(page, 'par_open'); }
   for (const word of ['Parent view', 'Parents don’t see this bar', 'Publish', SLUG]) await expect(body).not.toContainText(word); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await page.screenshot({ path: info.outputPath('guest.png') });
 });
+test('the tabs do not turn here, so no line runs under the chosen one: it is simply whole (V6.5)', async ({ page }) => {
+  await openGuest(page, guestAnswers(SUBJECTS[0])); for (const tab of ['About', 'FAQ']) { await button(page, tab).click(); expect(await page.getByTestId('v6-tab-line').evaluate(e => [e.getAnimations().length, Math.round(e.getBoundingClientRect().width) === Math.round(e.parentElement!.clientWidth - 36)])).toEqual([0, true]); }
+});
 // The coach's own preview is reached from Your coaching page (lane identity, not in this branch): tests/component/V6ParentPreview covers it; its look is NOT RUN (TRACE V6-SCR-52).
 test('facts that are not known are left out, and the coach’s typed words are not shown (V6-R-44)', async ({ page }) => {
   await openGuest(page, { ...guestAnswers(SUBJECTS[0]), v6_page_extra: { fail: 404 }, public_coach_page_v2: { ...publicFor(SUBJECTS[0]), age_group: '', area: '', timings: [] } });

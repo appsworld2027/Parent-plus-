@@ -1,5 +1,5 @@
 // What the identity screens say about a coach, from their own records only. Pure: no React, no network.
-import { HIDDEN_CLASS_LABEL, slugError, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
+import { HIDDEN_CLASS_LABEL, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
 import { validatePublic } from '../../coachpage/validate';
 import { classNameForGuests } from '../../shared/childNames';
 import { validatePage, type PageValues } from '../../coachpage/page';
@@ -22,8 +22,7 @@ export function minutesOf(timings: readonly PageTiming[]): number | null {
 export const placeOf = (area: string) => area.split(',')[0].trim();
 /** The word under the place, only as the coach said it: V6's "Studio" for their own place. null: they never said where they teach, so nobody is told (QA-DEF-13441). */
 export const venueOf = (modes: readonly TeachingMode[]) => !modes.length ? null : modes.includes('offline') ? 'profprev.studio' : modes.includes('home') ? 'page.home' : 'page.online';
-/** The page's address. Publishing leaves out one that names a child; a child who joined later may still be in it (often one with the coach's own first name), and then the other address of the same page is shared. */
-export const linkOf = (origin: string, slug: string, token: string, names: string[] = []) => `${origin}/c/${slug && !slugError(slug, names) ? slug : token}`;
+export { linkOf } from '../../coachpage/pageV2';
 
 export type BatchRow = { id: string; name: string; archived_at: string | null };
 export type SessionRow = { batch_id: string; starts_at: string; ends_at: string; status: string };
