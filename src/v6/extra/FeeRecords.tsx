@@ -8,6 +8,7 @@ import { useBusyRelease } from '../../ui/saveGuard';
 import { BottomBar } from '../../ui/v6/bars';
 import { TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
+import { Quiet } from '../../ui/v6/parts';
 import { EmptyCard } from '../../ui/v6/states';
 import { useStillUnasked } from '../../ui/v6/still';
 import { Body } from '../shell/Frame';
@@ -32,7 +33,8 @@ function Open({ academy, owner, invoice }: { academy: Academy; owner: string; /*
   // While something is being saved nobody leaves, also not with the phone's own Back button (this handler is added last, so it answers first).
   useEffect(() => { if (!saving) return; const sub = BackHandler.addEventListener('hardwareBackPress', () => { wait.current(); return true; }); return () => sub.remove(); }, [saving]);
   const unlessSaving = (go: () => void) => { if (saving) pleaseWait(); else go(); };
-  return <View ref={fee.screen} style={{ flex: 1 }}><TitleBar {...feeTitle(fee, t)} onBack={() => unlessSaving(shell.back)} />
-    <Body scrollRef={scroll}><FeeViews fee={fee} academy={academy} owner={owner} /></Body>
+  const { title, sub } = feeTitle(fee, t); // The line says who takes the money: whole, on the page. A title bar has one line and may end in … (V6.5 CHG-28).
+  return <View ref={fee.screen} style={{ flex: 1 }}><TitleBar title={title} onBack={() => unlessSaving(shell.back)} />
+    <Body scrollRef={scroll}>{!!sub && <Quiet style={{ marginTop: 4 }}>{sub}</Quiet>}<FeeViews fee={fee} academy={academy} owner={owner} /></Body>
     <BottomBar tab={null} onTab={tab => unlessSaving(() => shell.tab(tab))} /></View>;
 }

@@ -40,6 +40,12 @@ export function SectionTitle({ children, top = 18 }: React.PropsWithChildren<{ t
 export function GroupLabel({ children, right, top = 16 }: React.PropsWithChildren<{ right?: string; top?: number }>) { const { c } = useLook(), tight = useTight(); return <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: tight && top === 16 ? 9 : top, marginBottom: tight ? 4 : 6 }}><Label>{children}</Label>{!!right && <T size={10.5} weight={500} color={c.muted}>{right}</T>}</View>; }
 /** Two things at the two ends of a line. */
 export function Between({ children, style }: Kids) { return <View style={[row, { justifyContent: 'space-between', gap: 10 }, style]}>{children}</View>; }
+/** `Between` whose second part goes under the first when a word of it would leave the line: only then, so that at V6's own size nothing moves. A browser is asked after it is drawn; a phone goes by its text size. */
+export function BetweenOrUnder({ children, style }: Kids) {
+  const big = useBigText(), { width } = useWindowDimensions(), line = React.useRef<React.ComponentRef<typeof View>>(null), [over, setOver] = React.useState(0), under = over === width || (big && Platform.OS !== 'web');
+  const see = () => { const e = line.current as unknown as HTMLElement | null; if (Platform.OS !== 'web' || !e || under) return; const end = e.getBoundingClientRect().right; if ([...e.querySelectorAll('*')].some(x => x.getBoundingClientRect().right > end + 1)) setOver(width); };
+  return <View ref={line} onLayout={see} style={[row, { justifyContent: 'space-between', gap: 10 }, under && { flexWrap: 'wrap' }, style]}>{children}</View>;
+}
 /** Buttons or chips next to each other, onto a second line when they do not fit. */
 export function Together({ children, style }: Kids) { return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, style]}>{children}</View>; }
 export function Chips({ children, style }: Kids) { return <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, style]}>{children}</View>; }
@@ -130,8 +136,8 @@ export function AddButtons({ items, top = 12 }: { items: readonly { icon: IconNa
 }
 /** Schedule, Ideas, Growth: straight on the background, no card and no line. */
 export function Doors({ items, top = 14 }: { items: readonly { icon: IconName; title: string; sub: string; onPress: () => void }[]; top?: number }) {
-  const { c } = useLook();
-  return <View style={{ flexDirection: 'row', gap: 4, marginTop: top, marginBottom: 14 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress} style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 2 }}>
+  const { c } = useLook(), room = useRoom();
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: top, marginBottom: 14 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress} style={[{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 2 }, room]}>
     <View style={{ marginBottom: 4 }}><Icon name={x.icon} size={40} stroke={1.6} color={c.accent} /></View><T size={14} weight={600}>{x.title}</T><T size={11} line={1.25} color={c.muted} style={{ textAlign: 'center' }}>{x.sub}</T></Tappable>)}</View>;
 }
 
@@ -150,8 +156,8 @@ export function Tiles({ items, top = 11 }: { items: readonly { icon: string; tit
 }
 /** Numbers with a word under each. `span`: how many of the three columns one takes. */
 export function Stats({ items, top = 8 }: { items: readonly { value: string; name: string; span?: 1 | 2 }[]; top?: number }) {
-  const { c } = useLook();
-  return <View style={{ flexDirection: 'row', gap: 9, marginTop: top }}>{items.map(x => <View key={x.name} accessible accessibilityLabel={`${x.value} ${x.name}`} style={{ flexGrow: x.span ?? 1, flexBasis: x.span === 2 ? 37 : 14, /* padding and lines, twice with the gap between: true thirds */ paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, alignItems: 'center' }}>
+  const { c } = useLook(), room = useRoom();
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: top }}>{items.map(x => <View key={x.name} accessible accessibilityLabel={`${x.value} ${x.name}`} style={[{ flexGrow: x.span ?? 1, flexBasis: x.span === 2 ? 37 : 14, /* padding and lines, twice with the gap between: true thirds */ paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, alignItems: 'center' }, room]}>
     <T size={26} weight={800} track={-0.02} style={{ textAlign: 'center' }}>{x.value}</T><T size={11} line={19.6 / 11} color={c.muted} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>;
 }
 
@@ -173,9 +179,9 @@ export function ListRow({ item, lead, title, plain, sub, right, last = false, pa
 // ---------- choices ----------
 /** Two to four choices in one bar. */
 export function Segments<K extends string>({ items, value, onChange, size = 12.5, top = 10, label }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void; size?: number; top?: number; label?: string }) {
-  const { c } = useLook();
-  return <View role="group" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.segments, marginTop: top }}>{items.map(x => { const on = x.id === value;
-    return <Tappable key={x.id} reach={tall(5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
+  const { c } = useLook(), room = useRoom();
+  return <View role="group" accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.segments, marginTop: top }}>{items.map(x => { const on = x.id === value;
+    return <Tappable key={x.id} reach={tall(5)} aria-pressed={on} onPress={() => onChange(x.id)} style={[{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }, room]}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
 }
 /** The seven days; a dot marks a day with a class. */
 export function Days<K extends string>({ items, value, onChange, top = 8 }: { items: readonly { id: K; name: string; date: string; busy: boolean; /** Read aloud, for example "Monday 21, 3 classes". */ label: string }[]; value: K; onChange: (id: K) => void; top?: number }) {

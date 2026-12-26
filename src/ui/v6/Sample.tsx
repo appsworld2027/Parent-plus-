@@ -68,7 +68,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   progress: () => <View style={{ width: 324 }}><P.ProgressBar top={0} share={0.6} label="3 of 5" /></View>,
   ring: () => <View style={{ width: 84 }}><P.TimeRing share={0.33} value="40" unit="min" label="40 min" /></View>,
   pageTop: PageHead,
-  facts: () => <P.Paper top={0} style={{ width: 330 }}><P.Facts padding={[12, 0]} items={[{ icon: '👥', value: '5 – 12 years', name: 'Age group' }, { icon: '📍', value: 'Indiranagar', name: 'Studio' }, { icon: '🗓', value: '3 batches', name: 'Weekly' }]} /></P.Paper>,
+  facts: () => <P.Paper top={0} style={{ width: 330, maxWidth: '100%' }}><P.Facts padding={[12, 0]} items={[{ icon: '👥', value: '5 – 12 years', name: 'Age group' }, { icon: '📍', value: 'Indiranagar', name: 'Studio' }, { icon: '🗓', value: '3 batches', name: 'Weekly' }]} /></P.Paper>,
   browser: () => <P.BrowserBar address="coachplus.in/coach/ananya-drawing" />,
   paperTabs: () => { const [tab, set] = useState('About'); return <P.PaperTabs items={['About', 'Programme', 'Batches', 'FAQ'].map(x => ({ id: x, name: x }))} value={tab} onChange={set} />; },
   card: () => <P.ShareCard ratio={1.7}><P.Title size={22}>Coach Ananya</P.Title><P.Quiet>Drawing & Art</P.Quiet></P.ShareCard>,

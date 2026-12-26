@@ -14,13 +14,13 @@ const over = (page: Page) => page.evaluate(() => {
   words.forEach((a, i) => words.slice(i + 1).forEach(b => { if (a.host === b.host && a.lines.some(p => b.lines.some(q => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > Math.min(p.height, q.height) / 2))) out.push(`OVER "${a.t.slice(0, 25)}" / "${b.t.slice(0, 25)}"`); }));
   return out;
 });
-for (const [n, id, open] of SCREENS) if (id !== 'verify') test(`200 percent text, screen ${n} ${id}`, async ({ page }) => {
-  test.setTimeout(60_000); await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, {}); await reached(page, id); await twice(page); await page.waitForTimeout(400);
+for (const width of [390, 320]) for (const [n, id, open] of SCREENS) if (id !== 'verify') test(`200 percent text, screen ${n} ${id}${width === 390 ? '' : `, ${width} wide (QA-DEF-15005)`}`, async ({ page }) => {
+  test.setTimeout(60_000); await page.setViewportSize({ width, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, {}); await reached(page, id); await twice(page); await page.waitForTimeout(400);
   await page.screenshot({ path: test.info().outputPath('twice.png') });
   // A field scrolls its own words; a long web address ends in … on purpose. Words over words are asked line by line: a sentence that goes on in another weight is not over itself.
   expect([...(await layout(page)).filter(l => !/^FIELD-CUT|^OVER|\/c(oach)?\//.test(l)), ...await over(page)]).toEqual([]);
   // Everything can still be reached: what does not fit scrolls, and the bars leave room for it.
-  if (await page.getByTestId('v6-body').count()) expect((await page.getByTestId('v6-body').last().boundingBox())!.height).toBeGreaterThan(300);
+  if (await page.getByTestId('v6-body').count()) expect((await page.getByTestId('v6-body').last().boundingBox())!.height).toBeGreaterThan(width === 390 ? 300 : 200); // at 320 the tabs and the bottom menu take two lines each
 });
 // Review of #827 (P284): the four tiles on Today stand two by two at V6's own sizes, also when the open screen changes its width (a phone turned, a folding phone opened).
 for (const [from, to] of [[390, 430], [360, 780], [344, 720], [390, 844], [430, 390], [720, 344]] as const) test(`Today opened at ${from}, then ${to} wide: the four tiles stay two by two`, async ({ page }) => {
