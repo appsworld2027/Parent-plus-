@@ -2,7 +2,7 @@
 
 **PASS to write the SQL, with C1 to C5 built in.** Reviewed: last section of `docs/engineering/DATABASE_CHANGES.md` at `7cf510ee14779f80c05e1be9093fd761d3806b44`. This is a verdict on the design, not on SQL; the file is reviewed by blob id. Ruling R (option A or B) is P314's; I recommend A.
 
-F1, F2 (as A), F3, F6 and F7 of `906-verdict.md` are answered. Read against the files: 8 of the 11 fingerprints computed again and equal (`page_token_for_ref` is also in its own file's check). The two others were not checked.
+F1, F2 (as A), F3, F6 and F7 of `906-verdict.md` are answered. Read against the files: 8 of the 9 fingerprints computed again from the files and equal; the ninth, `page_token_for_ref`, equals the one in its own file's check.
 
 | # | Sev. | What | Correction |
 |---|---|---|---|
