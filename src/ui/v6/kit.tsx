@@ -69,9 +69,11 @@ export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color
   const level = props['aria-level'] ?? usual, heading = <NativeText {...props} aria-level={level} style={[base, style]} />;
   const name = names ?? props.children; return level === 1 && typeof name === 'string' ? <><ScreenName name={name} />{heading}</> : heading;
 }
-export function Logo({ size = 23, style, fit = false }: { /** On a line with other things: a phone's app makes it smaller when the line is too short. A browser cannot; bars.tsx measures there. */ fit?: boolean; size?: number; style?: StyleProp<TextStyle> }) {
-  const { main } = useLook().c;
-  return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus" {...(fit && Platform.OS !== 'web' ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}>coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
+export function Logo({ size = 23, style, fit = false, alone = false }: { /** On a line with other things: a phone's app makes it smaller when the line is too short. A browser cannot; bars.tsx measures there. */ fit?: boolean; /** On a line of its own: never wider than the phone less its two margins, however large the phone's text or its font. */ alone?: boolean; size?: number; style?: StyleProp<TextStyle> }) {
+  const { main } = useLook().c, { width } = useWindowDimensions(), [now, setNow] = useState({ width, part: 1 }), part = now.width === width ? now.part : 1, el = useRef<React.ComponentRef<typeof NativeText>>(null);
+  const see = () => { const e = alone && Platform.OS === 'web' ? el.current as unknown as HTMLElement | null : null, room = width - 32; if (e && room > 0 && part > 0.35 /* the end, whatever a browser measures */ && e.scrollWidth > room) setNow({ width, part: Math.max(0.35, part * Math.min(0.98, room / e.scrollWidth)) }); };
+  useLayoutEffect(see); const own = size * part;
+  return <T ref={el} onLayout={see} size={own} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus" {...((fit || alone) && Platform.OS !== 'web' ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}>coach<T size={own} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
 function Button({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, tag, tone, reach, style, main: mark, ref, onLayout }: { ref?: React.Ref<Box>; onLayout?: () => void; /** The screen's main button (dock.tsx). */ main?: boolean; /** Where the usual one would lie over a neighbour's. */ reach?: Reach; /** The colour of its words, in a coloured note. */ tone?: 'warn'; /** V6's small tag after the title, such as SIMULATED. */ tag?: string; small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
@@ -141,19 +143,20 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
 export function TitleBar({ title, names, sub, onBack, back, right, main: given }: { title?: string; /** What Back says, when it is not only "Back". */ back?: string; /** Buttons at the end of the line (V6.4): HeadButton. */ right?: React.ReactNode; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
-  const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
+  const look = useLook(), main = given ?? look.c.main, top = useTopSpace(), big = useBigText(), [seen, setSeen] = useState(false), onLarge = () => setSeen(true);
+  const under = !!right && (big || seen); // the phone's own very large text: the buttons go under the title, which needs the whole line (QA-DEF-15005). It stays so while the screen is open: turning a phone does not change its text size.
   useBack(STEP, onBack);
-  return <View testID="v6-title" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: top + 60, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
+  return <View testID="v6-title" style={{ flexDirection: 'row', flexWrap: under ? 'wrap' : 'nowrap', alignItems: 'center', gap: 10, minHeight: top + 60, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
     {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={back ?? look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
-    <View style={{ flex: 1, minWidth: 0 }}>{!!title && <OneLine accessibilityRole="header" aria-level={1} names={names} size={20} least={15} weight={800} line={1.2} track={-0.02}>{title}</OneLine>}
-      {!!sub && <OneLine size={12} least={10.5} weight={500} line={1.35} color={look.c.muted} style={{ marginTop: 2 }}>{sub}</OneLine>}</View>{!!right && <View style={{ flexDirection: 'row', gap: 6 }}>{right}</View>}
+    <View style={{ flex: 1, minWidth: 0 }}>{!!title && <OneLine accessibilityRole="header" aria-level={1} names={names} size={20} least={15} weight={800} line={1.2} track={-0.02} onLarge={onLarge}>{title}</OneLine>}
+      {!!sub && <OneLine size={12} least={10.5} weight={500} line={1.35} color={look.c.muted} style={{ marginTop: 2 }} onLarge={onLarge}>{sub}</OneLine>}</View>{!!right && <View style={{ flexDirection: 'row', gap: 6, ...(under ? { flexBasis: '100%', flexWrap: 'wrap', justifyContent: 'flex-end' } : {}) }}>{right}</View>}
   </View>;
 }
 /** One line of a title bar (V6.5): too long, it gets smaller in half points down to `least`, then ends in "…" (a screen reader still reads it whole). Where the phone itself makes the words much larger it goes onto a second line instead: nothing is lost there. */
-function OneLine({ size, least, children, style, ...props }: Omit<React.ComponentProps<typeof T>, 'size' | 'children' | 'line'> & { size: number; least: number; line: number; children: string }) {
+function OneLine({ size, least, children, style, onLarge, ...props }: Omit<React.ComponentProps<typeof T>, 'size' | 'children' | 'line'> & { size: number; least: number; line: number; children: string; /** The phone itself makes the words much larger, and they do not fit. */ onLarge: () => void }) {
   const big = useBigText(), { width } = useWindowDimensions(), face = useFace(), [now, setNow] = useState({ key: '', size, wraps: false }), key = `${children}|${width}|${face}`, fits = now.key === key ? now : { key, size, wraps: false }, el = useRef<React.ComponentRef<typeof NativeText>>(null);
   const see = () => { if (Platform.OS !== 'web') return; const e = el.current as unknown as HTMLElement | null; if (!e || fits.wraps || e.scrollWidth <= e.clientWidth) return;
-    if (parseFloat(getComputedStyle(e).fontSize) > size * 1.25 || e.offsetHeight > size * props.line * 1.25) setNow({ key, size: least, wraps: true }); else if (fits.size > least) setNow({ key, size: Math.max(least, fits.size - 0.5), wraps: false }); };
+    if (parseFloat(getComputedStyle(e).fontSize) > size * 1.25 || e.offsetHeight > size * props.line * 1.25) { setNow({ key, size: least, wraps: true }); onLarge(); } else if (fits.size > least) setNow({ key, size: Math.max(least, fits.size - 0.5), wraps: false }); };
   useLayoutEffect(see);
   const wraps = fits.wraps || big;
   return <T {...props} ref={el} {...LINE_MARK} size={fits.size} onLayout={see} {...(wraps ? {} : { numberOfLines: 1 })} {...(Platform.OS === 'web' ? {} : { adjustsFontSizeToFit: !wraps, minimumFontScale: least / size })} style={style}>{children}</T>;

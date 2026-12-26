@@ -15,8 +15,10 @@ test('the tabs do not turn here, so no line runs under the chosen one: it is sim
 });
 test('a guest with very large text on a low phone: the page keeps its room, and the two ways to the coach stand at its end', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 420 }); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme');
+  await button(page, 'Enquire now').focus(); await page.evaluate(() => { (window as any).__held = document.activeElement; });
   await page.getByTestId('v6-enquire-card').evaluate(e => { for (const x of e.querySelectorAll<HTMLElement>('*')) if (!x.children.length && x.textContent) { x.style.setProperty('font-size', '30px', 'important'); x.style.setProperty('line-height', '40px', 'important'); } });
-  await expect.poll(() => page.getByTestId('v6-page-panel').evaluate(e => { let h: Element | null = e; while (h && !(/auto|scroll/.test(getComputedStyle(h).overflowY) && h.scrollHeight > h.clientHeight + 1)) h = h.parentElement; return h?.clientHeight ?? 0; })).toBeGreaterThan(250); await button(page, 'Enquire now').scrollIntoViewIfNeeded(); await expect(button(page, 'Enquire now')).toBeInViewport({ ratio: 0.9 });
+  await expect.poll(() => page.getByTestId('v6-page-panel').evaluate(e => { let h: Element | null = e; while (h && !(/auto|scroll/.test(getComputedStyle(h).overflowY) && h.scrollHeight > h.clientHeight + 1)) h = h.parentElement; return h?.clientHeight ?? 0; })).toBeGreaterThan(250); expect(await page.evaluate(() => { const held = (window as any).__held as HTMLElement; return [held.getAttribute('aria-label') ?? held.textContent, held.isConnected, document.activeElement === held]; }), 'the button is moved, never drawn anew: a finger or a screen reader on it keeps it').toEqual(['Enquire now', true, true]);
+  await button(page, 'Enquire now').scrollIntoViewIfNeeded(); await expect(button(page, 'Enquire now')).toBeInViewport({ ratio: 0.9 });
 });
 // The coach's own preview is reached from Your coaching page (lane identity, not in this branch): tests/component/V6ParentPreview covers it; its look is NOT RUN (TRACE V6-SCR-52).
 test('facts that are not known are left out, and the coach’s typed words are not shown (V6-R-44)', async ({ page }) => {

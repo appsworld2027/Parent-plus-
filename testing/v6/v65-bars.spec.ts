@@ -40,6 +40,7 @@ const opener = (id: string) => SCREENS.find(x => x[1] === id)![2];
 test('Make it yours: Continue stands in the bar, the screen scrolls behind it, the button works, and a message stands above it', async ({ page }) => {
   await opener('personalise')(page, {}); await reached(page, 'personalise'); const bar = page.getByTestId('v6-dock'), go = page.getByRole('button', { name: 'Continue to Today', exact: true });
   await expect(go).toHaveCount(1); expect(await bar.evaluate(e => Math.round(e.getBoundingClientRect().height))).toBe(75);
+  expect(await bar.evaluate(e => getComputedStyle(e).willChange)).toBe('transform'); // a layer of its own: no blue haze of the button in the glass cards above it, in any Chromium
   await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = e.scrollHeight; }); await expect(go).toBeInViewport({ ratio: 1 }); await expect(page.getByText('Reset to the original look')).toBeInViewport({ ratio: 1 });
   await go.click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
@@ -55,4 +56,12 @@ test('with the keyboard open the bar stands above it and the menu below', async 
   await opener('feedback')(page, {}); await reached(page, 'feedback'); await page.setViewportSize({ width: 390, height: 812 }); await settled(page);
   await page.evaluate(() => (window as any).__keyboard(300)); await settled(page); expect(await wrong(page, 300)).toEqual([]);
   await page.evaluate(() => (window as any).__keyboard(0)); await settled(page); expect(await wrong(page)).toEqual([]);
+});
+/** Each word of the title and its line, and on how many lines it stands: more than one is a word in pieces. */
+const inPieces = (page: Page) => page.getByTestId('v6-title').last().evaluate(bar => { const out: string[] = []; for (const line of bar.querySelectorAll<HTMLElement>('[data-v6line]')) { if (line.scrollWidth > line.clientWidth + 1) out.push(`cut: ${line.textContent}`);
+  const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const m of n.textContent!.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) out.push(`in pieces: ${m[0]}`); } } return out; });
+for (const id of ['library', 'personalise', 'profprev']) test(`${id}: with 200 percent text the title stands whole at 320, the buttons under it, also after the width changes (QA-DEF-15005)`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width: 320, height: 812 }); await opener(id)(page, {}); await reached(page, id); await twice(page); await settled(page); await expect.poll(() => inPieces(page)).toEqual([]);
+  const skip = page.getByTestId('v6-title').last().getByRole('button', { name: /Skip/ }); await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 360, height: 812 }); await settled(page); await expect.poll(() => inPieces(page)).toEqual([]);
 });

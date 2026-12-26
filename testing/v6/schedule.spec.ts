@@ -92,3 +92,9 @@ test('many classes: the list scrolls inside itself, the class just added is in v
   await button(page, 'Remove Ants').click(); await expect(inside.getByText('Ants', { exact: true })).toHaveCount(0);
   await button(page, 'Preview my week').click(); await page.setViewportSize({ width: 320, height: 568 }); await expect(button(page, 'Confirm my week')).toBeInViewport({ ratio: 1 }); await button(page, 'Remove Foxes').scrollIntoViewIfNeeded(); await button(page, 'Remove Foxes').click(); await expect(page.getByTestId('v6-inside').getByText('Foxes', { exact: true })).toHaveCount(0);
 });
+for (const [width, height] of [[320, 640], [360, 640], [320, 568]] as const) test(`${width} by ${height}: each class just added is in sight above the button bar, with its Remove (QA-DEF-15011)`, async ({ page }) => {
+  test.setTimeout(90_000); await page.setViewportSize({ width, height }); await atStepThree(page); await button(page, '✋ Manual').click();
+  for (const [i, name] of ['Ants', 'Bees', 'Cats', 'Dogs'].entries()) { await page.waitForTimeout(450); await byHand(page, [['Mon', 'Tue', 'Wed', 'Thu'][i]], '4 PM', name); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 10_000 }); /* the short message stands over the screen for 2.3 s, as in V6 */
+    const all = await page.evaluate(n => { const r = (e: Element | null) => e?.getBoundingClientRect(), b = r(document.querySelector(`[aria-label="Remove ${n}"]`))!, at = document.elementFromPoint(b.x + b.width / 2, b.bottom - 2); return { free: !!at?.closest(`[aria-label="Remove ${n}"]`), low: b.bottom, bar: r(document.querySelector('[data-testid=v6-dock]'))?.top ?? innerHeight }; }, name);
+    expect(all.free, `${name} ${JSON.stringify(all)}`).toBe(true); expect(all.low).toBeLessThanOrEqual(all.bar); await expect(button(page, 'Preview my week')).toBeInViewport({ ratio: 1 }); }
+});

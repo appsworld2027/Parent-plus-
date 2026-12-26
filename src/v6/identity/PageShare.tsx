@@ -5,8 +5,9 @@ import { Btn, T, useRoom } from '../../ui/v6/kit';
 import { Between, Card, LinkCard, Quiet, Space, Title } from '../../ui/v6/parts';
 import { useStill } from '../../ui/v6/still';
 import { useLook, useShell } from '../shell';
-import { copy, pageGone, shareLink } from './actions';
+import { copy, pageGone } from './actions';
 import { openPageIn } from './channels';
+import { giveLink } from './give';
 import { Preview, Sign, type App } from './channelsArt';
 import { SmallCode, useCode } from './Code';
 import { IdentityPage, useFile } from './parts';
@@ -15,19 +16,19 @@ import type { Identity } from './useIdentity';
 
 const APPS = ['whatsapp', 'instagram', 'facebook'] as const satisfies readonly App[];
 function Share({ data, facts }: { data: Identity; facts: Facts }) {
-  const { t, c } = useLook(), room = useRoom('100%') /* very large words: the pictures stand under each other */, { go, tab, toast } = useShell(), code = useCode(data), { make, drawing } = useFile(data, facts), still = useStill(), lock = useRef(false), host = data.origin.replace(/^https?:\/\//, '');
+  const { t, c } = useLook(), room = useRoom('100%') /* very large words: the pictures stand under each other */, { go, tab, toast } = useShell(), code = useCode(data), { make, drawing } = useFile(data, facts, 'story'), still = useStill(), lock = useRef(false), host = data.origin.replace(/^https?:\/\//, '');
   /** Nothing can be shared without a live page. */
   const live = () => { if (!data.url) { toast(t('share.publish-first')); go('page'); } return data.url; };
   const closed = () => { toast(t('share.publish-first')); go('page'); };
   const press = async (app: App) => {
     const url = live(); if (!url || lock.current) return; lock.current = true; const here = still();
     try {
-      if (app === 'instagram') { if (await pageGone(url)) { if (here()) closed(); return; } if (await make('story') === 'saved') await copy(url); return; } // the coach picks Instagram in the phone's own sheet; without one the picture is saved and the link copied
+      if (app === 'instagram') { const out = make('story') /* in the tap: Safari */, gone = pageGone(url); if (await out === 'saved') await copy(url); if (await gone && here()) closed(); return; } // the coach picks Instagram in the phone's own sheet; without one the picture is saved and the link copied
       const did = await openPageIn(app, { url, origin: data.origin, names: data.names }, t, () => pageGone(url)); if (!here()) return; if (did === 'closed') return closed();
       if (did !== 'shared') toast(t(did === 'failed' ? 'share.copy-failed' : did === 'copied' ? 'pubshare.link-copied-instead' : did === 'opened-copied' ? 'pubshare.facebook-copied' : app === 'whatsapp' ? 'pubshare.whatsapp-opens' : 'pubshare.facebook-opens'));
     } finally { lock.current = false; }
   };
-  const copyIt = async () => { const url = live(); if (!url) return; const here = still(); if (await pageGone(url)) { if (here()) closed(); return; } if (await copy(url)) toast(t('share.link-copied')); else if (here() && await shareLink(url, t('share.page-invite')) === 'failed') toast(t('share.copy-failed')); };
+  const copyIt = async () => { const url = live(); if (!url) return; const here = still(), did = await giveLink(url, t('share.page-invite')); if (did === 'closed') { if (here()) closed(); } else if (did !== 'shared') toast(t(did === 'copied' ? 'share.link-copied' : 'share.copy-failed')); };
   return <>
     {drawing}
     <Card style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12 }}>

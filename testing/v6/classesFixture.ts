@@ -144,7 +144,10 @@ export async function draftNotice(v6: Page, subject: string, after: string) {
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
 export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
+  // The screen gets shorter here, so the app may decide again how close its cards stand. It does so only while it opens or just after the coach did something: a key says so, however long the test took to come here.
+  await page.getByTestId('v6-body').last().evaluate(e => e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true })));
   await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages],[data-testid=v6-aside],[data-testid=v6-ways]').forEach(e => { (e as HTMLElement).style.display = 'none'; })); // hidden, not removed: React puts a main button back beside them // the questions about a class (V6-R-37) and the easier and harder ways (QA-DEF-13419) are not in V6; they are the last thing on their page
+  await page.waitForTimeout(150); // drawn
   await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);

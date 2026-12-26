@@ -141,3 +141,27 @@ for (const size of ['L'] as const) for (const who of SUBJECTS) test(`QA-DEF-1401
   await toReady(page, who); const top = page.getByTestId('v6-page-top'), picture = (await top.locator('img').boundingBox())!;
   await page.screenshot({ path: info.outputPath('page.png') }); expect(await wordsEnd(page)).toBeLessThanOrEqual(picture.x + picture.width * 0.2);
 });
+for (const who of SUBJECTS) test(`640 and 812 high, 320 to 430 wide, ${who.id}: both cards and both buttons are in sight without scrolling; the preview gives up the height, and all of it and the notice can be reached inside it (QA-DEF-15009, 15010)`, async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who);
+  for (const height of [640, 812]) for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath(`${width}x${height}.png`) }); const bar = (await button(page, 'Edit my profile look').boundingBox())!.y; /* in the bar, or in its place when all fits */
+    for (const name of ['Digital visiting card: scan QR code', 'WhatsApp profile link']) { const b = (await button(page, name).boundingBox())!; expect(b.y + b.height, `${name} at ${width} x ${height}`).toBeLessThanOrEqual(bar); }
+    const card = (await button(page, 'Digital visiting card: scan QR code').boundingBox())!, scan = (await page.getByText('Scan QR code', { exact: true }).boundingBox())!; expect(scan.y + scan.height, `Scan QR code at ${width} x ${height}`).toBeLessThanOrEqual(card.y + card.height); expect(scan.x).toBeGreaterThanOrEqual(card.x); expect(scan.x + scan.width).toBeLessThanOrEqual(card.x + card.width);
+    for (const name of ['Edit my profile look', 'Looks good']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    const box = page.getByTestId('v6-preview'); expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(239);
+    await button(page, 'FAQ').click(); await expect(page.getByTestId('v6-page-panel')).toContainText('Questions parents ask');
+    if (['gym', 'gymnastics', 'football'].includes(who.id)) { const note = box.getByText(/not yet reviewed/); await note.scrollIntoViewIfNeeded(); await expect(note).toBeInViewport({ ratio: 1 }); expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); }
+  }
+});
+// Founder, 16 Dec: a sport course not yet read by a qualified coach carries a visible notice, so nobody has to scroll to find it.
+for (const who of SUBJECTS.filter(s => ['gym', 'gymnastics', 'football'].includes(s.id))) test(`${who.id}: the notice is in sight as the screen opens, at every size; where the page is higher than its window it stands first and scrolls away with it (CHG-24)`, async ({ page }, info) => {
+  test.setTimeout(90_000); await page.setViewportSize({ width: 320, height: 568 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who);
+  const box = page.getByTestId('v6-preview'), note = box.getByText(/not yet reviewed/), top = page.getByTestId('v6-page-top');
+  for (const [width, height] of [[320, 568], [320, 640], [360, 640], [375, 667], [390, 640], [430, 640], [320, 812], [360, 812], [390, 812], [430, 932]]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath(`${width}x${height}.png`) });
+    await expect.soft(note, `the notice at ${width} x ${height}`).toBeInViewport({ ratio: 1 });
+    const above = (await note.boundingBox())!.y < (await top.boundingBox())!.y; if (height < 700) expect.soft(above, `first at ${width} x ${height}`).toBe(true); if (width === 390 && height === 812) expect.soft(above, 'as before at 390 x 812').toBe(false);
+  }
+  await page.setViewportSize({ width: 320, height: 640 }); await page.waitForTimeout(300); await box.hover(); await page.mouse.wheel(0, 2000); await expect(note).not.toBeInViewport();
+});

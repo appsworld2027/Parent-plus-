@@ -37,6 +37,7 @@ export const setAnswer = (page: Page, name: string, value: unknown) => page.eval
 
 /** Compares with the prototype's `route`; `edit` changes only what this data makes untrue and what 05-DECISIONS corrects. */
 export async function sameAs(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, edit: (arg: any) => void, arg: unknown = null, state = '') {
+  await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await expect(page.getByTestId(`v6-${route}`)).not.toContainText('Parents don’t see this bar');
   const v6 = await prototype(browser, route, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(7);${state}` });
   // V6.5 draws the coach's menu under these screens for the coach's own look at them; a real parent never sees it (V6-R-70), so a guest's screen is compared without it.
   await v6.evaluate(() => document.querySelectorAll('#p1 .frb, #p1 .nav').forEach(e => e.remove()));
