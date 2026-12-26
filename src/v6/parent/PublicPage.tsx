@@ -11,7 +11,9 @@ import { refreshRelease, savedRelease, type Release } from '../../library';
 import { SCREEN, useBack } from '../../ui/v6/back';
 import { Stage } from '../../ui/v6/kit';
 import { LookProvider, NOBODY, useLook } from '../../ui/v6/look';
-import { ErrorCard, Loading, EmptyCard } from '../../ui/v6/states';
+import { Loading, EmptyCard } from '../../ui/v6/states';
+import { MessageCard } from '../../ui/v6/parts';
+import { useOnline } from '../../ui/useOnline';
 import { ShellContext, type Shell } from '../shell/context';
 import { FullScreen } from '../shell/Frame';
 import type { Params } from '../shell/nav';
@@ -53,8 +55,8 @@ export function PublicPage({ pageRef }: { pageRef: PageRef }) {
   </ShellContext.Provider></LookProvider></SafeAreaProvider>;
 }
 function Message({ state, onRetry }: { state: null | 'loading' | 'error'; onRetry: () => void }) {
-  const { t } = useLook();
-  return <FullScreen>{state === 'loading' ? <Loading /> : state === 'error' ? <ErrorCard onRetry={onRetry} /> : <View testID="public-unavailable"><EmptyCard title={t('par_open.unavailable-title')} message={t('par_open.unavailable')} /></View>}</FullScreen>;
+  const { t } = useLook(), online = useOnline();
+  return <FullScreen>{state === 'loading' ? <Loading /> : state === 'error' ? <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t(online ? 'par_open.error-online' : 'par_open.error-offline') /* a visitor has no work here (QA-DEF-13854) */} action={t('shell.try-again')} onPress={onRetry} /></View> : <View testID="public-unavailable"><EmptyCard title={t('par_open.unavailable-title')} message={t('par_open.unavailable')} /></View>}</FullScreen>;
 }
 function Screens({ page, shell }: { page: ParentPage; shell: Shell }) {
   return shell.route === 'par_faq' ? <AskPage page={page} /> : shell.route === 'par_enq' ? <EnquirePage page={page} message={shell.params.message} /> : <OpenPage page={page} />;
