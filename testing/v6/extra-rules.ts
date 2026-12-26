@@ -4,7 +4,7 @@ import { LOOK } from '../../src/library';
 import { INK } from '../../src/ui/v6/ink';
 import { reach } from './reach';
 
-export const SIZES = ['S', 'M', 'L'] as const, WIDTHS = [320, 390, 430] as const;
+export const SIZES = ['M'] as const, WIDTHS = [320, 390, 430] as const;
 const rgb = (c: string) => { if (!c.startsWith('#')) return c.replace(/\s+/g, ''); const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return `rgb(${r},${g},${b})`; };
 /** Every colour the library and the V6 ink list hold for one subject: its themes and its palettes. */
 const allowed = (subject: string) => [...Object.values(INK), ...LOOK.palettes.filter(p => p.subject === subject).flatMap(p => [p.main, p.accent]), ...LOOK.themes.filter(t => t.subject === subject).flatMap(t => Object.values(t.colors))].map(c => rgb(String(c)));

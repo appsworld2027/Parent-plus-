@@ -155,7 +155,9 @@ export async function same(page: Page, v6: Page, route: string, info: TestInfo, 
 export async function fits(page: Page, route: string, width: number) {
   const words = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => i.kind === 'text');
   expect(words.filter(i => i.x < -1 || i.x + i.w > width + 1).map(i => i.text)).toEqual([]);
-  const over: string[] = []; words.forEach((a, n) => words.slice(n + 1).forEach(b => { if (a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 4 && b.y < a.y + a.h - 4 && b.y < 736 - b.h && a.y < 736 - a.h) over.push(`${a.text} / ${b.text}`); }));
+  const low = await page.getByTestId('v6-dock').boundingBox({ timeout: 300 }).then(b => b!.y, () => 736); // what has scrolled behind the fixed bar is not over it
+  const over: string[] = []; words.forEach((a, n) => words.slice(n + 1).forEach(b => { if (a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 4 && b.y < a.y + a.h - 4 && b.y < low - b.h && a.y < low - a.h) over.push(`${a.text} / ${b.text}`); }));
   expect(over).toEqual([]);
 }
-export const SIZES = [['M', 320], ['L', 320], ['S', 390], ['L', 390], ['M', 430]] as const;
+/** One text size since V6.5 (V6-R-72): the widths. The phone's own 200 percent is asked of every screen in access.big-text.spec.ts and v65-bars.spec.ts. */
+export const SIZES = [['M', 320], ['M', 360], ['M', 390], ['M', 430]] as const;

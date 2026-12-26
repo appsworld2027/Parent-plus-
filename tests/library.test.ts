@@ -48,6 +48,7 @@ describe('content library: words', () => {
 
 describe('content library: looks and pictures', () => {
   it('unknown, free-text or wrong-subject choices fall back to the subject default', () => {
+    expect([undefined, 'S', 'M', 'L'].map(textSize => resolveLook(LOOK, 'drawing', { textSize }).textScale)).toEqual([1, 1, 1, 1]); // one text size since V6.5 (V6-R-72), also for a coach who had chosen another
     const r = resolveLook(LOOK, 'football', { theme: 'drawing.ink-night', palette: '#ff0000', avatar: 'my face', tone: 'my own tone', font: 'Comic', textSize: 'XXL' });
     expect([r.theme.id, r.palette.id, r.avatar, r.tone, r.font.id, r.textScale]).toEqual(['football.pitch-purple', 'football.lime', 'f1', 'playful', 'rounded', 1]);
   });

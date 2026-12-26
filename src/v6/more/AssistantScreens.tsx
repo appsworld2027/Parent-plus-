@@ -1,10 +1,11 @@
 // V6-XSC-10 The assistant's attendance, their only screen. An assistant has no academy, so it stands outside the shell: no bottom bar, no menu.
 // Looks only: src/staff owns every rule. Attendance follows V6-SCR-24 and shows what an assistant saw before: no room, fee, contact or note.
 import React, { useEffect, useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View, type ScrollView } from 'react-native';
 import { flagFor } from '../../safety/flags';
 import { DEFAULT_ZONE, MARKS, isSaved, type Access, type Mark } from '../../staff/rules';
 import type { AssistantAttendanceState } from '../../staff/AssistantAttendance';
+import { PlainBody } from '../shell/Fixed';
 import { Btn, Stage, T, Tap, TitleBar, useBottomSpace } from '../../ui/v6/kit';
 import { v6Date, v6Moment } from '../../ui/v6/dates';
 import { TextSize, useLook } from '../../ui/v6/look';
@@ -31,7 +32,7 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
   const flagged = (id: string) => a.safety.status === 'ready' && flagFor(a.safety.flags, id) === 'flagged' && <T accessibilityLabel={t('assistant.has-a-safety-note')} size={12.5} weight={600} color={c.warn}>{t('assistant.safety-note')}</T>;
   const back = (disabled = false) => <Btn title={t('assistant.back-to-classes')} disabled={disabled} onPress={a.back} style={{ marginTop: 10 }} />;
   return <Stage testID="v6-assistant" glow={c.glow} base={c.base}><TitleBar title={access.academy_name} /><ScreenName name={place} />
-    <ScrollView ref={scroll} testID="v6-body" showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 + bottom }}><TextSize>
+    <PlainBody scrollRef={scroll} testID="v6-body" bottom={bottom}><TextSize>
       <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: v6Date(access.expires_at, { timeZone: access.timezone ?? DEFAULT_ZONE }) })}</Quiet>
       {!!notice && <Banner tone="good">{notice}</Banner>}
       {!!error && warn(error)}
@@ -58,7 +59,7 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
         : a.classes.map(k => { const title = t('assistant.open-class', { batch: k.batch_name }), when = v6Moment(k.starts_at, zone); // one that is cancelled is quieter, as before
           return <Card key={k.id} label={`${title} ${when}`} onPress={() => { void a.open(k.id); }} style={a.busy && { opacity: 0.4 }}><Between><View style={{ flexShrink: 1 }}><Title color={k.status === 'cancelled' ? c.muted : c.ink}>{title}</Title><Quiet>{when}</Quiet></View><T>›</T></Between></Card>; })}
       {!!footer && <View style={{ marginTop: 12 }}>{footer}</View>}
-    </TextSize></ScrollView>
+    </TextSize></PlainBody>
     <Toast />
   </Stage>;
 }

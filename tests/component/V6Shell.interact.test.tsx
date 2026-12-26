@@ -108,7 +108,7 @@ it('a choice made while the saved look is still loading stays, over what then ar
   lanes.look = { screens: {}, lookStore: { load: async () => { await late; return { coach: { name: 'Rahul', subjects: ['football'], gender: 'M' }, saved: { tone: 'friendly', textSize: 'L', palette: 'football.green' } }; }, save } };
   lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.chosen.tone} {l.chosen.textSize} {l.chosen.palette}<button aria-label="pro" onClick={() => l.change({ tone: 'professional' })} /></div>; } } };
   await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('pro'); expect(shown()).toBe(' professional M drawing.mint'); expect(save).toHaveBeenCalledWith('u1', { tone: 'professional' });
-  arrive(); await flush(); expect(shown()).toBe('Rahul professional L football.green');
+  arrive(); await flush(); expect(shown()).toBe('Rahul professional M football.green');
 });
 it('nobody signed in: the app opens, even when a lane asks for a first screen', async () => {
   who.user = null; lanes.week = { screens: {}, start: async () => 'b_review' }; await mount(); expect(shown()).toContain('EARLIER Today');

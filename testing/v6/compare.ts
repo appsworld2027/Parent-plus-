@@ -40,6 +40,7 @@ export async function prototype(browser: Browser, route: string, { state = '', m
 }
 /** Visible words and buttons inside `root`, measured from its inside top left corner. */
 export async function measure(page: Page, root: string): Promise<Item[]> {
+  await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); // the prototype with the app's own words in it: V6.5 decides again how close the cards are and where the main button stands
   // A subject's own words and pictures arrive as separate files; and a card under the pointer is drawn differently (motion.spec.ts).
   if (isScreen(root)) { await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined); await page.mouse.move(0, 0); await page.waitForFunction(() => !document.getAnimations().some(a => a instanceof CSSTransition && a.playState === 'running'), undefined, { timeout: 2000 }).catch(() => undefined); }
   const items: Item[] = await page.evaluate(async sel => {
