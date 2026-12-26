@@ -32,5 +32,6 @@ test('a welcome-back title breaks after its first two words', () => expect(split
 test('V6-R-38: the idea follows what the coach saved and put aside', () => {
   const day = '2026-12-23', usual = ideaFor('drawing', 'u1', day)!, id = (title: string) => getPack('drawing').activities.find(a => a.title === title)!.id;
   expect(ideaFor('drawing', 'u1', day, [{ id: id(usual), state: 'not_relevant', date: '2026-11-01', times: 1 }])).not.toBe(usual);
-  expect(ideaFor('drawing', 'u1', day, [{ id: 'dr-a-circle', state: 'saved', date: '2026-11-01', savedOn: '2026-11-01' }])).toBe('One circle, five creations');
+  const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10)), seen = (history: Parameters<typeof ideaFor>[3]) => days.map(d => ideaFor('drawing', 'u1', d, history)), circle = (list: ReturnType<typeof seen>) => list.filter(t => t === 'One circle, five creations').length;
+  const saved = seen([{ id: 'dr-a-circle', state: 'saved', date: '2026-11-01', savedOn: '2026-11-01' }]); expect(circle(saved)).toBeGreaterThan(circle(seen([]))); expect(new Set(saved).size, 'the others still come (QA-DEF-14999)').toBeGreaterThan(10);
 });

@@ -99,12 +99,12 @@ export function weeksFit(pack: ExpertisePack, f: ClassFacts, given: readonly str
   return given.every(name => { if (themes.has(name)) return true; const about = [...pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds[0])), ...pack.sessionTemplates.filter(t => t.title === name).map(t => t.id)]; return !about.length || about.some(id => ids.has(id)); });
 }
 type Block = { id: string; title: string; names: string[]; /** By week: its lessons, in the order they are taught. */ weeks: string[][]; /** By class of the week, then by week. */ rows: string[][] };
-type Grid = { ids: string[]; mine: Set<string>; /** Lessons that stand only at the end of a month: they look back on it (QA-DEF-13560). */ closing: Set<string>; blocks: Block[] };
+type Grid = { ids: string[]; mine: Set<string>; /** Lessons above beginner: a new class gets them after its first month (QA-DEF-14023). */ hard: Set<string>; /** Lessons that stand only at the end of a month: they look back on it (QA-DEF-13560). */ closing: Set<string>; blocks: Block[] };
 const grids = new WeakMap<ExpertisePack, Map<string, Grid>>();
 function gridOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[]): Grid {
   const key = JSON.stringify([what(f), f.perWeek ?? 1, given]), known = grids.get(pack) ?? grids.set(pack, new Map()).get(pack)!, before = known.get(key); if (before) return before;
   const lessons = courseFor(pack, { ...f, ageBand: bandFor(pack, f.ageBand) }).sessionTemplates, may = new Set(lessons.map(t => t.id)), ids = [...new Set([...monthsFor(pack, what(f)).flatMap(m => m.weeks.flatMap(w => w.templateIds)).filter(id => may.has(id)), ...may])];
-  const special = f.specialisation?.toLowerCase(), bases = new Set(Object.entries(BUILDS_ON[pack.code] ?? {}).filter(([id]) => may.has(id)).flatMap(([, needs]) => needs.flat())) /* others wait for these, so they do not look back on the month (P297) */, early = new Set(pack.roadmaps.flatMap(r => r.weeks.slice(0, 3).flatMap(w => w.templateIds))), grid: Grid = { ids, blocks: [], closing: new Set(pack.roadmaps.flatMap(r => r.weeks[3]?.templateIds ?? []).filter(id => !early.has(id) && !bases.has(id))), mine: new Set(special ? lessons.filter(t => t.tags?.specialisations?.some(s => s.toLowerCase() === special)).map(t => t.id) : []) };
+  const special = f.specialisation?.toLowerCase(), bases = new Set(Object.entries(BUILDS_ON[pack.code] ?? {}).filter(([id]) => may.has(id)).flatMap(([, needs]) => needs.flat())) /* others wait for these, so they do not look back on the month (P297) */, early = new Set(pack.roadmaps.flatMap(r => r.weeks.slice(0, 3).flatMap(w => w.templateIds))), grid: Grid = { ids, blocks: [], closing: new Set(pack.roadmaps.flatMap(r => r.weeks[3]?.templateIds ?? []).filter(id => !early.has(id) && !bases.has(id))), hard: new Set(lessons.filter(t => !t.levels.includes('beginner')).map(t => t.id)), mine: new Set(special ? lessons.filter(t => t.tags?.specialisations?.some(s => s.toLowerCase() === special)).map(t => t.id) : []) };
   known.set(key, grid); return grid;
 }
 const orders = <T,>(list: readonly T[]): T[][] => (list.length < 2 ? [[...list]] : list.flatMap((x, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map(rest => [x, ...rest])));
@@ -133,7 +133,7 @@ function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n:
     if (!made) {
       const past = new Set(blocks.map(b => nameKey(b.names))), months = monthsFor(pack, what(f)).filter(m => m.weeks.length >= 4), fresh = (m: Month) => new Set(m.weeks.flatMap(w => w.templateIds).filter(id => !had.has(id))).size;
       const month = at ? months.find(m => !past.has(nameKey(m.weeks.map(w => w.theme))) && fresh(m) >= 2) : months[0];
-      if (month) made = { id: month.id, title: month.title, names: month.weeks.map(w => w.theme), weeks: inOrder(month.weeks.map(w => w.templateIds.filter(id => may.has(id))), perWeek, last, grid.mine) };
+      if (month) made = { id: month.id, title: month.title, names: month.weeks.map(w => w.theme), weeks: inOrder(month.weeks.map(w => { const list = w.templateIds.filter(id => may.has(id)), easy = at ? list : list.filter(id => !grid.hard.has(id)); return easy.length ? easy : list; }), perWeek, last, grid.mine) };
     }
     if (!made && ids.length > 1) {
       const since = new Map(had), title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title, pickedNow: string[] = [];
@@ -172,7 +172,7 @@ const endOf = (list: readonly string[], perWeek: number) => list[perWeek - 1];
 /** Another lesson for week `w`, beyond what the month says: what is new to the class (in the first two weeks another lesson of the month, so nobody is taken ahead of the pieces), else what it had longest ago. */
 function best(grid: Grid, at: number, w: number, rows: readonly (readonly string[])[], before: readonly (readonly string[])[], inWeek: readonly string[], not: ReadonlySet<string>): string {
   const far = (id: string) => { let d = Infinity; for (const r of rows) r.forEach((x, k) => { if (x === id) d = Math.min(d, Math.abs(k - w)); }); for (const r of before) r.forEach((x, k) => { if (x === id) d = Math.min(d, w + 4 - k); }); return d; };
-  const score = (id: string) => { const d = far(id); return (inWeek.includes(id) ? -1000 : 0) + (not.has(id) ? -400 : 0) + (w < 3 && grid.closing.has(id) ? -300 : 0) + (d <= 1 ? -200 : 0) + (d === Infinity ? (at === 0 && w < 2 ? 40 : 100) : 50 + 3 * Math.min(d, 4)) + (grid.mine.has(id) ? 20 : 0); };
+  const score = (id: string) => { const d = far(id); return (at === 0 && grid.hard.has(id) ? -5000 : 0) + (inWeek.includes(id) ? -1000 : 0) + (not.has(id) ? -400 : 0) + (w < 3 && grid.closing.has(id) ? -300 : 0) + (d <= 1 ? -200 : 0) + (d === Infinity ? (at === 0 && w < 2 ? 40 : 100) : 50 + 3 * Math.min(d, 4)) + (grid.mine.has(id) ? 20 : 0); };
   return grid.ids.reduce((a, b) => (score(b) > score(a) ? b : a));
 }
 /** The lesson of the `j`th class of each week: the month's own, then `best`. Never twice in a week while there is another. */
@@ -197,7 +197,7 @@ const walked = new WeakMap<readonly Stop[], WeakMap<ExpertisePack, Map<string, (
 /** The lesson of every date of the class, in the order they are taught. */
 function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string | null)[] {
   const of = walked.get(way) ?? walked.set(way, new WeakMap()).get(way)!, known = of.get(pack) ?? of.set(pack, new Map()).get(pack)!, key = JSON.stringify([what(f), f.given]), before = known.get(key); if (before) return before;
-  const { ids, closing } = gridOf(pack, f, NEVER), may = new Set(ids), exists = new Set(pack.sessionTemplates.map(t => t.id)), base = way.map(s => lessonAt(pack, f, s)), got: (string | null)[] = [], begins = way.find(s => !s.pre)?.at ?? Infinity;
+  const { ids, closing, hard } = gridOf(pack, f, NEVER), may = new Set(ids), exists = new Set(pack.sessionTemplates.map(t => t.id)), base = way.map(s => lessonAt(pack, f, s)), got: (string | null)[] = [], begins = way.find(s => !s.pre)?.at ?? Infinity;
   // The lessons that come first count only when they were held after the course was approved, or saved for a class before. So a cancelled "Stopping" is made up for, and a course nobody approved stays off the wheels.
   const first = FIRST_LESSONS[pack.code]?.lessons, unapproved = way.map(x => ({ ...x, pre: true })), lesson = new Map(pack.sessionTemplates.map(t => [t.id, t])), rules = ordered(pack), waits = (id: string, had: readonly string[]) => rules && !!lesson.get(id) && waitsFor(pack, lesson.get(id)!, had);
   /** The lesson to give in place of one that comes too early: what it builds on, and what that builds on. */
@@ -212,14 +212,15 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
     const shown = s.pre || !!s.early, had = first ? heldBefore(shown ? unapproved : way, got, i) : rules ? allHeld(way, got, i) : [];
     const saved = s.saved && s.saved.pack === pack.code && exists.has(s.saved.lesson) && (s.end || (may.has(s.saved.lesson) && !waits(s.saved.lesson, had))) ? s.saved.lesson : null;
     let id = saved ?? base[i];
-    const pool = rules ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && rules && !pool.includes(id)) id = first?.find(x => pool.includes(x) && !had.includes(x)) ?? under(id, had, pool) ?? pool.find(x => x !== prev && !had.includes(x)) ?? pool.find(x => x !== prev) ?? pool[0] ?? null;
+    const ready = rules ? ids.filter(x => !waits(x, had)) : ids, easy = s.week < 4 ? ready.filter(x => !hard.has(x) || x === base[i] /* a month parents were given stays */) : ready, pool = easy.length ? easy : ready; // a new class stays at beginner level for its first month (QA-DEF-14023)
+    if (!saved && id && rules && !pool.includes(id)) id = first?.find(x => pool.includes(x) && !had.includes(x)) ?? under(id, had, pool) ?? pool.find(x => x !== prev && !had.includes(x)) ?? pool.find(x => x !== prev) ?? pool[0] ?? null;
     // One that was called off comes in the next class that is held, also where that class could go on without it, in shoes (QA-DEF-14022).
     const missed = first && !saved && !shown && !s.off && !(id && first.includes(id) && !had.includes(id)) ? first.find(x => pool.includes(x) && !had.includes(x) && way.some((w, k) => k < i && w.off && got[k] === x)) : undefined; if (missed) id = missed;
     if (!saved && id && !s.off && pool.length > 1) {
       const week = way.flatMap((x, k) => (k < i && !x.off && same(x, s) ? [got[k]] : [])), recent = !s.pre && s.week === 0 ? way.flatMap((x, k) => (k < i && x.pre && !x.off && begins - x.at < 7 * DAY ? [got[k]] : [])) : [];
       if (!(!shown && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
         const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
-        const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -500 : 0) + (week.includes(x) ? -1000 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
+        const score = (x: string) => (x === prev ? -5000 : 0) + (s.week < 4 && hard.has(x) ? -4000 : 0) + (recent.includes(x) ? -500 : 0) + (week.includes(x) ? -1000 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
         // A course approved later opens with week 1 as parents read it: another lesson of that week if there is one, else the same again; the second week stays with its own lessons too while one of them is another than the last (13617).
         const opens = !s.pre && !s.early && s.week < 2 && begins > way[0].at, its = opens ? pool.filter(x => own.includes(x)) : [], from = opens && s.week === 0 ? [id, ...its] : its.some(x => x !== prev) ? its : pool; id = from.reduce((best, x) => (score(x) > score(best) ? x : best));
       }

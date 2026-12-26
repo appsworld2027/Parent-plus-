@@ -28,7 +28,7 @@ export function Found() {
     let ok = false; try { ok = !(await supabase!.rpc('academy_set_discovery', { p_discoverable: on, p_area: on ? area.trim() : null })).error; } catch { /* said below */ }
     lock.current = false; setBusy(false); setFailed(!ok); if (ok) setOpen(false); read.reload();
   };
-  return <View testID="v6-found"><ListRow plain={t('settings.found')} right={now ? t(now.on ? 'settings.found-on' : 'settings.found-off') : undefined} onPress={show} />
+  return <View testID="v6-found"><ListRow plain={t('settings.found')} right={now ? t(now.on ? 'settings.found-on' : 'settings.found-off') : undefined} sub={read.failed ? t('settings.not-read') : undefined} onPress={show} />
     <Sheet visible={open} title={t('settings.found')} onClose={close}><Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t(now?.on ? 'settings.found-is-on' : 'settings.found-is-off')}</Quiet>
       {!now?.on && <FieldBox label={t('settings.found-area')} value={area} onChangeText={setArea} maxLength={60} style={{ marginBottom: 12 }} />}
       <Btn kind="main" title={t(now?.on ? 'settings.found-stop' : 'settings.found-start')} disabled={busy || (!now?.on && [...area.trim()].length < 2)} onPress={() => { void save(!now?.on); }} />

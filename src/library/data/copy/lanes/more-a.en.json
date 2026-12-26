@@ -101,7 +101,7 @@
  "review.decide-every-note": "Approve or skip every note first.",
  "review.safety-stays-with-you": "A safety note is never sent to parents. Skip it and follow up yourself.",
  "review.nobody-in-class": "No children are enrolled in this class, so there is no one to send the group note to.",
- "review.group-names-a-child": "A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.",
+ "review.group-names-a-child": "A group note goes to every family, so it cannot name a child. Remove any name, even a nickname.",
  "review.note-is-empty": "A note cannot be empty. Write something or skip it.",
  "review.not-assigned": "Could not assign a note to that child, so nothing was sent just now. Try again.",
  "review.not-known": "We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice.",

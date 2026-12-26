@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { View } from 'react-native';
 import { newId } from './newId';
 import { appRole } from '../../auth/role';
+import type { Words } from '../../library';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Label, LaterLink, Quiet } from '../../ui/v6/parts';
@@ -47,6 +48,8 @@ const useSending = (onRefused?: (e: unknown) => void) => {
   return { busy, problem, run };
 };
 const TO_READ_MS = 8000;
+/** The server knows a name that this screen does not: then nobody says that no child is named (QA-DEF-13493). */
+const namesSaid = (problem: string, t: Words) => (['review.group-names-a-child', 'names.unclear'] as const).some(k => problem.includes(t(k)));
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
 /** Every child of the academy, those who left too: a message may name none of the others. */
 const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.map(s => ({ id: s.id, name: s.name, ...(s.archived_at ? { left: true } : {}) }));
@@ -91,7 +94,7 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
     <TooLong text={message.text} />
-    {(child || names.ready || place.under) && <Held key={about}><Audience child={child} here={here} sure={place.sure} /></Held>}
+    {(child || names.ready || place.under) && <Held key={about}><Audience child={child} here={here} sure={place.sure && !namesSaid(problem, t)} /></Held>}
     {unchecked(false)}
     {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
     {!place.under && stops}{(!names.stopped || place.under) && !!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
@@ -160,7 +163,7 @@ function OneDraft({ draft, here, spelt, onDone }: { draft: PendingDraft; here: H
         {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={NOTE_BOX} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
           : <T style={{ marginTop: 6 }}>{r.text}</T>}</Card>
         <TooLong text={r.text} />{!!item.flag && <Banner>{t('review.check-the-wording')}</Banner>}
-        {r.child === null || child ? (child || names.ready || place.under) && <Held key={r.text}><Audience child={child} here={here} sure={place.sure} /></Held> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}
+        {r.child === null || child ? (child || names.ready || place.under) && <Held key={r.text}><Audience child={child} here={here} sure={place.sure && !namesSaid(problem, t)} /></Held> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}
         {!place.under && stops(r, names)}</View>; })}
     {!editing && unchecked(false)}
     {!!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}

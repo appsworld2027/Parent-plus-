@@ -1,6 +1,6 @@
 // V6-SCR-19, route `ideas`: compared with the locked prototype in all four subjects; a tap saves an idea to the coach's account.
 import { expect, test, type Page } from '@playwright/test';
-import { DRAFT_NOTICE_EN } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, getPack } from '../../src/curriculum';
 import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same, sent, v6At, week } from './classesFixture';
 
 const toIdeas = async (page: Page) => { await press(page, 'Explore Class Activities', 'ideas'); };
@@ -15,11 +15,12 @@ test('a tap saves the idea, a real one of the course with its steps; a failed sa
   await page.evaluate(() => { (window as any).__refuse = { coach_saved_item_mark: 'P0001' }; }); await page.getByText(more[2].title, { exact: true }).click(); await expect(page.getByText(/That did not save/)).toBeVisible();
   await page.getByRole('button', { name: /^Your saved ideas/ }).click(); const list = page.getByTestId('v6-saved-ideas'); for (const words of [more[1].title, ...more[1].steps]) await expect(list.getByText(words, { exact: true })).toBeVisible(); await expect(list.getByText(more[2].title, { exact: true })).toHaveCount(0);
 });
-test('V6-R-38: an idea the coach saved leads, one put aside is never offered, and Try shows the same one', async ({ page }) => {
+test('V6-R-38: a saved idea stays with the coach and does not take every day, one put aside is never offered, and Try shows the same one (QA-DEF-14999)', async ({ page }) => {
   const { idea } = await lesson('drawing'), row = (item_id: string, state: string, date: string) => ({ item_id, state, state_on: date, saved_on: state === 'saved' ? date : null });
   await open(page, { data: { ...week(), coach_saved_items: [row('dr-a-circle', 'saved', '2026-11-20'), row(idea.id, 'not_relevant', '2026-11-20')] } });
-  await toIdeas(page); await expect(page.getByText('One circle, five creations', { exact: true })).toBeVisible(); await expect(page.getByText(idea.title, { exact: true })).toHaveCount(0);
-  await page.getByText('One circle, five creations', { exact: true }).click(); await expect(page.getByTestId('v6-try').getByText('One circle, five creations', { exact: true })).toBeVisible();
+  await toIdeas(page); await expect(page.getByRole('button', { name: /^Your saved ideas/ })).toBeVisible(); await expect(page.getByText(idea.title, { exact: true })).toHaveCount(0);
+  const card = page.getByTestId('v6-ideas').getByRole('button').filter({ hasText: 'Try this today' }), words = await card.innerText(), day = getPack('drawing').activities.find(a => words.includes(a.title))!; expect(day.id).not.toBe(idea.id);
+  await card.click(); await expect(page.getByTestId('v6-try').getByText(day.title, { exact: true })).toBeVisible();
 });
 test('a subject nobody has read yet: general lessons, and one line says why', async ({ page }) => {
   await open(page, { subject: 'swimming', data: week() }); await press(page, 'Explore Class Activities'); await expect(page.getByTestId('v6-ideas').getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ideas').getByText((await lesson('general', week())).idea.title, { exact: true })).toBeVisible();

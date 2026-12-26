@@ -43,7 +43,9 @@ export function suggestedFor({ pack, facts: f, plan, lib, tapped, said, child = 
   const [a = '', b = ''] = mine?.observe ?? [], topic = cap(b && !/\band\b/.test(`${a} ${b}`) ? lib.text('feedback.two-things', { one: a, two: b }) : a), practise = topic && lib.text('feedback.practise-topic', { topic: topic.toLowerCase() });
   const tasks = (pack as { homeTasks?: HomeTask[] }).homeTasks ?? [], bands = offeredTo(pack, f).sessionTemplates.flatMap(t => t.ageBands), age = f.ageBand ?? (['3-5', '6-8', '9-12', '13+'] as const).find(x => bands.includes(x)), skill = latest[0] ? [latest[0]] : mine?.observe ?? [];
   const home = skill.flatMap(k => tasks.filter(x => !!age && x.ageBands.includes(age) && x.skills.some(o => low(o) === low(k)))).map(x => x.text).filter(allowed).find(fresh) ?? '';
-  return { topic, home, next: nextOf(latest) || (practise && !fresh(practise) ? nextOf(mine?.observe ?? []) : ''),
+  // Nobody watches at home unless it is said: what a small child does, and any movement for a child under 9, names an adult (QA-DEF-13431).
+  const withAdult = !!home && (age === '3-5' || (pack.physical && age === '6-8')) && !/\badults?\b|\bgrown-?ups?\b/i.test(home);
+  return { topic, home: withAdult ? lib.text('feedback.home-adult', { home }) : home, next: nextOf(latest) || (practise && !fresh(practise) ? nextOf(mine?.observe ?? []) : ''),
     // About one child only, and only a hint: it says something was seen, so the coach writes it or it is not there (V6-R-27).
     milestone: child ? latest.flatMap(wordsFor).filter(w => !/^next:/i.test(w)).find(fresh) ?? '' : '' };
 }
