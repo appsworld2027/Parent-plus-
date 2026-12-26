@@ -43,7 +43,7 @@ export function Personalise() {
     </Group>
     <Last><LinkCard top={11} title={t('personalise.browse-the-full-library')} sub={t('personalise.avatars-themes-palettes-fonts-and-tones-for')} onPress={() => shell.go('library')} /></Last>
     <Btn kind="main" title={t('personalise.continue-to-today')} onPress={() => shell.tab('today')} />
-    <LaterLink top={14} title={t('personalise.reset-to-the-original-look')} onPress={() => change(ORIGINAL)} />
+    <End><LaterLink top={14} title={t('personalise.reset-to-the-original-look')} onPress={() => change(ORIGINAL)} /></End>
   </Page>;
 }
 function Group({ title, children }: React.PropsWithChildren<{ title: string }>) { return <Card><T accessibilityRole="header" aria-level={3} size={16} weight={700} line={1.2} track={-0.01} style={{ marginBottom: 10 }}>{title}</T>{children}</Card>; }
@@ -51,6 +51,8 @@ function Group({ title, children }: React.PropsWithChildren<{ title: string }>) 
 function Colours({ children }: React.PropsWithChildren) { return <View style={{ flexDirection: 'row', gap: 12, marginTop: useTight() ? 2 : 0 }}>{children}</View>; }
 /** The space to the button, which is not there while the button stands in the bar. */
 function Last({ children }: React.PropsWithChildren) { const tight = useTight(), docked = useDockShown(); return <View pointerEvents="box-none" style={{ marginBottom: docked ? 0 : closer(11, tight) }}>{children}</View>; }
+/** V6.5's closer screen has 2 under its last link, not 6. */
+function End({ children }: React.PropsWithChildren) { return <View pointerEvents="box-none" style={{ marginBottom: useTight() ? -4 : 0 }}>{children}</View>; }
 /** What the choices look like together: the panel of the coach's page with their own picture, avatar, greeting and headline (V6.4 CHG-05). */
 function Preview() {
   const { lib, c, coach } = useLook(), { inTone, headline } = useInTone(), [high, setHigh] = useState(168), tight = useTight(), tone = lib.look.tone, who = useCharacter();
