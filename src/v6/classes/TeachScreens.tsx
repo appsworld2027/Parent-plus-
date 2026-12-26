@@ -41,7 +41,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
     {plan ? <>{plan.stages.map((s, i) => <ListRow key={i} lead={<Mark tone="number" size={12}>{`${s.minutes}′`}</Mark>} title={s.title} sub={s.steps.join(' ')} />)}
       <Card><Label>{t('plan.you-ll-need')}</Label><Chips>{plan.materials.map(m => <Chip key={m} title={m} />)}</Chips></Card><DraftNotice pack={pack} /></>
       : !own && <EmptyCard title={t('plan.no-plan-yet')} message={t(noneForAges(pack!, lesson.facts) ? 'plan.none-for-ages' : 'class.add-your-own-plan-or-take-help')} />}
-    <View style={{ marginTop: plan && draft ? 0 : 11 }}><Btn kind="main" title={t('common.make-it-your-own')} onPress={() => shell.go('prep', { session: c.id })} /></View>
+    <Btn kind="main" title={t('common.make-it-your-own')} onPress={() => shell.go('prep', { session: c.id })} style={{ marginTop: plan && draft ? 0 : 11 }} />
     {idea && <Card top={21} style={{ marginBottom: 11 }} onPress={() => shell.go('try', { session: c.id })}><Label>{t('common.try-this-today')}</Label><Title>{idea.title}</Title></Card>}
     <CourseHeld course={lesson.facts.course} />
     {data.manages && !!data.rows && courseOf(data.rows.teach, c.batchId, data.now)?.confirmed && !weeksFit(pack!, lesson.facts, data.rows?.agreed?.[c.batchId] ?? []) && <Card style={{ marginBottom: 11 }} onPress={() => shell.go('roadmap')}><Title>{t('plan.weeks-no-longer-fit')}</Title><Quiet>{t('plan.weeks-no-longer-fit-message')}</Quiet></Card>}

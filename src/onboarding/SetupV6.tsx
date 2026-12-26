@@ -1,6 +1,6 @@
 // V6-SCR-03 Your profile and V6-SCR-04 Name your academy. Looks only: SetupWizard owns every rule, draft and request; LinkAcademy owns linking.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View, type TextInput } from 'react-native';
+import { View, type TextInput } from 'react-native';
 import { createLibrary } from '../library';
 import { useLook } from '../ui/v6/look';
 import { useFeedback } from '../ui/ActionFeedback';
@@ -8,6 +8,7 @@ import { HereOffline } from '../ui/v6/states';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
 import { INK } from '../ui/v6/ink';
+import { PlainBody } from '../v6/shell/Fixed';
 import { Btn, Chip, FieldBox, NO_REACH, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
 import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
@@ -31,12 +32,12 @@ export function SetupV6(p: Props) {
   const { theme, palette } = lib.look, main = palette.main, profile = p.step === 'profile';
   return <Stage testID={`v6-${p.step}`} place={profile ? undefined : 'v6-name-academy'} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView key={p.step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>
+    <PlainBody key={p.step} testID="v6-body">
       <HereOffline />
       <Steps at={p.at ?? (profile ? 1 : 2)} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />
       {profile ? <ProfileBody {...p} lib={lib} home={home} /> : <AcademyBody {...p} lib={lib} />}
       <Btn kind="main" title={p.busy ? lib.text('auth.please-wait') : lib.text('common.continue')} disabled={p.busy} onPress={p.onNext} style={{ marginTop: profile ? 18 : 10, backgroundColor: main }} />
-    </ScrollView></KeyboardAvoidingView>
+    </PlainBody>
     {!p.noToast && <Toast />}
   </Stage>;
 }

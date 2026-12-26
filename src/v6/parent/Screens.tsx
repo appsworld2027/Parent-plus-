@@ -118,7 +118,7 @@ export function EnquirePage({ page, message = '' }: { page: ParentPage; message?
       <Agree on={form.agree} onChange={set('agree')} label={t('par_enq.agree', { coach: coach.name ? parentName(coach, t) : t('par_enq.the-coach') })} error={error('agree')} />
       <View style={{ height: 10 }} />
       {state === 'closed' && <Problem text={`${t('par_open.unavailable-title')}. ${t('par_open.unavailable')}`} />}
-      {state === 'failed' && <Problem text={online ? t('par_enq.error-send') : t('shell.error-message')} />}
+      {state === 'failed' && <Problem text={t(online ? 'par_enq.error-send' : 'par_enq.error-send-offline')} />}
       <Btn kind="main" title={t(state === 'sending' ? 'par_enq.sending' : 'par_enq.send-to-the-coach')} disabled={state === 'sending'} onPress={() => { void send(); }} />
       <Quiet style={{ marginTop: 8 }}>{t('par_enq.the-coach-sees-your-details-nobody-else-does')}</Quiet>
     </>}

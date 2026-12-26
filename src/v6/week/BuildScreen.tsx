@@ -37,11 +37,12 @@ export function BuildScreen({ jobs, onReady, onLater, onBack }: { jobs: Jobs; /*
     return () => { live.current = false; timers.forEach(clearTimeout); };
   }, [build]);
   const counts = saved ?? { classes: 0, sessions: 0 };
+  const off = saved?.holiday ?? [], none = !!off.length && !counts.sessions; // holidays on every date (QA-DEF-14992)
   const waiting = !jobs.page && !!saved && counts.classes === 0; // a coach whose academy has given them no class yet (QA-DEF-13486)
   const steps: [boolean, string][] = [
     ...(jobs.page ? [[page, lib.text('build.drafted-your-own-page-for-parents')] as [boolean, string]] : []),
-    [!!saved, waiting ? lib.text('a_assigned.none-yet') : saved ? lib.text(counts.classes === 1 ? (counts.sessions === 1 ? 'build.created-one-session' : 'build.created-one-class') : 'build.created-classes-and-sessions', { classes: counts.classes, sessions: counts.sessions }) : lib.text('common.your-week')],
-    [plan, lib.text('build.prepared-your-plan-for-the-next-class')],
+    [!!saved && !none, waiting ? lib.text('a_assigned.none-yet') : saved && !none ? lib.text(counts.classes === 1 ? (counts.sessions === 1 ? 'build.created-one-session' : 'build.created-one-class') : 'build.created-classes-and-sessions', { classes: counts.classes, sessions: counts.sessions }) : lib.text('common.your-week')],
+    [plan && !none, lib.text('build.prepared-your-plan-for-the-next-class')],
     // Observations are worked out from the saved week itself, so they exist as soon as it does.
     ...(waiting ? [] : [[!!saved && counts.sessions > 0, lib.text('build.found-a-few-smart-observations-for-your-week')] as [boolean, string]]),
   ];
@@ -53,6 +54,7 @@ export function BuildScreen({ jobs, onReady, onLater, onBack }: { jobs: Jobs; /*
         <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onGood}>✓</T></View>
         <T size={14} style={{ flex: 1 }}>{text}</T>
       </Light>; })}</View>
+    {settled && off.length > 0 && <Banner>{lib.text('build.all-holidays', { classes: [...new Set(off.map(s => s.name))].join(', ') })}</Banner>}
     {settled && failed && !saved && <><MessageCard alert icon="⚠️" title={lib.text('build.could-not-save')} message={lib.text('build.not-saved')} action={lib.text('build.try-again')} onPress={() => { void build(); }} />
       <LaterLink title={lib.text('b_schedule.i-ll-add-this-later')} onPress={onLater} /></>}
     {/* The classes are safe; only the page draft is missing. */}

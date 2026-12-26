@@ -97,10 +97,10 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   if (over > REACH) {
     // The two lengths may differ by the 2 points everything may; the second photograph then uses the height of the first.
     let tall = HEIGHT + over; if (Math.abs(tall - lastTall) <= 2 * REACH) tall = lastTall; lastTall = tall;
-    let long; if (ours) long = await style(NO_CASE(tall)); else await page.setViewportSize({ width: WIDTH, height: tall });
+    let long; if (ours) { long = await style(NO_CASE(tall)); await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); /* V6.5 decides again where the main button stands and how close the cards are, as the app does on a taller phone */ } else await page.setViewportSize({ width: WIDTH, height: tall });
     await page.evaluate(() => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
     photo.whole = await take();
-    if (long) await long.evaluate(e => (e as Element).remove()); else { await page.setViewportSize({ width: WIDTH, height: HEIGHT }); await page.evaluate(() => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); })); }
+    if (long) { await long.evaluate(e => (e as Element).remove()); await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); } else { await page.setViewportSize({ width: WIDTH, height: HEIGHT }); await page.evaluate(() => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); })); }
     await page.evaluate(([sel, tops]) => { const all = [...document.querySelector(sel as string)!.querySelectorAll('*')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight && e.clientHeight > 200); (tops as number[]).forEach((t, i) => { if (all[i]) all[i].scrollTop = t; }); }, [root, scrolled.map(s => s.top)] as const);
   }
   await quiet.evaluate(e => (e as Element).remove());

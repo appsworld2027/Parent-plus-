@@ -1,11 +1,12 @@
 // 8.14: Vercel function behind the rewrite /c/:ref -> /api/coach-head?ref=:ref (vercel.json). Returns the exported index.html with the
-// page-specific head injected from the PUBLISHED snapshot. Any problem serves the unchanged default page. Notes: docs/engineering/coach-v4plus/SEO-HEAD.md
-import { buildServerHead, injectHead, parsePublishedSnapshot, trustedOrigins } from '../src/coachpage/serverHead';
+// page-specific head injected from the PUBLISHED snapshot. Any problem serves the default page with the present picture. Notes: docs/engineering/coach-v4plus/SEO-HEAD.md
+import { SERVER_HEAD_INDEXING, addToHead, buildServerHead, defaultHead, injectHead, parsePublishedSnapshot, trustedOrigins } from '../src/coachpage/serverHead';
+import { linkPicture } from '../src/library/link';
 import { refFromPath } from '../src/coachpage/pageV2';
 import publicClient from '../config/public-client.json';
 
 // trusted: the only origins this function will ever fetch from or write into a tag; never derived from a request header.
-export type HeadDeps = { fetch: typeof fetch; supabaseUrl: string; key: string; trusted: string[] };
+export type HeadDeps = { fetch: typeof fetch; supabaseUrl: string; key: string; trusted: string[]; timeoutMs?: number };
 const RPC_TIMEOUT_MS = 2500;
 
 export async function handleCoachHead(request: Request, deps: HeadDeps): Promise<Response> {
@@ -20,15 +21,20 @@ export async function handleCoachHead(request: Request, deps: HeadDeps): Promise
     if (!r.ok) return new Response('Page unavailable', { status: 502 });
     html = await r.text();
   } catch { return new Response('Page unavailable', { status: 502 }); }
-  const out = (body: string) => new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=60, stale-while-revalidate=300' } });
+  // A page is kept for a minute at most, so a closed one is soon silent. An answer without a page is not kept: the coach may publish the next moment.
+  const send = (body: string, kept: string) => new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': kept } });
+  const none = () => send(known ? addToHead(html, defaultHead(origin)) : html, 'no-store');
   try {
     const ref = refFromPath(`/c/${url.searchParams.get('ref') ?? ''}`) ?? refFromPath(url.pathname);
-    if (!known || !ref || !deps.supabaseUrl || !deps.key) return out(html);
-    const r = await deps.fetch(`${deps.supabaseUrl}/rest/v1/rpc/public_coach_page_v2`, { method: 'POST', headers: { apikey: deps.key, authorization: `Bearer ${deps.key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ p_ref: ref.ref }), signal: AbortSignal.timeout(RPC_TIMEOUT_MS) });
-    if (!r.ok) return out(html);
-    return out(injectHead(html, buildServerHead(parsePublishedSnapshot(await r.json()), origin, ref.kind)));
-  } catch { return out(html); }
+    if (!known || !ref || !deps.supabaseUrl || !deps.key) return none();
+    // Both at once, so the picture costs no extra time. Without the page there is no head; without its subject and gender the present picture stands.
+    const ask = (name: string) => deps.fetch(`${deps.supabaseUrl}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: deps.key, authorization: `Bearer ${deps.key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_ref: ref.ref }), signal: AbortSignal.timeout(deps.timeoutMs ?? RPC_TIMEOUT_MS) }).then(r => (r.ok ? r.json() as Promise<unknown> : null));
+    const [page, extra] = await Promise.all([ask('public_coach_page_v2'), ask('v6_page_extra').catch(() => null)]);
+    const snap = parsePublishedSnapshot(page), name = (extra as { name?: unknown } | null)?.name; // the name the page itself shows
+    const head = buildServerHead(snap && { ...snap, coach_name: typeof name === 'string' && name.trim() ? name : snap.coach_name }, origin, ref.kind, SERVER_HEAD_INDEXING, linkPicture(extra) ?? undefined);
+    return head ? send(injectHead(html, head), 'public, s-maxage=30, stale-while-revalidate=30') : none();
+  } catch { return none(); }
 }
 
 export async function GET(request: Request): Promise<Response> {

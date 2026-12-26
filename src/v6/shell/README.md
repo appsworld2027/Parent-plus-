@@ -2,7 +2,7 @@
 
 Owner: lane W1 (`src/v6/shell/**`, `src/ui/v6/**`, `App.tsx`). Lanes edit only their own folder.
 
-1. **Add your screen** in `src/v6/<lane>/index.ts`, under the prototype's own route name (`routes.ts` lists all 54 and which lane owns each):
+1. **Add your screen** in `src/v6/<lane>/index.ts`, under the prototype's own route name (`routes.ts` lists all 56 and which lane owns each):
    ```ts
    export const lane: LaneModule = { screens: { classes: ClassesScreen, class: ClassScreen } };
    ```
@@ -35,6 +35,10 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 | A date | `v6Date(value, { timeZone })` from `src/ui/v6/dates.ts`: "Mon, 21 Dec 2026". `year: false` or `weekday: false` where there is no room. Give a moment the academy's time zone; a day without a time ("2026-01-05") needs none. With a clock: `v6Moment(iso, timeZone)`, "Mon, 21 Dec, 16:00". A line from a shared file that holds database days: `v6Days(line)`. Never `toLocaleDateString`: its commas and month names differ between phones |
 
 A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays, the touch area grows, also on the web. In rows closer than 44 add `under` (`Chip`, `Pill` and `Btn small rows` do). An empty `View` used as space gets `pointerEvents="none"`, or it covers the reach above it. Things that share a line take `useRoom()`, so very large text wraps instead of being cut. Pictures by id: `lib.picture('road/drawing', width)` is the roadmap screen's picture.
+
+**The main button is always in sight (V6.5, V6-R-73).** The last full-width `Btn kind="main"` in a `Body` that is not in a `Card` or a `Sheet` moves into a fixed bar under the screen when the coach would have to scroll to it. Nobody asks for it. `<MainAction>` keeps two buttons together; `<Btn stays>` keeps one where it is, for a part that opens inside a screen. A screen outside the shell draws `<PlainBody>`.
+**A list that scrolls inside itself**: `<ScrollInside min={104} label="…">` rows `</ScrollInside>`, one in a screen; `fill` takes all free space; its ref has `reveal(index)`.
+**Closer spacing**: a screen that would scroll otherwise gets V6.5's closer cards by itself (`Card`, `ListRow`, `SectionTitle`, `GroupLabel`, `LaterLink`, the space above a `Btn`). For V6's empty 10 points use `<Space />`, not a `View` of 10. In a part of your own: `closer(space, useTight())`, inside the body.
 
 `top` is the space above a part: in V6 the larger of the two neighbours' margins, never their sum. Text size reaches only what is inside `Body`.
 

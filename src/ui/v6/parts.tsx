@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useFace, useReducedMotion, useRoom, type Reach } from './kit';
+import { OwnButtons, closer, useTight } from './dock';
 import { useLook } from './look';
 import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
@@ -24,6 +25,9 @@ function Tappable({ onPress, label, item, style, press, reach = NONE, children, 
   return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...about(item)} {...aria} style={style}>{children}</Tap>;
 }
 
+/** V6's empty 10 points between two parts, and anything made of it. */
+export function Space({ high = 10 }: { high?: number }) { return <View pointerEvents="none" style={{ height: closer(high, useTight()) }} />; }
+
 // ---------- words ----------
 /** Small capitals above a title. */
 export function Label({ children, color, style }: React.PropsWithChildren<{ color?: string; style?: React.ComponentProps<typeof T>['style'] }>) { const { c } = useLook(); return <T size={10.5} weight={700} track={0.13} color={color ?? c.muted} style={[{ textTransform: 'uppercase' }, style]}>{children}</T>; }
@@ -31,9 +35,9 @@ export function Title({ children, size = 17, color, style, center }: React.Props
 export function Quiet({ children, size = 13, color, center, style }: React.PropsWithChildren<{ size?: number; color?: string; center?: boolean; style?: React.ComponentProps<typeof T>['style'] }>) { const { c } = useLook(); return <T size={size} color={color ?? c.muted} style={[center && { textAlign: 'center' }, style]}>{children}</T>; }
 /** The heading of a tab screen (Classes, Students, Feedback) or a section on Today. */
 export function ScreenTitle({ children, sub }: React.PropsWithChildren<{ sub?: string }>) { return <View style={{ marginTop: 8 }}><T accessibilityRole="header" aria-level={1} size={24} weight={700} track={-0.02}>{children}</T>{!!sub && <Quiet style={{ marginTop: 2 }}>{sub}</Quiet>}</View>; }
-export function SectionTitle({ children, top = 18 }: React.PropsWithChildren<{ top?: number }>) { return <T accessibilityRole="header" size={18} weight={700} line={1.2} track={-0.01} style={{ marginTop: top, marginBottom: 4 }}>{children}</T>; }
+export function SectionTitle({ children, top = 18 }: React.PropsWithChildren<{ top?: number }>) { const tight = useTight(); return <T accessibilityRole="header" size={18} weight={700} line={1.2} track={-0.01} style={{ marginTop: tight && top === 18 ? 11 : top, marginBottom: tight ? 2 : 4 }}>{children}</T>; }
 /** A heading between groups of choices, with an optional word at the right. */
-export function GroupLabel({ children, right, top = 16 }: React.PropsWithChildren<{ right?: string; top?: number }>) { const { c } = useLook(); return <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: top, marginBottom: 6 }}><Label>{children}</Label>{!!right && <T size={10.5} weight={500} color={c.muted}>{right}</T>}</View>; }
+export function GroupLabel({ children, right, top = 16 }: React.PropsWithChildren<{ right?: string; top?: number }>) { const { c } = useLook(), tight = useTight(); return <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: tight && top === 16 ? 9 : top, marginBottom: tight ? 4 : 6 }}><Label>{children}</Label>{!!right && <T size={10.5} weight={500} color={c.muted}>{right}</T>}</View>; }
 /** Two things at the two ends of a line. */
 export function Between({ children, style }: Kids) { return <View style={[row, { justifyContent: 'space-between', gap: 10 }, style]}>{children}</View>; }
 /** Buttons or chips next to each other, onto a second line when they do not fit. */
@@ -42,9 +46,9 @@ export function Chips({ children, style }: Kids) { return <View style={[{ flexDi
 
 // ---------- cards ----------
 /** The glass card. `next`: the one blue "next step" outline on a screen (V6-R-16). `chosen`: the outline of a chosen option. */
-export function Card({ children, item, onPress, label, next = false, chosen = false, top = 11, padding = 15, style, ...aria }: Kids & Touch & { /** What it is about, when its rows change it: an id. A card that is itself a button cannot have one. */ item?: string; next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
-  const { c } = useLook();
-  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
+export function Card({ children, item, onPress, label, next = false, chosen = false, top = 11, padding, style, ...aria }: Kids & Touch & { /** What it is about, when its rows change it: an id. A card that is itself a button cannot have one. */ item?: string; next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
+  const { c } = useLook(), tight = useTight();
+  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: closer(top, tight), ...(padding !== undefined ? { padding } : tight ? { paddingVertical: 10, paddingHorizontal: 13 } : { padding: 15 }), borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}><OwnButtons>{children}</OwnButtons></Tappable>;
 }
 /** A card that only leads somewhere: a title, an optional line, an arrow. */
 export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
@@ -103,8 +107,8 @@ export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 
 // ---------- bands ----------
 /** The accent band with the running clock. The whole band is one button (V6-R-17). `timer`: "in 2 h 09 m 58 s", already worded. */
 export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; label: string; top?: number }) {
-  const { c } = useLook(), ink = c.onAccent;
-  return <Tappable press="card" onPress={onPress} label={label} style={{ marginTop: top, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
+  const tight = useTight(), { c } = useLook(), ink = c.onAccent;
+  return <Tappable press="card" onPress={onPress} label={label} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
     <View style={{ flexShrink: 1 }}><View style={[row, { gap: 10, flexWrap: 'wrap' }]}><T size={10} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
       {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 9 }}><T size={12.5} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
       <T size={19} weight={700} track={-0.02} color={ink} style={{ marginVertical: 2 }}>{time}</T>{!!sub && <Quiet color={ink}>{sub}</Quiet>}</View>
@@ -112,8 +116,8 @@ export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8
 }
 /** The subject's band with the four week pictures. */
 export function RoadmapBand({ course, title, sub, action, onPress, top = 8 }: { /** Whose pictures stand beside the words. */ course: string; title: string; sub: string; action: string; onPress: () => void; top?: number }) {
-  const { c } = useLook(), stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
-  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures course={course} />
+  const tight = useTight(), { c } = useLook(), stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
+  return <Tappable press="card" onPress={onPress} style={[{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures course={course} />
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
       <View><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View>
       <View style={{ backgroundColor: c.white, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 11 }}><T size={12} weight={700} color={c.pillInk}>{action}</T></View></View></Tappable>;
@@ -160,7 +164,8 @@ export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChil
 /** A child's first letter in the accent colour. */
 export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
 /** One line of a list. `last` has no line under it. */
-export function ListRow({ item, lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { /** Whose row it is, when its buttons change it: an id. */ item?: string; /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
+export function ListRow({ item, lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical: high, gap = 12 }: Touch & { /** Whose row it is, when its buttons change it: an id. */ item?: string; /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
+  const tight = useTight(), paddingVertical = high ?? (tight ? 8 : 12);
   const { c } = useLook();
   return <Tappable item={item} onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700} color={paper ? c.paperInk : c.ink}>{title}</T>}{!!plain && <T color={paper ? c.paperInk : c.ink}>{plain}</T>}{!!sub && <Quiet color={paper ? c.paperMuted : c.muted}>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
 }
@@ -207,7 +212,7 @@ export function PaletteChoice({ main, accent, label, on, onPress }: { main: stri
   return <Tap reach={tall(5.5, 5.5)} border={3} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[{ width: 34, height: 34, borderRadius: 17, borderWidth: on || web ? 3 : 0, borderColor: on ? c.white : 'transparent', boxShadow: `0 0 0 1px ${c.line}` }, web ? { backgroundImage: cssGradient(135, halves) } as ViewStyle : { overflow: 'hidden' }]}>{!web && <Gradient angle={135} stops={halves} />}</Tap>;
 }
 /** The quiet underlined way out ("I'll add this later", V6-R-14). */
-export function LaterLink({ title, onPress, top = 34, wide = false }: { /** As wide as what it stands in. */ wide?: boolean; title: string; onPress: () => void; top?: number }) { const { c } = useLook(); return <Tap reach={tall(6)} onPress={onPress} style={{ alignSelf: wide ? 'stretch' : 'center', marginTop: top, marginBottom: 6, padding: 8 }}><T size={12} color={c.muted} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{title}</T></Tap>; }
+export function LaterLink({ title, onPress, top: above = 34, wide = false }: { /** As wide as what it stands in. */ wide?: boolean; title: string; onPress: () => void; top?: number }) { const { c } = useLook(), tight = useTight(), top = tight && above === 34 ? 12 : above; return <Tap reach={tall(6)} onPress={onPress} style={{ alignSelf: wide ? 'stretch' : 'center', marginTop: top, marginBottom: 6, padding: 8 }}><T size={12} color={c.muted} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{title}</T></Tap>; }
 /** The large round microphone. */
 export function RoundButton({ icon, label, onPress, size = 78, iconSize = 30, disabled = false, plain = false }: { /** V6.4's buttons that open the sheet: the sign is not bold. */ plain?: boolean; icon: string; label: string; onPress: () => void; size?: number; iconSize?: number; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ alignSelf: 'center', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.main, opacity: disabled ? 0.4 : 1 }}><T size={iconSize} weight={plain ? 400 : 800} color={plain ? c.onMain : c.onAccent}>{icon}</T></Pressable>; }
 
@@ -256,7 +261,7 @@ export function PageTop({ tag, title, sub, action, onPress, level = 2, minHeight
     {!!sub && <T size={12} color={c.white} style={{ marginVertical: 8 }}>{sub}</T>}{!!action && <Tappable reach={tall(5.5)} onPress={onPress} style={pill}>{words}</Tappable>}</View></View></Panel>;
 }
 /** Three facts next to each other. */
-export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(), room = useRoom('100%'); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={[{ flex: 1, alignItems: 'center' }, room]}><T size={11.5} color={c.paperInk}>{x.icon}</T><T size={13} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={11.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
+export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(), room = useRoom('100%'); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={[{ flex: 1, alignItems: 'center' }, room]}><T size={12.5} color={c.paperInk}>{x.icon}</T><T size={14} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={12.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
 /** How long one tab of the page snapshot stays before the next (02-DESIGN-SPEC.md section 8). */
 export const TAB_MS = 3000;
 function TabLine() {
@@ -266,7 +271,7 @@ function TabLine() {
   return <Animated.View testID="v6-tab-line" style={[{ position: 'absolute', left: 18, right: 18, bottom: 4, height: 2, borderRadius: 2, backgroundColor: c.accent, transformOrigin: 'left' }, web ? !still && move('fill', TAB_MS, { easing: 'linear', fill: 'forwards' }) : { transform: [{ scaleX: grow }] }]} />;
 }
 /** The tabs of the page snapshot. The line under the chosen one fills in TAB_MS; the screen moves to the next tab itself, and not with reduced motion. */
-export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372, room = useRoom(); return <View role="group" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5, 3)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, ...room, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
+export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372, room = useRoom(); return <View role="group" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5, 3)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, ...room, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12.5} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
 /** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
 export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
   const { c } = useLook(), big = useBigText(), { width } = useWindowDimensions(), [h, setH] = React.useState(0);
