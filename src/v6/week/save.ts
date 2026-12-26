@@ -90,7 +90,8 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
   let grouped: SaveResult['grouped'], putIn: Promise<void> | null = null;
   // `into`: the first class said, when that was in an earlier save that failed (backlog A6). It may be there already, or not at all yet: then they wait for it.
   for (const j of jobs) j.off &&= !j.drafts.length && !old.has(j.slot);
-  const first = into ? { name: into } : week.find(s => jobs.some(j => !j.off && j.sittings.includes(s))) ?? week[0] ?? { name: '' }, firstKey = nameKey(first.name), home = ids.get(firstKey) ?? batches.find(b => !b.archived_at && nameKey(b.name) === firstKey)?.id, group = async () => {
+  const only = into && jobs.some(j => j.key === nameKey(into)) && jobs.every(j => j.off || j.key !== nameKey(into)); // holidays on every date of it: they do not wait for that (P316, W2)
+  const first = into && !only ? { name: into } : week.find(s => jobs.some(j => !j.off && j.sittings.includes(s))) ?? week[0] ?? { name: '' }, firstKey = nameKey(first.name), home = ids.get(firstKey) ?? batches.find(b => !b.archived_at && nameKey(b.name) === firstKey)?.id, group = async () => {
     if (!deps.ungrouped || !deps.enrol) return;
     try { const waiting = await deps.ungrouped(); if (waiting.length) { await deps.enrol(home!, waiting); grouped = { name: first.name, count: waiting.length }; } }
     catch (e) { fail(e); }

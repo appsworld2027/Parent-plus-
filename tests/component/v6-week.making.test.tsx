@@ -104,4 +104,12 @@ describe('students who wait for a class (QA-DEF, backlog A6)', () => {
     const a = academy(); const into: string[] = []; Object.assign(a.deps, { ungrouped: async () => ['s1'], enrol: async (id: string) => { into.push((await a.deps.batches()).find(b => b.id === id)!.name); } });
     a.deps.saveBatch = async () => { throw new Error('refused'); }; const one = a.visit(); setWeek([ART, CLAY]); await one.save(); one.back(); setWeek([CLAY]); expect(firstSaid()).toBeUndefined();
   });
+  test('the first class has only holidays: they go into the first that is made (P316, W2)', async () => {
+    const a = academy(); const into: string[] = []; Object.assign(a.deps, { ungrouped: async () => into.length ? [] : ['s1', 's2'], enrol: async (id: string) => { into.push((await a.deps.batches()).find(b => b.id === id)!.name); }, holidays: async () => Array.from({ length: 9 }, (_, i) => new Date(Date.UTC(2026, 11, 21 + i * 7)).toISOString().slice(0, 10)) });
+    setWeek([ART, CLAY]); const r = await a.visit().save(); expect(into).toEqual(['Clay']); expect([r?.grouped, r?.holiday?.map(s => s.name)]).toEqual([{ name: 'Clay', count: 2 }, ['Art']]);
+  });
+  test('and when that one is refused at first, they wait for it, not for the one with the holidays', async () => {
+    const a = academy(); const into: string[] = [], good = a.deps.saveBatch; let bad = true; Object.assign(a.deps, { ungrouped: async () => into.length ? [] : ['s1'], enrol: async (id: string) => { into.push((await a.deps.batches()).find(b => b.id === id)!.name); }, holidays: async () => Array.from({ length: 9 }, (_, i) => new Date(Date.UTC(2026, 11, 21 + i * 7)).toISOString().slice(0, 10)), saveBatch: async (id: string, name: string) => { if (bad) throw new Error('refused'); await good(id, name); } });
+    setWeek([ART, CLAY, DANCE]); const one = a.visit(); await one.save(); one.back(); bad = false; setWeek(w => [...w].reverse()); await a.visit().save(); expect(into).toEqual(['Clay']);
+  });
 });

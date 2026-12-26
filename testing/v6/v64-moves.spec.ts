@@ -83,7 +83,7 @@ test('Looks good goes to Today, not to Make it yours (CHG-18)', async ({ page })
 });
 test('Edit my profile look, a choice far down keeps the place, Profile goes back to the page and Skip to Today, on Library too (CHG-07, 09, 10; V6-R-65)', async ({ page }) => {
   await toReady(page); await button(page, 'Edit my profile look').click(); await expect(page.getByTestId('v6-personalise')).toBeVisible();
-  const pro = page.getByRole('radio', { name: 'Professional', exact: true }); await pro.scrollIntoViewIfNeeded(); expect(await down(page)).toBeGreaterThan(200); const before = (await pro.boundingBox())!.y; // the headline above can take one line more: what must not move is the choice under the finger
+  const pro = page.getByRole('radio', { name: 'Professional', exact: true }); await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = e.scrollHeight; }); await expect(pro).toBeInViewport(); expect(await down(page)).toBeGreaterThan(200); const before = (await pro.boundingBox())!.y; // the headline above can take one line more: what must not move is the choice under the finger
   await pro.click(); await expect(pro).toHaveAttribute('aria-checked', 'true'); await page.waitForTimeout(500); expect(await down(page)).toBeGreaterThan(200); expect(Math.abs((await pro.boundingBox())!.y - before)).toBeLessThan(3);
   await button(page, 'Back to your profile').click(); await expect(page.getByTestId('v6-profprev')).toBeVisible();
   await button(page, 'Edit my profile look').click(); await page.getByRole('button', { name: /^Browse the full library/ }).click(); await expect(page.getByTestId('v6-library')).toBeVisible();
