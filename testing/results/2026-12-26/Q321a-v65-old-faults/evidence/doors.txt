@@ -1,0 +1,18 @@
+13540 It was a joy to teach today -> (True, [['(8f25ab20-8f67-488c-8473-219dca5047ea,f,0)']])
+13540 We will paint roses next week -> (True, [['(cc67c31e-737c-4d27-954d-4691103a8b46,f,0)']])
+13540 Will you bring crayons? May we start at 5? -> (False, 'ERROR:  A message to a class cannot name a child. Take the name out.')
+13540 Mira sang well -> (False, 'ERROR:  A message to a class cannot name a child. Take the name out.')
+13547 no class for a coach: (False, 'ERROR:  Not available')
+13547 [['target_id uuid, role_in text, batches_in uuid[]']] (True, [['1075b284-943d-4f29-a4af-3c1f1528654e', 'coach']])
+13547 change to no class: (False, 'ERROR:  Choose 1 to 50 batches of this academy')
+13384 coach sends past the owner
+  save: [['target_academy uuid, target_observation uuid, expected_revision integer, target_batch uuid, target_session uuid, audience_kind text, recipient_ids uuid[], note_text text, desired_status text', 'target_academy uuid, target_observation uuid, expected_revision integer, target_request uuid, selected_students uuid[], selected_media uuid[]']]
+   (True, [['(982901a6-7dfc-4141-8275-5b516931d7ba,27dfb73d-0e63-4179-9f8a-368e67ba2a04,89aee307-d9b7-4fa4-8a0f-28ae62cd535c,3967e731-e1b7-45e6-8c7d-dd6d3ef215c6,d0e4cf96-d0d4-4c2d-b5dc-3cbbe0144e02,recorded,"The group painted a river","2026-12-26 12:11:38.77565+00",1,batch,"2026-12-26 12:11:38.77565+00",89aee307-d9b7-4fa4-8a0f-28ae62cd535c,"2026-12-26 12:11:38.77565+00")']])
+   (False, 'ERROR:  Feedback unavailable')
+  the owner sends the same note: (True, [['0fa28bc1-2859-498f-9a3d-9dffa40b9354']])
+13748 [['begin perform coach_private.library_require_admin(); return true; exception when insufficient_privilege then return false; end ']] auth.sessions exists here: []
+  show True
+  show True
+  show True
+  save True [['{"v2": {"slug": "", "experience": "", "philosophy": "", "photo_path": null, "programmes": [], "qualifications": "", "teaching_modes": [], "contact_channels": []}, "token": "abffc14078e84268b3adacee4fe1679a3b1a08753e924b1493c0b5ee1ed6c1df", "status": "shared", "values": {"area": "Mylapore", "about": "We draw every week and learn colours together.", "activity": "Drawing", "age_group": "5 to 9", "price_note": ""}, "academy": null, "removed": [], "version": 1, "eligible": true, "published": true, "shared_at": "2026-12-26T12:11:39.682181+00:00", "field_errors": {}, "photo_folder": "fe6e3f70-e811-48ea-81aa-b2de6d777c19", "unpublished_changes": false}']]
+13546 (True, [['{"area": "Mylapore", "pack": "general", "slug": null, "about": "", "academy": null, "timings": [{"day": "Mon", "time": "17:41", "label": "Class group", "seats": null, "minutes": 60}, {"day": "Tue", "time": "17:41", "label": "Class group", "seats": null, "minutes": 60}, {"day": "Sun", "time": "17:41", "label": "Class group", "seats": null, "minutes": 60}], "activity": "Drawing", "age_group": "5 to 9", "theme_key": null, "coach_name": "", "experience": "", "philosophy": "", "photo_path": null, "price_note": "", "programmes": [], "qualifications": "", "teaching_modes": [], "contact_channels": []}']])

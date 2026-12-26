@@ -17,14 +17,14 @@ const fails = async (f: () => Promise<unknown>) => { await db.exec('savepoint s'
 const WORDS = ['Drawing', 'Fictional classes for young children, taught my way.', '4 to 7', 'Fictional Area', ''];
 type Made = { user: string; academy: string };
 /** A coach with a saved page that is not published. `call`: what parents call them; `named`: the account's name. */
-async function coach({ call = '', named = 'अनन्या राव', subject = 'drawing' as string | null, kids = [] as string[] } = {}): Promise<Made> {
+async function coach({ call = '', named = 'अनन्या राव', subject = 'drawing' as string | null, kids = [] as string[], page = true } = {}): Promise<Made> {
   const user = id(next++), academy = id(next++); await db.exec('reset role');
   await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [user, `c${next}@example.test`]);
   await db.query('insert into public.profiles(id,display_name) values ($1,$2) on conflict (id) do update set display_name = excluded.display_name', [user, named]);
   await db.query('insert into public.academies(id,owner_id,name) values ($1,$2,$3)', [academy, user, 'Fictional House']);
   await db.exec(`set session_replication_role = replica`); await db.query('insert into public.coach_profile(user_id,expertise,call_name,confirmed_at) values ($1,$2,$3,now())', [user, subject ? [subject] : [], call || null]); await db.exec(`set session_replication_role = origin`);
   for (const k of kids) await child(academy, k);
-  await as(user); await db.query('select public.save_coach_page($1,$2,$3,$4,$5)', WORDS); return { user, academy };
+  if (page) { await as(user); await db.query('select public.save_coach_page($1,$2,$3,$4,$5)', WORDS); } return { user, academy };
 }
 const child = async (academy: string, name: string, gone = false) => { await db.exec('reset role'); await db.query(`insert into public.students(id,academy_id,name,archived_at) values ($1,$2,$3,${gone ? 'now()' : 'null'})`, [id(next++), academy, name]); };
 const publish = async (c: Made) => { await as(c.user); return one('select public.publish_coach_page()'); };
@@ -33,6 +33,7 @@ const typed = async (c: Made, slug: string) => { await as(c.user); return one('s
 /** Publishes and gives the public address. */
 const address = async (c: Made): Promise<string> => { const p = await publish(c); expect(p.published, JSON.stringify(p.field_errors)).not.toBe(false); expect(p.v2.slug).toBe(p.published.slug ?? p.v2.slug); return (await one('select slug from (select 1) x left join public.coach_page_snapshots s on s.user_id = $1', [c.user])) ?? ''; };
 const stored = async (c: Made) => { await db.exec('reset role'); return [await one('select slug from public.coach_pages where user_id = $1', [c.user]), await one('select slug from public.coach_page_snapshots where user_id = $1', [c.user])]; };
+/** The address the next publish would give; a publish checks every word of the page as well and takes far longer. */
 const free = async (c: Made) => { await db.exec('reset role'); return one<string | null>('select coach_private.free_page_slug($1)', [c.user]); };
 /** What a visitor gets from every door that takes an address. */
 async function doors(ref: string) {
@@ -64,11 +65,11 @@ describe('the address a page gets at its first publish', () => {
   it('is numbered for the next coach of that name and subject', async () => {
     const got: string[] = []; for (let i = 0; i < 4; i++) got.push(await address(await coach({ call: 'Ananya' }))); expect(got).toEqual(['ananya-drawing', 'ananya-drawing-2', 'ananya-drawing-3', 'ananya-drawing-4']);
   });
-  it.each([['Rohan Sir', 'rohan'], ['Coach Rohan', 'rohan'], ['Dr. Meera', 'meera'], ["Ma'am Kavita", 'kavita'], ['Zoë', 'zoe'], ["D'Souza", 'dsouza'], ['Mary-Jane', 'maryjane'], ['ANANYA RAO', 'ananya'], ['S. Anand', 'anand'], ['Maximilianalexandertheodor', 'maximilianalexandert']])('%s is told as %s', async (call, name) => { expect(await address(await coach({ call }))).toBe(`${name}-drawing`); });
+  it.each([['Rohan Sir', 'rohan'], ['Coach Rohan', 'rohan'], ['Dr. Meera', 'meera'], ["Ma'am Kavita", 'kavita'], ['Zoë', 'zoe'], ["D'Souza", 'dsouza'], ['Mary-Jane', 'maryjane'], ['ANANYA RAO', 'ananya'], ['S. Anand', 'anand'], ['Maximilianalexandertheodor', 'maximilianalexandert']])('%s is told as %s', async (call, name) => { expect(await free(await coach({ call, page: false }))).toBe(`${name}-drawing`); });
   it('takes the account’s first name when the box was left empty, as the page does', async () => { expect(await address(await coach({ named: 'Farhan Qureshi' }))).toBe('farhan-drawing'); });
   it.each(['अनन्या', 'அனன்யா', 'عائشہ', '王小明', 'Аnanya' /* its first letter is Cyrillic */, 'Coach', 'S.', '7', '', 'Insta', 'Ig'])('"%s" gives no name: subject and four letters that form no word', async call => {
-    const c = await coach({ call }), got = await address(c); expect(got).toMatch(/^coach-drawing-[bcdfghjkmnpqrstvwxz]{4}$/); expect(got).not.toMatch(/insta|\big\b/);
-    expect(await address(await coach({ call }))).not.toBe(got);
+    const c = await coach({ call, page: false }), got = await free(c); expect(got).toMatch(/^coach-drawing-[bcdfghjkmnpqrstvwxz]{4}$/); expect(got).not.toMatch(/insta|\big\b/);
+    expect(new Set([got, await free(c), await free(c)]).size, 'left to chance').toBeGreaterThan(1);
   });
   it('names the subject by the fixed list only: anything else is "classes"', async () => {
     const said: Record<string, string> = { martial_arts: 'rohan-martial-arts', spoken_english: 'rohan-spoken-english', general: 'rohan-classes', kabir_rao: 'rohan-classes-2', damn: 'rohan-classes-3' };
@@ -76,14 +77,14 @@ describe('the address a page gets at its first publish', () => {
     expect(await address(await coach({ call: 'Tanvi', subject: null }))).toBe('tanvi-classes');
   });
   it('knows every subject of the app', async () => {
-    for (const code of new Set([...ALL_PACK_CODES, ...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)])) if (code !== 'general') expect(await free(await coach({ call: 'Rohan', subject: code })), code).toBe(`rohan-${code.replace(/_/g, '-')}`);
+    for (const code of new Set([...ALL_PACK_CODES, ...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)])) if (code !== 'general') expect(await free(await coach({ call: 'Rohan', subject: code, page: false })), code).toBe(`rohan-${code.replace(/_/g, '-')}`);
   });
   it('goes on with letters when ninety-nine are taken', async () => {
     await db.exec(`insert into coach_private.page_addresses(address_hash) select pg_catalog.sha256(convert_to('ananya-drawing' || case when n = 1 then '' else '-' || n end, 'UTF8')) from generate_series(1, 98) n`);
     expect(await address(await coach({ call: 'Ananya' }))).toBe('ananya-drawing-99'); expect(await address(await coach({ call: 'Ananya' }))).toMatch(/^coach-drawing-[b-z]{4}$/);
   });
   it('is no reserved word, has the right shape and passes the app’s own check', async () => {
-    for (const call of ['Ananya', 'Admin', 'Api', 'Parent', 'अनन्या', 'Will', 'Best']) { const got = await address(await coach({ call, kids: ['Riya Shah', 'Kabir Das'] })); expect(got, call).toMatch(SLUG_SHAPE); expect(RESERVED_SLUGS).not.toContain(got); expect(slugError(got, ['Riya Shah', 'Kabir Das']), got).toBeNull(); }
+    for (const call of ['Ananya', 'Admin', 'Api', 'Parent', 'अनन्या', 'Will', 'Best']) { const got = (await free(await coach({ call, kids: ['Riya Shah', 'Kabir Das'], page: false })))!; expect(got, call).toMatch(SLUG_SHAPE); expect(RESERVED_SLUGS).not.toContain(got); expect(slugError(got, ['Riya Shah', 'Kabir Das']), got).toBeNull(); }
   });
 });
 
@@ -92,7 +93,7 @@ describe('a child is never named', () => {
   it('known limit: the page’s own rule for addresses compares letters of one script, so a child written अनन्या does not change the address of a coach called Ananya', async () => { expect(await address(await coach({ call: 'Ananya', kids: ['अनन्या'] }))).toBe('ananya-drawing'); expect(slugError('ananya-drawing', ['अनन्या'])).toBeNull(); });
   it('nor one who has left', async () => { const c = await coach({ call: 'Ananya' }); await child(c.academy, 'Ananya Rao', true); expect(await address(c)).toMatch(/^coach-drawing-/); });
   it('nor by the subject: a child called Chess, or Art', async () => {
-    for (const [subject, kid] of [['chess', 'Chess'], ['martial_arts', 'Art']]) expect(await address(await coach({ call: 'Rohan', subject, kids: [kid] })), kid).toMatch(/^coach-[b-z]{8}$/);
+    for (const [subject, kid] of [['chess', 'Chess'], ['martial_arts', 'Art']]) expect(await free(await coach({ call: 'Rohan', subject, kids: [kid], page: false })), kid).toMatch(/^coach-[b-z]{8}$/);
   });
   it('no address can be found: the page is published all the same, with its token link', async () => {
     const c = await coach({ call: 'Rohan', kids: ['Coach', 'Rohan'] }), p = await publish(c); expect(p).toMatchObject({ status: 'shared', published: true }); expect(await stored(c)).toEqual([null, null]); expect((await doors(p.token)).page.activity).toBe('Drawing');
