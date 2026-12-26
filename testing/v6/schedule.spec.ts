@@ -85,3 +85,10 @@ test('I’ll add this later goes to Today and saves no class', async ({ page }) 
   await expect(page.getByTestId('v6-b_schedule')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__v6.saves.length)).toBe(0);
 });
+test('many classes: the list scrolls inside itself, the class just added is in view, Preview and Confirm stay in sight, and each can be removed (V6.5 CHG-29, V6-R-73)', async ({ page }) => {
+  test.setTimeout(120_000); await atStepThree(page); await button(page, '✋ Manual').click(); const inside = page.getByTestId('v6-inside'), names = ['Ants', 'Bees', 'Cats', 'Dogs', 'Emus', 'Foxes'];
+  for (const [i, name] of names.entries()) { await byHand(page, [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]], '4 PM', name); await expect(button(page, `Remove ${name}`)).toBeInViewport({ ratio: 0.9 }); await expect(button(page, 'Preview my week')).toBeInViewport({ ratio: 1 }); }
+  expect(await inside.evaluate(e => { const s = [...e.querySelectorAll('*'), e].find(x => x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)); return !!s && s.scrollTop > 0; })).toBe(true);
+  await button(page, 'Remove Ants').click(); await expect(inside.getByText('Ants', { exact: true })).toHaveCount(0);
+  await button(page, 'Preview my week').click(); await page.setViewportSize({ width: 320, height: 568 }); await expect(button(page, 'Confirm my week')).toBeInViewport({ ratio: 1 }); await button(page, 'Remove Foxes').scrollIntoViewIfNeeded(); await button(page, 'Remove Foxes').click(); await expect(page.getByTestId('v6-inside').getByText('Foxes', { exact: true })).toHaveCount(0);
+});

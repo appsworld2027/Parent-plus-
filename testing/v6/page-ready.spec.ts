@@ -49,6 +49,8 @@ for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batch
     const real: Record<string, string> = { 'What are the timings?': 'Classes run Mon, Wed, Fri at 4 PM, 5 PM, 6 PM.', 'Where are the classes?': `Classes are at ${area}.`, 'Can we try a class?': 'The coach will answer this one directly. Use Express interest to ask.' };
     document.querySelectorAll('#p1 .pvw b').forEach(b => { const words = real[b.textContent!]; if (words) b.nextElementSibling!.textContent = words; });
   }, [new URL(page.url()).host, who.area] as const);
+  // The ages of a class are the prototype's samples: the app has none yet (OPEN-1, GAP-14).
+  if (n === 2) await v6.evaluate(() => document.querySelectorAll('#p1 .pvw .li .m').forEach(e => { e.textContent = e.textContent!.replace(/ · Ages .*$/, ''); }));
   await noticed(v6, who);
   expect(await compare(page, v6, 'v6-profprev', f => info.outputPath(f))).toEqual([]);
 });
