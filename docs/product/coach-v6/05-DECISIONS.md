@@ -542,7 +542,7 @@ The change document is [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Founder decisio
 
 | ID | Ruling |
 |---|---|
-| GAP-12 | A page gets one readable address and keeps it (V6-R-71): 09, section 5.1; design in [DATABASE_CHANGES.md](../../engineering/DATABASE_CHANGES.md). **One exception (P314 on P316's finding):** when a child with the coach's first name joins later, the address closes as today and the next publish gives a new one. **A page that is live already** gets its address at its next publish; until then it keeps its long link. Both are written out in 09, section 5.1 |
+| GAP-12 | A page gets one readable address and keeps it (V6-R-71): 09, section 5.1; design in [DATABASE_CHANGES.md](../../engineering/DATABASE_CHANGES.md). **Founder, 26 Dec 2026, 18:01 UTC (own click in P316's session, read by P314): "Keep link working".** An address made from the coach's own name stays open when a child with that first name joins later. It covers only that address: a child's name in any other text, and in a new address, stays blocked. **Not built yet:** it follows #907 as SQL 202612254120 with its app part; until then the address closes and the next publish gives a new one. **A page that is live already** gets its address at its next publish; until then it keeps its long link. Both are written out in 09, section 5.1 |
 | GAP-13 | A link shows the coach's own character, from ready-made files: 09, section 5.2 |
 | GAP-14 | No age for a class until the founder has shown the screen for it. The Batches tab shows days and time only, never the prototype's sample ages |
 | GAP-15 | "3 batches · Weekly" as V6.5 has it, counted from the classes shown on the page |
