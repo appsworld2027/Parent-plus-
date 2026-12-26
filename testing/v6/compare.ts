@@ -29,7 +29,7 @@ export async function prototype(browser: Browser, route: string, { state = '', m
   const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, ...(GALLERY ? { deviceScaleFactor: 2 } : {}) }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
   await page.goto(`file://${PROTO}`);
-  await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important} /* drawn after the glass cards, or their blur takes some of the button's blue into the photograph; V6's own reference picture shows none */ #p1 .dock{will-change:transform}` });
+  await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important} /* drawn after the glass cards, or their blur takes some of the button's blue into the photograph; V6's own reference picture shows none */ #p1 .dock{will-change:transform} /* and, as in the app (88eda63d5), no card blurs while the main button stands in the bar: on GitHub the haze still came into one photograph of V6 (#908) */ #p1 .scr:has(~.dock) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` });
   // V6-FIX-14, approved 23 Dec 2026: Football's Purple is a little lighter, so the words on its buttons can be read.
   await page.evaluate(`PALS.football[1][0]='#966cf6';S.fr=false;${state};L[1]={route:${JSON.stringify(route)},stack:[]};render()`);
   await page.evaluate(() => { for (let i = 1; i < 50; i++) clearInterval(i); }); // the prototype turns its page tabs by itself every 3 seconds; a comparison holds one still

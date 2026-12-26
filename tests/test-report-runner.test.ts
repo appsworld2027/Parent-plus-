@@ -66,6 +66,7 @@ function makeSandbox(overrides: Record<string, string> = {}) {
       ...process.env,
       CI: 'false',
       GITHUB_STEP_SUMMARY: '',
+      TEST_PART: '', // on GitHub this file itself runs in a share
       PATH: `${bin}${delimiter}${process.env.PATH || ''}`,
       ...overrides,
     },
