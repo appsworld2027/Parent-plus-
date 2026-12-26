@@ -92,4 +92,8 @@ describe('the weekly timetable is kept topped up', () => {
   test('a time that was replaced stays so, also after four months away, when its first weeks are no longer read', async () => {
     const w = world(); await w.save('Mon 4pm Art'); w.later(14); await w.save('Mon 5pm Art'); w.later(120); await w.top(); expect(w.dates('16:00').at(-1)).toBe('2027-02-15'); expect(w.dates('17:00').at(-1)! > '2027-06-01').toBe(true);
   });
+  test('a class that Your week still calls unfinished is left to Confirm; the others are renewed (QA-DEF-14990)', async () => {
+    const w = world(); await w.save('Mon 4pm Art, Mon 6pm Art, Tue 5pm Clay'); w.later(30); await topUpWeek('academy-1', 'Asia/Kolkata', w.deps, parseWeek('Mon 4pm art'));
+    expect([w.dates('16:00').at(-1), w.dates('18:00').at(-1), w.dates('17:00').at(-1)]).toEqual(['2027-02-15', '2027-03-15', '2027-03-16']); await w.top(); expect(w.dates('16:00').at(-1)).toBe('2027-03-15');
+  });
 });

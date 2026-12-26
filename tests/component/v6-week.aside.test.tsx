@@ -34,6 +34,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(
 describe('where the app opens', () => {
   it('on Your week while a typed week waits, and the other classes are renewed all the same', async () => { await keepWeek('u1', [ART]); expect(await start()).toBe('b_review'); await wait(20); expect(h.ahead).toHaveBeenCalledTimes(1); });
   it('on Today once that week was put aside, also before the first class; the classes are renewed', async () => { h.ready = false; await keepWeek('u1', [ART], [], true); expect(await start()).toBeNull(); await wait(20); expect(h.ahead).toHaveBeenCalledTimes(1); expect(await keptWeek('u1')).toEqual([ART]); });
+  it('and the renewal is told which class is still unfinished', async () => { await keepWeek('u1', [CLAY], [ART], true); await start(); await wait(20); expect(h.ahead).toHaveBeenCalledWith('a1', 'Asia/Kolkata', [ART]); });
   it('put aside by one coach says nothing about the next', async () => { await keepWeek('u1', [ART], [], true); expect(await keptAside('u2')).toBe(false); });
 });
 describe('putting it aside', () => {

@@ -8,6 +8,7 @@
 import { planWeekdays, DEFAULT_WEEKS } from '../../classes/repeat';
 import { localParts, type ClassDraft } from '../../classes/model';
 import { stableId, type SaveDeps } from './save';
+import { DAYS, nameKey, type Sitting } from './week';
 
 export type TopUpDeps = Pick<SaveDeps, 'now' | 'batches' | 'holidays' | 'saveClass'> & {
   /** Every class of the academy from this moment on, whatever its status. */
@@ -19,7 +20,7 @@ const day = 86_400_000;
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * day).toISOString().slice(0, 10);
 const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
-export async function topUpWeek(academy: string, timezone: string, deps: TopUpDeps): Promise<{ added: number; failed: number }> {
+export async function topUpWeek(academy: string, timezone: string, deps: TopUpDeps, /** Begun by a save that broke off: Your week says so, and its Confirm makes the rest. */ unfinished: readonly Sitting[] = []): Promise<{ added: number; failed: number }> {
   const now = deps.now(), here = localParts(now.toISOString(), timezone), today = here.date, target = addDays(today, DEFAULT_WEEKS * 7 - 1);
   const [batches, sessions, holidays] = await Promise.all([
     deps.batches(), deps.sessionsBetween(new Date(now.getTime() - LOOK_BACK_DAYS * day).toISOString()), deps.holidays().catch(() => [] as string[]),
@@ -43,9 +44,10 @@ export async function topUpWeek(academy: string, timezone: string, deps: TopUpDe
   // Two hours given together differ only when one of them is refused; after eight weeks of that it has ended.
   const replaced = (a: Slot) => beside(a).some(b => b.last > addDays(a.last, 13) && (later(b, a) || b.last > addDays(a.last, 7 * DEFAULT_WEEKS)));
 
+  const nameOf = new Map(batches.map(b => [b.id, nameKey(b.name)])), open = new Set(unfinished.map(s => `${nameKey(s.name)}|${(DAYS.indexOf(s.day) + 1) % 7}|${s.start}`));
   const drafts: { draft: ClassDraft; slot: Slot }[] = [];
   for (const s of slots.values()) {
-    if (replaced(s)) continue;
+    if (replaced(s) || open.has(`${nameOf.get(s.batch)}|${s.weekday}|${s.start}`)) continue;
     const from = s.last >= today ? addDays(s.last, 1) : today;
     if (from > target) continue;
     const plan = planWeekdays({ batch: s.batch, days: [s.weekday], from, until: target, startTime: s.start, endTime: s.end, room: s.room }, { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });

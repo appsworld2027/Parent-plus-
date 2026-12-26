@@ -176,9 +176,9 @@ export const lane: LaneModule = {
     void sendKeptSetups(userId); // what the server has not heard yet (V6-R-57)
     const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
     // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds the screen back, and no waiting week holds it up (QA-DEF-14990).
-    const ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone)).catch(() => undefined); };
+    const making = await keptMaking(userId), ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone, making)).catch(() => undefined); };
     // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost. Put aside, it waits under Classes.
-    if ((await keptWeek(userId)).length || (await keptMaking(userId)).length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
+    if ((await keptWeek(userId)).length || making.length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
     if (next) return 'b_schedule';
     const gate = liveGateDeps(academyId, role);
     if (!(await checkHomeGate(gate)).ready) return 'b_schedule';
