@@ -1,7 +1,7 @@
 // The one page of a coach (V6-R-68): Your page is ready, Your page, Parent view and the public page all draw it from here, out of the same data.
 // It draws and nothing else: counting a visit is PublicPage's, sending is Express interest's (V6-R-69). The coach's bar and menu belong to the shell (V6-R-70).
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View, type ViewStyle } from 'react-native';
 import { agesOfClass } from '../../curriculum';
 import { safeFact } from '../../faq';
 import { Chip, T, useReducedMotion } from '../../ui/v6/kit';
@@ -53,6 +53,8 @@ function Faq({ page }: { page: ParentPage }) {
 }
 const DRAW: Record<Tab, React.ComponentType<{ page: ParentPage }>> = { 'profprev.about': About, 'profprev.programme': Programme, 'common.batches': Batches, 'profprev.faq': Faq };
 
+/** react-native-web's `scrollEnabled={false}` also stops a finger on everything inside from scrolling what lies around it, so a browser is told by style. */
+const web = Platform.OS === 'web', able = (on: boolean) => (web ? {} : { scrollEnabled: on }), scrolling = (on: boolean): ViewStyle => (web ? { overflowY: on ? 'auto' : 'visible', overflowX: on ? 'hidden' : 'visible' } as ViewStyle : {});
 type Props = { page: ParentPage;
   /** "panel": bar, picture and tabs stand still and the tab's text scrolls. "all": the whole page scrolls. Both fill the height they are given. */ scrolls: 'panel' | 'all';
   /** The tabs turn by themselves until the first touch (CHG-24); never with reduced motion. */ turning?: boolean;
@@ -68,6 +70,8 @@ export function CoachPage({ page, scrolls, turning = false, foot, level = 2 }: P
     <PaperTabs still={!turns} items={TABS.map(id => ({ id, name: t(id) }))} value={tab} onChange={id => { hold(); setTab(id); }} /></>;
   const touch = { onPointerDown: hold, onWheel: hold, onFocus: hold } as object;
   return <View {...touch} onLayout={e => setAll(e.nativeEvent.layout.height)} style={{ ...inside, backgroundColor: c.paper }}>
-    {scrolls === 'panel' ? <>{top}<ScrollView key={tab} style={inside} showsVerticalScrollIndicator>{words}</ScrollView></> : <ScrollView style={inside} showsVerticalScrollIndicator={false}>{top}{words}{ends && under}</ScrollView>}
-    {!ends && under}</View>;
+    {scrolls === 'panel' ? <>{top}<ScrollView key={tab} style={inside} showsVerticalScrollIndicator>{words}</ScrollView>{under}</>
+      // One of the two scrolls, never both: the page over the foot, or the page with its foot. The foot is not drawn anew when that changes, so a finger or a screen reader on its buttons keeps them.
+      : <ScrollView style={[inside, scrolling(ends)]} contentContainerStyle={ends ? undefined : inside} {...able(ends)} showsVerticalScrollIndicator={false}>
+        <ScrollView style={[ends ? { flexGrow: 0, flexShrink: 0 } : inside, scrolling(!ends)]} {...able(!ends)} nestedScrollEnabled showsVerticalScrollIndicator={false}>{top}{words}</ScrollView>{under}</ScrollView>}</View>;
 }

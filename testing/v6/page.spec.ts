@@ -29,6 +29,19 @@ const twice = (page: Page) => page.evaluate(() => { const all = [...document.que
 /** Words that go on in the next line in the middle of a word. */
 const broken = (page: Page) => page.getByTestId('v6-body').last().evaluate(root => { const bad: string[] = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { if (n.parentElement!.closest('[aria-hidden=true]') || /\/c\//.test(n.textContent!)) continue; // an address may go on anywhere
   for (const m of n.textContent!.matchAll(/[\p{L}’]+/gu)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].filter(q => q.width > 0.5).map(q => Math.round(q.top))).size > 1) bad.push(m[0]); } } return bad; });
+/** A finger that moves up from the middle of `at`: real touches, so it also notices where a finger is not listened to. */
+const swipe = async (page: Page, at: ReturnType<Page['locator']>) => {
+  const b = (await at.boundingBox())!, cdp = await page.context().newCDPSession(page), x = Math.round(b.x + b.width / 2), y = Math.round(b.y + Math.min(b.height / 2, 60)), touch = (type: string, by?: number) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: by === undefined ? [] : [{ x, y: y - by }] });
+  await touch('touchStart', 0); for (let i = 1; i <= 10; i++) { await touch('touchMove', i * 12); await page.waitForTimeout(16); } await touch('touchEnd'); await page.waitForTimeout(500); await cdp.detach();
+};
+/** How far everything around the page's words has been scrolled. */
+const scrolled = (page: Page) => page.getByTestId('v6-page-panel').evaluate(e => { let sum = 0; for (let h: Element | null = e; h; h = h.parentElement) sum += h.scrollTop; return sum; });
+for (const big of [false, true]) test(`a finger scrolls Your page, ${big ? 'very large' : 'normal'} text: over the page and over the enquiry card`, async ({ browser }) => {
+  const page = await (await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: big ? 812 : 560 } })).newPage(); await open(page, SUBJECTS[0]); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  if (big) { await twice(page); await page.waitForTimeout(400); }
+  await swipe(page, button(page, 'About')); const one = await scrolled(page); expect(one).toBeGreaterThan(20); await page.getByTestId('v6-enquire-card').scrollIntoViewIfNeeded();
+  await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = 0; }); const two = await scrolled(page); for (let i = 0; i < 2; i++) await swipe(page, page.getByTestId('v6-enquire-card')); /* a browser keeps one gesture on the part it began with, even for a last point */ expect(await scrolled(page), 'the screen goes on under a finger on the card').toBeGreaterThan(two + 20); await page.context().close();
+});
 /** How much of the page a coach or parent sees at once, and whether the ways to reach the coach can be scrolled to. */
 const readable = async (page: Page) => {
   const tabs = page.getByTestId('v6-page-panel'), seen = await tabs.evaluate(e => { let h: Element | null = e; while (h && !(/auto|scroll/.test(getComputedStyle(h).overflowY) && h.scrollHeight > h.clientHeight + 1)) h = h.parentElement; return h ? h.clientHeight : window.innerHeight; });
