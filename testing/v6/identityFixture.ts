@@ -143,3 +143,10 @@ export const cutOff = (page: Page, screen: ScreenName) => page.getByTestId(`v6-$
   }
   return bad;
 });
+/** Safari's rule, made strict: copying, the share sheet and a new tab work only while the tap itself is being answered, never after a wait (C1). */
+export const likeSafari = (page: Page) => page.addInitScript(() => {
+  const w = window as any; let tap = false; w.__did = []; window.addEventListener('click', () => { tap = true; setTimeout(() => { tap = false; }, 0); }, true);
+  const only = (name: string) => async (x: any) => { if (!tap) throw new DOMException('not in the tap', 'NotAllowedError'); w.__did.push(`${name} ${x?.files ? x.files.map((f: File) => f.name).join('+') : typeof x === 'string' ? x : x.url}`); };
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: only('copy') }, configurable: true }); Object.defineProperty(navigator, 'share', { value: only('share'), configurable: true }); Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+});
+export const slowly = (page: Page) => page.evaluate(() => { const next = window.fetch.bind(window); window.fetch = async (...a) => { await new Promise(r => setTimeout(r, 300)); return next(...a); }; });

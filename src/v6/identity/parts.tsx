@@ -34,16 +34,16 @@ const drawing = (box: unknown) => { const svg = (box as HTMLElement | null)?.que
 /** The three facts on the visiting card, on the screen and in the file. */
 export const cardFacts = (f: Facts) => [f.days && `🗓 ${f.days}`, f.hours && `🕓 ${f.hours}`, f.area && `📍 ${f.area}`].filter(Boolean) as string[];
 const FRESH_MS = 300_000; // the children's names that must stay off are read again after five minutes
-/** The avatar's drawing is left out: it is the coach's own and is on the screen only after the first drawing. */
+/** The avatar's drawing is left out, because it stands on the screen only after the first drawing; which avatar it is, is said beside it. */
 const keyOf = (order: readonly unknown[]) => JSON.stringify(order, (k, v) => (k === 'avatar' ? undefined : v));
 /** Makes the file of a format and hands it to the phone, saying what went wrong. "left": the coach has gone, is offline, or an earlier tap is still at work. `drawing` has to stand on the screen that uses it. */
 export function useFile(data: Identity, facts: Facts, /** The one format to make before the tap. */ ahead?: FileKind) {
-  const { t, c, lib } = useLook(), font = useFace(), who = useCharacter(), avatar = useRef<React.ComponentRef<typeof View>>(null), shell = useShell(), still = useStill(), online = useOnline(), [busy, setBusy] = useState(false), lock = useRef(false);
+  const { t, c, lib, chosen } = useLook(), font = useFace(), who = useCharacter(), avatar = useRef<React.ComponentRef<typeof View>>(null), shell = useShell(), still = useStill(), online = useOnline(), [busy, setBusy] = useState(false), lock = useRef(false);
   /** What a file is made from. */
   const order = (kind: FileKind) => {
     const theme = { key: 'v4' as const, base: c.base, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
     const snap = assetSnapshot({ coachName: kind === 'brochure' ? facts.parentName : facts.name /* the brochure prints it in its last line */, ownName: data.published?.coach_name ?? '', activity: facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings, ...(kind === 'brochure' && { title: t('brochure.subject-programme', { subject: facts.subject }), by: facts.withCoach, fee: data.published?.price_note.trim(), gains: facts.gains, glance: glanceOf(facts, t) }) }, data.url!);
-    return [snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, kind === 'story' ? 720 : 358, 3), avatar: drawing(avatar.current), words: { coach: facts.parentName, with: facts.withCoach, tag: facts.tag,
+    return [snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, kind === 'story' ? 720 : 358, 3), avatar: drawing(avatar.current), face: chosen.avatar, words: { coach: facts.parentName, with: facts.withCoach, tag: facts.tag,
           facts: cardFacts(facts), join: t('creative.join'), classes: t(kind === 'story' ? 'pubshare.classes' : 'common.subject-classes', { subject: facts.subject }), scan: t('card.scan-to-enquire'), see: t('pubshare.scan-to-see') } }] as const;
   };
   // Safari opens the share sheet only in the tap, and a picture takes longer than that: so it is made as the screen opens, and again when what it shows has changed.
@@ -68,6 +68,6 @@ export function useFile(data: Identity, facts: Facts, /** The one format to make
 }
 /** V6's "Share" under a format: hands over the file when the page is live, then opens Create & share. */
 export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; data: Identity; facts: Facts; top?: number }) {
-  const { t } = useLook(), { go } = useShell(), { busy, make, drawing } = useFile(data, facts);
+  const { t } = useLook(), { go } = useShell(), { busy, make, drawing } = useFile(data, facts, kind);
   return <View style={{ marginTop: top }}>{drawing}<Btn kind="main" title={t('share.button')} disabled={busy} onPress={() => { void make(kind).then(r => { if (r !== 'left') go('share'); }); }} /></View>;
 }
