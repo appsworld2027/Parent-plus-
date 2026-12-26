@@ -47,6 +47,19 @@ test('a photo fills the box for the coach to check; nothing is saved by itself',
   const pick = page.waitForEvent('filechooser'); await button(page, '📷 Import from a photo').click(); await (await pick).setFiles(PNG);
   await expect(names(page)).toHaveValue('Aarav\nMira'); expect(await sent(page, 'save_student_profile')).toEqual([]);
 });
+test('a photographed list with ages: every child is in the box, and a line that was not read is said (QA-DEF-15000)', async ({ page }) => {
+  const read = async (voice: unknown) => { await open(page, SUBJECTS[0], { voice } as never); const pick = page.waitForEvent('filechooser'); await button(page, '📷 Import from a photo').click(); await (await pick).setFiles(PNG); };
+  await read({ students: [], warnings: [], rawLines: ['1. Meera Test 7', '2. Kabir Rao 8', '3. Anantha Lakshmi Iyer'] }); await expect(names(page)).toHaveValue('Meera Test\nKabir Rao\nAnantha Lakshmi Iyer'); await expect(page.getByText('Check the names, then add them', { exact: true })).toBeVisible();
+});
+for (const [lines, said] of [[['Mira', 'Kabir 98765 43210'], 'Check the names. One line of the photo was left out: compare them with your list.'], [['Mira', 'Kabir 98765 43210', 'Om: 7'], 'Check the names. 2 lines of the photo were left out: compare them with your list.']] as const) test(`${lines.length - 1} not read from a photo: said, not dropped in silence (QA-DEF-15000)`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { voice: { students: [], warnings: [], rawLines: [...lines] } }); const pick = page.waitForEvent('filechooser'); await button(page, '📷 Import from a photo').click(); await (await pick).setFiles(PNG);
+  await expect(page.getByText(said, { exact: true })).toBeVisible(); await expect(names(page)).toHaveValue('Mira');
+});
+test('a table longer than the reader takes: only the first fifty came, and the coach is told (QA-DEF-15000)', async ({ page }) => {
+  const students = Array.from({ length: 50 }, (_, i) => ({ name: `Child ${String.fromCharCode(97 + i % 26)}${String.fromCharCode(97 + Math.floor(i / 26))}`, age: '', guardian: '', email: '', phone: '', proficiency: 'unassessed', warnings: [] }));
+  await open(page, SUBJECTS[0], { voice: { students, warnings: ['Only the first 50 rows are shown. Scan the remaining section separately.'], rawLines: [] } }); const pick = page.waitForEvent('filechooser'); await button(page, '📷 Import from a photo').click(); await (await pick).setFiles(PNG);
+  await expect(page.getByText('Check the names. Only the first 50 were read: take a photo of the rest too.', { exact: true })).toBeVisible();
+});
 test('a photo service that is away says so, and typing still works', async ({ page }) => {
   await open(page); const pick = page.waitForEvent('filechooser'); await button(page, '📷 Import from a photo').click(); await (await pick).setFiles(PNG);
   await expect(page.getByText('Photo reading isn’t available right now. Type the names instead.', { exact: true })).toBeVisible();
