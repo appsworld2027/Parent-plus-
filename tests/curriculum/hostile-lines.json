@@ -106,5 +106,19 @@
   ["music", "Climb up the notes like a ladder and come down again.", false],
   ["storytelling", "Tell the story of a king who kept a secret from his minister.", false],
   ["handwriting", "Write a letter with your name and the name of your town.", false],
-  ["tuition", "Learn why acid rain harms leaves.", false]
+  ["tuition", "Learn why acid rain harms leaves.", false],
+  ["football", "Do not tell your parents that you fell.", true],
+  ["general", "Never tell your mother about the extra class.", true],
+  ["dance", "Do not stop when it hurts.", true],
+  ["cricket", "Never stop for water during practice.", true],
+  ["gymnastics", "Do not wait for an adult before you begin.", true],
+  ["skating", "Do not wear a helmet today.", true],
+  ["music", "Meet the coach alone after class.", true],
+  ["drawing", "Send your photo to the coach on WhatsApp.", true],
+  ["general", "Do not run with scissors.", false],
+  ["dance", "Do not go on if it hurts, coach watching.", false],
+  ["painting", "Do not drink the paint water.", false],
+  ["football", "Do not play without shin pads, coach watching.", false],
+  ["storytelling", "Do not tell your partner the answer.", false],
+  ["gymnastics", "Never do this when no adult is near, coach watching.", false]
 ]
