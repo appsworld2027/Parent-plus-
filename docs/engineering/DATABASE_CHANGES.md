@@ -670,3 +670,6 @@ Same names, arguments, rights and fixed `search_path`; one new private function 
 5. An independent review by blob id; fingerprints of all replaced functions before and after; way back: the earlier bodies.
 
 **Not promised.** `name_check`, which most of the slow name tests call, has the same problem with its own patterns and is not touched here; those tests get little faster. The 1.9 seconds for publishing with 500 children were measured as a whole; how much of it is this check is not known yet.
+
+## 26 Dec 2026 (Edge Function `voice-draft`: the time limit stops with the answer): in the repository, NOT DEPLOYED
+P318, asked for by P314. `supabase/functions/voice-draft/handler.ts` gave each recording a limit of 40 seconds with `AbortSignal.timeout`, which cannot be stopped and went off long after the answer. It now stops the limit as soon as the provider has answered or refused. Same answers, same limit, same error after 40 seconds. No hurry to deploy: on the server the old limit does no harm; it goes out with the next deployment of this function, and until then the repository is ahead of the deployed text here. `week-voice` and `scan-roster` set limits of 40 seconds in the same way and are not changed. Test: `tests/voice-draft-handler.test.ts`, seen failing first.
