@@ -66,6 +66,7 @@ function makeSandbox(overrides: Record<string, string> = {}) {
       ...process.env,
       CI: 'false',
       GITHUB_STEP_SUMMARY: '',
+      TEST_PART: '', // on GitHub this file itself runs in a share
       PATH: `${bin}${delimiter}${process.env.PATH || ''}`,
       ...overrides,
     },
@@ -104,6 +105,19 @@ describe('test-report runner integrity', () => {
     expect(readFileSync(join(cwd, 'calls.txt'), 'utf8').trim().split('\n').map(l => l.trim()).sort()).toEqual([...Array.from({ length: 8 }, (_, i) => `COMPONENT ${i + 1}/8`), 'UNIT']);
     expect(report).toContain('| Component and journey | 8 | 8 | 8 | 0 | 0 | PASS | 0 |');
     const json = JSON.parse(readFileSync(join(cwd, 'reports', 'component.json'), 'utf8')); expect(json.testResults).toHaveLength(8); expect([json.numTotalTests, json.numPassedTests, json.numFailedTests]).toEqual([8, 8, 0]);
+  });
+
+  it('shared over three machines, every unit and component part runs once, and the types run on the first', () => {
+    const calls: string[] = [], reports: string[] = [];
+    for (const n of [1, 2, 3]) { const { cwd, report, result } = executeReport({ TEST_PART: `${n}/3` }); expect(result.status).toBe(0); reports.push(report); calls.push(...readFileSync(join(cwd, 'calls.txt'), 'utf8').trim().split('\n')); }
+    expect(calls.sort()).toEqual([...Array.from({ length: 8 }, (_, i) => `COMPONENT ${i + 1}/8`), 'UNIT 1/3', 'UNIT 2/3', 'UNIT 3/3']);
+    expect(reports.map((r) => r.includes('| TypeScript |'))).toEqual([true, false, false]);
+    expect(executeReport({ TEST_PART: '1/3', FAKE_TYPES_EXIT: '2' }).result.status).toBe(1);
+  });
+
+  it.each(['4/3', '0/3', 'x', '1/9'])('a share that cannot be right (%s) stops the run instead of leaving tests out', (share) => {
+    const sandbox = makeSandbox({ TEST_PART: share });
+    expect(spawnSync(process.execPath, [runnerPath], { cwd: sandbox.cwd, env: sandbox.env, encoding: 'utf8', timeout: 30000 }).status).not.toBe(0);
   });
 
   it.each([

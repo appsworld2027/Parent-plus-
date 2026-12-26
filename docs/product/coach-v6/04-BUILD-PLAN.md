@@ -38,7 +38,7 @@ main                      released app
 | 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
 | 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |
 
-`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. On GitHub it is its own check, `v6-screens`, in five parts beside `foundation` (founder decision, 23 and 26 Dec 2026); all six must be green, and a cancelled one is not a pass. A new screen adds one spec in `testing/v6/`.
+`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. How GitHub runs it is under "Checks on GitHub" below. A new screen adds one spec in `testing/v6/`.
 
 **Definition of done for a screen:** matches the picture for all four subjects · works at Small, Medium and Large text · loading, empty, offline and error states · real data, no sample values · rules on it tested · a different agent compared it with the picture and said so in writing.
 
@@ -94,3 +94,19 @@ Do wave W0 on branch v6/w0-foundation (parent v6/development):
 5. npm run check, independent review, pull request into v6/development, merge, verify after merge.
 Then continue with W1 and onward without waiting, using the recommendations in 05-DECISIONS.md section 4 until the founder answers. Mark a TRACE row Done only with code, test and evidence. No work on onb/* or claude/fb19-*. No new paid service. No scheduled tasks. After each wave give the founder the preview link, side-by-side pictures and the TRACE counts.
 ```
+
+## Checks on GitHub (founder, 26 Dec 2026: they must not hold up fast work)
+
+`.github/workflows/checks.yml`; `ci-plan.mjs` beside it decides what a change gets. No test was dropped; the full set runs once, before the merge, and not on every push.
+
+| Pull request | What runs |
+|---|---|
+| **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
+| **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds. |
+| **Ready, only documents or test results, into `main`, `MM/development` or `v6/integration`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
+| Push to `main` or `MM/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
+
+1. Open a pull request as a draft. Mark it ready when it is finished: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`. To go on building, turn it back into a draft.
+2. Merge only when **`ready-to-merge`** is green on the exact commit. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
+3. A part that failed for the machine's sake is run again alone (`rerun-failed-jobs`); a test that is unsteady is a defect, and is not retried until it passes.
+4. Measured on the first run (#908, eight parts): quick checks 4 minutes, everything 14 (38 before). When a part of `v6-screens` passes 12 minutes, add a part.
