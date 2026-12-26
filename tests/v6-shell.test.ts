@@ -10,10 +10,11 @@ const one = (re: RegExp) => { const m = re.exec(html); if (!m) throw new Error(`
 describe('V6 routes', () => {
   it('are exactly the screens of the locked prototype', () => {
     expect([...ROUTE_NAMES].sort()).toEqual([...new Set([...html.matchAll(/\bSC\.(\w+)\s*=/g)].map(m => m[1]))].sort());
-    expect(ROUTE_NAMES).toHaveLength(54);
+    expect(ROUTE_NAMES).toHaveLength(56);
   });
   it('hide the bottom bar and mark a tab exactly where the prototype does (V6-R-01)', () => {
-    const none = [...one(/const NOTAB=\[(.*?)\]/).matchAll(/'(\w+)'/g)].map(m => m[1]).sort();
+    const keeps = new RegExp(one(/NOTAB\.includes\(r\)&&!\/(.*?)\/\.test\(r\)/)); // V6.5: the coach's own look at the parent screens has the menu
+    const none = [...one(/const NOTAB=\[(.*?)\]/).matchAll(/'(\w+)'/g)].map(m => m[1]).filter(r => !keeps.test(r)).sort();
     expect(ROUTE_NAMES.filter(r => !ROUTES[r].bottomBar).sort()).toEqual(none);
     const tabs = Object.fromEntries([...one(/const TAB=\{(.*?)\}/).matchAll(/(\w+):'(\w+)'/g)].map(m => [m[1], m[2]]));
     expect(Object.fromEntries(ROUTE_NAMES.filter(r => ROUTES[r].tab).map(r => [r, ROUTES[r].tab]))).toEqual(tabs);
@@ -36,6 +37,10 @@ describe('V6 moves', () => {
   it('going to the screen already open adds no step, and only refreshes what it was given', () => {
     const s = step(step(START, { type: 'go', route: 'student', params: { id: 'a' } }), { type: 'go', route: 'student', params: { id: 'b' } });
     expect(current(s).params).toEqual({ id: 'b' }); expect(current(step(s, { type: 'back' })).route).toBe('today');
+  });
+  it('going to Your page is ready from the look screens leaves none of them behind, so Back never returns to them (V6.5, the prototype\'s toprof)', () => {
+    let s = step(step(START, { type: 'go', route: 'personalise' }), { type: 'go', route: 'library' });
+    s = step(s, { type: 'to', route: 'profprev' }); expect(current(s).route).toBe('profprev'); expect(current(step(s, { type: 'back' })).route).toBe('today');
   });
   it('a tab starts again with no steps behind it', () => {
     const s = step(step(START, { type: 'go', route: 'plan' }), { type: 'tab', route: 'students' });
