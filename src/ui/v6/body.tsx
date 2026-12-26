@@ -65,6 +65,8 @@ function useKeyboard(): number {
     view.addEventListener('resize', see); view.addEventListener('scroll', see); return () => { view.removeEventListener('resize', see); view.removeEventListener('scroll', see); }; }, []);
   return high;
 }
+/** In a browser the bar is a layer of its own. Otherwise the glass cards that end at it blur its button too, and a blue haze stands above the bar (seen in Chromium 1254, 26 Dec 2026). */
+const LAYER = (WEB ? { willChange: 'transform' } : {}) as object;
 function Dock({ fixed, menu }: { fixed: Fitting; /** The bottom menu follows. */ menu: boolean }) {
   useSyncExternalStore(fixed.subscribe, fixed.version, fixed.version);
   const { c } = useLook(), bottom = useBottomSpace(), under = menu ? TOP : Math.max(UNDER, bottom + 8), node = fixed.docked ? fixed.actions.get(fixed.docked)?.node : null; fixed.under = under;
@@ -72,7 +74,7 @@ function Dock({ fixed, menu }: { fixed: Fitting; /** The bottom menu follows. */
   useEffect(() => { if (!node) { fixed.bar = 0; dockShown.set(0); } }, [node, fixed]); useEffect(() => () => dockShown.set(0), []);
   if (!node) return null;
   return <View testID="v6-dock" onLayout={(e: LayoutChangeEvent) => { fixed.bar = e.nativeEvent.layout.height; dockShown.set(fixed.bar); fixed.look(); }}
-    style={{ backgroundColor: c.base, borderTopWidth: 1, borderTopColor: c.line, paddingTop: TOP, paddingBottom: under, paddingHorizontal: 16 }}><TextSize>{node}</TextSize></View>;
+    style={{ backgroundColor: c.base, borderTopWidth: 1, borderTopColor: c.line, paddingTop: TOP, paddingBottom: under, paddingHorizontal: 16, ...LAYER }}><TextSize>{node}</TextSize></View>;
 }
 /** How the scrolling part hands over what it scrolls: a browser and a phone name it differently. */
 type Inner = { scroll: (el: React.ComponentRef<typeof ScrollView> | null) => void; phone?: (el: Box | null) => void };

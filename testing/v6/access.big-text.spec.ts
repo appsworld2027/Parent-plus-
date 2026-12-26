@@ -41,3 +41,8 @@ for (const [width, height] of [[390, 812], [320, 568], [430, 932]] as const) tes
   expect(await page.getByTestId('v6-slide-0').evaluate(e => [...[...e.querySelectorAll('svg')].pop()!.querySelectorAll('stop')].map(s => parseFloat(s.getAttribute('offset')!)))).toEqual(height === 568 ? [0, 0.2, 0.248, 0.428, 0.568, 1] : [0, 0.2, 0.42, 0.6, 0.74, 1]);
   expect(await page.getByTestId('v6-welcome').evaluate(e => [e, ...e.querySelectorAll('*')].filter(x => /auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
 });
+// GitHub's font draws the logo a little wider than this machine's (26 Dec 2026): it keeps to the two margins, so a wider font has room.
+test('Create your account at 320 with 200 percent text: the logo keeps inside the margins (QA-DEF-15005)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 }); await SCREENS.find(x => x[1] === 'account')![2](page, {}); await reached(page, 'account'); await twice(page); const logo = page.getByLabel('Coach Plus', { exact: true });
+  await expect.poll(() => logo.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return q.left >= 15.5 && q.right <= 304.5; })).toBe(true);
+});
