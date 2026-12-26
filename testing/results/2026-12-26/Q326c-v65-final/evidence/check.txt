@@ -1,0 +1,13 @@
+types exit 0 (its first run stopped at a type of my own new probe safari.probe.ts, repaired and run again; the build itself had none)
+docs exit 0 | 884 markdown files, 1594 relative links, 0 problems 
+scenarios exit 0 | 10453 baseline IDs, 13448 current IDs, 0 retired, 0 problems 
+qa exit 0 | check:qa OK (110 lane result files, one report format) 
+v4-register exit 0 | OK: every PASS row has evidence; no hidden skips. 
+v4plus-register exit 0 | OK: every master-list ID has one valid row; Done rows have real code and tests; BUILD-PLAN names every ID in its wave. 
+v6 exit 0 | V6 V6.5: 427 rows · To do 0 · In progress 1 · Done 420 · Blocked 0 · Prototype only 6 · 0 problems 
+library exit 0 | Library: 2926 lines of copy · 89 V6 screens · 12 themes · 20 palettes · 68 pictures (8 waiting for originals) · 0 problems 
+unit1 exit 0 |  Test Files  255 passed (255)       Tests  3827 passed (3827) 
+unit3 exit 0 |  Test Files  255 passed (255)       Tests  3954 passed | 2 expected fail (3956) 
+unit2 exit 0 |  Test Files  255 passed (255)       Tests  3706 passed (3706) 
+component exit 0 |  Test Files  381 passed (381)       Tests  3131 passed (3131) 
+all done

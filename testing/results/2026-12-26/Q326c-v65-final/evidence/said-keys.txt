@@ -1,0 +1,230 @@
+keys drawing 1 welcome: 2 stops, bar -
+bar drawing 1 welcome: {"inBar":[],"elsewhere":["Get started","I already have an accoun"]}
+keys drawing 2 account: 9 stops, bar -
+bar drawing 2 account: {"inBar":[],"elsewhere":["Create account","Sign up with Google"]}
+keys drawing 3 profile: 7 stops, bar -
+bar drawing 3 profile: {"inBar":["Continue"],"elsewhere":[]}
+keys drawing 4 academy: 8 stops, bar -
+bar drawing 4 academy: {"inBar":[],"elsewhere":["Ananya’s Drawing Academy","Continue"]}
+keys drawing 5 b_schedule: 7 stops, bar -
+bar drawing 5 b_schedule: {"inBar":[],"elsewhere":[]}
+keys drawing 6 b_review: 7 stops, bar -
+bar drawing 6 b_review: {"inBar":[],"elsewhere":["Confirm my week"]}
+keys drawing 7 build: 2 stops, bar -
+bar drawing 7 build: {"inBar":[],"elsewhere":["Your profile is ready →"]}
+keys drawing 8 profprev: 12 stops, bar -
+bar drawing 8 profprev: {"inBar":["Edit my profile look","Looks good"],"elsewhere":[]}
+keys drawing 9 personalise: 26 stops, bar Continue to Today
+bar drawing 9 personalise: {"inBar":["Continue to Today"],"elsewhere":[]}
+keys drawing 10 invite: 2 stops, bar -
+bar drawing 10 invite: {"inBar":[],"elsewhere":["Accept"]}
+keys drawing 12 role: 3 stops, bar -
+bar drawing 12 role: {"inBar":[],"elsewhere":["Looks right"]}
+keys drawing 13 profile: 11 stops, bar -
+bar drawing 13 profile: {"inBar":["Continue"],"elsewhere":[]}
+keys drawing 14 assigned: 2 stops, bar -
+bar drawing 14 assigned: {"inBar":[],"elsewhere":["Set up my space"]}
+keys drawing 16 plan: 7 stops, bar Make it your own
+bar drawing 16 plan: {"inBar":["Make it your own"],"elsewhere":["Try this todayThree colo"]}
+keys drawing 15 today: 26 stops, bar -
+WRONG drawing 15 today: ["focus not in sight: 🚀Business growth simulator (body, 100% , on top false)"]
+bar drawing 15 today: {"inBar":[],"elsewhere":[]}
+keys drawing 17 prep: 9 stops, bar -
+bar drawing 17 prep: {"inBar":[],"elsewhere":["Save my plan","A ready-to-review course"]}
+keys drawing 18 try: 7 stops, bar Add to my next class
+bar drawing 18 try: {"inBar":["Add to my next class"],"elsewhere":["Not for me"]}
+keys drawing 19 ideas: 9 stops, bar -
+bar drawing 19 ideas: {"inBar":[],"elsewhere":["Bold paint cardPlan big,","Shadow tracingObserve ou","Fingerprint friendsUse f"]}
+keys drawing 20 roadmap: 8 stops, bar -
+bar drawing 20 roadmap: {"inBar":[],"elsewhere":[]}
+keys drawing 22 class: 9 stops, bar -
+keys drawing 21 classes: 19 stops, bar -
+bar drawing 22 class: {"inBar":[],"elsewhere":["Attendance0 of 6 marked","▶ Start class"]}
+bar drawing 21 classes: {"inBar":[],"elsewhere":[]}
+keys drawing 23 cancel: 9 stops, bar -
+bar drawing 23 cancel: {"inBar":[],"elsewhere":[]}
+keys drawing 24 attendance: 18 stops, bar -
+bar drawing 24 attendance: {"inBar":[],"elsewhere":["Done"]}
+keys drawing 25 students: 13 stops, bar + Add students
+bar drawing 25 students: {"inBar":["+ Add students"],"elsewhere":["AAaravBeginners›","DDiyaBeginners›","KKabirBeginners›","MMira KBeginners›","MMira SBeginners›"]}
+keys drawing 26 addstudents: 8 stops, bar -
+bar drawing 26 addstudents: {"inBar":[],"elsewhere":["Add these students","📷 Import from a photo"]}
+keys drawing 27 student: 11 stops, bar -
+bar drawing 27 student: {"inBar":[],"elsewhere":["Share feedback for Aarav","Correct the name›","Safety card›","Pause, move or leave a c","Families connected›"]}
+keys drawing 28 feedback: 32 stops, bar Preview message
+bar drawing 28 feedback: {"inBar":["Preview message"],"elsewhere":[]}
+keys drawing 29 review: 7 stops, bar -
+bar drawing 29 review: {"inBar":[],"elsewhere":["Approve and send","Edit"]}
+keys drawing 30 sent: 2 stops, bar -
+bar drawing 30 sent: {"inBar":[],"elsewhere":["See what the parent sees","Back to Today"]}
+keys drawing 31 library: 17 stops, bar -
+bar drawing 31 library: {"inBar":[],"elsewhere":[]}
+keys drawing 32 kit: 12 stops, bar -
+bar drawing 32 kit: {"inBar":["⤴ Create & share"],"elsewhere":[]}
+keys drawing 33 card: 6 stops, bar -
+bar drawing 33 card: {"inBar":[],"elsewhere":["Share"]}
+keys drawing 34 qr: 6 stops, bar -
+bar drawing 34 qr: {"inBar":[],"elsewhere":["Share"]}
+keys drawing 35 wa: 6 stops, bar -
+bar drawing 35 wa: {"inBar":[],"elsewhere":["Share"]}
+keys drawing 36 brochure: 6 stops, bar -
+bar drawing 36 brochure: {"inBar":[],"elsewhere":["Share"]}
+keys drawing 37 creative: 6 stops, bar -
+bar drawing 37 creative: {"inBar":["Share"],"elsewhere":[]}
+keys drawing 38 share: 10 stops, bar -
+bar drawing 38 share: {"inBar":[],"elsewhere":["🌐 Web page linkCopy","▦ QR code›","🪪 Digital card›","💬 WhatsApp share›","📄 Programme brochure›"]}
+keys drawing 40 growth: 10 stops, bar -
+bar drawing 40 growth: {"inBar":[],"elsewhere":["🗓 Smart schedule observ","🚀 Business growth simul"]}
+keys drawing 39 page: 14 stops, bar -
+bar drawing 39 page: {"inBar":[],"elsewhere":["Correct what parents rea"]}
+keys drawing 41 glance: 5 stops, bar -
+bar drawing 41 glance: {"inBar":[],"elsewhere":[]}
+keys drawing 42 observe: 5 stops, bar -
+bar drawing 42 observe: {"inBar":[],"elsewhere":[]}
+keys drawing 43 sim: 7 stops, bar -
+WRONG drawing 43 sim: ["pressed but no role: <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null>"]
+bar drawing 43 sim: {"inBar":[],"elsewhere":[]}
+keys drawing 44 opps: 8 stops, bar -
+bar drawing 44 opps: {"inBar":[],"elsewhere":[]}
+keys drawing 45 inbox: 11 stops, bar -
+bar drawing 45 inbox: {"inBar":[],"elsewhere":[]}
+keys drawing 46 menu: 12 stops, bar -
+bar drawing 46 menu: {"inBar":[],"elsewhere":["🌐 Your page›","💬 Enquiries›","🪪 Marketing kit›","📈 Growth›","₹ Fees›"]}
+keys drawing 47 fees: 12 stops, bar -
+bar drawing 47 fees: {"inBar":[],"elsewhere":[]}
+keys drawing 48 academy: 9 stops, bar -
+bar drawing 48 academy: {"inBar":[],"elsewhere":["Invite a coach"]}
+keys drawing 49 settings: 11 stops, bar -
+bar drawing 49 settings: {"inBar":[],"elsewhere":["Sign out"]}
+keys drawing 50 notif: 6 stops, bar -
+bar drawing 50 notif: {"inBar":[],"elsewhere":["New enquiry from your pa"]}
+keys drawing 52 par_open: 6 stops, bar -
+keys drawing 51 par_update: 5 stops, bar -
+bar drawing 52 par_open: {"inBar":[],"elsewhere":[]}
+bar drawing 51 par_update: {"inBar":[],"elsewhere":[]}
+keys drawing 53 par_faq: 9 stops, bar -
+bar drawing 53 par_faq: {"inBar":[],"elsewhere":["Ask"]}
+keys drawing 54 par_enq: 7 stops, bar -
+bar drawing 54 par_enq: {"inBar":[],"elsewhere":["Send to the coach"]}
+keys drawing 55 published: 1 stops, bar -
+bar drawing 55 published: {"inBar":[],"elsewhere":["Share it now"]}
+keys drawing 56 pubshare: 12 stops, bar -
+bar drawing 56 pubshare: {"inBar":[],"elsewhere":["More ways to shareDigita","Back to Today"]}
+keys football 1 welcome: 2 stops, bar -
+bar football 1 welcome: {"inBar":[],"elsewhere":["Get started","I already have an accoun"]}
+keys football 2 account: 9 stops, bar -
+bar football 2 account: {"inBar":[],"elsewhere":["Create account","Sign up with Google"]}
+keys football 3 profile: 7 stops, bar -
+bar football 3 profile: {"inBar":["Continue"],"elsewhere":[]}
+keys football 4 academy: 8 stops, bar -
+bar football 4 academy: {"inBar":[],"elsewhere":["Ananya’s Drawing Academy","Continue"]}
+keys football 5 b_schedule: 7 stops, bar -
+bar football 5 b_schedule: {"inBar":[],"elsewhere":[]}
+keys football 6 b_review: 7 stops, bar -
+bar football 6 b_review: {"inBar":[],"elsewhere":["Confirm my week"]}
+keys football 7 build: 2 stops, bar -
+bar football 7 build: {"inBar":[],"elsewhere":["Your profile is ready →"]}
+keys football 8 profprev: 12 stops, bar -
+bar football 8 profprev: {"inBar":["Edit my profile look","Looks good"],"elsewhere":[]}
+keys football 9 personalise: 26 stops, bar Continue to Today
+bar football 9 personalise: {"inBar":["Continue to Today"],"elsewhere":[]}
+keys football 10 invite: 2 stops, bar -
+bar football 10 invite: {"inBar":[],"elsewhere":["Accept"]}
+keys football 12 role: 3 stops, bar -
+bar football 12 role: {"inBar":[],"elsewhere":["Looks right"]}
+keys football 13 profile: 11 stops, bar -
+keys football 14 assigned: 2 stops, bar -
+bar football 13 profile: {"inBar":["Continue"],"elsewhere":[]}
+bar football 14 assigned: {"inBar":[],"elsewhere":["Set up my space"]}
+keys football 16 plan: 7 stops, bar Make it your own
+bar football 16 plan: {"inBar":["Make it your own"],"elsewhere":["Try this todayMove acros"]}
+keys football 15 today: 26 stops, bar -
+WRONG football 15 today: ["focus not in sight: 🚀Business growth simulator (body, 100% , on top false)"]
+bar football 15 today: {"inBar":[],"elsewhere":[]}
+keys football 17 prep: 9 stops, bar -
+bar football 17 prep: {"inBar":[],"elsewhere":["Save my plan","A ready-to-review course"]}
+keys football 18 try: 7 stops, bar Add to my next class
+bar football 18 try: {"inBar":["Add to my next class"],"elsewhere":["Not for me"]}
+keys football 19 ideas: 9 stops, bar -
+bar football 19 ideas: {"inBar":[],"elsewhere":["Cone knockdownAim a pass","Colour cornersDribble wi","Knee, toe, stopKnow whic"]}
+keys football 20 roadmap: 8 stops, bar -
+bar football 20 roadmap: {"inBar":[],"elsewhere":[]}
+keys football 22 class: 9 stops, bar -
+keys football 21 classes: 19 stops, bar -
+bar football 22 class: {"inBar":[],"elsewhere":["Attendance0 of 6 marked","▶ Start class"]}
+bar football 21 classes: {"inBar":[],"elsewhere":[]}
+keys football 23 cancel: 9 stops, bar -
+bar football 23 cancel: {"inBar":[],"elsewhere":[]}
+keys football 24 attendance: 18 stops, bar -
+bar football 24 attendance: {"inBar":[],"elsewhere":["Done"]}
+keys football 25 students: 13 stops, bar + Add students
+bar football 25 students: {"inBar":["+ Add students"],"elsewhere":["AArnavBeginners›","AAryanBeginners›","JJaiBeginners›","KKabirBeginners›","NNeelBeginners›"]}
+keys football 26 addstudents: 8 stops, bar -
+bar football 26 addstudents: {"inBar":[],"elsewhere":["Add these students","📷 Import from a photo"]}
+keys football 27 student: 11 stops, bar -
+bar football 27 student: {"inBar":[],"elsewhere":["Share feedback for Veer","Correct the name›","Safety card›","Pause, move or leave a c","Families connected›"]}
+keys football 28 feedback: 32 stops, bar Preview message
+bar football 28 feedback: {"inBar":["Preview message"],"elsewhere":[]}
+keys football 29 review: 7 stops, bar -
+bar football 29 review: {"inBar":[],"elsewhere":["Approve and send","Edit"]}
+keys football 30 sent: 2 stops, bar -
+bar football 30 sent: {"inBar":[],"elsewhere":["See what the parent sees","Back to Today"]}
+keys football 31 library: 17 stops, bar -
+bar football 31 library: {"inBar":[],"elsewhere":[]}
+keys football 32 kit: 12 stops, bar -
+bar football 32 kit: {"inBar":["⤴ Create & share"],"elsewhere":[]}
+keys football 33 card: 6 stops, bar -
+bar football 33 card: {"inBar":[],"elsewhere":["Share"]}
+keys football 34 qr: 6 stops, bar -
+bar football 34 qr: {"inBar":[],"elsewhere":["Share"]}
+keys football 35 wa: 6 stops, bar -
+bar football 35 wa: {"inBar":[],"elsewhere":["Share"]}
+keys football 36 brochure: 6 stops, bar -
+bar football 36 brochure: {"inBar":[],"elsewhere":["Share"]}
+keys football 37 creative: 6 stops, bar -
+bar football 37 creative: {"inBar":["Share"],"elsewhere":[]}
+keys football 38 share: 10 stops, bar -
+bar football 38 share: {"inBar":[],"elsewhere":["🌐 Web page linkCopy","▦ QR code›","🪪 Digital card›","💬 WhatsApp share›","📄 Programme brochure›"]}
+keys football 40 growth: 10 stops, bar -
+bar football 40 growth: {"inBar":[],"elsewhere":["🗓 Smart schedule observ","🚀 Business growth simul"]}
+keys football 39 page: 14 stops, bar -
+WRONG football 39 page: ["focus not in sight: Enquire now (body, 100% , on top false)","focus not in sight: Ask a question (body, 100% , on top false)"]
+bar football 39 page: {"inBar":[],"elsewhere":["Correct what parents rea"]}
+keys football 41 glance: 5 stops, bar -
+bar football 41 glance: {"inBar":[],"elsewhere":[]}
+keys football 42 observe: 5 stops, bar -
+bar football 42 observe: {"inBar":[],"elsewhere":[]}
+keys football 43 sim: 7 stops, bar -
+WRONG football 43 sim: ["pressed but no role: <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null>"]
+bar football 43 sim: {"inBar":[],"elsewhere":[]}
+keys football 44 opps: 8 stops, bar -
+bar football 44 opps: {"inBar":[],"elsewhere":["👥 Add a weekend batchYo","🎯 Start a trial session"]}
+keys football 45 inbox: 11 stops, bar -
+bar football 45 inbox: {"inBar":[],"elsewhere":[]}
+keys football 46 menu: 12 stops, bar -
+bar football 46 menu: {"inBar":[],"elsewhere":["🌐 Your page›","💬 Enquiries›","🪪 Marketing kit›","📈 Growth›","₹ Fees›"]}
+keys football 47 fees: 12 stops, bar -
+bar football 47 fees: {"inBar":[],"elsewhere":[]}
+keys football 48 academy: 9 stops, bar -
+bar football 48 academy: {"inBar":[],"elsewhere":["Invite a coach"]}
+keys football 49 settings: 11 stops, bar -
+bar football 49 settings: {"inBar":[],"elsewhere":["Sign out"]}
+keys football 50 notif: 6 stops, bar -
+bar football 50 notif: {"inBar":[],"elsewhere":["New enquiry from your pa"]}
+keys football 51 par_update: 5 stops, bar -
+bar football 51 par_update: {"inBar":[],"elsewhere":[]}
+keys football 52 par_open: 6 stops, bar -
+bar football 52 par_open: {"inBar":[],"elsewhere":[]}
+keys football 53 par_faq: 9 stops, bar -
+keys football 54 par_enq: 7 stops, bar -
+bar football 53 par_faq: {"inBar":[],"elsewhere":["Ask"]}
+bar football 54 par_enq: {"inBar":[],"elsewhere":["Send to the coach"]}
+keys football 55 published: 1 stops, bar -
+bar football 55 published: {"inBar":[],"elsewhere":["Share it now"]}
+keys football 56 pubshare: 12 stops, bar -
+bar football 56 pubshare: {"inBar":[],"elsewhere":["More ways to shareDigita","Back to Today"]}
+today growth simulator: {"r":[336,268,494,380],"chain":[]}
+page Enquire now: {"r":[28,391,176,434],"t":"Added to your page: Beginners · Ages 5–7, Intermediate · Age","chain":["DIV.v6-toast","DIV.","MAIN.Your page","DIV.v6-page","DIV."]}
+page Ask a question: {"r":[184,391,332,434],"t":"Added to your page: Beginners · Ages 5–7, Intermediate · Age","chain":["DIV.v6-toast","DIV.","MAIN.Your page","DIV.v6-page","DIV."]}
+sim : {"r":[0,0,360,640],"t":"₹36,000","chain":["DIV.","DIV.₹36,000 Illustrative monthly revenue","DIV.","DIV.","DIV."]}
+sim pointers: [["DIV",null,null,null,296,3],["DIV",null,null,null,296,3],["DIV",null,null,null,296,3],["DIV",null,null,null,296,3]]

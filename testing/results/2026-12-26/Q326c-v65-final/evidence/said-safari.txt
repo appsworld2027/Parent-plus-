@@ -1,0 +1,36 @@
+plain, whatsapp: tab tap ; tab goes to https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing || said: WhatsApp opens with your page link. You choose who gets it
+plain, copy: copy tap https://coach.example.test/c/ananya-drawing || said: Link copied
+plain, instagram: sheet tap coach-plus-story.png 2247733 || said: -
+plain, facebook: copy tap My class page is live. Come and see! ; tab tap ; tab goes to https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing || said: Facebook opens with your page link. The words are copied: paste them in your post
+plain, weblink: copy tap https://coach.example.test/c/ananya-drawing || said: Link copied
+no clipboard, copy: sheet tap https://coach.example.test/c/ananya-drawing || said: -
+no clipboard, whatsapp: tab tap ; tab goes to https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing || said: WhatsApp opens with your page link. You choose who gets it
+no clipboard, instagram: sheet tap coach-plus-story.png 2247733 || said: -
+no clipboard, facebook: tab tap ; tab goes to https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing || said: Facebook opens with your page link. You choose where to post
+no clipboard, weblink: sheet tap https://coach.example.test/c/ananya-drawing || said: -
+copy refused, copy: copy tap https://coach.example.test/c/ananya-drawing ; sheet tap https://coach.example.test/c/ananya-drawing || said: -
+copy refused, whatsapp: tab tap ; tab goes to https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing || said: WhatsApp opens with your page link. You choose who gets it
+copy refused, facebook: copy tap My class page is live. Come and see! ; tab tap ; tab goes to https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing || said: Facebook opens with your page link. You choose where to post
+copy refused, instagram: sheet tap coach-plus-story.png 2247733 || said: -
+copy refused, weblink: copy tap https://coach.example.test/c/ananya-drawing ; sheet tap https://coach.example.test/c/ananya-drawing || said: -
+no new tab, copy: copy tap https://coach.example.test/c/ananya-drawing || said: Link copied
+no new tab, whatsapp: tab tap ; sheet tap https://coach.example.test/c/ananya-drawing || said: -
+no new tab, instagram: sheet tap coach-plus-story.png 2247733 || said: -
+no new tab, facebook: copy tap My class page is live. Come and see! ; tab tap ; sheet tap https://coach.example.test/c/ananya-drawing || said: -
+no new tab, weblink: copy tap https://coach.example.test/c/ananya-drawing || said: Link copied
+no sheet, copy: copy tap https://coach.example.test/c/ananya-drawing || said: Link copied
+no sheet, whatsapp: tab tap ; copy tap https://coach.example.test/c/ananya-drawing || said: It did not open, so the link is copied. Paste it where you want to share it.
+no sheet, facebook: copy tap My class page is live. Come and see! ; tab tap ; copy tap https://coach.example.test/c/ananya-drawing || said: It did not open, so the link is copied. Paste it where you want to share it.
+no sheet, instagram: copy tap https://coach.example.test/c/ananya-drawing || said: Picture saved. Add it to your story in Instagram.
+no sheet, weblink: copy tap https://coach.example.test/c/ananya-drawing || said: Link copied
+closed page, copy: copy tap https://coach.example.test/c/ananya-drawing || said: Publish your page to get a link to share.
+closed page, whatsapp: tab tap ; tab closed || said: Publish your page to get a link to share.
+closed page, instagram: sheet tap coach-plus-story.png 2247733 || said: Publish your page to get a link to share.
+closed page, facebook: copy tap My class page is live. Come and see! ; tab tap ; tab closed || said: Publish your page to get a link to share.
+closed page, weblink: copy tap https://coach.example.test/c/ananya-drawing || said: Publish your page to get a link to share. / Added to your page: Beginners · Ages 5–7, Intermediate · Ages 8–10, Advanced · Ages 11+
+other screens, card: ["sheet LATE coach-plus-card.png 873315"] || said: Saved to your downloads
+instagram at once: ["sheet tap coach-plus-story.png 2247733"] || said: -
+other screens, qr: ["sheet LATE coach-plus-qr.png 112057"] || said: Saved to your downloads
+other screens, wa: ["sheet LATE coach-plus-dp.png 44632,coach-plus-group.png 554602"] || said: Saved to your downloads
+other screens, brochure: ["sheet LATE coach-plus-brochure.pdf 30778"] || said: Saved to your downloads
+other screens, creative: ["sheet LATE coach-plus-poster.png 1517666"] || said: Saved to your downloads

@@ -159,3 +159,9 @@ Every check that looks for something absent has a control in which it is present
 - 26 Dec 2026, before the run on 23a9788c7, ruling of P314 on **F1-13**: every coach has an academy of their own and may join others, so an invited coach or administrator may publish a page of their own. Expected now: the page of the academy they only work in cannot be published, changed or closed by them; "Your academy looks after this" stands where that page is meant.
 - 26 Dec 2026, same ruling, **L3-04**: only the same spelling is meant. Another spelling or script is a known limit (vernacular is parked): noted, no FAIL.
 - Not tried on 23a9788c7, being repaired (P314): the look of Share your page against V6.5, the head of the public page, the sentence after Unpublish, 13509, the last set-up screens of P319.
+
+## Corrections, dated (P326), written before the final run on fc9aa201
+
+- 26 Dec 2026, rulings of P314. **F1-05**: the app's own words are right. **L5-03**: no way from the coach's app to the separate Parent view is wanted: NOT APPLICABLE. **15006** (L8-06): a title, a long name or a subtitle may end in "…" where V6.5 itself cuts it (320 and 360); "Scan QR code" may not (C-23). **504**: backlog, not V6.5.
+- 26 Dec 2026, P314 with the final commit. **L2-06**: in this version a child with the coach's first name closes the address; the founder has decided that an address made from the coach's own name stays open, which comes afterwards as a change of its own. This version's behaviour is tested and noted.
+- Added by P314: **F2-07** also under Safari's rule: the clipboard and the share sheet work only in the tap itself (P316's test); a closed page says "Publish your page to get a link to share."

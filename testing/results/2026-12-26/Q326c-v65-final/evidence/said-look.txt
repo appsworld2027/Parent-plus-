@@ -1,0 +1,16 @@
+look-pubshare-live-drawing: no difference measured
+look-published-draft-drawing: no difference measured
+look-page-draft-drawing: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 839, the app 390 by 890"]
+look-page-live-drawing: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 822, the app 390 by 890"]
+look-pubshare-live-phonetics: no difference measured
+look-published-draft-phonetics: no difference measured
+look-page-draft-phonetics: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 859, the app 390 by 890"]
+look-page-live-phonetics: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 842, the app 390 by 890"]
+look-pubshare-live-gymnastics: no difference measured
+look-published-draft-gymnastics: no difference measured
+look-page-draft-gymnastics: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 839, the app 390 by 890"]
+look-page-live-gymnastics: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 822, the app 390 by 890"]
+look-pubshare-live-football: no difference measured
+look-published-draft-football: no difference measured
+look-page-draft-football: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 839, the app 390 by 890"]
+look-page-live-football: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 822, the app 390 by 890"]

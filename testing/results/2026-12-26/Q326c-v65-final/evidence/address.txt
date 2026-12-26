@@ -1,0 +1,44 @@
+ok   L2-01 readable address, name and subject | ananya-drawing
+ok   L2-01 control: a guest reads the page | ananya-drawing
+ok   L2-02 closed page, nothing of the coach in any answer | [(200, None), (200, None), (404, {'code': 'PGRST202', 'details': 'Searched for the function public.public_coach_page_classes with parameter p_ref or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.', 'hint': 'Perhaps you meant to call the function public.public_coach_page_v2', 'message': 'Could not find the function public.public_coach_page_classes(p_ref) in the schema cache'
+ok   L2-03 same address, letter for letter, and open | ananya-drawing
+ok   L2-04 ten times off and on, then name and subject changed | {'ananya-drawing'}
+ok   L2-05 a page from before: its long link works | c20d1d12
+ok   L2-05 the next publish gives a readable address, the long link still opens while live | farah-drawing
+ok   L2-06 before | diya-drawing
+ok   L2-06 a child of that name joins: closed at once, another address without the name | [True, 'diya-drawing', 'coach-drawing-psfm']
+ok   L3-01 two at once, 20 rounds: 40 published, 40 addresses, no error | [40, [], ['ananya-drawing-3', 'ananya-drawing-2', 'ananya-drawing-5', 'ananya-drawing-4'], ['ananya-drawing-40', 'ananya-drawing-41']]
+ok   L3-02 ten coaches of one name at once | ['rohit-football-3', 'rohit-football-9', 'rohit-football', 'rohit-football-6', 'rohit-football-2', 'rohit-football-10', 'rohit-football-8', 'rohit-football-4', 'rohit-football-5', 'rohit-football-7']
+ok   L3-03 name in other letters: मीरा | coach-drawing-kcvr
+ok   L3-03 name in other letters: கவிதா | coach-phonetics-kjtg
+ok   L3-04 coach Meera, child Meera Joshi | coach-drawing-nvvb
+ok   L3-04 coach Meera, child Mira Joshi (known limit, noted: meera-drawing) | meera-drawing
+ok   L3-04 coach Meera, child मीरा जोशी (known limit, noted: meera-drawing-2) | meera-drawing-2
+ok   L3-04 coach Zoya, child Kabir Rao | zoya-drawing
+ok   L3-05 name "admin" | ['admin-drawing', {}]
+ok   L3-05 name "api" | ['api-drawing', {}]
+ok   L3-05 name "null" | ['null-drawing', {}]
+ok   L3-05 name "Asha2" | ['coach-drawing-fpkc', {}]
+ok   L3-05 name "9800012345" | ['asha-drawing-2', {}]
+ok   L3-05 name "asha@example.test" | ['asha-drawing-3', {}]
+ok   L3-05 name "Xavierpraveenkumaraa" | ['xavierpraveenkumaraa-drawing', {}]
+ok   L3-05 name "a" | ['coach-drawing-vhmk', {}]
+ok   L3-05 name "www.asha.in" | ['asha-drawing-4', {}]
+ok   L3-05 name "O'Neil" | ['oneil-drawing', {}]
+ok   L3-05 name "Zoë" | ['zoe-drawing', {}]
+ok   L3-05 name "-- drop" | ['drop-drawing', {}]
+ok   L3-05 name "Coach" | ['coach-drawing-qswr', {}]
+ok   L3-06 the address of a deleted account is not given again | [True, 'tarini-music', 'tarini-music-2']
+ok   L3-07 signed in: functions and table refused | [404, 404, 404, 404]
+ok   L3-07 anonymous: functions and table refused | [404, 404, 404, 404]
+ok   L3-07 rights of anon | ['f', 'f', 'f']
+ok   L3-07 rights of authenticated | ['f', 'f', 'f']
+ok   L3-07 rights of service_role | ['f', 'f', 'f']
+ok   F1-13 coach: the owner's page is the same after all they can call | [200, 200, 200, 204, 403, 403]
+ok   F1-13 coach: their own page shows no class of the academy | [(200, {'area': 'Hijacked', 'pack': 'general', 'slug': 'coach-drawing-njbp', 'about': '', 'academy': None, 'timings': [], 'activity': 'Drawing', 'age_group': '5 - 12 years', 'theme_key': None, 'coach_name': '', 'experience': '', 'philosophy': '', 'photo_path': None, 'price_note': '', 'programmes': [
+ok   F1-13 administrator: the owner's page is the same after all they can call | [200, 200, 200, 204, 403, 403]
+ok   F1-13 administrator: their own page shows no class of the academy | [(200, {'area': 'Hijacked', 'pack': 'general', 'slug': 'coach-drawing-rtpj', 'about': '', 'academy': None, 'timings': [], 'activity': 'Drawing', 'age_group': '5 - 12 years', 'theme_key': None, 'coach_name': '', 'experience': '', 'philosophy': '', 'photo_path': None, 'price_note': '', 'programmes': [
+ok   L7-01 no child, number or e-mail in the address or any public answer | [(200, {'area': 'Mylapore', 'pack': 'general', 'slug': 'sana-drawing', 'about': '', 'academy': None, 'timings': [{'day': 'Tue', 'time': '16:00', 'group': 1, 'label': 'Beginners', 'seats': None, 'minutes': 60}, {'day': 'Tue', 'time': '16:00', 'group': 2, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Tue', 'time': '16:00', 'group': 3, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Thu
+     L7-03 classes named after children: [(200, {'area': 'Mylapore', 'pack': 'general', 'slug': 'sana-drawing', 'about': '', 'academy': None, 'timings': [{'day': 'Tue', 'time': '16:00', 'group': 1, 'label': 'Beginners', 'seats': None, 'minutes': 60}, {'day': 'Tue', 'time': '16:00', 'group': 4, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Tue', 'time': '16:00', 'group': 5, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Thu', 'time': '16:00', 'group': 1, 'label'
+ok   L7-03 no name of a child | 
+0 failed
