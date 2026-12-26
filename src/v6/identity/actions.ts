@@ -9,6 +9,7 @@ import type { CoachTheme } from '../../identity';
 import { always } from '../../ui/v6/still';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
 import { drawPicture, type Art, type Picture } from './art';
+import { seen } from '../shell/seen';
 import type { Identity } from './useIdentity';
 
 export type Published = { ok: false; /** The coach had gone back before the page was published. */ left: true } | { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false; /** No answer came, and the page could not be read again. */ unknown?: true };
@@ -51,6 +52,9 @@ function caps(): ShareCaps {
     copy: n?.clipboard?.writeText ? t => n.clipboard!.writeText!(t) : undefined,
   };
 }
+/** What the last Publish had to leave out of the coach's own words, for Your page to say after the celebration (section 4.1). */
+let leftOut: string[] = []; seen.onForget(() => { leftOut = []; });
+export const notedLeftOut = (now?: string[]): string[] => (now ? (leftOut = now) : leftOut);
 export const copy = async (url: string) => (await copyLink(caps(), url)).ok;
 /** The link with a short line, through the system share sheet; without one, copied. */
 export async function shareLink(url: string, title: string): Promise<'shared' | 'copied' | 'failed'> {
@@ -59,9 +63,9 @@ export async function shareLink(url: string, title: string): Promise<'shared' | 
   return (await copy(url)) ? 'copied' : 'failed';
 }
 
-export type FileKind = 'brochure' | 'card' | 'qr' | 'wa' | 'creative';
+export type FileKind = 'brochure' | 'card' | 'qr' | 'wa' | 'creative' | 'story';
 /** `as`: the engine's kind whose rules decide. The QR code prints no fact at all, so only the rules of the code itself (pageQr) apply. */
-const PICTURES: Record<Exclude<FileKind, 'brochure'>, { is: Picture; as?: AssetKind }[]> = { qr: [{ is: 'qr' }], card: [{ is: 'card', as: 'card' }], creative: [{ is: 'poster', as: 'poster' }], wa: [{ is: 'dp', as: 'dp' }, { is: 'group', as: 'group' }] };
+const PICTURES: Record<Exclude<FileKind, 'brochure'>, { is: Picture; as?: AssetKind }[]> = { qr: [{ is: 'qr' }], card: [{ is: 'card', as: 'card' }], creative: [{ is: 'poster', as: 'poster' }], story: [{ is: 'story', as: 'poster' }], wa: [{ is: 'dp', as: 'dp' }, { is: 'group', as: 'group' }] };
 /** The pictures of a format as its screen shows them. The engine's own rules come first and decide alone: a live page, the children's names, contact details, the page address, readable colours. */
 async function pictures(kind: Exclude<FileKind, 'brochure'>, snap: AssetSnapshot, theme: CoachTheme, ctx: { learnerTokens: string[]; pageOrigin: string }, art: Omit<Art, 'qr'>): Promise<MadeFile[]> {
   const code = pageQr(snap, 'plain', { ...theme, base: art.c.qr }, ctx.pageOrigin, 114 * 3, ctx.learnerTokens), files: MadeFile[] = [];

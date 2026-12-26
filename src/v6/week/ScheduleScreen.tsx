@@ -62,7 +62,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
     } finally { lock.current = false; if (here.current) setBusy(false); }
   }
   // The class just added is scrolled into view (V6.5 CHG-29).
-  useEffect(() => { const at = newest.current ? classRows(added).findIndex(r => r.key === newest.current) : -1; if (at < 0) return; newest.current = ''; list.current?.reveal(at); const again = setTimeout(() => list.current?.reveal(at), 100); /* the list is lower once the button has gone into the bar */ return () => clearTimeout(again); }, [added]);
+  useEffect(() => { const at = newest.current ? classRows(added).findIndex(r => r.key === newest.current) : -1; if (at < 0) return; newest.current = ''; list.current?.reveal(at); }, [added]);
   const rows = classRows(added), ways = (['voice', 'photo', 'text', 'manual'] as const).map(id => ({ id, name: lib.text(`b_schedule.${id}`) }));
   return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={titleBack}>
       {!!onTitleBack && <Ask visible={leaving} title={lib.text('shell.leave-title')} message={lib.text('shell.leave-message')} yes={lib.text('shell.leave')} no={lib.text('shell.keep-editing')}

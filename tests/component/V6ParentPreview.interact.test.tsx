@@ -22,11 +22,11 @@ const type = (label: string, v: string) => act(async () => { const e = el(label)
 beforeEach(() => { io.own.mockReset().mockResolvedValue(mine); io.send.mockReset(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });
 
-it('shows one bar with the real address; tapping it goes back; the note comes once', async () => {
+it('Parent view: the coach’s title, one bar with the real address, and the page as a parent has it (CHG-21, 22)', async () => {
   await show(OwnOpen, 'par_open');
-  expect(host.textContent!.split('app.example.test/c/ananya')).toHaveLength(2); expect(host.textContent).toContain('1 batch'); expect(shell.toast).toHaveBeenCalledTimes(1);
-  await act(async () => { el('Close the parent view').click(); }); expect(shell.back).toHaveBeenCalledTimes(1);
-  await act(async () => { el('Ask a question').click(); }); expect(shell.go).toHaveBeenCalledWith('par_faq');
+  for (const w of ['Parent view', 'Parents don’t see this bar or the menu', '1 batch', 'Interested in Coach Ananya’s classes?', 'No account needed.']) expect(host.textContent).toContain(w); expect(host.textContent!.split('app.example.test/c/ananya')).toHaveLength(2);
+  await act(async () => { el('Back').click(); }); expect(shell.back).toHaveBeenCalledTimes(1);
+  await act(async () => { el('Ask a question').click(); }); expect(shell.go).toHaveBeenCalledWith('par_faq'); await act(async () => { el('Enquire now').click(); }); expect(shell.go).toHaveBeenCalledWith('par_enq'); expect(io.send).not.toHaveBeenCalled();
 });
 it('an enquiry from the preview is never sent and says so', async () => {
   await show(OwnEnquire, 'par_enq');

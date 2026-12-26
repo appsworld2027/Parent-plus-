@@ -33,3 +33,7 @@ it('an enquiry that did not go out while offline', async () => {
   await act(async () => { el('Send to the coach').click(); }); await tick();
   expect(host.textContent).toContain('This could not be sent. Your words are still here. Check your connection and try again.'); expect(host.textContent).not.toContain('Your work');
 });
+it('a real parent never sees the coach’s bar or menu on any of the three screens (V6-R-70)', async () => {
+  io.page.mockResolvedValue(open); await show(); const none = () => { for (const w of ['Parent view', 'Parents don’t see this bar', 'Today', 'Students', 'app.example.test']) expect(host.textContent).not.toContain(w); expect(host.querySelector('[data-testid=v6-bottombar]')).toBeNull(); };
+  none(); await act(async () => { el('Ask a question').click(); }); expect(host.textContent).toContain('Ask'); none(); await act(async () => { el('Back').click(); }); await act(async () => { el('Enquire now').click(); }); expect(host.textContent).toContain('Express interest'); none();
+});

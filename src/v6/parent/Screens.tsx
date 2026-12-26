@@ -1,26 +1,25 @@
 // V6-SCR-52 to 54: the coach page as a parent sees it, Ask & learn, Express interest. The same three screens serve a guest behind a link and the coach's own preview.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View, type ViewStyle } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import { supabase } from '../../auth/client';
 import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../../analytics';
-import { matchIntent, safeFact } from '../../faq';
+import { matchIntent } from '../../faq';
 import { createLibrary } from '../../library';
 import type { RpcLike } from '../../visitors/rules';
-import { Btn, Chip, FieldBox, NO_REACH, STATUS_BAR, T, Tap, useTopSpace } from '../../ui/v6/kit';
+import { Btn, Chip, FieldBox, NO_REACH, STATUS_BAR, T, Tap, useBottomSpace, useTopSpace } from '../../ui/v6/kit';
+import { HereOffline } from '../../ui/v6/states';
 import { LookPreview, useLook } from '../../ui/v6/look';
-import { BrowserBar, Card, Chips, Facts, PageTop, Quiet, Title, Together } from '../../ui/v6/parts';
+import { Card, Chips, Quiet, Title } from '../../ui/v6/parts';
 import { SECOND_TAP_MS } from '../../ui/v6/Sheet';
 import { useOnline } from '../../ui/useOnline';
-import { gainsOf } from '../identity/gains';
-import { venueOf } from '../identity/facts';
 import { useShell } from '../shell/context';
-import { Body, Page } from '../shell/Frame';
+import { Page } from '../shell/Frame';
 import { parentName, toParents } from '../shell/called';
 import { coachFrom } from '../shell/V6Look';
-import { dayText } from '../week/text';
 import { MESSAGE_MAX, checkEnquiry, sendEnquiry, type Enquiry, type EnquiryErrors } from './enquiry';
 import { pageClosed } from './data';
-import { answerFor, classNames, pageDays, place, type ParentPage } from './page';
+import { CoachPage } from './CoachPage';
+import { answerFor, type ParentPage } from './page';
 
 const MAIN = ['drawing', 'phonetics', 'gymnastics', 'football'];
 /** The published coach's look around a screen (V6-R-46). */
@@ -31,37 +30,26 @@ export function CoachLooks({ page, children }: React.PropsWithChildren<{ page: P
   }, [page]);
   return <LookPreview coach={who} saved={page.look}>{children}</LookPreview>;
 }
-/** V6's plain button takes the paper's ink. */
-function PaperBtn({ title, onPress }: { title: string; onPress: () => void }) {
-  const { c } = useLook(), shape: ViewStyle = { alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised };
-  return <Tap reach={{ top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={title} onPress={onPress} style={shape}><T size={13.5} weight={700} color={c.paperInk}>{title}</T></Tap>;
+/** Under the page and always in sight (CHG-21): the parent's two ways to reach the coach. */
+export function EnquireCard({ below = 0 }: { /** The phone's own space at the bottom. */ below?: number }) {
+  const { lib, c, coach, t } = useLook(), { go } = useShell(), half = { flex: 1, paddingHorizontal: 8 };
+  return <View testID="v6-enquire-card" style={{ paddingTop: 12, paddingHorizontal: 12, paddingBottom: 11 + below, borderTopWidth: 1, borderTopColor: c.paperLine, backgroundColor: c.white }}>
+    <Title center size={16} color={c.paperInk}>{toParents(coach, n => lib.text('par_open.interested', n))}</Title>
+    <View style={{ flexDirection: 'row', gap: 8, marginTop: 9, marginBottom: 7 }}><Btn kind="main" title={t('par_open.enquire-now')} onPress={() => go('par_enq')} style={half} /><Btn kind="accent" title={t('par_open.ask-a-question')} onPress={() => go('par_faq')} style={half} /></View>
+    <Quiet center size={12} color={c.paperMuted}>{t('par_open.no-account-needed-your-details-go-only-to-th')}</Quiet></View>;
 }
-/** V6-FIX-07: one address bar. A guest already has the browser's own; only the coach's preview draws one, and tapping it goes back. */
+/** What a visitor sees behind the link. Their browser has its own address bar (V6-FIX-07), and nothing of the coach's app is around it (V6-R-70). */
 export function OpenPage({ page }: { page: ParentPage }) {
-  const { lib, c, coach } = useLook(), shell = useShell(), top = useTopSpace(), guest = !!page.ref;
-  const fact = (label: string, value: string) => { const [icon, ...name] = label.split(' '); return { icon, value, name: name.join(' ') }; };
-  const names = classNames(page), days = pageDays(page), age = safeFact(page.page.age_group), area = place(page.page.area), venue = venueOf(page.page.teaching_modes);
-  const facts = [
-    ...(names.length ? [{ icon: '🗓', value: days.map(d => dayText(lib, d)).join(' · '), name: lib.text(names.length === 1 ? 'par_open.one-batch' : 'profprev.classes-batches', { classes: names.length }) }] : []),
-    ...(age ? [fact(lib.text('common.age-group'), age)] : []), ...(area ? [{ icon: '📍', value: area, name: venue ? lib.text(venue) : '' }] : [])];
-  const enquire = () => shell.go('par_enq');
-  return <View style={{ flex: 1, backgroundColor: c.paper }}>
-    {guest ? <View style={{ height: top - STATUS_BAR, backgroundColor: c.panelFrom }} /> : <View style={{ paddingTop: Math.max(top, 34), backgroundColor: c.base }}><Pressable accessibilityRole="link" accessibilityLabel={lib.text('par_open.close-preview')} hitSlop={8} onPress={shell.back}><BrowserBar address={page.address} /></Pressable></View>}
-    <Body paper paddingTop={0} contentStyle={{ paddingHorizontal: 0 }}>
-      <PageTop level={1} tag={coach.subjectName} title={toParents(coach, n => lib.themeText('page.headline', n))} sub={gainsOf(coach.subject, lib.text)} action={lib.text('common.enquire-now')} onPress={enquire} />
-      {!!facts.length && <Facts items={facts} />}
-      <View style={{ paddingHorizontal: 14, paddingBottom: 16, paddingTop: facts.length ? 0 : 14 }}>
-        <Title color={c.paperInk}>{lib.text('common.about-the-programme')}</Title>
-        <Quiet color={c.paperMuted} style={{ marginVertical: 5 }}>{toParents(coach, n => lib.themeText('page.about', n))}</Quiet>
-        {!!names.length && <Chips style={{ marginTop: 3 }}>{names.map(n => <Chip key={n} paper title={n} />)}</Chips>}
-      </View>
-      <View style={{ marginVertical: 10, padding: 14 }}>
-        <Together><Btn kind="main" wide={false} title={lib.text('par_open.enquire-now')} onPress={enquire} /><PaperBtn title={lib.text('par_open.ask-a-question')} onPress={() => shell.go('par_faq')} /></Together>
-        <Quiet color={c.paperMuted} style={{ marginTop: 8 }}>{lib.text('par_open.no-account-needed-your-details-go-only-to-th')}</Quiet>
-      </View>
-    </Body>
-  </View>;
+  const { c } = useLook(), top = useTopSpace(), below = useBottomSpace();
+  return <View style={{ flex: 1, backgroundColor: c.paper }}><View style={{ height: top - STATUS_BAR, backgroundColor: c.panelFrom }} /><HereOffline paper /><CoachPage page={page} scrolls="all" level={1} foot={<EnquireCard below={below} />} /></View>;
 }
+/** The same page inside the coach's app, in its rounded frame. `children` stand under it and stay in sight. */
+export function PageInApp({ page, children }: React.PropsWithChildren<{ page: ParentPage }>) {
+  return <><View style={{ flex: 1, minHeight: 0, marginTop: 10, borderRadius: 20, overflow: 'hidden' }}><CoachPage page={page} scrolls="all" foot={<EnquireCard />} /></View>{children}</>;
+}
+/** Fills the screen exactly, so that the page scrolls inside and the rest stays in sight. On a very low window the screen scrolls instead. */
+export const IN_APP: ViewStyle = { flexGrow: 1, paddingBottom: 10 }, FILLS: ViewStyle = { flexGrow: 1, flexBasis: 0, minHeight: 420 };
+export function OwnPreview({ page }: { page: ParentPage }) { const { t } = useLook(); return <Page title={t('par_open.parent-view')} sub={t('par_open.parent-view-sub')} contentStyle={IN_APP}><View style={FILLS}><PageInApp page={page} /></View></Page>; }
 
 const READY = ['par_faq.what-are-the-timings', 'par_faq.where-are-the-classes', 'par_faq.what-are-the-fees', 'par_faq.what-age-is-it-for', 'par_faq.can-we-try-a-class', 'par_faq.is-it-safe'] as const;
 const QUESTION_MAX = 150;
