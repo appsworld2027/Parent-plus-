@@ -1,9 +1,9 @@
 // V6-SCR-08 Your page is ready (V6.5 CHG-23, 24): how parents will see the coach, in the one page every place draws (V6-R-68), then the two cards and both buttons, always in sight. Nothing here is published.
 import React, { useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Pressable, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, type Text as NativeText, type ViewStyle } from 'react-native';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { FixedContext, MainAction, type Box } from '../../ui/v6/dock';
-import { Btn, HeadButton, T } from '../../ui/v6/kit';
+import { Btn, HeadButton, T, useBigText } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Quiet } from '../../ui/v6/parts';
 import { CoachAvatar } from '../../ui/v6/pictures';
@@ -44,27 +44,35 @@ function Free({ min, children }: React.PropsWithChildren<{ min: number }>) {
   return <View ref={box} style={{ height: high }}>{children}</View>;
 }
 /** The two cards at V6.5's smaller size: a name that has no room ends in "…", whole for a screen reader. */
+const NAME = 12;
 const HALF: ViewStyle = { flex: 1, minWidth: 0, aspectRatio: 1.16, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 5, overflow: 'hidden' };
+/** The phone's own text is so large that the two cards stand below each other and grow with their words, and the preview needs more room (QA-DEF-15005). A phone says it; a browser shows it in the size of the words. */
+const LARGE: ViewStyle = { ...HALF, flexGrow: 1, flexShrink: 0, flexBasis: '100%', aspectRatio: undefined, overflow: 'visible' };
+function useLarge() {
+  const said = useBigText(), el = useRef<React.ComponentRef<typeof NativeText>>(null), [seen, setSeen] = useState(false);
+  const see = () => { const e = Platform.OS === 'web' ? el.current as unknown as HTMLElement | null : null; if (e) setSeen(parseFloat(getComputedStyle(e).fontSize) > NAME * 1.25); };
+  useLayoutEffect(see); return { large: said || seen, el, see };
+}
 export function PageReadyScreen({ coachName, page, code, onBack, onEdit, onDone, onCard, onWhatsApp }: Props) {
-  const { lib, c, coach } = useLook(), { pack } = useCourse(), [help, setHelp] = useState(false);
+  const { lib, c, coach } = useLook(), { pack } = useCourse(), [help, setHelp] = useState(false), { large, el, see } = useLarge(), card = large ? LARGE : HALF, lines = large ? undefined : 1;
   return <Page title={lib.text('profprev.your-coaching-page-is-ready')} sub={lib.text('profprev.this-is-how-parents-will-see-you-it-grows-wi')} onBack={onBack} right={<><HeadButton title={lib.text('help.help')} onPress={() => setHelp(true)} /><HeadButton title={lib.text('personalise.skip')} label={lib.text('personalise.skip-to-today')} onPress={onDone} /></>}>
-      <View style={{ marginTop: 4, marginBottom: 10 }}><Free min={290}><View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' /* the page brings its own paper */ }}><CoachPage page={page} scrolls="panel" turning /></View></Free></View>
+      <View style={{ marginTop: 4, marginBottom: 10 }}><Free min={large ? 620 : 290}><View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' /* the page brings its own paper */ }}><CoachPage page={page} scrolls="panel" turning /></View></Free></View>
       {isDraftSport(pack) && <View style={{ marginBottom: 6 }}><DraftNotice pack={pack} top={0} /></View>}
       <CourseHeld course={coach.subject} />
 
-      <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={[HALF, { borderColor: c.paperLine, backgroundColor: c.white }]}>
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={28} /><Ink size={12} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
+      <View style={{ flexDirection: 'row', flexWrap: large ? 'wrap' : 'nowrap', gap: 10, marginBottom: 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={[card, { borderColor: c.paperLine, backgroundColor: c.white }]}>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={28} /><Ink ref={el} onLayout={see} size={NAME} weight={700} numberOfLines={lines} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
           {code ? <Code svg={code} /> : <CodePicture label={lib.text('common.qr-code')} />}
-          <Ink size={12} weight={700} numberOfLines={1}>{lib.text('profprev.scan-qr-code')}</Ink>
+          <Ink size={12} weight={700} numberOfLines={lines}>{lib.text('profprev.scan-qr-code')}</Ink>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={[HALF, { borderColor: c.line, backgroundColor: c.whatsappCard }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={[card, { borderColor: c.line, backgroundColor: c.whatsappCard }]}>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={28} />
-            <View style={{ flex: 1, minWidth: 0 }}><T size={12} weight={700} numberOfLines={1}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
+            <View style={{ flex: 1, minWidth: 0 }}><T size={12} weight={700} numberOfLines={lines}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
             <View accessibilityRole="image" accessibilityLabel={lib.text('card.share-on-whatsapp')} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.whatsapp, alignItems: 'center', justifyContent: 'center' }}>
               <Svg viewBox="0 0 24 24" width={17} height={17}><Path fill={c.white} d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.1.5.2.5.3.1.2.1.7-.1 1.300z" /></Svg>
             </View></View>
-          <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center', marginTop: 5 /* and the card's own 5 */, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: c.whatsappBubble }}><T size={16} weight={700} line={1.25}>{lib.text('profprev.one-tap-to-enquire')}</T></View>
+          <View style={{ flex: large ? undefined : 1, alignSelf: 'stretch', justifyContent: 'center', marginTop: 5 /* and the card's own 5 */, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: c.whatsappBubble }}><T size={16} weight={700} line={1.25}>{lib.text('profprev.one-tap-to-enquire')}</T></View>
         </Pressable>
       </View>
       <MainAction><Btn title={lib.text('profprev.edit-my-look')} onPress={onEdit} /><Btn kind="main" title={lib.text('profprev.looks-good')} onPress={onDone} /></MainAction>

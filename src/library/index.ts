@@ -28,6 +28,7 @@ import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneC
 
 // Shared wording first, then one file per lane so two lanes never edit the same file.
 const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy, ...helpCopy };
+export { linkPicture } from './link';
 export type AppTextKey = keyof typeof app;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
@@ -74,7 +75,6 @@ export const shipped: Words = createLibrary({ subject: 'drawing', subjectName: '
 /** A line that leaves the app: names and notes stand in it exactly as typed (`text` tidies double spaces). */
 export const exact = (t: Words, key: AppTextKey, vars: Vars) => t(key, Object.fromEntries(Object.keys(vars).map(k => [k, `{${k}}`]))).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 export { parseRelease } from './copy';
-export { linkPicture } from './link';
 export { refreshRelease, savedRelease } from './release';
 export type { ReleaseReader, ReleaseStore } from './release';
 export type { CoachLook, LibrarySubject, Picture, Release, ThemeCopy, ThemeSlot, Tone } from './types';
