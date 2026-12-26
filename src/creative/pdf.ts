@@ -186,7 +186,7 @@ function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext,
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { fail: { ok: false, reason: 'not_published' } };
   if (!ctx || !Array.isArray(ctx.learnerTokens)) return { fail: { ok: false, reason: 'no_roster' } };
   if (!themeOk(theme)) return { fail: { ok: false, reason: 'bad_theme' } };
-  const url = safePageUrl(snap.url, ctx.pageOrigin ?? '', ctx.learnerTokens);
+  const url = safePageUrl(snap.url, ctx.pageOrigin ?? '', ctx.learnerTokens, snap.ownAddress);
   if (!url) return { fail: { ok: false, reason: 'unsafe_link' } };
   if (!snap.coachName.trim()) return { fail: { ok: false, reason: 'missing_name' } };
   const bad = unsafeField(snap, ctx.learnerTokens) ?? unsafeText(edits, ctx.learnerTokens);

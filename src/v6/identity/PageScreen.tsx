@@ -41,7 +41,7 @@ function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This ope
     const added = data.adds.map(b => b.name).join(', ');
     void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
-  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names), done = await unpublish(); toast(t(done === 'unconfirmed' ? 'auth.verify-email' : done ? (keeps ? 'page.unpublished-address' : 'page.unpublished') : done === null ? 'page.not-known' : 'page.not-changed')); });
+  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names, data.my.ownAddress), done = await unpublish(); toast(t(done === 'unconfirmed' ? 'auth.verify-email' : done ? (keeps ? 'page.unpublished-address' : 'page.unpublished') : done === null ? 'page.not-known' : 'page.not-changed')); });
   const on = () => once(async () => {
     setProblem(null); notedLeftOut([]);
     const here = stays(), r = await publish(data, { activity: facts.subject, about: facts.about }, still());

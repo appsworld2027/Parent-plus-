@@ -1,6 +1,6 @@
 // What the identity screens do (V6-ACT for screens 32 to 39): publish, unpublish, share, files, and every state that is not the happy one.
 import { expect, test } from '@playwright/test';
-import { HOST, SUBJECTS, button, calls, go, open } from './identityFixture';
+import { HOST, SUBJECTS, button, calls, go, open, likeSafari } from './identityFixture';
 
 const names = async (page: Parameters<typeof calls>[0]) => (await calls(page)).map(c => c.name);
 
@@ -94,4 +94,14 @@ test('publishing says which of the coach’s own words it could not show', async
   await button(page, 'Publish my page').click();
   await expect(page.getByTestId('v6-published')).toBeVisible(); await button(page, 'Share it now').click(); await button(page, 'Back').click();
   await expect(page.getByTestId('v6-page').getByRole('alert')).toContainText('about your classes, area');
+});
+// Founder, 26 Dec 2026, "Keep link working" (GAP-12). Coach Ananya, and a child Ananya Iyer who joined later; fictional.
+for (const made of [true, false]) test(`a child with the coach’s first name joins: the address the server made ${made ? 'stays everywhere' : 'closed, without the server’s word: the page’s long link, as before'}`, async ({ page }) => {
+  await likeSafari(page); await page.addInitScript(() => { (window as any).__tabs = []; window.open = (() => { const tab = { opener: 1, location: { href: '' }, close() { /* nothing */ } }; (window as any).__tabs.push(tab); return tab; }) as never; });
+  await open(page, SUBJECTS[0], { live: true, childName: 'Ananya Iyer', addressMade: made }); await go(page, 'pubshare'); const body = page.getByTestId('v6-pubshare'), want = made ? /\/c\/ananya-drawing$/ : /\/c\/[0-9a-f]{64}$/;
+  await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); if (made) await expect(body).toContainText('/c/ananya-drawing'); else await expect(body).not.toContainText('/c/ananya-drawing');
+  await page.getByRole('button', { name: /^Copy page link/ }).click(); await expect.poll(() => page.evaluate(() => (window as any).__did.at(-1))).toMatch(want); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  for (const app of ['WhatsApp', 'Facebook']) await page.getByRole('button', { name: `Share on ${app}`, exact: true }).click(); await expect.poll(() => page.evaluate(() => (window as any).__tabs.map((t: any) => decodeURIComponent(t.location.href)))).toEqual([expect.stringMatching(want), expect.stringMatching(want)]);
+  await page.getByRole('button', { name: 'Share on Instagram', exact: true }).click(); await expect.poll(() => page.evaluate(() => (window as any).__did.at(-1))).toBe('share coach-plus-story.png');
+  await button(page, 'Back').click(); await button(page, 'Unpublish').click(); await expect(page.getByText(made ? 'Your page is off. Its link opens again when you publish.' : 'Your page is off. The old link no longer works.', { exact: true })).toBeVisible();
 });

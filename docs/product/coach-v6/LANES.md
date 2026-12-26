@@ -4,28 +4,35 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 
 ## 0. Handover of the orchestrator: P125 to its successor, 25 Dec 2026, 04:30 UTC
 
-**START HERE. V6.5 IS BEING BUILT (P314, the only orchestrator, 26 Dec 2026).** This block is the present; everything below it is the log.
+**START HERE. V6.5 IS MERGED (P314, the only orchestrator, 26 Dec 2026, 21:01 UTC).** This block is the present; everything below it is the log.
+
+- **State:** `v6/integration` = 3e3057af8 (#907). 12 of 12 GitHub checks green; 14,618 unit and component tests and 2,111 browser tests pass; P316: yes for the whole (`testing/v6/p316/907-verdict.md`); P326, 83 rows of section 10: 74 pass, 1 fails (QA-DEF-15012, S4), 1 not applicable, 7 need a phone. `main` 27403d96e and `MM/development` untouched; `v6/development` does not hold V6.5 yet.
+- **Database, `parentplus-dev`:** 202612254100, 4110, 4200, 4300, 4310, 4320 LIVE and read back. Waiting: 4120 ("Keep link working") and 4330 (one message once), both P316 PASS.
+- **Follow-up `v6/v65-follow`** (parent `v6/integration`, start 3e3057af8): "Keep link working" in app and SQL, files under Safari's rule (15013, 15014), 15012, a message sent twice (6207), five parts for v6-screens (founder's word, 26 Dec). Then review, checks, merge.
+- **For the founder:** preview of 3e3057af8 (dpl_Agyy79Wpkh2Ak6pado2jtt1oniEz), pages beside the app and rules workbook (P319), the try on a real phone, an Admin page with a real sign-in and "Load the newest courses".
 
 - **Founder's go-ahead, 26 Dec 2026, typed in P314:** "P314, you are the only orchestrator for Coach Plus V6.5. Proceed with development now. ... For V6.5 it lifts the 25 Dec pause ("no new repairs, no new sessions") and the earlier limit that P314 does no lock move." Also: "Also proceed with backlog. Do not work on vernacular ability right now. Fire up more sessions to do it quickly."
 - **Limits:** free services only; nothing to `main`; no real child data; the open points of 09-V6.5-CHANGES.md section 7 keep their defaults (no age field for a class, no own web address); nothing redesigned, renamed or added. Parked as vernacular: backlog B1, B2, 14986, 14473, 14911, 14968, 13729, 14906.
 - **Order:** #906 (documents) reviewed and merged; product documents and database design; lock on V6.5; database and server; screens with A1, A2, A5; independent test; preview and pages for the founder. Backlog repairs run beside it, on files V6.5 does not touch.
-- **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index P325; next free defect 15001.
+- **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index P327; next free defect 15015.
 - **Joined in `v6/v65-build` 138fe8903 (26 Dec, 13:11 UTC):** documents and lock V6.5 (3f5de05a3), shared bars and titles (be6f93484), page component (41bffa533), week faults A1 to A10 (900ec11e9), server part with SQL 202612254100 and 4110 (NOT APPLIED, in review), test time (5ac43156), P321's results. Still to come: the two new screens.
 - **Rulings, P314:** a child with the coach's first name: the founder decided on 26 Dec, 18:01 UTC, "Keep link working"; built right after #907 (P318, P325), until then the address closes; a live page gets its address at its next publish; 13436 and 13437 wait for the founder (V6 draws them as they are).
 
 | Session | Does | Branch | Parent | Status |
 |---|---|---|---|---|
-| P314 | Orchestrator, joins, hosted steps, this file and SESSION_STATE.md | `v6/v65-build` (start: head of `v6/v65-docs`) | `v6/integration` | Active |
+| P314 | Orchestrator, joins, hosted steps, this file and SESSION_STATE.md | `v6/v65-build` (start: head of `v6/v65-docs`) | `v6/integration` | MERGED, #907; now `v6/v65-follow` |
 | P314 | V6.5 documents and prototype, #906 | `v6/v65-docs` (start 93e7ca0cb) | `v6/integration` | MERGED 26 Dec, 13:09 UTC, `v6/integration` = 81b3ed15e (P316 MERGE, all GitHub checks green) |
 | P316 (`session_01GSzEdeLh5V5Qzufmhc93pc`) | Independent reviewer: #906, database, behaviour | `review/v65` | `v6/v65-build` | Active |
 | P317 (`session_01GSzEddrfrUJr4vt4bNaoaQ`) | Product documents and lock V6.5; then title bars, fixed button bar, sizes (CHG-27, 28, 31) | `v6/v65-look` | `v6/v65-build` | Active |
 | P318 (`session_01GSzEdgv26Zgk4HUEn8uiny`) | Database and server (section 5.1, 5.2, 5.5); then backlog C2 | `v6/v65-server` | `v6/v65-build` | Active |
-| P319 (`session_01GSzEddLX8jBdiouvizXLi1`) | Set-up screens (CHG-23, 24, 26, 29, 30) with A1, A2, A5; then A3, A4, A6 to A10 | `v6/v65-setup` | `v6/v65-build` | Active |
-| P320 (`session_01GSzEdgsaVs8JTuAEFdp945`) | Publish, share, parent pages (CHG-18 to 22, 25) and their faults | `v6/v65-share` | `v6/v65-build` | Active |
+| P319 (`session_01GSzEddLX8jBdiouvizXLi1`) | Set-up screens (CHG-23, 24, 26, 29, 30) with A1, A2, A5; then A3, A4, A6 to A10 | `v6/v65-setup` | `v6/v65-build` | joined, #907; makes the founder's pages |
+| P320 (`session_01GSzEdgsaVs8JTuAEFdp945`) | Publish, share, parent pages (CHG-18 to 22, 25) and their faults | `v6/v65-share` | `v6/v65-build` | joined, #907; CLOSED at its context limit |
 | P321 (`session_01GSzEdeLkoj9EJgiEtRby9R`) | Independent tester: old faults first, then section 10 | `qa/v65` 75721d0ad | `v6/v65-build` | CLOSED at its context limit; joined |
-| P324 (`session_01GSzEddTKesbvSmRx7aMfKp`) | Tester after P321: retests, then section 10 | `qa/v65-b` | `v6/v65-build` | Active |
-| P322 (`session_01GSzEdhwnY4Hxc1iWya2EFo`) | Backlog: classes, students, sign-in, messages | `v6/v65-faults` | `v6/v65-build` | Active |
-| P323 (`session_01GSzEdi27Vhq1GWbvkKp33u`) | Backlog: courses, ideas, growth | `v6/v65-courses` | `v6/v65-build` | Active |
+| P324 (`session_01GSzEddTKesbvSmRx7aMfKp`) | Tester after P321: retests, then section 10 | `qa/v65-b` | `v6/v65-build` | joined, #907; session CLOSED |
+| P325 (`session_01GSzEdhx5QFSx6oNSKQnmAA`) | After P320: share, Safari, "Keep link working" | `v6/v65-share-2` | `v6/v65-build`, now `v6/v65-follow` | Active |
+| P326 (`session_01GSzEdfn84FTcobJnEXMgjj`) | Acceptance, after P324 | `qa/v65-c` | `v6/v65-build`, now `v6/v65-follow` | Active |
+| P322 (`session_01GSzEdhwnY4Hxc1iWya2EFo`) | Backlog: classes, students, sign-in, messages | `v6/v65-faults` | `v6/v65-build` | joined; 7d2fd7395 in `v6/v65-follow`; session CLOSED |
+| P323 (`session_01GSzEdi27Vhq1GWbvkKp33u`) | Backlog: courses, ideas, growth | `v6/v65-courses` | `v6/v65-build` | joined, #907; session CLOSED |
 
 **V6.4 IS CLOSED (P313, 25 Dec 2026); older than the block above.**
 

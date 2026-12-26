@@ -50,8 +50,8 @@ export type AssetFacts = { coachName: string; /** The name on the page guests se
 export const glanceOf = (f: { age: string; daysAWeek: number; minutes: number | null }, t: Library['text']): string =>
   [f.age && t('brochure.age', { ages: f.age }), f.daysAWeek === 1 ? t('brochure.one-day') : f.daysAWeek && t('brochure.days', { n: f.daysAWeek }), f.minutes && t('brochure.minutes', { n: f.minutes })].filter(Boolean).join(' · ');
 /** What the file engines read. No link means nothing is published, so they make nothing. */
-export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot {
-  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, ...(f.ownName && { ownName: f.ownName }), activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about, ...(f.gains && { gains: f.gains }), ...(f.glance && { glance: f.glance }), ...(f.title && { title: f.title, by: f.by ?? '' }), ...(f.fee && { feeText: f.fee }), roadmapThemes: [] /* each class has its own four weeks: no file speaks for all */,
+export function assetSnapshot(f: AssetFacts, url: string | null, own?: string | null): AssetSnapshot {
+  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', ...(own && { ownAddress: own }), coachName: f.coachName, ...(f.ownName && { ownName: f.ownName }), activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about, ...(f.gains && { gains: f.gains }), ...(f.glance && { glance: f.glance }), ...(f.title && { title: f.title, by: f.by ?? '' }), ...(f.fee && { feeText: f.fee }), roadmapThemes: [] /* each class has its own four weeks: no file speaks for all */,
     timings: [...new Set(sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`))] };
 }
 

@@ -82,7 +82,7 @@ jobs:
           name: browser-failure-evidence
           path: test-results/
 
-  # Every V6 screen next to the locked prototype, in three parts at the same time.
+  # Every V6 screen next to the locked prototype, in five parts at the same time (founder, 26 Dec 2026).
   # When a part passes 20 minutes, add a part: the list and the number after the slash change together (CI-05).
   v6-screens:
     runs-on: ubuntu-latest
@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5]
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_APP_ENV: test
@@ -102,7 +102,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:v6 -- --shard=${{ matrix.part }}/3 --reporter=list
+      - run: npm run test:v6 -- --shard=${{ matrix.part }}/5 --reporter=list
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
