@@ -2,7 +2,9 @@
 
 Status: **APPROVED** to start (founder directive, 23 Dec 2026). Built by Claude Code in this repository. Owner of progress: [TRACE.csv](TRACE.csv).
 
-> **Next batch, 25 Dec 2026:** V6.4. Order of work, backend, database and finish line: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
+> **Now, 26 Dec 2026:** V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md).
+>
+> **Batch of 25 Dec 2026, built:** V6.4. Order of work, backend, database and finish line: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
 
 ## 1. Where it is built
 
