@@ -568,7 +568,7 @@ The change document is [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Founder decisio
 | A class is counted as one row of Your week: Beginners at 4 and Beginners at 6 are two (P319) | CHG-30 |
 | Your page is ready shows V6.5's picture of a code while the page is a draft, and the real, working code once the page is open (P319) | A code that leads to a closed page would be a false promise (13449, V6-R-69) |
 | A coach's long name on the two small cards of Your page is ready ends in "…", as V6.5 draws it; a screen reader hears it whole (P319) | The cards keep V6.5's size |
-| "Scan QR code" on that card stays whole at 320 wide, where the prototype has no room for it (Y1, P314) | Section 1 of the design specification: nothing is cut off between 320 and 430 |
+| "Scan QR code" on that card stays whole at 320 wide, where the prototype has no room for it: the two small cards are at least 148 high there, V6.5 draws about 120 (Y1, P314; built by P319) | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The coach's bottom menu that the prototype draws on parent pages is never shown to a guest; the comparison leaves it out there, and keeps it where the coach opens the parent's view | V6-R-70 |
 
 | Your page: the app's own panel where the coach corrects age, area and fee and picks the classes; V6.5 has no place for it | It stays, because a refused detail "opens its correction" (09, section 4.1). It opens from the message that names the detail, and it can be reached by scrolling on below the page. As it opens, the screen looks exactly like V6.5 | The coach would have no way left to correct a public fact |
