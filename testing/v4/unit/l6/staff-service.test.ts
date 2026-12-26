@@ -8,9 +8,10 @@ describe('S-40 staff role service', () => {
     expect(await myRole(rpc({ data: 'root' }), 'a')).toEqual({ ok: true, role: null }); expect(await myRole(rpc({ data: null }), 'a')).toEqual({ ok: true, role: null });
     expect((await myRole(rpc({ error: { message: 'x' } }), 'a')).ok).toBe(false); expect((await myRole(rpc('throw'), 'a')).ok).toBe(false); expect((await myRole(null, 'a')).ok).toBe(false);
   });
-  it('S-40 a role change validates before any call; coach needs batches; admin sends none; OD-8: no e-mail address is ever sent', async () => {
+  it('S-40 a role change validates before any call; a coach may have none, as when joining (QA-DEF-13547), and 50 at most; admin sends none; OD-8: no e-mail address is ever sent', async () => {
     const c = rpc({ data: 'id1' });
-    expect((await setStaffRole(c, 's1', { role: 'coach', batches: [] })).ok).toBe(false); expect(c.calls).toHaveLength(0);
+    expect((await setStaffRole(c, 's1', { role: 'coach', batches: Array.from({ length: 51 }, (_, i) => `b${i}`) })).ok).toBe(false); expect(c.calls).toHaveLength(0);
+    expect(await setStaffRole(rpc({ data: 'id1' }), 's1', { role: 'coach', batches: [] })).toEqual({ ok: true });
     expect(await setStaffRole(c, 's1', { role: 'admin', batches: ['b1'] })).toEqual({ ok: true });
     expect(c.calls).toEqual([['set_staff_role', { target_id: 's1', role_in: 'admin', batches_in: [] }]]);
   });
