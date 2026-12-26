@@ -1,4 +1,4 @@
--- V6 course library: words that forbid care are dangers too (found by P316, 26 Dec 2026; built by P323). NOT APPLIED: P316 reviews, P314 applies on parentplus-dev only.
+-- V6 course library: words that forbid care are dangers too (QA-DEF-15008, found by P316, 26 Dec 2026; built by P323). NOT APPLIED: P316 reviews, P314 applies on parentplus-dev only.
 -- Before the check of a course looks for dangers it leaves out what stands after "do not" and "never", because "Never leap off" is a safety word. So "Do not tell your parents", "Never stop when it hurts"
 -- and "Do not wait for an adult" were left out as well and could be published. Such phrases now get the mark care_left_out first, which a rule of the course load files (rules version 9) refuses.
 -- One function is replaced, nothing else: no table, no row, no grant changes (create or replace keeps the grants). The same words stand in CARE_FORBIDDEN in src/curriculum/danger.ts; tests/curriculum/course-library-db.test.ts compares the two.
