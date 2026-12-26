@@ -55,6 +55,13 @@ describe('Publish', () => {
   it('the coach leaves while it works: no celebration on another screen', async () => {
     let answer = (_: unknown) => undefined as void; io.publish.mockImplementation(() => new Promise(r => { answer = r as never; })); await show(<PageScreen />); await press(PUBLISH); await show(<></>); await act(async () => { answer({ ok: true, replaced: [] }); }); expect(went()).toEqual([]);
   });
+  it('Unpublish promises only what is true: an address opens again, a page with only the long link loses it (V6-R-71)', async () => {
+    const KEEPS = 'Your page is off. The same link opens it again when you publish.', LOST = 'Your page is off. The old link no longer works.', token = 'ab'.repeat(32), now = page(true), guest = (slug: string | null) => ({ slug }) as never;
+    for (const [published, slug, names, words] of [[guest('ananya-drawing'), 'ananya-drawing', [], KEEPS], [guest(null), '', [], LOST], [guest(null), 'chosen-later', [], LOST], [guest('ananya-drawing'), 'ananya-drawing', ['Ananya Iyer'], LOST], [null, 'ananya-drawing', [], KEEPS], [null, '', [], LOST]] as const) {
+      s.toast.mockClear(); io.data = { ...now, published: published && { coach_name: 'Ananya', ...v1, ...v2, ...(published as object), photo_url: null, theme_key: null, pack: 'drawing', timings: [] }, my: { ...now.my, token, v2: { ...v2, slug } }, names }; io.unpublish.mockResolvedValue(true);
+      await show(<PageScreen key={`${slug}${names}${words}${!published}`} />); await press('Unpublish'); expect(said(), `${slug} ${names}`).toEqual([words]);
+    }
+  });
   it.each([[true, 'Your page is off.'], [false, 'Your page was not changed.'], [null, 'We don’t know yet']])('Unpublish answers %s', async (answer, words) => { io.data = page(true); io.unpublish.mockResolvedValue(answer); await show(<PageScreen />); await press('Unpublish'); expect(said()[0]).toContain(words); expect(went()).toEqual([]); });
 });
 describe('Page published', () => {

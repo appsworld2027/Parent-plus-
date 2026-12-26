@@ -1,4 +1,4 @@
-// V6.5 section 5.2: the picture of a shared link is the coach's own character, chosen from ready-made files (scripts/build-link-pictures.mjs). Pure. Read by api/coach-head.ts only.
+// V6.5 section 5.2: the picture of a shared link is the coach's own character, chosen from ready-made files (scripts/build-link-pictures.mjs). Pure. Read by api/coach-head.ts and by the public page, which keeps what that wrote.
 import files from './data/link-pictures.json';
 import { characterFor } from './media';
 import type { Picture } from './types';

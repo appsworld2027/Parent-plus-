@@ -50,6 +50,7 @@ import { V6Look } from './src/v6/shell/V6Look';
 import { Opening } from './src/v6/more/Opening';
 import { V6Shell, type EarlierBridge } from './src/v6/shell/V6Shell';
 import { publicPage } from './src/v6/shell/registry';
+import { useLook } from './src/ui/v6/look';
 import type { EarlierScreen } from './src/v6/shell/routes';
 import { FontLicense } from './src/ui/FontLicense';
 import { prototypeWeight } from './src/ui/prototypeTheme';
@@ -560,6 +561,7 @@ captureCoachInvite(); // FB16 S4b-UI: same for a coach invite (kept in this tab 
 captureInvite(); // G7 step 2: keep an assistant invite token across sign-in, off the address bar (module load, before any gate mounts)
 // Without these the browser shows an empty screen until the safe area has been measured (V6: no empty frame while opening). What is measured afterwards replaces them.
 const FIRST_FRAME = initialWindowMetrics ?? { insets: { top: 0, right: 0, bottom: 0, left: 0 }, frame: { x: 0, y: 0, width: globalThis.innerWidth ?? 0, height: globalThis.innerHeight ?? 0 } };
+function PublicGround() { const { c: look } = useLook(); return <View testID="public-ground" style={{flex:1,backgroundColor:look.base}} />; }
 export default function App() {
   const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]},
     {fontFamily:V6_FONT,fontDefinitions:[{path:require('./assets/fonts/PlusJakartaSans_400Regular.ttf'),weight:400},{path:require('./assets/fonts/PlusJakartaSans_500Medium.ttf'),weight:500},{path:require('./assets/fonts/PlusJakartaSans_600SemiBold.ttf'),weight:600},{path:require('./assets/fonts/PlusJakartaSans_700Bold.ttf'),weight:700},{path:require('./assets/fonts/PlusJakartaSans_800ExtraBold.ttf'),weight:800}]}]);
@@ -573,11 +575,12 @@ export default function App() {
       else try { parentRoute = parentRoute || globalThis.sessionStorage.getItem('parentplus.auth.return-module') === 'parent'; } catch { /* A normal sign-in remains available. */ }
     }
   }
+  // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03). Worked out first: a parent never sees the coach app's opening, only the dark ground (QA-DEF-13509).
+  const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
+  if (!fontsLoaded && !fontError && sharedRef) return <PrototypeFrame variant="parent"><PublicGround /></PrototypeFrame>;
   if (!fontsLoaded && !fontError && coachV6() && !parentRoute) return <PrototypeFrame variant="coach"><SafeAreaProvider initialMetrics={FIRST_FRAME}><Opening /></SafeAreaProvider></PrototypeFrame>;
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
   if (Platform.OS === 'web' && appConfig.environment !== 'production') { const query = new URLSearchParams(globalThis.location.search); if (query.has('v6parts')) return <React.Suspense fallback={null}><V6Sample query={query} /></React.Suspense>; }
-  // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
-  const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
   const V6Public = coachV6() ? publicPage() : null;
   if (sharedRef && V6Public) return <PrototypeFrame variant="parent"><V6Public pageRef={sharedRef} /></PrototypeFrame>;
   if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;

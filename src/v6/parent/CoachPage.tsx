@@ -62,7 +62,7 @@ export function CoachPage({ page, scrolls, turning = false, foot, level = 2 }: P
   const Text = DRAW[tab], inside = { flex: 1, minHeight: 0 } as const, words = <View testID="v6-page-panel" style={{ minHeight: scrolls === 'all' ? PANEL : undefined, paddingTop: 4, paddingHorizontal: 14, paddingBottom: 12 }}><Text page={page} /></View>;
   const top = <>{!page.ref && <BrowserBar address={page.address} />}
     <PageTop level={level} tag={tagOf(coach, t)} title={toParents(coach, n => lib.themeText('page.headline', n))} minHeight={140} titleSize={21} padding={[16, 16]} />
-    <PaperTabs items={TABS.map(id => ({ id, name: t(id) }))} value={tab} onChange={id => { hold(); setTab(id); }} /></>;
+    <PaperTabs still={!turns} items={TABS.map(id => ({ id, name: t(id) }))} value={tab} onChange={id => { hold(); setTab(id); }} /></>;
   const touch = { onPointerDown: hold, onWheel: hold, onFocus: hold } as object;
   return <View {...touch} style={{ ...inside, backgroundColor: c.paper }}>
     {scrolls === 'panel' ? <>{top}<ScrollView key={tab} style={inside} showsVerticalScrollIndicator>{words}</ScrollView></> : <ScrollView style={inside} showsVerticalScrollIndicator={false}>{top}{words}</ScrollView>}

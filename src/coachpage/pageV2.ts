@@ -102,6 +102,10 @@ export function pageSections(p: PublicPageV2): PageSection[] {
   return out;
 }
 
+/** The page's address. Publishing leaves out one that names a child; a child who joined later may still be in it (often one with the coach's own first name), and then the other address of the same page is shared. */
+export const hasAddress = (slug: string | null | undefined, names: string[] = []) => !!slug && !slugError(slug, names);
+export const linkOf = (origin: string, slug: string, token: string, names: string[] = []) => `${origin}/c/${hasAddress(slug, names) ? slug : token}`;
+
 // /c/<64-character token> (unlisted) or /c/<slug> (D-V4P-03).
 export type PageRef = { kind: 'token' | 'slug'; ref: string };
 export function refFromPath(path: string): PageRef | null {
@@ -114,11 +118,18 @@ export function refFromPath(path: string): PageRef | null {
 export type PageHead = { title: string; description: string; robots: 'index,follow' | 'noindex,nofollow'; og: Record<string, string> };
 // P163: the preview image is one fixed illustration shipped with the web export (public/og-coach-page.png); never the coach photo (signed URLs expire).
 export const OG_IMAGE_PATH = '/og-coach-page.png';
-export function pageHead(p: PublicPageV2 | null, kind: PageRef['kind'], origin?: string): PageHead {
+const MAX_TITLE = 120, MAX_DESC = 300;
+export const cleanLine = (s: string, max = MAX_TITLE) => s.replace(/[\u0000-\u001f\u007f\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+/** The words of a shared link. One place for api/coach-head.ts and for the page once it is open, so that they always agree; what the page leaves out is left out here. */
+export function headWords(p: Pick<PublicPageV2, 'coach_name' | 'activity' | 'age_group' | 'area'>): { title: string; description: string; alt: string } {
+  const name = cleanLine(p.coach_name ?? ''), age = cleanLine(p.age_group ?? ''), area = cleanLine(p.area ?? '');
+  return { title: cleanLine([name, p.activity].filter(Boolean).join(' · ')), description: cleanLine(`${p.activity}${age && ` for ages ${age}`}${area && ` in ${area}`}.`, MAX_DESC), alt: cleanLine(name ? `${p.activity} by ${name}` : p.activity) };
+}
+/** `picture`: a path of our own files (src/library/link.ts); without one the present picture. */
+export function pageHead(p: PublicPageV2 | null, kind: PageRef['kind'], origin?: string, picture: string = OG_IMAGE_PATH): PageHead {
   if (!p) return { title: 'Coach page', description: '', robots: 'noindex,nofollow', og: {} };
-  const title = [p.coach_name, p.activity].filter(Boolean).join(' · ');
-  const description = `${p.activity} for ages ${p.age_group} in ${p.area}.`;
+  const { title, description, alt } = headWords(p);
   return { title, description, robots: kind === 'slug' && p.slug ? 'index,follow' : 'noindex,nofollow', og: { 'og:title': title, 'og:description': description, 'og:type': 'website',
-    ...(origin ? { 'og:image': `${origin}${OG_IMAGE_PATH}`, 'og:image:alt': `${p.activity} by ${p.coach_name}`, 'twitter:card': 'summary_large_image' } : {}),
+    ...(origin ? { 'og:image': `${origin}${picture}`, 'og:image:alt': alt, 'twitter:image': `${origin}${picture}`, 'twitter:title': title, 'twitter:description': description, 'twitter:card': 'summary_large_image' } : {}),
     ...(origin && kind === 'slug' && p.slug ? { 'og:url': `${origin}/c/${p.slug}` } : {}) } };
 }
