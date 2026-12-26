@@ -68,7 +68,7 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13540 | S3 | Joy and rose cannot be written any more once such a child has left | still there on a0fb0e28: joy and roses go; "Will you bring crayons? May we start at 5?" is refused |
-| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | repaired in c55128ac (SQL to apply), waits for the retest |
+| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | repaired in c55128ac (SQL live since 26 Dec), waits for the retest |
 | 13726 | S3 | V6 off: Retry is offered for a notice that can never go, and the way that works is not said | repaired in c55128ac, waits for the retest |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
@@ -80,12 +80,12 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13450 | S4 | Language names lose their capital letter; "1 weekly sessions" | still there on a0fb0e28: "teaches hindi", "Your spoken english classes"; "1 weekly session" is right |
 | 13496 | S4 | Reload: The choice is not kept (src/auth/AuthProvider.tsx, selectSpace) and no tab names the academy | repaired in f6ad0e6c, waits for the retest |
 | 13509 | S4 | A coach’s public page, opening: A parent first sees the coach app’s opening | still there on a0fb0e28: "coachplus." for 2.6 s before the page |
-| 13546 | S4 | The page counts all hidden class names as one batch | repaired in d73bf24e (SQL to apply), waits for the retest |
-| 13547 | S4 | The owner cannot take the only class away from a coach | repaired in f6ad0e6c (SQL to apply), waits for the retest |
+| 13546 | S4 | The page counts all hidden class names as one batch | repaired in d73bf24e (SQL live since 26 Dec), waits for the retest |
+| 13547 | S4 | The owner cannot take the only class away from a coach | repaired in f6ad0e6c (SQL live since 26 Dec), waits for the retest |
 | 13548 | S4 | Set-up speaks of the plan for the next class although there is none | still there on a0fb0e28: "No class is assigned to you yet", below it "Prepared your plan for the next class" |
 | 13569 | S4 | Approve sheet: general weeks for the swimming class without the line why | repaired in f6ad0e6c, waits for the retest |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 13748 | S4 | After a new admin password another device’s old key still passes library_admin_check for up to an hour | repaired in f6ad0e6c (SQL to apply), waits for the retest |
+| 13748 | S4 | After a new admin password another device’s old key still passes library_admin_check for up to an hour | repaired in f6ad0e6c (SQL live since 26 Dec), waits for the retest |
 | 13749 | S4 | After media permission is withdrawn a photo already open stays until reload | not tried on 26 Dec: Needs file storage, which the local services do not have |
 | 13757 | S4 | A Schedule left open keeps a class that is over and misses the new seventh day | repaired in f6ad0e6c, waits for the retest |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |

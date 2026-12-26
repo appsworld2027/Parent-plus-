@@ -11,7 +11,7 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 - **Order:** #906 (documents) reviewed and merged; product documents and database design; lock on V6.5; database and server; screens with A1, A2, A5; independent test; preview and pages for the founder. Backlog repairs run beside it, on files V6.5 does not touch.
 - **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index P325; next free defect 15001.
 - **Joined in `v6/v65-build` 138fe8903 (26 Dec, 13:11 UTC):** documents and lock V6.5 (3f5de05a3), shared bars and titles (be6f93484), page component (41bffa533), week faults A1 to A10 (900ec11e9), server part with SQL 202612254100 and 4110 (NOT APPLIED, in review), test time (5ac43156), P321's results. Still to come: the two new screens.
-- **Rulings, P314:** a child with the coach's first name closes the address, as today (the founder is asked); a live page gets its address at its next publish; 13436 and 13437 wait for the founder (V6 draws them as they are).
+- **Rulings, P314:** a child with the coach's first name: the founder decided on 26 Dec, 18:01 UTC, "Keep link working"; built right after #907 (P318, P325), until then the address closes; a live page gets its address at its next publish; 13436 and 13437 wait for the founder (V6 draws them as they are).
 
 | Session | Does | Branch | Parent | Status |
 |---|---|---|---|---|
