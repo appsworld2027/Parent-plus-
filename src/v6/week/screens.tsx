@@ -36,7 +36,11 @@ import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
 import { BuildScreen, type Jobs } from './BuildScreen';
-import { PageReadyScreen } from './PageReadyScreen';
+import { pageAddress, PageReadyScreen } from './PageReadyScreen';
+import { loadOwnPage } from '../parent/data';
+import { pageFromWeek, type ParentPage } from '../parent/page';
+import { useCode } from '../identity/Code';
+import { useIdentity, type Identity } from '../identity/useIdentity';
 import { DAYS, sameClass, stillMissing, type Day, type Sitting } from './week';
 
 const merge = together;
@@ -143,10 +147,15 @@ function Build({ academy, timezone, user }: Ready) {
   };
   return <BuildScreen onBack={edit} jobs={jobs} onReady={() => shell.replace('profprev', { from: 'build' })} onLater={() => { putAside(); shell.tab('today'); }} />;
 }
+/** Not read yet, or not open to parents: no address, so no code that a phone could read (QA-DEF-13449). */
+const CLOSED = { url: null, origin: '', names: [] as string[] } as unknown as Identity;
 function Ready_({ coach, user, params }: Ready) {
-  const shell = useShell(), { week, making, unfinished, saved, facts } = useWeekStore(user), { lib } = useLook();
-  return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={parentName({ name: firstNameFor(coach.name) || coach.name.trim().split(/\s+/)[0] || '', called: calledFrom(coach.callName, coach.name) }, lib.text)}
-    onBack={params.from === 'build' ? () => beforeBuild(shell, week.length + making.length + unfinished.length > 0) : shell.back} onEdit={() => shell.go('personalise')} onDone={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} />;
+  const shell = useShell(), { week, making, unfinished, saved, facts } = useWeekStore(user), look = useLook(), { lib } = look, built = params.from === 'build', code = useCode(useIdentity().data ?? CLOSED), [own, setOwn] = useState<ParentPage | null>(null);
+  // Right after Building it is the week just saved; opened later, the page as it stands on the server.
+  useEffect(() => { let here = true; if (!built) loadOwnPage().then(p => { if (here) setOwn(p); }, () => undefined); return () => { here = false; }; }, [built]);
+  const page = own ?? pageFromWeek({ week: merge(saved, week), facts, coach: look.coach, address: pageAddress() });
+  return <PageReadyScreen page={page} code={code.ok ? code.svg : null} coachName={parentName({ name: firstNameFor(coach.name) || coach.name.trim().split(/\s+/)[0] || '', called: calledFrom(coach.callName, coach.name) }, lib.text)}
+    onBack={built ? () => beforeBuild(shell, week.length + making.length + unfinished.length > 0) : shell.back} onEdit={() => shell.go('personalise')} onDone={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} />;
 }
 /** The next class has a plan when the subject's ready course loads and has lessons. */
 export async function planReady(subject: string): Promise<boolean> {

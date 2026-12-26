@@ -4,6 +4,7 @@ import React, { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { PageReadyScreen } from '../../src/v6/week/PageReadyScreen';
 import type { Sitting } from '../../src/v6/week/week';
+import { pageFromWeek } from '../../src/v6/parent/page';
 import { loadPack, type ExpertisePack } from '../../src/curriculum';
 import { button, coach, mount, press, show, text } from './v6LookHarness';
 
@@ -17,7 +18,7 @@ mount();
 
 const none = () => undefined, on = { done: vi.fn(), edit: vi.fn(), back: vi.fn() };
 const sitting = (name: string): Sitting => ({ name, day: 'Mon', start: '16:00', end: '17:00' } as Sitting);
-const page = (week: Sitting[]) => <PageReadyScreen coachName="Coach Ananya" week={week} facts={{ area: '', age_group: '' }} onDone={on.done} onEdit={on.edit} onBack={on.back} onCard={none} onWhatsApp={none} />;
+const page = (week: Sitting[], code?: string, who = coach('drawing')) => <PageReadyScreen coachName="Coach Ananya" page={pageFromWeek({ week, facts: { area: '', age_group: '' }, coach: who, address: 'example.test/c/…' })} code={code} onDone={on.done} onEdit={on.edit} onBack={on.back} onCard={none} onWhatsApp={none} />;
 
 it('one batch and two batches', async () => {
   await show(page([sitting('Beginners')]));
@@ -62,5 +63,9 @@ describe('V6.5', () => {
   it('its own title, with Back, Help and Skip at the top; no "Skip to Today" under the buttons (CHG-23)', async () => {
     await show(page([sitting('Beginners')])); expect(text()).toContain('Your page is ready'); expect(text()).toContain('How parents will see you'); expect(text()).not.toMatch(/coaching page is ready|It grows with/); expect(text()).not.toContain('Skip to Today');
     expect(document.querySelectorAll('[aria-label="Skip to Today"]')).toHaveLength(1); expect(button('Skip to Today').textContent).toBe('Skip'); on.back.mockClear(); await press('Back'); expect(on.back).toHaveBeenCalledTimes(1);
+  });
+  it('a draft shows V6’s picture of a code; a page that is open shows its real code (QA-DEF-13449)', async () => {
+    await show(page([sitting('Beginners')])); expect(document.querySelector('[data-testid=v6-code]')).toBeNull(); expect(document.querySelector('[aria-label="QR code"]')).toBeTruthy();
+    await show(page([sitting('Beginners')], '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M0 0h1v1z"/></svg>')); expect(document.querySelector('[data-testid=v6-code]')).toBeTruthy(); expect(document.querySelector('[aria-label="QR code"]')).toBeNull();
   });
 });
