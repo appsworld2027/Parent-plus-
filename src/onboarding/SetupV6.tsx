@@ -8,7 +8,7 @@ import { HereOffline } from '../ui/v6/states';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
 import { INK } from '../ui/v6/ink';
-import { PlainBody } from '../v6/shell/Fixed';
+import { PlainBody } from '../ui/v6/body';
 import { useTight } from '../ui/v6/dock';
 import { Btn, Chip, FieldBox, NO_REACH, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';

@@ -9,7 +9,7 @@ import { HeadingLevel, ScreenName, UnseenHeading } from '../../ui/v6/place';
 import { OwnButtons } from '../../ui/v6/dock';
 import { HereOffline, ScreenFailed, type Trouble } from '../../ui/v6/states';
 import { OutboxNotice } from '../outbox/Notice';
-import { FixedArea } from './Fixed';
+import { FixedArea } from '../../ui/v6/body';
 import { useShell, type Shell } from './context';
 import { ROUTES } from './routes';
 

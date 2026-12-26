@@ -2,7 +2,7 @@
 export { useShell, useUnsaved, type Shell } from './context';
 export { Body, FullScreen, Page, TabScreen } from './Frame';
 export { MainAction, closer, useTight } from '../../ui/v6/dock';
-export { ScrollInside, type Reveal } from './Fixed';
+export { ScrollInside, type Reveal } from '../../ui/v6/body';
 export { useLook } from '../../ui/v6/look';
 export type { CoachIdentity, LaneModule, LookStore, V6Screen } from './lane';
 export type { Params } from './nav';

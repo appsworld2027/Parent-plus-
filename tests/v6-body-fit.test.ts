@@ -1,6 +1,6 @@
 // When a main button moves into the fixed bar, how high a list inside a screen is, and when spacing gets closer (V6.5: V6-R-73, 02-DESIGN-SPEC section 11).
 import { describe, expect, it } from 'vitest';
-import { Calm, START_FIT, fit, type Measured } from '../src/v6/shell/fit';
+import { Calm, START_FIT, fit, type Measured } from '../src/ui/v6/fit';
 
 const BAR = 31; // 11 above and 20 below the button
 /** A screen of 700 points with 500 of words above a button of 43 and 22 below it, drawn as `state` says. */

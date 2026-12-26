@@ -9,7 +9,7 @@ import { validateProfileStep } from '../../onboarding/wizard';
 import { drawnSubject, v6Home, v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { useFeedback } from '../../ui/ActionFeedback';
 import { Btn, FieldBox, Stage, T, TitleBar } from '../../ui/v6/kit';
-import { PlainBody } from '../shell/Fixed';
+import { PlainBody } from '../../ui/v6/body';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { Card, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { ErrorCard, HereOffline, Loading } from '../../ui/v6/states';
