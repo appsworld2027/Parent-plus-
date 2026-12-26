@@ -141,3 +141,14 @@ for (const size of ['L'] as const) for (const who of SUBJECTS) test(`QA-DEF-1401
   await toReady(page, who); const top = page.getByTestId('v6-page-top'), picture = (await top.locator('img').boundingBox())!;
   await page.screenshot({ path: info.outputPath('page.png') }); expect(await wordsEnd(page)).toBeLessThanOrEqual(picture.x + picture.width * 0.2);
 });
+for (const who of [SUBJECTS[0], SUBJECTS[2], SUBJECTS[3]]) test(`640 high, ${who.id}: both cards and both buttons are in sight without scrolling; the preview gives up the height, and all of it and the notice can be reached inside it (QA-DEF-15010)`, async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who);
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 640 }); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath(`${width}.png`) }); const bar = (await button(page, 'Edit my profile look').boundingBox())!.y; /* in the bar, or in its place when all fits */
+    for (const name of ['Digital visiting card: scan QR code', 'WhatsApp profile link']) { const b = (await button(page, name).boundingBox())!; expect(b.y + b.height, `${name} at ${width}`).toBeLessThanOrEqual(bar); }
+    for (const name of ['Edit my profile look', 'Looks good']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    const box = page.getByTestId('v6-preview'); expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(239);
+    await button(page, 'FAQ').click(); await expect(page.getByTestId('v6-page-panel')).toContainText('Questions parents ask');
+    if (who !== SUBJECTS[0]) { const note = box.getByText(/not yet reviewed/); await note.scrollIntoViewIfNeeded(); await expect(note).toBeInViewport({ ratio: 1 }); expect(await page.getByTestId('v6-body').last().evaluate(e => e.scrollTop)).toBe(0); }
+  }
+});

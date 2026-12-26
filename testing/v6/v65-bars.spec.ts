@@ -56,3 +56,11 @@ test('with the keyboard open the bar stands above it and the menu below', async 
   await page.evaluate(() => (window as any).__keyboard(300)); await settled(page); expect(await wrong(page, 300)).toEqual([]);
   await page.evaluate(() => (window as any).__keyboard(0)); await settled(page); expect(await wrong(page)).toEqual([]);
 });
+/** Each word of the title and its line, and on how many lines it stands: more than one is a word in pieces. */
+const inPieces = (page: Page) => page.getByTestId('v6-title').last().evaluate(bar => { const out: string[] = []; for (const line of bar.querySelectorAll<HTMLElement>('[data-v6line]')) { if (line.scrollWidth > line.clientWidth + 1) out.push(`cut: ${line.textContent}`);
+  const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const m of n.textContent!.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) out.push(`in pieces: ${m[0]}`); } } return out; });
+for (const id of ['library', 'personalise', 'profprev']) test(`${id}: with 200 percent text the title stands whole at 320, the buttons under it, also after the width changes (QA-DEF-15005)`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width: 320, height: 812 }); await opener(id)(page, {}); await reached(page, id); await twice(page); await settled(page); await expect.poll(() => inPieces(page)).toEqual([]);
+  const skip = page.getByTestId('v6-title').last().getByRole('button', { name: /Skip/ }); await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 360, height: 812 }); await settled(page); await expect.poll(() => inPieces(page)).toEqual([]);
+});
