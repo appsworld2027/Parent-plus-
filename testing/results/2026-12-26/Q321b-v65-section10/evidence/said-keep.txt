@@ -1,0 +1,12 @@
+C-26 Make it yours: ‹ | Make it yours | See each change as you tap | Profile | Skip | Hi Ananya 👋 | Little strokes. | Big imagination. | Avatar | Woman, long hair | Woman, bun | Man, short hair | Man, beard | Neutral, wavy hair | Neutral, beanie | Theme and colours | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | Text size | Small | Medium | Large | Writing style and tone | Playful | Friendly | Professional | Rounded (default) | Classic serif | Clean sans | Browse the full library | Avatars, themes, palettes, fonts and tones for Drawing | › | Reset to the original look | Continue to Today
+C-26 words about size: 3
+C-26 same sizes for S, M and L saved: [true,true]
+C-26 requests with size_id: []
+L10-11 other days seen: ["Classes: Mon  / Wed  / Thu  / Fri ","class: Mon  / Wed  / Thu  / Fri "]
+L10-09 times seen: ["4 – 5 PM","4 PM"]
+L10-14 Page published: ["Share it now","rgb(58, 190, 255)","rgb(4, 32, 46)",8]
+L10-15 at 320: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+L10-15 at 320, 200 percent: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+L10-14 Page published: ["Share it now","rgb(58, 190, 255)","rgb(4, 32, 46)",8]
+L10-15 at 320: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+L10-15 at 320, 200 percent: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
