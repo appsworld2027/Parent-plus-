@@ -1,9 +1,9 @@
-// QA-DEF-13748: after a new admin password another device's old key passed library_admin_check for up to an hour. supabase/candidates/202612254110_v6_admin_key_ends.sql on a DISPOSABLE in-memory database. Fictional accounts only.
+// QA-DEF-13748: after a new admin password another device's old key passed library_admin_check for up to an hour. supabase/candidates/202612254310_v6_admin_key_ends.sql on a DISPOSABLE in-memory database. Fictional accounts only.
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, expect, it } from 'vitest';
 import { supabaseDatabase } from './support/supabaseDatabase';
-const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`, [founder, coach, here, there, theirs] = [1, 2, 71, 72, 73].map(id), FILE = '202612254110_v6_admin_key_ends';
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`, [founder, coach, here, there, theirs] = [1, 2, 71, 72, 73].map(id), FILE = '202612254310_v6_admin_key_ends';
 let db: PGlite, before: unknown;
 /** As PostgREST does it: the whole key, which the login service signed. */
 const as = (u: string, session: string | null) => db.exec(`reset role; set request.jwt.claim.sub = '${u}'; set request.jwt.claims = '${JSON.stringify({ sub: u, ...(session && { session_id: session }) })}'; set role authenticated;`);

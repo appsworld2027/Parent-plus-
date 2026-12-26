@@ -37,8 +37,8 @@ describe('the hole, before the candidate', () => {
     expect(await role(stranger)).toBe('admin');
   });
 });
-const NONE = 'supabase/candidates/202612254120_v6_coach_without_class.sql';
-describe('202612254120: a coach may be left without a class, as when joining (QA-DEF-13547)', () => {
+const NONE = 'supabase/candidates/202612254320_v6_coach_without_class.sql';
+describe('202612254320: a coach may be left without a class, as when joining (QA-DEF-13547)', () => {
   beforeEach(async () => { await sql(FILE); await sql(NONE); await sql(NONE); await db.exec('reset role'); });
   const join = async () => { const t = await invite(null); await as(invited); await call('public.v6_accept_invite($1)', [t]); return (await staff())[0].id; };
   it('the last class is taken away and given back; the coach stays a coach on the same row, and may do nothing for that class', async () => {

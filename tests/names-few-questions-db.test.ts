@@ -1,9 +1,9 @@
-// QA-DEF-13709: an invited coach could read out the first names of the whole academy with v6_words_to_ask, about 4,000 guesses in ten minutes. supabase/candidates/202612254100_v6_few_questions.sql on a DISPOSABLE in-memory database.
+// QA-DEF-13709: an invited coach could read out the first names of the whole academy with v6_words_to_ask, about 4,000 guesses in ten minutes. supabase/candidates/202612254300_v6_few_questions.sql on a DISPOSABLE in-memory database.
 // V6-R-24, V6-R-27, AGENTS.md A8. Fictional names only. FEW_RED=1 runs it without that file.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { academy, hidden, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
-const RED = process.env.FEW_RED === '1', FILE = '202612254100_v6_few_questions';
+const RED = process.env.FEW_RED === '1', FILE = '202612254300_v6_few_questions';
 let db: PGlite, key = 7000;
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 beforeAll(async () => { ({ db } = await namesDatabase(['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings', ...(RED ? [] : [FILE, FILE])])); }, 240_000);
