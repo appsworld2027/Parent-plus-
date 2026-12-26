@@ -1,0 +1,11 @@
+import { test } from '@playwright/test'; import { appendFileSync } from 'node:fs'; import { button } from './week-support'; import { SUBJECTS, go, open } from './identityFixture';
+const NAME = process.env.WHICH;
+// Safari's rule: the clipboard and the share sheet work only in the tap itself, not after an answer from the network.
+for (const screen of ['pubshare', 'share'] as const) test(`copy as Safari allows it, ${screen}`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true }); await go(page, screen);
+  await page.evaluate(() => { const w = window as any; w.calls = []; let tap = false; addEventListener('click', () => { tap = true; setTimeout(() => { tap = false; }, 0); }, true); const no = () => Promise.reject(new DOMException('not allowed', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => { w.calls.push(`copy ${tap ? 'in the tap' : 'too late'}`); return tap ? Promise.resolve() : no(); } } });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: () => { w.calls.push(`share ${tap ? 'in the tap' : 'too late'}`); return tap ? Promise.resolve() : no(); } }); });
+  await page.getByRole('button', { name: screen === 'share' ? /Web page link/ : /Copy link|Copy/ }).last().click(); await page.waitForTimeout(1200);
+  appendFileSync('/tmp/safari.log', `${NAME} ${screen}: ${(await page.evaluate(() => (window as any).calls)).join(', ')} | ${await page.getByTestId('v6-toast').allInnerTexts()}\n`); void button;
+});
