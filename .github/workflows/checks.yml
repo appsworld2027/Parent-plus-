@@ -198,7 +198,7 @@ jobs:
   # One answer each, under the names the agents' loop knows (.ai-org/manifest.json). GitHub skips `foundation` and `ready-to-merge` on a draft.
   browserless-report:
     needs: [plan, fast-tests]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

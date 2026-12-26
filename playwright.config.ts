@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 // Hosted checks exercise the deployed bundle with the same fictional transport.
@@ -16,6 +17,8 @@ export default defineConfig({
   testIgnore: ['e2e/qa-hosted/**'],
   outputDir: process.env.QA_E2E_OUTPUT_DIR || 'test-results',
   fullyParallel: false,
+  // Our own server builds the app when it is first asked for it: about 25 seconds on GitHub, which the first test paid out of its 30 (#909, 26 Dec 2026).
+  globalSetup: hostedURL ? undefined : resolve(__dirname, 'testing/v6/firstBuild.ts'),
   use: {
     baseURL: hostedURL ?? 'http://127.0.0.1:18081',
     viewport: { width: 412, height: 915 },

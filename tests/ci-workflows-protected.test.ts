@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import earlier from '../playwright.config';
+import v6 from '../playwright.v6.config';
 
 const checks = readFileSync('.github/workflows/checks.yml', 'utf8');
 describe('CI keeps the integrated branch and the product baseline checked', () => {
@@ -43,7 +45,7 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
       expect(job(name), name).toContain("if: always() && needs.plan.outputs.mode != 'quick'");
       expect(job(name), name).toContain('node .github/workflows/ci-verdict.mjs');
     }
-    expect(job('browserless-report')).toContain('if: always()');
+    expect(job('browserless-report')).toContain('if: ${{ !cancelled() }}'); // a run that a newer push replaced is cancelled, not red
     expect(job('browserless-report')).toContain('node .github/workflows/ci-verdict.mjs');
     const needs = /needs: \[([^\]]+)\]/.exec(job('ready-to-merge'))![1]!.split(', ').sort();
     expect(needs).toEqual(['app-builds', 'earlier-screens', 'fast-tests', 'plan', 'v6-screens', 'workspace-concurrency']);
@@ -69,5 +71,9 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
     const again = readFileSync('.github/workflows/base-changed.yml', 'utf8');
     expect(again).toContain('types: [edited]'); expect(again).toContain("github.event.changes.base.ref.from != ''"); expect(again).toContain('gh workflow run checks.yml');
     expect(checks).toContain('workflow_dispatch:');
+  });
+  it('CI-11 the app is built before the first test of either browser suite, so no test pays for it out of its own time', () => {
+    // TP-14 on #909: the first page took 27.5 of its 30 seconds. With more machines more tests are the first one.
+    for (const config of [earlier, v6]) expect(config.globalSetup).toMatch(/testing\/v6\/firstBuild\.ts$/);
   });
 });
