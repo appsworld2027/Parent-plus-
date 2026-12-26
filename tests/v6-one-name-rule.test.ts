@@ -18,7 +18,7 @@ describe('what a guest may read', () => {
   });
   it('the coach’s preview of the timings hides the same classes as the page', () => {
     const at = '2026-12-24T10:00:00Z', shown = draftTimings(TITLES.concat('Beginners').map((name, i) => ({ id: `b${i}`, name, archived_at: null })), [0, 1, 2, 3].map(i => ({ batch_id: `b${i}`, starts_at: at, ends_at: '2026-12-24T11:00:00Z', status: 'scheduled' })), 'Asia/Kolkata', KIDS, new Date('2026-12-23T10:00:00Z'));
-    expect(shown.map(x => x.label).sort()).toEqual(['Beginners', 'Class group']);
+    expect([...new Set(shown.map(x => x.label))].sort()).toEqual(['Beginners', 'Class group']); expect(shown).toHaveLength(4); // each hidden class stays one of its own (QA-DEF-13546)
   });
   it('ordinary text stays', () => { for (const text of ['Beginners', 'Clay for small hands', 'सोमवार की कक्षा']) expect(checkPublicText(text, KIDS), text).toBeNull(); });
   it('the list of name parts is as it was', () => expect(learnerTokens(['Anne-Marie Roy']).sort()).toEqual(['anne', 'marie', 'roy']));

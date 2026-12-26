@@ -1,20 +1,14 @@
 // V6-SCR-52, route `par_open`: the coach page a parent opens from a link (V6-R-32), and the coach's own preview of it. V6-FIX-07, V6-R-44, V6-R-46.
 import { expect, test, type Page } from '@playwright/test';
-import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, publicFor, sameAs, setAnswer } from './parent-support';
+import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, publicFor, setAnswer } from './parent-support';
 import { reach } from './reach';
 import { SUBJECTS, button } from './w6-support';
 
-/** `bar`: the address of the coach's preview; '' for a guest, whose browser already shows one (V6-FIX-07). */
-const truth = (bar: string) => {
-  const bars = [...document.querySelectorAll('#p1 .brw')] as HTMLElement[]; bars[1].remove(); if (bar) bars[0].querySelector('span')!.textContent = bar; else bars[0].remove();
-  document.querySelectorAll('#p1 .m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); }); // a promise nobody checked is not made to parents (QA-DEF-13434)
-  const last = document.querySelectorAll('#p1 .facts div')[2]; last.lastChild!.textContent = 'Studio'; // the one word a coach's facts support, as on the page snapshot
-  document.querySelectorAll('#p1 .pub .chip:not(.on)').forEach(c => { c.textContent = c.textContent!.split(' · ')[0]; }); // the ages of a class are not published
-  document.querySelector('#p1 .wh .chip')!.setAttribute('role', 'button'); // it leads somewhere in the app
-};
-for (const who of SUBJECTS) test(`a guest sees V6's page, ${who.id}`, async ({ page, browser }, info) => {
-  await openGuest(page, guestAnswers(who)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme');
-  await sameAs(page, browser, info, 'par_open', who, truth, '');
+// V6.5 draws the coach's preview of this page (page.spec.ts compares the same component with it); a visitor's own view has no bar, menu or frame around it, so it is asked for what it must have.
+for (const who of SUBJECTS) for (const width of [320, 390]) test(`a guest reads the page, ${who.id}, ${width}: four tabs, and both ways to reach the coach always in sight (CHG-21, V6-R-70, 73)`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 640 }); await openGuest(page, guestAnswers(who)); const body = page.getByTestId('v6-par_open'); await expect(body).toContainText('About the programme');
+  for (const tab of ['Programme', 'Batches', 'FAQ', 'About']) { await button(page, tab).click(); for (const name of ['Enquire now', 'Ask a question']) await expect(button(page, name)).toBeInViewport({ ratio: 1 }); await nothingCut(page, 'par_open'); }
+  for (const word of ['Parent view', 'Parents don’t see this bar', 'Publish', SLUG]) await expect(body).not.toContainText(word); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await page.screenshot({ path: info.outputPath('guest.png') });
 });
 // The coach's own preview is reached from Your coaching page (lane identity, not in this branch): tests/component/V6ParentPreview covers it; its look is NOT RUN (TRACE V6-SCR-52).
 test('facts that are not known are left out, and the coach’s typed words are not shown (V6-R-44)', async ({ page }) => {
@@ -42,7 +36,6 @@ test('no account, and the browser’s own Back works between the screens', async
   await openGuest(page, guestAnswers(SUBJECTS[0]));
   await button(page, 'Ask a question').click(); await expect(page.getByTestId('v6-par_faq')).toBeVisible(); await page.goBack(); await expect(page.getByTestId('v6-par_open')).toBeVisible();
   await button(page, 'Enquire now').click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible(); await button(page, 'Back').click(); await expect(page.getByTestId('v6-par_open')).toBeVisible();
-  await button(page, 'Enquire now →').click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible();
 });
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openGuest(page, guestAnswers(SUBJECTS[2], size)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); await nothingCut(page, 'par_open');

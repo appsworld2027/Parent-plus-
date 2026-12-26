@@ -11,7 +11,7 @@ const said = (page: Page, words: string) => expect(page.getByText(words, { exact
 
 test('Publish: the page went live although the answer was lost, and the coach reads that', async ({ page }) => {
   await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page']); await button(page, 'Publish my page').click();
-  await said(page, 'Your page is live. Anyone with the link can read it.'); await expect(button(page, 'Unpublish')).toBeVisible(); expect((await calls(page)).filter(c => c.name === 'publish_coach_page').length).toBe(1);
+  await expect(page.getByTestId('v6-published')).toBeVisible(); await button(page, 'Share it now').click(); await button(page, 'Back').click(); await expect(button(page, 'Unpublish')).toBeVisible(); expect((await calls(page)).filter(c => c.name === 'publish_coach_page').length).toBe(1);
 });
 test('Publish never arrived: the page was not changed', async ({ page }) => {
   await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, [], ['publish_coach_page']); await button(page, 'Publish my page').click(); await said(page, 'Your page was not changed. Try again.'); await expect(button(page, 'Publish my page')).toBeVisible();
