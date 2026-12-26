@@ -20,6 +20,7 @@ const TABS = ['profprev.about', 'profprev.programme', 'common.batches', 'profpre
 type Tab = typeof TABS[number];
 const ASKED = ['par_faq.what-are-the-timings', 'par_faq.where-are-the-classes', 'par_faq.what-age-is-it-for', 'par_faq.can-we-try-a-class'] as const;
 const PANEL = 196; // V6's height of a tab's text
+const ROOM = 200;
 
 function Heading({ children }: { children: string }) { const { c } = useLook(); return <T size={17} weight={700} track={-0.01} line={1.2} color={c.paperInk} accessibilityRole="header">{children}</T>; }
 function Words({ children, top = 0 }: { children: string; top?: number }) { const { c } = useLook(); return <T size={13} color={c.paperMuted} style={{ marginTop: top }}>{children}</T>; }
@@ -55,16 +56,18 @@ const DRAW: Record<Tab, React.ComponentType<{ page: ParentPage }>> = { 'profprev
 type Props = { page: ParentPage;
   /** "panel": bar, picture and tabs stand still and the tab's text scrolls. "all": the whole page scrolls. Both fill the height they are given. */ scrolls: 'panel' | 'all';
   /** The tabs turn by themselves until the first touch (CHG-24); never with reduced motion. */ turning?: boolean;
-  /** Stands under the page and does not scroll. */ foot?: React.ReactNode; /** 1 where the page has no title above it: the public page. */ level?: 1 | 2 };
+  /** Stands under the page and does not scroll, unless less than ROOM of the page would be left (very large text, a low window): then it is the page's end. */ foot?: React.ReactNode; /** 1 where the page has no title above it: the public page. */ level?: 1 | 2 };
 export function CoachPage({ page, scrolls, turning = false, foot, level = 2 }: Props) {
   const { lib, t, c, coach } = useLook(), calm = useReducedMotion(), [tab, setTab] = useState<Tab>(TABS[0]), [held, setHeld] = useState(false), hold = () => setHeld(true), turns = turning && !held && !calm;
   useEffect(() => { if (!turns) return; const next = setTimeout(() => setTab(now => TABS[(TABS.indexOf(now) + 1) % TABS.length]), TAB_MS); return () => clearTimeout(next); }, [tab, turns]);
+  const [all, setAll] = useState(0), [low, setLow] = useState(0), ends = scrolls === 'all' && all > 0 && low > 0 && all - low < ROOM;
+  const under = !!foot && <View onLayout={e => setLow(e.nativeEvent.layout.height)}>{foot}</View>;
   const Text = DRAW[tab], inside = { flex: 1, minHeight: 0 } as const, words = <View testID="v6-page-panel" style={{ minHeight: scrolls === 'all' ? PANEL : undefined, paddingTop: 4, paddingHorizontal: 14, paddingBottom: 12 }}><Text page={page} /></View>;
   const top = <>{!page.ref && <BrowserBar address={page.address} />}
     <PageTop level={level} tag={tagOf(coach, t)} title={toParents(coach, n => lib.themeText('page.headline', n))} minHeight={140} titleSize={21} padding={[16, 16]} />
     <PaperTabs still={!turns} items={TABS.map(id => ({ id, name: t(id) }))} value={tab} onChange={id => { hold(); setTab(id); }} /></>;
   const touch = { onPointerDown: hold, onWheel: hold, onFocus: hold } as object;
-  return <View {...touch} style={{ ...inside, backgroundColor: c.paper }}>
-    {scrolls === 'panel' ? <>{top}<ScrollView key={tab} style={inside} showsVerticalScrollIndicator>{words}</ScrollView></> : <ScrollView style={inside} showsVerticalScrollIndicator={false}>{top}{words}</ScrollView>}
-    {foot}</View>;
+  return <View {...touch} onLayout={e => setAll(e.nativeEvent.layout.height)} style={{ ...inside, backgroundColor: c.paper }}>
+    {scrolls === 'panel' ? <>{top}<ScrollView key={tab} style={inside} showsVerticalScrollIndicator>{words}</ScrollView></> : <ScrollView style={inside} showsVerticalScrollIndicator={false}>{top}{words}{ends && under}</ScrollView>}
+    {!ends && under}</View>;
 }

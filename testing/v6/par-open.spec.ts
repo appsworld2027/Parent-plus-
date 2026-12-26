@@ -13,6 +13,11 @@ for (const who of SUBJECTS) for (const width of [320, 390]) test(`a guest reads 
 test('the tabs do not turn here, so no line runs under the chosen one: it is simply whole (V6.5)', async ({ page }) => {
   await openGuest(page, guestAnswers(SUBJECTS[0])); for (const tab of ['About', 'FAQ']) { await button(page, tab).click(); expect(await page.getByTestId('v6-tab-line').evaluate(e => [e.getAnimations().length, Math.round(e.getBoundingClientRect().width) === Math.round(e.parentElement!.clientWidth - 36)])).toEqual([0, true]); }
 });
+test('a guest with very large text on a low phone: the page keeps its room, and the two ways to the coach stand at its end', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 }); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme');
+  await page.getByTestId('v6-enquire-card').evaluate(e => { for (const x of e.querySelectorAll<HTMLElement>('*')) if (!x.children.length && x.textContent) { x.style.setProperty('font-size', '30px', 'important'); x.style.setProperty('line-height', '40px', 'important'); } });
+  await expect.poll(() => page.getByTestId('v6-page-panel').evaluate(e => { let h: Element | null = e; while (h && !(/auto|scroll/.test(getComputedStyle(h).overflowY) && h.scrollHeight > h.clientHeight + 1)) h = h.parentElement; return h?.clientHeight ?? 0; })).toBeGreaterThan(250); await button(page, 'Enquire now').scrollIntoViewIfNeeded(); await expect(button(page, 'Enquire now')).toBeInViewport({ ratio: 0.9 });
+});
 // The coach's own preview is reached from Your coaching page (lane identity, not in this branch): tests/component/V6ParentPreview covers it; its look is NOT RUN (TRACE V6-SCR-52).
 test('facts that are not known are left out, and the coach’s typed words are not shown (V6-R-44)', async ({ page }) => {
   await openGuest(page, { ...guestAnswers(SUBJECTS[0]), v6_page_extra: { fail: 404 }, public_coach_page_v2: { ...publicFor(SUBJECTS[0]), age_group: '', area: '', timings: [] } });
@@ -27,7 +32,7 @@ for (const [name, called, headline, agree] of [['Rohan Sir', true, 'with Rohan S
     await button(page, 'Enquire now').click(); await expect(page.getByText(`I agree to share these details with ${agree} only.`, { exact: true })).toBeVisible();
   });
 test('unknown, switched off and never published say the same', async ({ page }) => {
-  await openGuest(page, { ...guestAnswers(SUBJECTS[0]), public_coach_page_v2: null }); await expect(page.getByTestId('public-unavailable')).toContainText('This page is not open'); await expect(page).toHaveTitle('Coach page');
+  await openGuest(page, { ...guestAnswers(SUBJECTS[0]), public_coach_page_v2: null }); await expect(page.getByTestId('public-unavailable')).toContainText('This page is closed at the moment'); await expect(page.getByTestId('public-unavailable')).toContainText('Ask the coach when it opens again.'); await expect(page).toHaveTitle('Coach page');
   expect((await guestCalls(page)).filter(c => /event/.test(c[0]))).toEqual([]);
 });
 test('no connection: says so, and Try again opens the page; one view is counted', async ({ page }) => {

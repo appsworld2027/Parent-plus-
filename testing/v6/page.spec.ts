@@ -1,5 +1,5 @@
 // V6-SCR-39 Your page, V6-SCR-55 Page published, V6-SCR-56 Share your page: compared with the locked prototype in all four subjects; no word is cut at any phone width.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SUBJECTS, button, calls, compare, cutOff, go, open } from './identityFixture';
 
 for (const who of SUBJECTS) for (const live of [false, true]) test(`Your page, ${live ? 'live' : 'draft'}, ${who.id}: matches V6`, async ({ page, browser }, info) => {
@@ -22,4 +22,30 @@ for (const width of [320, 360, 430]) for (const screen of ['page', 'published', 
 test('publish, celebrate, share, and Back returns to Your page; the coach’s own view counts no visit', async ({ page }) => {
   await open(page, SUBJECTS[0]); await go(page, 'published'); await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); await expect(page.getByTestId('v6-pubshare')).toBeVisible({ timeout: 9000 });
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-page')).toContainText('Your page is live'); expect((await calls(page)).filter(c => /event|enquiry/.test(c.name))).toEqual([]);
+});
+/** The phone's own text size at 200 percent, as access.big-text.spec.ts makes it: the browser cannot take the phone's setting. */
+const twice = (page: Page) => page.evaluate(() => { const all = [...document.querySelectorAll<HTMLElement>('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())).map(e => { const s = getComputedStyle(e); return [e, parseFloat(s.fontSize), parseFloat(s.lineHeight)] as const; });
+  for (const [e, f, l] of all) { e.style.setProperty('font-size', `${f * 2}px`, 'important'); if (l) e.style.setProperty('line-height', `${l * 2}px`, 'important'); } });
+/** Words that go on in the next line in the middle of a word. */
+const broken = (page: Page) => page.getByTestId('v6-body').last().evaluate(root => { const bad: string[] = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { if (n.parentElement!.closest('[aria-hidden=true]') || /\/c\//.test(n.textContent!)) continue; // an address may go on anywhere
+  for (const m of n.textContent!.matchAll(/[\p{L}’]+/gu)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].filter(q => q.width > 0.5).map(q => Math.round(q.top))).size > 1) bad.push(m[0]); } } return bad; });
+/** How much of the page a coach or parent sees at once, and whether the ways to reach the coach can be scrolled to. */
+const readable = async (page: Page) => {
+  const tabs = page.getByTestId('v6-page-panel'), seen = await tabs.evaluate(e => { let h: Element | null = e; while (h && !(/auto|scroll/.test(getComputedStyle(h).overflowY) && h.scrollHeight > h.clientHeight + 1)) h = h.parentElement; return h ? h.clientHeight : window.innerHeight; });
+  await button(page, 'FAQ').scrollIntoViewIfNeeded(); await expect(button(page, 'FAQ')).toBeInViewport({ ratio: 0.9 }); const ask = button(page, 'Ask a question'); await ask.scrollIntoViewIfNeeded(); await expect(ask).toBeInViewport({ ratio: 0.9 }); return seen;
+};
+for (const width of [320, 390]) for (const live of [false, true]) test(`Your page at 200 percent text, ${width} wide, ${live ? 'live' : 'draft'}: the page can be read, and everything reached (QA-DEF-15004)`, async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { live }); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); await twice(page); await page.waitForTimeout(400); expect(await broken(page)).toEqual([]); await page.screenshot({ path: info.outputPath('twice.png') });
+  expect(await readable(page)).toBeGreaterThanOrEqual(200); const last = button(page, live ? 'Unpublish' : 'Publish my page'); await last.scrollIntoViewIfNeeded(); await expect(last).toBeInViewport({ ratio: 0.9 }); await page.screenshot({ path: info.outputPath('end.png') });
+});
+for (const width of [320, 390]) test(`Share your page at 200 percent text, ${width} wide: the names of the three apps are whole (QA-DEF-15005)`, async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { live: true }); await go(page, 'pubshare'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); await twice(page); await page.waitForTimeout(300); expect(await broken(page)).toEqual([]); await page.screenshot({ path: info.outputPath('twice.png'), fullPage: true });
+  for (const app of ['WhatsApp', 'Instagram', 'Facebook']) expect(await page.getByRole('button', { name: `Share on ${app}`, exact: true }).evaluate((e, app) => { const word = [...e.querySelectorAll<HTMLElement>('*')].filter(x => !x.children.length && x.textContent === app).at(-1)!, a = word.getBoundingClientRect(), b = e.getBoundingClientRect(); return word.scrollWidth <= word.clientWidth + 1 && a.left >= b.left && a.right <= b.right && b.right <= innerWidth; }, app), app).toBe(true);
+});
+test('closed on another phone while Share your page stood open: WhatsApp gets no link, and the coach is told (QA-DEF-15003)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true }); await go(page, 'pubshare');
+  await page.evaluate(() => { const w = window as any, next = window.fetch.bind(window); w.__tabs = []; w.open = (u: string) => { const tab = { first: u, opener: 1, closed: false, location: { href: '' }, close() { this.closed = true; } }; w.__tabs.push(tab); return tab; }; window.fetch = async (i: any, o?: any) => (String(i?.url ?? i).includes('/rpc/public_coach_page_v2') && w.__closed ? new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }) : next(i, o)); });
+  await button(page, 'Share on WhatsApp').click(); await expect.poll(() => page.evaluate(() => (window as any).__tabs[0]?.location.href)).toMatch(/^https:\/\/wa\.me\/\?text=.*ananya-drawing$/);
+  await page.evaluate(() => { (window as any).__closed = true; }); await button(page, 'Share on WhatsApp').click(); await expect(page.getByText('Publish your page to get a link to share.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-page')).toBeVisible();
+  expect(await page.evaluate(() => { const t = (window as any).__tabs[1]; return [t.first, t.location.href, t.closed]; })).toEqual(['', '', true]);
 });

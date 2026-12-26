@@ -43,9 +43,10 @@ export function OpenPage({ page }: { page: ParentPage }) {
   const { c } = useLook(), top = useTopSpace(), below = useBottomSpace();
   return <View style={{ flex: 1, backgroundColor: c.paper }}><View style={{ height: top - STATUS_BAR, backgroundColor: c.panelFrom }} /><HereOffline paper /><CoachPage page={page} scrolls="all" level={1} foot={<EnquireCard below={below} />} /></View>;
 }
-/** The same page inside the coach's app, in its rounded frame. `children` stand under it and stay in sight. */
-export function PageInApp({ page, children }: React.PropsWithChildren<{ page: ParentPage }>) {
-  return <><View style={{ flex: 1, minHeight: 0, marginTop: 10, borderRadius: 20, overflow: 'hidden' }}><CoachPage page={page} scrolls="all" foot={<EnquireCard />} /></View>{children}</>;
+const GAP = 10, WINDOW = 240;
+/** The same page inside the coach's app, in its rounded frame. `children` stand under it and stay in sight. `onNeeds`: how high all of it must be for the page to keep a readable WINDOW (very large text, QA-DEF-15004). */
+export function PageInApp({ page, children, onNeeds }: React.PropsWithChildren<{ page: ParentPage; onNeeds?: (height: number) => void }>) {
+  return <><View style={{ flex: 1, minHeight: 0, marginTop: GAP, borderRadius: 20, overflow: 'hidden' }}><CoachPage page={page} scrolls="all" foot={<EnquireCard />} /></View>{!!children && <View onLayout={e => onNeeds?.(Math.ceil(GAP + WINDOW + e.nativeEvent.layout.height))}>{children}</View>}</>;
 }
 /** Fills the screen exactly, so that the page scrolls inside and the rest stays in sight. On a very low window the screen scrolls instead. */
 export const IN_APP: ViewStyle = { flexGrow: 1, paddingBottom: 10 }, FILLS: ViewStyle = { flexGrow: 1, flexBasis: 0, minHeight: 420 };

@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { button, coach, mount, press, show, shell, text } from './v6LookHarness';
 
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-const io = vi.hoisted(() => ({ publish: vi.fn(), unpublish: vi.fn(), added: vi.fn(async () => true), left: [] as string[], role: 'owner', data: null as any, reload: vi.fn(async () => undefined), open: vi.fn(), copy: vi.fn(), sheet: vi.fn(), file: vi.fn(), calm: false }));
+const io = vi.hoisted(() => ({ publish: vi.fn(), unpublish: vi.fn(), added: vi.fn(async () => true), left: [] as string[], gone: vi.fn(async () => false), failed: undefined as unknown, role: 'owner', data: null as any, reload: vi.fn(async () => undefined), open: vi.fn(), copy: vi.fn(), sheet: vi.fn(), file: vi.fn(), calm: false }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1', role: io.role }, session: null }) }));
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null, SvgXml: () => null }));
 vi.mock('../../src/v6/shell/registry', () => ({ lanes: {} }));
 vi.mock('../../src/v6/classes/lesson', () => ({ useCourse: () => ({ pack: null }) }));
-vi.mock('../../src/v6/identity/useIdentity', () => ({ useIdentity: () => ({ data: io.data, reload: io.reload, retry: vi.fn() }) }));
-vi.mock('../../src/v6/identity/actions', () => ({ publish: io.publish, unpublish: io.unpublish, showNewClasses: io.added, copy: io.copy, shareLink: io.sheet, shareFile: io.file, notedLeftOut: (now?: string[]) => (now ? (io.left = now) : io.left) }));
+vi.mock('../../src/v6/identity/useIdentity', () => ({ useIdentity: () => ({ data: io.failed ? undefined : io.data, failed: io.failed, reload: io.reload, retry: vi.fn() }) }));
+vi.mock('../../src/v6/identity/actions', () => ({ publish: io.publish, unpublish: io.unpublish, showNewClasses: io.added, copy: io.copy, shareLink: io.sheet, shareFile: io.file, pageGone: io.gone, notedLeftOut: (now?: string[]) => (now ? (io.left = now) : io.left) }));
 vi.mock('../../src/v6/identity/channels', () => ({ openPageIn: io.open }));
 vi.mock('../../src/ui/v6/reduced', async real => { const m = await real<Record<string, unknown>>(); return { ...m, useReducedMotion: () => io.calm }; });
 import { PageScreen } from '../../src/v6/identity/PageScreen';
@@ -23,7 +23,7 @@ mount();
 const URL_ = 'https://app.example.test/c/ananya-drawing', v1 = { activity: 'Drawing', about: '', age_group: '5 to 7', area: 'Indiranagar', price_note: '' }, v2 = { slug: 'ananya-drawing', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] };
 const page = (live: boolean) => ({ my: { status: live ? 'shared' : 'off', token: live ? 'ab'.repeat(32) : null, v1, v2, removed: [] }, names: [], members: 2, live, published: null, timings: [{ label: 'Beginners', day: 'Mon', time: '16:00', minutes: 60, seats: null }], batches: [], adds: [], url: live ? URL_ : null, origin: 'https://app.example.test' });
 const s = shell as unknown as Record<string, ReturnType<typeof vi.fn>>;
-beforeEach(() => { Object.assign(shell, { toast: vi.fn(), replace: vi.fn(), earlier: vi.fn(), leave: (f: () => void) => f(), hold: vi.fn(), route: 'page', params: {} }); io.data = page(false); io.left = []; io.role = 'owner'; io.calm = false; io.reload.mockImplementation(async () => undefined); });
+beforeEach(() => { Object.assign(shell, { toast: vi.fn(), replace: vi.fn(), earlier: vi.fn(), leave: (f: () => void) => f(), hold: vi.fn(), route: 'page', params: {} }); io.data = page(false); io.left = []; io.failed = undefined; io.gone.mockResolvedValue(false); io.role = 'owner'; io.calm = false; io.reload.mockImplementation(async () => undefined); });
 afterEach(() => { vi.useRealTimers(); });
 const went = () => s.go.mock.calls.map(c => c[0]), said = () => s.toast.mock.calls.map(c => c[0]);
 const PUBLISH = 'Publish my page';
@@ -52,11 +52,15 @@ describe('Publish', () => {
   it('some old words were left out: celebration, and the note stands on Your page afterwards', async () => {
     io.publish.mockResolvedValue({ ok: true, replaced: ['about'] }); await show(<PageScreen />); await press(PUBLISH); expect(went()).toEqual(['published']); io.data = page(true); await show(<PageScreen key="again" />); expect(text()).toContain('changed or left out: about your classes');
   });
+  it('e-mail not confirmed: no celebration, and what to do, also where the page itself is not given (09, section 4.1; QA-DEF-15002)', async () => {
+    const DO = 'Please verify your email address before continuing.'; io.publish.mockResolvedValue({ ok: false, unconfirmed: true }); await show(<PageScreen />); await press(PUBLISH); expect(went()).toEqual([]); expect(said()).toEqual([DO]);
+    io.data = page(true); io.unpublish.mockResolvedValue('unconfirmed'); await show(<PageScreen key="live" />); await press('Unpublish'); expect(said().at(-1)).toBe(DO); io.failed = 'unconfirmed'; await show(<PageScreen key="closed" />); expect(text()).toContain(DO);
+  });
   it('the coach leaves while it works: no celebration on another screen', async () => {
     let answer = (_: unknown) => undefined as void; io.publish.mockImplementation(() => new Promise(r => { answer = r as never; })); await show(<PageScreen />); await press(PUBLISH); await show(<></>); await act(async () => { answer({ ok: true, replaced: [] }); }); expect(went()).toEqual([]);
   });
   it('Unpublish promises only what is true: an address opens again, a page with only the long link loses it (V6-R-71)', async () => {
-    const KEEPS = 'Your page is off. The same link opens it again when you publish.', LOST = 'Your page is off. The old link no longer works.', token = 'ab'.repeat(32), now = page(true), guest = (slug: string | null) => ({ slug }) as never;
+    const KEEPS = 'Your page is off. Its link opens again when you publish.', LOST = 'Your page is off. The old link no longer works.', token = 'ab'.repeat(32), now = page(true), guest = (slug: string | null) => ({ slug }) as never;
     for (const [published, slug, names, words] of [[guest('ananya-drawing'), 'ananya-drawing', [], KEEPS], [guest(null), '', [], LOST], [guest(null), 'chosen-later', [], LOST], [guest('ananya-drawing'), 'ananya-drawing', ['Ananya Iyer'], LOST], [null, 'ananya-drawing', [], KEEPS], [null, '', [], LOST]] as const) {
       s.toast.mockClear(); io.data = { ...now, published: published && { coach_name: 'Ananya', ...v1, ...v2, ...(published as object), photo_url: null, theme_key: null, pack: 'drawing', timings: [] }, my: { ...now.my, token, v2: { ...v2, slug } }, names }; io.unpublish.mockResolvedValue(true);
       await show(<PageScreen key={`${slug}${names}${words}${!published}`} />); await press('Unpublish'); expect(said(), `${slug} ${names}`).toEqual([words]);
@@ -91,6 +95,11 @@ describe('Share your page', () => {
   it('Copy page link: copied, else the phone’s sheet, else says so', async () => {
     io.copy.mockResolvedValue(true); await show(<PageShare />); await press('Copy page link'); expect(said()).toEqual(['Link copied']); expect(io.copy).toHaveBeenCalledWith(URL_);
     io.copy.mockResolvedValue(false); io.sheet.mockResolvedValue('failed'); await press('Copy page link'); expect(said().at(-1)).toContain('Could not copy.');
+  });
+  it('closed on another phone while this screen stood open: every way asks again, gives out nothing, and Your page opens (QA-DEF-15003)', async () => {
+    io.gone.mockResolvedValue(true); io.open.mockImplementation(async (_app, _page, _t, closed) => (await closed() ? 'closed' : 'opened')); await show(<PageShare />);
+    for (const n of ['Share on WhatsApp', 'Share on Instagram', 'Share on Facebook', 'Copy page link']) await press(n);
+    expect(io.gone.mock.calls).toEqual([[URL_], [URL_], [URL_], [URL_]]); expect(io.file).not.toHaveBeenCalled(); expect(io.copy).not.toHaveBeenCalled(); expect(said()).toEqual(Array(4).fill('Publish your page to get a link to share.')); expect(went()).toEqual(['page', 'page', 'page', 'page']);
   });
   it('the page went off meanwhile: nothing is shared, and Your page opens', async () => { io.data = page(false); await show(<PageShare />); for (const n of ['Share on WhatsApp', 'Share on Instagram', 'Copy page link']) await press(n); expect(io.open).not.toHaveBeenCalled(); expect(io.file).not.toHaveBeenCalled(); expect(io.copy).not.toHaveBeenCalled(); expect(went()).toEqual(['page', 'page', 'page']); });
 });

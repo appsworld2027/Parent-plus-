@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { sharingEntitlements, type ShareRole } from '../../sharing';
 import { Btn, useFace } from '../../ui/v6/kit';
 import { CoachAvatar, useCharacter } from '../../ui/v6/pictures';
+import { MessageCard } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page, useLook, useShell } from '../shell';
 import { shareFile, type FileKind } from './actions';
@@ -21,8 +22,8 @@ export function IdentityPage({ title, sub, contentStyle, scrollRef, children }: 
   return may ? <Loaded page={page}>{children}</Loaded> : <Page {...page()}><EmptyCard icon="🏫" title={t('share.staff-title')} message={t('share.staff-message')} /></Page>;
 }
 function Loaded({ page, children }: { page: (data?: Identity) => React.ComponentProps<typeof Page>; children: Draw }) {
-  const { data, failed, retry, reload } = useIdentity();
-  return <Page {...page(data)}>{failed ? <ErrorCard onRetry={retry} /> : !data ? <Loading /> : <Drawn data={data} reload={reload}>{children}</Drawn>}</Page>;
+  const { t } = useLook(), { data, failed, retry, reload } = useIdentity();
+  return <Page {...page(data)}>{failed === 'unconfirmed' ? <MessageCard alert icon="✉️" title={t('shell.error-title')} message={t('auth.verify-email')} action={t('shell.try-again')} onPress={retry} /> : failed ? <ErrorCard onRetry={retry} /> : !data ? <Loading /> : <Drawn data={data} reload={reload}>{children}</Drawn>}</Page>;
 }
 function Drawn({ data, reload, children }: { data: Identity; reload: () => Promise<void>; children: Draw }) {
   return <>{children(data, useFacts(data), reload)}</>;
