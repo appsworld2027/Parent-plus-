@@ -93,11 +93,12 @@ const refused = async (page: Page, kind: Kind, fake: Fake, before?: () => Promis
 for (const kind of ['card', 'creative', 'wa'] as const) test(`${kind}: a fact that names a child of the coach makes no picture at all (A8)`, async ({ page }) => { await refused(page, kind, { values: { area: 'Near Fictional Child A' } }, undefined, unfit('area')); });
 for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a place that reads like a street address makes no file, and the coach is told which detail to change`, async ({ page }) => { await refused(page, kind, { values: { area: 'Koramangala 5th Block, Bengaluru' } }, undefined, unfit('area')); });
 test('an age group that cannot be shown is named too', async ({ page }) => { await refused(page, 'card', { values: { age_group: 'Call 98765 43210' } }, undefined, unfit('age group')); });
-/** The words of a PDF as a reader finds them: printed ones, and those drawn as a picture by their ActualText. */
+/** The words of a PDF as a reader finds them: printed ones, and those drawn as a picture by the unseen letters over them, read through the file's own table of letters. */
 const brochure = async (page: Page, who: Subject, fake: Fake = {}) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }); await open(page, who, { live: true, ...fake }); await go(page, 'brochure'); const screen = await page.getByTestId('v6-brochure').innerText(), coming = page.waitForEvent('download'); await button(page, 'Share').click();
   const path = test.info().outputPath('brochure.pdf'); await (await coming).saveAs(path); const file = readFileSync(path).toString('latin1');
-  return { file, screen, words: [...file.matchAll(/\((.*)\) Tj|\/ActualText <FEFF([0-9A-F]+)>/g)].map(m => m[1] ?? String.fromCharCode(...m[2].match(/.{4}/g)!.map(h => parseInt(h, 16)))) };
+  const units = (hex: string) => String.fromCharCode(...hex.match(/.{4}/g)!.map(h => parseInt(h, 16))), letters = new Map([...file.matchAll(/^<([0-9A-F]{4})> <((?:[0-9A-F]{4})+)>$/gm)].map(m => [m[1], units(m[2])]));
+  return { file, screen, words: [...file.matchAll(/\((.*)\) Tj|<([0-9A-F]+)> Tj/g)].map(m => m[1] ?? m[2].match(/.{4}/g)!.map(c => letters.get(c) ?? '?').join('')) };
 };
 for (const who of SUBJECTS) test(`${who.id}: the brochure file has the title of its screen, the page's fee, and no word about a plan (QA-DEF-13800, 13802, 13803)`, async ({ page }) => {
   const { words, screen } = await brochure(page, who, { values: { activity: 'Superstar art with prizes', price_note: 'Rs 1500 a month' } });

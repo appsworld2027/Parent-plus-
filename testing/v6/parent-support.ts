@@ -38,7 +38,8 @@ export const setAnswer = (page: Page, name: string, value: unknown) => page.eval
 /** Compares with the prototype's `route`; `edit` changes only what this data makes untrue and what 05-DECISIONS corrects. */
 export async function sameAs(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, edit: (arg: any) => void, arg: unknown = null, state = '') {
   const v6 = await prototype(browser, route, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(7);${state}` });
-  await v6.evaluate(() => document.querySelectorAll('#p1 .frb').forEach(e => e.remove()));
+  // V6.5 draws the coach's menu under these screens for the coach's own look at them; a real parent never sees it (V6-R-70), so a guest's screen is compared without it.
+  await v6.evaluate(() => document.querySelectorAll('#p1 .frb, #p1 .nav').forEach(e => e.remove()));
   await v6.evaluate(edit, arg); await page.mouse.move(0, 0); await page.waitForTimeout(300); // pictures
   await v6.locator('#p1').screenshot({ path: info.outputPath(`v6-${who.id}.png`) }); await page.screenshot({ path: info.outputPath(`app-${who.id}.png`) });
   expect(differences(await measure(v6, '#p1'), await measure(page, `[data-testid=v6-${route}]`), ['9:41', '▂▄▆ ᯤ ▮'])).toEqual([]);

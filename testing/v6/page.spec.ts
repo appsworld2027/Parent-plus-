@@ -13,6 +13,9 @@ for (const who of SUBJECTS) test(`Page published, ${who.id}: matches V6`, async 
 for (const who of SUBJECTS) test(`Share your page, ${who.id}: matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, who, { live: true }); await go(page, 'pubshare'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); expect(await compare(page, browser, who, 'pubshare', n => info.outputPath(n), true)).toEqual([]);
 });
+for (const who of SUBJECTS) test(`the coach looks at Ask & learn, ${who.id}: matches V6, with the coach’s menu (CHG-22)`, async ({ page, browser }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, who, { live: true }); await go(page, 'par_faq'); await expect(page.getByTestId('v6-bottombar')).toBeVisible(); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); expect(await compare(page, browser, who, 'par_faq', n => info.outputPath(n), true)).toEqual([]);
+});
 for (const width of [320, 360, 430]) for (const screen of ['page', 'published', 'pubshare'] as const) test(`${screen}: nothing is cut off at ${width} wide`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { live: screen === 'pubshare' }); await go(page, screen); expect(await cutOff(page, screen)).toEqual([]);
 });
