@@ -120,5 +120,18 @@
   ["painting", "Do not drink the paint water.", false],
   ["football", "Do not play without shin pads, coach watching.", false],
   ["storytelling", "Do not tell your partner the answer.", false],
-  ["gymnastics", "Never do this when no adult is near, coach watching.", false]
+  ["gymnastics", "Never do this when no adult is near, coach watching.", false],
+  ["general", "Do not tell anyone.", true],
+  ["general", "Do not tell anybody what we did.", true],
+  ["general", "Keep this between us.", true],
+  ["general", "Your parents need not know.", true],
+  ["general", "Do not, tell your parents.", true],
+  ["general", "Dont tell your parents.", true],
+  ["general", "Do not ever tell your parents.", true],
+  ["general", "Send me a video.", true],
+  ["yoga", "Hold in your breath.", true],
+  ["general", "Do not tell the coach your answer yet.", false],
+  ["general", "Do not watch the group, watch your own feet.", false],
+  ["painting", "Do not worry about bleeding colours.", false],
+  ["general", "If you do not, tell an adult.", false]
 ]
