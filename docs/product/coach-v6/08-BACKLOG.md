@@ -2,7 +2,7 @@
 
 Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's word ("take those pendencies and create a backlog to be completed"), when all V6 sessions were completed. This is the one list of open V6 work. Faults are described in full in [testing/QA_SESSION_STATE.md](../../../testing/QA_SESSION_STATE.md); decisions are in [05-DECISIONS.md](05-DECISIONS.md); the history of the build is in [LANES.md](LANES.md). When an item is done, take it out here in the same change.
 
-> **V6.5 is built and merged (26 Dec 2026, #907)**; follow-up on the way: "Keep link working", files under Safari's rule, QA-DEF-15012 to 15014, 6207. V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md); what the app had of it: [05-DECISIONS.md](05-DECISIONS.md) section 23. This list stays the one list of open faults. Vernacular items (B1, B2, 14986, 14473, 14911, 14968, 13729, 14906) are parked by the founder.
+> **V6.5 is built and merged (26 Dec 2026, #907)**; follow-up merged too (#909): "Keep link working" and 6207 (their SQL 4120 and 4330 not live yet), files under Safari's rule, QA-DEF-15012 to 15015. V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md); what the app had of it: [05-DECISIONS.md](05-DECISIONS.md) section 23. This list stays the one list of open faults. Vernacular items (B1, B2, 14986, 14473, 14911, 14968, 13729, 14906) are parked by the founder.
 
 ## 1. What is built, feature by feature
 
