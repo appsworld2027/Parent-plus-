@@ -674,7 +674,7 @@ Same names, arguments, rights and fixed `search_path`; one new private function 
 ## 26 Dec 2026 (Edge Function `voice-draft`: the time limit stops with the answer): in the repository, NOT DEPLOYED
 P318, asked for by P314. `supabase/functions/voice-draft/handler.ts` gave each recording a limit of 40 seconds with `AbortSignal.timeout`, which cannot be stopped and went off long after the answer. It now stops the limit as soon as the provider has answered or refused. Same answers, same limit, same error after 40 seconds. No hurry to deploy: on the server the old limit does no harm; it goes out with the next deployment of this function, and until then the repository is ahead of the deployed text here. `week-voice` and `scan-roster` set limits of 40 seconds in the same way and are not changed. Test: `tests/voice-draft-handler.test.ts`, seen failing first.
 
-## 26 Dec 2026 (Coach Plus V6.5, hosted step of P314 on `parentplus-dev`, on the founder's "Continue with both"): FOUR APPLIED, read back PASS; 4310 NOT APPLIED
+## 26 Dec 2026 (Coach Plus V6.5, hosted step of P314 on `parentplus-dev`, on the founder's "Continue with both"): SIX APPLIED, read back PASS
 Checkpoint e2824bbba pushed first. Starting fingerprints read at 15:06 UTC: all as written in the files. The file text without its opening comment was sent.
 | File (blob, P316: PASS) | Hosted migration | Read back, md5(prosrc) |
 |---|---|---|
@@ -682,6 +682,7 @@ Checkpoint e2824bbba pushed first. Starting fingerprints read at 15:06 UTC: all 
 | 202612254110 (8ee425f00) | `20261226190050 v6_page_class_groups` | page_timings 9b27be59..., v6_page_extra bcb59975... |
 | 202612254300 (368410602) | `20261226190113 v6_few_questions` | v6_words_to_ask 113c0820..., not for anon |
 | 202612254320 (d7666db8b) | `20261226190846 v6_coach_without_class` | set_staff_role 6cbf7f82..., not for anon |
-- **202612254310 (a5d8a9942), Admin sign-in: NOT APPLIED.** The call was cut off by a restart of the session; library_require_admin is unchanged (979d30c1...).
-- Waiting as well: 202612254200 with all 40 course files (P316 PASS for blob 0682293ef), 202612254330 (P316 PASS, joins after #907).
+- **202612254310 (a5d8a9942), Admin sign-in:** first call cut off by a restart (nothing changed); second call applied, 19:09 UTC, `v6_admin_key_ends`. Read back: library_require_admin e7f1cabf..., signed_in_still 1313e2f3..., no right for anon or signed-in people. Tried in a transaction that was undone: the real sign-ins of all 3 founder admins get through, an ended sign-in of each is refused.
+- **202612254200 (0682293ef), words that forbid care:** applied, about 19:15 UTC, `v6_course_do_not`; the file checks its own result (af07bc20...). **It protects only together with the 40 course files, rules version 10:** a content admin presses "Load the newest courses" in Admin once #907 is on the preview (fills drafts only). Until then the app alone refuses such lines.
+- Waiting: 202612254330 (P316 PASS, joins after #907); 202612254120 (page address and a child with the coach's name), not written yet.
 - NOT RUN on the hosted database: publishing with a real sign-in on these versions; it belongs to the test on the preview.
