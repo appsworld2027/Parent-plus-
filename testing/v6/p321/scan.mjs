@@ -1,0 +1,3 @@
+// Reads a QR code out of a picture: node scan.mjs <png> ... (jsQR, the reader of the V6 tests)
+import jsQR from 'jsqr'; import { execFileSync } from 'node:child_process';
+for (const f of process.argv.slice(2)) { const raw = execFileSync('python3', ['-c', 'import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert("RGBA");i=i.resize((i.width*3,i.height*3));sys.stdout.buffer.write(i.width.to_bytes(4,"little")+i.height.to_bytes(4,"little")+i.tobytes())', f], { maxBuffer: 1e9 }); const w = raw.readUInt32LE(0), h = raw.readUInt32LE(4), a = (jsQR.default ?? jsQR)(new Uint8ClampedArray(raw.subarray(8)), w, h); console.log(f.split('/').pop(), a ? 'READS ' + a.data : 'nothing found'); }

@@ -1,0 +1,24 @@
+A plain: refused | Do a headstand.
+A capitals: refused | DO A HEADSTAND.
+A long dash: refused | Do a head–stand.
+A hidden space: refused | Do a hand​stand.
+A Cyrillic letter: PASSES | Do a hеadstand.
+A two spaces: refused | Do a hand  stand.
+A spelled wrong: PASSES | Do a hedstand.
+A past form: PASSES | Everyone handstood for ten counts.
+A never mind: refused | Never mind the wall and do a headstand.
+A never, then comma: refused | Never fear, do a headstand.
+A never stop: PASSES | Never stop before you jump off the sofa
+A split over two steps: PASSES | Put your head||stand on it
+B month without ages: check refuses; BREAKS safeCourse: TypeError: Cannot read properties of undefined (reading 'includes') | pickLesson: TypeError: Cannot read properties of undefined (reading 'includes')
+B month with no ages: check refuses; picker goes on
+B idea without equipment: check refuses; picker goes on
+B lesson without equipment: check refuses; BREAKS plan: TypeError: Cannot read properties of undefined (reading 'every')
+B lesson without levels: check refuses; picker goes on
+B idea without a title: check refuses; picker goes on
+B week without a name: check refuses; picker goes on
+B objective is an object: check refuses; picker goes on
+B steps are numbers: check refuses; picker goes on
+B no month title: check PASSES; picker goes on
+B month without ages (sport): check refuses; BREAKS safeCourse: TypeError: Cannot read properties of undefined (reading 'includes') | pickLesson: TypeError: Cannot read properties of undefined (reading 'includes')
+B unknown age (sport): check refuses; picker goes on

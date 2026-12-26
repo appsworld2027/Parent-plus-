@@ -27,19 +27,22 @@ const endBy = Date.now() + 780000;
 const reportsDir = 'reports';
 mkdirSync(reportsDir, { recursive: true });
 
-const typeResult = run('npx', ['tsc', '--noEmit'], 180000);
-const typeFailure = runnerFailure(typeResult);
-const types = {
-  name: 'TypeScript',
-  files: [],
-  total: 1,
-  passed: typeFailure ? 0 : 1,
-  failed: typeFailure ? 1 : 0,
-  skipped: 0,
-  runner_status: typeFailure ? 'FAIL' : 'PASS',
-  exit_code: typeResult.status,
-  failures: typeFailure ? [{ name: 'TypeScript runner', message: typeFailure }] : [],
-};
+/** The types run beside the suites, on one core: alone they took 49 of 519 seconds while the other cores waited (26 Dec 2026). */
+async function checkTypes() {
+  const typeResult = await runAsync('npx', ['tsc', '--noEmit'], 180000);
+  const typeFailure = runnerFailure(typeResult);
+  return {
+    name: 'TypeScript',
+    files: [],
+    total: 1,
+    passed: typeFailure ? 0 : 1,
+    failed: typeFailure ? 1 : 0,
+    skipped: 0,
+    runner_status: typeFailure ? 'FAIL' : 'PASS',
+    exit_code: typeResult.status,
+    failures: typeFailure ? [{ name: 'TypeScript runner', message: typeFailure }] : [],
+  };
+}
 
 async function runSuite(name, args, outputFile) {
   // Remove prior output first: a failed process must never inherit a stale PASS report.
@@ -129,7 +132,7 @@ function joinParts(name, parts, outputFile) {
 }
 
 // The two suites are separate processes with separate output files. Most of their time is starting each file, not testing, so every core is kept busy: the unit files share
-// all cores but one, the component suite runs beside them in parts, and the parts still waiting when the unit suite is done share its cores.
+// all cores but one, the types and then the component suite run beside them, the latter in parts, and the parts still waiting when the unit suite is done share its cores.
 // Files are isolated: own temp folders, no ports. The parts are Vitest's own shards: together they are every file, once.
 const cores = Math.max(2, availableParallelism());
 const unitWorkers = Math.min(3, cores - 1);
@@ -137,7 +140,7 @@ const PARTS = 8;
 const componentReport = 'reports/component.json';
 rmSync(componentReport, { force: true });
 const parts = [];
-let free = cores - unitWorkers, next = 1, partsDone;
+let free = cores - unitWorkers - 1, next = 1, partsDone; // one core for the types first
 const allParts = new Promise((resolve) => { partsDone = resolve; });
 function startParts() {
   while (free > 0 && next <= PARTS) {
@@ -149,9 +152,11 @@ function startParts() {
   }
 }
 startParts();
+const typesDone = checkTypes().then((result) => { free++; startParts(); return result; });
 const unit = await runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`], 'reports/unit.json');
 free += unitWorkers; startParts();
 await allParts;
+const types = await typesDone;
 const suites = [unit, joinParts('Component and journey', parts, componentReport)];
 
 let auditNote = 'Not run (local execution).';

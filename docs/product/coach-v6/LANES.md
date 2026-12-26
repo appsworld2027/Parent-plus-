@@ -9,20 +9,23 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 - **Founder's go-ahead, 26 Dec 2026, typed in P314:** "P314, you are the only orchestrator for Coach Plus V6.5. Proceed with development now. ... For V6.5 it lifts the 25 Dec pause ("no new repairs, no new sessions") and the earlier limit that P314 does no lock move." Also: "Also proceed with backlog. Do not work on vernacular ability right now. Fire up more sessions to do it quickly."
 - **Limits:** free services only; nothing to `main`; no real child data; the open points of 09-V6.5-CHANGES.md section 7 keep their defaults (no age field for a class, no own web address); nothing redesigned, renamed or added. Parked as vernacular: backlog B1, B2, 14986, 14473, 14911, 14968, 13729, 14906.
 - **Order:** #906 (documents) reviewed and merged; product documents and database design; lock on V6.5; database and server; screens with A1, A2, A5; independent test; preview and pages for the founder. Backlog repairs run beside it, on files V6.5 does not touch.
-- **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index P324; next free defect 14999.
+- **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index P325; next free defect 15001.
+- **Joined in `v6/v65-build` 138fe8903 (26 Dec, 13:11 UTC):** documents and lock V6.5 (3f5de05a3), shared bars and titles (be6f93484), page component (41bffa533), week faults A1 to A10 (900ec11e9), server part with SQL 202612254100 and 4110 (NOT APPLIED, in review), test time (5ac43156), P321's results. Still to come: the two new screens.
+- **Rulings, P314:** a child with the coach's first name closes the address, as today (the founder is asked); a live page gets its address at its next publish; 13436 and 13437 wait for the founder (V6 draws them as they are).
 
 | Session | Does | Branch | Parent | Status |
 |---|---|---|---|---|
 | P314 | Orchestrator, joins, hosted steps, this file and SESSION_STATE.md | `v6/v65-build` (start: head of `v6/v65-docs`) | `v6/integration` | Active |
-| P314 | V6.5 documents and prototype, #906 | `v6/v65-docs` (start 93e7ca0cb) | `v6/integration` | Active: in review |
-| P316 | Independent reviewer: #906, database, behaviour | `review/v65` | `v6/v65-build` | Active |
-| P317 | Product documents and lock V6.5; then title bars, fixed button bar, sizes (CHG-27, 28, 31) | `v6/v65-look` | `v6/v65-build` | Active |
-| P318 | Database and server (section 5.1, 5.2, 5.5); then backlog C2 | `v6/v65-server` | `v6/v65-build` | Active |
-| P319 | Set-up screens (CHG-23, 24, 26, 29, 30) with A1, A2, A5; then A3, A4, A6 to A10 | `v6/v65-setup` | `v6/v65-build` | Active |
-| P320 | Publish, share, parent pages (CHG-18 to 22, 25) and their faults | `v6/v65-share` | `v6/v65-build` | Active |
-| P321 | Independent tester: old faults first, then section 10 | `qa/v65` | `v6/v65-build` | Active |
-| P322 | Backlog: classes, students, sign-in, messages | `v6/v65-faults` | `v6/v65-build` | Active |
-| P323 | Backlog: courses, ideas, growth | `v6/v65-courses` | `v6/v65-build` | Active |
+| P314 | V6.5 documents and prototype, #906 | `v6/v65-docs` (start 93e7ca0cb) | `v6/integration` | MERGED 26 Dec, 13:09 UTC, `v6/integration` = 81b3ed15e (P316 MERGE, all GitHub checks green) |
+| P316 (`session_01GSzEdeLh5V5Qzufmhc93pc`) | Independent reviewer: #906, database, behaviour | `review/v65` | `v6/v65-build` | Active |
+| P317 (`session_01GSzEddrfrUJr4vt4bNaoaQ`) | Product documents and lock V6.5; then title bars, fixed button bar, sizes (CHG-27, 28, 31) | `v6/v65-look` | `v6/v65-build` | Active |
+| P318 (`session_01GSzEdgv26Zgk4HUEn8uiny`) | Database and server (section 5.1, 5.2, 5.5); then backlog C2 | `v6/v65-server` | `v6/v65-build` | Active |
+| P319 (`session_01GSzEddLX8jBdiouvizXLi1`) | Set-up screens (CHG-23, 24, 26, 29, 30) with A1, A2, A5; then A3, A4, A6 to A10 | `v6/v65-setup` | `v6/v65-build` | Active |
+| P320 (`session_01GSzEdgsaVs8JTuAEFdp945`) | Publish, share, parent pages (CHG-18 to 22, 25) and their faults | `v6/v65-share` | `v6/v65-build` | Active |
+| P321 (`session_01GSzEdeLkoj9EJgiEtRby9R`) | Independent tester: old faults first, then section 10 | `qa/v65` 75721d0ad | `v6/v65-build` | CLOSED at its context limit; joined |
+| P324 (`session_01GSzEddTKesbvSmRx7aMfKp`) | Tester after P321: retests, then section 10 | `qa/v65-b` | `v6/v65-build` | Active |
+| P322 (`session_01GSzEdhwnY4Hxc1iWya2EFo`) | Backlog: classes, students, sign-in, messages | `v6/v65-faults` | `v6/v65-build` | Active |
+| P323 (`session_01GSzEdi27Vhq1GWbvkKp33u`) | Backlog: courses, ideas, growth | `v6/v65-courses` | `v6/v65-build` | Active |
 
 **V6.4 IS CLOSED (P313, 25 Dec 2026); older than the block above.**
 

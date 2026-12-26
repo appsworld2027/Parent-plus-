@@ -1,0 +1,38 @@
+== probe.log
+save true
+pub true
+live [{"user_id":"00000000-0000-0000-0000-000000000001","status":"shared","tok":"7a7ef3","page":"ananya-drawing","snap":"ananya-drawing"}]
+guest slug true
+off [{"user_id":"00000000-0000-0000-0000-000000000001","status":"off","tok":null,"page":"ananya-drawing","snap":null}]
+off slug guest / unknown [null,null,null]
+off extra/faq/batches/enquiry [null,null,[],false]
+again [true,null]
+taken "ERR 23505 That link name is taken. Try another."
+child joined [{"user_id":"00000000-0000-0000-0000-000000000001","status":"shared","tok":"d19b40","page":"ananya-drawing","snap":null},{"user_id":"00000000-0000-0000-0000-000000000003","status":"off","tok":null,"page":null,"snap":null}]
+slug guest after child null
+republish [true,"ananya-drawing"]
+state [{"user_id":"00000000-0000-0000-0000-000000000001","status":"shared","tok":"d19b40","page":"ananya-drawing","snap":null},{"user_id":"00000000-0000-0000-0000-000000000003","status":"off","tok":null,"page":null,"snap":null}]
+stranger [true,"Drawing"]
+diverged [{"user_id":"00000000-0000-0000-0000-000000000001","status":"shared","tok":"d19b40","page":null,"snap":"clay-indiranagar"},{"user_id":"00000000-0000-0000-0000-000000000003","status":"shared","tok":"2bd879","page":"ananya-drawing","snap":"ananya-drawing"}]
+draft index lets it "clay-indiranagar"
+publish on held snapshot "ERR 23505 duplicate key value violates unique constraint \"coach_page_snapshots_slug_key\""
+blank area/age page {"v2":{"slug":"","experience":"","philosophy":"","photo_path":null,"programmes":[],"qualifications":"","teaching_modes":[],"contact_channels":[]},"token":"<64 characters>","status":"shared","values":{"area":"","about":"Weekend drawing classes for young children.","activity":"Drawing","age_group":"","price_note":""},"academy":null,"removed":[],"version":2,"eligible":true,"published":true,"shared_at":"2026-12-26T12:00:10.167+00:00","field_errors":{},"photo_folder":"1cc140e5-954d-4fbc-a3ad-0611125834d5","unpublished_changes":false}
+pub blank true
+blank page ["","",null]
+blank age only "<title>Ananya · Drawing</title><meta name=\"robots\" content=\"index,follow\"><meta name=\"description\" content=\"Drawing for ages in Indiranagar.\"><meta property=\"og:title\" content=\"Ananya · Drawing\"><meta property=\"og:description\" content=\"Drawing for ages in Indiranagar.\"><meta property=\"og:type\" content=\"website\"><meta property=\"o"
+name insta [66,"drawing:{\"slug\":\"No phone numbers, emails, handles or links. Parents reach you through the page’s “Express interest” button.\"}"]
+name ig [66,"drawing:{\"slug\":\"No phone numbers, emails, handles or links. Parents reach you through the page’s “Express interest” button.\"}"]
+slug names [true,true,true,true,true,false]
+
+== probe2.log
+A publishes true
+guest A name/activity ["","Drawing"]
+head "<title>Drawing</title><meta name=\"robots\" content=\"index,follow\"><meta name=\"description\" content=\"Drawing for ages in Indiranagar.\"><meta property=\"og:title\" content=\"Drawing\"><meta property=\"og:description\" content=\"Drawing for ages in Indiranagar.\"><meta pr"
+extra {"look":{"font":null,"size":null,"tone":null,"theme":null,"avatar":null,"palette":null},"name":"Ananya","called":false,"gender":null,"classes":[],"subject":null}
+deleted "00000000-0000-0000-0000-000000000003"
+row left {"c":0}
+guest after delete null
+B publishes same true
+guest now "Chess"
+no area: head ["",null]
+
