@@ -15,6 +15,8 @@ export type Fixed = {
 export const FixedContext = createContext<Fixed | null>(null);
 /** V6.5 draws cards and rows closer together on a screen that would scroll otherwise. */
 export const TightContext = createContext(false);
+/** The main button stands in the fixed bar. */
+export const BarContext = createContext(false);
 export const useTight = () => useContext(TightContext);
 /** The space above a card on a screen that would scroll otherwise (V6.5, `.tight`): V6's 11 is 7 there, and 10 with 11 is 6 with 7. A space made by something else stays. */
 export const closer = (space: number, tight: boolean) => (!tight ? space : space === 11 ? 7 : space === 21 ? 13 : space === 10 ? 6 : space === 12.4 ? 8.4 : space);
