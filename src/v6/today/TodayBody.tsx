@@ -46,7 +46,7 @@ export function TodayBody(p: TodayBodyProps) {
     <P.Card next={next} onPress={to} top={top}><P.Title>{line?.title ?? t(title)}</P.Title><P.Quiet>{line?.text ?? t(sub)}</P.Quiet></P.Card>;
 
   const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
-    <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{stage === 2 && !owns ? t('common.your-week') : tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
+    <P.BetweenOrUnder style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{stage === 2 && !owns ? t('common.your-week') : tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.BetweenOrUnder>
     <P.HeroMain onPersonalize={() => go('personalise')} onPage={grows && (view.facts.hasClasses || view.facts.hasStudents) ? () => go('page') : undefined} items={[
       { icon: 'week', title: t('common.your-week'), onPress: () => tab('classes') },
       { icon: 'mic', title: t('today.record-feedback'), onPress: () => tab('feedback') },
