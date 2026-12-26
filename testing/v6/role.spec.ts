@@ -24,3 +24,9 @@ for (const [proto, subject] of SUBJECTS) test(`Your profile (invited) matches V6
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-profile]'), PHONE_OWN)).toEqual([]);
 });
+test('the phone’s text twice as big, 320 wide: "Ask the owner to change it" stays on the page (QA-DEF-15005)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 }); await invited(page, { saved: [], step: 'role' }); await shown(page, 'v6-role');
+  await page.evaluate(() => { for (const e of document.querySelectorAll<HTMLElement>('body *')) if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())) { const s = getComputedStyle(e), f = parseFloat(s.fontSize), l = parseFloat(s.lineHeight); e.dataset.twice = `${f * 2}px|${l * 2}px`; } for (const e of document.querySelectorAll<HTMLElement>('[data-twice]')) { const [f, l] = e.dataset.twice!.split('|'); e.style.setProperty('font-size', f, 'important'); e.style.setProperty('line-height', l, 'important'); } });
+  const ask = button(page, 'Ask the owner to change it'), edges = await ask.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return { words: Math.max(...[...r.getClientRects()].map(q => q.right)), chip: e.getBoundingClientRect().right }; });
+  expect(edges.chip).toBeLessThanOrEqual(306); expect(edges.words).toBeLessThanOrEqual(edges.chip);
+});
