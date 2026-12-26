@@ -13,7 +13,7 @@ export async function myRole(c: Rpc | null | undefined, academy: string): Promis
   catch { return { ok: false, reason: 'Could not check your role. Check the connection.' }; }
 }
 export async function setStaffRole(c: Rpc | null | undefined, id: string, i: { role: 'admin' | 'coach'; batches: string[] }, t: Words = shipped): Promise<{ ok: true } | Fail> {
-  if (i.role === 'coach' && (i.batches.length < 1 || i.batches.length > 50)) return { ok: false, reason: t('staff.choose-batches-for-a-coach') };
+  if (i.role === 'coach' && i.batches.length > 50) return { ok: false, reason: t('staff.choose-batches-for-a-coach') };
   if (!c) return { ok: false, reason: t('shell.not-available') };
   try { const r = await c.rpc('set_staff_role', { target_id: id, role_in: i.role, batches_in: i.role === 'coach' ? i.batches : [] });
     if (r.error) { const m = r.error.message ?? ''; return { ok: false, reason: t(SAFE.find(([said]) => said.test(m))?.[1] ?? 'staff.role-not-changed') }; }

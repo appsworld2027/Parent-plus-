@@ -14,7 +14,7 @@ import type { BatchDraft } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { notifyFamilies } from '../today/pushNotify';
 import { childNamesOf, classNameForFamilies } from '../shared/childNames';
-import { sayWhyNot } from '../shared/nameAnswers';
+import { sayWhyNot, tooMany } from '../shared/nameAnswers';
 import { tellFamilies } from '../v6/classes/service';
 import { NOBODY, tellChange } from './tell';
 import { changeNotice, holidayNotices, noticeSummary, NOTE_LIMIT, upcoming, type Notice } from './scheduleNotice';
@@ -99,6 +99,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   const [cancelledHere, setCancelledHere] = useState<ReadonlySet<string>>(new Set()), [sentHere, setSentHere] = useState<ReadonlySet<string>>(new Set());
   // QA-DEF-2602: restored classes whose families were told about the cancel, with the "on again" notice the coach may choose to send.
   const [restoredHere, setRestoredHere] = useState<ReadonlySet<string>>(new Set()); // put on again here, and families still have to hear it: the words are made from the class as it is now
+  const [wordsStop, setWordsStop] = useState<ReadonlySet<string>>(new Set()); // cancelled with words that may name a child: the same words can never go (QA-DEF-13726)
   const [toldBack, setToldBack] = useState<ReadonlySet<string>>(new Set()); // told here that it is on again
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
@@ -143,7 +144,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         const r = await tellFamilies({ id: session.id, batchId: session.batch_id, session: withClass(session, 'cancelled') }, n.message, Date.now()); if (r.recipients === 0) { setError(NOBODY); return; }
       }
       setSentHere(x => new Set(x).add(session.id)); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
-    } catch (e) { setError(await stopped(e, session, cancelNote(session.cancel_reason ?? '')) ?? 'The notice could not be sent, so families have not been told. Tap Send notice again.'); }
+    } catch (e) { const why = await stopped(e, session, cancelNote(session.cancel_reason ?? '')); if (why && !tooMany(e)) setWordsStop(x => new Set(x).add(session.id)); setError(why ?? 'The notice could not be sent, so families have not been told. Tap Send notice again.'); }
     finally { saving.current = false; setBusy(false); }
   }
   // S-34 / QA-DEF-2602: restore sends nothing by itself. If families were told about the cancel, the coach chooses to tell them it is on again;
@@ -155,7 +156,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       const after = withStatus(session, 'scheduled', academy.timezone);
       await saveClass(academy.id, after, academy.timezone);
       setRestoredHere(x => { const y = new Set(x); if (told) y.add(session.id); else y.delete(session.id); return y; });
-      setSentHere(x => { const y = new Set(x); y.delete(session.id); return y; }); setCancelledHere(x => { const y = new Set(x); y.delete(session.id); return y; });
+      for (const set of [setSentHere, setWordsStop]) set(x => { const y = new Set(x); y.delete(session.id); return y; }); setCancelledHere(x => { const y = new Set(x); y.delete(session.id); return y; });
       setToldBack(x => { const y = new Set(x); y.delete(session.id); return y; }); setNotice(RESTORED, { kind: 'success', title: 'Class restored' });
     } catch (failure) { setError(classFailure(failure, 'The class was not restored. Refresh and retry.')); onViewChange(); }
     finally { saving.current = false; setBusy(false); await reload(); }
@@ -488,7 +489,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
           <View style={[s.chip, s[`chip_${classChip(session).tone}` as 'chip_plain']]}><Text style={s.chipText}>{classChip(session).label}</Text></View></View>
         {(() => { const line = instructorLine(instructorFor(session, context.batches.find(b => b.id === session.batch_id))); return line ? <Text style={s.body}>{line}</Text> : null; })()}
         {session.status === 'cancelled' && !!session.cancel_reason && <Text style={s.body}>Cancelled: {session.cancel_reason}</Text>}
-        {noticeHeld(session, cancelledHere, sentHere) && <><Text style={s.body}>{NOT_TOLD}</Text><Button title={sendNoticeLabel(eligibleStudents(context, session, academy.timezone).length)} disabled={busy || loading} onPress={() => { void sendCancelNotice(session); }} /></>}
+        {noticeHeld(session, cancelledHere, sentHere) && <><Text style={s.body}>{NOT_TOLD}</Text>{wordsStop.has(session.id) ? <Text style={s.body}>The same words would be stopped again. Restore this class, then cancel it again with other words.</Text> : <Button title={sendNoticeLabel(eligibleStudents(context, session, academy.timezone).length)} disabled={busy || loading} onPress={() => { void sendCancelNotice(session); }} />}</>}
         {session.status === 'cancelled' && (sentHere.has(session.id) || session.notice_state === 'sent') && <Text style={s.body}>{QUEUED_ONCE}</Text>}
         {(() => { const owed = session.status === 'cancelled' || toldBack.has(session.id) ? null : backOnNotice(restoredHere.has(session.id) ? { ...session, cancel_told: true, notice_state: 'not_sent' } : session, batchNames()[session.batch_id] ?? 'Class', academy.timezone, new Date(), context?.students); return owed && <><Text style={s.body}>{RESTORE_ASK}</Text><Button title={RESTORE_SEND} disabled={busy || loading} onPress={() => { void sendRestoreNotice(session, owed); }} /></>; })()}
         <View style={s.row}>

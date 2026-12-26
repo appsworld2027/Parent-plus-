@@ -81,3 +81,7 @@ for (const [own, name, picture] of [['drawing', 'Football juniors', 'football'],
   if (picture) for (const href of await weeks.evaluateAll(all => all.map(e => e.getAttribute('href') ?? ''))) expect(href).toContain(`week-${picture}`);
   await toRoadmap(page); const road = page.getByTestId('v6-roadmap').locator('img'); await expect(road).toHaveCount(picture ? 1 : 0); if (picture) expect(await road.getAttribute('src')).toContain(`road-${picture}`);
 });
+test('a class whose own course is still being checked gets general weeks: the coach reads why before parents get them (QA-DEF-13569)', async ({ page }) => {
+  const data = week(); data.batches[1].name = 'Swimming'; data.batch_teaching_paths = []; await open(page, { data }); await toRoadmap(page); await press(page, 'Use this course'); const sheet = page.getByRole('dialog');
+  await expect(sheet.getByText('Parents in Swimming will see these four weeks in their app.', { exact: true })).toBeVisible(); await expect(sheet.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toHaveCount(1);
+});

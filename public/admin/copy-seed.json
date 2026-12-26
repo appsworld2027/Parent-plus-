@@ -1841,7 +1841,7 @@
 {"id":"app|review.decide-every-note","place":"Review and approve","label":"","vars":[],"max":50,"options":["Approve or skip every note first."],"sort":110099},
 {"id":"app|review.safety-stays-with-you","place":"Review and approve","label":"","vars":[],"max":100,"options":["A safety note is never sent to parents. Skip it and follow up yourself."],"sort":110100},
 {"id":"app|review.nobody-in-class","place":"Review and approve","label":"","vars":[],"max":120,"options":["No children are enrolled in this class, so there is no one to send the group note to."],"sort":110101},
-{"id":"app|review.group-names-a-child","place":"Review and approve","label":"","vars":[],"max":150,"options":["A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it."],"sort":110102},
+{"id":"app|review.group-names-a-child","place":"Review and approve","label":"","vars":[],"max":140,"options":["A group note goes to every family, so it cannot name a child. Remove any name, even a nickname."],"sort":110102},
 {"id":"app|review.note-is-empty","place":"Review and approve","label":"","vars":[],"max":80,"options":["A note cannot be empty. Write something or skip it."],"sort":110103},
 {"id":"app|review.not-assigned","place":"Review and approve","label":"","vars":[],"max":120,"options":["Could not assign a note to that child, so nothing was sent just now. Try again."],"sort":110104},
 {"id":"app|review.not-known","place":"Review and approve","label":"","vars":[],"max":170,"options":["We don’t know yet if this was sent. Before you change the words, tap Approve and send again. Nothing is sent twice."],"sort":110105},

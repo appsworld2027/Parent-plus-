@@ -75,6 +75,6 @@ describe('S-23 cross-child mention', () => {
   it('S-23 T8 a group note naming any child is refused, even a nickname-like capitalised word, and nothing is saved', async () => {
     const f = fakeReview(); let error = '';
     await approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items: [{ id: 'g1', studentId: null, scope: 'batch', text: 'Everyone worked hard, thanks to Aarav.', decision: 'approve' }], batchStudents: rosterOf('P-4') }, f.client as any).catch(e => { error = e.message; });
-    expect(error).toBe('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.'); expect(f.calls).toEqual([]);
+    expect(error).toBe('A group note goes to every family, so it cannot name a child. Remove any name, even a nickname.' /* V6's review offers no skip (QA-DEF-13715) */); expect(f.calls).toEqual([]);
   });
 });

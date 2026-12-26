@@ -87,6 +87,17 @@ describe('QA-DEF-2602 restore a cancelled class', () => {
     await mount(session({ status: 'scheduled', cancel_reason: null, notice_state: 'not_sent', cancel_told: true }), 'Ria and friends'); await press(/^Tell families the class is on again$/);
     expect(sends()).toHaveLength(1); expect(sends()[0].args.message).not.toContain('Ria');
   });
+  it('RST-N-21 cancelled with a word that may be a child’s name: the same words are not offered again, and the way that works is said (QA-DEF-13726)', async () => {
+    fake.tell = () => ({ data: null, error: { code: '22023', message: 'A message to a class cannot name a child. Take the name out.' } });
+    await mount(session({ cancel_reason: 'Rohan has the keys', notice_state: 'not_sent' })); await press(/^Send notice/);
+    expect(button(/^Send notice/)).toBeUndefined(); expect(text()).toContain('Restore this class, then cancel it again with other words.'); expect(button(/^Restore class Fictional Clay/)).toBeTruthy();
+    // Restored and cancelled again: these are other words, so they may be sent.
+    await press(/^Restore class Fictional Clay at 20:00$/); expect(text()).not.toContain('Restore this class, then');
+  });
+  it('RST-N-22 too many messages for now: sending can be tried again later (QA-DEF-13726)', async () => {
+    fake.tell = () => ({ data: null, error: { code: '54000', message: 'Too many messages' } });
+    await mount(session({ notice_state: 'not_sent' })); await press(/^Send notice/); expect(button(/^Send notice/)).toBeTruthy(); expect(text()).not.toContain('Restore this class, then');
+  });
   it('RST-N-07 nothing is offered where families were told since, never heard of it, only a move is untold, or the time has gone', async () => {
     for (const over of [{ notice_state: 'sent', cancel_told: false }, { notice_state: 'none', cancel_told: false }, { notice_state: 'not_sent', cancel_told: false }, { notice_state: 'not_sent', cancel_told: true, starts_at: '2026-12-31T02:00:00Z', ends_at: '2026-12-31T03:00:00Z' }]) {
       await mount(session({ status: 'scheduled', cancel_reason: null, ...over })); expect(button(/^Tell families the class is on again$/), JSON.stringify(over)).toBeUndefined(); await act(async () => { root.unmount(); }); root = createRoot(host); }

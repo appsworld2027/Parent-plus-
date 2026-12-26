@@ -13,6 +13,7 @@ import { appRole } from '../../auth/role';
 import { Page, TabScreen } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
+import { WaitingWeek } from '../week/WaitingWeek';
 import { DayActions, useSheets } from './DayActions';
 import { dateNumber, weekOf, type OneClass, type Week, type WeekDay } from './model';
 import { useClasses, usePick, type Classes } from './useClasses';
@@ -43,7 +44,7 @@ function takeChangeLink(): boolean {
   history.replaceState(null, '', location.pathname); return true;
 }
 export const ClassesScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), own = useEmptyLine('classes'), admin = appRole(useAuth().academy) === 'Admin', { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), sheets = useSheets(data), sheetOn = sheets.on;
+  const data = useClasses(), own = useEmptyLine('classes'), auth = useAuth(), admin = appRole(auth.academy) === 'Admin', { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), sheets = useSheets(data), sheetOn = sheets.on;
   // Left open overnight: today again, unless a sheet with the coach's words is open.
   const old = (day: string) => day !== data.today && !sheetOn, pick = old(kept.on) ? { date: '', id: '' } : kept;
   useEffect(() => { if (takeChangeLink()) shell.go('cancel'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when Classes opens
@@ -54,6 +55,7 @@ export const ClassesScreen: V6Screen = ({ params }) => {
   return <TabScreen>
     <ScreenTitle sub={n === 1 ? t('classes.this-week-one-session') : t('classes.this-week-sessions-sessions', { sessions: n })}>{t('common.classes')}</ScreenTitle>
     <Days value={day.id} onChange={id => choose(week.days.find(d => d.id === id)!.date)} items={week.days.map(d => ({ id: d.id, name: dayText(lib, d.id), date: d.number, busy: d.classes.some(c => !c.cancelled), label: `${dayText(lib, d.id)} ${d.number}, ${t(d.classes.length === 1 ? 'classes.one-class' : 'classes.count-classes', { classes: d.classes.length })}` }))} />
+    {data.manages && <WaitingWeek user={auth.session?.user.id ?? ''} />}
     {!any ? <EmptyCard title={(data.manages && own?.title) || t('b_review.no-classes-yet')} message={(data.manages && own?.text) || t(data.manages ? 'classes.your-week-appears-here' : admin ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
       : day.classes.length ? <>
         {day.classes.map((c, i) => <ClassCard key={c.id} first={!i} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}

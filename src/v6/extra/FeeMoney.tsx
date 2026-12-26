@@ -14,7 +14,7 @@ import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, Title } from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
 import { Choice, Choices, Field, Said, Stack, Status } from './feeParts';
-import { CardTitle } from './parts';
+import { CardTitle, Reading } from './parts';
 
 export function PlanCards({ academy, context, failed, onRetry, today, onChanged }: { academy: string; context: FeeContext | null; /** The classes could not be read. */ failed: boolean; onRetry: () => void; today: string; onChanged: () => void }) {
   const { t } = useLook();
@@ -57,7 +57,7 @@ export function PlanHelper({ defaultAmount }: { defaultAmount?: string }) {
 export function Reconcile({ academy, month, onOpenInvoice }: { academy: string; month: string; onOpenInvoice: (id: string) => void }) {
   const { t } = useLook(), { data, failed, load } = useReconciliation(academy, month);
   if (failed) return <Card><Stack><Quiet>{t('feerecords.recon-failed')}</Quiet><Btn title={t('feerecords.retry')} onPress={() => { void load(); }} /></Stack></Card>;
-  if (!data) return <Card><Quiet>{t('feerecords.loading')}</Quiet></Card>;
+  if (!data) return <Card><Reading top={0} /></Card>;
   return <Card><Stack><CardTitle>{t('feerecords.recon-month', { month: data.month })}</CardTitle>
     {reconciliationLines(data, t).map(l => <Quiet key={l.label}>{l.kind === 'amount' ? `${l.label}: ${l.value}` : l.label}</Quiet>)}
     {data.awaiting_confirmation.map((a, i) => <Btn key={a.claim_id} title={t('feerecords.open-claim', { n: i + 1, of: data.awaiting_confirmation.length })} onPress={() => onOpenInvoice(a.invoice_id)} />)}

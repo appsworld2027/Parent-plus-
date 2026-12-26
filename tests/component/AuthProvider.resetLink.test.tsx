@@ -99,6 +99,11 @@ describe('a refused link (QA-DEF-14972)', () => {
     await act(async () => { free(); }); await flush(); expect(sb.state.kept.get(KEPT)).toBe('ravi');
     act(() => root.unmount()); sb.state.slow = undefined; seen = []; await mount(); expect(seen).toEqual(['ravi@example.test']);
   });
+  // The key says how it was signed in (auth-js: `amr`). Timing can no longer mistake a password sign-in for the link's own (backlog A11).
+  for (const [how, asked] of [['password', []], ['recovery', ['asha@example.test']]] as const) it(`the note of a link nobody answered, and a sign-in by ${how} stored before the page was loaded again: ${asked.length ? 'asked' : 'not asked'} for a new password`, async () => {
+    sb.state.kept.set(KEPT, 'pending'); sb.state.store = { ...ASHA, access_token: `h.${btoa(JSON.stringify({ session_id: 'asha-9', amr: [{ method: how, timestamp: 1 }] })).replace(/=/g, '')}.s` };
+    await mount(); expect(seen).toEqual(asked); expect(sb.state.kept.get(KEPT)).toBe(asked.length ? 'asha' : undefined);
+  });
   it('a link that did sign in is still finished after a stop before its account was noted (RC-03)', async () => {
     sb.state.kept.set(KEPT, 'pending'); sb.state.store = RAVI; await mount(); expect(seen).toEqual(['ravi@example.test']);
   });

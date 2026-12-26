@@ -3,8 +3,11 @@ import React from 'react';
 import { Linking, Platform, ScrollView, View } from 'react-native';
 import { Logo, Stage, T, Tap, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
+import { Shimmer } from '../../ui/v6/states';
 import { supportHref } from '../../ui/SupportLink';
 
+/** A card of a page that is still being read: V6's grey block, not the word (QA-DEF-13852). The page itself is there, so its title bar stays as it is. */
+export function Reading({ top = 6 }: { top?: number }) { const { t } = useLook(); return <View testID="v6-reading" accessible accessibilityRole="progressbar" accessibilityLabel={t('shell.loading')} style={{ marginTop: top }}><Shimmer /></View>; }
 /** The title of a card that a screen reader can jump to: V6's card title. */
 export function CardTitle({ children }: React.PropsWithChildren) { return <T accessibilityRole="header" size={17} weight={700} line={1.2} track={-0.01}>{children}</T>; }
 /** For a small button: at Small text it would answer in 43 points, one short of the 44 every control needs. */

@@ -34,7 +34,7 @@ test('a subject V6 does not draw gets its own idea, and no other subject’s les
   const other = await browser.newPage(); await open(other, { subject: 'cricket', data: week() }); await toTry(other); await expect(other.getByText((await lesson('cricket', week())).idea.title, { exact: true })).toBeVisible(); await fits(other, 'try', 390); await expect(other.getByTestId('v6-try').locator('img')).toHaveCount(0); await other.close();
 });
 test('with no class to come it says what to do; a failed save says so', async ({ page }) => {
-  await open(page, { data: { ...week(), class_sessions: [] } }); await toTry(page); await press(page, 'Add to my next class'); await expect(page.getByText('Add a class first, then add this to it')).toBeVisible(); expect(await sent(page, 'save_session_plan')).toEqual([]);
+  await open(page, { data: { ...week(), class_sessions: [] } }); await toTry(page); await expect(page.getByTestId('v6-try').getByText('How to run it', { exact: true })).toBeVisible(); await expect(page.getByText('New for your next class')).toHaveCount(0); /* there is none (QA-DEF-13855) */ await press(page, 'Add to my next class'); await expect(page.getByText('Add a class first, then add this to it')).toBeVisible(); expect(await sent(page, 'save_session_plan')).toEqual([]);
 });
 test('"Not for me" puts the idea aside and shows another at once; put aside twice it is not offered again; a failure says so (V6-R-38)', async ({ page, browser }) => {
   const { idea } = await lesson('drawing'); await open(page); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await press(page, 'Not for me');

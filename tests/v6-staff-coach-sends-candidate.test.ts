@@ -6,7 +6,7 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [owner, coach, otherOwner] = [1, 2, 3].map(id), [academy, foreign, batchA, batchB] = [11, 12, 31, 32].map(id), [ria, dev] = [21, 22].map(id), [one, mine, draft] = [71, 72, 73].map(id);
-let db: PGlite;
+let db: PGlite, refusal = '', untouched = false;
 const cand = (f: string) => readFileSync(`supabase/candidates/${f}.sql`, 'utf8');
 const as = (u: string | null) => db.exec(u ? `reset role; set request.jwt.claim.sub='${u}'; set role authenticated;` : `reset role; reset request.jwt.claim.sub; set role anon;`);
 const rows = async (q: string) => (await db.query<Record<string, unknown>>(q)).rows;
@@ -18,7 +18,11 @@ beforeAll(async () => {
   for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
   await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
-  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612231910_v6_staff_coach_sends', '202612231910_v6_staff_coach_sends']) await db.exec(cand(f)); // the last one twice: re-runnable
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access']) await db.exec(cand(f));
+  // Superseded by the founder: run as it stands, it stops itself and changes nothing (QA-DEF-13384).
+  const sender = async () => (await db.query<{ h: string }>(`select md5(prosrc) h from pg_proc where proname = 'queue_parent_feedback'`)).rows[0].h, before = await sender();
+  refusal = await db.exec(cand('202612231910_v6_staff_coach_sends')).then(() => 'it ran', e => (e as Error).message); untouched = await sender() === before;
+  await db.exec(`set coachplus.run_superseded_1910 = 'only in a disposable test database'`); for (let i = 0; i < 2; i++) await db.exec(cand('202612231910_v6_staff_coach_sends')); // twice: re-runnable
   await db.exec('reset role');
   for (const [u, e] of [[owner, 'o'], [coach, 'c'], [otherOwner, 'x']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, owner, foreign, otherOwner]);
@@ -34,6 +38,7 @@ const queue = (o: string, kids: string[], media = `'{}'`) => `select public.queu
 beforeEach(async () => { await db.exec('reset role; begin'); });
 afterEach(async () => { await db.exec('rollback; reset role'); });
 
+it('the file refuses to run where nobody says it is a test: a coach’s message goes to parents only after the owner approves it (QA-DEF-13384)', () => { expect(refusal).toMatch(/superseded and must never be applied/); expect(untouched).toBe(true); });
 describe('a coach of the class', () => {
   it('sends the note they wrote, to its own child, once', async () => {
     await as(coach); await db.query(note(mine, batchA, 'student', [ria], 'Tried hard.')); expect(await code(queue(mine, [ria]))).toBe(''); expect(await code(queue(mine, [ria]))).toBe('');
