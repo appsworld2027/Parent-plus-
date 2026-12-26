@@ -60,4 +60,9 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
     expect(say({ plan: { result: 'failure', outputs: {} }, 'v6-screens': skipped })).toBe(1);
     expect(say({})).toBe(1);
   });
+  it('CI-09 the lab asks Vercel only about branches that always have a deployment, and never leaves its own tests out for another', () => {
+    const lab = readFileSync('.github/workflows/qa-lab.yml', 'utf8'), hosted = `contains(fromJSON('["main", "MM/development"]'), github.event.pull_request.base.ref)`;
+    expect(lab).toContain(`if: github.event_name == 'pull_request' && ${hosted}\n`);
+    expect(lab).toContain(`if: github.event_name == 'pull_request' && !${hosted}\n`);
+  });
 });
