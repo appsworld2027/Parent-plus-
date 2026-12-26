@@ -1,5 +1,6 @@
 // CI: the Git workflows keep checking the development branch and the Coach Plus baseline.
 import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const checks = readFileSync('.github/workflows/checks.yml', 'utf8');
@@ -20,18 +21,53 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
     const required = JSON.parse(readFileSync('.ai-org/manifest.json', 'utf8')).loop.requiredChecks;
     expect(required).toEqual(expect.arrayContaining(['foundation', 'browserless-report', 'workspace-concurrency']));
   });
-  it('CI-05 the V6 browser tests are their own check, every part runs, and each part has time to spare', () => {
-    // Founder decision, 23 Dec 2026: the older browser tests and the V6 ones no longer fit in one 25-minute job.
-    const job = (name: string) => checks.split(new RegExp(`^  ${name}:$`, 'm'))[1]!.split(/^  [a-z][\w-]*:$/m)[0]!;
-    const minutes = (text: string) => Number(/timeout-minutes: (\d+)/.exec(text)![1]);
-    const earlier = job('foundation'), v6 = job('v6-screens');
-    expect(earlier).toContain('npx playwright test --reporter=list');
-    expect(earlier).not.toMatch(/test:e2e|test:v6/);
-    const parts = JSON.parse(/part: (\[[^\]]+\])/.exec(v6)![1]!) as number[];
-    expect(parts).toEqual(parts.map((_, i) => i + 1));
-    expect(v6).toContain(`npm run test:v6 -- --shard=\${{ matrix.part }}/${parts.length} --reporter=list`);
-    expect(v6).toContain('fail-fast: false'); // one failing part never hides the others
-    expect(minutes(earlier)).toBeGreaterThanOrEqual(45); // takes about 19
-    expect(minutes(v6)).toBeGreaterThanOrEqual(40); // takes about 13
+  // Founder, 26 Dec 2026: the checks must not hold up fast work. A draft gets the quick ones; everything runs once it is ready, on many machines at the same time.
+  const job = (name: string) => checks.split(new RegExp(`^  ${name}:$`, 'm'))[1]!.split(/^  [a-z][\w-]*:$/m)[0]!;
+  const minutes = (text: string) => Number(/timeout-minutes: (\d+)/.exec(text)![1]);
+  const parts = (text: string) => { const list = JSON.parse(/part: (\[[\d, ]+\])/.exec(text)![1]!) as number[]; expect(list).toEqual(list.map((_, i) => i + 1)); return list.length; };
+  it('CI-05 every part of every suite runs, no failing part hides another, and each has time to spare', () => {
+    const suites: [string, (n: number) => string, number][] = [
+      ['v6-screens', n => `npm run test:v6 -- --shard=\${{ matrix.part }}/${n} --reporter=list`, 20], // about 10 minutes
+      ['earlier-screens', n => `npx playwright test --shard=\${{ matrix.part }}/${n} --reporter=list`, 20], // about 9
+      ['fast-tests', n => `TEST_PART: \${{ matrix.part }}/${n}`, 15]]; // about 5
+    for (const [name, command, atLeast] of suites) {
+      const text = job(name);
+      expect(text, name).toContain(command(parts(text)));
+      expect(text, name).toContain('fail-fast: false');
+      expect(minutes(text), name).toBeGreaterThanOrEqual(atLeast);
+    }
+    expect(checks).not.toMatch(/continue-on-error|--retries|--pass-with-no-tests/);
+  });
+  it('CI-07 a draft never looks ready: the checks a merge needs are skipped on it, and fail when any part did not pass', () => {
+    for (const name of ['foundation', 'ready-to-merge']) {
+      expect(job(name), name).toContain("if: always() && needs.plan.outputs.mode != 'quick'");
+      expect(job(name), name).toContain('node .github/workflows/ci-verdict.mjs');
+    }
+    expect(job('browserless-report')).toContain('if: always()');
+    expect(job('browserless-report')).toContain('node .github/workflows/ci-verdict.mjs');
+    const needs = /needs: \[([^\]]+)\]/.exec(job('ready-to-merge'))![1]!.split(', ').sort();
+    expect(needs).toEqual(['app-builds', 'earlier-screens', 'fast-tests', 'plan', 'v6-screens', 'workspace-concurrency']);
+    expect(checks).toContain('types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]');
+  });
+  it('CI-08 the verdict: only a suite the plan left out may be missing', () => {
+    const say = (needs: object) => spawnSync('node', ['.github/workflows/ci-verdict.mjs'], { env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_STEP_SUMMARY: '' } }).status;
+    const plan = (browsers: string) => ({ result: 'success', outputs: { mode: 'full', browsers } }), ok = { result: 'success' }, skipped = { result: 'skipped' };
+    expect(say({ plan: plan('true'), 'fast-tests': ok, 'v6-screens': ok })).toBe(0);
+    expect(say({ plan: plan('false'), 'fast-tests': ok, 'v6-screens': skipped, 'earlier-screens': skipped, 'app-builds': skipped })).toBe(0);
+    for (const result of ['skipped', 'cancelled', 'failure']) expect(say({ plan: plan('true'), 'v6-screens': { result } }), result).toBe(1);
+    expect(say({ plan: plan('false'), 'fast-tests': skipped })).toBe(1);
+    expect(say({ plan: plan('false'), 'v6-screens': { result: 'failure' } })).toBe(1);
+    expect(say({ plan: { result: 'failure', outputs: {} }, 'v6-screens': skipped })).toBe(1);
+    expect(say({})).toBe(1);
+  });
+  it('CI-09 the lab asks Vercel only about branches that always have a deployment, and never leaves its own tests out for another', () => {
+    const lab = readFileSync('.github/workflows/qa-lab.yml', 'utf8'), hosted = `contains(fromJSON('["main", "MM/development"]'), github.event.pull_request.base.ref)`;
+    expect(lab).toContain(`if: github.event_name == 'pull_request' && ${hosted}\n`);
+    expect(lab).toContain(`if: github.event_name == 'pull_request' && !${hosted}\n`);
+  });
+  it('CI-10 a pull request pointed at another branch is checked again from the start', () => {
+    const again = readFileSync('.github/workflows/base-changed.yml', 'utf8');
+    expect(again).toContain('types: [edited]'); expect(again).toContain("github.event.changes.base.ref.from != ''"); expect(again).toContain('gh workflow run checks.yml');
+    expect(checks).toContain('workflow_dispatch:');
   });
 });
