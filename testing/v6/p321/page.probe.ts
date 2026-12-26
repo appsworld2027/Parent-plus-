@@ -1,0 +1,12 @@
+// 13434, 13442, 13449, 13450, 13376: page wording, poster, code picture, capitals.
+import { test } from '@playwright/test';
+import { go, open, SUBJECTS } from '../identityFixture';
+import { byHand, atStepThree, button, SUBJECTS as WEEK } from '../week-support';
+import { openLibrary, signIn } from '../lookFixture';
+import { see, say, words } from './kit';
+for (const who of SUBJECTS) test(`13442 13434 ${who.id}`, async ({ page }) => { await open(page, who, { live: true }); await go(page, 'creative'); await see(page, `13442--poster-${who.id}`); await page.goBack(); await page.goBack(); await page.waitForTimeout(500); await go(page, 'page'); await see(page, `13434--page-${who.id}`);
+  for (const t of ['Programme', 'Batches', 'FAQ']) { await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t, exact: true })).or(page.getByRole('radio', { name: t })).first().click({ timeout: 2000 }).then(() => see(page, `13434--${t}-${who.id}`), () => say(`13434--${t}-${who.id}`, 'no tab')); } });
+for (const who of WEEK) test(`13449 13450 ${who.id}`, async ({ page }) => { await atStepThree(page, who); await button(page, '✋ Manual').click(); await byHand(page, ['Tue'], '4pm', 'Evening'); await button(page, 'Preview my week').click(); await page.waitForTimeout(600); await button(page, 'Confirm my week').click(); await see(page, `13450--building-${who.id}`, 2500);
+  await page.getByRole('button', { name: /profile is ready|page is ready|See/i }).first().click({ timeout: 12000 }).catch(e => say('13449', String(e).slice(0, 200))); await see(page, `13449--ready-${who.id}`, 1500);
+  for (const t of ['Programme', 'Batches', 'FAQ']) await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t, exact: true })).or(page.getByRole('radio', { name: t })).first().click({ timeout: 2000 }).then(() => see(page, `13434--ready-${t}-${who.id}`), () => say(`13434--ready-${t}-${who.id}`, 'no tab')); });
+for (const [code, name] of [['hindi', 'Hindi'], ['spoken_english', 'English'], ['drawing', 'Drawing']]) test(`13450 ${name}`, async ({ page }) => { await signIn(page, { profile: { gender: 'F', expertise: [code] }, look: null }); await openLibrary(page); await see(page, `13450--library-${code}`); const l = page.getByRole('button', { name: /Fonts|tone/i }).or(page.getByRole('tab', { name: /Fonts|tone/i })).first(); await l.click({ timeout: 2500 }).catch(() => undefined); await see(page, `13450--fonts-${code}`); });

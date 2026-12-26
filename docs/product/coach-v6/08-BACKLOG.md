@@ -53,7 +53,7 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 | B1 | Names in Indian languages (14979, 14980, 14981): repaired in the app; the database step SQL 202612253700 (blob 27dfd28da) is reviewed, NOT APPLIED | S2 until applied | Checkpoint, apply on `parentplus-dev`, read back. Rest: "ઇશાય" is silent for 64 of 455 names, "Ravis" without apostrophe, 14968 |
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |
 | C1 | The open faults of section 3 | S3 / S4 | Retest first: many were last tried on older commits |
-| C2 | GitHub's `browserless-report` stops at 13 minutes and comes close | - | Split the slowest files (`names-ask-db`, `v6-right-lesson`, `course-library-db`); do not raise the limit |
+| C2 | GitHub's `browserless-report` stops at 13 minutes and comes close (7.9 to 10.0 on four green runs) | - | Done as far as it goes without a workflow change (P318, 5ac43156): the type check runs beside the suites, 33 seconds less. Splitting the three slow files saves nothing (measured). A lasting margin needs a second machine: the founder's word |
 | C3 | 14609, second half: GitHub never runs the offline tests in shared sign-in mode | S3 | Needs a workflow change, so the founder's word |
 | C4 | Extra lessons for ages 3 to 5 and others (`v6/lib-lessons-3`) | - | Not reviewed for children's safety. A child-safety reader and a coach first; never merge unread |
 

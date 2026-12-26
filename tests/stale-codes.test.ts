@@ -15,3 +15,6 @@ it('no other place in the app knows only the older code', async () => {
   const files = execSync("grep -rl 40001 src --include=*.ts --include=*.tsx", { encoding: 'utf8' }).trim().split('\n');
   expect(files.filter(f => !/P0409|staleCode/.test(readFileSync(f, 'utf8')) && f !== 'src/v6/outbox/attendance.ts')).toEqual([]); // that one makes the code itself
 });
+it('a connection that was refused or not confirmed asks for nothing the screen does not have (QA-DEF-13531)', () => {
+  for (const code of ['22023', 'XX000']) { expect(identityFailure({ code })).not.toMatch(/status|refresh/i); expect(identityFailure({ code })).toMatch(/again/); }
+});

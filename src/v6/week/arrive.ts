@@ -16,6 +16,7 @@ type Tell = { setup: typeof recordSetup; came: typeof rememberWeekWay };
 export async function recordWays({ user, academy, created = [] }: { user: string; academy: string; created?: readonly Created[] }, { setup, came }: Tell = { setup: recordSetup, came: rememberWeekWay }): Promise<void> {
   try {
     const ways = [...new Set(created.flatMap(s => s.way ?? []))]; if (ways.length) came(ways[0]);
-    for (const way of ways) await setup({ user, academy, way, items: created.filter(s => s.way === way).map(({ batch, day, start }) => ({ batch, day, start })) });
+    // Begun by an earlier save, perhaps days ago: a record of their own, or the server takes them for classes the coach had already and leaves them out (QA-DEF-14995).
+    for (const way of ways) for (const late of [false, true]) { const items = created.filter(s => s.way === way && !!s.late === late).map(({ batch, day, start }) => ({ batch, day, start })); if (items.length) await setup({ user, academy, way, items }); }
   } catch { /* the classes are saved; how they came in is only for our own learning */ }
 }

@@ -30,8 +30,8 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
   /** Typed and not confirmed yet. */ added: Sitting[]; /** Every class a new one is compared with. */ week: readonly Sitting[]; onBack: () => void;
   /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void;
   /** Save my classes in the sheet: false when all of them are in the week already. */ onRead: (classes: Sitting[], /** How they came in. */ from: SheetWay) => boolean;
-  /** Resolves false when the class could not be saved, 'there' when it was on the schedule already, 'left' when the coach left first and nothing was made, or the first date when today's hour has gone (add mode). */
-  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | 'left' | StartsLater> | boolean; onPreview: () => void; onLater: () => void; services?: SheetServices;
+  /** Resolves false when the class could not be saved, 'there' when it was on the schedule already, 'holiday' when there is no date for it, 'left' when the coach left first and nothing was made, or the first date when today's hour has gone (add mode). */
+  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | 'holiday' | 'left' | StartsLater> | boolean; onPreview: () => void; onLater: () => void; services?: SheetServices;
 }) {
   const { lib } = useLook(), { toast, hold } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<WeekFrom>(adding ? 'manual' : 'voice'), [sheet, setSheet] = useState<SheetWay | null>(null), [toTime, setToTime] = useState(false);
@@ -52,6 +52,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
       if (!saved) { toast(lib.text('b_schedule.not-saved')); return kept(); }
       if (saved === 'left') return false;
       if (saved === 'there') { toast(lib.text('b_schedule.already-there', { name: classes[0].name })); return kept(); }
+      if (saved === 'holiday') { toast(lib.text('b_schedule.all-holidays')); return kept(); }
       if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: v6Date(saved.date, { year: false }) }));
       else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, classes[0].day) }));
       else if (here.current) toast(lib.text('b_schedule.added'));

@@ -1,0 +1,24 @@
+13432 gymnastics: 60 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 12
+13432 football: 55 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 11
+13432 dance: 75 plans, without water 0 ; at 240 minutes without repeated breaks 3 of 15
+13432 yoga: 55 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 11
+13432 skating: 55 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 11
+13432 martial_arts: 55 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 11
+13432 cricket: 50 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 10
+13432 badminton: 55 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 11
+13432 tennis: 50 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 10
+13432 basketball: 50 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 10
+13432 swimming: 25 plans, without water 0 ; at 240 minutes without repeated breaks 0 of 5
+13376 drawing ["Watercolour Saturday"] -> none
+13376 painting ["Watercolour Saturday","Oil"] -> watercolour
+13376 dance ["Kathak Juniors"] -> kathak
+13376 dance ["Bharatanatyam"] -> bharatanatyam
+13376 music ["Guitar beginners"] -> guitar
+13376 drawing ["Evening batch"] -> none
+13358 first dr-a-fingerprint id,title,minutes,objective,preparation,steps,easier,harder,ageBands,equipment,supervised
+13358 not_relevant 1 times: offered again on 0 of 119 days
+13358 not_relevant 2 times: offered again on 0 of 119 days
+13358 saved 1 times: offered again on 106 of 119 days
+13358 saved 2 times: offered again on 106 of 119 days
+13358 useful 1 times: offered again on 106 of 119 days
+13358 useful 2 times: offered again on 106 of 119 days

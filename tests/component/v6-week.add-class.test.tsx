@@ -68,4 +68,5 @@ describe('The sheet and the screen behind it', () => {
     await open(() => true, { read: vi.fn(async () => []) }); await inSheet('Close'); await act(async () => { vi.advanceTimersByTime(1); }); expect(document.activeElement?.getAttribute('aria-label')).toBe('Tap to write');
     await tap('Tap to write'); await write(); await inSheet('✋ Manual'); await act(async () => { vi.advanceTimersByTime(1); }); expect(document.activeElement).toBe(host.querySelector(TIME));
   });
+  it('says why when every date is a holiday, and keeps the form (QA-DEF-14992)', async () => { await show(async () => 'holiday' as never); await at('4 PM'); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('No class was made: every date in the next 8 weeks is a holiday'); expect(host.querySelector<HTMLInputElement>(TIME)!.value).not.toBe(''); });
 });

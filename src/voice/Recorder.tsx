@@ -24,7 +24,10 @@ export function createWebEngine(): RecorderEngine | null {
       const heard: Blob[] = chunks = []; rec = new g.MediaRecorder(stream);
       rec.ondataavailable = (e: any) => { if (e.data?.size) heard.push(e.data); };
       // Listened for from the start: a call or a pulled headset ends the recording without anybody asking.
-      over = new Promise<void>(done => { rec.onerror = rec.onstop = () => { done(); if (mine !== turn || endedAt) return; endedAt = Date.now(); release(); if (!asked) ended?.(); }; });
+      over = new Promise<void>(done => {
+        const end = () => { if (mine !== turn || endedAt) return; endedAt = Date.now(); release(); if (!asked) ended?.(); };
+        rec.onerror = end; /* what was said is handed over after it, and then "stop" (QA-DEF-14997) */ rec.onstop = () => { done(); end(); };
+      });
       rec.start(); startedAt = Date.now();
     },
     async stop() {
