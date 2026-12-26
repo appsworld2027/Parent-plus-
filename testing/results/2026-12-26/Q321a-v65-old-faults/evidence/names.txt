@@ -1,0 +1,15 @@
+13709 coach sees children: [['Diya Sen']]
+13709 guesses, 5 words a call: [(True, [['{}']]), (True, [['{}']]), (True, [['{Diyaqz}']]), (True, [['{}']]), (True, [['{Kabirqz,Zarinaqz,Tanviqz}']]), (True, [['{}']])]
+13709 1,001 letters: (False, 'ERROR:  Too many words to check. Shorten the text.')
+13709 stopped after 30 calls: ERROR:  Too many questions. Try again in ten minutes.
+13709 a class of others: (False, 'ERROR:  Not available')
+13540 with children who left
+   It was a joy to teach today -> (True, [['{}']]) | check: (True, [['t', '{}']])
+   We will paint roses next week -> (True, [['{}']]) | check: (True, [['f', '{roses}']])
+   Will you bring crayons? May we start at 5? -> (True, [['{}']]) | check: (True, [['t', '{}']])
+   Joy sang well -> (True, [['{}']]) | check: (True, [['t', '{}']])
+   You may bring a friend on Wed 5 May -> (True, [['{}']]) | check: (True, [['f', '{}']])
+13723 [('The hall will be closed on Friday', [['f', '{}']]), ('Send a photo of the home practice', [['f', '{}']]), ('Remember to stretch before bed', [['f', '{}']])]
+13621 jit on [0.066, 0.062, 0.072, 0.063, 0.066, 0.06] [['on']]
+13621 jit off [0.062, 0.067, 0.059, 0.073, 0.065, 0.062] [['on']]
+13621 setting [['name_check', '{"search_path=\\"\\"",enable_nestloop=off,jit=off}']]
