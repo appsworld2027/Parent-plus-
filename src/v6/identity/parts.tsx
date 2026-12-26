@@ -10,7 +10,7 @@ import { MessageCard } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page, useLook, useShell } from '../shell';
 import type { MadeFile } from '../../creative/ui';
-import { handOver, makeFile, shareFile, type FileKind } from './actions';
+import { handOver, makeFile, pageGone, shareFile, type FileKind } from './actions';
 import { assetSnapshot, glanceOf } from './facts';
 import { useFacts, type Facts } from './useFacts';
 import { useStill } from '../../ui/v6/still';
@@ -66,8 +66,12 @@ export function useFile(data: Identity, facts: Facts, /** The one format to make
   };
   return { busy, make, /** The avatar as the file needs it, never seen or read here. */ drawing: <View ref={avatar} aria-hidden importantForAccessibility="no-hide-descendants" style={{ display: 'none' }}><CoachAvatar size={90} /></View> };
 }
-/** V6's "Share" under a format: hands over the file when the page is live, then opens Create & share. */
+/** V6's "Share" under a format: hands over the file when the page is live, then opens Create & share. The page is read meanwhile, never before (Safari: only in the tap): closed on another phone, the coach is told and Your page opens (QA-DEF-15014). */
 export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; data: Identity; facts: Facts; top?: number }) {
-  const { t } = useLook(), { go } = useShell(), { busy, make, drawing } = useFile(data, facts, kind);
-  return <View style={{ marginTop: top }}>{drawing}<Btn kind="main" title={t('share.button')} disabled={busy} onPress={() => { void make(kind).then(r => { if (r !== 'left') go('share'); }); }} /></View>;
+  const { t } = useLook(), { go, toast } = useShell(), still = useStill(), { busy, make, drawing } = useFile(data, facts, kind);
+  const press = async () => {
+    const here = still(), out = make(kind), gone = data.url ? pageGone(data.url) : null; if (await out === 'left') return;
+    const closed = await gone; if (!here()) return; if (closed) toast(t('share.publish-first')); go(closed ? 'page' : 'share');
+  };
+  return <View style={{ marginTop: top }}>{drawing}<Btn kind="main" title={t('share.button')} disabled={busy} onPress={() => { void press(); }} /></View>;
 }

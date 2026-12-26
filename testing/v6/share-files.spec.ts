@@ -137,3 +137,9 @@ for (const [kind, files] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plus
   let saved = 0; page.on('download', () => { saved++; }); await likeSafari(page); await open(page, SUBJECTS[0], { live: true }); await go(page, kind); await page.waitForTimeout(1500); await slowly(page);
   await button(page, 'Share').click(); await expect(page.getByTestId('v6-share')).toBeVisible(); expect(await page.evaluate(() => (window as any).__did)).toEqual([`share ${files}`]); expect(saved).toBe(0);
 });
+for (const [kind, ready] of [['card', true], ['qr', true], ['creative', true], ['wa', true], ['brochure', true], ['card', false]] as const) test(`${kind}, ${ready ? 'through the share sheet' : 'saved'}: the page was closed on another phone, so the coach is told and Your page opens (QA-DEF-15014)`, async ({ page }) => {
+  if (ready) await likeSafari(page); else await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+  await open(page, SUBJECTS[0], { live: true }); await go(page, kind); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.fetch('https://example.supabase.co/rest/v1/rpc/unpublish_coach_page', { method: 'POST', body: '{}' })); await slowly(page); // the other phone
+  await button(page, 'Share').click(); await expect(page.getByText('Publish your page to get a link to share.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-page')).toBeVisible(); await expect(page.getByTestId('v6-share')).toHaveCount(0);
+});
