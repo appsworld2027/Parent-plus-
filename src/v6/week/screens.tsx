@@ -1,5 +1,5 @@
 // The four V6 screens of this lane under the prototype's route names, and where unfinished setup opens.
-// V6-R-13: after Confirm my week, or Save my classes for a first week: building, the page snapshot, Today. V6-R-14: I'll add this later and Skip to Today always work.
+// V6-R-13: after Confirm my week, or Save my classes for a first week: building, the page snapshot, Today. V6-R-14: I'll add this later and Skip always work.
 // V6-R-23: Add a class from an empty day returns to that day. V6-ACT-34.
 import { calledFrom, parentName } from '../shell/called';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -36,10 +36,13 @@ import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
 import { BuildScreen, type Jobs } from './BuildScreen';
-import { PageReadyScreen } from './PageReadyScreen';
+import { pageAddress, PageReadyScreen } from './PageReadyScreen';
+import { loadOwnPage } from '../parent/data';
+import { pageFromWeek, type ParentPage } from '../parent/page';
+import { useCode } from '../identity/Code';
+import { useIdentity, type Identity } from '../identity/useIdentity';
 import { DAYS, sameClass, stillMissing, type Day, type Sitting } from './week';
 
-const PAGE_READY = 'profprev.your-coaching-page-is-ready';
 const merge = together;
 type Ready = { coach: Coach; academy: string; timezone: string; user: string; params: Record<string, string> };
 
@@ -64,7 +67,7 @@ function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Sc
     // V6 draws no loading or failure for the setup steps: its shimmer under the step's own title, and its card with the ways on (QA-DEF-13396).
     // Setup opened the app here: a Back pressed before the coach is known is answered by the step itself (QA-DEF-13585).
     if (failed) return <Page title={title ? t(title) : ''}><ErrorCard onRetry={retry} /><Btn title={t('b_schedule.i-ll-add-this-later')} onPress={() => shell.tab('today')} style={{ marginTop: 11 }} /></Page>;
-    return title ? <Page title={t(title)} back={title !== PAGE_READY}><Loading /></Page> : <FullScreen><Loading /></FullScreen>;
+    return title ? <Page title={t(title)}><Loading /></Page> : <FullScreen><Loading /></FullScreen>;
   };
 }
 /** Says where waiting students went, since the coach did not pick them. */
@@ -77,6 +80,8 @@ const done = () => { if (supabase) void setOnboardingStep((fn, args) => supabase
 
 /** V6 empties what is behind when the week is confirmed (QA-DEF-13510); Building has its own Back to the classes. */
 const build = (shell: Pick<Shell, 'tab' | 'replace'>) => { shell.tab('today'); shell.replace('build'); };
+/** The step before Building: Your week while something waits there; else those are real classes: made just now, or given by the academy. */
+const beforeBuild = (shell: Pick<Shell, 'tab' | 'go'>, waits: boolean) => { if (!waits) return shell.tab('classes'); shell.tab('today'); shell.go('b_schedule'); shell.go('b_review'); };
 
 function Schedule({ academy, timezone, user, params }: Ready) {
   const shell = useShell(), { week, making, saved, unfinished } = useWeekStore(user), say = useGrouped(), still = useStill(), there = merge(merge(saved, unfinished), making);
@@ -105,9 +110,11 @@ function Schedule({ academy, timezone, user, params }: Ready) {
     setWeek(now => merge(now, to.week)); setMissed([]); if (to.next === 'build') build(shell); else shell.go('b_review'); return true;
   }
   return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} week={addDay ? real ?? [] : merge(merge(real ?? [], there), week)} onBack={shell.back} onTitleBack={first ? () => setNaming(true) : undefined} onLater={later} onAdd={add}
-    onRead={read} onPreview={() => shell.go('b_review')} />;
+    onRead={read} onRemove={takeOff(week)} onPreview={() => shell.go('b_review')} />;
 }
 const sameDay = (s: Sitting) => `${s.day}|${sameClass(s)}`;
+/** What a save took meanwhile, or added, is not touched (F1). */
+const takeOff = (week: Sitting[]) => (left: Sitting[]) => { const gone = week.filter(s => !left.includes(s)).map(sameDay); setWeek(now => now.filter(s => !gone.includes(sameDay(s)))); };
 function Review({ user, academy, timezone }: Ready) {
   const shell = useShell(), { week, making, saved, unfinished, untold, unsure, missed } = useWeekStore(user), nothingWaits = !week.length && !unfinished.length && !making.length && saved.length > 0;
   // The app was closed while the week was saved: the weeks that are there tell what was made and what is not finished (F1, S2-1). Not read: nothing is said, and Confirm asks for them again.
@@ -115,7 +122,7 @@ function Review({ user, academy, timezone }: Ready) {
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} missed={stillMissing(missed, week)} there={untold} making={making} unsure={unsure} unfinished={unfinished} onRemove={left => { const gone = week.filter(s => !left.includes(s)).map(sameDay); setWeek(now => now.filter(s => !gone.includes(sameDay(s)))); }} onAdd={() => shell.go('b_schedule')} onConfirm={() => build(shell)} />;
+  return <ReviewScreen week={week} missed={stillMissing(missed, week)} there={untold} making={making} unsure={unsure} unfinished={unfinished} onRemove={takeOff(week)} onAdd={() => shell.go('b_schedule')} onConfirm={() => build(shell)} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, making, unfinished } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped(), still = useStill(), visit = useRef<Visit>({});
@@ -124,7 +131,7 @@ function Build({ academy, timezone, user }: Ready) {
     const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
     if (r.error) throw r.error; return r.data ?? [];
   } }, new Date(), timezone);
-  const joined = useAuth().academy?.role === 'coach', edit = () => { if (joined || !(week.length + making.length + unfinished.length)) return shell.tab('classes'); /* they are real classes: made just now, or given by the academy */ shell.tab('today'); shell.go('b_schedule'); shell.go('b_review'); };
+  const joined = useAuth().academy?.role === 'coach', edit = () => beforeBuild(shell, !joined && week.length + making.length + unfinished.length > 0);
   if (joined) return <BuildScreen onBack={edit} jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
@@ -138,12 +145,17 @@ function Build({ academy, timezone, user }: Ready) {
     },
     plan: () => planReady(coach.home),
   };
-  return <BuildScreen onBack={edit} jobs={jobs} onReady={() => shell.replace('profprev')} onLater={() => { putAside(); shell.tab('today'); }} />;
+  return <BuildScreen onBack={edit} jobs={jobs} onReady={() => shell.replace('profprev', { from: 'build' })} onLater={() => { putAside(); shell.tab('today'); }} />;
 }
-function Ready_({ coach, user }: Ready) {
-  const shell = useShell(), { week, saved, facts } = useWeekStore(user), { lib } = useLook();
-  return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={parentName({ name: firstNameFor(coach.name) || coach.name.trim().split(/\s+/)[0] || '', called: calledFrom(coach.callName, coach.name) }, lib.text)}
-    onEdit={() => shell.go('personalise')} onDone={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} />;
+/** Not read yet, or not open to parents: no address, so no code that a phone could read (QA-DEF-13449). */
+const CLOSED = { url: null, origin: '', names: [] as string[] } as unknown as Identity;
+function Ready_({ coach, user, params }: Ready) {
+  const shell = useShell(), { week, making, unfinished, saved, facts } = useWeekStore(user), look = useLook(), { lib } = look, built = params.from === 'build', code = useCode(useIdentity().data ?? CLOSED), [own, setOwn] = useState<ParentPage | null>(null);
+  // Right after Building it is the week just saved; opened later, the page as it stands on the server.
+  useEffect(() => { let here = true; if (!built) loadOwnPage().then(p => { if (here) setOwn(p); }, () => undefined); return () => { here = false; }; }, [built]);
+  const page = own ?? pageFromWeek({ week: merge(saved, week), facts, coach: look.coach, address: pageAddress() });
+  return <PageReadyScreen page={page} code={code.ok ? code.svg : null} coachName={parentName({ name: firstNameFor(coach.name) || coach.name.trim().split(/\s+/)[0] || '', called: calledFrom(coach.callName, coach.name) }, lib.text)}
+    onBack={built ? () => beforeBuild(shell, week.length + making.length + unfinished.length > 0) : shell.back} onEdit={() => shell.go('personalise')} onDone={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} />;
 }
 /** The next class has a plan when the subject's ready course loads and has lessons. */
 export async function planReady(subject: string): Promise<boolean> {
@@ -158,15 +170,15 @@ async function timezoneOf(academy: string): Promise<string> {
   return (r.data as { timezone?: string } | null)?.timezone || 'Asia/Kolkata';
 }
 export const lane: LaneModule = {
-  screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build, 'build.building-your-coaching-space'), profprev: withCoach(Ready_, PAGE_READY) },
+  screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build, 'build.building-your-coaching-space'), profprev: withCoach(Ready_, 'profprev.your-coaching-page-is-ready') },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
   start: async ({ userId, academyId, role }) => {
     void sendKeptSetups(userId); // what the server has not heard yet (V6-R-57)
     const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
     // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds the screen back, and no waiting week holds it up (QA-DEF-14990).
-    const ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone)).catch(() => undefined); };
+    const making = await keptMaking(userId), ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone, making)).catch(() => undefined); };
     // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost. Put aside, it waits under Classes.
-    if ((await keptWeek(userId)).length || (await keptMaking(userId)).length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
+    if ((await keptWeek(userId)).length || making.length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
     if (next) return 'b_schedule';
     const gate = liveGateDeps(academyId, role);
     if (!(await checkHomeGate(gate)).ready) return 'b_schedule';

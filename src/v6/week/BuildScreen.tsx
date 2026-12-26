@@ -42,7 +42,8 @@ export function BuildScreen({ jobs, onReady, onLater, onBack }: { jobs: Jobs; /*
   const steps: [boolean, string][] = [
     ...(jobs.page ? [[page, lib.text('build.drafted-your-own-page-for-parents')] as [boolean, string]] : []),
     [!!saved && !none, waiting ? lib.text('a_assigned.none-yet') : saved && !none ? lib.text(counts.classes === 1 ? (counts.sessions === 1 ? 'build.created-one-session' : 'build.created-one-class') : 'build.created-classes-and-sessions', { classes: counts.classes, sessions: counts.sessions }) : lib.text('common.your-week')],
-    [plan && !none, lib.text('build.prepared-your-plan-for-the-next-class')],
+    // No class yet: there is no next one to plan for (QA-DEF-13548), and nothing to observe.
+    ...(waiting ? [] : [[plan && !none, lib.text('build.prepared-your-plan-for-the-next-class')] as [boolean, string]]),
     // Observations are worked out from the saved week itself, so they exist as soon as it does.
     ...(waiting ? [] : [[!!saved && counts.sessions > 0, lib.text('build.found-a-few-smart-observations-for-your-week')] as [boolean, string]]),
   ];

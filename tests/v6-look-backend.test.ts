@@ -36,10 +36,14 @@ describe('the look on the coach account', () => {
   it('saves ids, one at a time or together, and reads them back', async () => {
     const b = lookBackend(client(ana), ana);
     expect(await b.save({ tone: 'friendly' })).toBe('saved');
-    expect(await b.save({ theme: 'football.floodlight', palette: 'football.gold', textSize: 'L', font: 'clean', avatar: 'n2' })).toBe('saved');
-    expect((await b.load()).row).toEqual({ theme: 'football.floodlight', palette: 'football.gold', avatar: 'n2', tone: 'friendly', font: 'clean', textSize: 'L' });
-    expect(await b.save({ theme: null, palette: null, avatar: null, tone: null, font: null, textSize: null })).toBe('saved');
-    expect((await b.load()).row).toEqual({ theme: null, palette: null, avatar: null, tone: null, font: null, textSize: null });
+    expect(await b.save({ theme: 'football.floodlight', palette: 'football.gold', font: 'clean', avatar: 'n2' })).toBe('saved');
+    expect((await b.load()).row).toEqual({ theme: 'football.floodlight', palette: 'football.gold', avatar: 'n2', tone: 'friendly', font: 'clean' });
+    expect(await b.save({ theme: null, palette: null, avatar: null, tone: null, font: null })).toBe('saved');
+    expect((await b.load()).row).toEqual({ theme: null, palette: null, avatar: null, tone: null, font: null });
+  });
+  it('the text size saved before V6.5 is neither read nor written, and stays as it was (CHG-26, V6-R-72)', async () => {
+    const b = lookBackend(client(ana), ana); await client(ana).from('coach_look').upsert({ user_id: ana, size_id: 'size:L' }, { onConflict: 'user_id' }); expect(Object.keys((await b.load()).row!)).not.toContain('textSize');
+    expect(await b.save({ textSize: 'S', tone: 'friendly' } as never)).toBe('saved'); await db.exec('reset role'); expect((await db.query<{ size_id: string; tone_id: string }>('select size_id, tone_id from public.coach_look where user_id = $1', [ana])).rows).toEqual([{ size_id: 'size:L', tone_id: 'tone:friendly' }]);
   });
   it('anything that is not a library id is refused', async () => {
     const b = lookBackend(client(ana), ana);

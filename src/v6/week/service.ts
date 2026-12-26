@@ -9,6 +9,7 @@ import { validatePage, type PageValues } from '../../coachpage/page';
 import { normalizeVoiceMime, type RecordedAudio } from '../../voice/service';
 import type { SaveDeps } from './save';
 import { topUpWeek, type TopUpDeps } from './topUp';
+import type { Sitting } from './week';
 
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
 
@@ -35,7 +36,7 @@ export function liveSaveDeps(academy: string, timezone: string): SaveDeps {
 }
 
 /** V6 "tell us once": keeps the weekly classes eight weeks ahead. Quiet: a failure is tried again at the next opening. */
-export async function keepWeekAhead(academy: string, timezone: string): Promise<void> {
+export async function keepWeekAhead(academy: string, timezone: string, unfinished: readonly Sitting[] = []): Promise<void> {
   const live = liveSaveDeps(academy, timezone);
   const deps: TopUpDeps = {
     ...live,
@@ -48,7 +49,7 @@ export async function keepWeekAhead(academy: string, timezone: string): Promise<
       }
     },
   };
-  try { await topUpWeek(academy, timezone, deps); } catch { /* offline or refused: nothing is lost, the next opening tries again */ }
+  try { await topUpWeek(academy, timezone, deps, unfinished); } catch { /* offline or refused: nothing is lost, the next opening tries again */ }
 }
 
 /** The words in a photo or a recording, or the plain reason there are none. */

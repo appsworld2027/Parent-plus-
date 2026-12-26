@@ -54,7 +54,7 @@ test('the area that takes the focus shows no ring, and the first control after i
 test('screens without a bar: Building, the page snapshot, Sent', async ({ page }) => {
   await WK.toReview(page, WK.SUBJECTS[0]); await announced(page, 'Your week'); await button(page, 'Confirm my week').click();
   await expect(page.getByTestId('v6-build')).toBeVisible(); await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 ')).length).toBe(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/);
-  await button(page, /profile is ready/).click({ timeout: 20_000 }); await announced(page, 'Your coaching page is ready');
+  await button(page, /profile is ready/).click({ timeout: 20_000 }); await announced(page, 'Your page is ready');
 });
 test('a screen that could not load is named so, and has its own name again after Try again', async ({ page }) => {
   await ST.signIn(page); await page.evaluate(() => { (window as any).__broken = ['students']; }); await ST.tab(page, 'Students'); await announced(page, 'Something went wrong', 'Something went wrong', 'Students');

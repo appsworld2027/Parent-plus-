@@ -5,7 +5,7 @@ import type { Choice, LookBackend } from './service';
 
 const COLUMNS: Record<Choice, [column: string, kind: string]> = {
   theme: ['theme_id', 'theme'], palette: ['palette_id', 'palette'], avatar: ['avatar_id', 'avatar'],
-  tone: ['tone_id', 'tone'], font: ['font_id', 'font'], textSize: ['size_id', 'size'],
+  tone: ['tone_id', 'tone'], font: ['font_id', 'font'],
 };
 const CHOICES = Object.keys(COLUMNS) as Choice[];
 type Res = { data?: unknown; error: { code?: string; message?: string } | null };
@@ -34,7 +34,7 @@ export function lookBackend(client: { from(table: string): unknown }, userId: st
     },
     async save(patch) {
       const row: Record<string, unknown> = { user_id: userId };
-      for (const [c, v] of Object.entries(patch) as [Choice, string | null][]) row[COLUMNS[c][0]] = v === null ? null : `${COLUMNS[c][1]}:${v}`;
+      for (const [c, v] of Object.entries(patch) as [Choice, string | null][]) if (COLUMNS[c]) row[COLUMNS[c][0]] = v === null ? null : `${COLUMNS[c][1]}:${v}`;
       try {
         const { error } = await table('coach_look').upsert(row, { onConflict: 'user_id' });
         return !error ? 'saved' : /^23/.test(error.code ?? '') ? 'refused' : 'offline';

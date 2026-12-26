@@ -1,6 +1,7 @@
 // V6-SCR-31 Library: the fixed sets for the subject taught. Choosing here saves the same way as Make it yours.
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { useTight } from '../../ui/v6/dock';
 import { LOOK } from '../../library';
 import { T } from '../../ui/v6/kit';
 import { Between, Card, GroupLabel, PictureChoice, Quiet, Segments, ThemeStrip } from '../../ui/v6/parts';
@@ -45,14 +46,17 @@ export function Library() {
       </Card>)}
     </>}
     {tab === 'fonts' && <>
-      <GroupLabel top={6}>{t('library.font-style')}</GroupLabel>
-      {FONTS.map(([id, key], i) => <Card key={id} top={i ? 11 : 5} role="radio" aria-checked={chosen.font === id} chosen={chosen.font === id} onPress={() => change({ font: id })}>
+      <FirstLabel>{t('library.font-style')}</FirstLabel>
+      {FONTS.map(([id, key], i) => <Under key={id} first={!i} role="radio" aria-checked={chosen.font === id} chosen={chosen.font === id} onPress={() => change({ font: id })}>
         <T weight={700} face={id}>{t(key)}</T><T size={13} color={c.muted} face={id}>{t('library.font-sample', { subject })}</T>
-      </Card>)}
+      </Under>)}
       <GroupLabel>{t('library.tone')}</GroupLabel>
-      {TONES.map(([id, key], i) => <Card key={id} top={i ? 11 : 5} role="radio" aria-checked={chosen.tone === id} chosen={chosen.tone === id} onPress={() => change({ tone: id })}>
+      {TONES.map(([id, key], i) => <Under key={id} first={!i} role="radio" aria-checked={chosen.tone === id} chosen={chosen.tone === id} onPress={() => change({ tone: id })}>
         <T weight={700}>{t(key)}</T><Quiet>{`${inTone(id).toneText('today.greeting', { name: coach.name })} · ${tagline(id)}`}</Quiet>
-      </Card>)}
+      </Under>)}
     </>}
   </Page>;
 }
+/** V6's margins do not add up, the larger one counts: a label under the tabs, and the first card under a label, also where V6.5 draws the screen closer. */
+function FirstLabel({ children }: { children: string }) { return <GroupLabel top={useTight() ? 0 : 6}>{children}</GroupLabel>; }
+function Under({ first, ...card }: { first: boolean } & React.ComponentProps<typeof Card>) { const tight = useTight(); return <Card {...card} top={!first ? 11 : tight ? 3 : 5} />; }
