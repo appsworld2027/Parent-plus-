@@ -6,9 +6,12 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 
 **Now being built: V6.4**, approved and locked 25 Dec 2026. [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) says what changes on six screens, in the backend and in the database, with the order of work. The prototype and the pictures here are V6.4; the app follows. TRACE.csv says which parts are built.
 
+**Next step, approved 26 Dec 2026: V6.5.** [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md): publish, celebrate and share the coaching page, buttons always in reach; front end, back end, database and order of work. The lock is V6.4 until its section 9 is done.
+
 | Read | For |
 |---|---|
-| [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | **The current work:** V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
+| [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) | **The current work:** everything changed so far, and V6.5 from screen to database |
+| [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | Built: V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
 | [08-BACKLOG.md](08-BACKLOG.md) | **What is built, feature by feature, and the one list of open work** |
 | [01-PRODUCT-SPEC.md](01-PRODUCT-SPEC.md) | What the product is, who it is for, the journeys, the rules |
 | [02-DESIGN-SPEC.md](02-DESIGN-SPEC.md) | Colours, type, positions, components, characters, pictures, motion |

@@ -2,6 +2,8 @@
 
 Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's word ("take those pendencies and create a backlog to be completed"), when all V6 sessions were completed. This is the one list of open V6 work. Faults are described in full in [testing/QA_SESSION_STATE.md](../../../testing/QA_SESSION_STATE.md); decisions are in [05-DECISIONS.md](05-DECISIONS.md); the history of the build is in [LANES.md](LANES.md). When an item is done, take it out here in the same change.
 
+> **New work, 26 Dec 2026:** V6.5, in [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). This list stays the one list of open faults.
+
 ## 1. What is built, feature by feature
 
 "Built and tested" means: code, automated tests and an independent look exist, on fictional data. It does not mean ready for real families: nothing has been tried on a real phone.
