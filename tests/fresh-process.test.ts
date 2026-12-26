@@ -1,6 +1,6 @@
 // Test files share a worker process (vitest.config.mts, pool vmForks) but nothing of it: each has a context of its own, and starts with the environment and folder the worker began with.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import unit, { CALCULATING } from '../vitest.config.mts';
 import component from '../vitest.component.config.mts';
@@ -17,4 +17,7 @@ it('the parts of the unit suite are every file, once', () => {
   const listed = execFileSync('npx', ['vitest', 'list', '--filesOnly'], { encoding: 'utf8' }).split('\n').map(l => /(tests|testing)\/\S+\.test\.ts/.exec(l)?.[0]).filter(Boolean).sort();
   const there = ['tests', 'testing/v4'].flatMap(d => (readdirSync(d, { recursive: true }) as string[]).filter(f => f.endsWith('.test.ts')).map(f => `${d}/${f}`)).filter(f => !f.startsWith('testing/v4/launch/')).sort();
   expect(listed).toEqual(there);
+  // A file that measures our own code (not a query: the database engine is as fast in a context) must run in a process of its own.
+  const measures = (f: string) => { const text = readFileSync(f, 'utf8'); return /performance\.now\(\) - |Date\.now\(\) - (at|t0|from|t)\b/.test(text) && !/supabaseDatabase|namesDatabase|PGlite/.test(text); };
+  expect(there.filter(f => measures(f) && !CALCULATING.includes(f) && f !== 'tests/fresh-process.test.ts')).toEqual([]);
 });
