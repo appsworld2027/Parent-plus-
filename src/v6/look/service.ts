@@ -6,7 +6,9 @@ import { calledFrom } from '../shell/called';
 import { specialisationFrom } from './specialisation';
 import type { LookStore as ShellLookStore } from '../shell/lane';
 
-export type Choice = keyof CoachLook;
+/** One text size for everyone since V6.5 (CHG-26, V6-R-72): `coach_look.size_id` is neither read nor written, and what a phone still keeps of it is dropped. */
+export type Choice = Exclude<keyof CoachLook, 'textSize'>;
+const choicesOf = ({ textSize: _, ...look }: CoachLook = {}): CoachLook => look;
 export type LookBackend = {
   load(): Promise<{ row: CoachLook | null; gender: string | null; expertise: string[]; name: string; /** "What kids and parents call you", as it is stored. */ called?: string; /** What the coach calls their classes. */ classes: string[] }>;
   /** 'refused': the database will never accept it. 'offline': try again later. */
@@ -50,7 +52,7 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     try {
       const kept = JSON.parse(await cache.getItem(KEPT) ?? 'null');
       if (kept && kept.userId !== userId) await cache.removeItem(KEPT);
-      else if (kept) { row = kept.row ?? {}; coach = kept.coach ?? coach; pending = { ...kept.pending, ...pending }; if (Object.keys(pending).length) save = 'unsaved'; changed(); }
+      else if (kept) { row = choicesOf(kept.row ?? {}); coach = kept.coach ?? coach; pending = { ...choicesOf(kept.pending), ...pending }; if (Object.keys(pending).length) save = 'unsaved'; changed(); }
     } catch { /* a damaged copy is ignored; the account has the real one */ }
     try {
       const got = await backend.load();
@@ -65,7 +67,7 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     /** The whole look as the screen now has it; only what differs is sent. */
     put(look: CoachLook) {
       const now: CoachLook = { ...row, ...pending };
-      const differs = Object.fromEntries(Object.entries(look).filter(([k, v]) => (v ?? null) !== (now[k as Choice] ?? null))) as CoachLook;
+      const differs = Object.fromEntries(Object.entries(choicesOf(look)).filter(([k, v]) => (v ?? null) !== (now[k as Choice] ?? null))) as CoachLook;
       if (!Object.keys(differs).length) return;
       pending = { ...pending, ...differs }; save = 'saving'; keep(); changed(); void send();
     },

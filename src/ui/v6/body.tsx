@@ -1,14 +1,14 @@
 // Measures a screen's body and applies fit.ts: the fixed bar for the main button, a list that scrolls inside itself, closer spacing (V6.5: CHG-27, 29, 31).
 import React, { useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, type LayoutChangeEvent } from 'react-native';
-import { FixedContext, TightContext, type Box, type Fixed, type Place } from '../../ui/v6/dock';
-import { useBottomSpace } from '../../ui/v6/kit';
-import { TextSize, useLook } from '../../ui/v6/look';
-import { ScreenFailed } from '../../ui/v6/states';
-import { BAR_HEIGHT, dockShown } from '../../ui/v6/toastPlace';
+import { FixedContext, TightContext, type Box, type Fixed, type Place } from './dock';
+import { useBottomSpace } from './kit';
+import { TextSize, useLook } from './look';
+import { ScreenFailed } from './states';
+import { BAR_HEIGHT, dockShown } from './toastPlace';
 import { Calm, START_FIT, fit, type Fit, type Measured } from './fit';
 
-const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, OPENS_MS = 1000;
+const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, OPENS_MS = 1000, AGAIN_MS = 500;
 /** How long the app has run: the coach may set the phone's date while it is open. */
 const clock = () => performance.now();
 type Rect = { y: number; height: number };
@@ -98,8 +98,13 @@ export const ScrollInside = React.forwardRef<Reveal, React.PropsWithChildren<{ m
   const fixed = useContext(FixedContext), box = useRef<Box>(null), inner = useRef<Box>(null), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null), rows = useRef<(Box | null)[]>([]), at = useRef(0);
   const high = useSyncExternalStore(fixed?.subscribe ?? (() => () => undefined), () => fixed?.high ?? undefined, () => undefined);
   useLayoutEffect(() => { if (!fixed) return; fixed.list = { box, inner, min, fill }; fixed.look(); return () => { fixed.list = null; fixed.look(); }; }, [fixed, min, fill]);
-  useImperativeHandle(ref, () => ({ reveal: index => { requestAnimationFrame(() => read(rows.current[index], inner.current, row => read(box.current, box.current, own => { if (!row || !own) return;
-    const low = row.y + row.height - own.height; if (low > at.current) scroll.current?.scrollTo({ y: low, animated: false }); else if (row.y < at.current) scroll.current?.scrollTo({ y: row.y, animated: false }); }))); } }), []);
+  /** Where the list really stands: a browser that makes it higher or lower moves it without always saying so. */
+  const stands = () => (WEB ? (scroll.current as unknown as { getScrollableNode?: () => HTMLElement } | null)?.getScrollableNode?.()?.scrollTop : undefined) ?? at.current;
+  const asked = useRef({ index: -1, until: 0 }), show = useRef((index: number) => { read(rows.current[index], inner.current, row => read(box.current, box.current, own => { if (!row || !own) return;
+    const low = row.y + row.height - own.height, now = stands(); if (low > now + 0.5) scroll.current?.scrollTo({ y: low, animated: false }); else if (row.y < now) scroll.current?.scrollTo({ y: row.y, animated: false }); })); }).current;
+  useImperativeHandle(ref, () => ({ reveal: index => { asked.current = { index, until: clock() + AGAIN_MS }; requestAnimationFrame(() => show(index)); } }), [show]);
+  // Adding a row can change how high the list is a moment later (closer spacing, the button into the bar): the row that was asked for is brought into view again.
+  useLayoutEffect(() => { const { index, until } = asked.current; if (index < 0 || clock() > until) return; const frame = requestAnimationFrame(() => show(index)); return () => cancelAnimationFrame(frame); }, [high, show]);
   const web = WEB ? { tabIndex: 0 as const } : {};
   return <View ref={box} testID={testID} role="group" accessibilityLabel={label} style={{ height: high, minHeight: 0 }}>
     <ScrollView ref={scroll} {...web} nestedScrollEnabled keyboardShouldPersistTaps="handled" onScrollBeginDrag={onTouched} scrollEventThrottle={32} onScroll={e => { at.current = e.nativeEvent.contentOffset.y; }} style={high === undefined ? { flexGrow: 0 } : { flex: 1 }}>

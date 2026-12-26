@@ -34,6 +34,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(
 describe('where the app opens', () => {
   it('on Your week while a typed week waits, and the other classes are renewed all the same', async () => { await keepWeek('u1', [ART]); expect(await start()).toBe('b_review'); await wait(20); expect(h.ahead).toHaveBeenCalledTimes(1); });
   it('on Today once that week was put aside, also before the first class; the classes are renewed', async () => { h.ready = false; await keepWeek('u1', [ART], [], true); expect(await start()).toBeNull(); await wait(20); expect(h.ahead).toHaveBeenCalledTimes(1); expect(await keptWeek('u1')).toEqual([ART]); });
+  it('and the renewal is told which class is still unfinished', async () => { await keepWeek('u1', [CLAY], [ART], true); await start(); await wait(20); expect(h.ahead).toHaveBeenCalledWith('a1', 'Asia/Kolkata', [ART]); });
   it('put aside by one coach says nothing about the next', async () => { await keepWeek('u1', [ART], [], true); expect(await keptAside('u2')).toBe(false); });
 });
 describe('putting it aside', () => {
@@ -44,6 +45,18 @@ describe('putting it aside', () => {
   });
   it('a class added to it afterwards asks again; one taken off does not', async () => {
     await keepWeek('u1', [ART, CLAY], [], true); await draw(<WaitingWeek user="u1" />, shell('classes')); act(() => setWeek([ART])); await wait(); expect(await keptAside('u1')).toBe(true); act(() => setWeek([ART, CLAY])); await wait(); expect(await keptAside('u1')).toBe(false);
+  });
+});
+describe('Back on Your page is ready (V6.5 CHG-24)', () => {
+  const open = async (params: Record<string, string>) => { const Ready = lane.screens!.profprev!, back = vi.fn(); await draw(<Ready params={params} />, { ...shell('profprev', params), back } as Shell); await tap('Back'); return back; };
+  it('after Building it goes to the step before it, never to Building: Classes when all is saved, Your week when something waits', async () => {
+    const back = await open({ from: 'build' }); expect(back).not.toHaveBeenCalled(); expect(tab).toHaveBeenLastCalledWith('classes'); act(() => setWeek([ART])); await tap('Back'); expect(go.mock.calls.map(c => c[0])).toEqual(['b_schedule', 'b_review']);
+  });
+  it('opened from another screen it goes back there', async () => { const back = await open({}); expect(back).toHaveBeenCalledTimes(1); expect(tab).not.toHaveBeenCalled(); });
+});
+describe('Added so far (V6.5 CHG-29)', () => {
+  it('each class can be removed there, one row with all its days, and the others stay', async () => {
+    setWeek(parseWeek('Mon Wed 4pm Art, Tue 5pm Clay')); const Schedule = lane.screens!.b_schedule!; await draw(<Schedule params={{}} />, shell('b_schedule')); await tap('✋ Manual'); expect(host.textContent).toContain('Added so far'); await tap('Remove Art'); expect(names(weekState().week)).toBe('Clay'); expect(host.textContent).not.toContain('Art'); await tap('Remove Clay'); expect(host.textContent).not.toContain('Added so far');
   });
 });
 describe('what Classes shows of it', () => {

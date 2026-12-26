@@ -79,8 +79,21 @@ describe('the weekly timetable is kept topped up', () => {
     const w = world(); await w.save('Mon 4pm Art, Tue 5pm Clay'); w.later(30); w.refuse('Art'); await expect(w.top()).resolves.toMatchObject({ failed: 1 });
     expect(w.dates('16:00').at(-1)).toBe('2027-02-15'); expect(w.dates('17:00').at(-1)).toBe('2027-03-16');
   });
-  test('two hours of one class on one day stop together, so that neither is taken for a time that was replaced', async () => {
-    const w = world(); await w.save('Mon 4pm Art, Mon 6pm Art'); w.later(30); w.breakOn(1); await w.top(); expect(w.dates('18:00').at(-1)).toBe('2027-02-15'); await w.top();
-    for (const at of ['16:00', '18:00']) expect(w.dates(at).at(-1)).toBe('2027-03-15');
+  test('two hours of one class on one day: one is refused once, after the other of that day was written, and still carries on (P316, W3)', async () => {
+    for (const nth of [1, 2, 3, 4]) { const w = world(); await w.save('Mon 4pm Art, Mon 5pm Art'); w.later(30); w.breakOn(nth); await w.top(); w.later(7); await w.top(); w.later(7); await w.top(); for (const at of ['16:00', '17:00']) expect(w.dates(at).at(-1), `${at}, write ${nth}`).toBe('2027-03-29'); }
+  });
+  test('the same when the second hour was given weeks later', async () => {
+    for (const nth of [1, 2, 3, 4]) { const w = world(); await w.save('Mon 4pm Art'); w.later(14); await w.top(); await w.save('Mon 5pm Art'); w.later(30); w.breakOn(nth); await w.top(); w.later(1); await w.top(); w.later(7); await w.top(); for (const at of ['16:00', '17:00']) expect(w.dates(at).at(-1), `${at}, write ${nth}`).toBe('2027-04-05'); }
+  });
+  test('an hour that is refused for good does not stop the other hour of that day for long', async () => {
+    const w = world(); await w.save('Mon 4pm Art'); w.later(14); await w.top(); await w.save('Mon 5pm Art'); const good = w.deps.saveClass; w.deps.saveClass = async d => { if (d.startTime === '16:00') throw new Error('refused'); await good(d); };
+    for (let i = 0; i < 16; i++) { w.later(7); await w.top(); } expect(w.dates('17:00').at(-1)! > '2027-06-15').toBe(true); expect(w.dates('17:00').length).toBeGreaterThan(20);
+  });
+  test('a time that was replaced stays so, also after four months away, when its first weeks are no longer read', async () => {
+    const w = world(); await w.save('Mon 4pm Art'); w.later(14); await w.save('Mon 5pm Art'); w.later(120); await w.top(); expect(w.dates('16:00').at(-1)).toBe('2027-02-15'); expect(w.dates('17:00').at(-1)! > '2027-06-01').toBe(true);
+  });
+  test('a class that Your week still calls unfinished is left to Confirm; the others are renewed (QA-DEF-14990)', async () => {
+    const w = world(); await w.save('Mon 4pm Art, Mon 6pm Art, Tue 5pm Clay'); w.later(30); await topUpWeek('academy-1', 'Asia/Kolkata', w.deps, parseWeek('Mon 4pm art'));
+    expect([w.dates('16:00').at(-1), w.dates('18:00').at(-1), w.dates('17:00').at(-1)]).toEqual(['2027-02-15', '2027-03-15', '2027-03-16']); await w.top(); expect(w.dates('16:00').at(-1)).toBe('2027-03-15');
   });
 });

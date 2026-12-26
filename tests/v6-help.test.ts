@@ -4,7 +4,7 @@ import { GROUPS, helpFind } from '../src/v6/help/find';
 import { shipped as appText } from '../src/library/index';
 
 const asked = (words: string) => { const key = helpFind(words); return key && appText(`help.${key}` as never); };
-describe('Help on "Your coaching page is ready"', () => {
+describe('Help on "Your page is ready"', () => {
   it('has four groups of three questions, each with an answer', () => {
     expect(GROUPS.map(g => [g.id, g.questions.length])).toEqual([['profile', 3], ['whatsapp', 3], ['qr', 3], ['setup', 3]]);
     for (const q of GROUPS.flatMap(g => g.questions)) { expect(appText(`help.${q}` as never)).toMatch(/\?$/); expect(appText(`help.${q}-answer` as never)).toMatch(/\.$/); }

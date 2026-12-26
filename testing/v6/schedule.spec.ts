@@ -21,9 +21,9 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
     for (const [name, title] of [['Advanced', 'clash'], ['Beginners', 'repeat']]) {
       if (title === 'clash') { await button(page, 'Mon').click(); await button(page, 'Wed').click(); await pickTime(page, '4 PM'); } await page.getByLabel('Class name', { exact: true }).fill(name);
       if (title === 'clash') await button(page, 'See my classes on Mon, Wed').click();
-      const v6 = await manual('Mon Wed Fri 4pm Beginners'); await v6.evaluate(fill(['Mon', 'Wed'], '4:00 PM', name)); await v6.evaluate(`document.querySelector('#p1 .clash details').open=true`); await expect(page.getByText('Added. Add another class or preview your week', { exact: true })).toHaveCount(0, { timeout: 10_000 });
+      const v6 = await manual('Mon Wed Fri 4pm Beginners'); await v6.evaluate(fill(['Mon', 'Wed'], '4:00 PM', name)); await v6.evaluate(`document.querySelector('#p1 .clash details').open=true;refit()` /* V6.5's own closer cards and fixed button: it does this at its next drawing, the app at once */); await expect(page.getByText('Added. Add another class or preview your week', { exact: true })).toHaveCount(0, { timeout: 10_000 });
       // The little triangle is the browser's own letter in V6, and letters are not in the photographs that are compared: its place is measured here, then it is left out.
-      const mark = (await page.getByTestId('v6-marker').boundingBox())!; expect.soft([Math.round(mark.x), Math.round(mark.y), Math.round(mark.width)]).toEqual([45, 440, 8]); await page.addStyleTag({ content: '[data-testid=v6-marker]{visibility:hidden}' });
+      const mark = (await page.getByTestId('v6-marker').boundingBox())!; expect.soft([Math.round(mark.x), Math.round(mark.y), Math.round(mark.width)]).toEqual([43, 447, 8]) /* the same place beside its words as in V6.4, on V6.5's closer card */; await page.addStyleTag({ content: '[data-testid=v6-marker]{visibility:hidden}' });
       expect.soft(await compare(page, v6, 'v6-b_schedule', n => info.outputPath(`${title}-${n}`)), title).toEqual([]);
     }
   });
@@ -84,4 +84,11 @@ test('I’ll add this later goes to Today and saves no class', async ({ page }) 
   await atStepThree(page); await button(page, 'I’ll add this later').click();
   await expect(page.getByTestId('v6-b_schedule')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__v6.saves.length)).toBe(0);
+});
+test('many classes: the list scrolls inside itself, the class just added is in view, Preview and Confirm stay in sight, and each can be removed (V6.5 CHG-29, V6-R-73)', async ({ page }) => {
+  test.setTimeout(120_000); await atStepThree(page); await button(page, '✋ Manual').click(); const inside = page.getByTestId('v6-inside'), names = ['Ants', 'Bees', 'Cats', 'Dogs', 'Emus', 'Foxes'];
+  for (const [i, name] of names.entries()) { await page.waitForTimeout(450); /* the second of two quick taps is not another class (QA-DEF-13332) */ await byHand(page, [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]], '4 PM', name); await expect(button(page, `Remove ${name}`)).toBeInViewport({ ratio: 0.9 }); await expect(button(page, 'Preview my week')).toBeInViewport({ ratio: 1 }); }
+  expect(await inside.evaluate(e => { const s = [...e.querySelectorAll('*'), e].find(x => x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)); return !!s && s.scrollTop > 0; })).toBe(true);
+  await button(page, 'Remove Ants').click(); await expect(inside.getByText('Ants', { exact: true })).toHaveCount(0);
+  await button(page, 'Preview my week').click(); await page.setViewportSize({ width: 320, height: 568 }); await expect(button(page, 'Confirm my week')).toBeInViewport({ ratio: 1 }); await button(page, 'Remove Foxes').scrollIntoViewIfNeeded(); await button(page, 'Remove Foxes').click(); await expect(page.getByTestId('v6-inside').getByText('Foxes', { exact: true })).toHaveCount(0);
 });

@@ -5,7 +5,7 @@ import { addBatchStudents, loadRoster } from '../../roster/service';
 import { loadFamilies } from '../../roster/familiesService';
 import type { FamilyRow } from '../../roster/families';
 import type { Roster } from '../../roster/model';
-import { namesFromLines } from '../../onboarding/model';
+import { namesInList } from './photoList';
 import { scanRoster } from '../../onboarding/service';
 import { localParts } from '../../classes/model';
 import type { ClassRun } from '../today/model';
@@ -44,9 +44,14 @@ export async function loadPeople(academy: string, timezone: string, withSessions
 export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: newId(), name }));
 export const putInClass = (academy: string, batch: string, child: string) => addBatchStudents(academy, batch, [child]);
 
+/** `leftOut`: lines that were not read as a name. `cut`: the reader took only the first fifty rows. */
+export type PhotoNames = { names: string[]; leftOut: number; cut: boolean };
 /** The photo goes to the existing register reader, which keeps no copy. */
-export async function namesInPhoto(academy: string, uri: string): Promise<string[] | 'unreadable' | 'unavailable'> {
-  try { const r = await scanRoster(academy, uri), names = (r.students.length ? r.students : namesFromLines(r.rawLines)).map(s => s.name.trim()).filter(Boolean); return names.length ? names : 'unreadable'; }
+export async function namesInPhoto(academy: string, uri: string): Promise<PhotoNames | 'unreadable' | 'unavailable'> {
+  try {
+    const r = await scanRoster(academy, uri), table = r.students.length > 0, list = table ? { names: r.students.map(s => s.name.trim()).filter(Boolean), leftOut: 0 } : namesInList(r.rawLines);
+    return list.names.length ? { ...list, cut: table && r.warnings.some(w => /first 50\b/.test(w)) } : 'unreadable';
+  }
   catch (e) { return /readable|JPEG/i.test(e instanceof Error ? e.message : '') ? 'unreadable' : 'unavailable'; }
   finally { if (uri.startsWith('blob:')) URL.revokeObjectURL(uri); }
 }
