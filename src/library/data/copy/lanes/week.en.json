@@ -27,6 +27,8 @@
  "build.created-one-session": "Created 1 class and 1 weekly session",
  "build.created-one-class": "Created {classes} class and {sessions} weekly sessions",
  "b_review.being-saved": "Being saved",
+ "b_review.classes-in-your-week": "Classes in your week",
+ "b_schedule.classes-added-so-far": "Classes added so far",
  "b_review.not-finished": "Not finished yet",
  "build.not-saved": "Some of your week isn’t saved yet. Nothing is lost.",
  "build.all-holidays": "No class was made for {classes}: every date in the next 8 weeks is a holiday.",

@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Btn, Steps, T } from '../../ui/v6/kit';
 import { v6Date } from '../../ui/v6/dates';
-import { Card, Label, LaterLink, Quiet, RoundButton, Segments } from '../../ui/v6/parts';
+import { Card, Label, LaterLink, Quiet, RoundButton, Segments, Space } from '../../ui/v6/parts';
+import { ScrollInside, type Reveal } from '../shell/Fixed';
 import { Page } from '../shell/Frame';
 import { ClassLine, Remove } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
@@ -38,7 +39,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
   const [typed, setTyped] = useState(false), [busy, setBusy] = useState(false), [services] = useState(() => given ?? live()); useUnsaved(typed);
   // The shell asks for its own Back; a Back of this screen's own asks here (QA-DEF-13369).
   const [leaving, setLeaving] = useState(false), titleBack = onTitleBack && (() => { if (typed) setLeaving(true); else onTitleBack(); });
-  const here = useRef(true), lock = useRef(false), card = useRef<React.ComponentRef<typeof View>>(null);
+  const here = useRef(true), lock = useRef(false), card = useRef<React.ComponentRef<typeof View>>(null), list = useRef<Reveal>(null), newest = useRef('');
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const pick = (next: WeekFrom) => { setWay(next); setToTime(false); setTyped(false); };
   /** Back on the button that opened it, or its twin when another way was chosen inside. */
@@ -47,7 +48,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
   async function add(classes: Sitting[]): Promise<boolean> {
     if (lock.current) return false; lock.current = true; setBusy(true);
     try {
-      if (adding) hold(false); // saving leaves this screen by itself
+      newest.current = rowKey(classes[classes.length - 1]); if (adding) hold(false); // saving leaves this screen by itself
       const saved = await onAdd(classes), kept = () => { if (here.current) hold(typed); /* else it is the next screen that would ask */ return false; };
       if (!saved) { toast(lib.text('b_schedule.not-saved')); return kept(); }
       if (saved === 'left') return false;
@@ -59,6 +60,8 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
       return true;
     } finally { lock.current = false; if (here.current) setBusy(false); }
   }
+  // The class just added is scrolled into view (V6.5 CHG-29).
+  useEffect(() => { const at = newest.current ? classRows(added).findIndex(r => r.key === newest.current) : -1; if (at < 0) return; newest.current = ''; list.current?.reveal(at); }, [added]);
   const rows = classRows(added), ways = (['voice', 'photo', 'text', 'manual'] as const).map(id => ({ id, name: lib.text(`b_schedule.${id}`) }));
   return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={titleBack}>
       {!!onTitleBack && <Ask visible={leaving} title={lib.text('shell.leave-title')} message={lib.text('shell.leave-message')} yes={lib.text('shell.leave')} no={lib.text('shell.keep-editing')}
@@ -77,8 +80,9 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
       {way === 'manual' && <ManualForm week={week} startDay={addDay} toTime={toTime} onTyped={setTyped} onAdd={add} say={toast} busy={busy} />}
       {way === 'manual' && !adding && rows.length > 0 && <>
         <Label style={{ marginTop: 12, marginBottom: 2 }}>{lib.text('b_schedule.added-so-far')}</Label>
-        {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} side={<Remove name={r.name} onPress={() => onRemove?.(added.filter(s => rowKey(s) !== r.key))} />} />)}
-        <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} style={{ marginTop: 10 }} />
+        <ScrollInside ref={list} min={104} label={lib.text('b_schedule.classes-added-so-far')}>{rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} side={<Remove name={r.name} onPress={() => onRemove?.(added.filter(s => rowKey(s) !== r.key))} />} />)}</ScrollInside>
+        <Space />
+        <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} />
       </>}
 
       <LaterLink title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
