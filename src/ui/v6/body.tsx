@@ -1,11 +1,11 @@
 // Measures a screen's body and applies fit.ts: the fixed bar for the main button, a list that scrolls inside itself, closer spacing (V6.5: CHG-27, 29, 31).
 import React, { useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, type LayoutChangeEvent } from 'react-native';
-import { FixedContext, TightContext, type Box, type Fixed, type Place } from '../../ui/v6/dock';
-import { useBottomSpace } from '../../ui/v6/kit';
-import { TextSize, useLook } from '../../ui/v6/look';
-import { ScreenFailed } from '../../ui/v6/states';
-import { BAR_HEIGHT, dockShown } from '../../ui/v6/toastPlace';
+import { FixedContext, TightContext, type Box, type Fixed, type Place } from './dock';
+import { useBottomSpace } from './kit';
+import { TextSize, useLook } from './look';
+import { ScreenFailed } from './states';
+import { BAR_HEIGHT, dockShown } from './toastPlace';
 import { Calm, START_FIT, fit, type Fit, type Measured } from './fit';
 
 const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, OPENS_MS = 1000, AGAIN_MS = 500;

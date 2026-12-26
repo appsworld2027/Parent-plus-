@@ -5,7 +5,7 @@ import { View, type ScrollView } from 'react-native';
 import { flagFor } from '../../safety/flags';
 import { DEFAULT_ZONE, MARKS, isSaved, type Access, type Mark } from '../../staff/rules';
 import type { AssistantAttendanceState } from '../../staff/AssistantAttendance';
-import { PlainBody } from '../shell/Fixed';
+import { PlainBody } from '../../ui/v6/body';
 import { Btn, Stage, T, Tap, TitleBar, useBottomSpace } from '../../ui/v6/kit';
 import { v6Date, v6Moment } from '../../ui/v6/dates';
 import { TextSize, useLook } from '../../ui/v6/look';

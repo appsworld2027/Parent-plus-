@@ -1,6 +1,6 @@
 // The main button of a screen: it stays in its place while it is in sight, and stands in a fixed bar under the screen when the coach would have to scroll to it (V6.5, V6-R-73).
 // As in the prototype (dockCta) nobody has to ask for it: the last full-width main button inside a Body that is not in a card or a sheet is the one. <MainAction> keeps two buttons together.
-// Body (src/v6/shell/Frame.tsx) measures and decides; src/v6/shell/fit.ts holds the rule.
+// body.tsx measures and decides; fit.ts holds the rule.
 import React, { createContext, useContext, useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
