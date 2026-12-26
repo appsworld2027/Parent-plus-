@@ -644,3 +644,29 @@ Each is one statement, all or nothing, plain ASCII, re-runnable; it stops when t
 - [202612254320_v6_coach_without_class.sql](../../supabase/candidates/202612254320_v6_coach_without_class.sql) (QA-DEF-13547), blob d7666db8b, **to be looked at again** (65859c94a had P316's PASS; since then a missing list is refused and the message says 0 to 50, P316's remark R1). `set_staff_role` takes 0 to 50 classes for a coach. Without it an owner reads the server's refusal in plain words. Tests: `tests/v6-staff-invite-only-candidate.test.ts`.
 - `202612231910` (never to be applied, QA-DEF-13384) now stops itself.
 - NOT RUN: anything hosted.
+
+## 26 Dec 2026 (backlog C5, the text check of the database is slow): DESIGN, not reviewed, NO SQL WRITTEN, nothing applied
+Written by P318 for P314. `coach_private.public_text_error` decides whether a public text holds contact details, a claim, an address or a child's name. One text costs about 25 ms, on PGlite and on PostgreSQL 16 alike. Every public text passes it: publishing, answers to questions, class names.
+
+**Cause.** PostgreSQL keeps the last 32 compiled patterns of a connection. 200 rounds over 30 patterns took 18 ms, over 34 patterns 323 ms. One call uses far more than 32: `normalise_public_text` alone has about 100 small ones (three for each of 32 number words), the check itself some 30, the name rule (`text_names_child`) about 35. They push the two big ones (claims, addresses) out, so those are compiled again at every call.
+
+**Change, in four steps; every answer stays the same**
+| Step | Where | Why the answer cannot change |
+|---|---|---|
+| 1 | `normalise_public_text`: skip a number word that is not in the text (`strpos`) | A pattern that contains a fixed word cannot match without it. Asked again at each word, because the text changes on the way |
+| 2 | `public_text_error`: the 9 contact patterns become one, the 12 address patterns on the prepared text become one (each in brackets of its own, joined with "or") | They only answer yes or no, and all of a group give the same kind. The case-sensitive road pattern stays apart: it reads the text as typed |
+| 3 | `public_text_error`: skip a name token that is not in the text | As step 1 |
+| 4 | `page_field_errors`, `clean_texts`, `faq_field_errors`: first contact, claims and addresses for all texts, then names for all; `public_text_error` is split into these two parts and answers as before | Same order of kinds for each text: contact, claim, address, child |
+
+Same names, arguments, rights and fixed `search_path`; one new private function for step 4; no table, row or policy.
+
+**Tried on a throwaway database, steps 1 to 3 (no file kept):** 1,610 texts (700 lines of the library, 410 texts of the existing tests, 500 random mixes of risky words), 634 of them refused: 0 different answers. Without a child on the list 25 ms became under 3 ms a text. With a child there is no gain until step 4, because the name rule fills the memory by itself. A page of 12 texts with one child on the list, on a fresh connection: 370 to 430 ms today; the two passes of step 4, run one after the other, 129 to 136 ms.
+
+**Proof before it may go live**
+1. Old and new body side by side in one database, the full answer compared: all library lines, all course texts, the locked lists and generated mixes of `coachpage-parity-db` and `coach-page-snapshot-db`, `child-names-cases`, `names-*-cases`, and 20,000 seeded random mixes, with and without children.
+2. Every single alternative of the grouped patterns has a text that only it catches. The test takes each one out in turn and must notice.
+3. All existing tests unchanged, the comparison with the app's own check among them.
+4. Time on PostgreSQL 16 before and after: a page of 12 texts, with 1, 50 and 500 children.
+5. An independent review by blob id; fingerprints of all replaced functions before and after; way back: the earlier bodies.
+
+**Not promised.** `name_check`, which most of the slow name tests call, has the same problem with its own patterns and is not touched here; those tests get little faster. The 1.9 seconds for publishing with 500 children were measured as a whole; how much of it is this check is not known yet.
