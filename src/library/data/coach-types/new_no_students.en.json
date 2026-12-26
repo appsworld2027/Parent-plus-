@@ -1,10 +1,10 @@
 {
- "coachType": "new_no_students", "version": 3, "label": "New coach, no students yet",
+ "coachType": "new_no_students", "version": 4, "label": "New coach, no students yet",
  "nextActions": [
   {"id": "new-no-students-next-choose-the-days-you-want-to-teach", "title": "Choose the days you want to teach", "text": "A plan for the week is enough. You can change it later.", "goTo": "b_schedule", "tags": {"stages": [2]}},
   {"id": "new-no-students-next-get-your-parent-page-ready", "title": "Get your parent page ready", "text": "It is the first thing a family will want to see.", "goTo": "page", "tags": {"stages": [3]}},
   {"id": "new-no-students-next-give-your-first-students-a-course", "title": "Give your first students a course", "text": "Start small: four weeks, one theme each.", "goTo": "roadmap", "tags": {"stages": [4, 5]}},
-  {"id": "new-no-students-next-add-your-first-students", "title": "Add your first students", "text": "Your course is ready for them.", "goTo": "addstudents", "tags": {"stages": [6]}},
+  {"id": "new-no-students-next-add-your-first-students", "title": "Find your first students", "text": "Share your page with families near you. When they join, add the children.", "goTo": "page", "tags": {"stages": [6]}},
   {"id": "new-no-students-next-rehearse-your-first-class", "title": "Rehearse your first class", "text": "Walk through the plan once, aloud, with the clock on.", "goTo": "plan", "tags": {"stages": [7]}},
   {"id": "new-no-students-next-enjoy-your-class", "title": "Enjoy your class", "text": "Mark who came and let the plan carry the rest.", "goTo": "attendance", "tags": {"stages": [8]}},
   {"id": "new-no-students-next-write-down-what-went-well", "title": "Write down what went well", "text": "Your first notes show parents how you see their child.", "goTo": "feedback", "tags": {"stages": [9]}},

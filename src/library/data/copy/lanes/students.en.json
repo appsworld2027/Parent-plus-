@@ -130,6 +130,7 @@
  "feedback.say-milestone": "Milestone: {milestone}.",
  "feedback.say-next": "Next: {next}.",
  "feedback.say-home": "Try at home: {home}",
+ "feedback.home-adult": "{home} Do this with an adult.",
  "feedback.low": "Low",
  "feedback.good": "Good",
  "feedback.great": "Great",
