@@ -1,39 +1,33 @@
-// V6-SCR-39 Your coaching page: what parents see, Draft or Live, publish, open it, share it.
+// V6-SCR-39 Your page (CHG-20): the page as a parent reads it, with one bar under it: publish, or unpublish and share. After Publish comes the celebration (V6-R-66).
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
-import { Btn, Chip, T } from '../../ui/v6/kit';
-import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
-import { useStillUnasked } from '../../ui/v6/still';
+import { useWindowDimensions, View, type ScrollView } from 'react-native';
+import { Btn, T } from '../../ui/v6/kit';
+import { Banner, Title } from '../../ui/v6/parts';
+import { useStill, useStillUnasked } from '../../ui/v6/still';
+import { FILLS, IN_APP, PageInApp } from '../parent/Screens';
 import { useLook, useShell } from '../shell';
 import { Correct } from './Correct';
-import { publish, showNewClasses, unpublish, type Published } from './actions';
+import { notedLeftOut, publish, showNewClasses, unpublish, type Published } from './actions';
 import { pageTrouble } from './facts';
+import { ownPage } from './ownPage';
 import { IdentityPage } from './parts';
 import type { Facts } from './useFacts';
 import type { Identity } from './useIdentity';
 
-/** The public page's address as a browser shows it: host and path. */
-const address = (d: Identity) => (d.url ?? `${d.origin}/c/${d.my.v2.slug || '…'}`).replace(/^https?:\/\//, '');
-
-function Snapshot({ data, facts }: { data: Identity; facts: Facts }) {
-  const { t, c } = useLook();
-  const row = [facts.days && { icon: '🗓', value: facts.days, name: facts.batches.length === 1 ? t('page.one-batch') : t('page.batches', { n: facts.batches.length }) },
-    facts.age && { icon: '👥', value: facts.age, name: t('profprev.age-group') }, facts.place && { icon: '📍', value: facts.place, name: facts.venue }].filter(Boolean) as { icon: string; value: string; name: string }[];
-  return <Paper>
-    <BrowserBar address={address(data)} />
-    <PageTop tag={facts.tag} title={facts.headline} sub={facts.gains.join(' · ')} action={t('common.enquire-now')} />
-    <FactRow items={row} />
-    <View style={{ paddingHorizontal: 14, paddingBottom: 16 }}>
-      <Title color={c.paperInk}>{t('common.about-the-programme')}</Title>
-      <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{facts.about}</T>
-      {/* CSS margins collapse (5 under the words, 8 above the chips). */}
-      <Chips style={{ marginTop: 3 }}>{facts.batches.map(b => <Chip key={b} paper title={b} />)}</Chips>
-    </View>
-  </Paper>;
+const MIDDLE = { alignSelf: 'center' } as const;
+type Parts = { data: Identity; facts: Facts; reload: () => Promise<void> };
+const HERE = ['age_group', 'area', 'price_note'], NAMED = ['activity', 'about', ...HERE, 'slug']; // what "Correct what parents read" has a field for, and what has a name of its own
+/** What the coach has to know about the words on the page. `field`: it can be corrected here. */
+function useNews(data: Identity, problem: Published | null): { words: string; field: boolean } {
+  const { t } = useLook(), said = (all: string[]) => [...new Set(all.map(f => t((NAMED.includes(f) ? `page.field-${f}` : 'page.field-other') as never)))].join(', ');
+  if (problem && 'fields' in problem) return { words: t('page.fix', { what: said(problem.fields) }), field: problem.fields.some(f => HERE.includes(f)) };
+  const left = data.live ? notedLeftOut() : []; if (left.length) return { words: t('page.replaced', { what: said(left) }), field: left.some(f => HERE.includes(f)) };
+  const trouble = pageTrouble(data.my.status, data.my.removed), taken = data.my.removed ?? []; // what the database took off since the last Publish
+  if (!trouble) return { words: '', field: false }; if (trouble === 'off') return { words: t('page.went-off'), field: false };
+  const here = taken.every(r => HERE.includes(r.field)); return { words: `${t('page.taken-off', { what: said(taken.map(r => r.field)) })}${here ? ` ${t('page.write-again')}` : ''}`, field: here };
 }
-
-function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts; reload: () => Promise<void>; /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean> }) {
-  const { t } = useLook(), { toast, earlier } = useShell(), still = useStillUnasked(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
+function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean>; onCorrect: () => void }) {
+  const { t, c } = useLook(), { go, toast } = useShell(), still = useStillUnasked(), stays = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false), news = useNews(data, problem);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
@@ -46,37 +40,32 @@ function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts
     const added = data.adds.map(b => b.name).join(', ');
     void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
-  const toggle = () => once(async () => {
-    setProblem(null);
-    if (data.live) { const off = await unpublish(); toast(t(off ? 'page.unpublished' : off === null ? 'page.not-known' : 'page.not-changed')); return; }
-    const r = await publish(data, { activity: facts.subject, about: facts.about }, still());
+  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const done = await unpublish(); toast(t(done ? 'page.unpublished' : done === null ? 'page.not-known' : 'page.not-changed')); });
+  const on = () => once(async () => {
+    setProblem(null); notedLeftOut([]);
+    const here = stays(), r = await publish(data, { activity: facts.subject, about: facts.about }, still());
     if ('left' in r) return;
-    if (r.ok) { toast(t('page.published')); if (r.replaced.length) setProblem(r); }
+    if (r.ok) { notedLeftOut(r.replaced); if (here()) go('published'); }
     else if ('fields' in r) setProblem(r);
-    else toast(t(r.unknown ? 'page.not-known' : 'page.not-changed'));
+    else if (here()) toast(t(r.unknown ? 'page.not-known' : 'page.not-changed'));
   });
-  const words = () => {
-    const fields = !problem ? [] : problem.ok ? problem.replaced : 'fields' in problem ? problem.fields : [];
-    const said = (all: string[]) => [...new Set(all.map(f => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never)))].join(', ');
-    if (fields.length) return t(problem!.ok ? 'page.replaced' : 'page.fix', { what: said(fields) });
-    const trouble = pageTrouble(data.my.status, data.my.removed); // what the database took off since the last Publish
-    return !trouble ? '' : trouble === 'off' ? t('page.went-off') : `${t('page.taken-off', { what: said(data.my.removed.map(r => r.field)) })}${data.my.removed.every(r => ['age_group', 'area', 'price_note'].includes(r.field)) ? ` ${t('page.write-again')}` : ''}`; // only what the panel below has
-  };
-  return <Card>
-    <Label>{t('page.your-page')}</Label>
-    <Between><Title>{t(data.live ? 'page.live' : 'common.draft')}</Title><Btn small kind="main" title={t(data.live ? 'page.unpublish' : 'page.publish')} disabled={busy} onPress={() => void toggle()} /></Between>
-    {!!words() && <T size={13} accessibilityRole="alert" style={{ marginTop: 8 }}>{words()}</T>}
-  </Card>;
+  return <>
+    {!!news.words && <View accessibilityRole="alert"><Banner tone="warn">{news.words}</Banner>{news.field && <View style={{ marginTop: 8 }}><Btn small title={t('page.correct-it')} onPress={onCorrect} /></View>}</View>}
+    <View testID="v6-publish-bar" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 11, paddingHorizontal: 2, paddingBottom: 2 }}>
+      <View style={{ flex: 1, minWidth: 0 }}><Title>{t(data.live ? 'page.bar-live-title' : 'page.bar-draft-title')}</Title><T size={12.5} line={1.3} color={c.muted} style={{ marginTop: 2 }}>{t(data.live ? 'page.bar-live' : 'page.bar-draft')}</T></View>
+      {data.live ? <><Btn small title={t('page.unpublish')} disabled={busy} onPress={() => void off()} style={MIDDLE} /><Btn small kind="main" title={t('share.button')} disabled={busy} onPress={() => go('pubshare')} style={MIDDLE} /></>
+        : <Btn kind="main" wide={false} title={t('page.publish-my-page')} disabled={busy} onPress={() => void on()} style={MIDDLE} />}
+    </View></>;
 }
-
+/** The page and its bar fill the screen exactly, as V6.5 draws them; "Correct what parents read", which V6.5 has no place for, is reached by scrolling on (05-DECISIONS section 23). */
+function Whole({ data, facts, reload, scroll }: Parts & { scroll: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
+  const { coach } = useLook(), { width, height } = useWindowDimensions(), at = `${width} ${height}`, [seen, setSeen] = useState({ at: '', h: 0 }), h = seen.at === at ? seen.h : 0, settled = useRef(false), [open, setOpen] = useState(false);
+  const correct = () => { setOpen(true); requestAnimationFrame(() => scroll.current?.scrollTo?.({ y: h, animated: true })); };
+  return <><View style={h ? { height: h } : FILLS} onLayout={e => { if (!h) setSeen({ at, h: e.nativeEvent.layout.height }); }}>
+    <PageInApp page={ownPage(data, coach)}><Bar data={data} facts={facts} reload={reload} settled={settled} onCorrect={correct} /></PageInApp></View>
+    {(h > 0 || open) && <Correct data={data} facts={facts} reload={reload} open={open} setOpen={setOpen} onClass={() => { settled.current = true; }} />}</>;
+}
 export function PageScreen() {
-  const { t } = useLook(), { go, toast } = useShell(), settled = useRef(false);
-  return <IdentityPage title={t('page.your-coaching-page')} sub={t('page.preview-what-parents-see')}>{(data, facts, reload) => <>
-    <Snapshot data={data} facts={facts} />
-    <Status data={data} facts={facts} reload={reload} settled={settled} />
-    <Card onPress={() => { if (data.url) void Linking.openURL(data.url); else toast(t('page.publish-first')); }}>
-      <Title>{t('page.open-as-a-parent-sees-it')}</Title><Quiet>{t('page.from-a-shared-link-or-qr')}</Quiet></Card>
-    <View style={{ marginBottom: 11 }}><LinkCard title={t('page.share-it')} arrow={null} onPress={() => go('share')} /></View>
-    <Correct data={data} facts={facts} reload={reload} onClass={() => { settled.current = true; }} />
-  </>}</IdentityPage>;
+  const { t } = useLook(), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  return <IdentityPage title={t('page.your-page')} sub={live => t(live ? 'page.sub-live' : 'page.sub-draft')} contentStyle={IN_APP} scrollRef={scroll}>{(data, facts, reload) => <Whole data={data} facts={facts} reload={reload} scroll={scroll} />}</IdentityPage>;
 }

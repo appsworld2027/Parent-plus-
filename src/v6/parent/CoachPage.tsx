@@ -10,7 +10,7 @@ import { BrowserBar, Chips, Facts, ListRow, Mark, PageTop, PaperTabs, TAB_MS } f
 import { useCourse } from '../classes/lesson';
 import { fourWeeks } from '../classes/month';
 import { venueOf } from '../identity/facts';
-import { gainsOf } from '../identity/gains';
+import { gainsOf, tagOf } from '../identity/gains';
 import { toParents } from '../shell/called';
 import { dayText } from '../week/text';
 import { timeLabel } from '../week/week';
@@ -32,7 +32,7 @@ function About({ page }: { page: ParentPage }) {
   return <><Heading>{t('common.about-the-programme')}</Heading>
     <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{toParents(coach, v => lib.themeText('page.about', v))}</T>
     <Chips>{gainsOf(coach.subject, t).split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>
-    {!!facts.length && <Facts items={facts} padding={[12, 0]} />}</>;
+    {!!facts.length && <View style={{ marginBottom: -12 }}><Facts items={facts} padding={[12, 0]} /></View> /* the space under them is the panel's own; V6 counts it once */}</>;
 }
 /** The course's own month for the ages on the page, never sample words. */
 function Programme({ page }: { page: ParentPage }) {
@@ -61,7 +61,7 @@ export function CoachPage({ page, scrolls, turning = false, foot, level = 2 }: P
   useEffect(() => { if (!turns) return; const next = setTimeout(() => setTab(now => TABS[(TABS.indexOf(now) + 1) % TABS.length]), TAB_MS); return () => clearTimeout(next); }, [tab, turns]);
   const Text = DRAW[tab], inside = { flex: 1, minHeight: 0 } as const, words = <View testID="v6-page-panel" style={{ minHeight: scrolls === 'all' ? PANEL : undefined, paddingTop: 4, paddingHorizontal: 14, paddingBottom: 12 }}><Text page={page} /></View>;
   const top = <>{!page.ref && <BrowserBar address={page.address} />}
-    <PageTop level={level} tag={coach.subjectName} title={toParents(coach, n => lib.themeText('page.headline', n))} minHeight={140} titleSize={21} padding={[16, 16]} />
+    <PageTop level={level} tag={tagOf(coach, t)} title={toParents(coach, n => lib.themeText('page.headline', n))} minHeight={140} titleSize={21} padding={[16, 16]} />
     <PaperTabs items={TABS.map(id => ({ id, name: t(id) }))} value={tab} onChange={id => { hold(); setTab(id); }} /></>;
   const touch = { onPointerDown: hold, onWheel: hold, onFocus: hold } as object;
   return <View {...touch} style={{ ...inside, backgroundColor: c.paper }}>

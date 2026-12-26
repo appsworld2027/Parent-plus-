@@ -15,7 +15,7 @@ vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' }));
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 vi.mock('../../src/v6/identity/actions', async real => ({ ...await real<object>(), publish: waits, shareFile: waits }));
 const facts = vi.hoisted(() => ({ subject: 'Clay', tag: 'Clay', headline: 'Clay', name: 'Asha', parentName: 'Asha', withCoach: 'with Asha', about: 'Clay for children.', gains: [], batches: [], days: '', hours: '', age: '', area: '', place: '', venue: '' }));
-const page = vi.hoisted(() => ({ my: { status: 'draft', removed: [], v1: {}, v2: { slug: 'x' } }, adds: [], batches: [], timings: [], published: null, live: false, url: 'https://example.test/c/x', origin: 'https://example.test' }));
+const page = vi.hoisted(() => ({ my: { status: 'draft', removed: [], v1: { activity: '', about: '', age_group: '', area: '', price_note: '' }, v2: { slug: 'x', teaching_modes: [] } }, adds: [], batches: [], timings: [], published: null, live: false, url: 'https://example.test/c/x', origin: 'https://example.test' }));
 vi.mock('../../src/v6/identity/parts', async real => ({ ...await real<object>(), IdentityPage: ({ children }: { children: (d: unknown, f: unknown, r: () => Promise<void>) => React.ReactNode }) => <>{children(page, facts, async () => {})}</> }));
 vi.mock('../../src/v6/identity/Correct', () => ({ Correct: () => null }));
 vi.mock('../../src/fees/service', async real => ({ ...await real<object>(), settlePlannedFee: waits, loadFeeContext: async () => ({ students: [], batches: [], enrolments: [], plans: [], pauses: [] }), allMonthInvoices: async () => [] }));
@@ -80,7 +80,7 @@ describe('a class that could not be saved', () => {
 describe('what a screen hands to its service says whether the coach is still there', () => {
   const Schedule = week.screens.b_schedule!;
   it.each([
-    ['Publish', () => <PageScreen />, async () => { await tap('Publish'); }], ['Share a file', () => <ShareButton kind="card" data={page as never} facts={facts as never} />, async () => { await tap(/share/i); }],
+    ['Publish', () => <PageScreen />, async () => { await tap('Publish my page'); }], ['Share a file', () => <ShareButton kind="card" data={page as never} facts={facts as never} />, async () => { await tap(/share/i); }],
     ['a planned fee', () => <Fees />, async () => { await tap(/planned/i); }], ['Add a class', () => <Schedule params={{ day: 'Mon' }} />, async () => { await type('Class name', 'Clay'); await pickTime(); await tap('+ Add this class'); }],
   ] as const)('%s', async (_, screen, press) => { h.unused = [{ batch: 'b1', name: 'Clay', planned: 200000, now: 100000, from: '2026-01-01' }]; await draw(screen()); await press(); expect(h.still).toBeTypeOf('function'); expect(h.still!()).toBe(true); await draw(null); expect(h.still!()).toBe(false); });
 });

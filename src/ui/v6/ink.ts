@@ -8,5 +8,8 @@ export const INK = {
   nav: 'rgba(7,15,23,0.92)', heroFrom: 'rgba(8,18,28,0.38)', heroTo: 'rgba(8,18,28,0.18)', heroButton: 'rgba(255,255,255,0.12)', heroLine: 'rgba(255,255,255,0.14)', bandLine: 'rgba(255,255,255,0.18)', timer: 'rgba(16,32,43,0.14)',
   nextGlow: 'rgba(58,190,255,0.12)', number: 'rgba(58,190,255,0.16)', goodSoft: 'rgba(127,216,165,0.16)', warnSoft: 'rgba(242,194,107,0.14)', goodBanner: 'rgba(127,216,165,0.12)', chosenGlow: 'rgba(58,190,255,0.2)', sheet: 'rgba(0,0,0,0.6)', window: 'rgba(5,12,19,0.72)', windowShade: 'rgba(0,0,0,0.55)', list: '#12283b', finder: '#05090d', finderLine: 'rgba(255,255,255,0.75)', stop: '#2b0b0b', warnBox: 'rgba(242,194,107,0.12)', shineLow: 'rgba(255,255,255,0.04)', shineHigh: 'rgba(255,255,255,0.1)',
   paper: '#f7f3ee', paperInk: '#251d16', paperMuted: '#6d6257', paperLine: '#e4dccf', paperLabel: '#9a5b1e', browser: '#1a2735', browserField: '#0f1a25', toastBack: '#eaf3fa', toastInk: '#0b1b29', whatsapp: '#25d366', whatsappCard: '#0f2a24', whatsappBubble: '#1f6b4f', qr: '#0b1b29',
+  // The three previews on Share your page (V6-SCR-56), each in its own app's colours.
+  instagram: '#d62976', facebook: '#1877f2', postInk: '#1c1e21', postQuiet: '#5f6368', postLink: '#eef0f3', chatBack: '#e9dfd3', chatDots: 'radial-gradient(#d8cbbb 1.2px, transparent 1.4px)', chatBubble: '#d9fdd3', chatLink: '#c9f0c2', chatQuiet: '#52705a', chatTick: '#0a7fb8', cardShadow: '0 18px 40px rgba(0,0,0,0.4)', chatShadow: '0 1px 2px rgba(0,0,0,0.2)', storyBar: 'rgba(255,255,255,0.45)',
+  storyShade: 'linear-gradient(180deg, rgba(8,12,20,0.6) 0, transparent 34%, transparent 44%, rgba(8,12,20,0.88) 82%)',
 } as const;
 export type Ink = typeof INK;
