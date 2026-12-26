@@ -5,7 +5,9 @@ on:
   # the Coach Plus baseline lives in documents.
   push:
     branches: [main, MM/development]
+  # A draft gets the quick checks; marking it ready runs everything (docs/product/coach-v6/04-BUILD-PLAN.md).
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 permissions:
   contents: read
 concurrency:
@@ -13,6 +15,29 @@ concurrency:
   # Superseded pull-request runs are cancelled; post-merge runs are kept as evidence.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # What this change gets: scripts/ci-plan.mjs. Two commits deep, so the change can be compared with the branch it goes into.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      browsers: ${{ steps.plan.outputs.browsers }}
+      specs: ${{ steps.plan.outputs.specs }}
+      parts: ${{ steps.plan.outputs.parts }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - id: plan
+        run: node scripts/ci-plan.mjs
+        env:
+          EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          BASE: ${{ github.event.pull_request.base.ref }}
   workspace-concurrency:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -34,9 +59,14 @@ jobs:
       - run: npm run test:workspace:postgres
         env:
           WORKSPACE_TEST_DATABASE_URL: postgres://postgres:fictional-local-test-only@127.0.0.1:5432/parentplus_workspace_test
-  browserless-report:
+  # The types, every unit, database and component test: on every push, drafts too.
+  fast-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -44,53 +74,31 @@ jobs:
           node-version: 24
           cache: npm
       - name: Coach Plus baseline and prototype trace
+        if: matrix.part == 1
         run: |
           node scripts/check-coach-baseline.mjs
           node scripts/check-prototype-trace.mjs --strict
       - run: npm ci --no-audit --no-fund
       - run: npm run test:report
+        env:
+          TEST_PART: ${{ matrix.part }}/3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browserless-test-report-${{ github.run_attempt }}
+          name: browserless-test-report-${{ matrix.part }}-${{ github.run_attempt }}
           path: reports/
           retention-days: 14
 
-  # The earlier browser tests and the app builds (about 19 minutes on 23 Dec 2026). The V6 ones run beside it in v6-screens.
-  # The limits leave at least twice the usual time: a job that reaches its limit is cancelled, which is not a pass.
-  foundation:
+  # A draft only: the V6 browser tests of the screens the change touches.
+  touched-screens:
+    needs: plan
+    if: needs.plan.outputs.count > 0
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      EXPO_NO_TELEMETRY: '1'
-      EXPO_PUBLIC_APP_ENV: test
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      # One line per test, so a cancelled run still names what failed.
-      - run: npx playwright test --reporter=list
-      - run: npm run export:web
-      - run: npm run export:android
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: browser-failure-evidence
-          path: test-results/
-
-  # Every V6 screen next to the locked prototype, in five parts at the same time (founder, 26 Dec 2026).
-  # When a part passes 20 minutes, add a part: the list and the number after the slash change together (CI-05).
-  v6-screens:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_APP_ENV: test
@@ -100,11 +108,128 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:v6 -- --shard=${{ matrix.part }}/5 --reporter=list
+      - run: npm run test:v6 -- $SPECS --shard=${{ matrix.part }}/${{ needs.plan.outputs.count }} --reporter=list
+        env:
+          SPECS: ${{ needs.plan.outputs.specs }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: touched-failure-evidence-${{ matrix.part }}
+          path: test-results/
+
+  # Every V6 screen next to the locked prototype. Parts run at the same time; the machines are free for a public repository, 20 at once.
+  # When a part passes 12 minutes, add one: the list and the number after the slash change together (CI-05).
+  v6-screens:
+    needs: plan
+    if: needs.plan.outputs.browsers == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_APP_ENV: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:v6 -- --shard=${{ matrix.part }}/8 --reporter=list
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: v6-failure-evidence-${{ matrix.part }}
           path: test-results/
+
+  # The earlier browser tests, the locked acceptance tests among them.
+  earlier-screens:
+    needs: plan
+    if: needs.plan.outputs.browsers == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_APP_ENV: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      # One line per test, so a cancelled run still names what failed.
+      - run: npx playwright test --shard=${{ matrix.part }}/3 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-evidence-${{ matrix.part }}
+          path: test-results/
+
+  app-builds:
+    needs: plan
+    if: needs.plan.outputs.browsers == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_APP_ENV: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run export:web
+      - run: npm run export:android
+
+  # One answer each, under the names the agents' loop knows (.ai-org/manifest.json). GitHub skips `foundation` and `ready-to-merge` on a draft.
+  browserless-report:
+    needs: [plan, fast-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - run: node scripts/ci-verdict.mjs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+  foundation:
+    needs: [plan, earlier-screens, app-builds]
+    if: always() && needs.plan.outputs.mode != 'quick'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - run: node scripts/ci-verdict.mjs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+  # The one check to wait for before a merge.
+  ready-to-merge:
+    needs: [plan, workspace-concurrency, fast-tests, v6-screens, earlier-screens, app-builds]
+    if: always() && needs.plan.outputs.mode != 'quick'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - run: node scripts/ci-verdict.mjs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
