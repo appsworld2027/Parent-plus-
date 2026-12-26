@@ -5,7 +5,7 @@ import type { Role } from './roles';
 type Rpc = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 type Fail = { ok: false; reason: string };
 /** The database's own refusals (left) that are safe to repeat, as a line of the library. */
-const SAFE: [RegExp, AppTextKey][] = [[/Choose 1 to 50 batches of this academy/, 'staff.choose-batches-of-this-academy'], [/Choose admin or coach/, 'staff.choose-admin-or-coach']];
+const SAFE: [RegExp, AppTextKey][] = [[/Choose [01] to 50 batches of this academy/, 'staff.choose-batches-of-this-academy'], [/Choose admin or coach/, 'staff.choose-admin-or-coach']];
 export async function myRole(c: Rpc | null | undefined, academy: string): Promise<{ ok: true; role: Role | null } | Fail> {
   if (!c) return { ok: false, reason: shipped('shell.not-available') };
   try { const r = await c.rpc('staff_role', { target_academy: academy }); if (r.error) return { ok: false, reason: 'Could not check your role. Try again.' };

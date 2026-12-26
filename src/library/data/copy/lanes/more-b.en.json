@@ -391,7 +391,7 @@
  "staff.role-coach": "Role Coach",
  "staff.admin": "Admin",
  "staff.coach": "Coach",
- "staff.coach-needs-batch": "Add a batch first; a coach needs at least one.",
+ "staff.coach-needs-batch": "There is no batch yet. You can give this coach one later.",
  "staff.batch": "Batch {name}",
  "staff.save-role": "Save role",
  "staff.keep-as-it-is": "Keep as it is",

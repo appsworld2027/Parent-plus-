@@ -14,7 +14,7 @@ import type { Team } from './team';
 import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
 
 type Res = { data: unknown; error: unknown; count?: number | null };
-type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'neq' | 'gte' | 'lte' | 'is' | 'order' | 'limit' | 'range' | 'maybeSingle']: (...a: unknown[]) => Query };
+type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'neq' | 'gte' | 'lte' | 'in' | 'is' | 'order' | 'limit' | 'range' | 'maybeSingle']: (...a: unknown[]) => Query };
 export type TodayClient = { from: (table: string) => unknown };
 export type LoadInput = {
   academyId: string; userId: string; timezone: string; now?: Date; client?: TodayClient;
@@ -79,7 +79,12 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const others = soft(async () => input.staff?.(), undefined);
   const savedNotes = soft(async () => (await input.forOwner?.()) ?? [], []), who = soft(async () => input.team?.(), undefined);
 
-  const [b, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff, forOwner, team] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others, savedNotes, who]);
+  const [groups, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff, forOwner, team] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others, savedNotes, who]);
+  // A group whose dates were never saved (the server refused them) and where no child ever was is no class yet: the week is still asked for (QA-DEF-15001). One that only begins later is looked up; not known, it stays.
+  // A coach who was given a class keeps it: its dates are the owner's to add.
+  const held = new Set([...dates, ...joined].map(x => x.batch_id)), bare = team?.joinedAt ? [] : groups.filter(x => !held.has(x.id)).map(x => x.id);
+  const later = bare.length ? await soft(async () => new Set(((await must(own('class_sessions', 'batch_id').in('batch_id', bare).limit(PAGE))).data as { batch_id: string }[]).map(x => x.batch_id)), new Set(bare)) : null;
+  const b = later ? groups.filter(x => held.has(x.id) || later.has(x.id)) : groups;
   const s = dates.filter(x => Date.parse(x.starts_at) >= from && Date.parse(x.starts_at) <= until);
   const kids = known.filter(k => !k.archived_at); // `known` also has those who left: a note may name none of them
   const names = new Map(kids.map(k => [k.id, k.name]));
