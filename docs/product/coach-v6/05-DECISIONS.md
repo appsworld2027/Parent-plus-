@@ -542,7 +542,7 @@ The change document is [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Founder decisio
 
 | ID | Ruling |
 |---|---|
-| GAP-12 | A page gets one readable address and keeps it (V6-R-71): 09, section 5.1; design in [DATABASE_CHANGES.md](../../engineering/DATABASE_CHANGES.md) |
+| GAP-12 | A page gets one readable address and keeps it (V6-R-71): 09, section 5.1; design in [DATABASE_CHANGES.md](../../engineering/DATABASE_CHANGES.md). **One exception (P314 on P316's finding):** when a child with the coach's first name joins later, the address closes as today and the next publish gives a new one. **A page that is live already** gets its address at its next publish; until then it keeps its long link. Both are written out in 09, section 5.1 |
 | GAP-13 | A link shows the coach's own character, from ready-made files: 09, section 5.2 |
 | GAP-14 | No age for a class until the founder has shown the screen for it. The Batches tab shows days and time only, never the prototype's sample ages |
 | GAP-15 | "3 batches · Weekly" as V6.5 has it, counted from the classes shown on the page |
@@ -551,7 +551,7 @@ The change document is [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Founder decisio
 | GAP-18 | The app keeps its corrections V6-FIX-03, 07, 08, 09, 11, 12, 14 and 15 although V6.5 still draws the faults |
 | GAP-19 | No "admissions open" on the story picture or in a share sentence unless the coach recorded it (13442) |
 
-### Choices made while writing the documents
+### Choices made while writing the documents and building the shared parts
 
 | Point | Ruling | Why |
 |---|---|---|
@@ -564,6 +564,8 @@ The change document is [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Founder decisio
 | The part "tighter spacing" of V6.5 | Built as drawn: only on a screen that would scroll, spacing only | CHG-31, `.tight` in the prototype |
 
 | Your page: the app's own panel where the coach corrects age, area and fee and picks the classes; V6.5 has no place for it | It stays, because a refused detail "opens its correction" (09, section 4.1). It opens from the message that names the detail, and it can be reached by scrolling on below the page. As it opens, the screen looks exactly like V6.5 | The coach would have no way left to correct a public fact |
+| Which button is the main one | The last full-width main button of a screen that is not in a card or on a sheet, as in the prototype. No screen has to ask for it; two buttons that belong together say so (`MainAction`) | One rule for every screen (V6-R-73) |
+| A very small space (a small phone with the keyboard open) | The bar needs at least 96 points of the screen beside it; with less, the button stays in its place and is reached by scrolling | A bar over the whole rest hides what is being typed |
 | A guest | The shell knows when a parent, not the coach, is looking; for a guest there is never a coach's bar or menu, whatever the list of routes says | V6-R-70 |
 
 ### How Facebook, Instagram and WhatsApp were checked

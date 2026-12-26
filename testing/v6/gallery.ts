@@ -23,11 +23,11 @@ export async function portrait(page: Page, root: string): Promise<Portrait | und
   await markReviewTags(page);
   const style = await page.addStyleTag({ content: HIDE });
   const over = await page.evaluate(sel => Math.max(0, ...[...document.querySelector(sel)!.querySelectorAll('*')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 200).map(e => e.scrollHeight - e.clientHeight)), root), tall = Math.min(812 * 3, 812 + over);
-  const long = ours ? await page.addStyleTag({ content: `#p1.phone{height:${tall}px!important}` }) : undefined; if (!ours) await page.setViewportSize({ width: size!.width, height: tall });
+  const long = ours ? await page.addStyleTag({ content: `#p1.phone{height:${tall}px!important}` }) : undefined; if (ours) await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); if (!ours) await page.setViewportSize({ width: size!.width, height: tall });
   await page.waitForTimeout(80); // not the page's own frames: some specs stop its clock
   const held = await page.evaluate(() => document.getAnimations().some(a => a.playState === 'paused'));
   const jpeg = await page.locator(root).screenshot({ type: 'jpeg', quality: 45, animations: held ? 'allow' : 'disabled' });
-  await style.evaluate(e => (e as Element).remove()); await long?.evaluate(e => (e as Element).remove()); if (!ours && size) await page.setViewportSize(size);
+  await style.evaluate(e => (e as Element).remove()); await long?.evaluate(e => (e as Element).remove()); if (ours) await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); if (!ours && size) await page.setViewportSize(size);
   if (!ours) return { side: 'app', jpeg };
   const was = drawn.get(page), now = await words(page), left = [...now], gone = (was?.words ?? now).filter(w => { const i = left.indexOf(w); if (i >= 0) left.splice(i, 1); return i < 0; });
   return { side: 'v6', jpeg, route: was?.route, subject: was?.subject, changed: [gone, left] };
