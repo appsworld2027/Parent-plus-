@@ -97,16 +97,16 @@ Then continue with W1 and onward without waiting, using the recommendations in 0
 
 ## Checks on GitHub (founder, 26 Dec 2026: they must not hold up fast work)
 
-`.github/workflows/checks.yml`; `scripts/ci-plan.mjs` decides what a change gets. No test was dropped; the full set runs once, before the merge, and not on every push.
+`.github/workflows/checks.yml`; `ci-plan.mjs` beside it decides what a change gets. No test was dropped; the full set runs once, before the merge, and not on every push.
 
 | Pull request | What runs |
 |---|---|
 | **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
 | **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds. |
-| **Ready, only documents, results or SQL** | Everything without the browser tests and app builds. One file of another kind brings them back. |
+| **Ready, only documents or test results, into `main`, `MM/development` or `v6/integration`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
 | Push to `main` or `MM/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
 
 1. Open a pull request as a draft. Mark it ready when it is finished: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`. To go on building, turn it back into a draft.
-2. Merge only when **`ready-to-merge`** is green on the exact commit. It is skipped on a draft, and skipped or cancelled is not a pass.
+2. Merge only when **`ready-to-merge`** is green on the exact commit. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
 3. A part that failed for the machine's sake is run again alone (`rerun-failed-jobs`); a test that is unsteady is a defect, and is not retried until it passes.
 4. Measured on the first run (#908, eight parts): quick checks 4 minutes, everything 14 (38 before). When a part of `v6-screens` passes 12 minutes, add a part.

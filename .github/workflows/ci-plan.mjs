@@ -8,8 +8,10 @@ import { pathToFileURL } from 'node:url';
 const SPEC = /^testing\/v6\/.*\.spec\.ts$/, TRACE = 'docs/product/coach-v6/TRACE.csv';
 /** Every screen stands on these, so a change here touches all of them. */
 const SHARED = /^(package(-lock)?\.json|App\.tsx|index\.ts|app\.(json|config\.[jt]s)|(babel|metro)\.config\.js|tsconfig\.json|playwright\.(v6\.)?config\.ts|assets\/.*|public\/(?!admin\/).*|docs\/product\/coach-v6\/(reference|prototype)\/.*)$/;
-/** Files that neither the app nor a browser test reads. Anything not named here brings the browsers: a new kind of file is never skipped by accident. */
-const NO_BROWSER = /^(docs\/(?!product\/coach-v6\/).*|docs\/product\/coach-v6\/[^/]+\.md|testing\/results\/.*|testing\/(v6\/)?[^/]+\.(md|csv|txt)|testing\/v6\/p\d+\/.*\.(md|csv|txt)|supabase\/.*\.sql|[A-Z_]+\.md)$/;
+/** Files that neither the app nor a browser test reads: documents and test results. Prototypes, pictures and SQL are read by browser tests. Anything not named here brings the browsers: a new kind of file is never skipped by accident. */
+const NO_BROWSER = /^(docs\/.*\.(md|csv)|testing\/results\/.*|testing\/([^/]+|v6\/p\d+\/.*)\.(md|csv|txt)|[A-Z_]+\.md)$/;
+/** Only for a change into one of these: each was itself fully checked. Into a working branch, code that no browser has seen may lie beneath the document. */
+const CHECKED = ['main', 'MM/development', 'v6/integration'];
 const SPECS_PER_PART = 8, MOST_PARTS = 8;
 
 const imports = (text) => [...text.matchAll(/(?:from|import|require\()\s*\(?\s*['"](\.[^'"]+)['"]/g)].map((m) => m[1]);
@@ -45,7 +47,7 @@ export function touchedSpecs(changed, repo = readRepo()) {
 /** @param {{ event: string, draft: boolean, base: string, changed: string[] }} change @param {Repo} [repo] */
 export function plan({ event, draft, base, changed }, repo) {
   const quick = event === 'pull_request' && draft && !base.startsWith('ai/contract-'); // the agents' loop merges by check names, so its pull requests always get everything
-  if (!quick) return { mode: 'full', browsers: event !== 'pull_request' || !changed.length || changed.some((f) => !NO_BROWSER.test(f)), specs: [], parts: [] };
+  if (!quick) return { mode: 'full', browsers: event !== 'pull_request' || !CHECKED.includes(base) || !changed.length || changed.some((f) => !NO_BROWSER.test(f)), specs: [], parts: [] };
   const specs = touchedSpecs(changed, repo), count = Math.min(MOST_PARTS, Math.ceil(specs.length / SPECS_PER_PART));
   return { mode: 'quick', browsers: false, specs, parts: Array.from({ length: count }, (_, i) => i + 1) };
 }

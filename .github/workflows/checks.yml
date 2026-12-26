@@ -15,7 +15,7 @@ concurrency:
   # Superseded pull-request runs are cancelled; post-merge runs are kept as evidence.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # What this change gets: scripts/ci-plan.mjs. Two commits deep, so the change can be compared with the branch it goes into.
+  # What this change gets: ci-plan.mjs beside this file. Two commits deep, so the change can be compared with the branch it goes into.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 24
       - id: plan
-        run: node scripts/ci-plan.mjs
+        run: node .github/workflows/ci-plan.mjs
         env:
           EVENT: ${{ github.event_name }}
           DRAFT: ${{ github.event.pull_request.draft }}
@@ -204,8 +204,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: scripts
-      - run: node scripts/ci-verdict.mjs
+          sparse-checkout: .github/workflows
+      - run: node .github/workflows/ci-verdict.mjs
         env:
           NEEDS: ${{ toJSON(needs) }}
   foundation:
@@ -216,8 +216,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: scripts
-      - run: node scripts/ci-verdict.mjs
+          sparse-checkout: .github/workflows
+      - run: node .github/workflows/ci-verdict.mjs
         env:
           NEEDS: ${{ toJSON(needs) }}
   # The one check to wait for before a merge.
@@ -229,7 +229,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: scripts
-      - run: node scripts/ci-verdict.mjs
+          sparse-checkout: .github/workflows
+      - run: node .github/workflows/ci-verdict.mjs
         env:
           NEEDS: ${{ toJSON(needs) }}

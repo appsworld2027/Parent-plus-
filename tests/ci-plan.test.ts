@@ -1,7 +1,7 @@
-// What GitHub runs for a change: scripts/ci-plan.mjs decides, .github/workflows/checks.yml obeys.
+// What GitHub runs for a change: ci-plan.mjs beside it decides, .github/workflows/checks.yml obeys.
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { plan, touchedSpecs } from '../scripts/ci-plan.mjs';
+import { plan, touchedSpecs } from '../.github/workflows/ci-plan.mjs';
 
 const files = { // a small app: a screen, a part only that screen uses, a colour every screen uses, and a file no traced screen reaches
   'src/a/Screen.tsx': "import { Part } from './Part'; import { ink } from '../ui/ink';", 'src/a/Part.tsx': '', 'src/ui/ink.ts': '', 'src/b/Screen.tsx': "import { ink } from '../ui/ink';", 'src/lonely.ts': '',
@@ -39,10 +39,11 @@ describe('which checks a change gets', () => {
     expect(pr(false, ['src/lonely.ts'])).toMatchObject({ mode: 'full', browsers: true, specs: [], parts: [] });
   });
   it('ready, and no file the app or its browser tests read: the browsers stay off', () => {
-    expect(pr(false, ['docs/README.md', 'supabase/candidates/1.sql', 'testing/results/2026-12-26/x.csv'])).toMatchObject({ mode: 'full', browsers: false });
+    expect(pr(false, ['docs/README.md', 'docs/product/coach-v6/TRACE.csv', 'testing/results/2026-12-26/x.csv'])).toMatchObject({ mode: 'full', browsers: false });
     // one other file is enough to bring them back, and so is a list that could not be read
-    for (const more of ['src/lonely.ts', 'docs/product/coach-v6/reference/a.webp', '.github/workflows/checks.yml', 'something-new.txt']) expect(pr(false, ['docs/README.md', more]).browsers, more).toBe(true);
+    for (const more of ['src/lonely.ts', 'docs/product/coach-v6/reference/a.webp', 'docs/product/coach-plus/prototype/coach-plus-prototype.html', 'supabase/candidates/1.sql', '.github/workflows/checks.yml', 'something-new.txt']) expect(pr(false, ['docs/README.md', more]).browsers, more).toBe(true);
     expect(pr(false, []).browsers).toBe(true);
+    expect(pr(false, ['docs/README.md'], 'v6/some-work').browsers).toBe(true); // what lies beneath it there may never have been in a browser
   });
   it('a merge, a run by hand and the agents\' own pull requests always get everything', () => {
     expect(plan({ event: 'push', draft: false, base: '', changed: ['docs/README.md'] }, { files, trace })).toMatchObject({ mode: 'full', browsers: true });

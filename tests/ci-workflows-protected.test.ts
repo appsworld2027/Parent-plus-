@@ -41,16 +41,16 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
   it('CI-07 a draft never looks ready: the checks a merge needs are skipped on it, and fail when any part did not pass', () => {
     for (const name of ['foundation', 'ready-to-merge']) {
       expect(job(name), name).toContain("if: always() && needs.plan.outputs.mode != 'quick'");
-      expect(job(name), name).toContain('node scripts/ci-verdict.mjs');
+      expect(job(name), name).toContain('node .github/workflows/ci-verdict.mjs');
     }
     expect(job('browserless-report')).toContain('if: always()');
-    expect(job('browserless-report')).toContain('node scripts/ci-verdict.mjs');
+    expect(job('browserless-report')).toContain('node .github/workflows/ci-verdict.mjs');
     const needs = /needs: \[([^\]]+)\]/.exec(job('ready-to-merge'))![1]!.split(', ').sort();
     expect(needs).toEqual(['app-builds', 'earlier-screens', 'fast-tests', 'plan', 'v6-screens', 'workspace-concurrency']);
     expect(checks).toContain('types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]');
   });
   it('CI-08 the verdict: only a suite the plan left out may be missing', () => {
-    const say = (needs: object) => spawnSync('node', ['scripts/ci-verdict.mjs'], { env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_STEP_SUMMARY: '' } }).status;
+    const say = (needs: object) => spawnSync('node', ['.github/workflows/ci-verdict.mjs'], { env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_STEP_SUMMARY: '' } }).status;
     const plan = (browsers: string) => ({ result: 'success', outputs: { mode: 'full', browsers } }), ok = { result: 'success' }, skipped = { result: 'skipped' };
     expect(say({ plan: plan('true'), 'fast-tests': ok, 'v6-screens': ok })).toBe(0);
     expect(say({ plan: plan('false'), 'fast-tests': ok, 'v6-screens': skipped, 'earlier-screens': skipped, 'app-builds': skipped })).toBe(0);
@@ -64,5 +64,10 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
     const lab = readFileSync('.github/workflows/qa-lab.yml', 'utf8'), hosted = `contains(fromJSON('["main", "MM/development"]'), github.event.pull_request.base.ref)`;
     expect(lab).toContain(`if: github.event_name == 'pull_request' && ${hosted}\n`);
     expect(lab).toContain(`if: github.event_name == 'pull_request' && !${hosted}\n`);
+  });
+  it('CI-10 a pull request pointed at another branch is checked again from the start', () => {
+    const again = readFileSync('.github/workflows/base-changed.yml', 'utf8');
+    expect(again).toContain('types: [edited]'); expect(again).toContain("github.event.changes.base.ref.from != ''"); expect(again).toContain('gh workflow run checks.yml');
+    expect(checks).toContain('workflow_dispatch:');
   });
 });

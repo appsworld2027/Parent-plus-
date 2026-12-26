@@ -8,6 +8,7 @@ export function freshProcess() {
   for (const k of Object.keys(process.env)) if (!(k in start.env) && !k.startsWith('VITEST')) delete process.env[k];
   for (const [k, v] of Object.entries(start.env)) if (!k.startsWith('VITEST') && process.env[k] !== v) process.env[k] = v;
   if (process.cwd() !== start.cwd) process.chdir(start.cwd);
+  delete (process as unknown as Record<string, unknown>).__pw_initiator__; // Playwright refuses to be loaded twice in one process; here each file has its own copy (QA-DEF-15015)
 }
 freshProcess();
 
