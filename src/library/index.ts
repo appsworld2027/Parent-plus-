@@ -28,6 +28,7 @@ import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneC
 
 // Shared wording first, then one file per lane so two lanes never edit the same file.
 const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy, ...helpCopy };
+export { linkPicture } from './link';
 export type AppTextKey = keyof typeof app;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
