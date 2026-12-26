@@ -64,4 +64,7 @@ describe('Save my classes', () => {
     const setup = vi.fn(async () => { throw new Error('offline'); }), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', created: [] }, { setup, came }); await recordWays({ user: 'u', academy: 'a' }, { setup, came }); expect(setup).not.toHaveBeenCalled(); expect(came).not.toHaveBeenCalled();
     await expect(recordWays({ user: 'u', academy: 'a', created: [{ batch: 'b1', day: 0, start: '16:00', way: 'text' }] }, { setup, came })).resolves.toBeUndefined();
   });
+  it('classes begun by an earlier save have a record of their own: the server leaves out what is an hour older than the rest (QA-DEF-14995)', async () => {
+    const setup = vi.fn(async (_: { items: readonly { batch: string }[] }) => undefined), came = vi.fn(); await recordWays({ user: 'u', academy: 'a', created: [{ batch: 'b1', day: 0, start: '16:00', way: 'voice', late: true }, { batch: 'b2', day: 2, start: '16:00', way: 'voice' }] }, { setup: setup as never, came }); expect(setup.mock.calls.map(c => c[0].items)).toEqual([[{ batch: 'b2', day: 2, start: '16:00' }], [{ batch: 'b1', day: 0, start: '16:00' }]]);
+  });
 });

@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 vi.mock('../../src/v6/week/service', () => ({ loadCoachFacts: async () => null }));
 import { keptMaking, keptWeek } from '../../src/v6/week/kept';
-import { begin, doubt, known, setWeek, settle, startOver, weekState } from '../../src/v6/week/store';
+import { begin, doubt, firstSaid, known, setWeek, settle, startOver, weekState } from '../../src/v6/week/store';
 import { confirmWeek, type Visit } from '../../src/v6/week/confirm';
 import { lookWeek, saveWeek, type SaveDeps } from '../../src/v6/week/save';
 import { parseWeek } from '../../src/v6/week/week';
@@ -33,7 +33,7 @@ function academy() {
   const batches: { id: string; name: string; archived_at: null }[] = [], classes: { id: string; batch_id: string; starts_at: string; day: string }[] = [], waiting: (() => void)[] = [], on = { held: false, bad: '', refuse: (_start: string, _nth: number) => false }, tried: Record<string, number> = {};
   const deps: SaveDeps = { now: () => new Date('2026-12-23T04:30:00Z'), batches: async () => [...batches], sessionsFrom: async () => [...classes], holidays: async () => [], saveBatch: async (id, name) => { batches.push({ id, name, archived_at: null }); },
     saveClass: async d => { if (on.held) await new Promise<void>(ok => waiting.push(ok)); if (batches.find(b => b.id === d.batch)!.name === on.bad) throw new Error('line lost'); tried[d.startTime] = (tried[d.startTime] ?? 0) + 1; if (on.refuse(d.startTime, tried[d.startTime])) throw new Error('refused'); classes.push({ id: d.id, batch_id: d.batch, starts_at: new Date(`${d.startDate}T${d.startTime}:00+05:30`).toISOString(), day: `${batches.find(b => b.id === d.batch)!.name}` }); } };
-  return { on, waiting, at: (start: string) => classes.filter(c => new Date(Date.parse(c.starts_at) + 19_800_000).toISOString().slice(11, 16) === start).length, look: async () => { const r = await lookWeek('a', 'Asia/Kolkata', weekState().making, deps); known(r.real ?? [], r.partly ?? []); return r; }, open: () => { on.held = false; waiting.splice(0).forEach(f => f()); }, count: (name: string) => classes.filter(c => c.day === name).length, made: () => [...new Set(classes.map(c => c.day))].sort().join(), ids: () => new Set(classes.map(c => c.id)).size === classes.length,
+  return { on, deps, waiting, at: (start: string) => classes.filter(c => new Date(Date.parse(c.starts_at) + 19_800_000).toISOString().slice(11, 16) === start).length, look: async () => { const r = await lookWeek('a', 'Asia/Kolkata', weekState().making, deps); known(r.real ?? [], r.partly ?? []); return r; }, open: () => { on.held = false; waiting.splice(0).forEach(f => f()); }, count: (name: string) => classes.filter(c => c.day === name).length, made: () => [...new Set(classes.map(c => c.day))].sort().join(), ids: () => new Set(classes.map(c => c.id)).size === classes.length,
     visit() { const v: Visit = {}, screen = { here: true }; return { back: () => { screen.here = false; }, save: () => confirmWeek(v, () => screen.here, (week, how) => saveWeek('a', 'Asia/Kolkata', week, deps, how)) }; } };
 }
 const SIX = parseWeek('Mon 1pm Aqua, Mon 2pm Bells, Mon 3pm Craft, Mon 4pm Drums, Mon 5pm Easel, Mon 6pm Flute'), LAST = parseWeek('Tue 5pm Last');
@@ -83,4 +83,25 @@ describe('Back on Building while the week is saved, the whole way', () => {
     expect((await confirmWeek(v[1], () => true, async () => ({ ...base, real: [CLAY] })))?.grouped).toEqual({ name: 'Art', count: 3 });
   });
   test('nothing at all to save: the caller counts the classes that were given', async () => { expect(await confirmWeek({}, () => true, async () => { throw new Error('not asked'); })).toBeNull(); });
+  test('the answer of a write is lost and nobody can look: the class stays in doubt, no draft that could be removed while a date of it is there (QA-DEF-14996)', async () => {
+    setWeek([ART, CLAY]); const base = { classes: 2, sessions: 2, failed: 1, error: null }; await confirmWeek({}, () => true, async () => { begin(ART, true); begin(CLAY, true); return { ...base, real: [CLAY], partly: [], unseen: [ART] }; });
+    expect([...now(), weekState().unsure]).toEqual(['', 'Art', 'Clay', true]); await Promise.resolve(); expect(names(await keptMaking('u'))).toBe('Art');
+  });
+  test('holidays on every date: the class waits, and is not in what is counted (QA-DEF-14992)', async () => {
+    setWeek([ART, CLAY]); const r = await confirmWeek({}, () => true, async () => ({ classes: 1, sessions: 1, failed: 0, error: null, real: [CLAY], holiday: [ART] })); expect([r?.classes, r?.sessions]).toEqual([1, 1]); expect(now()).toEqual(['Art', '', 'Clay']);
+  });
+});
+describe('students who wait for a class (QA-DEF, backlog A6)', () => {
+  beforeEach(() => { localStorage.clear(); sessionStorage.clear(); startOver('u'); });
+  test('the first class said keeps them, whichever class a later save makes first', async () => {
+    const a = academy(); let waiting = ['s1', 's2']; const into: string[] = []; Object.assign(a.deps, { ungrouped: async () => waiting, enrol: async (id: string, s: string[]) => { into.push(`${(await a.deps.batches()).find(b => b.id === id)!.name}:${s.length}`); waiting = []; } });
+    a.on.bad = 'Art'; const good = a.deps.saveBatch; a.deps.saveBatch = async (id, name) => { if (name === a.on.bad) throw new Error('refused'); await good(id, name); };
+    const one = a.visit(); setWeek([ART, CLAY]); await one.save(); one.back(); expect(into).toEqual([]);
+    await saveWeek('a', 'Asia/Kolkata', [POT], a.deps, { byHand: true, into: firstSaid() }); expect(into).toEqual([]); // "Add a class" from an empty day, while Art waits
+    a.on.bad = ''; setWeek([DANCE, ...weekState().week]); const r = await a.visit().save(); expect(into).toEqual(['Art:2']); expect(r?.grouped).toEqual({ name: 'Art', count: 2 }); expect(firstSaid()).toBeUndefined();
+  });
+  test('taken off the week, it keeps nobody', async () => {
+    const a = academy(); const into: string[] = []; Object.assign(a.deps, { ungrouped: async () => ['s1'], enrol: async (id: string) => { into.push((await a.deps.batches()).find(b => b.id === id)!.name); } });
+    a.deps.saveBatch = async () => { throw new Error('refused'); }; const one = a.visit(); setWeek([ART, CLAY]); await one.save(); one.back(); setWeek([CLAY]); expect(firstSaid()).toBeUndefined();
+  });
 });

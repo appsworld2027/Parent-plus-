@@ -94,14 +94,14 @@ const NO_PLACE = /^(?:\d+|about|around|approx(?:imately)?|noon|night|midnight|lu
 const AFTER_PLACE = new Set(['on', 'every', 'from', 'and', 'for', 'with', 'then', 'also']);
 const SOMEONES_HOME = /^\S+['’]s?\s+(?:home|house|flat|place)$/iu;
 /** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
-function placed(rest: string): { name: string; place?: string } {
+function placed(rest: string, /** The class is named elsewhere: all after "at" is the place. */ only = false): { name: string; place?: string } {
   const words = wordsOf(rest.replace(/@/g, ' at '));
   while (words.length && fillsEnd(words[words.length - 1])) words.pop();
   const at = words.map(w => w.toLowerCase()).lastIndexOf('at'), before = words.slice(0, Math.max(at, 0)), after = words.slice(at + 1), stop = after.findIndex(w => AFTER_PLACE.has(w.toLowerCase()));
   const where = stop < 0 ? after : after.slice(0, stop), named = before.some(w => !FILLER.has(w.toLowerCase()));
   if (/^the$/i.test(where[0] ?? '')) where.shift();
   // "at Kothrud Beginners": where the place ends is not clear, so all of it stays the name.
-  if (at < 0 || !where.length || NO_PLACE.test(where[0]) || (!named && where.length > 1)) return { name: className(rest) };
+  if (at < 0 || !where.length || NO_PLACE.test(where[0]) || (!only && !named && where.length > 1)) return { name: className(rest) };
   const place = where.join(' ').slice(0, PLACE_MAX).trim();
   return { name: className([...before, ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: SOMEONES_HOME.test(place) ? 'Home' : big(place) };
 }
@@ -138,8 +138,11 @@ const unknownIn = (raw: string): string | undefined => UNKNOWN.exec(raw)?.[0].re
 /** What a piece names, its time left out. */
 function about(piece: string): { name: string; days: Day[]; wide: Day[]; out: Day[]; off: boolean; /** Only where it is follows the day and the hour: "Thursday 4 pm at City Club". */ where: boolean } {
   const time = readTime(piece), { days, rest, wide, out } = readDays((time ? piece.replace(time.match, GAP) : piece.replace(UNREAD_HOUR, ' ')).replace(BARE_HOUR, '$1 ')), { name } = placed(rest);
-  return { name: name === DEFAULT_NAME ? '' : name, days, wide, out, off: dayOff(rest), where: /^\s*at\s/i.test(rest) };
+  return { name: name === DEFAULT_NAME ? '' : name, days, wide, out, off: dayOff(rest), where: AT_FIRST.test(rest) };
 }
+const AT_FIRST = /^\s*(?:at\s|@)/i;
+/** Nothing but a day, an hour and where it is, beside words that name the class: that is no name (QA-DEF-14993). */
+const onlyPlace = (rest: string) => AT_FIRST.test(rest) && !!placed(rest, true).place;
 // QA-DEF-14402: "beginners on Monday at 4 pm and advanced on Saturday at 10 am" is two classes, "Monday and Wednesday" and "Art and Craft" are not.
 const JOINER = /\s*(?:\b(?:(?:and|aur)(?:\s+(?:then|also|phir))?|then|phir|plus|also|but|while|or)\b|&|\s\+(?=\s))\s*/gi;
 const ENDS_IN_DAY = new RegExp(`\\b${DAY_WORD}\\s*$`, 'i'), A_DAY = new RegExp(`\\b${DAY_WORD}\\b`, 'i');
@@ -196,7 +199,7 @@ function pieces(segment: string): { out: Part[]; left: Part[] } {
       const before = about(waiting.text), now = about(part.text);
       if (before.off) waiting = NOTHING;
       else if (now.days.length && before.days.length && !readTime(waiting.text) && BARE_HOUR.test(waiting.text)) { give(); if (before.name && !now.name) part.text = `${before.name} ${part.text}`; }
-      else if (before.name && now.days.length && (now.name || now.off)) { if (nameKey(before.name) === nameKey(now.name)) waiting = { ...waiting, text: before.days.join(' ') }; else if (before.days.length) give(); }
+      else if (before.name && now.days.length && (now.name && !now.where || now.off)) { if (nameKey(before.name) === nameKey(now.name)) waiting = { ...waiting, text: before.days.join(' ') }; else if (before.days.length) give(); }
     }
     const now: Part = waiting.text ? { ...waiting, text: `${waiting.text} ${part.text}` } : part, last = out[out.length - 1];
     if (readTime(now.text)) { out.push(now); waiting = NOTHING; }
@@ -227,7 +230,8 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
     let broad: Day[] = [], said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
     const { out: read, left } = pieces(segment);
     const heard = read.filter(part => { if (!NO_CLASS.test(part.text)) return true; const at = readTime(part.text)!; for (const d of about(part.text).days) free.push({ day: d, start: hhmm(at.from) }); return false; })
-      .map(part => { const time = readTime(part.text), { days, rest, raw, wide, remark, odd } = readDays(time ? part.text.replace(time.match, GAP) : part.text); return { part, time, days, wide, remark, words: odd ?? unknownIn(raw), odd: !!odd, ...placed(rest) }; });
+      .map(part => { const time = readTime(part.text), { days, rest, raw, wide, remark, odd } = readDays(time ? part.text.replace(time.match, GAP) : part.text); return { part, time, days, wide, remark, words: odd ?? unknownIn(raw), odd: !!odd, rest, ...placed(rest) }; });
+    heard.forEach((h, i) => { if (i && onlyPlace(h.rest) && heard.slice(0, i).some(b => b.name !== DEFAULT_NAME)) Object.assign(h, placed(h.rest, true)); });
     // "Beginners Monday 4 pm and Wednesday 6 pm", "4 pm and 6 pm Art": joined by "and", the one without a name is the same class.
     const lend = (to: typeof heard[number], from: typeof heard[number]) => { if (to.name === DEFAULT_NAME && from.name !== DEFAULT_NAME) { to.name = from.name; to.place ??= from.place; } };
     heard.forEach((h, i) => { if (i && (h.part.joined || h.remark)) lend(h, heard[i - 1]); });
@@ -273,7 +277,8 @@ export function classRows(all: readonly Sitting[]): ClassRow[] {
   }
   return [...rows.values()].map(r => ({ ...r, days: DAYS.filter(d => r.days.includes(d)) }));
 }
-export const weekCounts = (all: readonly Sitting[]) => ({ classes: new Set(all.map(s => nameKey(s.name))).size, sessions: all.length });
+/** Classes are the rows of Your week: one per name and time (V6.5 CHG-30, QA-DEF-14994). */
+export const weekCounts = (all: readonly Sitting[]) => ({ classes: classRows(all).length, sessions: all.length });
 export function timeLabel(hhmmText: string): string {
   const [h, m] = hhmmText.split(':').map(Number);
   return `${h % 12 || 12}${m ? `:${pad(m)}` : ''} ${h < 12 ? 'AM' : 'PM'}`;

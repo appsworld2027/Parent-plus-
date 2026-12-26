@@ -31,7 +31,7 @@ describe('saveWeek', () => {
   test('one batch per class name, eight weeks of each weekly sitting', async () => {
     const w = world();
     const r = await save(w.deps, 'Mon Fri 4pm Beginners, Mon 5pm Advanced, Tue 6pm Beginners');
-    expect(r).toEqual({ partly: [], real: parseWeek('Mon Fri 4pm Beginners, Mon 5pm Advanced, Tue 6pm Beginners').sort((a, b) => ['16:00Beginners', '17:00Advanced', '18:00Beginners'].indexOf(a.start + a.name) - ['16:00Beginners', '17:00Advanced', '18:00Beginners'].indexOf(b.start + b.name)), classes: 2, sessions: 4, failed: 0, error: null, startsLater: null, created: [['Beginners', 0, '16:00'], ['Beginners', 4, '16:00'], ['Advanced', 0, '17:00'], ['Beginners', 1, '18:00']].map(([name, day, start]) => ({ batch: w.batches.find(b => b.name === name)!.id, day, start })) });
+    expect(r).toEqual({ partly: [], real: parseWeek('Mon Fri 4pm Beginners, Mon 5pm Advanced, Tue 6pm Beginners').sort((a, b) => ['16:00Beginners', '17:00Advanced', '18:00Beginners'].indexOf(a.start + a.name) - ['16:00Beginners', '17:00Advanced', '18:00Beginners'].indexOf(b.start + b.name)), classes: 3, sessions: 4, failed: 0, error: null, startsLater: null, created: [['Beginners', 0, '16:00'], ['Beginners', 4, '16:00'], ['Advanced', 0, '17:00'], ['Beginners', 1, '18:00']].map(([name, day, start]) => ({ batch: w.batches.find(b => b.name === name)!.id, day, start })) });
     expect(w.batches.map(b => b.name)).toEqual(['Beginners', 'Advanced']);
     // 8 Mondays and 8 Fridays at 4, 8 Mondays at 5, 8 Tuesdays at 6. V6 knows no exception for a public holiday: the coach cancels that date if there is no class.
     expect(w.classes.size).toBe(32);
@@ -192,4 +192,25 @@ describe('Back on Building while the week is being saved (review of 975c411e5, F
   test('two presses on the same week: it goes on while one of them wants it', async () => {
     const w = world(), week = parseWeek('Mon 4pm Art'), a = saveWeek('academy-1', 'Asia/Kolkata', week, w.deps, { go: () => false }), b = saveWeek('academy-1', 'Asia/Kolkata', week, w.deps); expect((await a).stopped).toBeUndefined(); expect((await b).real).toHaveLength(1);
   });
+});
+describe('holidays on every date (QA-DEF-14992)', () => {
+  const MONDAYS = Array.from({ length: 8 }, (_, i) => new Date(Date.UTC(2026, 11, 28 + i * 7)).toISOString().slice(0, 10)), WEDNESDAYS = Array.from({ length: 8 }, (_, i) => new Date(Date.UTC(2026, 11, 23 + i * 7)).toISOString().slice(0, 10));
+  test('no class is made, so none is counted or told of, and no empty group is left', async () => {
+    const w = world({ holidays: async () => MONDAYS }), r = await save(w.deps, 'Mon 4pm Art, Tue 5pm Clay');
+    expect([r.classes, r.sessions, r.failed, r.nothingNew]).toEqual([1, 1, 0, undefined]); expect(r.holiday?.map(s => s.name)).toEqual(['Art']); expect(r.real?.map(s => s.name)).toEqual(['Clay']); expect(r.created).toHaveLength(1); expect(w.batches.map(b => b.name)).toEqual(['Clay']);
+  });
+  test('an hour gone today and holidays after it: none is made either; one free date is enough for a class', async () => {
+    expect((await save(world({ holidays: async () => WEDNESDAYS.slice(1) }).deps, 'Wed 9am Early')).holiday).toHaveLength(1); const r = await save(world({ holidays: async () => WEDNESDAYS.slice(2) }).deps, 'Wed 9am Early'); expect([r.holiday, r.classes]).toEqual([undefined, 1]);
+  });
+  test('a class that is there already is there, holidays or not', async () => { const w = world(); await save(w.deps, 'Mon 4pm Art'); w.deps.holidays = async () => MONDAYS; const r = await save(w.deps, 'Mon 4pm Art'); expect([r.holiday, r.nothingNew, r.classes]).toEqual([undefined, true, 1]); });
+  test('waiting students go into the first class that is made', async () => { const into: string[] = [], w = world({ holidays: async () => MONDAYS, ungrouped: async () => ['s1'], enrol: async b => { into.push(b); } }); const r = await save(w.deps, 'Mon 4pm Art, Tue 5pm Clay'); expect(r.grouped).toEqual({ name: 'Clay', count: 1 }); expect(into).toEqual([w.batches[0].id]); });
+});
+describe('the write arrives and its answer is lost (QA-DEF-14996)', () => {
+  const lost = () => { const w = world(), good = w.deps.saveClass; let n = 0; w.deps.saveClass = async d => { await good(d); if (++n === 1) throw new Error('line lost'); }; return w; };
+  test('the schedule is looked at again: the class is begun, not missing, and the next save tells of it', async () => {
+    const w = lost(), r = await save(w.deps, 'Mon 4pm Art'); expect(r.failed).toBe(1); expect(r.partly?.map(s => [s.name, s.owed])).toEqual([['Art', true]]); expect(r.unseen).toBeUndefined();
+    const next = await saveWeek('academy-1', 'Asia/Kolkata', r.partly!, w.deps); expect(w.classes.size).toBe(8); expect(next.created).toHaveLength(1);
+  });
+  test('it cannot be looked at: that is said, and nothing is taken for missing', async () => { const w = lost(), read = w.deps.sessionsFrom; let n = 0; w.deps.sessionsFrom = async iso => { if (++n > 1) throw new Error('offline'); return read(iso); }; const r = await save(w.deps, 'Mon 4pm Art, Tue 5pm Clay'); expect(r.unseen?.map(s => s.name)).toEqual(['Art']); expect(r.partly).toEqual([]); expect(r.real?.map(s => s.name)).toEqual(['Clay']); });
+  test('a write that was refused is not there', async () => { const w = world({ saveClass: async () => { throw new Error('no'); } }), r = await save(w.deps, 'Mon 4pm Art'); expect([r.partly, r.unseen]).toEqual([[], undefined]); });
 });
