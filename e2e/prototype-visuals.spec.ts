@@ -120,10 +120,10 @@ test('VIS-03 Parent final Aurora surface, type, selected child and floating navi
   const nav=page.getByRole('tab',{name:'Parent Home',exact:true}).locator('..');
   await same(nav,ref.locator('.bottomnav .in'),['height','background-color','border-color','border-radius']);
   expect(await css(page.getByRole('tab',{name:'Parent Home',exact:true}).locator('div').last(),'font-size')).toBe('10px');
-  await same(page.getByRole('button',{name:'Add a family plan',exact:true}),ref.locator('.next-band'),['background-color','border-radius']);
+  await same(page.getByRole('button',{name:'Make a little time together Add your next family plan',exact:true}),ref.locator('.next-band'),['background-color','border-radius']);
   await expect(page.getByRole('button',{name:'Log a family moment',exact:true}).locator('svg path').last()).toHaveAttribute('stroke','#000000');
   await page.screenshot({path:info.outputPath('parent-home.png'),fullPage:true,animations:'disabled'});
-  await page.getByRole('button',{name:'Add a child',exact:true}).click();
+  await page.getByRole('button',{name:'＋ Add child',exact:true}).click();
   await same(page.getByLabel('Child name',{exact:true}),ref.locator('#visual-probes .text-in'),['background-color','color','border-color','font-size']);
   await page.screenshot({path:info.outputPath('parent-child-form.png'),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Close Parent form',exact:true}).click();
@@ -145,7 +145,7 @@ test('VIS-04 desktop phone dimensions and modal containment preserve prototype g
   await page.screenshot({path:info.outputPath('coach-desktop.png'),fullPage:true,animations:'disabled'});await ref.close();
   await page.unrouteAll();await parentHome(page);ref=await reference(page,'parent');
   await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height','border-radius']);
-  await page.getByRole('button',{name:'Add a child',exact:true}).click();
+  await page.getByRole('button',{name:'＋ Add child',exact:true}).click();
   const phone=await page.getByTestId('prototype-phone').boundingBox();const input=await page.getByLabel('Child name',{exact:true}).boundingBox();
   expect(phone).not.toBeNull();expect(input).not.toBeNull();expect(input!.x).toBeGreaterThanOrEqual(phone!.x);expect(input!.x+input!.width).toBeLessThanOrEqual(phone!.x+phone!.width);
   await page.screenshot({path:info.outputPath('parent-desktop-form.png'),fullPage:true,animations:'disabled'});

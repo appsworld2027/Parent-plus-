@@ -8,12 +8,12 @@ import { inboxTabs } from '../roster/families';
 import type { ParentFeedback } from './model';
 
 // Parent inbox minimum: this child's updates, schedule and receipts. Updates come from the child-scoped list; nothing for other children.
-export function ParentInbox({ feedback, childId, childName, timezone, focusedId, renderExtra, renderReceipts, renderSchedule }: { renderSchedule?: () => React.ReactNode; renderReceipts?: () => React.ReactNode; feedback: ParentFeedback[]; childId: string | undefined; childName: string; timezone?: string | null; focusedId?: string | null; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
+export function ParentInbox({ feedback, childId, childName, timezone, focusedId, failed = false, renderExtra, renderReceipts, renderSchedule }: { /** The updates could not be read, so nobody knows whether there are any. */ failed?: boolean; renderSchedule?: () => React.ReactNode; renderReceipts?: () => React.ReactNode; feedback: ParentFeedback[]; childId: string | undefined; childName: string; timezone?: string | null; focusedId?: string | null; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
   const [tab, setTab] = useState<'updates' | 'schedule' | 'receipts'>('updates');
   const tabs = inboxTabs(), cur = tabs.find(t => t.key === tab)!;
   return <View style={s.wrap}>
     <View accessibilityRole="tablist" style={s.row}>{tabs.map(t => <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: t.key === tab }} aria-selected={t.key === tab} onPress={() => setTab(t.key)} {...spaceSelects(() => setTab(t.key))} style={[s.tab, t.key === tab && s.on]}><Text style={s.label}>{t.label}</Text></Pressable>)}</View>
-    {tab === 'schedule' && renderSchedule ? renderSchedule() : tab === 'receipts' && renderReceipts ? renderReceipts() : tab === 'updates' ? <ChildFeedbackList feedback={feedback} childId={childId} timezone={timezone} focusedId={focusedId} renderExtra={renderExtra} /> : <Text style={s.muted}>{cur.empty}</Text>}
+    {tab === 'schedule' && renderSchedule ? renderSchedule() : tab === 'receipts' && renderReceipts ? renderReceipts() : tab === 'updates' ? <ChildFeedbackList feedback={feedback} childId={childId} timezone={timezone} focusedId={focusedId} failed={failed} renderExtra={renderExtra} /> : <Text style={s.muted}>{cur.empty}</Text>}
     {tab === 'updates' && !childId && <Text style={s.muted}>Pick a child to see {childName ? `${childName}’s` : 'their'} updates.</Text>}
   </View>;
 }
