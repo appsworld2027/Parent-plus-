@@ -12,7 +12,7 @@
 | Not run: needs a person with a phone | 7 |
 | **All** | **83** |
 
-The project's own suites on fc9aa201a: 11,487 small tests, 3,131 component tests and 2,111 screen tests passed, none failed. On 3e3057af8 the first two are green again; the screen tests are still running there.
+The project's own suites, on both commits: 11,487 small tests, 3,131 component tests and 2,111 screen tests passed, none failed.
 
 **What works:** a coach publishes the page, is congratulated only when it is really live, and shares it by WhatsApp, Instagram, Facebook, link or QR code. The address stays the same after switching the page off and on. Parents see no part of the coach's app, and an enquiry reaches the coach. No child's name, phone number or e-mail was found in the address, the messages, the pictures or the public page. The main button was in sight on every screen, on small phones too.
 
