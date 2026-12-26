@@ -69,6 +69,10 @@ describe('the link', () => {
     expect(await said({ age_group: ' ' })).toEqual(['Ananya · Drawing', 'Drawing in Fictional Nagar.', true]);
     expect(await said({ area: '', age_group: '', coach_name: null })).toEqual(['Ananya · Drawing', 'Drawing.', true]);
   });
+  it('when only the character could not be read, that answer is not kept, so the next look can show it (P316 L2)', async () => {
+    for (const bad of [async () => new Response('no', { status: 500 }), async () => { throw new Error('net'); }, slow]) { const r = await open(bad); expect([r.title, r.cache]).toEqual(['Fictional Ananya · Drawing', 'no-store']); }
+    expect((await open(async () => Response.json({ ...EXTRA, subject: 'maths' }))).cache, 'read, but nobody drew it').toContain('s-maxage=30');
+  });
   it('without a name anywhere the title is the subject alone', async () => {
     const r = await open(async () => Response.json({ ...EXTRA, name: '' }), async () => Response.json({ ...PAGE, coach_name: null })); expect(r.title).toBe('Drawing'); expect(r.html).toContain('property="og:image:alt" content="Drawing"');
   });

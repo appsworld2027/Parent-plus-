@@ -16,6 +16,6 @@ export function Avatar({ id, size, subject, accent, whole = false }: { id: strin
     {look.id === 'm2' && <Path d="M22 33Q32 52 42 33Q40 43 32 45Q24 43 22 33Z" fill={look.hair} />}
     <Circle cx={27.5} cy={30} r={1.5} fill={DARK} /><Circle cx={36.5} cy={30} r={1.5} fill={DARK} /><Path d="M28 36Q32 39 36 36" fill="none" stroke={DARK} strokeWidth={1.6} strokeLinecap="round" />
     {look.id !== 'n2' && (subject === 'phonetics' ? <><Path d="M19 30Q19 12 32 12Q45 12 45 30" fill="none" stroke={DARK} strokeWidth={2.6} /><Rect x={16} y={28} width={5} height={9} rx={2.4} fill={DARK} /><Rect x={43} y={28} width={5} height={9} rx={2.4} fill={DARK} /></>
-      : subject === 'gymnastics' ? <Rect x={19} y={21} width={26} height={4} rx={2} fill={outfit} /> : subject === 'football' ? <Path d="M27 46L32 52L37 46" fill="none" stroke="#ffffff" strokeWidth={2.4} /> : <Ellipse cx={25} cy={14} rx={10} ry={3.6} fill={outfit} />)}
+      : subject === 'gymnastics' ? <Rect x={19} y={21} width={26} height={4} rx={2} fill={outfit} /> : subject === 'football' ? <Path d="M27 46L32 52L37 46" fill="none" stroke="#ffffff" strokeWidth={2.4} /> : subject === 'drawing' ? <Ellipse cx={25} cy={14} rx={10} ry={3.6} fill={outfit} /> : null)}
   </Svg>;
 }

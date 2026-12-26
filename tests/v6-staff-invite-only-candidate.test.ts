@@ -37,6 +37,21 @@ describe('the hole, before the candidate', () => {
     expect(await role(stranger)).toBe('admin');
   });
 });
+const NONE = 'supabase/candidates/202612254320_v6_coach_without_class.sql';
+describe('202612254320: a coach may be left without a class, as when joining (QA-DEF-13547)', () => {
+  beforeEach(async () => { await sql(FILE); await sql(NONE); await sql(NONE); await db.exec('reset role'); });
+  const join = async () => { const t = await invite(null); await as(invited); await call('public.v6_accept_invite($1)', [t]); return (await staff())[0].id; };
+  it('the last class is taken away and given back; the coach stays a coach on the same row, and may do nothing for that class', async () => {
+    const row = await join(); for (const none of [[], null]) { await as(owner); expect(await call('public.set_staff_role($1,$2,$3)', [row, 'coach', none])).toBe(row); expect(await staff()).toMatchObject([{ id: row, role: 'coach', batch_ids: [] }]); }
+    expect(await role(invited)).toBe('coach'); await as(owner); await call('public.set_staff_role($1,$2,$3)', [row, 'coach', [batchA]]); expect(await staff()).toMatchObject([{ id: row, batch_ids: [batchA] }]);
+    await as(owner); const admin = await call<string>('public.set_staff_role($1,$2,$3)', [row, 'admin', []]); await as(owner); await call('public.set_staff_role($1,$2,$3)', [admin, 'coach', []]); expect(await staff()).toMatchObject([{ role: 'coach', batch_ids: [] }]);
+  });
+  it('NEGATIVE: everything else is refused as before', async () => {
+    const row = await join(); await as(owner); for (const [r, b, why] of [['owner', [], 'Choose admin'], ['coach', [batchA, batchA], 'Choose 1 to 50'], ['coach', [foreign], 'Choose 1 to 50'], ['coach', [null], 'Choose 1 to 50']] as const) expect(await err('select public.set_staff_role($1,$2,$3)', [row, r, b])).toContain(why);
+    for (const u of [invited, stranger, otherOwner]) { await as(u); expect(await err('select public.set_staff_role($1,$2,$3)', [row, 'coach', []])).toBe('42501 Not available'); }
+    await db.exec('reset role; set role anon'); expect(await err('select public.set_staff_role($1,$2,$3)', [row, 'coach', []])).toMatch(/^42501/);
+  });
+});
 describe('after the candidate', () => {
   beforeEach(async () => { await sql(FILE); await sql(FILE); await db.exec('reset role'); }); // twice: a replay is safe
   it('NEGATIVE: neither function gives access by address, for any role', async () => {

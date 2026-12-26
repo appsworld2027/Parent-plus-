@@ -92,11 +92,12 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   await button(page, 'Dismiss notification').click({ timeout: 3000 }).catch(() => undefined);
 }
 
-export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share';
+export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share' | 'published' | 'pubshare';
 export const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
 /** Reaches a screen the way a coach does: from Today. */
 export async function go(page: Page, screen: ScreenName) {
-  if (screen === 'page') await button(page, 'View Your Profile').click();
+  if (screen === 'published' || screen === 'pubshare') { await go(page, 'page'); await button(page, screen === 'published' ? 'Publish my page' : 'Share').click(); }
+  else if (screen === 'page') await button(page, 'View Your Profile').click();
   else {
     await page.getByRole('button', { name: /Marketing kit/ }).click();
     await expect(page.getByTestId('v6-kit')).toBeVisible();
@@ -108,20 +109,22 @@ export async function go(page: Page, screen: ScreenName) {
 
 /** The prototype's screen, with only its sample words replaced by what this data makes true: the app's own address, "Studio" (the only venue word a
  *  coach's facts support; as in page-ready.spec.ts) and the review-only SAMPLE label. */
-async function v6Screen(browser: Browser, who: Subject, screen: ScreenName) {
-  const v6 = await prototype(browser, screen, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;S.teach=null;S.sessions=parseWeek(E().sample)`, ms: 3600 });
+async function v6Screen(browser: Browser, who: Subject, screen: ScreenName, live = false) {
+  const v6 = await prototype(browser, screen, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;S.teach=null;S.sessions=parseWeek(E().sample);S.f.pub=${live}`, ms: 3600 });
   await v6.evaluate(host => {
     document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove());
-    const address = document.querySelector('#p1 .brw span'); if (address) address.textContent = address.textContent!.replace('coachplus.in/coach', `${host}/c`);
-    const where = document.querySelectorAll('#p1 .facts div')[2]; if (where) where.childNodes[2].textContent = 'Studio';
+    for (const e of document.querySelectorAll('#p1 .brw span,#p1 .nx .m')) e.textContent = e.textContent!.replace('coachplus.in/coach', `${host}/c`);
+    for (const e of document.querySelectorAll('#p1 .shp span')) if (e.textContent === 'coachplus.in') e.textContent = host;
+    const where = document.querySelectorAll('#p1 .facts div')[1]; if (where) where.childNodes[2].textContent = 'Studio';
     document.querySelectorAll('#p1 .chip').forEach(e => { if (/admissions open/.test(e.textContent!)) e.remove(); }); // nothing records it, so no poster says it (QA-DEF-13442)
   }, HOST);
   return v6;
 }
-export async function compare(page: Page, browser: Browser, who: Subject, screen: ScreenName, out: (name: string) => string) {
-  const v6 = await v6Screen(browser, who, screen);
+export async function compare(page: Page, browser: Browser, who: Subject, screen: ScreenName, out: (name: string) => string, live = false) {
+  const v6 = await v6Screen(browser, who, screen, live);
   // V6 promises supervision on mats for the coach; nobody checked it, so parents are not told it (QA-DEF-13434).
   await v6.evaluate(() => document.querySelectorAll('#p1 .m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); }));
+  if (screen === 'pubshare') { await v6.evaluate(() => { document.querySelector('#p1 .shp .tm')!.textContent = '\u00a0'; }); await page.getByTestId('v6-chat-time').evaluate(e => { e.textContent = '\u00a0'; }); } // the phone's own clock is left out of every comparison, and this preview draws one
   await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out(`${screen}-${who.id}-v6.png`) }); await page.screenshot({ path: out(`${screen}-${who.id}-app.png`) });
   const diff = differences(await measure(v6, '#p1'), await measure(page, `[data-testid=v6-${screen}]`), PHONE_OWN);

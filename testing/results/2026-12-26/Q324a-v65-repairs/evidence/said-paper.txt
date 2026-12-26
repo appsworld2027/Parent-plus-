@@ -1,0 +1,6 @@
+13804 hindi: coach-plus-brochure.pdf
+13804 tamil: coach-plus-brochure.pdf
+13804 accents: coach-plus-brochure.pdf
+13804 plain: coach-plus-brochure.pdf
+13854 control: DRAWING & ART | Little strokes, big imagination. | Fine motor skills · Colour sense · Creative thinking · Confidence | Enquire now → | 🗓 | Mon · Wed · Fri | 3 
+13854--phone-offline: ‹ | Express interest | Goes straight to the coach | 📡 You’re offline. Connect to the internet to go on. | Your name | Child’s age | Message | Phone number | ✓ | I agree to share these details with Coach Ananya only. | This could not be sent. Your words are still here. Check your connection and try again. | Send to the coach | The coach sees your details. Nobody else does.

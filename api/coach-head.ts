@@ -33,7 +33,7 @@ export async function handleCoachHead(request: Request, deps: HeadDeps): Promise
     const [page, extra] = await Promise.all([ask('public_coach_page_v2'), ask('v6_page_extra').catch(() => null)]);
     const snap = parsePublishedSnapshot(page), name = (extra as { name?: unknown } | null)?.name; // the name the page itself shows
     const head = buildServerHead(snap && { ...snap, coach_name: typeof name === 'string' && name.trim() ? name : snap.coach_name }, origin, ref.kind, SERVER_HEAD_INDEXING, linkPicture(extra) ?? undefined);
-    return head ? send(injectHead(html, head), 'public, s-maxage=30, stale-while-revalidate=30') : none();
+    return head ? send(injectHead(html, head), extra ? 'public, s-maxage=30, stale-while-revalidate=30' : 'no-store') : none(); // without the character: asked again next time
   } catch { return none(); }
 }
 

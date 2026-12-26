@@ -29,7 +29,7 @@ export function CoachTypeRow() {
     const there = r.ok ? null : await load().catch(() => null), ok = r.ok || (!!there && (toStore(kind) ? there.corrected && there.kind === kind : !there.corrected));
     lock.current = false; setBusy(false); setFailed(!ok); if (ok) setOpen(false); read.reload();
   };
-  return <View testID="v6-coach-type"><ListRow plain={now ? t('settings.coach-type-is', { type: t(KIND_WORDS[now.kind]) }) : t('settings.coach-type')} onPress={role === 'Owner' ? () => { if (now) { setFailed(false); setOpen(true); } else read.reload(); } : undefined} />
+  return <View testID="v6-coach-type"><ListRow plain={now ? t('settings.coach-type-is', { type: t(KIND_WORDS[now.kind]) }) : t('settings.coach-type')} sub={read.failed ? t('settings.not-read') : undefined} onPress={role === 'Owner' || read.failed ? () => { if (now) { setFailed(false); setOpen(true); } else read.reload(); } : undefined} />
     <Sheet visible={open} title={t('settings.coach-type')} onClose={close}><Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('settings.coach-type-note')}</Quiet>
       <Chips style={{ marginBottom: 12 }}>{choicesFor(now?.worked ?? 'independent').map(k => <Chip key={k} role="radio" title={t(KIND_WORDS[k])} on={now?.kind === k} onPress={() => { void choose(k); }} />)}</Chips>
       <Btn kind="ghost" title={t('settings.found-not-now')} disabled={busy} onPress={close} />

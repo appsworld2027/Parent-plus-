@@ -10,6 +10,7 @@ import { templateUpdate, validateUpdate } from '../../../../src/classshare/plan'
 const ROOT = join(__dirname, '../../../..');
 export const ALLOWED: Record<string, string> = {
   'src/outbound/familyWhatsapp.ts': 'family hand-off link builder (R-G2 uses only: fee, trial, visitor, invite)',
+  'src/outbound/coachPageWhatsapp.ts': 'the coach’s own public page, no recipient and no child content (V6.5 section 4.2, founder 26 Dec 2026; tests/v6-page-share-links.test.ts)',
   'src/fees/FeesScreen.tsx': 'fee reminder / receipt to one family',
   'src/trials/TrialRequestsCard.tsx': 'trial reply to one family',
   'src/visitors/VisitorRequestsCard.tsx': 'visitor trial reply',

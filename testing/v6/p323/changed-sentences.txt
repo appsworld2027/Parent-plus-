@@ -1,0 +1,27 @@
+P323, branch v6/v65-courses, 26 Dec 2026. Every sentence a coach, child or parent can read that changed. For the second reader (children's safety).
+No other lesson, activity, tip or home task changed.
+
+A. LESSONS: dance only (src/curriculum/packs/dance.ts, course version 5 to 6), QA-DEF-13432
+1. da-beat-clap, da-space-levels, da-kathak-start, da-bharata-start, da-film-combo, da-ballet-start, da-make-dance: last step of the main part
+   before: Water break after this part.
+   after:  Water break after this part, and every 20 minutes in a longer class.
+2. da-movement-expression, da-rhythm-counts, da-folk-steps, da-freestyle-shapes, da-mini-routine, da-garba-circle, da-hiphop-groove, da-flow: a new last step of the main part
+   before: (none in the main part; water only in the practice part or at the very end)
+   after:  Water break after this part, and every 20 minutes in a longer class.
+   Their own later water breaks stay as they were. The sentence is the one the other movement courses already use.
+
+B. TRY AT HOME, offered on Feedback and sent to parents after the coach has read it, QA-DEF-13431
+   For every course for ages 3 to 5, for every movement course also for 6 to 8, and where the age is not known and the course's youngest age is one of these:
+   before: Hold a one-leg balance for ten seconds, near a wall.
+   after:  Hold a one-leg balance for ten seconds, near a wall. Do this with an adult.
+   Not added where the task itself already says adult or grown-up. The tasks themselves are unchanged. Library line: feedback.home-adult.
+
+C. COACH WORDS, not for children
+   Settings, Coach type and Let coaches find my academy, when the value cannot be read (QA-DEF-13853), new: Could not be read. Tap to try again.
+
+D. WHICH LESSON COMES WHEN (no words changed), QA-DEF-14023
+   A lesson above beginner no longer fills a free place in a class's first four weeks: Fast arm, soft touch; Steep, not hard; Pass, dribble or shoot?; Make your own dance.
+   Stays: the dance month written for 13 and over still ends with Make your own dance in week 4, and a month parents were already given is not changed.
+
+E. WHICH IDEA COMES WHEN (no words changed), QA-DEF-14999
+   A saved or useful idea has two turns in each round, the others one. Before, one saved idea came every day.

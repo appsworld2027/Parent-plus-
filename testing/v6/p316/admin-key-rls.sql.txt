@@ -1,0 +1,7 @@
+begin;
+create role plain nologin; grant usage on schema auth to plain; grant select on auth.sessions, auth.users to plain; alter table auth.sessions enable row level security;
+insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-00000000aa01','z@example.test',now()); insert into auth.sessions(id,user_id) values ('00000000-0000-0000-0000-00000000aa02','00000000-0000-0000-0000-00000000aa01');
+alter function coach_private.signed_in_still() owner to plain; grant usage on schema coach_private to plain;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-00000000aa01'; set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-00000000aa01","session_id":"00000000-0000-0000-0000-00000000aa02"}';
+select 'may read (privilege): '||has_table_privilege('plain','auth.sessions','select'); select 'real sign-in accepted: '||coach_private.signed_in_still(); set local role plain; select 'row_security_active: '||row_security_active('auth.sessions');
+rollback;

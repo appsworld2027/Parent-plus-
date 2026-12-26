@@ -34,6 +34,11 @@ test('a message that names another child is refused and stays with the coach (V6
   await box.fill('Kabir was kind today'); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/cannot name a child/)).toBeVisible();
   await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/This note names another child/)).toBeVisible(); expect(await sent(page)).toEqual([]);
 });
+test('the server knows a name that this screen does not: "No child is named" does not stand beside its refusal, and only what this screen offers is advised (QA-DEF-13493, 13715)', async ({ page }) => {
+  await preview(page); await expect(page.getByText(/^Group message\. No child is named\./)).toBeVisible();
+  await page.evaluate(() => { const real = window.fetch; window.fetch = async (u, o) => (String((u as Request).url ?? u).includes('/rpc/save_observation') ? new Response(JSON.stringify({ code: '22023', message: 'A message to a class cannot name a child. Take the name out.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }) : real(u, o)); });
+  await approve(page); await expect(page.getByText(/it cannot name a child/)).toBeVisible(); await expect(page.getByText(/No child is named/)).toHaveCount(0); await expect(page.getByText(/^Group message\./)).toBeVisible(); await expect(page.getByText(/skip it/)).toHaveCount(0); expect(await sent(page)).toEqual([]);
+});
 test('a failed send says so, keeps the words, and the next try is the same message', async ({ page }) => {
   await preview(page); await page.evaluate(() => { (window as any).__broken = ['queue_parent_feedback']; }); await approve(page); await expect(page.getByText('Could not send to parents. Try again.', { exact: true })).toBeVisible();
   await page.evaluate(() => { (window as any).__broken = []; }); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();

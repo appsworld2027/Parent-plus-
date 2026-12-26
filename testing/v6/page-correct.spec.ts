@@ -28,8 +28,8 @@ test('on a draft, a class left off is recorded so Publish does not add it', asyn
   await open(page, SUBJECTS[0]); await go(page, 'page'); await row(page).click();
   await button(page, `Leave ${names[2]} off`).click();
   await expect(button(page, `Show ${names[2]}`)).toBeVisible();
-  await button(page, 'Publish').click();
-  await expect(button(page, 'Unpublish')).toBeVisible();
+  await button(page, 'Publish my page').click();
+  await expect(page.getByTestId('v6-published')).toBeVisible();
   const last = (await calls(page)).filter(c => c.name === 'set_batch_on_page' && c.body.p_batch === 'b3').at(-1)!;
   expect(last.body.p_show).toBe(false);
 });

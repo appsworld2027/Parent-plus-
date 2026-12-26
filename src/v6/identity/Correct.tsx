@@ -13,16 +13,16 @@ import { corrected, replacedWords, shownOnPage, type Correction } from './facts'
 import type { Facts } from './useFacts';
 import type { Batch, Identity } from './useIdentity';
 
-type Props = { data: Identity; facts: Facts; reload: () => Promise<void>; /** Called before a class is changed, so it is not added straight back. */ onClass: () => void };
+type Props = { data: Identity; facts: Facts; reload: () => Promise<void>; /** Called before a class is changed, so it is not added straight back. */ onClass: () => void; /** The message that names a detail opens it too. */ open: boolean; setOpen: (open: boolean) => void };
 
 type Kept = { edit: Correction; setEdit: React.Dispatch<React.SetStateAction<Correction>>; onSaved: () => void };
 const FACTS = ['age_group', 'area', 'price_note'] as const;
 export function Correct(props: Props) {
-  const { t } = useLook(), [open, setOpen] = useState(false), v1 = props.data.my.v1, now = (): Correction => ({ age_group: v1.age_group, area: v1.area, price_note: v1.price_note });
+  const { t } = useLook(), { open, setOpen } = props, v1 = props.data.my.v1, now = (): Correction => ({ age_group: v1.age_group, area: v1.area, price_note: v1.price_note });
   // Kept here, so closing the row loses nothing; leaving the page asks first.
   const [edit, setEdit] = useState(now), [saved, setSaved] = useState(now), typed = FACTS.some(k => edit[k].trim() !== saved[k].trim()); useUnsaved(typed);
   const toggle = () => { if (!open && !typed) { setEdit(now()); setSaved(now()); } setOpen(!open); };
-  return <View testID="v6-correct-row">
+  return <View testID="v6-correct-row" style={{ marginTop: 10 }}>
     <LinkCard title={t('page.correct')} sub={t('page.correct-sub')} arrow={open ? '⌄' : '›'} onPress={toggle} />
     {open && <Panel {...props} edit={edit} setEdit={setEdit} onSaved={() => setSaved(edit)} />}
   </View>;
@@ -73,6 +73,6 @@ function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props &
     {input('area', t('page.area'))}
     {input('price_note', t('page.correct-fee'))}
     {!!problem && <T size={13} accessibilityRole="alert" style={{ marginTop: 8 }}>{problem}</T>}
-    <View style={{ marginTop: 10 }}><Btn kind="main" title={t('page.correct-save')} disabled={busy} onPress={() => void save()} /></View>
+    <View style={{ marginTop: 10 }}><Btn stays kind="main" title={t('page.correct-save')} disabled={busy} onPress={() => void save()} /></View>
   </Card></View>;
 }
