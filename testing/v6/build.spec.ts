@@ -29,9 +29,9 @@ test('a week of one class is said in the singular (QA-DEF-13494)', async ({ page
   await toReview(page, SUBJECTS[0], 'Mon 4pm Art'); await button(page, 'Confirm my week').click();
   await expect(page.getByText('Created 1 class and 1 weekly session', { exact: true })).toBeVisible({ timeout: 15000 });
 });
-test('the browser’s Back from Your page is ready goes to Today, never to an empty first step (QA-DEF-13510)', async ({ page }) => {
+test('Back from Your page is ready, the browser’s or its own, skips Building: to Classes, where the saved week is, never to an empty first step (V6.5 CHG-24, QA-DEF-13510)', async ({ page }) => {
   await toReview(page, SUBJECTS[0], 'Mon 4pm Art'); await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
-  await page.goBack(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await page.goBack(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(page.getByTestId('v6-build')).toHaveCount(0);
 });
 test('QA-DEF-14007: confirmed without a connection: the title stands while it waits, and the screen goes on by itself when the connection returns', async ({ page, context }) => {
   test.setTimeout(60_000); await toReview(page); await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co') && !navigator.onLine) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
