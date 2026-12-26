@@ -18,7 +18,7 @@ async function failed(page: Page) { await sees(page, 'Something went wrong'); aw
 const STEPS: [string, string, (page: Page, stop: () => Promise<void>) => Promise<unknown>][] = [
   ['b_review', 'Your week', async (page, stop) => { await fillWeek(page, SAMPLE, stop); }],
   ['build', '', async (page, stop) => { await fillWeek(page, SAMPLE); await expect(page.getByTestId('v6-b_review')).toBeVisible(); await stop(); await button(page, 'Confirm my week').click(); }],
-  ['profprev', 'Your coaching page is ready', async (page, stop) => { await fillWeek(page, SAMPLE); await button(page, 'Confirm my week').click(); const on = page.getByRole('button', { name: /profile is ready/ }); await on.waitFor(); await stop(); await on.click(); }],
+  ['profprev', 'Your page is ready', async (page, stop) => { await fillWeek(page, SAMPLE); await button(page, 'Confirm my week').click(); const on = page.getByRole('button', { name: /profile is ready/ }); await on.waitFor(); await stop(); await on.click(); }],
 ];
 for (const [route, title, go] of STEPS) {
   test(`${route}: the shimmer under its own title`, async ({ page }, info) => { await atStepThree(page); await go(page, () => answer(page, 'never', ...COACH)); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await shimmer(page, title); await page.screenshot({ path: info.outputPath('app.png') }); });

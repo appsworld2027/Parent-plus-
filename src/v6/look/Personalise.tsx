@@ -11,8 +11,7 @@ import { useInTone } from './tagline';
 import { WaysOn } from './WaysOn';
 
 /** Back to the look the coach started with: nothing chosen. */
-const ORIGINAL = { theme: null, palette: null, avatar: null, tone: null, font: null, textSize: null };
-const SIZES = [['S', 'personalise.small'], ['M', 'personalise.medium'], ['L', 'personalise.large']] as const;
+const ORIGINAL = { theme: null, palette: null, avatar: null, tone: null, font: null };
 const TONES = [['playful', 'common.playful'], ['friendly', 'personalise.friendly'], ['professional', 'personalise.professional']] as const;
 const FONTS = [['rounded', 'personalise.rounded-default'], ['classic', 'personalise.classic-serif'], ['clean', 'personalise.clean-sans']] as const;
 
@@ -37,9 +36,6 @@ export function Personalise() {
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {palettes.map(p => <PaletteChoice key={p.id} main={p.main} accent={p.accent} label={p.name} on={palette.id === p.id} onPress={() => change({ theme: theme.id, palette: p.id })} />)}
       </View>
-    </Group>
-    <Group title={t('personalise.text-size')}>
-      <Together>{SIZES.map(([id, key]) => <Pill key={id} title={t(key)} on={chosen.textSize === id} onPress={() => change({ textSize: id })} />)}</Together>
     </Group>
     <Group title={t('personalise.writing-style-and-tone')}>
       <Together>{TONES.map(([id, key]) => <Pill key={id} title={t(key)} on={chosen.tone === id} onPress={() => change({ tone: id })} />)}</Together>

@@ -33,9 +33,9 @@ describe('saving the look to the coach', () => {
     expect((await open({ ...f, cache: fakes().cache })).get().choices.theme).toBe('drawing.ink-night');
   });
   it('only what changed is sent', async () => {
-    const f = fakes({ row: { tone: 'friendly', textSize: 'L' } }); const s = await open(f);
-    s.put({ tone: 'friendly', textSize: 'S', theme: null }); await tick();
-    expect(f.server.saves).toEqual([{ textSize: 'S' }]);
+    const f = fakes({ row: { tone: 'friendly', font: 'clean' } }); const s = await open(f);
+    s.put({ tone: 'friendly', font: 'classic', theme: null }); await tick();
+    expect(f.server.saves).toEqual([{ font: 'classic' }]);
   });
   it('offline: the choice is kept, says it is not saved, and saves by itself later', async () => {
     const f = fakes(); const s = await open(f); f.server.fail = 'offline';
@@ -46,13 +46,17 @@ describe('saving the look to the coach', () => {
   });
   it('an unsaved choice survives closing the app and is sent on the next opening', async () => {
     const f = fakes(); const s = await open(f); f.server.fail = 'offline';
-    s.put({ textSize: 'L' }); await tick(); s.close();
-    const again = await open(f); expect([again.get().choices.textSize, again.get().save]).toEqual(['L', 'unsaved']);
+    s.put({ font: 'classic' }); await tick(); s.close();
+    const again = await open(f); expect([again.get().choices.font, again.get().save]).toEqual(['classic', 'unsaved']);
     again.close();
     f.server.fail = '';
-    expect((await open(f, 'coach-2')).get().choices.textSize).toBeUndefined();
+    expect((await open(f, 'coach-2')).get().choices.font).toBeUndefined();
     expect([...f.kept.keys()]).toEqual(['v6look']); // one copy on a device: another coach's replaces it
-    const back = await open(f); expect(back.get().choices.textSize).toBeUndefined();
+    const back = await open(f); expect(back.get().choices.font).toBeUndefined();
+  });
+  it('a text size kept on the phone from before V6.5 is dropped: not shown, not sent, and it holds no other choice back (CHG-26)', async () => {
+    const f = fakes(); f.kept.set('v6look', JSON.stringify({ userId: 'coach-1', row: { textSize: 'L', tone: 'friendly' }, coach: { name: 'Ananya', subjects: ['drawing'], gender: 'F' }, pending: { textSize: 'S', font: 'classic' } }));
+    const s = await open(f); await tick(); expect([f.server.saves, s.get().save]).toEqual([[{ font: 'classic' }], 'saved']); s.put({ textSize: 'L' }); await tick(); expect(f.server.saves).toHaveLength(1); expect(s.get().choices).not.toHaveProperty('textSize'); expect(f.kept.get('v6look')).not.toContain('textSize');
   });
   it('a choice made while another is being saved is not lost', async () => {
     const f = fakes(); let release = () => {}; const save = f.backend.save;

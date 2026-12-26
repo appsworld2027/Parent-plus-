@@ -1,4 +1,4 @@
-// V6-SCR-08 Your coaching page is ready, compared with the locked prototype, and its rules. V6-ACT-61, V6-R-13, V6-R-14.
+// V6-SCR-08 Your page is ready, compared with the locked prototype, and its rules. V6-ACT-61, V6-R-13, V6-R-14.
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { loadPack } from '../../src/curriculum';
@@ -133,7 +133,7 @@ test('QA-DEF-14011: a coach who chose no gender has the neutral avatar on the pa
 });
 /** Where the longest line of the headline ends. */
 const wordsEnd = (page: Page) => page.getByTestId('v6-page-top').getByRole('heading').evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return Math.max(...[...r.getClientRects()].map(b => b.right)); });
-for (const size of ['M', 'L'] as const) for (const who of SUBJECTS) test(`QA-DEF-14011: at 320 the headline stands beside the character, ${who.id}, ${size}`, async ({ page }, info) => {
+for (const size of ['L'] as const) for (const who of SUBJECTS) test(`QA-DEF-14011: at 320 the headline stands beside the character, ${who.id}, had ${size} before V6.5`, async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(s => { const inner = window.fetch; const wrap = (f: typeof fetch): typeof fetch => async (i, n) => { const u = String(i instanceof Request ? i.url : i); if (!/\/rest\/v1\/coach_look/.test(u) || (n?.method ?? 'GET') !== 'GET') return f(i, n); const row = { size_id: `size:${s}` }; return new Response(JSON.stringify(String(new Headers(n?.headers).get('accept')).includes('object') ? row : [row]), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
     let now = wrap(inner); Object.defineProperty(window, 'fetch', { configurable: true, get: () => now, set: f => { now = wrap(f); } }); }, size);

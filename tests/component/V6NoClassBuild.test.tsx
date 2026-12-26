@@ -15,7 +15,7 @@ describe('no class yet', () => {
     const host = document.createElement('div'), root = createRoot(host);
     await act(async () => { root.render(<BuildScreen jobs={{ week: async () => ({ classes: 0, sessions: 0, failed: 0, error: null }), plan: async () => true }} onReady={() => {}} onLater={() => {}} />); });
     expect(host.textContent).toContain('a_assigned.none-yet');
-    expect(host.textContent).not.toContain('build.found-a-few-smart-observations-for-your-week');
+    expect(host.textContent).not.toContain('build.found-a-few-smart-observations-for-your-week'); expect(host.textContent).not.toContain('build.prepared-your-plan'); // there is no next class (QA-DEF-13548)
     act(() => root.unmount());
   });
   const drawn = async (over: object) => { const host = document.createElement('div'), root = createRoot(host); await act(async () => { root.render(<BuildScreen jobs={{ page: async () => 1, week: async () => ({ classes: 0, sessions: 0, failed: 0, error: null, ...over }), plan: async () => true }} onReady={() => {}} onLater={() => {}} />); }); await act(async () => { await new Promise(ok => setTimeout(ok, 2300)); }); const lit = [...host.querySelectorAll('[data-testid^=v6-tick]')].map(e => e.getAttribute('aria-busy') === 'false'), text = host.textContent!; act(() => root.unmount()); return { lit, text }; };

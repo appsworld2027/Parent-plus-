@@ -153,7 +153,7 @@ test('the words, the recording and the photo are kept nowhere on the phone, befo
   await atStepThree(page); await write(page, 'Zebrafish club Monday at 4 pm'); expect(await kept()).not.toContain('Zebrafish club Monday'); await button(page, 'Save my classes').click(); await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15_000 }); expect(await kept()).not.toContain('Zebrafish club Monday');
   expect(JSON.stringify(await page.evaluate(() => (window as any).__v6.setups))).not.toContain('Zebrafish club Monday');
 });
-for (const width of [320, 390, 430]) for (const size of ['M', 'L'] as const) test(`${width} wide, text size ${size}: every step of the sheet stays inside it and every control can be reached`, async ({ page }, info) => {
+for (const width of [320, 390, 430]) for (const size of ['L'] as const) test(`${width} wide, text size ${size} saved before V6.5: every step of the sheet stays inside it and every control can be reached`, async ({ page }, info) => {
   test.setTimeout(90_000); await page.setViewportSize({ width, height: width === 320 ? 568 : 812 }); await largeText(page, size); await atStepThree(page);
   const fits = async (name: string) => {
     await page.screenshot({ path: info.outputPath(`${name}.png`) });
@@ -165,6 +165,6 @@ for (const width of [320, 390, 430]) for (const size of ['M', 'L'] as const) tes
   await write(page, 'Beginners Monday and Wednesday at 5. Advanced 6 pm. Clay on Sunday'); await fits('check'); await button(page, 'Edit Beginners').click(); await page.getByLabel('Time, opens the time picker', { exact: true }).click(); await fits('edit');
   await page.getByLabel('Class name', { exact: true }).click(); await button(page, 'Done').click(); await button(page, 'Close').click(); await fits('leave');
 });
-/** The coach's own text size, as Make it yours saves it. */
+/** A text size saved before V6.5: the app no longer reads it (V6-R-72). */
 const largeText = (page: Page, size: string) => page.addInitScript(s => { const inner = window.fetch; const wrap = (f: typeof fetch): typeof fetch => async (i, n) => { const u = String(i instanceof Request ? i.url : i); if (!/\/rest\/v1\/coach_look/.test(u) || (n?.method ?? 'GET') !== 'GET') return f(i, n); const row = { size_id: `size:${s}` }; return new Response(JSON.stringify(String(new Headers(n?.headers).get('accept')).includes('object') ? row : [row]), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
   let now = wrap(inner); Object.defineProperty(window, 'fetch', { configurable: true, get: () => now, set: f => { now = wrap(f); } }); }, size);

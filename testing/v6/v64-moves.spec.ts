@@ -1,4 +1,4 @@
-// V6.4 around the sheet: Help on Your coaching page is ready (CHG-08), the same time on Your week (CHG-03), Back on Building (CHG-04), Profile and Skip (CHG-07),
+// V6.4 around the sheet: Help on Your page is ready (CHG-08), the same time on Your week (CHG-03), Back on Building (CHG-04), Profile and Skip (CHG-07),
 // the place in a long page kept (CHG-10) and Looks good to Today (CHG-18), beside the locked prototype. Fictional data.
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure } from './compare';

@@ -6,7 +6,7 @@ import { Btn, Steps, T } from '../../ui/v6/kit';
 import { v6Date } from '../../ui/v6/dates';
 import { Card, Label, LaterLink, Quiet, RoundButton, Segments } from '../../ui/v6/parts';
 import { Page } from '../shell/Frame';
-import { ClassLine } from './ClassLine';
+import { ClassLine, Remove } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { useShell, useUnsaved } from '../shell/context';
@@ -15,7 +15,7 @@ import type { WeekFrom } from '../coachType';
 import { ClassSheet, type SheetServices, type SheetWay } from './ClassSheet';
 import { ManualForm } from './ManualForm';
 import { dayText, heardText } from './text';
-import { classRows, type Day, type Sitting } from './week';
+import { classRows, rowKey, type Day, type Sitting } from './week';
 import type { StartsLater } from './save';
 import { hearVoice, seePhoto } from './service';
 import { readWords } from './reading';
@@ -23,7 +23,7 @@ import { readWords } from './reading';
 const ICON = { voice: '🎙', photo: '📷', text: '⌨' } as const;
 const live = (): SheetServices => ({ engine: createWebEngine(), hear: hearVoice, see: seePhoto, read: async (academy, way, words) => (await readWords(academy, way, words)).classes });
 
-export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBack, onRead, onAdd, onPreview, onLater, services: given }: {
+export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBack, onRead, onAdd, onRemove, onPreview, onLater, services: given }: {
   academy: string;
   /** Set when a class is added from an empty day (V6-R-23): only the manual form, that day picked, no steps. */
   addDay?: Day | null;
@@ -31,7 +31,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
   /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void;
   /** Save my classes in the sheet: false when all of them are in the week already. */ onRead: (classes: Sitting[], /** How they came in. */ from: SheetWay) => boolean;
   /** Resolves false when the class could not be saved, 'there' when it was on the schedule already, 'holiday' when there is no date for it, 'left' when the coach left first and nothing was made, or the first date when today's hour has gone (add mode). */
-  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | 'holiday' | 'left' | StartsLater> | boolean; onPreview: () => void; onLater: () => void; services?: SheetServices;
+  onAdd: (week: Sitting[]) => Promise<boolean | 'there' | 'holiday' | 'left' | StartsLater> | boolean; /** What stays of `added`. */ onRemove?: (next: Sitting[]) => void; onPreview: () => void; onLater: () => void; services?: SheetServices;
 }) {
   const { lib } = useLook(), { toast, hold } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<WeekFrom>(adding ? 'manual' : 'voice'), [sheet, setSheet] = useState<SheetWay | null>(null), [toTime, setToTime] = useState(false);
@@ -77,7 +77,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
       {way === 'manual' && <ManualForm week={week} startDay={addDay} toTime={toTime} onTyped={setTyped} onAdd={add} say={toast} busy={busy} />}
       {way === 'manual' && !adding && rows.length > 0 && <>
         <Label style={{ marginTop: 12, marginBottom: 2 }}>{lib.text('b_schedule.added-so-far')}</Label>
-        {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} />)}
+        {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} side={<Remove name={r.name} onPress={() => onRemove?.(added.filter(s => rowKey(s) !== r.key))} />} />)}
         <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} style={{ marginTop: 10 }} />
       </>}
 
