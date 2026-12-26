@@ -15,7 +15,7 @@ import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
 import { linkFailureMessage, parseAuthLink } from './rules';
-import { endSessionsWithKey, sessionMark, setPasswordWithKey } from './linkKey';
+import { endSessionsWithKey, sessionMark, setPasswordWithKey, signedInByPassword } from './linkKey';
 import { onSessionRejected } from './sessionSignals';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
@@ -176,6 +176,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       try {
         const saved = await deviceStorage.getItem(RECOVERY_KEY), before = !!session && !!saved?.startsWith('pending:') && saved.split(':')[1] === sessionMark(session);
         if (before && !saved?.endsWith(':due')) { if (!linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } // a link that signed in meanwhile has written its own note (QA-DEF-14982)
+        else if (saved?.startsWith('pending') && !linkBusy.current && session && signedInByPassword(session)) { if (!heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } // a typed password is never the link's own sign-in, whatever the timing (A11)
         else if (saved === 'pending' && linkBusy.current && session && !heldNow.current) await deviceStorage.setItem(RECOVERY_KEY, `pending:${sessionMark(session)}`); // signed in by password while the link is checked: this one is not asked
         else if (live && session && saved && (saved === userId || (saved.startsWith('pending') && !linkBusy.current))) setHeld(was => was ?? session);
       } catch { /* No saved reset. */ }

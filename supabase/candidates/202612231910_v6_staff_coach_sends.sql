@@ -9,6 +9,9 @@
 --   check), so no other family can be reached. A note sent by anyone but the owner is also refused when it says the first name of another current child
 --   (save_observation looks for whole names only), and the refusal does not repeat the name. Stale-state errors use P0409 instead of 40001.
 -- ROLLBACK: re-run public.queue_parent_feedback from supabase/migrations/202611160011_reviewed_feedback_media.sql.
+-- It stops itself (QA-DEF-13384): one statement, so nothing of it is done. Only the tests that show what it would open say on purpose that they run it.
+do $never$ begin
+if current_setting('coachplus.run_superseded_1910', true) is distinct from 'only in a disposable test database' then raise exception '202612231910 is superseded and must never be applied: a coach''s message goes to parents only after the owner approves it (202612231920)'; end if;
 create or replace function public.queue_parent_feedback(target_academy uuid,target_observation uuid,expected_revision integer,target_request uuid,selected_students uuid[],selected_media uuid[])
 returns setof uuid language plpgsql security definer set search_path='' as $$
 declare saved public.observations; existing coach_private.feedback_review_requests; body jsonb; media public.class_media; child uuid; payload jsonb; held public.parent_feedback_handoffs; result_ids uuid[]:='{}'; result_id uuid;
@@ -69,3 +72,4 @@ begin
 end $$;
 revoke all on function public.queue_parent_feedback(uuid,uuid,integer,uuid,uuid[],uuid[]) from public, anon;
 grant execute on function public.queue_parent_feedback(uuid,uuid,integer,uuid,uuid[],uuid[]) to authenticated;
+end $never$;

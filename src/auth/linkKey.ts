@@ -14,11 +14,19 @@ export const setPasswordWithKey = (token: string, password: string) => call('use
 /** Best effort: true when the service answered that it is done. */
 export const endSessionsWithKey = (token: string, scope: 'others' | 'global' | 'local') => call(`logout?scope=${scope}`, 'POST', token).then(() => true, () => false);
 
+/** What the login service wrote into the key; null for a key that cannot be read. */
+function claims(session: { access_token?: string }): { session_id?: unknown; amr?: unknown } | null {
+  try { return JSON.parse(atob(session.access_token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; }
+}
+
 /** Which sign-in this is: the same for every renewed key of one sign-in, another one after signing in again. Not a credential. */
 export function sessionMark(session: { access_token?: string; user: { id: string } }): string {
-  try {
-    const part = session.access_token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), id = (JSON.parse(atob(part)) as { session_id?: unknown }).session_id;
-    if (typeof id === 'string' && id) return id;
-  } catch { /* A key that cannot be read: the account has to do. */ }
-  return session.user.id;
+  const id = claims(session)?.session_id;
+  return typeof id === 'string' && id ? id : session.user.id; // A key that cannot be read: the account has to do.
+}
+
+/** True only when the key itself says that a password was typed: such a sign-in never came from a reset link. */
+export function signedInByPassword(session: { access_token?: string }): boolean {
+  const how = claims(session)?.amr;
+  return Array.isArray(how) && how.some(x => (typeof x === 'string' ? x : (x as { method?: unknown } | null)?.method) === 'password');
 }
