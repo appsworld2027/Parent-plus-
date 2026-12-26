@@ -15,6 +15,9 @@ for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ p
     q('.li').forEach(e => e.remove()); card.insertAdjacentHTML('beforeend', steps.map(() => row).join('')); q('.li').forEach((e, i) => { e.querySelector('.ic')!.textContent = String(i + 1); e.querySelector('.g')!.textContent = steps[i]; });
     q('.scr>.c')[2].querySelector('p')!.textContent = idea.objective;
   }, idea);
+  // What the app says further down (make it easier, make it harder) is not in V6: as empty space of its height, so that both decide on the same length how close the cards are.
+  const [low, end] = await page.getByTestId('v6-body').last().evaluate(b => { const notForMe = [...b.querySelectorAll('[role=button]')].find(e => e.textContent === 'Not for me')!; return [notForMe.getBoundingClientRect().bottom, b.firstElementChild!.getBoundingClientRect().bottom]; });
+  if (subject === 'drawing' || subject === 'phonetics' /* V6's own words fill the screen of the other two */) await v6.evaluate(h => { const space = document.createElement('div'); space.style.height = `${h}px`; document.querySelector('#p1 .scr')!.append(space); }, Math.max(0, end - low - 20));
   await draftNotice(v6, subject, '.scr>.c'); await same(page, v6, 'try', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'gymnastics', size }); await toTry(page); await fits(page, 'try', width); });

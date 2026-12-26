@@ -25,7 +25,7 @@ export function PlainPage({ testID, title, onBack, over, children }: React.Props
   const { t, c } = useLook(), top = useTopSpace();
   return <Stage testID={testID} glow={c.glow} base={c.base}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: top + 8, paddingHorizontal: 16, paddingBottom: 22 }}>
     <View style={{ minHeight: 46.8, justifyContent: 'center', alignItems: 'flex-start', marginTop: 2, marginBottom: 10 }}>{onBack && <Tap reach={{ top: 4, right: 9, bottom: 4, left: 9 }} accessibilityLabel={t('common.back')} onPress={onBack} style={{ paddingVertical: 4, paddingHorizontal: 10 }}><T size={22}>‹</T></Tap>}</View>
-    <TextSize><View style={{ alignItems: 'center', marginBottom: 8 }}><Logo size={30} />{!!title && <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T>}</View>{children}</TextSize>
+    <TextSize><View style={{ alignItems: 'center', marginBottom: 8 }}><Logo alone size={30} />{!!title && <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T>}</View>{children}</TextSize>
   </ScrollView>{over}</Stage>;
 }
 /** One of several choices whose spoken name says more than its words ("Batch Beginners"). Drawn as V6's chip, with a tick when chosen so that colour is not the only sign. */
