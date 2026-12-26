@@ -1,7 +1,7 @@
 // Measures a screen's body and applies fit.ts: the fixed bar for the main button, a list that scrolls inside itself, closer spacing (V6.5: CHG-27, 29, 31).
 import React, { useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, type LayoutChangeEvent } from 'react-native';
-import { FixedContext, TightContext, type Box, type Fixed, type Place } from './dock';
+import { FixedContext, BarContext, TightContext, type Box, type Fixed, type Place } from './dock';
 import { useBottomSpace } from './kit';
 import { TextSize, useLook } from './look';
 import { ScreenFailed } from './states';
@@ -65,8 +65,6 @@ function useKeyboard(): number {
     view.addEventListener('resize', see); view.addEventListener('scroll', see); return () => { view.removeEventListener('resize', see); view.removeEventListener('scroll', see); }; }, []);
   return high;
 }
-/** In a browser the bar is a layer of its own. Otherwise the glass cards that end at it blur its button too, and a blue haze stands above the bar (seen in Chromium 1254, 26 Dec 2026). */
-const LAYER = (WEB ? { willChange: 'transform' } : {}) as object;
 function Dock({ fixed, menu }: { fixed: Fitting; /** The bottom menu follows. */ menu: boolean }) {
   useSyncExternalStore(fixed.subscribe, fixed.version, fixed.version);
   const { c } = useLook(), bottom = useBottomSpace(), under = menu ? TOP : Math.max(UNDER, bottom + 8), node = fixed.docked ? fixed.actions.get(fixed.docked)?.node : null; fixed.under = under;
@@ -74,7 +72,7 @@ function Dock({ fixed, menu }: { fixed: Fitting; /** The bottom menu follows. */
   useEffect(() => { if (!node) { fixed.bar = 0; dockShown.set(0); } }, [node, fixed]); useEffect(() => () => dockShown.set(0), []);
   if (!node) return null;
   return <View testID="v6-dock" onLayout={(e: LayoutChangeEvent) => { fixed.bar = e.nativeEvent.layout.height; dockShown.set(fixed.bar); fixed.look(); }}
-    style={{ backgroundColor: c.base, borderTopWidth: 1, borderTopColor: c.line, paddingTop: TOP, paddingBottom: under, paddingHorizontal: 16, ...LAYER }}><TextSize>{node}</TextSize></View>;
+    style={{ backgroundColor: c.base, borderTopWidth: 1, borderTopColor: c.line, paddingTop: TOP, paddingBottom: under, paddingHorizontal: 16 }}><TextSize>{node}</TextSize></View>;
 }
 /** How the scrolling part hands over what it scrolls: a browser and a phone name it differently. */
 type Inner = { scroll: (el: React.ComponentRef<typeof ScrollView> | null) => void; phone?: (el: Box | null) => void };
@@ -86,8 +84,8 @@ export function FixedArea({ menu, children }: { menu: boolean; children: (use: {
   useLayoutEffect(() => { fixed.applied = state; fixed.look(); });
   const did = useMemo(() => ({ onStartShouldSetResponderCapture: () => { fixed.moved(); return false; }, ...(WEB && { onKeyDownCapture: () => fixed.moved() }) }) as object, [fixed]);
   const inner = useMemo<Inner>(() => ({ scroll: el => { if (WEB) fixed.content = (el as unknown as { getInnerViewRef?: () => Box } | null)?.getInnerViewRef?.() ?? null; }, phone: WEB ? undefined : el => { fixed.content = el; } }), [fixed]);
-  return <FixedContext.Provider value={fixed}><TightContext.Provider value={tight}><View {...did} style={{ flex: 1, paddingBottom: lift }}><View ref={fixed.area} onLayout={fixed.look} style={{ flex: 1 }}>
-    {children({ tight, docked, onSize: fixed.look, inner })}<Dock fixed={fixed} menu={menu} /></View></View></TightContext.Provider></FixedContext.Provider>;
+  return <FixedContext.Provider value={fixed}><TightContext.Provider value={tight}><BarContext.Provider value={docked}><View {...did} style={{ flex: 1, paddingBottom: lift }}><View ref={fixed.area} onLayout={fixed.look} style={{ flex: 1 }}>
+    {children({ tight, docked, onSize: fixed.look, inner })}<Dock fixed={fixed} menu={menu} /></View></View></BarContext.Provider></TightContext.Provider></FixedContext.Provider>;
 }
 /** The body of a screen outside the shell (setup, an invitation, an assistant): it has no menu. */
 export function PlainBody({ children, bottom = 0, testID, scrollRef }: React.PropsWithChildren<{ /** The phone's own space at the bottom. */ bottom?: number; testID?: string; scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }>) {
