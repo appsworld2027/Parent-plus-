@@ -4,7 +4,7 @@ import { Btn } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Quiet, Space, Title } from '../../ui/v6/parts';
 import { ClassLine, Remove } from './ClassLine';
-import { ScrollInside } from '../shell/Fixed';
+import { ScrollInside } from '../../ui/v6/body';
 import { Page } from '../shell/Frame';
 import { sameTimeAs } from './clash';
 import { dayText, heardText } from './text';
