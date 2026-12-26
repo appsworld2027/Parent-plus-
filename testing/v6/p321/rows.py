@@ -47,7 +47,7 @@ R=[
 ('13853','S4','Coach',FIX,'Settings while the server refuses','Two rows without value or reason','FAIL','QA-DEF-13853',['13853--settings.png']),
 ('13854','S4','Parent',FIX,'Public page refused; enquiry offline and refused','The page says "Your work is safe"; the enquiry\'s message is right','FAIL','QA-DEF-13854: half',['13854--page.png','13854--sent-offline.png']),
 ('13509','S4','Parent',FIX,'Public page with the font 2.5 s late','"coachplus." for 2.6 s before the page','FAIL','QA-DEF-13509',['said-322b.txt']),
-('13364','S4','Coach',FIX,'Headings of Today, tabs, Menu','One level 1 heading and a main landmark, but Today has only a level 2 for the rail','FAIL','QA-DEF-13364: partly',['said-322.txt']),
+('13364','S4','Coach',FIX,'Headings as a screen reader gets them','Today: main landmark, "Today" at level 1, then level 2; the other screens one level 1 heading','PASS','First read wrongly by P321: the heading of Today is heard, not seen',['said-heading.txt']),
 ('13002','S3','Coach',FIX,'Scroll down, change screen, read the address','Scroll starts at the top; the address stays the same on all screens','FAIL','QA-DEF-13002: half',['said-322.txt']),
 ('13384','S3','Invited coach',DB,'queue_parent_feedback as the coach, then as the owner','Coach refused, owner goes','PASS','Holds while file 1910 is never applied',['doors.txt']),
 ('13621','S3','Coach',DB,'name_check six times, JIT on and off','0.07 s in both; the function carries jit=off','PASS','Hosted timing not measured',['names.txt']),
