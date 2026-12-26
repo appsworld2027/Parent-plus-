@@ -2,7 +2,7 @@
 
 Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's word ("take those pendencies and create a backlog to be completed"), when all V6 sessions were completed. This is the one list of open V6 work. Faults are described in full in [testing/QA_SESSION_STATE.md](../../../testing/QA_SESSION_STATE.md); decisions are in [05-DECISIONS.md](05-DECISIONS.md); the history of the build is in [LANES.md](LANES.md). When an item is done, take it out here in the same change.
 
-> **New work, 26 Dec 2026:** V6.5, in [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). This list stays the one list of open faults.
+> **Being built, 26 Dec 2026:** V6.5, in [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md); what the app had of it: [05-DECISIONS.md](05-DECISIONS.md) section 23. This list stays the one list of open faults. Vernacular items (B1, B2, 14986, 14473, 14911, 14968, 13729, 14906) are parked by the founder.
 
 ## 1. What is built, feature by feature
 
@@ -22,6 +22,10 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 | Students: add, one child, private conversation | Built and tested | - |
 | Feedback by voice, quick or typed; review; sent | Built and tested | Voice with a real microphone; names in Indian languages (B1) |
 | Protection of children's names | Built and tested; one step left on the database | SQL 202612253700 |
+| V6.5: publish, celebrate and share the page; one page for coach and parent; one address for good; own picture in link previews | **Being built** | CHG-18 to 22, 25; database and server (09, section 5) |
+| V6.5: set-up screens: Your page is ready, lists that scroll inside, counts, one text size | **Being built** | CHG-23, 24, 26, 29, 30, with A1, A2, A5 |
+| V6.5: title bars of one height, main button always in sight, small texts | **Being built** | CHG-27, 28, 31 |
+| V6.5: an age group for a class (OPEN-1) | Waits | The founder shows the screen in the prototype first |
 | Marketing: page, card, QR, WhatsApp, brochure, poster | Built and tested | A few wording promises (13434, 13442) |
 | Growth, glance, observations, simulator, opportunities | Built and tested | 13443 |
 | Fees, academy, settings, notifications, menu | Built and tested | - |

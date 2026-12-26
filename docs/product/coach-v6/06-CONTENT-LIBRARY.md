@@ -17,7 +17,7 @@ Coaches choose, they do not write. Every word the app says, every colour and eve
 ```
         FOUNDERS                               COACH
   Admin page: edit, publish          picks theme, palette, avatar,
-        │                             tone, font, text size (ids only)
+        │                             tone, font (ids only)
         ▼                                      ▼
  library_copy (drafts)                 coach_look (database)
  library_release (published)                   │
@@ -75,7 +75,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | Specialisations (`specialisations.json`) | 62: the course reads the id, the look reads the theme it suggests (V6-R-35) |
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
 | Theme lines (`copy/themes/`): page headline, page about, roadmap title, poster headline | 12 themes + 1 shared set, × 3 tones × 4 places × 2 options = 312 |
-| Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 sizes, 3 tones |
+| Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 tones. The 3 text sizes are retired (V6.5): nobody is offered one, and everyone gets Medium |
 | Pictures (`media.json`) | 60: 20 characters, each as portrait and wide scene; 16 week pictures; 4 activity pictures (still small cut-outs) |
 
 Where V6 has a line, it is option 1 for the default theme in the Playful tone. Three corrections: "Sound adventures await" (V6 says "awaits"), Football's roadmap title follows V6, and the Football Purple button is slightly lighter so its text can be read (V6-FIX-14).
@@ -221,6 +221,22 @@ Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. T
 | `personalise.*`, `library.*`, `profprev.*` | New titles, Profile, Skip, Edit my profile look, Looks good | `lanes/look.en.json`, `app.en.json` |
 
 Which question a typed word leads to is a fixed rule in code; the words of every question and answer are the founders' to edit in Admin (V6-R-41, V6-R-64). They reach `library_copy` through the existing update; no new content table.
+
+### Wording places that are new in V6.5
+
+| Place | Holds | File in `src/library/data/copy` |
+|---|---|---|
+| `published.*`, `pubshare.*` | The celebration; Share your page: headings, previews, buttons | `lanes/identity.en.json` |
+| `page.*` | The publish bar in both states, and every message of 09-V6.5-CHANGES section 4.1 | `lanes/identity.en.json` |
+| Three share sentences | WhatsApp, the story picture, Facebook. No "admissions open" unless the coach recorded it (GAP-19); no price, no promise, no child (V6-R-74) | `lanes/identity.en.json` |
+| `par_open.*` | "Interested in Coach (name)’s classes?", Parent view and its line | the parent lane's file |
+| `profprev.*`, `build.*`, `b_schedule.*` | New title and line; one and many of class, session and batch | `lanes/week.en.json`, `lanes/look.en.json` |
+
+Founders change all of it in Admin; `node scripts/build-copy-seed.mjs` brings new lines there.
+
+**Text size is retired (V6.5, V6-R-72).** The app no longer reads or writes `coach_look.size_id`; the column, its library entries and old values stay, so nothing needs a migration. Its wording leaves the Make it yours screen, not the library.
+
+**Pictures for link previews (V6.5).** Ready-made files, 1200 × 630, under 300 KB, one for each subject and gender from the characters of this library, kept with the library pictures and chosen by `api/coach-head.ts`. Unknown subject, closed page or slow database: the present picture `public/og-coach-page.png`. Never made while a parent waits, never from a private photo.
 
 ## Technical appendix
 

@@ -85,13 +85,13 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 
 | Choice | Why |
 |---|---|
-| Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
+| **Ended by V6.5 (section 23): one text size.** Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
 | Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327). When the phone's own font is wider still, the year, then the sign give way, then the logo gets smaller, down to three quarters |
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
 | On "Your coaching page is ready", a coach's name whose longest word would reach the WhatsApp sign stands under the picture | V6 runs such a name under the sign. Shorter names keep V6's place |
-| The page snapshot on that screen grows so the three facts are whole, on every phone and text size | Nothing is cut off between 320 and 430 (V6-FIX-16) |
+| **Ended by V6.5 (GAP-17): it scrolls inside itself.** The page snapshot on that screen grows so the three facts are whole, on every phone and text size | Nothing is cut off between 320 and 430 (V6-FIX-16) |
 | On screens without the bottom bar the offline line says "Connect to the internet to go on" | V6's line promises that changes are saved on this phone; on those screens they are not |
 | The browser tab says the kind of screen ("Students · Coach Plus"), never the name of a child, a parent, a class or the coach (`src/ui/v6/titles.ts`). A screen reader still hears the name | The browser's history keeps titles after sign-out (AGENTS.md A8) |
 | Students, and the children on Feedback, are listed by name, numbers in number order | V6 shows six sample children in no order; with 300 a child must be found |
@@ -101,7 +101,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | A live page takes in new classes when the coach opens the page screen, with a short message naming them. Classes the coach left off stay off | V6 draws no button for it, and parents read class times straight from the classes, so the link and QR code stay the same |
-| Unpublish and then Publish makes a new link | Deliberate privacy reset: a link that was switched off never works again |
+| Unpublish and then Publish makes a new link | Deliberate privacy reset: a link that was switched off never works again. **Replaced by V6-R-71 with V6.5** (09-V6.5-CHANGES.md section 5.1): the address stays |
 | "Correct what parents read" is one row under "Share it", opening each class (shown or left off), ages, area and fee note. No free text about the coach. The founder may veto it: delete `src/v6/identity/Correct.tsx` and its line in `PageScreen.tsx` | A page the public can read must be correctable (section 1 ruling 3; V6-R-43, V6-R-44). Until candidate 202612232000 is applied, a class left off cannot be promised to stay off, and the panel says so |
 
 ## 7. A child's name in what families read (P278, P125, 23 Dec 2026)
@@ -534,3 +534,71 @@ The change document is [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md); its rulings GAP
 
 **Founder, before real coaches:** switch on Zero Data Retention in the Groq account (free). Until then only fictional words may be sent. A coach's own words can hold a child's name; the app sends the words only, with no account, academy or student details.
 
+## 23. V6.5 (P314 and its sessions, 26 Dec 2026; provisional and not separately approved unless a row says founder)
+
+The change document is [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md). Founder decisions in it: V6.5 is approved for building; a class may have an age group, optional and later (OPEN-1); no own web address now (OPEN-2). OPEN-3 and OPEN-4 keep their defaults.
+
+### Rulings on what the prototype and the app do differently
+
+| ID | Ruling |
+|---|---|
+| GAP-12 | A page gets one readable address and keeps it (V6-R-71): 09, section 5.1; design in [DATABASE_CHANGES.md](../../engineering/DATABASE_CHANGES.md) |
+| GAP-13 | A link shows the coach's own character, from ready-made files: 09, section 5.2 |
+| GAP-14 | No age for a class until the founder has shown the screen for it. The Batches tab shows days and time only, never the prototype's sample ages |
+| GAP-15 | "3 batches · Weekly" as V6.5 has it, counted from the classes shown on the page |
+| GAP-16 | Each share button does what 09 section 4.2 says; the prototype only shows a message |
+| GAP-17 | The preview scrolls inside itself, so the higher window of V6-FIX-16 (section 5) goes. The three facts stay reachable whole |
+| GAP-18 | The app keeps its corrections V6-FIX-03, 07, 08, 09, 11, 12, 14 and 15 although V6.5 still draws the faults |
+| GAP-19 | No "admissions open" on the story picture or in a share sentence unless the coach recorded it (13442) |
+
+### Choices made while writing the documents
+
+| Point | Ruling | Why |
+|---|---|---|
+| CHG-18 is used twice: V6.4 ended with a CHG-18 ("Looks good" goes to Today), and V6.5 begins with one (Page published) | In TRACE.csv the V6.5 rows are called `V6.5-CHG-18` to `V6.5-CHG-31`; the V6.4 row keeps `V6-CHG-18`. In V6.5 documents "CHG-18" means the V6.5 one | Test and trace IDs are permanent |
+| Action `fz` (Text size) is not in V6.5 | Its row V6-ACT-15 left TRACE.csv, which lists only what the prototype has. The number is not used again; new actions are V6-ACT-90 and 91 | `check:v6` |
+| Text size "Small" and "Large" (V6-R-72) replaces the first row of section 6 | One size, today's Medium. The phone's own setting works as before | CHG-26 |
+| Title and subtitle on one line each, and the phone's text size at 200 percent | One line, getting smaller, as drawn. Where the phone itself enlarges text by about 130 percent or more, a title that still does not fit goes onto a second line instead of ending in "…" | V6.5 has no such setting; section 14 says nothing is cut at 200 percent |
+| A title that ends in "…" | A screen reader reads it whole | Nothing is lost for somebody who cannot see it |
+| Fixed button bar with the keyboard open | It stands above the keyboard; the field being typed in stays in sight | Section 10 line 8 of 09 |
+| The part "tighter spacing" of V6.5 | Built as drawn: only on a screen that would scroll, spacing only | CHG-31, `.tight` in the prototype |
+
+| Your page: the app's own panel where the coach corrects age, area and fee and picks the classes; V6.5 has no place for it | It stays, because a refused detail "opens its correction" (09, section 4.1). It opens from the message that names the detail, and it can be reached by scrolling on below the page. As it opens, the screen looks exactly like V6.5 | The coach would have no way left to correct a public fact |
+| A guest | The shell knows when a parent, not the coach, is looking; for a guest there is never a coach's bar or menu, whatever the list of routes says | V6-R-70 |
+
+### How Facebook, Instagram and WhatsApp were checked
+
+P320 read their public pages without signing in, 26 Dec 2026; none of the pages shows a date of its own. No paid or signed-in connection to any of them is used. **NOT RUN:** none of these links was opened in a real app or on a phone.
+
+| Page | It says | So the app |
+|---|---|---|
+| [Facebook, Share dialog](https://developers.facebook.com/docs/sharing/reference/share-dialog/) | The documented dialog needs `app_id`; there is no place for a ready text | Does not use it: it needs a registered Facebook app |
+| [Facebook, questions](https://developers.facebook.com/support/faq/) | "The sharer will not allow you to pass in custom parameters and will instead pull in the meta-data from the open-graph meta tags of the page directly." | Opens `https://www.facebook.com/sharer/sharer.php?u=(page link)` with the link only; the sentence is copied for the coach to paste |
+| [Facebook, pictures](https://developers.facebook.com/docs/sharing/webmasters/images/) | "at least 1200 x 630 pixels", not over 8 MB; "We cache all images referenced based on each image's URL" | Uses 1200 × 630. A changed picture gets a new file name |
+| [Instagram, sharing to stories](https://developers.facebook.com/docs/instagram-platform/sharing-to-stories/) | For Android and iOS apps, with a Facebook app id; websites are not mentioned. 9:16, at least 720 × 1280 | Gives the 1080 × 1920 picture to the phone's share sheet, else saves it |
+| [WhatsApp, click to chat](https://faq.whatsapp.com/5913398998672934) | "To create a link with just a pre-filled message, use https://wa.me/?text=urlencodedtext"; then "a list of contacts you can send your message to" | Opens exactly that; the coach picks the chat |
+
+**Risk:** Facebook names `sharer.php` on its question page, but no reference page was found that gives the full address or promises that it stays. So the ways out (the phone's share sheet, then copy the link) must always work.
+
+### What the app had already (09, section 0, step 2)
+
+Read in the code at a0fb0e282, 26 Dec 2026; nothing was run for it. No row was complete. CHG-18 to 22 and 25 by P320, CHG-23, 24, 26, 29 and 30 by P319, CHG-27, 28 and 31 by P317.
+
+| Change | State | The app has | Missing |
+|---|---|---|---|
+| CHG-18 Page published | Missing | Publish waits for the server and reads the page again after a lost answer (`src/v6/identity/actions.ts`:19 to 36); a second tap does nothing, and nothing is said once the coach has left (`src/v6/identity/PageScreen.tsx`:36 to 53); refused details are named (:58 to 64). Success is only a short message (:54) | The screen and its route, 4 seconds, confetti, reduced motion and screen reader |
+| CHG-19 Share your page | Partly | Real QR code of the live page (`src/v6/identity/Code.tsx`, `Qr.tsx`), copy link with the share sheet as way out (`ShareScreen.tsx`:12, `actions.ts`:54), a picture to the share sheet or saved (`actions.ts`:78) | The screen and its route, three previews, the WhatsApp and Facebook links, the story picture (`art.ts`:12 has card, poster, dp, group and qr only) |
+| CHG-20 Your page | Partly | Draft and Live, Publish and Unpublish (`PageScreen.tsx`:35 to 70) | It is a short snapshot without tabs (:18), not the parent's page; no bar, no Share beside Unpublish; two cards to take away (:77) |
+| CHG-21 Parent: coach page | Partly | Public page without an account (`src/v6/parent/PublicPage.tsx`:40); Enquire, Ask and "No account needed ..." (`Screens.tsx`:59); answers from the coach's own facts (`page.ts`:46) | Tabs; "Interested in Coach (name)'s classes?" and buttons that stay in sight |
+| CHG-22 Parent view by the coach | Partly | The preview has no page reference, so it cannot send or count (`src/v6/parent/data.ts`:34, `Screens.tsx`:74, :102); a real parent gets no menu (`src/v6/shell/routes.ts`:30) | The title "Parent view", the coach's menu. Trap: a real parent uses the same route names, so the shell must know a guest, and a guest never gets the bar or the menu |
+| CHG-23 Your page is ready | Partly | Help in the title, preview, QR and WhatsApp cards, Edit my profile look, Looks good (`src/v6/week/PageReadyScreen.tsx`:97 to 138) | Back, Skip, the new title and line; the preview is as high as its first tab and does not scroll inside; "Skip to Today" is still there (:139) |
+| CHG-24 Tabs and Back | Partly | Tabs turn until touched and stand still with reduced motion (`PageReadyScreen.tsx`:68 to 73, :101) | Back to the step before Building (`src/v6/week/screens.tsx`:79, :140) |
+| CHG-25 Batches tab | Partly | "1 batch" and "3 batches" (`Screens.tsx`:45, `PageReadyScreen.tsx`:92); the tab in setup only (:113) | The tab on Your page and the public page, days and time for each class; the count is by name (`src/v6/parent/page.ts`:37), so hidden names count as one (13546). Age: GAP-14 |
+| CHG-26 One text size | Missing | - | Text size still offered (`src/v6/look/Personalise.tsx`:14, :41 to 43), saved (`src/v6/look/backend.ts`:8, :30, :37), applied (`src/ui/v6/look.tsx`, `TextSize`) and read for the public page (`src/v6/parent/page.ts`:24) |
+| CHG-27 Fixed button bar | Missing | Every main button scrolls away with its screen (`src/v6/shell/Frame.tsx`, `Body`). `src/ui/StickyActionBar.tsx` belongs to the earlier app and looks different | The bar, and the rule when a button moves into it |
+| CHG-28 Title bar | Partly | One shared bar for all screens (`src/ui/v6/kit.tsx`, `TitleBar`); Back, title, line, buttons at the right | Title is 23 and wraps, the line is 1.1 high, the height follows the words (no fixed 60), buttons have 13 at their sides |
+| CHG-29 Manual and Your week | Partly | Remove on Your week (`src/v6/week/ReviewScreen.tsx`:18), "Added so far" (`src/v6/week/ScheduleScreen.tsx`:77 to 81) | Remove under "Added so far"; lists that scroll inside; the button in sight; a new class scrolled into view |
+| CHG-30 Building | Partly | One and many in words (`src/v6/week/BuildScreen.tsx`:43) | Classes are counted by name only (`weekCounts`, `src/v6/week/week.ts`:276): Beginners at 4 and at 6 count as one |
+| CHG-31 Small texts, cards | Missing | The sizes of V6.4: facts 11.5 and 13 (`src/ui/v6/parts.tsx`, `Facts`), parent tabs 12 (`PaperTabs`), one spacing for all cards | 12.5 and 14, 12.5, and the tighter spacing |
+
+Rules: V6-R-67 and V6-R-69 hold today (nothing is posted; the preview cannot send), V6-R-70 holds and is at risk through CHG-22, V6-R-68 does not hold (the page is drawn three times: `PageScreen.tsx`:18, `PageReadyScreen.tsx`:98, `Screens.tsx`:40), V6-R-71 does not (the database design changes it). V6-R-74 holds for the pictures that exist.
