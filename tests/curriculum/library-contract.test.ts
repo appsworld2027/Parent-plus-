@@ -74,7 +74,7 @@ describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
     // A subject whose own course is not here yet is judged as the movement subject it is.
     if ((await loadPack(code)).code === 'general') expect(dangersIn(words, PACK_MANIFESTS[code].physical)).not.toEqual([]); else expect(await has(code, words)).not.toEqual([]);
   });
-  it('there are no more rules than the database can keep ready: with 28 instead of 26 Publish took 13 times as long', () => expect(DANGERS.length).toBeLessThanOrEqual(24));
+  it('there are no more rules than the database can keep ready beside those of a movement course: past that one check takes ten times as long', () => expect(DANGERS.length).toBeLessThanOrEqual(14));
   it('small things need an adult watching below 6, scissors and needles below 9', () => {
     const small = 'Give each child small beads to thread.'; expect(dangersIn(small, false).map(d => d.minAge)).toEqual([6]); expect(dangersIn(`${small} The coach watches.`, false)).toEqual([]); expect(dangersIn('Cut the paper with scissors.', false).map(d => d.minAge)).toEqual([9]);
   });
