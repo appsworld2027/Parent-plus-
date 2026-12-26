@@ -1,7 +1,7 @@
 // V6-SCR-05 Tell us when you teach, and Add a class. Voice, Photo and Text open one sheet (ClassSheet); Manual is a form. One result: sittings handed to the caller.
 // V6-ACT-28 (the tabs), 29 (days), 33 (I'll add this later), 63 to 89 (the sheet and the time row).
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import { Btn, Steps, T } from '../../ui/v6/kit';
 import { v6Date } from '../../ui/v6/dates';
 import { closer, useTight } from '../../ui/v6/dock';
@@ -40,7 +40,7 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
   const [typed, setTyped] = useState(false), [busy, setBusy] = useState(false), [services] = useState(() => given ?? live()); useUnsaved(typed);
   // The shell asks for its own Back; a Back of this screen's own asks here (QA-DEF-13369).
   const [leaving, setLeaving] = useState(false), titleBack = onTitleBack && (() => { if (typed) setLeaving(true); else onTitleBack(); });
-  const here = useRef(true), lock = useRef(false), card = useRef<React.ComponentRef<typeof View>>(null), list = useRef<Reveal>(null), newest = useRef('');
+  const here = useRef(true), lock = useRef(false), card = useRef<React.ComponentRef<typeof View>>(null), list = useRef<Reveal>(null), body = useRef<React.ComponentRef<typeof ScrollView>>(null), newest = useRef('');
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const pick = (next: WeekFrom) => { setWay(next); setToTime(false); setTyped(false); };
   /** Back on the button that opened it, or its twin when another way was chosen inside. */
@@ -62,9 +62,11 @@ export function ScheduleScreen({ academy, addDay, added, week, onBack, onTitleBa
     } finally { lock.current = false; if (here.current) setBusy(false); }
   }
   // The class just added is scrolled into view (V6.5 CHG-29).
-  useEffect(() => { const at = newest.current ? classRows(added).findIndex(r => r.key === newest.current) : -1; if (at < 0) return; newest.current = ''; list.current?.reveal(at); }, [added]);
+  useEffect(() => { const at = newest.current ? classRows(added).findIndex(r => r.key === newest.current) : -1; if (at < 0) return; newest.current = ''; list.current?.reveal(at);
+    // On a small phone the list itself stands lower than the button bar: the screen goes to its end as well, once it is still (QA-DEF-15011).
+    const end = setTimeout(() => body.current?.scrollToEnd({ animated: false }), 250); return () => clearTimeout(end); }, [added]);
   const rows = classRows(added), ways = (['voice', 'photo', 'text', 'manual'] as const).map(id => ({ id, name: lib.text(`b_schedule.${id}`) }));
-  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={titleBack}>
+  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={titleBack} scrollRef={body}>
       {!!onTitleBack && <Ask visible={leaving} title={lib.text('shell.leave-title')} message={lib.text('shell.leave-message')} yes={lib.text('shell.leave')} no={lib.text('shell.keep-editing')}
         onYes={() => { setLeaving(false); onTitleBack(); }} onNo={() => setLeaving(false)} />}
       {!adding && <Steps at={3} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} />}
