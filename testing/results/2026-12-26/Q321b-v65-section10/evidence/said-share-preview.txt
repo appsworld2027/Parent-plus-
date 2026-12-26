@@ -1,0 +1,79 @@
+S-gymnastics address: arjun-gymnastics-3
+S-football address: rahul-football-3
+S-drawing address: ananya-drawing-15
+S-phonetics address: neha-phonetics-3
+S-gymnastics F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-gymnastics F2-01: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Farjun-gymnastics-3"],"shared":[],"copied":[]}
+S-football F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-football F2-01: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Frahul-football-3"],"shared":[],"copied":[]}
+S-drawing F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-drawing F2-01: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[],"copied":[]}
+S-phonetics F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-phonetics F2-01: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fneha-phonetics-3"],"shared":[],"copied":[]}
+S-drawing F2-02 blocked message: 
+S-drawing F2-02 blocked: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-15","text":"Coaching page: https://coach.example.test/c/ananya-drawing-15","title":"Coaching page"}],"copied":[]}
+S-gymnastics F2-03 message: 
+S-football F2-03 message: 
+S-phonetics F2-03 message: 
+S-drawing F2-02 no sheet message: It did not open, so the link is copied. Paste it where you want to share it.
+S-drawing F2-02 no sheet: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-15"]}
+S-drawing F2-03 message: 
+S-gymnastics F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2343223]}],"copied":[]}
+S-football F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2238815]}],"copied":[]}
+S-phonetics F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2283569]}],"copied":[]}
+S-gymnastics F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-gymnastics F2-05: {"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Farjun-gymnastics-3"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-football F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-football F2-05: {"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Frahul-football-3"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-phonetics F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-phonetics F2-05: {"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fneha-phonetics-3"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-drawing F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247528]}],"copied":[]}
+S-gymnastics QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111745]}],"copied":[]}
+S-football QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111971]}],"copied":[]}
+S-drawing F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-drawing F2-05: {"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-phonetics QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111745]}],"copied":[]}
+S-gymnastics F2-08 Back from QR: v6-qr,v6-bottombar
+S-football F2-08 Back from QR: v6-qr,v6-bottombar
+S-phonetics F2-08 Back from QR: v6-qr,v6-bottombar
+S-drawing F2-06 blocked message: 
+S-drawing F2-06 blocked: {"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-15","text":"Coaching page: https://coach.example.test/c/ananya-drawing-15","title":"Coaching page"}],"copied":["My class page is live. Come and see!"]}
+S-drawing F2-06 no sheet message: It did not open, so the link is copied. Paste it where you want to share it.
+S-drawing F2-06 no sheet: {"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[],"copied":["My class page is live. Come and see!","https://coach.example.test/c/ananya-drawing-15"]}
+S-drawing F2-09 closed WhatsApp message: 
+S-drawing F2-09 closed WhatsApp: {"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-15"],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-15","text":"Coaching page: https://coach.example.test/c/ananya-drawing-15","title":"Coaching page"}],"copied":[]}
+F2-11 really: closed
+L5-03--ask: ‹ | Ask & learn | Answers come from the coach’s own facts | What are the timings? | Where are the classes? | What are the fees? | What age is it for? | Can we try a class? | Is it safe? | Ask | If it can’t answer, it says so and sends you to the coach. It never guesses. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+L5-03 ask screen: v6-bottombar
+F1-02 server celebrated: false
+F1-02 server alerts: ["Not published. Please check: area.\nCorrect it"]
+S-drawing F2-09 closed Instagram message: 
+F2-11 Share on WhatsApp message: WhatsApp opens with your page link. You choose who gets it
+F1-02--server-open: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Not published. Please check: area. | Correct it | Happy with it? | Only you can see it until you publish. | Publish my page | Correct what parents read | Classes, ages, area, fee note | ⌄ | Beginners | Shown | Leave off | Ages | Area | Fee note | Save | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+F2-11 Share on WhatsApp: [{"opened":["https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-16"],"shared":[],"copied":[]},"v6-pubshare,v6-bottombar"]
+L5-01 Send message: This is a preview. Nothing was sent.
+F1-02 server after the correction: [true,"ananya-drawing-18"]
+L5-01--send: ‹ | Express interest | Goes straight to the coach | Your name | Child’s age | Message | Phone number | ✓ | I agree to share these details with Coach Ananya only. | Send to the coach | The coach sees your details. Nobody else does. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | This is a preview. Nothing was sent.
+F2-11 Share on Instagram message: 
+S-drawing F2-09 closed Instagram: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247528]}],"copied":[]}
+L5-03--menu: ‹ | Ananya | Independent coach | Ananya | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+L5-01 calls: ["get_my_coach_page","public_coach_page_v2","v6_page_extra","get_shared_coach_faq_by_ref","get_my_coach_page","public_coach_page_v2","get_my_coach_page","public_coach_page_v2","v6_page_extra","get_shared_coach_faq_by_ref","get_my_coach_page","public_coach_page_v2","v6_academy_members"]
+L5-01 before, after: [{"events":["0\t0"],"enquiries":["0"]},{"events":["0\t0"],"enquiries":["0"]}]
+S-drawing F2-04 message: Picture saved. Add it to your story in Instagram.
+S-drawing F2-04: ["coach-plus-story.png",{"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-15"]}]
+L5-02--signed-in: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach.
+F2-11 Share on Instagram: [{"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247332]}],"copied":[]},"v6-pubshare,v6-bottombar"]
+L5-02 signed in, after: {"events":["1\t0"],"enquiries":["0"]}
+L5-02 signed in, calls: ["v6_academy_members","public_coach_page_v2","v6_page_extra","get_shared_coach_faq_by_ref","record_page_event_by_ref"]
+S-drawing F2-07 message: Link copied
+S-drawing F2-07: {"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-15"]}
+F2-11 Share on Facebook message: Facebook opens with your page link. The words are copied: paste them in your post
+L5-02--token: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach.
+L5-02 token after: {"events":["2\t0"],"enquiries":["0"]}
+F2-11 Share on Facebook: [{"opened":["https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-16"],"shared":[],"copied":["My class page is live. Come and see!"]},"v6-pubshare,v6-bottombar"]
+F2-11 /^Copy page link/ message: Link copied
+S-drawing F2-07 refused message: Could not copy. Open your page and copy the address.
+S-drawing F2-07 refused: {"opened":[],"shared":[],"copied":[]}
+F2-11 /^Copy page link/: [{"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-16"]},"v6-pubshare,v6-bottombar"]
+S-drawing QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",111900]}],"copied":[]}
+S-drawing F2-08 Back from QR: v6-qr,v6-bottombar
