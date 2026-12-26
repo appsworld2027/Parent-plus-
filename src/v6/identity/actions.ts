@@ -1,7 +1,7 @@
 // Publishing, sharing and files. The rules are the earlier engines'; only public text and the page link ever leave the app (A8).
 import { Share } from 'react-native';
-import { noAnswer } from '../../shared/noAnswer';
-import { loadMyPage, savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
+import { refFromPath } from '../../coachpage/pageV2';
+import { loadMyPage, loadPublicPageV2, savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
 import { publishable, replacedWords } from './facts';
 import { pageQr, renderAsset, withoutNamed, type AssetKind, type AssetSnapshot } from '../../creative';
 import { brochureFile, pictureName, saveFile, type MadeFile } from '../../creative/ui';
@@ -12,7 +12,16 @@ import { drawPicture, type Art, type Picture } from './art';
 import { seen } from '../shell/seen';
 import type { Identity } from './useIdentity';
 
-export type Published = { ok: false; /** The coach had gone back before the page was published. */ left: true } | { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false; /** No answer came, and the page could not be read again. */ unknown?: true };
+export type Published = { ok: false; /** The coach had gone back before the page was published. */ left: true } | { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false; /** No answer came, and the page could not be read again. */ unknown?: true; /** The coach's e-mail address is not confirmed. */ unconfirmed?: true };
+/** The database's own no to a coach whose e-mail address is not confirmed; it gives and changes no page until then (09, section 4.1). */
+export const unconfirmed = (e: unknown) => /verify your email first/i.test(String((e as { message?: unknown } | null)?.message ?? ''));
+/** Only the database itself gives a reason with a code, and then nothing was changed. Anything else may have been carried out. */
+const refused = (e: unknown) => { const code = (e as { code?: unknown } | null)?.code; return typeof code === 'string' && !!code; };
+/** Does this address open nothing for a parent now? Only a clear answer counts; an address that cannot be read in time is taken as it was. It counts no visit. */
+export async function pageGone(url: string, within = 4000): Promise<boolean> {
+  const ref = refFromPath(new URL(url).pathname); if (!ref) return false; let timer: ReturnType<typeof setTimeout> | undefined;
+  try { return await Promise.race([loadPublicPageV2(ref).then(p => p === null), new Promise<false>(done => { timer = setTimeout(() => done(false), within); })]); } catch { return false; } finally { clearTimeout(timer); }
+}
 /** After a lost answer: did the page get there? null: it cannot be read. */
 const became = async (status: 'shared' | 'off') => { try { return (await loadMyPage()).status === status; } catch { return null; } };
 
@@ -31,7 +40,8 @@ export async function publish(data: Identity, library: { activity: string; about
     return { ok: true, replaced };
   } catch (e) {
     if (e instanceof PublishRefused) return { ok: false, fields: Object.keys(e.fieldErrors) };
-    const live = noAnswer(e) ? await became('shared') : false;
+    if (unconfirmed(e)) return { ok: false, unconfirmed: true };
+    const live = refused(e) ? false : await became('shared');
     return live ? { ok: true, replaced } : live === null ? { ok: false, unknown: true } : { ok: false };
   }
 }
@@ -40,7 +50,7 @@ export async function showNewClasses(data: Identity) {
   try { for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats); return true; } catch { return false; }
 }
 /** null: no answer came, and the page could not be read again. */
-export async function unpublish(): Promise<boolean | null> { try { await unpublishPage(); return true; } catch (e) { return noAnswer(e) ? became('off') : false; } }
+export async function unpublish(): Promise<boolean | null | 'unconfirmed'> { try { await unpublishPage(); return true; } catch (e) { return unconfirmed(e) ? 'unconfirmed' : refused(e) ? false : became('off'); } }
 
 type Nav = { share?: (d: unknown) => Promise<void>; canShare?: (d: unknown) => boolean; clipboard?: { writeText?: (t: string) => Promise<void> } };
 const nav = () => (globalThis as { navigator?: Nav }).navigator;

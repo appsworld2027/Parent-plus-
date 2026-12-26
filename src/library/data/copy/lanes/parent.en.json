@@ -1,6 +1,6 @@
 {
- "par_open.unavailable-title": "This page is not open",
- "par_open.unavailable": "Ask the coach for a new link.",
+ "par_open.unavailable-title": "This page is closed at the moment",
+ "par_open.unavailable": "Ask the coach when it opens again.",
  "par_open.error-online": "Please try again in a moment.",
  "par_open.error-offline": "Check your connection and try again.",
  "par_open.no-page-title": "No page yet",

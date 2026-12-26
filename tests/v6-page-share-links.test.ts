@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { shipped } from '../src/library';
+import { shipped, type Words } from '../src/library';
 import { coachPageWhatsappLink } from '../src/outbound/coachPageWhatsapp';
 import { facebookPageLink } from '../src/sharing/channels';
 
@@ -11,11 +11,14 @@ const BAD: [string, string][] = [['another site', 'https://evil.example.test/c/a
 
 describe('WhatsApp', () => {
   it('opens with the library’s sentence and the page link; the coach picks the chat', () => {
-    const link = new URL(coachPageWhatsappLink(page, shipped('pubshare.whatsapp-text'))!); expect(link.origin + link.pathname).toBe('https://wa.me/'); expect([...link.searchParams.keys()]).toEqual(['text']);
-    expect(link.searchParams.get('text')).toBe(`Hello! Here is my class page. ${url}`); expect(coachPageWhatsappLink({ ...page, url: token }, 'Hello!')).toContain(encodeURIComponent(token));
+    const link = new URL(coachPageWhatsappLink(page, shipped)!); expect(link.origin + link.pathname).toBe('https://wa.me/'); expect([...link.searchParams.keys()]).toEqual(['text']);
+    expect(link.searchParams.get('text')).toBe(`Hello! Here is my class page. ${url}`); expect(coachPageWhatsappLink({ ...page, url: token }, shipped)).toContain(encodeURIComponent(token));
   });
-  it.each(BAD)('no link for %s', (_, bad) => { expect(coachPageWhatsappLink({ ...page, url: bad }, 'Hello!')).toBeNull(); });
-  it('a sentence with a child’s name, a phone number or another address never goes out: the page link goes alone', () => { for (const s of ['Riya Shah loves it.', 'Call 9876543210.', 'See www.example.test', ' ']) expect(new URL(coachPageWhatsappLink(page, s)!).searchParams.get('text'), s).toBe(url); });
+  it.each(BAD)('no link for %s', (_, bad) => { expect(coachPageWhatsappLink({ ...page, url: bad }, shipped)).toBeNull(); });
+  // The one line of the library, as founders publish it: nobody who calls this can bring a sentence of their own.
+  const line = (s: string): Words => ((key: string) => { expect(key).toBe('pubshare.whatsapp-text'); return s; }) as Words;
+  it('takes no sentence: only the library’s one line, in the founders’ newest wording', () => { expect(new URL(coachPageWhatsappLink(page, line('Hi! This is my class page:'))!).searchParams.get('text')).toBe(`Hi! This is my class page: ${url}`); });
+  it.each(['Riya Shah loves it.', 'Call 9876543210.', 'See www.example.test', 'see bit.ly/abc', 'https://evil.example.test', 'Join at coachplus.in today', ' '])('a published line that must not go out leaves the page link alone: %s', s => { expect(new URL(coachPageWhatsappLink(page, line(s))!).searchParams.get('text')).toBe(url); });
 });
 describe('Facebook', () => {
   it('its own share page, with the address and nothing else', () => { const link = new URL(facebookPageLink(page)!); expect(link.origin + link.pathname).toBe('https://www.facebook.com/sharer/sharer.php'); expect([...link.searchParams]).toEqual([['u', url]]); });

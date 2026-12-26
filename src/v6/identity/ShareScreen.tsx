@@ -3,7 +3,7 @@ import React from 'react';
 import { LinkCard, Quiet } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
 import { useStill } from '../../ui/v6/still';
-import { shareLink, copy } from './actions';
+import { shareLink, copy, pageGone } from './actions';
 import { IdentityPage } from './parts';
 
 export function ShareScreen() {
@@ -12,6 +12,7 @@ export function ShareScreen() {
     <LinkCard title={t('share.web-page-link')} arrow={t('share.copy')} onPress={async () => {
       if (!data.url) { toast(t('share.publish-first')); go('page'); return; }
       const here = still();
+      if (await pageGone(data.url)) { if (here()) { toast(t('share.publish-first')); go('page'); } return; }
       if (await copy(data.url)) toast(t('share.link-copied'));
       else if (here() && await shareLink(data.url, t('share.page-invite')) === 'failed') toast(t('share.copy-failed'));
     }} />

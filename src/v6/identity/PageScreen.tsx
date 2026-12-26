@@ -1,7 +1,7 @@
 // V6-SCR-39 Your page (CHG-20): the page as a parent reads it, with one bar under it: publish, or unpublish and share. After Publish comes the celebration (V6-R-66).
 import React, { useEffect, useRef, useState } from 'react';
 import { useWindowDimensions, View, type ScrollView } from 'react-native';
-import { Btn, T } from '../../ui/v6/kit';
+import { Btn, T, useRoom } from '../../ui/v6/kit';
 import { Banner, Title } from '../../ui/v6/parts';
 import { useStill, useStillUnasked } from '../../ui/v6/still';
 import { FILLS, IN_APP, PageInApp } from '../parent/Screens';
@@ -28,7 +28,7 @@ function useNews(data: Identity, problem: Published | null): { words: string; fi
   const here = taken.every(r => HERE.includes(r.field)); return { words: `${t('page.taken-off', { what: said(taken.map(r => r.field)) })}${here ? ` ${t('page.write-again')}` : ''}`, field: here };
 }
 function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean>; onCorrect: () => void }) {
-  const { t, c } = useLook(), { go, toast } = useShell(), still = useStillUnasked(), stays = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false), news = useNews(data, problem);
+  const { t, c } = useLook(), room = useRoom('100%'), { go, toast } = useShell(), still = useStillUnasked(), stays = useStill(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false), news = useNews(data, problem);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
@@ -41,29 +41,29 @@ function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This ope
     const added = data.adds.map(b => b.name).join(', ');
     void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
-  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names), done = await unpublish(); toast(t(done ? (keeps ? 'page.unpublished-address' : 'page.unpublished') : done === null ? 'page.not-known' : 'page.not-changed')); });
+  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names), done = await unpublish(); toast(t(done === 'unconfirmed' ? 'auth.verify-email' : done ? (keeps ? 'page.unpublished-address' : 'page.unpublished') : done === null ? 'page.not-known' : 'page.not-changed')); });
   const on = () => once(async () => {
     setProblem(null); notedLeftOut([]);
     const here = stays(), r = await publish(data, { activity: facts.subject, about: facts.about }, still());
     if ('left' in r) return;
     if (r.ok) { notedLeftOut(r.replaced); if (here()) go('published'); }
     else if ('fields' in r) setProblem(r);
-    else if (here()) toast(t(r.unknown ? 'page.not-known' : 'page.not-changed'));
+    else if (here()) toast(t(r.unconfirmed ? 'auth.verify-email' : r.unknown ? 'page.not-known' : 'page.not-changed'));
   });
   return <>
     {!!news.words && <View accessibilityRole="alert"><Banner tone="warn">{news.words}</Banner>{news.field && <View style={{ marginTop: 8 }}><Btn small title={t('page.correct-it')} onPress={onCorrect} /></View>}</View>}
-    <View testID="v6-publish-bar" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 11, paddingHorizontal: 2, paddingBottom: 2 }}>
-      <View style={{ flex: 1, minWidth: 0 }}><Title>{t(data.live ? 'page.bar-live-title' : 'page.bar-draft-title')}</Title><T size={12.5} line={1.3} color={c.muted} style={{ marginTop: 2 }}>{t(data.live ? 'page.bar-live' : 'page.bar-draft')}</T></View>
+    <View testID="v6-publish-bar" style={{ flexDirection: 'row', flexWrap: 'wrap' /* very large words push the buttons under them */, alignItems: 'center', gap: 8, paddingTop: 11, paddingHorizontal: 2, paddingBottom: 2 }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, ...room }}><Title>{t(data.live ? 'page.bar-live-title' : 'page.bar-draft-title')}</Title><T size={12.5} line={1.3} color={c.muted} style={{ marginTop: 2 }}>{t(data.live ? 'page.bar-live' : 'page.bar-draft')}</T></View>
       {data.live ? <><Btn small title={t('page.unpublish')} disabled={busy} onPress={() => void off()} style={MIDDLE} /><Btn small kind="main" title={t('share.button')} disabled={busy} onPress={() => go('pubshare')} style={MIDDLE} /></>
         : <Btn kind="main" wide={false} title={t('page.publish-my-page')} disabled={busy} onPress={() => void on()} style={MIDDLE} />}
     </View></>;
 }
 /** The page and its bar fill the screen exactly, as V6.5 draws them; "Correct what parents read", which V6.5 has no place for, is reached by scrolling on (05-DECISIONS section 23). */
 function Whole({ data, facts, reload, scroll }: Parts & { scroll: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
-  const { coach } = useLook(), { width, height } = useWindowDimensions(), at = `${width} ${height}`, [seen, setSeen] = useState({ at: '', h: 0 }), h = seen.at === at ? seen.h : 0, settled = useRef(false), [open, setOpen] = useState(false);
+  const { coach } = useLook(), { width, height } = useWindowDimensions(), at = `${width} ${height}`, [seen, setSeen] = useState({ at: '', h: 0 }), [needs, setNeeds] = useState(0), whole = seen.at === at ? seen.h : 0, h = whole && Math.max(whole, needs), settled = useRef(false), [open, setOpen] = useState(false);
   const correct = () => { setOpen(true); requestAnimationFrame(() => scroll.current?.scrollTo?.({ y: h, animated: true })); };
-  return <><View style={h ? { height: h } : FILLS} onLayout={e => { if (!h) setSeen({ at, h: e.nativeEvent.layout.height }); }}>
-    <PageInApp page={ownPage(data, coach)}><Bar data={data} facts={facts} reload={reload} settled={settled} onCorrect={correct} /></PageInApp></View>
+  return <><View style={h ? { height: h } : [FILLS, needs > 420 && { minHeight: needs }]} onLayout={e => { if (!whole) setSeen({ at, h: e.nativeEvent.layout.height }); }}>
+    <PageInApp page={ownPage(data, coach)} onNeeds={setNeeds}><Bar data={data} facts={facts} reload={reload} settled={settled} onCorrect={correct} /></PageInApp></View>
     {(h > 0 || open) && <Correct data={data} facts={facts} reload={reload} open={open} setOpen={setOpen} onClass={() => { settled.current = true; }} />}</>;
 }
 export function PageScreen() {

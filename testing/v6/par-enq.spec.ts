@@ -39,6 +39,6 @@ for (const [name, answer] of [['a refusal', false], ['a failed request', { fail:
 });
 test('the coach switched the page off meanwhile: the parent reads that, not "try again" (QA-DEF-14207)', async ({ page }) => {
   await open(page, { ...guestAnswers(SUBJECTS[0]), submit_page_enquiry: false }); await fill(page); await setAnswer(page, 'public_coach_page_v2', null); await button(page, 'Send to the coach').click();
-  await expect(page.getByText('This page is not open. Ask the coach for a new link.', { exact: true })).toBeVisible(); await expect(page.getByText('This could not be sent.', { exact: false })).toHaveCount(0); await expect(box(page, 'Message')).toHaveValue('Is there a trial class on Saturday?');
+  await expect(page.getByText('This page is closed at the moment. Ask the coach when it opens again.', { exact: true })).toBeVisible(); await expect(page.getByText('This could not be sent.', { exact: false })).toHaveCount(0); await expect(box(page, 'Message')).toHaveValue('Is there a trial class on Saturday?');
 });
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, guestAnswers(SUBJECTS[0], size)); await button(page, 'Send to the coach').click(); await nothingCut(page, 'par_enq'); });
