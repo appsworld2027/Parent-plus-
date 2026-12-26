@@ -21,3 +21,5 @@ export function Opening({ inside = false, timeZone }: { inside?: boolean; timeZo
     {inside && <View ref={still} {...picture}><BottomBar tab="today" onTab={none} /></View>}
   </Stage>;
 }
+/** What a parent sees while a coach's public page is on its way: the dark ground only (QA-DEF-13509). */
+export function Ground() { return <View testID="public-ground" style={{ flex: 1, backgroundColor: useLook().c.base }} />; }
