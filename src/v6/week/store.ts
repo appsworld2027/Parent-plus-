@@ -3,12 +3,12 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { loadCoachFacts } from './service';
 import { keepWeek, keptAside, keptMaking, keptWeek } from './kept';
 import type { SaveResult } from './save';
-import { sameClass, type Missed, type Sitting } from './week';
+import { nameKey, sameClass, type Missed, type Sitting } from './week';
 
 export type PageFacts = { area?: string; age_group?: string };
 export type Coach = { name: string; callName: string; gender: string; expertise: string[] };
 /** `week` waits to be confirmed; `making` is being saved (no draft any more, so it cannot be removed here); `saved` is already real classes and is only shown (the page snapshot). */
-type State = { user: string; week: Sitting[]; making: Sitting[]; saved: Sitting[]; /** Some of its weeks are there and some are missing: no draft, no class yet; the next Confirm makes the missing weeks (S2-1). */ unfinished: Sitting[]; /** Those of `saved` that no Building screen has told the coach of yet, because they went back. */ untold: Sitting[]; /** `making` comes from before a reload or a lost line: nobody is making it now. */ unsure: boolean; facts: PageFacts; /** Named by the coach without a time; shown on Your week until it is there. Kept in memory only. */ missed: Missed[]; /** Put aside after a save that failed; a class added to it, or a save, takes that back. */ aside: boolean; /** Where a save that the coach went back from put the waiting students: told with the rest. */ grouped?: SaveResult['grouped'] };
+type State = { user: string; week: Sitting[]; making: Sitting[]; saved: Sitting[]; /** Some of its weeks are there and some are missing: no draft, no class yet; the next Confirm makes the missing weeks (S2-1). */ unfinished: Sitting[]; /** Those of `saved` that no Building screen has told the coach of yet, because they went back. */ untold: Sitting[]; /** `making` comes from before a reload or a lost line: nobody is making it now. */ unsure: boolean; facts: PageFacts; /** Named by the coach without a time; shown on Your week until it is there. Kept in memory only. */ missed: Missed[]; /** Put aside after a save that failed; a class added to it, or a save, takes that back. */ aside: boolean; /** The first class said, while students may still wait for it. */ first?: string; /** Where a save that the coach went back from put the waiting students: told with the rest. */ grouped?: SaveResult['grouped'] };
 const fresh = (user: string): State => ({ user, week: [], making: [], saved: [], unfinished: [], untold: [], unsure: false, facts: {}, missed: [], aside: false });
 let state = fresh('');
 const listeners = new Set<() => void>();
@@ -26,6 +26,9 @@ export const putAside = () => { set({ aside: true }); keep(); };
 export const added = (real: readonly Sitting[], partly: readonly Sitting[]) => { if (!partly.length && !state.unfinished.length) return; set({ unfinished: together(less(state.unfinished, real), partly), ...(partly.length ? { aside: false } : {}) }); keep(); };
 /** The sittings as they are known now: one that an earlier save has begun carries that with it. */
 export const latest = (all: readonly Sitting[]) => { const now = new Map([...state.week, ...state.making, ...state.unfinished].map(s => [key(s), s])); return all.map(s => now.get(key(s)) ?? s); };
+export const setFirst = (first: string | undefined) => set({ first });
+/** Undefined once that class was taken off the week. */
+export const firstSaid = () => ([...state.week, ...state.making, ...state.unfinished, ...state.saved].some(s => state.first && nameKey(s.name) === nameKey(state.first)) ? state.first : undefined);
 export const setGrouped = (grouped: State['grouped']) => set({ grouped });
 const told = ({ owed: _, ...s }: Sitting): Sitting => s;
 /** A save has ended: of what it asked for, `real` are classes now and `partly` have some of their weeks. What it had begun and not made waits again; whatever else waits is not touched (F1). */

@@ -277,7 +277,8 @@ export function classRows(all: readonly Sitting[]): ClassRow[] {
   }
   return [...rows.values()].map(r => ({ ...r, days: DAYS.filter(d => r.days.includes(d)) }));
 }
-export const weekCounts = (all: readonly Sitting[]) => ({ classes: new Set(all.map(s => nameKey(s.name))).size, sessions: all.length });
+/** Classes are the rows of Your week: one per name and time (V6.5 CHG-30, QA-DEF-14994). */
+export const weekCounts = (all: readonly Sitting[]) => ({ classes: classRows(all).length, sessions: all.length });
 export function timeLabel(hhmmText: string): string {
   const [h, m] = hhmmText.split(':').map(Number);
   return `${h % 12 || 12}${m ? `:${pad(m)}` : ''} ${h < 12 ? 'AM' : 'PM'}`;

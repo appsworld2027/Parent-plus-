@@ -19,7 +19,7 @@ import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { useReturned } from '../shell/seen';
 import { coachFrom } from '../shell/V6Look';
-import { added, known, putAside, setFacts, setMissed, setWeek, together, useCoach, weekState, useKeptWeek, useWeekStore, type Coach } from './store';
+import { added, firstSaid, known, putAside, setFacts, setMissed, setWeek, together, useCoach, weekState, useKeptWeek, useWeekStore, type Coach } from './store';
 import { keptAside, keptMaking, keptWeek } from './kept';
 import { confirmWeek, type Visit } from './confirm';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
@@ -89,12 +89,12 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
     more = more.map(s => ({ ...s, way: 'manual' as const, ...(addDay && weekState().unfinished.some(b => sameDay(b) === sameDay(s) && b.owed) ? { owed: true as const } : {}) })); if (!addDay) { setWeek(now => merge(now, more)); return true; }
-    const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still() }).catch(() => null);
+    const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true, still: still(), into: firstSaid() }).catch(() => null);
     if (result) void recordWays({ user, academy, created: result.created });
     if (!result || result.failed) { if (result) added(result.real ?? [], (result.partly ?? []).filter(s => s.owed)); /* saved again, here or later, it is told of when its last week is there */ return false; }
     added(result.real ?? [], []);
     if (result.left) return 'left';
-    if (result.nothingNew) return 'there';
+    if (result.nothingNew) return 'there'; if (result.holiday && !result.sessions) return 'holiday';
     say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
     return result.startsLater ?? true;
@@ -133,7 +133,7 @@ function Build({ academy, timezone, user }: Ready) {
       const deps = liveSaveDeps(academy, timezone);
       const here = still(), result = await confirmWeek(visit.current, here, (week, how) => saveWeek(academy, timezone, week, deps, how)) ?? await given(deps);
       void recordWays({ user, academy, created: result.created }); // also what a save that failed half way, or that the coach left, did make
-      if (!result.failed && !result.stopped) { done(); if (here()) say(result); }
+      if (result.holiday) putAside(); /* nothing to do about it now: it waits under Classes */ if (!result.failed && !result.stopped) { done(); if (here()) say(result); }
       return result;
     },
     plan: () => planReady(coach.home),

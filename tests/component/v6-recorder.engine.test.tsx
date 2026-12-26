@@ -20,4 +20,8 @@ describe('createWebEngine', () => {
   it('a recorder that never says it stopped is not waited for: what came is used, or it fails', async () => {
     vi.useFakeTimers(); try { const e = createWebEngine()!; await e.start(); Mic.last.ondataavailable({ data: new Blob(['abc']) }); Mic.last.stop = () => {}; const job = e.stop(); await vi.advanceTimersByTimeAsync(3000); expect((await job).blob.size).toBe(3); } finally { vi.useRealTimers(); }
   });
+  it('a recording that ends with an error gives what was said: the browser hands it over after the error (QA-DEF-14997)', async () => {
+    const e = createWebEngine()!, ended = vi.fn(); await e.start(ended); const mic = Mic.last; mic.state = 'inactive'; mic.onerror({}); expect(ended).toHaveBeenCalledTimes(1); const job = e.stop(); setTimeout(() => { mic.ondataavailable({ data: new Blob(['sound']) }); mic.onstop(); }, 5);
+    expect((await job).blob.size).toBe(5); expect(track.stop).toHaveBeenCalled(); expect(ended).toHaveBeenCalledTimes(1);
+  });
 });
