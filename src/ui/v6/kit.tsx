@@ -71,7 +71,7 @@ export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color
 }
 export function Logo({ size = 23, style, fit = false, alone = false }: { /** On a line with other things: a phone's app makes it smaller when the line is too short. A browser cannot; bars.tsx measures there. */ fit?: boolean; /** On a line of its own: never wider than the phone less its two margins, however large the phone's text or its font. */ alone?: boolean; size?: number; style?: StyleProp<TextStyle> }) {
   const { main } = useLook().c, { width } = useWindowDimensions(), [now, setNow] = useState({ width, part: 1 }), part = now.width === width ? now.part : 1, el = useRef<React.ComponentRef<typeof NativeText>>(null);
-  const see = () => { const e = alone && Platform.OS === 'web' ? el.current as unknown as HTMLElement | null : null, room = width - 32; if (e && e.scrollWidth > room) setNow({ width, part: part * Math.min(0.98, room / e.scrollWidth) }); };
+  const see = () => { const e = alone && Platform.OS === 'web' ? el.current as unknown as HTMLElement | null : null, room = width - 32; if (e && room > 0 && part > 0.35 /* the end, whatever a browser measures */ && e.scrollWidth > room) setNow({ width, part: Math.max(0.35, part * Math.min(0.98, room / e.scrollWidth)) }); };
   useLayoutEffect(see); const own = size * part;
   return <T ref={el} onLayout={see} size={own} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus" {...((fit || alone) && Platform.OS !== 'web' ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}>coach<T size={own} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
