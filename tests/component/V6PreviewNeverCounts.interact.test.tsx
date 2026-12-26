@@ -20,12 +20,14 @@ import { PageScreen } from '../../src/v6/identity/PageScreen';
 import { PageReadyScreen } from '../../src/v6/week/PageReadyScreen';
 import { OwnAsk, OwnEnquire, OwnOpen } from '../../src/v6/parent/OwnPage';
 import { PublicPage } from '../../src/v6/parent/PublicPage';
+import { pageFromWeek } from '../../src/v6/parent/page';
+import { coach } from './v6LookHarness';
 import { ShellContext, type Shell } from '../../src/v6/shell/context';
 import { seen } from '../../src/v6/shell/seen';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 /** Whatever writes something about a visitor. A new way in must be added here. */
 const WRITES = ['record_page_event_by_ref', 'record_page_event', 'submit_page_enquiry', 'submit_visitor_request_by_ref', 'submit_visitor_request_v2', 'submit_visitor_request'];
-const Ready = () => <PageReadyScreen coachName="Coach Ananya" week={[{ name: 'Beginners', day: 'Mon', start: '16:00', end: '17:00' }]} facts={{ area: 'Fictional Area', age_group: '5 to 7' }} onEdit={() => undefined} onDone={() => undefined} onCard={() => undefined} onWhatsApp={() => undefined} />;
+const Ready = () => <PageReadyScreen coachName="Coach Ananya" page={pageFromWeek({ week: [{ name: 'Beginners', day: 'Mon', start: '16:00', end: '17:00' }], facts: { area: 'Fictional Area', age_group: '5 to 7' }, coach: coach('drawing'), address: 'example.test/c/…' })} onBack={() => undefined} onEdit={() => undefined} onDone={() => undefined} onCard={() => undefined} onWhatsApp={() => undefined} />;
 /** Every place where a coach sees the page as parents do: a new one belongs in this list. */
 const PREVIEWS: [string, Shell['route'], React.ComponentType<any>][] = [['Your page', 'page', PageScreen], ['Your page is ready', 'profprev', Ready], ['the coach page', 'par_open', OwnOpen], ['Ask & learn', 'par_faq', OwnAsk], ['Express interest', 'par_enq', OwnEnquire]];
 

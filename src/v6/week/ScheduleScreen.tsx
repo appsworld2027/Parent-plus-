@@ -6,7 +6,7 @@ import { Btn, Steps, T } from '../../ui/v6/kit';
 import { v6Date } from '../../ui/v6/dates';
 import { closer, useTight } from '../../ui/v6/dock';
 import { Card, Label, LaterLink, Quiet, RoundButton, Segments, Space } from '../../ui/v6/parts';
-import { ScrollInside, type Reveal } from '../shell/Fixed';
+import { ScrollInside, type Reveal } from '../../ui/v6/body';
 import { Page } from '../shell/Frame';
 import { ClassLine, Remove } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
