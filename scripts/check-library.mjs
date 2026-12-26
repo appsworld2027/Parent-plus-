@@ -95,7 +95,7 @@ for (const p of look.palettes) { for (const c of [p.main, p.accent]) if (!HEX.te
   if (Math.max(ratio(p.main, '#04202e'), ratio(p.main, '#ffffff')) < 4.5) bad(`${p.id}: no readable text colour for the main button (${ratio(p.main, '#04202e').toFixed(2)})`); }
 
 const media = json('media.json'); const used = new Set(); const ids = new Set();
-for (const m of media) { if (ids.has(m.id)) bad(`picture ${m.id}: listed twice`); ids.add(m.id); if (!m.alt) bad(`picture ${m.id}: no description for screen readers`);
+for (const m of [...media, ...(existsSync(join(dir, 'link-pictures.json')) ? json('link-pictures.json') : [])]) { if (ids.has(m.id)) bad(`picture ${m.id}: listed twice`); ids.add(m.id); if (!m.alt) bad(`picture ${m.id}: no description for screen readers`);
   for (const f of m.files) { const full = join(root, 'public', f.path); if (used.has(f.path)) bad(`${f.path}: used for two pictures`); used.add(f.path);
     if (!existsSync(full)) { bad(`${f.path}: file missing`); continue; }
     if (!f.path.includes(createHash('sha256').update(readFileSync(full)).digest('hex').slice(0, 10))) bad(`${f.path}: content changed without a new name`); } }

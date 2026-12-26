@@ -5,18 +5,18 @@
 **Route (free, no new service).** `vercel.json` rewrites `/c/:ref` to the Vercel function `api/coach-head.ts` (before the SPA catch-all). The function:
 1. reads the exported `/index.html` from the same deployment (502 only if that fails);
 2. validates the ref with `refFromPath` (64-character token or slug shape);
-3. calls the existing guest RPC `public_coach_page_v2` (published snapshot only) with the public client key from `config/public-client.json` (or `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`), 2.5 s timeout;
-4. injects the head built by `src/coachpage/serverHead.ts` and returns the HTML (`s-maxage=60`).
+3. calls two guest RPCs at once, `public_coach_page_v2` (published snapshot only) and `v6_page_extra` (name, subject and gender only are read), with the public client key from `config/public-client.json` (or `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`), 2.5 s timeout;
+4. injects the head built by `src/coachpage/serverHead.ts` and returns the HTML (kept 30 seconds, an old one 30 more; an answer without a page is not kept).
 
 **Origin pinning (QA-13).** The function never trusts a request header for where to fetch or what to write. Trusted origins come only from `SERVER_HEAD_ORIGINS` (comma-separated hosts or `https://` origins; `http://` is refused) plus Vercel's own `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL`. A request whose host is not in that list (a spoofed `x-forwarded-host`) gets the default `index.html` from the first trusted origin, no RPC call and no head; with no trusted origin configured it returns 502. **Set `SERVER_HEAD_ORIGINS` for any custom domain not covered by the Vercel variables.** `buildServerHead` takes the page kind: only a slug page can ever be indexable (and only if `SERVER_HEAD_INDEXING` flips); a token page is always `noindex`.
 
 **Privacy and safety rules (tested in `tests/v4plus/server-head*.test.ts`).**
-- Only `coach_name`, `activity`, `age_group`, `area` are read; no photo, contact, price, about text, children or token appear in the head.
-- Unpublished, unverified or missing page: the RPC returns null, so the unchanged site default is served. Any RPC error, timeout, malformed payload, bad ref, missing config or unsafe host also serves the default (fail closed).
+- Only the name, `activity`, `age_group`, `area`, subject and gender are read; area, age group and name may be missing (V6-R-37). No photo, contact, price, about text, children or token appear in the head.
+- Unpublished, unverified or missing page: the RPC returns null, so the site default is served with the present picture and nothing about the coach. The same for an RPC error, timeout, malformed payload, bad ref or missing config (fail closed). A host that is not trusted gets the default page unchanged.
 - All values are HTML-escaped; control and format characters stripped; lengths capped; origin must be `https` with host characters only.
 - `robots` is `index,follow` for a published slug page (`SERVER_HEAD_INDEXING = true` since 17 Dec, QA-DEF-6311: D-V4P-03 was decided on 14 Dec and the client head already said index,follow) and `noindex,nofollow` for every token page; the `X-Robots-Tag` header for token links is untouched. Setting the constant back to false is the one-line rollback.
 - The client-side head (`PublicCoachPage.tsx`) still runs and overwrites the same tags for browsers.
-- The preview image is the fixed `/og-coach-page.png`, never the coach photo.
+- The preview image (V6.5 section 5.2) is the coach's drawn character for the subject and gender, a ready-made file (`public/library/link-*.jpg`, listed in `src/library/data/link-pictures.json`, made by `scripts/build-link-pictures.mjs`); for a subject nobody drew, no gender or any failure `/og-coach-page.png`. Never the coach photo.
 - No database change, no candidate migration.
 
 **Technical appendix.** *What:* a serverless function that rewrites HTML on request. *Why:* link-preview bots do not run scripts. *Where:* between Vercel's router and the static export. *PM model:* a receptionist who writes the name on the envelope before it leaves, instead of the recipient writing it after opening.
