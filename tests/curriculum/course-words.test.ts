@@ -1,6 +1,6 @@
 // Every course has the words the V6 screens ask for (06-CONTENT-LIBRARY.md section 9): "Try at home" lines, what children gain on the public page, and tips that say which coach they suit.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { claimError, courseErrors, pickItem, textGuardError, type AgeBand, type CoachTypeId, type ExpertisePack, type JourneyStage, type PackCode } from '../../src/curriculum';
+import { claimError, courseErrors, PACK_MANIFESTS, pickItem, textGuardError, type AgeBand, type CoachTypeId, type ExpertisePack, type JourneyStage, type PackCode } from '../../src/curriculum';
 import { dangersSaid } from '../../src/curriculum/danger';
 import { GROWING, homeTaskErrors, TIP_STAGES } from '../../src/curriculum/packs/words';
 import { createLibrary } from '../../src/library';
@@ -89,5 +89,8 @@ describe('the words of a course on Today, the roadmap and the page', () => {
   });
 });
 
-// QA-DEF-13432: six of the fifteen dance lessons named no water break.
-it('every dance lesson names a water break', () => expect(packs.dance.sessionTemplates.filter(t => !/\b(?:water break|drink water|sip of water)\b/i.test(t.stages.flatMap(s => s.steps).join(' '))).map(t => t.id)).toEqual([]));
+// QA-DEF-13432: a dance class drank only at its very end, or once in four hours; the sport courses had it right.
+it.each(CODES.filter(c => PACK_MANIFESTS[c].physical))('%s: every lesson has its water break in the main part, and every 20 minutes in a longer class', code => {
+  const dry = packs[code].sessionTemplates.filter(t => !t.stages.filter(s => s.kind === 'main').some(s => s.steps.includes('Water break after this part, and every 20 minutes in a longer class.')));
+  expect(dry.map(t => t.id)).toEqual([]);
+});

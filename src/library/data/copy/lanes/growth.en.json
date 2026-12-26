@@ -50,6 +50,7 @@
  "settings.found-start": "Let coaches find it",
  "settings.found-stop": "Stop showing it",
  "settings.found-not-now": "Not now",
+ "settings.not-read": "Could not be read. Tap to try again.",
  "settings.found-failed": "This was not saved. Please try again.",
  "settings.drafts-title": "Remove unsent drafts and sign out?",
  "settings.drafts-message": "Drafts kept only on this phone are removed when you sign out. Send them first to keep them. Everything already saved is kept.",

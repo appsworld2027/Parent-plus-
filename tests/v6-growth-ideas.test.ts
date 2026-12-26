@@ -31,11 +31,12 @@ describe('the three steps', () => {
     const english = await loadPack('spoken_english'), seen = (weekdays: number[]) => days.map(date => ideaIn(english, facts({ weekdays, date }))!.title);
     expect(seen([6])).not.toContain('Saturday conversation club'); expect(seen([1])).toContain('Saturday conversation club');
   });
-  it('put aside: gone. Saved: leads when it comes round again', () => {
+  it('put aside: gone. Saved: comes more often, and the others still come (QA-DEF-14999)', () => {
     const aside = (...all: string[]) => facts({ history: all.map(id => ({ id, state: 'not_relevant', date: '2026-11-01' })) });
     expect(ids(drawing, aside('growth.weekend-batch', 'growth.trial-session'))).toEqual([WORKSHOP]); expect(ideaIn(drawing, aside('dr-grow-1', 'dr-grow-2'))!.title).toBe('Teen design hour');
     expect(stepsFor(drawing, aside('dr-grow-1', 'dr-grow-2', 'dr-grow-3'))[1]).toEqual({ step: WORKSHOP, id: WORKSHOP }); // every idea of the course put aside: V6's own line
-    for (const { id } of drawing.growthIdeas!) expect(stepsFor(drawing, facts({ history: [{ id, state: 'saved', date: '2026-11-01', savedOn: '2026-11-01' }] }))[1].id).toBe(id);
+    const round = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10)), over = (history: GrowthFacts['history']) => round.map(date => stepsFor(drawing, facts({ date, history }))[1].id), usual = over([]);
+    for (const { id } of drawing.growthIdeas!) { const now = over([{ id, state: 'saved', date: '2026-11-01', savedOn: '2026-11-01' }]); expect(now.filter(x => x === id).length, id).toBeGreaterThan(usual.filter(x => x === id).length); expect(new Set(now)).toEqual(new Set(usual)); }
   });
   it('without the course, V6’s own line stands', () => { for (const pack of [null, { ...drawing, growthIdeas: undefined }]) expect(stepsFor(pack, facts())[1]).toEqual({ step: WORKSHOP, id: WORKSHOP }); });
   it('the same facts give the same steps; other days bring other ideas', () => { expect(stepsFor(drawing, facts())).toEqual(stepsFor(drawing, facts())); expect(new Set(days.map(date => ideaIn(drawing, facts({ date }))!.title)).size).toBe(3); });
