@@ -1,10 +1,10 @@
 // The shared V6 parts: cards, bands, tiles, rows, choices, progress. Sizes are the prototype's own numbers at 390 points (02-DESIGN-SPEC.md, reference/layout.json);
 // testing/v6/parts.spec.ts compares each one with the place it appears in the prototype. `top` is the space above a part: the larger of the two neighbours' margins in V6.
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useFace, useReducedMotion, useRoom, type Reach } from './kit';
-import { OwnButtons, closer, useTight } from './dock';
+import { BarContext, OwnButtons, closer, useTight } from './dock';
 import { useLook } from './look';
 import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
@@ -15,7 +15,8 @@ const tall = (by: number, side = 0): Reach => ({ top: by, right: side, bottom: b
 type Touch = { onPress?: () => void; /** For screen readers, only when the words on it are not enough. */ label?: string };
 const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 /** V6's glass. On a phone the background behind it is already smooth, so only the web needs the blur itself. */
-const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
+/** The frosted glass of a card, in a browser. Not while the main button stands in the fixed bar: a browser that draws only a part of the screen again takes the button of the picture before into the blur, and a blue haze stands over the bar (seen in Chromium 1254, and in the prototype itself). Behind those cards is only the calm ground, so without the blur they look the same. */
+const useGlass = (px: number) => (!useContext(BarContext) && Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
 /** `reach`: how far outside its drawing it answers a tap, where the drawing is smaller than 44 by 44 (see Tap in kit.tsx). */
 /** Names what a row or card is about, so that the keyboard stays with it when it is drawn again (keptFocus.ts). */
 const about = (item?: string) => (Platform.OS === 'web' && item !== undefined ? { dataSet: { v6item: item } } : {}) as object;
@@ -53,8 +54,8 @@ export function Chips({ children, style }: Kids) { return <View style={[{ flexDi
 // ---------- cards ----------
 /** The glass card. `next`: the one blue "next step" outline on a screen (V6-R-16). `chosen`: the outline of a chosen option. */
 export function Card({ children, item, onPress, label, next = false, chosen = false, top = 11, apart = false, padding, style, ...aria }: Kids & Touch & { /** What it is about, when its rows change it: an id. A card that is itself a button cannot have one. */ item?: string; next?: boolean; chosen?: boolean; /** Under the activity picture, which keeps its distance also where cards stand closer. */ apart?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
-  const { c } = useLook(), tight = useTight();
-  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: closer(top, tight && !apart), ...(padding !== undefined ? { padding } : tight ? { paddingVertical: 10, paddingHorizontal: 13 } : { padding: 15 }), borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style, tight && { marginBottom: closer(Number(StyleSheet.flatten(style)?.marginBottom ?? 0), true) }]}><OwnButtons>{children}</OwnButtons></Tappable>;
+  const { c } = useLook(), tight = useTight(), glass = useGlass(14);
+  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: closer(top, tight && !apart), ...(padding !== undefined ? { padding } : tight ? { paddingVertical: 10, paddingHorizontal: 13 } : { padding: 15 }), borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass, next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style, tight && { marginBottom: closer(Number(StyleSheet.flatten(style)?.marginBottom ?? 0), true) }]}><OwnButtons>{children}</OwnButtons></Tappable>;
 }
 /** A card that only leads somewhere: a title, an optional line, an arrow. */
 export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
@@ -62,8 +63,8 @@ export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, t
 }
 /** The large glass panel at the top of Today, the plan and a finished class. Give `title` for the headline version; `accentTitle` is its second, coloured part. */
 export function Hero({ children, minHeight = 238, top = 6, over, title, accentTitle, titleSize = 31, padding = [20, 18], maxWidth = 230 }: React.PropsWithChildren<{ minHeight?: number; top?: number; over?: React.ReactNode; title?: string; accentTitle?: string; titleSize?: number; padding?: readonly [number, number]; maxWidth?: number | null }>) {
-  const { c } = useLook(), stops = [[c.heroFrom, 0], [c.heroTo, 1]] as const;
-  return <View style={[{ marginTop: top, minHeight, borderRadius: 28, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, glass(10), underLine(150, stops)]}><Gradient under angle={150} stops={stops} />
+  const { c } = useLook(), glass = useGlass(10), stops = [[c.heroFrom, 0], [c.heroTo, 1]] as const;
+  return <View style={[{ marginTop: top, minHeight, borderRadius: 28, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, glass, underLine(150, stops)]}><Gradient under angle={150} stops={stops} />
     <View style={{ paddingVertical: padding[0], paddingHorizontal: padding[1], maxWidth: maxWidth ?? undefined }}>{over}
       {!!title && <T accessibilityRole="header" size={titleSize} weight={800} line={1.03} track={-0.03} style={{ marginTop: 6, marginBottom: 12 }}>{title}{!!accentTitle && <T size={titleSize} weight={800} line={1.03} track={-0.03} color={c.accent}>{accentTitle}</T>}</T>}{children}</View></View>;
 }
@@ -81,10 +82,10 @@ function HeroTiles({ items, crowded, onCrowded }: { items: readonly { icon: Icon
     {items.slice(i * 2, i * 2 + 2).map(x => <HeroTile key={x.title} {...x} />)}</View>)}</View>;
 }
 function HeroTile({ icon, title, onPress, alone = false, onCrowded }: { icon: IconName; title: string; onPress: () => void; alone?: boolean; /** A word is wider than the tile. */ onCrowded?: () => void }) {
-  const { c } = useLook();
+  const { c } = useLook(), glass = useGlass(10);
   // The word and its tile are read from the page together: while a phone is turned, two separate messages would compare a new width with an old one. A phone's app goes by its text size (useBigText).
   const measure = (e: { nativeEvent: object }) => { const word = (e.nativeEvent as { target?: HTMLElement }).target; if (!alone && Platform.OS === 'web' && word?.parentElement && word.offsetWidth > word.parentElement.clientWidth - 19) onCrowded?.(); };
-  return <Tappable onPress={onPress} style={[{ flex: alone ? undefined : 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
+  return <Tappable onPress={onPress} style={[{ flex: alone ? undefined : 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass]}>
     <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T onLayout={measure} size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
 }
 /** The body of the hero on Today: the character with Personalize and the way to the coach's own page (left out while there is none), beside the four tiles.

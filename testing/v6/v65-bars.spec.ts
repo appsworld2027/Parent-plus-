@@ -13,6 +13,7 @@ const wrong = (page: Page, floor = 0) => page.evaluate(floor => {
   if (main) { const r = main.getBoundingClientRect(), name = main.textContent, x = r.x + r.width / 2; if (r.top < 0 || r.bottom > low + 0.5) out.push(`"${name}" out of sight: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${low}`);
     for (const y of [r.top + 3, r.bottom - 3]) { const top = document.elementFromPoint(x, y); if (!top || !main.contains(top)) out.push(`"${name}" covered at ${Math.round(y)} by ${top?.getAttribute('data-testid') ?? top?.tagName}`); }
     if (r.left < 0 || r.right > innerWidth) out.push(`"${name}" wider than the phone`); }
+  if (bar && body && [...body.querySelectorAll('*')].some(e => getComputedStyle(e).backdropFilter !== 'none')) out.push('a card blurs beside the bar: a browser that draws only a part again puts the button of the picture before into it, a blue haze'); // GitHub, 26 Dec 2026
   if (bar && body) { const b = bar.getBoundingClientRect(), s = body.getBoundingClientRect(); if (s.bottom > b.top + 0.5) out.push('the screen goes on under the bar'); if (s.height < 95) out.push(`only ${Math.round(s.height)} left of the screen`); }
   return out;
 }, floor);
@@ -40,7 +41,6 @@ const opener = (id: string) => SCREENS.find(x => x[1] === id)![2];
 test('Make it yours: Continue stands in the bar, the screen scrolls behind it, the button works, and a message stands above it', async ({ page }) => {
   await opener('personalise')(page, {}); await reached(page, 'personalise'); const bar = page.getByTestId('v6-dock'), go = page.getByRole('button', { name: 'Continue to Today', exact: true });
   await expect(go).toHaveCount(1); expect(await bar.evaluate(e => Math.round(e.getBoundingClientRect().height))).toBe(75);
-  expect(await bar.evaluate(e => getComputedStyle(e).willChange)).toBe('transform'); // a layer of its own: no blue haze of the button in the glass cards above it, in any Chromium
   await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = e.scrollHeight; }); await expect(go).toBeInViewport({ ratio: 1 }); await expect(page.getByText('Reset to the original look')).toBeInViewport({ ratio: 1 });
   await go.click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
