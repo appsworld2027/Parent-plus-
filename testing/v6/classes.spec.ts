@@ -113,7 +113,7 @@ test('a message that fails leaves the class cancelled, says so, and can be sent 
   await page.evaluate(() => { (window as any).__refuse = {}; }); await press(page, /^Tell parents/); await press(page, 'Approve and send');
   await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); expect(await sent(page, 'mark_class_notice_sent')).toEqual([{ target_session: 'mon1' }]); expect((await sent(page, 'cancel_class')).length).toBe(1);
 });
-for (const size of ['S', 'L'] as const) test(`Reschedule, ${size} text: every day answers in 44 by 44, also between two rows; V6 draws no such list (P284)`, async ({ page }) => {
+for (const size of ['M'] as const) test(`Reschedule, ${size} text: every day answers in 44 by 44, also between two rows; V6 draws no such list (P284)`, async ({ page }) => {
   await open(page, { size }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/); const days = page.getByRole('dialog').getByRole('radio'); await expect(days).toHaveCount(14); await page.waitForTimeout(600); // a sheet that has just come up takes no tap
   const small: string[] = []; for (const d of await days.all()) { const r = await reach(d); if (r.w < 44 || r.h < 44) small.push(`${await d.textContent()}: ${r.w} by ${r.h}`); } expect(small).toEqual([]);
 });
@@ -231,7 +231,7 @@ test('a saved reason the coach calls a name is left out, and parents are told (P
   await expect(page.getByText(`Class update: Intermediate on ${stamp(DAY)} at 5 PM India time is cancelled.`, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); expect((await sent(page, 'send_batch_announcement')).map(a => a.message).join()).not.toContain('Kabir');
 });
 test('a “Yes” by mistake is put right on the spot; a word of forty letters stays inside the row', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 812 }); await open(page, { size: 'L' }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const long = 'Kabirbhaikesaathiyonkadhanyavaadprogramme', yes = page.getByRole('button', { name: 'Approve and send', exact: true });
+  await page.setViewportSize({ width: 320, height: 812 }); await open(page, { size: 'M' }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const long = 'Kabirbhaikesaathiyonkadhanyavaadprogramme', yes = page.getByRole('button', { name: 'Approve and send', exact: true });
   await page.getByLabel('Your message', { exact: true }).fill(long); await yes.click(); const box = await asks(page, long).boundingBox(); expect(box!.x).toBeGreaterThanOrEqual(12); expect(box!.x + box!.width).toBeLessThanOrEqual(308);
   await press(page, 'Yes'); await expect(yes).toBeDisabled(); await press(page, 'No, not a child'); await expect(yes).toBeEnabled();
 });

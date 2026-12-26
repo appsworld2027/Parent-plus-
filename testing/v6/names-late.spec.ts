@@ -19,7 +19,7 @@ test('Review, a group note: a late refusal stands under the buttons, and a tap w
   await page.mouse.click(edit.x + edit.width / 2, edit.y + edit.height / 2); await expect(page.getByTestId('v6-feedback')).toBeVisible(); await nothingSent(page);
 });
 for (const width of [320, 390]) test(`Review, a group note at ${width}: every name turns out to be written, and nothing moves`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 812 }); await signIn(page, SUBJECTS[0], { size: 'L' }); await hold(page); await write(page, 'आज सबने अच्छा गाया'); const before = await at(page, TWO); await arrive(page, spelt([0, 1, 2, 3, 4, 5].map(i => KID(i)))); expect(await at(page, TWO)).toEqual(before);
+  await page.setViewportSize({ width, height: 812 }); await signIn(page, SUBJECTS[0], { size: 'M' }); await hold(page); await write(page, 'आज सबने अच्छा गाया'); const before = await at(page, TWO); await arrive(page, spelt([0, 1, 2, 3, 4, 5].map(i => KID(i)))); expect(await at(page, TWO)).toEqual(before);
 });
 test('Review, a child’s note: a late question stands under the buttons; answered, the note goes', async ({ page }) => {
   await signIn(page); await hold(page); await write(page, `${WRITTEN}सोबत छान गायले`, 'Aarav'); const before = await at(page, TWO); await arrive(page, spelt([KID(3)], WRITTEN));
@@ -49,7 +49,7 @@ const sheet = async (page: Page, what: 'message' | 'cancel', { width = 390, size
   await press(page, what === 'message' ? /^Send broadcast message/ : /^Cancel the class/); await page.getByLabel(what === 'message' ? 'Your message' : 'Reason (parents will read it)', { exact: true }).fill(text); await expect(page.getByText(/^We could not check the children’s names/)).toBeVisible(); return [what === 'message' ? 'Approve and send' : 'Cancel and tell parents', 'Not now'];
 };
 const EVERYDAY = ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], LONG = ['Venkatasubramanian Krishnamurthy', 'Lakshminarayanan Ramachandran', 'Sivaramakrishnan Balasubramanian', 'Anantapadmanabhan Iyer', 'Om', 'Jo'];
-for (const names of [EVERYDAY, LONG]) for (const size of ['M', 'L']) for (const width of [320, 360, 390]) test(`the line about ${names === LONG ? 'long' : 'everyday'} names at ${width}, text ${size}, moves no button of the message sheet`, async ({ page }) => {
+for (const names of [EVERYDAY, LONG]) for (const size of ['M']) for (const width of [320, 360, 390]) test(`the line about ${names === LONG ? 'long' : 'everyday'} names at ${width}, text ${size}, moves no button of the message sheet`, async ({ page }) => {
   const two = await sheet(page, 'message', { width, size, names }), before = await at(page, two); await arrive(page, []); await expect(page.getByText(/^We could not check these names/)).toBeVisible(); expect(await at(page, two)).toEqual(before);
 });
 for (const what of ['message', 'cancel'] as const) for (const [how, said] of [['a late refusal', spelt(['k3'], WRITTEN)], ['the line going', spelt(['k0', 'k1', 'k2', 'k3', 'k4', 'k5'])]] as const) test(`${how} moves no button of the ${what} sheet`, async ({ page }) => {

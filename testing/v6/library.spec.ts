@@ -27,7 +27,7 @@ test('a theme chosen here is the theme on Make it yours, and Back returns there'
   await expect(page.getByRole('radio', { name: /^Ink Night/ })).toHaveAttribute('aria-checked', 'true');
 });
 // Every word and control stays inside the phone's width, at the narrowest and widest phones and every text size.
-for (const width of [320, 430]) for (const size of ['S', 'M', 'L']) test(`nothing is cut off at ${width} wide with text size ${size}`, async ({ page }) => {
+for (const width of [320, 430]) for (const size of ['M', 'L' /* chosen before V6.5: nothing changes any more */]) test(`nothing is cut off at ${width} wide with text size ${size}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 });
   await signIn(page, account('gymnastics', 'M', { size_id: `size:${size}` })); await openLibrary(page);
   for (const [, name] of TABS) {

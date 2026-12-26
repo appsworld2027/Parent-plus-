@@ -12,12 +12,13 @@ export type Measured = {
 export const LEAST = 96;
 const between = (low: number, x: number, high: number) => Math.max(low, Math.min(x, high));
 
-export function fit(now: Fit, m: Measured): Fit {
+/** `free`: the spacing may change. Not when something arrives by itself on a screen the coach is already reading: nothing may move away under a finger (P284 on #873). */
+export function fit(now: Fit, m: Measured, free = true): Fit {
   if (m.area <= 0) return now;
   const { action, list } = m, cost = action?.height ?? 0, rest = m.content - (list?.own ?? 0) + (now.docked ? cost : 0); // all but the list, the button in its place
   const least = list ? (list.fill ? list.min : Math.min(list.min, list.natural)) : 0, high = (room: number) => !list ? 0 : list.fill ? Math.max(list.min, room) : between(least, room, list.natural);
   const need = rest + least, saved = now.tight && now.usual !== null ? Math.max(0, now.usual - need) : now.saved;
-  const tight = need + (now.tight ? saved : 0) > m.area + 1;
+  const tight = free ? need + (now.tight ? saved : 0) > m.area + 1 : now.tight;
   const inPlace = high(m.area - rest), bottom = action ? action.y + action.height - (list?.own ?? 0) + inPlace : 0;
   const docked = !!action && bottom > m.area + 1 && m.area - m.bar >= LEAST;
   return { docked, tight, saved, usual: tight && !now.tight ? need : null, list: list ? docked ? high(m.area - m.bar - (rest - cost)) : inPlace : null };

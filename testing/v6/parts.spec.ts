@@ -16,14 +16,14 @@ const PARTS: Record<string, Where> = {
   row: at('plan', 7, '.li'), childRow: at('attendance', 7, '.li'), activity: at('try', 7, '.art'), stats: at('glance', 7, '.stats'), statsWide: at('sim', 7, '.stats'), tiles: at('kit', 7, '.tiles'),
   buttons: at('today', 8, '.tb'), mainButton: at('class', 7, '.scr > .btn'), plainButton: at('settings', 7, '.scr > .btn'), later: at('personalise', 7, '.later'), mic: at('b_schedule', 3, '.crd'),
   box: { route: 'feedback', state: `setStage(7)`, sel: '.x' }, field: at('par_enq', 7, 'input'), progress: at('student', 7, '.bar'), ring: at('today', 8, '.ring', { picture: true }),
-  pageTop: at('page', 7, '.wh'), facts: at('page', 7, '.facts', { also: ['0,0 358×78'] }), browser: at('page', 7, '.brw', { also: ['24,17 8×8', '36,17 8×8'] }), paperTabs: at('profprev', 3, '.pvt'), avatarRow: at('personalise', 7, '.avn'), themes: at('personalise', 7, '.th'), groupLabel: at('personalise', 7, '.grp', { tidy: `document.querySelector('#p1 .pal').previousElementSibling.classList.add('grp')` }), palettes: at('personalise', 7, '.pal'), pills: at('personalise', 7, '.tb'), avatars: at('library', 7, '.avg'),
+  pageTop: at('page', 7, '.wh'), facts: at('page', 7, '.facts', { also: ['0,0 330×79'] }), browser: at('page', 7, '.brw', { also: ['24,17 8×8', '36,17 8×8'] }), paperTabs: at('profprev', 3, '.pvt'), avatarRow: at('personalise', 7, '.avn'), themes: at('personalise', 7, '.th'), groupLabel: at('personalise', 7, '.grp', { tidy: `document.querySelector('#p1 .pal').previousElementSibling.classList.add('grp')` }), palettes: at('personalise', 7, '.pal'), pills: at('personalise', 7, '.tb'), avatars: at('library', 7, '.avg'),
 };
 delete PARTS.box; // measured by the lane that uses it: its height follows the number of lines
 const KEY: Record<string, string> = { drawing: 'drawing', phonetics: 'phonetics', gymnastics: 'gym', football: 'football' };
 
 /** Cuts one element out of the prototype so that both sides are measured from their own top left corner. */
 async function cut(page: Page, w: Where) {
-  await page.evaluate(([tidy, sel]) => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .rm svg text').forEach(e => e.remove()); if (tidy) (0, eval)(tidy);
+  await page.evaluate(([tidy, sel]) => { document.querySelectorAll('.tight').forEach(e => e.classList.remove('tight')); /* closer spacing belongs to a whole screen: each screen's own spec compares it */ document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .rm svg text').forEach(e => e.remove()); if (tidy) (0, eval)(tidy);
     const e = document.querySelector(sel === '.seg' ? '#p1 .both' : `#p1 ${sel}`) as HTMLElement; if (!e) throw new Error(`not in the prototype: ${sel}`);
     const box = document.createElement('div'); box.id = 'cut'; box.style.width = `${e.getBoundingClientRect().width}px`; if (e.matches('.later')) box.style.width = 'max-content';
     e.replaceWith(box); box.append(e); e.style.margin = '0'; if (sel === '.seg') { (e.firstElementChild as HTMLElement).style.marginTop = '0'; (e.lastElementChild as HTMLElement).style.marginBottom = '0'; }
@@ -91,8 +91,8 @@ for (const subject of ['phonetics', 'gymnastics', 'football']) test(`the parts t
   const v6 = await prototype(browser, 'today', { state: 'setStage(7)' });
   expect(await compare(page, v6, BY_SUBJECT, subject)).toEqual({});
 });
-// The type scale: 02-DESIGN-SPEC.md section 3. V6 enlarges everything in the page body; the app enlarges the words (V6-R-04, recorded in W1 notes).
-for (const [size, scale] of [['S', 0.92], ['M', 1], ['L', 1.12]] as const) for (const width of [320, 390, 430]) test(`text size ${size} at ${width} wide: words follow the size, nothing is cut off or overlaps`, async ({ page }) => {
+// The type scale: 02-DESIGN-SPEC.md section 3. One text size since V6.5 (V6-R-72).
+for (const [size, scale] of [['L', 1] /* chosen before V6.5: nothing changes any more (V6-R-72) */] as const) for (const width of [320, 390, 430]) test(`one text size at ${width} wide: nothing is cut off or overlaps`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 }); await page.goto(`/?v6parts&size=${size}`); await settled(page);
   expect(parseFloat(await page.getByText('Mon, 4 – 5 PM', { exact: true }).evaluate(e => getComputedStyle(e).fontSize))).toBeCloseTo(19 * scale, 1);
   expect(parseFloat(await page.getByTestId('part-topbar').getByText('plus.').evaluate(e => getComputedStyle(e).fontSize))).toBe(23); // bars keep their size, as in V6

@@ -8,7 +8,7 @@ import * as ST from './studentsBackend';
 import * as W6 from './w6-support';
 import { SCREENS, layout, prepare, reached, type Opt } from './w7/a11y-kit';
 
-const button = W6.button, SIZES = ['S', 'M', 'L'] as const;
+const button = W6.button, SIZES = ['M'] as const;
 const show = async (page: Page, n: number, o: Opt = {}) => { const [, id, open] = SCREENS.find(s => s[0] === n)!; await open(page, o); await reached(page, id); return `[data-testid=v6-${id}]`; };
 const MANY = ['Aarav', 'Anvi', 'Diya', 'Ishaan', 'Kabir', 'Kiaan', 'Mira K', 'Mira S', 'Neil', 'Rohan', 'Sana', 'Tara', 'Ved', 'Zoya'];
 const children = (names: string[]) => { const kids = names.map((name, i) => ({ id: ST.KID(i), name, age_years: null, archived_at: null, proficiency_level: 'unassessed' }));
@@ -38,7 +38,7 @@ test('a tap on the lower or upper edge of a chip chooses that chip, not its neig
     await page.mouse.click(b.x + b.width / 2, edge === 'low' ? b.y + b.height - 1 : b.y + 1); await expect(chip, `${name}, ${edge}`).toHaveAttribute('aria-pressed', 'true'); }
 });
 for (const [n, what] of [[3, 'subjects'], [4, 'academy suggestions'], [13, 'the invited coach’s subjects'], [53, 'a parent’s questions'], [12, 'Ask the owner to change it'], [6, '+ Add a class'], [43, 'both sliders'], [9, 'fonts, tones and sizes']] as const) test(`touch: ${what} answer in 44 by 44`, async ({ page }) => { test.setTimeout(60_000); expect(await small(page, await show(page, n))).toEqual([]); });
-for (const size of ['S', 'L'] as const) for (const n of [6, 9, 43, 53]) test(`touch, ${size} text: screen ${n} answers in 44 by 44`, async ({ page }) => { test.setTimeout(60_000); if (n === 6 || n === 9) await prepare(page, { size }); expect(await small(page, await show(page, n, { size }))).toEqual([]); });
+for (const size of SIZES) for (const n of [6, 9, 43, 53]) test(`touch, ${size} text: screen ${n} answers in 44 by 44`, async ({ page }) => { test.setTimeout(60_000); if (n === 6 || n === 9) await prepare(page, { size }); expect(await small(page, await show(page, n, { size }))).toEqual([]); });
 for (const size of SIZES) test(`${size} text: the shared small choices answer in 44 by 44`, async ({ page }) => {
   for (const part of ['segments', 'pills', 'paperTabs', 'palettes', 'later', 'classCard', 'buttons']) { await page.goto(`/?v6parts&only=${part}&size=${size}`); await expect(page.getByTestId(`part-${part}`)).toBeVisible(); expect.soft(await small(page, `[data-testid=part-${part}]`), part).toEqual([]); }
 });
