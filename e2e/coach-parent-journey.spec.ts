@@ -74,7 +74,7 @@ test('sign-out clears a pending feedback connection and requires normal authenti
   await page.evaluate(()=>sessionStorage.setItem('parentplus.family-child.v1',JSON.stringify({owner:'00000000-0000-0000-0000-000000000001',family:'old-family',child:'previous-child'})));
   await page.goto('/parent');await expect(page.getByRole('heading',{name:'View Fictional Ria’s class update',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('parentplus.family-child.v1'))).not.toBeNull();
-  await page.getByRole('button',{name:'My family setup',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+  await page.getByRole('button',{name:'Parent Plus, my family setup',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
   await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('parentplus.feedback-journey.v1'))).toBeNull();
   expect(await page.evaluate(()=>sessionStorage.getItem('parentplus.family-child.v1'))).toBeNull();

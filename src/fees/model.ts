@@ -25,6 +25,12 @@ export function validDay(value: string) {
   return /^20\d{2}-\d{2}-\d{2}$|^2100-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
 }
+/** What is wrong with a day somebody typed: not written as a day, no such day, before 2000 or after 2100 (as the database holds them). null: a real one. */
+export function dayProblem(value: string): 'form' | 'none' | 'early' | 'late' | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'form';
+  const at = new Date(`${value}T00:00:00Z`); if (!Number.isFinite(at.getTime()) || at.toISOString().slice(0, 10) !== value) return 'none';
+  return value < '2000-01-01' ? 'early' : value > '2100-12-31' ? 'late' : null;
+}
 export function validMonth(value: string) { return /^\d{4}-\d{2}$/.test(value) && validDay(`${value}-01`); }
 export function nextMonth(value: string) {
   if (!validMonth(value)) return '';
@@ -63,7 +69,9 @@ export function receiptProblem(text: string, date: string, balance: number, toda
   const amount = parseFee(text);
   if (amount === null || amount <= 0) return t('feerecords.amount-above-zero');
   if (amount > balance) return t('feerecords.more-than-balance');
-  if (!validDay(date) || date > today) return t('feerecords.date-not-future');
+  const wrong = date.trim() ? dayProblem(date) : 'late';
+  if (wrong === 'form' || wrong === 'none' || wrong === 'early') return t(wrong === 'form' ? 'feerecords.date-form' : wrong === 'none' ? 'feerecords.no-such-date' : 'feerecords.date-too-early');
+  if (wrong || !validDay(date) || date > today) return t('feerecords.date-not-future');
   return null;
 }
 export function reverseReasonProblem(reason: string, t: Words = shipped): string | null {

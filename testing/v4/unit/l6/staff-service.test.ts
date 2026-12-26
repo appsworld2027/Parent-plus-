@@ -17,6 +17,7 @@ describe('S-40 staff role service', () => {
   });
   it('S-40 only our own refusals are shown; database internals never leak', async () => {
     expect(await setStaffRole(rpc({ error: { message: 'Choose 1 to 50 batches of this academy' } }), 's1', { role: 'coach', batches: ['b1'] })).toEqual({ ok: false, reason: 'Choose 1 to 50 batches of this academy' });
+    expect(await setStaffRole(rpc({ error: { message: 'Choose 0 to 50 batches of this academy' } }), 's1', { role: 'coach', batches: ['b1'] })).toEqual({ ok: false, reason: 'Choose 1 to 50 batches of this academy' }); // 202612254320
     const leak = await setStaffRole(rpc({ error: { message: 'relation public.academy_staff violates constraint' } }), 's1', { role: 'admin', batches: [] }); expect(leak.ok === false && leak.reason).not.toMatch(/relation|constraint/);
   });
   it('S-40 revoke calls once and fails plainly', async () => {

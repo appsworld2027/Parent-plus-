@@ -56,6 +56,20 @@ describe('requests', () => {
 });
 
 describe('what is read', () => {
+  test('a group whose dates were never saved, without a child, is no class: the week is still asked for (QA-DEF-15001)', async () => {
+    const data = { ...academy(2, 0), class_sessions: academy(1, 0).class_sessions } as any, c = client(data); expect((await loadTodayRows(args(c.client))).batches.map(b => b.id)).toEqual(['b0']);
+    const ask = c.calls.filter(x => x.table === 'class_sessions').at(-1)!; expect(ask.filters).toContainEqual(['in', 'batch_id', ['b1']]); expect(ask.filters).toContainEqual(['eq', 'academy_id', 'a1']);
+    expect((await loadTodayRows(args(client({ ...academy(1, 0), class_sessions: [] }).client))).batches).toEqual([]);
+  });
+  test('a coach who was given a class without dates keeps it (QA-DEF-15001)', async () => { const c = client({ ...academy(1, 0), class_sessions: [] }); expect((await loadTodayRows({ ...args(c.client), team: async () => ({ theirs: [], joinedAt: '2026-12-01T00:00:00Z' }) })).batches).toHaveLength(1); });
+  test('with a child in it, or dates far away, it is one; and when nobody can say, it stays one (QA-DEF-15001)', async () => {
+    expect((await loadTodayRows(args(client({ ...academy(1, 1), class_sessions: [] }).client))).batches).toHaveLength(1);
+    for (const [answer, n] of [[{ data: [{ batch_id: 'b0' }], error: null }, 1], [{ data: [], error: null }, 0], [{ data: null, error: { message: 'nope' } }, 1]] as const) {
+      const c = client({ ...academy(1, 0), class_sessions: [] }), real = (c.client as any).from; let asked = 0;
+      const later = { from: (table: string) => { const q = real(table); if (table !== 'class_sessions') return q; const plain = q.in; q.in = (...a: unknown[]) => { asked++; plain(...a); q.then = (ok: any, no: any) => Promise.resolve(answer).then(ok, no); return q; }; return q; } };
+      expect((await loadTodayRows(args(later as never))).batches).toHaveLength(n); expect(asked).toBe(1);
+    }
+  });
   test('archived classes, ended enrolments and a child in two classes', async () => {
     const data = academy(2, 3);
     data.batches.push({ id: 'old', name: 'Old', archived_at: '2026-01-01' as never });

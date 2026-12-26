@@ -1,5 +1,5 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V6, staff (QA-DEF-13547). After 202612232100, and only on it.
--- An owner could not take the only class away from a coach ("Choose 1 to 50 batches"), although a coach may join without a class (202612231600) and every screen knows that state. Now set_staff_role takes 0 to 50 classes for a coach.
+-- An owner could not take the only class away from a coach ("Choose 1 to 50 batches"), although a coach may join without a class (202612231600) and every screen knows that state. Now set_staff_role takes 0 to 50 classes for a coach; a missing list (null) is refused as before.
 -- Without a class a coach sees and writes nothing of the academy: every rule asks academy_staff.batch_ids. Who may change a role, and every other refusal, stay as they are. An app that does not know it never sends an empty list.
 -- One function changes; no table, no row and no grant. One statement: all or nothing. Re-runnable. Plain ASCII.
 -- Rollback: set_staff_role of 202612232100. A coach who was left without a class by then stays so until the owner gives one.
@@ -7,7 +7,7 @@ do $file$
 declare now_is text;
 begin
   select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure('public.set_staff_role(uuid, text, uuid[])');
-  if now_is is null or now_is not in ('f5bcdd1a42863817b9f5493ffb190800', 'ab7e452a4efe560e6d4366c09a9acc97') then raise exception 'not as 202612232100 leaves it: set_staff_role'; end if;
+  if now_is is null or now_is not in ('f5bcdd1a42863817b9f5493ffb190800', '6cbf7f82058ed687613586d78429e294') then raise exception 'not as 202612232100 leaves it: set_staff_role'; end if;
 create or replace function public.set_staff_role(target_id uuid, role_in text, batches_in uuid[]) returns uuid language plpgsql security definer set search_path = '' as $$
 declare s public.academy_staff; ids uuid[]; n integer; new_id uuid;
 begin
@@ -18,7 +18,7 @@ begin
   if role_in = 'coach' then
     select pg_catalog.array_agg(distinct b.id) into ids from public.batches b where b.id = any(coalesce(batches_in, '{}')) and b.academy_id = s.academy_id and b.archived_at is null;
     ids := coalesce(ids, '{}'); n := coalesce(pg_catalog.array_length(batches_in, 1), 0);
-    if n > 50 or coalesce(pg_catalog.array_length(ids, 1), 0) <> n then raise exception 'Choose 1 to 50 batches of this academy' using errcode = '22023'; end if;
+    if batches_in is null or n > 50 or coalesce(pg_catalog.array_length(ids, 1), 0) <> n then raise exception 'Choose 0 to 50 batches of this academy' using errcode = '22023'; end if;
   end if;
   if role_in = s.role then
     if role_in = 'coach' then update public.academy_staff set batch_ids = ids where id = s.id; end if;

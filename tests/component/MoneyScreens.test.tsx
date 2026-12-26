@@ -26,6 +26,7 @@ describe('rules', () => {
   });
   it('a fee change cannot be backdated, needs an amount above zero and a real date', () => {
     expect(feePlanInput('800', '2026-12-04', '2026-12-05').ok).toBe(false); expect(feePlanInput('0', '2026-12-05', '2026-12-05').ok).toBe(false); expect(feePlanInput('800', '2026-13-45', '2026-12-05').ok).toBe(false);
+    const said = (day: string) => { const r = feePlanInput('800', day, '2026-12-05'); return r.ok ? '' : r.message; }; expect(said('2027-02-29')).toBe('There is no such date. Check the day and the month.'); expect(said('2101-01-01')).toBe('That date is too far ahead.'); expect(said('29-02-2027')).toBe('Enter the start date as YYYY-MM-DD.'); // QA-DEF-3503
     expect(feePlanInput('800', '2026-12-05', '2026-12-05')).toEqual({ ok: true, paise: 80000, fromDay: '2026-12-05' });
   });
   it('QA-DEF-6314 a monthly fee above Rs 1,00,000 is refused on the screen, with a plain message; the cap itself is fine', () => {
