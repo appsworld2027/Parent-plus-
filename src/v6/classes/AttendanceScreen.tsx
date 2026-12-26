@@ -55,7 +55,7 @@ export const AttendanceScreen: V6Screen = ({ params }) => {
   return <Page title={t('common.attendance')} sub={c.name}>
     {m.differ.length > 0 && <Banner>{t('outbox.differs', { children: m.differ.map(shown).join(', ') })}</Banner>}
     <SafetyNotes c={c} academyId={data.academyId} manages={data.manages} shown={shown} />
-    {c.students.map(s => { const now = shownMark(marks[s.id]); return <ListRow key={s.id} lead={<Initial name={s.name} />} title={shown(s.id)} right={<View role="group" accessibilityLabel={shown(s.id)} style={{ flexDirection: 'row', gap: 12 }}>
+    {c.students.map(s => { const now = shownMark(marks[s.id]); return <ListRow key={s.id} lead={<Initial name={s.name} />} title={shown(s.id)} right={<View role="group" accessibilityLabel={shown(s.id)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, flexShrink: 1 }}>
       {(data.teaches || now === 'present') && <Chip title={t('attendance.present')} on={now === 'present'} onPress={data.teaches ? () => m.mark(s.id, 'present') : undefined} />}{(data.teaches || now === 'absent') && <Chip title={t('attendance.absent')} on={now === 'absent'} onPress={data.teaches ? () => m.mark(s.id, 'absent') : undefined} />}</View>} />; })}
     {data.teaches ? <><View style={{ height: 10 }} /><Btn kind="main" title={t('attendance.done')} disabled={busy} onPress={done} /></> : <Quiet style={{ marginTop: 11 }}>{t('attendance.who-marks')}</Quiet>}
     <Sheet visible={why !== null} onClose={() => setWhy(null)} title={t('attendance.change-saved-title')}>

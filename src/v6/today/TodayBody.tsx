@@ -11,7 +11,7 @@ import { TABS, type RouteName, type Tab } from '../shell/routes';
 import { emptyLine, nextStep as stepOf } from '../coachType';
 import { drawnSubject } from '../../onboarding/v6Subjects';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
-import { DraftNotice } from '../classes/DraftNotice';
+import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { useIdeaHistory, useLesson } from '../classes/lesson';
 import { roadCard, roadLine } from '../classes/picked';
 import { ideaOf, type FactRows } from '../classes/picked';
@@ -46,7 +46,7 @@ export function TodayBody(p: TodayBodyProps) {
     <P.Card next={next} onPress={to} top={top}><P.Title>{line?.title ?? t(title)}</P.Title><P.Quiet>{line?.text ?? t(sub)}</P.Quiet></P.Card>;
 
   const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
-    <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{stage === 2 && !owns ? t('common.your-week') : tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
+    <P.BetweenOrUnder style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{stage === 2 && !owns ? t('common.your-week') : tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.BetweenOrUnder>
     <P.HeroMain onPersonalize={() => go('personalise')} onPage={grows && (view.facts.hasClasses || view.facts.hasStudents) ? () => go('page') : undefined} items={[
       { icon: 'week', title: t('common.your-week'), onPress: () => tab('classes') },
       { icon: 'mic', title: t('today.record-feedback'), onPress: () => tab('feedback') },
@@ -125,8 +125,8 @@ export function TodayBody(p: TodayBodyProps) {
         <P.ListRow lead={<P.Mark>✓</P.Mark>} title={t('today.everything-is-safe')} sub={t('today.classes-students-notes')} last={!idea} />
         {idea && <P.ListRow lead={<P.Mark>💡</P.Mark>} title={t('today.a-new-idea-for-your-next-class')} sub={idea} last />}
       </P.Card>
-      {idea && <DraftNotice pack={course.pack} pull={11} />}
-      {band(false, 11)}{addAndDoors}</>;
+      {idea && <DraftNotice pack={course.pack} pull={8} />}
+      {band(false, idea && isDraftSport(course.pack) ? 8 : 11) /* the notice and the band both keep 8, also where cards stand closer */}{addAndDoors}</>;
   }
 
   if (stage === 12) {
