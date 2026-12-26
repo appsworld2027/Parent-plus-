@@ -1,6 +1,7 @@
 """P326: section 10 on the final commit fc9aa201: RESULTS.csv of all 83 rows, and the defect table. Safe to run again. From the repository root: rows_c.py <PASS|FAIL> "<what L9-01 showed>" ["reason"]"""
 import csv, os, re, sys
-L = 'testing/results/2026-12-26/Q326c-v65-final'; E = L + '/evidence/'; SHA = 'fc9aa201a'
+L = 'testing/results/2026-12-26/Q326c-v65-final'; E = L + '/evidence/'; SHA = 'fc9aa201a'; LAST = '3e3057af8'  # rows about look, bars and the main button were repeated on the last commit; L9-01 too
+AGAIN = {'L4-01', 'F2-10', 'L8-01', 'L8-02', 'L8-03', 'L8-04', 'L8-05', 'L8-06', 'C-23', 'C-26', 'C-29', 'L9-01', 'L10-14', 'L10-15'}
 REAL = 'Real local services, V6, 390 wide'; FIX = 'Built app, answers from fixtures'; DB = 'Real sign-in and REST services, a connection for each coach'
 P, F, N, A = 'PASS', 'FAIL', 'NOT RUN', 'NOT APPLICABLE'
 PUB, SH, BAR, ADR, KEEP, SET, HEAD, SAF = 'said-publish.txt', 'said-share-preview.txt', 'said-bars.txt', 'address.txt', 'said-keep.txt', 'said-setup.txt', 'head.txt', 'said-safari.txt'
@@ -46,9 +47,9 @@ R = {
 'L6-02': (P, 'api/coach-head on real local services', 'The plain picture, no name of a closed page; at most 2.5 s. Seen once under heavy load for a live page too, as meant', '', [HEAD]),
 'L6-03': (P, 'api/coach-head on real local services', 'No area, no age, neither: whole sentences', '', [HEAD]), 'L6-04': (P, 'api/coach-head on real local services', 'no-store without a page, 30 s with one', '', [HEAD]),
 'L7-01': (P, DB + '; story picture by eye', 'No child, number or e-mail in the address, any public answer, sentence, preview, story or head', '', [ADR, HEAD, SH, 'story.png']),
-'L7-02': (P, REAL + '; ' + FIX, 'No "admissions open". A page the app knows to be off gives no picture, as with poster and card. Closed on another phone: see F2-11 and QA-DEF-15014', '', ['story.png', 'said-closed.txt']),
+'L7-02': (P, REAL + '; ' + FIX, 'No "admissions open". A page the app knows to be off gives no picture, as with poster and card. Closed on another phone: the picture may already have gone out in the tap; the coach reads only "Publish your page to get a link to share." (ruling of P314)', '', ['story.png', 'said-closed.txt']),
 'L7-03': (P, DB, 'Class group instead of the name; each counts as its own class', '', [ADR]),
-'L8-01': (P, FIX, 'VERIFY four subjects, 320, 360, 390, 430 by 640 and 812: none out of sight or covered', '', [BAR]),
+'L8-01': (P, FIX, '56 screens, four subjects, 320, 360, 390, 430 by 640 and 812: none out of sight or covered (Verify in the development build, on fc9aa201a only)', '', [BAR]),
 'L8-02': (F, FIX, 'Main button in sight and pressable everywhere, titles whole. At 320 and 390 the word Paste lies on the end of the hint "Name, code, or link" (Name your academy)', 'QA-DEF-15012', [BAR, 'said-large.txt', 'text-200.png']),
 'L8-03': (P, FIX, 'Screens with fields, four subjects, window 300 lower: bar and field in sight', '', [BAR]),
 'L8-04': (P, FIX, '55 screens, two subjects, 360 x 640, by the Tab key: every control has a name; title, screen, button bar, menu in this order; nothing under the bar. Remark as before: on Today the tile Business growth simulator gets the focus while most of it is beyond the right edge', '', ['said-keys.txt']),
@@ -61,7 +62,7 @@ R = {
 'C-26': (P, FIX, 'No Text size; S, M and L saved give the same sizes; size_id is not asked for', '', [KEEP, 'prepare-and-size.png']),
 'C-29': (P, REAL, '1, 3, 8 and 15 classes, and one by one at 320, 360 and 390 x 640: the class just added, its Remove and the button in sight; the list scrolls inside', '', [SET, 'classes-added.png']),
 'C-30': (P, REAL, '1 class and 1 weekly session; 3 classes and 9 weekly sessions; the database holds the same. In the first run three answers got lost in the test machine\'s own proxy: the app said so, and Try again completed the week without a double (tried again on purpose)', '', [SET, 'said-save.txt', 'classes-added.png']),
-'L9-01': (sys.argv[1], 'The repository at this commit', sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else '', ['check.txt', 'test-v6.txt']),
+'L9-01': (sys.argv[1], 'The repository at this commit', sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else '', ['check.txt', 'test-v6.txt', 'check-3e3057af8.txt', 'test-v6-3e3057af8.txt']),
 'L10-03': (P, FIX + '; ' + REAL, 'With a course: "course confirmed", four subjects; the choice is offered only before one is picked', '', ['said-rest.txt']),
 'L10-07': (P, REAL, 'No drawn address bar for a guest', '', ['guest.png']), 'L10-08': (P, FIX, 'The words of the help card keep their distance at 320 and 390, four subjects, by eye and measured', '', ['said-rest.txt', 'prepare-and-size.png']),
 'L10-09': (P, REAL, 'Only "4 – 5 PM" and "4 PM"', '', [KEEP]), 'L10-11': (P, REAL, 'A Tue and Sat coach: no other day but in the week strip of Classes', '', [KEEP]),
@@ -77,7 +78,8 @@ with open(L + '/RESULTS.csv', 'w', newline='') as f:
         for e in ev: assert os.path.exists(E + e), e
         assert 'VERIFY' not in act, i
         count[st] = count.get(st, 0) + 1
-        w.writerow([f'Q326C-{i}', '09-V6.5-CHANGES section 10; ' + i, 'Parent' if i in ('C-21', 'L5-02') else 'Coach', 'V6.5 acceptance, final run', sur, exp, exp.split(':')[0][:160], act, st, why, '; '.join(E + e for e in ev), SEV.get(i, '') if st == F else '', SHA])
+        if i in AGAIN and i != 'L9-01': act += '. Run on fc9aa201a and repeated on 3e3057af8: the same'; ev = ev + ['repeat-3e3057af8.txt']
+        w.writerow([f'Q326C-{i}', '09-V6.5-CHANGES section 10; ' + i, 'Parent' if i in ('C-21', 'L5-02') else 'Coach', 'V6.5 acceptance, final run', sur, exp, exp.split(':')[0][:160], act, st, why, '; '.join(E + e for e in ev), SEV.get(i, '') if st == F else '', LAST if i in AGAIN else SHA])
 print(len(rows), 'rows', count, 'left over:', set(R) - {r[0] for r in rows})
 P_ = 'testing/QA_SESSION_STATE.md'; t = open(P_).read()
 def add(d, row):
@@ -88,5 +90,5 @@ add('15013', f'S4 | Coach | V6-SCR-33 to 37 | Card, QR code, WhatsApp kit, broch
 add('15014', f'S4 | Coach | V6-SCR-33 to 37 | A page closed on another phone: card, QR code and poster are still handed over without a word | Page live, open the screen, Unpublish on another phone, Share | Told that the page is off, as on Share your page | The file goes to the share sheet and nothing is said; its code leads to "This page is closed at the moment". Not a row of V6.5 | {E}said-closed.txt | {SHA} | the reading of 15003 is not used by these screens')
 for d in ('15005', '15009', '15010', '15011'):
     m = re.search(rf'^\| QA-DEF-{d} \|.*$', t, re.M); assert m, d
-    if 'fc9aa201' not in m[0]: t = t.replace(m[0], re.sub(r' \|$', '; **gone** on fc9aa201 by P326 |', m[0]))
+    if '**gone**' not in m[0]: t = t.replace(m[0], re.sub(r' \|$', '; **gone** on fc9aa201a and 3e3057af8 by P326 |', m[0]))
 open(P_, 'w').write(t)
