@@ -127,16 +127,28 @@ export function ErrorText({ id, message, words, size = 12.5, style }: { id?: str
     {!!words && !!reference && open && <T selectable size={12.5} color={v6.muted}>{words.reference(reference)}</T>}
   </View>;
 }
+const FIELD = 43.6;
+/** The button in a field (Paste, Show). Where the phone's text is so large that it would lie on the hint, it goes under the field (QA-DEF-15012), and stays there: it does not jump while the coach types. A browser is asked how wide the hint is; a phone goes by its text size. */
+function useSide(side: React.ReactNode, hint?: string) {
+  const big = useBigText(), box = useRef<Box>(null), [seen, setSeen] = useState(0), under = !!side && !!hint && (big || seen > 0);
+  useLayoutEffect(() => {
+    const own = Platform.OS === 'web' && side ? box.current as unknown as HTMLElement | null : null, field = own?.parentElement?.querySelector('input'), button = own?.firstElementChild; if (!own || !hint || !field || !button || typeof ResizeObserver === 'undefined') return;
+    const see = () => { const pen = document.createElement('canvas').getContext('2d'), s = getComputedStyle(field), r = button.getBoundingClientRect(); if (!pen || !r.width) return; pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      if (under || field.getBoundingClientRect().left + parseFloat(s.paddingLeft) + pen.measureText(hint).width > r.left) setSeen(Math.ceil(r.height)); };
+    see(); const watch = new ResizeObserver(see); watch.observe(button); return () => watch.disconnect();
+  });
+  return { under, low: (seen || 34) + 10, side: side ? <View ref={box} pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: under ? FIELD - 3 : 0 }}>{side}</View> : side };
+}
 /** A label over a rounded input. `side` sits inside the input on the right. */
 export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { label: string; note?: string; showLabel?: boolean; labelLine?: number; error?: string | null; words?: ErrorWords; side?: React.ReactNode }>(function FieldBox({ label, note, showLabel = true, labelLine = 19.6, error, words, side, style, ...props }, ref) {
-  const [focus, setFocus] = useState(false), id = `v6err-${label}`, { c, scale } = useLook(), family = useFace();
+  const [focus, setFocus] = useState(false), id = `v6err-${label}`, { c, scale } = useLook(), family = useFace(), { side: beside, under, low } = useSide(side, props.placeholder);
   return <View>
     {showLabel && <T size={13} line={labelLine / 13} color={v6.muted}>{label}{!!note && ` ${note}`}</T>}
-    <View>
+    <View style={under && { paddingBottom: low }}>
       <TextInput ref={ref} accessibilityLabel={label} placeholderTextColor={v6.placeholder} {...fieldA11y(id, error)} {...props}
         onFocus={e => { setFocus(true); props.onFocus?.(e); }} onBlur={e => { setFocus(false); props.onBlur?.(e); }}
-        style={[{ height: 43.6, borderWidth: 1, borderColor: error ? v6.bad : focus ? c.main : c.line, borderRadius: 14, backgroundColor: v6.field, color: v6.ink, paddingHorizontal: 13, fontSize: 14 * scale, fontFamily: family }, props.multiline && { height: undefined, paddingVertical: 11, lineHeight: 19.6 * scale, minHeight: 21.6 + 19.6 * (props.numberOfLines ?? 4) * scale, textAlignVertical: 'top' }, !!side && { paddingRight: 60 }, style]} />
-      {side}
+        style={[{ height: FIELD, borderWidth: 1, borderColor: error ? v6.bad : focus ? c.main : c.line, borderRadius: 14, backgroundColor: v6.field, color: v6.ink, paddingHorizontal: 13, fontSize: 14 * scale, fontFamily: family }, props.multiline && { height: undefined, paddingVertical: 11, lineHeight: 19.6 * scale, minHeight: 21.6 + 19.6 * (props.numberOfLines ?? 4) * scale, textAlignVertical: 'top' }, !!side && { paddingRight: under ? 3 : 60 }, style]} />
+      {beside}
     </View>
     {!!error && <ErrorText id={id} message={error} words={words} style={{ marginTop: 4 }} />}
   </View>;
