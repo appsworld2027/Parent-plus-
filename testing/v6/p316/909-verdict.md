@@ -21,3 +21,12 @@ When the new commit differs from `bf1af0583` only by that line (and documents) a
 
 ## NOT RUN
 The whole suites on `bf1af0583` here (its app code was tested as `a03e87be4`, see `follow-up-verdict.md`); the two page scripts; anything hosted.
+
+# Second read: `f849073f7`: **YES, it may go into `v6/integration`**
+
+26 Dec 2026. Read: the difference from `bf1af0583`, which it stands on. The verdict counts only for this commit.
+- T3 closed: the build step is in `playwright.config.ts`, and CI-11 keeps it there for both browser suites. TP-14 took 5.7 seconds on GitHub (31.0 before). The three parts ran 695 tests, the whole list: 692 pass, 3 are skipped by their own rule.
+- `browserless-report` with `!cancelled()` in place of `always()`: right. When a unit part fails it still runs and is red; when a newer push replaces the run it is skipped, and skipped is not a pass. `foundation` and `ready-to-merge` keep `always()`, so a cancelled part still makes the merge check red.
+- Nothing in `src`, `supabase`, `e2e` or `.ai-org` changed. The rest is results, documents and my own files.
+- GitHub on this commit: 27 checks green, `ready-to-merge` among them; `touched-screens` skipped, as it should be. Here: the two test files of the checks, 19 of 19.
+- NOT RUN by me: the whole suites on this commit (GitHub ran them), anything hosted.
