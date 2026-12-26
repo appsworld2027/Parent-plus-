@@ -50,7 +50,7 @@ export function useCharacter(kind: 'character' | 'scene' = 'character'): Picture
 /** The six illustrated avatars; without `id`, the one the coach chose. `soft`: only its own pale circle, as in the choosers; otherwise it stands on the full accent colour. `whole`: the drawing keeps its square lower corners (Make it yours). */
 export function CoachAvatar({ id, size: px, soft = false, whole = false }: { id?: string; size: number; soft?: boolean; whole?: boolean }) {
   const { chosen, coach, c } = useLook();
-  return <View style={{ width: px, height: px, borderRadius: whole ? 0 : px / 2, overflow: soft && web ? 'visible' /* the drawing is round itself; cut twice, its edge is too dark */ : 'hidden', backgroundColor: soft ? undefined : c.accent }}><Avatar whole={whole || !soft} id={id ?? chosen.avatar} size={px} subject={coach.home} accent={c.accent} /></View>;
+  return <View style={{ width: px, height: px, borderRadius: whole ? 0 : px / 2, overflow: soft && web ? 'visible' /* the drawing is round itself; cut twice, its edge is too dark */ : 'hidden', backgroundColor: soft ? undefined : c.accent }}><Avatar whole={whole || !soft} id={id ?? chosen.avatar} size={px} subject={coach.subject /* never the neighbour's, whose look is borrowed (QA-DEF-14221) */} accent={c.accent} /></View>;
 }
 /** The round picture on Today: the character in an accent ring, or the neutral avatar. */
 export function CharacterRing({ size: px = 96, onPress, label }: { size?: number; onPress?: () => void; label?: string }) {

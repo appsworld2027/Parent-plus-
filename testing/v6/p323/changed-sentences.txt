@@ -17,17 +17,12 @@ B. TRY AT HOME, offered on Feedback and sent to parents after the coach has read
    Not added where the task itself already says adult or grown-up. The tasks themselves are unchanged. Library line: feedback.home-adult.
 
 C. COACH WORDS, not for children
-   New coach, no students yet, Today, next step with a class and a course (QA-DEF-13436):
-   before: Add your first students. Your course is ready for them.   (opens Add students)
-   after:  Find your first students. Share your page with families near you. When they join, add the children.   (opens Your page)
-   Home tutor only, Growth, At a glance, Opportunities, Simulator and Menu (QA-DEF-13437):
-   Expand your classes -> Small steps for your classes
-   Your coaching business at a glance -> Your classes at a glance
-   Your coaching business -> Your classes
-   Business growth simulator, Growth simulator -> Try out a change
-   Business expansion opportunities, Expansion opportunities -> Ideas for a next step
-   Marketing kit -> Page, card and poster
+   Settings, Coach type and Let coaches find my academy, when the value cannot be read (QA-DEF-13853), new: Could not be read. Tap to try again.
+   Growth without a weekly class (QA-DEF-13855): the lines of At a glance in place of three zeros, for example Nothing to show yet. Add your schedule and these numbers appear.
 
 D. WHICH LESSON COMES WHEN (no words changed), QA-DEF-14023
    A lesson above beginner no longer fills a free place in a class's first four weeks: Fast arm, soft touch; Steep, not hard; Pass, dribble or shoot?; Make your own dance.
    Stays: the dance month written for 13 and over still ends with Make your own dance in week 4, and a month parents were already given is not changed.
+
+E. WHICH IDEA COMES WHEN (no words changed), QA-DEF-14999
+   A saved or useful idea has two turns in each round, the others one. Before, one saved idea came every day.

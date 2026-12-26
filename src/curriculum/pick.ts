@@ -93,6 +93,8 @@ export function waitsFor(pack: { code: string }, x: { id: string; equipment?: re
 const stuck = (pack: ExpertisePack, f: CoachFacts, bands: AgeBand[]) => { const first = FIRST_LESSONS[pack.code]; return first && !first.lessons.every(id => pack.sessionTemplates.some(t => t.id === id && safe(pack, t, f, bands))) ? (x: Item) => !!x.equipment?.some(e => low(e) === first.kit) : () => false; };
 const none = <T>(reason: string, missing: Pick<T>['missing'] = []): Pick<T> => ({ item: null, matched: [], widened: [], missing, liked: false, reason });
 
+/** What the coach liked has two turns in each round and everything else one, half a round apart: it counts more, and the others still come (V6-R-38, QA-DEF-14999). With one or two ideas there is no room for that. */
+const twiceLiked = <T>(list: readonly T[], liked: (x: T) => boolean): readonly T[] => (list.length < 3 ? list : list.flatMap((x, i) => { const other = list[(i + Math.ceil(list.length / 2)) % list.length]; return liked(other) ? [x, other] : [x]; }));
 function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFact[], missing: Pick<T>['missing'], o: PickOptions): Pick<T> {
   const past = new Map((f.history ?? []).map(h => [h.id, h]));
   let list = all.filter(x => { const h = past.get(x.id); return !(h?.state === 'not_relevant' && (h.times ?? 2) >= 2); });
@@ -116,8 +118,8 @@ function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFa
     const fresh = left.filter(x => !seen(x) || days(seen(x), f.date) >= REPEAT_DAYS);
     if (!fresh.length) item = [...left].sort((a, b) => seen(a).localeCompare(seen(b)))[0]; // all seen lately: the one seen longest ago
     else {
-      const score = (x: T) => { const h = past.get(x.id); return (h?.state === 'not_relevant' ? -100 : 0) + tagged(x) * 10 + (h?.state === 'useful' ? 3 : 0) + (liked(x) && (h!.state === 'saved' || h!.savedOn) ? 2 : 0); };
-      const best = Math.max(...fresh.map(score)), top = fresh.filter(x => score(x) === best); item = turnOf(top, f.coachId, f.date);
+      const score = (x: T) => (past.get(x.id)?.state === 'not_relevant' ? -100 : 0) + tagged(x) * 10;
+      const best = Math.max(...fresh.map(score)), top = fresh.filter(x => score(x) === best); item = turnOf(twiceLiked(top, liked), f.coachId, f.date);
     }
   }
   const matched = matchedBy(item), say = (ks: PickFact[]) => ks.map(k => LABEL[k]).join(', ');

@@ -28,6 +28,11 @@ describe('choosing', () => {
     expect(twice).toEqual([]); const two = pack(a('x'), a('y')), days = DAYS.map(date => pickItem(two, 'activities', { ...me, date }).item!.id); expect(days.every((id, i) => !i || id !== days[i - 1])).toBe(true);
     const five = pack(...'abcde'.split('').map(id => a(id))); expect(new Set(DAYS.slice(0, 5).map(date => pickItem(five, 'activities', { ...me, date }).item!.id)).size).toBe(5);
   });
+  it('a saved or useful idea comes more often, not every day, and never two days running (QA-DEF-14999)', async () => {
+    for (const code of ['painting', 'football', 'chess'] as const) { const p = await loadPack(code), facts = { ...me, ageBand: '6-8' as const, equipment: undefined }, usual = DAYS.map(date => pickItem(p, 'activities', { ...facts, date }).item!.id), id = usual[0];
+      for (const state of ['saved', 'useful']) { const now = DAYS.map(date => pickItem(p, 'activities', { ...facts, date, history: [{ id, state, date: '2026-01-01', ...(state === 'saved' ? { savedOn: '2026-01-01' } : {}) }] }).item!.id);
+        expect(now.some((x, i) => i > 0 && x === now[i - 1]), code).toBe(false); expect(new Set(now).size, code).toBe(new Set(usual).size); expect(now.filter(x => x === id).length, code).toBeGreaterThan(usual.filter(x => x === id).length); } }
+  });
   it('prefers what was made for this coach, and never offers what was made for another', () => {
     const p = pack(a('any'), a('watercolour', { specialisations: ['watercolour'] }), a('clay', { specialisations: ['clay modelling'] }));
     expect(over(p, { specialisation: 'Watercolour' })).toEqual(new Set(['watercolour'])); expect(over(p, { specialisation: 'sketching' })).toEqual(new Set(['any'])); expect(over(p, {})).toEqual(new Set(['any', 'watercolour', 'clay']));
@@ -42,7 +47,8 @@ describe('choosing', () => {
   it('never gives an idea for older children to younger ones, in any subject', () => { expect(pickItem(pack(a('old', {}, ['13+'])), 'activities', { ...me, ageBand: '3-5' })).toMatchObject({ item: null, reason: 'Nothing fits this age group' }); });
   it('learns only from what the coach saved or put aside', () => {
     const p = pack(a('x'), a('y'), a('z')); const h = (id: string, state: string, date = '2026-01-01', more = {}) => ({ id, state, date, ...more });
-    expect(over(p, { history: [h('x', 'saved')] })).toEqual(new Set(['x'])); expect(pickItem(p, 'activities', { ...me, history: [h('x', 'saved')] })).toMatchObject({ liked: true, reason: expect.stringContaining('the coach liked it before') });
+    const saved = DAYS.map(date => pickItem(p, 'activities', { ...me, date, history: [h('x', 'saved')] })), x = saved.filter(r => r.item!.id === 'x'); expect(x[0]).toMatchObject({ liked: true, reason: expect.stringContaining('the coach liked it before') });
+    expect(new Set(saved.map(r => r.item!.id)).size, 'the others still come').toBe(3); expect(x.length / DAYS.length, 'and the saved one twice as often').toBeCloseTo(0.5, 1);
     expect(over(p, { history: [h('x', 'not_relevant')] }).has('x')).toBe(false); expect(over(p, { history: [h('x', 'not_relevant', '2026-01-01', { times: 2 })] }).has('x')).toBe(false);
     const once = [h('x', 'not_relevant', '2026-01-01', { times: 1 })]; expect(over(p, { history: once })).toEqual(new Set(['y', 'z'])); expect(pickItem(pack(a('x')), 'activities', { ...me, history: once }).item?.id).toBe('x');
     expect(pickItem(pack(a('x')), 'activities', { ...me, history: [h('x', 'not_relevant')] }).item).toBeNull();

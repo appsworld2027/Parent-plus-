@@ -15,10 +15,9 @@ import { useRead } from './notifRead';
 import { NOT_KNOWN, loadRoom } from './records';
 import { useWeek } from './schedule';
 import { STEPS } from './steps';
-import { useCalm } from './useCalm';
 
 export function Opps() {
-  const own = useCalm(), { t } = useLook(), { toast, go, tab } = useShell(), { academy, session } = useAuth(), user = session?.user.id ?? '', id = academy?.id ?? '', timezone = academy?.timezone ?? 'Asia/Kolkata', busy = useRef(false), owner = appRole(academy) === 'Owner';
+  const { t } = useLook(), { toast, go, tab } = useShell(), { academy, session } = useAuth(), user = session?.user.id ?? '', id = academy?.id ?? '', timezone = academy?.timezone ?? 'Asia/Kolkata', busy = useRef(false), owner = appRole(academy) === 'Owner';
   const { week, failed, reload } = useWeek(), room = useRead(id, async () => (id ? loadRoom(id, timezone) : NOT_KNOWN), 'room'), course = useCourse(), history = useIdeaHistory(user), date = localParts(new Date().toISOString(), timezone).date;
   const keep = async (step: string) => {
     if (busy.current) return; busy.current = true;
@@ -30,7 +29,7 @@ export function Opps() {
   };
   // Without the course (it could not be fetched) V6's own line stands.
   const ready = week && room.value && history && (course.pack || course.failed), steps = ready ? stepsFor(course.pack, { coachId: user, date, weekdays: week.weekdays, room: room.value!, history }) : [];
-  return <Page title={t(own('opps.expansion-opportunities'))} sub={t('opps.small-steps-that-fit-your-week')}>
+  return <Page title={t('opps.expansion-opportunities')} sub={t('opps.small-steps-that-fit-your-week')}>
     {failed ? <ErrorCard onRetry={reload} /> : week && !week.sessions ? (week.single ? <EmptyCard icon="🎯" title={t('glance.single-dates')} message={t('glance.single-dates-message')} action={t('common.back-to-today')} onPress={() => tab('today')} /> : owner ? <EmptyCard icon="🎯" title={t('observe.no-schedule-yet')} message={t('opps.no-schedule-message')} action={t('glance.add-my-schedule')} onPress={() => go('b_schedule')} />
       : <EmptyCard icon="🎯" title={t('observe.no-schedule-yet')} message={t('opps.no-schedule-staff')} action={t('common.back-to-today')} onPress={() => tab('today')} />) /* only the owner may plan classes */
       : !ready ? <Loading /> : <>

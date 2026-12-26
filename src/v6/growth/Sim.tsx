@@ -14,15 +14,14 @@ import { FEE, STUDENTS, loadStart } from './records';
 import { whatIf } from './slide';
 import { Slider } from './Slider';
 import { useWeek } from './schedule';
-import { useCalm } from './useCalm';
 
 export function Sim() {
-  const own = useCalm(), { t, c } = useLook(), { week, failed, reload } = useWeek(), { academy } = useAuth(), sees = appRole(academy) !== 'Coach';
+  const { t, c } = useLook(), { week, failed, reload } = useWeek(), { academy } = useAuth(), sees = appRole(academy) !== 'Coach';
   const start = useRead(`${academy?.id ?? ''}-${sees}`, () => loadStart(academy?.id ?? '', sees && !!academy), 'start').value; // the coach's own class size and fee, not V6's sample ones
   const [movedStudents, setStudents] = useState<number | null>(null), [movedFee, setFee] = useState<number | null>(null), students = movedStudents ?? start?.students ?? STUDENTS.min, fee = movedFee ?? start?.fee ?? FEE.min;
   const line = (words: string, value: string) => <Quiet>{words} <T size={13} weight={700} color={c.muted}>{value}</T></Quiet>;
   const sum = whatIf(week?.batches ?? 0, students, fee);
-  return <Page title={t(own('sim.growth-simulator'))} sub={t('common.explore-what-your-batches-could-look-like')}>
+  return <Page title={t('sim.growth-simulator')} sub={t('common.explore-what-your-batches-could-look-like')}>
     {failed ? <ErrorCard onRetry={reload} /> : !week || !start ? <Loading /> : <>
       <Card>{line(t('sim.students-per-batch'), String(students))}
         <Slider label={t('sim.students-per-batch-2')} value={students} {...STUDENTS} spoken={String(students)} onChange={setStudents} />
