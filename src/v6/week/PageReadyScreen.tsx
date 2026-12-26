@@ -45,7 +45,7 @@ function Free({ min, children }: React.PropsWithChildren<{ min: number }>) {
 }
 /** The two cards at V6.5's smaller size: a name that has no room ends in "…", whole for a screen reader. */
 const NAME = 12;
-const HALF: ViewStyle = { flex: 1, minWidth: 0, aspectRatio: 1.16, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 5, overflow: 'hidden' };
+const HALF: ViewStyle = { flex: 1, minWidth: 0, aspectRatio: 1.16, minHeight: 148 /* "Scan QR code" is whole at 320 wide too, where V6.5 cuts it (ruling Y1) */, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 5, overflow: 'hidden' };
 /** The phone's own text is so large that the two cards stand below each other and grow with their words, and the preview needs more room (QA-DEF-15005). A phone says it; a browser shows it in the size of the words. */
 const LARGE: ViewStyle = { ...HALF, flexGrow: 1, flexShrink: 0, flexBasis: '100%', aspectRatio: undefined, overflow: 'visible' };
 function useLarge() {
