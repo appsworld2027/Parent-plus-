@@ -18,7 +18,7 @@ export function AccessEnded({ client, fallback }: { client: RpcLike | null; fall
   if (ended === undefined) return <Opening />;
   return <Stage testID="v6-access-ended" glow={c.glow} base={c.base}>
     <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12 }}>
-      <T accessibilityRole="header" size={23} weight={800} line={1.2}>{t('a_invite.access-ended', { academy: ended })}</T>
+      <T accessibilityRole="header" aria-level={1} size={23} weight={800} line={1.2}>{t('a_invite.access-ended', { academy: ended })}</T>
       <T size={13} color={c.muted}>{t('a_invite.access-ended-sub')}</T>
       <Btn kind="main" title={t('common.continue')} onPress={() => setEnded(null)} style={{ marginTop: 8 }} />
     </View>

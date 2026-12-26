@@ -38,6 +38,8 @@ export const LINK_UNUSABLE = shipped('auth.link-unusable');
 // Holds the account id, or while a link is being checked "pending", with the mark of the sign-in that was here before: a link that
 // was refused, or never answered, must not ask that one for a new password (QA-DEF-14972).
 const RECOVERY_KEY = 'parentplus.recovery.pending.v1';
+// Which academy this person opened last, when it is not their own: "<person>:<academy>". Ids only; the server says each time whether it may still be opened, and as what (QA-DEF-13496).
+const SPACE_KEY = 'parentplus.space.open.v1';
 export type Academy = { id: string; name: string; timezone: string; currency: string; role?: 'owner' | 'admin' | 'coach' };
 type AuthState = {
   module: 'coach' | 'parent';
@@ -109,7 +111,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
-        diagnostics.clear(); setAcademy(null); setSpaces([]); setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        diagnostics.clear(); setAcademy(null); setSpaces([]); setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
         void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
         void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
         // Invalidate observation writers synchronously; queued removal runs once.
@@ -188,6 +190,11 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     if (held && !linkBusy.current) void deviceStorage.setItem(RECOVERY_KEY, held.user.id).catch(() => undefined);
   }, [held]);
 
+  // Signed in: the address no longer asks for the sign-up form, which it would open again after a reload or a sign-out (QA-DEF-13002).
+  useEffect(() => {
+    if (userId && Platform.OS === 'web' && /\/signup\/?$/.test(globalThis.location?.pathname ?? '')) globalThis.history.replaceState({}, '', `${module === 'parent' ? '/parent' : '/'}${globalThis.location.search}`);
+  }, [userId, module]);
+
   // Unsent drafts belong to one coach and stay locked to them for 7 days (S-46): another coach signing in parks them, never deletes them.
   useEffect(() => {
     if (!userId) return;
@@ -221,6 +228,13 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role
+        const kept = await deviceStorage.getItem(SPACE_KEY).catch(() => null), last = kept?.startsWith(`${ownerId}:`) ? kept.slice(ownerId.length + 1) : null;
+        if (last && last !== result.data?.id) {
+          const list = await loadMySpaces(supabase).catch(() => null), open = list?.find(x => x.id === last);
+          if (list && active) setSpaces(list);
+          if (list && !open) void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined); // taken away meanwhile
+          if (open) { if (active) setAcademy(spaceToAcademy(open)); return; }
+        }
         if (active) setAcademy(result.data ? { ...result.data, role: 'owner' } : staff);
         // FB16 S4a-UI: not awaited and fail-soft, so a missing or failing my_spaces never delays or breaks sign-in; the shell simply shows no switcher.
         void loadMySpaces(supabase).then(list => { if (active) setSpaces(list); }, () => { if (active) setSpaces([]); });
@@ -341,7 +355,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     academyLoading: academyLoading || (!!session && (checkedSession !== session.user.id || recoveryChecked !== session.user.id)), error, recovery,
     reload: () => { setLoading(true); setRevision(x => x + 1); }, logout,
     dismissError: () => setError(''), resetOf: held ? { id: held.user.id, email: held.user.email } : null, saveNewPassword, finishRecovery: () => { setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); }, refreshAcademy: () => setRevision(x => x + 1),
-    spaces, selectSpace: id => { const sp = spaces.find(x => x.id === id); if (sp) setAcademy(spaceToAcademy(sp)); } }}>{children}</Context.Provider>;
+    spaces, selectSpace: id => { const sp = spaces.find(x => x.id === id); if (!sp) return; setAcademy(spaceToAcademy(sp)); const user = session?.user.id; void (sp.isOwn || !user ? deviceStorage.removeItem(SPACE_KEY) : deviceStorage.setItem(SPACE_KEY, `${user}:${sp.id}`)).catch(() => undefined); } }}>{children}</Context.Provider>;
 }
 
 export function useAuth() {

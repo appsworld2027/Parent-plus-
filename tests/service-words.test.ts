@@ -75,7 +75,7 @@ describe('why a message may not go', () => {
   const refuses = { rpc: async () => ({ data: null, error: { code: 'x' } }), pending: async () => [] };
   it('is said in the words given, or the shipped ones', async () => {
     const group = [item({ scope: 'batch', studentId: null, text: 'Meera did well.' })];
-    expect(approvalProblem(group, kids)).toBe('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.');
+    expect(approvalProblem(group, kids)).toBe('A group note goes to every family, so it cannot name a child. Remove any name, even a nickname.');
     expect(approvalProblem(group, kids, { t })).toBe('Group words.');
     expect(approvalProblem([item({ text: 'Meera helped.' })], kids, { t })).toBe('Other words.');
     await expect(discardVoiceNote('n1', refuses, t)).rejects.toThrow('Still here.');

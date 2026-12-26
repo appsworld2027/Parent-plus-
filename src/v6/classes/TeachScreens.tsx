@@ -98,7 +98,7 @@ export const TryScreen: V6Screen = ({ params }) => {
   };
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>
     {noIdeasForAges(pack, facts) && <Banner>{t('try.for-younger')}</Banner>}{/* made for younger children: said here as on Your plan (QA-DEF-14460) */}
-    <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.objective} />
+    <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={next ? t('try.new-for-your-next-class') : undefined /* there is none (QA-DEF-13855) */} title={idea.title} sub={idea.objective} />
     <Card><Label>{t('try.how-to-run-it')}</Label>{steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
     <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
@@ -165,7 +165,7 @@ export const RoadmapScreen: V6Screen = () => {
       : <Quiet style={{ marginTop: 11 }}>{t('a_assigned.owner-confirms')}</Quiet>}
     <Sheet visible={asking} onClose={() => setAsking(false)} title={t('roadmap.use-this-course')}>
       {offers.map((o, n) => <React.Fragment key={o.classes[0].id}><Quiet style={{ marginTop: 6 }}>{t('roadmap.parents-will-see', { classes: o.classes.map(b => b.name).join(', ') })}</Quiet>
-        {/* once for each sport */ offers.findIndex(x => x.pack === o.pack) === n && <DraftNotice pack={o.pack} />}
+        {/* once for each sport */ offers.findIndex(x => x.pack === o.pack) === n && <DraftNotice pack={o.pack} />}{/* why these are general weeks, before parents get them (QA-DEF-13569) */ [...new Set(o.classes.map(b => factsOf(b.id).course))].map(course => <CourseHeld key={course} course={course} />)}
         <Card top={12}><Label>{t('classes.parents-will-read')}</Label>{o.month.weeks.map((w, i) => <Quiet key={i} style={{ marginTop: 4 }}>{`${t('profprev.week', { n: i + 1 })} · ${w.theme}`}</Quiet>)}</Card></React.Fragment>)}
       <View style={{ marginTop: 14, gap: 10 }}>{!!error && <Banner top={0}>{error}</Banner>}<Btn kind="main" title={t('roadmap.approve-the-course')} disabled={busy} onPress={() => { void use(); }} /><Btn title={t('classes.not-now')} onPress={() => setAsking(false)} /></View>
     </Sheet>

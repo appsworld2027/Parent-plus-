@@ -49,7 +49,7 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
   return <>
     <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
     <TooLong text={note.text} theirs={owner} />
-    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready || place.under) && <Held key={note.id}>{audience(child, place.sure)}</Held>}
+    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready || place.under) && <Held key={note.id}>{audience(child, place.sure && problem !== t('review.names-a-child') /* the server knows a name this screen does not (QA-DEF-13493) */)}</Held>}
     {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
     {unchecked(false)}
     {!place.under && stops}

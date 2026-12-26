@@ -53,11 +53,11 @@ describe('change and remove', () => {
     const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [{ ...coachRow, batches: [...coachRow.batches, { id: 'old', name: 'Archived' }] }] : 's2', error: null }));
     await click('Change tara.coach@example.test'); await click('Save role'); expect(calls.find(c => c[0] === 'set_staff_role')![1]).toEqual({ target_id: 's2', role_in: 'coach', batches_in: [B1] });
   });
-  it('a coach keeps at least one batch; the current ones start chosen; Keep as it is changes nothing', async () => {
+  it('a coach may be left without a class, as when joining (QA-DEF-13547); the current ones start chosen; Keep as it is changes nothing', async () => {
     const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [coachRow] : 's2', error: null }));
     await click('Change tara.coach@example.test'); expect(el('Batch Art Basics')!.getAttribute('aria-checked')).toBe('true');
-    await click('Batch Art Basics'); await click('Save role'); expect(text()).toContain('Choose 1 to 50 batches for a coach.'); expect(calls.some(c => c[0] === 'set_staff_role')).toBe(false);
-    await click('Keep as it is'); expect(el('Save role')).toBeNull();
+    await click('Batch Art Basics'); await click('Keep as it is'); expect(calls.some(c => c[0] === 'set_staff_role')).toBe(false);
+    expect(el('Save role')).toBeNull(); await click('Change tara.coach@example.test'); await click('Batch Art Basics'); await click('Save role'); expect(calls.find(c => c[0] === 'set_staff_role')![1]).toEqual({ target_id: 's2', role_in: 'coach', batches_in: [] }); calls.length = 0;
     await click('Change tara.coach@example.test'); await click('Batch Chess'); await click('Save role');
     expect(calls.find(c => c[0] === 'set_staff_role')![1]).toEqual({ target_id: 's2', role_in: 'coach', batches_in: [B1, B2] });
   });

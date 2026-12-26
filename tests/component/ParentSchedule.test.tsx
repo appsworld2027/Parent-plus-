@@ -33,3 +33,12 @@ it('one day that cannot be read: nothing is called empty, and it can be tried ag
 it('an answer for another child that comes late is not shown', async () => {
   let late: (r: unknown[]) => void = () => undefined; load.mockImplementation((_o: string, c: string) => (c === 'k1' ? new Promise(r => { late = r; }) : Promise.resolve([]))); await show('k1'); await show('k2'); await act(async () => { late([row('x', '2026-12-25')]); }); expect(host.textContent).not.toContain('Clay');
 });
+it('left open: a class that is over goes by itself, and after midnight the new seventh day is read without a blank page (QA-DEF-13757)', async () => {
+  vi.useRealTimers(); vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date('2026-12-24T18:10:00Z') }); // 23:40 in India
+  load.mockImplementation(async (_o: string, _c: string, day: string) => (day === '2026-12-24' ? [{ ...row('late', day), batch_name: 'Late class', starts_at: '2026-12-24T17:25:00Z', ends_at: '2026-12-24T18:25:00Z' }] : day === '2026-12-31' ? [{ ...row('seventh', day), batch_name: 'New seventh day' }] : [row(day, day)]));
+  await show(); expect(host.textContent).toContain('Late class'); expect(host.textContent).not.toContain('New seventh day'); const asked = load.mock.calls.length;
+  await act(async () => { vi.advanceTimersByTime(16 * 60_000); }); expect(host.textContent).not.toContain('Late class'); expect(load.mock.calls.length).toBe(asked);
+  let free = () => {}; const wait = new Promise<void>(r => { free = r; }), answer = load.getMockImplementation()!; load.mockImplementation(async (...a: unknown[]) => { await wait; return answer(...a); });
+  await act(async () => { vi.advanceTimersByTime(10 * 60_000); }); expect(load.mock.calls.length).toBe(asked + 9); expect(host.textContent).toContain('Clay'); // what is known stays while the new day is read
+  await act(async () => { free(); }); await act(async () => {}); expect(host.textContent).toContain('New seventh day');
+});
