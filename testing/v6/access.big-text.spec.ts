@@ -46,3 +46,12 @@ test('Create your account at 320 with 200 percent text: the logo keeps inside th
   await page.setViewportSize({ width: 320, height: 812 }); await SCREENS.find(x => x[1] === 'account')![2](page, {}); await reached(page, 'account'); await twice(page); const logo = page.getByLabel('Coach Plus', { exact: true });
   await expect.poll(() => logo.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return q.left >= 15.5 && q.right <= 304.5; })).toBe(true);
 });
+/** Where the hint in an empty field lies under a button that stands in the field. A hint is no text of the page, so it is measured as the browser draws it. */
+const hintUnder = (page: Page) => page.evaluate(() => { const out: string[] = [], pen = document.createElement('canvas').getContext('2d')!;
+  for (const f of document.querySelectorAll('input')) { if (!f.placeholder || f.value || !f.checkVisibility()) continue; const s = getComputedStyle(f), q = f.getBoundingClientRect(); pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const end = q.left + parseFloat(s.paddingLeft) + pen.measureText(f.placeholder).width;
+    if (end > q.right - parseFloat(s.paddingRight)) out.push(`"${f.placeholder}" is cut`);
+    for (const b of f.parentElement!.querySelectorAll('[role=button],button')) { const r = b.getBoundingClientRect(); if (r.left < end && r.top < q.bottom - 4 && r.bottom > q.top + 4) out.push(`"${b.textContent}" lies on "${f.placeholder}"`); } }
+  return out; });
+for (const width of [390, 320]) for (const id of ['account', 'academy']) test(`200 percent text, ${id} at ${width}: a button in a field does not lie on its hint (QA-DEF-15012)`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await SCREENS.find(x => x[1] === id)![2](page, {}); await reached(page, id); await page.evaluate(() => document.fonts.ready); expect(await hintUnder(page)).toEqual([]); await twice(page); await expect.poll(() => hintUnder(page)).toEqual([]);
+});
