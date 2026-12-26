@@ -61,6 +61,8 @@ Pictures of all 12 stages for each subject are in `reference/journey/`. V6 shows
 
 ## 4. Onboarding
 
+V6 has 56 screens since V6.5 (54 before). The two new ones, Page published and Share your page, follow Your page and are not part of setup.
+
 **Coach who finds the app:** Welcome → Create account → Your profile → Name your academy → Tell us when you teach → (Your week, when given by hand) → Building your space → Your coaching page is ready → Today. Make it yours is one tap away on the page snapshot (V6.4).
 
 **Coach invited by an academy:** Welcome → Your invitation → Verify your number (decision OD-5) → Your role → Your profile → Your classes → Building your space → Your coaching page is ready → Make it yours → Today.
@@ -71,6 +73,24 @@ What matters in this flow:
 - Building ends with a button, "Your profile is ready", which opens **the page parents will see**. Pride first, settings second.
 - Make it yours is a choice there, no longer a step (V6.4). Everything in it can be changed later from Today → Personalize.
 
+### From publishing to an enquiry (V6.5)
+
+```
+Your page ──Publish my page──▶ server checks and publishes ──▶ Page published ──▶ Share your page
+                                     │ refused, offline or no answer                    │ the coach picks WhatsApp, Instagram,
+                                     ▼                                                  ▼ Facebook, the QR code or Copy
+                         a message, never a celebration              a parent opens the link (no account)
+                                                                                        │ Enquire now, or Ask a question
+                                                                                        ▼
+                                                                          the coach's Enquiries, answered from there
+```
+
+- **Your page is the parent's own view** with one bar under it: Publish while it is a draft; Unpublish and Share while it is live (V6-R-68).
+- **The celebration follows the server's word, not the tap** (V6-R-66). Every case is in [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) section 4.1.
+- **The app opens other apps, it never posts** (V6-R-67). What each button really does, and what happens when it cannot: section 4.2 there.
+- **One address for good** (V6-R-71), so a QR code on a wall keeps working after the page was closed and opened again.
+- A coach looking at Parent view leaves no visit and no enquiry (V6-R-69); a parent never sees the coach's bar or menu (V6-R-70).
+
 ## 5. Features by area
 
 | Area | What V6 contains | Screens |
@@ -80,7 +100,7 @@ What matters in this flow:
 | Classes | Week strip, day list, actions for the selected class, add a class on an empty day, attendance, start and end class | `classes` `class` `cancel` `attendance` |
 | Students | List, add by typing, pasting or photo, one child's progress and parent connection | `students` `addstudents` `student` |
 | Feedback | Quick, Voice or Type; whole group or one child; review; sent | `feedback` `review` `sent` `par_update` |
-| My identity | Theme, avatar, web page, visiting card, QR, WhatsApp kit, brochure, poster | `personalise` `library` `page` `kit` `card` `qr` `wa` `brochure` `creative` `share` |
+| My identity | Theme, avatar, web page with publish, celebration and share (V6.5), visiting card, QR, WhatsApp kit, brochure, poster | `personalise` `library` `page` `published` `pubshare` `kit` `card` `qr` `wa` `brochure` `creative` `share` |
 | Growth | At a glance, schedule observations, simulator, opportunities | `growth` `glance` `observe` `sim` `opps` |
 | Operate | Menu, enquiries, notifications, fees, academy, settings | `menu` `inbox` `notif` `fees` `academy` `settings` |
 | Parent view | Public page, ask and learn, express interest | `par_open` `par_faq` `par_enq` |
@@ -92,7 +112,7 @@ What matters in this flow:
 | V6-R-01 | The bottom bar has exactly four tabs: Today, Classes, Students, Feedback |
 | V6-R-02 | The top bar on tab screens shows the logo, today's date, the bell (red dot when something waits) and three bars |
 | V6-R-03 | One accent colour is shared by the character ring, the next-class band, Add Students, Add a Batch and the three door icons |
-| V6-R-04 | Theme, palette, avatar, text size, font and tone come from fixed sets: the same choice always gives the same look |
+| V6-R-04 | Theme, palette, avatar, font and tone come from fixed sets: the same choice always gives the same look |
 | V6-R-05 | Theme and palette choices are offered by subject taught, never by gender |
 | V6-R-06 | Screens never contain theme values; they read them from one theme service |
 | V6-R-07 | Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos |
@@ -154,8 +174,17 @@ What matters in this flow:
 | V6-R-63 | A clash warns and offers the next free time, but the coach may still add the class. An exact repeat is blocked |
 | V6-R-64 | Help answers come from the content library only. No match means "No answer for that yet" |
 | V6-R-65 | From Make it yours and Library the coach can always go back to the profile or skip to Today |
+| V6-R-66 | The celebration appears only after the server confirms the page is live, each time it goes from draft to live |
+| V6-R-67 | Publishing, sharing and posting are three separate steps. The app never posts or sends; the coach chooses the app and the people |
+| V6-R-68 | What the coach sees on Your page is what a parent sees: one page component for setup, Your page and the public page |
+| V6-R-69 | The coach's preview never counts as a visit and can never create an enquiry |
+| V6-R-70 | The coach's bar and menu never appear on the public page |
+| V6-R-71 | A page keeps one address. Unpublishing closes it; publishing again opens the same address, so printed QR codes keep working |
+| V6-R-72 | One text size in the app. The phone's own text size setting still works |
+| V6-R-73 | The main action is in sight without scrolling on every screen from 320 points wide |
+| V6-R-74 | Only public page content and the page link go into a shared message, picture or preview. Never a child's name, phone number or private fact |
 
-Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md).
+Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md). Rules 66 to 74 came with V6.5 on 26 Dec 2026: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md).
 
 ## 7. Class actions, exactly
 
@@ -176,6 +205,7 @@ No target has been measured yet; these are the measures to record from the first
 |---|---|
 | Is setup light? | Share of new coaches who reach Today; time from account to Today |
 | Is the first value felt? | Share who open or share their page on day one |
+| Does the page reach parents? | Share of coaches who publish; pages with a visit or an enquiry. Shares are not counted: the app cannot know whether a coach really posted |
 | Does it feel theirs? | Share who change something in Make it yours, and who keep it |
 | Does it help teaching? | Classes where the plan was opened |
 | Do parents hear more? | Classes followed by approved feedback |
