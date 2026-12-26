@@ -16,3 +16,4 @@ P326, 26 Dec 2026. Build: v6/v65-follow a03e87be4. Sources: the three defect row
 | K-07 | Nobody can call the new function or read or write the new mark; another coach cannot get that address | Machine |
 | K-08 | The file can be run again without a change; the lines about addresses (L2-01 to L3-07 of the V6.5 list) still hold, but for L2-06, which this decision replaces | Machine |
 | S-01 | npm run check, and the browser specs of the changed parts, green | Machine |
+| S-02 | Added after S-01, before its run: with the repair of QA-DEF-15015 the two files pass in any order, and npm run check is green in one plain run | Machine |

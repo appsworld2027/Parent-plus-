@@ -1,0 +1,3 @@
+a03e87be4 with tests/support/freshProcess.ts of f23a09672 (ci/fast-checks), nothing else of that commit.
+course-words and v6-screens-side-by-side together, seeds 1 to 4: without the line 4 of 4 fail, with it 4 of 4 pass.
+npm run check in one plain run: exit 0; unit 768 of 768 files, 11,524 tests and 2 expected failures; component 381 of 381 files, 3,131 tests.
