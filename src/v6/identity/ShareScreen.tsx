@@ -3,7 +3,7 @@ import React from 'react';
 import { LinkCard, Quiet } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
 import { useStill } from '../../ui/v6/still';
-import { shareLink, copy, pageGone } from './actions';
+import { giveLink } from './give';
 import { IdentityPage } from './parts';
 
 export function ShareScreen() {
@@ -11,10 +11,8 @@ export function ShareScreen() {
   return <IdentityPage title={t('share.create-share')} sub={t('share.choose-the-format-that-works-best')}>{data => <>
     <LinkCard title={t('share.web-page-link')} arrow={t('share.copy')} onPress={async () => {
       if (!data.url) { toast(t('share.publish-first')); go('page'); return; }
-      const here = still();
-      if (await pageGone(data.url)) { if (here()) { toast(t('share.publish-first')); go('page'); } return; }
-      if (await copy(data.url)) toast(t('share.link-copied'));
-      else if (here() && await shareLink(data.url, t('share.page-invite')) === 'failed') toast(t('share.copy-failed'));
+      const here = still(), did = await giveLink(data.url, t('share.page-invite'));
+      if (did === 'closed') { if (here()) { toast(t('share.publish-first')); go('page'); } } else if (did !== 'shared') toast(t(did === 'copied' ? 'share.link-copied' : 'share.copy-failed'));
     }} />
     <LinkCard title={t('share.qr-code')} onPress={() => go('qr')} />
     <LinkCard title={t('share.digital-card')} onPress={() => go('card')} />
