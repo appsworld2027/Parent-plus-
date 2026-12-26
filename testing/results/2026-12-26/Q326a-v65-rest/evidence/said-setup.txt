@@ -1,0 +1,57 @@
+C-23 football words: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | FOOTBALL | Football coaching with Coach Rahul. | About | Programme | Batches | FAQ | About the programme | A fun, structured football programme that builds fundamentals, fitness and a love for the game. | Skill development | Fitness and agility | Teamwork | Confidence | 🗓 | 2 batches | Weekly | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | Coach Rahul | Scan QR code | Coach Rahul | Business profile | One tap to enquire. | Edit my profile look | Looks good
+C-23 phonetics words: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | PHONETICS & READING | Little sounds, big discoveries. | About | Programme | Batches | FAQ | About the programme | A playful phonics programme that turns letter sounds into confident reading. | Letter sounds | Blending | Listening | Reading confidence | 🗓 | 2 batches | Weekly | Coach Neha | Scan QR code | Coach Neha | Business profile | One tap to enquire. | Edit my profile look | Looks good
+C-23 gymnastics words: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | GYMNASTICS | Small moves, big confidence. | About | Programme | Batches | FAQ | About the programme | A safe, structured gymnastics programme that builds strength, balance and courage. | Balance | Strength | Flexibility | Confidence | 🗓 | 2 batches | Weekly | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | Coach Arjun | Scan QR code | Coach Arjun | Business profile | One tap to enquire. | Edit my profile look | Looks good
+C-23 football 320x640: ["Scan QR code: WRONG 601-601 of 640, on top false, cut true","One tap to enquire.: WRONG 553-593 of 640, on top false, cut false"]
+C-23 football lists: [["v6-body",89,514,540,425],["-",338,389,277,51]]
+C-23 phonetics 320x640: ["Scan QR code: WRONG 520-520 of 640, on top true, cut true"]
+C-23 gymnastics 320x640: ["Scan QR code: WRONG 601-601 of 640, on top false, cut true","One tap to enquire.: WRONG 553-593 of 640, on top false, cut false"]
+C-23 phonetics lists: [["v6-body",89,640,551,551],["-",338,394,222,57]]
+C-23 gymnastics lists: [["v6-body",89,514,540,425],["-",338,389,222,51]]
+C-23 football 360x640: ["Scan QR code: WRONG 606-613 of 640, on top false, cut true","One tap to enquire.: WRONG 562-602 of 640, on top false, cut false"]
+C-23 phonetics 360x640: ["Scan QR code: WRONG 520-527 of 640, on top false, cut true"]
+C-23 gymnastics 360x640: ["Scan QR code: WRONG 606-613 of 640, on top false, cut true","One tap to enquire.: WRONG 562-602 of 640, on top false, cut false"]
+C-23 football 390x812: all in sight
+C-23 phonetics 390x812: all in sight
+C-23 gymnastics 390x812: all in sight
+C-23 football 430x932: all in sight
+C-23 phonetics 430x932: all in sight
+C-23 gymnastics 430x932: all in sight
+C-23 football 320x568: ["Scan QR code: WRONG 601-601 of 568, on top false, cut true","One tap to enquire.: WRONG 553-593 of 568, on top false, cut false"]
+C-23 phonetics 320x568: ["Scan QR code: WRONG 515-515 of 568, on top false, cut true","One tap to enquire.: WRONG 467-507 of 568, on top false, cut false"]
+C-23 gymnastics 320x568: ["Scan QR code: WRONG 601-601 of 568, on top false, cut true","One tap to enquire.: WRONG 553-593 of 568, on top false, cut false"]
+C-23 football 320x812: ["Scan QR code: WRONG 680-680 of 812, on top true, cut true"]
+C-23 phonetics 320x812: ["Scan QR code: WRONG 680-680 of 812, on top true, cut true"]
+C-23 gymnastics 320x812: ["Scan QR code: WRONG 680-680 of 812, on top true, cut true"]
+C-23 football 360x812: ["Scan QR code: WRONG 668-675 of 812, on top true, cut true"]
+C-23 phonetics 360x812: ["Scan QR code: WRONG 668-675 of 812, on top true, cut true"]
+C-23 gymnastics 360x812: ["Scan QR code: WRONG 668-675 of 812, on top true, cut true"]
+C-23 football Looks good leads to: coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Hi Rahul 👋 | ✓ | Your classes are r
+C-23 phonetics Looks good leads to: coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Hi Neha 👋 | ✓ | Your classes are re
+C-23 gymnastics Looks good leads to: coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Hi Arjun 👋 | ✓ | Your classes are r
+C-24 tabs in 13 s without a touch: ["About","Programme","Batches","FAQ","About"]
+C-29 small 320x640 after 1: [["Group 1: ok","Remove Group 1: ok","Preview my week: ok"],{"all":1,"inSight":1,"last":"Remove Group 1"}]
+C-29 small 360x640 after 1: [["Group 1: ok","Remove Group 1: ok","Preview my week: ok"],{"all":1,"inSight":1,"last":"Remove Group 1"}]
+C-29 small 390x640 after 1: [["Group 1: ok","Remove Group 1: ok","Preview my week: ok"],{"all":1,"inSight":1,"last":"Remove Group 1"}]
+C-24 tabs in 12 s after a touch on Programme: ["Programme"]
+C-23 drawing words: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | Programme · First lines and colours | 1 | Week 1 | Lines that dance | 2 | Week 2 | Shapes with faces | 3 | Week 3 | Colour magic | 4 | Week 4 | My little show | Coach Ananya | Scan QR code | Coach Ananya | Business profile | One tap to enquire. | Edit my profile look | Looks good
+C-29 small 320x640 after 2: [["Group 2: ok","Remove Group 2: WRONG 555-589 of 640, on top false, cut false","Preview my week: ok"],{"all":2,"inSight":1,"last":"Remove Group 1"}]
+C-23 drawing 320x640: ["Scan QR code: WRONG 520-520 of 640, on top true, cut true"]
+C-23 drawing lists: [["v6-body",89,640,551,551],["-",338,394,276,57]]
+C-23 drawing 360x640: ["Scan QR code: WRONG 520-527 of 640, on top false, cut true"]
+C-29 small 360x640 after 2: [["Group 2: ok","Remove Group 2: ok","Preview my week: ok"],{"all":2,"inSight":2,"last":"Remove Group 2"}]
+C-29 small 390x640 after 2: [["Group 2: ok","Remove Group 2: ok","Preview my week: ok"],{"all":2,"inSight":2,"last":"Remove Group 2"}]
+C-23 drawing 390x812: all in sight
+C-23 drawing 430x932: all in sight
+C-23 drawing 320x568: ["Scan QR code: WRONG 515-515 of 568, on top false, cut true","One tap to enquire.: WRONG 467-507 of 568, on top false, cut false"]
+C-29 small 320x640 after 3: [["Group 3: ok","Remove Group 3: WRONG 555-589 of 640, on top false, cut false","Preview my week: ok"],{"all":3,"inSight":1,"last":"Remove Group 2"}]
+C-23 drawing 320x812: ["Scan QR code: WRONG 680-680 of 812, on top true, cut true"]
+C-23 drawing 360x812: ["Scan QR code: WRONG 668-675 of 812, on top true, cut true"]
+C-29 small 360x640 after 3: [["Group 3: ok","Remove Group 3: ok","Preview my week: ok"],{"all":3,"inSight":2,"last":"Remove Group 3"}]
+C-29 small 390x640 after 3: [["Group 3: ok","Remove Group 3: ok","Preview my week: ok"],{"all":3,"inSight":2,"last":"Remove Group 3"}]
+C-29 small 320x640 after 4: [["Group 4: ok","Remove Group 4: WRONG 555-589 of 640, on top false, cut false","Preview my week: ok"],{"all":4,"inSight":1,"last":"Remove Group 3"}]
+C-24 Back leads to: [["v6-classes"],"coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Classes | This week · 0 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | SAT | No class on Sat | A rest day is part o"]
+C-29 small 360x640 after 4: [["Group 4: ok","Remove Group 4: ok","Preview my week: ok"],{"all":4,"inSight":2,"last":"Remove Group 4"}]
+C-29 small 390x640 after 4: [["Group 4: ok","Remove Group 4: ok","Preview my week: ok"],{"all":4,"inSight":2,"last":"Remove Group 4"}]
+C-29 small 320x640 after 5: [["Group 5: ok","Remove Group 5: WRONG 555-589 of 640, on top false, cut false","Preview my week: ok"],{"all":5,"inSight":1,"last":"Remove Group 4"}]
+C-29 small 360x640 after 5: [["Group 5: ok","Remove Group 5: ok","Preview my week: ok"],{"all":5,"inSight":2,"last":"Remove Group 5"}]
+C-29 small 390x640 after 5: [["Group 5: ok","Remove Group 5: ok","Preview my week: ok"],{"all":5,"inSight":2,"last":"Remove Group 5"}]
