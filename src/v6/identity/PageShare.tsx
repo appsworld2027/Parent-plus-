@@ -24,7 +24,7 @@ function Share({ data, facts }: { data: Identity; facts: Facts }) {
     const url = live(); if (!url || lock.current) return; lock.current = true; const here = still();
     try {
       if (app === 'instagram') { const out = make('story') /* in the tap: Safari */, gone = pageGone(url); if (await out === 'saved') await copy(url); if (await gone && here()) closed(); return; } // the coach picks Instagram in the phone's own sheet; without one the picture is saved and the link copied
-      const did = await openPageIn(app, { url, origin: data.origin, names: data.names }, t, () => pageGone(url)); if (!here()) return; if (did === 'closed') return closed();
+      const did = await openPageIn(app, { url, origin: data.origin, names: data.names, ownAddress: data.my.ownAddress }, t, () => pageGone(url)); if (!here()) return; if (did === 'closed') return closed();
       if (did !== 'shared') toast(t(did === 'failed' ? 'share.copy-failed' : did === 'copied' ? 'pubshare.link-copied-instead' : did === 'opened-copied' ? 'pubshare.facebook-copied' : app === 'whatsapp' ? 'pubshare.whatsapp-opens' : 'pubshare.facebook-opens'));
     } finally { lock.current = false; }
   };

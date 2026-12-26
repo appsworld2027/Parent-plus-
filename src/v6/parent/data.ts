@@ -31,7 +31,7 @@ export async function loadOwnPage(): Promise<ParentPage | null> {
   if (shared) {
     const live = await loadGuestPage(shared);
     const names = live && await loadChildNames().catch(() => null); // not known: the address that can name nobody
-    if (live) return { ...live, ref: null, address: linkOf(host(), names ? live.page.slug ?? '' : '', shared.ref, names ?? []) };
+    if (live) return { ...live, ref: null, address: linkOf(host(), names ? live.page.slug ?? '' : '', shared.ref, names ?? [], mine.ownAddress) };
   }
   if (!mine.v1.activity.trim()) return null;
   const extra = await loadExtra(null), v = mine.v2;

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import jsQR from 'jsqr';
 import { expect, test, type Download, type Page, type TestInfo } from '@playwright/test';
 import { prototype } from './compare';
-import { FROM_KIT, HOST, SUBJECTS, button, go, open, type Fake, type Subject } from './identityFixture';
+import { FROM_KIT, HOST, SUBJECTS, button, go, open, type Fake, type Subject, likeSafari, slowly } from './identityFixture';
 import { decode, type Shot } from './pixels';
 
 type Kind = 'card' | 'creative' | 'wa' | 'brochure' | 'qr';
@@ -87,7 +87,7 @@ const FAILED = "Could not make that file. Try again.";
 const unfit = (what: string) => `Your ${what} cannot be shown in public. Change it on your page.`;
 const refused = async (page: Page, kind: Kind, fake: Fake, before?: () => Promise<unknown>, says = FAILED) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
-  let files = 0; page.on('download', () => { files++; }); await open(page, SUBJECTS[0], { live: true, ...fake }); await go(page, kind); await before?.();
+  let files = 0; page.on('download', () => { files++; }); await open(page, SUBJECTS[0], { live: true, ...fake }); await before?.(); await go(page, kind);
   await button(page, 'Share').click(); await expect(page.getByTestId('v6-share')).toBeVisible(); await expect(page.getByText(says, { exact: true })).toBeVisible(); expect(files).toBe(0);
 };
 for (const kind of ['card', 'creative', 'wa'] as const) test(`${kind}: a fact that names a child of the coach makes no picture at all (A8)`, async ({ page }) => { await refused(page, kind, { values: { area: 'Near Fictional Child A' } }, undefined, unfit('area')); });
@@ -122,7 +122,7 @@ for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind
 for (const kind of ['card', 'brochure'] as const) test(`${kind}: a name that is a child's and not the one on the page makes no file, and the coach reads that it is the name`, async ({ page }) => { await refused(page, kind, { childName: 'Kabir Sen', accountName: 'Kabir Rao' }, undefined, 'This cannot be shown in public: your name.'); });
 test('brochure: a child called like the subject stops the file, and the coach reads that it is what they teach', async ({ page }) => { await refused(page, 'brochure', { childName: 'Drawing Sen' }, undefined, 'This cannot be shown in public: what you teach.'); });
 test('a character that cannot be loaded makes no picture, rather than one without the coach', async ({ page }) => {
-  await refused(page, 'card', {}, () => page.evaluate(() => { const Real = window.Image, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!; // the screen has it already; only the file's own request fails
+  await refused(page, 'card', {}, () => page.evaluate(() => { const Real = window.Image, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!; // before the screen opens, because the file is made then; the screen's own picture is no part of this
     window.Image = function () { const img = new Real(); Object.defineProperty(img, 'src', { set: (v: string) => src.set!.call(img, v.includes('/character-') ? '/library/none.jpg' : v) }); return img; } as never; }));
 });
 
@@ -132,4 +132,14 @@ for (const who of SUBJECTS) test(`the Instagram story, ${who.id}: 1080 by 1920, 
   expect(file.suggestedFilename()).toBe('coach-plus-story.png'); await expect(page.getByText('Picture saved. Add it to your story in Instagram.')).toBeVisible();
   const shot = decode(readFileSync(path)), rgba = new Uint8ClampedArray(shot.w * shot.h * 4); for (let i = 0; i < shot.w * shot.h; i++) { rgba.set(shot.rgb.subarray(i * 3, i * 3 + 3), i * 4); rgba[i * 4 + 3] = 255; }
   expect([shot.w, shot.h]).toEqual([1080, 1920]); const link = `https://${HOST}/c/${who.coach}-${who.id}`.toLowerCase(); expect(jsQR(rgba, shot.w, shot.h)?.data).toBe(link); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+});
+for (const [kind, files] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plus-qr.png'], ['creative', 'coach-plus-poster.png'], ['wa', 'coach-plus-dp.png+coach-plus-group.png'], ['brochure', 'coach-plus-brochure.pdf']] as const) test(`${kind}: under Safari’s rule the file is ready before the tap, so the share sheet takes it (P316 C1)`, async ({ page }) => {
+  let saved = 0; page.on('download', () => { saved++; }); await likeSafari(page); await open(page, SUBJECTS[0], { live: true }); await go(page, kind); await page.waitForTimeout(1500); await slowly(page);
+  await button(page, 'Share').click(); await expect(page.getByTestId('v6-share')).toBeVisible(); expect(await page.evaluate(() => (window as any).__did)).toEqual([`share ${files}`]); expect(saved).toBe(0);
+});
+for (const [kind, ready] of [['card', true], ['qr', true], ['creative', true], ['wa', true], ['brochure', true], ['card', false]] as const) test(`${kind}, ${ready ? 'through the share sheet' : 'saved'}: the page was closed on another phone, so the coach is told and Your page opens (QA-DEF-15014)`, async ({ page }) => {
+  if (ready) await likeSafari(page); else await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+  await open(page, SUBJECTS[0], { live: true }); await go(page, kind); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.fetch('https://example.supabase.co/rest/v1/rpc/unpublish_coach_page', { method: 'POST', body: '{}' })); await slowly(page); // the other phone
+  await button(page, 'Share').click(); await expect(page.getByText('Publish your page to get a link to share.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-page')).toBeVisible(); await expect(page.getByTestId('v6-share')).toHaveCount(0);
 });

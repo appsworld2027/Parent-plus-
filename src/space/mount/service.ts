@@ -2,6 +2,7 @@
 // idea history. Writes: save_session_plan (approved), the idea mark, and the roadmap approval on the device teaching path,
 // then shared with families through the existing teaching-path publish (13.08, 13.10). Fictional data only before launch.
 import { loadChildNames } from '../../coachpage/service';
+import { ownAddress } from '../../coachpage/editorService';
 import { linkOf } from '../../coachpage/pageV2';
 import type { AssetSnapshot } from '../../creative';
 import type { ClassSession } from '../../classes/model';
@@ -79,7 +80,7 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
 
 // L13 mount 4: the asset engine's input from the owner's get_my_coach_page result. Only the PUBLISHED snapshot of a shared
 // page with a link renders; the draft values are never used. Anything else → null (the studio says to publish first).
-type MinePage = { status?: unknown; token?: unknown; published?: unknown } | null | undefined;
+type MinePage = { status?: unknown; token?: unknown; published?: unknown; address_made?: unknown } | null | undefined;
 type Published = { activity?: unknown; about?: unknown; age_group?: unknown; area?: unknown; price_note?: unknown; version?: unknown; slug?: unknown };
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 // Follow-up (QA P145 LOW, L9/L5): coachName is the coach's current name; the published snapshot carries no name yet.
@@ -88,7 +89,8 @@ export function toAssetSnapshot(mine: MinePage, coachName: string, origin: strin
   const p = mine.published as Published | null | undefined;
   if (!p || typeof p !== 'object' || typeof p.version !== 'number') return null;
   const fee = str(p.price_note).trim();
-  return { status: 'published', version: p.version, url: linkOf(origin, str(p.slug), mine.token, names), coachName, activity: str(p.activity), area: str(p.area),
+  const own = ownAddress(mine);
+  return { status: 'published', version: p.version, url: linkOf(origin, str(p.slug), mine.token, names, own), ...(own && { ownAddress: own }), coachName, activity: str(p.activity), area: str(p.area),
     ageGroup: str(p.age_group), about: str(p.about), timings: [], ...(fee ? { feeText: fee } : {}) };
 }
 
