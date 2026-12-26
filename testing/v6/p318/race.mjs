@@ -25,6 +25,8 @@ const waits = async c => { const pid = await c.pid; for (let i = 0; i < 100; i++
 const conn = async user => { const c = new Conn(); c.pid = await c.run('select pg_backend_pid()'); if (user) await c.as(user); return c; };
 const slugOf = c => db.run(`select coalesce((select slug from public.coach_page_snapshots where user_id='${c.user}'),'none')`);
 const letters = n => Array.from({ length: n }, () => 'abcdefghiklmnoprstuvy'[Math.floor(Math.random() * 21)]).join('');
+// With 202612254120 the coach's own name in an address stays when such a child joins later.
+const STAYS = await db.run(`select to_regprocedure('coach_private.page_address_made(uuid,text)') is not null`) === 't';
 let checks = 0; const ok = (name, a, b) => { assert.deepEqual(a, b, name); checks++; };
 
 for (let round = 0; round < ROUNDS; round++) {
@@ -44,9 +46,12 @@ for (let round = 0; round < ROUNDS; round++) {
   // 5. A child of the coach's name is being added: the publish waits and does not name the child.
   { const name = `Qe${letters(7)}`, a = await coach(name); ok('published before', (await (async () => { const c = await conn(a.user), r = await c.run(PUBLISH); c.end(); return r; })()), `true ${name.toLowerCase()}-drawing`);
     const [x, y] = [await conn(), await conn(a.user)]; await x.run(`begin; insert into public.students(id,academy_id,name) values ('${uid(next++)}','${a.academy}','${name} Rao')`); const late = y.run(PUBLISH); ok('waits for the child', await waits(y), true); await x.run('commit');
-    assert.match(await late, /^true coach-drawing-[b-z]{4}$/); checks++; assert.match(await slugOf(a), /^coach-drawing-/); checks++; x.end(); y.end(); }
+    const kept = `${name.toLowerCase()}-drawing`; assert.match(await late, STAYS ? new RegExp(`^true ${kept}$`) : /^true coach-drawing-[b-z]{4}$/); checks++; assert.match(await slugOf(a), STAYS ? new RegExp(`^${kept}$`) : /^coach-drawing-/); checks++; x.end(); y.end(); }
+  // 5b. A first publish that waits for such a child never names it, with either file.
+  { const name = `Qg${letters(7)}`, a = await coach(name), [x, y] = [await conn(), await conn(a.user)]; await x.run(`begin; insert into public.students(id,academy_id,name) values ('${uid(next++)}','${a.academy}','${name} Rao')`); const late = y.run(PUBLISH); ok('first publish waits for the child', await waits(y), true); await x.run('commit');
+    assert.match(await late, /^true coach-drawing-[b-z]{4}$/); checks++; x.end(); y.end(); }
   // 6. The other way round: published first, the child a moment later. The address closes with the child's arrival.
-  { const name = `Qf${letters(7)}`, a = await coach(name), [x, y] = [await conn(a.user), await conn()]; await x.run('begin'); await x.run(PUBLISH); const late = y.run(`insert into public.students(id,academy_id,name) values ('${uid(next++)}','${a.academy}','${name} Rao')`); ok('the child waits', await waits(y), true); await x.run('commit'); ok('child added', await late, ''); ok('closed', await slugOf(a), 'none'); x.end(); y.end(); }
+  { const name = `Qf${letters(7)}`, a = await coach(name), [x, y] = [await conn(a.user), await conn()]; await x.run('begin'); await x.run(PUBLISH); const late = y.run(`insert into public.students(id,academy_id,name) values ('${uid(next++)}','${a.academy}','${name} Rao')`); ok('the child waits', await waits(y), true); await x.run('commit'); ok('child added', await late, ''); ok(STAYS ? 'stays' : 'closed', await slugOf(a), STAYS ? `${name.toLowerCase()}-drawing` : 'none'); x.end(); y.end(); }
 }
 ok('no address twice', await db.run('select count(*) - count(distinct slug) from public.coach_page_snapshots where slug is not null'), '0');
-db.end(); console.log(`PASS: ${checks} checks in ${ROUNDS} rounds`);
+db.end(); console.log(`PASS: ${checks} checks in ${ROUNDS} rounds, ${STAYS ? 'with' : 'without'} 202612254120`);
