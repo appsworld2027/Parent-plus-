@@ -86,16 +86,18 @@ const ON_PAGE = { area: 'area', ageGroup: 'age_group', feeText: 'price_note' } a
 /** The brochure's title holds the subject, its second line the name. */
 const HOLDS = new Map<string, keyof typeof ELSEWHERE>([['title', 'activity'], ['by', 'coachName']]);
 export type Unfit = { /** This detail may not be shown in public, so nothing was made (src/creative/guard.ts); trying again cannot help. */ unfit: typeof DETAIL[keyof typeof DETAIL]; /** The page has a field for it. */ onPage: boolean };
-/** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
-export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>, /** Reading the names and drawing takes seconds: is the coach still there? */ still: () => boolean = always): Promise<'shared' | 'saved' | 'none' | 'left' | Unfit> {
+/** Makes the file for a format. 'none': it could not be made. */
+export async function makeFile(kind: FileKind, asked: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<MadeFile[] | 'none' | Unfit> {
   try {
     const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, snap = withoutNamed(asked, ctx.learnerTokens), files = kind === 'brochure' ? await brochureFile(snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
-    if (!files.length && kind === 'qr') return 'none'; // it prints no detail that could stand in the way
-    if (!files.length) {
-      const why = renderAsset('card', snap, theme, ctx), field = !why.ok && why.reason === 'unsafe_text' ? HOLDS.get(why.field) ?? why.field : undefined;
-      return field && field in DETAIL ? { unfit: DETAIL[field as keyof typeof DETAIL], onPage: field in ON_PAGE } : 'none';
-    }
-    if (!still()) return 'left';
+    if (files.length || kind === 'qr') return files.length ? files : 'none'; // the QR code prints no detail that could stand in the way
+    const why = renderAsset('card', snap, theme, ctx), field = !why.ok && why.reason === 'unsafe_text' ? HOLDS.get(why.field) ?? why.field : undefined;
+    return field && field in DETAIL ? { unfit: DETAIL[field as keyof typeof DETAIL], onPage: field in ON_PAGE } : 'none';
+  } catch { return 'none'; }
+}
+/** Gives files that are ready to the phone: its share sheet, else they are saved. Called in the tap itself, the sheet opens in Safari too. */
+export async function handOver(files: MadeFile[]): Promise<'shared' | 'saved' | 'none'> {
+  try {
     const n = nav();
     if (n?.share && typeof File !== 'undefined') {
       const data = { files: files.map(f => new File([f.blob], f.name, { type: f.blob.type })) };
@@ -105,4 +107,8 @@ export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: Coa
     }
     return files.map(saveFile).every(Boolean) ? 'saved' : 'none';
   } catch { return 'none'; }
+}
+/** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
+export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>, /** Reading the names and drawing takes seconds: is the coach still there? */ still: () => boolean = always): Promise<'shared' | 'saved' | 'none' | 'left' | Unfit> {
+  const files = await makeFile(kind, asked, theme, origin, art); return !Array.isArray(files) ? files : !still() ? 'left' : handOver(files);
 }

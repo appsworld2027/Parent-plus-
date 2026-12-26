@@ -62,3 +62,16 @@ test('closed on another phone while Share your page stood open: WhatsApp gets no
   await page.evaluate(() => { (window as any).__closed = true; }); await button(page, 'Share on WhatsApp').click(); await expect(page.getByText('Publish your page to get a link to share.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-page')).toBeVisible();
   expect(await page.evaluate(() => { const t = (window as any).__tabs[1]; return [t.first, t.location.href, t.closed]; })).toEqual(['', '', true]);
 });
+/** Safari's rule, made strict: copying, the share sheet and a new tab work only while the tap itself is being answered, never after a wait (C1). */
+const likeSafari = (page: Page) => page.addInitScript(() => {
+  const w = window as any; let tap = false; w.__did = []; window.addEventListener('click', () => { tap = true; setTimeout(() => { tap = false; }, 0); }, true);
+  const only = (name: string) => async (x: any) => { if (!tap) throw new DOMException('not in the tap', 'NotAllowedError'); w.__did.push(`${name} ${x?.files ? x.files[0].name : typeof x === 'string' ? x : x.url}`); };
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: only('copy') }, configurable: true }); Object.defineProperty(navigator, 'share', { value: only('share'), configurable: true }); Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+});
+const slowly = (page: Page) => page.evaluate(() => { const next = window.fetch.bind(window); window.fetch = async (...a) => { await new Promise(r => setTimeout(r, 300)); return next(...a); }; });
+test('under Safari’s rule: Copy page link, the Instagram story and Web page link all work from the tap (C1)', async ({ page }) => {
+  await likeSafari(page); await open(page, SUBJECTS[0], { live: true }); await go(page, 'pubshare'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); await slowly(page); const did = () => page.evaluate(() => (window as any).__did), LINK = /^copy https:\/\/.*\/c\/ananya-drawing$/;
+  await page.getByRole('button', { name: /^Copy page link/ }).click(); await expect(page.getByText('Link copied', { exact: true })).toBeVisible(); expect(await did()).toEqual([expect.stringMatching(LINK)]);
+  await button(page, 'Share on Instagram').click(); await expect.poll(did).toEqual([expect.stringMatching(LINK), 'share coach-plus-story.png']);
+  await page.getByRole('button', { name: /^More ways to share/ }).click(); await page.getByRole('button', { name: /Web page link/ }).click(); await expect.poll(did).toHaveLength(3); expect((await did())[2]).toMatch(LINK);
+});

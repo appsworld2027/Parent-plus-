@@ -10,11 +10,14 @@ export type Channel = 'whatsapp' | 'facebook';
 export type Opened = 'opened' | 'opened-copied' | 'shared' | 'copied' | 'failed' | /** The page is no longer open to parents. */ 'closed';
 export async function openPageIn(channel: Channel, page: OwnPage, t: Words, /** Read again before anything goes out: the coach may have closed the page on another phone (QA-DEF-15003). */ gone: () => Promise<boolean>): Promise<Opened> {
   const link = channel === 'whatsapp' ? coachPageWhatsappLink(page, t) : facebookPageLink(page); if (!link) return 'failed';
-  // A browser opens a tab only straight from the tap: it opens empty and gets the link when the page has been read.
-  const web = Platform.OS !== 'web' ? null : globalThis.open?.('', '_blank') ?? null; if (web) web.opener = null;
-  if (await gone()) { web?.close(); return 'closed'; }
-  const words = t('pubshare.facebook-text'), text = channel === 'facebook' && !shareGuard(words, page.url, page.names) ? copy(words) : null; // begun before Facebook takes the front
-  let opened = !!web; if (web) web.location.href = link; else if (Platform.OS !== 'web') opened = await Linking.openURL(link).then(() => true, () => false);
-  if (opened) return text && await text ? 'opened-copied' : 'opened';
-  await text; return shareLink(page.url, t('share.page-invite'));
+  const words = t('pubshare.facebook-text'), title = t('share.page-invite'), text = channel === 'facebook' && !shareGuard(words, page.url, page.names) ? copy(words) : null;
+  if (Platform.OS !== 'web') {
+    if (await gone()) return 'closed';
+    return await Linking.openURL(link).then(() => true, () => false) ? text && await text ? 'opened-copied' : 'opened' : shareLink(page.url, title);
+  }
+  // Safari copies, opens a tab and opens the share sheet only in the tap itself (C1), so nothing is waited for before these. The tab opens empty and gets the link when the page has been read.
+  const tab = globalThis.open?.('', '_blank') ?? null;
+  if (!tab) { const did = shareLink(page.url, title); return await gone() ? 'closed' : did; }
+  tab.opener = null; if (await gone()) { tab.close(); return 'closed'; }
+  tab.location.href = link; return text && await text ? 'opened-copied' : 'opened';
 }

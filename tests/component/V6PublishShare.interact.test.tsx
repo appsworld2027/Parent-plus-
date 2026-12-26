@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { button, coach, mount, press, show, shell, text } from './v6LookHarness';
 
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-const io = vi.hoisted(() => ({ publish: vi.fn(), unpublish: vi.fn(), added: vi.fn(async () => true), left: [] as string[], gone: vi.fn(async () => false), failed: undefined as unknown, role: 'owner', data: null as any, reload: vi.fn(async () => undefined), open: vi.fn(), copy: vi.fn(), sheet: vi.fn(), file: vi.fn(), calm: false }));
+const io = vi.hoisted(() => ({ publish: vi.fn(), unpublish: vi.fn(), added: vi.fn(async () => true), left: [] as string[], gone: vi.fn(async () => false), made: vi.fn(async (): Promise<unknown> => 'none'), over: vi.fn(async () => 'shared'), failed: undefined as unknown, role: 'owner', data: null as any, reload: vi.fn(async () => undefined), open: vi.fn(), copy: vi.fn(), sheet: vi.fn(), file: vi.fn(), calm: false }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1', role: io.role }, session: null }) }));
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null, SvgXml: () => null }));
 vi.mock('../../src/v6/shell/registry', () => ({ lanes: {} }));
 vi.mock('../../src/v6/classes/lesson', () => ({ useCourse: () => ({ pack: null }) }));
 vi.mock('../../src/v6/identity/useIdentity', () => ({ useIdentity: () => ({ data: io.failed ? undefined : io.data, failed: io.failed, reload: io.reload, retry: vi.fn() }) }));
-vi.mock('../../src/v6/identity/actions', () => ({ publish: io.publish, unpublish: io.unpublish, showNewClasses: io.added, copy: io.copy, shareLink: io.sheet, shareFile: io.file, pageGone: io.gone, notedLeftOut: (now?: string[]) => (now ? (io.left = now) : io.left) }));
+vi.mock('../../src/v6/identity/actions', () => ({ publish: io.publish, unpublish: io.unpublish, showNewClasses: io.added, copy: io.copy, shareLink: io.sheet, shareFile: io.file, pageGone: io.gone, makeFile: io.made, handOver: io.over, notedLeftOut: (now?: string[]) => (now ? (io.left = now) : io.left) }));
 vi.mock('../../src/v6/identity/channels', () => ({ openPageIn: io.open }));
 vi.mock('../../src/ui/v6/reduced', async real => { const m = await real<Record<string, unknown>>(); return { ...m, useReducedMotion: () => io.calm }; });
 import { PageScreen } from '../../src/v6/identity/PageScreen';
@@ -92,14 +92,18 @@ describe('Share your page', () => {
     io.file.mockResolvedValue('none'); await press('Share on Instagram'); expect(said().at(-1)).toBe('Could not make that file. Try again.');
     io.file.mockResolvedValue({ unfit: 'area', onPage: true }); await press('Share on Instagram'); expect(said().at(-1)).toBe('Your area cannot be shown in public. Change it on your page.');
   });
+  it('Instagram: the story is made as the screen opens, so the tap itself hands it over (C1)', async () => {
+    const files = [{ name: 'story', blob: new Blob(['x']) }]; io.made.mockResolvedValue(files); await show(<PageShare />); await act(async () => undefined); expect(io.made.mock.calls.map((c: unknown[]) => c[0])).toEqual(['story']);
+    act(() => { button('Share on Instagram').click(); expect(io.over).toHaveBeenCalledWith(files); }); await act(async () => undefined); expect(io.file).not.toHaveBeenCalled(); io.made.mockResolvedValue('none');
+  });
   it('Copy page link: copied, else the phone’s sheet, else says so', async () => {
     io.copy.mockResolvedValue(true); await show(<PageShare />); await press('Copy page link'); expect(said()).toEqual(['Link copied']); expect(io.copy).toHaveBeenCalledWith(URL_);
     io.copy.mockResolvedValue(false); io.sheet.mockResolvedValue('failed'); await press('Copy page link'); expect(said().at(-1)).toContain('Could not copy.');
   });
-  it('closed on another phone while this screen stood open: every way asks again, gives out nothing, and Your page opens (QA-DEF-15003)', async () => {
-    io.gone.mockResolvedValue(true); io.open.mockImplementation(async (_app, _page, _t, closed) => (await closed() ? 'closed' : 'opened')); await show(<PageShare />);
+  it('closed on another phone while this screen stood open: every way asks again, never says that the link went out, and Your page opens (QA-DEF-15003, C1)', async () => {
+    io.gone.mockResolvedValue(true); io.file.mockResolvedValue('shared'); io.copy.mockResolvedValue(true); io.open.mockImplementation(async (_app, _page, _t, closed) => (await closed() ? 'closed' : 'opened')); await show(<PageShare />);
     for (const n of ['Share on WhatsApp', 'Share on Instagram', 'Share on Facebook', 'Copy page link']) await press(n);
-    expect(io.gone.mock.calls).toEqual([[URL_], [URL_], [URL_], [URL_]]); expect(io.file).not.toHaveBeenCalled(); expect(io.copy).not.toHaveBeenCalled(); expect(said()).toEqual(Array(4).fill('Publish your page to get a link to share.')); expect(went()).toEqual(['page', 'page', 'page', 'page']);
+    expect(io.gone.mock.calls).toEqual([[URL_], [URL_], [URL_], [URL_]]); expect(said()).toEqual(Array(4).fill('Publish your page to get a link to share.')); expect(went()).toEqual(['page', 'page', 'page', 'page']);
   });
   it('the page went off meanwhile: nothing is shared, and Your page opens', async () => { io.data = page(false); await show(<PageShare />); for (const n of ['Share on WhatsApp', 'Share on Instagram', 'Copy page link']) await press(n); expect(io.open).not.toHaveBeenCalled(); expect(io.file).not.toHaveBeenCalled(); expect(io.copy).not.toHaveBeenCalled(); expect(went()).toEqual(['page', 'page', 'page']); });
 });
