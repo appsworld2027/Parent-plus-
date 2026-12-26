@@ -3,6 +3,7 @@ import { test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { b, PASS, SHOTS, signIn, watch } from './real';
 import { door } from './dor';
+import { publishPage } from './real';
 const st = JSON.parse(readFileSync(SHOTS + 'dor-state.json', 'utf8')), o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true };
 const go = async (name: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { console.log('!!', name, String(e).split('\n').slice(0, 1).join('').slice(0, 160), String(e).match(/waiting for .*/)?.[0].slice(0, 120)); } };
 const owner = async (p: Page) => { await signIn(p, st.owner); await p.getByTestId('v6-today').waitFor(); };
@@ -20,7 +21,7 @@ test('signed out and opening', async ({ browser }) => {
 test('owner', async ({ browser }) => {
   test.setTimeout(180_000); const p = await (await browser.newContext(o)).newPage(), log = watch(p); await owner(p); const menu = async (x: RegExp) => { await p.goto('/'); await p.getByTestId('v6-today').waitFor(); await b(p, 'Menu').click(); await b(p, x).click(); await p.waitForTimeout(900); };
   await menu(/Fees/); await door(p, 'v6-fees'); await go('records', () => p.getByRole('button', { name: /Parents pay you|fee records|records/i }).first().click()); await door(p, 'fees-records'); console.log('C', (await p.locator('[role=button],button').evaluateAll(e => e.map(x => x.getAttribute('aria-label') || x.textContent))).join(' · ').slice(0, 900));
-  await menu(/Your page/); await door(p, 'v6-page'); await go('publish', () => b(p, 'Publish').click()); await door(p, 'v6-page-needs'); await go('details', () => b(p, 'Add details').click()); await door(p, 'listing'); console.log('C', (await p.locator('[role=button],button,input,textarea').evaluateAll(e => e.map(x => x.getAttribute('aria-label') || x.textContent))).join(' · ').slice(0, 900));
+  await menu(/Your page/); await door(p, 'v6-page'); await go('publish', () => publishPage(p)); await door(p, 'v6-page-needs'); await go('details', () => b(p, 'Add details').click()); await door(p, 'listing'); console.log('C', (await p.locator('[role=button],button,input,textarea').evaluateAll(e => e.map(x => x.getAttribute('aria-label') || x.textContent))).join(' · ').slice(0, 900));
   await go('listing menu', () => b(p, /menu|more/i).first().click()); await door(p, 'listing-menu');
   await menu(/Academy/); await go('staff', () => b(p, /Meera Rao/).click()); await door(p, 'staff', 1800); await p.screenshot({ path: SHOTS + 'door-staff-full.png' });
   for (const [x, n] of [[/reminder/i, 'set-reminders'], [/Support/i, 'set-support'], [/Privacy/i, 'set-privacy']] as const) { await menu(/Settings/); await go(n, () => b(p, x).first().click()); await door(p, n); }

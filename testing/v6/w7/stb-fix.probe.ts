@@ -6,6 +6,7 @@ import * as IDN from '../identityFixture';
 import * as PAR from '../parent-support';
 import { SCREENS, net, prepare } from './a11y-kit';
 import { OUT, keep, sheet, toast } from './stb-pop';
+import { publishPage, moreWays } from './real';
 const at = (n: number) => SCREENS.find(s => s[0] === n)![2], b = (p: Page, n: string | RegExp) => p.getByRole('button', { name: n, ...(typeof n === 'string' ? { exact: true } : {}) });
 const say = async (p: Page, name: string) => { await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}${name}.png` }); keep({ name, words: (await p.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 700) }); };
 test.beforeEach(async ({ context }) => { await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined); });
@@ -19,9 +20,9 @@ test('fees refused', async ({ page }) => { await prepare(page); await at(47)(pag
 test('opps and academy refused', async ({ page }) => { await prepare(page); await at(44)(page, {}); await net(page, '500'); await toast(page, 'f-opps-500', () => b(page, /weekend batch/).click()); });
 test('academy refused', async ({ page }) => { await prepare(page); await at(48)(page, {}); await b(page, 'Invite a coach').waitFor(); await net(page, '500'); await b(page, 'Invite a coach').click(); await page.waitForTimeout(1200); await say(page, 'f-academy-500'); });
 test('page publish and share', async ({ page }) => {
-  await prepare(page); await IDN.open(page, IDN.SUBJECTS[0], { live: true }); await IDN.go(page, 'page'); await toast(page, 'f-unpublish', () => b(page, 'Unpublish').click()); await toast(page, 'f-publish', () => b(page, 'Publish').click());
+  await prepare(page); await IDN.open(page, IDN.SUBJECTS[0], { live: true }); await IDN.go(page, 'page'); await toast(page, 'f-unpublish', () => b(page, 'Unpublish').click()); await toast(page, 'f-publish', () => publishPage(page));
   await net(page, '500'); await toast(page, 'f-unpublish-500', () => b(page, 'Unpublish').click()); await net(page, 'ok');
-  await b(page, 'Share it').click(); await toast(page, 'f-copied', () => b(page, /Web page link/).click()); });
+  await moreWays(page); await toast(page, 'f-copied', () => b(page, /Web page link/).click()); });
 for (const k of ['card', 'qr', 'wa', 'brochure', 'creative'] as const) test(`file ${k}`, async ({ page }) => { await prepare(page); await IDN.open(page, IDN.SUBJECTS[0], { live: true }); await IDN.go(page, k); const d = page.waitForEvent('download', { timeout: 9000 }).then(x => x.suggestedFilename(), () => null); await toast(page, `f-file-${k}`, () => b(page, 'Share').click()); keep({ name: `f-file-${k}`, download: await d, at: await page.evaluate(() => [...document.querySelectorAll('[data-testid^=v6-]')][0]?.getAttribute('data-testid')) }); });
 test('feedback toasts', async ({ page }) => {
   await prepare(page); await ST.signIn(page); await ST.tab(page, 'Feedback'); await b(page, /Type/).click(); await toast(page, 'f-type-empty', () => b(page, 'Preview message').click());
