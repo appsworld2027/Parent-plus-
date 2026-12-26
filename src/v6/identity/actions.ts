@@ -2,7 +2,7 @@
 import { Share } from 'react-native';
 import { refFromPath } from '../../coachpage/pageV2';
 import { loadMyPage, loadPublicPageV2, savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
-import { publishable, replacedWords } from './facts';
+import { publishable, replacedWords, unconfirmed } from './facts';
 import { pageQr, renderAsset, withoutNamed, type AssetKind, type AssetSnapshot } from '../../creative';
 import { brochureFile, pictureName, saveFile, type MadeFile } from '../../creative/ui';
 import type { CoachTheme } from '../../identity';
@@ -13,8 +13,6 @@ import { seen } from '../shell/seen';
 import type { Identity } from './useIdentity';
 
 export type Published = { ok: false; /** The coach had gone back before the page was published. */ left: true } | { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false; /** No answer came, and the page could not be read again. */ unknown?: true; /** The coach's e-mail address is not confirmed. */ unconfirmed?: true };
-/** The database's own no to a coach whose e-mail address is not confirmed; it gives and changes no page until then (09, section 4.1). */
-export const unconfirmed = (e: unknown) => /verify your email first/i.test(String((e as { message?: unknown } | null)?.message ?? ''));
 /** Only the database itself gives a reason with a code, and then nothing was changed. Anything else may have been carried out. */
 const refused = (e: unknown) => { const code = (e as { code?: unknown } | null)?.code; return typeof code === 'string' && !!code; };
 /** Does this address open nothing for a parent now? Only a clear answer counts; an address that cannot be read in time is taken as it was. It counts no visit. */

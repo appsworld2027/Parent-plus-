@@ -6,8 +6,7 @@ import { loadMyPageV2, type MyPageV2 } from '../../coachpage/editorService';
 import { loadChildNames, loadPublicPageV2 } from '../../coachpage/service';
 import type { PageTiming, PublicPageV2 } from '../../coachpage/pageV2';
 import { seen, useReturned } from '../shell/seen';
-import { unconfirmed } from './actions';
-import { addedOnPublish, draftTimings, linkOf, type BatchRow, type SessionRow } from './facts';
+import { unconfirmed, addedOnPublish, draftTimings, linkOf, type BatchRow, type SessionRow } from './facts';
 
 export type Batch = BatchRow & { show_on_page: boolean; page_seats: number | null; page_left_off?: boolean };
 export type Identity = {

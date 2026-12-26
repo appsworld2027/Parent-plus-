@@ -84,3 +84,5 @@ export function corrected(was: PageValues, library: { activity: string; about: s
 /** Whether the panel calls a class shown: on the page, or going on it because it was not left off. */
 export const shownOnPage = (b: { show_on_page: boolean; page_left_off?: boolean }, addedByPublish: boolean) =>
   b.show_on_page || b.page_left_off === false || (b.page_left_off === undefined && addedByPublish);
+/** The database's own no to a coach whose e-mail address is not confirmed; it gives and changes no page until then (09, section 4.1). */
+export const unconfirmed = (e: unknown) => /verify your email first/i.test(String((e as { message?: unknown } | null)?.message ?? ''));
