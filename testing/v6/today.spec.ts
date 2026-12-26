@@ -153,11 +153,11 @@ for (const width of [320, 430]) test(`nothing runs off a ${width}-wide phone, in
   // The rail is swiped sideways; its cards are the only words that may start beyond the edge.
   expect(wide.filter(t => !/glance|observations|simulator|Marketing|Try this out|4-week|📊|🗓|🚀|🪪|💡|🎯/.test(t ?? ''))).toEqual([]);
 });
-for (const [size, width] of [['S', 390], ['L', 390], ['L', 320]] as const) test(`${size} text on a ${width}-wide phone: no word is cut or laid over another in the hero and doors`, async ({ page }) => {
+for (const [size, width] of [['L', 390], ['M', 320], ['M', 360]] as const) test(`${size} text on a ${width}-wide phone: no word is cut or laid over another in the hero and doors`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 });
   await open(page, 7, 'gymnastics', 'Arjun', 'M', size);
   const measured = await measure(page, '[data-testid=v6-today]');
-  expect(measured.find(i => i.text === 'Your week')!.size).not.toBe(13); // the coach's size is applied
+  expect(measured.find(i => i.text === 'Your week')!.size).toBe(13); // one size since V6.5 (V6-R-72), also for a coach who had chosen Large
   const words = measured.filter(i => i.kind === 'text' && /^(Your week|Record Feedback|Explore Class Activities|Try this today|Schedule|Ideas|Growth|Add Students|Add a Batch)$/.test(i.text));
   for (const a of words) {
     expect(a.x + a.w, a.text).toBeLessThanOrEqual(width + 1);

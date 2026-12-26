@@ -17,7 +17,7 @@ const WIDTH = 390, HEIGHT = 812;
 
 export type Shot = { w: number; h: number; rgb: Uint8Array };
 /** The screen as it opens, and the same screen on a phone tall enough to show all of it (left out when everything already fits). */
-export type Photo = { seen: Shot; whole?: Shot };
+export type Photo = { seen: Shot; whole?: Shot; /** How far it scrolls. */ over?: number };
 
 // ---------- PNG, 8 bits a colour, as Chromium writes it ----------
 export function decode(png: Buffer): Shot {
@@ -93,7 +93,7 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   const held = await page.evaluate(() => document.getAnimations().some(a => a.playState === 'paused'));
   const take = async () => decode(await page.locator(root).screenshot({ animations: held ? 'allow' : 'disabled' }));
   const scrolled = await page.evaluate(sel => { const box = document.querySelector(sel)!; return [...box.querySelectorAll('*')].map(e => (/auto|scroll/.test(getComputedStyle(e).overflowY) ? { over: e.scrollHeight - e.clientHeight, top: e.scrollTop, tall: e.clientHeight } : null)).filter(s => s && s.over > 0 && s.tall > 200) as { over: number; top: number }[]; }, root);
-  const photo: Photo = { seen: await take() }, over = Math.max(0, ...scrolled.map(s => s.over));
+  const photo: Photo = { seen: await take() }, over = Math.max(0, ...scrolled.map(s => s.over)); photo.over = over;
   if (over > REACH) {
     // The two lengths may differ by the 2 points everything may; the second photograph then uses the height of the first.
     let tall = HEIGHT + over; if (Math.abs(tall - lastTall) <= 2 * REACH) tall = lastTall; lastTall = tall;
@@ -159,6 +159,6 @@ export function photoDifferences(want?: Photo, got?: Photo, without: readonly Pl
   add('as it opens', want.seen, got.seen);
   // The first photograph already told; the long one adds what is below the fold.
   if (want.whole && got.whole) add('whole length', want.whole, got.whole);
-  else if (want.whole || got.whole) out.push(`picture: ${want.whole ? 'V6' : 'the app'} scrolls and ${want.whole ? 'the app' : 'V6'} does not`);
+  else if ((want.whole || got.whole) && Math.abs((want.over ?? 0) - (got.over ?? 0)) > REACH /* the 2 points everything may differ */) out.push(`picture: ${want.whole ? 'V6' : 'the app'} scrolls and ${want.whole ? 'the app' : 'V6'} does not`);
   return out;
 }

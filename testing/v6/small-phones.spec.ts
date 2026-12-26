@@ -1,4 +1,4 @@
-// Long lists, full-size touch areas, and nothing cut at 320 and 430 wide or at Large text (P280: QA-DEF-13325, 13326, 13330).
+// Long lists, full-size touch areas, and nothing cut at 320 and 430 wide (P280: QA-DEF-13325, 13326, 13330).
 // The look at 390 and Medium is compared with V6 elsewhere: what is asked here is reached without moving a drawing there.
 import { expect, test, type Page } from '@playwright/test';
 import { reach } from './reach';
@@ -16,17 +16,17 @@ test('300 children are in name order on Students and on the Feedback chips (QA-D
   await ST.signIn(page, ST.SUBJECTS[0], { data: children(names) }); const shown = (tab: string) => page.getByTestId(`v6-${tab}`).evaluate(e => [...e.querySelectorAll('button,[role=button]')].map(b => (b.getAttribute('aria-label') ?? b.textContent ?? '').match(/Child \d+/)?.[0]).filter(Boolean));
   for (const tab of ['Students', 'Feedback'] as const) { await ST.tab(page, tab); expect(await shown(tab.toLowerCase())).toEqual(want); }
 });
-for (const size of ['S', 'M', 'L'] as const) test(`${size} text: the way to the full fee records answers in 44 by 44 and takes no tap from the row above (QA-DEF-13325)`, async ({ page }) => {
+for (const size of ['M'] as const) test(`${size} text: the way to the full fee records answers in 44 by 44 and takes no tap from the row above (QA-DEF-13325)`, async ({ page }) => {
   await W6.openToday(page, W6.SUBJECTS[0], { size, tables: { enrolment_pauses: [], fee_invoice_balances: [] } }); await W6.openMenu(page); await button(page, /Fees/).click(); const line = button(page, 'Open fee records and payment details'); await expect(line).toBeVisible();
   const r = await reach(line); expect(r.h).toBeGreaterThanOrEqual(44); expect(r.w).toBeGreaterThanOrEqual(44);
   expect(await reach(button(page, /^Confirm /).last())).toEqual(await reach(button(page, /^Confirm /).first())); // the last row keeps all of its own
 });
-for (const [size, width] of [['S', 320], ['M', 320], ['L', 320], ['S', 390], ['M', 390], ['L', 390], ['M', 430], ['L', 430]] as const) test(`page snapshot, ${size} text at ${width}: the facts and the coach's name are whole (QA-DEF-13326)`, async ({ page }) => {
+for (const [size, width] of [['M', 320], ['M', 390], ['M', 430]] as const) test(`page snapshot, ${size} text at ${width}: the facts and the coach's name are whole (QA-DEF-13326)`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 });
   await page.addInitScript(s => { const inner = window.fetch; const wrap = (f: typeof fetch): typeof fetch => async (i, n) => { const u = String(i instanceof Request ? i.url : i); if (!/\/rest\/v1\/coach_look/.test(u) || (n?.method ?? 'GET') !== 'GET') return f(i, n); const row = { size_id: `size:${s}` }; return new Response(JSON.stringify(String(new Headers(n?.headers).get('accept')).includes('object') ? row : [row]), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
     let now = wrap(inner); Object.defineProperty(window, 'fetch', { configurable: true, get: () => now, set: f => { now = wrap(f); } }); }, size);
   await WK.toReview(page, WK.SUBJECTS[0]); await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 15_000 }); await expect(page.getByTestId('v6-page-panel')).toContainText('Weekly'); await page.waitForTimeout(300);
-  expect(await page.getByTestId('v6-page-panel').getByText('About the programme').evaluate(e => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(17 * { S: 0.92, M: 1, L: 1.12 }[size], 1);
+  expect(await page.getByTestId('v6-page-panel').getByText('About the programme').evaluate(e => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(17, 1);
   expect((await layout(page)).filter(l => !/\/coach\//.test(l))).toEqual([]); // the long web address ends in … on purpose
   // A word stays on one line: no name in pieces.
   expect(await page.getByTestId('v6-profprev').evaluate(e => { const out: string[] = [], walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const m of n.textContent!.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) out.push(m[0]); } return out; })).toEqual([]);

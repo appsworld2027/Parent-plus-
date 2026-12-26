@@ -64,7 +64,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
     <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
     <Space high={12.4} />
     {form.mode === 'quick' && <>
-      <Quiet>{t('feedback.skills-i-saw')}</Quiet>
+      <Quiet style={{ pointerEvents: 'none' } /* the last row of names above answers in 44 */}>{t('feedback.skills-i-saw')}</Quiet>
       <Chips>{skills.map(s => <Chip key={s} title={s} on={form.skills.includes(s)} onPress={() => set({ skills: form.skills.includes(s) ? form.skills.filter(x => x !== s) : [...form.skills, s] })} />)}</Chips>
       <Quiet style={{ marginTop: 10 }}>{t('feedback.confidence-effort')}</Quiet>
       <Chips>{([t('feedback.growing'), t('feedback.steady'), t('feedback.strong')]).map(v => one(v, 'conf'))}<View pointerEvents="none" style={{ width: '100%', height: 0 }} />{one(t('feedback.low'), 'eff', t('feedback.effort-low'))}{one(t('feedback.good'), 'eff', t('feedback.effort-good'))}{one(t('feedback.great'), 'eff', t('feedback.effort-great'))}</Chips>
