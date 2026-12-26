@@ -9,7 +9,7 @@ test('a detail taken off: said beside Live', async ({ page }) => {
 });
 test('the page went off: said beside Draft, and gone after Publish', async ({ page }) => {
   await open(page, SUBJECTS[0], { removed: ['activity', 'area'] }); await go(page, 'page');
-  await expect(page.getByText(OFF)).toBeVisible(); await button(page, 'Publish').click(); await expect(button(page, 'Unpublish')).toBeVisible(); await expect(page.getByText(OFF)).toHaveCount(0);
+  await expect(page.getByText(OFF)).toBeVisible(); await button(page, 'Publish my page').click(); await button(page, 'Share it now').click(); await button(page, 'Back').click(); await expect(button(page, 'Unpublish')).toBeVisible(); await expect(page.getByText(OFF)).toHaveCount(0);
 });
 test('nothing taken off: no line and no row', async ({ page }) => {
   await open(page, SUBJECTS[0], { live: true }); await go(page, 'page'); await expect(page.getByText(/Taken off your page|went off/)).toHaveCount(0);

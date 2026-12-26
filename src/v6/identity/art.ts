@@ -7,9 +7,9 @@ export type Art = {
   /** The character's address, or null when none is drawn or no gender is chosen: then `avatar`, the drawing on the screen, stands in. */
   character: string | null; avatar: string;
   /** The page's code, only of the live page. */ qr: string;
-  words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; scan: string };
+  words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; scan: string; /** Beside the code of the story. */ see: string };
 };
-export type Picture = 'card' | 'poster' | 'dp' | 'group' | 'qr';
+export type Picture = 'card' | 'poster' | 'dp' | 'group' | 'qr' | 'story';
 export const SIZES = { page: 390, inside: 358, dots: 3 } as const;
 const PAD = 16, EDGE = 1, IN = PAD + EDGE;
 
@@ -86,6 +86,16 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
     g.fillStyle = a.c.base; g.fillRect(0, 0, SIZES.page, h); g.fillStyle = a.c.white; g.beginPath(); g.roundRect(x, 14, side, side, 12 * big); g.fill(); g.drawImage(await load(svgUrl(a.qr)), x + 7 * big, 14 + 7 * big, 114 * big, 114 * big);
     const wide = lineWidth(g, a.font, a.words.scan, line); write(g, a.font, a.words.scan, line, room, { x: Math.max(PAD, (SIZES.page - wide) / 2), y: 14 + 210 + 14 }); return el;
   },
+  // An Instagram story, 1080 by 1920: V6.5's preview at full size. Its words and its code keep clear of the top and the bottom, where Instagram puts its own.
+  async story(a) {
+    const w = 360, h = 640, side = 24, room = w - 2 * side, { el, g } = sheet(w, h), who = a.character ? await load(a.character) : null, ground = g.createLinearGradient(0, 0, w, h); ground.addColorStop(0, a.c.panelFrom); ground.addColorStop(1, a.c.panelTo); g.fillStyle = ground; g.fillRect(0, 0, w, h);
+    if (who) { const by = Math.max(w / who.naturalWidth, h / who.naturalHeight), dw = who.naturalWidth * by, dh = who.naturalHeight * by; g.drawImage(who, (w - dw) * 0.8, (h - dh) * 0.18, dw, dh); } else await neutral(g, a, (w - 200) / 2, 150, 200);
+    const shade = g.createLinearGradient(0, 0, 0, h); for (const [at, solid] of [[0, '99'], [0.34, '00'], [0.4, '00'], [0.62, 'E0'], [1, 'F0']] as const) shade.addColorStop(at, a.c.base + solid); g.fillStyle = shade; g.fillRect(0, 0, w, h);
+    const face = 34, top = 88, name = { size: 15, weight: 700, line: 1.2, color: a.c.white }; await neutral(g, a, side, top, face); { const high = write(g, a.font, a.words.coach, name, room - face - 10); write(g, a.font, a.words.coach, name, room - face - 10, { x: side + face + 10, y: top + (face - high) / 2 }); }
+    const box = 112, foot = h - 88, big = { size: 34, weight: 800, line: 1.08, track: -0.02, color: a.c.white }, see = { size: 15, weight: 600, line: 1.3, color: a.c.white }, line = `${a.words.join} ${a.words.classes}`, y = foot - box;
+    write(g, a.font, line, big, room, { x: side, y: y - 16 - write(g, a.font, line, big, room) });
+    g.fillStyle = a.c.white; g.beginPath(); g.roundRect(side, y, box, box, 12); g.fill(); g.drawImage(await load(svgUrl(a.qr)), side + 5, y + 5, box - 10, box - 10); const high = write(g, a.font, a.words.see, see, room - box - 14); write(g, a.font, a.words.see, see, room - box - 14, { x: side + box + 14, y: y + (box - high) / 2 }); return el;
+  },
   // WhatsApp cuts a profile picture to a circle, so the ground runs to the corners.
   async dp(a) { const { el, g } = sheet(90, 90, 8), face = await load(svgUrl(a.avatar)); g.fillStyle = a.c.accent; g.fillRect(0, 0, 90, 90); g.drawImage(face, 0, 0, 90, 90); return el; },
   // Full to its edge, without V6's thin line around it: WhatsApp and phones draw their own corners.
@@ -98,7 +108,7 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
 export async function drawPicture(kind: Picture, a: Art): Promise<Blob | null> {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
   try {
-    await Promise.all([400, 600, 700].map(w => document.fonts?.load(`${w} 16px ${a.font}`)));
+    await Promise.all([400, 600, 700, 800].map(w => document.fonts?.load(`${w} 16px ${a.font}`)));
     const el = await DRAW[kind](a); return await new Promise<Blob | null>(done => el.toBlob(done, 'image/png'));
   } catch { return null; }
 }

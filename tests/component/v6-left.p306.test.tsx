@@ -80,7 +80,7 @@ describe('a class that could not be saved', () => {
 describe('what a screen hands to its service says whether the coach is still there', () => {
   const Schedule = week.screens.b_schedule!;
   it.each([
-    ['Publish', () => <PageScreen />, async () => { await tap('Publish'); }], ['Share a file', () => <ShareButton kind="card" data={page as never} facts={facts as never} />, async () => { await tap(/share/i); }],
+    ['Publish', () => <PageScreen />, async () => { await tap('Publish my page'); }], ['Share a file', () => <ShareButton kind="card" data={page as never} facts={facts as never} />, async () => { await tap(/share/i); }],
     ['a planned fee', () => <Fees />, async () => { await tap(/planned/i); }], ['Add a class', () => <Schedule params={{ day: 'Mon' }} />, async () => { await type('Class name', 'Clay'); await pickTime(); await tap('+ Add this class'); }],
   ] as const)('%s', async (_, screen, press) => { h.unused = [{ batch: 'b1', name: 'Clay', planned: 200000, now: 100000, from: '2026-01-01' }]; await draw(screen()); await press(); expect(h.still).toBeTypeOf('function'); expect(h.still!()).toBe(true); await draw(null); expect(h.still!()).toBe(false); });
 });

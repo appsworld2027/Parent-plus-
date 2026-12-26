@@ -10,14 +10,14 @@ const lose = (page: Page, after: string[], dead: string[] = []) => page.evaluate
 const said = (page: Page, words: string) => expect(page.getByText(words, { exact: true }).first()).toBeVisible();
 
 test('Publish: the page went live although the answer was lost, and the coach reads that', async ({ page }) => {
-  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page']); await button(page, 'Publish').click();
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page']); await button(page, 'Publish my page').click();
   await said(page, 'Your page is live. Anyone with the link can read it.'); await expect(button(page, 'Unpublish')).toBeVisible(); expect((await calls(page)).filter(c => c.name === 'publish_coach_page').length).toBe(1);
 });
 test('Publish never arrived: the page was not changed', async ({ page }) => {
-  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, [], ['publish_coach_page']); await button(page, 'Publish').click(); await said(page, 'Your page was not changed. Try again.'); await expect(button(page, 'Publish')).toBeVisible();
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, [], ['publish_coach_page']); await button(page, 'Publish my page').click(); await said(page, 'Your page was not changed. Try again.'); await expect(button(page, 'Publish my page')).toBeVisible();
 });
 test('Publish, and nothing can be read either: not known', async ({ page }) => {
-  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page'], ['get_my_coach_page']); await button(page, 'Publish').click();
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await lose(page, ['publish_coach_page'], ['get_my_coach_page']); await button(page, 'Publish my page').click();
   await said(page, 'We don’t know yet if your page changed. Check it here once you are back online.'); await expect(page.getByText('Your page was not changed. Try again.', { exact: true })).toHaveCount(0);
 });
 test('Unpublish: the page went off although the answer was lost', async ({ page }) => {
