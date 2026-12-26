@@ -9,5 +9,6 @@ export default defineConfig({
     'expo-secure-store': new URL('./tests/support/secureStoreStub.ts', import.meta.url).pathname,
     'expo-font': new URL('./tests/support/expoFontStub.ts', import.meta.url).pathname,
   } },
-  test: { setupFiles: ['tests/support/spaceEnvReset.ts'], include: ['tests/component/**/*.test.tsx', 'testing/v4/**/*.test.tsx'], environment: 'node', testTimeout: 60000, maxWorkers: 1, fileParallelism: false },
+  // pool: as in vitest.config.mts.
+  test: { pool: 'vmForks', vmMemoryLimit: '1500MB', setupFiles: ['tests/support/freshProcess.ts', 'tests/support/spaceEnvReset.ts'], include: ['tests/component/**/*.test.tsx', 'testing/v4/**/*.test.tsx'], environment: 'node', testTimeout: 60000, maxWorkers: 1, fileParallelism: false },
 });
