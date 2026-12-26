@@ -31,6 +31,11 @@ describe('a list that scrolls inside itself', () => {
   it('that is shorter than its least height keeps its own', () => { expect(settle(300, { list: { natural: 60, min: 104 } })).toMatchObject({ list: 60 }); });
   it('fills the free space when it is asked to', () => { expect(settle(200, { list: { natural: 250, min: 290, fill: true } })).toMatchObject({ list: 700 - 200 - 75, docked: false }); });
 });
+describe('closer spacing and words that arrive late', () => {
+  it('a line that arrives by itself never moves what stands above it: the spacing stays until the coach does something', () => {
+    const open = { ...START_FIT }, late = drawn(open, 690, { saved: 60 }); expect(fit(open, late).tight).toBe(true); expect(fit(open, late, false).tight).toBe(false);
+    const was = fit(open, late), tight = fit(was, drawn(was, 690, { saved: 60 })); expect(fit(tight, drawn(tight, 300, { saved: 60 }), false).tight).toBe(true); expect(fit(tight, drawn(tight, 300, { saved: 60 }), true).tight).toBe(false); });
+});
 describe('a button that would go to and fro for ever', () => {
   it('stays in the bar the second time, until the screen changes', () => { const c = new Calm();
     expect(c.keep(false, true, '600 620', 0)).toBe(true); expect(c.keep(true, false, '600 560', 5)).toBe(false); expect(c.keep(false, true, '600 620', 10)).toBe(true);

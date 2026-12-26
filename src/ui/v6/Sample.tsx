@@ -25,7 +25,7 @@ function HeroToday() {
       items={[{ icon: 'week', title: t('common.your-week'), onPress: none }, { icon: 'mic', title: t('today.record-feedback'), onPress: none }, { icon: 'bulb', title: t('today.explore-class-activities'), onPress: none }, { icon: 'spark', title: t('common.try-this-today'), onPress: none }]} /></P.Hero>;
 }
 const Road = ({ top = 0 }: { top?: number }) => { const { coach } = useLook(), [title, sub] = WEEK[coach.home]; return <P.RoadmapBand course={coach.home} top={top} title={title} sub={sub} action="Explore →" onPress={none} />; };
-const PageHead = () => { const { coach } = useLook(); return <P.PageTop tag="Drawing & Art" title="Little strokes, big imagination." sub="Fine motor skills · Colour sense · Creative thinking · Confidence" action="Enquire now →" key={coach.home} />; };
+const PageHead = () => { const { coach } = useLook(); return <P.PageTop tag="Drawing & Art" title="Little strokes, big imagination." minHeight={140} titleSize={21} padding={[16, 16]} key={coach.home} />; };
 const AvatarRow = () => { const { chosen } = useLook(); return <View style={{ flexDirection: 'row', gap: 4, paddingTop: 2, paddingHorizontal: 11 }}>{LOOK.avatars.map(a => <P.NamedChoice key={a.id} on={a.id === chosen.avatar} name={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>; };
 const Themes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 2, paddingBottom: 8 }}>{LOOK.themes.filter(x => x.subject === coach.home).map(x => <P.ThemeChoice key={x.id} name={x.name} fits={x.fits} on={x.id === lib.look.theme.id} colours={[x.colors.panelFrom, x.colors.panelTo, x.colors.activityFrom]} onPress={none} />)}</View>; };
 const Palettes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 12 }}>{LOOK.palettes.filter(x => x.subject === coach.home).map(x => <P.PaletteChoice key={x.id} main={x.main} accent={x.accent} label={x.name} on={x.id === lib.look.palette.id} onPress={none} />)}</View>; };
@@ -68,7 +68,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   progress: () => <View style={{ width: 324 }}><P.ProgressBar top={0} share={0.6} label="3 of 5" /></View>,
   ring: () => <View style={{ width: 84 }}><P.TimeRing share={0.33} value="40" unit="min" label="40 min" /></View>,
   pageTop: PageHead,
-  facts: () => <P.Paper top={0}><P.Facts items={[{ icon: '🗓', value: 'Mon · Wed · Fri', name: '3 batches' }, { icon: '👥', value: '5 – 12 years', name: 'Age group' }, { icon: '📍', value: 'Indiranagar', name: 'Studio' }]} /></P.Paper>,
+  facts: () => <P.Paper top={0} style={{ width: 330 }}><P.Facts padding={[12, 0]} items={[{ icon: '👥', value: '5 – 12 years', name: 'Age group' }, { icon: '📍', value: 'Indiranagar', name: 'Studio' }, { icon: '🗓', value: '3 batches', name: 'Weekly' }]} /></P.Paper>,
   browser: () => <P.BrowserBar address="coachplus.in/coach/ananya-drawing" />,
   paperTabs: () => { const [tab, set] = useState('About'); return <P.PaperTabs items={['About', 'Programme', 'Batches', 'FAQ'].map(x => ({ id: x, name: x }))} value={tab} onChange={set} />; },
   card: () => <P.ShareCard ratio={1.7}><P.Title size={22}>Coach Ananya</P.Title><P.Quiet>Drawing & Art</P.Quiet></P.ShareCard>,
@@ -76,7 +76,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   themes: Themes,
   groupLabel: () => <View style={{ width: 326 /* inside a card */, maxWidth: '100%' }}><P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel></View>,
   palettes: Palettes,
-  pills: () => <P.Together>{['Small', 'Medium', 'Large'].map(x => <P.Pill key={x} title={x} on={x === 'Medium'} onPress={none} />)}</P.Together>,
+  pills: () => <P.Together>{['Playful', 'Friendly', 'Professional'].map(x => <P.Pill key={x} title={x} on={x === 'Playful'} onPress={none} />)}</P.Together>,
   avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },
 };
 /** The 20 characters (ring and wide panel) and the six avatars in each subject's outfit. */

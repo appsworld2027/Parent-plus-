@@ -1,7 +1,7 @@
 // The shared V6 parts: cards, bands, tiles, rows, choices, progress. Sizes are the prototype's own numbers at 390 points (02-DESIGN-SPEC.md, reference/layout.json);
 // testing/v6/parts.spec.ts compares each one with the place it appears in the prototype. `top` is the space above a part: the larger of the two neighbours' margins in V6.
 import React, { useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useFace, useReducedMotion, useRoom, type Reach } from './kit';
 import { OwnButtons, closer, useTight } from './dock';
@@ -46,9 +46,9 @@ export function Chips({ children, style }: Kids) { return <View style={[{ flexDi
 
 // ---------- cards ----------
 /** The glass card. `next`: the one blue "next step" outline on a screen (V6-R-16). `chosen`: the outline of a chosen option. */
-export function Card({ children, item, onPress, label, next = false, chosen = false, top = 11, padding, style, ...aria }: Kids & Touch & { /** What it is about, when its rows change it: an id. A card that is itself a button cannot have one. */ item?: string; next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
+export function Card({ children, item, onPress, label, next = false, chosen = false, top = 11, apart = false, padding, style, ...aria }: Kids & Touch & { /** What it is about, when its rows change it: an id. A card that is itself a button cannot have one. */ item?: string; next?: boolean; chosen?: boolean; /** Under the activity picture, which keeps its distance also where cards stand closer. */ apart?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
   const { c } = useLook(), tight = useTight();
-  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: closer(top, tight), ...(padding !== undefined ? { padding } : tight ? { paddingVertical: 10, paddingHorizontal: 13 } : { padding: 15 }), borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}><OwnButtons>{children}</OwnButtons></Tappable>;
+  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: closer(top, tight && !apart), ...(padding !== undefined ? { padding } : tight ? { paddingVertical: 10, paddingHorizontal: 13 } : { padding: 15 }), borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style, tight && { marginBottom: closer(Number(StyleSheet.flatten(style)?.marginBottom ?? 0), true) }]}><OwnButtons>{children}</OwnButtons></Tappable>;
 }
 /** A card that only leads somewhere: a title, an optional line, an arrow. */
 export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
@@ -238,7 +238,7 @@ export function RhythmCard({ weeks, done, planned, days, top }: { weeks: number;
 
 // ---------- messages ----------
 /** A coloured note in the page: something to know (warn) or something done (good). */
-export function Banner({ children, tone = 'warn', top = 8, bottom = 8 }: React.PropsWithChildren<{ tone?: 'warn' | 'good' | 'paper'; top?: number; bottom?: number }>) { const { c } = useLook(), ink = tone === 'paper' ? c.paperInk : tone === 'good' ? c.good : c.warn; return <View accessibilityLiveRegion="polite" style={{ marginTop: top, marginBottom: bottom, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: tone === 'paper' ? c.paperLabel : ink, backgroundColor: tone === 'paper' ? c.white : tone === 'good' ? c.goodBanner : c.warnSoft }}><T size={12.5} weight={600} color={ink}>{children}</T></View>; }
+export function Banner({ children, tone = 'warn', top = 8, bottom = 8 }: React.PropsWithChildren<{ tone?: 'warn' | 'good' | 'paper'; top?: number; bottom?: number }>) { const { c } = useLook(), tight = useTight(), ink = tone === 'paper' ? c.paperInk : tone === 'good' ? c.good : c.warn; return <View accessibilityLiveRegion="polite" style={{ marginTop: tight && top === 11 ? 8 : top, marginBottom: bottom, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: tone === 'paper' ? c.paperLabel : ink, backgroundColor: tone === 'paper' ? c.white : tone === 'good' ? c.goodBanner : c.warnSoft }}><T size={12.5} weight={600} color={ink}>{children}</T></View>; }
 /** Nothing here yet, or something went wrong: a sign, what it means, and one thing to do. */
 export function MessageCard({ icon, title, message, action, onPress, top = 11, alert = false }: { icon: string; title: string; message: string; action?: string; onPress?: () => void; top?: number; alert?: boolean }) {
   return <Card top={top} padding={26}><View accessibilityRole={alert ? 'alert' : undefined} style={{ alignItems: 'center' }}><T size={34} aria-hidden style={{ textAlign: 'center' }}>{icon}</T><Title center style={{ marginTop: 6 }}>{title}</Title><Quiet center style={{ marginTop: 6, marginBottom: 12 }}>{message}</Quiet>{!!action && !!onPress && <Btn kind="main" wide={false} title={action} onPress={onPress} style={{ alignSelf: 'center' }} />}</View></Card>;

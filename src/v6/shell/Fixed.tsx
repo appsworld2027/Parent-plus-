@@ -4,10 +4,13 @@ import { KeyboardAvoidingView, Platform, ScrollView, View, type LayoutChangeEven
 import { FixedContext, TightContext, type Box, type Fixed, type Place } from '../../ui/v6/dock';
 import { useBottomSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
+import { ScreenFailed } from '../../ui/v6/states';
 import { BAR_HEIGHT, dockShown } from '../../ui/v6/toastPlace';
 import { Calm, START_FIT, fit, type Fit, type Measured } from './fit';
 
-const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20;
+const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, OPENS_MS = 1000;
+/** How long the app has run: the coach may set the phone's date while it is open. */
+const clock = () => performance.now();
 type Rect = { y: number; height: number };
 /** Where a box stands inside another one. A browser answers at once, before anything is painted; a phone a moment later. */
 function read(box: Box | null, within: Box | null, then: (r: Rect | null) => void) {
@@ -22,8 +25,13 @@ export class Fitting implements Fixed {
   private heard = new Set<() => void>(); private n = 0; private busy = false; private again = false; private calm = new Calm(); private focus = false;
   subscribe = (f: () => void) => { this.heard.add(f); return () => { this.heard.delete(f); }; };
   version = () => this.n;
+  /** The last decision that is really on the screen. Measured before that, closer spacing seems to save nothing, and the screen would go to and fro. */
+  applied = '';
   shown = () => `${this.state.tight ? 't' : ''}${this.docked ? 'd' : ''}`;
   drawn = () => { this.n++; this.heard.forEach(f => f()); };
+  /** Until when the spacing may still change: while the screen opens, and just after the coach has done something. */
+  private until = clock() + OPENS_MS; private size = 0; reading = false;
+  moved = (ms = OPENS_MS) => { this.until = Math.max(this.until, clock() + ms); };
   look = () => {
     if (this.busy) { this.again = true; return; } this.busy = true;
     const got: { area?: Rect | null; content?: Rect | null; own?: Rect | null; natural?: Rect | null; at: [string, Place, Rect][] } = { at: [] }, places = [...this.actions]; let open = 4 + places.length;
@@ -33,14 +41,14 @@ export class Fitting implements Fixed {
     for (const [id, p] of places) read(p.box.current, this.content, r => { if (r) got.at.push([id, p, r]); one(); });
   };
   private decide({ area, content, own, natural, at }: { area?: Rect | null; content?: Rect | null; own?: Rect | null; natural?: Rect | null; at: [string, Place, Rect][] }) {
-    if (!area?.height || !content) return;
+    if (!area?.height || !content || this.applied !== this.shown()) return;
     for (const [id, p, r] of at) if (id !== this.docked) p.height = r.height;
     const last = at.filter(x => x[1].height > 0).sort((a, b) => a[2].y - b[2].y).pop(), was = this.docked;
     const m: Measured = { area: area.height, content: content.height, bar: (was && this.bar) || (last ? last[1].height + TOP + this.under : 0),
       ...(last && { action: { y: last[2].y, height: last[1].height } }), ...(this.list && own && natural && { list: { own: own.height, natural: natural.height, min: this.list.min, fill: this.list.fill } }) };
     // Another button has become the last one: the old one goes back to its place first.
-    const next = was && last?.[0] !== was ? { ...this.state, docked: false } : fit({ ...this.state, docked: !!was }, m);
-    next.docked = this.calm.keep(!!was, next.docked, `${Math.round(area.height)} ${Math.round(content.height)}`, Date.now());
+    const next = was && last?.[0] !== was ? { ...this.state, docked: false } : fit({ ...this.state, docked: !!was }, m, this.reading || clock() < this.until || area.height !== this.size); this.size = area.height;
+    next.docked = this.calm.keep(!!was, next.docked, `${Math.round(area.height)} ${Math.round(content.height)}`, clock());
     const docked = next.docked ? last?.[0] ?? null : null, high = next.list, changed = docked !== this.docked || Math.abs((high ?? -1) - (this.high ?? -1)) > 0.5 || next.tight !== this.state.tight;
     if (WEB && docked !== this.docked) { const moved = this.actions.get((docked ?? was)!)?.box.current as unknown as HTMLElement | null, active = document.activeElement; this.focus = !!active && active !== document.body && (!!moved?.contains(active) || !!active.closest('[data-testid=v6-dock]')); }
     this.state = next; if (!changed) return;
@@ -72,9 +80,11 @@ type Inner = { scroll: (el: React.ComponentRef<typeof ScrollView> | null) => voi
 export function FixedArea({ menu, children }: { menu: boolean; children: (use: { tight: boolean; docked: boolean; onSize: () => void; inner: Inner }) => React.ReactNode }) {
   const [fixed] = useState(() => new Fitting()), over = useKeyboard(), lift = over ? Math.max(0, over - (menu ? BAR_HEIGHT : 0)) : 0;
   const state = useSyncExternalStore(fixed.subscribe, fixed.shown, fixed.shown), tight = state.includes('t'), docked = state.includes('d');
-  useLayoutEffect(() => { fixed.look(); });
+  const loading = useContext(ScreenFailed).state === 'loading'; useLayoutEffect(() => { fixed.reading = loading; fixed.moved(); }, [fixed, loading]);
+  useLayoutEffect(() => { fixed.applied = state; fixed.look(); });
+  const did = useMemo(() => ({ onStartShouldSetResponderCapture: () => { fixed.moved(); return false; }, ...(WEB && { onKeyDownCapture: () => fixed.moved() }) }) as object, [fixed]);
   const inner = useMemo<Inner>(() => ({ scroll: el => { if (WEB) fixed.content = (el as unknown as { getInnerViewRef?: () => Box } | null)?.getInnerViewRef?.() ?? null; }, phone: WEB ? undefined : el => { fixed.content = el; } }), [fixed]);
-  return <FixedContext.Provider value={fixed}><TightContext.Provider value={tight}><View style={{ flex: 1, paddingBottom: lift }}><View ref={fixed.area} onLayout={fixed.look} style={{ flex: 1 }}>
+  return <FixedContext.Provider value={fixed}><TightContext.Provider value={tight}><View {...did} style={{ flex: 1, paddingBottom: lift }}><View ref={fixed.area} onLayout={fixed.look} style={{ flex: 1 }}>
     {children({ tight, docked, onSize: fixed.look, inner })}<Dock fixed={fixed} menu={menu} /></View></View></TightContext.Provider></FixedContext.Provider>;
 }
 /** The body of a screen outside the shell (setup, an invitation, an assistant): it has no menu. */

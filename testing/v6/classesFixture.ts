@@ -144,7 +144,7 @@ export async function draftNotice(v6: Page, subject: string, after: string) {
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
 export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
-  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages],[data-testid=v6-aside],[data-testid=v6-ways]').forEach(e => e.remove())); // the questions about a class (V6-R-37) and the easier and harder ways (QA-DEF-13419) are not in V6; they are the last thing on their page
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages],[data-testid=v6-aside],[data-testid=v6-ways]').forEach(e => { (e as HTMLElement).style.display = 'none'; })); // hidden, not removed: React puts a main button back beside them // the questions about a class (V6-R-37) and the easier and harder ways (QA-DEF-13419) are not in V6; they are the last thing on their page
   await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);
