@@ -153,3 +153,9 @@ Every check that looks for something absent has a control in which it is present
 | L10-15 | V6-FIX-15: a long message at 320 wide and at 200 percent never runs off the right edge | Machine |
 
 83 rows: 76 by machine, 7 only by a person with a real phone.
+
+## Corrections, dated (P324)
+
+- 26 Dec 2026, before the run on 23a9788c7, ruling of P314 on **F1-13**: every coach has an academy of their own and may join others, so an invited coach or administrator may publish a page of their own. Expected now: the page of the academy they only work in cannot be published, changed or closed by them; "Your academy looks after this" stands where that page is meant.
+- 26 Dec 2026, same ruling, **L3-04**: only the same spelling is meant. Another spelling or script is a known limit (vernacular is parked): noted, no FAIL.
+- Not tried on 23a9788c7, being repaired (P314): the look of Share your page against V6.5, the head of the public page, the sentence after Unpublish, 13509, the last set-up screens of P319.
