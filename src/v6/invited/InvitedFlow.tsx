@@ -1,7 +1,7 @@
 // The invited coach (V6-SCR-10 to 14): invitation, (number), role, profile, classes. The database decides what each link may do
 // and remembers the step, so a closed browser resumes here. Nothing about the academy is shown before the link is valid.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { SetupV6 } from '../../onboarding/SetupV6';
 import type { SetupErrors, SetupValues, Touch } from '../../onboarding/SetupSteps';
 import { toggleExpertise } from '../../onboarding/role';
@@ -9,6 +9,7 @@ import { validateProfileStep } from '../../onboarding/wizard';
 import { drawnSubject, v6Home, v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { useFeedback } from '../../ui/ActionFeedback';
 import { Btn, FieldBox, Stage, T, TitleBar } from '../../ui/v6/kit';
+import { PlainBody } from '../shell/Fixed';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { Card, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { ErrorCard, HereOffline, Loading } from '../../ui/v6/states';
@@ -94,7 +95,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   const frame = (testID: string, title: string, sub: string, onBack: () => void, body: React.ReactNode) =>
     <Stage testID={testID} glow={c.glow} base={c.base}>
       <TitleBar title={title} sub={sub} onBack={onBack} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}><HereOffline />{body}</ScrollView>
+      <PlainBody testID="v6-body"><HereOffline />{body}</PlainBody>
       {toast && <Toast />}
     </Stage>;
   /** V6's screen that could not load. V6 draws none for the invited steps, which have no bottom bar: Back and the way on stay. */

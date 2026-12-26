@@ -1,5 +1,5 @@
 // The shared V6 parts (docs/product/coach-v6/02-DESIGN-SPEC.md). Sizes are the prototype's own numbers; screens use these and hold no colour or font.
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, Text as NativeText, TextInput, View, useWindowDimensions, type ImageSourcePropType, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { isLoaded } from 'expo-font';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -10,6 +10,7 @@ import { LOOK } from '../../library';
 import { STEP, useBack } from './back';
 import { INK } from './ink';
 import { useLook } from './look';
+import { MAIN_MARK, closer, useFixed, useMainHere, useTight, type Box } from './dock';
 import { HeadingLevel, Place, ScreenName } from './place';
 import { pressMark, usePress, type Press } from './motion';
 
@@ -36,18 +37,20 @@ const UNDER = { zIndex: 'auto' } as unknown as ViewStyle; // not a layer of its 
 /** A button that answers taps up to `reach` points outside its drawing, which keeps its size and place. A phone uses hitSlop (inside the parent's box, so give a tight parent padding and the same negative margin);
  * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/access.touch-focus.spec.ts measures it.
  * A radio, a checkbox and a switch also answer Space. */
-export function Tap({ reach, border: line, under = false, press, children, style, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when its style does not say it: a browser places the child from inside the line. */ border?: number; /** In rows close together: the reach lies under the drawings around it, so every drawing keeps its own taps; of the space between two rows the lower one has 1 point, the upper one the rest. */ under?: boolean; /** How it answers a finger: as a V6 card or a V6 button. Left out: it stays still. */ press?: Press; children: React.ReactNode }) {
+export function Tap({ reach, border: line, under = false, press, children, style, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { ref?: React.Ref<Box>; reach: Reach; /** Its line's width, when its style does not say it: a browser places the child from inside the line. */ border?: number; /** In rows close together: the reach lies under the drawings around it, so every drawing keeps its own taps; of the space between two rows the lower one has 1 point, the upper one the rest. */ under?: boolean; /** How it answers a finger: as a V6 card or a V6 button. Left out: it stays still. */ press?: Press; children: React.ReactNode }) {
   const { scale, down, up } = usePress(press), moves = !!press && !props.disabled, phone = moves && Platform.OS !== 'web';
   const flat = StyleSheet.flatten(typeof style === 'function' ? undefined : style), border = line ?? (typeof flat?.borderWidth === 'number' ? flat.borderWidth : 0);
   const across: ViewStyle = { position: 'absolute', left: -reach.left - border, right: -reach.right - border };
   const space = Platform.OS === 'web' && CHOICES.includes(String(props.role ?? props.accessibilityRole)) ? { onKeyDown: (e: Key) => { if (e.key !== ' ') return; e.preventDefault?.(); if (!e.repeat && !props.disabled) props.onPress?.(e as never); } } as object : undefined;
   const Box = (phone ? PressableThatMoves : Pressable) as typeof Pressable;
-  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...(moves ? pressMark(press) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
+  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...(moves ? marks(pressMark(press), props) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
     style={phone ? [typeof style === 'function' ? style({ pressed: false } as never) : style, { transform: [{ scale }] }] as never : under && Platform.OS === 'web' ? [style as StyleProp<ViewStyle>, UNDER] : style}>
     {Platform.OS === 'web' && (under ? <><View aria-hidden style={{ ...across, zIndex: -2, top: -reach.top - border, bottom: '50%' }} /><View aria-hidden style={{ ...across, zIndex: -1, top: -border - 1, bottom: -reach.bottom - border }} /></>
       : <View aria-hidden style={{ ...across, top: -reach.top - border, bottom: -reach.bottom - border }} />)}{children}
   </Box>;
 }
+/** Both marks: how it moves, and what the caller says about it. */
+const marks = (press: object, own: object) => { const a = press as { dataSet?: object }, b = own as { dataSet?: object }; return a.dataSet && b.dataSet ? { dataSet: { ...b.dataSet, ...a.dataSet } } : a; };
 const PressableThatMoves = Animated.createAnimatedComponent(Pressable);
 const NATIVE_FACE: Record<string, string | undefined> = { classic: Platform.OS === 'ios' ? 'Georgia' : 'serif' };
 /** The coach's font. "rounded" is Plus Jakarta Sans from the app's own files; the other two are on every phone. */
@@ -59,7 +62,7 @@ export function useFace(id?: string): string | undefined {
 
 /** size in points at Medium (the coach's text size is applied inside Body), weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em.
  * A heading is a part of its screen (level 2). The one that names the screen says aria-level={1}; that name is what is said when the screen opens. */
-export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, face, style, ...props }: TextProps & { 'aria-level'?: 1 | 2 | 3; /** What the screen is called when its level 1 heading does not say it (the menu is headed with the coach's name). */ names?: string; face?: string; size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
+export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, face, style, ...props }: TextProps & { ref?: React.Ref<React.ComponentRef<typeof NativeText>>; 'aria-level'?: 1 | 2 | 3; /** What the screen is called when its level 1 heading does not say it (the menu is headed with the coach's name). */ names?: string; face?: string; size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
   const s = size * useLook().scale, family = useFace(face), usual = useContext(HeadingLevel);
   const base: TextStyle = { fontSize: s, lineHeight: s * line, fontWeight: String(weight) as TextStyle['fontWeight'], letterSpacing: s * track, color, fontFamily: family };
   if (props.accessibilityRole !== 'header') return <NativeText {...props} style={[base, style]} />;
@@ -70,13 +73,20 @@ export function Logo({ size = 23, style, fit = false }: { /** On a line with oth
   const { main } = useLook().c;
   return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus" {...(fit && Platform.OS !== 'web' ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}>coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
-export function Btn({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, tag, tone, reach, style }: { /** Where the usual one would lie over a neighbour's. */ reach?: Reach; /** The colour of its words, in a coloured note. */ tone?: 'warn'; /** V6's small tag after the title, such as SIMULATED. */ tag?: string; small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+function Button({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, tag, tone, reach, style, main: mark, ref, onLayout }: { ref?: React.Ref<Box>; onLayout?: () => void; /** The screen's main button (dock.tsx). */ main?: boolean; /** Where the usual one would lie over a neighbour's. */ reach?: Reach; /** The colour of its words, in a coloured note. */ tone?: 'warn'; /** V6's small tag after the title, such as SIMULATED. */ tag?: string; small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
-  return <Tap under={rows} reach={reach ?? (rows ? { top: 12, right: 4, bottom: 12, left: 4 } : small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 })} accessibilityLabel={label ?? (tag ? `${title} ${tag}` : title)} accessibilityState={{ disabled }} disabled={disabled} press="button" onPress={onPress}
+  return <Tap ref={ref} onLayout={onLayout} {...(mark && MAIN_MARK)} under={rows} reach={reach ?? (rows ? { top: 12, right: 4, bottom: 12, left: 4 } : small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 })} accessibilityLabel={label ?? (tag ? `${title} ${tag}` : title)} accessibilityState={{ disabled }} disabled={disabled} press="button" onPress={onPress}
     style={[{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1 }, style]}>
     {tag ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}><T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink}>{title}</T><View style={{ marginLeft: 12, borderWidth: 1, borderColor: c.warn, borderRadius: 7, paddingVertical: 1, paddingHorizontal: 6 }}><T size={10} weight={700} color={c.warn}>{tag}</T></View></View>
       : <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : tone ? c[tone] : c.ink} style={{ textAlign: 'center' }}>{title}</T>}
   </Tap>;
+}
+export type BtnProps = Omit<React.ComponentProps<typeof Button>, 'main' | 'ref' | 'onLayout'> & { /** A full-width main button that must stay where it is, as in a part that opens inside a screen. */ stays?: boolean };
+/** A button. The last full-width main button of a screen moves into the fixed bar when it would be out of sight (dock.tsx). */
+export function Btn({ stays = false, ...props }: BtnProps) {
+  const own = StyleSheet.flatten(props.style) ?? {}, tight = useTight(), here = useMainHere(), takes = !stays && props.kind === 'main' && (props.wide ?? !props.small) && own.flex === undefined && own.width === undefined;
+  const style = tight && typeof own.marginTop === 'number' ? [props.style, { marginTop: closer(own.marginTop, true) }] : props.style;
+  return useFixed(takes, style, extra => <Button {...props} {...extra} main={takes && here} />);
 }
 const fill: ViewStyle = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 };
 let made = 0;
@@ -133,16 +143,26 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
 export function TitleBar({ title, names, sub, onBack, back, right, main: given }: { title?: string; /** What Back says, when it is not only "Back". */ back?: string; /** Buttons at the end of the line (V6.4): HeadButton. */ right?: React.ReactNode; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   useBack(STEP, onBack);
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
+  return <View testID="v6-title" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: top + 60, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
     {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={back ?? look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
-    <View style={{ flex: 1 }}>{!!title && <T accessibilityRole="header" aria-level={1} names={names} size={23} weight={800} line={1.1} track={-0.02}>{title}</T>}
-      {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>{right}
+    <View style={{ flex: 1, minWidth: 0 }}>{!!title && <OneLine accessibilityRole="header" aria-level={1} names={names} size={20} least={15} weight={800} line={1.2} track={-0.02}>{title}</OneLine>}
+      {!!sub && <OneLine size={12} least={10.5} weight={500} line={1.35} color={look.c.muted} style={{ marginTop: 2 }}>{sub}</OneLine>}</View>{!!right && <View style={{ flexDirection: 'row', gap: 6 }}>{right}</View>}
   </View>;
 }
+/** One line of a title bar (V6.5): too long, it gets smaller in half points down to `least`, then ends in "…" (a screen reader still reads it whole). Where the phone itself makes the words much larger it goes onto a second line instead: nothing is lost there. */
+function OneLine({ size, least, children, style, ...props }: Omit<React.ComponentProps<typeof T>, 'size' | 'children' | 'line'> & { size: number; least: number; line: number; children: string }) {
+  const big = useBigText(), { width } = useWindowDimensions(), face = useFace(), [now, setNow] = useState({ key: '', size, wraps: false }), key = `${children}|${width}|${face}`, fits = now.key === key ? now : { key, size, wraps: false }, el = useRef<React.ComponentRef<typeof NativeText>>(null);
+  const see = () => { if (Platform.OS !== 'web') return; const e = el.current as unknown as HTMLElement | null; if (!e || fits.wraps || e.scrollWidth <= e.clientWidth) return;
+    if (parseFloat(getComputedStyle(e).fontSize) > size * 1.25 || e.offsetHeight > size * props.line * 1.25) setNow({ key, size: least, wraps: true }); else if (fits.size > least) setNow({ key, size: Math.max(least, fits.size - 0.5), wraps: false }); };
+  useLayoutEffect(see);
+  const wraps = fits.wraps || big;
+  return <T {...props} ref={el} {...LINE_MARK} size={fits.size} onLayout={see} {...(wraps ? {} : { numberOfLines: 1 })} {...(Platform.OS === 'web' ? {} : { adjustsFontSizeToFit: !wraps, minimumFontScale: least / size })} style={style}>{children}</T>;
+}
+const LINE_MARK = (Platform.OS === 'web' ? { dataSet: { v6line: '1' } } : {}) as object;
 /** V6.4's small button at the right of a title: Profile, Skip, Help. */
 export function HeadButton({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) {
   const { c } = useLook();
-  return <Tap reach={{ top: 5, right: 4, bottom: 5, left: 4 }} accessibilityLabel={label ?? title} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.chip }}><T size={12.5} weight={700}>{title}</T></Tap>;
+  return <Tap reach={{ top: 5, right: 4, bottom: 5, left: 4 }} accessibilityLabel={label ?? title} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.chip }}><T size={12.5} weight={700}>{title}</T></Tap>;
 }
 /** Three-part progress bar with its names underneath. `at` counts from 1. */
 export function Steps({ at, names, main: given }: { at: number; names: readonly string[]; main?: string }) {
