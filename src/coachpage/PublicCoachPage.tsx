@@ -53,7 +53,7 @@ export function headMetaEntries(h: PageHead): ['name' | 'property', string, stri
 }
 // The one place the app builds the head after a load: it passes the page origin so og:image / og:url / twitter:card are set.
 // NOTE (8.14): these tags are written by script, so crawlers that do not run JavaScript (WhatsApp, Facebook) do not read them; that needs a server-side head.
-export function headForLoad(r: PublicPageV2 | null, kind: PageRef['kind']): PageHead { return pageHead(r, kind, globalThis.location?.origin); }
+export function headForLoad(r: PublicPageV2 | null, kind: PageRef['kind'], picture?: string): PageHead { return pageHead(r, kind, globalThis.location?.origin, picture); }
 function applyHead(h: PageHead) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   document.title = h.title;

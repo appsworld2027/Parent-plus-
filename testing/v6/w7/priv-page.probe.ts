@@ -2,6 +2,7 @@
 import { test, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { b, dump, SHOTS, signIn, sql, watch } from './real';
+import { publishPage } from './real';
 const S = JSON.parse(readFileSync(SHOTS + 'priv-state.json', 'utf8')), HOST = 'coach.example.test', o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true };
 test.use({ launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ['--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'] } });
 const https = (p: Page) => p.route(`https://${HOST}/**`, async r => { const h = { ...r.request().headers() }; delete h.origin; delete h.referer; await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(`https://${HOST}`, 'http://127.0.0.1:18092'), headers: h }) }); });
@@ -15,6 +16,6 @@ test('page', async ({ browser }) => {
   const ctx = await browser.newContext(o), c = await ctx.newPage(), log = watch(c); await https(c); await c.goto(`https://${HOST}/`);
   await b(c, 'I already have an account').click(); await c.getByLabel('Email', { exact: true }).fill(S.coach); await c.getByLabel('Password', { exact: true }).fill('fictional-pass-9'); await b(c, 'Sign in').click(); await c.waitForTimeout(4000); console.log('E', log.splice(0).join('|')); await c.getByTestId('v6-today').waitFor();
   await b(c, /View Your Profile/).first().click(); await dump(c, 'priv-g1-page', 1500);
-  await b(c, /Publish/).first().click().catch(e => console.log(String(e).slice(0, 200))); await dump(c, 'priv-g2-publish', 2500); console.log('E', log.join('|')); await ctx.storageState({ path: SHOTS + 'priv-coach.json' });
+  await publishPage(c).catch(e => console.log(String(e).slice(0, 200))); await dump(c, 'priv-g2-publish', 2500); console.log('E', log.join('|')); await ctx.storageState({ path: SHOTS + 'priv-coach.json' });
   console.log(sql(`select status,slug,token from coach_pages p join auth.users u on u.id=p.user_id where u.email='${S.coach}'`));
 });

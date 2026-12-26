@@ -3,6 +3,7 @@ import { test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { b, PASS, SHOTS, signIn, sql, watch } from './real';
 import { door } from './dor';
+import { publishPage } from './real';
 const st = JSON.parse(readFileSync(SHOTS + 'dor-state.json', 'utf8')), o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true };
 const go = async (name: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { console.log('!!', name, String(e).split('\n')[0].slice(0, 160), String(e).match(/waiting for .*/)?.[0].slice(0, 120)); } };
 const names = async (p: Page) => console.log('   C', (await p.locator('[role=button],button,input,textarea').evaluateAll(e => e.map(x => x.getAttribute('aria-label') || x.textContent))).join(' · ').slice(0, 700));
@@ -15,12 +16,12 @@ test('fees doors', async ({ browser }) => {
   await names(p); await open(); await go('bell', () => b(p, /Notifications|needs you|Checking/).first().click()); await door(p, 'fee-bell'); await open(); await go('bar', () => b(p, /Schedule$/).last().click()); await door(p, 'fee-bar-schedule'); await open(); await go('collect', () => p.getByText(/Collect/).first().click()); await door(p, 'fee-bar-collect'); await open(); await go('fee-menu', () => b(p, 'Menu').click()); await door(p, 'fee-menu');
 });
 test('page editor and publish', async ({ browser }) => {
-  test.setTimeout(150_000); const p = await (await browser.newContext(o)).newPage(), log = watch(p); await owner(p); await menu(p, /Your page/); console.log('before', batches()); await go('publish', () => b(p, 'Publish').click()); await go('details', () => b(p, 'Add these details').click()); await door(p, 'listing', 2500); await names(p);
+  test.setTimeout(150_000); const p = await (await browser.newContext(o)).newPage(), log = watch(p); await owner(p); await menu(p, /Your page/); console.log('before', batches()); await go('publish', () => publishPage(p)); await go('details', () => b(p, 'Add these details').click()); await door(p, 'listing', 2500); await names(p);
   await go('fill', async () => { await p.getByLabel(/age group/i).first().fill('5 to 9 years'); await p.getByLabel(/^area|area/i).first().fill('Indiranagar'); }); await go('save', () => b(p, /^Save/).first().click()); await door(p, 'listing-saved', 1800);
-  await menu(p, /Your page/); await go('publish2', () => b(p, 'Publish').click()); await door(p, 'page-live', 2500); console.log('after publish', batches());
+  await menu(p, /Your page/); await go('publish2', () => publishPage(p)); await door(p, 'page-live', 2500); console.log('after publish', batches());
   // the coach takes Advanced off in the earlier editor (the only control for it), then unpublishes and publishes again
   sql(`update batches set show_on_page=false where name='Advanced' and academy_id=(select a.id from academies a join auth.users u on u.id=a.owner_id where u.email='${st.owner}')`); console.log('left off', batches());
-  await menu(p, /Your page/); await door(p, 'page-leftoff', 300); await go('unpublish', () => b(p, 'Unpublish').click()); await p.waitForTimeout(1500); await door(p, 'page-draft-leftoff', 300); await go('publish3', () => b(p, 'Publish').click()); await door(p, 'page-republished', 2500); console.log('republished', batches());
+  await menu(p, /Your page/); await door(p, 'page-leftoff', 300); await go('unpublish', () => b(p, 'Unpublish').click()); await p.waitForTimeout(1500); await door(p, 'page-draft-leftoff', 300); await go('publish3', () => publishPage(p)); await door(p, 'page-republished', 2500); console.log('republished', batches());
   const url = sql(`select slug from coach_pages where user_id=(select id from auth.users where email='${st.owner}')`)[0]; console.log('slug', url, log.join('|').slice(0, 400));
   const v = await (await browser.newContext(o)).newPage(); await v.goto('/c/' + url); await door(v, 'visitor', 3000);
 });

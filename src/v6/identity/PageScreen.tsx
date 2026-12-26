@@ -5,6 +5,7 @@ import { Btn, T } from '../../ui/v6/kit';
 import { Banner, Title } from '../../ui/v6/parts';
 import { useStill, useStillUnasked } from '../../ui/v6/still';
 import { FILLS, IN_APP, PageInApp } from '../parent/Screens';
+import { hasAddress } from '../../coachpage/pageV2';
 import { useLook, useShell } from '../shell';
 import { Correct } from './Correct';
 import { notedLeftOut, publish, showNewClasses, unpublish, type Published } from './actions';
@@ -40,7 +41,7 @@ function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This ope
     const added = data.adds.map(b => b.name).join(', ');
     void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
-  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const done = await unpublish(); toast(t(done ? 'page.unpublished' : done === null ? 'page.not-known' : 'page.not-changed')); });
+  const off = () => once(async () => { setProblem(null); notedLeftOut([]); const keeps = hasAddress(data.published ? data.published.slug : data.my.v2.slug, data.names), done = await unpublish(); toast(t(done ? (keeps ? 'page.unpublished-address' : 'page.unpublished') : done === null ? 'page.not-known' : 'page.not-changed')); });
   const on = () => once(async () => {
     setProblem(null); notedLeftOut([]);
     const here = stays(), r = await publish(data, { activity: facts.subject, about: facts.about }, still());

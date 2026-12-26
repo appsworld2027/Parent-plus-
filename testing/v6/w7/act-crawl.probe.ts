@@ -12,7 +12,7 @@ export const WAYS: Record<string, string[]> = {
   classes: ['tab:Classes'], class: ['tab:Classes', '>Open'], attendance: ['tab:Classes', '>Open', 'Attendance'], students: ['tab:Students'], student: ['tab:Students', 'Aarav'], feedback: ['tab:Feedback'],
   feedback_type: ['tab:Feedback', '⌨'], feedback_voice: ['tab:Feedback', '🎙'], review_form: ['tab:Feedback', 'Focus', 'Preview message'], menu: ['=Menu'], notif: ['=Notifications'], growth: ['Growth Expand|GrowthExpand'], glance: ['Your coaching business'],
   observe: ['Smart schedule'], sim: ['Business growth'], opps: ['Growth Expand|GrowthExpand', '🎯'], kit: ['=Menu', '🪪'], card: ['=Menu', '🪪', '🪪|Digital card'], qr: ['=Menu', '🪪', '▦|QR code'],
-  wa: ['=Menu', '🪪', '💬|WhatsApp kit'], brochure: ['=Menu', '🪪', '📄|Brochure'], creative: ['=Menu', '🪪', '🖼|Poster'], share: ['View Your Profile', 'Share it'], inbox: ['=Menu', '💬 E'], fees: ['=Menu', '₹'], academy: ['=Menu', '🏫'],
+  wa: ['=Menu', '🪪', '💬|WhatsApp kit'], brochure: ['=Menu', '🪪', '📄|Brochure'], creative: ['=Menu', '🪪', '🖼|Poster'], share: ['=Menu', '🪪', 'Create & share'], inbox: ['=Menu', '💬 E'], fees: ['=Menu', '₹'], academy: ['=Menu', '🏫'],
   settings: ['=Menu', '⚙'], settings_reminders: ['=Menu', '⚙', '~Notifications: '], settings_support: ['=Menu', '⚙', '~Support: '], settings_privacy: ['=Menu', '⚙', '~Privacy: '],
 };
 const LEAVE = /^(Sign out|Approve and send|Add these students|Publish|Unpublish|Confirm .* paid|Start class|End class|Approve and send all|Use this course|Delete|Request|Send )/;

@@ -3,6 +3,7 @@ import { appendFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { flat, missing, noShareSheet, pdfPictures, pdfText, share, sheet } from './look2';
 import { b, onboard, sql, type Coach } from './real';
+import { publishPage } from './real';
 
 const HOST = 'https://coach.example.test', OUT = process.env.LOOK2_OUT!, TAG = Date.now().toString(36), say = (...x: unknown[]) => appendFileSync(`${OUT}/real.txt`, x.map(y => (typeof y === 'string' ? y : JSON.stringify(y))).join(' ') + '\n');
 test.use({ baseURL: HOST, actionTimeout: 15_000, timezoneId: 'Asia/Kolkata' });
@@ -37,7 +38,7 @@ for (const [name, c, before] of COACHES) test(`real ${name}`, async ({ page, bro
   }
   const FACTS: Record<string, [string, string][]> = { 'hindi area': [['Area', 'इंदिरानगर']], 'hindi long': [['Ages', '५ से १२ साल'], ['Area', 'श्री लक्ष्मीनारायण सामुदायिक भवन के पीछे, पुराना इंदिरानगर, बेंगलुरु'], ['Fee note', 'हर महीने पंद्रह सौ रुपये, पहली कक्षा मुफ़्त']] };
   if (FACTS[name]) { await page.getByText('Correct what parents read', { exact: true }).click(); for (const [k, v] of FACTS[name]) await page.getByLabel(k, { exact: true }).fill(v); await page.getByTestId('v6-correct').getByRole('button', { name: /^Save/ }).click(); await page.waitForTimeout(1200); say('typed:', name, flat(await page.getByTestId('v6-correct').innerText())); }
-  await b(page, 'Publish').click(); await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible(); await page.waitForTimeout(800); say('PAGE', name, await sheet(page, 'page')); await shot('page');
+  await publishPage(page); await expect(page.getByText('Live · this is what parents see', { exact: true })).toBeVisible(); await page.waitForTimeout(800); say('PAGE', name, await sheet(page, 'page')); await shot('page');
   say('  saved:', sql(`select activity,left(about,60),age_group,area,price_note from coach_page_snapshots where user_id='${user}'`));
   const slug = sql(`select coalesce(nullif(slug,''),token) from coach_pages where user_id='${user}'`)[0], guest = await (await browser.newContext({ baseURL: HOST, ignoreHTTPSErrors: true, viewport: { width: 390, height: 812 } })).newPage(); await serve(guest); await guest.goto(`/c/${slug}`); await expect(guest.getByTestId('v6-par_open')).toContainText('About the programme', { timeout: 15_000 }); say('GUEST', name, flat(await guest.locator('body').innerText())); await guest.screenshot({ path: `${OUT}/real-${id}-guest.png` });
   for (const q of ['What are the fees?']) if (await b(guest, 'Ask a question').count()) { await b(guest, 'Ask a question').click(); await b(guest, q).click(); await guest.waitForTimeout(500); say('  answer:', flat(await guest.getByTestId('v6-par_faq').innerText()).slice(0, 420)); } await guest.context().close();

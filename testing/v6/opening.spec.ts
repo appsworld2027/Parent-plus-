@@ -6,6 +6,7 @@ import { backend } from '../../e2e/support/backend';
 import { differences, measure, prototype } from './compare';
 import { SIZES, fits } from './classesFixture';
 import { TOKEN, invited, shown } from './invitedBackend';
+import { guestAnswers, openGuest } from './parent-support';
 import { PHONE_OWN, SUBJECTS, button, openToday } from './w6-support';
 
 const opening = (page: Page) => page.getByTestId('v6-opening');
@@ -45,6 +46,13 @@ test('a parent page and a wide screen do not start with the coach’s opening', 
   await page.route(u => /\.(js|bundle)$/.test(u.pathname), r => r.abort());
   for (const path of ['/parent', '/parent/signup', '/auth/callback?module=parent', '/c/ananya-drawing']) { await page.goto(path); await expect(page.locator('#opening'), path).toBeHidden(); }
   await page.goto('/'); await expect(page.locator('#opening')).toBeVisible(); await page.setViewportSize({ width: 1200, height: 900 }); await expect(page.locator('#opening')).toBeHidden();
+});
+test('a coach’s public page, opened while the font is on its way: the dark ground only, never the coach app’s opening; then the page (QA-DEF-13509)', async ({ page }) => {
+  let give = () => {}; const font = new Promise<void>(r => { give = r; }); await page.route(/\.ttf/, async r => { await font; await r.continue(); });
+  await page.addInitScript(() => { const w = window as any; w.__seen = []; const look = () => { if (document.querySelector('[data-testid=v6-opening],#root [data-testid=v6-topbar]')) w.__seen.push('coach opening'); const words = document.getElementById('root')?.innerText.trim(); if (words && !document.querySelector('[data-testid=v6-par_open]')) w.__seen.push(words); requestAnimationFrame(look); }; look(); });
+  await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByTestId('prototype-phone')).toBeAttached({ timeout: 20_000 }); await page.waitForTimeout(600);
+  await expect(page.getByTestId('v6-opening')).toHaveCount(0); await expect(page.getByTestId('v6-loading')).toHaveCount(0); expect(await page.locator('#prototype-parent-stage').evaluate(e => [(e as HTMLElement).innerText.trim(), getComputedStyle(e.querySelector('[data-testid=public-ground]')!).backgroundColor])).toEqual(['', 'rgb(11, 19, 32)']);
+  give(); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); expect(await page.evaluate(() => [...new Set((window as any).__seen)])).toEqual([]);
 });
 test('a signed-in coach: one picture from the first frame to Today; no ring, no earlier logo, no empty screen, nothing moves', async ({ page }) => {
   await signedIn(page); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);

@@ -21,5 +21,5 @@ test('Publish, and nothing can be read either: not known', async ({ page }) => {
   await said(page, 'We don’t know yet if your page changed. Check it here once you are back online.'); await expect(page.getByText('Your page was not changed. Try again.', { exact: true })).toHaveCount(0);
 });
 test('Unpublish: the page went off although the answer was lost', async ({ page }) => {
-  await open(page, SUBJECTS[0], { live: true }); await go(page, 'page'); await lose(page, ['unpublish_coach_page']); await button(page, 'Unpublish').click(); await said(page, 'Your page is off. The old link no longer works.');
+  await open(page, SUBJECTS[0], { live: true }); await go(page, 'page'); await lose(page, ['unpublish_coach_page']); await button(page, 'Unpublish').click(); await said(page, 'Your page is off. The same link opens it again when you publish.');
 });

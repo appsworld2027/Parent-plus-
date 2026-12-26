@@ -2,6 +2,7 @@
 import { test, type Page } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { b, classNow, onboard } from './real';
+import { publishPage } from './real';
 const OUT = process.env.W7_PV_OUT ?? '/tmp/';
 test.use({ timezoneId: 'Asia/Kolkata', actionTimeout: 6000 });
 for (const [who, subject, sample] of [['drawing', 'Drawing & Art', 'Beginners'], ['craft', 'Craft', 'Paper craft']] as const) test(who, async ({ page }) => {
@@ -30,7 +31,7 @@ for (const [who, subject, sample] of [['drawing', 'Drawing & Art', 'Beginners'],
   await step('correct a name', async () => { await home(); await b(page, /Students$/).last().click(); await page.waitForTimeout(800); await page.getByText('Mira S').first().click(); await b(page, /Correct the name/).click(); await page.waitForTimeout(500); await page.getByRole('textbox').last().fill('Mira Shah'); await b(page, /Save/).last().click(); await page.waitForTimeout(1300); });
   await step('pause or move', async () => { await home(); await b(page, /Students$/).last().click(); await page.waitForTimeout(800); await page.getByText('Kabir').first().click(); await b(page, /Pause, move|leave/i).first().click(); await page.waitForTimeout(1300); });
   await step('page', async () => { await home(); await b(page, /View Your Profile/).first().click(); await page.waitForTimeout(1500); });
-  await step('publish', async () => { await b(page, /Publish/).first().click(); await page.waitForTimeout(2000); });
+  await step('publish', async () => { await publishPage(page); await page.waitForTimeout(2000); });
   for (const [name, find] of [['ideas', /^Ideas/], ['growth', /^Growth/], ['schedule', /^Schedule/]] as const) await step(name, async () => { await home(); await b(page, find).first().click(); await page.waitForTimeout(1300); });
   await step('fees', async () => { await home(); await b(page, 'Menu').click(); await page.waitForTimeout(500); await b(page, /Fees/).first().click(); await page.waitForTimeout(1300); });
   await step('academy', async () => { await home(); await b(page, 'Menu').click(); await page.waitForTimeout(500); await b(page, /Academy/).first().click(); await page.waitForTimeout(1300); });

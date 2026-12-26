@@ -4,6 +4,13 @@ import type { Page } from '@playwright/test';
 export const SHOTS = process.env.W7_SHOTS ?? '/tmp/claude-0/s/088294314898/scratchpad/shots/';
 export const PASS = 'fictional-pass-9';
 export const b = (page: Page, n: string | RegExp) => page.getByRole('button', { name: n, ...(typeof n === 'string' ? { exact: true } : {}) });
+/** Your page in V6.5: publishes, and comes back to it from the celebration and Share your page. A refusal shows no celebration, so then it is simply still there. */
+export async function publishPage(page: Page) {
+  await b(page, 'Publish my page').click(); const seen = await page.getByTestId('v6-published').waitFor({ timeout: 6000 }).then(() => true, () => false); if (!seen) return;
+  await b(page, 'Share it now').click({ timeout: 3000 }).catch(() => undefined); /* it goes on by itself after 4 seconds */ await page.getByTestId('v6-pubshare').waitFor(); await b(page, 'Back').click(); await page.getByTestId('v6-page').waitFor();
+}
+/** Create & share, by way of a live page. */
+export async function moreWays(page: Page) { await b(page, 'Share').click(); await b(page, /^More ways to share/).click(); }
 export function watch(page: Page) { const log: string[] = []; page.on('console', m => { if (m.type() === 'error') log.push(m.text().slice(0, 220)); }); page.on('pageerror', e => log.push('PAGEERROR ' + e.message));
   page.on('response', r => { if (r.status() >= 400) log.push(`${r.status()} ${r.request().method()} ${r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 160)}`); }); return log; }
 /** Names what is on screen: the route test id, the words, and every control. */
