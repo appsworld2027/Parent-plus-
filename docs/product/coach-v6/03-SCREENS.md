@@ -1,6 +1,6 @@
 # Coach Plus V6: screen catalogue
 
-Status: **APPROVED** (founder directive, 23 Dec 2026). Generated from the locked prototype; do not hand-edit. Every measurement is in [reference/layout.json](reference/layout.json) (phone width 390 points, positions from the top left of the phone).
+Status: **APPROVED** (founder directive, 23 Dec 2026). Generated from the locked prototype; since V6.4 changed by hand only together with the prototype, last for V6.5 (26 Dec 2026). Every title bar follows 02-DESIGN-SPEC section 11. Every measurement is in [reference/layout.json](reference/layout.json) (phone width 390 points, positions from the top left of the phone).
 
 For each screen: what it is for, how a coach gets there, its text from top to bottom (drawing coach, fictional data), what each control does, the picture to match, and the existing code to start from. "Start from" is a **candidate found by name**; the wave that builds the screen confirms it.
 
@@ -62,17 +62,19 @@ Step 3, below: "N classes to check", one row per class with Edit; "We guessed th
 
 Manual form: the seven days in one row; Time (tap opens the time row: hour, minutes in fives, AM or PM) and Class name, both empty with hints; + Add this class takes the accent colour when all three are filled; the yellow clash message with See my classes on ..., Use 5:00 PM instead and Add anyway; an exact repeat reads Already in your week and cannot be added.
 
+**V6.5.** Manual: "Added so far" is a list that scrolls inside itself when the screen is full; each class has Remove; the class just added is scrolled into view; "Preview my week" moves down as classes are added and then stays in sight.
+
 - **Reached from:** Step 3 of 3; Today → Add a Batch; Classes → + Add a class
 - **On screen, top to bottom:** Tell us when you teach · Profile · Academy · Classes · We’ll do the rest. · Classes, plan and page follow from this one step. · 🎙 Voice · 📷 Photo · ⌨ Text · ✋ Manual · Say it the way you’d tell a friend. · 🎙 · Tap to speak · AI sets up your classes. You check them before anything is saved. · I’ll add this later
 - **Controls:** `tab:voice`; `tab:photo`; `tab:text`; `tab:manual`; `cap:voice`; `skipsched`
-- **Controls in the sheet:** `caprec`; `capshot`; `capretake`; `capread`; `capagain`; `capman`; `capbig`; `caped`; `capday`; `tpo`; `tp`; `capdone`; `caprm`; `capok`; `capadd`; `capsave`; `capclose`; `capquit`; `capstay`. Manual form: `mday`; `tpo`; `tp`; `clashfree`; `sim:manual`
+- **Controls in the sheet:** `caprec`; `capshot`; `capretake`; `capread`; `capagain`; `capman`; `capbig`; `caped`; `capday`; `tpo`; `tp`; `capdone`; `caprm`; `capok`; `capadd`; `capsave`; `capclose`; `capquit`; `capstay`. Manual form: `mday`; `tpo`; `tp`; `clashfree`; `sim:manual`; `rmg` on each class added (V6.5)
 - **Match:** [drawing](reference/screens/drawing__b_schedule.webp) · [phonetics](reference/screens/phonetics__b_schedule.webp) · [gymnastics](reference/screens/gym__b_schedule.webp) · [football](reference/screens/football__b_schedule.webp) · [manual](reference/screens/drawing__b_schedule_manual.webp) · [photo](reference/screens/drawing__b_schedule_photo.webp) · [text](reference/screens/drawing__b_schedule_text.webp) · [voice](reference/screens/drawing__b_schedule_voice.webp) · [addclass Tue](reference/screens/drawing__addclass_Tue.webp) · [manual, time row open](reference/screens/drawing__b_schedule_manual_time.webp) · [manual, ready to add](reference/screens/drawing__b_schedule_manual_ready.webp) · [manual, same time as another](reference/screens/drawing__b_schedule_manual_clash.webp) · [manual, exact repeat](reference/screens/drawing__b_schedule_manual_repeat.webp)
 - **Match, the class sheet:** Voice: [speak](reference/screens/drawing__cap_voice_tell.webp), [AI reads](reference/screens/drawing__cap_voice_read.webp), [check, with a guess](reference/screens/drawing__cap_voice_check.webp), [microphone off](reference/screens/drawing__cap_voice_blocked.webp), [nothing found](reference/screens/drawing__cap_voice_empty.webp), [offline](reference/screens/drawing__cap_voice_offline.webp), [could not read](reference/screens/drawing__cap_voice_error.webp) · Photo: [camera](reference/screens/drawing__cap_photo_live.webp), [photo taken](reference/screens/drawing__cap_photo_shot.webp), [AI reads](reference/screens/drawing__cap_photo_read.webp), [check](reference/screens/drawing__cap_photo_check.webp), [photo enlarged](reference/screens/drawing__cap_photo_enlarged.webp), [camera off](reference/screens/drawing__cap_photo_blocked.webp), [nothing found](reference/screens/drawing__cap_photo_empty.webp) · Text: [empty box](reference/screens/drawing__cap_text_empty.webp), [written](reference/screens/drawing__cap_text_filled.webp), [AI reads](reference/screens/drawing__cap_text_read.webp), [check](reference/screens/drawing__cap_text_check.webp) · Check, any way: [guesses](reference/screens/drawing__cap_check_guess.webp), [a time missing](reference/screens/drawing__cap_check_missing.webp), [edit, time row open](reference/screens/drawing__cap_check_edit.webp), [same time as another](reference/screens/drawing__cap_check_clash.webp), [leave without saving?](reference/screens/drawing__cap_check_leave.webp)
 - **Start from:** `src/onboarding/ScanRosterScreen.tsx`, `src/voice/Recorder.tsx`, `src/quickstart/plan.ts`, `src/classes/service.ts`
 
 ### V6-SCR-06 · Your week (`b_review`) · wave W2
 
-One row per class: name, days, time, Remove. + Add a class. Confirm my week. **V6.4:** a class at the same time as another shows "Same time as ..." under it. Reached by the manual way, and by the sheet when classes were there already.
+One row per class: name, days, time, Remove. + Add a class. Confirm my week. **V6.4:** a class at the same time as another shows "Same time as ..." under it. Reached by the manual way, and by the sheet when classes were there already. **V6.5:** the classes scroll inside themselves when the screen is full; + Add a class and Confirm my week stay in sight.
 
 - **Reached from:** After any of the four ways
 - **On screen, top to bottom:** Your week · Beginners · Mon · Wed · Fri · 4 PM · Remove · Intermediate · Mon · Wed · Fri · 5 PM · Remove · Advanced · Mon · Wed · Fri · 6 PM · Remove · + Add a class · Confirm my week
@@ -82,7 +84,7 @@ One row per class: name, days, time, Remove. + Add a class. Confirm my week. **V
 
 ### V6-SCR-07 · Building your space (`build`) · wave W2
 
-Four ticks appear in order, parent page first, then the button "Your profile is ready". **V6.4:** Back at the top left returns to the classes; "One moment, (name)." is a small line above the title "Building your coaching space".
+Four ticks appear in order, parent page first, then the button "Your profile is ready". **V6.4:** Back at the top left returns to the classes; "One moment, (name)." is a small line above the title "Building your coaching space". **V6.5:** the numbers read correctly: "1 class and 1 weekly session", "3 classes and 9 weekly sessions". Classes are counted as rows of Your week, one per name and time.
 
 - **Reached from:** Confirm my week
 - **On screen, top to bottom:** One moment, Ananya. · Building your coaching space · ✓ · Drafted your own page for parents · ✓ · Created 3 classes and 9 weekly sessions · ✓ · Prepared your plan for the next class · ✓ · Found a few smart observations for your week · Your profile is ready →
@@ -90,23 +92,23 @@ Four ticks appear in order, parent page first, then the button "Your profile is 
 - **Match:** [drawing](reference/screens/drawing__build.webp) · [phonetics](reference/screens/phonetics__build.webp) · [gymnastics](reference/screens/gym__build.webp) · [football](reference/screens/football__build.webp)
 - **Start from:** `src/quickstart/QuickStart.tsx`
 
-### V6-SCR-08 · Your coaching page is ready (`profprev`) · wave W2
+### V6-SCR-08 · Your page is ready (`profprev`) · wave W2
 
-Snapshot of the page parents will see, tabs About / Programme / Batches / FAQ moving every 3 s, QR card and WhatsApp card. **V6.4:** Help at the top right opens a window with a question box and four groups (Profile, WhatsApp, QR code, Set up), answers from the content library only (V6-R-64); the profile card and "Edit with the full library" give way to "Edit my profile look", which opens Make it yours; "Looks good" goes to Today.
+Snapshot of the page parents will see, tabs About / Programme / Batches / FAQ moving every 3 s, QR card and WhatsApp card. **V6.4:** Help at the top right opens a window with a question box and four groups (Profile, WhatsApp, QR code, Set up), answers from the content library only (V6-R-64); the profile card and "Edit with the full library" give way to "Edit my profile look", which opens Make it yours; "Looks good" goes to Today. **V6.5:** new title, with Back, Help and Skip at the top; Back skips the building animation and goes to the step before it; "Skip to Today" under the buttons is gone. The preview fills the free space and scrolls inside itself, so the QR card, the WhatsApp card and both buttons are always in sight. Its tabs turn until the coach touches them. "Enquire now" is no longer drawn on the picture.
 
 - **Reached from:** Building → Your profile is ready
-- **On screen, top to bottom:** Your coaching page is ready · This is how parents will see you. It grows with every class. · Help · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · Enquire now → · About · Programme · Batches · FAQ · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Fine motor skills · Colour sense · Creative thinking · Confidence · 👥 Age group · 5 – 12 years · 📍 Studio · Indiranagar · 🗓 Weekly · 3 batches · Coach Ananya · Scan QR code · Coach Ananya · Business profile · One tap to enquire. · Edit my profile look · Looks good · Skip to Today
-- **Controls:** `helpgo`; `pvtab:0`; `pvtab:1`; `pvtab:2`; `pvtab:3`; goes to Digital visiting card; goes to WhatsApp kit; goes to Make it yours; `finish:today`; in Help: `helpask`; `helptab`; `helpclose`
+- **On screen, top to bottom:** Your page is ready · How parents will see you · Help · Skip · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · About · Programme · Batches · FAQ · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Fine motor skills · Colour sense · Creative thinking · Confidence · 👥 5 – 12 years · Age group · 📍 Indiranagar · Studio · 🗓 3 batches · Weekly · Coach Ananya · Scan QR code · Coach Ananya · Business profile · One tap to enquire. · Edit my profile look · Looks good
+- **Controls:** `profback`; `helpgo`; `finish:today` (Skip); `pvtab:0`; `pvtab:1`; `pvtab:2`; `pvtab:3`; goes to Digital visiting card; goes to WhatsApp kit; goes to Make it yours; `finish:today`; in Help: `helpask`; `helptab`; `helpclose`
 - **Match:** [drawing](reference/screens/drawing__profprev.webp) · [full length](reference/screens/drawing__profprev__full.webp) · [phonetics](reference/screens/phonetics__profprev.webp) · [gymnastics](reference/screens/gym__profprev.webp) · [football](reference/screens/football__profprev.webp) · [tab1](reference/screens/drawing__profprev_tab1.webp) · [tab2](reference/screens/drawing__profprev_tab2.webp) · [tab3](reference/screens/drawing__profprev_tab3.webp) · [tab4](reference/screens/drawing__profprev_tab4.webp) · [Help](reference/screens/drawing__profprev_help.webp) · [Help, an answer](reference/screens/drawing__profprev_help_answer.webp) · [Help, no answer](reference/screens/drawing__profprev_help_none.webp)
 - **Start from:** `src/coachpage/page.ts`, `src/creative/qr.ts`, `src/space/pageDraft.ts`
 
 ### V6-SCR-09 · Make it yours (`personalise`) · wave W2
 
-Avatar, theme, palette, text size, tone, font; full library; reset. **V6.4:** title bar with Back, "See each change as you tap", Profile and Skip; a preview card (avatar, greeting, headline, coach picture) that changes with each tap; four titled cards: Avatar (one sliding row; the name shows under the chosen one), Theme and colours, Text size, Writing style and tone. A tap keeps the scroll position.
+Avatar, theme, palette, tone, font; full library; reset. **V6.4:** title bar with Back, "See each change as you tap", Profile and Skip; a preview card (avatar, greeting, headline, coach picture) that changes with each tap; titled cards: Avatar (one sliding row; the name shows under the chosen one), Theme and colours, Writing style and tone. A tap keeps the scroll position. **V6.5:** Text size is gone (V6-R-72); "Continue to Today" stands in the fixed bar under the screen.
 
 - **Reached from:** Parent-page snapshot → Edit my profile look; Today → Personalize
-- **On screen, top to bottom:** Make it yours · See each change as you tap · Profile · Skip · Hi Ananya 👋 · Little strokes. Big imagination. · Avatar · Woman, long hair · Woman, bun · Man, short hair · Man, beard · Neutral, wavy hair · Neutral, beanie · Theme and colours · Studio Peach · Colour and sketching · Sketchbook · Pencil and line work · Ink Night · Ink and calligraphy · Colour palette · Mint · Text size · Small · Medium · Large · Writing style and tone · Playful · Friendly · Professional · Rounded (default) · Classic serif · Clean sans · Browse the full library · Avatars, themes, palettes, fonts and tones for Drawing · Continue to Today · Reset to the original look
-- **Controls:** `toprof`; `finish:today`; `av:f1`; `av:f2`; `av:m1`; `av:m2`; `av:n1`; `av:n2`; `theme:0`; `theme:1`; `theme:2`; `pal:0`; `pal:1`; `pal:2`; `pal:3`; `pal:4`; `fz:S`; `fz:M`; `fz:L`; `tone:playful`; `tone:friendly`; `tone:professional`; `font:rounded`; `font:classic`; `font:clean`; goes to Library; `resettheme`
+- **On screen, top to bottom:** Make it yours · See each change as you tap · Profile · Skip · Hi Ananya 👋 · Little strokes. Big imagination. · Avatar · Woman, long hair · Woman, bun · Man, short hair · Man, beard · Neutral, wavy hair · Neutral, beanie · Theme and colours · Studio Peach · Colour and sketching · Sketchbook · Pencil and line work · Ink Night · Ink and calligraphy · Colour palette · Mint · Writing style and tone · Playful · Friendly · Professional · Rounded (default) · Classic serif · Clean sans · Browse the full library · Avatars, themes, palettes, fonts and tones for Drawing · Continue to Today · Reset to the original look
+- **Controls:** `toprof`; `finish:today`; `av:f1`; `av:f2`; `av:m1`; `av:m2`; `av:n1`; `av:n2`; `theme:0`; `theme:1`; `theme:2`; `pal:0`; `pal:1`; `pal:2`; `pal:3`; `pal:4`; `tone:playful`; `tone:friendly`; `tone:professional`; `font:rounded`; `font:classic`; `font:clean`; goes to Library; `resettheme`
 - **Match:** [drawing](reference/screens/drawing__personalise.webp) · [full length](reference/screens/drawing__personalise__full.webp) · [phonetics](reference/screens/phonetics__personalise.webp) · [gymnastics](reference/screens/gym__personalise.webp) · [football](reference/screens/football__personalise.webp)
 - **Start from:** `src/space/PersonaSettings.tsx`, `src/identity/theme.ts`, `src/identity/avatars`
 
@@ -418,15 +420,17 @@ Link, QR, card, WhatsApp, brochure.
 - **Match:** [drawing](reference/screens/drawing__share.webp) · [phonetics](reference/screens/phonetics__share.webp) · [gymnastics](reference/screens/gym__share.webp) · [football](reference/screens/football__share.webp)
 - **Start from:** `src/sharing/actions.ts`
 
-### V6-SCR-39 · Your coaching page (`page`) · wave W6
+### V6-SCR-39 · Your page (`page`) · wave W6
 
-Preview, Draft or Live, Publish, open as a parent, share.
+**V6.5.** The parent's own view of the page (V6-R-68), with one bar under it. Draft: "Happy with it?" and Publish my page. Live: "Your page is live", Unpublish and Share. Publishing opens Page published after the server confirms. The cards "Open as a parent sees it" and "Share it" are gone.
 
 - **Reached from:** View Your Profile; menu; kit
-- **On screen, top to bottom:** Your coaching page · Preview what parents see · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · Fine motor skills · Colour sense · Creative thinking · Confidence · Enquire now → · 🗓 3 batches · Mon · Wed · Fri · 👥 Age group · 5 – 12 years · 📍 Studio · Indiranagar · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Beginners · Ages 5–7 · Intermediate · Ages 8–10 · Advanced · Ages 11+ · Your page · Draft · Publish · Open as a parent sees it · From a shared link or QR. · Share it · 🏠 · 📅 · 👥 · 💬
-- **Controls:** `pubtoggle`; opens Parent: coach page; goes to Create & share
-- **Match:** [drawing](reference/screens/drawing__page.webp) · [full length](reference/screens/drawing__page__full.webp) · [phonetics](reference/screens/phonetics__page.webp) · [gymnastics](reference/screens/gym__page.webp) · [football](reference/screens/football__page.webp)
-- **Start from:** `src/coachpage/PageEditorV2.tsx`, `src/coachpage/editorService.ts`
+- **On screen, top to bottom:** Your page · This is how parents will see it · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · About · Programme · Batches · FAQ · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Fine motor skills · Colour sense · Creative thinking · Confidence · 👥 5 – 12 years · Age group · 📍 Indiranagar · Studio · 🗓 3 batches · Weekly · Interested in Coach Ananya’s classes? · Enquire now · Ask a question · No account needed. Your details go only to the coach. · Happy with it? · Only you can see it until you publish. · Publish my page · 🏠 · 📅 · 👥 · 💬
+- **When live:** Live · this is what parents see · … · Your page is live · Anyone with your link can see it. · Unpublish · Share
+- **Controls:** `pvtab:0`; `pvtab:1`; `pvtab:2`; `pvtab:3`; `pubtoggle`; goes to Share your page; goes to Parent: express interest; goes to Parent: ask & learn
+- **Batches tab:** days and time only. An age group is shown for a class that has one, once the app can hold it (OPEN-1); never the prototype's sample ages (GAP-14).
+- **Match:** [drawing](reference/screens/drawing__page.webp) · [phonetics](reference/screens/phonetics__page.webp) · [gymnastics](reference/screens/gym__page.webp) · [football](reference/screens/football__page.webp) · [live](reference/screens/drawing__page_live.webp)
+- **Start from:** `src/v6/identity/PageScreen.tsx`, `src/v6/parent/Screens.tsx`, `src/coachpage/editorService.ts`
 
 ## Growth
 
@@ -551,17 +555,17 @@ What a parent reads.
 
 ### V6-SCR-52 · Parent: coach page (`par_open`) · wave W6
 
-Public page from a link or QR; enquire or ask; no account.
+Public page from a link or QR; enquire or ask; no account. **V6.5:** the same page as in setup, with the tabs About, Programme, Batches and FAQ; "Interested in Coach (name)’s classes?" with both buttons stays in sight at the foot of the page. Opened by the coach it has the title "Parent view" and the main menu; **a real parent never sees that bar or the menu** (V6-R-70), and the coach’s look leaves no visit and no enquiry (V6-R-69).
 
 - **Reached from:** Shared link or QR
-- **On screen, top to bottom:** coachplus.in/coach/ananya · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · Fine motor skills · Colour sense · Creative thinking · Confidence · Enquire now → · 🗓 3 batches · Mon · Wed · Fri · 👥 Age group · 5 – 12 years · 📍 Studio · Indiranagar · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Beginners · Ages 5–7 · Intermediate · Ages 8–10 · Advanced · Ages 11+ · Enquire now · Ask a question · No account needed. Your details go only to the coach.
-- **Controls:** goes to Parent: express interest; goes to Parent: ask & learn
+- **On screen, top to bottom:** (coach only: Parent view · Parents don’t see this bar or the menu) · coachplus.in/coach/ananya-drawing · Drawing & Art · Little strokes, big imagination. · About · Programme · Batches · FAQ · About the programme · A gentle, structured art programme that builds hand skills, colour sense and confidence. · Fine motor skills · Colour sense · Creative thinking · Confidence · 👥 5 – 12 years · Age group · 📍 Indiranagar · Studio · 🗓 3 batches · Weekly · Interested in Coach Ananya’s classes? · Enquire now · Ask a question · No account needed. Your details go only to the coach.
+- **Controls:** `pvtab:0`; `pvtab:1`; `pvtab:2`; `pvtab:3`; goes to Parent: express interest; goes to Parent: ask & learn
 - **Match:** [drawing](reference/screens/drawing__par_open.webp) · [phonetics](reference/screens/phonetics__par_open.webp) · [gymnastics](reference/screens/gym__par_open.webp) · [football](reference/screens/football__par_open.webp)
-- **Start from:** `src/coachpage/PublicCoachPage.tsx`
+- **Start from:** `src/v6/parent/PublicPage.tsx`, `src/v6/parent/Screens.tsx`
 
 ### V6-SCR-53 · Parent: ask & learn (`par_faq`) · wave W6
 
-Answers only from the coach's own facts; otherwise sends to the coach.
+Answers only from the coach's own facts; otherwise sends to the coach. **V6.5:** the coach’s menu stays when the coach looks at it; a parent never sees it (V6-R-70).
 
 - **Reached from:** Coach page → Ask a question
 - **On screen, top to bottom:** Ask & learn · Answers come from the coach’s own facts · What are the timings? · Where are the classes? · What are the fees? · What age is it for? · Can we try a class? · Is it safe? · [Type your own question] · Ask · If it can’t answer, it says so and sends you to the coach. It never guesses.
@@ -571,10 +575,32 @@ Answers only from the coach's own facts; otherwise sends to the coach.
 
 ### V6-SCR-54 · Parent: express interest (`par_enq`) · wave W6
 
-Name, child's age, message; goes to the coach only.
+Name, child's age, message; goes to the coach only. **V6.5:** the coach’s menu stays when the coach looks at it; a parent never sees it (V6-R-70).
 
 - **Reached from:** Coach page → Enquire now
 - **On screen, top to bottom:** Express interest · Goes straight to the coach · Your name · Child’s age · Message · Is there a trial class on Saturday? · Send to the coach · The coach sees your details. Nobody else does.
 - **Controls:** `enq`
 - **Match:** [drawing](reference/screens/drawing__par_enq.webp) · [phonetics](reference/screens/phonetics__par_enq.webp) · [gymnastics](reference/screens/gym__par_enq.webp) · [football](reference/screens/football__par_enq.webp)
 - **Start from:** `src/visitors/VisitorForm.tsx`
+
+## Publish and share (V6.5)
+
+### V6-SCR-55 · Page published (`published`) · wave V6.5
+
+A proud moment, shown only after the server confirms (V6-R-66): the coach’s page as a small card with character, name and subject, a green tick, and paper confetti in the theme colours. After 4 seconds it moves on by itself; with a screen reader or reduced motion on, it waits for the tap (Claude’s default). No menu, no Back.
+
+- **Reached from:** Your page → Publish my page, when the page went from draft to live
+- **On screen, top to bottom:** Coach Ananya · Drawing & Art · Your page is published · Well done, Coach Ananya. Your classes now have a home that parents can visit. · Share it now
+- **Controls:** `pubnext`
+- **Match:** [drawing](reference/screens/drawing__published.webp) · [phonetics](reference/screens/phonetics__published.webp) · [gymnastics](reference/screens/gym__published.webp) · [football](reference/screens/football__published.webp)
+- **Start from:** `src/v6/identity/PageScreen.tsx`, `src/ui/v6/states.tsx` (confetti of Sent)
+
+### V6-SCR-56 · Share your page (`pubshare`) · wave V6.5
+
+QR card, three previews that are also the buttons, copy link, more ways. The app opens the chosen app and never posts (V6-R-67); what each button does and what happens when it cannot: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) section 4.2. Back returns to Your page.
+
+- **Reached from:** Page published; Your page → Share, when live
+- **On screen, top to bottom:** Share your page · Choose where parents will find you · Scan to open · Show or print it · Open QR code · How your post will look · (three previews with the coach’s own name, subject, look and link) WhatsApp · Instagram · Facebook · Copy page link · coachplus.in/coach/ananya-drawing · Copy · More ways to share · Digital card and brochure · Back to Today · Nothing is posted until you choose. · 🏠 · 📅 · 👥 · 💬
+- **Controls:** goes to QR code; Share on WhatsApp; Share on Instagram; Share on Facebook; Copy page link; goes to Create & share; `finish:today`
+- **Match:** [drawing](reference/screens/drawing__pubshare.webp) · [phonetics](reference/screens/phonetics__pubshare.webp) · [gymnastics](reference/screens/gym__pubshare.webp) · [football](reference/screens/football__pubshare.webp)
+- **Start from:** `src/v6/identity/ShareScreen.tsx`, `src/sharing/channels.ts`, `src/outbound`
