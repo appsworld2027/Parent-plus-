@@ -590,3 +590,47 @@ Design: `docs/product/coach-v6/07-V6.4-CHANGES.md` section 4. Numbers 2026122540
 - **`week-read` deployed 25 Dec 2026, 13:36 UTC (P313), checkpoint 4be499a59 pushed first:** version 1, JWT on, code at 82a7904b5 (independent verdict MERGE), six files read back identical to the source; server sha 5af4a96a4fc2787105ea3b0bd098dcb67de889591b7250bd08fd48608d673a22. `WEEK_READ_AI` is not set, so it reads nothing with AI. Undo: delete the function.
 - **The repository is ahead of the deployed `week-read`, on purpose (25 Dec 2026, 18:25 UTC, P313).** fce7241ca (Hindi day names) and ebf388f6f, de9a1b4d1 (quarter hours in Devanagari, orders to rename classes) are joined into `v6/v64-build` so that no branch stays open (founder's word, as P314 reports it). **NOT DEPLOYED:** reviewed (MERGE, provided the other unseen sentences show nothing newly wrong), 8 of 36 unseen sentences measured, all right, 28 NOT RUN. Do not deploy `week-read` before those 28 are asked and a checkpoint is pushed; language work is parked by the founder. Until then "mangal" can be read as Monday; the coach sees the day in the check step.
 - **`week-read` tried live, 25 Dec 2026 (P313):** the founder set `GROQ_API_KEY` and `WEEK_READ_AI=on`. Signed in as fictional coaches (`qa-p313-a-1225`, `-b-1225`, `-walk1-1225` @example.test, kept): English, Hindi and Hinglish words read in 1.5 to 3.1 s; no class for idle words; another coach's academy refused (403). On the preview of f0841d19b one coach set up two classes by voice to Today: `week-voice` 200, `week-read` 200, `record_class_setup` 200, one row (voice, 2 classes, 3 sessions). "mangal" was read as Monday, marked as a guess: repaired in fce7241ca (day names), ebf388f6f and de9a1b4d1 (quarter hours in Devanagari; an order to rename classes is no name): fce7241ca alone made two other sentences wrong 3 times of 3. Independent verdict on de9a1b4d1: MERGE if the unseen sentences show nothing newly wrong. NOT deployed: that measurement stopped at the free limit (both models 100 of 100 used, 25 Dec, 14:18 UTC; one question comes back about every 14 minutes). Spoken Hindi by a machine voice was heard wrongly: a real voice is needed.
+
+## 26 Dec 2026 (Coach Plus V6.5, one readable address that stays, V6-R-71): DESIGN, waits for P316; no SQL written, NOTHING APPLIED
+Written by P318 from `docs/product/coach-v6/09-V6.5-CHANGES.md` section 5.1. File to come: `supabase/candidates/202612254100_v6_page_address.sql`. Checked on 26 Dec against a disposable PostgreSQL 16 holding all 259 SQL files in live order (left out: 202612050041, 1910, 1400, 1700, 3700). The hosted database was not read: before applying, P314 compares the starting fingerprints below with it.
+
+**How it is today (newest definition of each function)**
+| Function | Newest file | md5(prosrc) | For the address |
+|---|---|---|---|
+| `publish_coach_page()` | 202612232010 | 21efb678ab8f95c7817033297e7d7683 | Copies `coach_pages.slug` into the snapshot. An address that names a child is left out of the snapshot, the draft keeps it |
+| `unpublish_coach_page()` | 202611290040 | d48560e9e2c757939e3e0681a1325992 | Empties status, token and time only. A trigger deletes the snapshot. **`coach_pages.slug` stays already** |
+| `coach_private.page_token_for_ref(text)` | 202612160912 | 1176a15f7bf45e1fe6c77edf42218e2c | Address or token to page, only while `shared` |
+| `public_coach_page_v2(text)` | 202612252400 | 834f395f0c1891e4bb704ac012c0bdfb | The same |
+| `coach_private.slug_names_learner(text, text[])` | 202612141829_b | 32bb0295b5adab58bfc2770ec57bddee | Also names written with digits or joined |
+| `coach_private.page_field_errors(jsonb, text[])` | 202612231991 | 21dfc2414102381f56274fbfb8aa321e | Contact details, claims, children's names |
+| `coach_private.learner_names(uuid)`, `learner_tokens(uuid)` | 202612141829_b, 1826_b | 567d30168e8ee1a79706a39eba9660b7, 3cd2e29a896f1e84016a4b4e83af4ef6 | Every child of the coach's academies, those who left too |
+| `coach_private.recheck_published_page(uuid, text[])` | 202612141829_b | 618a8f9a2a800c60f4f92690a765795e | A child who joins later and has the name: the address closes at once, the token link stays |
+
+Shape and reserved words are a check on `coach_pages.slug` (`coach_pages_slug_check`, 3 to 40, 21 reserved words). Two unique indexes: `coach_pages_slug_key`, `coach_page_snapshots_slug_key`.
+
+**What changes: one new private function, one function with a new body. No table, column, row, policy or grant.**
+1. `coach_private.free_page_slug(p_user uuid) returns text`: plpgsql, SECURITY DEFINER, `search_path = ''`, **volatile** (a stable function could miss the address another coach has just taken), nobody may call it but the owner of the database.
+   - *Name:* the one parents read, as `v6_page_extra` chooses it: the coach's own answer to "What kids and parents call you" (not from a profile that waits for the coach's confirmation), else the profile name, else the account name. Its first word of two letters or more that is neither initials nor a title (Coach, Sir, Ma'am, Madam, Miss, Mr, Mrs, Ms, Dr, Prof, Teacher, Guru, Shri, Smt). Accents are taken off ("Zoë": `zoe`), signs inside dropped ("D'Souza": `dsouza`), at most 20 letters. A word with any letter outside a to z afterwards is not used, and nothing is transliterated.
+   - *Subject:* the first subject of the profile, `_` as `-`, at most 15 characters (`martial-arts`); without one, `classes`.
+   - *Tries:* `ananya-drawing`, then `-2` to `-99`; the first that is free in both tables and passes every check below. If the plain one names a child, or there is no usable name: `coach-drawing-` and four random letters, consonants only so that they form no word; then `coach-` and eight. After 20 tries of each, null.
+   - *Checks on every try:* shape, reserved words, `slug_names_learner`, `page_field_errors` with `learner_tokens`: the ones publishing uses.
+2. `publish_coach_page()`: same arguments, answer, refusals and rights. New, after all refusals and before the snapshot: without an address, or with one that may not be shown, it asks for a free one and writes it to `coach_pages` in the same transaction. An address that is good is never touched.
+   - *Two at the same moment:* the write waits on the unique index; when the other commits, this one gets `unique_violation`, undoes only that step and asks again (up to 20 times). After the write it looks once more whether another coach's snapshot still holds the address. The coach's own page is locked first, as today, and nobody waits in a circle.
+   - *No address found:* the page is published with its token link, as today. An address is never a reason to refuse publishing.
+3. `unpublish_coach_page()`: **not changed**, because it keeps the address already. The migration checks its fingerprint and the tests prove it. This differs from the wording of section 5.1, not from its result.
+
+**What follows from it**
+- Address closed while the page is off: every guest function asks for `status = 'shared'` and a snapshot. Published again: the same address, a new token. A token link still ends for good when the page goes off, as today.
+- A page live today without an address gets one at its next publish. V6 publishes again after a correction; otherwise only after Unpublish and Publish, and then its token link ends.
+- The safety of a child is above R-71: if a child with the coach's first name joins, the address closes at once and the next publish makes another. The code printed before then no longer opens the page.
+- The app already uses the address of the snapshot for copy, share and QR (`linkOf` in `src/v6/identity/facts.ts`) and falls back to the token when its own check refuses it. The tests compare both checks.
+
+**Questions for P316 and P314, with what is built until answered**
+| # | Question | Until answered |
+|---|---|---|
+| Q1 | An address given up (a child's name, or changed in the earlier editor) can be taken by another coach, so an old printed code would open a stranger's page. Preventing it needs a small private table of used addresses | Not built: section 5.1 has no table. P318 recommends it |
+| Q2 | Pages with a readable address say `index,follow` to search engines (founder, D-V4P-03, 14 Dec); token pages do not. From now on every newly published page has one, so Google may list it, while the screen says "Anyone with your link can see it" | As decided on 14 Dec. P314 should know before it goes live |
+
+**Migration:** additive, one transaction, re-runnable, ASCII. It stops without a change unless `publish_coach_page` has the fingerprint above or its own new one, and the helpers have theirs; it checks its result at the end. Grants and `search_path` are written out. **Way back** (also in the file): run the `publish_coach_page` block of 202612232010 again, not the whole file, then drop `coach_private.free_page_slug(uuid)`. Addresses already given stay and keep working.
+
+**Tests, first shown failing:** on PostgreSQL 16 with real parallel connections: two, then twenty coaches of one name and subject at the same moment. In the usual test database: Hindi and accented names, initials and titles, a child of the coach's name (also one who left), reserved words, a good address unchanged, an address that names a child replaced, contact details in the name, old 64-character link while live, closed to everyone while off (page, extra, questions, enquiry, visit), same address after publishing again, live page without an address, refused publish gives none, rights, running twice, way back.
