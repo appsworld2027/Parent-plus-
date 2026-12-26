@@ -12,7 +12,7 @@ import type { Identity } from './useIdentity';
 export function useCode(data: Identity) {
   const { c } = useLook();
   const theme = { key: 'v4' as const, base: c.qr, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
-  return pageQr(assetSnapshot({ coachName: '', activity: '', area: '', ageGroup: '', about: '', timings: [] }, data.url, data.my.ownAddress), 'plain', theme, data.origin, 114, data.names);
+  return pageQr(assetSnapshot({ coachName: '', activity: '', area: '', ageGroup: '', about: '', timings: [] }, data.url, data.my?.ownAddress /* Your page is ready asks before the page is read */), 'plain', theme, data.origin, 114, data.names);
 }
 /** V6's 128-point white square. */
 export function Code({ svg }: { svg: string }) {
