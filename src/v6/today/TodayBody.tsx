@@ -97,7 +97,7 @@ export function TodayBody(p: TodayBodyProps) {
     return <>
       <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
       <P.Card next top={12} onPress={step ? open : () => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{step?.title ?? t('today.share-how-it-went')}</P.Title><P.Quiet>{step?.text ?? t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
-        <View style={{ alignSelf: 'flex-start', marginTop: 10, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.main }}><T size={12.5} weight={700} color={c.onMain}>{t(!step || step.to === 'feedback' ? 'today.write-feedback' : 'today.open')}</T></View></P.Card>
+        <P.Space /><View style={{ alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.main }}><T size={12.5} weight={700} color={c.onMain}>{t(!step || step.to === 'feedback' ? 'today.write-feedback' : 'today.open')}</T></View></P.Card>
       {rhythm}
       {next && <P.Card onPress={() => go('plan', { session: next.sessionId })}><P.Label>{t(view.tomorrow ? 'today.tomorrow' : 'today.next-class')}</P.Label>
         <P.Title>{plan ? `${next.label} · ${plan.title}` : next.label}</P.Title>{plan && <P.Quiet>{t('today.plan-is-ready')}</P.Quiet>}</P.Card>}
@@ -155,7 +155,7 @@ export function TodayBody(p: TodayBodyProps) {
 
   return <>{hero}
     {stage === 6 && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
-    {band(stage >= 5, 12)}
+    {band(stage >= 5, stage === 6 ? 11 : 12)}
     {stage === 5 && nextStep(!step || step.to === 'roadmap' ? 'common.make-it-yours' : 'common.next-step', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
     {stage === 7 && rhythm}
     {road}

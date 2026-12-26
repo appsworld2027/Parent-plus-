@@ -5,6 +5,8 @@ import type { EarlierScreen, RouteName, Tab } from './routes';
 
 export type Shell = {
   route: RouteName | null; params: Params;
+  /** A parent on the public page: never the coach's bar or menu (V6-R-70). */
+  guest?: boolean;
   /** Next screen; Back returns here. */
   go: (route: RouteName, params?: Params) => void;
   /** That screen again when it stands behind this one, else as `go`. */

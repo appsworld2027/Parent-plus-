@@ -11,7 +11,7 @@ export type Programme = { name: string; outcomes: string[] };
 export type PageV2Values = { slug: string; experience: string; qualifications: string; philosophy: string;
   teaching_modes: readonly TeachingMode[]; programmes: Programme[]; contact_channels: readonly ContactChannel[] };
 // 8.07 / 8.13: one published timing row. Live from the coach's upcoming classes of batches ticked "show on page"; never a child count.
-export type PageTiming = { label: string; day: string; time: string; minutes: number; seats: number | null };
+export type PageTiming = { label: string; day: string; time: string; minutes: number; seats: number | null; /** Which class of the page it is: 1, 2, 3. Not said by an older server. */ group?: number };
 export type PublicPageV2 = PublicPage & Omit<PageV2Values, 'slug'> & { slug: string | null; photo_url: string | null; theme_key: AccentKey | null; pack: string; timings: PageTiming[] };
 
 /** What guests read instead of a class name that would name a child (coach_private.page_timings). */

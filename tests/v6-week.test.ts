@@ -42,7 +42,7 @@ describe('classes, not sessions (V6-R-12)', () => {
   test('one row per class name and time, days in week order', () => {
     expect(classRows(week).map(r => `${r.name} ${r.days.join(' ')} ${r.start}`)).toEqual(['Beginners Mon Fri 16:00', 'Beginners Tue 17:00', 'Advanced Mon 16:00']);
   });
-  test('classes counts names, sessions counts weekly sittings', () => { expect(weekCounts(week)).toEqual({ classes: 2, sessions: 4 }); });
+  test('classes counts the rows of Your week, one per name and time; sessions counts weekly sittings (V6.5 CHG-30, QA-DEF-14994)', () => { expect(weekCounts(week)).toEqual({ classes: 3, sessions: 4 }); expect(weekCounts(parseWeek('Mon 4pm Beginners, Mon 6pm Beginners, Tue 5pm Clay'))).toEqual({ classes: 3, sessions: 3 }); expect(weekCounts(parseWeek('Mon Wed Fri 4pm Beginners'))).toEqual({ classes: 1, sessions: 3 }); });
   test('V6 writes the time short', () => { expect([timeLabel('16:00'), timeLabel('09:30'), timeLabel('12:00'), timeLabel('00:15')]).toEqual(['4 PM', '9:30 AM', '12 PM', '12:15 AM']); });
 });
 
@@ -88,7 +88,7 @@ describe('the place said with a class', () => {
   test('words after the place stay with the name', () => { expect(places('Mon 4pm Beginners at Kothrud for kids')).toEqual(['Mon 16:00 Beginners for kids @ Kothrud']); });
   test('one class at two places is two rows, and each row can be removed alone', () => {
     const week = parseWeek('Mon 4pm Beginners at Kothrud, Wed 4pm Beginners at Baner, Fri 4pm Beginners at Baner'), rows = classRows(week);
-    expect(rows.map(r => `${r.place} ${r.days.join(' ')}`)).toEqual(['Kothrud Mon', 'Baner Wed Fri']); expect(week.filter(s => rowKey(s) !== rows[0].key).map(s => s.day)).toEqual(['Wed', 'Fri']); expect(weekCounts(week).classes).toBe(1);
+    expect(rows.map(r => `${r.place} ${r.days.join(' ')}`)).toEqual(['Kothrud Mon', 'Baner Wed Fri']); expect(week.filter(s => rowKey(s) !== rows[0].key).map(s => s.day)).toEqual(['Wed', 'Fri']); expect(weekCounts(week).classes).toBe(2);
   });
 });
 describe('a class said without a time (QA-DEF-13487)', () => {

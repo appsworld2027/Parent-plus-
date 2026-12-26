@@ -1,8 +1,11 @@
 // 8.14 handler (api/coach-head.ts) with a fake fetch. Fictional data only.
 import { describe, expect, it, vi } from 'vitest';
 import { handleCoachHead } from '../../api/coach-head';
+import { defaultHead } from '../../src/coachpage/serverHead';
 
 const HTML = '<!doctype html><html><head><title>Parent Plus</title></head><body></body></html>';
+// V6.5 section 5.2: when there is no page to tell of, the default page carries the present picture and nothing else.
+const PLAIN = HTML.replace('</head>', `${defaultHead('https://pp.example.app')}</head>`);
 const SNAP = { coach_name: 'Fictional Ananya', activity: 'Clay modelling', age_group: '4 to 7', area: 'Fictional Nagar', slug: 'fictional-clay', published: true };
 const cfg = { supabaseUrl: 'https://fake.supabase.test', key: 'sb_publishable_fake', trusted: ['https://pp.example.app'] };
 const req = (path: string) => new Request(`https://pp.example.app${path}`, { headers: { host: 'pp.example.app' } });
@@ -20,13 +23,13 @@ describe('coach-head handler', () => {
   });
   it('serves the plain index for a null (unpublished) result', async () => {
     const r = await handleCoachHead(req('/c/fictional-clay'), { fetch: mk(async () => Response.json(null)) as never, ...cfg });
-    expect(await r.text()).toBe(HTML);
+    expect(await r.text()).toBe(PLAIN);
   });
   it('fails closed to the default page on RPC error, network throw, bad ref and missing config', async () => {
     for (const [path, rpc, c] of [
       ['/c/fictional-clay', async () => new Response('boom', { status: 500 }), cfg], ['/c/fictional-clay', async () => { throw new Error('net'); }, cfg],
       ['/c/Bad_Ref!', async () => Response.json(SNAP), cfg], ['/c/fictional-clay', async () => Response.json(SNAP), { ...cfg, supabaseUrl: '', key: '' }],
-    ] as const) { const r = await handleCoachHead(req(path), { fetch: mk(rpc) as never, ...c }); expect(r.status).toBe(200); expect(await r.text()).toBe(HTML); }
+    ] as const) { const r = await handleCoachHead(req(path), { fetch: mk(rpc) as never, ...c }); expect(r.status).toBe(200); expect(await r.text()).toBe(PLAIN); }
   });
   it('returns 502 when even the default page cannot be read', async () => {
     const r = await handleCoachHead(req('/c/fictional-clay'), { fetch: mk(async () => Response.json(SNAP), async () => new Response('x', { status: 500 })) as never, ...cfg });

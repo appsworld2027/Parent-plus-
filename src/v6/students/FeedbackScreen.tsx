@@ -6,7 +6,7 @@ import { localParts } from '../../classes/model';
 import { getPack } from '../../curriculum';
 import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Chips, Quiet, Segments } from '../../ui/v6/parts';
+import { Chips, Quiet, Segments, Space } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { NOTE_BOX, tooManyLetters } from '../../shared/noteLimit';
 import { isSafetyFlag } from '../../voice/service';
@@ -62,7 +62,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
     <Segments label={t('common.feedback')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
     <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
-    <View pointerEvents="none" style={{ height: 12.4 }} />
+    <Space high={12.4} />
     {form.mode === 'quick' && <>
       <Quiet>{t('feedback.skills-i-saw')}</Quiet>
       <Chips>{skills.map(s => <Chip key={s} title={s} on={form.skills.includes(s)} onPress={() => set({ skills: form.skills.includes(s) ? form.skills.filter(x => x !== s) : [...form.skills, s] })} />)}</Chips>

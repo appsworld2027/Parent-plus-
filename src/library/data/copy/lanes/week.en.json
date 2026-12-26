@@ -29,6 +29,8 @@
  "b_review.being-saved": "Being saved",
  "b_review.not-finished": "Not finished yet",
  "build.not-saved": "Some of your week isn’t saved yet. Nothing is lost.",
+ "build.all-holidays": "No class was made for {classes}: every date in the next 8 weeks is a holiday.",
+ "b_schedule.all-holidays": "No class was made: every date in the next 8 weeks is a holiday",
  "build.try-again": "Try again",
  "profprev.programme-theme": "Programme · {theme}",
  "profprev.coach-name": "Coach {name}",

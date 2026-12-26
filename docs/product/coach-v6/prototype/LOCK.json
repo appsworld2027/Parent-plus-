@@ -1,14 +1,15 @@
 {
   "designId": "31cd8c8e-49f8-4ec1-875d-31602242408b",
   "title": "Coach Plus V6 Experience Studio",
-  "version": "V6.4",
-  "source": "claude.ai artifact ada51ef5-fb38-4fbd-a0cd-974ad20f5161, version 1798185272-ce5e",
-  "approved": "Founder, chat, 23 Dec 2026 08:38 IST; V6.1 changes (characters by gender, make-up removed) founder, chat, 23 Dec 2026 10:19 IST; V6.2 (Welcome alternates coaches and app screens) founder, chat, 23 Dec 2026 10:43 IST; V6.4 (one sheet for voice, photo and text, time row, clash message, Help, preview on Make it yours) founder, chat, 25 Dec 2026 15:14 IST",
-  "bytes": 1018443,
-  "sha256": "4ebd6f8a52a3efc361274a9c952399ca25a526db3ae799b56469a0976b9463bb",
+  "version": "V6.5",
+  "source": "claude.ai artifact ada51ef5-fb38-4fbd-a0cd-974ad20f5161, version 1798276860-8764",
+  "approved": "Founder, chat, 23 Dec 2026 08:38 IST; V6.1 changes (characters by gender, make-up removed) founder, chat, 23 Dec 2026 10:19 IST; V6.2 (Welcome alternates coaches and app screens) founder, chat, 23 Dec 2026 10:43 IST; V6.4 (one sheet for voice, photo and text, time row, clash message, Help, preview on Make it yours) founder, chat, 25 Dec 2026 15:14 IST; V6.5 (publish, celebrate and share the page, one parent page, buttons always in reach, one text size) founder, chat, 26 Dec 2026 17:06 IST",
+  "bytes": 1035674,
+  "sha256": "8d615b6620e70040d035446c00ed59354ebff296ada7b7be558dce15d6b3ce67",
   "counts": {
-    "extra screen": 69, "screen": 54,
-    "action": 89,
+    "extra screen": 69,
+    "screen": 56,
+    "action": 90,
     "stage": 12,
     "persona": 13,
     "theme": 12,
@@ -16,8 +17,8 @@
     "avatar": 6,
     "character": 20,
     "week picture": 16,
-    "rule": 65,
-    "change": 18,
+    "rule": 74,
+    "change": 32,
     "fix": 7
   }
 }

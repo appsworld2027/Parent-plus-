@@ -27,7 +27,9 @@ export const ROUTES = {
   fees: r('growth', 'title', null, 'Fees'), academy: r('growth', 'title', null, 'Support'), settings: r('growth', 'title', null, 'Support'), notif: r('growth', 'title', null, 'Today'), menu: r('growth', 'title', null, 'Support'),
   page: r('identity', 'title', null, 'Listing'), kit: r('identity', 'title', null, 'Listing'), card: r('identity', 'title', null, 'Listing'), qr: r('identity', 'title', null, 'Listing'), wa: r('identity', 'title', null, 'Listing'),
   brochure: r('identity', 'title', null, 'Listing'), creative: r('identity', 'title', null, 'Listing'), share: r('identity', 'title', null, 'Listing'),
-  par_open: full('parent', 'none', 'Listing'), par_faq: full('parent', 'title', 'Listing'), par_enq: full('parent', 'title', 'Listing'), inbox: r('parent', 'title', null, 'Support'),
+  published: full('identity', 'none', 'Listing'), pubshare: r('identity', 'title', null, 'Listing'),
+  // The coach's own look at them; a parent has the same names and never a menu (`guest` in context.tsx).
+  par_open: r('parent', 'none', null, 'Listing'), par_faq: r('parent', 'title', null, 'Listing'), par_enq: r('parent', 'title', null, 'Listing'), inbox: r('parent', 'title', null, 'Support'),
 } as const satisfies Record<string, Route>;
 export type RouteName = keyof typeof ROUTES;
 export const ROUTE_NAMES = Object.keys(ROUTES) as RouteName[];
