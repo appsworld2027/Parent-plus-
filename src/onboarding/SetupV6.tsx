@@ -9,6 +9,7 @@ import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
 import { INK } from '../ui/v6/ink';
 import { PlainBody } from '../v6/shell/Fixed';
+import { useTight } from '../ui/v6/dock';
 import { Btn, Chip, FieldBox, NO_REACH, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
 import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
@@ -58,12 +59,12 @@ function ProfileBody({ v, set, errors, touch, onPickSubject, lib, home }: Props 
       <Chip title={lib.text('common.other')} onPress={() => setOpen(o => !o)} />
     </View>
     <Problem text={errors.expertise} />
-    {open && <View style={{ marginTop: 8, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: v6.line, backgroundColor: INK.card }}>
+    {open && <Panel>
       <FieldBox showLabel={false} label={lib.text('b_profile.search-subjects')} placeholder={lib.text('b_profile.search')} value={query} onChangeText={setQuery} autoCorrect={false} maxLength={40} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>{found.map(x => <Chip key={x.code} role="checkbox" title={x.label} on={v.expertise.includes(x.code)} accent={accent} onPress={() => pick(x.code, true)} />)}</View>
       {!found.length && <T size={13} color={v6.muted} style={{ paddingVertical: 6 }}>{lib.text('b_profile.not-listed')}</T>}
-    </View>}
-    <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ marginTop: 16, textTransform: 'uppercase' }}>{lib.text('common.select-gender-to-personalise-your-profile')}</T>
+    </Panel>}
+    <Caps>{lib.text('common.select-gender-to-personalise-your-profile')}</Caps>
     <View accessibilityRole="radiogroup" accessibilityLabel={lib.text('b_profile.gender')} style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
       {([['F', 'common.female', 'f1'], ['M', 'common.male', 'm1']] as const).map(([g, label, avatar]) => { const on = v.gender === g;
         return <Tap key={g} reach={NO_REACH} accessibilityRole="radio" accessibilityLabel={lib.text(label)} aria-checked={on} onPress={() => set({ gender: on ? '' : g })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? main : v6.line, backgroundColor: v6.card, boxShadow: on ? `0 0 0 2px ${main}33` : undefined }}>
@@ -71,6 +72,10 @@ function ProfileBody({ v, set, errors, touch, onPickSubject, lib, home }: Props 
     </View>
   </>;
 }
+/** V6's card before there is a coach: V6.5 draws it closer on a screen that would scroll. */
+function Panel({ children }: React.PropsWithChildren) { const tight = useTight(); return <View style={{ marginTop: 8, paddingVertical: tight ? 10 : 15, paddingHorizontal: tight ? 13 : 15, borderRadius: 22, borderWidth: 1, borderColor: v6.line, backgroundColor: INK.card }}>{children}</View>; }
+/** Small capitals over a group of choices. */
+function Caps({ children }: React.PropsWithChildren) { const tight = useTight(); return <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ marginTop: tight ? 9 : 16, marginBottom: tight ? -2 : 0, textTransform: 'uppercase' }}>{children}</T>; }
 const AcademyRow = ({ name, area, children }: { name: string; area?: string; children?: React.ReactNode }) =>
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: v6.line }}>
     <View style={{ flex: 1 }}><T weight={700}>{name}</T>{!!area && <T size={13} color={v6.muted}>{area}</T>}</View>{children}</View>;

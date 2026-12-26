@@ -12,12 +12,12 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 |---|---|---|
 | Welcome, create account, sign in | Built and tested | Google sign-in is off until the founder has a Google client |
 | Password reset, coach app, parent app and Admin | Built and tested; the founder reset a real Admin password by e-mail | A real e-mail in the main app on the newest version |
-| Set-up: profile, academy, week by hand | Built and tested | V6.4 small faults 14990 to 14998 |
+| Set-up: profile, academy, week by hand | Built and tested | - |
 | Set-up by voice, photo or text (V6.4, one sheet, AI reads, coach checks) | Built; robots pass | A person on a real phone; newest AI text not deployed; 100 free questions a day for each of two models |
 | Building, coaching page, Help, Make it yours, Library | Built and tested | - |
 | Invited coach: invitation, role, assigned classes | Built and tested | The number check is left out on purpose (OD-5) |
 | Today with its 12 stages | Built and tested | Small wording faults |
-| Classes: week, add, cancel, reschedule, broadcast, attendance | Built and tested | 14990 to 14992 |
+| Classes: week, add, cancel, reschedule, broadcast, attendance | Built and tested | - |
 | Plan, prepare, try, ideas, roadmap (course library) | Built and tested | Courses must be read and published by the founder; no more courses for now (founder, 25 Dec) |
 | Students: add, one child, private conversation | Built and tested | - |
 | Feedback by voice, quick or typed; review; sent | Built and tested | Voice with a real microphone; names in Indian languages (B1) |
@@ -37,18 +37,11 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 
 ## 2. Backlog, in the order to do it
 
+A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by P319 with V6.5 (900ec11e9, 26 Dec 2026); the independent retest is P321's. Only the Hindi part of 14986 stays.
+
 | Order | Item | Sev. | What to do |
 |---|---|---|---|
-| A1 | 14990: a week that is refused for good opens Your week at every start, with no way to put it aside; the renewal of all classes waits | S3 | `start()` in `src/v6/week/screens.tsx`: a "put aside" mark in `kept.ts`, then Today opens and `keepWeekAhead` runs; Classes shows "Not finished yet". Trap: `topUp.ts` drops a slot six or more days older than the newest of the same class and weekday |
-| A2 | 14991: "Add a class" from an empty day, refused in the middle and left, may keep 2 of 8 weeks | S3 | Put `result.partly` in `unfinished` of `store.ts`; needs A1 |
-| A3 | 14992: holidays over all eight weeks still count as a class made | S4 | Count what was made (`save.ts`, `weekCounts`), say why. An hour already gone today is not a holiday |
-| A4 | 14994: "3 classes to check", then "Created 2 classes" for two of one name | S4 | Small product decision: count cards or names |
-| A5 | 14993 (rest of 14985): the fixed rules make a class of a place after days with only commas or "in the". 14986: only its Hindi part is left | S3 / S4 | `week.ts`; compare `testing/v6/v64/read-rate.mts` before and after. `week-read` uses the same rules |
-| A6 | V6.4 without a number: waiting students may go into the next class saved after a failed save and Back; the server's name check slows with long lists (47 ms at the limit) | S4 | Reproduce first |
-| A7 | 14995: a class begun by a broken-off save and finished later beside a new class is missing in the setup record (V6-R-57) | S4 | A record of their own for `owed` classes |
-| A8 | 14996: the first write arrives and its answer is lost: the class is missing in the setup record, or, if removed, leaves one date in the schedule | S4 | Look at the week (`lookWeek`) after a failed write |
-| A9 | 14997: a recording that ends with an error loses what was said (simulated) | S4 | `Recorder.tsx`: done at stop only |
-| A10 | 14998: the fixed rules make a class of "City Club" or of "Sorry" in two kinds of sentence | S4 | Together with A5 |
+| A5 | 14986: only its Hindi part is left (parked with the vernacular work) | S4 | `week.ts`; compare `testing/v6/v64/read-rate.mts` before and after. `week-read` uses the same rules |
 | A11 | After a reset link: somebody who signs in within moments of a page load can still be asked for a new password (179 of 24,000 simulated runs) | S4 | `AuthProvider.tsx`; testing/v6/p311/902-verdict.txt |
 | B1 | Names in Indian languages (14979, 14980, 14981): repaired in the app; the database step SQL 202612253700 (blob 27dfd28da) is reviewed, NOT APPLIED | S2 until applied | Checkpoint, apply on `parentplus-dev`, read back. Rest: "ઇશાય" is silent for 64 of 455 names, "Ravis" without apostrophe, 14968 |
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |

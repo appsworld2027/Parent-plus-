@@ -1,0 +1,12 @@
+Before 3c3585b0 (its parent):
+reader        language    sentences      whole       rate    + marks       rate      right      wrong     missed   invented      marks  no answer
+fixed rules   all                69         28        41%         28        41%         39         24         21         27      39/39          0
+fixed rules   en                 38         19        50%         19        50%         31          9         10         13      31/31          0
+fixed rules   hi                 15          7        47%          7        47%          7          5          4          5        7/7          0
+fixed rules   hinglish           16          2        13%          2        13%          1         10          7          9        1/1          0
+On 735ae034:
+reader        language    sentences      whole       rate    + marks       rate      right      wrong     missed   invented      marks  no answer
+fixed rules   all                69         28        41%         28        41%         39         24         21         27      39/39          0
+fixed rules   en                 38         19        50%         19        50%         31          9         10         13      31/31          0
+fixed rules   hi                 15          7        47%          7        47%          7          5          4          5        7/7          0
+fixed rules   hinglish           16          2        13%          2        13%          1         10          7          9        1/1          0

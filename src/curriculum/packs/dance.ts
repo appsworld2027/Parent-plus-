@@ -6,14 +6,14 @@ import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { course, lesson, withVersions, type CourseExtras, ALL, OLDER as SENIOR, SCHOOL } from './lesson';
 
-/** Every lesson says when to drink. */
-const withWater = (t: SessionTemplate): SessionTemplate => (t.stages.some(s => s.steps.some(x => /water break|drink water/i.test(x))) ? t : { ...t, stages: t.stages.map(s => (s.kind === 'main' ? { ...s, steps: [...s.steps, 'Water break after this part.'] } : s)) });
+/** Every lesson says when to drink, in the middle and not only at the end, and more often in a longer class: the words of the sport courses (QA-DEF-13432). */
+const withWater = (t: SessionTemplate): SessionTemplate => ({ ...t, stages: t.stages.map(s => (s.kind === 'main' ? { ...s, steps: [...s.steps, 'Water break after this part, and every 20 minutes in a longer class.'] } : s)) });
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 5,
+  ...PACK_MANIFESTS.dance, version: 6,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {

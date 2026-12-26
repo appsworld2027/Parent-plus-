@@ -4,7 +4,8 @@ import { Platform, Pressable, View } from 'react-native';
 import { Btn, T } from '../../ui/v6/kit';
 import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useLook } from '../../ui/v6/look';
-import { Card, Days, Label, Quiet, ScreenTitle, Title } from '../../ui/v6/parts';
+import { useTight } from '../../ui/v6/dock';
+import { Card, Days, Label, Quiet, ScreenTitle, Space, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
 import { useAuth } from '../../auth/AuthProvider';
@@ -29,9 +30,9 @@ function usePlace() {
   const { t } = useLook();
   return (c: OneClass) => { const n = c.students.length, many = t(n === 1 ? 'classes.one-student' : 'classes.students', { students: n }); return c.place ? (n === 1 ? `${c.place} · ${many}` : t('classes.area-students-students', { area: c.place, students: n })) : many; };
 }
-function ClassCard({ c, on, dated, onPick, onOpen }: { c: OneClass; on: boolean; dated: boolean; onPick: () => void; onOpen: () => void }) {
-  const { t, lib } = useLook(), place = usePlace()(c), hours = `${dated ? `${dayText(lib, c.day)} ${dateNumber(c.date)} · ` : ''}${c.hours}${c.cancelled ? ` · ${t('classes.is-cancelled')}` : ''}`;
-  return <View style={{ marginTop: 11 }}>
+function ClassCard({ c, on, dated, first, onPick, onOpen }: { /** Under the days. */ first: boolean; c: OneClass; on: boolean; dated: boolean; onPick: () => void; onOpen: () => void }) {
+  const { t, lib } = useLook(), tight = useTight(), place = usePlace()(c), hours = `${dated ? `${dayText(lib, c.day)} ${dateNumber(c.date)} · ` : ''}${c.hours}${c.cancelled ? ` · ${t('classes.is-cancelled')}` : ''}`;
+  return <View style={{ marginTop: tight ? first ? 8 : 7 : 11 /* the days above keep their 8 */ }}>
     <Card top={0} next={on} aria-pressed={on} onPress={onPick} label={`${hours}, ${c.name}, ${place}`} style={c.cancelled && { opacity: 0.6 }}><View style={{ paddingRight: 22 }}><Label>{hours}</Label><Title style={{ marginTop: 3 }}>{c.name}</Title><Quiet>{place}</Quiet></View></Card>
     <Pressable accessibilityRole="button" accessibilityLabel={t('classes.open-name', { name: c.name })} onPress={onOpen} style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 52, paddingRight: 16, alignItems: 'flex-end', justifyContent: 'center' }}><T size={22}>›</T></Pressable>
   </View>;
@@ -57,8 +58,8 @@ export const ClassesScreen: V6Screen = ({ params }) => {
     {data.manages && <WaitingWeek user={auth.session?.user.id ?? ''} />}
     {!any ? <EmptyCard title={(data.manages && own?.title) || t('b_review.no-classes-yet')} message={(data.manages && own?.text) || t(data.manages ? 'classes.your-week-appears-here' : admin ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
       : day.classes.length ? <>
-        {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
-        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onOpen={sheets.open} /></View> : data.teaches && <Quiet center style={{ marginTop: 12 }}>{t(data.manages ? 'classes.tap-a-class-to-give-feedback-message-familie' : 'classes.tap-a-class-coach')}</Quiet>}</>
+        {day.classes.map((c, i) => <ClassCard key={c.id} first={!i} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
+        {one ? <><DayActions key={one.id} c={one} data={data} onOpen={sheets.open} /><Space high={11} /></> : data.teaches && <Quiet center style={{ marginTop: 12 }}>{t(data.manages ? 'classes.tap-a-class-to-give-feedback-message-familie' : 'classes.tap-a-class-coach')}</Quiet>}</>
       : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title>{(data.manages || admin) && <Quiet>{data.manages ? lib.toneText('day.empty') : t('a_assigned.owner-adds')}</Quiet>}{/* V6 asks "Want to teach on this day?": only of who may add a class (QA-DEF-13318) */}
         {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
     {sheets.sheet}

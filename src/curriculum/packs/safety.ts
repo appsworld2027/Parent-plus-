@@ -28,7 +28,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'rhythmic gymnastics': [r(/ribbon/i, 'Ribbon work', 5, ['ribbons'], 'Arm waves to music'), r(/routine/i, 'Routine', 6, ['mats'], 'Two-move pattern on the spot')],
   'pre-school gymnastics': [r(/\bjump|\blanding/i, 'Jumps and landings', 3, ['mats'], 'Stepping and stopping game'), r(/circuit/i, 'Circuit', 3, ['mats'], 'Follow-the-leader walk')],
   'trampoline': [r(/trampoline|bounc|in the air|sequence/i, 'Trampoline work', 6, ['trampoline', 'spotter (second adult)'], 'Stop-and-freeze shapes on the floor')],
-  'pack:football': [r(/heading|header|slide tackle/i, 'Heading and slide tackles', 12, ['soft ball'], 'Passing in pairs'), r(/diving|\bdive\b/i, 'Diving', 8, ['mats'], 'Ready stance and side steps'), r(/small games|small-group|small-sided/i, 'Small games', 5, ['soft ball', 'cones'], 'Passing in pairs')],
+  'pack:football': [r(/heading|header|slide tackle/i, 'Heading and slide tackles', 12, ['soft ball'], 'Passing in pairs'), r(/\b(?:cricket|hockey|leather cricket) balls?\b/i, 'Hard ball', NEVER, [], 'The same practice with a soft ball'), r(/diving|\bdive\b/i, 'Diving', 8, ['mats'], 'Ready stance and side steps'), r(/small games|small-group|small-sided/i, 'Small games', 5, ['soft ball', 'cones'], 'Passing in pairs')],
   'grassroots football': [r(/small-sided/i, 'Small-sided games', 5, ['soft ball', 'small goal'], 'Passing in pairs')],
   'goalkeeping': [r(/\bdiv/i, 'Diving', 8, ['mats', 'goalkeeper gloves'], 'Ready stance and side steps'), r(/catch|collection/i, 'Catching', 5, ['soft ball'], 'Ready stance and footwork')],
   'futsal': [r(/small spaces|mini game/i, 'Mini games', 6, ['soft ball', 'small goal'], 'Passing in a square')],

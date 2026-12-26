@@ -16,7 +16,7 @@ export function resolveLook(data: LookData, subject: string, saved: CoachLook = 
     avatar: (data.avatars.find(a => a.id === saved.avatar) ?? data.avatars.find(a => a.default)!).id,
     tone: asTone(saved.tone),
     font: data.fonts.find(f => f.id === saved.font) ?? data.fonts.find(f => f.default)!,
-    textScale: (data.textSizes.find(s => s.id === saved.textSize) ?? data.textSizes.find(s => s.id === 'M')!).scale,
+    textScale: data.textSizes.find(s => s.id === 'M')!.scale, // one size since V6.5 (V6-R-72); the phone's own setting still enlarges it
     roadmapBand: data.roadmapBand[home], outfit: data.avatarOutfit[home],
   };
 }

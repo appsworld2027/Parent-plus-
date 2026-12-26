@@ -1,13 +1,13 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V6.5 (P318 for P320, 26 Dec 2026; QA-DEF-13546, S4). Which rows of the page's times belong to one class.
 -- WHY: a class whose name would name a child is read as 'Class group'. The page can only count names, so thirty such classes were "1 batch", and two of them at one hour were one row.
 -- WHAT: the times of public_coach_page_v2 (coach_private.page_timings) and the coach's own list in v6_page_extra get one more key, "group": 1, 2, 3 ... per class. Never an id, never a name; a visitor learns how many classes the page shows.
---   Rows of different classes stay separate. Everything else is word for word the body of 202612231997 and of 202612252800; same arguments, rights and order of rows.
+--   Rows of different classes stay separate, so there are more of them: the limits of 50 and 60 rows, taken by chance, would have dropped classes. Now 1,000, far above a real week, named classes first. Everything else is word for word the body of 202612231997 and of 202612252800; same arguments, rights and order of rows.
 -- Additive: two new bodies, no table, row or right. After 202612252800; before or after 202612254100. The app works with either version. One statement: all or nothing. Plain ASCII. Re-runnable. Test: tests/v6-page-class-groups-db.test.ts.
 -- ROLLBACK: run the page_timings block of 202612231997 and the v6_page_extra block of 202612252800 (never the whole files).
 do $file$
 declare r record; now_is text;
 begin
-  for r in select * from (values ('coach_private.page_timings(uuid)', array['73fbdee81fe2ee4f741fbad4e14ead25', 'e0106a1e40f13869e7a5ae11f753a4a4']), ('public.v6_page_extra(text)', array['15d1837b0c73ce06a937675f8aa92f22', '2e4355b8c92163ea65256d06d82ea554'])) v(f, known) loop
+  for r in select * from (values ('coach_private.page_timings(uuid)', array['73fbdee81fe2ee4f741fbad4e14ead25', '9b27be594a935ee45d6ca699cc3ab338']), ('public.v6_page_extra(text)', array['15d1837b0c73ce06a937675f8aa92f22', 'bcb59975afc1c8d9f8818a8d9e405812'])) v(f, known) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.f);
     if now_is is null or not (now_is = any(r.known)) then raise exception 'Nothing applied: % is not the version this file was written for (%)', r.f, coalesce(now_is, 'missing'); end if;
   end loop;
@@ -18,12 +18,13 @@ begin
   return coalesce((with on_page as materialized (select b.id, b.academy_id, b.page_seats, a.timezone, case when b.name = any(clean) then b.name else 'Class group' end as label
       from public.batches b join public.academies a on a.id = b.academy_id where a.owner_id = owner and b.show_on_page and b.archived_at is null)
     select jsonb_agg(jsonb_build_object('label', x.label, 'day', x.day, 'time', x.tm, 'minutes', x.mins, 'seats', x.seats, 'group', x.nr) order by x.dow, x.tm, x.label, x.nr)
-    from (select distinct b.label, pg_catalog.dense_rank() over (order by b.label, b.id)::int as nr,
+    from (select distinct b.label, b.label = 'Class group' as hid, pg_catalog.dense_rank() over (order by b.label, b.id)::int as nr,
             to_char(cs.starts_at at time zone b.timezone, 'Dy') as day, extract(isodow from cs.starts_at at time zone b.timezone)::int as dow,
             to_char(cs.starts_at at time zone b.timezone, 'HH24:MI') as tm, (extract(epoch from cs.ends_at - cs.starts_at) / 60)::int as mins, b.page_seats as seats
           from on_page b join public.class_sessions cs on cs.batch_id = b.id and cs.academy_id = b.academy_id
           where cs.status = 'scheduled' and cs.starts_at >= now() and cs.starts_at < now() + interval '14 days'
-          limit 50) x), '[]'::jsonb);
+          order by hid, nr, dow, tm
+          limit 1000) x), '[]'::jsonb);
 end $f$;
 
 create or replace function public.v6_page_extra(p_ref text default null) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
@@ -52,16 +53,17 @@ begin
     'classes', case when p_ref is not null then '[]'::jsonb else coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name', x.label, 'day', x.dow, 'time', x.tm, 'group', x.nr) order by x.dow, x.tm, x.label, x.nr)
       from (with on_page as materialized (select b.id, b.academy_id, a.timezone, case when b.name = any(clean) then b.name else 'Class group' end as label
               from public.academies a join public.batches b on b.academy_id = a.id where a.owner_id = owner and b.show_on_page and b.archived_at is null)
-            select distinct b.label, pg_catalog.dense_rank() over (order by b.label, b.id)::int as nr, extract(isodow from s.starts_at at time zone b.timezone)::int as dow, pg_catalog.to_char(s.starts_at at time zone b.timezone, 'HH24:MI') as tm
+            select distinct b.label, b.label = 'Class group' as hid, pg_catalog.dense_rank() over (order by b.label, b.id)::int as nr, extract(isodow from s.starts_at at time zone b.timezone)::int as dow, pg_catalog.to_char(s.starts_at at time zone b.timezone, 'HH24:MI') as tm
             from on_page b join public.class_sessions s on s.batch_id = b.id and s.academy_id = b.academy_id
             where s.status = 'scheduled' and s.starts_at >= now() and s.starts_at < now() + interval '14 days'
-            limit 60) x), '[]'::jsonb) end);
+            order by hid, nr, dow, tm
+            limit 1000) x), '[]'::jsonb) end);
 end $f$;
 
   revoke all on function coach_private.page_timings(uuid) from public, anon, authenticated;
   revoke all on function public.v6_page_extra(text) from public;
   grant execute on function public.v6_page_extra(text) to anon, authenticated;
-  for r in select * from (values ('coach_private.page_timings(uuid)', 'e0106a1e40f13869e7a5ae11f753a4a4'), ('public.v6_page_extra(text)', '2e4355b8c92163ea65256d06d82ea554')) v(f, want) loop
+  for r in select * from (values ('coach_private.page_timings(uuid)', '9b27be594a935ee45d6ca699cc3ab338'), ('public.v6_page_extra(text)', 'bcb59975afc1c8d9f8818a8d9e405812')) v(f, want) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.f);
     if now_is is distinct from r.want then raise exception 'Nothing applied: % differs from the tested text (%)', r.f, now_is; end if;
   end loop;

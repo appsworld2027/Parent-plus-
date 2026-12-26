@@ -37,6 +37,16 @@ it('everything else is as it was: the same rows once doubles are left out, the s
   expect(once(g.timings)).toEqual(old.timings); expect(once(o.classes)).toEqual(oldOwn.classes); expect({ ...g, timings: 0 }).toEqual({ ...old, timings: 0 }); expect({ ...o, classes: 0 }).toEqual({ ...oldOwn, classes: 0 });
   await as(null); expect((await one('select public.v6_page_extra($1)', [token])).classes).toEqual([]); expect(await rights()).toEqual(before);
 });
+it('no class falls off a large page: 32 classes on two days, 30 of them hidden, for a visitor and for the coach (P316 G1)', async () => {
+  await db.exec('reset role; begin');
+  try {
+    await db.exec(`update public.batches set show_on_page = false where academy_id = '${academy}'`);
+    await db.exec(`insert into public.batches(id,academy_id,name,show_on_page) select ('00000000-0000-0000-0000-' || lpad((700 + n)::text, 12, '0'))::uuid, '${academy}', case n when 31 then 'Weekend batch' when 32 then 'Beginners batch' else 'Mira group ' || n end, true from generate_series(1, 32) n`);
+    await db.exec(`insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at) select '${academy}', b.id, now() + d + n * interval '1 minute', now() + d + n * interval '1 minute' + interval '1 hour' from (select id, row_number() over (order by id) n from public.batches where academy_id = '${academy}' and show_on_page) b, (values (interval '1 day'), (interval '3 days')) x(d)`);
+    for (const rows of [(await guest()).timings, (await own()).classes]) { expect(rows).toHaveLength(64); expect(groups(rows)).toHaveLength(32); for (const name of ['Weekend batch', 'Beginners batch']) expect(rows.filter(r => (r.label ?? r.name) === name), name).toHaveLength(2); }
+  } finally { await db.exec('rollback; reset role'); }
+});
+it('named classes come first should the limit ever be reached', () => { expect(sqlFile().match(/order by hid, nr, dow, tm\s+limit 1000\)/g)).toHaveLength(2); expect(sqlFile()).not.toMatch(/limit [56]0\b/); });
 it('is plain ASCII, and stops on a function it does not know', async () => {
   expect(sqlFile()).toMatch(/^[\x0a\x20-\x7e]*$/); await db.exec(`reset role; begin; create or replace function coach_private.page_timings(owner uuid) returns jsonb language sql stable security definer set search_path = '' as $$ select '[]'::jsonb $$`);
   await expect(db.exec(sqlFile())).rejects.toThrow(/page_timings/); await db.exec('rollback');

@@ -240,3 +240,18 @@ describe('QA-DEF-14018: no lesson before the lessons it builds on', () => {
     expect(late).toEqual([]);
   });
 });
+
+describe('QA-DEF-14023: a new class is not taken above beginner in its first month', () => {
+  const DAYS = [[0], [0, 2], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]];
+  it.each(['badminton', 'basketball', 'dance', 'skating', 'cricket', 'tennis', 'football', 'yoga'])('%s: 9 and over, 1 to 7 classes a week, kit named or not, approved or not', code => {
+    const pack = packs[code], hard = new Set(pack.sessionTemplates.filter(t => !t.levels.includes('beginner')).map(t => t.id)), all = [...new Set([...pack.sessionTemplates.flatMap(t => t.equipment), 'thick mats'])].map(e => e.toLowerCase()), wrong = new Set<string>(); let later = 0;
+    // One lesson stays by design: dance's own month for 13 and over is written to end with "Make your own dance", after three weeks of steps for it.
+    if (code === 'dance') expect(pack.roadmaps.find(r => r.id === 'da-month-3')!.weeks[3].templateIds).toEqual(['da-make-dance']);
+    for (const items of [[], all]) for (const band of ['9-12', '13+'] as AgeBand[]) for (let n = 1; n <= 7; n++) {
+      const sessions = Array.from({ length: 12 }, (_, w) => DAYS[n - 1].map(d => weekly(w * 7 + d))).flat(), base = rowsOf(sessions, { kit: items.map(item => ({ batch_id: 'b1', item, have: true })), ages: { b1: band } }), now = approve(pack, base, 0, '09:00');
+      for (const [name, rows] of code === 'dance' && band === '13+' ? [] : [['not approved', base], ...(now ? [['approved', { ...base, months: { b1: [now] } }]] : [])] as [string, FactRows][]) { const got = lessons(pack, rows); taughtIn(rows).forEach((s, i) => { if (!hard.has(got.get(s.id)!)) return; if (i < 4 * n) wrong.add(`${got.get(s.id)} in week ${Math.floor(i / n) + 1}: ${n} a week, ages ${band}, ${items.length ? 'all kit' : 'no kit named'}, ${name}`); else later++; }); }
+      if (now && !(code === 'dance' && band === '13+')) for (const id of now.ids.flat()) if (hard.has(id)) wrong.add(`parents read ${id}: ${n} a week, ages ${band}`);
+    }
+    expect([...wrong].slice(0, 12)).toEqual([]); if (['badminton', 'basketball', 'dance'].includes(code)) expect(later, 'they come after it').toBeGreaterThan(0);
+  });
+});

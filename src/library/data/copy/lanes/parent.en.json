@@ -1,6 +1,4 @@
 {
- "par_open.preview": "This is what parents see. Tap the address to go back.",
- "par_open.close-preview": "Close the parent view",
  "par_open.unavailable-title": "This page is not open",
  "par_open.unavailable": "Ask the coach for a new link.",
  "par_open.error-online": "Please try again in a moment.",
@@ -55,5 +53,8 @@
  "inbox.names-checking": "Checking the children’s names…",
  "inbox.copied": "Copied. Paste it in your chat with them",
  "par_faq.classes-run-each": "Classes run {each}.",
- "par_faq.days-at-times": "{days} at {times}"
+ "par_faq.days-at-times": "{days} at {times}",
+ "par_open.interested": "Interested in Coach {name}’s classes?",
+ "par_open.parent-view": "Parent view",
+ "par_open.parent-view-sub": "Parents don’t see this bar or the menu"
 }

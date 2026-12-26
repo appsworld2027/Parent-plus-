@@ -114,11 +114,13 @@ export async function same(page: Page, v6: Page, route: string, out: (name: stri
 }
 /** Words that leave the phone on either side, or lie over each other. */
 export async function cutOff(page: Page, route: string, width: number) {
+  const low = Math.min(700, await page.getByTestId('v6-dock').boundingBox({ timeout: 300 }).then(b => b!.y, () => 700)); // what has scrolled behind the fixed bar is not over it
   const words = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => i.kind === 'text'), bad = words.filter(w => w.x < -1 || w.x + w.w > width + 1).map(w => w.text);
-  for (const a of words) for (const b of words) if (a !== b && a.y > 80 && b.y > 80 && a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 4 && b.y < a.y + a.h - 4 && a.y < 700 && b.y < 700) bad.push(`${a.text} over ${b.text}`);
+  for (const a of words) for (const b of words) if (a !== b && a.y > 80 && b.y > 80 && a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 4 && b.y < a.y + a.h - 4 && a.y < low && b.y < low) bad.push(`${a.text} over ${b.text}`);
   return bad;
 }
-export const SIZES = [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as const;
+/** One text size since V6.5 (V6-R-72): the widths. The phone's own 200 percent is asked of every screen in access.big-text.spec.ts and v65-bars.spec.ts. */
+export const SIZES = [['M', 320], ['M', 360], ['M', 390], ['M', 430]] as const;
 /** Writes a group message and approves it, as a coach does. Every family is connected unless the data says otherwise. */
 export async function sendOne(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, connected = true) {
   const data = setup.data ?? people(who); if (connected) (data.families as { status: string }[]).forEach(f => { f.status = 'connected'; });

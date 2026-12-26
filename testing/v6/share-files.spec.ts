@@ -124,3 +124,11 @@ test('a character that cannot be loaded makes no picture, rather than one withou
   await refused(page, 'card', {}, () => page.evaluate(() => { const Real = window.Image, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!; // the screen has it already; only the file's own request fails
     window.Image = function () { const img = new Real(); Object.defineProperty(img, 'src', { set: (v: string) => src.set!.call(img, v.includes('/character-') ? '/library/none.jpg' : v) }); return img; } as never; }));
 });
+
+for (const who of SUBJECTS) test(`the Instagram story, ${who.id}: 1080 by 1920, its code opens the page, and the link is copied (V6.5 section 5.3)`, async ({ page, context }, info) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+  await open(page, who, { live: true }); await go(page, 'pubshare'); const waits = page.waitForEvent('download'); await button(page, 'Share on Instagram').click(); const file = await waits, path = info.outputPath(`${who.id}-story.png`); await file.saveAs(path);
+  expect(file.suggestedFilename()).toBe('coach-plus-story.png'); await expect(page.getByText('Picture saved. Add it to your story in Instagram.')).toBeVisible();
+  const shot = decode(readFileSync(path)), rgba = new Uint8ClampedArray(shot.w * shot.h * 4); for (let i = 0; i < shot.w * shot.h; i++) { rgba.set(shot.rgb.subarray(i * 3, i * 3 + 3), i * 4); rgba[i * 4 + 3] = 255; }
+  expect([shot.w, shot.h]).toEqual([1080, 1920]); const link = `https://${HOST}/c/${who.coach}-${who.id}`.toLowerCase(); expect(jsQR(rgba, shot.w, shot.h)?.data).toBe(link); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+});

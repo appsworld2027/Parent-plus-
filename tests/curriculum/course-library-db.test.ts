@@ -65,7 +65,7 @@ describe('the load', () => {
       expect(await one('select content from public.library_course_release where course_id = $1', [`course:${c}`]), c).toEqual(JSON.parse(JSON.stringify({ ...pack, held: undefined }))); // read by a person now, so no longer held
       await as(founder); const again = await go(); await owner(); expect(again.message, 'the same course again is not a new version').toContain('already has this course');
     }
-  });
+  }, 180_000); // 27 courses, three calls each: 33 seconds here, more on a busy machine
   it('every coach type passes the same checks and is published exactly as the app ships it', async () => {
     for (const e of readEntries()) await aside(async () => { const id = `coach:${e.coachType}`; expect((await publish(id)).message, id).toBe(''); expect(await one('select content from public.library_course_release where course_id = $1', [id]), id).toEqual(e); });
   });

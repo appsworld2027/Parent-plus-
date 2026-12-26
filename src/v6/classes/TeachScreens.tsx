@@ -99,10 +99,10 @@ export const TryScreen: V6Screen = ({ params }) => {
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>
     {noIdeasForAges(pack, facts) && <Banner>{t('try.for-younger')}</Banner>}{/* made for younger children: said here as on Your plan (QA-DEF-14460) */}
     <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={next ? t('try.new-for-your-next-class') : undefined /* there is none (QA-DEF-13855) */} title={idea.title} sub={idea.objective} />
-    <Card><Label>{t('try.how-to-run-it')}</Label>{steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === steps.length - 1} />)}</Card>
+    <Card apart><Label>{t('try.how-to-run-it')}</Label>{steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
     <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
-    <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} /></View>
+    <Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} style={{ marginTop: isDraftSport(pack) ? 0 : 11 }} />
     <View testID="v6-aside" style={{ marginTop: 10 }}><Btn title={t('try.not-for-me')} disabled={busy} onPress={() => { void aside(); }} /></View>
     <View testID="v6-ways"><Card><Label>{t('try.easier')}</Label><T style={{ marginTop: 4, marginBottom: 10 }}>{idea.easier}</T><Label>{t('try.harder')}</Label><T style={{ marginTop: 4 }}>{idea.harder}</T></Card></View>
   </Page>;
@@ -175,6 +175,6 @@ export const RoadmapScreen: V6Screen = () => {
 function RoadPanel({ course, title, sub }: { course: string; title: string; sub: string }) {
   const { c, lib } = useLook(), drawn = drawnSubject(course), id = `road/${course}`, uri = lib.picture(id, 122, 2), size = PICTURES.find(p => p.id === id)?.files[0], stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
   return <View style={[{ marginTop: 6, marginBottom: 6, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} />
-    {drawn && !!uri && !!size && <Image accessible={false} source={{ uri }} resizeMode="cover" style={{ width: '34%', aspectRatio: size.width / size.height, marginBottom: 4.6 }} />}
+    {drawn && !!uri && !!size && <Image accessible={false} source={{ uri }} resizeMode="stretch" style={{ width: '34%', aspectRatio: size.width / size.height, marginBottom: 4.6 }} />}
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center' }}><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View></View>;
 }

@@ -6,28 +6,28 @@ const names = async (page: Parameters<typeof calls>[0]) => (await calls(page)).m
 
 test('Publish fills only the empty words from the library, puts the classes on the page, and Unpublish takes it down', async ({ page }) => {
   await open(page); await go(page, 'page');
-  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
-  await button(page, 'Publish').click();
-  await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible();
+  await expect(page.getByText('Happy with it?', { exact: true })).toBeVisible();
+  await button(page, 'Publish my page').click();
+  await expect(page.getByTestId('v6-published')).toBeVisible();
   const made = await calls(page);
   expect(made.find(c => c.name === 'save_coach_page')!.body).toMatchObject({ p_activity: 'Drawing', p_age_group: '5 – 12 years', p_area: 'Indiranagar, Bengaluru' });
   expect(made.filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b2', 'b3']);
   expect(await names(page)).toContain('publish_coach_page');
-  await button(page, 'Unpublish').click(); await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+  await button(page, 'Share it now').click(); await button(page, 'Back').click(); await button(page, 'Unpublish').click(); await expect(page.getByText('Happy with it?', { exact: true })).toBeVisible();
   expect(await names(page)).toContain('unpublish_coach_page');
 });
 test('a class the coach left off is not in the preview, and Publish does not add it', async ({ page }) => {
-  await open(page, SUBJECTS[0], { leftOff: 1 }); await go(page, 'page');
-  await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByText(/^Advanced · /)).toBeVisible();
-  await expect(page.getByText(/^Intermediate · /)).toHaveCount(0);
-  await button(page, 'Publish').click(); await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible();
+  await open(page, SUBJECTS[0], { leftOff: 1 }); await go(page, 'page'); await button(page, 'Batches').click();
+  await expect(page.getByText(/^Beginners/)).toBeVisible(); await expect(page.getByText(/^Advanced/)).toBeVisible();
+  await expect(page.getByText(/^Intermediate/)).toHaveCount(0);
+  await button(page, 'Publish my page').click(); await expect(page.getByTestId('v6-published')).toBeVisible();
   expect((await calls(page)).filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b3']);
   await expect(page.getByRole('button', { name: 'Add them to my page', exact: true })).toHaveCount(0);
 });
 test('a coach without an age group or area publishes straight away, stays in V6, and the page leaves those facts out (V6-R-37)', async ({ page }) => {
   await open(page, SUBJECTS[0], { noDetails: true }); await go(page, 'page');
-  await button(page, 'Publish').click();
-  await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible();
+  await button(page, 'Publish my page').click();
+  await expect(page.getByTestId('v6-published')).toBeVisible();
   expect((await calls(page)).find(c => c.name === 'save_coach_page')!.body).toMatchObject({ p_age_group: '', p_area: '' });
   await expect(page.getByRole('button', { name: 'Add these details', exact: true })).toHaveCount(0);
   await expect(page.getByText('Age group', { exact: true })).toHaveCount(0);
@@ -91,6 +91,7 @@ test('nor is one that names a child who joined after publishing (Q280G-NRTY-01)'
 });
 test('publishing says which of the coach’s own words it could not show', async ({ page }) => {
   await open(page, SUBJECTS[0], { values: { activity: 'Art', about: 'Call me on 9876543210 about classes for children.', area: '12 Fictional Road' } }); await go(page, 'page');
-  await button(page, 'Publish').click();
-  await expect(page.getByRole('alert')).toContainText('about your classes, area');
+  await button(page, 'Publish my page').click();
+  await expect(page.getByTestId('v6-published')).toBeVisible(); await button(page, 'Share it now').click(); await button(page, 'Back').click();
+  await expect(page.getByTestId('v6-page').getByRole('alert')).toContainText('about your classes, area');
 });

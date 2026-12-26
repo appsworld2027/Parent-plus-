@@ -29,15 +29,15 @@ export type BatchRow = { id: string; name: string; archived_at: string | null };
 export type SessionRow = { batch_id: string; starts_at: string; ends_at: string; status: string };
 /** The same rule as coach_private.page_timings: give it the classes that will be on the page, and this is what parents will see. */
 export function draftTimings(batches: readonly BatchRow[], sessions: readonly SessionRow[], timeZone: string, roster: readonly string[], now: Date): PageTiming[] {
-  const live = new Map(batches.filter(b => !b.archived_at).map(b => [b.id, b.name]));
+  const on = batches.filter(b => !b.archived_at), live = new Map(on.map(b => [b.id, b.name]));
   const format = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const out = new Map<string, PageTiming>(), from = now.getTime(), to = from + 14 * 86_400_000;
   for (const s of sessions) {
     const name = live.get(s.batch_id), start = Date.parse(s.starts_at);
     if (name === undefined || s.status !== 'scheduled' || start < from || start >= to) continue;
     const part = Object.fromEntries(format.formatToParts(start).map(p => [p.type, p.value]));
-    const t = { label: validatePublic(name, { learnerTokens: [], coachIdentity: '' }) ? HIDDEN_CLASS_LABEL : classNameForGuests(name, roster), day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null };
-    out.set(`${t.label}|${t.day}|${t.time}|${t.minutes}`, t);
+    const t = { label: validatePublic(name, { learnerTokens: [], coachIdentity: '' }) ? HIDDEN_CLASS_LABEL : classNameForGuests(name, roster), day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null, group: on.findIndex(b => b.id === s.batch_id) + 1 /* hidden names are all alike (QA-DEF-13546) */ };
+    out.set(`${t.group}|${t.day}|${t.time}|${t.minutes}`, t);
   }
   return sorted([...out.values()]);
 }
@@ -53,7 +53,7 @@ export const glanceOf = (f: { age: string; daysAWeek: number; minutes: number | 
 /** What the file engines read. No link means nothing is published, so they make nothing. */
 export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot {
   return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, ...(f.ownName && { ownName: f.ownName }), activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about, ...(f.gains && { gains: f.gains }), ...(f.glance && { glance: f.glance }), ...(f.title && { title: f.title, by: f.by ?? '' }), ...(f.fee && { feeText: f.fee }), roadmapThemes: [] /* each class has its own four weeks: no file speaks for all */,
-    timings: sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`) };
+    timings: [...new Set(sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`))] };
 }
 
 /** The classes Publish adds: every one not yet on the page that the coach has not left off. Where the account cannot yet say what was

@@ -82,6 +82,6 @@ test('a new coach and an invited coach meet the same opening, never a ring', asy
 test('an invitation is checked under the same opening', async ({ page }) => {
   await invited(page); await shown(page, 'v6-invite'); expect(TOKEN).toHaveLength(64); await holding(page); await hold(page, '/v6_invite_state'); await page.reload(); await expect(opening(page)).toBeVisible(); await expect(page.getByRole('progressbar')).toHaveCount(1); await release(page); await shown(page, 'v6-invite');
 });
-for (const [size, width] of [...SIZES, ['S', 320], ['L', 430]] as const) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => {
+for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openToday(page, SUBJECTS[0], { size: size as 'S' }); await holding(page); await hold(page, '/coach_onboarding_get', '/coach_home_ready'); await page.reload(); await expect(opening(page)).toBeVisible(); await expect(page.getByTestId('v6-bottombar')).toBeVisible(); await fits(page, 'opening', width);
 });
