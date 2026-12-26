@@ -1,0 +1,24 @@
+look-page-live-drawing: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 822, the app 390 by 890"]
+look-pubshare-live-drawing: no difference measured
+look-pubshare-live-phonetics: no difference measured
+look-page-live-phonetics: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 842, the app 390 by 890"]
+look-pubshare-live-gymnastics: no difference measured
+look-page-live-gymnastics: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 822, the app 390 by 890"]
+look-pubshare-live-football: no difference measured
+look-page-live-football: ["not in V6: text \"Correct what parents read\"","not in V6: text \"Classes, ages, area, fee note\"","not in V6: text \"›\"","not in V6: button \"Correct what parents readClasses, ages, area, fee note›\"","picture, whole length: V6 is 390 by 822, the app 390 by 890"]
+proto profprev drawing 320x640: [320,640,"Scan QR code 520-520","One tap to enquire. 465-505","Edit my profile look 536-579","Looks good 587-630"]
+proto profprev football 360x640: [360,640,"Scan QR code 520-527","One tap to enquire. 468-508","Edit my profile look 526-569","Looks good 577-620"]
+proto profprev drawing 360x640: [360,640,"Scan QR code 520-527","One tap to enquire. 468-508","Edit my profile look 526-569","Looks good 577-620"]
+proto profprev football 320x640: [320,640,"Scan QR code 520-520","One tap to enquire. 465-505","Edit my profile look 536-579","Looks good 587-630"]
+proto profprev drawing 390x812: [390,812,"Scan QR code 657-674","One tap to enquire. 610-650","Edit my profile look 696-739","Looks good 747-790"]
+proto profprev football 390x812: [390,812,"Scan QR code 657-674","One tap to enquire. 610-650","Edit my profile look 696-739","Looks good 747-790"]
+proto pubshare drawing 320x640: [320,640,"How your post will look 255-275","Join Drawing classes 358-408","Copy page link 539-559","Back to Today 687-730","Nothing is posted until  740-758"]
+proto pubshare football 320x640: [320,640,"How your post will look 255-275","Join Football classes 358-408","Copy page link 539-559","Back to Today 687-730","Nothing is posted until  740-758"]
+proto pubshare drawing 360x640: [360,640,"How your post will look 216-236","Join Drawing classes 333-382","Copy page link 500-521","Back to Today 631-673","Nothing is posted until  683-702"]
+proto pubshare football 360x640: [360,640,"How your post will look 216-236","Join Football classes 333-382","Copy page link 500-521","Back to Today 631-673","Nothing is posted until  683-702"]
+proto pubshare drawing 390x812: [390,812,"How your post will look 200-220","Join Drawing classes 333-366","Copy page link 484-505","Back to Today 614-657","Nothing is posted until  667-685"]
+proto pubshare football 390x812: [390,812,"How your post will look 200-220","Join Football classes 333-366","Copy page link 484-505","Back to Today 614-657","Nothing is posted until  667-685"]
+C-26 Make it yours: ‹ | Make it yours | See each change as you tap | Profile | Skip | Hi Ananya 👋 | Little strokes. | Big imagination. | Avatar | Woman, long hair | Woman, bun | Man, short hair | Man, beard | Neutral, wavy hair | Neutral, beanie | Theme and colours | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | Writing style and tone | Playful | Friendly | Professional | Rounded (default) | Classic serif | Clean sans | Browse the full library | Avatars, themes, palettes, fonts and tones for Drawing | › | Reset to the original look | Continue to Today
+C-26 words about size: 0
+C-26 same sizes for S, M and L saved: [true,true]
+C-26 requests with size_id: []
