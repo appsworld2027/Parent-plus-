@@ -1,0 +1,48 @@
+// Backlog C5: the old and the new text check answer the same. Two databases of one disposable PostgreSQL 16 (testing/v6/p318/pg.sh up <port>): one without and one with 202612254410. Fictional names only.
+//   npx tsx testing/v6/p328/same-answers.mts <port> <old db> <new db> <texts|pages|letters|names> [how many made-up texts] [seed] [k/n: the k-th of n parts of the questions]
+import { spawn } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import * as page from '../../../tests/v4plus/coachpage-cases';
+import { CASES, LEFT_CASES } from '../../../tests/child-names-cases';
+import { ASK_CASES } from '../../../tests/names-ask-cases';
+import * as scripts from '../../../tests/names-scripts-cases';
+import * as tester from '../../../tests/names-tester-cases';
+import * as question from '../../../tests/names-question-cases';
+const [port, oldDb, newDb, part, many = '5000', seed = '1', share = '1/1'] = process.argv.slice(2); let state = Number(seed) * 7919;
+const rnd = (n: number) => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; }, pick = <T,>(a: readonly T[]) => a[rnd(a.length)];
+const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]);
+/** Every line of the library, of the course files and of the test tables that is a text to read. */
+const library = [...files('src/library/data').filter(f => f.endsWith('.json')).flatMap(f => strings(JSON.parse(readFileSync(f, 'utf8')))), ...files('supabase/course-seed').filter(f => f.endsWith('.sql')).flatMap(f => { const m = /\$course\$([\s\S]*?)\$course\$/.exec(readFileSync(f, 'utf8')); try { return m ? strings(JSON.parse(m[1])) : []; } catch { return []; } })].filter(t => t.length > 2 && t.length < 600);
+const cases = [...strings(page.BLOCKED), ...page.PROTOTYPE_BLOCK, ...page.PROTOTYPE_ALLOW, ...page.ALLOWED, ...page.digitScriptCorpus(), ...page.mixedCorpus(), ...page.confusableNameCorpus(), ...page.ignorableAndMarkCorpus(), ...strings(CASES), ...strings(LEFT_CASES), ...strings(ASK_CASES), ...strings(Object.values(scripts)).flatMap(s => s.split('|')), ...strings(Object.values(tester)), ...strings(Object.values(question))];
+const fixed = [...new Set([...library, ...cases])].map(t => t.replaceAll('\0', ''));
+const numbers = 'zero oh one two three four five six seven eight nine shunya ek teen char paanch chhe saat aath nau zeero won tu too fore fiv siks sevn sevan ate nein nain'.split(' ');
+const bits = [...numbers, ...numbers.map(w => `double ${w}`), ...numbers.slice(0, 8).map(w => `triple  ${w}`), 'double 5', 'triple 0', 'double', 'triple', 'doubletwo', 'someone', 'often', 'wonton', '[at]', '(dot)', '{at}', '{dot}', 'at', 'dot', 'com', 'meera at gmail dot com', 'cat', '@', '#', '#4', '%', '5%', '50 % off', '1', '12', '560', '560001', '56O0O1', '98765', '43210', '9876543210', '98o65', 'l0l1', 's5s', '1l2', '4.5', '5.30', '1/2', '12/4', 'a-12',
+  'insta', 'ig', 'snap me_1', 'Snap your', 'on signal', 'signal app', 'discord', 'discord-free', 'wa.me', 'www.', 'https:', '.com', 'a b c d', 'dot in', 'foo_bar', 'near', 'behind the', 'opposite', 'next to', 'mall', 'temple', 'gym', 'ke paas', 'mandir', '12th cross', '5 main', 'sector 4', 'sec b', 'block c', 'lane 5', 'swim lane 3', 'no. 7', 'flat #3', 'marg', '12 long blue road', 'MG Road', 'Main Road', 'Rose Cross', 'The Tower', 'Lake View Residency', '560 001',
+  'number 1', '#1', '5 stars', 'top rated', 'rated 5', 'best', 'best in Pune', 'do your best in class', 'guaranteed', 'discount', 'free trial', 'free demo', 'join now', '25 students', 'up to 6 children', '6 children per batch', '20+ happy kids', 'award-winning', 'leading yoga teacher', 'renowned', 'only 3 seats', 'seats left', 'favourite', 'certified', 'trained 40', 'in-demand', 'limited batches', 'offers end', 'first choice',
+  'Kabir', 'kabirs', "Kabir's", 'K.a.b.i.r', 'K a b i r', 'Riya', 'Riyaz', 'R i y a s', 'Meera-Jo', 'D’Souza', 'Aarav Sharma', 'Will', 'will', 'रिया', 'रियाने', 'रोहन', 'Rohanने', 'Zoë', 'zoe', 'Анна', 'anna', 'நிலா', 'Kаbir', 'O’Neil', 'x+y', 'C++', 'we draw', 'a house', 'and', 'the', 'class', 'नमस्ते', 'ab', 'Ann', '\u200b', '\u00a0', '\u0301', '٩٨٧٦٥٤٣٢١٠', '९८७', '★', '🙂', '|', '\\', '\u0001', '\u0002', '\u001f', '\u007f', '\u0085', '(', ')', '.', '*', '?', '[', '$'];
+const made = Array.from({ length: Number(many) }, () => rnd(5) === 0 ? pick(fixed) + pick([' ', '. ', '\n|\n', '']) + pick(fixed) : Array.from({ length: 1 + rnd(9) }, () => pick(rnd(8) ? bits : fixed) + pick([' ', ' ', ' ', ' ', ', ', '. ', '', '-', '\n', '  ', '\t', '/', "'s "])).join(''));
+const rosters = [[], [], ['Kabir'], page.ROSTER, ['Riya Das', '\u0002Will Roy', 'May'], ['रिया दास', 'रोहन', 'நிலா', 'Zoë Kumar'], ['Анна', "O'Neil", 'C++ (new)', 'x.y', '王小明', 'علی', 'Ann Lee', 'Class 4', 'a', ''], ['Ria', 'Kiran\tRao', 'Dev  Anand', 'Sai Ram', 'De Souza', 'Rose', 'Om', 'An']];
+// One question per line, as JSON; each database writes one answer per line.
+let list: unknown[], ask: string;
+const all = seed === '1' ? [...fixed, ...made] : made;
+if (part === 'texts') { list = all.map(t => ({ t, r: pick(rosters) })); ask = `jsonb_build_array(coach_private.public_text_error(q->>'t', coach_private.roster_tokens(r)), coach_private.public_text_error(q->>'t', r), coach_private.normalise_public_text(lower(q->>'t')))`; }
+else if (part === 'pages') { const v = () => Object.fromEntries(Array.from({ length: rnd(9) }, (_, i) => [pick(['about', 'area', 'slug', 'activity', `programmes.${i}.name`, `f${i}`]), rnd(12) ? pick(all) : pick([null, '', ' ', '\u200b', '98765', '43210', 7])]));
+  list = Array.from({ length: Number(many) }, () => ({ v: rnd(40) ? v() : pick([null, {}, { about: null }]), r: pick(rosters), c: Array.from({ length: rnd(6) }, () => pick(all)) }));
+  const p = `case when jsonb_typeof(q->'v') = 'null' then null else q->'v' end`; ask = `jsonb_build_array(coach_private.page_field_errors(${p}, coach_private.roster_tokens(r)), coach_private.faq_field_errors(${p}, coach_private.roster_tokens(r)), coach_private.clean_texts(array(select jsonb_array_elements_text(q->'c')), coach_private.roster_tokens(r)), coach_private.page_field_errors(${p}, null))`; }
+else if (part === 'letters') { const two = Array.from({ length: 127 * 127 }, (_, i) => String.fromCharCode(1 + (i % 127), 1 + Math.floor(i / 127))); list = [...two, ...two.map(t => `a${t}b ${t}`), ...all, null].map(t => ({ t, r: [] }));
+  ask = `jsonb_build_array(coach_private.fold_text(q->>'t'), coach_private.strip_marks(q->>'t'), coach_private.name_key(q->>'t'), coach_private.name_tidy(q->>'t'), coach_private.name_words(q->>'t'), coach_private.name_words(q->>'t', true), coach_private.name_words(q->>'t', null), coach_private.roster_tokens(array[q->>'t']))`; }
+else { const from = (rows: readonly (readonly [string, readonly string[], string | null, ...unknown[]])[]) => rows.map(([t, n, own]) => ({ t, r: n.map(x => x.replace(/^\*/, '\u0002')), own }));
+  list = [...(seed === '1' ? [...from(CASES as never), ...from(ASK_CASES), ...from(scripts.SCRIPT_CASES), ...from(scripts.NEAR_OWN), ...LEFT_CASES.map(([t, n]) => ({ t, r: n.map(x => `\u0002${x}`), own: null }))] : []), ...made.map(t => ({ t, r: pick(rosters), own: pick([null, null, 'Kabir', 'Riya Das', 'रिया', 'Riya Das\u0003रिया दास', 'Will Roy', 'Zoë']) }))];
+  ask = `jsonb_build_array(coach_private.text_names_child(q->>'t', r, q->>'own'), (select to_jsonb(c) from coach_private.name_check(q->>'t', r, case when q->>'own' is null then '{}' else array[q->>'own'] end) c))`; }
+const [k, n] = share.split('/').map(Number); list = list.filter((_, i) => i % n === k - 1);
+const rows = list.map(l => Buffer.from(JSON.stringify(l).replaceAll('\\u0000', '')).toString('hex'));
+const answers = (db: string) => new Promise<{ out: string[]; ms: number }>((done, fail) => { const at = Date.now(), p = spawn('psql', ['-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-h', '/tmp', '-p', port, '-U', 'postgres', '-d', db]); let out = '', err = ''; p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { err += d; });
+  p.on('close', c => c ? fail(new Error(err.slice(0, 500))) : done({ out: out.trimEnd().split('\n'), ms: Date.now() - at }));
+  p.stdin.end(`set jit = off;\ncreate temp table t(i serial, h text);\ncopy t(h) from stdin;\n${rows.join('\n')}\n\\.\nselect encode(convert_to((${ask})::text, 'UTF8'), 'hex') from (select i, x q, array(select jsonb_array_elements_text(x->'r')) r from (select i, convert_from(decode(h, 'hex'), 'UTF8')::jsonb x from t) a) b order by i;\n`); });
+const [a, b] = await Promise.all([answers(oldDb), answers(newDb)]); const read = (h: string) => Buffer.from(h, 'hex').toString();
+const wrong = list.flatMap((l, i) => a.out[i] === b.out[i] ? [] : [`${JSON.stringify(l)}\n   old ${read(a.out[i])}\n   new ${read(b.out[i])}`]);
+const kinds: Record<string, number> = {}; if (part === 'texts') for (const h of a.out) { const k = JSON.parse(read(h))[0]?.kind ?? 'clean'; kinds[k] = (kinds[k] ?? 0) + 1; }
+if (a.out.length !== list.length || b.out.length !== list.length) throw new Error(`answers ${a.out.length} and ${b.out.length} for ${list.length} questions`);
+console.log(`${part}, seed ${seed}, part ${share}: ${list.length} questions (${fixed.length} texts of the repository), ${wrong.length} different; old ${a.ms} ms, new ${b.ms} ms`, JSON.stringify(kinds), wrong.slice(0, 5).join('\n'));
