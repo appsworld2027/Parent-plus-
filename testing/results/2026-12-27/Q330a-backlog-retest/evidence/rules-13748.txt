@@ -1,0 +1,6 @@
+13748 function lists: (True, [['library_admin_check library_copy_list library_course_get library_copy_sync library_copy_save library_copy_publish library_copy_history library_course_list library_course_check library_copy_update library_course_item_remove library_course_save library_course_item_save library_course_review library_course_publish library_course_history library_course_sync library_copy_restore']])
+13748 admin functions that do not ask library_require_admin: (True, [['is_provider_admin() ; library_admin_email(p_email text)']])
+13748 both before: (True, [['t']]) (True, [['t']])
+13748 old key after the new password: (True, [['f']]) | new sign-in: (True, [['t']])
+13748 a stranger: (True, [['f']]) | founder with the session of another: (True, [['f']])
+13748 a sign-in that ended by time: (True, [['f']])
