@@ -102,7 +102,7 @@ Then continue with W1 and onward without waiting, using the recommendations in 0
 | Pull request | What runs |
 |---|---|
 | **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
-| **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds. |
+| **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
 | **Ready, only documents or test results, into `main`, `MM/development` or `v6/integration`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
 | Push to `main` or `MM/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
 

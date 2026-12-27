@@ -113,9 +113,10 @@ export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 
 
 // ---------- bands ----------
 /** The accent band with the running clock. The whole band is one button (V6-R-17). `timer`: "in 2 h 09 m 58 s", already worded. */
-export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; label: string; top?: number }) {
+/** `opens`: what a tap does, said after the words that stand on the band (QA-DEF-504). */
+export function NextClassBand({ title, timer, time, sub, onPress, opens, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; opens: string; top?: number }) {
   const tight = useTight(), { c } = useLook(), ink = c.onAccent;
-  return <Tappable press="card" onPress={onPress} label={label} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
+  return <Tappable press="card" onPress={onPress} label={[title, timer, time, sub, opens].filter(Boolean).join(', ')} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
     <View style={{ flexShrink: 1 }}><View style={[row, { gap: 10, flexWrap: 'wrap' }]}><T size={10} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
       {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 9 }}><T size={12.5} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
       <T size={19} weight={700} track={-0.02} color={ink} style={{ marginVertical: 2 }}>{time}</T>{!!sub && <Quiet color={ink}>{sub}</Quiet>}</View>

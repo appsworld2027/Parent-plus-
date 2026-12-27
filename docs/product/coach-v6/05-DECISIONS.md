@@ -612,3 +612,10 @@ Read in the code at a0fb0e282, 26 Dec 2026; nothing was run for it. No row was c
 | CHG-31 Small texts, cards | Missing | The sizes of V6.4: facts 11.5 and 13 (`src/ui/v6/parts.tsx`, `Facts`), parent tabs 12 (`PaperTabs`), one spacing for all cards | 12.5 and 14, 12.5, and the tighter spacing |
 
 Rules: V6-R-67 and V6-R-69 hold today (nothing is posted; the preview cannot send), V6-R-70 holds and is at risk through CHG-22, V6-R-68 does not hold (the page is drawn three times: `PageScreen.tsx`:18, `PageReadyScreen.tsx`:98, `Screens.tsx`:40), V6-R-71 does not (the database design changes it). V6-R-74 holds for the pictures that exist.
+
+## 24. The backlog round (P327 for P314, 27 Dec 2026; provisional and not separately approved)
+
+| Decision | Why |
+|---|---|
+| The next-class band on Today is named by the words on it and then "open plan": "Next class, in 2 h 10 m 00 s, Mon, 4 – 5 PM, 6 students, open plan". V6's hidden name is "Next class, open plan". Nothing that can be seen changes; the comparison gives V6's band the same kind of name (`testing/v6/compare.ts`) | QA-DEF-504: who listens to the screen was not told the day and the hour, and who speaks to it could not say what they see |
+| "at Riya home" is "Home", as "at Riya's home" is; ordinary words before "home" stay ("my home", "old age home"), and so do "house", "flat" and "place" without an apostrophe, because buildings are called so | W4 of P316; A8. Where it is not sure, a child's name is left out rather than kept |

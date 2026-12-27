@@ -25,7 +25,7 @@ export function ParentAuroraBackground({children,style}:{children:React.ReactNod
 // camera/voice permissions, actions, account badges, or sample profile images.
 export function ParentAvatar({letter}:{letter:string}) {
   const id=`avatar${useId().replace(/\W/g,'')}`;
-  return <View style={s.avatar}><Svg width={42} height={42} viewBox="-2 -2 42 42" style={s.avatarArt} accessible={false}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.sky}/><Stop offset="1" stopColor={c.grape}/></LinearGradient></Defs><Circle cx={19} cy={19} r={19} fill={`url(#${id})`}/><Circle cx={19} cy={19} r={20} fill="none" stroke="#ffffff55" strokeWidth={2}/></Svg><Text style={s.letter}>{letter}</Text></View>;
+  return <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.avatar}><Svg width={42} height={42} viewBox="-2 -2 42 42" style={s.avatarArt} accessible={false}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.sky}/><Stop offset="1" stopColor={c.grape}/></LinearGradient></Defs><Circle cx={19} cy={19} r={19} fill={`url(#${id})`}/><Circle cx={19} cy={19} r={20} fill="none" stroke="#ffffff55" strokeWidth={2}/></Svg><Text style={s.letter}>{letter}</Text></View>;
 }
 
 export function ParentCaptureRing() {

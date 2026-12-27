@@ -35,7 +35,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   title: () => <View style={{ marginTop: -STATUS_BAR }}><TitleBar title="Beginners" sub="Mon · 4 – 5 PM" onBack={none} /></View>,
   hero: HeroToday,
   heroTitle: () => <P.Hero minHeight={190} top={0} over={<T size={14} weight={600}>Welcome back, Ananya 👋</T>} title={'Good to\n'} accentTitle="see you again." />,
-  band: () => <P.NextClassBand top={0} title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" sub="6 students · course confirmed" label="Next class, open plan" onPress={none} />,
+  band: () => <P.NextClassBand top={0} title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" sub="6 students · course confirmed" opens="open plan" onPress={none} />,
   roadmap: () => <Road />,
   add: () => <P.AddButtons top={0} items={[{ icon: 'addStudent', title: 'Add Students', onPress: none }, { icon: 'group', title: 'Add a Batch', onPress: none }]} />,
   doors: () => <P.Doors top={0} items={[{ icon: 'week', title: 'Schedule', sub: 'Your class calendar', onPress: none }, { icon: 'bulb', title: 'Ideas', sub: 'Activities & inspiration', onPress: none }, { icon: 'growth', title: 'Growth', sub: 'Expand your classes', onPress: none }]} />,
@@ -96,7 +96,7 @@ function Swatch({ theme, palette }: { theme: string; palette: string }) {
 function Inner({ names, id }: { names: string[]; id: string }) {
   const { c } = useLook();
   return <View testID={`look-${id}`} style={{ width: 390, height: 560 }}><Stage glow={c.glow} base={c.base}><TopBar now={DAY} timeZone="Asia/Kolkata" waiting onBell={none} onMenu={none} /><View style={{ flex: 1, paddingHorizontal: 16 }}><P.Between><P.Title>{names.join(' · ')}</P.Title><CharacterRing size={56} /></P.Between>
-    <P.NextClassBand title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" label="Next class, open plan" onPress={none} /><Road top={8} /><P.Card next><P.Label color={c.main}>Next step</P.Label><P.Title>Add your first students</P.Title></P.Card><P.ActivityCard tag="Try this today" title="A new idea" minHeight={90} /><View style={{ height: 11 }} /><Btn kind="main" title="Continue" onPress={none} /></View><BottomBar tab="today" onTab={none} /></Stage></View>;
+    <P.NextClassBand title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" opens="open plan" onPress={none} /><Road top={8} /><P.Card next><P.Label color={c.main}>Next step</P.Label><P.Title>Add your first students</P.Title></P.Card><P.ActivityCard tag="Try this today" title="A new idea" minHeight={90} /><View style={{ height: 11 }} /><Btn kind="main" title="Continue" onPress={none} /></View><BottomBar tab="today" onTab={none} /></Stage></View>;
 }
 export default function Sample({ query }: { query: URLSearchParams }) {
   const q = (k: string) => query.get(k), subject = q('subject') && COACH[q('subject')!] ? q('subject')! : 'drawing', asked = q('only');

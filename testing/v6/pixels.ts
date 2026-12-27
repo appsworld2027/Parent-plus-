@@ -78,7 +78,14 @@ async function approvedPictures(page: Page) {
     }, [key, url] as const);
   }
 }
-let lastTall = 0;
+/** The photograph that still waits for the one it is compared with. */
+let waits: { page: Page; test: string; tall: number } | null = null;
+/** The two lengths of one comparison may differ by the 2 points everything may; the second photograph then uses the height of the first. Only the second: an earlier comparison or test must not decide it (schedule.spec.ts:14 was unsteady for that). */
+function heightOf(page: Page, tall: number): number {
+  const now = test.info().testId, other = waits && waits.page !== page && waits.test === now ? waits.tall : null;
+  waits = other === null ? { page, test: now, tall } : null;
+  return other !== null && Math.abs(tall - other) <= 2 * REACH ? other : tall;
+}
 export async function photograph(page: Page, root: string): Promise<Photo | undefined> {
   const ours = root === '#p1', size = page.viewportSize();
   // Other phone widths have no prototype to compare with.
@@ -94,9 +101,8 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   const take = async () => decode(await page.locator(root).screenshot({ animations: held ? 'allow' : 'disabled' }));
   const scrolled = await page.evaluate(sel => { const box = document.querySelector(sel)!; return [...box.querySelectorAll('*')].map(e => (/auto|scroll/.test(getComputedStyle(e).overflowY) ? { over: e.scrollHeight - e.clientHeight, top: e.scrollTop, tall: e.clientHeight } : null)).filter(s => s && s.over > 0 && s.tall > 200) as { over: number; top: number }[]; }, root);
   const photo: Photo = { seen: await take() }, over = Math.max(0, ...scrolled.map(s => s.over)); photo.over = over;
+  const tall = heightOf(page, HEIGHT + over); // asked also of a screen that does not scroll: it is one half of a comparison too
   if (over > REACH) {
-    // The two lengths may differ by the 2 points everything may; the second photograph then uses the height of the first.
-    let tall = HEIGHT + over; if (Math.abs(tall - lastTall) <= 2 * REACH) tall = lastTall; lastTall = tall;
     let long; if (ours) { long = await style(NO_CASE(tall)); await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); /* V6.5 decides again where the main button stands and how close the cards are, as the app does on a taller phone */ } else await page.setViewportSize({ width: WIDTH, height: tall });
     await page.evaluate(() => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
     photo.whole = await take();
