@@ -2,7 +2,7 @@
 // QA-DEF-15016: the parent's Home left open over the end of a class and midnight. The date, the state of a class and "Today's class" follow the clock, as the Schedule does (QA-DEF-13757). Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 const load = vi.hoisted(() => vi.fn());
 const signals = vi.hoisted(() => vi.fn());
 vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
@@ -22,7 +22,8 @@ vi.mock('../../src/parent/service', async () => ({
   loadFamily: async () => ({ id: 'f1', owner_id: 'u1', parent_name: 'Fictional Anita', name: 'Fictional family', timezone: 'Asia/Kolkata' }),
   loadParentData: async () => ({ identityReady: true, connectionRequests: [], children: [{ id: 'c1', family_id: 'f1', name: 'Fictional Ria', born_on: null, color: 'sun', archived_at: null }], moments: [], todos: [], events: [], links: [], permissions: [], feedback: [] }),
 }));
-import ParentApp from '../../src/parent/ParentApp';
+import ParentApp from '../../src/parent/ParentStart';
+import { PARENT_HOME } from '../../src/start/parts';
 import { ParentAttendance } from '../../src/parent/ParentAttendance';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -34,6 +35,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(
 const field = () => host.querySelector('[aria-label="Attendance class date"]') as HTMLInputElement;
 const list = async (day: string) => { await act(async () => { root.render(<ParentAttendance owner="u1" child="c1" initialDay={day} timezone="Asia/Kolkata" />); }); await settle(); };
 
+beforeAll(async () => { await PARENT_HOME.load(); }); // the workspace is a part of its own (QA-DEF-1101)
 it('Home: the date and the classes of today are those of the new day after midnight', async () => {
   await act(async () => { root.render(<ParentApp />); }); await settle(); expect(host.textContent).toContain('Tuesday'); expect(host.textContent).toContain('22 December'); const asked = signals.mock.calls.length;
   await pass(10); expect(host.textContent).toContain('Tuesday'); expect(signals.mock.calls.length).toBe(asked);

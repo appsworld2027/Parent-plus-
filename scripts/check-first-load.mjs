@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-/** Compressed kilobytes (gzip, 1000 bytes). `file`: the name of the module behind the way in (src/start/parts.ts). */
-export const WAYS = { coach: { file: 'Coach', limit: 450 }, parent: { file: 'ParentStart', limit: 450 }, visitor: { file: 'PublicPage', limit: 580 } };
+/** Compressed kilobytes (gzip, 1000 bytes). `file`: the name of the module behind the way in (src/start/parts.ts).
+ *  The visitor's 600: 557 when it was measured, and 582 with the wider safety rules for course texts (#915) joined, 27 Dec 2026. */
+export const WAYS = { coach: { file: 'Coach', limit: 450 }, parent: { file: 'ParentStart', limit: 450 }, visitor: { file: 'PublicPage', limit: 600 } };
 export function firstLoad(dir) {
   const js = '_expo/static/js/web', html = readFileSync(join(dir, 'index.html'), 'utf8'), first = [...html.matchAll(/<script src="\/(_expo\/static\/js\/web\/[^"]+)"/g)].map(m => m[1]);
   if (!first.length) throw new Error(`${dir}/index.html names no script`);

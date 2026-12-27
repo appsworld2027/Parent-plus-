@@ -110,7 +110,7 @@ A coach who is already signed in, until Today (measured by the reviewer, P334): 
 
 "Script now" is read from the export (`check-first-load.mjs`); the times are from this machine's browser with the line slowed down, not from a phone.
 
-**The limit.** `scripts/check-first-load.mjs` runs after every `npm run export:web` (the app-builds job) and in `testing/v6/production.spec.ts`: 450 KB for coach and parent (a little room above today, well under half of what it was), 580 KB for a visitor (half of what it was). `tests/first-load.test.ts` runs in `npm run check` and names the import that would bring the courses, the app or another screen back into a first download. To add a screen: put it in its lane; nothing else.
+**The limit.** `scripts/check-first-load.mjs` runs after every `npm run export:web` (the app-builds job) and in `testing/v6/production.spec.ts`: 450 KB for coach and parent (a little room above today, well under half of what it was), 600 KB for a visitor (half of what it was). `tests/first-load.test.ts` runs in `npm run check` and names the import that would bring the courses, the app or another screen back into a first download. To add a screen: put it in its lane; nothing else.
 
 **Left for later:** the letters are now a third of the coach's first download (223 KB; five weights of Plus Jakarta Sans with every script they know), the words about 48 KB of which the sign-in needs a tenth.
 

@@ -11,6 +11,7 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 - **GitHub checks (founder, 26 Dec):** open a pull request as a draft (quick), mark it ready (everything, about 13 minutes), merge on a green `ready-to-merge`: 04-BUILD-PLAN "Checks on GitHub".
 - **Sessions:** P316 to P326 are CLOSED and archived; only P314 is open. Everything they pushed is in.
 - **Preview:** dpl_EwCK21y8FPkYuSM5CiaGT9FNd5ob = f849073f7, https://parent-plus-varcel-kr86ruwum-appsworld2027.vercel.app
+- **27 Dec 2026, 07:35 UTC: EVERYTHING OF THE ROUND IS JOINED in `v6/backlog-1`** (#911 to #918), one pull request into `v6/integration`, one full run, review and retest of the joined commit beside each other. Founder: "Claude is working too slowly pls move at gods speed". Hosted: PostgreSQL 17.11; 202612254400 (d711f6474), 4410 (6ba0a98d8), 4430 (f047a08ea), 4450 (6e8007c8b) reviewed PASS, NOT applied yet.
 - **NOW, 27 Dec 2026: the backlog round.** Founder, typed in P314: "Proceed with the open backlog items". Branch `v6/backlog-1` (parent `v6/integration`, start 6ddee8d25, P314 only). What is in and out: 08-BACKLOG section 2. The limits of 26 Dec below stay: nothing redesigned, renamed or added; the app shows what the locked V6.5 shows; no vernacular work, no new lessons, nothing that costs money, nothing to `main`.
 
 | Session | Does | Branch (parent `v6/backlog-1`) | Status |
@@ -20,14 +21,14 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P329 (`session_01GSzEdffJ3snVQNPSWB36P6`) | 1101: a smaller first download for coach and parent | `v6/bl-speed` | Active |
 | P330 (`session_01GSzEdeNcusvTSnLmE9GySC`) | Tester: all rows "waits for the retest", then this round's repairs | `qa/bl` | round one joined; session CLOSED at its context limit; a successor does round two |
 | P331 (`session_01GSzEdh9WhuUUuqNNgQKzzQ`) | Independent reviewer | `review/bl` | joined; session CLOSED at its context limit |
-| P332 (`session_01GSzEdhsfEkSL1NhzqXi8Nd`) | Safety of course texts: 13409, 13463, 13464, 14023 | `v6/bl-courses` | #915 MERGED; #917, three small repairs, Active |
-| P333 (`session_01GSzEdfCRn57aBXBqawTX7z`) | 13709, 15016, then what P328 leaves of C5 | `v6/bl-guard` | #914; #916 (`v6/bl-place`: 15017 to 15019), Active |
+| P332 (`session_01GSzEdhsfEkSL1NhzqXi8Nd`) | Safety of course texts: 13409, 13463, 13464, 14023 | `v6/bl-courses` | joined; session CLOSED |
+| P333 (`session_01GSzEdfCRn57aBXBqawTX7z`) | 13709, 15016, then what P328 leaves of C5 | `v6/bl-guard` | joined; session CLOSED |
 | P334 (`session_01GSzEddvmeyEGiyXDaRxyny`) | Reviewer after P331: #913 | `review/bl-speed` | Active |
 | P335 (`session_01GSzEdgUJmnZwyZwkgkx3jz`) | Reviewer after P331: #914, #916, #917, the joined commit | `review/bl-2` | joined; session CLOSED at its context limit |
 | P336 (`session_01GSzEdhWFPLPfh11PBnP1dT`) | Tester after P330: round two | `qa/bl-2` | part one joined (7 gone, 3 half, 15020 new); session CLOSED at its context limit |
-| P337 | Small rests: 504, 15020, W5 | `v6/bl-rests` | Active |
+| P337 | Small rests: 504, 15020, W5 | `v6/bl-rests` | joined, #918; session CLOSED |
 
-  Next free index P338; next free defect 15021. Round one of the retest: 15 gone, 5 half, 1 still there, 15016 new (`testing/results/2026-12-27/Q330a-backlog-retest`).
+  Next free index P340; next free defect 15021. Round one of the retest: 15 gone, 5 half, 1 still there, 15016 new (`testing/results/2026-12-27/Q330a-backlog-retest`).
 
 - **For the founder:** four pages beside the app (P319, 56 of 56 screens each, 407 comparisons, 0 different; claude.ai/artifact/ EtQGae1i56GcvmpWCN8bPz drawing, C7yR9gLWUet38ZZ69byonz phonetics, K4A85nDacKAiqG1QxBkFme gymnastics, Rh9JM5VhpxotbXPi6WJkWE football); rules `testing/workbooks/coach-v6-rules.xlsx`; the try on a real phone; an Admin page with a real sign-in and "Load the newest courses".
 
