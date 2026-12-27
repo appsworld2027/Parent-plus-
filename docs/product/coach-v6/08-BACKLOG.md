@@ -78,6 +78,8 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 15017 | S3 | Set-up by text: a child's name stays in the place of a class when words come before or follow ("at Riya's home in Kothrud", "at my student Riya home") | older, found by P331; P333 |
 | 15018 | S4 | Set-up by text: "Théa home" keeps the name as the place, letters with accents | rest of W4, found by P331; nobody yet |
 | 15019 | S4 | The names sheet: after "Take it away" the focus is lost on a slow machine | older, unsteady test leaving.spec.ts:40; P333, #916 |
+| G6 of P335 | S4 | A page published before the coach joined an academy tells once, at joining, which of its words are names of children there, uncounted | found by P335, 27 Dec; nobody yet |
+| W5 of P333 | S4 | Set-up by text: "at the house of Riya", "at Riya and Om's home" keep a name as the place | older; nobody yet |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
