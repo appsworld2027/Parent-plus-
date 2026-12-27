@@ -59,3 +59,11 @@ test('a control a decision added is left out of the photograph only when it is n
   expect(differences(want, got).join()).toContain('picture'); expect(differences(want, got, [], 'Remove')).toEqual([]);
   expect(differences(want, broken, [], 'Remove').join()).toContain('picture');
 });
+/** A screen that scrolls by `over` points, on a phone of its own. */
+async function scrolls(page: Page, over: number) { await page.setViewportSize({ width: 390, height: 812 }); await page.setContent(`<body style="margin:0;background:#08121c"><div data-testid="v6-x"><div style="height:100vh;overflow:auto"><div style="height:${812 + over}px">A word</div></div></div>`); return measure(page, '[data-testid=v6-x]'); }
+/** The unsteady schedule.spec.ts:14, "V6 is 390 by 816, the app 390 by 822": the app's 818 had been taken at the height of an earlier photograph of 822, and V6's 816 was then too far from it. */
+test('a photograph takes its height from the one it is compared with, never from an earlier one', async ({ page, browser }) => {
+  const v6 = await browser.newPage(), compared = async () => { const app = await scrolls(page, 6); return differences(await scrolls(v6, 4), app); };
+  await scrolls(page, 10); await scrolls(v6, 10); expect(await compared(), 'after another comparison').toEqual([]);
+  await scrolls(page, 10); expect(await compared(), 'after a photograph that was compared with nothing').toEqual([]); await v6.close();
+});

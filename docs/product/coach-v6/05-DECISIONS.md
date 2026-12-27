@@ -109,6 +109,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | One rule decides whether a text names a child: `src/shared/childNames.ts`, the same in the database (`202612231930`). Any part of a name of 2 letters or more, a whole word, any script | V6-R-26 and AGENTS.md A8. Before, five places each had a rule of their own and "Om", "S. Anand" and "Zoe" for "Zoë" got through |
+| "Will" and "May" are an ordinary word where they open a plain question to the reader ("Will you bring crayons? May we start at 5?"). Needed: the start of the sentence; you, we, I, it, they, your child or the class (after "May" not "you" nor "it"); the plain form of a listed verb, no word behind them that says something about somebody ("Will you know was sad?"), no second sentence, remark, "okay" or "right" behind the question ("Will you sing so nicely, can you teach us?"; behind a comma only a list or "please"), and one question mark. Everything else stays refused, also what could be read both ways ("Will you bring crayons" without its question mark, wishes such as "May your week be bright", "May classes start on Monday") (P328, narrowed by P314's ruling, 27 Dec 2026, provisional) | QA-DEF-13540. A child called Will made every such message impossible for ever. The same pattern in the app and in SQL `202612254400`; the public page keeps its older, stricter rule |
 | ~~No refusal says the name~~ **Replaced by section 19, 24 Dec 2026:** the coach is shown the word of their own text; never a name that is not in it, and no name in an error or a log | A refusal can be read over a shoulder or land in a picture sent to support. Without the word nobody could know what to change (QA-DEF-13583) |
 | A class named after its children is "your class" in messages | The class name is part of the message |
 | In the private conversation only the coach's words are checked; children linked to the same parent may be named (`202612231940`) | A parent may write what they like; a coach may speak of both children of one mother |
@@ -489,7 +490,7 @@ The screens where a coach speaks name the services that write down the words. V6
 | Tennis, 13 and over: week 1 is "Feet and forehand", week 2 "Smooth swings on both sides" (names the database knows already). The lessons stay. PROVISIONAL (P308, on P297's finding, 25 Dec) | "Both sides" stood over a week before the first backhand |
 | Four written months start with the lesson the others need: tennis 9 to 12 and 13 and over, badminton 6 to 8, basketball 9 to 12. The names of the weeks stay | New names would need a change of the database's list of course lines |
 | The order of other lessons stays as the course is written. Not built yet: that the app prefers, for an extra lesson, one whose base the class has had | P297: a preference, not a rule |
-| In sports other than skating a new class may get a lesson marked intermediate from week 3, once it has had the lessons that one builds on (QA-DEF-14023, S4). The coach can change it. Before real families a qualified coach reads the list of what builds on what | P125, provisional: what a lesson builds on protects the child; the level is a label for the coach |
+| REPLACED 27 Dec 2026 (P314 to P332): no lesson above beginner in the first month, in any course, for any age; the months written for 13 and over were put in another order with lessons that were there. Before: in sports other than skating a new class may get a lesson marked intermediate from week 3, once it has had the lessons that one builds on (QA-DEF-14023, S4). The coach can change it. Before real families a qualified coach reads the list of what builds on what | P125, provisional: what a lesson builds on protects the child; the level is a label for the coach |
 
 ### Children's names in a reply or an invitation to an enquiry (QA-DEF-13781; P295, 25 Dec 2026, provisional, not separately approved)
 
@@ -612,3 +613,10 @@ Read in the code at a0fb0e282, 26 Dec 2026; nothing was run for it. No row was c
 | CHG-31 Small texts, cards | Missing | The sizes of V6.4: facts 11.5 and 13 (`src/ui/v6/parts.tsx`, `Facts`), parent tabs 12 (`PaperTabs`), one spacing for all cards | 12.5 and 14, 12.5, and the tighter spacing |
 
 Rules: V6-R-67 and V6-R-69 hold today (nothing is posted; the preview cannot send), V6-R-70 holds and is at risk through CHG-22, V6-R-68 does not hold (the page is drawn three times: `PageScreen.tsx`:18, `PageReadyScreen.tsx`:98, `Screens.tsx`:40), V6-R-71 does not (the database design changes it). V6-R-74 holds for the pictures that exist.
+
+## 24. The backlog round (P327 for P314, 27 Dec 2026; provisional and not separately approved)
+
+| Decision | Why |
+|---|---|
+| The next-class band on Today is named by the words on it and then "open plan": "Next class, in 2 h 10 m 00 s, Mon, 4 – 5 PM, 6 students, open plan". V6's hidden name is "Next class, open plan". Nothing that can be seen changes; the comparison gives V6's band the same kind of name (`testing/v6/compare.ts`) | QA-DEF-504: who listens to the screen was not told the day and the hour, and who speaks to it could not say what they see |
+| "at Riya home" is "Home", as "at Riya's home" is; ordinary words before "home" stay ("my home", "old age home"), and so do "house", "flat" and "place" without an apostrophe, because buildings are called so | W4 of P316; A8. Where it is not sure, a child's name is left out rather than kept |

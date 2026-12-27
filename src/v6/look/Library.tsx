@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTight } from '../../ui/v6/dock';
-import { LOOK } from '../../library';
+import { LOOK, subjectInLine } from '../../library';
 import { T } from '../../ui/v6/kit';
 import { Between, Card, GroupLabel, PictureChoice, Quiet, Segments, ThemeStrip } from '../../ui/v6/parts';
 import { CoachAvatar } from '../../ui/v6/pictures';
@@ -18,7 +18,7 @@ const TONES = [['playful', 'common.playful'], ['friendly', 'personalise.friendly
 export function Library() {
   const { lib, t, c, coach, chosen, change } = useLook(), { theme, palette } = lib.look;
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('avatars');
-  const subject = coach.subjectName.toLowerCase();
+  const subject = subjectInLine(coach.subjectName);
   const { inTone, tagline } = useInTone();
   return <Page title={t('library.library')} right={<WaysOn />} sub={t('library.subject-same-set-every-time', { subject: coach.subjectName })} contentStyle={tab === 'avatars' ? undefined : { paddingBottom: 33 }}>
     {/* A list of cards ends with a card's own space under it. */}

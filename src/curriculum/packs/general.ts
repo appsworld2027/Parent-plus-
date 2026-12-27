@@ -10,7 +10,7 @@ const t = (id: string, title: string, objective: string, warm: string, main: str
   materials: ['paper and pencil', 'one finished example to show', 'what each child needs for one try, laid out before class'], observe: ['participation', 'confidence', 'focus'] });
 
 const base: ExpertisePack = {
-  code: 'general', version: 4, label: 'Your classes',
+  code: 'general', version: 5, label: 'Your classes',
   keywords: [], specialisations: {}, physical: false,
   theme: { accent: 'gold', mood: ['Warm', 'Gold', 'Encouraging'] },
   avatarProps: ['star', 'book'],
@@ -125,6 +125,23 @@ const extras: CourseExtras = {
     ['A short holiday course', 'Five mornings on one theme during school holidays.'],
     ['One-to-one time', 'Offer a single session for a child who wants extra help or a new challenge.'],
   ],
+  care: {
+    watches: 'The coach walks round and watches each child try.',
+    kit: {
+      'ge-a-warmup': 'nothing needed',
+      'ge-a-teach-back': 'nothing needed',
+      'ge-a-question': 'a jar, paper slips, pencils',
+      'ge-a-colour-cards': 'three colours of paper',
+      'ge-a-two-minute': 'a small task for each child',
+      'ge-a-watch-one': 'what the coach shows',
+      'ge-a-stop-start': 'the work of the day',
+      'ge-a-goal': 'paper slips, pencils',
+      'ge-a-mistake': 'nothing needed',
+      'ge-a-memory-line': 'notes or a sample from the last class',
+      'ge-a-tidy': 'a place for each thing',
+      'ge-a-stretch': 'open floor space',
+    },
+  },
   specialisationsOf: {},
 };
 export const general = course('ge', base, extras);

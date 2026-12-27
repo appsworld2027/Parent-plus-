@@ -6,7 +6,7 @@ import { CHILD, course, lesson, MIDDLE, YOUNG, type CourseExtras } from './lesso
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.hindi, version: 2,
+  ...PACK_MANIFESTS.hindi, version: 3,
   theme: { accent: 'lavender', mood: ['Warm', 'Lavender', 'Lyrical'] },
   avatarProps: ['book', 'letter-card', 'pencil'],
   copy: {
@@ -198,6 +198,31 @@ const extras: CourseExtras = {
     ['Matra clinic', 'A short course for children who read letters but slip on matras.'],
     ['Spoken Hindi for new families', 'Everyday lines for families who have moved from another state.'],
   ],
+  care: {
+    watches: 'The coach stays with the group and listens to each child.',
+    kit: {
+      'hi-a-touch': 'open floor space, things in the room',
+      'hi-a-clap-letter': 'nothing needed',
+      'hi-a-family': 'paper, crayons',
+      'hi-a-opposites': 'nothing needed',
+      'hi-a-colour-song': 'cloth or paper in six colours',
+      'hi-a-fishing': 'large paper fish with letters',
+      'hi-a-word-ladder': 'paper, a pencil',
+      'hi-a-antakshari': 'nothing needed',
+      'hi-a-weather': 'a window',
+      'hi-a-kal': 'three spots on the floor',
+      'hi-a-riddle': 'nothing needed',
+      'hi-a-kitchen': 'safe kitchen things, a cloth',
+      'hi-a-matra-swap': 'word cards, matra cards',
+      'hi-a-muhavara': 'paper, crayons',
+      'hi-a-describe-me': 'animal cards',
+      'hi-a-newspaper': 'an old Hindi newspaper, a crayon',
+      'hi-a-dictation-run': 'a sentence on the wall, a clear path, paper, a pencil',
+      'hi-a-puppet-talk': 'two puppets or socks',
+      'hi-a-letter-hands': 'a four-line notebook, a pencil',
+      'hi-a-week': 'seven day cards',
+    },
+  },
   specialisationsOf: {
     'spoken hindi': ['hi-namaste', 'hi-everyday', 'hi-describe', 'hi-a-kal', 'hi-a-weather'],
     'hindi reading': ['hi-two-letter', 'hi-matra-aa-i', 'hi-matra-rest', 'hi-a-matra-swap'],
