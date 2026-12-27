@@ -6,7 +6,6 @@ import type { PackCode } from './types';
 
 export type * from './types';
 export { COACH_TYPE_IDS, JOURNEY_STAGES, PLACE_TYPES } from './types';
-export { coachTypeErrors, courseErrors, ITEM_LISTS, tagErrors } from './check';
 export { packGuardErrors, textGuardError } from './guards';
 export { claimError, CLAIMS } from './claims'; // shared honest-copy claim list (L6)
 export { normaliseText } from './classify';
@@ -17,7 +16,7 @@ export { ALL_PACK_CODES, LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS } from '
 export type { LaterPackCode, PackLoader, PackLoaders, PackManifest } from './registry';
 export { DRAFT_NOTICE_EN, DRAFT_NOTICE_KEY, packReleaseState } from './releaseNotice';
 export type { ReleaseState } from './releaseNotice';
-export { createPackCache, loadCoachType, loadPack, loadPackResult, parseCourse, peekPack } from './loader';
+export { createPackCache, loadCoachType, loadPack, loadPackResult, peekPack } from './loader';
 export { connectCourses } from './coursesService';
 export { createPublished } from './published';
 export type { Published, PublishedReader, PublishedStore } from './published';
