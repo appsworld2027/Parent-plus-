@@ -1,0 +1,15 @@
+// QA-DEF-13540: the pattern of the app and the one of the database on many made-up sentences, on a real PostgreSQL (testing/v6/p318/pg.sh up <port>, then 202612254400). Fictional names only.
+//   npx tsx testing/v6/p328/openings.mts <port> [how many] [seed]
+import { spawnSync } from 'node:child_process';
+import { OPENING_WORD } from '../../../src/shared/childNames';
+const [port, many = '100000', seed = '1'] = process.argv.slice(2); let state = Number(seed);
+const rnd = (n: number) => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; }, pick = <T,>(a: readonly T[]) => a[rnd(a.length)];
+const before = ['', '', '', '', 'Thank you! ', 'We end at 5. ', 'Hi ', 'ok. ', 'Mr. ', 'aMr. ', 'S. ', '- ', '• ', '3) ', '12. ', '! 🙏 ', '! ☀ ', '🙏🙏. ', 'é. ', 'नी. ', '\n', '\t', '\r\n', 'K. ', '. '], word = ['Will', 'May', 'Can', 'Do', 'will', 'WILL', 'mAY', 'Wıll', 'Wíll', 'Willy', 'Cans'],
+  who = ['you', 'we', 'I', 'they', 'he', 'she', 'it', 'there', 'your child', 'the class', 'any of you', 'everyone', 'you all', 'you please also', 'your week', 'the new year', 'this diwali', 'every coming holidays', 'YOU', 'Will', 'the', 'ı', 'the éclair', ''], verb = ['bring', 'start', 'be', 'BE', 'know', 'know if', 'let me know', 'let us', 'come', 'was', 'played', 'help', 'practise', 'practice', 'put', 'hit', 'aſk', 'taĸe', 'maKe', 'bringt', 'be2', 'be_', 'beé'],
+  rest = ['crayons', 'at 5.30', 'at 5. 30', 'sad', 'was', 'wasé', 'éwas', 'was2', 'need', 'red', 'tired', 'TIRED', 'biſed', 'if it is wet', 'whether', 'ifé was', 'May', 'today', '5.', 'Mr.', 'ok.', '5:30', ', paper', '(wax)', '—', '\n', '🙏', '’s', '-', 'नीला', "isn't", 'isn’t', '\\', "'", '\u0001', 'x'.repeat(40)], end = ['?', '?', '?', '?', '.', '!', '', '? ', '! 🙏 ', '\n', '. ', '?\n- ', '\n2. ', ' ', '؟', '？'];
+const texts = Array.from({ length: Number(many) }, () => Array.from({ length: 1 + rnd(3) }, () => `${pick(before)}${pick(word)}${pick([' ', ' ', ' ', ' ', '  ', ', ', '\n', '\u00a0'])}${pick(who)} ${pick(verb)} ${Array.from({ length: rnd(4) }, () => pick(rest)).join(' ')}${pick(end)}`).join('')).map(t => t.replace(/\\/g, '/'));
+const app = texts.map(t => t.replace(OPENING_WORD, '$1 \u0001\u0001 '));
+const hex = (t: string) => Buffer.from(t, 'utf8').toString('hex');
+const run = spawnSync('psql', ['-X', '-qAt', '-h', '/tmp', '-p', port, '-U', 'postgres'], { input: `create temp table t(i serial, h text);\ncopy t(h) from stdin;\n${texts.map(hex).join('\n')}\n\\.\nselect encode(convert_to(coach_private.name_openings(convert_from(decode(h,'hex'),'UTF8')),'UTF8'),'hex') from t order by i;`, maxBuffer: 1 << 30, encoding: 'utf8' });
+const sql = run.stdout.trimEnd().split('\n'), wrong = texts.filter((_, i) => hex(app[i]) !== sql[i]);
+console.log(`${texts.length} texts, ${app.filter((a, i) => a !== texts[i]).length} with an opening passed over, ${wrong.length} different`, run.stderr.slice(0, 300), wrong.slice(0, 5).map(w => JSON.stringify(w)));
