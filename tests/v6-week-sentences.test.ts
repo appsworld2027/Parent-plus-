@@ -342,6 +342,8 @@ describe('whose home it is, also with words before and after it (QA-DEF-15017)',
     ['Beginners Monday 4 pm at my student Riya’s home near the park', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya home in Kothrud', ['Beginners Mon 16:00 @ Home']], ['Beginners at my student Riya Sharma home in Baner on Monday at 4 pm', ['Beginners Mon 16:00 @ Home']],
     ['Beginners Monday 4 pm at the home of Riya', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s flat in Kothrud', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at our new student Riya home', ['Beginners Mon 16:00 @ Home']],
     ['Monday 4 pm at Riya’s home in Kothrud', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at my student Riya home', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home Beginners', ['Beginners Mon 16:00 @ Home']],
+    ...['Théa home', 'Théa’s home in Baner', 'my student Zoë home', 'the home of Réa', 'André home', 'Noé A home'].map(p => [`Beginners Monday 4 pm at ${p}`, ['Beginners Mon 16:00 @ Home']]), // QA-DEF-15018
+    [`Beginners Monday 4 pm at ${'Théa'.normalize('NFD')} home`, ['Beginners Mon 16:00 @ Home']], // the accent as a sign of its own
     ['Beginners Monday 4 pm, Thursday 5 pm at Riya’s home in Kothrud', ['Beginners Mon 16:00', 'Beginners Thu 17:00 @ Home']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
   test.each([
