@@ -2,7 +2,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { PACK_LOADERS, createPackCache } from '../src/curriculum/lessons';
 
 const ENDS = ['.web.tsx', '.web.ts', '.tsx', '.ts', '/index.ts', '/index.tsx', ''];
 const resolve = (from: string, name: string) => ENDS.map(e => normalize(join(dirname(from), name)) + e).find(f => existsSync(f) && statSync(f).isFile());
@@ -29,9 +30,19 @@ describe('before the first screen comes only what it needs', () => {
   });
   it('a visitor’s page: its course is chosen from those fetched for it, and nothing of the coach’s own app comes along', () => {
     const seen = comes('src/v6/parent/PublicPage.tsx');
-    const bad = [...seen.keys()].filter(f => /^src\/(curriculum\/(index|packs\/(drawing|phonetics|gymnastics))\.ts|experience\/|sharing\/|creative\/|space\/mount\/|earlier\/|v6\/(shell\/(V6Shell|registry)\.|(today|students|growth)\/(index|\w*Screens?)\.)|classes\/service|auth\/AuthGate)/.test(f)).slice(0, 5).map(f => way(seen, f));
+    const bad = [...seen.keys()].filter(f => /^src\/(curriculum\/(index|check|danger|packs\/(drawing|phonetics|gymnastics))\.ts|experience\/|sharing\/|creative\/|space\/mount\/|earlier\/|v6\/(shell\/(V6Shell|registry)\.|(today|students|growth)\/(index|\w*Screens?)\.)|classes\/service|auth\/AuthGate)/.test(f)).slice(0, 5).map(f => way(seen, f));
     expect(bad).toEqual([]);
   });
   it('“Let’s reconnect” comes with the sign-in: a coach without a connection meets it, and nothing can be fetched then', () => { expect(comes('src/start/Coach.tsx').has('src/v6/extra/Reconnect.tsx')).toBe(true); });
   it('the walk itself finds what is there', () => { const seen = comes('src/v6/shell/V6Shell.tsx'); for (const f of ['src/v6/today/TodayScreen.tsx', 'src/auth/AuthProvider.tsx', 'src/library/data/copy/app.en.json']) expect(seen.has(f), f).toBe(true); expect(seen.has('src/v6/growth/Growth.tsx')).toBe(false); });
+});
+describe('the check of a course is fetched with the first course, and nothing passes without it (danger.ts)', () => {
+  const asked = () => vi.fn(async (_id: string, own: unknown, parse: (c: unknown) => unknown) => parse({ code: 'chess', version: 9 }) ?? own);
+  it('a check that cannot be fetched: the general course, and the next look tries again', async () => {
+    let down = true; const get = () => (down ? Promise.reject(new Error('offline')) : import('../src/curriculum/fit')), chess = vi.fn(PACK_LOADERS.chess!), newest = asked();
+    const cache = createPackCache({ ...PACK_LOADERS, chess }, { fit: get, published: { newest } as never }); const first = await cache.loadResult('chess');
+    expect(first.pack.code).toBe('general'); expect(first.fellBack).toBe('load-failed'); expect(newest).not.toHaveBeenCalled(); expect(cache.peek('chess')).toBeUndefined();
+    down = false; expect((await cache.loadResult('chess')).pack.code).toBe('chess');
+  });
+  it('an unfit course is refused as before', async () => { const cache = createPackCache({ ...PACK_LOADERS, chess: async () => ({ ...(await PACK_LOADERS.chess!()), activities: [] }) }); expect((await cache.loadResult('chess')).fellBack).toBe('guard-failed'); });
 });

@@ -95,6 +95,7 @@ The parts are listed in `src/start/parts.ts` and `src/v6/shell/registry.ts`; `sr
 - **Rules.** A part is always a whole screen, never a piece of a form, so nothing typed can hang on it. While it is on its way the person sees V6's own loading; when it cannot come, V6's own error with Try again. It is asked for again by itself when the connection returns. A request that gets no answer holds up nobody: after 20 seconds the parts behind it are fetched, after 30 the person sees the error, and their tap gives the old request up and sends a new one (`src/start/files.ts`); without a tap that happens after two minutes, so that a very slow line is not cut off.
 - **A new version published while the app is open.** The old files are gone from the server. Try again then finds that the published page names another first file and opens the app again; never without a tap. `vercel.json` answers 404 for a missing file under `/_expo/` and `/assets/`: the page in its place would have been kept for a year. Try again asks afresh for the file that failed, in case the browser kept that answer (after a version is taken back). Vercel's side is not tried yet.
 - **Expo setting.** `app.json`, `experiments.chunking.mode: granular` (Expo SDK 58, experimental): what parts share is fetched with the parts that need it. With `legacy` everything shared by two parts is put into the first download. If a later Expo takes it away, the check below fails.
+- **The check of a course** (`src/curriculum/fit.ts`, with the list of dangers) is fetched with the first course. Without it no course is shown that it has not seen: the general one stands in and the next look asks again.
 - **The phone app** is one file on the device as before (`npm run export:android`); the parts are simply there. `src/start/polyfills.native.ts` holds what only a phone's engine needs.
 - **Browser tests** of the development server run with `EXPO_NO_METRO_LAZY=1`, one file; the parts themselves are tested on a production build (`testing/v6/production.spec.ts`).
 
@@ -102,9 +103,9 @@ Sizes, compressed (gzip), and the time until the sign-in or the page can be used
 
 | Who | Script before | Script now | All before | All now | Slow line | 4G |
 |---|---|---|---|---|---|---|
-| Coach, until the sign-in | 1161 KB | 416 KB | 1641 KB | 649 KB | 34.7 s → 15.5 s | 3.0 s → 2.1 s |
-| Parent, until the sign-in | 1192 KB | 410 KB | 1672 KB | 673 KB | 36.2 s → 15.4 s | 2.8 s → 1.6 s |
-| Visitor on a coach's page | 1163 KB | 557 KB | 1644 KB | 796 KB | 35.6 s → 19.0 s | 3.3 s → 3.0 s |
+| Coach, until the sign-in | 1161 KB | 417 KB | 1641 KB | 649 KB | 34.7 s → 15.5 s | 3.0 s → 2.1 s |
+| Parent, until the sign-in | 1192 KB | 411 KB | 1672 KB | 673 KB | 36.2 s → 15.4 s | 2.8 s → 1.6 s |
+| Visitor on a coach's page | 1163 KB | 551 KB | 1644 KB | 796 KB | 35.6 s → 19.0 s | 3.3 s → 3.0 s |
 
 A coach who is already signed in, until Today (measured by the reviewer, P334): 35.5 s → 28.9 s on the slow line, 2.6 s → 2.5 s on 4G.
 

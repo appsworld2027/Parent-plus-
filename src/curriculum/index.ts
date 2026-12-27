@@ -9,6 +9,8 @@ import { resolveFrom } from './resolve';
 import type { CurriculumRequest, CurriculumResult } from './resolve';
 import type { ExpertisePack, PackCode } from './types';
 
+export { coachTypeErrors, courseErrors, ITEM_LISTS, tagErrors } from './check';
+export { parseCourse } from './fit';
 export * from './lessons';
 
 // The packs in the first bundle (D-V4P-L7-05): the launch packs and the fallback. The nine later packs load lazily (loadPack).

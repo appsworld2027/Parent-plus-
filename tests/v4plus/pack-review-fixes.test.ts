@@ -5,7 +5,7 @@ import {
   type ExpertisePack, type PackCode,
 } from '../../src/curriculum';
 import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
-import { packStructureErrors } from '../../src/curriculum/loader';
+import { packStructureErrors } from '../../src/curriculum/check';
 import { football } from '../../src/curriculum/packs/football';
 import { yoga } from '../../src/curriculum/packs/yoga';
 import { gymnastics } from '../../src/curriculum/packs/gymnastics';
