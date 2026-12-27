@@ -31,6 +31,13 @@ it('a line that hangs does not keep anybody waiting without a word, and the scre
   vi.useFakeTimers(); let come!: () => void; const S = later(part('p', () => new Promise<{ Screen: typeof Screen }>(r => { come = () => r({ Screen }); })), m => m.Screen, Meanwhile);
   await show(S); await act(async () => { vi.advanceTimersByTime(PATIENCE_MS); }); expect(host.textContent).toBe('Try again'); await act(async () => come()); expect(host.textContent).toBe('screen of Asha');
 });
+it('a "not there" that the browser has kept is asked for afresh on the tap, file by file', async () => {
+  const kept = new Set(['/_expo/a.js', '/_expo/b.js']), asked = vi.fn(async (url: string, how: RequestInit) => { if (how.cache === 'reload') kept.delete(url); return new Response('', { status: 200 }); }); vi.stubGlobal('fetch', asked);
+  try {
+    const S = later(part('p', async () => { for (const url of kept) throw Object.assign(new Error('missing'), { request: url }); return { Screen }; }), m => m.Screen, Meanwhile); await show(S); expect(host.textContent).toBe('Try again'); expect(asked).not.toHaveBeenCalled();
+    await act(async () => { host.querySelector('button')!.click(); }); await act(async () => { await new Promise(r => setTimeout(r, 0)); }); expect(host.textContent).toBe('screen of Asha');
+  } finally { vi.unstubAllGlobals(); }
+});
 it('after a new version: the tap opens the app again, and nothing does so without a tap', async () => {
   const reload = vi.fn(); vi.stubGlobal('location', { ...globalThis.location, reload }); const script = document.createElement('script'); script.type = 'text/plain'; script.setAttribute('src', '/_expo/static/js/web/index-old.js'); document.head.append(script);
   vi.stubGlobal('fetch', vi.fn(async () => new Response('<script src="/_expo/static/js/web/index-new.js"></script>')));

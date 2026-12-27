@@ -3,7 +3,7 @@
 // of review P267 on the invited profile. Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest';
 const state = vi.hoisted(() => ({ session: null as null | { user: { id: string } }, invite: null as string | null }));
 const api = vi.hoisted(() => ({ signInWithPassword: vi.fn(async () => ({ data: {}, error: null })), signUp: vi.fn(async () => ({ data: { session: {}, user: { id: 'u1' } }, error: null })) }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
@@ -24,6 +24,8 @@ import { AccountForm } from '../../src/auth/AccountForm';
 import { AuthGate } from '../../src/auth/AuthGate';
 import { InvitedFlow } from '../../src/v6/invited/InvitedFlow';
 import { FeedbackProvider, useFeedback } from '../../src/ui/ActionFeedback';
+import { INSIDE } from '../../src/start/parts';
+beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement, root: Root;

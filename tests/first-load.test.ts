@@ -32,5 +32,6 @@ describe('before the first screen comes only what it needs', () => {
     const bad = [...seen.keys()].filter(f => /^src\/(curriculum\/(index|packs\/(drawing|phonetics|gymnastics))\.ts|experience\/|sharing\/|creative\/|space\/mount\/|earlier\/|v6\/(shell\/(V6Shell|registry)\.|(today|students|growth)\/(index|\w*Screens?)\.)|classes\/service|auth\/AuthGate)/.test(f)).slice(0, 5).map(f => way(seen, f));
     expect(bad).toEqual([]);
   });
+  it('“Let’s reconnect” comes with the sign-in: a coach without a connection meets it, and nothing can be fetched then', () => { expect(comes('src/start/Coach.tsx').has('src/v6/extra/Reconnect.tsx')).toBe(true); });
   it('the walk itself finds what is there', () => { const seen = comes('src/v6/shell/V6Shell.tsx'); for (const f of ['src/v6/today/TodayScreen.tsx', 'src/auth/AuthProvider.tsx', 'src/library/data/copy/app.en.json']) expect(seen.has(f), f).toBe(true); expect(seen.has('src/v6/growth/Growth.tsx')).toBe(false); });
 });

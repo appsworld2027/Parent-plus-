@@ -12,6 +12,15 @@ const WEB = Platform.OS === 'web';
 const published = async () => { const r = await fetch('/', { cache: 'no-store' }); return r.ok ? r.text() : ''; };
 const open = () => (WEB && typeof document !== 'undefined' ? [...document.querySelectorAll('script[src*="/_expo/static/js/web/"]')].at(-1)?.getAttribute('src') : null);
 
+/** Loads a part after a tap. An answer "not there" may have been kept by the browser as long as the file itself would be (vercel.json), so each file that fails is asked for afresh, once. */
+async function insist(from: Part, asked = new Set<string>()): Promise<unknown> {
+  try { return await from.load(); } catch (error) {
+    const file = (error as { request?: unknown } | null)?.request;
+    if (!WEB || typeof file !== 'string' || asked.has(file) || !(await fetch(file, { cache: 'reload' }).catch(() => null))?.ok) throw error;
+    return insist(from, asked.add(file));
+  }
+}
+
 export function later<M, P extends object>(from: Part<M>, pick: (m: M) => React.ComponentType<P>, Meanwhile: Meanwhile<P>): React.ComponentType<P> {
   return function Later(props: P) {
     const [, here] = useReducer((n: number) => n + 1, 0), m = from.now();
@@ -23,7 +32,7 @@ function Coming({ from, here, children }: { from: Part; here: () => void; childr
   const [state, setState] = useState<{ failed: boolean; /** Goes up with each try. */ n: number; tapped: boolean }>({ failed: false, n: 0, tapped: false }), online = useOnline(), was = useRef(online);
   useEffect(() => {
     let live = true; const failed = () => { if (live) setState(s => ({ ...s, failed: true })); }, slow = setTimeout(failed, PATIENCE_MS);
-    from.load().then(() => { if (live) here(); }, async () => {
+    (state.tapped ? insist(from) : from.load()).then(() => { if (live) here(); }, async () => {
       clearTimeout(slow);
       // Only after a tap: the app never opens itself again under somebody's hands.
       if (state.tapped && await replacedBy(open(), published)) { if (live) globalThis.location.reload(); return; }

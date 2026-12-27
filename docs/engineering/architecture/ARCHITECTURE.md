@@ -87,13 +87,13 @@ A person waits for what they download. Until 27 Dec 2026 every person fetched th
 |---|---|---|
 | 1 | The first file: React, the V6 drawing kit, the words (`App.tsx`) | At once |
 | 2 | One way in: `COACH` (Welcome, sign-in), `PARENT` (sign-in) or `GUEST` (the page behind a link), with the letters of that way only | At once, side by side |
-| 3 | `INSIDE` (set-up, invitation, reconnect) and `HOME` (the V6 shell with Today) | While the coach reads and types; asked for at once if they are faster |
+| 3 | `INSIDE` (set-up, invitation; "Let's reconnect" is with the sign-in, for who meets it can fetch nothing) and `HOME` (the V6 shell with Today) | While the coach reads and types; asked for at once if they are faster |
 | 4 | Every other V6 lane, then the app before V6 | One after the other behind Today. From then on every screen opens without a connection, as before; `<html data-parts="here">` says so to a test |
 
 The parts are listed in `src/start/parts.ts` and `src/v6/shell/registry.ts`; `src/start/part.ts` fetches one and `src/start/Later.tsx` draws the place it will stand in.
 
 - **Rules.** A part is always a whole screen, never a piece of a form, so nothing typed can hang on it. While it is on its way the person sees V6's own loading; when it cannot come, V6's own error with Try again. It is asked for again by itself when the connection returns.
-- **A new version published while the app is open.** The old files are gone from the server. Try again then finds that the published page names another first file and opens the app again; never without a tap. `vercel.json` answers 404 for a missing file under `/_expo/` and `/assets/`: the page in its place would have been kept for a year.
+- **A new version published while the app is open.** The old files are gone from the server. Try again then finds that the published page names another first file and opens the app again; never without a tap. `vercel.json` answers 404 for a missing file under `/_expo/` and `/assets/`: the page in its place would have been kept for a year. Try again asks afresh for the file that failed, in case the browser kept that answer (after a version is taken back). Vercel's side is not tried yet.
 - **Expo setting.** `app.json`, `experiments.chunking.mode: granular` (Expo SDK 58, experimental): what parts share is fetched with the parts that need it. With `legacy` everything shared by two parts is put into the first download. If a later Expo takes it away, the check below fails.
 - **The phone app** is one file on the device as before (`npm run export:android`); the parts are simply there. `src/start/polyfills.native.ts` holds what only a phone's engine needs.
 - **Browser tests** of the development server run with `EXPO_NO_METRO_LAZY=1`, one file; the parts themselves are tested on a production build (`testing/v6/production.spec.ts`).
@@ -102,13 +102,13 @@ Sizes, compressed (gzip), and the time until the sign-in or the page can be used
 
 | Who | Script before | Script now | All before | All now | Slow line | 4G |
 |---|---|---|---|---|---|---|
-| Coach, until the sign-in | 1161 KB | 408 KB | 1641 KB | 639 KB | 34.7 s → 15.0 s | 3.0 s → 2.1 s |
-| Parent, until the sign-in | 1192 KB | 402 KB | 1672 KB | 664 KB | 36.2 s → 14.9 s | 2.8 s → 1.6 s |
-| Visitor on a coach's page | 1163 KB | 556 KB | 1644 KB | 795 KB | 35.6 s → 18.9 s | 3.3 s → 3.0 s |
+| Coach, until the sign-in | 1161 KB | 416 KB | 1641 KB | 649 KB | 34.7 s → 15.5 s | 3.0 s → 2.1 s |
+| Parent, until the sign-in | 1192 KB | 410 KB | 1672 KB | 673 KB | 36.2 s → 15.4 s | 2.8 s → 1.6 s |
+| Visitor on a coach's page | 1163 KB | 557 KB | 1644 KB | 796 KB | 35.6 s → 19.0 s | 3.3 s → 3.0 s |
 
 "Script now" is read from the export (`check-first-load.mjs`); the times are from this machine's browser with the line slowed down, not from a phone.
 
-**The limit.** `scripts/check-first-load.mjs` runs after every `npm run export:web` (the app-builds job) and in `testing/v6/production.spec.ts`: 450 KB for coach and parent (a tenth of room above today), 580 KB for a visitor (half of what it was). `tests/first-load.test.ts` runs in `npm run check` and names the import that would bring the courses, the app or another screen back into a first download. To add a screen: put it in its lane; nothing else.
+**The limit.** `scripts/check-first-load.mjs` runs after every `npm run export:web` (the app-builds job) and in `testing/v6/production.spec.ts`: 450 KB for coach and parent (a little room above today, well under half of what it was), 580 KB for a visitor (half of what it was). `tests/first-load.test.ts` runs in `npm run check` and names the import that would bring the courses, the app or another screen back into a first download. To add a screen: put it in its lane; nothing else.
 
 **Left for later:** the letters are now a third of the coach's first download (223 KB; five weights of Plus Jakarta Sans with every script they know), the words about 48 KB of which the sign-in needs a tenth.
 
