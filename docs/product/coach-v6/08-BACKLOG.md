@@ -58,10 +58,10 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
-| 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | half on 1784f001b (P330): 39 of 88 fresh dangerous lines are stopped; P332 |
+| 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
 | 13420 | S3 | No lesson for 13+ in gymnastics, football, music, maths, dance, yoga, skating, martial arts | still there on a0fb0e28: Football, music, maths, dance, yoga, skating, martial arts have them; gymnastics has none |
-| 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | as 13409; P332 |
-| 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | still there on 1784f001b (P330): 16 courses without movement accept no adult and no equipment; P332 |
+| 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
+| 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13540 | S3 | Joy and rose cannot be written any more once such a child has left | repaired in #912 (P328): a plain question that begins with Will or May; SQL 4400 NOT applied yet; waits for the retest |
@@ -73,7 +73,7 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 13749 | S4 | After media permission is withdrawn a photo already open stays until reload | repaired in #912 (P328), tested with a stand-in for file storage; waits for the retest |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | right for 9 to 12; the month written for 13 and over holds a lesson above beginner in six courses; P332 |
+| 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
 | 15016 | S4 | Parent Home left open: the attendance list says "in progress" for a class that is over, and yesterday's date stays after midnight | new, P330 on 1784f001b; P333 |
 | 15017 | S3 | Set-up by text: a child's name stays in the place of a class when words come before or follow ("at Riya's home in Kothrud", "at my student Riya home") | older, found by P331; P333 |
 | 15018 | S4 | Set-up by text: "Théa home" keeps the name as the place, letters with accents | rest of W4, found by P331; nobody yet |

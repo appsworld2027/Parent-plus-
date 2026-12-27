@@ -7,7 +7,7 @@ import { course, lesson, withVersions, type CourseExtras, YOUNG } from './lesson
 const A = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 
 const base: ExpertisePack = {
-  code: 'phonetics', version: 3, label: 'Phonetics',
+  code: 'phonetics', version: 4, label: 'Phonetics',
   keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'abc', 'alphabet', 'spelling', 'reading readiness'],
   specialisations: {
     'sounds with actions': ['jolly phonics'], 'synthetic phonics': [], blending: ['blends', 'blend'], pronunciation: ['diction'], 'sight words': [],
@@ -206,6 +206,31 @@ const extras: CourseExtras = {
     ['Parent sound guide', 'A short meeting to show families how the sounds are said.'],
     ['From words to stories', 'A next step for children who can already blend.'],
   ],
+  care: {
+    watches: 'The coach stays with the group and listens to each child.',
+    kit: {
+      'ph-a-detective': 'picture cards',
+      'ph-a-bag': 'a cloth bag, five safe things bigger than a fist',
+      'ph-a-hop': 'large letter cards or chalk, tape, a dry floor',
+      'ph-a-i-spy': 'nothing needed',
+      'ph-a-robot': 'nothing needed',
+      'ph-a-clap': 'a list of names',
+      'ph-a-rhyme-ball': 'a soft ball',
+      'ph-a-odd': 'picture cards',
+      'ph-a-mirror': 'a small hand mirror',
+      'ph-a-sand': 'a tray with rava or plain paper',
+      'ph-a-train': 'letter cards',
+      'ph-a-silly': 'paper and crayons',
+      'ph-a-memory': 'pairs of picture cards',
+      'ph-a-stretch': 'nothing needed',
+      'ph-a-whisper': 'nothing needed',
+      'ph-a-name': 'name cards',
+      'ph-a-action-sounds': 'nothing needed',
+      'ph-a-bingo': 'paper grids, large paper circles',
+      'ph-a-post': 'an old box with a slot, word cards',
+      'ph-a-line-reading': 'three written lines, paper and crayons',
+    },
+  },
   specialisationsOf: {
     'sounds with actions': ['ph-letter-sounds', 'ph-a-action-sounds', 'ph-a-hop'], 'synthetic phonics': ['ph-letter-sounds', 'ph-set-two', 'ph-set-three', 'ph-set-four', 'ph-set-bfl', 'ph-set-five', 'ph-blending', 'ph-digraphs', 'ph-a-post'],
     blending: ['ph-blending', 'ph-set-two', 'ph-short-vowels', 'ph-a-robot', 'ph-a-train'], pronunciation: ['ph-digraphs', 'ph-a-mirror'], 'sight words': ['ph-tricky-words', 'ph-a-line-reading'],

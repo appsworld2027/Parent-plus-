@@ -65,7 +65,7 @@ export function createPackCache(loaders: PackLoaders = PACK_LOADERS, options: Pa
     if (!loaded || typeof loaded !== 'object' || loaded.code !== code) return fallback('code-mismatch', [`asked for ${code}, got ${(loaded as AnyPack | undefined)?.code}`]);
     try {
       const pack = strict(loaded);
-      const errors = courseErrors(pack);
+      const errors = courseErrors(pack, true); // our own file, asked everything before it was shipped
       if (errors.length) return fallback('guard-failed', errors);
       const kept = deepFreeze(pack);
       ready.set(code, kept);

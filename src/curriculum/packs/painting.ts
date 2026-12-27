@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.painting, version: 2,
+  ...PACK_MANIFESTS.painting, version: 3,
   theme: { accent: 'peach', mood: ['Colourful', 'Peach', 'Free'] },
   avatarProps: ['brush', 'palette', 'easel'],
   copy: {
@@ -124,6 +124,10 @@ const base: ExpertisePack = {
       { theme: 'Mix with a plan', templateIds: ['pt-new-colours', 'pt-light-dark'] }, { theme: 'Water and sky', templateIds: ['pt-watercolour-sky'] },
       { theme: 'Village stories', templateIds: ['pt-warli'] }, { theme: 'Paint and present', templateIds: ['pt-finish-show', 'pt-feeling-abstract'] }] },
     { id: 'pt-month-3', title: 'Light, layers and pattern', ageBands: OLDER, weeks: [
+      { theme: 'Light and dark', templateIds: ['pt-light-dark', 'pt-still-fruit'] }, { theme: 'Water and sky', templateIds: ['pt-watercolour-sky', 'pt-feeling-abstract'] },
+      { theme: 'Village stories', templateIds: ['pt-warli'] }, { theme: 'A finished painting', templateIds: ['pt-finish-show'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'pt-month-4', title: 'Layers and Mithila patterns', ageBands: OLDER, levels: ['intermediate'], weeks: [
       { theme: 'Light and dark', templateIds: ['pt-light-dark', 'pt-still-fruit'] }, { theme: 'Working in layers', templateIds: ['pt-watercolour-sky', 'pt-acrylic-layers'] },
       { theme: 'Patterns from Mithila', templateIds: ['pt-madhubani'] }, { theme: 'A finished painting', templateIds: ['pt-finish-show'] }] },
   ],
@@ -179,6 +183,33 @@ const extras: CourseExtras = {
     ['Folk painting weekend', 'Offer one morning on Warli or Mithila painting, with the story of the people who paint it.'],
     ['Paint with a parent', 'A child and a grown-up share a sheet of paper for an hour.'],
   ],
+  care: {
+    watches: 'The coach walks round and watches each child paint.',
+    kit: {
+      'pt-a-rinse-relay': 'two water cups, a cloth, two bright colours, a brush, paper',
+      'pt-a-blow': 'thin brown paint, a straw for each child, paper',
+      'pt-a-resist': 'light crayons, watery paint, a brush, thick paper',
+      'pt-a-salt': 'kitchen salt, watercolours, a brush, thick paper',
+      'pt-a-fold': 'paper, poster colours',
+      'pt-a-sponge-clouds': 'an old sponge, white, blue and grey paint, a plate, paper',
+      'pt-a-match': 'a leaf, a brick piece, a cloth and a fruit, paints, a brush, paper',
+      'pt-a-no-brush': 'cotton buds, an old toothbrush, crumpled paper, card strips, paint, paper',
+      'pt-a-skin': 'five colours of paint, a small mirror, a brush, paper',
+      'pt-a-one-brush': 'a round brush, runny paint, paper',
+      'pt-a-dot-picture': 'cotton buds, four colours, paper with an outline',
+      'pt-a-rangoli-paint': 'paper with a circle in eight parts, paints, a brush',
+      'pt-a-stone': 'smooth stones bigger than a fist, acrylic or poster colour, brushes, cotton buds',
+      'pt-a-negative': 'fresh leaves, watery paint, an old toothbrush, newspaper, an old shirt, paper',
+      'pt-a-warm-cool': 'paper, paints, brushes',
+      'pt-a-big-floor': 'large paper, tape, paint in wide bowls, thick brushes, cloths',
+      'pt-a-water-paint': 'a cup of water, a thick brush, a dry wall or floor in the shade',
+      'pt-a-reflection': 'thick paper, watercolours or thin poster colour, a brush',
+      'pt-a-thumbnail': 'paper, a pencil',
+      'pt-a-limited': 'one warm and one cool colour, white paint, a brush, paper',
+      'pt-a-postcard': 'card, paints, a brush, a pen',
+      'pt-a-kind-words': 'two or three paintings',
+    },
+  },
   specialisationsOf: {
     watercolour: ['pt-watercolour-sky', 'pt-a-salt', 'pt-a-resist', 'pt-a-reflection'],
     'acrylic painting': ['pt-acrylic-layers', 'pt-still-fruit', 'pt-a-stone', 'pt-a-limited'],
