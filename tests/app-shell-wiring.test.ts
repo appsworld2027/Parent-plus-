@@ -2,7 +2,7 @@
 // Source checks, plus e2e `coach-v3-menu` (MENU-01, MENU-06) in a browser. Each assertion names the founder rule it protects.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-const app = readFileSync('App.tsx', 'utf8');
+const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
 describe('App.tsx wiring', () => {
   it('both inbox cards get the session state, so a signed-out shell never calls the inbox (401 loop)', () => {
     const cards = app.match(/<CoachMessagesToday [^\n]*/g) ?? [];

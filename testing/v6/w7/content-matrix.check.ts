@@ -18,7 +18,7 @@ import { drawnSubject } from '../../../src/onboarding/v6Subjects';
 import { fourWeeks, ideaFor, ideaOf, planFor, skillsFor, suggestedFor, suggestedPlan } from '../picks';
 import { emptyForm, fieldsOf } from '../../../src/v6/students/model';
 import { ShellContext } from '../../../src/v6/shell/context';
-import { coachFrom } from '../../../src/v6/shell/V6Look';
+import { coachFrom } from '../../../src/v6/shell/coachFrom';
 import { LookPreview } from '../../../src/ui/v6/look';
 import { PageReadyScreen } from '../../../src/v6/week/PageReadyScreen';
 import { OpenPage } from '../../../src/v6/parent/Screens';

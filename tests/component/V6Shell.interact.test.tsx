@@ -14,8 +14,8 @@ vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () =
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { LookPreview } from '../../src/ui/v6/look';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
-import { lanes } from '../../src/v6/shell/registry';
-import { MORE } from '../../src/v6/more';
+import { looks } from '../../src/v6/look/saved';
+import { lanes, more as MORE } from '../../src/v6/shell/registry';
 import { LANES, ROUTES, ROUTE_NAMES } from '../../src/v6/shell/routes';
 import { V6Look } from '../../src/v6/shell/V6Look';
 import { START_LIMIT_MS, V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
@@ -25,12 +25,15 @@ let host: HTMLDivElement, root: Root, bridge: EarlierBridge | null | undefined;
 const Earlier = ({ v6 }: { v6: EarlierBridge | null }) => { bridge = v6; const [s] = React.useState(v6?.screen ?? 'Today'); return <div>EARLIER {s}</div>; };
 const Classes = () => { const s = useShell(), [dirty, set] = React.useState(false); useUnsaved(dirty); return <div>V6 CLASSES<button aria-label="type" onClick={() => set(true)} /><button aria-label="class" onClick={() => s.go('class', { id: 'c1' })} /><button aria-label="today" onClick={() => s.tab('today')} /><button aria-label="support" onClick={() => s.earlier('Support')} /></div>; };
 const Class = ({ params }: { params: Record<string, string> }) => { const s = useShell(); return <div>V6 CLASS {params.id}<button aria-label="back" onClick={s.back} /></div>; };
+/** What the coach's account answers about their look. */
+const account = (store: Partial<typeof looks.store>) => { Object.assign(looks.store, store); };
 const flush = async () => { for (let i = 0; i < 10; i++) await act(async () => { await Promise.resolve(); }); };
 const mount = async () => { await act(async () => { root.render(<FeedbackProvider><V6Look><V6Shell earlier={v6 => <Earlier v6={v6} />} /></V6Look></FeedbackProvider>); }); await flush(); };
 const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
 const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
 const shown = () => host.textContent ?? '';
 beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  account({ load: () => new Promise(() => {}), save: async () => undefined });
   for (const l of LANES) lanes[l] = { screens: {} }; // each test says what is ready, so shipping a real screen never changes these tests
   lanes.classes = { screens: { classes: Classes, class: Class } }; });
 afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; who.user = 'u1'; lanes.invited = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
@@ -83,10 +86,10 @@ it('screens read the coach’s saved look, a change shows at once and is saved, 
   const save = vi.fn(async () => undefined);
   const Shown = () => { const l = useLook(); return <div>{l.c.main} {l.c.accent} {l.chosen.avatar} {l.coach.subjectName}<button aria-label="theme" onClick={() => l.change({ theme: 'football.floodlight' })} /></div>; };
   lanes.classes = { screens: { classes: Shown } };
-  lanes.look = { screens: {}, lookStore: { load: async () => ({ coach: { name: 'Rahul', subjects: ['cricket', 'drawing'], gender: 'M' }, saved: { palette: 'football.green' } }), save } };
+  account({ load: async () => ({ coach: { name: 'Rahul', subjects: ['cricket', 'drawing'], gender: 'M' }, saved: { palette: 'football.green' } }), save });
   await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toContain('#2fd27a #a3f0c4 m1 Cricket');
   await click('theme'); expect(shown()).toContain('#3abeff #b6f04a'); expect(save).toHaveBeenCalledWith('u1', { theme: 'football.floodlight', palette: null });
-  act(() => root.unmount()); root = createRoot(host); lanes.look = { screens: {}, lookStore: { load: async () => { throw new Error('offline'); }, save } };
+  act(() => root.unmount()); root = createRoot(host); account({ load: async () => { throw new Error('offline'); }, save });
   await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toContain('#3abeff #8fe3c4 n1');
 });
 it('published wording reaches the screen, stays when the network is gone, and a failure shows the shipped words (V6-R-42, 45, 48)', async () => {
@@ -99,13 +102,13 @@ it('published wording reaches the screen, stays when the network is gone, and a 
 });
 it('a new coach signs in before the profile exists: the look is read again when setup is finished', async () => {
   let ready = false; const load = vi.fn(async () => ({ coach: ready ? { name: 'Rahul', subjects: ['football'], gender: 'M' } : { name: '', subjects: [], gender: '' }, saved: {} }));
-  lanes.look = { screens: {}, lookStore: { load, save: async () => undefined } }; lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.c.accent} {l.chosen.avatar}</div>; } } };
+  account({ load, save: async () => undefined }); lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.c.accent} {l.chosen.avatar}</div>; } } };
   who.academy = null; await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toBe(' #8fe3c4 n1');
   ready = true; who.academy = { id: 'a1', role: 'owner' }; await mount(); expect(shown()).toBe('Rahul #b6f04a m1');
 });
 it('a choice made while the saved look is still loading stays, over what then arrives', async () => {
   let arrive!: () => void; const late = new Promise<void>(r => { arrive = r; }), save = vi.fn(async () => undefined);
-  lanes.look = { screens: {}, lookStore: { load: async () => { await late; return { coach: { name: 'Rahul', subjects: ['football'], gender: 'M' }, saved: { tone: 'friendly', textSize: 'L', palette: 'football.green' } }; }, save } };
+  account({ load: async () => { await late; return { coach: { name: 'Rahul', subjects: ['football'], gender: 'M' }, saved: { tone: 'friendly', textSize: 'L', palette: 'football.green' } }; }, save });
   lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.chosen.tone} {l.chosen.textSize} {l.chosen.palette}<button aria-label="pro" onClick={() => l.change({ tone: 'professional' })} /></div>; } } };
   await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('pro'); expect(shown()).toBe(' professional M drawing.mint'); expect(save).toHaveBeenCalledWith('u1', { tone: 'professional' });
   arrive(); await flush(); expect(shown()).toBe('Rahul professional M football.green');
@@ -127,7 +130,7 @@ it('a preview for a coach whose gender is known starts with that avatar, not the
   lanes.classes = { screens: { classes: () => <div><Avatar /><LookPreview coach={{ gender: 'F' }}><Avatar /></LookPreview><LookPreview coach={{ gender: 'M' }}><Avatar /></LookPreview></div> } };
   await mount(); await act(async () => { bridge!.take('Schedule'); });
   expect(shown()).toBe('n1 drawing.studio-peach; f1 drawing.studio-peach; m1 drawing.studio-peach; ');
-  act(() => root.unmount()); root = createRoot(host); lanes.look = { screens: {}, lookStore: { load: async () => ({ coach: { name: 'Ananya', subjects: ['drawing'], gender: 'F' }, saved: { avatar: 'n2', theme: 'drawing.ink-night' } }), save: async () => undefined } };
+  act(() => root.unmount()); root = createRoot(host); account({ load: async () => ({ coach: { name: 'Ananya', subjects: ['drawing'], gender: 'F' }, saved: { avatar: 'n2', theme: 'drawing.ink-night' } }), save: async () => undefined });
   await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toBe('n2 drawing.ink-night; n2 drawing.ink-night; n2 drawing.ink-night; ');
 });
 it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });

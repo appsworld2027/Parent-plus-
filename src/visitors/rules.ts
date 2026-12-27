@@ -1,4 +1,4 @@
-import { SLUG_SHAPE } from '../coachpage/pageV2';
+import { SLUG_SHAPE } from '../coachpage/ref';
 // G9 slice 2: visitor trial form on the public coach page. A visitor sends a request; the coach sees it and contacts the family.
 export type VisitorRequest = { id: string; child_name: string; guardian_phone: string; note: string | null; status: 'new' | 'seen'; created_at: string;
   batch_id?: string | null; kind?: 'trial' | 'waitlist'; child_age?: number | null; parent_first_name?: string | null; trial_request_id?: string | null };

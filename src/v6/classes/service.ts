@@ -1,9 +1,10 @@
 // What a class action writes. Each goes through an existing service or database function and its checks; nothing here reaches a family without the exact text the coach approved (V6-R-24).
 import { refusalOf } from '../outbox/outbox';
+import { NotKnown, problem } from './problem';
 import { answered } from './teachFacts';
 import { seen } from '../shell/seen';
 import { staleCode } from '../../auth/requestBudget';
-import { asksForAnswer, sayOrdinary, tooMany, wordsToAsk } from '../../shared/nameAnswers';
+import { sayOrdinary, wordsToAsk } from '../../shared/nameAnswers';
 import type { AgeBand } from '../../curriculum';
 import { supabase } from '../../auth/client';
 import { cancelClass, saveClass } from '../../classes/service';
@@ -12,23 +13,16 @@ import { withStatus } from '../../classes/holiday';
 import { localParts } from '../../classes/model';
 import { changeNotice, type Children } from '../../classes/scheduleNotice';
 import { noticeKey } from '../../classes/unwell';
-import type { AppTextKey, Words } from '../../library';
+import type { Words } from '../../library';
 import { notifyFamilies } from '../../today/pushNotify';
 import { Left, always } from '../../ui/v6/still';
 import { v6Date } from '../../ui/v6/dates';
 import type { OneClass } from './model';
+export { NotKnown, problem };
 
 async function rpc(name: string, args: Record<string, unknown>) {
   if (!supabase) throw new Error('Client unavailable');
   const r = await supabase.rpc(name, args); if (r.error) throw r.error; return r.data as unknown;
-}
-/** Nobody can say yet whether a change was saved: its answer got lost, and the class cannot be read. */
-export class NotKnown extends Error {}
-/** Why a write was refused, as a line of the library. */
-export function problem(e: unknown): AppTextKey {
-  if (e instanceof NotKnown) return 'classes.not-known'; const code = String((e as { code?: unknown } | null)?.code ?? '');
-  if (tooMany(e)) return 'classes.too-many-messages'; if (asksForAnswer(e)) return 'names.answer-first'; if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return 'classes.names-a-child';
-  return code === '42501' ? 'classes.not-allowed' : ['P0409', '40001', '22023'].includes(code) ? 'classes.changed-meanwhile' : code === '23505' ? 'classes.same-time' : 'classes.not-saved';
 }
 export const when = (iso: string, tz: string) => `${v6Date(iso, { timeZone: tz, year: false })} at ${localParts(iso, tz).time}`;
 

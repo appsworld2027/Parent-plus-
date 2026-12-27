@@ -2,7 +2,7 @@
 // How it works: each class date has a place (week of the course, and which class of that week). Every place has a lesson, worked out without looking at how many classes a week has, so one date that is added,
 // moved or called off leaves the others alone. Then the dates are walked in the order they are taught: a lesson that was saved or taught stands, and one that would come twice running gives way.
 import { localParts } from '../../classes/model';
-import { BUILDS_ON, FIRST_LESSONS, needsOf, safeCourse, waitsFor, type AgeBand, type ExpertisePack } from '../../curriculum';
+import { BUILDS_ON, FIRST_LESSONS, needsOf, safeCourse, waitsFor, type AgeBand, type ExpertisePack } from '../../curriculum/lessons';
 import { stableId } from '../week/save';
 import { bandFor, monthsFor, type BandRows, type Month } from './month';
 

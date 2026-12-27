@@ -12,11 +12,11 @@ import { questionAsked } from '../../ui/v6/still';
 import { Toast } from '../../ui/v6/Toast';
 import { OutboxHost } from '../outbox/Host';
 import { ShellContext, type Shell } from './context';
-import { MORE } from '../more';
+import './courses';
 import { Opening } from '../more/Opening';
 import { START, step, type Move } from './nav';
 import { seen } from './seen';
-import { START_ORDER, lanes, screenFor } from './registry';
+import { START_ORDER, lanes, more, screenFor } from './registry';
 import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
 
 /** How the earlier app talks to the shell. null while V6 is switched off. */
@@ -29,6 +29,7 @@ export type EarlierBridge = {
   /** Back from an earlier screen that a V6 screen opened. false: nothing behind it. */
   back: () => boolean;
 };
+export { SHELL_PARTS } from './registry';
 export const START_LIMIT_MS = 4000;
 type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
 export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shelled {...props} /></> : <>{props.earlier(null)}</>; }
@@ -53,7 +54,7 @@ function Shelled({ earlier }: Props) {
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
   useEffect(() => seen.reached(), [state.at]); // the next screen says itself whether it could be read
   useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
-  const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
+  const at = state.at, Screen = at.route ? screenFor(at.route) : more[at.earlier] ?? null;
   // The phone's and the browser's Back: every screen behind, then Today. On Today with nothing behind they leave the app, as on any phone.
   const behind = state.behind.length;
   // Work that ends on a screen the coach has left moves nothing: only the screen that is shown may go anywhere.

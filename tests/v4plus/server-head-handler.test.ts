@@ -62,6 +62,6 @@ describe('vercel.json', () => {
     const { readFileSync } = await import('node:fs');
     const cfg = JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { source: string; destination: string }[] };
     expect(cfg.rewrites[0]).toEqual({ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' });
-    expect(cfg.rewrites[cfg.rewrites.length - 1]).toEqual({ source: '/(.*)', destination: '/index.html' });
+    expect(cfg.rewrites[cfg.rewrites.length - 1]).toEqual({ source: '/((?!_expo/|assets/).*)', destination: '/index.html' });
   });
 });

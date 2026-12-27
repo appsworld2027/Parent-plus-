@@ -8,7 +8,8 @@ import { getPack } from '../curriculum';
 import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
-import { CHANNEL_LABELS, MODE_LABELS, pageHead, pageSections, refFromPath, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
+import { CHANNEL_LABELS, MODE_LABELS, pageSections, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
+import { headForLoad, headMetaEntries, recordViewOnce } from './visit';
 import { loadFaqByRef, loadPublicPageV2, loadSharedPage } from './service';
 import { faqFactsFromPage } from './pageFacts';
 import { FaqChips } from '../faq/ui';
@@ -18,11 +19,8 @@ import { supabase } from '../auth/client';
 import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../analytics';
 // Opened from a coach's link (/c/<token>, or /c/<slug> with V4+ on). No sign-in. Unknown, switched-off and failed loads show the same plain message.
 export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
-// D-V4P-03: a token link always works (V4); a readable slug is served only with the V4+ flag on (personalisedSpace, env), so V4 stays unchanged.
-export function publicRefFromPath(path: string, env: string | null | undefined = spaceEnv()): PageRef | null {
-  const ref = refFromPath(path); if (!ref) return null;
-  return ref.kind === 'token' || personalisedSpaceEnabled({ env, prefs: null }) ? ref : null;
-}
+export { publicRefFromPath } from './ref';
+export { headForLoad, headMetaEntries, recordViewOnce } from './visit';
 export function PublicCoachPage({ token, pageRef }: { token?: string; pageRef?: PageRef }) {
   const ref: PageRef | null = pageRef ?? (token ? { kind: 'token', ref: token } : null);
   return ref && personalisedSpaceEnabled({ env: spaceEnv(), prefs: null }) ? <PublicCoachPageV2 pageRef={ref} /> : <PublicCoachPageV4 token={ref?.kind === 'token' ? ref.ref : ''} />;
@@ -47,13 +45,6 @@ export function PublicView({ state, token, onRetry }: { state: { page: PublicPag
   </View></ScrollView>;
 }
 
-// 8.14: search engines and link previews (web only). The rules live in pageHead (pure, tested).
-export function headMetaEntries(h: PageHead): ['name' | 'property', string, string][] {
-  return [['name', 'robots', h.robots], ['name', 'description', h.description], ...Object.entries(h.og).map(([k, v]): ['name' | 'property', string, string] => [k.startsWith('twitter:') ? 'name' : 'property', k, v])];
-}
-// The one place the app builds the head after a load: it passes the page origin so og:image / og:url / twitter:card are set.
-// NOTE (8.14): these tags are written by script, so crawlers that do not run JavaScript (WhatsApp, Facebook) do not read them; that needs a server-side head.
-export function headForLoad(r: PublicPageV2 | null, kind: PageRef['kind'], picture?: string): PageHead { return pageHead(r, kind, globalThis.location?.origin, picture); }
 function applyHead(h: PageHead) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   document.title = h.title;
@@ -68,11 +59,6 @@ function applyHead(h: PageHead) {
 const BY_REF: Record<string, string> = { get_shared_page_batches: 'get_page_batches_by_ref', submit_visitor_request: 'submit_visitor_request_by_ref', submit_visitor_request_v2: 'submit_visitor_request_v2_by_ref' };
 export function refClient(base: RpcLike): RpcLike {
   return { rpc: (name, args) => { const to = BY_REF[name]; if (!to) return base.rpc(name, args); const { p_token, ...rest } = args ?? {}; return base.rpc(to, { p_ref: p_token, ...rest }); } };
-}
-// 10.14: one counted view per ref per page load (a re-render or a reload of the component never double counts). Fire and forget.
-const viewed = new Set<string>();
-export async function recordViewOnce(client: PageEventClient | null | undefined, ref: PageRef): Promise<void> {
-  if (viewed.has(ref.ref)) return; viewed.add(ref.ref); await recordPageEvent(client, ref.ref, 'view');
 }
 function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   const [tries, setTries] = useState(0);

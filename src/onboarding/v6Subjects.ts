@@ -1,6 +1,6 @@
 // V6-SCR-03: the subjects V6 offers. Four big ones as chips, the rest behind "+ Other" (V6-R-10: a fixed table sends each to the nearest ready theme and course).
 // `code` is what the profile stores ([a-z_]). Pure.
-import { ALL_PACK_CODES, PACK_MANIFESTS } from '../curriculum';
+import { ALL_PACK_CODES, PACK_MANIFESTS } from '../curriculum/names';
 
 export type V6Subject = { code: string; label: string; home: 'drawing' | 'phonetics' | 'gymnastics' | 'football' };
 const s = (label: string, home: V6Subject['home'], code = label.toLowerCase().replace(/ /g, '_')): V6Subject => ({ code, label, home });

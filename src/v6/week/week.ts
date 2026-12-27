@@ -1,13 +1,13 @@
 // V6 W2: the coach's week as plain data. Pure: what was said, typed, photographed or picked becomes sittings; sittings become classes.
 // V6-R-12: coaches see classes, not sessions. Nothing is guessed: without a day and a clear time there is no class.
 import type { WeekFrom } from '../coachType';
+import { DAYS, type Day } from './days';
 import { createLibrary } from '../../library';
 import { CLASS_WORDS } from '../../shared/classWords';
 import { asWritten } from './hindiLetters';
 import { plainWords } from './spoken';
 
-export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
-export type Day = (typeof DAYS)[number];
+export { DAYS, type Day };
 /** One sitting a week. start and end are 24-hour HH:MM. */
 export type Sitting = { day: Day; start: string; end: string; name: string; /** Where, when the coach said so ('at Kothrud'). */ place?: string; /** How the coach gave it (V6-R-57). */ way?: WeekFrom; /** New to the coach and begun by a save that has not told of it: it is told of once, when its last week is there. */ owed?: true };
 export type ClassRow = { key: string; name: string; start: string; end: string; days: Day[]; place?: string };

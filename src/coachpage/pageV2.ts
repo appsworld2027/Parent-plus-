@@ -3,6 +3,7 @@
 import type { AccentKey } from '../curriculum';
 import { shipped, type AppTextKey, type Words } from '../library';
 import type { PageValues, PublicPage } from './page';
+import { SLUG_SHAPE, type PageRef } from './ref';
 import { PUBLIC_TEXT_MESSAGES, crossFieldContact, learnerTokens, nameKey, validatePublic } from './validate';
 
 export type TeachingMode = 'online' | 'offline' | 'home';
@@ -26,7 +27,6 @@ export const CHANNEL_LABELS: Record<ContactChannel, string> = { whatsapp: 'Whats
 export const emptyV2 = (): PageV2Values => ({ slug: '', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] });
 
 // D-V4P-03: lower-case letters and digits in words joined by single hyphens, 3 to 40 characters. A 64-character token can never be a slug.
-export const SLUG_SHAPE = /^(?=.{3,40}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const RESERVED_SLUGS = ['admin', 'api', 'app', 'auth', 'c', 'coach', 'coaches', 'draft', 'draft-preview', 'help', 'login', 'logout', 'new', 'page', 'parent', 'parents', 'preview', 'settings', 'signup', 'support', 'www'];
 export const SLUG_MESSAGES = { shape: 'Use 3 to 40 lower-case letters or digits, with single hyphens between words.', taken: 'That link name is taken. Try another.' };
 const words = (slug: string) => slug.replace(/-/g, ' ');
@@ -109,12 +109,7 @@ export const hasAddress = (slug: string | null | undefined, names: string[] = []
 export const linkOf = (origin: string, slug: string, token: string, names: string[] = [], own?: string | null) => `${origin}/c/${hasAddress(slug, names, own) ? slug : token}`;
 
 // /c/<64-character token> (unlisted) or /c/<slug> (D-V4P-03).
-export type PageRef = { kind: 'token' | 'slug'; ref: string };
-export function refFromPath(path: string): PageRef | null {
-  const m = /^\/c\/([A-Za-z0-9-]+)\/?$/.exec(path); if (!m) return null;
-  if (/^[A-Za-z0-9]{64}$/.test(m[1])) return { kind: 'token', ref: m[1] };
-  const slug = m[1].toLowerCase(); return SLUG_SHAPE.test(slug) ? { kind: 'slug', ref: slug } : null;
-}
+export { refFromPath, SLUG_SHAPE, type PageRef } from './ref';
 
 // 8.14 / D-V4P-03: only a published page reached by its slug may be indexed; the token link is unlisted, and an unavailable page is never indexed.
 export type PageHead = { title: string; description: string; robots: 'index,follow' | 'noindex,nofollow'; og: Record<string, string> };

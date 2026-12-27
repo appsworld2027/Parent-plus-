@@ -1,6 +1,8 @@
 // Runs once, after the server has started and before the first test's clock does. The development server answers with an empty page long before the app is built, and builds it when a
 // browser first asks: about 20 seconds on GitHub. Without this the first test of a run paid for that out of its own 30 seconds, and failed when it was a long one (#812, 24 Dec 2026).
+import { rmSync } from 'node:fs';
 import type { FullConfig } from '@playwright/test';
+import { buildFolder } from './productionSite';
 
 const LIMIT_MS = 180_000;
 export default async function firstBuild(config: FullConfig) {
@@ -9,4 +11,6 @@ export default async function firstBuild(config: FullConfig) {
   const scripts = [...(await get(base)).matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => new URL(m[1].replaceAll('&amp;', '&'), base)).filter(u => u.origin === new URL(base).origin);
   if (!scripts.length) throw new Error(`${base} names no app to build: look at the page it serves`);
   await Promise.all(scripts.map(u => get(u.href)));
+  const made = buildFolder(process.pid), clear = () => { for (const what of [made, `${made}.said`]) rmSync(what, { recursive: true, force: true }); };
+  clear(); return clear; // before the first test, in case an earlier process had this number, and after the last
 }

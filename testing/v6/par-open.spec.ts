@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, publicFor, setAnswer } from './parent-support';
 import { reach } from './reach';
 import { SUBJECTS, button } from './w6-support';
+import { test as published } from './productionSite'; // where a course or its words are a file of their own
 
 // V6.5 draws the coach's preview of this page (page.spec.ts compares the same component with it); a visitor's own view has no bar, menu or frame around it, so it is asked for what it must have.
 for (const who of SUBJECTS) for (const width of [320, 390]) test(`a guest reads the page, ${who.id}, ${width}: four tabs, and both ways to reach the coach always in sight (CHG-21, V6-R-70, 73)`, async ({ page }, info) => {
@@ -83,7 +84,7 @@ for (const who of SUBJECTS) test(`a parent sees one headline, the subject's own,
   await keepHeadlines(page); await openGuest(page, guestAnswers(who)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); await page.waitForTimeout(500);
   const seen = await headlines(page); expect(seen).toHaveLength(1); expect(seen[0]).not.toBe(NEUTRAL); if (OWN[who.id]) expect(seen[0]).toBe(OWN[who.id]);
 });
-test('while the subject’s words are on their way the page is still loading; without them it opens with the neutral ones', async ({ page }) => {
+published('while the subject’s words are on their way the page is still loading; without them it opens with the neutral ones', async ({ page }) => {
   let bring = () => undefined as void; const waits = new Promise<void>(r => { bring = r; }); let asked = 0;
   await page.route(WORDS, async r => { asked++; await waits; await r.continue(); });
   await keepHeadlines(page); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect.poll(() => asked).toBeGreaterThan(0); await page.waitForTimeout(500);
@@ -91,7 +92,7 @@ test('while the subject’s words are on their way the page is still loading; wi
   bring(); await expect(page.getByRole('heading', { level: 1 })).toHaveText(OWN.drawing); expect(await headlines(page)).toEqual([OWN.drawing]);
   await page.unroute(WORDS); await page.route(WORDS, r => r.abort()); await page.reload(); await expect(page.getByRole('heading', { level: 1 })).toHaveText(NEUTRAL);
 });
-test('words that never arrive do not keep a parent waiting for ever', async ({ page }) => {
+published('words that never arrive do not keep a parent waiting for ever', async ({ page }) => {
   await page.route(WORDS, () => undefined); await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByRole('heading', { level: 1 })).toHaveText(NEUTRAL, { timeout: 9000 });
 });
 for (const [id, headline, words, own] of [['chess', 'Think first. Then move.', 'every chess class', true], ['yoga', 'Slow breath. Calm mind.', 'every yoga class', true], ['spoken_english', 'Say hello. Say it your way.', 'every spoken English class', false]] as const) for (const width of [320, 390]) test(`${id} at ${width}: its course's headline, and a picture at the top that no word touches (QA-DEF-14220, 14222)`, async ({ page }, info) => {

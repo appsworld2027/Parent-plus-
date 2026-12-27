@@ -27,11 +27,12 @@ class Otherwise extends React.Component<React.PropsWithChildren<{ plain: React.R
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.plain : this.props.children; }
 }
-function PlainCrash({ reference, onRetry }: { reference?: string; onRetry: () => void }) {
+/** `reference` null: nothing broke, a part of the app could not be fetched. */
+export function PlainCrash({ reference, onRetry }: { reference?: string | null; onRetry: () => void }) {
     return <View style={styles.page}>
       <Text accessibilityRole="header" style={styles.title}>Let’s reopen this screen</Text>
       <Text style={styles.text}>Something interrupted the app. You can try again.</Text>
-      <Text selectable style={styles.text}>Error reference: {reference ?? 'unavailable'}</Text>
+      {reference !== null && <Text selectable style={styles.text}>Error reference: {reference ?? 'unavailable'}</Text>}
       <Pressable accessibilityRole="button" style={styles.button} onPress={onRetry}>
         <Text style={styles.label}>Try again</Text>
       </Pressable>

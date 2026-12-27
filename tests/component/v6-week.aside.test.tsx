@@ -15,6 +15,7 @@ vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' }));
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 import { lane } from '../../src/v6/week';
+import { start as weekStart } from '../../src/v6/week/start';
 import { WaitingWeek } from '../../src/v6/week/WaitingWeek';
 import { keepWeek, keptAside, keptMaking, keptWeek } from '../../src/v6/week/kept';
 import { setWeek, startOver, weekState } from '../../src/v6/week/store';
@@ -22,7 +23,7 @@ import { parseWeek } from '../../src/v6/week/week';
 import { ShellContext, type Shell } from '../../src/v6/shell/context';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const start = () => lane.start!({ userId: 'u1', academyId: 'a1', role: 'owner' } as never), [ART, CLAY] = parseWeek('Mon 4pm Art, Tue 5pm Clay'), names = (l: readonly { name: string }[]) => l.map(s => s.name).join();
+const start = () => weekStart({ userId: 'u1', academyId: 'a1', role: 'owner' } as never), [ART, CLAY] = parseWeek('Mon 4pm Art, Tue 5pm Clay'), names = (l: readonly { name: string }[]) => l.map(s => s.name).join();
 let host: HTMLDivElement, root: Root; const go = vi.fn(), tab = vi.fn(), toast = vi.fn();
 const shell = (route: string, params = {}) => ({ route, params, behind: true, back: () => {}, go, tab, replace: () => {}, toast, hold: () => {}, leave: (f: () => void) => f(), earlier: () => {}, setWaiting: () => {}, waiting: false }) as unknown as Shell;
 const wait = async (ms = 0) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };

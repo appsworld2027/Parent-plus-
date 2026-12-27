@@ -1,10 +1,6 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
-import { AssistantGate } from '../staff/AssistantGate';
-import { AccessEnded } from '../v6/invited/AccessEnded';
 import { forgetInvite, invitedAsAssistant } from '../staff/inviteLink';
 import { forgetCoachInvite, peekCoachInvite } from '../spaces/inviteCapture';
-import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
-import { RemovalWatch } from '../v6/invited/RemovalWatch';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
@@ -27,8 +23,6 @@ import { shipped } from '../library';
 import { Welcome } from '../onboarding/Welcome';
 import { coachV6 } from '../ui/v6/flag';
 import { Opening } from '../v6/more/Opening';
-import { SetupWizard } from '../onboarding/SetupWizard';
-import { HomeGateMount } from '../onboarding/HomeGateMount';
 import { askLocationOnce, noteSetupFinished, wipeForFinishedUser, locationAnswered, LOCATION_LINE } from '../onboarding/location';
 
 // M07, exact wording from the approved Login contracts.
@@ -43,10 +37,18 @@ import { splitReference, createAccountWithNext, CHECK_EMAIL_WHY, SIGNED_IN_WHY, 
 import { isGoogleAuthOn, isGoogleSimulated, isPractice, simulateGoogleSignIn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
-import { Reconnect, ResendButton } from '../v6/extra/Reconnect';
+import { Reconnect } from '../v6/extra/Reconnect'; // not a part of its own: who meets it has no connection to fetch it with
+import { ResendButton } from '../v6/extra/ResendButton';
+import { CoachArriving } from '../start/Arriving';
+import { later } from '../start/Later';
+import { INSIDE } from '../start/parts';
 import { useComesBack } from './comesBack';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
+// What stands between the sign-in and the app is fetched while the coach signs in (QA-DEF-1101).
+const Arriving = ({ retry }: { retry?: () => void }) => <CoachArriving academy={useAuth().academy} retry={retry} />;
+const AssistantGate = later(INSIDE, m => m.AssistantGate, Arriving), AccessEnded = later(INSIDE, m => m.AccessEnded, Arriving), CoachInviteScreen = later(INSIDE, m => m.CoachInviteScreen, Arriving);
+const RemovalWatch = later(INSIDE, m => m.RemovalWatch, Arriving), SetupWizard = later(INSIDE, m => m.SetupWizard, Arriving), HomeGateMount = later(INSIDE, m => m.HomeGateMount, Arriving);
 function Button({ title, onPress, disabled = false, soft = false, pressed, notReady = false, hint, flex = false }: { title: string; onPress: () => void; disabled?: boolean; soft?: boolean; pressed?: boolean; notReady?: boolean; hint?: string; flex?: boolean }) {
   const parent = useAuth().module === 'parent';
   // notReady only dims the button: it still answers a tap with help on what is missing (founder, 16 Dec). Not exposed as disabled, so it stays reachable.

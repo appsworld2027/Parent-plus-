@@ -34,6 +34,8 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       EXPO_NO_TELEMETRY: '1', EXPO_NO_DOTENV: '1', EXPO_PUBLIC_APP_ENV: 'test',
+      // One file with everything: the development server repeats what parts share in each of them, about 60 MB a test. The parts themselves are tested on a production build (testing/v6/production.spec.ts, QA-DEF-1101).
+      EXPO_NO_METRO_LAZY: '1',
       EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE: 'true',
       // V4+ is on by default; the V4 e2e/acceptance specs pin V4 screens, so they run with the kill switch (src/space/flag.ts).
       EXPO_PUBLIC_PERSONALISED_SPACE: 'off',

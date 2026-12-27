@@ -167,7 +167,7 @@ describe('QA #454 r2: the celebration stays for the visit; a read that never res
 describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.tsx)', () => {
   it('App passes the L3 sources, the stores and the settings screen to the Today mount (SpaceTodayTop, flag from #478)', async () => {
     const { readFileSync } = await import('node:fs');
-    const app = readFileSync('App.tsx', 'utf8');
+    const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
     const mount = app.slice(app.indexOf('<SpaceTodayTop'), app.indexOf('/>', app.indexOf('<PersonaSettings client')) + 2);
     expect(mount).toContain('personalDepsFor(supabase');
     expect(mount).toContain('persist={supabase ? personalPersistFor(supabase');

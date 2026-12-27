@@ -2,14 +2,11 @@
 import { AppState, Platform } from 'react-native';
 import { supabase } from '../../auth/client';
 import { webSessionScope } from '../../auth/sessionPolicy';
-import { correctAttendance, loadAttendance, saveAttendance } from '../../classes/service';
 import type { ClassSession, Marks } from '../../classes/model';
-import { saveStudent } from '../../roster/service';
 import { appConfig } from '../../config';
 import { isOnline } from '../../ui/useOnline';
 import { attendanceItem, createAttendanceSender, type AttendanceData } from './attendance';
 import { createOutbox, type Item, type Sender, type Store } from './outbox';
-import { savePlanOver } from '../../teaching';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
 
@@ -35,17 +32,19 @@ const lock = <T,>(name: string, work: () => Promise<T>): Promise<T> => {
 };
 const online = () => isOnline(typeof navigator === 'undefined' ? undefined : navigator);
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
+// The services that write are fetched with the first thing to send: signing in needs the queue, not them (QA-DEF-1101). Without a connection nothing is sent, and a file that does not come is no answer: the work stays and is tried again.
+const classes = () => import('../../classes/service'), roster = () => import('../../roster/service'), teaching = () => import('../../teaching');
 const students: StudentsIO = {
-  save: (academy, kid, batch) => saveStudent(academy, { id: kid.id, name: kid.name, age: '', guardian: '', email: '', phone: '', batches: batch ? [batch] : [] }),
+  save: async (academy, kid, batch) => (await roster()).saveStudent(academy, { id: kid.id, name: kid.name, age: '', guardian: '', email: '', phone: '', batches: batch ? [batch] : [] }),
   have: async (academy, ids) => { const r = await client().from('students').select('id').eq('academy_id', academy).in('id', ids); if (r.error) throw r.error; const there = new Set((r.data as { id: string }[]).map(s => s.id)); return ids.filter(id => there.has(id)); },
 };
 const plans: PlanIO = {
   read: async session => { const r = await client().from('session_plans').select('version,plan').eq('session_id', session).maybeSingle(); if (r.error) throw r.error; return r.data as { version: number; plan: unknown } | null; },
-  save: (d, read) => savePlanOver(client(), { ...d.plan, batchId: d.batch, sessionId: d.session }, read),
+  save: async (d, read) => (await teaching()).savePlanOver(client(), { ...d.plan, batchId: d.batch, sessionId: d.session }, read),
 };
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
-  senders: { attendance: createAttendanceSender({ first: saveAttendance, correct: correctAttendance, read: loadAttendance }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender },
+  senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender },
 });
 
 const WAITS = [5_000, 15_000, 30_000, 60_000];

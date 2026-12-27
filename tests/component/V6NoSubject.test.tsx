@@ -5,7 +5,7 @@ vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, academy: null }) }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined } }));
-import { coachFrom } from '../../src/v6/shell/V6Look';
+import { coachFrom } from '../../src/v6/shell/coachFrom';
 import { NOBODY } from '../../src/ui/v6/look';
 
 describe('a coach whose subject is not known', () => {

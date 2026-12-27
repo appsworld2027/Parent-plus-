@@ -5,7 +5,7 @@ import { calledFrom, parentName } from '../shell/called';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
-import { PACK_LOADERS } from '../../curriculum';
+import { PACK_LOADERS } from '../../curriculum/lessons';
 import { setOnboardingStep, checkHomeGate, takeStepThree } from '../../onboarding/homeGate';
 import { firstNameFor } from '../../onboarding/academyNaming';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
@@ -18,7 +18,7 @@ import { useShell, type Shell } from '../shell/context';
 import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { useReturned } from '../shell/seen';
-import { coachFrom } from '../shell/V6Look';
+import { coachFrom } from '../shell/coachFrom';
 import { added, firstSaid, known, putAside, setFacts, setMissed, setWeek, together, useCoach, weekState, useKeptWeek, useWeekStore, type Coach } from './store';
 import { keptAside, keptMaking, keptWeek } from './kept';
 import { confirmWeek, type Visit } from './confirm';
@@ -163,25 +163,6 @@ export async function planReady(subject: string): Promise<boolean> {
   return (await load()).sessionTemplates.length > 0;
 }
 
-/** `start` is told the academy, not its time zone; classes are written in the academy's own time. */
-async function timezoneOf(academy: string): Promise<string> {
-  const r = await supabase!.from('academies').select('timezone').eq('id', academy).maybeSingle();
-  if (r.error) throw r.error;
-  return (r.data as { timezone?: string } | null)?.timezone || 'Asia/Kolkata';
-}
 export const lane: LaneModule = {
   screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build, 'build.building-your-coaching-space'), profprev: withCoach(Ready_, 'profprev.your-coaching-page-is-ready') },
-  // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
-  start: async ({ userId, academyId, role }) => {
-    void sendKeptSetups(userId); // what the server has not heard yet (V6-R-57)
-    const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
-    // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds the screen back, and no waiting week holds it up (QA-DEF-14990).
-    const making = await keptMaking(userId), ahead = () => { void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone, making)).catch(() => undefined); };
-    // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost. Put aside, it waits under Classes.
-    if ((await keptWeek(userId)).length || making.length) { ahead(); return (await keptAside(userId)) ? null : 'b_review'; }
-    if (next) return 'b_schedule';
-    const gate = liveGateDeps(academyId, role);
-    if (!(await checkHomeGate(gate)).ready) return 'b_schedule';
-    ahead(); return null;
-  },
 };

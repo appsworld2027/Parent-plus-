@@ -2,7 +2,7 @@
 // Second review of #776: when the session ends, the invitation goes from the gate's memory too, not only from the device. Fictional data only.
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeAll } from 'vitest';
 const state = vi.hoisted(() => ({ invite: 'f'.repeat(64) as string | null, session: null as null | { user: { id: string } } }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: {} }, authRedirect: () => 'https://example.test/' }));
@@ -19,6 +19,8 @@ vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 import { AuthGate } from '../../src/auth/AuthGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { INSIDE } from '../../src/start/parts';
+beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('the invited coach\'s session ends (signed out by the service, or by them)', () => {

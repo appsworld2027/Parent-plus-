@@ -5,7 +5,8 @@ import { Platform } from 'react-native';
 import { appConfig } from '../../config';
 import { webSessionScope } from '../../auth/sessionPolicy';
 import { deviceStorage } from '../../deviceStorage';
-import { DAYS, type Sitting } from './week';
+import { DAYS } from './days';
+import type { Sitting } from './week';
 
 const KEY = 'pp.v6.week.v1';
 // The same area the sign-in uses (src/auth/client.ts).

@@ -1,7 +1,7 @@
 // The founder's notice of 16 Dec 2026: sport content no qualified coach has read yet says so wherever it stands. Visible, and it never holds anything back.
 import React from 'react';
 import { View } from 'react-native';
-import { PACK_MANIFESTS, courseHeld, packReleaseState, type ExpertisePack, type PackCode } from '../../curriculum';
+import { PACK_MANIFESTS, courseHeld, packReleaseState, type ExpertisePack, type PackCode } from '../../curriculum/lessons';
 import { subjectInLine } from '../../library';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { useLook } from '../../ui/v6/look';

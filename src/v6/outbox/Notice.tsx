@@ -8,7 +8,7 @@ import { useLook } from '../../ui/v6/look';
 import { MessageCard } from '../../ui/v6/parts';
 import { OfflineBanner, ScreenFailed } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
-import { problem } from '../classes/service';
+import { problem } from '../classes/problem';
 import { useShell } from '../shell/context';
 import { useMoves } from '../shell/moved';
 import { useLostRead } from '../shell/seen';

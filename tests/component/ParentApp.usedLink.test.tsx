@@ -2,7 +2,7 @@
 // QA-DEF-14978: a parent who is signed in and opens a used reset link is told so, as a coach is. The real sign-in keeper and the real parent app; fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
 const sb = vi.hoisted(() => {
   const session = { access_token: 'h.e.s', user: { id: 'u1', email: 'x@example.test', email_confirmed_at: '2026-12-01T00:00:00Z' } }, chain: any = new Proxy({}, { get: (_t, k) => k === 'then' ? (f: any) => Promise.resolve({ data: [], error: null }).then(f) : () => chain });
@@ -21,8 +21,10 @@ vi.mock('../../src/parent/service', async () => ({
   loadParentData: async () => ({ identityReady: true, connectionRequests: [], children: [{ id: 'c1', family_id: 'f1', name: 'Fictional Ria', born_on: null, color: 'sun', archived_at: null }],
     moments: [], todos: [], events: [], links: [], permissions: [], feedback: [] }),
 }));
-import ParentApp from '../../src/parent/ParentApp';
+import ParentApp from '../../src/parent/ParentStart';
 import { LINK_UNUSABLE } from '../../src/auth/AuthProvider';
+import { PARENT_HOME } from '../../src/start/parts';
+beforeAll(async () => { await PARENT_HOME.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 const tick = async () => { for (let i = 0; i < 15; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)); }); };

@@ -5,6 +5,7 @@ import { backend } from '../../e2e/support/backend';
 import type { CoachTypeId } from '../../src/curriculum';
 import { ENTRIES } from '../../src/library/coachTypes';
 import { differences, measure, prototype } from './compare';
+import { test as published } from './productionSite'; // where a course or its words are a file of their own
 
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'], IST = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const LOOKS = { drawing: ['drawing', 'Ananya', 'F'], phonetics: ['phonetics', 'Neha', 'F'], gymnastics: ['gym', 'Arjun', 'M'], football: ['football', 'Rahul', 'M'] } as const;
@@ -137,7 +138,7 @@ test('the coach’s own answer in Settings stands above what the app would guess
 test('the coach’s own record cannot be read: no guess in its place, V6’s own words', async ({ page }) => {
   await open(page, { subject: 'drawing', stage: 5, members: ['owner', 'coach'], unread: true }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible(); await expect(page.getByText(line('academy_owner', 5).title, { exact: true })).toHaveCount(0);
 });
-test('the words cannot be fetched: Today opens with V6’s own', async ({ page }) => {
+published('the words cannot be fetched: Today opens with V6’s own', async ({ page }) => {
   await page.route(/library\/coachTypes|coachTypes-/, r => r.abort()); await open(page, { subject: 'drawing', stage: 5, prefs: { teachingMode: 'at_home' } }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible();
 });
 test('Settings and Menu name the type Today worked out, and the coach can correct it (V6-R-36)', async ({ page }) => {
