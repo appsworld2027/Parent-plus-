@@ -21,25 +21,27 @@ const sameAsApp = async (list: Row[]) => {
 const left = NAMES.map((name): ChildName => ({ name, left: true }));
 
 describe('one rule in the app and in the database', () => {
-  // Each part of its own: together they took 74 seconds on GitHub, over the limit of one test (27 Dec 2026).
-  const EVERY = [...ORDINARY_OPENINGS, ...STILL_A_CHILD], WHO = [['there', NAMES], ['who left', left]] as [string, ChildName[]][];
-  it.each(WHO.flatMap(([who, names]) => [null, 'Mira'].map(own => [who, own, names] as const)))('every case as in the app: children %s, about %s', async (_who, own, names) => { expect(await sameAsApp(EVERY.map(text => ({ text, names: [...names], own })))).toEqual([]); });
-  it('children called Can and Do', async () => { expect(await sameAsApp(CAN_AND_DO.map(text => ({ text, names: ['Can', 'Do'], own: null })))).toEqual([]); });
-  it.each(WHO)('every case is let go or stopped as it should: children %s', async (_who, names) => {
-    const stopped = async (text: string) => (await db.query<{ certain: boolean }>('select certain from coach_private.name_check($1, $2::text[])', [text, marked(names)])).rows[0].certain;
-    for (const t of ORDINARY_OPENINGS) expect(await stopped(t), t).toBe(false); for (const t of STILL_A_CHILD) expect(await stopped(t), t).toBe(true);
+  // One part for each list and each kind of child: together they are every case, and none comes near the time limit on a slow machine (#914, 27 Dec 2026: 60 seconds in one part).
+  const HALF = <T,>(list: readonly T[]) => [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2 === 1)];
+  describe.each([['there', NAMES], ['who left', left]] as [string, ChildName[]][])('children %s', (_, names) => {
+    it.each([...HALF(ORDINARY_OPENINGS).map((l, i) => [`ordinary questions go, ${i + 1} of 2`, l, false]), ...HALF(STILL_A_CHILD).map((l, i) => [`what names a child stays refused, ${i + 1} of 2`, l, true])] as [string, string[], boolean][])('%s', async (_what, list, refused) => {
+      expect(list.length).toBeGreaterThan(0); expect(await sameAsApp(list.flatMap(text => [null, 'Mira'].map(own => ({ text, names, own }))))).toEqual([]);
+      const said = (await db.query<{ certain: boolean }>('select n.certain from unnest($1::text[]) with ordinality u(t, i), lateral coach_private.name_check(t, $2::text[]) n order by i', [list, marked(names)])).rows;
+      expect(list.filter((_t, i) => said[i].certain !== refused)).toEqual([]);
+    });
   });
+  it('Can and Do are names like any other', async () => { expect(await sameAsApp(CAN_AND_DO.map(text => ({ text, names: ['Can', 'Do'], own: null })))).toEqual([]); });
   it('the pattern is the same, letter for letter', () => {
     expect(sql).toContain(`'${OPENING_WORD.source.replace('[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]', '[\\U0001F000-\\U0001FBFF]').replace('\\uD800-\\uDFFF', '\\U00010000-\\U0010FFFF').replaceAll("'", "''")}'`);
   });
-  it('random sentences of openings, subjects, verbs and signs', async () => {
+  it.each([0, 1])('random sentences of openings, subjects, verbs and signs, half %s', async half => {
     let state = Number(process.env.SEED ?? 13540); const rnd = (n: number) => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; }, pick = <T>(a: readonly T[]) => a[rnd(a.length)];
     const open = ['Will', 'May', 'Can', 'Do', 'will', 'WILL', 'May', 'Will', 'Wıll', 'Rohan', 'Wíll'], who = ['you', 'we', 'I', 'they', 'he', 'she', 'it', 'there', 'your child', 'the class', 'any of you', 'everyone', 'you all', 'your week', 'the new year', 'You', 'Will', 'the', ''], verb = ['bring', 'start', 'be', 'know', 'know if', 'let me know', 'come', 'was', 'played', 'help', 'practise', 'put', 'hit', 'aſk', 'taĸe', 'bringt', 'Be'],
       rest = ['crayons', 'at 5.30', 'sad', 'was', 'need', 'red', 'tired', 'if it is wet', 'whether', 'May', 'Will', 'today', 'éwas', '5.', 'Mr.', 'ok.', '5:30', ', paper', '(wax)', '—', 'so nicely', 'can you', ', okay', ', please', 'right', '2–3', 'and we', ', glue and ink', '\n', '🙏', '’s', '-', 'नीला', '\u200d'], end = ['?', '?', '?', '.', '!', '', '? ', '! 🙏 ', '\n', '. ', '?\n- ', '\n2. ', ' '];
     // Two of three are near a real question, one of three is anything.
     const near = () => `${pick(['', '', '', 'Thank you! ', 'We end at 5. ', 'Hi ', 'ok. ', 'Mr. ', '- ', '! 🙏 '])}${pick(['Will', 'May', 'Will', 'May', 'Can'])} ${pick([pick(who.slice(0, 14)), 'you', 'we', 'I'])} ${pick([pick(verb.slice(0, 14)), 'bring', 'start'])} ${pick(rest)} ${pick(['', 'today', 'at 5.30', 'crayons', pick(rest)])}${pick(end.slice(0, 7))}`;
     const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, (): Row => ({ text: rnd(3) ? near() : Array.from({ length: 1 + rnd(3) }, () => `${pick(['', '', '', 'Hi ', 'S. ', 'ok ', '🙏 '])}${pick(open)}${pick([' ', ' ', ' ', '  ', ', ', '\n'])}${pick(who)} ${pick(verb)} ${Array.from({ length: rnd(4) }, () => pick(rest)).join(' ')}${pick(end)}`).join(''), names: [pick(OPENERS), pick(['May Lobo', 'Rohan', 'Will Roy', 'नील'])].map((name): ChildName => (rnd(3) === 0 ? { name, left: true } : name)), own: pick([null, null, 'Mira', 'Will Roy']) }));
-    const wrong: string[] = []; for (let i = 0; i < list.length; i += 1000) wrong.push(...await sameAsApp(list.slice(i, i + 1000))); expect(wrong.slice(0, 5)).toEqual([]);
+    const mine = list.filter((_, i) => i % 2 === half), wrong: string[] = []; for (let i = 0; i < mine.length; i += 1000) wrong.push(...await sameAsApp(mine.slice(i, i + 1000))); expect(wrong.slice(0, 5)).toEqual([]);
     // Many of them hold an opening that is passed over, or this would show nothing.
     expect(list.filter(l => l.text.replace(OPENING_WORD, '') !== l.text).length).toBeGreaterThan(list.length / 20);
   });
