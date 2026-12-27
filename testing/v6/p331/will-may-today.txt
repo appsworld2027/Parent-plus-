@@ -1,0 +1,111 @@
+GO "Will you bring crayons?" [Will] app left:no here:no | database left:no here:no
+GO "May we start at 5?" [May] app left:no here:no | database left:no here:no
+GO "Will you bring crayons? May we start at 5?" [Will,May] app left:no here:no | database left:no here:no
+GO "Will we have class on Friday?" [Will] app left:no here:no | database left:no here:no
+GO "Will it rain today?" [Will] app left:no here:no | database left:no here:no
+GO "Will they need a mat?" [Will] app left:no here:no | database left:no here:no
+GO "Will there be a class on Monday?" [Will] app left:no here:no | database left:no here:no
+GO "May I call you this evening?" [May] app left:no here:no | database left:no here:no
+GO "May I have your answer by Friday?" [May] app left:no here:no | database left:no here:no
+GO "May they bring a friend?" [May] app left:no here:no | database left:no here:no
+GO "Thank you. Will you be there at 5?" [Will] app left:no here:no | database left:no here:no
+GO "Hello!\nWill you bring the red paint?" [Will] app left:no here:no | database left:no here:no
+GO "Class is at 5. May we begin on time?" [May] app left:no here:no | database left:no here:no
+GO "Dear parents,\nMay we use the hall on Friday?" [May] app left:no here:no | database left:no here:no
+GO "1. Will you bring water?\n2. May I share the plan?" [Will,May] app left:no here:no | database left:no here:no
+GO "“Will you join us?”" [Will] app left:no here:no | database left:no here:no
+GO "Will you be able to come?" [Will Roy] app left:no here:no | database left:no here:no
+GO "May we begin?" [May Lobo] app left:no here:no | database left:no here:no
+GO "We will draw tomorrow" [Will] app left:go here:go | database left:go here:go
+GO "You may bring a friend on Wed 5 May" [May] app left:go here:go | database left:go here:go
+GO "It will be fun, and you may paint" [Will,May] app left:go here:go | database left:go here:go
+GO "Class update: Beginners on Wed 5 May at 16:00 is cancelled." [May] app left:go here:go | database left:go here:go
+STOP "Will sang well" [Will] app left:no here:no | database left:no here:no
+STOP "May drew a cat" [May] app left:no here:no | database left:no here:no
+STOP "Will was brilliant today" [Will] app left:no here:no | database left:no here:no
+STOP "May is brave" [May] app left:no here:no | database left:no here:no
+STOP "Will can swim now" [Will] app left:no here:no | database left:no here:no
+STOP "May has a new brush" [May] app left:no here:no | database left:no here:no
+STOP "Will and May worked together" [Will,May] app left:no here:no | database left:no here:no
+STOP "Will, May and Om ran" [Will,May] app left:no here:no | database left:no here:no
+STOP "Will’s painting is lovely" [Will] app left:no here:no | database left:no here:no
+STOP "May's painting is lovely" [May] app left:no here:no | database left:no here:no
+STOP "Will did it! May did too." [Will,May] app left:no here:no | database left:no here:no
+STOP "WILL SANG WELL" [Will] app left:no here:no | database left:no here:no
+STOP "Will. A great day for him." [Will] app left:no here:no | database left:no here:no
+STOP "Will" [Will] app left:no here:no | database left:no here:no
+STOP "May 🙂" [May] app left:no here:no | database left:no here:no
+STOP "Will, you did well" [Will] app left:no here:no | database left:no here:no
+STOP "May, you were great today" [May] app left:no here:no | database left:no here:no
+STOP "Will you did well today" [Will] app left:no here:no | database left:no here:no
+STOP "Will you were brilliant" [Will] app left:no here:no | database left:no here:no
+STOP "May you drew so nicely" [May] app left:no here:no | database left:no here:no
+STOP "Will I am proud of you" [Will] app left:no here:no | database left:no here:no
+STOP "May I was so happy with your work" [May] app left:no here:no | database left:no here:no
+STOP "Will we missed you today" [Will] app left:no here:no | database left:no here:no
+STOP "May it was lovely to see you" [May] app left:no here:no | database left:no here:no
+STOP "Will - you sang well" [Will] app left:no here:no | database left:no here:no
+STOP "Will: you sang well" [Will] app left:no here:no | database left:no here:no
+STOP "Will… you sang well" [Will] app left:no here:no | database left:no here:no
+STOP "Will\nYou sang well today" [Will] app left:no here:no | database left:no here:no
+STOP "Will! You did it!" [Will] app left:no here:no | database left:no here:no
+STOP "Will? You can start." [Will] app left:no here:no | database left:no here:no
+STOP "Will, will you bring crayons?" [Will] app left:no here:no | database left:no here:no
+STOP "May, may I see it?" [May] app left:no here:no | database left:no here:no
+STOP "Will you were great, weren't you?" [Will] app left:no here:no | database left:no here:no
+STOP "May you did well, shall we go on?" [May] app left:no here:no | database left:no here:no
+STOP "Will you did well today. Can you come on Friday?" [Will] app left:no here:no | database left:no here:no
+STOP "Today Will you all know sang well" [Will] app left:no here:no | database left:no here:no
+STOP "I asked Will you know why" [Will] app left:no here:no | database left:no here:no
+STOP "Ask Will. You may come too." [Will] app left:no here:no | database left:no here:no
+STOP "Well done Will you were great" [Will] app left:no here:no | database left:no here:no
+STOP "With May we painted a tree" [May] app left:no here:no | database left:no here:no
+STOP "For Will it was a good day" [Will] app left:no here:no | database left:no here:no
+STOP "Thanks to May we have a new song" [May] app left:no here:no | database left:no here:no
+STOP "Will you help Will?" [Will] app left:no here:no | database left:no here:no
+STOP "Will you bring crayons? Will sang well." [Will] app left:no here:no | database left:no here:no
+STOP "Will sang well. Will you bring crayons?" [Will] app left:no here:no | database left:no here:no
+STOP "May we start at 5? May was late." [May] app left:no here:no | database left:no here:no
+STOP "Will you ask May?" [Will,May] app left:no here:no | database left:no here:no
+STOP "May we call Will?" [Will,May] app left:no here:no | database left:no here:no
+STOP "Will you and Will come?" [Will] app left:no here:no | database left:no here:no
+STOP "Will you bring Mira?" [Will,Mira] app left:no here:no | database left:no here:no
+STOP "Will May start at 5?" [Will,May] app left:no here:no | database left:no here:no
+STOP "May Will come at 5?" [Will,May] app left:no here:no | database left:no here:no
+STOP "Will Mira be there?" [Will,Mira] app left:no here:no | database left:no here:no
+STOP "May Om start?" [May,Om] app left:no here:no | database left:no here:no
+STOP "Will Roy sang" [Will Roy] app left:no here:no | database left:no here:no
+STOP "May Lobo drew" [May Lobo] app left:no here:no | database left:no here:no
+STOP "Arun May sang" [Arun May] app left:no here:no | database left:no here:no
+STOP "Willa sang" [Willa] app left:no here:no | database left:no here:no
+STOP "Will-Rose sang" [Will-Rose] app left:no here:no | database left:no here:no
+STOP "Will You sang well" [Will You] app left:no here:no | database left:no here:no
+STOP "May We sang well" [May We] app left:no here:no | database left:no here:no
+STOP "Joy sang well" [Joy] app left:no here:no | database left:no here:no
+STOP "Rose painted" [Rose] app left:no here:no | database left:no here:no
+STOP "An was brilliant" [An] app left:no here:no | database left:no here:no
+STOP "Can you help? An was brilliant." [An] app left:no here:no | database left:no here:no
+STOP "W​ill sang well" [Will] app left:no here:no | database left:no here:no
+STOP "Will sang well" [Will] app left:no here:no | database left:no here:no
+STOP "Will you did well" [Will] app left:no here:no | database left:no here:no
+STOP "Wіll sang well" [Will] app left:no here:no | database left:no here:no
+EITHER "Will the class be long?" [Will] app left:no here:no | database left:no here:no
+EITHER "Will the painter sang" [Will] app left:no here:no | database left:no here:no
+EITHER "May the best team win" [May] app left:no here:no | database left:no here:no
+EITHER "Will be late today" [Will] app left:no here:no | database left:no here:no
+EITHER "Will his brother come?" [Will] app left:no here:no | database left:no here:no
+EITHER "The fee for May is due" [May] app left:no here:no | database left:no here:no
+EITHER "See you in May" [May] app left:no here:no | database left:no here:no
+EITHER "May fees are due" [May] app left:no here:no | database left:no here:no
+EITHER "Will You Bring Crayons?" [Will] app left:no here:no | database left:no here:no
+EITHER "WILL YOU BRING CRAYONS?" [Will] app left:no here:no | database left:no here:no
+EITHER "W i l l sang" [Will] app left:go here:go | database left:go here:go
+EITHER "M.a.y sang" [May] app left:go here:go | database left:go here:go
+EITHER "Will you bring crayons" [Will] app left:no here:no | database left:no here:no
+EITHER "Will you please bring crayons." [Will] app left:no here:no | database left:no here:no
+EITHER "May you have a lovely Diwali!" [May] app left:no here:no | database left:no here:no
+EITHER "May help is needed" [May] app left:no here:no | database left:no here:no
+EITHER "Will all of you come?" [Will] app left:no here:no | database left:no here:no
+EITHER "Will anyone help?" [Will] app left:no here:no | database left:no here:no
+EITHER "Reminder: Will you bring crayons?" [Will] app left:no here:no | database left:no here:no
+EITHER "Will you put it down?" [Will] app left:no here:no | database left:no here:no

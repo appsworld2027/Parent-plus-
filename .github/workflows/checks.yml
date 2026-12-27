@@ -194,6 +194,17 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run export:web
       - run: npm run export:android
+      # The preview shares the sign-in over tabs; every other browser test has one sign-in for each tab. About 3 minutes, here because this job has them to spare (QA-DEF-14609, CI-12).
+      - run: npx playwright install --with-deps chromium
+      - name: Offline tests with the sign-in shared over tabs
+        run: npm run test:v6 -- offline --reporter=list
+        env:
+          V6_SHARED_SIGN_IN: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: shared-sign-in-failure-evidence
+          path: test-results/
 
   # One answer each, under the names the agents' loop knows (.ai-org/manifest.json). GitHub skips `foundation` and `ready-to-merge` on a draft.
   browserless-report:

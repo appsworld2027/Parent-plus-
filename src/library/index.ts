@@ -74,7 +74,7 @@ export type Words = (key: AppTextKey, vars?: Vars) => string;
 export const shipped: Words = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 /** A line that leaves the app: names and notes stand in it exactly as typed (`text` tidies double spaces). */
 export const exact = (t: Words, key: AppTextKey, vars: Vars) => t(key, Object.fromEntries(Object.keys(vars).map(k => [k, `{${k}}`]))).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
-export { parseRelease } from './copy';
+export { parseRelease, subjectInLine } from './copy';
 export { refreshRelease, savedRelease } from './release';
 export type { ReleaseReader, ReleaseStore } from './release';
 export type { CoachLook, LibrarySubject, Picture, Release, ThemeCopy, ThemeSlot, Tone } from './types';

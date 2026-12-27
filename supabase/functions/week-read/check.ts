@@ -12,7 +12,9 @@ const HOUR = /^(?:[01]\d|2[0-3]):[0-5]\d$/, CONTROL = /[\u0000-\u001f\u007f-\u00
 const text = (v: unknown, max: number): string | null | undefined => { if (v === null || v === undefined) return null; if (typeof v !== 'string') return undefined; const t = v.trim(); return t.length > max || CONTROL.test(t) ? undefined : t || null; };
 const hour = (v: unknown): string | null | undefined => (v === null || v === undefined ? null : typeof v === 'string' && HOUR.test(v) ? v : undefined);
 const listOf = <T extends string>(v: unknown, all: readonly T[]): T[] | undefined => (Array.isArray(v) && v.every(x => (all as readonly unknown[]).includes(x)) ? all.filter(x => v.includes(x)) : undefined);
-const SOMEONES_HOME = /^.+['’]s?\s+(?:home|house|flat|place)$/iu, A_HOME = /(?<!\p{L})(?:homes?|houses?|flat|place|ghar)(?!\p{L})|घर|होम/iu;
+/** "Riya’s home", "Riya home": before it may stand a child's name, so only "Home" is kept. Ordinary words before "home" are no name; "house", "flat" and "place" without an apostrophe are names of buildings. The same line stands in src/v6/week/week.ts. */
+export const SOMEONES_HOME = /^(?:.+['’]s?\s+(?:home|house|flat|place)|(?!.*\b(?:my|our|your|his|her|their|the|a|an|old|age|aged|care|nursing|rest|retirement|children|kids|boys|girls|senior|seniors|citizens|community|society|club|foster|new|second|tutor|teacher|coach|student|parent)\b).+\s+home)$/iu;
+const A_HOME = /(?<!\p{L})(?:homes?|houses?|flat|place|ghar)(?!\p{L})|घर|होम/iu;
 
 const later = (t: string) => `${Number(t.slice(0, 2)) + 12}${t.slice(2)}`;
 
