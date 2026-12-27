@@ -72,7 +72,7 @@ test('signing out while marks wait asks first; then nothing is left and nothing 
   await expect(page.getByText(/Drafts kept only on this phone are removed when you sign out/)).toBeVisible(); expect(await onPhone(page)).not.toBe('');
   const before = (await sent(page, SAVE)).length; await press(page, 'Remove drafts and sign out'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); expect(await sent(page, SAVE)).toHaveLength(before); expect(await onPhone(page)).toBe('');
 });
-// Where sign-in is per tab, each tab has its own outbox. Where it is shared (the preview: EXPO_PUBLIC_WEB_PERSIST_SESSION=on), the outbox is shared too: run this file with V6_SHARED_SIGN_IN=1 against such a build.
+// Where sign-in is per tab, each tab has its own outbox. Where it is shared (as on the preview), the outbox is shared too: V6_SHARED_SIGN_IN=1 builds the app that way (playwright.v6.config.ts), and GitHub runs both.
 test('a correction arrives late, after the coach took it back: the server ends with what the coach sees', async ({ page }) => {
   const data = week(); data.class_sessions.find(s => s.id === 'mon1')!.attendance_revision = 1; data.attendance = KIDS.drawing.map((_, i) => ({ student_id: `k${i}`, status: 'present', session_id: 'mon1' })); await open(page, { data }); await toAttendance(page);
   await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__cut = true; window.fetch = async (i: any, o?: any) => { if (w.__cut && String(i?.url ?? i).endsWith('/rpc/correct_class_attendance')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
