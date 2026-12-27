@@ -38,6 +38,7 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 ## 2. Backlog, in the order to do it
 
 **In work since 27 Dec 2026 (founder: "Proceed with the open backlog items"), branch `v6/backlog-1`:** P327 the small faults that V6 shows and C3; P328 C5, 13540, 13749; P329 1101 (the app opens too slowly on a slow line); P330 retests everything marked "waits for the retest"; P331 reviews. Not in this round: vernacular items (parked), new lessons (13420, C4), what only the founder decides, and the earlier screens that V6 replaced.
+Gone in this round and taken off the lists (P330, P336, P339): 13450, W4, 13540, C5, 13749, 13464, 14023, 13709, 15016 to 15020, W5, 504 and P330's fifteen (`testing/results/2026-12-27`).
 
 A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by P319 with V6.5 (900ec11e9, 26 Dec 2026); the independent retest is P321's. Only the Hindi part of 14986 stays. A11 is repaired by P322 (c55128ac5).
 
@@ -62,20 +63,17 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | as 13409 |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
-| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | repaired in #914 (P333), SQL 202612254450 live since 27 Dec 2026; waits for the retest |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 15016 | S4 | Parent Home left open: the attendance list says "in progress" for a class that is over, and yesterday's date stays after midnight | repaired in #914 (P333), waits for the retest |
-| 15017 | S3 | Set-up by text: a child's name stays in the place of a class when words come before or follow ("at Riya's home in Kothrud", "at my student Riya home") | repaired in #916 (P333), waits for the retest |
-| 15018 | S4 | Set-up by text: "Théa home" keeps the name as the place, letters with accents | repaired in #916 (P333), waits for the retest |
-| 15019 | S4 | The names sheet: after "Take it away" the focus is lost on a slow machine | repaired in #916 (P333), waits for the retest |
 | G6 of P335 | S4 | A page published before the coach joined an academy tells once, at joining, which of its words are names of children there, uncounted | found by P335, 27 Dec; nobody yet |
-| W5 of P333 | S4 | Set-up by text: "at the house of Riya", "at Riya and Om's home" keep a name as the place | repaired in #918 (P337), waits for the retest |
-| 15020 | S4 | Hindi and Spoken English: the app's own sentence for home makes a group note ask 'Is "Hindi" a child's name?' | repaired in #918 (P337), waits for the retest |
 | K2 of P335 | S4 | The check of course texts passes "let go when your partner taps" for the whole lesson, not for that one sentence | found by P335, 27 Dec; nobody yet |
 | K6 of P334 | S4 | On a slow line that works, a tap on Try again starts the file over: 86 s instead of about 45 | found by P334, 27 Dec; nobody yet |
+| 15021 | S4 | Set-up by text: "House of Joy School", "Home of Football" become "Home" (made by the repair of W5; the coach sees it on Check your classes and can edit) | found by P339, 27 Dec; nobody yet |
+| 15022 | S4 | Set-up by text: "Tanvi's building", "the house belonging to Tanvi", "the house of yoga student Riya" (J2), "Riya plus Om's home" (J3) keep the name as the place | found by P339 and P338, 27 Dec; nobody yet |
+| 15023 | S4 | Set-up by text: "Rose and Lily Hall" becomes "Rose" | found by P339, 27 Dec; nobody yet |
+| 15024 | S4 | After 20 refused name guesses in a day an invited coach's everyday notes with words such as story, posters or Diwali are refused too, until the day is over | found by P339, 27 Dec; follows from P314's ruling on 13709 |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
@@ -104,9 +102,8 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
 | 5505 | S2 | A copied class-media signed URL opens the image signed out for up to 60 s | not tried on 26 Dec: Kept by a provisional ruling; needs file storage |
-| 504 | S3 | Open, fix track | rests repaired in #918 (P337), waits for the retest |
 | 508 | S3 | Open, fix track | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
-| 1101 | S3 | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-P... | built in #913 (P329): 417, 411 and 582 KB, before about 1,160; waits for the retest |
+| 1101 | S3 | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-P... | built in #913 (P329): 417, 411 and 582 KB, before about 1,160; waits for the retest. P339 on 9d3492917, slow line: coach 15.7 s, parent 15.5 s (before 36 and 37), a VISITOR still 20.0 s (before 36.9): that part stays open |
 | 3301 | S3 | Auth service accepts passwords shorter than the 15-character rule | not tried on 26 Dec: A setting of the hosted sign-in service; left easy until launch (DEBT-21) |
 | 3510 | S3 | Archiving a batch with upcoming classes is refused instead of the v4 second-tap confirm | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 3705 | S3 | Teaching path: promise and empty-name refusals are wiped by the draft autosave when Approve is tapped soon after typing | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
