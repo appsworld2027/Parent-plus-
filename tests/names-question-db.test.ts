@@ -21,10 +21,13 @@ const sameAsApp = async (list: Row[]) => {
 const left = NAMES.map((name): ChildName => ({ name, left: true }));
 
 describe('one rule in the app and in the database', () => {
-  it('every case, for children who are there and who left', async () => {
-    const rows = [...ORDINARY_OPENINGS, ...STILL_A_CHILD].flatMap(text => [NAMES, left].flatMap(names => [null, 'Mira'].map(own => ({ text, names, own })))); expect(await sameAsApp(rows)).toEqual([]); expect(await sameAsApp(CAN_AND_DO.map(text => ({ text, names: ['Can', 'Do'], own: null })))).toEqual([]);
-    const stopped = async (text: string, names: ChildName[]) => (await db.query<{ certain: boolean }>('select certain from coach_private.name_check($1, $2::text[])', [text, marked(names)])).rows[0].certain;
-    for (const names of [NAMES, left]) { for (const t of ORDINARY_OPENINGS) expect(await stopped(t, names), t).toBe(false); for (const t of STILL_A_CHILD) expect(await stopped(t, names), t).toBe(true); }
+  // Each part of its own: together they took 74 seconds on GitHub, over the limit of one test (27 Dec 2026).
+  const EVERY = [...ORDINARY_OPENINGS, ...STILL_A_CHILD], WHO = [['there', NAMES], ['who left', left]] as [string, ChildName[]][];
+  it.each(WHO.flatMap(([who, names]) => [null, 'Mira'].map(own => [who, own, names] as const)))('every case as in the app: children %s, about %s', async (_who, own, names) => { expect(await sameAsApp(EVERY.map(text => ({ text, names: [...names], own })))).toEqual([]); });
+  it('children called Can and Do', async () => { expect(await sameAsApp(CAN_AND_DO.map(text => ({ text, names: ['Can', 'Do'], own: null })))).toEqual([]); });
+  it.each(WHO)('every case is let go or stopped as it should: children %s', async (_who, names) => {
+    const stopped = async (text: string) => (await db.query<{ certain: boolean }>('select certain from coach_private.name_check($1, $2::text[])', [text, marked(names)])).rows[0].certain;
+    for (const t of ORDINARY_OPENINGS) expect(await stopped(t), t).toBe(false); for (const t of STILL_A_CHILD) expect(await stopped(t), t).toBe(true);
   });
   it('the pattern is the same, letter for letter', () => {
     expect(sql).toContain(`'${OPENING_WORD.source.replace('[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]', '[\\U0001F000-\\U0001FBFF]').replace('\\uD800-\\uDFFF', '\\U00010000-\\U0010FFFF').replaceAll("'", "''")}'`);
