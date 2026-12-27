@@ -132,7 +132,7 @@ test('the next-class clock ticks and the whole band opens the plan (V6-R-17)', a
   await open(page, 7, 'drawing', 'Ananya', 'F');
   await page.clock.setFixedTime(new Date(at('2026-12-23', '13:51')));
   await expect(page.getByText('in 2 h 09 m 00 s', { exact: true })).toBeVisible();
-  await button(page, 'Next class, open plan').click();
+  await button(page, /^Next class, .*open plan$/).click();
   await expect(page.getByTestId('v6-today')).toHaveCount(0);
 });
 test('football, course file missing: Today opens at once, names no general lesson, and the plan comes with Try again', async ({ page }) => {
