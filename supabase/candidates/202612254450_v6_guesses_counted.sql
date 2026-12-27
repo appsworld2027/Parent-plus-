@@ -4,20 +4,20 @@
 -- WHAT (ruling of P314, provisional): the rule stays as strict as it is, and the answers are counted, together with the words v6_words_to_ask has told. After 20 in 24 hours for children this coach does not teach, a text with a word that
 --   is not on the list of everyday words gets one same answer, a name or not. Everyday texts go on working; five more refusals of such texts, and every text gets that answer. It ends by itself, 24 to 28 hours after the refusals.
 --   A new web address is then made without the coach's name; one that a page has stays. The same word asked about again costs nothing. Children the coach teaches cost nothing. The owner, an Admin and the server itself are not counted. The app needs no change: it says "A word in this may be a child's name. Use other words, or a shorter text."
--- HOW: a refusal is an error, and an error takes back every row written with it. A sequence is not taken back, so each member of staff has one, made when they join. It holds seven counts of four hours each, and no word.
--- Additive: seven private functions, one word list, six triggers, one sequence for each member of staff, three new bodies. No public function gets another shape.
+-- HOW: a refusal is an error, and an error takes back every row written with it. So does a request that the caller makes fail after its answer (a cast in the address of the request). A sequence is not taken back, so each member of staff has one, made when they join. It holds seven counts of four hours each, and no word.
+-- Additive: nine private functions, one word list, six triggers, one sequence for each member of staff, three new bodies. No public function gets another shape.
 -- One statement: all or nothing. Re-runnable. Plain ASCII. Test: tests/names-guesses-counted-db.test.ts; parallel connections: testing/v6/p333/doors.py race.
 -- ROLLBACK, by block and never the whole file: v6_words_to_ask of 202612254300, free_page_slug of 202612254100, assert_note_names_no_other_child of 202612251000 with "coach_private.child_own_name(s.id)" for "s.name" (as 202612252300 leaves it); then the lines marked with ">". The sequences may stay.
 --   > drop trigger if exists a_guesses_counted on public.coach_pages; drop trigger if exists a_guesses_counted_more on public.coach_pages; drop trigger if exists a_guesses_counted on public.coach_faq; drop trigger if exists a_guesses_counted on public.coach_persona;
 --   > drop trigger if exists a_guesses_counted on public.coach_profile; drop trigger if exists a_name_counter on public.academy_staff;
---   > drop function if exists coach_private.page_guesses_counted(); drop function if exists coach_private.page_text_names(text, text[], boolean); drop function if exists coach_private.page_guest(uuid); drop function if exists coach_private.page_children_seen(uuid); drop function if exists coach_private.name_counter(); drop function if exists coach_private.name_guesses(int); drop function if exists coach_private.name_unsure(text, text[]); drop function if exists coach_private.note_words();
+--   > drop function if exists coach_private.page_guesses_counted(); drop function if exists coach_private.page_text_names(text, text[], boolean); drop function if exists coach_private.page_guest(uuid); drop function if exists coach_private.page_children_seen(uuid); drop function if exists coach_private.name_counter(); drop function if exists coach_private.name_told(text[]); drop function if exists coach_private.names_told(); drop function if exists coach_private.name_guesses(int); drop function if exists coach_private.name_unsure(text, text[]); drop function if exists coach_private.note_words();
 do $file$
 declare r record; now_is text;
 begin
   for r in select * from (values
-    ('public.v6_words_to_ask(uuid,uuid,text)', array['113c0820548345495045f25a4fe14cf8', 'f736705e7575ec94354dea163a846ae4']),
-    ('coach_private.free_page_slug(uuid)', array['68d4dad2049558993a5ec759dc63a6bc', '6f003aeef365b3428aa786d089438bb8']),
-    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', array['c386fbe350b55158faf5a7deb799dc6d', '5a6c65a11605b5325afb7afbf1fde836'])) v(f, known) loop
+    ('public.v6_words_to_ask(uuid,uuid,text)', array['113c0820548345495045f25a4fe14cf8', 'e684f72cce8227ca20fdbd41b6ba0bc2']),
+    ('coach_private.free_page_slug(uuid)', array['68d4dad2049558993a5ec759dc63a6bc', 'b78906fec050ab418fe98687f6d99cdd']),
+    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', array['c386fbe350b55158faf5a7deb799dc6d', '15d4827b644ba046b8847da2456998cb'])) v(f, known) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.f);
     if now_is is null or not (now_is = any(r.known)) then raise exception 'Nothing applied: % is not the version this file was written for (%)', r.f, coalesce(now_is, 'missing'); end if;
   end loop;
@@ -34,7 +34,7 @@ begin
       else x.k = any (coach_private.note_words()) or x.k = any (coach_private.class_words()) or x.k = any (coach_private.small_words()) or exists (select 1 from own o where x.k = o.k or x.k = o.k || 's') end)
   $f$;
 
-  -- How often this person was told, in the last 24 hours, that a word is a child they do not teach: refusals (the counter) and words of v6_words_to_ask. `more`: add to it first.
+  -- How often this person was told, in the last 24 hours, that a word is a child they do not teach. Only the counter is read: a caller can make a request fail after its answer is made and read the answer in the error, and every row of it is taken back (P335, G5). `more`: add to it first.
   -- One at a time for each person, until the end of the request. The counter is written before anything is looked at, so a request that may only read stops here, whatever its text.
   create or replace function coach_private.name_guesses(more int default 0) returns int language plpgsql volatile security definer set search_path = '' as $f$
   declare seq text := format('coach_private.%I', 'name_refused_' || replace(auth.uid()::text, '-', '')); v bigint; at_now bigint := floor(extract(epoch from clock_timestamp()) / 14400)::bigint; at_then bigint; counts bigint; all_counts constant bigint := (1::bigint << 35) - 1;
@@ -47,8 +47,18 @@ begin
     counts := case when at_now - at_then >= 7 then 0 else ((v & all_counts) << (5 * (at_now - at_then))::int) & all_counts end;
     counts := counts - (counts & 31) + least(31, greatest(0, (counts & 31) + more));
     perform setval(seq::regclass, (at_now << 35) | counts);
-    return (select sum((counts >> (5 * i)) & 31) from generate_series(0, 6) i)
-      + (select count(distinct w) from coach_private.name_questions q, unnest(q.words) w where q.user_id = auth.uid() and q.asked_at >= now() - interval '24 hours');
+    return (select sum((counts >> (5 * i)) & 31) from generate_series(0, 6) i);
+  end $f$;
+
+  -- The words told to this person in the last 24 hours, as hashes. They only spare a second charge for the same word; when a request fails they are gone, and the word costs again.
+  create or replace function coach_private.names_told() returns text[] language sql stable security definer set search_path = '' as $f$
+    select array(select distinct w from coach_private.name_questions q, unnest(q.words) w where q.user_id = auth.uid() and q.asked_at >= now() - interval '24 hours')
+  $f$;
+  -- These words are told now: each that is new costs one, on the counter first. Returns what is spent.
+  create or replace function coach_private.name_told(words text[]) returns int language plpgsql volatile security definer set search_path = '' as $f$
+  declare spent int := coach_private.name_guesses((select count(distinct w)::int from unnest(words) w where w <> all (coach_private.names_told())));
+  begin
+    insert into coach_private.name_questions(user_id, asked_at, words) values (auth.uid(), now(), words); return spent;
   end $f$;
 
   -- One counter for each member of staff, made when they join: it must be there before the first refusal, which would take it back.
@@ -97,7 +107,7 @@ begin
     elsif why = 'P0409' then
       -- The same unlucky word again ("devoted", and a child Dev): already told to this coach today, so this answer tells nothing new and costs nothing.
       far := array(select coach_private.name_word_hash(auth.uid()::text, w) from unnest((coach_private.name_check(note_text, others, owns)).ask) w where w <> all ((coach_private.name_check(note_text, theirs, owns)).ask));
-      if cardinality(far) > 0 and far <@ array(select w from coach_private.name_questions q, unnest(q.words) w where q.user_id = auth.uid() and q.asked_at >= now() - interval '24 hours') then perform coach_private.name_guesses(-1); end if;
+      if cardinality(far) > 0 and far <@ coach_private.names_told() then perform coach_private.name_guesses(-1); end if;
     end if;
     if spent >= 20 then raise exception '%', unanswered using errcode = 'P0409'; end if;
     raise exception '%', said using errcode = why;
@@ -196,7 +206,9 @@ begin
       -- Told now, whatever the spelling it came from: one word on the shared count, once a day, unless a child this coach knows of leads to the same.
       if guest and n <= 99 then
         seen := coach_private.page_children_seen(p_user);
-        if coach_private.page_text_names(try, kids, true) and not coach_private.page_text_names(try, seen, true) then insert into coach_private.name_questions(user_id, asked_at, words) values (p_user, now(), array[coach_private.name_word_hash(p_user::text, nm)]); end if;
+        if coach_private.page_text_names(try, kids, true) and not coach_private.page_text_names(try, seen, true) then
+          perform coach_private.name_told(array[coach_private.name_word_hash(p_user::text, nm)]);
+        end if;
       end if;
       if n <= 99 then nm := null; end if; -- the name itself is refused, so no number helps
     end loop;
@@ -205,7 +217,7 @@ begin
 
   -- As 202612254300, with the shared count, and a question counts when a child of another class changes the answer about the own words.
   create or replace function public.v6_words_to_ask(target_batch uuid, target_student uuid, said text) returns text[] language plpgsql volatile security definer set search_path = '' as $f$
-declare home uuid; own text; found record; near record; guest boolean; told text[]; far text[] := '{}'; spent int;
+declare home uuid; own text; found record; near record; guest boolean; far text[] := '{}'; spent int;
 begin
   select b.academy_id into home from public.batches b where b.id = target_batch and (coach_private.owns_academy(b.academy_id) or coach_private.staff_can_write_feedback(b.academy_id, b.id));
   if auth.uid() is null or home is null then raise exception 'Not available' using errcode = '42501'; end if;
@@ -216,7 +228,6 @@ begin
     perform pg_advisory_xact_lock(hashtextextended('name_questions' || auth.uid()::text, 0));
     delete from coach_private.name_questions q where q.asked_at < now() - interval '24 hours';
     if (select count(*) from coach_private.name_questions q where q.user_id = auth.uid() and q.asked_at >= now() - interval '10 minutes') >= 30 then raise exception 'Too many questions. Try again in ten minutes.' using errcode = '22023'; end if;
-    told := array(select distinct w from coach_private.name_questions q, unnest(q.words) w where q.user_id = auth.uid());
     spent := coach_private.name_guesses();
     if spent >= 20 and not coach_private.staff_is_admin(home) then raise exception 'Too many questions. Try again tomorrow.' using errcode = '22023'; end if;
   end if;
@@ -233,13 +244,13 @@ begin
     -- A name for certain is asked about no more, and nothing else in the text is: that silence is an answer too.
     if found.certain and not near.certain then far := array[coach_private.name_word_hash(auth.uid()::text, E'\x01' || said)]; end if;
   end if;
-  insert into coach_private.name_questions(user_id, asked_at, words) values (auth.uid(), now(), far);
+  if cardinality(far) = 0 then insert into coach_private.name_questions(user_id, asked_at) values (auth.uid(), now()); else spent := coach_private.name_told(far); end if;
   -- No error: an error would take back the count of this call.
-  if cardinality(found.ask) > 5 or (cardinality(far) > 0 and spent - cardinality(told) + cardinality(array(select unnest(told) union select unnest(far))) > 20) then return null; end if;
+  if cardinality(found.ask) > 5 or (cardinality(far) > 0 and spent > 20) then return null; end if;
   return found.ask;
 end $f$;
 
-  revoke all on function coach_private.note_words(), coach_private.name_unsure(text, text[]), coach_private.name_guesses(int), coach_private.name_counter(), coach_private.page_guesses_counted(), coach_private.page_text_names(text, text[], boolean), coach_private.page_guest(uuid), coach_private.page_children_seen(uuid) from public, anon, authenticated, service_role;
+  revoke all on function coach_private.note_words(), coach_private.name_unsure(text, text[]), coach_private.name_guesses(int), coach_private.name_counter(), coach_private.page_guesses_counted(), coach_private.page_text_names(text, text[], boolean), coach_private.page_guest(uuid), coach_private.page_children_seen(uuid), coach_private.names_told(), coach_private.name_told(text[]) from public, anon, authenticated, service_role;
   revoke all on function coach_private.free_page_slug(uuid) from public, anon, authenticated;
   revoke all on function coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text) from public, anon, authenticated;
   revoke all on function public.v6_words_to_ask(uuid, uuid, text) from public, anon;
@@ -247,14 +258,16 @@ end $f$;
 
   -- What was written is what was tested.
   for r in select * from (values
-    ('public.v6_words_to_ask(uuid,uuid,text)', 'f736705e7575ec94354dea163a846ae4'),
-    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', '5a6c65a11605b5325afb7afbf1fde836'),
-    ('coach_private.free_page_slug(uuid)', '6f003aeef365b3428aa786d089438bb8'),
+    ('public.v6_words_to_ask(uuid,uuid,text)', 'e684f72cce8227ca20fdbd41b6ba0bc2'),
+    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', '15d4827b644ba046b8847da2456998cb'),
+    ('coach_private.free_page_slug(uuid)', 'b78906fec050ab418fe98687f6d99cdd'),
+    ('coach_private.names_told()', '3fd80f7c7e0caeec092ffa3f47cae902'),
+    ('coach_private.name_told(text[])', '0d787e8d566da25837bcacae189ebce1'),
     ('coach_private.page_guest(uuid)', 'f05ef20a7d0e0c8c2021eebc78c3c1d7'),
     ('coach_private.page_children_seen(uuid)', '369f5c5ecdf4f89b56bf11650eeb7c41'),
     ('coach_private.note_words()', 'fa3b3d23b29888e63da701b868b55908'),
     ('coach_private.name_unsure(text,text[])', '8793cf373b23de4e998b7ac6b0bd94f3'),
-    ('coach_private.name_guesses(integer)', '7c46eb66844f5483f09a547086a78b2a'),
+    ('coach_private.name_guesses(integer)', '7180859a1cd7fa54fea6881abbcd2964'),
     ('coach_private.name_counter()', 'f81468d2d1672d7f583a61ed910f2d46'),
     ('coach_private.page_guesses_counted()', '5c8437d19ad805314b65d8a2f56c7488'),
     ('coach_private.page_text_names(text,text[],boolean)', 'ae3f8077c0aab1549f77e228c5e090f9')) v(f, want) loop

@@ -1,8 +1,8 @@
-"""P333: QA-DEF-13709 on PostgreSQL 16 with every SQL file (database qa, port 55432, as testing/v6/p321/db.py). Fictional names only. python3 testing/v6/p333/doors.py [doors address honest race back speed]"""
+"""P333: QA-DEF-13709 on PostgreSQL 16 with every SQL file (database qa, port 55432, as testing/v6/p321/db.py). Fictional names only. python3 testing/v6/p333/doors.py [doors address honest undone race back speed]"""
 import os, re, subprocess, sys, threading, time; sys.dont_write_bytecode = True
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')); sys.path.insert(0, ROOT + '/testing/v6/p321')
 from db import *
-want = set(sys.argv[1:]) or {'doors', 'address', 'honest', 'race', 'speed'}; bad = 0
+want = set(sys.argv[1:]) or {'doors', 'address', 'honest', 'undone', 'race', 'speed'}; bad = 0
 OUT = 'Aarav Vihaan Zoya Kabir Rohan Zarina Farhan Imran Neelam Yashika Dhruv Kiaan Zubin Simran Harpreet Kavin Nisha Pooja Tanvi Navya Saraswati Myra Diya Kavya Rohit Tejas Vedant Arush Lakshmi Oviya'.split()
 SAME = "A word may be a child's name"; NAMED = 'cannot name a child'
 def check(what, ok, seen=''):
@@ -57,6 +57,16 @@ if 'honest' in want: # P331's G2: one unlucky word does not cost the day
             q = run(f"select public.v6_words_to_ask('{h.b}','{h.m}',$q${t}$q$)", h.c); w = q[1][0][0] if q[0] else '{}'; run(f"select public.v6_ordinary_words('{h.m}',$q${t}$q$,'{w}'::text[])", h.c); r = h.note(t, child=True)
         saved += r == 'fine'
     check('forty notes about devotion with a child Dev elsewhere: all saved, three words told', saved == 40 and h.spent() == 6, (saved, h.spent())); check('and the coach goes on', h.note('danced with devotion', child=True) != 'fine' and h.spent() == 6 and h.note('painted a tree', child=True) == 'fine', h.spent())
+if 'undone' in want: # P335's G5: the request fails after its answer; with a REST server: testing/v6/p335/by-cast.py
+    h = House(); check('page', h.page('We draw every week and learn together') == 'fine'); right = 0
+    for i, n in enumerate(OUT + ['Quillon', 'Bartholomew', 'Mortimer', 'Xanthe', 'Ronald']):
+        r = run(f"begin; select public.v6_words_to_ask('{h.b}',null,'{n}qz ran'); rollback", h.c); right += r[0] and ('qz' in str(r[1])) == (i < 30)
+    check('questions taken back are counted: twenty told, then the same answer for all', right == 20 and h.spent() == 20, (right, h.spent()))
+    h = House(); h.page('We draw every week and learn together'); right = 0
+    for i, n in enumerate(OUT + ['Quillon', 'Bartholomew', 'Mortimer', 'Xanthe', 'Ronald']):
+        if h.profile(n[:2] + ',' + n[2:]) != 'fine': continue
+        must(run("select public.save_coach_page_v2('{\"slug\":\"\"}'::jsonb)", h.c)); a = must(run("begin; select public.publish_coach_page() -> 'v2' ->> 'slug'; rollback", h.c))[0][0]; right += a.startswith(n.lower())
+    check('addresses taken back are counted, and after the limit nobody has a name in it', h.spent() == 20 and right == 0, (h.spent(), right))
 if 'race' in want:
     h = House(); got = [None] * 60; gate = threading.Barrier(30)
     def go(i):
@@ -75,7 +85,7 @@ if 'speed' in want:
 if 'back' in want:
     f = open(ROOT + '/supabase/candidates/202612254450_v6_guesses_counted.sql').read(); pick = lambda p, n: re.search(r'create or replace function ' + re.escape(n) + r'\(.*?as (\$\w*\$).*?\1;', open(ROOT + '/supabase/candidates/' + p).read(), re.S).group(0)
     lines = '\n'.join(l.split('>', 1)[1] for l in f.split('\n') if l.startswith('--   > ')); must(run(pick('202612254300_v6_few_questions.sql', 'public.v6_words_to_ask') + pick('202612254100_v6_page_address.sql', 'coach_private.free_page_slug') + pick('202612251000_v6_names_ask.sql', 'coach_private.assert_note_names_no_other_child').replace('select s.name into own', 'select coach_private.child_own_name(s.id) into own') + lines))
-    left = must(run("select (select count(*) from pg_proc where proname in ('name_guesses','name_unsure','note_words','page_guesses_counted','page_text_names','name_counter','page_guest','page_children_seen')), (select count(*) from pg_trigger where tgname like 'a\\_guesses%' or tgname='a_name_counter'), (select string_agg(md5(prosrc),' ' order by proname) from pg_proc where proname in ('v6_words_to_ask','assert_note_names_no_other_child','free_page_slug'))"))[0]
+    left = must(run("select (select count(*) from pg_proc where proname in ('name_guesses','name_unsure','note_words','page_guesses_counted','page_text_names','name_counter','page_guest','page_children_seen','names_told','name_told')), (select count(*) from pg_trigger where tgname like 'a\\_guesses%' or tgname='a_name_counter'), (select string_agg(md5(prosrc),' ' order by proname) from pg_proc where proname in ('v6_words_to_ask','assert_note_names_no_other_child','free_page_slug'))"))[0]
     check('the way back leaves nothing and gives the old bodies', left[:2] == ['0', '0'] and left[2] == 'c386fbe350b55158faf5a7deb799dc6d 68d4dad2049558993a5ec759dc63a6bc 113c0820548345495045f25a4fe14cf8', left); h = House(out=['Zoya']); check('notes work after it', NAMED in h.note('Zoya ran') and h.note('We ran') == 'fine')
     p = subprocess.run(['psql', '-h', '/tmp', '-p', '55432', '-U', 'postgres', '-d', 'qa', '-q', '-v', 'ON_ERROR_STOP=1'], input=f, capture_output=True, text=True); check('and it can be applied again', p.returncode == 0, p.stderr[-300:])
 print('all right' if not bad else f'{bad} BAD'); sys.exit(bool(bad))

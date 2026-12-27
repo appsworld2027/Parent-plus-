@@ -71,6 +71,14 @@ it('the web address is a door too, whatever the spelling of the name; after the 
   expect(await address('Quillon')).toBe('quillon-classes'); for (const n of elsewhere.slice(0, 20)) expect(await address(n)).toMatch(/^coach-/);
   for (const n of ['Oviya', 'Quillon']) expect(await address(n)).toMatch(/^coach-/); expect(await note('Quillon ran')).toBe(SAME);
 });
+it('a request that fails after its answer was made is counted all the same: the caller can make it fail and read the answer in the error (P335, G5)', async () => {
+  for (const n of elsewhere) await kid(n, hidden); await invite(); await page('We draw every week and learn new colours together');
+  /** The answer is seen, and everything written with it is taken back. */
+  const undone = async (sql: string, p: unknown[] = []) => { await db.exec('savepoint u'); const r = await call(sql, p); await db.exec('rollback to savepoint u; release savepoint u'); return r; };
+  for (const n of elsewhere.slice(0, 10)) expect(await undone('select public.v6_words_to_ask($1,null,$2) w', [shown, `${n}qz ran`])).toBe(`ok ["${n}qz"]`);
+  for (const n of elsewhere.slice(10, 20)) { await db.exec('reset role'); await db.query('update public.profiles set display_name = $2 where id = $1', [parent, `${n.slice(0, 2)},${n.slice(2)}`]); await as(parent); await call(`select public.save_coach_page_v2('{"slug":""}')`); expect(await undone(`select public.publish_coach_page() -> 'v2' ->> 'slug'`)).toMatch(/^ok coach-/); }
+  expect(await undone('select public.v6_words_to_ask($1,null,$2) w', [shown, 'Oviyaqz ran'])).toBe('22023 Too many questions. Try again tomorrow.'); expect(await note('Quillon ran')).toBe(SAME);
+});
 it('one unlucky word does not cost an honest coach the day: what was told already costs nothing again (P331, G2)', async () => {
   await kid('Dev', hidden); await invite();
   for (let i = 0; i < 25; i++) { const t = `Mira is devoted, page ${'abcdefghijklmnopqrstuvwxy'[i]}`; expect(await note(t, mira)).toBe(SAME); if (i % 6 === 0) expect(await call('select public.v6_words_to_ask($1,$2,$3) w', [shown, mira, t])).toBe('ok ["devoted"]'); await call('select public.v6_ordinary_words($1,$2,$3)', [mira, t, ['devoted']]); expect(await note(t, mira)).toBe('saved'); }
