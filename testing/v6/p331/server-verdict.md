@@ -66,5 +66,5 @@ The whole suites here; GitHub's run on this commit was cancelled before it ended
 - The lower bound in the random test ("enough texts hold an opening") is no bound on a fault: accepted.
 - Prices, accepted: "Will you bring crayons (wax)?", "May the new year bring joy!".
 - Long texts built to be slow: at most 21 ms for 4,500 letters in the database, 1 ms in the app.
-- Ran: 675 unit tests of the names rule with both files put in. `202612254410` (`6ba0a98d8`) and 13749 are unchanged, their PASS and MERGE stand.
+- Ran: 673 unit tests of the names rule, and my two lists with both files put in. `202612254410` (`6ba0a98d8`) and 13749 are unchanged, their PASS and MERGE stand.
 - NOT RUN: whole suites here (GitHub was still running), PostgreSQL other than 16, anything hosted.
