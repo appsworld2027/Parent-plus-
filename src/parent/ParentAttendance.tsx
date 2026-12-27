@@ -6,6 +6,7 @@ import {loadAttendancePage} from './attendanceService';
 import {classTimeLabel,sessionLabel} from './attendanceTime';
 import {zoneName} from '../shared/zoneName';
 import {diagnostics} from '../diagnostics';
+import {useNow} from './useNow';
 function failure(message:string) {
  try{return `${message} Reference: ${diagnostics.record('PARENT_ATTENDANCE_FAILURE').reference}`;}
  catch{return message;}
@@ -14,7 +15,9 @@ function attendanceLabel(status:AttendanceStatus){return status==='make_up'?'mak
 export function ParentAttendance({owner,child,initialDay,timezone='Asia/Kolkata'}:{owner:string;child:string;initialDay:string;timezone?:string}) {
  const [day,setDay]=useState(initialDay),[revision,setRevision]=useState(0);
  const [state,setState]=useState<{day:string;rows:AttendanceSession[];loading:boolean;more:boolean;error:string}>({day:'',rows:[],loading:false,more:false,error:''});
- const generation=useRef(0),busy=useRef(false);
+ const generation=useRef(0),busy=useRef(false),now=useNow(),opened=useRef(initialDay);
+ // Left open over midnight: today's list goes on to the new day. A date the parent chose stays (QA-DEF-15016).
+ useEffect(()=>{const before=opened.current;opened.current=initialDay;if(before!==initialDay)setDay(shown=>shown===before?initialDay:shown);},[initialDay]);
  useEffect(()=>{
   const token=++generation.current;busy.current=true;
   setState({day,rows:[],loading:true,more:false,error:''});
@@ -38,7 +41,7 @@ export function ParentAttendance({owner,child,initialDay,timezone='Asia/Kolkata'
   {state.loading&&<ActivityIndicator accessibilityLabel="Loading attendance"/>}
   {!!state.error&&<Text role="alert" style={s.text}>{state.error}</Text>}
   {!state.loading&&!state.error&&state.day===day&&!visible.length&&<Text style={s.text}>No shared classes for this date.</Text>}
-  {visible.map(row=><View key={row.session_id} style={s.row}><Text style={s.title}>{row.workspace_name} · {row.batch_name}</Text><Text style={s.text}>{classTimeLabel(row.starts_at,timezone)} · {sessionLabel(row.session_status,row.ends_at,new Date(),row.starts_at)}</Text><Text style={s.text}>{row.attendance_status===null?'Attendance not recorded':`Coach recorded: ${attendanceLabel(row.attendance_status)}`}</Text></View>)}
+  {visible.map(row=><View key={row.session_id} style={s.row}><Text style={s.title}>{row.workspace_name} · {row.batch_name}</Text><Text style={s.text}>{classTimeLabel(row.starts_at,timezone)} · {sessionLabel(row.session_status,row.ends_at,new Date(now),row.starts_at)}</Text><Text style={s.text}>{row.attendance_status===null?'Attendance not recorded':`Coach recorded: ${attendanceLabel(row.attendance_status)}`}</Text></View>)}
   {state.more&&state.day===day&&<Pressable accessibilityRole="button" disabled={state.loading} onPress={()=>{void more();}} style={s.button}><Text style={s.text}>Load more attendance</Text></Pressable>}
  </View>;
 }

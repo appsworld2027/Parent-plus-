@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { localParts } from '../classes/model';
 import { Text } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
@@ -7,6 +7,7 @@ import type { AttendanceSession } from './attendance';
 import { loadAttendancePage } from './attendanceService';
 import { classTimeLabel } from './attendanceTime';
 import { zoneName } from '../shared/zoneName';
+import { useNow } from './useNow';
 
 const DAYS = 7;
 const dayOf = (at: string | number, timezone: string) => localParts(new Date(at).toISOString(), timezone).date;
@@ -16,9 +17,8 @@ const dayAfter = (now: number, timezone: string, days: number) => new Date(Date.
 const asked = (now: number, timezone: string) => Array.from({ length: DAYS + 2 }, (_, i) => dayAfter(now, timezone, i - 1));
 /** This child's classes of the next seven days (QA-DEF-13742). The server decides which classes this parent may see, day by day; marks are not shown here. Mount it with the child as key. */
 export function ParentSchedule({ owner, child, childName, timezone }: { owner: string; child: string; childName: string; timezone: string }) {
-  const [rows, setRows] = useState<AttendanceSession[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [now, setNow] = useState(() => Date.now()), day = dayOf(now, timezone), shown = useRef('');
+  const [rows, setRows] = useState<AttendanceSession[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), now = useNow(), day = dayOf(now, timezone), shown = useRef('');
   // Left open: a class that is over goes, and with a new day the new seventh day is read (QA-DEF-13757).
-  useEffect(() => { const look = () => setNow(Date.now()), every = setInterval(look, 60_000), app = AppState.addEventListener('change', s => { if (s === 'active') look(); }); return () => { clearInterval(every); app.remove(); }; }, []);
   useEffect(() => {
     let live = true; const about = `${owner} ${child} ${timezone} ${again}`; if (shown.current !== about) setRows(null); shown.current = about; setFailed(false); // a new day only: what is known stays meanwhile
     // One day that cannot be read is never shown as a day without classes.
