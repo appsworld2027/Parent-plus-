@@ -25,11 +25,22 @@ async function closeEarlier() { const now = test.info().testId, old = [...opened
 /** V6 gives advice about the connection on every failure; the app only when the phone has none (QA-DEF-13507, 05-DECISIONS.md). For a server that refused, the prototype gets the app's sentence; place, size and colour stay V6's. */
 export const serverRefused = (v6: Page) => v6.evaluate(() => { const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n = 0;
   for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.nodeValue === 'Your work is safe. Check your connection and try again.') { t.nodeValue = 'Your work is safe. Please try again in a moment.'; n++; } return n; });
+/** Founder, 27 Dec 2026: many painted Indian avatars in place of V6's six small drawings. V6 shows the same pictures, names and two lines here, so the place, size and ground of every avatar is still compared with it. */
+const LIBRARY = (f: string) => JSON.parse(readFileSync(resolve('src/library/data', f), 'utf8'));
+let faces: { id: string; name: string; url: string }[] | undefined;
+async function avatars(page: Page) {
+  faces ??= (LIBRARY('look.json').avatars as { id: string; name: string }[]).map(a => ({ id: a.id, name: a.name, url: `data:image/webp;base64,${readFileSync(resolve(`public${LIBRARY('media.json').find((m: { id: string }) => m.id === `avatar/${a.id}`).files.at(-1).path}`)).toString('base64')}` }));
+  await page.evaluate(`(all => { AVKEYS.splice(0, 99, ...all.map(a => a.id)); all.forEach(a => { AVD[a.id] = { ...AVD.f1, ...AVD[a.id], n: a.name, url: a.url }; });
+    let n = 0; av = (key, size, exp) => { const d = AVD[key] || AVD.f1, x = exp || S.exp, id = 'av' + ++n; return '<svg viewBox="0 0 64 64" width="' + size + '" height="' + size + '" role="img" aria-label="' + d.n + ' avatar" style="border-radius:50%"><defs><clipPath id="' + id + '"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="' + (PALS[x][S.pal] || PALS[x][0])[1] + '" opacity=".35"/><image href="' + d.url + '" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/></svg>'; };
+    const lines = [[/likeness\\. .* outfit and accessory\\./, 'likeness. Pick the one you like.'], [/^Other subjects get their own outfit and props automatically\\.$/, 'The big picture on Today follows your subject.']], drawn = render;
+    render = function () { drawn.apply(this, arguments); document.querySelectorAll('#p1 p.m').forEach(e => { for (const [from, to] of lines) if (from.test(e.textContent)) e.textContent = e.textContent.replace(from, to); }); }; })(${JSON.stringify(faces)})`);
+}
 export async function prototype(browser: Browser, route: string, { state = '', ms }: { state?: string; ms?: number } = {}): Promise<Page> {
   const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, ...(GALLERY ? { deviceScaleFactor: 2 } : {}) }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
   await page.goto(`file://${PROTO}`);
   await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important} /* drawn after the glass cards, or their blur takes some of the button's blue into the photograph; V6's own reference picture shows none */ #p1 .dock{will-change:transform} /* and, as in the app (88eda63d5), no card blurs while the main button stands in the bar: on GitHub the haze still came into one photograph of V6 (#908) */ #p1 .scr:has(~.dock) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` });
+  await avatars(page);
   // V6-FIX-14, approved 23 Dec 2026: Football's Purple is a little lighter, so the words on its buttons can be read.
   await page.evaluate(`PALS.football[1][0]='#966cf6';S.fr=false;${state};L[1]={route:${JSON.stringify(route)},stack:[]};render()`);
   await page.evaluate(() => { for (let i = 1; i < 50; i++) clearInterval(i); }); // the prototype turns its page tabs by itself every 3 seconds; a comparison holds one still

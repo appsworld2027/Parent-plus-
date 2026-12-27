@@ -30,7 +30,7 @@ function Drawn({ data, reload, children }: { data: Identity; reload: () => Promi
   return <>{children(data, useFacts(data), reload)}</>;
 }
 /** The markup of the avatar drawn inside `box`; only a browser has one. */
-const drawing = (box: unknown) => { const svg = (box as HTMLElement | null)?.querySelector?.('svg'); return svg ? new XMLSerializer().serializeToString(svg) : ''; };
+const drawing = (box: unknown) => { const svg = (box as HTMLElement | null)?.querySelector?.('svg'), painted = svg?.querySelector('image')?.getAttribute('href'); return painted || (svg ? new XMLSerializer().serializeToString(svg) : ''); };
 /** The three facts on the visiting card, on the screen and in the file. */
 export const cardFacts = (f: Facts) => [f.days && `🗓 ${f.days}`, f.hours && `🕓 ${f.hours}`, f.area && `📍 ${f.area}`].filter(Boolean) as string[];
 const FRESH_MS = 300_000; // the children's names that must stay off are read again after five minutes

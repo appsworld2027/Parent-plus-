@@ -2,7 +2,7 @@
 // The people, classes and numbers are the prototype's own fictional ones. ?only=<part> shows one part; subject, theme, palette, size, font, gender and avatar choose the look.
 import React, { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { LOOK, type CoachLook } from '../../library';
+import { LOOK, PICTURES, type CoachLook } from '../../library';
 import { BottomBar, TopBar, type BarTab } from './bars';
 import { Btn, Chip, FieldBox, Logo, STATUS_BAR, Stage, Steps, T, TitleBar } from './kit';
 import { LookPreview, TextSize, useLook, type LookCoach } from './look';
@@ -77,12 +77,12 @@ export const PARTS: Record<string, React.ComponentType> = {
   groupLabel: () => <View style={{ width: 326 /* inside a card */, maxWidth: '100%' }}><P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel></View>,
   palettes: Palettes,
   pills: () => <P.Together>{['Playful', 'Friendly', 'Professional'].map(x => <P.Pill key={x} title={x} on={x === 'Playful'} onPress={none} />)}</P.Together>,
-  avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },
+  avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{LOOK.avatars.map((_, i) => i).filter(i => i % 3 === 0).map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },
 };
-/** The 20 characters (ring and wide panel) and the six avatars in each subject's outfit. */
+/** Every character (ring and wide panel) and the avatars on each subject's accent. */
 function People() {
-  const subjects = ['drawing', 'phonetics', 'gymnastics', 'football', 'dance', 'music', 'skating', 'martial_arts', 'arts', 'cricket'];
-  return <View style={{ gap: 12, padding: 12, width: 1180 }}>{subjects.map(s => <View key={s} testID={`people-${s}`} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><T size={12} style={{ width: 80 }}>{s}</T>{['F', 'M', ''].map(gender => <LookPreview key={gender} coach={{ subject: s, home: COACH[s] ? s : 'drawing', gender }}><CharacterRing size={72} />{!!gender && <View style={{ width: 230 }}><P.ShareCard ratio={2.4}><T size={12}>{gender === 'F' ? 'Woman' : 'Man'}</T></P.ShareCard></View>}</LookPreview>)}
+  const subjects = [...new Set(PICTURES.filter(x => x.kind === 'character').map(x => x.subject))].sort((a, b) => Number(!!COACH[b]) - Number(!!COACH[a]));
+  return <View style={{ gap: 12, padding: 12, width: 1180 }}>{subjects.map(s => <View key={s} testID={`people-${s}`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}><T size={12} style={{ width: 80 }}>{s}</T>{['F', 'M', ''].map(gender => <LookPreview key={gender} coach={{ subject: s, home: COACH[s] ? s : 'drawing', gender }}><CharacterRing size={72} />{!!gender && <View style={{ width: 230 }}><P.ShareCard ratio={2.4}><T size={12}>{gender === 'F' ? 'Woman' : 'Man'}</T></P.ShareCard></View>}</LookPreview>)}
     {COACH[s] && <LookPreview coach={{ subject: s, home: s, gender: 'F' }}>{LOOK.avatars.map(a => <CoachAvatar key={a.id} id={a.id} size={48} soft />)}</LookPreview>}</View>)}</View>;
 }
 /** Parts that run from edge to edge. */

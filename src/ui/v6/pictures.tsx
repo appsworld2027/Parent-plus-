@@ -47,10 +47,10 @@ const size = (p: Picture) => p.files[p.files.length - 1];
 
 /** The coach's character for this look, or null when none is drawn or no gender is chosen (V6-R-46): show CoachAvatar then. */
 export function useCharacter(kind: 'character' | 'scene' = 'character'): Picture | null { const { lib, coach } = useLook(); return lib.character(coach.gender, kind); }
-/** The six illustrated avatars; without `id`, the one the coach chose. `soft`: only its own pale circle, as in the choosers; otherwise it stands on the full accent colour. `whole`: the drawing keeps its square lower corners (Make it yours). */
-export function CoachAvatar({ id, size: px, soft = false, whole = false }: { id?: string; size: number; soft?: boolean; whole?: boolean }) {
+/** The avatars of the library; without `id`, the one the coach chose. `soft`: only its own pale circle, as in the choosers; otherwise it stands on the full accent colour. */
+export function CoachAvatar({ id, size: px, soft = false }: { id?: string; size: number; soft?: boolean }) {
   const { chosen, coach, c } = useLook();
-  return <View style={{ width: px, height: px, borderRadius: whole ? 0 : px / 2, overflow: soft && web ? 'visible' /* the drawing is round itself; cut twice, its edge is too dark */ : 'hidden', backgroundColor: soft ? undefined : c.accent }}><Avatar whole={whole || !soft} id={id ?? chosen.avatar} size={px} subject={coach.subject /* never the neighbour's, whose look is borrowed (QA-DEF-14221) */} accent={c.accent} /></View>;
+  return <View style={{ width: px, height: px, borderRadius: px / 2, overflow: soft && web ? 'visible' /* the picture is round itself; cut twice, its edge is too dark */ : 'hidden', backgroundColor: soft ? undefined : c.accent }}><Avatar id={id ?? chosen.avatar} size={px} subject={coach.subject /* never the neighbour's, whose look is borrowed (QA-DEF-14221) */} accent={c.accent} /></View>;
 }
 /** The coach's character filling a box, cut as V6 cuts it (80% across, 18% down); without one, the chosen avatar on the same ground. */
 export function CoachCover({ style, wide = 260 }: { style?: StyleProp<ViewStyle>; /** About how wide it is drawn, for a file that fits. */ wide?: number }) {

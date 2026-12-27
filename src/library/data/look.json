@@ -395,48 +395,24 @@
   }
  ],
  "avatars": [
-  {
-   "id": "f1",
-   "name": "Woman, long hair",
-   "skin": "#f2c5a0",
-   "hair": "#3a2418",
-   "default": true
-  },
-  {
-   "id": "f2",
-   "name": "Woman, bun",
-   "skin": "#c98f68",
-   "hair": "#1f140e",
-   "default": false
-  },
-  {
-   "id": "m1",
-   "name": "Man, short hair",
-   "skin": "#a86f4c",
-   "hair": "#1f140e",
-   "default": false
-  },
-  {
-   "id": "m2",
-   "name": "Man, beard",
-   "skin": "#e8b48a",
-   "hair": "#4a3020",
-   "default": false
-  },
-  {
-   "id": "n1",
-   "name": "Neutral, wavy hair",
-   "skin": "#8a5a3a",
-   "hair": "#1f140e",
-   "default": false
-  },
-  {
-   "id": "n2",
-   "name": "Neutral, beanie",
-   "skin": "#f0c9a8",
-   "hair": "#2b1d16",
-   "default": false
-  }
+  {"id": "f1", "name": "Woman, long hair", "skin": "#b07a52", "hair": "#1f140e", "default": true},
+  {"id": "f2", "name": "Woman, bun", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "f3", "name": "Woman, short hair and glasses", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "f4", "name": "Woman, plait", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "f5", "name": "Woman, hijab", "skin": "#b07a52", "hair": "#268c92", "default": false},
+  {"id": "f6", "name": "Woman, ponytail", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "f7", "name": "Woman, grey hair", "skin": "#b07a52", "hair": "#b9b7b5", "default": false},
+  {"id": "m1", "name": "Man, short hair", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "m2", "name": "Man, beard", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "m3", "name": "Man, turban", "skin": "#b07a52", "hair": "#e27024", "default": false},
+  {"id": "m4", "name": "Man, glasses", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "m5", "name": "Man, grey hair", "skin": "#b07a52", "hair": "#b9b7b5", "default": false},
+  {"id": "m6", "name": "Man, wavy hair", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "m7", "name": "Man, white cap", "skin": "#b07a52", "hair": "#f4f1ea", "default": false},
+  {"id": "n1", "name": "Neutral, wavy hair", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "n2", "name": "Neutral, beanie", "skin": "#b07a52", "hair": "#e8845c", "default": false},
+  {"id": "n3", "name": "Neutral, curly hair", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "n4", "name": "Neutral, headphones", "skin": "#b07a52", "hair": "#1f140e", "default": false}
  ],
  "roadmapBand": {
   "drawing": {

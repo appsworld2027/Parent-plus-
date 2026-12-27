@@ -12,6 +12,8 @@ import { useInTone } from './tagline';
 import { WaysOn } from './WaysOn';
 
 const TABS = [['avatars', 'library.avatars'], ['themes', 'library.themes'], ['palettes', 'library.colours'], ['fonts', 'library.fonts-tone']] as const;
+/** Three in a row. */
+const ROWS = LOOK.avatars.map((_, i) => i).filter(i => i % 3 === 0);
 const FONTS = [['rounded', 'personalise.rounded-default'], ['classic', 'personalise.classic-serif'], ['clean', 'personalise.clean-sans']] as const;
 const TONES = [['playful', 'common.playful'], ['friendly', 'personalise.friendly'], ['professional', 'personalise.professional']] as const;
 
@@ -26,7 +28,7 @@ export function Library() {
     <SaveNotice />
     {tab === 'avatars' && <>
       <Quiet>{t('library.illustrated-generic-and-never-a-likeness-sub')}</Quiet>
-      <View style={{ gap: 10, marginVertical: 8 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ gap: 10, marginVertical: 8 }}>{ROWS.map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>
         {LOOK.avatars.slice(from, from + 3).map(a => <PictureChoice key={a.id} name={a.name} on={chosen.avatar === a.id} onPress={() => change({ avatar: a.id })} picture={<CoachAvatar id={a.id} size={60} soft />} />)}
       </View>)}</View>
       <Quiet>{t('library.other-subjects-get-their-own-outfit-and-prop')}</Quiet>
