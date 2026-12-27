@@ -75,7 +75,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | Specialisations (`specialisations.json`) | 62: the course reads the id, the look reads the theme it suggests (V6-R-35) |
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
 | Theme lines (`copy/themes/`): page headline, page about, roadmap title, poster headline | 12 themes + 1 shared set, × 3 tones × 4 places × 2 options = 312 |
-| Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 tones. The 3 text sizes are retired (V6.5): nobody is offered one, and everyone gets Medium |
+| Looks (`look.json`) | 12 themes, 20 palettes, 18 painted avatars (7 women, 7 men, 4 neutral; founder, 27 Dec 2026), 3 fonts, 3 tones. The 3 text sizes are retired (V6.5): nobody is offered one, and everyone gets Medium |
 | Pictures (`media.json`) | 146: 50 characters, 25 women and 25 men, each as portrait and wide scene; 18 avatars; 16 week pictures; 4 activity pictures (still small cut-outs) |
 
 Where V6 has a line, it is option 1 for the default theme in the Playful tone. Three corrections: "Sound adventures await" (V6 says "awaits"), Football's roadmap title follows V6, and the Football Purple button is slightly lighter so its text can be read (V6-FIX-14).

@@ -69,7 +69,7 @@ describe('content library: looks and pictures', () => {
       for (const kind of ['character', 'scene'] as const) expect(lib.character(g, kind)?.status, `${code} ${g} ${kind}`).toBe('ready'); expect(linkPicture({ subject: code, gender: g }), `${code} ${g} link`).toMatch(/^\/library\/link-/); }
   });
   it('every avatar has its picture, and women, men and neutral people have several each', () => {
-    for (const a of LOOK.avatars) expect(PICTURES.find(p => p.id === `avatar/${a.id}`)?.files.length, a.id).toBe(2);
+    for (const a of LOOK.avatars) expect(PICTURES.find(p => p.id === `avatar/${a.id}`)?.files.map(f => f.width), a.id).toEqual([128, 320, 560]); // the last is for the pictures a coach shares
     for (const [k, n] of [['f', 7], ['m', 7], ['n', 4]] as const) expect(LOOK.avatars.filter(a => a.id.startsWith(k)).length).toBe(n);
     expect(new Set(LOOK.avatars.map(a => a.name)).size).toBe(LOOK.avatars.length);
   });
