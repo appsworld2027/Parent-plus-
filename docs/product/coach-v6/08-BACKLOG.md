@@ -76,6 +76,7 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | right for 9 to 12; the month written for 13 and over holds a lesson above beginner in six courses; P332 |
 | 15016 | S4 | Parent Home left open: the attendance list says "in progress" for a class that is over, and yesterday's date stays after midnight | new, P330 on 1784f001b; P333 |
+| 15017 | S3 | Set-up by text: a child's name stays in the place of a class when words come before or follow ("at Riya's home in Kothrud", "at my student Riya home") | older, found by P331; P333 |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
