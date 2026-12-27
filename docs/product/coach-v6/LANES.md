@@ -6,18 +6,29 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 
 **START HERE. V6.5 AND ITS FOLLOW-UP ARE MERGED (P314, the only orchestrator, 26 Dec 2026, 22:49 UTC).** This block is the present; everything below it is the log.
 
-- **State:** `v6/integration` = f849073f7: V6.5 (#907, 3e3057af8), the faster checks (#908) and the follow-up (#909). `ready-to-merge` green on it; P316: yes for this commit (`testing/v6/p316/909-verdict.md`); P326: 74 of 83 rows of section 10 pass, 15012 (the one that failed), 15013, 15014, 15015 gone since, "Keep link working" 21 of 21, 1 row not applicable, 7 need a phone. `main` 27403d96e and `MM/development` untouched; `v6/development` does not hold V6.5 yet.
+- **State:** `v6/integration` = 6ddee8d25: V6.5 (#907, 3e3057af8), the faster checks (#908) and the follow-up (#909), their records (#910). `ready-to-merge` green on it; P316: yes for this commit (`testing/v6/p316/909-verdict.md`); P326: 74 of 83 rows of section 10 pass, 15012 (the one that failed), 15013, 15014, 15015 gone since, "Keep link working" 21 of 21, 1 row not applicable, 7 need a phone. `main` 27403d96e and `MM/development` untouched; `v6/development` does not hold V6.5 yet.
 - **Database, `parentplus-dev`:** all eight files of V6.5 and its follow-up are LIVE and read back: 202612254100, 4110, 4120, 4200, 4300, 4310, 4320, 4330 (DATABASE_CHANGES.md, 26 and 27 Dec).
 - **GitHub checks (founder, 26 Dec):** open a pull request as a draft (quick), mark it ready (everything, about 13 minutes), merge on a green `ready-to-merge`: 04-BUILD-PLAN "Checks on GitHub".
 - **Sessions:** P316 to P326 are CLOSED and archived; only P314 is open. Everything they pushed is in.
 - **Preview:** dpl_EwCK21y8FPkYuSM5CiaGT9FNd5ob = f849073f7, https://parent-plus-varcel-kr86ruwum-appsworld2027.vercel.app
-- **Next, when the founder says so:** what the phone test finds; the open rows of 08-BACKLOG; the language work stays parked.
+- **NOW, 27 Dec 2026: the backlog round.** Founder, typed in P314: "Proceed with the open backlog items". Branch `v6/backlog-1` (parent `v6/integration`, start 6ddee8d25, P314 only). What is in and out: 08-BACKLOG section 2. The limits of 26 Dec below stay: nothing redesigned, renamed or added; the app shows what the locked V6.5 shows; no vernacular work, no new lessons, nothing that costs money, nothing to `main`.
+
+| Session | Does | Branch (parent `v6/backlog-1`) | Status |
+|---|---|---|---|
+| P327 | V6 screens: rest of 504 and 13450, W4 of P316, unsteady `schedule.spec.ts:14`, C3 | `v6/bl-screens` | Active |
+| P328 | Server and rules: C5, 13540, 13749 | `v6/bl-server` | Active |
+| P329 | 1101: a smaller first download for coach and parent | `v6/bl-speed` | Active |
+| P330 | Tester: all rows "waits for the retest", then this round's repairs | `qa/bl` | Active |
+| P331 | Independent reviewer | `review/bl` | Active |
+
+  Next free index P332; next free defect 15016 (P330 gives the numbers).
+
 - **For the founder:** four pages beside the app (P319, 56 of 56 screens each, 407 comparisons, 0 different; claude.ai/artifact/ EtQGae1i56GcvmpWCN8bPz drawing, C7yR9gLWUet38ZZ69byonz phonetics, K4A85nDacKAiqG1QxBkFme gymnastics, Rh9JM5VhpxotbXPi6WJkWE football); rules `testing/workbooks/coach-v6-rules.xlsx`; the try on a real phone; an Admin page with a real sign-in and "Load the newest courses".
 
 - **Founder's go-ahead, 26 Dec 2026, typed in P314:** "P314, you are the only orchestrator for Coach Plus V6.5. Proceed with development now. ... For V6.5 it lifts the 25 Dec pause ("no new repairs, no new sessions") and the earlier limit that P314 does no lock move." Also: "Also proceed with backlog. Do not work on vernacular ability right now. Fire up more sessions to do it quickly."
 - **Limits:** free services only; nothing to `main`; no real child data; the open points of 09-V6.5-CHANGES.md section 7 keep their defaults (no age field for a class, no own web address); nothing redesigned, renamed or added. Parked as vernacular: backlog B1, B2, 14986, 14473, 14911, 14968, 13729, 14906.
 - **Order:** #906 (documents) reviewed and merged; product documents and database design; lock on V6.5; database and server; screens with A1, A2, A5; independent test; preview and pages for the founder. Backlog repairs run beside it, on files V6.5 does not touch.
-- **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index P327; next free defect 15016.
+- **Start:** `v6/integration` = 93e7ca0cb. No session may merge into `v6/v65-build` or `v6/integration` except P314. Next free index and defect: see NOW above.
 - **Joined in `v6/v65-build` 138fe8903 (26 Dec, 13:11 UTC):** documents and lock V6.5 (3f5de05a3), shared bars and titles (be6f93484), page component (41bffa533), week faults A1 to A10 (900ec11e9), server part with SQL 202612254100 and 4110 (NOT APPLIED, in review), test time (5ac43156), P321's results. Still to come: the two new screens.
 - **Rulings, P314:** a child with the coach's first name: the founder decided on 26 Dec, 18:01 UTC, "Keep link working"; built right after #907 (P318, P325), until then the address closes; a live page gets its address at its next publish; 13436 and 13437 wait for the founder (V6 draws them as they are).
 

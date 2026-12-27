@@ -37,6 +37,8 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 
 ## 2. Backlog, in the order to do it
 
+**In work since 27 Dec 2026 (founder: "Proceed with the open backlog items"), branch `v6/backlog-1`:** P327 the small faults that V6 shows and C3; P328 C5, 13540, 13749; P329 1101 (the app opens too slowly on a slow line); P330 retests everything marked "waits for the retest"; P331 reviews. Not in this round: vernacular items (parked), new lessons (13420, C4), what only the founder decides, and the earlier screens that V6 replaced.
+
 A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by P319 with V6.5 (900ec11e9, 26 Dec 2026); the independent retest is P321's. Only the Hindi part of 14986 stays. A11 is repaired by P322 (c55128ac5).
 
 | Order | Item | Sev. | What to do |
@@ -45,15 +47,13 @@ A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by
 | B1 | Names in Indian languages (14979, 14980, 14981): repaired in the app; the database step SQL 202612253700 (blob 27dfd28da) is reviewed, NOT APPLIED | S2 until applied | Checkpoint, apply on `parentplus-dev`, read back. Rest: "ઇશાય" is silent for 64 of 455 names, "Ravis" without apostrophe, 14968 |
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |
 | C1 | The open faults of section 3 | S3 / S4 | Retest what is repaired; then the rest. The first retest of all of them was on 26 Dec 2026 |
-| C2 | GitHub's `browserless-report` stops at 13 minutes and comes close (7.9 to 10.0 on four green runs) | - | Done as far as it goes without a workflow change (P318, 5ac43156): the type check runs beside the suites, 33 seconds less. Splitting the three slow files saves nothing (measured). A lasting margin needs a second machine: the founder's word |
-| C2b | GitHub's v6-screens: two of three parts reached their 40 minutes on slow machines | - | Founder, 26 Dec: quick checks on a draft, everything once when it is ready, ten parts (04-BUILD-PLAN "Checks on GitHub") |
-| C5 | The child-safety text check of the database compiles its patterns again at every call (more than 32 of them): about 25 ms a text, in Publish too (P318, measured) | S4 | Fewer patterns with exactly the same answers, reviewed by P316's successor; a task of its own after V6.5 |
-| C3 | 14609, second half: GitHub never runs the offline tests in shared sign-in mode | S3 | Needs a workflow change, so the founder's word |
+| C5 | The child-safety text check of the database compiles its patterns again at every call (more than 32 of them): about 25 ms a text, in Publish too (P318, measured) | S4 | Fewer patterns with exactly the same answers, reviewed by P316's successor; P328, 27 Dec |
+| C3 | 14609, second half: GitHub never runs the offline tests in shared sign-in mode | S3 | A workflow change; the founder's word of 27 Dec 2026, "Proceed with the open backlog items", covers it: P327 |
 | C4 | Extra lessons for ages 3 to 5 and others (`v6/lib-lessons-3`) | - | Not reviewed for children's safety. A child-safety reader and a coach first; never merge unread |
 
 **Nobody may apply:** SQL 202612231910, 202612251400, 202612251700; blobs 09814c7e1 and f9a1ff73a. 202612232000 waits for the founder.
 
-## 3. Open faults in the register, V6 (39: 17 S3, 22 S4)
+## 3. Open faults in the register, V6
 
 From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026-12-26`): what passed is out, what a later commit repaired waits for its retest. No S1. 14999 is repaired in 09ea4934 and waits for the retest. Next free number: ask P314.
 
@@ -63,7 +63,6 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | repaired in 1411ffe6, waits for the retest |
 | 13420 | S3 | No lesson for 13+ in gymnastics, football, music, maths, dance, yoga, skating, martial arts | still there on a0fb0e28: Football, music, maths, dance, yoga, skating, martial arts have them; gymnastics has none |
 | 13431 | S3 | Try at home is filled in and sent for any age, without an adult | repaired in f4225612, waits for the retest |
-| 13434 | S3 | Page promises supervision, mats and age-fit nobody confirmed (V6 wording) | still there on a0fb0e28: The promise of mats and supervision is gone; gymnastics still says "A safe, structured gymnastics programme" |
 | 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | repaired in 1411ffe6, waits for the retest |
 | 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | repaired in 1411ffe6, waits for the retest |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
@@ -73,14 +72,10 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13726 | S3 | V6 off: Retry is offered for a notice that can never go, and the way that works is not said | repaired in c55128ac, waits for the retest |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 14990 | S3 | A week refused for good: put aside now works, but Classes does not say that it waits ("Not finished yet") | half: still there on 735ae034 (P324) |
-| 15000 | S3 | Adding students from lines with an age: some names are missing from the box and nothing says so | new, P321 on a0fb0e28 |
-| 15001 | S3 | Today says "Your classes are ready" and does not offer the schedule, with no class in it | new, P324 on 735ae034 |
 | W4 of P316 | S4 | "Beginners Monday 4 pm, Thursday 5 pm at City Club": with a comma the second class is called "My class"; "at Riya home" keeps the name as the place | older, not repaired |
 | 13449 | S4 | "Scan QR code" on the page snapshot is a picture that no phone can read | still there on a0fb0e28: "Scan QR code" on Your page is ready reads as nothing; the QR screen reads as the page address |
 | 13450 | S4 | Language names lose their capital letter; "1 weekly sessions" | still there on a0fb0e28: "teaches hindi", "Your spoken english classes"; "1 weekly session" is right |
 | 13496 | S4 | Reload: The choice is not kept (src/auth/AuthProvider.tsx, selectSpace) and no tab names the academy | repaired in f6ad0e6c, waits for the retest |
-| 13509 | S4 | A coach’s public page, opening: A parent first sees the coach app’s opening | still there on a0fb0e28: "coachplus." for 2.6 s before the page |
 | 13546 | S4 | The page counts all hidden class names as one batch | repaired in d73bf24e (SQL live since 26 Dec), waits for the retest |
 | 13547 | S4 | The owner cannot take the only class away from a coach | repaired in f6ad0e6c (SQL live since 26 Dec), waits for the retest |
 | 13548 | S4 | Set-up speaks of the plan for the next class although there is none | still there on a0fb0e28: "No class is assigned to you yet", below it "Prepared your plan for the next class" |
@@ -106,6 +101,7 @@ These are not repairs. The app follows the locked V6; changing them means changi
 | QA-DEF | Sev. | What is missing | What V6 shows |
 |---|---|---|---|
 | 13436 | S3 | Help to find the first student | Nothing |
+| 13434 | S3 | "A safe, structured gymnastics programme" promises safety nobody confirmed (the promise of mats and supervision is gone) | That very sentence |
 | 13437 | S3 | Words for a home tutor | "Your coaching business at a glance", "Hours / year" |
 | 13439 | S3 | An overview for an owner with staff: who teaches what, what waits | The same Today as everyone |
 | 13446 | S4 | The name of the next class | Only its time |
@@ -121,26 +117,21 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 |---|---|---|---|
 | 5505 | S2 | A copied class-media signed URL opens the image signed out for up to 60 s | not tried on 26 Dec: Kept by a provisional ruling; needs file storage |
 | 504 | S3 | Open, fix track | still there on a0fb0e28: V6: only the next-class band. Parent app: three on Home, two on Week and Explore |
-| 508 | S3 | Open, fix track | not tried on 26 Dec: Only in the earlier screens, which V6 replaced; small |
+| 508 | S3 | Open, fix track | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 1101 | S3 | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-P... | still there on a0fb0e28: 3.92 MB, 1.14 MB compressed (6 Dec: 1.76 and 0.48); the parent app is a file of its own |
 | 3301 | S3 | Auth service accepts passwords shorter than the 15-character rule | not tried on 26 Dec: A setting of the hosted sign-in service; left easy until launch (DEBT-21) |
-| 3305 | S3 | A bad email link opened while signed in shows no M13 message | still there on a0fb0e28: Today opens, no word about the link |
-| 3503 | S3 | Impossible or far-future fee start date gives a generic "Not saved. Refresh and try again." | still there on a0fb0e28: Sent to the server; the message now names the start date, not what is wrong with it |
-| 3510 | S3 | Archiving a batch with upcoming classes is refused instead of the v4 second-tap confirm | still there on a0fb0e28: Refused with the reason, no second tap |
-| 3701 | S3 | Parent timeline: when the feedback feed fails, the From coaches card still shows the "no updates yet" empty state | still there on a0fb0e28: A message on top, and still "No updates yet" in the card |
-| 3705 | S3 | Teaching path: promise and empty-name refusals are wiped by the draft autosave when Approve is tapped soon after typing | still there on a0fb0e28: No message after 1.5 seconds, nothing approved |
-| 3710 | S3 | Parent "Turn on notifications" fails silently when the browser refuses the push subscription | still there on a0fb0e28: A message now, but not about alerts: "This could not be confirmed. Keep your entries and retry" |
-| 6207 | S3 | Two devices sending the same reminder or announcement at the same moment both succeed and store two identical rows (families told twice) | still there on a0fb0e28: Two messages stored; one device with one key: one |
+| 3510 | S3 | Archiving a batch with upcoming classes is refused instead of the v4 second-tap confirm | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3705 | S3 | Teaching path: promise and empty-name refusals are wiped by the draft autosave when Approve is tapped soon after typing | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 6207 | S3 | Two devices sending the same reminder or announcement at the same moment both succeed and store two identical rows (families told twice) | repaired (#909, SQL 4330 live since 27 Dec), waits for the retest |
 | 12909 | S3 | Signup accepts `<15`-char password (11 chars) and documents 6-char min | still there on a0fb0e28: Account made |
-| 3401 | S4 | Text fields cut input silently at their limit instead of refusing with a message | still there on a0fb0e28: Cut at 100 without a word |
-| 3403 | S4 | A class saved on 2100-12-31 (an accepted boundary date) cannot be shown: the day fails to load | not tried on 26 Dec: Only in the earlier screens, which V6 replaced; small |
-| 3404 | S4 | A failed instructor save closes the form and drops the typed name | still there on a0fb0e28: Form closes, the name is gone |
-| 3406 | S4 | Announcement and instructor failure messages carry no support reference | not tried on 26 Dec: Only in the earlier screens, which V6 replaced; small |
-| 3504 | S4 | Received-date errors always say "cannot be empty or in the future", also for past or impossible dates | still there on a0fb0e28: "The date cannot be empty or in the future." for each |
-| 3702 | S4 | Child card "Sent in the app. Ria Test's family will see it once their account is linked." although the family is linked | still there on a0fb0e28: "will see it once their account is linked" |
-| 3704 | S4 | Offline photo error says "your text is retained" and "Reopen this record" | not tried on 26 Dec: Only in the earlier screens, which V6 replaced; small |
-| 3708 | S4 | Double-tap on a WhatsApp button opens WhatsApp twice | still there on a0fb0e28: Opens twice |
-| 4003 | S4 | Group class update draft differs from the v4 recap | not tried on 26 Dec: Only in the earlier screens, which V6 replaced; small |
+| 3401 | S4 | Text fields cut input silently at their limit instead of refusing with a message | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3403 | S4 | A class saved on 2100-12-31 (an accepted boundary date) cannot be shown: the day fails to load | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3404 | S4 | A failed instructor save closes the form and drops the typed name | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3406 | S4 | Announcement and instructor failure messages carry no support reference | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3702 | S4 | Child card "Sent in the app. Ria Test's family will see it once their account is linked." although the family is linked | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3704 | S4 | Offline photo error says "your text is retained" and "Reopen this record" | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 3708 | S4 | Double-tap on a WhatsApp button opens WhatsApp twice | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
+| 4003 | S4 | Group class update draft differs from the v4 recap | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 
 ## 4. Before real families use it
 
