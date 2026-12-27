@@ -338,6 +338,10 @@ describe('W4 of P316: a comma between two days of one class, and whose home it i
 });
 describe('whose home it is, also with words before and after it (QA-DEF-15017)', () => {
   test.each([
+    // P331, H1 to H3: the rest of the sentence never becomes a class unless it says a class; a name with its apostrophe at the end; other words for a home.
+    ['Monday 4 pm at Flat 3, Riya home', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Happy Home School', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home, Kothrud', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya home Mira', ['My class Mon 16:00 @ Home']],
+    ['Monday 4 pm at Flat 3, Riya home Beginners', ['Beginners Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home drawing beginners', ['Drawing beginners Mon 16:00 @ Home']],
+    ['Beginners Monday 4 pm at Riya’s grandparents’ house in Baner', ['Beginners Mon 16:00 @ Home']], ["Beginners Monday 4 pm at my students' home", ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s apartment', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s residence in Baner', ['Beginners Mon 16:00 @ Home']],
     ['Beginners Monday 4 pm at Riya’s home in Kothrud', ['Beginners Mon 16:00 @ Home']], ["Beginners Monday 4 pm at Riya's home in Kothrud", ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at my student Riya home', ['Beginners Mon 16:00 @ Home']],
     ['Beginners Monday 4 pm at my student Riya’s home near the park', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya home in Kothrud', ['Beginners Mon 16:00 @ Home']], ['Beginners at my student Riya Sharma home in Baner on Monday at 4 pm', ['Beginners Mon 16:00 @ Home']],
     ['Beginners Monday 4 pm at the home of Riya', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s flat in Kothrud', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at our new student Riya home', ['Beginners Mon 16:00 @ Home']],
