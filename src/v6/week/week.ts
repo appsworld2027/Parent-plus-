@@ -92,8 +92,8 @@ const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 // After "at" these speak of a time or a level, not of a place; the second list ends a place.
 const NO_PLACE = /^(?:\d+|about|around|approx(?:imately)?|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
 const AFTER_PLACE = new Set(['on', 'every', 'from', 'and', 'for', 'with', 'then', 'also']);
-/** "Riya’s home", "Riya home": before it may stand a child's name, so only "Home" is kept. Ordinary words before "home" are no name; "house", "flat" and "place" without an apostrophe are names of buildings. The same line stands in supabase/functions/week-read/check.ts. */
-export const SOMEONES_HOME = /^(?:.+['’]s?\s+(?:home|house|flat|place)|(?!.*\b(?:my|our|your|his|her|their|the|a|an|old|age|aged|care|nursing|rest|retirement|children|kids|boys|girls|senior|seniors|citizens|community|society|club|foster|new|second|tutor|teacher|coach|student|parent)\b).+\s+home)$/iu;
+/** "Riya’s home in Kothrud", "my student Riya home", "the home of Riya": wherever it stands, before "home" may be a child's name, so only "Home" is kept (QA-DEF-15017). Ordinary words before "home" are no name, and an "old age home" is nobody's; "house", "flat" and "place" without an apostrophe are names of buildings. The same line stands in supabase/functions/week-read/check.ts. */
+export const SOMEONES_HOME = /['’]s?\s+(?:home|house|flat|place)(?!\p{L})|(?<!\p{L})(?:home|flat)\s+of\s|(?<!\S)(?!(?:my|our|your|his|her|their|the|a|an|own|old|new|second|small|big|tutor|teacher|coach|student|students|parent|child|kid|friend|family)\s)\S+\s+(?:\S+\s+)*?(?<!(?<!\S)(?:age|aged|care|nursing|rest|retirement|children|kids|boys|girls|senior|seniors|citizens|community|society|club|foster)\s+)home(?!\p{L})/iu;
 /** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
 function placed(rest: string, /** The class is named elsewhere: all after "at" is the place. */ only = false): { name: string; place?: string } {
   const words = wordsOf(rest.replace(/@/g, ' at '));
@@ -102,9 +102,15 @@ function placed(rest: string, /** The class is named elsewhere: all after "at" i
   const where = stop < 0 ? after : after.slice(0, stop), named = before.some(w => !FILLER.has(w.toLowerCase()));
   if (/^the$/i.test(where[0] ?? '')) where.shift();
   // "at Kothrud Beginners": where the place ends is not clear, so all of it stays the name.
-  if (at < 0 || !where.length || NO_PLACE.test(where[0]) || (!only && !named && where.length > 1 && !SOMEONES_HOME.test(where.join(' ')))) return { name: className(rest) };
+  if (at < 0 || !where.length || NO_PLACE.test(where[0])) return { name: className(rest) };
+  if (SOMEONES_HOME.test(where.join(' '))) {
+    // "at Riya’s home Beginners": no class is named before, so what follows the home names it, unless it says where the home is.
+    const tail = only || named ? [] : where.slice(where.findIndex(w => /^(?:home|house|flat|place)$/i.test(w)) + 1);
+    return { name: className([...before, ...(/^(?:in|near|of|by|behind|opposite|opp|next|above|below|beside)$/i.test(tail[0] ?? '') ? [] : tail), ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: 'Home' };
+  }
+  if (!only && !named && where.length > 1) return { name: className(rest) };
   const place = where.join(' ').slice(0, PLACE_MAX).trim();
-  return { name: className([...before, ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: SOMEONES_HOME.test(place) ? 'Home' : big(place) };
+  return { name: className([...before, ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: big(place) };
 }
 function className(rest: string): string {
   const words = wordsOf(rest.replace(/^.*\b(?:i|we)\s+(?:teach|have|take|run)\b/i, ' ')); // "My name is Vikram and I teach beginners"
