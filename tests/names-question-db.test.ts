@@ -32,13 +32,13 @@ describe('one rule in the app and in the database', () => {
   it('random sentences of openings, subjects, verbs and signs', async () => {
     let state = Number(process.env.SEED ?? 13540); const rnd = (n: number) => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; }, pick = <T>(a: readonly T[]) => a[rnd(a.length)];
     const open = ['Will', 'May', 'Can', 'Do', 'will', 'WILL', 'May', 'Will', 'Wıll', 'Rohan', 'Wíll'], who = ['you', 'we', 'I', 'they', 'he', 'she', 'it', 'there', 'your child', 'the class', 'any of you', 'everyone', 'you all', 'your week', 'the new year', 'You', 'Will', 'the', ''], verb = ['bring', 'start', 'be', 'know', 'know if', 'let me know', 'come', 'was', 'played', 'help', 'practise', 'put', 'hit', 'aſk', 'taĸe', 'bringt', 'Be'],
-      rest = ['crayons', 'at 5.30', 'sad', 'was', 'need', 'red', 'tired', 'if it is wet', 'whether', 'May', 'Will', 'today', 'éwas', '5.', 'Mr.', 'ok.', '5:30', ', paper', '(wax)', '—', '\n', '🙏', '’s', '-', 'नीला', '\u200d'], end = ['?', '?', '?', '.', '!', '', '? ', '! 🙏 ', '\n', '. ', '?\n- ', '\n2. ', ' '];
+      rest = ['crayons', 'at 5.30', 'sad', 'was', 'need', 'red', 'tired', 'if it is wet', 'whether', 'May', 'Will', 'today', 'éwas', '5.', 'Mr.', 'ok.', '5:30', ', paper', '(wax)', '—', 'so nicely', 'can you', ', okay', ', please', 'right', '2–3', 'and we', ', glue and ink', '\n', '🙏', '’s', '-', 'नीला', '\u200d'], end = ['?', '?', '?', '.', '!', '', '? ', '! 🙏 ', '\n', '. ', '?\n- ', '\n2. ', ' '];
     // Two of three are near a real question, one of three is anything.
-    const near = () => `${pick(['', '', '', 'Thank you! ', 'We end at 5. ', 'Hi ', 'ok. ', 'Mr. ', '- ', '! 🙏 '])}${pick(['Will', 'May', 'Can', 'Do'])} ${pick(who.slice(0, 14))} ${pick(verb.slice(0, 14))} ${pick(rest)} ${pick(rest.slice(0, 13))}${pick(end.slice(0, 7))}`;
+    const near = () => `${pick(['', '', '', 'Thank you! ', 'We end at 5. ', 'Hi ', 'ok. ', 'Mr. ', '- ', '! 🙏 '])}${pick(['Will', 'May', 'Can', 'Do'])} ${pick(who.slice(0, 14))} ${pick(verb.slice(0, 14))} ${pick(rest)} ${pick(['', 'today', 'at 5.30', 'crayons', pick(rest)])}${pick(end.slice(0, 7))}`;
     const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, (): Row => ({ text: rnd(3) ? near() : Array.from({ length: 1 + rnd(3) }, () => `${pick(['', '', '', 'Hi ', 'S. ', 'ok ', '🙏 '])}${pick(open)}${pick([' ', ' ', ' ', '  ', ', ', '\n'])}${pick(who)} ${pick(verb)} ${Array.from({ length: rnd(4) }, () => pick(rest)).join(' ')}${pick(end)}`).join(''), names: [pick(OPENERS), pick(['May Lobo', 'Rohan', 'Will Roy', 'नील'])].map((name): ChildName => (rnd(3) === 0 ? { name, left: true } : name)), own: pick([null, null, 'Mira', 'Will Roy']) }));
     const wrong: string[] = []; for (let i = 0; i < list.length; i += 1000) wrong.push(...await sameAsApp(list.slice(i, i + 1000))); expect(wrong.slice(0, 5)).toEqual([]);
     // Many of them hold an opening that is passed over, or this would show nothing.
-    expect(list.filter(l => l.text.replace(OPENING_WORD, '') !== l.text).length).toBeGreaterThan(list.length / 10);
+    expect(list.filter(l => l.text.replace(OPENING_WORD, '') !== l.text).length).toBeGreaterThan(list.length / 20);
   });
 });
 describe('where coaches write', () => {

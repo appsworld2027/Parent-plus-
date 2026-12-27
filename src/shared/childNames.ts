@@ -205,19 +205,23 @@ function listOf(children: readonly ChildName[]) {
 }
 
 // "Will you bring crayons? May we start at 5?" beside a child called Will or May (QA-DEF-13540). The word is ordinary only where the sentence can hardly be read in another way: it opens the sentence, a subject and the plain form of a verb of
-// the list follow, nothing behind them says something about somebody ("Will you know was sad?"), and a question mark ends it. Or it is a wish: "May your week be bright". Everything else is the child, as before. Same in the database (name_openings).
+// the list follow, nothing behind them says something about somebody ("Will you know was sad?"), and a question mark ends it. Everything else is the child, as before. Same in the database (name_openings).
 const r = String.raw, NO_LETTER = '(?![a-z])';
 const VERBS = 'arrive|attend|be|begin|bring|buy|call|carry|change|check|choose|clean|click|close|collect|come|complete|confirm|continue|cook|cover|decide|do|draw|eat|end|fill|find|finish|follow|forget|get|give|go|happen|have|help|inform|invite|join|keep|last|learn|leave|like|look|make|meet|message|move|need|open|pack|paint|pass|pay|perform|pick|plan|play|practi[cs]e|prepare|print|rain|remember|reply|reschedule|return|run|send|share|show|sign|sing|sit|skip|sleep|speak|stand|start|stay|stop|submit|swim|take|talk|teach|tell|try|turn|update|use|visit|wait|walk|want|wash|watch|wear|work|write';
 const ALSO = '(?: +(?:all|also|both|just|kindly|now|please|still))*', REST = r`(?:[^.!?\n\r]|\.[0-9])*`;
 const ASKED = r`(?:(?:you|we|they|i)${ALSO} +(?:put|read|set|let +(?:me|us) +know|know(?= +(?:how|if|what|when|where|whether|which|who|why)${NO_LETTER})|${VERBS})|(?:he|she|it|everyone|everybody|anyone|anybody|someone|somebody|(?:all|any|both|each|some) +of +(?:them|us|you)|(?:her|his|my|our|that|the|their|this|your) +[a-z]+)${ALSO} +(?:${VERBS})|there +be)${NO_LETTER}`;
-/** As far as "if": what follows has a subject of its own. */
-const CLAUSE = r`(?:(?![^a-z](?:if|whether)[^a-z])[^.!?\n\r]|\.[0-9])*`;
+/** As far as "if" or "know when": what follows has a subject of its own. */
+const CLAUSE = r`(?:(?![^a-z](?:if|whether|know +(?:how|what|when|where|which|who|why))[^a-z])[^.!?\n\r]|\.[0-9])*`;
 /** Said of somebody: with one of these words the sentence may be about the child. */
 const SAID_OF = `(?:am|are|did|does|had|has|is|was|were|aren|didn|doesn|hadn|hasn|isn|wasn|weren|ate|began|broke|came|danced|drew|fell|felt|forgot|gave|got|hurt|left|lost|made|ran|said|sang|sat|slept|spoke|stood|threw|told|took|went|won|wrote|(?!(?:bed|feed|indeed|need|red|seed|shed|speed)${NO_LETTER})[a-z]+ed)${NO_LETTER}`;
-const WISHED = `(?:all|every|our|the|this|your) +(?:coming +|new +|next +)?(?:christmas|day|diwali|eid|festival|holi|holidays?|month|navratri|onam|pongal|season|term|week|weekend|year) +(?:be|bring)${NO_LETTER}`;
+/** The sentence starts again behind the question: it may have been said to the child ("Will you sing so nicely can you teach us?"). */
+const AGAIN = `(?:[^a-z](?:can|could|don|may|shall|should|so|will|would)|[a-z0-9] +(?:and +|but +)?(?:he|i|she|they|we)|[^a-z](?:and|but) +(?:it|you))${NO_LETTER}`;
+/** Behind a comma only a list or "please" may follow; and no other sign, "okay" or "right?" that sets a remark apart. */
+const MORE = r` *(?:[0-9]|(?:and|at|by|for|from|in|on|or|please|with)${NO_LETTER}|(?!(?:and|he|how|i|it|or|she|that|they|we|what|who|why|you)${NO_LETTER})[^ ,?]+(?: +[^ ,?]+)?(?:,| +(?:and|or) ))`;
+const APART_BY = r`(?:,(?!${MORE})|[;(\u2026]|[\u2013\u2014:](?![0-9])| - |[^a-z](?:ok|okay|thank|thanks|you +know|(?:na|no|right|yes) *(?=\?))${NO_LETTER})`;
 /** The start of a line, with its bullet, number or quotation mark, or the end of the sentence before; not "Mr." nor an initial. */
 const STARTS = r`(?:^|[\n\r])[ \t]*(?:[-*\u2022][ \t]*|[0-9]{1,2}[.)][ \t]*)?["'\u2018\u201C]?|(?:[!?]|[0-9]\.|[^\s.\uD800-\uDFFF]{2}(?<!(?<![a-z])(?:dr|jr|mr|mrs|ms|prof|smt|sr|st))\.)(?:[ \t"'\u2018\u2019\u201C\u201D\u2600-\u27BF]|[\uD83C-\uD83E][\uDC00-\uDFFF])*`;
-export const OPENING_WORD = new RegExp(r`(${STARTS})(?:(?:will|may|can|do)(?= +${ASKED}${REST}\?)(?!${CLAUSE}[^a-z]${SAID_OF})|may(?= +${WISHED}))`, 'gi');
+export const OPENING_WORD = new RegExp(r`(${STARTS})(?:(?:will|may|can|do)(?= +${ASKED}${REST}\?)(?!${CLAUSE}(?:[^a-z]${SAID_OF}|${AGAIN}))(?!${REST}${APART_BY}))`, 'gi');
 
 /** The text as it is read: without the app's own opening and dates, and with what stands between two children marked. */
 const readable = (text: string) => tidy(text).replace(OPENING, '').replace(OPENING_WORD, `$1 ${APART} `).replace(APP_DATE, '$1').replace(/['’]s(?![A-Za-z0-9])/gi, '').replace(BETWEEN, ` ${APART} `);
