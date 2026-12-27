@@ -47,7 +47,7 @@ A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by
 | B1 | Names in Indian languages (14979, 14980, 14981): repaired in the app; the database step SQL 202612253700 (blob 27dfd28da) is reviewed, NOT APPLIED | S2 until applied | Checkpoint, apply on `parentplus-dev`, read back. Rest: "ઇશાય" is silent for 64 of 455 names, "Ravis" without apostrophe, 14968 |
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |
 | C1 | The open faults of section 3 | S3 / S4 | Retest what is repaired; then the rest. The first retest of all of them was on 26 Dec 2026 |
-| C5 | The child-safety text check of the database compiles its patterns again at every call (more than 32 of them): about 25 ms a text, in Publish too (P318, measured) | S4 | Fewer patterns with exactly the same answers, reviewed by P316's successor; P328, 27 Dec |
+| C5 | The child-safety text check compiled its patterns again at every call | S4 | Built (#912, P328): a page of 12 texts in 15 ms, before 444; SQL 202612254410 NOT applied yet |
 | C4 | Extra lessons for ages 3 to 5 and others (`v6/lib-lessons-3`) | - | Not reviewed for children's safety. A child-safety reader and a coach first; never merge unread |
 
 **Nobody may apply:** SQL 202612231910, 202612251400, 202612251700; blobs 09814c7e1 and f9a1ff73a. 202612232000 waits for the founder.
@@ -64,14 +64,14 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | still there on 1784f001b (P330): 16 courses without movement accept no adult and no equipment; P332 |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
-| 13540 | S3 | Joy and rose cannot be written any more once such a child has left | still there on a0fb0e28: joy and roses go; "Will you bring crayons? May we start at 5?" is refused |
+| 13540 | S3 | Joy and rose cannot be written any more once such a child has left | repaired in #912 (P328): a plain question that begins with Will or May; SQL 4400 NOT applied yet; waits for the retest |
 | 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | half on 1784f001b (P330): 20 names a day by v6_words_to_ask, but saving a group note answers any number of guesses; P333 |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | W4 of P316 | S4 | "Beginners Monday 4 pm, Thursday 5 pm at City Club": with a comma the second class is called "My class"; "at Riya home" keeps the name as the place | repaired in #911 (P327), waits for the retest |
 | 13450 | S4 | Language names lose their capital letter; "1 weekly sessions" | repaired in #911 (P327), waits for the retest |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 13749 | S4 | After media permission is withdrawn a photo already open stays until reload | not tried on 26 Dec: Needs file storage, which the local services do not have |
+| 13749 | S4 | After media permission is withdrawn a photo already open stays until reload | repaired in #912 (P328), tested with a stand-in for file storage; waits for the retest |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | right for 9 to 12; the month written for 13 and over holds a lesson above beginner in six courses; P332 |
 | 15016 | S4 | Parent Home left open: the attendance list says "in progress" for a class that is over, and yesterday's date stays after midnight | new, P330 on 1784f001b; P333 |
