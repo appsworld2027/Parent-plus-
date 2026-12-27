@@ -44,3 +44,10 @@ When the new commit differs only by B1's line, the join with `v6/backlog-1` and 
 
 ## NOT RUN
 The whole suites here (GitHub ran them); real phone, screen reader, real Safari; the server function `week-read` with its new rule (not deployed); anything hosted.
+
+# Second read: `36c39cbb8`: **YES**, once `ready-to-merge` is green on it
+
+27 Dec 2026. Read: the code difference from `0117ee52e`. The verdict counts only for this commit.
+- B1 closed: the longer name is given wherever V6's band stands (`.nxc`, a class only the prototype has), the cut-out part included. B2 closed by the join.
+- CI-12 now also finds a test file that reads the switch and is not in the job (part of F4). Nothing else in `src`, `supabase`, `.github` or the tests changed.
+- NOT RUN by me on this commit: any suite. GitHub was still running when this was written, so its green is the condition.

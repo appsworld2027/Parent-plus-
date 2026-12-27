@@ -49,3 +49,11 @@ Send me the new commit and the new blob of 4400: I read that difference only. C5
 
 ## NOT RUN
 The whole suites here; GitHub's run on this commit was cancelled before it ended, so it proves nothing; real file storage; anything hosted.
+
+# Second read: `18ece3154`, 4400 with blob `b8381ed1656a18e5c7f205ec5e4aeb25d2968027`: **still NOT PASS**
+
+27 Dec 2026. Read: the difference from `42016255e`. The only change is that a sentence may open with a quotation mark, or follow a closed one.
+- **That change is right.** All 22 ordinary questions of my first list pass now, all 69 lines that name a child and all 64 of P328's stay refused. A closed quotation in the middle ("Our star is "Will" Will you clap?") opens nothing.
+- **N1 and N2 are still there:** the same 28 of 34 lines go through (app pattern; a test of P328 holds the database's to it letter for letter). P328 had not read them when it wrote this commit. Blob `b3e967c1d` is replaced and is never to be applied.
+- `202612254410` is unchanged, `6ba0a98d8`: PASS stands. 13749 unchanged: MERGE stands.
+- NOT RUN on this commit: the database side, the whole suites.
