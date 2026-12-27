@@ -1,0 +1,37 @@
+== guess.py all
+ok   80 words through seven doors in turn: at most 20 children learned | (17, [(45, 'earlier broadcast', 'Harpreet')])
+    answers after the last one told: {'page': {True: ['error:  do not name children on this page'], False: ['error:  do not name children on this page']}, 'called': {True: ['error:  do not name children on anything parents or the public see.'], False: ['error:  do not name children on anything parents or the public see.']}, 'note': {True: ["error:  a word may be a child's name. say whether it is, or use another word."], False: ["error:  a word may be a child's name. say whether it is, or use another word."]}, 'draft': {True: ['fine'], False: ['fine']}, 'broadcast': {True: ["error:  a word may be a child's name. say whether it is, or use another word."], False: ["error:  a word may be a child's name. say whether it is, or use another word."]}, 'earlier broadcast': {True: ["error:  a word may be a child's name. say whether it is, or use another word."], False: ["error:  a word may be a child's name. say whether it is, or use another word."]}, 'question': {True: ['error:  too many questions. try again tomorrow.'], False: ['error:  too many questions. try again tomorrow.']}}
+ok   after it a child and a stranger get the same answers at each door | 
+    public doors that speak of names: [['save_observation']]
+    tables with a watch on names: [['batch_announcements.child_names child_cards.child_names coach_faq.a_guesses_counted coach_pages.a_guesses_counted coach_pages.a_guesses_counted_more coach_persona.a_guesses_counted coach_profile.a_guesses_counted family_messages.child_names parent_feedback_handoffs.child_names']]
+ok   owner after it: a child is named, a stranger passes | 
+ok   an Admin, 25 names: always the plain answer | {'ERROR:  A message to a class cannot name a child. Take the name out.'}
+ok   a second coach has a count of their own | (False, 'ERROR:  A message to a class cannot name a child. Take the name out.')
+all right
+== guess.py undone
+ok   questions and messages taken back count too | (7, [(False, 'ERROR:  Too many questions. Try again tomorrow.'), (False, 'ERROR:  Too many questions. Try again tomorrow.')])
+all right
+== guess.py race
+ok   forty names at one moment: at most 20 told | 20
+all right
+== guess.py private
+    private message, answers for children and for strangers: {True: {'ERROR:  Not available': (40, 78)}, False: {'ERROR:  Not available': (40, 79)}}
+ok   private message: at most 20 children learned | 0
+all right
+== guess.py honest
+BAD  after the limit forty everyday texts still go | (5, [('We listened to a story and drew it', "ERROR:  A word may be a child's name. Say whether it is, or use another word."), ('All of you finished your posters', "ERROR:  A word may be a child's name. Say whether it is, or use another word."), ('We will have a small show in January', "ERROR:  A word may be a child's name. Say whether it is, or use another word."), ('Diwali lamps came out beautifully', "ERROR:  A wor
+ok   the same texts before the limit | []
+ok   after the limit notes about the own child by name go on | [(True, [['14358d68-a6b1-47d5-a0cf-99ac1aad319a']]), (True, [['2a85bf35-d5c7-43ed-88d9-e727ad03eded']]), (True, [['c87c0051-6494-4f3d-9877-c8cf8b3ac249']])]
+1 BAD
+== guess.py clock
+    after the limit: (False, "ERROR:  A word may be a child's name. Say whether it is, or use another word.") (False, "ERROR:  A word may be a child's name. Say whether it is, or use another word.")
+ok   20 hours later the coach is still held | (False, "ERROR:  A word may be a child's name. Say whether it is, or use another word.")
+ok   28 hours later the coach is free again | (False, 'ERROR:  A message to a class cannot name a child. Take the name out.')
+all right
+== in the app, 390 and 320
+ok   13709 320 0 is sent: ["Please bring an old shirt on Friday"]
+ok   13709 390 0 is sent: ["Please bring an old shirt on Friday"]
+ok   13709 320 1 is sent: ["Please bring an old shirt on Friday","School is closed, so no class on Monday"]
+ok   13709 390 1 is sent: ["Please bring an old shirt on Friday","School is closed, so no class on Monday"]
+ok   13709 320 2 is not sent: ["Please bring an old shirt on Friday","School is closed, so no class on Monday"]
+ok   13709 390 2 is not sent: ["Please bring an old shirt on Friday","School is closed, so no class on Monday"]

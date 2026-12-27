@@ -1,0 +1,166 @@
+ok   Beginners Monday 4 pm at Tanvi's home in Aundh -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at my student Tanvi home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at student Tanvi's place -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi's home near the temple -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Flat 7, Tanvi's home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi's flat -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi's grandmother's house -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi home, second floor -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at tanvi’s home in aundh -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi ji ka home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi's home opposite Rose Garden -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at home of Tanvi -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi's residence -> Mon 16:00 Beginners @ Home
+BAD  Beginners Monday 4 pm at Tanvi's building -> Mon 16:00 Beginners @ Tanvi's building
+BAD  Beginners Monday 4 pm at Tanvi's society -> Mon 16:00 Beginners @ Tanvi's society
+ok   Beginners Monday 4 pm at Théa home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Zoë's home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at José home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Noël’s house -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Chloé Rao home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Zoë home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Élodie home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Søren's place -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Müge home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at the house of Tanvi -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi and Neel's home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi and Neel home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at the home of Tanvi and Neel -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at house of Tanvi in Aundh -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi, Neel and Pia's home -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at the flat of Tanvi -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at the house of Tanvi's parents -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi & Neel's house -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at Tanvi's or Neel's home -> Mon 16:00 Beginners @ Home
+BAD  Beginners Monday 4 pm at the house belonging to Tanvi -> Mon 16:00 Beginners @ House belonging to Tanvi
+BAD  Beginners Monday 4 pm at Tanvi plus Neel's home -> Mon 16:00 Beginners @ Tanvi
+ok   Beginners Monday 4 pm at the terrace of Tanvi’s house -> Mon 16:00 Beginners @ Home
+ok   Beginners Monday 4 pm at the garden at Tanvi’s home -> Mon 16:00 Beginners at the garden @ Home
+ok   Beginners at Tanvi's home in Aundh Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at my student Tanvi home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at student Tanvi's place Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi's home near the temple Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Flat 7, Tanvi's home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi's flat Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi's grandmother's house Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi home, second floor Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at tanvi’s home in aundh Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi ji ka home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi's home opposite Rose Garden Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at home of Tanvi Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi's residence Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+BAD  Beginners at Tanvi's building Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Tanvi's building
+BAD  Beginners at Tanvi's society Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Tanvi's society
+ok   Beginners at Théa home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Zoë's home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at José home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Noël’s house Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Chloé Rao home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Zoë home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Élodie home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Søren's place Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Müge home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at the house of Tanvi Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi and Neel's home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi and Neel home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at the home of Tanvi and Neel Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at house of Tanvi in Aundh Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi, Neel and Pia's home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at the flat of Tanvi Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at the house of Tanvi's parents Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi & Neel's house Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at Tanvi's or Neel's home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+BAD  Beginners at the house belonging to Tanvi Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ House belonging to Tanvi
+ok   Beginners at Tanvi plus Neel's home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at the terrace of Tanvi’s house Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners @ Home
+ok   Beginners at the garden at Tanvi’s home Monday and Thursday 5 pm -> Mon+Thu 17:00 Beginners at the garden @ Home
+ok   Beginners Monday 4 pm at Tanvi's home in Aundh. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at my student Tanvi home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at student Tanvi's place. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi's home near the temple. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Flat 7, Tanvi's home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi's flat. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi's grandmother's house. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi home, second floor. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at tanvi’s home in aundh. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi ji ka home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi's home opposite Rose Garden. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at home of Tanvi. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi's residence. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+BAD  Beginners Monday 4 pm at Tanvi's building. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Tanvi's building ; Fri 18:00 Advanced @ City Club
+BAD  Beginners Monday 4 pm at Tanvi's society. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Tanvi's society ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Théa home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Zoë's home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at José home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Noël’s house. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Chloé Rao home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Zoë home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Élodie home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Søren's place. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Müge home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at the house of Tanvi. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi and Neel's home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi and Neel home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at the home of Tanvi and Neel. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at house of Tanvi in Aundh. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi, Neel and Pia's home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at the flat of Tanvi. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at the house of Tanvi's parents. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi & Neel's house. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at Tanvi's or Neel's home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+BAD  Beginners Monday 4 pm at the house belonging to Tanvi. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ House belonging to Tanvi ; Fri 18:00 Advanced @ City Club
+BAD  Beginners Monday 4 pm at Tanvi plus Neel's home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Tanvi ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at the terrace of Tanvi’s house. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners @ Home ; Fri 18:00 Advanced @ City Club
+ok   Beginners Monday 4 pm at the garden at Tanvi’s home. Advanced Friday 6 pm at City Club -> Mon 16:00 Beginners at the garden @ Home ; Fri 18:00 Advanced @ City Club
+ok   Monday 4 pm at Tanvi's home in Aundh -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at my student Tanvi home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at student Tanvi's place -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi's home near the temple -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Flat 7, Tanvi's home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi's flat -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi's grandmother's house -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi home, second floor -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at tanvi’s home in aundh -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi ji ka home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi's home opposite Rose Garden -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at home of Tanvi -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi's residence -> Mon 16:00 My class @ Home
+BAD  Monday 4 pm at Tanvi's building -> Mon 16:00 Tanvi's building @ -
+BAD  Monday 4 pm at Tanvi's society -> Mon 16:00 Tanvi's society @ -
+ok   Monday 4 pm at Théa home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Zoë's home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at José home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Noël’s house -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Chloé Rao home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Zoë home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Élodie home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Søren's place -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Müge home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at the house of Tanvi -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi and Neel's home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi and Neel home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at the home of Tanvi and Neel -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at house of Tanvi in Aundh -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi, Neel and Pia's home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at the flat of Tanvi -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at the house of Tanvi's parents -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi & Neel's house -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at Tanvi's or Neel's home -> Mon 16:00 My class @ Home
+BAD  Monday 4 pm at the house belonging to Tanvi -> Mon 16:00 House belonging to Tanvi @ -
+ok   Monday 4 pm at Tanvi plus Neel's home -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at the terrace of Tanvi’s house -> Mon 16:00 My class @ Home
+ok   Monday 4 pm at the garden at Tanvi’s home -> Mon 16:00 Garden @ Home
+keep House of Dance -> Mon 16:00 Beginners @ House of Dance
+keep my home -> Mon 16:00 Beginners @ My home
+keep old age home -> Mon 16:00 Beginners @ Old age home
+keep Shivaji Park in Dadar -> Mon 16:00 Beginners @ Shivaji Park in Dadar
+keep Café Noël -> Mon 16:00 Beginners @ Café Noël
+LOST House of Joy School -> Mon 16:00 Beginners @ Home
+keep City Club -> Mon 16:00 Beginners @ City Club
+keep Market Place -> Mon 16:00 Beginners @ Market Place
+keep Phoenix Mall -> Mon 16:00 Beginners @ Phoenix Mall
+keep the community hall -> Mon 16:00 Beginners @ Community hall
+LOST Rose and Lily Hall -> Mon 16:00 Beginners @ Rose
+keep Sunrise Apartments clubhouse -> Mon 16:00 Beginners at Sunrise Apartments clubhouse @ -
+keep St Xavier’s -> Mon 16:00 Beginners @ St Xavier’s
+own words: 264 sentences for home, wrong: 0 
