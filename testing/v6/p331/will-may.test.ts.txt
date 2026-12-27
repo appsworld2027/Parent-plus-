@@ -1,0 +1,25 @@
+// P331: runs will-may.mjs through the app and the database. Copy to tests/p331-will-may.test.ts (not kept there). FILES=<sql names, comma> adds files after 202612253600; SHOW=1 prints every line.
+import type { PGlite } from '@electric-sql/pglite';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { namesDatabase } from './support/namesDatabase';
+import { namesIn } from '../src/shared/childNames';
+// @ts-ignore a plain list
+import { GO, STOP, EITHER } from '../testing/v6/p331/will-may.mjs';
+let db: PGlite;
+const said = (r: { certain: boolean; ask: string[] | null }) => (r.certain ? 'no' : r.ask?.length ? 'ask' : 'go');
+beforeAll(async () => { ({ db } = await namesDatabase(['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings', ...(process.env.FILES?.split(',') ?? [])])); }, 240_000);
+afterAll(async () => { await db?.close(); });
+/** A child who left stands in the database's list behind \u0002. */
+const inDb = async (text: string, names: string[]) => said((await db.query<{ certain: boolean; ask: string[] }>('select certain, ask from coach_private.name_check($1, $2)', [text, names])).rows[0]);
+it('every line', async () => {
+  const wrong: string[] = [], all: string[] = [];
+  for (const [kind, list] of [['GO', GO], ['STOP', STOP], ['EITHER', EITHER]] as [string, [string, string[], string?][]][]) for (const [text, names, want] of list) {
+    const left = said(namesIn(text, names.map(name => ({ name, left: true })))), here = said(namesIn(text, names)), dbHere = await inDb(text, names), dbLeft = await inDb(text, names.map(n => `\u0002${n}`));
+    const line = `${kind} ${JSON.stringify(text)} [${names}] app left:${left} here:${here} | database left:${dbLeft} here:${dbHere}`; all.push(line);
+    if (kind === 'GO' && (left !== 'go' || dbLeft !== 'go')) wrong.push(line);
+    if (left !== dbLeft || here !== dbHere) wrong.push(`APP AND DATABASE DIFFER ${line}`);
+    if (kind === 'STOP' && [left, here, dbLeft, dbHere].some(x => (want === 'no' ? x !== 'no' : x === 'go'))) wrong.push(line);
+  }
+  if (process.env.SHOW) console.log(all.join('\n'));
+  expect(wrong).toEqual([]);
+}, 120_000);
