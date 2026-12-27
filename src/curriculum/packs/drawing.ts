@@ -7,7 +7,7 @@ const ages = ['3-5', '6-8', '9-12'] as const;
 const A = [...ages];
 
 const base: ExpertisePack = {
-  code: 'drawing', version: 3, label: 'Drawing',
+  code: 'drawing', version: 4, label: 'Drawing',
   keywords: ['drawing', 'draw', 'art', 'arts', 'sketch', 'colouring', 'coloring', 'doodle', 'doodling', 'chitrakala', 'clay', 'strokes', 'illustration', 'crayon'],
   specialisations: {
     sketching: ['sketching'], shading: ['pencil shading'],
@@ -192,6 +192,33 @@ const extras: CourseExtras = {
     ['Draw outdoors', 'Take a small group to a garden with boards and crayons.'],
     ['Teen design hour', 'Posters and characters for older learners who have outgrown colouring.'],
   ],
+  care: {
+    watches: 'The coach walks round and watches each child draw.',
+    kit: {
+      'dr-a-circle': 'paper, crayons',
+      'dr-a-squiggle': 'paper, crayons',
+      'dr-a-mirror': 'paper, crayons',
+      'dr-a-dots': 'paper, crayons',
+      'dr-a-texture': 'big leaves, a comb, a piece of net or basket, paper, crayons',
+      'dr-a-emotion': 'feeling cards, paper, crayons',
+      'dr-a-shadow': 'a toy, a window or lamp, paper, pencils',
+      'dr-a-pass': 'paper, crayons',
+      'dr-a-colour-walk': 'paper, crayons',
+      'dr-a-zoom': 'a leaf, a flower or a big shell, a paper ring, paper, pencils',
+      'dr-a-letters': 'paper, crayons',
+      'dr-a-weather': 'paper, crayons',
+      'dr-a-fingerprint': 'washable poster colour, a damp cloth on a plate, a wet cloth, paper, a pen',
+      'dr-a-upside': 'paper, pencils',
+      'dr-a-sound': 'paper, crayons',
+      'dr-a-one-line': 'paper, pencils',
+      'dr-a-clay-friend': 'clay or dough, a drawing from class, paper, pencils',
+      'dr-a-bold-card': 'card, acrylic or poster colour, a flat brush, an old shirt',
+      'dr-a-map': 'paper, crayons',
+      'dr-a-half-photo': 'old magazine pictures, glue, paper, crayons',
+      'dr-a-invention': 'paper, pencils',
+      'dr-a-thumb-story': 'paper, crayons',
+    },
+  },
   specialisationsOf: {
     sketching: ['dr-observe-object', 'dr-a-one-line'], shading: ['dr-observe-object', 'dr-a-zoom'],
     cartooning: ['dr-comic', 'dr-character-sheet', 'dr-a-letters'], mandala: ['dr-mandala'], 'clay modelling': ['dr-a-clay-friend'],

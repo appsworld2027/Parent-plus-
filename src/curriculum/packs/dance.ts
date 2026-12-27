@@ -13,7 +13,7 @@ const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 6,
+  ...PACK_MANIFESTS.dance, version: 7,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {
@@ -89,7 +89,7 @@ const base: AnyPack = {
     }, ['open floor space', 'music player'], ['rhythm', 'coordination', 'listening'], ['beginner'], ['open floor space', 'music player']),
     lesson('da-bharata-start', 'Bharatanatyam: first steps', 'Learn the greeting, a gentle half-sitting position and a first flat-footed step.', SCHOOL, {
       warm: ['Hips and knees', 'Slow knee bends with heels together, only as low as feels easy. The coach checks that knees point over the toes.'],
-      main: ['Sit and step', 'Greet first: this is namaskaram. Then aramandi: turn the feet out a little from the hips, bend both knees out over the toes, back straight, hands on the waist.', 'Go only as low as the knees stay over the toes. Nobody presses a child lower.', 'Tatta adavu, the first step: tap the floor flat with the right foot, then the left, softly, knees still bent. Say "tai ya tai hi".', 'Bare feet on a dry, smooth floor; on stone, a thin carpet fixed flat. Stop if heels, shins or knees hurt.', 'Do eight steps, stand up and rest.'],
+      main: ['Sit and step', 'Greet first: this is namaskaram. Then aramandi: turn the feet out a little from the hips, bend both knees out over the toes, back straight, hands on the waist.', 'Go only as low as the knees stay over the toes. Never press a child lower.', 'Tatta adavu, the first step: tap the floor flat with the right foot, then the left, softly, knees still bent. Say "tai ya tai hi".', 'Bare feet on a dry, smooth floor; on stone, a thin carpet fixed flat. Stop if heels, shins or knees hurt.', 'Do eight steps, stand up and rest.'],
       practise: ['Two hands', 'Learn pataka, a flat palm with the thumb bent, and tripataka, with the ring finger bent. Use one to show a wave or a tree.'],
       close: ['Stretch and greet', 'Shake out the legs, stretch the thighs gently while holding a wall, and close with the greeting.'],
       easier: 'Do the step standing tall.', harder: 'Do the step at two speeds without rising.',
@@ -163,7 +163,7 @@ const base: AnyPack = {
       { theme: 'Film-style steps', templateIds: ['da-film-combo'] }, { theme: 'Kathak footwork and sharing', templateIds: ['da-kathak-start', 'da-film-combo'] }] },
     { id: 'da-month-3', title: 'Move it, make it', ageBands: SENIOR, levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Find the groove', templateIds: ['da-hiphop-groove'] }, { theme: 'Tall and light', templateIds: ['da-ballet-start'] },
-      { theme: 'Breath and flow', templateIds: ['da-flow'] }, { theme: 'Make your own dance', templateIds: ['da-make-dance'] }] },
+      { theme: 'Breath and flow', templateIds: ['da-flow'] }, { theme: 'Mini routine', templateIds: ['da-mini-routine'] }] },
     { id: 'da-month-4', title: 'First beats', ageBands: ['3-5'], weeks: [
       { theme: 'Clap the beat', templateIds: ['da-beat-clap'] }, { theme: 'Feelings in motion', templateIds: ['da-movement-expression'] },
       { theme: 'High, middle, low', templateIds: ['da-space-levels'] }, { theme: 'My own shapes', templateIds: ['da-freestyle-shapes', 'da-beat-clap'] }] },

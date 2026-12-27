@@ -6,7 +6,7 @@ import { course, lesson, MIDDLE, OLDER, SCHOOL, type CourseExtras } from './less
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.calligraphy, version: 2,
+  ...PACK_MANIFESTS.calligraphy, version: 3,
   theme: { accent: 'gold', mood: ['Graceful', 'Gold', 'Unhurried'] },
   avatarProps: ['pencil', 'letter-card', 'brush'],
   copy: {
@@ -166,6 +166,31 @@ const extras: CourseExtras = {
     ['Name plates for a cause', 'Learners letter name cards for a school or society event.'],
     ['Two scripts, one course', 'Offer Roman and Devanagari lettering side by side.'],
   ],
+  care: {
+    watches: 'The coach walks round and watches each hand at work.',
+    kit: {
+      'cl-a-breath-line': 'ruled paper, a pen',
+      'cl-a-plus': 'a chisel marker, squared paper',
+      'cl-a-ruling': 'a pencil, a ruler, a pen, paper',
+      'cl-a-letter-hunt': 'cards, book covers or old newspapers, paper, a pencil',
+      'cl-a-alphabet-relay': 'a long ruled strip of paper, a marker',
+      'cl-a-name-card': 'folded card, a pencil, a marker, an eraser',
+      'cl-a-shadow': 'a word in wide strokes, a fine pen',
+      'cl-a-first-letter': 'paper, a pencil, a pen, colours',
+      'cl-a-gradient': 'two washable markers, a piece of plastic sheet, paper',
+      'cl-a-slant': 'a guide sheet, thin paper, a pen, a ruler',
+      'cl-a-envelope': 'a blank envelope, a pencil, a pen',
+      'cl-a-negative': 'large printed letters, tracing paper, a pencil',
+      'cl-a-gift-tags': 'card tags with holes, thread, a pen',
+      'cl-a-flourish': 'a finished word, tracing paper, a pen',
+      'cl-a-matra-row': 'a Devanagari-cut pen or chisel marker, ruled paper',
+      'cl-a-big-letter': 'chalk, a floor or board',
+      'cl-a-fix-one': 'a line from the last class, a pen, paper',
+      'cl-a-numbers': 'a pen, ruled paper',
+      'cl-a-word-mood': 'words on slips, a pen, paper',
+      'cl-a-bookmark': 'a strip of thick paper, watery colour, a brush, a pen that does not smudge, a hole punch, ribbon',
+    },
+  },
   specialisationsOf: {
     'brush lettering': ['cl-brush-pressure', 'cl-a-gradient', 'cl-a-flourish'],
     'broad pen': ['cl-pen-angle', 'cl-letter-families', 'cl-more-families', 'cl-dip-pen', 'cl-a-plus', 'cl-a-ruling'],

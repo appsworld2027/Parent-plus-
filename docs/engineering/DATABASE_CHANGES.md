@@ -707,3 +707,13 @@ Checkpoint bd3800b23 pushed first; app part merged before (#909, f849073f7). Eac
 | 202612254330 (e37956adf), one message once (QA-DEF-6207) | `20261227015951 v6_same_message_once` | send_batch_announcement b35c76c2..., post_batch_announcement 960067ee...: as in the file |
 - Rights: no function of the seven for people who are not signed in; the three in `coach_private` for nobody from outside. Every one has an empty search path.
 - NOT RUN on the hosted database: publishing, and a message from two phones, with a real sign-in; they belong to the try on the preview.
+
+## 27 Dec 2026 (Coach Plus V6, safety of course texts; QA-DEF-13464, 13409, 13463): `202612254430_v6_course_care`, NOT APPLIED
+[202612254430_v6_course_care.sql](../../supabase/candidates/202612254430_v6_course_care.sql), by P332. Reviewer P331; P314 applies on `parentplus-dev` only.
+
+- **What:** two functions get a new body, nothing else. `coach_private.library_course_problems` asks in every course who watches and what is needed (before: movement courses only), and asks each safety rule once over the whole course before it looks at single sentences. `coach_private.library_course_plain` marks more ways to forbid care ("do not allow the washroom until", "no need to watch the children").
+- **ORDER, this matters:** apply it BEFORE anybody presses "Load the newest courses" with an app that holds rules version 11. The rules went from 14 to more than 60 short ones; the old function asks each for every sentence, and Postgres keeps only 32 patterns ready, so with the new rules and without this file Publish would run into its time limit. The other way round is harmless: with this file and the old course files the 16 courses without movement cannot be published until the newest courses are loaded; what coaches read stays as it is.
+- **Time of one check** (PostgreSQL 16, `testing/v6/p332/pg.sh`, all 27 courses): before 4.2 s together, the slowest 2.0 s (gymnastics); now 7.3 s together, the slowest 0.34 s. Publish asks once, the reading list once.
+- **Same answers:** `testing/v6/p332/same.py`, 72 drafts with dangerous and harmless lines in them, 210 answers of the old function, 0 different, apart from the two questions that are new.
+- **Fingerprints, md5(prosrc):** library_course_plain af07bc20... to 64e9b1a6...; library_course_problems 5a26e54e... to 7abb4abf... The file stops and changes nothing at any other, one statement, may run twice. After it `202612254200` stops, as it should. Way back in the file, tested.
+- **Tested:** `tests/curriculum/course-library-db.test.ts` (PGlite) and PostgreSQL 16 with all 40 course files. NOT RUN: anything hosted.

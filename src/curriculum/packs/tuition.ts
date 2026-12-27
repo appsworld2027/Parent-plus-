@@ -9,7 +9,7 @@ const A = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 const OLDER = ['9-12', '13+'] as ('9-12' | '13+')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.tuition, version: 3,
+  ...PACK_MANIFESTS.tuition, version: 4,
   theme: { accent: 'sky', mood: ['Focused', 'Sky', 'Supportive'] },
   avatarProps: ['notebook', 'pencil', 'desk-lamp', 'books'],
   copy: {
@@ -188,6 +188,26 @@ const extras: CourseExtras = {
     ['Study habits course', 'Four short classes on planning, notes and recall.'],
     ['Bridge weeks', 'A gentle start to the next class during the summer break.'],
   ],
+  care: {
+    watches: 'The coach stays close and watches each child work.',
+    kit: {
+      'tu-a-concept': 'paper, a pencil',
+      'tu-a-recall': 'blank paper, pencils, notes of the topic',
+      'tu-a-teach-back': 'a small whiteboard or paper',
+      'tu-a-error-spot': 'a worked answer, a pencil',
+      'tu-a-real-life': 'nothing needed',
+      'tu-a-true-false': 'a list of statements',
+      'tu-a-summary': 'a short passage, paper, a pencil',
+      'tu-a-plan': 'a weekly grid, a pencil',
+      'tu-a-label': 'a diagram from the school book, paper, pencils',
+      'tu-a-time-line': 'six event cards',
+      'tu-a-five-why': 'nothing needed',
+      'tu-a-focus-block': 'a clear table, a watch, the work of the day',
+      'tu-a-compare': 'paper, a pencil',
+      'tu-a-units': 'five written answers, a pencil',
+      'tu-a-pack': 'the school bag, the timetable',
+    },
+  },
   specialisationsOf: {
     science: ['tu-fair-test', 'tu-a-kitchen-science', 'tu-a-label'], 'homework help': ['tu-homework', 'tu-a-focus-block', 'tu-a-pack'],
     'social studies': ['tu-maps-time', 'tu-a-time-line'], evs: ['tu-living-around', 'tu-a-kitchen-science'],

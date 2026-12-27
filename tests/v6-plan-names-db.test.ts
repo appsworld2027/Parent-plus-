@@ -72,7 +72,7 @@ describe('sharing a teaching plan with families', () => {
     }
   }, 60_000);
   /** Not in a course any more, but a month approved before 25 Dec 2026 may hold it. */
-  const EARLIER = ['Serve with rhythm'];
+  const EARLIER = ['Serve with rhythm', /* before 27 Dec 2026 (QA-DEF-14023) */ 'Fractions and percent', 'Working in layers', 'Patterns from Mithila', 'Design for someone', 'New eyes on an old tale'];
   it.skipIf(RED)('the list holds exactly the lines of today’s courses, and those of months approved earlier', async () => { await db.exec('reset role'); const now = await courseLines(), held = (await db.query<{ l: string[] }>('select coach_private.course_lines() l')).rows[0].l; expect(now.filter(l => EARLIER.includes(l))).toEqual([]); expect(held.filter(l => !EARLIER.includes(l))).toEqual(now); expect(held).toEqual(expect.arrayContaining(EARLIER)); });
   it.skipIf(RED)('the helper is private', async () => { expect(await fails('select coach_private.course_lines()', [])).toMatch(/^42501 /); });
 });

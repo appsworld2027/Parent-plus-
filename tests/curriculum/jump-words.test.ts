@@ -11,7 +11,7 @@ const LISTS = ['sessionTemplates', 'activities', 'roadmaps', 'homeTasks'] as con
 const FINE: Record<string, string> = {
   'phonetics ph-a-hop': 'the title of a game with sounds', 'drawing dr-a-sound': 'a jumpy line', 'maths ma-a-number-line': 'a paper frog on a number line',
   'chess ch-pieces-moves': 'the knight', 'chess ch-endgame-basics': 'the knight', 'chess ch-special-moves': 'the rook', 'chess ch-a-knight-tour': 'the knight', 'chess ch-a-castle': 'the rook',
-  'calligraphy cl-spacing': 'a gap that jumps out', 'singing sn-sargam': 'between two notes', 'singing sn-listen-echo': 'between two notes', 'singing sn-a-swara-steps': 'between two notes',
+  'calligraphy cl-spacing': 'a gap that jumps out', 'singing sn-listen-echo': 'between two notes', 'singing sn-a-swara-steps': 'between two notes',
   'singing sn-action-songs': 'a little frog in a song: one small jump on the spot, no landing skill', 'spoken_english se-action-songs': 'actions to words, small jumps on the spot, no landing skill',
   'football fb-footwork': 'low hops in shoes on open ground, where a mat is something to trip on', 'badminton bd-a-ready-bounce': 'a tiny hop in shoes on court', 'tennis tn-move-ready': 'a tiny hop in shoes on court', 'tennis tn-forehand': 'a tiny hop in shoes on court',
   'tennis tn-a-hop-ready': 'a tiny hop in shoes on court', 'basketball bb-stop-land': 'small hops in shoes on court', 'basketball bb-rebound': 'part of the game, in shoes on court, from 9', 'basketball bb-a-two-hand-grab': 'part of the game, in shoes on court, from 9',

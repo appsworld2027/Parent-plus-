@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.storytelling, version: 3,
+  ...PACK_MANIFESTS.storytelling, version: 4,
   theme: { accent: 'lavender', mood: ['Imaginative', 'Lavender', 'Expressive'] },
   avatarProps: ['open-book', 'puppet', 'lantern', 'quill'],
   copy: {
@@ -126,8 +126,8 @@ const base: AnyPack = {
       { theme: 'Puppets and performance', templateIds: ['st-puppet-theatre', 'st-character-expression'] },
       { theme: 'My own story', templateIds: ['st-write-own', 'st-story-shape'] }] },
     { id: 'st-month-2', title: 'Tell it on stage', ageBands: ['9-12', '13+'], levels: ['beginner', 'intermediate'], weeks: [
-      { theme: 'Places and senses', templateIds: ['st-story-shape', 'st-setting', 'st-voice-pace'] }, { theme: 'New eyes on an old tale', templateIds: ['st-twist'] },
-      { theme: 'On a small stage', templateIds: ['st-stage-basics', 'st-write-own'] }, { theme: 'Speak to persuade', templateIds: ['st-speech'] }] },
+      { theme: 'Places and senses', templateIds: ['st-setting', 'st-story-shape'] }, { theme: 'Voice, pace and pause', templateIds: ['st-voice-pace'] },
+      { theme: 'My own story', templateIds: ['st-write-own'] }, { theme: 'On a small stage', templateIds: ['st-stage-basics'] }] },
     { id: 'st-month-3', title: 'Little storytellers', ageBands: ['3-5'], weeks: [
       { theme: 'Listen and join in', templateIds: ['st-listen-retell'] }, { theme: 'Stories from pictures', templateIds: ['st-picture-prompts'] },
       { theme: 'Be the character', templateIds: ['st-character-expression'] }, { theme: 'Puppets say hello', templateIds: ['st-puppet-theatre', 'st-story-shape'] }] },
@@ -183,6 +183,26 @@ const extras: CourseExtras = {
     ['Teen speaking hour', 'Short speeches and scenes for older learners.'],
     ['Puppet weekend', 'Make a puppet in the morning and perform in the afternoon.'],
   ],
+  care: {
+    watches: 'The coach stays with the group, watches and listens.',
+    kit: {
+      'st-a-finish-story': 'nothing needed',
+      'st-a-story-chain': 'nothing needed',
+      'st-a-character-walk': 'character cards, open floor space',
+      'st-a-sound-story': 'nothing needed',
+      'st-a-feelings-voice': 'nothing needed',
+      'st-a-what-next': 'nothing needed',
+      'st-a-hot-seat': 'a chair',
+      'st-a-story-stones': 'large paper circles with pictures',
+      'st-a-fortunately': 'nothing needed',
+      'st-a-gibberish': 'nothing needed',
+      'st-a-news-flash': 'nothing needed',
+      'st-a-sensory-line': 'feeling words on slips, paper and a pencil',
+      'st-a-shadow-play': 'a white cloth, a torch, card and sticks, children’s scissors',
+      'st-a-dialogue-swap': 'paper, pencils',
+      'st-a-family-tale': 'nothing needed',
+    },
+  },
   specialisationsOf: {
     'creative writing': ['st-write-own', 'st-twist', 'st-a-sensory-line', 'st-a-dialogue-swap'], drama: ['st-stage-basics', 'st-character-expression', 'st-a-gibberish'],
     puppetry: ['st-puppet-theatre', 'st-a-shadow-play', 'st-a-puppet-talk'], 'public speaking': ['st-speech', 'st-voice-pace', 'st-a-news-flash'],

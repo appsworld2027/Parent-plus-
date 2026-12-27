@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.singing, version: 3,
+  ...PACK_MANIFESTS.singing, version: 4,
   theme: { accent: 'rose', mood: ['Melodic', 'Rose', 'Joyful'] },
   avatarProps: ['star', 'book'],
   copy: {
@@ -193,6 +193,32 @@ const extras: CourseExtras = {
     ['Festival group song', 'Prepare one traditional song together in the weeks before a festival.'],
     ['Grown-ups may join', 'A beginners’ hour for parents who always wanted to sing.'],
   ],
+  care: {
+    watches: 'The coach stays with the group and listens to each voice.',
+    kit: {
+      'sn-a-siren': 'nothing needed',
+      'sn-a-feather': 'a light tissue or a small feather',
+      'sn-a-hot-cold': 'a soft toy',
+      'sn-a-name-tune': 'nothing needed',
+      'sn-a-swara-steps': 'chalk, a clear floor',
+      'sn-a-missing': 'a harmonium or the coach’s voice',
+      'sn-a-bhupali': 'a drone',
+      'sn-a-sustain': 'a drone or keyboard',
+      'sn-a-lyrics-gap': 'song words on a chart, small paper covers',
+      'sn-a-copy-cat': 'nothing needed',
+      'sn-a-straw': 'a clean straw for each child',
+      'sn-a-story-song': 'a story in four lines',
+      'sn-a-beat-hand': 'nothing needed',
+      'sn-a-vowels': 'a small mirror',
+      'sn-a-conductor': 'nothing needed',
+      'sn-a-drone-match': 'a tanpura, sruti box or one held key',
+      'sn-a-animal-choir': 'animal cards',
+      'sn-a-lullaby': 'a doll or a rolled towel',
+      'sn-a-slow-gaps': 'the song words, a drone',
+      'sn-a-listen-notes': 'a song by the coach or a recording, paper, a pencil',
+      'sn-a-warm-circle': 'open floor space, water',
+    },
+  },
   specialisationsOf: {
     'hindustani vocal': ['sn-month-3', 'sn-alankar', 'sn-beat-tala', 'sn-a-bhupali', 'sn-a-missing'],
     'carnatic vocal': ['sn-month-4', 'sn-carnatic-start', 'sn-a-drone-match'],

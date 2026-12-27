@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const SCHOOL = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.handwriting, version: 4,
+  ...PACK_MANIFESTS.handwriting, version: 5,
   theme: { accent: 'sky', mood: ['Neat', 'Sky', 'Patient'] },
   avatarProps: ['pencil', 'ruled-notebook', 'eraser', 'slate'],
   copy: {
@@ -132,7 +132,7 @@ const base: AnyPack = {
       { theme: 'Joined sentences', templateIds: ['hw-copy-compose'] }] },
     { id: 'hw-month-3', title: 'Clear at any speed', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Speed and comfort', templateIds: ['hw-fast-clear'] }, { theme: 'Numbers and neat sums', templateIds: ['hw-numbers'] },
-      { theme: 'A page that reads well', templateIds: ['hw-page-layout'] }, { theme: 'A style of my own', templateIds: ['hw-own-style'] }] },
+      { theme: 'A page that reads well', templateIds: ['hw-page-layout'] }, { theme: 'Fast and still clear', templateIds: ['hw-fast-clear', 'hw-page-layout'] }] },
     { id: 'hw-month-4', title: 'First words on the line', ageBands: YOUNG, weeks: [
       { theme: 'Hands ready', templateIds: ['hw-grip-posture', 'hw-patterns'] }, { theme: 'How letters begin', templateIds: ['hw-letter-formation'] },
       { theme: 'From letters to words', templateIds: ['hw-print-words'] }, { theme: 'Write and share', templateIds: ['hw-print-words', 'hw-patterns'] }] },
@@ -188,6 +188,28 @@ const extras: CourseExtras = {
     ['Clear notes for teens', 'A short course on speed, layout and note taking.'],
     ['Little hands club', 'Dough, lacing and patterns for children who are not ready for letters.'],
   ],
+  care: {
+    watches: 'The coach walks round and watches each hand at work.',
+    kit: {
+      'hw-a-pattern': 'a pattern sheet or plain paper, pencils',
+      'hw-a-air': 'open floor space',
+      'hw-a-rainbow': 'colour pencils, paper',
+      'hw-a-finger-space': 'a written sentence, paper, pencils',
+      'hw-a-tall-small': 'paper slips, pencils',
+      'hw-a-join-train': 'four-line paper, pencils',
+      'hw-a-mystery': 'small cards, pencils',
+      'hw-a-name': 'name cards, paper, pencils',
+      'hw-a-slow-fast': 'ruled paper, pencils, a watch',
+      'hw-a-ladder': 'paper with drawn roads, pencils',
+      'hw-a-start-dot': 'large letters on paper, a green and a red pencil',
+      'hw-a-grid': 'letter cards, a short text, paper, pencils',
+      'hw-a-soft-hard': 'two sheets with carbon paper or a soft pad, a pencil',
+      'hw-a-thank-you': 'a small card, a pen',
+      'hw-a-list': 'paper, a pencil',
+      'hw-a-dictation': 'three written sentences, paper, pencils',
+      'hw-a-title': 'an old page of notes, paper, a pen',
+    },
+  },
   specialisationsOf: {
     cursive: ['hw-joining', 'hw-own-style', 'hw-a-join-train'], 'print writing': ['hw-print-words', 'hw-letter-formation', 'hw-a-start-dot'],
   },

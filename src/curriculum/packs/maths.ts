@@ -10,7 +10,7 @@ const A: AgeBand[] = ['3-5', '6-8', '9-12'];
 const OLDER: AgeBand[] = ['6-8', '9-12'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.maths, version: 3,
+  ...PACK_MANIFESTS.maths, version: 4,
   theme: { accent: 'gold', mood: ['Curious', 'Gold', 'Playful'] },
   avatarProps: ['counting-beads', 'shapes', 'ruler', 'dice'],
   copy: {
@@ -154,13 +154,13 @@ const base: AnyPack = {
       { theme: 'Rows, columns and tables', templateIds: ['ma-tables'] }, { theme: 'Measure it', templateIds: ['ma-measure', 'ma-shapes'] }] },
     { id: 'ma-month-2', title: 'Strong foundations', ageBands: ['9-12'], weeks: [
       { theme: 'Place value and tables', templateIds: ['ma-place-value', 'ma-tables'] }, { theme: 'Fractions you can see', templateIds: ['ma-fractions'] },
-      { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Measure and solve', templateIds: ['ma-measure', 'ma-puzzle-lab'] }] },
+      { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Measure and solve', templateIds: ['ma-measure', 'ma-balance'] }] },
     { id: 'ma-month-5', title: 'Abacus, first month', ageBands: MIDDLE, weeks: [
       { theme: 'Meet the rods', templateIds: ['ma-abacus-start'] }, { theme: 'Ones and tens', templateIds: ['ma-place-value'] },
       { theme: 'Friends of ten', templateIds: ['ma-abacus-tens'] }, { theme: 'Sums and games', templateIds: ['ma-abacus-tens', 'ma-mental'] }] },
     { id: 'ma-month-3', title: 'Thinking with unknowns', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
-      { theme: 'Fractions and percent', templateIds: ['ma-fractions', 'ma-percent-shop'] }, { theme: 'Keep the balance', templateIds: ['ma-balance'] },
-      { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Puzzle lab', templateIds: ['ma-puzzle-lab'] }] },
+      { theme: 'Fractions you can see', templateIds: ['ma-fractions'] }, { theme: 'Keep the balance', templateIds: ['ma-balance'] },
+      { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Look back and practise', templateIds: ['ma-balance', 'ma-fractions'] }] },
     { id: 'ma-month-1', title: 'Mathematical discovery', ageBands: ['3-5'], weeks: [
       { theme: 'Seeing numbers', templateIds: ['ma-visual-number'] }, { theme: 'Patterns everywhere', templateIds: ['ma-patterns'] },
       { theme: 'Shapes all around', templateIds: ['ma-shapes'] }, { theme: 'One more, one less', templateIds: ['ma-add-take'] }] },
@@ -217,6 +217,19 @@ const extras: CourseExtras = {
     ['Bridge course in summer', 'A few weeks on fractions and percent before the next school year.'],
     ['Puzzle circle', 'A weekly hour for learners who enjoy hard problems.'],
   ],
+  care: {
+    watches: 'The coach stays close and watches each child work.',
+    kit: {
+      'ma-a-hundred': 'a number grid, paper',
+      'ma-a-array': 'squared paper, crayons',
+      'ma-a-nim': 'twelve sticks',
+      'ma-a-target': 'number cards, paper and a pencil',
+      'ma-a-angle-hunt': 'paper, pencils',
+      'ma-a-survey': 'squared paper, pencils',
+      'ma-a-graph-story': 'a drawn graph, paper and a pencil',
+      'ma-a-negative': 'a drawn building with floors, paper and a pencil',
+    },
+  },
   specialisationsOf: {
     abacus: ['ma-abacus-start', 'ma-abacus-tens', 'ma-month-5'], 'vedic maths': ['ma-quick-ways'], 'mental maths': ['ma-mental', 'ma-quick-ways', 'ma-a-target', 'ma-a-double'],
     'olympiad maths': ['ma-puzzle-lab', 'ma-a-nim', 'ma-a-target'],

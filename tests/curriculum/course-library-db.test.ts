@@ -14,6 +14,7 @@ const [founder, coach, unverified] = [1, 2, 3].map(n => `00000000-0000-0000-0000
 const { SAFETY_RULES, SATISFIES } = safety, COMPANIONS = (safety as { COMPANION_KIT?: Record<string, string[]> }).COMPANION_KIT; // kit that never stands alone: comes with the sport courses
 const file = (f: string) => readFileSync(f, 'utf8'), SEED = 'supabase/course-seed';
 const HOSTILE = JSON.parse(file('tests/curriculum/hostile-lines.json')) as [PackCode, string, boolean][];
+const FRESH = (JSON.parse(file('testing/v6/p332/learnt.lines.json')) as { text: string }[]).map(l => l.text); // written by people who had not seen the rules (P332)
 let db: PGlite, inside = false;
 const as = async (u: string | null) => { await db.exec('reset role'); await db.exec(u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'); };
 const owner = () => db.exec('reset role; reset request.jwt.claim.sub;');
@@ -37,7 +38,7 @@ const aside = async (f: () => Promise<void>) => { await owner(); await db.exec('
 beforeAll(async () => {
   db = await supabaseDatabase(); await owner();
   for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202612131800_coach_persona', '202612141820_session_plans', '202612141870_pack_codes_skating_martial_arts', '202612160109_coach_persona_language', '202612160700_coach_persona_teaching_fields', '202612181000_coach_persona_profile_saved',
-    '202612231000_content_library', '202612231100_copy_admin', '202612233000_v6_course_library', '202612233000_v6_course_library', '202612233010_v6_course_codes', '202612233010_v6_course_codes', '202612254200_v6_course_do_not', '202612254200_v6_course_do_not']) await db.exec(file(`supabase/candidates/${f}.sql`));
+    '202612231000_content_library', '202612231100_copy_admin', '202612233000_v6_course_library', '202612233000_v6_course_library', '202612233010_v6_course_codes', '202612233010_v6_course_codes', '202612254200_v6_course_do_not', '202612254200_v6_course_do_not', '202612254430_v6_course_care', '202612254430_v6_course_care']) await db.exec(file(`supabase/candidates/${f}.sql`));
   for (const [u, e, ok] of [[founder, 'f', true], [coach, 'c', true], [unverified, 'u', false]] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,${ok ? 'now()' : 'null'})`, [u, `${e}@example.test`]);
   await db.query('insert into coach_private.provider_admins(user_id) values ($1),($2)', [founder, unverified]);
 }, 120_000);
@@ -238,6 +239,15 @@ describe('Publish is refused when a check fails, in the database as in the app',
       });
     }
   }, 60_000);
+  it('who watches and what is needed, in every course: the database refuses what the app refuses (QA-DEF-13464)', async () => {
+    const cases: [string, (p: any) => void][] = [['idea unwatched', p => { p.activities[0].supervised = false; }], ['idea, no words', p => { p.activities[0].preparation = ['Play.']; p.activities[0].steps = ['Play.']; }], ['idea without kit', p => { p.activities[0].equipment = []; }], ['idea, blank kit', p => { p.activities[0].equipment = [' ']; }],
+      ['lesson, no words', p => { p.sessionTemplates[0].stages.forEach((s: any) => { s.steps = ['Play.']; }); }], ['lesson without kit', p => { p.sessionTemplates[0].equipment = []; p.sessionTemplates[0].materials = []; }]];
+    for (const c of ALL_PACK_CODES) await aside(async () => {
+      // All six in one draft, each in an item of its own: a check takes half a second.
+      const pack = await fileOfCourse(c), draft = structuredClone(pack) as any; cases.forEach(([, go], n) => { const one = structuredClone(pack) as any; go(one); const list = n < 4 ? 'activities' : 'sessionTemplates', item = { ...one[list][0], id: `none-${n}` }; draft[list].push(item); expect(courseErrors({ ...structuredClone(pack), [list]: [...pack[list], item] }), `${c}: ${cases[n][0]}`).not.toEqual([]); });
+      await load(next(draft)); const found: string[] = await one('select coach_private.library_course_problems($1)', [`course:${c}`]); cases.forEach(([name], n) => expect(found.some(f => f.startsWith(`none-${n}: `)), `${c}: ${name}`).toBe(true)); expect(found.filter(f => !f.startsWith('none-')), c).toEqual([]);
+    });
+  }, 60_000);
   it('kit that never stands alone: a pool item without the adult at the water, however harmless its words', async () => {
     const pack = structuredClone(await fileOfCourse('football')) as ExpertisePack, at = (kit: string[]) => { pack.activities[0].equipment = ['open floor space', 'soft ball', 'cones', ...kit]; return { ...courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS, { 'shallow pool': ['qualified adult at the water'] }, RULES_VERSION + 1), version: pack.version + 1 }; };
     await aside(async () => { await load(at(['Shallow pool'])); expect((await publish('course:football')).message).toContain('shallow pool needs qualified adult at the water beside it'); });
@@ -255,18 +265,25 @@ describe('Publish is refused when a check fails, in the database as in the app',
 describe('safety rules', () => {
   it('match the same words in the database as in the app', async () => {
     await owner(); const packs = await Promise.all(ALL_PACK_CODES.map(c => fileOfCourse(c))), rules = [...Object.values(SAFETY_RULES).flat(), ...DANGERS];
-    const words = [...new Set([...rules.flatMap(r => [r.label, 'alternative' in r ? r.alternative : r.label, ...r.match.source.replace(/\\b/g, ' ').split(/[|()?\\[\]]/)]), 'rolled a trolley', 'flipside', 'one leg', 'single-leg', 'racing', 'raced', 'braces', 'divide', 'kick to the head', 'mini games', ...HOSTILE.map(h => h[1]), ...packs.flatMap(p => p.activities.flatMap(a => [a.title, ...a.steps, a.harder]))])];
+    const words = [...new Set([...rules.flatMap(r => [r.label, 'alternative' in r ? r.alternative : r.label, ...r.match.source.replace(/\\b/g, ' ').split(/[|()?\\[\]]/)]), 'rolled a trolley', 'flipside', 'one leg', 'single-leg', 'racing', 'raced', 'braces', 'divide', 'kick to the head', 'mini games', ...HOSTILE.map(h => h[1]), ...FRESH, ...packs.flatMap(p => p.activities.flatMap(a => [a.title, ...a.steps, a.harder]))])];
     const { rows } = await run('select r.n::int as rule, array_agg(w.n::int order by w.n) filter (where w.t ~* r.p) as hits from unnest($1::text[]) with ordinality r(p, n) cross join unnest($2::text[]) with ordinality w(t, n) group by r.n order by r.n', [rules.map(r => pattern(r.match)), words]);
     expect(rows).toHaveLength(rules.length); rows.forEach((row, i) => expect(row.hits ?? [], String(rules[i].match)).toEqual(words.flatMap((w, n) => (rules[i].match.test(w) ? [n + 1] : []))));
   });
   it('words are made plain in the same way', async () => {
-    await owner(); const odd = [...HOSTILE.map(h => h[1]), ...['do-not', 'do-not-fresh', 'do-not-third', 'do-not-fourth'].flatMap(n => { const l = JSON.parse(file(`testing/v6/p323/${n}.lines.json`)) as { dangerous: string[]; harmless: string[] }; return [...l.dangerous, ...l.harmless]; }), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'Headstands are not part of this course. Sit.', 'No child may skate without a helmet, ever.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
+    await owner(); const odd = [...HOSTILE.map(h => h[1]), ...FRESH, ...['do-not', 'do-not-fresh', 'do-not-third', 'do-not-fourth'].flatMap(n => { const l = JSON.parse(file(`testing/v6/p323/${n}.lines.json`)) as { dangerous: string[]; harmless: string[] }; return [...l.dangerous, ...l.harmless]; }), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'Headstands are not part of this course. Sit.', 'No child may skate without a helmet, ever.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
     for (const t of odd) for (const said of [false, true]) expect(await one('select coach_private.library_course_plain($1,$2)', [t, said]), t).toBe(plainWords(t, said));
   });
-  it('the file that replaces library_course_plain stops at a function it does not know, and leaves it alone (QA-DEF-15008)', async () => {
-    const sql = file('supabase/candidates/202612254200_v6_course_do_not.sql'), now = () => one(`select md5(prosrc) from pg_proc where oid = to_regprocedure('coach_private.library_course_plain(text, boolean)')`); await owner(); const mine = await now(); expect(sql.split(mine)).toHaveLength(3);
-    await aside(async () => { await db.exec(`create or replace function coach_private.library_course_plain(t text, p_said boolean) returns text language sql immutable set search_path = '' as 'select t'`); const odd = await now(); await db.exec('savepoint s'); await expect(db.exec(sql)).rejects.toThrow('not the one this file replaces'); await db.exec('rollback to savepoint s'); expect(await now()).toBe(odd); });
-    const first = file('supabase/candidates/202612233000_v6_course_library.sql'), at = first.indexOf('create or replace function coach_private.library_course_plain'); await aside(async () => { await db.exec(first.slice(at, first.indexOf('end $$;', at) + 7)); expect(await now()).toBe('1d4baee0f50fe120badfd7426ecae2d9'); await db.exec(sql); expect(await now()).toBe(mine); });
+  it('the file that replaces library_course_plain stops at a function it does not know, and leaves it alone (QA-DEF-15008, 13409)', async () => {
+    const before = file('supabase/candidates/202612254200_v6_course_do_not.sql'), care = file('supabase/candidates/202612254430_v6_course_care.sql'), md5 = (f: string) => one(`select md5(prosrc) from pg_proc where oid = to_regprocedure($1)`, [`coach_private.${f}`]), now = () => md5('library_course_plain(text, boolean)'); await owner();
+    const [mine, check] = [await now(), await md5('library_course_problems(text)')]; expect(care.split(mine)).toHaveLength(3); expect(care.split(check)).toHaveLength(3);
+    // The older file does not take the newer function back by mistake; the way back is by block, as the file says.
+    await aside(async () => { await db.exec('savepoint s'); await expect(db.exec(before)).rejects.toThrow('not the one this file replaces'); await db.exec('rollback to savepoint s'); expect(await now()).toBe(mine); });
+    await aside(async () => { await db.exec(`create or replace function coach_private.library_course_problems(p_id text) returns text[] language sql stable set search_path = '' as 'select null::text[]'`); await db.exec('savepoint s'); await expect(db.exec(care)).rejects.toThrow('Nothing applied: coach_private.library_course_problems(text) is not the version'); await db.exec('rollback to savepoint s'); expect(await now()).toBe(mine); });
+    const lib = file('supabase/candidates/202612233000_v6_course_library.sql'), from = lib.indexOf('create or replace function coach_private.library_course_problems'), b = before.indexOf('create or replace function coach_private.library_course_plain');
+    await aside(async () => { await db.exec(lib.slice(from, lib.indexOf('end $$;', from) + 7)); await db.exec(before.slice(b, before.indexOf('end $$;', b) + 7)); expect(await now()).toBe('af07bc20cffcc4543d85c39f18617d05'); expect(await md5('library_course_problems(text)')).not.toBe(check); await db.exec(care); expect([await now(), await md5('library_course_problems(text)')]).toEqual([mine, check]); });
+    const sql = care;
+    await aside(async () => { await db.exec(`create or replace function coach_private.library_course_plain(t text, p_said boolean) returns text language sql immutable set search_path = '' as 'select t'`); const odd = await now(); await db.exec('savepoint s'); await expect(db.exec(sql)).rejects.toThrow('is not the version this file was written for'); await db.exec('rollback to savepoint s'); expect(await now()).toBe(odd); });
+    const first = file('supabase/candidates/202612233000_v6_course_library.sql'), at = first.indexOf('create or replace function coach_private.library_course_plain'); await aside(async () => { await db.exec(first.slice(at, first.indexOf('end $$;', at) + 7)); expect(await now()).toBe('1d4baee0f50fe120badfd7426ecae2d9'); await db.exec('savepoint s'); await expect(db.exec(sql), '202612254200 comes first').rejects.toThrow('is not the version'); await db.exec('rollback to savepoint s'); });
   });
   it('a pattern the database would read differently stops the load', () => { for (const re of [/a(?=b)/i, /a/, /\p{L}/iu]) expect(() => pattern(re)).toThrow('cannot be checked'); });
 });
