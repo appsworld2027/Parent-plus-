@@ -14,8 +14,8 @@ type Row = { object_path: string; kind: 'photo' | 'video' };
 export function ClassMedia({ ids, busy, client }: { ids: string[]; /** Something is being saved elsewhere on the page. */ busy: boolean; client: SupabaseClient | null }) {
   const [open, setOpen] = useState<Open | null>(null), [wrong, setWrong] = useState<{ id: string; text: string } | null>(null), asking = useRef(false), live = useRef(true), here = useRef<React.ComponentRef<typeof View>>(null);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
-  /** null: this parent may not see it, or not any more. */
-  const look = async (id: string) => { if (!client) throw new Error('Unavailable'); const r = await client.from('class_media').select('object_path,kind').eq('id', id).maybeSingle(); if (r.error) throw r.error; return r.data as Row | null; };
+  /** null: this parent may not see it, or not any more. A refusal of the question itself (42501) says the same; a sign-in that ran out or no line does not. */
+  const look = async (id: string) => { if (!client) throw new Error('Unavailable'); const r = await client.from('class_media').select('object_path,kind').eq('id', id).maybeSingle(); if (r.error?.code === '42501') return null; if (r.error) throw r.error; return r.data as Row | null; };
   const sign = async (path: string, seconds: number) => { if (!client) throw new Error('Unavailable'); const r = await client.storage.from('parentplus-class-media').createSignedUrl(path, seconds); if (r.error) throw r.error; return r.data.signedUrl; };
   const say = (id: string, text: string) => { setOpen(null); setWrong({ id, text }); };
   async function tap(id: string) {
