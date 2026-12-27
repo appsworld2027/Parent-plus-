@@ -675,7 +675,7 @@ Same names, arguments, rights and fixed `search_path`; one new private function 
 ## 26 Dec 2026 (Edge Function `voice-draft`: the time limit stops with the answer): in the repository, NOT DEPLOYED
 P318, asked for by P314. `supabase/functions/voice-draft/handler.ts` gave each recording a limit of 40 seconds with `AbortSignal.timeout`, which cannot be stopped and went off long after the answer. It now stops the limit as soon as the provider has answered or refused. Same answers, same limit, same error after 40 seconds. No hurry to deploy: on the server the old limit does no harm; it goes out with the next deployment of this function, and until then the repository is ahead of the deployed text here. `week-voice` and `scan-roster` set limits of 40 seconds in the same way and are not changed. Test: `tests/voice-draft-handler.test.ts`, seen failing first.
 
-## 26 Dec 2026 (Coach Plus V6.5, the coach's own name in an address stays, V6-R-71): CANDIDATE `202612254120_v6_page_own_name_stays`, NOT APPLIED; P316 PASS for blob 6eb45633c
+## 26 Dec 2026 (Coach Plus V6.5, the coach's own name in an address stays, V6-R-71): `202612254120_v6_page_own_name_stays`, LIVE on `parentplus-dev` since 27 Dec 2026, 01:59 UTC; P316 PASS for blob 6eb45633c
 Founder, 26 Dec 2026, 18:01 UTC, "Keep link working" (as P314 reports it): an address made from the coach's own name stays open when a child with that first name joins later. [202612254120_v6_page_own_name_stays.sql](../../supabase/candidates/202612254120_v6_page_own_name_stays.sql), by P318; on top of `202612254100`, which is not changed. It replaces ruling B above.
 
 - **How the database knows it:** `page_addresses.made`, set only by `give_page_address`, only from now on, only when the address holds the coach's name. False for one the coach typed, for one of letters (`coach-drawing-bcdf`), and for every address given before this file, those given between 4100 and 4120 among them: they cannot be told from typed ones, so they keep the stricter rule. It never turns true later. Consequence: apply both files close together; a page published in between keeps the strict rule for good.
@@ -696,5 +696,14 @@ Checkpoint e2824bbba pushed first. Starting fingerprints read at 15:06 UTC: all 
 | 202612254320 (d7666db8b) | `20261226190846 v6_coach_without_class` | set_staff_role 6cbf7f82..., not for anon |
 - **202612254310 (a5d8a9942), Admin sign-in:** first call cut off by a restart (nothing changed); second call applied, 19:09 UTC, `v6_admin_key_ends`. Read back: library_require_admin e7f1cabf..., signed_in_still 1313e2f3..., no right for anon or signed-in people. Tried in a transaction that was undone: the real sign-ins of all 3 founder admins get through, an ended sign-in of each is refused.
 - **202612254200 (0682293ef), words that forbid care:** applied, about 19:15 UTC, `v6_course_do_not`; the file checks its own result (af07bc20...). **It protects only together with the 40 course files, rules version 10:** a content admin presses "Load the newest courses" in Admin once #907 is on the preview (fills drafts only). Until then the app alone refuses such lines.
-- Waiting: 202612254330 (P316 PASS, joins after #907); 202612254120 (page address and a child with the coach's name; P316 PASS, joins after #907).
+- 202612254330 and 202612254120 followed on 27 Dec, next section.
 - NOT RUN on the hosted database: publishing with a real sign-in on these versions; it belongs to the test on the preview.
+
+## 27 Dec 2026 (Coach Plus V6.5, last hosted step of P314 on `parentplus-dev`, founder's prompts): TWO APPLIED, read back PASS
+Checkpoint bd3800b23 pushed first; app part merged before (#909, f849073f7). Each file compares its starting fingerprints itself and changes nothing when they differ. The file text without its opening comment was sent.
+| File (blob, P316: PASS) | Hosted migration | Read back, md5(prosrc) |
+|---|---|---|
+| 202612254120 (6eb45633c), "Keep link working" | `20261227015929 v6_page_own_name_stays` | publish_coach_page 74109166..., give_page_address 9764bfe7..., recheck_published_page e66a2058..., get_my_coach_page 0589c2e7..., page_address_made c3e87557...: all as in the file; `page_addresses.made` not null, default false. 12 addresses on record, 0 made: those given before keep the stricter rule, as designed |
+| 202612254330 (e37956adf), one message once (QA-DEF-6207) | `20261227015951 v6_same_message_once` | send_batch_announcement b35c76c2..., post_batch_announcement 960067ee...: as in the file |
+- Rights: no function of the seven for people who are not signed in; the three in `coach_private` for nobody from outside. Every one has an empty search path.
+- NOT RUN on the hosted database: publishing, and a message from two phones, with a real sign-in; they belong to the try on the preview.

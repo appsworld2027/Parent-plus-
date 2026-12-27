@@ -7,9 +7,11 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 **START HERE. V6.5 AND ITS FOLLOW-UP ARE MERGED (P314, the only orchestrator, 26 Dec 2026, 22:49 UTC).** This block is the present; everything below it is the log.
 
 - **State:** `v6/integration` = f849073f7: V6.5 (#907, 3e3057af8), the faster checks (#908) and the follow-up (#909). `ready-to-merge` green on it; P316: yes for this commit (`testing/v6/p316/909-verdict.md`); P326: 74 of 83 rows of section 10 pass, 15012 (the one that failed), 15013, 15014, 15015 gone since, "Keep link working" 21 of 21, 1 row not applicable, 7 need a phone. `main` 27403d96e and `MM/development` untouched; `v6/development` does not hold V6.5 yet.
-- **Database, `parentplus-dev`:** 202612254100, 4110, 4200, 4300, 4310, 4320 LIVE and read back. **NEXT HOSTED STEP, checkpoint of 22:55 UTC:** 4120 (blob 6eb45633c, "Keep link working"), then 4330 (blob e37956adf, one message once), both P316 PASS. First compare the hosted functions with the ones they replace; apply only through the founder's prompt; read back. Until 4120 is live the app gives out the long link, which opens.
+- **Database, `parentplus-dev`:** all eight files of V6.5 and its follow-up are LIVE and read back: 202612254100, 4110, 4120, 4200, 4300, 4310, 4320, 4330 (DATABASE_CHANGES.md, 26 and 27 Dec).
 - **GitHub checks (founder, 26 Dec):** open a pull request as a draft (quick), mark it ready (everything, about 13 minutes), merge on a green `ready-to-merge`: 04-BUILD-PLAN "Checks on GitHub".
-- **Sessions:** P316, P317, P318, P319, P325, P326 are done; everything they pushed is in `v6/v65-follow`, whose last documents go in with the hosted record.
+- **Sessions:** P316 to P326 are CLOSED and archived; only P314 is open. Everything they pushed is in.
+- **Preview:** dpl_EwCK21y8FPkYuSM5CiaGT9FNd5ob = f849073f7, https://parent-plus-varcel-kr86ruwum-appsworld2027.vercel.app
+- **Next, when the founder says so:** what the phone test finds; the open rows of 08-BACKLOG; the language work stays parked.
 - **For the founder:** four pages beside the app (P319, 56 of 56 screens each, 407 comparisons, 0 different; claude.ai/artifact/ EtQGae1i56GcvmpWCN8bPz drawing, C7yR9gLWUet38ZZ69byonz phonetics, K4A85nDacKAiqG1QxBkFme gymnastics, Rh9JM5VhpxotbXPi6WJkWE football); rules `testing/workbooks/coach-v6-rules.xlsx`; the try on a real phone; an Admin page with a real sign-in and "Load the newest courses".
 
 - **Founder's go-ahead, 26 Dec 2026, typed in P314:** "P314, you are the only orchestrator for Coach Plus V6.5. Proceed with development now. ... For V6.5 it lifts the 25 Dec pause ("no new repairs, no new sessions") and the earlier limit that P314 does no lock move." Also: "Also proceed with backlog. Do not work on vernacular ability right now. Fire up more sessions to do it quickly."
@@ -23,15 +25,15 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 |---|---|---|---|---|
 | P314 | Orchestrator, joins, hosted steps, this file and SESSION_STATE.md | `v6/v65-build` (start: head of `v6/v65-docs`) | `v6/integration` | MERGED, #907 and #909 |
 | P314 | V6.5 documents and prototype, #906 | `v6/v65-docs` (start 93e7ca0cb) | `v6/integration` | MERGED 26 Dec, 13:09 UTC, `v6/integration` = 81b3ed15e (P316 MERGE, all GitHub checks green) |
-| P316 (`session_01GSzEdeLh5V5Qzufmhc93pc`) | Independent reviewer: #906, database, behaviour | `review/v65` | `v6/v65-build` | Active |
-| P317 (`session_01GSzEddrfrUJr4vt4bNaoaQ`) | Product documents and lock V6.5; then title bars, fixed button bar, sizes (CHG-27, 28, 31) | `v6/v65-look` | `v6/v65-build` | Active |
-| P318 (`session_01GSzEdgv26Zgk4HUEn8uiny`) | Database and server (section 5.1, 5.2, 5.5); then backlog C2 | `v6/v65-server` | `v6/v65-build` | Active |
-| P319 (`session_01GSzEddLX8jBdiouvizXLi1`) | Set-up screens (CHG-23, 24, 26, 29, 30) with A1, A2, A5; then A3, A4, A6 to A10 | `v6/v65-setup` | `v6/v65-build` | joined, #907; makes the founder's pages |
+| P316 (`session_01GSzEdeLh5V5Qzufmhc93pc`) | Independent reviewer: #906, database, behaviour | `review/v65` | `v6/v65-build` | joined, #907 and #909; session CLOSED |
+| P317 (`session_01GSzEddrfrUJr4vt4bNaoaQ`) | Product documents and lock V6.5; then title bars, fixed button bar, sizes (CHG-27, 28, 31) | `v6/v65-look` | `v6/v65-build` | joined, #907 and #909; session CLOSED |
+| P318 (`session_01GSzEdgv26Zgk4HUEn8uiny`) | Database and server (section 5.1, 5.2, 5.5); then backlog C2 | `v6/v65-server` | `v6/v65-build` | joined, #907 and #909; session CLOSED |
+| P319 (`session_01GSzEddLX8jBdiouvizXLi1`) | Set-up screens (CHG-23, 24, 26, 29, 30) with A1, A2, A5; then A3, A4, A6 to A10 | `v6/v65-setup` | `v6/v65-build` | joined, #907 and #909; session CLOSED |
 | P320 (`session_01GSzEdgsaVs8JTuAEFdp945`) | Publish, share, parent pages (CHG-18 to 22, 25) and their faults | `v6/v65-share` | `v6/v65-build` | joined, #907; CLOSED at its context limit |
 | P321 (`session_01GSzEdeLkoj9EJgiEtRby9R`) | Independent tester: old faults first, then section 10 | `qa/v65` 75721d0ad | `v6/v65-build` | CLOSED at its context limit; joined |
 | P324 (`session_01GSzEddTKesbvSmRx7aMfKp`) | Tester after P321: retests, then section 10 | `qa/v65-b` | `v6/v65-build` | joined, #907; session CLOSED |
-| P325 (`session_01GSzEdhx5QFSx6oNSKQnmAA`) | After P320: share, Safari, "Keep link working" | `v6/v65-share-2` | `v6/v65-build`, now `v6/v65-follow` | Active |
-| P326 (`session_01GSzEdfn84FTcobJnEXMgjj`) | Acceptance, after P324 | `qa/v65-c` | `v6/v65-build`, now `v6/v65-follow` | Active |
+| P325 (`session_01GSzEdhx5QFSx6oNSKQnmAA`) | After P320: share, Safari, "Keep link working" | `v6/v65-share-2` | `v6/v65-build`, now `v6/v65-follow` | joined, #909; session CLOSED |
+| P326 (`session_01GSzEdfn84FTcobJnEXMgjj`) | Acceptance, after P324 | `qa/v65-c` | `v6/v65-build`, now `v6/v65-follow` | joined, #909; session CLOSED |
 | P322 (`session_01GSzEdhwnY4Hxc1iWya2EFo`) | Backlog: classes, students, sign-in, messages | `v6/v65-faults` | `v6/v65-build` | joined; 7d2fd7395 in `v6/v65-follow`; session CLOSED |
 | P323 (`session_01GSzEdi27Vhq1GWbvkKp33u`) | Backlog: courses, ideas, growth | `v6/v65-courses` | `v6/v65-build` | joined, #907; session CLOSED |
 
