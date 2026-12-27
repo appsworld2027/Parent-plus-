@@ -182,3 +182,10 @@ test('a voice note that is too long: said under that note before it can be appro
 test('a message an invited coach saved that is too long: the owner reads why it cannot go, and can give it back', async ({ page }) => {
   await answering(page, { v6_waiting_for_owner: [saved(731, LONG, [KID(1)])] }); await expect(page.getByText(/over the limit of 2,000 characters\. Give it back and ask the coach to shorten it\.$/)).toBeVisible(); await expect(page.getByText(/Shorten it, or send/)).toHaveCount(0); await expect(button(page, 'Approve and send')).toBeDisabled(); await button(page, 'Don’t send. Give it back').click(); await expect(page.getByText('Not sent. The coach will see it.', { exact: false })).toBeVisible();
 });
+// QA-DEF-15020: the app's own sentence for home asked 'Is "Hindi" a child's name?' each time.
+for (const [name, id, language, skill] of [['Hindi', 'hindi', 'Hindi', 'Speaking'], ['Spoken English', 'spoken_english', 'English', 'Vocabulary']] as const) test(`${name}: what the app itself suggests can go without a question; the same words changed by the coach are asked about`, async ({ page }) => {
+  const own = people(SUBJECTS[0]), field = page.getByLabel('Try at home', { exact: true }); await signIn(page, { ...SUBJECTS[0], id } as unknown as Who, { data: { ...own, batches: [{ ...(own.batches![0] as object), name: `${name} beginners` }] } }); await tab(page, 'Feedback');
+  await button(page, skill).click(); await button(page, 'Steady').click(); await expect(field).toHaveValue(new RegExp(`[a-z] ${language}`)); const home = await field.inputValue(); await button(page, 'Preview message').click();
+  await expect(page.getByText(new RegExp(`Try at home: .*${language}`))).toBeVisible(); await expect(page.getByText(/a child’s name\?/)).toHaveCount(0); await expect(button(page, 'Approve and send')).toBeEnabled(); expect(await sent(page)).toEqual([]);
+  await button(page, 'Edit').click(); await field.fill(`${home} Sing with Zubin.`); await button(page, 'Preview message').click(); await expect(page.getByText(/^Is “.+” a child’s name\?/)).toBeVisible(); expect(await sent(page)).toEqual([]);
+});

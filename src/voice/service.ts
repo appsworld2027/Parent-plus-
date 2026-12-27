@@ -176,11 +176,11 @@ export const NAMES_ANOTHER_CHILD = shipped('review.names-another-child');
 type Note = { studentId: string | null; text: string; scope?: string };
 type Child = { id: string; name: string; left?: boolean };
 const CALENDAR = /^(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?$|^(?:January|February|March|April|May|June|July|August|September|October|November|December)$/;
-/** What a note may not say, and the words to ask the coach about (V6-R-27). In a group note also a capital in the middle of a sentence: speech-to-text may have misspelt a name or heard a nickname. `starts`: as for approveVoiceDraft. */
-export function namesInNote(item: Note, kids: Child[], starts: string[] = []): Names {
+/** What a note may not say, and the words to ask the coach about (V6-R-27). In a group note also a capital in the middle of a sentence: speech-to-text may have misspelt a name or heard a nickname. `starts` and `own`: as for approveVoiceDraft. */
+export function namesInNote(item: Note, kids: Child[], starts: string[] = [], own: string[] = []): Names {
   if (item.scope !== 'batch' && item.studentId) { const own = kids.find(k => k.id === item.studentId); return namesIn(item.text, childNamesOf(kids.filter(k => k.id !== item.studentId)), own && ownNameOf(own, kids)); }
   const found = namesIn(item.text, childNamesOf(kids)); if (found.certain) return found;
-  const plain = starts.filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), item.text), capitals = plain.match(/(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}(?![\p{L}\p{M}])/gu) ?? [];
+  const plain = starts.filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), own.filter(Boolean).reduce((x, p) => x.replaceAll(p, p.toLowerCase()), item.text)), capitals = plain.match(/(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}(?![\p{L}\p{M}])/gu) ?? [];
   return { certain: false, ask: [...found.ask, ...unanswered([...new Set(capitals.filter(w => !CALENDAR.test(w)))], found.ask)] };
 }
 /** `ordinary`: the words the coach said are no names. A screen that cannot ask gives none, and a look-alike is refused there. */
@@ -207,8 +207,8 @@ export const stampForDate = (date: string, now: Date = new Date()) => date === f
 /** A child of the class. `paused` in it today: a note about them stays theirs, a whole-class note does not go to them. */
 export type ClassKid = { id: string; name: string; paused?: boolean };
 /** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts.
- *  `everyone`, `starts` and `t` as for approveVoiceDraft. */
-export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { everyone, starts, t = shipped, ordinary }: { everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; t?: Words; ordinary?: Record<string, string[]> } = {}): string | null {
+ *  `everyone`, `starts`, `own` and `t` as for approveVoiceDraft. */
+export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { everyone, starts, own, t = shipped, ordinary }: { everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; own?: string[]; t?: Words; ordinary?: Record<string, string[]> } = {}): string | null {
   if (items.some(i => !i.decision)) return t('review.decide-every-note');
   const approve = items.filter(i => i.decision === 'approve');
   if (!approve.length) return t('review.nothing-to-send'); // S-20 N1: nothing approved closes nothing
@@ -218,7 +218,7 @@ export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { ev
   if (groups.length && !kids.some(k => !k.paused)) return t('review.nobody-in-class');
   const others: { id: string; name: string; left?: boolean }[] = everyone ?? kids;
   // Fail closed: a look-alike goes only with the coach's answer. A screen that cannot ask gives no `ordinary`, and refuses.
-  const open = (i: ReviewItem) => { const found = namesInNote(i, others, starts); return found.certain ? 'named' : unanswered(found.ask, ordinary?.[i.id] ?? []).length ? (ordinary ? 'ask' : 'named') : null; };
+  const open = (i: ReviewItem) => { const found = namesInNote(i, others, starts, own); return found.certain ? 'named' : unanswered(found.ask, ordinary?.[i.id] ?? []).length ? (ordinary ? 'ask' : 'named') : null; };
   if (groups.some(i => open(i) === 'named')) return t('review.group-names-a-child');
   if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return t('review.choose-who-first');
   for (const i of approve.filter(x => x.scope !== 'batch')) {
@@ -228,7 +228,7 @@ export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { ev
   if (approve.some(i => !i.text.trim())) return t('review.note-is-empty');
   return null;
 }
-/** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
+/** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name. `own`: the sentences the app itself offered and the coach left as they are ("Try at home: Read two Hindi signs."): only a name the academy has is looked for in them, as the database does (QA-DEF-15020).
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
 /** By note: the version the server saved for a coach who left before it was sent. Corrected words are saved over that version (P306, #894). */
 const leftAt = new Map<string, number>();
@@ -240,7 +240,7 @@ export const stopFirst = async (n: { academy: string; batch: string; id: string;
 /** After this failure something may be with a family, or is: nobody may say that nothing is sent (QA-DEF-14912). */
 const perhaps = new WeakSet<object>(); export const mayHaveGone = (e: unknown): boolean => e instanceof FirstMessage || (typeof e === 'object' && !!e && perhaps.has(e));
 const isChanged = (e: unknown): boolean => /^Observation changed/.test(String((e as { message?: unknown } | null)?.message ?? ''));
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; /** With `saveOnly`: after each note is saved and before the draft is closed. */ saved?: (id: string) => Promise<void>; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words; /** By item: the words the coach said are no names, for exactly its text. Left out by a screen that cannot ask. */ ordinary?: Record<string, string[]>; /** Is the coach still there? Nothing goes that had not begun to: once one note has gone (to a family, or with `saveOnly` to the owner), the rest follows. */ still?: () => boolean }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; own?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; /** With `saveOnly`: after each note is saved and before the draft is closed. */ saved?: (id: string) => Promise<void>; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words; /** By item: the words the coach said are no names, for exactly its text. Left out by a screen that cannot ask. */ ordinary?: Record<string, string[]>; /** Is the coach still there? Nothing goes that had not begun to: once one note has gone (to a family, or with `saveOnly` to the owner), the rest follows. */ still?: () => boolean }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   const t = a.t ?? shipped, problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');

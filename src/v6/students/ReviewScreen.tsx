@@ -73,7 +73,7 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   // The child left the class while the message was being written: it is not turned into a group message.
   if (!message || !kids.length || (now.form.who && !child)) return <Nothing />;
   // A word that may be a child's name is asked before anything can be approved (V6-R-27).
-  const names = answers.of(message.text, namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text: message.text }, everyoneOf(here), message.starts), child?.id);
+  const names = answers.of(message.text, namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text: message.text }, everyoneOf(here), message.starts, message.own), child?.id);
   const unchecked = (under: boolean) => <NotChecked spelt={spelt} under={under} items={[{ text: message.text, child: child?.id }]} everyone={everyoneOf(here)} />;
   const about = `${child?.id ?? ''} ${message.text}`, place = late(about, !names.ready, !uncheckedIn(spelt, [{ text: message.text }], everyoneOf(here)).length);
   const stops = <><NameQuestion text={message.text} to={child?.id} names={names} answers={answers} />{names.stopped && <Banner>{refusal(t(child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</>;
@@ -81,7 +81,7 @@ function FromForm({ params, here, spelt }: { params: Params; here: Here; spelt: 
   const send = (anyway = false) => run(async still => {
     if (names.next) throw new Error(t('names.answer-first'));
     setFirst(null); const quick = now.form.mode === 'quick';
-    const words = { academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '', ordinary: names.ordinary };
+    const words = { academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, own: message.own, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '', ordinary: names.ordinary };
     const sendId = await numberFor(now.sendId, words, { fresh: newId(), anyway, sends }, undefined, t); if (!still()) throw new Left();
     keep(userId, academy, params.batch, { ...now, sendId }); const outgoing = { ...words, id: sendId.id };
     /** What became of the first message is said in the form's own words: here the new ones can still go. */
