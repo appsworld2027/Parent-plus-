@@ -11,6 +11,7 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 - **GitHub checks (founder, 26 Dec):** open a pull request as a draft (quick), mark it ready (everything, about 13 minutes), merge on a green `ready-to-merge`: 04-BUILD-PLAN "Checks on GitHub".
 - **Sessions:** P316 to P326 are CLOSED and archived; only P314 is open. Everything they pushed is in.
 - **Preview:** dpl_EwCK21y8FPkYuSM5CiaGT9FNd5ob = f849073f7, https://parent-plus-varcel-kr86ruwum-appsworld2027.vercel.app
+- **27 Dec 2026, 08:20 UTC: THE BACKLOG ROUND IS MERGED: `v6/integration` = 23f37058f (#919), full run green on that commit.** Preview: parent-plus-varcel-7ktwu2463-appsworld2027.vercel.app, opened, no page error; a script file that is gone answers 404, not the page (its answer may be kept a year; the app asks afresh, K3 of P334). Hosted course library: 16 of 27 courses wait for "Load the newest courses", as foreseen. No session of the round is open. Waits for the founder: that button, reading and publishing, the phone test. NOT RUN: real phone, Safari, screen reader, publishing with a real sign-in.
 - **27 Dec 2026, 07:35 UTC: EVERYTHING OF THE ROUND IS JOINED in `v6/backlog-1`** (#911 to #918), one pull request into `v6/integration`, one full run, review and retest of the joined commit beside each other. Founder: "Claude is working too slowly pls move at gods speed". Hosted: PostgreSQL 17.11; 202612254400 (d711f6474), 4410 (6ba0a98d8), 4430 (f047a08ea), 4450 (6e8007c8b) reviewed PASS. ALL FOUR LIVE since 08:00 UTC (read back, DATABASE_CHANGES.md).
 - **NOW, 27 Dec 2026: the backlog round.** Founder, typed in P314: "Proceed with the open backlog items". Branch `v6/backlog-1` (parent `v6/integration`, start 6ddee8d25, P314 only). What is in and out: 08-BACKLOG section 2. The limits of 26 Dec below stay: nothing redesigned, renamed or added; the app shows what the locked V6.5 shows; no vernacular work, no new lessons, nothing that costs money, nothing to `main`.
 
@@ -28,7 +29,7 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P336 (`session_01GSzEdhWFPLPfh11PBnP1dT`) | Tester after P330: round two | `qa/bl-2` | part one joined (7 gone, 3 half, 15020 new); session CLOSED at its context limit |
 | P337 (`session_01GSzEdeozQX6HNhgJC4efhQ`) | Small rests: 504, 15020, W5 | `v6/bl-rests` | joined, #918, #920; session CLOSED |
 | P338 (`session_01GSzEdehTF5145HzW3XHAay`) | Reviewer of the joined commit | `review/bl-3` | MERGE (`testing/v6/p338`); joined; session CLOSED |
-| P339 (`session_01GSzEdeCcQY6pxcUGt1W9k1`) | Tester of the joined commit | `qa/bl-3` | 8 gone, 1101 half, 15021 to 15024 new (S4), nothing against the merge; joined |
+| P339 (`session_01GSzEdeCcQY6pxcUGt1W9k1`) | Tester of the joined commit | `qa/bl-3` | 8 gone, 1101 half, 15021 to 15024 new (S4), nothing against the merge; joined; session CLOSED |
 
   Next free index P340; next free defect 15025. Round one of the retest: 15 gone, 5 half, 1 still there, 15016 new (`testing/results/2026-12-27/Q330a-backlog-retest`).
 
