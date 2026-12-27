@@ -1,4 +1,21 @@
-# P335: #917 (P332): three small repairs from the review of #915
+# P335: #917 (P332), second look
+
+Reviewed 27 Dec 2026: **`63a51e091`**, the difference from `fdc1e0e35`. Nothing hosted was touched.
+
+## **MERGE, when `ready-to-merge` is green on this commit.** SQL `202612254430` unchanged, blob `f047a08ea`
+
+- **K1 is closed.** "Let go ... when" is a rule of its own again, except when the sentence goes on to "taps". My lines ([letgo.test.ts.txt](letgo.test.ts.txt), with P331's 110) beside `v6/backlog-1` as it was without this work: **only "Let go at once when your partner taps." changed.**
+- P332 did not take my pattern, and is right: the builder of the course files refuses look-aheads.
+- The course files, built again by me from this commit, are the same as those in it.
+- Type check clean; 49 tests of `fresh-lines` and `who-watches` and 87 of `course-library-db` pass.
+
+**K2 (S4, does not block):** the exception looks at the whole lesson or idea, not at one sentence, as P332 says too. An idea that holds the partner-taps line is not asked this one rule about another "let go when". The person who reads the course before Publish stays the protection.
+
+**NOT RUN:** the rest of `tests/curriculum`; a real Admin sign-in; anything hosted.
+
+---
+
+# The first look, of `e1c67a0a5` and `fdc1e0e35` (kept as the record)
 
 Reviewed 27 Dec 2026: **`e1c67a0a5`** and the newer head **`fdc1e0e35`** (it only joins `v6/backlog-1`; no difference in `src`, `supabase` or `public`). SQL `202612254430` is unchanged. Fictional data only; nothing hosted was touched.
 

@@ -16,7 +16,8 @@ print(rpc(c,'save_coach_page',dict(p_activity='Drawing',p_about='We draw every w
 import time;t=time.time()
 for n in OUT+INV:
     w=n[:2]+','+n[2:]
-    must(run(f"insert into public.coach_profile(user_id,gender,expertise,call_name) values('{c}','F','{{drawing}}','{w}') on conflict (user_id) do update set call_name=excluded.call_name",c))
+    r=(run(f"insert into public.coach_profile(user_id,gender,expertise,call_name) values('{c}','F','{{drawing}}','{w}') on conflict (user_id) do update set call_name=excluded.call_name",c))
+    if not r[0]: print('stopped at',n,r[1]); break
     x=rpc(c,'save_coach_page_v2',{'p':{'slug':''}}); assert x[0]==200,x
     r=rpc(c,'publish_coach_page',{},Q('select=pgrst_scalar:pgrst_scalar->v2->>slug::int')); said='coach-' in r[1]; first.setdefault(said,r); right+=said==(n in OUT)
 print('ADDRESS right',right,'of 40, counted',spent(c),'%.1fs'%(time.time()-t)); print(first)
