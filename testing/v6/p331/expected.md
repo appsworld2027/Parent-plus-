@@ -95,3 +95,7 @@ Each switch alone, same machine: only the tests' switch, 14 pass, 15 fail; only 
 
 ## What I will not be able to say
 Real phone, real Safari, a native app started on a device, anything hosted, the real cache of Vercel: NOT RUN by me. Will be named in each verdict.
+
+## Rulings of P314, 27 Dec 2026, 02:59 UTC
+1. 13540: a sentence that names a child stays refused; "asked" in its place is a finding. What can be read both ways may be refused or asked.
+2. 1101: P329 may change `vercel.json`, only the rewrite and cache rules for its own script parts. Every security header, the `/admin` policy and `/c/` stay as they are. A missing part must answer 404 and is never kept as a script.
