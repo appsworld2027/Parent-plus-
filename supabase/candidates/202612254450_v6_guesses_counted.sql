@@ -1,22 +1,23 @@
--- CANDIDATE, NOT APPLIED. Coach Plus V6, names of children (QA-DEF-13709, the rest; V6-R-24, V6-R-27, AGENTS.md A8). P333, 27 Dec 2026. After 202612254300; before or after 202612254400 and 202612254410.
+-- CANDIDATE, NOT APPLIED. Coach Plus V6, names of children (QA-DEF-13709, the rest; V6-R-24, V6-R-27, AGENTS.md A8). P333, 27 Dec 2026. After 202612254120 and 202612254300; before or after 202612254400 and 202612254410. Never run 202612254100, 4120 or 4300 again after it: they stop and change nothing.
 -- WHY: an invited coach sees the children of their own classes only. A note with a child's name is refused and any other word is accepted, so 300 guesses in 17 seconds read out the other classes. The coach's page, its answers
---   (what to bring, fees, seats) and the name of the coach answered in the same way, and v6_words_to_ask stopped asking about a word of the own class as soon as another word was a child.
+--   (what to bring, fees, seats), its web address and the name of the coach answered in the same way, and v6_words_to_ask stopped asking about a word of the own class as soon as another word was a child.
 -- WHAT (ruling of P314, provisional): the rule stays as strict as it is, and the answers are counted, together with the words v6_words_to_ask has told. After 20 in 24 hours for children this coach does not teach, a text with a word that
 --   is not on the list of everyday words gets one same answer, a name or not. Everyday texts go on working; five more refusals of such texts, and every text gets that answer. It ends by itself, 24 to 28 hours after the refusals.
---   Children the coach teaches cost nothing. The owner, an Admin and the server itself are not counted. The app needs no change: it says "A word in this may be a child's name. Use other words, or a shorter text."
+--   A new web address is then made without the coach's name; one that a page has stays. The same word asked about again costs nothing. Children the coach teaches cost nothing. The owner, an Admin and the server itself are not counted. The app needs no change: it says "A word in this may be a child's name. Use other words, or a shorter text."
 -- HOW: a refusal is an error, and an error takes back every row written with it. A sequence is not taken back, so each member of staff has one, made when they join. It holds seven counts of four hours each, and no word.
--- Additive: five private functions, one word list, seven triggers, one sequence for each member of staff, two new bodies. No public function gets another shape.
--- One statement: all or nothing. Re-runnable. Plain ASCII. Test: tests/names-guesses-counted-db.test.ts; parallel connections: testing/v6/p333/race.py.
--- ROLLBACK, by block and never the whole file: v6_words_to_ask of 202612254300, assert_note_names_no_other_child of 202612251000 with "coach_private.child_own_name(s.id)" for "s.name" (as 202612252300 leaves it); then the lines marked with ">". The sequences may stay.
+-- Additive: seven private functions, one word list, six triggers, one sequence for each member of staff, three new bodies. No public function gets another shape.
+-- One statement: all or nothing. Re-runnable. Plain ASCII. Test: tests/names-guesses-counted-db.test.ts; parallel connections: testing/v6/p333/doors.py race.
+-- ROLLBACK, by block and never the whole file: v6_words_to_ask of 202612254300, free_page_slug of 202612254100, assert_note_names_no_other_child of 202612251000 with "coach_private.child_own_name(s.id)" for "s.name" (as 202612252300 leaves it); then the lines marked with ">". The sequences may stay.
 --   > drop trigger if exists a_guesses_counted on public.coach_pages; drop trigger if exists a_guesses_counted_more on public.coach_pages; drop trigger if exists a_guesses_counted on public.coach_faq; drop trigger if exists a_guesses_counted on public.coach_persona;
---   > drop trigger if exists a_guesses_counted on public.coach_profile; drop trigger if exists a_guesses_counted on public.provider_profiles; drop trigger if exists a_guesses_counted on public.profiles; drop trigger if exists a_name_counter on public.academy_staff;
---   > drop function if exists coach_private.page_guesses_counted(); drop function if exists coach_private.page_text_names(text, text[], boolean); drop function if exists coach_private.name_counter(); drop function if exists coach_private.name_guesses(int); drop function if exists coach_private.name_unsure(text, text[]); drop function if exists coach_private.note_words();
+--   > drop trigger if exists a_guesses_counted on public.coach_profile; drop trigger if exists a_name_counter on public.academy_staff;
+--   > drop function if exists coach_private.page_guesses_counted(); drop function if exists coach_private.page_text_names(text, text[], boolean); drop function if exists coach_private.page_guest(uuid); drop function if exists coach_private.page_children_seen(uuid); drop function if exists coach_private.name_counter(); drop function if exists coach_private.name_guesses(int); drop function if exists coach_private.name_unsure(text, text[]); drop function if exists coach_private.note_words();
 do $file$
 declare r record; now_is text;
 begin
   for r in select * from (values
     ('public.v6_words_to_ask(uuid,uuid,text)', array['113c0820548345495045f25a4fe14cf8', 'f736705e7575ec94354dea163a846ae4']),
-    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', array['c386fbe350b55158faf5a7deb799dc6d', '7a18e2031c8690047ae2093f727b37e0'])) v(f, known) loop
+    ('coach_private.free_page_slug(uuid)', array['68d4dad2049558993a5ec759dc63a6bc', '6f003aeef365b3428aa786d089438bb8']),
+    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', array['c386fbe350b55158faf5a7deb799dc6d', '5a6c65a11605b5325afb7afbf1fde836'])) v(f, known) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.f);
     if now_is is null or not (now_is = any(r.known)) then raise exception 'Nothing applied: % is not the version this file was written for (%)', r.f, coalesce(now_is, 'missing'); end if;
   end loop;
@@ -69,7 +70,7 @@ begin
 
   -- Notes and messages to a class: every door calls this one (save_observation, both functions for a class message).
   create or replace function coach_private.assert_note_names_no_other_child(target_academy uuid, audience_kind text, recipients uuid[], note_text text) returns void language plpgsql volatile security definer set search_path = '' as $f$
-  declare others text[]; own text; owns text[]; whom uuid; named text; unanswered constant text := 'A word may be a child''s name. Say whether it is, or use another word.'; spent int; why text; said text; again text;
+  declare others text[]; theirs text[]; own text; owns text[]; whom uuid; named text; far text[]; unanswered constant text := 'A word may be a child''s name. Say whether it is, or use another word.'; spent int; why text; said text; again text;
   begin
     others := coach_private.child_names(target_academy, case when audience_kind = 'batch' then '{}' else recipients end);
     if audience_kind <> 'batch' and cardinality(recipients) = 1 then select coach_private.child_own_name(s.id) into own from public.students s where s.id = recipients[1] and s.academy_id = target_academy; end if;
@@ -88,25 +89,40 @@ begin
     -- Counted first, and given back when the children this coach teaches lead to the same answer by themselves.
     perform coach_private.name_guesses(1);
     begin
-      others := coach_private.child_names(target_academy, case when audience_kind = 'batch' then '{}' else recipients end || array(select s.id from public.students s where s.academy_id = target_academy and not coach_private.staff_coach_sees_student(target_academy, s.id)));
-      perform coach_private.assert_names(note_text, others, owns, note_text, whom, named, unanswered);
+      theirs := coach_private.child_names(target_academy, case when audience_kind = 'batch' then '{}' else recipients end || array(select s.id from public.students s where s.academy_id = target_academy and not coach_private.staff_coach_sees_student(target_academy, s.id)));
+      perform coach_private.assert_names(note_text, theirs, owns, note_text, whom, named, unanswered);
     exception when sqlstate '22023' or sqlstate 'P0409' then get stacked diagnostics again = returned_sqlstate;
     end;
-    if again = why then perform coach_private.name_guesses(-1); end if;
+    if again = why then perform coach_private.name_guesses(-1);
+    elsif why = 'P0409' then
+      -- The same unlucky word again ("devoted", and a child Dev): already told to this coach today, so this answer tells nothing new and costs nothing.
+      far := array(select coach_private.name_word_hash(auth.uid()::text, w) from unnest((coach_private.name_check(note_text, others, owns)).ask) w where w <> all ((coach_private.name_check(note_text, theirs, owns)).ask));
+      if cardinality(far) > 0 and far <@ array(select w from coach_private.name_questions q, unnest(q.words) w where q.user_id = auth.uid() and q.asked_at >= now() - interval '24 hours') then perform coach_private.name_guesses(-1); end if;
+    end if;
     if spent >= 20 then raise exception '%', unanswered using errcode = 'P0409'; end if;
     raise exception '%', said using errcode = why;
   end $f$;
 
-  -- The words of the coach's page, its answers and the coach's own names. The rules that refuse them stay where they are; this counts what they would tell, one for each text that was changed.
+  -- Does the page of this person, who is asking, hold back names of children they may not know of? The children of every academy they work or worked in count for it (learner_names).
+  create or replace function coach_private.page_guest(p_user uuid) returns boolean language sql stable security definer set search_path = '' as $f$
+    select auth.uid() is not null and p_user = auth.uid() and exists (select 1 from public.academy_staff g join public.academies a on a.id = g.academy_id where g.user_id = p_user and a.owner_id <> p_user and (g.role <> 'admin' or g.revoked_at is not null))
+  $f$;
+  -- And the children they do know of: their own academies', all where they are an Admin, their own classes' elsewhere.
+  create or replace function coach_private.page_children_seen(p_user uuid) returns text[] language sql stable security definer set search_path = '' as $f$
+    select array(select s.name from public.students s where s.academy_id in (select a.id from public.academies a where a.owner_id = p_user union select g.academy_id from public.academy_staff g where g.user_id = p_user)
+      and (coach_private.owns_academy(s.academy_id) or coach_private.staff_is_admin(s.academy_id) or coach_private.staff_coach_sees_student(s.academy_id, s.id)))
+  $f$;
+
+  -- The words of the coach's page, its answers and the name it calls the coach. The rules that refuse them stay where they are; this counts what they would tell, one for each text that was changed.
   -- First argument: "refused" when the rule stops the save itself, "told" when the words are kept and the answer comes later. The others are the columns.
   create or replace function coach_private.page_guesses_counted() returns trigger language plpgsql security definer set search_path = '' as $f$
   declare j jsonb := to_jsonb(new); was jsonb; me uuid := auth.uid(); col text; one text; every text[]; seen text[]; texts text[]; old_texts text[]; spent int; no constant text := case when tg_table_name = 'coach_pages' and tg_argv[0] = 'refused' then 'Do not name children on this page' else 'Do not name children on anything parents or the public see.' end;
   begin
-    if me is null or me is distinct from coalesce(j ->> 'user_id', j ->> 'id')::uuid or not exists (select 1 from public.academy_staff g join public.academies a on a.id = g.academy_id where g.user_id = me and a.owner_id <> me and (g.role <> 'admin' or g.revoked_at is not null)) then return new; end if;
+    if me is null or me is distinct from (j ->> 'user_id')::uuid or not coach_private.page_guest(me) then return new; end if;
     if tg_op = 'UPDATE' then was := to_jsonb(old);
     else
       -- "insert ... on conflict do update": the row that is there. What is only told later is counted by the update that follows.
-      execute format('select to_jsonb(t) from %I.%I t where t.%I = $1', tg_table_schema, tg_table_name, case tg_table_name when 'profiles' then 'id' else 'user_id' end) || case tg_table_name when 'coach_faq' then ' and t.intent = $2' else '' end into was using me, j ->> 'intent';
+      execute format('select to_jsonb(t) from %I.%I t where t.user_id = $1', tg_table_schema, tg_table_name) || case tg_table_name when 'coach_faq' then ' and t.intent = $2' else '' end into was using me, j ->> 'intent';
       if was is not null and tg_argv[0] <> 'refused' then return new; end if;
     end if;
     foreach col in array tg_argv[1:] loop
@@ -114,10 +130,10 @@ begin
       old_texts := array(select btrim(v #>> '{}') from jsonb_path_query(coalesce(was -> col, 'null'), 'strict $.**') v where jsonb_typeof(v) = 'string');
       texts := array(select distinct btrim(v #>> '{}') from jsonb_path_query(j -> col, 'strict $.**') v where jsonb_typeof(v) = 'string' and btrim(v #>> '{}') <> '' and btrim(v #>> '{}') <> all (old_texts));
       foreach one in array texts loop
+        continue when col = 'slug' and one = current_setting('coach_private.address_made_now', true); -- made by free_page_slug in this request, and counted there
         if spent is null then
           spent := coach_private.name_guesses(); every := coach_private.learner_names(me);
-          seen := array(select s.name from public.students s where s.academy_id in (select a.id from public.academies a where a.owner_id = me union select g.academy_id from public.academy_staff g where g.user_id = me)
-            and (coach_private.owns_academy(s.academy_id) or coach_private.staff_is_admin(s.academy_id) or coach_private.staff_coach_sees_student(s.academy_id, s.id)));
+          seen := coach_private.page_children_seen(me);
         end if;
         if spent >= 25 or (spent >= 20 and coach_private.name_unsure(case when col = 'slug' then replace(one, '-', ' ') else one end, '{}')) then raise exception '%', no using errcode = '22023'; end if;
         continue when not coach_private.page_text_names(one, every, col = 'slug');
@@ -138,12 +154,54 @@ begin
     ('a_guesses_counted_more', 'coach_pages', 'insert or update of slug, experience, qualifications, philosophy, programmes', '''told'', ''slug'', ''experience'', ''qualifications'', ''philosophy'', ''programmes'''),
     ('a_guesses_counted', 'coach_faq', 'insert or update of answer', '''told'', ''answer'''),
     ('a_guesses_counted', 'coach_persona', 'insert or update of display_name', '''refused'', ''display_name'''),
-    ('a_guesses_counted', 'coach_profile', 'insert or update of call_name', '''told'', ''call_name'''),
-    ('a_guesses_counted', 'provider_profiles', 'insert or update of name', '''told'', ''name'''),
-    ('a_guesses_counted', 'profiles', 'insert or update of display_name', '''told'', ''display_name''')) v(trg, tab, evt, args) loop
+    ('a_guesses_counted', 'coach_profile', 'insert or update of call_name', '''told'', ''call_name''')) v(trg, tab, evt, args) loop
     execute format('drop trigger if exists %I on public.%I', r.trg, r.tab);
     execute format('create trigger %I before %s on public.%I for each row execute function coach_private.page_guesses_counted(%s)', r.trg, r.evt, r.tab, r.args);
   end loop;
+
+  -- The address of a page, as 202612254100, with the shared count.
+  create or replace function coach_private.free_page_slug(p_user uuid) returns text language plpgsql volatile security definer set search_path = '' as $f$
+  declare toks text[] := coach_private.learner_tokens(p_user); kids text[] := coach_private.learner_names(p_user); said text; w text; nm text; sub text; try text; refused boolean; guest boolean := coach_private.page_guest(p_user); seen text[];
+    letters constant text := 'bcdfghjkmnpqrstvwxz'; -- no vowels, so chance spells no word and no name
+  begin
+    -- The name parents read, as v6_page_extra chooses it; a profile somebody else prepared counts only once the coach has confirmed it.
+    select btrim(x.call_name), x.expertise[1] into said, sub from public.coach_profile x where x.user_id = p_user and (x.set_up_by is null or x.set_up_by = x.user_id or x.confirmed_at is not null);
+    if coalesce(said, '') = '' or coach_private.public_text_error(said, toks) is not null then
+      select btrim(p.name) into said from public.provider_profiles p where p.user_id = p_user;
+      if coalesce(said, '') = '' then select pg_catalog.split_part(btrim(coalesce(p.display_name, '')), ' ', 1) into said from public.profiles p where p.id = p_user; end if;
+    end if;
+    -- Its first word that is no title and no initial. Accents are taken off; a word with any other letter is not used, and nothing is transliterated.
+    for w in select t.word from pg_catalog.regexp_split_to_table(btrim(coalesce(said, '')), '\s+') with ordinality t(word, place) order by t.place loop
+      w := pg_catalog.regexp_replace(pg_catalog.lower(pg_catalog.regexp_replace(normalize(w, NFKD), '[\u0300-\u036f]', '', 'g')), '[.,''`\u2018\u2019-]', '', 'g');
+      continue when pg_catalog.char_length(w) < 2 or w = any (array['coach', 'sir', 'maam', 'madam', 'mam', 'miss', 'mr', 'mrs', 'ms', 'dr', 'prof', 'professor', 'teacher', 'guru', 'shri', 'smt']);
+      if w ~ '^[a-z]+$' then nm := pg_catalog.left(w, 20); end if;
+      exit;
+    end loop;
+    -- QA-DEF-13709: "zoya-drawing" or "coach-drawing-bcdf" tells whether there is a Zoya. After the limit the address of such a coach is never made from a name, so it tells nothing.
+    if guest and coach_private.name_guesses() >= 20 then nm := null; end if;
+    -- A subject of the app (the codes of 202612233010), never another word: save_coach_profile stores any.
+    sub := case when sub = any (array['drawing','phonetics','gymnastics','football','dance','music','chess','maths','storytelling','yoga','handwriting','tuition','skating','martial_arts',
+      'painting','craft','calligraphy','sketching','spoken_english','hindi','singing','swimming','cricket','badminton','tennis','basketball']) then pg_catalog.replace(sub, '_', '-') else 'classes' end;
+    for n in 1..139 loop
+      if n <= 99 then
+        continue when nm is null; try := nm || '-' || sub || case when n = 1 then '' else '-' || n end;
+      else
+        select case when n < 120 then 'coach-' || sub || '-' else 'coach-' end || pg_catalog.string_agg(pg_catalog.substr(letters, 1 + pg_catalog.floor(pg_catalog.random() * 19)::int, 1), '')
+          into try from pg_catalog.generate_series(1, case when n < 120 then 4 else 8 end);
+      end if;
+      continue when coach_private.page_address_held(p_user, try);
+      -- The same two checks as at publishing.
+      refused := coach_private.slug_names_learner(try, kids) or coach_private.page_field_errors(pg_catalog.jsonb_build_object('slug', pg_catalog.replace(try, '-', ' ')), toks) <> '{}'::jsonb;
+      if not refused then perform set_config('coach_private.address_made_now', try, true); return try; end if; -- the count of what a coach writes passes over it
+      -- Told now, whatever the spelling it came from: one word on the shared count, once a day, unless a child this coach knows of leads to the same.
+      if guest and n <= 99 then
+        seen := coach_private.page_children_seen(p_user);
+        if coach_private.page_text_names(try, kids, true) and not coach_private.page_text_names(try, seen, true) then insert into coach_private.name_questions(user_id, asked_at, words) values (p_user, now(), array[coach_private.name_word_hash(p_user::text, nm)]); end if;
+      end if;
+      if n <= 99 then nm := null; end if; -- the name itself is refused, so no number helps
+    end loop;
+    return null;
+  end $f$;
 
   -- As 202612254300, with the shared count, and a question counts when a child of another class changes the answer about the own words.
   create or replace function public.v6_words_to_ask(target_batch uuid, target_student uuid, said text) returns text[] language plpgsql volatile security definer set search_path = '' as $f$
@@ -181,7 +239,8 @@ begin
   return found.ask;
 end $f$;
 
-  revoke all on function coach_private.note_words(), coach_private.name_unsure(text, text[]), coach_private.name_guesses(int), coach_private.name_counter(), coach_private.page_guesses_counted(), coach_private.page_text_names(text, text[], boolean) from public, anon, authenticated, service_role;
+  revoke all on function coach_private.note_words(), coach_private.name_unsure(text, text[]), coach_private.name_guesses(int), coach_private.name_counter(), coach_private.page_guesses_counted(), coach_private.page_text_names(text, text[], boolean), coach_private.page_guest(uuid), coach_private.page_children_seen(uuid) from public, anon, authenticated, service_role;
+  revoke all on function coach_private.free_page_slug(uuid) from public, anon, authenticated;
   revoke all on function coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text) from public, anon, authenticated;
   revoke all on function public.v6_words_to_ask(uuid, uuid, text) from public, anon;
   grant execute on function public.v6_words_to_ask(uuid, uuid, text) to authenticated;
@@ -189,12 +248,15 @@ end $f$;
   -- What was written is what was tested.
   for r in select * from (values
     ('public.v6_words_to_ask(uuid,uuid,text)', 'f736705e7575ec94354dea163a846ae4'),
-    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', '7a18e2031c8690047ae2093f727b37e0'),
+    ('coach_private.assert_note_names_no_other_child(uuid,text,uuid[],text)', '5a6c65a11605b5325afb7afbf1fde836'),
+    ('coach_private.free_page_slug(uuid)', '6f003aeef365b3428aa786d089438bb8'),
+    ('coach_private.page_guest(uuid)', 'f05ef20a7d0e0c8c2021eebc78c3c1d7'),
+    ('coach_private.page_children_seen(uuid)', '369f5c5ecdf4f89b56bf11650eeb7c41'),
     ('coach_private.note_words()', 'fa3b3d23b29888e63da701b868b55908'),
     ('coach_private.name_unsure(text,text[])', '8793cf373b23de4e998b7ac6b0bd94f3'),
     ('coach_private.name_guesses(integer)', '7c46eb66844f5483f09a547086a78b2a'),
     ('coach_private.name_counter()', 'f81468d2d1672d7f583a61ed910f2d46'),
-    ('coach_private.page_guesses_counted()', 'f0fe72d2cc899960808925e4e1924c73'),
+    ('coach_private.page_guesses_counted()', '5c8437d19ad805314b65d8a2f56c7488'),
     ('coach_private.page_text_names(text,text[],boolean)', 'ae3f8077c0aab1549f77e228c5e090f9')) v(f, want) loop
     select md5(p.prosrc) into now_is from pg_proc p where p.oid = to_regprocedure(r.f);
     if now_is is distinct from r.want then raise exception 'Nothing applied: % differs from the tested text (%)', r.f, now_is; end if;

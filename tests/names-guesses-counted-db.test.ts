@@ -3,7 +3,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { academy, hidden, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
-const RED = process.env.GUESS_RED === '1', FILE = '202612254450_v6_guesses_counted', NAMES = ['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings', '202612254300_v6_few_questions'];
+const RED = process.env.GUESS_RED === '1', FILE = '202612254450_v6_guesses_counted', NAMES = ['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands', '202612253500_v6_names_shared', '202612253600_v6_own_name_endings', '202612254300_v6_few_questions', '202612232010_v6_publish_leaves_old_text_out', '202612232140_v6_enquiry_limits', '202612252400_v6_old_text_answers_nobody', '202612252800_v6_page_called', '202612254100_v6_page_address', '202612254120_v6_page_own_name_stays'];
 let db: PGlite, key = 7000;
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 beforeAll(async () => { ({ db } = await namesDatabase([...NAMES, ...(RED ? [] : [FILE, FILE])])); }, 240_000);
@@ -64,6 +64,17 @@ it('a question that hides behind a word of the own class is counted: Mira would 
   for (const n of elsewhere) await kid(n, hidden); await invite();
   expect(await ask('Quillon and Miraqz')).toBe('ok ["Miraqz"]'); let last = ''; for (const n of elsewhere) last = await ask(`${n} and Miraqz`);
   expect(last).toBe('22023 Too many questions. Try again tomorrow.'); expect(await note('Quillon ran')).toBe(SAME);
+});
+it('the web address is a door too, whatever the spelling of the name; after the limit it is made without one (P331, G1)', async () => {
+  for (const n of elsewhere) await kid(n, hidden); await invite(); await page('We draw every week and learn new colours together');
+  const address = async (n: string) => { await db.exec('reset role'); await db.query('update public.profiles set display_name = $2 where id = $1', [parent, `${n.slice(0, 2)},${n.slice(2)}`]); await as(parent); await call(`select public.save_coach_page_v2('{"slug":""}')`); return (await call(`select public.publish_coach_page() -> 'v2' ->> 'slug'`)).replace(/^ok /, ''); };
+  expect(await address('Quillon')).toBe('quillon-classes'); for (const n of elsewhere.slice(0, 20)) expect(await address(n)).toMatch(/^coach-/);
+  for (const n of ['Oviya', 'Quillon']) expect(await address(n)).toMatch(/^coach-/); expect(await note('Quillon ran')).toBe(SAME);
+});
+it('one unlucky word does not cost an honest coach the day: what was told already costs nothing again (P331, G2)', async () => {
+  await kid('Dev', hidden); await invite();
+  for (let i = 0; i < 25; i++) { const t = `Mira is devoted, page ${'abcdefghijklmnopqrstuvwxy'[i]}`; expect(await note(t, mira)).toBe(SAME); if (i % 6 === 0) expect(await call('select public.v6_words_to_ask($1,$2,$3) w', [shown, mira, t])).toBe('ok ["devoted"]'); await call('select public.v6_ordinary_words($1,$2,$3)', [mira, t, ['devoted']]); expect(await note(t, mira)).toBe('saved'); }
+  expect(await note('Quillon ran')).toBe('saved');
 });
 it('names of children the coach teaches cost nothing, however often', async () => {
   for (const n of elsewhere) await kid(n, shown); await kid('Bhairavi', hidden); await invite();
