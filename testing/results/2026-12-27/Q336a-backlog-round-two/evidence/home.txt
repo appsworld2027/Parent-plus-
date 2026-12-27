@@ -1,0 +1,297 @@
+general: 400 asked, empty 0; adult needed 160, not named 0; said twice 0
+drawing: 500 asked, empty 108; adult needed 152, not named 0; said twice 0
+phonetics: 500 asked, empty 212; adult needed 192, not named 0; said twice 0
+gymnastics *: 480 asked, empty 156; adult needed 248, not named 0; said twice 0
+football *: 500 asked, empty 50; adult needed 266, not named 0; said twice 0
+dance *: 500 asked, empty 32; adult needed 276, not named 0; said twice 0
+music: 500 asked, empty 44; adult needed 176, not named 0; said twice 0
+chess: 500 asked, empty 62; adult needed 176, not named 0; said twice 0
+maths: 500 asked, empty 38; adult needed 184, not named 0; said twice 0
+storytelling: 500 asked, empty 52; adult needed 176, not named 0; said twice 0
+yoga *: 500 asked, empty 38; adult needed 280, not named 0; said twice 0
+handwriting: 500 asked, empty 108; adult needed 142, not named 0; said twice 0
+tuition: 500 asked, empty 164; adult needed 88, not named 88 age unknown: Explain one thing from today to someone at home. ; age unknown: Close the book and write three things you remember. ; age unknown: Pack your bag tonight with the timetable beside you.; said twice 0
+skating *: 400 asked, empty 0; adult needed 240, not named 0; said twice 0
+martial_arts *: 480 asked, empty 100; adult needed 240, not named 0; said twice 0
+painting: 500 asked, empty 108; adult needed 158, not named 0; said twice 0
+craft: 500 asked, empty 44; adult needed 176, not named 0; said twice 0
+calligraphy: 500 asked, empty 118; adult needed 96, not named 96 age unknown: Tape two pencils together and write your name large. ; age unknown: Draw one slow row of thick and thin lines. ; age unknown: Write a short word with even gaps between the letters. ; age unknown: Rule four straight lines and write between them.; said twice 0
+sketching: 500 asked, empty 140; adult needed 92, not named 92 age unknown: Draw a spoon in one slow line. ; age unknown: Shade a strip from light to dark in five steps. ; age unknown: Look at a cup for one minute, then draw it. ; age unknown: Hold up your pencil to compare how tall two bottles are. ; age unknown: Sketch for five minutes without rubbing out.; said twice 0
+spoken_english: 500 asked, empty 0; adult needed 200, not named 0; said twice 0
+hindi: 500 asked, empty 134; adult needed 176, not named 0; said twice 0
+singing: 500 asked, empty 102; adult needed 158, not named 0; said twice 0
+cricket *: 500 asked, empty 152; adult needed 174, not named 0; said twice 0
+badminton *: 460 asked, empty 124; adult needed 138, not named 0; said twice 0
+tennis *: 460 asked, empty 138; adult needed 126, not named 0; said twice 0
+basketball *: 500 asked, empty 126; adult needed 188, not named 0; said twice 0
+swimming *: 500 asked, empty 100; adult needed 200, not named 0; said twice 0
+every sentence:
+  general: Teach someone at home one thing from class. Do this with an adult.
+  general: Do one small thing from class for five quiet minutes. Do this with an adult.
+  general: Try one small, easy part from class again, slowly. Do this with an adult.
+  general: Teach someone at home one thing from class.
+  general: Do one small thing from class for five quiet minutes.
+  general: Try one small, easy part from class again, slowly.
+  drawing: Draw a long path across the page without lifting the crayon. Do this with an adult.
+  drawing: Look closely at your cup, then draw it. Do this with an adult.
+  drawing: Draw one circle and turn it into three things. Do this with an adult.
+  drawing: Draw a fruit you like and colour it. Do this with an adult.
+  drawing: Draw a long path across the page without lifting the crayon.
+  drawing: Draw one circle and turn it into three things.
+  drawing: Draw a fruit you like and colour it.
+  drawing: Look closely at your cup, then draw it.
+  drawing: Fill a small box with straight lines that do not touch.
+  drawing: Colour one leaf with three shades of green.
+  drawing: Draw your own hand slowly and look at it often.
+  phonetics: Find three things at home that start with the sound A. Do this with an adult.
+  phonetics: Close your eyes and name three sounds you can hear. Do this with an adult.
+  phonetics: Teach a sound from class to someone at home. Do this with an adult.
+  phonetics: Say the sounds "c-a-t", not letter names, then the word. Do this with an adult.
+  phonetics: Find three things at home that start with the sound A.
+  phonetics: Close your eyes and name three sounds you can hear.
+  phonetics: Teach a sound from class to someone at home.
+  phonetics: Say the sounds "c-a-t", not letter names, then the word.
+  gymnastics: Hold a one-leg balance for ten seconds, near a wall. Do this with an adult.
+  gymnastics: March on the spot and stop when someone says "freeze". Do this with an adult.
+  gymnastics: Walk along a line on the floor with arms out wide. Do this with an adult.
+  gymnastics: Walk like a slow bear across a clear floor. Do this with an adult.
+  gymnastics: Hold a one-leg balance for ten seconds, near a wall.
+  gymnastics: March slowly and tap each knee with the other hand.
+  gymnastics: Ask someone to say three arm moves, then do them in order.
+  football: Hold a wall, tap a soft ball with one foot, five times each. Do this with an adult.
+  football: Hold someone's hand and stop a slow, soft ball with one foot. Do this with an adult.
+  football: Walk when someone says "green", stop when they say "red". Do this with an adult.
+  football: Roll a ball to someone and say their name each time. Do this with an adult.
+  football: Walk slowly round a clear room and look where you are going. Do this with an adult.
+  football: Ten minutes of ball juggling with either foot.
+  football: Look over each shoulder before you stop a slow ball.
+  football: Step left or right as soon as someone calls it.
+  football: Stand on one foot near a wall and count to ten.
+  football: Pass a soft ball softly to someone, ten times.
+  dance: Clap the beat of a song you like, from start to end. Do this with an adult.
+  dance: Step from side to side and clap on each step. Do this with an adult.
+  dance: Dance slowly and freeze when the music stops. Do this with an adult.
+  dance: Show someone one arm movement from class. Do this with an adult.
+  dance: Show happy, sad and surprised with your face only. Do this with an adult.
+  dance: Clap the beat of a song you like, from start to end.
+  dance: Tell a short story with your hands and no words.
+  dance: Move through eight slow counts in front of a mirror.
+  dance: Practise one step on the left as often as on the right.
+  dance: Show someone one arm movement from class.
+  music: Tap a steady beat on your knees for one whole song. Do this with an adult.
+  music: Close your eyes and name three sounds you hear. Do this with an adult.
+  music: Hum a high note, then a low one, and show it by hand. Do this with an adult.
+  music: Sing or play a song from class for someone at home. Do this with an adult.
+  music: Clap a short pattern and ask someone to copy it. Do this with an adult.
+  music: Tap a steady beat on your knees for one whole song.
+  music: Close your eyes and name three sounds you hear.
+  music: Hum a high note, then a low one, and show it by hand.
+  music: Sing or play a song from class for someone at home.
+  music: Clap a short pattern and ask someone to copy it.
+  music: Sing a note, wait a little, then find it again.
+  chess: Set up a board with someone and name each piece. Do this with an adult.
+  chess: Play a game with pawns only and shake hands at the end. Do this with an adult.
+  chess: In a game, say what you want to do on your next turn. Do this with an adult.
+  chess: Count the pawns as you put them back in the box. Do this with an adult.
+  chess: Set up a board with someone and name each piece.
+  chess: Play a game with pawns only and shake hands at the end.
+  chess: In a game, say what you want to do on your next turn.
+  chess: Move a bishop from corner to corner and count the squares.
+  chess: Take one slow breath before each move you make.
+  chess: Look at a game and find each piece nobody guards.
+  chess: Write down a plan for your first three moves.
+  chess: Solve one small puzzle and say why the move works.
+  maths: Count six spoons with someone, then take two away. Do this with an adult.
+  maths: Sort your socks and tell someone how you did it. Do this with an adult.
+  maths: Teach someone a number game from class. Do this with an adult.
+  maths: Make a pattern with spoons and keep it going. Do this with an adult.
+  maths: Count six spoons with someone, then take two away.
+  maths: Sort your socks and tell someone how you did it.
+  maths: Make a pattern with spoons and keep it going.
+  maths: Teach someone a number game from class.
+  maths: Guess how many steps it is to the door, then count.
+  maths: Solve one sum in two ways and say which you like.
+  maths: Add up a small shopping list in your head.
+  maths: Write a number pattern and ask someone for the next one.
+  storytelling: Ask someone for a story and tell it back to them. Do this with an adult.
+  storytelling: Tell a story in three parts: first, then, at the end. Do this with an adult.
+  storytelling: Tell a story to someone at home and look at them. Do this with an adult.
+  storytelling: Tell a story about a spoon that wanted to travel. Do this with an adult.
+  storytelling: Say "good morning" as a lion, a mouse and a king. Do this with an adult.
+  storytelling: Find a new word today and use it three times. Do this with an adult.
+  storytelling: Ask someone for a story and tell it back to them.
+  storytelling: Tell a story in three parts: first, then, at the end.
+  storytelling: Tell a story to someone at home and look at them.
+  storytelling: Tell a story about a spoon that wanted to travel.
+  storytelling: Say "good morning" as a lion, a mouse and a king.
+  storytelling: Find a new word today and use it three times.
+  storytelling: Change the ending of a story you know.
+  storytelling: Read half a page aloud with a voice for each person.
+  yoga: Stand tall like a mountain while someone counts to ten. Do this with an adult.
+  yoga: Sit still and name three sounds you hear. Do this with an adult.
+  yoga: Put a hand on your tummy and feel five easy breaths. Do this with an adult.
+  yoga: Walk slowly along a floor line, arms out if you like. Do this with an adult.
+  yoga: Stand tall like a mountain while someone counts to ten.
+  yoga: Ask someone to say three slow arm moves and follow them.
+  yoga: Put a hand on your tummy and feel five easy breaths.
+  yoga: Walk slowly along a floor line, arms out if you like.
+  handwriting: Tear paper into pieces and make a picture with them. Do this with an adult.
+  handwriting: Draw big letters in the air with a straight arm. Do this with an adult.
+  handwriting: Draw five circles the same size, a finger space between them. Do this with an adult.
+  handwriting: Colour one small shape without hurrying. Do this with an adult.
+  handwriting: Tear paper into pieces and make a picture with them.
+  handwriting: Draw big letters in the air with a straight arm.
+  handwriting: Draw five circles the same size, a finger space between them.
+  handwriting: Colour one small shape without hurrying.
+  handwriting: Hold the pencil loosely and fill a row with loops.
+  handwriting: Write one slow row of the letter you find hardest.
+  handwriting: Copy two lines of a song with even gaps between words.
+  handwriting: Write a shopping list with all tall letters the same height.
+  tuition: Explain one thing from today to someone at home.
+  tuition: Close the book and write three things you remember.
+  tuition: Pack your bag tonight with the timetable beside you.
+  skating: In shoes, lift one foot near a wall for five counts. Do this with an adult.
+  skating: In shoes, bend your knees, look ahead and count to ten. Do this with an adult.
+  skating: In shoes, walk on "green" and stop when someone says "red". Do this with an adult.
+  skating: In shoes, lift one foot near a wall for five counts.
+  skating: In shoes, bend your knees, look ahead and count to ten.
+  skating: In shoes, shift your weight left or right when someone calls.
+  skating: In shoes, walk six slow steps and stop without a wobble.
+  martial_arts: Greet someone at home politely before and after you practise. Do this with an adult.
+  martial_arts: Stand like a mountain while someone counts to ten. Do this with an adult.
+  martial_arts: Stand in your ready stance for five slow breaths. Do this with an adult.
+  martial_arts: Greet someone at home politely before and after you practise.
+  martial_arts: When you feel cross, take three slow breaths first.
+  martial_arts: Stand in your ready stance for five slow breaths.
+  martial_arts: Walk along a floor line with a straight back.
+  painting: Paint five long lines with a wet brush on old paper. Do this with an adult.
+  painting: Rinse your brush until the water stays clear. Do this with an adult.
+  painting: Mix two colours and give the new one a funny name. Do this with an adult.
+  painting: What would a blue elephant eat? Paint the answer. Do this with an adult.
+  painting: Let one colour dry before you add the next. Do this with an adult.
+  painting: Paint five long lines with a wet brush on old paper.
+  painting: Rinse your brush until the water stays clear.
+  painting: Mix two colours and give the new one a funny name.
+  painting: What would a blue elephant eat? Paint the answer.
+  painting: Let one colour dry before you add the next.
+  painting: Make five shades from one colour and white.
+  painting: Paint a thin line, a thick line and a thin one again.
+  painting: Look round your room and sketch three things to paint.
+  craft: Fold five sheets in half, edge to edge. Do this with an adult.
+  craft: Teach someone one fold, step by step. Do this with an adult.
+  craft: Tear old paper into strips and make a picture. Do this with an adult.
+  craft: Tell someone two rules for using tools safely. Do this with an adult.
+  craft: Lay paper strips in a row from short to long. Do this with an adult.
+  craft: Fold five sheets in half, edge to edge.
+  craft: Teach someone one fold, step by step.
+  craft: Tear old paper into strips and make a picture.
+  craft: Tell someone two rules for using tools safely.
+  craft: Lay paper strips in a row from short to long.
+  craft: Make a paper chain of ten links without hurrying.
+  craft: Find a clean box and say three things it could become.
+  calligraphy: Tape two pencils together and write your name large.
+  calligraphy: Draw one slow row of thick and thin lines.
+  calligraphy: Write a short word with even gaps between the letters.
+  calligraphy: Rule four straight lines and write between them.
+  sketching: Draw a spoon in one slow line.
+  sketching: Shade a strip from light to dark in five steps.
+  sketching: Look at a cup for one minute, then draw it.
+  sketching: Hold up your pencil to compare how tall two bottles are.
+  sketching: Sketch for five minutes without rubbing out.
+  spoken_english: Say "good morning" in English to your family. Do this with an adult.
+  spoken_english: Ask someone to say a sentence, then say it back. Do this with an adult.
+  spoken_english: Sing an English rhyme with someone at home. Do this with an adult.
+  spoken_english: Say "I like" and finish it in three ways. Do this with an adult.
+  spoken_english: Name five things in the kitchen in English. Do this with an adult.
+  spoken_english: Say "good morning" in English to your family.
+  spoken_english: Ask someone to say a sentence, then say it back.
+  spoken_english: Sing an English rhyme with someone at home.
+  spoken_english: Say "I like" and finish it in three ways.
+  spoken_english: Name five things in the kitchen in English.
+  spoken_english: Tell someone about your day in five sentences.
+  spoken_english: Ask someone two questions in English and listen.
+  spoken_english: Learn one new English word and use it at dinner.
+  spoken_english: Say "ship, sheep, chip, cheap" slowly, then again.
+  hindi: Name five vegetables in Hindi with someone at home. Do this with an adult.
+  hindi: Hear a Hindi song and catch three words you know. Do this with an adult.
+  hindi: Find three things that start with the sound क. Do this with an adult.
+  hindi: Look at a Hindi book together and find a letter you know. Do this with an adult.
+  hindi: Trace अ with a finger on your palm, five times. Do this with an adult.
+  hindi: Name five vegetables in Hindi with someone at home.
+  hindi: Hear a Hindi song and catch three words you know.
+  hindi: Find three things that start with the sound क.
+  hindi: Look at a Hindi book together and find a letter you know.
+  hindi: Trace अ with a finger on your palm, five times.
+  hindi: Say "मुझे आम पसंद है", then say it with सेब and पपीता.
+  hindi: Say ब and व aloud, then find a word for each.
+  hindi: Read two Hindi signs or packets at home.
+  hindi: Write your name in Hindi, big and slow.
+  singing: Hum a tune from class while you tidy up. Do this with an adult.
+  singing: Sing one song for someone at home. Do this with an adult.
+  singing: Hear a song and show high and low with your hand. Do this with an adult.
+  singing: Clap the beat while you sing one verse. Do this with an adult.
+  singing: Breathe in slowly through the nose, then sing a soft "la". Do this with an adult.
+  singing: Sing a toy to sleep, very softly. Do this with an adult.
+  singing: Hum a tune from class while you tidy up.
+  singing: Sing one song for someone at home.
+  singing: Hear a song and show high and low with your hand.
+  singing: Clap the beat while you sing one verse.
+  singing: Breathe in slowly through the nose, then sing a soft "la".
+  singing: Sing a toy to sleep, very softly.
+  singing: Hear a line twice, then sing it back.
+  singing: Sing a line as if happy, then as if sad.
+  cricket: Side-step three steps left and right, five times. Do this with an adult.
+  cricket: Walk through your bowling action slowly, with no ball. Do this with an adult.
+  cricket: Toss a sock ball up a little and catch it, ten times. Do this with an adult.
+  cricket: Throw a sock ball softly into a basket, ten times. Do this with an adult.
+  cricket: Catch a sock ball underarm with someone and count together. Do this with an adult.
+  cricket: Swing empty hands slowly, straight ahead, five times. Do this with an adult.
+  cricket: Side-step three steps left and right, five times.
+  cricket: Catch a sock ball underarm with someone and count together.
+  cricket: Swing empty hands slowly, straight ahead, five times.
+  cricket: Walk through your bowling action slowly, with no ball.
+  cricket: Toss a sock ball up a little and catch it, ten times.
+  cricket: Throw a sock ball softly into a basket, ten times.
+  badminton: Take three small steps to a corner and come back. Do this with an adult.
+  badminton: Toss a sock ball up and catch it with one hand. Do this with an adult.
+  badminton: Shake hands with a wooden spoon: that is your grip. Do this with an adult.
+  badminton: Swing one arm underarm, slowly, like a pendulum. Do this with an adult.
+  badminton: Reach up slowly as if to pick a mango, five times. Do this with an adult.
+  badminton: Shake hands with a wooden spoon: that is your grip.
+  badminton: Toss a sock ball up and catch it with one hand.
+  badminton: Take three small steps to a corner and come back.
+  badminton: Swing one arm underarm, slowly, like a pendulum.
+  badminton: Reach up slowly as if to pick a mango, five times.
+  tennis: Make small, quiet steps on the spot for twenty counts. Do this with an adult.
+  tennis: Let a soft ball bounce once, then catch it low. Do this with an adult.
+  tennis: Carry a sock ball on a flat book across a clear room. Do this with an adult.
+  tennis: Swing an empty hand from low to high, five times. Do this with an adult.
+  tennis: Toss a sock ball underarm to a spot you choose. Do this with an adult.
+  tennis: Carry a sock ball on a flat book across a clear room.
+  tennis: Let a soft ball bounce once, then catch it low.
+  tennis: Make small, quiet steps on the spot for twenty counts.
+  tennis: Swing an empty hand from low to high, five times.
+  tennis: Toss a sock ball underarm to a spot you choose.
+  basketball: Take one step, stop on two feet and stay still. Do this with an adult.
+  basketball: Pass a soft ball round your waist, five times each way. Do this with an adult.
+  basketball: Push a sock ball from your chest to someone, ten times. Do this with an adult.
+  basketball: Walk round a clear room and look ahead all the time. Do this with an adult.
+  basketball: Pass a sock ball to someone and say their name each time. Do this with an adult.
+  basketball: Bend your knees and send a sock ball into a basket. Do this with an adult.
+  basketball: Take one step, stop on two feet and stay still.
+  basketball: Pass a soft ball round your waist, five times each way.
+  basketball: Push a sock ball from your chest to someone, ten times.
+  basketball: Bend your knees and send a sock ball into a basket.
+  basketball: Walk round a clear room and look ahead all the time.
+  basketball: Pass a sock ball to someone and say their name each time.
+  swimming: Say "I ask a grown-up first and wait until they are with me."
+  swimming: March on the spot and stop when someone calls "stop". Do this with an adult.
+  swimming: Sit tall and breathe out slowly through the mouth. Do this with an adult.
+  swimming: Stand straight like a pencil with your arms up. Do this with an adult.
+  swimming: Sit on a firm chair and move straight legs up and down softly. Do this with an adult.
+  swimming: Stand and draw big, slow circles with each arm. Do this with an adult.
+  swimming: March on the spot and stop when someone calls "stop".
+  swimming: Sit tall and breathe out slowly through the mouth.
+  swimming: Stand straight like a pencil with your arms up.
+  swimming: Sit on a firm chair and move straight legs up and down softly.
+  swimming: Stand and draw big, slow circles with each arm.

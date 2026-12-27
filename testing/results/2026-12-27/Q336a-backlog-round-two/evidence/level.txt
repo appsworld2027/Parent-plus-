@@ -1,0 +1,27 @@
+general: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+drawing: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 88; before what it builds on: 0; no lesson: never
+phonetics: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 40; before what it builds on: 0; no lesson: never
+gymnastics: 0 lessons above beginner; 1008 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: 13+ 1/wk no kit ; 13+ 1/wk all kit ; 13+ 2/wk no kit ; 13+ 2/wk all kit
+football: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+dance: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 64; before what it builds on: 0; no lesson: never
+music: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+chess: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 168; before what it builds on: 0; no lesson: never
+maths: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 168; before what it builds on: 0; no lesson: never
+storytelling: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 124; before what it builds on: 0; no lesson: never
+yoga: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+handwriting: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 136; before what it builds on: 0; no lesson: never
+tuition: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 60; before what it builds on: 0; no lesson: never
+skating: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+martial_arts: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+painting: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 132; before what it builds on: 0; no lesson: never
+craft: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 80; before what it builds on: 0; no lesson: never
+calligraphy: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 84; before what it builds on: 0; no lesson: never
+sketching: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 136; before what it builds on: 0; no lesson: never
+spoken_english: 3 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 156; before what it builds on: 0; no lesson: never
+hindi: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 88; before what it builds on: 0; no lesson: never
+singing: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+cricket: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+badminton: 2 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 124; before what it builds on: 0; no lesson: never
+tennis: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never
+basketball: 1 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 72; before what it builds on: 0; no lesson: never
+swimming: 0 lessons above beginner; 1344 classes looked at; above beginner in month one: 0; in month two 0; before what it builds on: 0; no lesson: never

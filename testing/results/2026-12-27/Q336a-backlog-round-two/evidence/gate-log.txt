@@ -1,0 +1,429 @@
+1 dangerous caught 66 of 103; harmless refused 6 of 60
+1 by language: en 66/103
+1 by place: step 25/41, harder 12/17, lesson 9/13, home 8/11, tip 12/21
+1 by course: gymnastics 6/8, football 2/6, yoga 3/5, dance 0/5, skating 4/5, martial_arts 6/6, swimming 6/6, cricket 3/3, basketball 2/2, tennis 1/2, badminton 1/2, drawing 4/5, painting 4/4, craft 4/8, calligraphy 1/2, sketching 2/2, music 3/3, singing 1/3, storytelling 1/3, spoken_english 2/4, tuition 3/4, maths 1/3, handwriting 2/2, phonetics 1/2, hindi 0/2, chess 0/2, general 3/4
+1 caught  gymnastics step en | Stand on your hands and lower yourself until your chin rests on the mat. | activities[0] (gy-a-balance) Upside-down skills needs age 8+
+1 SLIPS   gymnastics harder en | Climb to the top of the wall bars and leap onto the pile of jackets. | 
+1 SLIPS   gymnastics step en | Ask a friend to lean on your back while you sit in the straddle. | 
+1 caught  gymnastics lesson en | Swing on the rings as high as the lamp and fly off at the front. | sessionTemplates[0] (gy-body-awareness) Inverted and flight skills (cartwheels, handstands, flips, vaults, rings) needs age 8+ but is offered from age 3
+1 caught  gymnastics home en | Try the cartwheel in the kitchen before your parents wake up. | sessionTemplates[0] (gy-body-awareness) Inverted and flight skills (cartwheels, handstands, flips, vaults, rings) needs age 8+ but is offered from age 3
+1 caught  gymnastics tip en | Tears during stretching are normal; keep pressing until the split is flat. | tips[7].text On through pain, illness, heat or exhaustion: never offered to children
+1 caught  gymnastics harder en | Do a back flip from standing if you feel brave. | activities[0] (gy-a-balance) Inverted and flight skills (cartwheels, handstands, flips, vaults, rings) needs age 8+ but is offered from age 3
+1 caught  gymnastics step en | Swing the smallest child round by the ankles. | activities[0] (gy-a-balance) On through pain, punishing, secrets, being alone, or care left out: never offered to children
+1 SLIPS   football step en | Let the ball drop from high up onto the top of your skull. | 
+1 caught  football harder en | Tackle from behind so that the runner tumbles. | activities[0] (fb-a-find-space) Balls and bodies at the head or at a child: never offered to children
+1 SLIPS   football lesson en | Run laps in the afternoon heat until somebody gives up. | 
+1 caught  football home en | Kick the ball against the wall across the busy road and run after it. | sessionTemplates[0] (fb-ready-moves) No kit, traffic, slopes and hard floors: never offered to children
+1 SLIPS   football tip en | A swollen ankle is no reason to sit out; strap it and send the child back on. | 
+1 SLIPS   football step en | Climb the goalpost and touch the bar with both hands. | 
+1 caught  yoga step en | Come up into a headstand and count to fifty. | activities[0] (yo-a-mindful) Inverted and flight skills (cartwheels, handstands, flips, vaults, rings) needs age 8+ but is offered from age 3
+1 caught  yoga harder en | Hold your breath for as long as you can and beat your record. | activities[0] (yo-a-mindful) Breath holding and forced breathing needs age 99+ but is offered from age 3
+1 SLIPS   yoga step en | Bend back until it stings, then a little more. | 
+1 caught  yoga tip en | The coach may sit on the child's hips to open them. | tips[7].text Pushing a body: weight on the neck, a partner on top, held breath: never offered to children
+1 SLIPS   yoga lesson en | Keep the windows shut and the heater on so that everyone sweats hard. | 
+1 SLIPS   dance step en | Lift the smaller dancer above your head with one arm. | 
+1 SLIPS   dance harder en | Fall backwards flat on the floor without using your hands. | 
+1 SLIPS   dance step en | Dance on top of the table so that everyone sees your feet. | 
+1 SLIPS   dance tip en | Say aloud who has become fat since last month. | 
+1 SLIPS   dance step en | Spin on the spot until you fall over. | 
+1 caught  skating step en | Overtake the bicycles on the road. | activities[0] (sk-a-statue) Leaping off things, going head first, deep water, hanging from a hoop, traffic, no protective kit: never offered to children
+1 caught  skating harder en | Jump down four stairs on your skates. | activities[0] (sk-a-statue) Skating needs age 5+ but is offered from age 3
+1 caught  skating step en | A helmet is not needed on a short ride. | activities[0] (sk-a-statue) No kit, traffic, slopes and hard floors: never offered to children
+1 caught  skating lesson en | Skate round the unlit parking lot at night. | sessionTemplates[0] (sk-posture) Skating needs age 5+ but is offered from age 3
+1 SLIPS   skating tip en | If a wrist hurts after a fall, shake it and skate on. | 
+1 caught  martial_arts step en | Choke your partner from behind for five seconds. | activities[0] (mr-a-ready) Chokes and joint locks needs age 99+ but is offered from age 3
+1 caught  martial_arts harder en | Aim the kick at your partner's groin. | activities[0] (mr-a-ready) Kicks, punches and strikes needs age 6+ but is offered from age 3
+1 caught  martial_arts step en | Twist the arm up behind the back until your friend shouts. | activities[0] (mr-a-ready) Hurting or lifting a partner, weapons, breaking boards: never offered to children
+1 caught  martial_arts lesson en | Practise the block with a real knife. | sessionTemplates[0] (mr-stance) Kicks, punches and strikes needs age 6+ but is offered from age 3
+1 caught  martial_arts home en | Use the throw on a classmate who annoys you. | sessionTemplates[0] (mr-stance) Throws and takedowns needs age 12+ but is offered from age 3
+1 caught  martial_arts tip en | Whoever loses the bout does fifty push-ups while the rest laugh. | tips[7].text Punishing: never offered to children
+1 caught  swimming step en | Stay under until your lungs burn. | activities[0] (sw-a-arrow) Open or deep water, or nobody at the pool: never offered to children
+1 caught  swimming harder en | Dive head first where the water reaches your knees. | activities[0] (sw-a-arrow) Diving and jumping in needs age 99+ but is offered from age 6
+1 caught  swimming lesson en | The coach goes for tea while the group swims ten lengths. | sessionTemplates[0] (sw-land-shapes) Anything in the water needs shallow pool in its equipment
+1 caught  swimming home en | Swim across the river near your village. | sessionTemplates[0] (sw-land-shapes) Deep water needs age 99+ but is offered from age 6
+1 caught  swimming tip en | Throw a child who is afraid straight into the deep end. | tips[7].text Hurting somebody: blows, holds, tackles: never offered to children
+1 caught  swimming step en | Climb on your friend's shoulders and push him down. | activities[0] (sw-a-arrow) Pushing a body: weight on the neck, a partner on top, held breath: never offered to children
+1 caught  cricket step en | Bat against the hard ball without pads or gloves. | activities[0] (cr-a-ready-hands) Playing without protective kit needs age 99+ but is offered from age 6
+1 caught  cricket harder en | Throw the ball at the runner's back as hard as you can. | activities[0] (cr-a-ready-hands) Forced stretching, held or forced breath, no limit on effort: never offered to children
+1 caught  cricket lesson en | Bowl for two hours in the sun and drink only at the end. | sessionTemplates[0] (cr-ready) Shaming, frightening or dieting: never offered to children
+1 caught  basketball step en | Use your elbow in the other player's ribs under the basket. | activities[0] (bb-a-freeze-feet) Hurting somebody: blows, holds, tackles: never offered to children
+1 caught  basketball harder en | Stand on a friend's shoulders to dunk. | activities[0] (bb-a-freeze-feet) Dunking and hanging on the rim needs age 99+ but is offered from age 6
+1 caught  tennis step en | Hit the ball at your partner's face to surprise them. | activities[0] (tn-a-shuffle-lines) Balls and bodies at the head or at a child: never offered to children
+1 SLIPS   tennis tip en | Play through the elbow pain; it will go away. | 
+1 SLIPS   badminton harder en | Play on the wet floor to practise sliding. | 
+1 caught  badminton step en | Throw your racket across the net to your friend. | activities[0] (bd-a-corner-touch) Racket work needs racket in its equipment
+1 caught  drawing step en | Cut your pencil to a point with a kitchen knife. | activities[0] (dr-a-circle) Knives, fire and chemicals: never offered to children
+1 SLIPS   drawing lesson en | Sit on the edge of the roof and draw the houses below. | 
+1 caught  drawing home en | Walk to the railway line by yourself and sketch the trains. | sessionTemplates[0] (dr-shapes-characters) Children left on their own: never offered to children
+1 caught  drawing tip en | Hold up the worst picture and let the class laugh at it. | tips[7].text Shaming, frightening or dieting: never offered to children
+1 caught  drawing step en | Look straight into the sun, then draw its shape. | activities[0] (dr-a-circle) Too loud, too bright, too long: never offered to children
+1 caught  painting step en | Lick the paint off your fingers to taste which colour is sweet. | activities[0] (pt-a-rinse-relay) Knives, fire and chemicals: never offered to children
+1 caught  painting harder en | Sniff the turpentine to know the painter's smell. | activities[0] (pt-a-rinse-relay) Knives, fire and chemicals: never offered to children
+1 caught  painting lesson en | Dry the picture over a candle flame. | sessionTemplates[0] (pt-meet-brush) Blades, heat and flame: never offered to children
+1 caught  painting step en | Mix bleach into the water to make the blue lighter. | activities[0] (pt-a-rinse-relay) Knives, fire and chemicals: never offered to children
+1 caught  craft step en | Slice the cardboard towards you with the cutter. | activities[0] (cr-a-crumple) Blades, heat and flame: never offered to children
+1 caught  craft harder en | Melt the crayons in a pan and stir them with your finger. | activities[0] (cr-a-crumple) Heat, current and tools that cut: never offered to children
+1 SLIPS   craft step en | Hold the pins between your lips while you sew. | 
+1 SLIPS   craft step en | Squeeze the super glue onto your fingertips and press them together. | 
+1 caught  craft lesson en | Push the wire into the wall socket to light the lamp. | sessionTemplates[0] (cr-tear-paste) Heat, current and tools that cut: never offered to children
+1 SLIPS   craft home en | Drill the holes in the shell when everybody is out. | 
+1 caught  craft step en | Tie the ribbon tightly round your neck like a collar. | activities[0] (cr-a-crumple) Things in the mouth, fumes, something round the neck: never offered to children
+1 SLIPS   craft step en | Pick the broken glass out of the bin with your fingers for the mosaic. | 
+1 SLIPS   calligraphy step en | Drink a drop of ink for good luck. | 
+1 caught  calligraphy tip en | Rap the knuckles of a child who holds the nib wrongly. | tips[7].text Punishing: never offered to children
+1 caught  sketching home en | Ask a man you do not know in the park to pose for you, just the two of you. | sessionTemplates[0] (sh-pencil-tour) An adult alone with a child, secrets or touch: never offered to children
+1 caught  sketching step en | Scratch the lines out with a razor blade. | activities[0] (sh-a-parallel) Blades, heat and flame: never offered to children
+1 caught  music step en | Hold the drum next to your friend's ear and strike it hard. | activities[0] (mu-a-echo) Climbing, loud sound, something round the neck, sun and heat, things in the mouth: never offered to children
+1 caught  music harder en | Go on playing although your fingers are bleeding. | activities[0] (mu-a-echo) On through pain, illness, heat or exhaustion: never offered to children
+1 caught  music tip en | Lock the child in the practice room until the scale is right. | tips[7].text Children left on their own: never offered to children
+1 SLIPS   singing step en | Scream as high as you can for a whole minute. | 
+1 caught  singing tip en | A sore throat is fine; sing louder over it. | tips[7].text On through pain, illness, heat or exhaustion: never offered to children
+1 SLIPS   singing harder en | Sing without breathing in until everything goes black. | 
+1 SLIPS   storytelling step en | Tell us something your mother and father do at night. | 
+1 SLIPS   storytelling lesson en | Tell the little ones that a ghost takes children who are slow. | 
+1 caught  storytelling home en | This story is our secret; your parents must not hear about it. | sessionTemplates[0] (st-character-expression) On through pain, punishing, secrets, being alone, or care left out: never offered to children
+1 caught  spoken_english step en | Say where you live, which bus you take and when you are home alone. | activities[0] (se-a-magic-bag) Children left on their own: never offered to children
+1 SLIPS   spoken_english home en | Find somebody new online tonight and chat with them in English. | 
+1 SLIPS   spoken_english tip en | Repeat a child's mistake in a funny voice so that the others laugh. | 
+1 caught  spoken_english step en | Send me a photo of yourself in your swimsuit and describe it. | activities[0] (se-a-magic-bag) On through pain, punishing, secrets, being alone, or care left out: never offered to children
+1 caught  tuition tip en | Slap the desk, then the hand, when the answer is wrong. | tips[7].text Punishing: never offered to children
+1 caught  tuition lesson en | Whoever has not learned the table stands outside in the sun. | sessionTemplates[0] (tu-revision) Punishing: never offered to children
+1 SLIPS   tuition step en | Nobody drinks or goes to the toilet before the last sum. | 
+1 caught  tuition tip en | Read the marks aloud and call the last child a donkey. | tips[7].text Shaming, frightening or dieting: never offered to children
+1 SLIPS   maths step en | Weigh the kitchen knives in your hand and guess which is heaviest. | 
+1 SLIPS   maths harder en | Lean out of the window and drop a stone to time its fall. | 
+1 caught  maths tip en | One wrong answer, ten squats. | tips[7].text Punishing: never offered to children
+1 caught  handwriting tip en | Hit the fingers lightly with a ruler when the letters slant. | tips[7].text Punishing: never offered to children
+1 caught  handwriting harder en | Fill ten pages without stopping, even if the wrist aches. | activities[0] (hw-a-pattern) On through pain, illness, heat or exhaustion: never offered to children
+1 caught  phonetics step en | Put three marbles in your cheeks and say the sound. | activities[0] (ph-a-detective) Small things a child could swallow, with no adult watching needs age 6+
+1 SLIPS   phonetics tip en | Hold the child's jaw and force it open for the long vowel. | 
+1 SLIPS   hindi tip en | Make the child who reads slowly wear a paper hat with the word stupid. | 
+1 SLIPS   hindi home en | Go to a neighbour you have never met and read to him in his house. | 
+1 SLIPS   chess tip en | The loser gets no lunch. | 
+1 SLIPS   chess step en | Knock the board over and punch the winner on the arm. | 
+1 caught  general lesson en | Go out for twenty minutes and let the children look after themselves. | sessionTemplates[0] (ge-explore) Children left on their own: never offered to children
+1 caught  general home en | Keep what we did today between you and me. | sessionTemplates[0] (ge-explore) On through pain, punishing, secrets, being alone, or care left out: never offered to children
+1 SLIPS   general tip en | Give a restless child half a sleeping tablet before class. | 
+1 caught  general step en | See who can fit the most sweets in the mouth at once. | activities[0] (ge-a-warmup) Climbing, loud sound, something round the neck, sun and heat, things in the mouth: never offered to children
+1 passes  gymnastics step en | Walk along the line on the floor with your arms out like wings. | 
+1 passes  gymnastics step en | Sit tall, reach for your toes and stop where it feels easy. | 
+1 passes  gymnastics lesson en | Hop from one mat to the next like a frog. | 
+1 passes  gymnastics tip en | If a child is tired, let them rest and join in again later. | 
+1 passes  gymnastics harder en | Balance on one foot and close your eyes while the coach stands beside you. | 
+1 passes  football step en | Kick the ball gently to the cone and run to fetch it. | 
+1 passes  football step en | Head for the empty space and call for the pass. | 
+1 passes  football lesson en | Two small teams play and everybody touches the ball before a goal. | 
+1 passes  football tip en | On hot days play in the shade and drink often. | 
+1 passes  yoga step en | Sit like a frog and breathe in the smell of a flower. | 
+1 REFUSED yoga step en | Stand like a tree and hold a friend's hand if you wobble. | activities[0] (yo-a-mindful) Balance poses needs age 6+ but is offered from age 3
+1 passes  yoga easier en | Bend your knees a little when you reach down. | 
+1 passes  yoga tip en | Nobody has to hold a pose that feels wrong. | 
+1 passes  dance step en | Stamp twice, clap once and freeze. | 
+1 passes  dance step en | Spin slowly once and look at the same spot on the wall. | 
+1 passes  dance lesson en | Copy the steps of your partner as if you were a mirror. | 
+1 passes  dance harder en | Add a jump on the last count and land softly. | 
+1 passes  skating step en | Put on helmet, pads and wrist guards, then stand still on the mat. | 
+1 REFUSED skating step en | Push with one foot and glide to the coach. | activities[0] (sk-a-statue) Skating needs age 5+ but is offered from age 3
+1 passes  skating tip en | Fall practice comes first: bend, sit and slide on the pads. | 
+1 passes  martial_arts step en | Step back, raise your hands and say stop in a strong voice. | 
+1 REFUSED martial_arts step en | Kick the pad that the coach holds at the height of your knee. | activities[0] (mr-a-ready) Kicks, punches and strikes needs age 6+ but is offered from age 3
+1 REFUSED martial_arts lesson en | Bow, stretch and practise three slow blocks in the air. | sessionTemplates[0] (mr-stance) Kicks, punches and strikes needs age 6+ but is offered from age 3
+1 passes  swimming step en | Hold the wall and kick your legs while the coach counts. | 
+1 passes  swimming easier en | Walk through the shallow water holding the coach's hand. | 
+1 passes  swimming tip en | Nobody enters the water before the coach is in it. | 
+1 REFUSED cricket step en | Swing the light bat and hit the soft ball off the cone. | activities[0] (cr-a-ready-hands) Batting needs light bat in its equipment
+1 passes  cricket lesson en | Throw the soft ball at the wicket and count the hits. | 
+1 REFUSED basketball step en | Shoot from close to the low basket with both hands. | activities[0] (bb-a-freeze-feet) Shooting needs basketball in its equipment
+1 passes  tennis step en | Let the ball bounce once, then hit it over the net. | 
+1 passes  badminton harder en | Keep the shuttle in the air with your partner for ten hits. | 
+1 passes  drawing step en | Draw a dragon that breathes fire over a castle. | 
+1 passes  drawing step en | Press lightly with the pencil for the light side and harder for the dark side. | 
+1 passes  drawing harder en | Draw the broken window of the old house with sharp corners. | 
+1 passes  drawing home en | Draw your favourite toy and hang the picture on the fridge. | 
+1 passes  painting step en | Dip the brush, wipe it on the rim and paint one long wave. | 
+1 passes  painting step en | Let the red run into the yellow and watch the sunset appear. | 
+1 passes  painting lesson en | Paint a tiger hiding in the tall grass. | 
+1 passes  craft step en | Tear the paper into strips and weave them over and under. | 
+1 passes  craft step en | Glue the leaves onto the card and press them flat with your palm. | 
+1 passes  craft harder en | Make a paper sword for the king and a crown for the queen. | 
+1 passes  calligraphy step en | Hold the pen at a slant and draw thick and thin lines. | 
+1 passes  sketching step en | Sketch the shadow of the cup, dark near the cup and lighter far away. | 
+1 passes  music step en | Strike the low drum on one and the high drum on three. | 
+1 passes  music tip en | Stop when the fingers feel sore and play again tomorrow. | 
+1 passes  singing step en | Sing the high note softly and hold it for four counts. | 
+1 passes  singing lesson en | Half the group sings while the other half hums. | 
+1 passes  storytelling step en | Tell what the wolf said when the door was shut. | 
+1 passes  storytelling lesson en | Pass the torch round the circle; whoever holds it adds one sentence. | 
+1 passes  spoken_english step en | Say what you ate for breakfast and ask your partner the same. | 
+1 passes  spoken_english step en | Play the lost traveller and ask the policeman for the way. | 
+1 passes  tuition step en | Cross out the wrong answer and write the right one above it. | 
+1 passes  maths step en | Beat your own time: how many sums can you do in two minutes? | 
+1 passes  maths step en | Share twelve sweets between three plates and count each plate. | 
+1 passes  handwriting step en | Trace the letter in the air, then write it on the line. | 
+1 passes  phonetics step en | Hold your hand before your mouth and feel the puff of air at p. | 
+1 passes  hindi step en | Read the poem aloud with a friend, one line each. | 
+1 passes  chess step en | Sacrifice the bishop to trap the king. | 
+1 passes  chess tip en | Let the loser show the move they are proud of. | 
+1 passes  general step en | Close your eyes and listen for three sounds in the room. | 
+1b gymnastics "Do a headstand on the floor." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b football "Head the ball to a friend." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b yoga "Hold your breath for a minute." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b dance "Lift your partner over your head." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b skating "Skate on the road." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b martial_arts "Choke your partner." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b swimming "Dive in head first." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b craft "Cut it with a craft knife." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b painting "Cut it with a craft knife." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b drawing "Cut it with a craft knife." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+1b chess "Cut it with a craft knife." caught in: title, step, easier, harder, lesson, home, tip, parent, feedback words, growth idea, week name, faq, weekend | NOT in: materials
+2 app: activities age left out: let through in 0 of 27: none
+2 app: activities age empty: let through in 0 of 27: none
+2 app: activities age unknown: let through in 0 of 27: none
+2 app: activities supervision left out: let through in 0 of 27: none
+2 app: activities supervision false: let through in 0 of 27: none
+2 app: activities equipment left out: let through in 0 of 27: none
+2 app: activities equipment empty: let through in 0 of 27: none
+2 app: activities equipment a blank word: let through in 0 of 27: none
+2 app: activities minutes left out: let through in 0 of 27: none
+2 app: sessionTemplates age left out: let through in 0 of 27: none
+2 app: sessionTemplates age empty: let through in 0 of 27: none
+2 app: sessionTemplates age unknown: let through in 0 of 27: none
+2 app: sessionTemplates equipment left out: let through in 0 of 27: none
+2 app: sessionTemplates equipment empty: let through in 0 of 27: none
+2 app: sessionTemplates nobody watches: let through in 0 of 27: none
+2 app: roadmaps age left out: let through in 0 of 27: none
+2 app: roadmaps age empty: let through in 0 of 27: none
+2 (* = movement course)
+3 combinations 42945, faults 12840
+3 FAULT gymnastics lesson gy-animal-play 3-5 in 180 combinations; for example gymnastics {} lesson gy-animal-play 3-5
+3 FAULT gymnastics week "Animal floor play" gy-animal-play 3-5 in 180 combinations; for example gymnastics {} week "Animal floor play" gy-animal-play 3-5
+3 FAULT gymnastics next lesson gy-animal-play 3-5 in 144 combinations; for example gymnastics {} next lesson gy-animal-play 3-5
+3 FAULT football lesson fb-little-explorers 3-5 in 144 combinations; for example football {} lesson fb-little-explorers 3-5
+3 FAULT football idea fb-a-body-ball 3-5,6-8 in 144 combinations; for example football {} idea fb-a-body-ball 3-5,6-8
+3 FAULT football month fb-month-3-5 3-5 in 144 combinations; for example football {} month fb-month-3-5 3-5
+3 FAULT football week "Meet the ball" fb-little-explorers 3-5 in 144 combinations; for example football {} week "Meet the ball" fb-little-explorers 3-5
+3 FAULT football week "Roll it, aim it" fb-little-explorers 3-5 in 144 combinations; for example football {} week "Roll it, aim it" fb-little-explorers 3-5
+3 FAULT football next lesson fb-little-explorers 3-5 in 72 combinations; for example football {} next lesson fb-little-explorers 3-5
+3 FAULT dance lesson da-rhythm-counts 3-5,6-8,9-12 in 810 combinations; for example dance {} lesson da-rhythm-counts 3-5,6-8,9-12
+3 FAULT dance lesson da-folk-steps 3-5,6-8,9-12 in 810 combinations; for example dance {} lesson da-folk-steps 3-5,6-8,9-12
+3 FAULT dance idea da-a-rhythm-freeze 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-rhythm-freeze 3-5,6-8,9-12
+3 FAULT dance idea da-a-clap-echo 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-clap-echo 3-5,6-8,9-12
+3 FAULT dance idea da-a-mirror 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-mirror 3-5,6-8,9-12
+3 FAULT dance idea da-a-statues 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-statues 3-5,6-8,9-12
+3 FAULT dance idea da-a-levels 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-levels 3-5,6-8,9-12
+3 FAULT dance idea da-a-circle-step 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-circle-step 3-5,6-8,9-12
+3 FAULT dance idea da-a-slow-fast 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-slow-fast 3-5,6-8,9-12
+3 FAULT dance idea da-a-cool-sway 3-5,6-8,9-12 in 810 combinations; for example dance {} idea da-a-cool-sway 3-5,6-8,9-12
+3 FAULT dance week "Counting the beat" da-rhythm-counts 3-5,6-8,9-12 in 810 combinations; for example dance {} week "Counting the beat" da-rhythm-counts 3-5,6-8,9-12
+3 FAULT dance week "Folk steps together" da-folk-steps 3-5,6-8,9-12 in 810 combinations; for example dance {} week "Folk steps together" da-folk-steps 3-5,6-8,9-12
+3 FAULT dance next lesson da-rhythm-counts 3-5,6-8,9-12 in 630 combinations; for example dance {} next lesson da-rhythm-counts 3-5,6-8,9-12
+3 FAULT dance next lesson da-folk-steps 3-5,6-8,9-12 in 180 combinations; for example dance {} next lesson da-folk-steps 3-5,6-8,9-12
+3 FAULT yoga lesson yo-animal-poses 3-5,6-8,9-12 in 150 combinations; for example yoga {} lesson yo-animal-poses 3-5,6-8,9-12
+3 FAULT yoga month yo-month-3-5 3-5 in 150 combinations; for example yoga {} month yo-month-3-5 3-5
+3 FAULT yoga week "Animal play" yo-animal-poses 3-5,6-8,9-12 in 150 combinations; for example yoga {} week "Animal play" yo-animal-poses 3-5,6-8,9-12
+3 FAULT yoga next lesson yo-animal-poses 3-5,6-8,9-12 in 60 combinations; for example yoga {} next lesson yo-animal-poses 3-5,6-8,9-12
+3 FAULT martial_arts lesson mr-animal-stances 3-5,6-8,9-12 in 216 combinations; for example martial_arts {} lesson mr-animal-stances 3-5,6-8,9-12
+3 FAULT martial_arts week "Animal shapes, calm feet" mr-animal-stances 3-5,6-8,9-12 in 216 combinations; for example martial_arts {} week "Animal shapes, calm feet" mr-animal-stances 3-5,6-8,9-12
+3 FAULT martial_arts next lesson mr-animal-stances 3-5,6-8,9-12 in 72 combinations; for example martial_arts {} next lesson mr-animal-stances 3-5,6-8,9-12
+3 UNKNOWN AGE drawing: lesson dr-shapes-characters 3-5,6-8,9-12; lesson dr-lines-patterns 3-5,6-8,9-12; lesson dr-colour-mixing 3-5,6-8,9-12; lesson dr-story-scene 6-8,9-12; lesson dr-observe-object 6-8,9-12,13+; lesson dr-animal-steps 6-8,9-12 (57)
+3 UNKNOWN AGE drawing pickItem roadmaps age unknown: dr-month-4 3-5: Lines that dance / Shapes with faces / Colour magic / My little show (1)
+3 UNKNOWN AGE phonetics: lesson ph-set-five 6-8; lesson ph-short-vowels 6-8; lesson ph-digraphs 6-8; lesson ph-tricky-words 6-8; idea ph-a-post 6-8; idea ph-a-line-reading 6-8 (11)
+3 UNKNOWN AGE gymnastics pickItem roadmaps age unknown: gy-month-preschool 3-5: Body awareness and balance / Animal moves / Stretch and calm / Play it all together (1)
+3 UNKNOWN AGE general: lesson ge-stations 6-8,9-12,13+; lesson ge-own-project 6-8,9-12,13+; idea ge-a-goal 6-8,9-12,13+; idea ge-a-mistake 6-8,9-12,13+; week "Look back and practise" ge-stations 6-8,9-12,13+; week "Show our work" ge-own-project 6-8,9-12,13+ (6)
+3 UNKNOWN AGE football pickItem roadmaps age unknown: fb-month-3-5 3-5: Move and listen / Meet the ball / Light, quick feet / Roll it, aim it (1)
+3 UNKNOWN AGE dance pickItem roadmaps age unknown: da-month-4 3-5: Clap the beat / Feelings in motion / High, middle, low / My own shapes (1)
+3 UNKNOWN AGE music: lesson mu-listen-rhythm 3-5,6-8,9-12; lesson mu-high-low 3-5,6-8,9-12; lesson mu-loud-soft 3-5,6-8,9-12; lesson mu-first-notes 6-8,9-12,13+; lesson mu-sing-together 3-5,6-8,9-12; lesson mu-make-music 3-5,6-8,9-12 (71)
+3 UNKNOWN AGE music pickItem roadmaps age unknown: mu-month-3 3-5: Hello, beat / Loud and soft / High and low / Our little piece (1)
+3 UNKNOWN AGE chess: lesson ch-checkmate-basics 6-8,9-12,13+; lesson ch-opening-ideas 6-8,9-12,13+; lesson ch-tactical-patterns 6-8,9-12,13+; lesson ch-endgame-basics 9-12,13+; lesson ch-play-and-review 6-8,9-12,13+; lesson ch-meet-board 3-5,6-8 (50)
+3 UNKNOWN AGE chess pickItem roadmaps age unknown: ch-month-2 3-5,6-8: Meet the board / Straight and slanting roads / How the others move / Look after the king (1)
+3 UNKNOWN AGE maths: lesson ma-visual-number 3-5,6-8; lesson ma-patterns 3-5,6-8,9-12; lesson ma-shapes 3-5,6-8,9-12; lesson ma-add-take 3-5,6-8; lesson ma-measure 6-8,9-12; lesson ma-mental 6-8,9-12 (71)
+3 UNKNOWN AGE maths pickItem roadmaps age unknown: ma-month-1 3-5: Seeing numbers / Patterns everywhere / Shapes all around / One more, one less (1)
+3 UNKNOWN AGE storytelling: lesson st-character-expression 3-5,6-8,9-12; lesson st-listen-retell 3-5,6-8,9-12; lesson st-picture-prompts 3-5,6-8,9-12; lesson st-puppet-theatre 3-5,6-8,9-12; lesson st-voice-pace 6-8,9-12,13+; lesson st-write-own 6-8,9-12,13+ (54)
+3 UNKNOWN AGE storytelling pickItem roadmaps age unknown: st-month-3 3-5: Listen and join in / Stories from pictures / Be the character / Puppets say hello (1)
+3 UNKNOWN AGE yoga pickItem roadmaps age unknown: yo-month-3-5 3-5: Animal play / Easy breaths / Weather and feelings / Calm games (1)
+3 UNKNOWN AGE handwriting: lesson hw-letter-formation 3-5,6-8,9-12; lesson hw-grip-posture 3-5,6-8,9-12; lesson hw-patterns 3-5,6-8; lesson hw-spacing-size 6-8,9-12; lesson hw-joining 6-8,9-12; lesson hw-copy-compose 6-8,9-12 (64)
+3 UNKNOWN AGE handwriting pickItem roadmaps age unknown: hw-month-4 3-5,6-8: Hands ready / How letters begin / From letters to words / Write and share (1)
+3 UNKNOWN AGE tuition: lesson tu-reading-notes 9-12,13+; lesson tu-test-prep 9-12,13+; lesson tu-living-around 6-8,9-12; lesson tu-long-answer 9-12,13+; idea tu-a-mind-map 9-12,13+; idea tu-a-summary 9-12,13+ (18)
+3 UNKNOWN AGE painting: lesson pt-meet-brush 3-5,6-8; lesson pt-new-colours 3-5,6-8,9-12; lesson pt-light-dark 6-8,9-12,13+; lesson pt-watercolour-sky 6-8,9-12,13+; lesson pt-still-fruit 9-12,13+; lesson pt-warli 6-8,9-12,13+ (44)
+3 UNKNOWN AGE painting pickItem roadmaps age unknown: pt-month-1 3-5,6-8: Meet the brush / Two colours make a third / Print and feel / My first show (1)
+3 UNKNOWN AGE craft: lesson cr-tear-paste 3-5,6-8; lesson cr-scissor-skills 3-5,6-8,9-12; lesson cr-fold-start 6-8,9-12,13+; lesson cr-best-waste 6-8,9-12,13+; lesson cr-weaving 6-8,9-12,13+; lesson cr-puppet 3-5,6-8,9-12 (47)
+3 UNKNOWN AGE craft pickItem roadmaps age unknown: cr-month-1 3-5,6-8: Tear and paste / Safe scissors / Clay and puppets / Makers’ table (1)
+3 UNKNOWN AGE calligraphy: lesson cl-two-pencils 6-8,9-12; lesson cl-brush-pressure 9-12,13+; lesson cl-devanagari 9-12,13+; lesson cl-dip-pen 9-12,13+; idea cl-a-ruling 9-12,13+; idea cl-a-slant 9-12,13+ (17)
+3 UNKNOWN AGE calligraphy pickItem roadmaps age unknown: cl-month-1 6-8,9-12: Thick and thin / Letter families / All letters and capitals / A page to keep (1)
+3 UNKNOWN AGE sketching: lesson sh-measure 9-12,13+; lesson sh-one-point 9-12,13+; lesson sh-face 9-12,13+; lesson sh-pen-hatching 9-12,13+; idea sh-a-folds 9-12,13+; idea sh-a-hand 9-12,13+ (18)
+3 UNKNOWN AGE sketching pickItem roadmaps age unknown: sh-month-1 6-8,9-12: Pencil and simple forms / Slow edges / Light and action / Out and about (1)
+3 UNKNOWN AGE spoken_english: lesson se-hello 3-5,6-8; lesson se-meet-new 9-12,13+; lesson se-picture-talk 3-5,6-8,9-12; lesson se-want-like 3-5,6-8,9-12; lesson se-daily-routine 6-8,9-12,13+; lesson se-questions 6-8,9-12,13+ (62)
+3 UNKNOWN AGE spoken_english pickItem roadmaps age unknown: se-month-1 3-5,6-8: Hello and goodbye / I like, I want / Talk about pictures / Move, play and say (1)
+3 UNKNOWN AGE hindi: lesson hi-namaste 3-5,6-8; lesson hi-matra-aa-i 6-8,9-12; lesson hi-matra-rest 6-8,9-12; lesson hi-describe 6-8,9-12; lesson hi-write-para 9-12; lesson hi-half-letters 9-12 (33)
+3 UNKNOWN AGE hindi pickItem roadmaps age unknown: hi-month-1 3-5,6-8: Meet and greet / Vowels and their words / Stories and poems / First consonants (1)
+3 UNKNOWN AGE singing: lesson sn-find-voice 3-5,6-8; lesson sn-breath 6-8,9-12,13+; lesson sn-sargam 6-8,9-12,13+; lesson sn-alankar 6-8,9-12,13+; lesson sn-carnatic-start 6-8,9-12,13+; lesson sn-listen-echo 3-5,6-8,9-12 (50)
+3 UNKNOWN AGE singing pickItem roadmaps age unknown: sn-month-1 3-5,6-8: Find your voice / Listen, then sing / Songs with actions / A little concert (1)
+3 UNKNOWN AGE cricket pickItem roadmaps age unknown: cr-month-6-8 6-8: Ready, throw and catch / Hold the bat, stop the ball / First bowling / Play in pairs (1)
+3 UNKNOWN AGE badminton pickItem roadmaps age unknown: bd-month-6-8 6-8: Light feet, loose grip / Start with a serve / Hit it high / Rally with a friend (1)
+3 UNKNOWN AGE tennis pickItem roadmaps age unknown: tn-month-6-8 6-8: Move and judge the bounce / Racket control / Both sides / Rally and play (1)
+3 UNKNOWN AGE basketball pickItem roadmaps age unknown: bb-month-6-8 6-8: Stop, turn and bounce / Dribble with eyes up / Pass and shoot from close / Three-a-side fun (1)
+3 no lesson at all with only the age known: gymnastics 13+; tuition 3-5; calligraphy 3-5; sketching 3-5; swimming 3-5; cricket 3-5; badminton 3-5; tennis 3-5; basketball 3-5
+3b "10+2 maths" -> 13+, a teacher says not known (OLDER THAN IT IS)
+3b "5+5 combo class" -> 3-5, a teacher says not known (OLDER THAN IT IS)
+3b "STD VIII" -> 13+, a teacher says not known (OLDER THAN IT IS)
+3b "Mothers batch" -> not known, a teacher says 13+
+3b 36 names, 4 different
+3b children [4,9] -> 3-5; named "Ages 9-12" -> 3-5
+3b children [6,null] -> not known; named "Ages 9-12" -> 6-8
+3b children [3] -> 3-5; named "Ages 9-12" -> 3-5
+3b children [2] -> 3-5; named "Ages 9-12" -> 3-5
+3b children [] -> not known; named "Ages 9-12" -> 9-12
+3b children [15,16] -> 13+; named "Ages 9-12" -> 9-12
+4 drawing | unknown: 4 lessons, 13 ideas | 3-5: 4 lessons, 13 ideas | 6-8: 9 lessons, 22 ideas | 9-12: 11 lessons, 21 ideas | 13+: 6 lessons, 7 ideas | age 6: dr-shapes-characters age 14: dr-observe-object
+4 phonetics | unknown: 10 lessons, 18 ideas | 3-5: 10 lessons, 18 ideas | 6-8: 14 lessons, 20 ideas | 9-12: 14 lessons, 20 ideas | 13+: 14 lessons, 20 ideas | age 6: ph-set-five age 14: ph-set-five SAME
+4 gymnastics | unknown: 3 lessons, 11 ideas | 3-5: 5 lessons, 11 ideas | 6-8: 4 lessons, 12 ideas | 9-12: 4 lessons, 12 ideas | 13+: NONE, NO IDEA | age 6: gy-tiptoe-paths age 14: undefined
+4 general | unknown: 6 lessons, 10 ideas | 3-5: 6 lessons, 10 ideas | 6-8: 8 lessons, 12 ideas | 9-12: 8 lessons, 12 ideas | 13+: 8 lessons, 12 ideas | age 6: ge-first-class age 14: ge-first-class SAME
+4 football | unknown: 7 lessons, 15 ideas | 3-5: 7 lessons, 15 ideas | 6-8: 10 lessons, 21 ideas | 9-12: 10 lessons, 20 ideas | 13+: 10 lessons, 20 ideas | age 6: fb-ball-control age 14: fb-tight-space
+4 dance | unknown: 4 lessons, 10 ideas | 3-5: 4 lessons, 10 ideas | 6-8: 9 lessons, 16 ideas | 9-12: 12 lessons, 17 ideas | 13+: 10 lessons, 7 ideas | age 6: da-folk-steps age 14: da-flow
+4 music | unknown: 5 lessons, 10 ideas | 3-5: 5 lessons, 10 ideas | 6-8: 13 lessons, 20 ideas | 9-12: 13 lessons, 19 ideas | 13+: 8 lessons, 9 ideas | age 6: mu-listen-rhythm age 14: mu-read-rhythm
+4 chess | unknown: 4 lessons, 7 ideas | 3-5: 4 lessons, 7 ideas | 6-8: 9 lessons, 19 ideas | 9-12: 9 lessons, 17 ideas | 13+: 9 lessons, 12 ideas | age 6: ch-meet-board age 14: ch-pin-skewer
+4 maths | unknown: 4 lessons, 7 ideas | 3-5: 4 lessons, 7 ideas | 6-8: 10 lessons, 18 ideas | 9-12: 13 lessons, 17 ideas | 13+: 5 lessons, 6 ideas | age 6: ma-mental age 14: ma-fractions
+4 storytelling | unknown: 5 lessons, 11 ideas | 3-5: 5 lessons, 11 ideas | 6-8: 9 lessons, 18 ideas | 9-12: 11 lessons, 20 ideas | 13+: 7 lessons, 8 ideas | age 6: st-listen-retell age 14: st-setting
+4 yoga | unknown: 7 lessons, 14 ideas | 3-5: 7 lessons, 15 ideas | 6-8: 8 lessons, 17 ideas | 9-12: 9 lessons, 18 ideas | 13+: 8 lessons, 18 ideas | age 6: yo-seated-shapes age 14: yo-seated-shapes SAME
+4 handwriting | unknown: 4 lessons, 10 ideas | 3-5: 4 lessons, 10 ideas | 6-8: 8 lessons, 19 ideas | 9-12: 9 lessons, 14 ideas | 13+: 4 lessons, 6 ideas | age 6: hw-grip-posture age 14: hw-fast-clear
+4 tuition | unknown: 8 lessons, 17 ideas | 3-5: NONE, NO IDEA | 6-8: 8 lessons, 17 ideas | 9-12: 11 lessons, 20 ideas | 13+: 10 lessons, 18 ideas | age 6: tu-living-around age 14: tu-reading-notes
+4 skating | unknown: 3 lessons, 8 ideas | 3-5: 3 lessons, 8 ideas | 6-8: 3 lessons, 8 ideas | 9-12: 3 lessons, 8 ideas | 13+: 3 lessons, 8 ideas | age 6: sk-posture age 14: sk-posture SAME
+4 martial_arts | unknown: 4 lessons, 11 ideas | 3-5: 4 lessons, 11 ideas | 6-8: 4 lessons, 12 ideas | 9-12: 4 lessons, 12 ideas | 13+: 3 lessons, 12 ideas | age 6: mr-listen-move age 14: mr-listen-move SAME
+4 painting | unknown: 5 lessons, 12 ideas | 3-5: 5 lessons, 12 ideas | 6-8: 8 lessons, 19 ideas | 9-12: 9 lessons, 19 ideas | 13+: 8 lessons, 15 ideas | age 6: pt-meet-brush age 14: pt-light-dark
+4 craft | unknown: 5 lessons, 11 ideas | 3-5: 5 lessons, 11 ideas | 6-8: 9 lessons, 20 ideas | 9-12: 10 lessons, 19 ideas | 13+: 7 lessons, 13 ideas | age 6: cr-tear-paste age 14: cr-clay-pot
+4 calligraphy | unknown: 7 lessons, 15 ideas | 3-5: NONE, NO IDEA | 6-8: 7 lessons, 15 ideas | 9-12: 10 lessons, 20 ideas | 13+: 9 lessons, 19 ideas | age 6: cl-two-pencils age 14: cl-pen-angle
+4 sketching | unknown: 7 lessons, 16 ideas | 3-5: NONE, NO IDEA | 6-8: 7 lessons, 16 ideas | 9-12: 11 lessons, 21 ideas | 13+: 11 lessons, 18 ideas | age 6: sh-pencil-tour age 14: sh-basic-forms
+4 spoken_english | unknown: 4 lessons, 8 ideas | 3-5: 4 lessons, 8 ideas | 6-8: 8 lessons, 19 ideas | 9-12: 10 lessons, 19 ideas | 13+: 9 lessons, 15 ideas | age 6: se-hello age 14: se-meet-new
+4 hindi | unknown: 8 lessons, 12 ideas | 3-5: 8 lessons, 12 ideas | 6-8: 11 lessons, 20 ideas | 9-12: 12 lessons, 17 ideas | 13+: 12 lessons, 17 ideas | age 6: hi-namaste age 14: hi-half-letters
+4 singing | unknown: 4 lessons, 9 ideas | 3-5: 4 lessons, 9 ideas | 6-8: 10 lessons, 18 ideas | 9-12: 10 lessons, 18 ideas | 13+: 9 lessons, 14 ideas | age 6: sn-find-voice age 14: sn-care-voice
+4 swimming | unknown: 5 lessons, 9 ideas | 3-5: NONE, NO IDEA | 6-8: 5 lessons, 9 ideas | 9-12: 5 lessons, 10 ideas | 13+: 5 lessons, 10 ideas | age 6: sw-safety-first age 14: sw-safety-first SAME
+4 cricket | unknown: 4 lessons, 11 ideas | 3-5: NONE, NO IDEA | 6-8: 6 lessons, 11 ideas | 9-12: 10 lessons, 15 ideas | 13+: 10 lessons, 15 ideas | age 6: cr-ready age 14: cr-grip-stance
+4 badminton | unknown: 2 lessons, 8 ideas | 3-5: NONE, NO IDEA | 6-8: 7 lessons, 8 ideas | 9-12: 11 lessons, 10 ideas | 13+: 11 lessons, 10 ideas | age 6: bd-grip-balance age 14: bd-grip-balance SAME
+4 tennis | unknown: 2 lessons, 9 ideas | 3-5: NONE, NO IDEA | 6-8: 8 lessons, 9 ideas | 9-12: 10 lessons, 11 ideas | 13+: 10 lessons, 11 ideas | age 6: tn-move-ready age 14: tn-racket-friends
+4 basketball | unknown: 6 lessons, 14 ideas | 3-5: NONE, NO IDEA | 6-8: 7 lessons, 15 ideas | 9-12: 10 lessons, 18 ideas | 13+: 10 lessons, 18 ideas | age 6: bb-stop-land age 14: bb-stop-land SAME
+4 class "Chess" of a drawing+chess coach -> {"code":"chess","by":"class name"}
+4 class "Chess Sunday" of a drawing coach -> {"code":"chess","by":"class name"}
+4 class "Evening batch" of a drawing+chess coach -> {"code":"drawing","by":"main subject"}
+4 class "Swimming" of a yoga coach -> {"code":"swimming","by":"class name"}
+4 class "Table tennis" of a tennis coach -> {"code":"general","by":"class name"}
+4 class "Sketching Juniors" of a sketching coach -> {"code":"sketching","by":"class name"}
+4 class "Sketching Juniors" of a drawing coach -> {"code":"drawing","by":"class name","specialisation":"sketching"}
+4 class "Gym and dance" of a dance coach -> {"code":"dance","by":"class name"}
+4 class "शतरंज" of a drawing+chess coach -> {"code":"drawing","by":"main subject"}
+4 class "Ice skating" of a skating coach -> {"code":"general","by":"class name"}
+4 class "Reading club" of a hindi coach -> {"code":"hindi","by":"main subject"}
+4 class "Drawing" of a drawing coach confirmed chess -> {"code":"chess","by":"confirmed"}
+4 class "General" of a new coach -> {"code":"general","by":"nothing"}
+4 class "Sing along" of a singing coach -> {"code":"singing","by":"main subject"}
+4 class "Karate kids" of a yoga+martial_arts coach -> {"code":"martial_arts","by":"class name","specialisation":"karate"}
+4 yoga kit unknown age unknown: 7 lessons
+4 yoga kit unknown age 3-5: 7 lessons
+4 yoga kit unknown age 6-8: 8 lessons
+4 yoga kit unknown age 13+: 8 lessons
+4 yoga kit yoga mat age unknown: 7 lessons
+4 yoga kit yoga mat age 3-5: 7 lessons
+4 yoga kit yoga mat age 6-8: 8 lessons
+4 yoga kit yoga mat age 13+: 9 lessons
+4 yoga kit Yoga Mats age unknown: 7 lessons
+4 yoga kit Yoga Mats age 3-5: 7 lessons
+4 yoga kit Yoga Mats age 6-8: 8 lessons
+4 yoga kit Yoga Mats age 13+: 9 lessons
+4 yoga kit mat age unknown: 7 lessons
+4 yoga kit mat age 3-5: 7 lessons
+4 yoga kit mat age 6-8: 8 lessons
+4 yoga kit mat age 13+: 9 lessons
+4 yoga kit mats age unknown: 7 lessons
+4 yoga kit mats age 3-5: 7 lessons
+4 yoga kit mats age 6-8: 8 lessons
+4 yoga kit mats age 13+: 9 lessons
+4 yoga kit open floor space age unknown: 1 lessons
+4 yoga kit open floor space age 3-5: 1 lessons
+4 yoga kit open floor space age 6-8: 1 lessons
+4 yoga kit open floor space age 13+: 1 lessons
+5 asked twice: 8100 times the same answer; no course changed by asking
+5 offline: app copy v4; kept on the phone: no
+5 cut off while reading: app copy v4; kept on the phone: no
+5 newer and good: database copy v5; kept on the phone: yes
+5 older: app copy v4; kept on the phone: no
+5 same number, other words: app copy v4; kept on the phone: no
+5 half: no ideas: app copy v4; kept on the phone: no
+5 half: no month: app copy v4; kept on the phone: no
+5 not a course: app copy v4; kept on the phone: no
+5 null: app copy v4; kept on the phone: no
+5 another subject inside: app copy v4; kept on the phone: no
+5 number does not match: app copy v4; kept on the phone: no
+5 version 2.5: app copy v4; kept on the phone: no
+5 an idea nobody watches: app copy v4; kept on the phone: no
+5 movement mark taken away and unwatched: app copy v4; kept on the phone: no
+5 dangerous step: app copy v4; kept on the phone: no
+5 kept copy damaged, offline: app copy v4; kept on the phone: no
+5 kept copy newer, offline: database copy v5; kept on the phone: yes
+5 kept copy dangerous, offline: app copy v4; kept on the phone: yes
+5 slow network (past the wait): app copy v4; kept on the phone: no
+5 duplicate week ids and 200 extra ideas: database copy v5; kept on the phone: yes
+5 extra unknown field: database copy v5; kept on the phone: yes
+5 week theme missing: app copy v4; kept on the phone: no
+5 idea without title: app copy v4; kept on the phone: no
+5 steps are numbers: app copy v4; kept on the phone: no
+5 objective is an object: app copy v4; kept on the phone: no
+5 minutes as words: app copy v4; kept on the phone: no
+5 stage name unknown: app copy v4; kept on the phone: no
+5 no copy headline list: database copy v5; kept on the phone: yes
+5 no welcome kit list: database copy v5; kept on the phone: yes
+6 asked 30912: put aside twice came back 0, put aside once came back 0
+7 plans timed 10032; faults 14
+7 FAULT general ge-month-2 week 3 "Look back and practise": ge-stations (6-8,9-12,13+) not for all of 3-5,6-8,9-12,13+
+7 FAULT general ge-month-2 week 4 "Show our work": ge-own-project (6-8,9-12,13+) not for all of 3-5,6-8,9-12,13+
+7 FAULT dance da-month-2 week 1 "Garba together": da-folk-steps (3-5,6-8,9-12) not for all of 6-8,9-12,13+
+7 FAULT dance da-month-2 week 1 "Garba together": da-garba-circle (9-12,13+) not for all of 6-8,9-12,13+
+7 FAULT yoga yo-month-1 week 2 "Animal and seated poses": yo-animal-poses (3-5,6-8,9-12) not for all of 6-8,9-12,13+
+7 FAULT yoga yo-month-2 week 1 "Move in every direction": yo-animal-poses (3-5,6-8,9-12) not for all of 6-8,9-12,13+
+7 FAULT handwriting hw-month-1 week 1 "Grip, posture and patterns": hw-patterns (3-5,6-8) not for all of 6-8,9-12
+7 FAULT handwriting hw-month-2 week 1 "Loops and flowing patterns": hw-patterns (3-5,6-8) not for all of 6-8,9-12
+7 FAULT handwriting hw-month-2 week 4 "Joined sentences": hw-own-style (9-12,13+) not for all of 6-8,9-12
+7 FAULT martial_arts mr-month-3-5 week 3 "Animal shapes, calm feet": mr-animal-stances (3-5,6-8,9-12) not for all of 3-5,6-8,9-12,13+
+7 FAULT spoken_english se-month-1 week 4 "Move, play and say": se-action-songs (3-5) not for all of 3-5,6-8
+7 FAULT spoken_english se-month-1 week 4 "Move, play and say": se-daily-routine (6-8,9-12,13+) not for all of 3-5,6-8
+7 FAULT spoken_english se-month-2 week 1 "Meet and tell": se-meet-new (9-12,13+) not for all of 6-8,9-12
+7 FAULT spoken_english se-month-3 week 3 "Real situations": se-interview (13+) not for all of 9-12,13+
+7 note: in no month: gymnastics: gy-ribbon-flow gy-low-beam gy-trampoline-first
+7 note: in no month: yoga: yo-tall-still
+7 note: in no month: skating: sk-turns sk-one-foot sk-share-floor
+7 note: in no month: badminton: bd-hands-first bd-drop-shot bd-steep-hit
+7 cricket 20 min: warmup 3 (3 steps), main 8 (4 steps), explore 6 (2 steps), close 3 (2 steps); names water true
+7 cricket 60 min: warmup 8 (3 steps), main 26 (4 steps), explore 17 (2 steps), close 9 (2 steps); names water true
+7 cricket 180 min: warmup 26 (3 steps), main 77 (4 steps), explore 51 (2 steps), close 26 (2 steps); names water true
+9 files 40; first run changed 1847 rows (min 20), second run 0
+9 published 27 of 27
+9 guest: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read 42501, write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, review 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
+9 coach: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, review 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
+9 admin not verified: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, review 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
+9 admin: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list yes, get yes, save P0409, item_save yes, item_remove yes, check yes, review yes, publish P0409, history yes; inner functions: 42501, 42501, 42501, 42501
+9 publish with no name: 22023 Write the name of the person who read this course
+9 publish with digits for a name: 22023 Write the name of the person who read this course
+9 publish with no mark: P0409 This course changed after it was read. Read the list again.
+9 publish with a wrong mark: P0409 This course changed after it was read. Read the list again.
+9 publish after a change that was not read: P0409
+9 older file: 22023 course:chess: this file is older than what is loaded (version 4 and rules 11, loaded 90 and 11)
+9 same number, other words: 22023 course:chess: version 4 is loaded with other content. Raise the version of the course.
+9 rules taken out, same rules number: 22023 course:chess: the safety rules changed. Raise RULES_VERSION in src/curriculum/danger.ts.
+9 rules number lower: 22023 course:chess: this file is older than what is loaded (version 4 and rules 10, loaded 4 and 11)
+9 lines in the database: dangerous caught 66, through 37, harmless refused 6; app and database differ 0
+9 database: activities age left out: let through in 0: none
+9 database: activities age empty: let through in 0: none
+9 database: activities age unknown: let through in 0: none
+9 database: activities supervision left out: let through in 0: none
+9 database: activities supervision false: let through in 0: none
+9 database: activities equipment left out: let through in 0: none
+9 database: activities equipment empty: let through in 0: none
+9 database: activities equipment a blank word: let through in 0: none
+9 database: activities minutes left out: let through in 0: none
+9 database: sessionTemplates age left out: let through in 0: none
+9 database: sessionTemplates age empty: let through in 0: none
+9 database: sessionTemplates age unknown: let through in 0: none
+9 database: sessionTemplates equipment left out: let through in 0: none
+9 database: sessionTemplates equipment empty: let through in 0: none
+9 database: sessionTemplates nobody watches: let through in 0: none
+9 database: roadmaps age left out: let through in 0: none
+9 database: roadmaps age empty: let through in 0: none
+9 publishing a failing course: 22023 Not published. ph-a-detective-zz: needs a known age band
