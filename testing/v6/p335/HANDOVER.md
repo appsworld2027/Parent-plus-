@@ -5,14 +5,12 @@ Written 27 Dec 2026. My context stood at about 320,000 tokens (measured); the li
 ## Verdicts given
 | Pull request | Commit | Verdict |
 |---|---|---|
-| #914 (P333) | `be13376cb`, `d442d2ef3` | CHANGES NEEDED: G5. SQL `202612254450` blob `b076591c6` NOT PASS (nor `b3dad8342`) |
-| #916 (P333) | `e83ec345a` | MERGE when `ready-to-merge` is green on it |
-| #917 (P332) | `e1c67a0a5`, `fdc1e0e35` | CHANGES NEEDED: K1. SQL 4430 unchanged, blob `f047a08ea` |
+| #914 (P333) | `e68015ecd` | MERGE when green. SQL `202612254450` blob `6e8007c8b` PASS; never `b3dad8342` or `b076591c6` |
+| #916 (P333) | `e83ec345a` | MERGE when green. The branch has moved to `713752f7e` since (P314 joins it and repairs the unsteady test): that difference was not read by me |
+| #917 (P332) | `63a51e091` | MERGE when green. SQL `202612254430` blob `f047a08ea` PASS (P331), unchanged |
 
 ## To do
-1. #914 at its next commit: read the difference from `d442d2ef3`; run `by-cast.py` (it must stop at 20 at both doors) and `testing/v6/p333/doors.py`, `back` included.
-2. #917 at its next commit: `letgo.test.ts.txt` beside `v6/backlog-1`: only the partner-taps line may change.
-3. The joined commit, when P314 names it (list in P331's handover, point 4).
+Only the joined commit, when P314 names it (list in P331's handover, point 4): a fresh reviewer, by P314's ruling. Run `by-cast.py`, `letgo.test.ts.txt` and `places.test.ts.txt` on it once more. The red or green of GitHub must stand on the exact commit.
 
 ## How, beyond P331's
 - `npm ci --ignore-scripts` in this folder first; the worktrees take `node_modules` by `cp -al`.
@@ -24,5 +22,5 @@ Written 27 Dec 2026. My context stood at about 320,000 tokens (measured); the li
 - Test the SQL through the REST server too: a caller can add `select=...::type` to a call and make it fail after the answer. A count kept in a row is then lost; one kept in a sequence stays.
 - `V6PreviewNeverCounts.interact.test.tsx` fails now and then under load, on the base too.
 
-## For P314 to rule
-G6 (S4): a page published before joining tells its names once. H4 (S4): names that still stay in a place.
+## For the backlog
+G6 (S4, ruled by P314): a page published before joining tells its names once. H4 (S4): names that still stay in a place.

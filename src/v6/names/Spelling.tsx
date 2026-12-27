@@ -69,20 +69,21 @@ function useStay() {
   const place = useRef<React.ComponentRef<typeof View>>(null);
   return { stay: () => { (place.current as unknown as { focus?: () => void } | null)?.focus?.(); }, Place: useCallback(({ children }: React.PropsWithChildren) => <View ref={place} testID="v6-spelling" tabIndex={-1} style={NO_RING}>{children}</View>, []) };
 }
-const SHEET_GONE_MS = 400;
+/** Stands inside a sheet and speaks once the sheet has really gone from the page, however long a slow phone takes to close it. */
+function Gone({ then }: { then: () => void }) { const last = useRef(then); last.current = then; useEffect(() => () => last.current(), []); return null; }
 const NO_RING = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined;
 /** On the child's own screen: the question while it is open, then the answer, which can be corrected. Nothing for a coach who writes in the letters of the name. */
 export function SpellingOfChild({ child, spelt: { s, say } }: { child: { id: string; name: string }; spelt: Spelt }) {
   const { t } = useLook(), ask = scriptToAsk(child.name, child.id, s), [open, setOpen] = useState<Script | null>(null), [typed, setTyped] = useState(''), title = (x: Script) => t(x === 'latin' ? 'names.in-english-short' : 'names.in-your-language-short');
   // Every answer that is there, one line for each: a coach may write in two languages (QA-DEF-13766).
   const said = s.said.filter(a => a.student === child.id && (a.written || s.scripts.includes(a.script))), one = said.find(a => a.script === open), was = one ? one.written ?? suggestSpelling(child.name, one.script) : '';
-  const shut = () => { setOpen(null); setTyped(''); }, set = async (script: Script, written: string | null) => { await say({ student: child.id, name: child.name, script, written }); shut(); after(); };
+  const shut = () => { setOpen(null); setTyped(''); }, set = async (script: Script, written: string | null) => { await say({ student: child.id, name: child.name, script, written }); shut(); };
   const { stay, Place } = useStay();
-  // Once the sheet has gone the focus stands beside the answer, not on the page (QA-DEF-14903).
-  const after = () => { setTimeout(() => { if (Platform.OS !== 'web' || !document.activeElement || document.activeElement === document.body) stay(); }, SHEET_GONE_MS); };
+  // Once the sheet has gone the focus stands beside the answer, not on the page (QA-DEF-14903, 15019).
+  const after = () => { if (Platform.OS === 'web' && (!document.activeElement || document.activeElement === document.body)) stay(); };
   return <Place>{ask && <SpellingRow key={`${child.id} ${ask}`} name={child.name} script={ask} onAnswer={async written => { await say({ student: child.id, name: child.name, script: ask, written }); stay(); }} />}
     {said.map(a => a.kept ? <Quiet key={a.script} style={{ marginTop: 11 }}>{t('names.kept', { where: title(a.script), word: a.written ?? '' })}</Quiet> : <LinkCard key={a.script} title={title(a.script)} sub={a.written ?? t('names.not-written-yet')} onPress={() => { setTyped(''); setOpen(a.script); }} />)}
-    <Sheet visible={!!one} title={one ? title(one.script) : ''} unsaved={!!typed.trim() && typed.trim() !== was} onClose={shut}>{one && <><Quiet style={{ marginTop: 6 }}>{t('names.why-we-ask')}</Quiet><Write name={child.name} script={one.script} was={was} save={written => set(one.script, written)} onRemove={one.written ? () => set(one.script, null) : undefined} onTyped={setTyped} /></>}</Sheet></Place>;
+    <Sheet visible={!!one} title={one ? title(one.script) : ''} unsaved={!!typed.trim() && typed.trim() !== was} onClose={shut}><Gone then={after} />{one && <><Quiet style={{ marginTop: 6 }}>{t('names.why-we-ask')}</Quiet><Write name={child.name} script={one.script} was={was} save={written => set(one.script, written)} onRemove={one.written ? () => set(one.script, null) : undefined} onTyped={setTyped} /></>}</Sheet></Place>;
 }
 /** While names are being added: asks once typing has paused, one name after the other. `save` hands each answer to its child once the child is saved. */
 export function useSpellingsOfNew(academy: string | null, names: readonly string[]) {

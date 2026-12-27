@@ -23,7 +23,7 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P332 (`session_01GSzEdhsfEkSL1NhzqXi8Nd`) | Safety of course texts: 13409, 13463, 13464, 14023 | `v6/bl-courses` | #915 MERGED; #917, three small repairs, Active |
 | P333 (`session_01GSzEdfCRn57aBXBqawTX7z`) | 13709, 15016, then what P328 leaves of C5 | `v6/bl-guard` | #914; #916 (`v6/bl-place`: 15017 to 15019), Active |
 | P334 (`session_01GSzEddvmeyEGiyXDaRxyny`) | Reviewer after P331: #913 | `review/bl-speed` | Active |
-| P335 (`session_01GSzEdgUJmnZwyZwkgkx3jz`) | Reviewer after P331: #914, #916, #917, the joined commit | `review/bl-2` | Active |
+| P335 (`session_01GSzEdgUJmnZwyZwkgkx3jz`) | Reviewer after P331: #914, #916, #917, the joined commit | `review/bl-2` | joined; session CLOSED at its context limit |
 | P336 (`session_01GSzEdhWFPLPfh11PBnP1dT`) | Tester after P330: round two | `qa/bl-2` | part one joined (7 gone, 3 half, 15020 new); session CLOSED at its context limit |
 | P337 | Small rests: 504, 15020, W5 | `v6/bl-rests` | Active |
 
