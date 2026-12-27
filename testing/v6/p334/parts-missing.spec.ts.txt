@@ -7,7 +7,7 @@ import { open, press, sent, toClass, KIDS } from './classesFixture';
 import { guestAnswers, openGuest } from './parent-support';
 import { SUBJECTS as W6 } from './w6-support';
 const DIR = process.env.DIR!, JS = '_expo/static/js/web';
-type How = 'ok' | '404' | 'html' | 'html-sniff' | 'hang' | 'drop';
+type How = 'ok' | '404' | 'html' | 'html-sniff' | 'hang' | 'drop' | 'slow';
 type Site = { url: string; rule: (file: string) => How; asked: { file: string; how: How }[] };
 const T: Record<string, string> = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.png': 'image/png' };
 const test = base.extend<{ site: Site }>({
@@ -17,7 +17,7 @@ const test = base.extend<{ site: Site }>({
       const p = decodeURIComponent(new URL(q.url!, 'http://x').pathname), st = /^\/(_expo|assets)\//.test(p); let f = join(DIR, p); const name = p.split('/').pop()!;
       const how = st && p.endsWith('.js') ? site.rule(name) : 'ok'; if (st && p.endsWith('.js')) site.asked.push({ file: name, how });
       const h = { 'X-Content-Type-Options': 'nosniff', ...(st && { 'Cache-Control': 'public, max-age=31536000, immutable' }) } as Record<string, string>;
-      if (how === 'hang') return; if (how === 'drop') { q.socket.destroy(); return; }
+      if (how === 'hang') return; if (how === 'slow') { const b = readFileSync(f); r.writeHead(200, { ...h, 'Content-Type': 'application/javascript', 'Content-Length': b.length }); let i = 0; const step = Math.ceil(b.length / 45), go = setInterval(() => { r.write(b.subarray(i, i += step)); if (i >= b.length) { clearInterval(go); r.end(); } }, 1000); q.on('close', () => clearInterval(go)); return; } if (how === 'drop') { q.socket.destroy(); return; }
       if (how === '404' || (st && !existsSync(f))) { r.writeHead(404, h).end('not found'); return; }
       if (how === 'html-sniff') delete h['X-Content-Type-Options'];
       if (how !== 'ok' || !existsSync(f) || statSync(f).isDirectory()) f = join(DIR, 'index.html');
@@ -101,4 +101,17 @@ test('S11 one part hangs behind Today: do the others still come', async ({ page,
 });
 test('S12 back on a good line by opening the app again', async ({ page, site }) => {
   test.setTimeout(60_000); let bad = true; site.rule = f => (bad && f === growth ? 'hang' : 'ok'); await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await page.waitForTimeout(3000); bad = false; await page.reload(); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(page.getByTestId('v6-menu')).toBeVisible();
+});
+
+test('S13 slow but working: a file takes 45 s, the coach taps at 30 s: it opens, and is not cut off for ever', async ({ page, site }) => {
+  test.setTimeout(120_000); site.rule = f => (f === growth ? 'slow' : 'ok'); const t = Date.now(); await open(page); await page.clock.setSystemTime(new Date("2026-12-21T08:20:00Z")); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible({ timeout: 40_000 }); await again(page).click(); const ok = await page.getByTestId('v6-menu').getByText('Settings').first().waitFor({ timeout: 80_000 }).then(() => true, () => false);
+  console.log('S13 opened', ok, Date.now() - t, 'ms; requests', site.asked.filter(a => a.file === growth).length); expect(ok).toBe(true);
+});
+test('S14 nobody taps: one hang heals by itself', async ({ page, site }) => {
+  test.setTimeout(240_000); let bad = true; site.rule = f => (bad && f === growth ? 'hang' : 'ok'); await open(page); await page.clock.setSystemTime(new Date("2026-12-21T08:20:00Z")); await expect.poll(() => site.asked.some(a => a.file === growth), { timeout: 20_000 }).toBe(true); bad = false; const t = Date.now(); await expect(page.locator('html[data-parts="here"]')).toHaveCount(1, { timeout: 220_000 }); console.log('S14 all parts here after', Date.now() - t, 'ms');
+});
+test('S15 two parts hang, each opened with one tap; no page error', async ({ page, site }) => {
+  test.setTimeout(120_000); const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); const st = lists.map(l => l[0]).find(f => f.startsWith('index-') && f !== growth && !today.has(f) && !text(f).includes('opps.') && lists.find(l => l[0] === f)!.length > 20)!;
+  let bad = true; const hung = files.filter(f => f.startsWith('index-') && f !== first); site.rule = f => (bad && hung.includes(f) ? 'hang' : 'ok'); await open(page); await tab(page, 'Students'); await page.waitForTimeout(2000); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible({ timeout: 40_000 }); bad = false; await again(page).click(); await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible({ timeout: 12_000 });
+  await tab(page, 'Students'); await expect(page.getByTestId('v6-students')).toBeVisible({ timeout: 45_000 }); if (await again(page).count()) await again(page).click(); await expect(page.getByTestId('v6-loading')).toHaveCount(0, { timeout: 45_000 }); console.log('S15 errors', errors, st); expect(errors).toEqual([]);
 });
