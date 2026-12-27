@@ -33,16 +33,19 @@ const PREVIEWS: [string, Shell['route'], React.ComponentType<any>][] = [['Your p
 
 let root: Root, host: HTMLElement, toast: ReturnType<typeof vi.fn>;
 const tick = async () => { for (let i = 0; i < 5; i++) await act(async () => { await new Promise(done => setTimeout(done, 0)); }); };
+/** Waits for the thing itself, however slow the machine: a fixed number of turns passed over a button that was not there yet (#916, 27 Dec 2026). */
+const until = async <T,>(look: () => T | null | undefined | false): Promise<T> => { const end = Date.now() + 20_000; for (;;) { const found = look(); if (found) return found; if (Date.now() > end) throw new Error(`never came: ${look}`); await act(async () => { await new Promise(done => setTimeout(done, 10)); }); } };
 const el = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HTMLElement | null;
 const type = (label: string, v: string) => act(async () => { const e = el(label) as HTMLInputElement; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); });
 const tap = async (e: HTMLElement | null) => { if (e) { await act(async () => { e.click(); }); await tick(); } };
 const written = () => io.calls.map(c => c.name).filter(n => WRITES.includes(n));
 /** Does what a person can do there: asks a question, fills in the form and sends it. */
-async function use() {
+async function use(must: { form?: boolean; sent?: () => boolean } = {}) {
   const parts = () => host.querySelectorAll<HTMLElement>('[role=group] [aria-pressed]'); for (let i = 0; i < parts().length; i++) await tap(parts()[i]); // every part of the page, FAQ last
   for (const name of ['Enquire now', 'Ask a question']) await tap(el(name));
   await tap(el('What age is it for?'));
-  if (el('Send to the coach')) { await type('Your name', 'Priya'); await type('Child age', '6'); await type('Phone number', '9876543210'); await tap(host.querySelector('[role=checkbox]')); await tap(el('Send to the coach')); }
+  if (must.form) await until(() => el('Send to the coach'));
+  if (el('Send to the coach')) { await type('Your name', 'Priya'); await type('Child age', '6'); await type('Phone number', '9876543210'); await tap(host.querySelector('[role=checkbox]')); await tap(el('Send to the coach')); if (must.sent) await until(must.sent); }
 }
 beforeEach(() => { seen.forget(); io.calls.length = 0; io.live = true; toast = vi.fn(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });
@@ -51,16 +54,16 @@ describe.each([['live', true], ['not published', false]])('the coach looks at th
   it.each(PREVIEWS)('%s: read, used, nothing counted and nothing sent', async (_name, route, Screen) => {
     io.live = live; const nothing = vi.fn(), shell = { route, params: {}, go: nothing, to: nothing, replace: nothing, back: nothing, tab: nothing, earlier: nothing, toast, waiting: false, setWaiting: nothing, behind: false, hold: nothing, leave: nothing } as unknown as Shell;
     await act(async () => { root.render(<ShellContext.Provider value={shell}><Screen params={{}} /></ShellContext.Provider>); }); await tick();
-    if (route !== 'profprev') expect(io.calls.map(c => c.name)).toContain('get_my_coach_page'); expect(host.textContent!.length).toBeGreaterThan(20);
-    await use(); expect(written()).toEqual([]);
+    if (route !== 'profprev') await until(() => io.calls.some(c => c.name === 'get_my_coach_page')); await until(() => host.textContent!.length > 20 && (route !== 'par_faq' || el('What age is it for?')));
+    await use(route === 'par_enq' ? { form: true, sent: () => toast.mock.calls.length > 0 } : {}); expect(written()).toEqual([]);
     if (route === 'page' || route === 'profprev') expect(host.textContent).toContain('Questions parents ask'); // the last part was really opened
     if (route === 'par_enq') expect(toast).toHaveBeenCalledWith('This is a preview. Nothing was sent.');
     if (route === 'par_faq') expect(host.textContent).toContain('5 to 7');
   });
 });
 it('the same steps by a parent behind the link are counted and sent, so this test would notice', async () => {
-  await act(async () => { root.render(<PublicPage pageRef={{ kind: 'slug', ref: SLUG }} />); }); await tick(); expect(written()).toEqual(['record_page_event_by_ref']);
-  await tap(el('Ask a question')); await use(); expect(written()).toEqual(['record_page_event_by_ref', 'record_page_event_by_ref']);
+  await act(async () => { root.render(<PublicPage pageRef={{ kind: 'slug', ref: SLUG }} />); }); await until(() => written().length > 0); expect(written()).toEqual(['record_page_event_by_ref']);
+  await tap(await until(() => el('Ask a question'))); await use(); await until(() => written().length > 1); expect(written()).toEqual(['record_page_event_by_ref', 'record_page_event_by_ref']);
   await act(async () => { root.unmount(); }); root = createRoot(host); await act(async () => { root.render(<PublicPage pageRef={{ kind: 'token', ref: TOKEN }} />); }); await tick();
-  await tap(el('Enquire now')); await use(); expect(written().filter(n => n === 'submit_page_enquiry')).toHaveLength(1); expect(io.calls.find(c => c.name === 'submit_page_enquiry')!.args.p_ref).toBe(TOKEN);
+  await tap(await until(() => el('Enquire now'))); await use({ form: true, sent: () => written().includes('submit_page_enquiry') }); expect(written().filter(n => n === 'submit_page_enquiry')).toHaveLength(1); expect(io.calls.find(c => c.name === 'submit_page_enquiry')!.args.p_ref).toBe(TOKEN);
 });
