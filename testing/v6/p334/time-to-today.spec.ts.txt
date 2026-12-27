@@ -1,0 +1,21 @@
+import { createSecureServer } from 'node:http2';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { extname, join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { open } from './classesFixture';
+const T: Record<string, string> = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.png': 'image/png' };
+async function serve(dir: string) { const kept = new Map<string, Buffer>(); const s = createSecureServer({ key: readFileSync(join(process.env.OUT!, '../k.pem')), cert: readFileSync(join(process.env.OUT!, '../c.pem')) }, (q, r) => { const p = decodeURIComponent(new URL(q.url!, 'http://x').pathname), st = /^\/(_expo|assets)\//.test(p); let f = join(dir, p); if (st && !existsSync(f)) { r.writeHead(404).end(); return; } if (!existsSync(f) || statSync(f).isDirectory()) f = join(dir, 'index.html');
+  const zip = /\.(js|html|ttf)$/.test(f); if (!kept.has(f)) kept.set(f, zip ? gzipSync(readFileSync(f)) : readFileSync(f)); r.writeHead(200, { 'Content-Type': T[extname(f)] ?? 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000', ...(zip && { 'Content-Encoding': 'gzip' }) }); r.end(kept.get(f)); }); await new Promise<void>(d => s.listen(0, '127.0.0.1', d)); return { url: `https://127.0.0.1:${(s.address() as any).port}`, stop: () => { s.close(); } }; }
+const LINES = { slow: { d: 400_000 / 8, l: 400 }, '4G': { d: 9_000_000 / 8, l: 165 } } as const;
+for (const line of ['slow', '4G'] as const) for (const which of ['old', 'new'] as const) test(`T ${line} ${which}: signed-in coach`, async ({ browser }) => {
+  test.setTimeout(110_000); const s = await serve(join(process.env.OUT!, which)), page = await browser.newPage({ ignoreHTTPSErrors: true, baseURL: s.url, viewport: { width: 390, height: 812 } }), c = await page.context().newCDPSession(page);
+  await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: LINES[line].l, downloadThroughput: LINES[line].d, uploadThroughput: LINES[line].d });
+  page.setDefaultNavigationTimeout(100_000); page.setDefaultTimeout(100_000);
+  // navigation begins inside open(); the page's own clock is fixed, so time is taken here
+  let n = 0, proto = ''; c.on('Network.responseReceived', e => { if (/\.js$/.test(e.response.url)) { n++; proto = e.response.protocol ?? ''; } });
+  const t0 = Date.now(), going = open(page).catch(() => undefined), got: Record<string, number> = {};
+  await page.getByTestId('v6-today').waitFor({ timeout: 100_000 }); got.today = Date.now() - t0; got.js = n; (got as any).proto = proto;
+  if (which === 'new') { await page.waitForSelector('html[data-parts="here"]', { state: 'attached', timeout: 100_000 }); got.whole = Date.now() - t0; }
+  console.log(`T ${line} ${which}`, JSON.stringify(got)); await going; await page.close(); s.stop();
+});

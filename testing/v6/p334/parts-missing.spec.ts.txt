@@ -1,0 +1,117 @@
+// P334: what a person meets while parts of the app are missing. Own server with real HTTP answers (page.route would switch the browser's own cache off).
+import { createServer, type Server } from 'node:http';
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { expect, test as base, type Page } from '@playwright/test';
+import { open, press, sent, toClass, KIDS } from './classesFixture';
+import { guestAnswers, openGuest } from './parent-support';
+import { SUBJECTS as W6 } from './w6-support';
+const DIR = process.env.DIR!, JS = '_expo/static/js/web';
+type How = 'ok' | '404' | 'html' | 'html-sniff' | 'hang' | 'drop' | 'slow';
+type Site = { url: string; rule: (file: string) => How; asked: { file: string; how: How }[] };
+const T: Record<string, string> = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.png': 'image/png' };
+const test = base.extend<{ site: Site }>({
+  site: async ({}, use) => {
+    const site: Site = { url: '', rule: () => 'ok', asked: [] };
+    const s: Server = createServer((q, r) => {
+      const p = decodeURIComponent(new URL(q.url!, 'http://x').pathname), st = /^\/(_expo|assets)\//.test(p); let f = join(DIR, p); const name = p.split('/').pop()!;
+      const how = st && p.endsWith('.js') ? site.rule(name) : 'ok'; if (st && p.endsWith('.js')) site.asked.push({ file: name, how });
+      const h = { 'X-Content-Type-Options': 'nosniff', ...(st && { 'Cache-Control': 'public, max-age=31536000, immutable' }) } as Record<string, string>;
+      if (how === 'hang') return; if (how === 'slow') { const b = readFileSync(f); r.writeHead(200, { ...h, 'Content-Type': 'application/javascript', 'Content-Length': b.length }); let i = 0; const step = Math.ceil(b.length / 45), go = setInterval(() => { r.write(b.subarray(i, i += step)); if (i >= b.length) { clearInterval(go); r.end(); } }, 1000); q.on('close', () => clearInterval(go)); return; } if (how === 'drop') { q.socket.destroy(); return; }
+      if (how === '404' || (st && !existsSync(f))) { r.writeHead(404, h).end('not found'); return; }
+      if (how === 'html-sniff') delete h['X-Content-Type-Options'];
+      if (how !== 'ok' || !existsSync(f) || statSync(f).isDirectory()) f = join(DIR, 'index.html');
+      r.writeHead(200, { ...h, 'Content-Type': T[extname(f)] ?? 'application/octet-stream' }); createReadStream(f).pipe(r);
+    });
+    await new Promise<void>(d => s.listen(0, '127.0.0.1', d)); site.url = `http://127.0.0.1:${(s.address() as any).port}`; await use(site); s.closeAllConnections(); s.close();
+  }, baseURL: async ({ site }, use) => { await use(site.url); },
+});
+const text = (f: string) => readFileSync(join(DIR, JS, f), 'utf8');
+const files = readdirSync(join(DIR, JS)).filter(f => f.endsWith('.js'));
+const first = files.find(f => f.startsWith('index-') && readFileSync(join(DIR, 'index.html'), 'utf8').includes(f))!;
+const lists = [...files.map(text).join('\n').matchAll(/\[((?:"\/_expo\/static\/js\/web\/[^"]+\.js",?)+)\]/g)].map(m => [...m[1].matchAll(/web\/([^"]+)"/g)].map(x => x[1]));
+const of = (n: string) => lists.find(l => l.some(f => f.startsWith(`${n}-`)))!;
+/** Everything the coach has when Today stands and nothing more has come. */
+const today = new Set([...of('Coach'), ...of('inside'), ...of('V6Shell'), ...files.filter(f => /^(__expo|runtime|index)/.test(f) && readFileSync(join(DIR, 'index.html'), 'utf8').includes(f)), ...files.filter(f => /^coachTypes|^drawing/.test(f))]);
+const growth = files.find(f => f !== first && f.startsWith('index-') && text(f).includes('opps.expansion-opportunities'))!;
+const tab = (page: Page, n: string) => page.getByTestId('v6-bottombar').getByRole('button', { name: new RegExp(`^${n}`) }).click();
+const whole = (page: Page) => expect(page.locator('html[data-parts="here"]')).toHaveCount(1, { timeout: 25_000 });
+const error = (page: Page) => page.getByTestId('v6-error'), again = (page: Page) => error(page).getByRole('button', { name: 'Try again', exact: true });
+const mark = async (page: Page) => { for (const k of KIDS.drawing) await page.getByRole('group', { name: k, exact: true }).getByRole('button', { name: 'Present', exact: true }).click(); };
+
+test('S1 line lost right after Today: what opens, and all opens by itself when it returns', async ({ page, site, context }) => {
+  let up = false; site.rule = f => (up || today.has(f) ? 'ok' : 'drop'); await open(page); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.waitForTimeout(1500); await context.setOffline(true);
+  const seen: Record<string, string> = {};
+  for (const n of ['Classes', 'Students', 'Feedback', 'Today']) { await tab(page, n); await page.waitForTimeout(400); seen[n] = (await error(page).count()) ? 'error card' : 'opens'; await expect(page.getByTestId('v6-bottombar')).toBeVisible(); }
+  await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await page.waitForTimeout(400); seen.Menu = (await error(page).count()) ? 'error card' : 'opens';
+  console.log('S1', JSON.stringify(seen)); await tab(page, 'Classes'); await expect(error(page)).toBeVisible(); console.log('S1 words:', (await error(page).innerText()).replace(/\n/g, ' | '));
+  up = true; await context.setOffline(false); await expect(page.getByTestId('v6-classes')).toBeVisible({ timeout: 10_000 }); await expect(error(page)).toHaveCount(0, { timeout: 10_000 });
+});
+test('S2 version gone after everything has come: attendance is still sent', async ({ page, site }) => {
+  await open(page); await whole(page); site.rule = () => '404'; await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await mark(page); await press(page, 'Done', 'class');
+  await expect.poll(async () => (await sent(page, 'save_class_attendance_checked')).length).toBe(1);
+});
+test('S2b marks wait, the app is opened again and only what Today needs can come: they are sent', async ({ page, site }) => {
+  await open(page); await whole(page); await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await mark(page);
+  await page.addInitScript(() => sessionStorage.setItem('__loads', String(1 + Number(sessionStorage.getItem('__loads') ?? 0))));
+  await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/save_class_attendance_checked')) throw new TypeError('Failed to fetch'); return inner(i, o); }; w.__old = true; });
+  await press(page, 'Done', 'class'); await page.waitForTimeout(500); expect(await page.evaluate(() => Object.keys({ ...sessionStorage, ...localStorage }).filter(k => k.startsWith('parentplus.outbox')).length)).toBeGreaterThan(0);
+  site.rule = f => (today.has(f) ? 'ok' : '404'); page.on('dialog', d => void d.accept()); await page.reload(); expect(await page.evaluate(() => (window as any).__old)).toBeUndefined();
+  await expect.poll(async () => (await sent(page, 'save_class_attendance_checked')).length).toBe(1); console.log('S2b parts:', await page.evaluate(() => document.documentElement.dataset.parts ?? 'only Today'));
+});
+test('S3 a 404 kept by the browser: does the quiet fetching heal it, does the tap', async ({ page, site }) => {
+  let bad = true; site.rule = f => (bad && f === growth ? '404' : 'ok'); await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible(); bad = false;
+  const n = site.asked.filter(a => a.file === growth).length; await page.waitForTimeout(17_000); const quiet = site.asked.filter(a => a.file === growth).length - n; console.log('S3 asked by itself in 17 s:', quiet, 'card still there:', await error(page).count());
+  if (await error(page).count()) await again(page).click(); await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible();
+});
+for (const how of ['html', 'html-sniff'] as const) test(`S4 ${how}: a page of HTML kept under the name of a part: the tap heals it`, async ({ page, site }) => {
+  let bad = true; site.rule = f => (bad && f === growth ? how : 'ok'); await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible(); bad = false; await again(page).click();
+  await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible({ timeout: 8_000 });
+});
+test('S5 a request that hangs, then a good line: does one tap on Try again open the screen', async ({ page, site }) => {
+  test.setTimeout(100_000); let bad = true; site.rule = f => (bad && f === growth ? 'hang' : 'ok'); await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible({ timeout: 35_000 }); bad = false; const t = Date.now(); await again(page).click();
+  const ok = await page.getByTestId('v6-menu').getByText('Settings').first().waitFor({ timeout: 12_000 }).then(() => true, () => false);
+  console.log('S5 opened after the tap:', ok, Date.now() - t, 'ms; asked again:', site.asked.filter(a => a.file === growth).map(a => a.how).join(), '; parts here:', await page.evaluate(() => document.documentElement.dataset.parts ?? 'no'), '; shown:', (await page.locator('body').innerText()).slice(0, 160).replace(/\n/g, ' | '));
+  expect(ok).toBe(true);
+});
+test('S6 a first way in that hangs: coach', async ({ page, site }) => {
+  test.setTimeout(80_000); let bad = true; const own = of('Coach').find(f => f.startsWith('Coach-'))!; site.rule = f => (bad && f === own ? 'hang' : 'ok'); await page.goto('/', { waitUntil: 'commit' }); await expect(again(page)).toBeVisible({ timeout: 40_000 }); bad = false; await again(page).click();
+  const ok = await page.getByTestId('v6-welcome').waitFor({ timeout: 12_000 }).then(() => true, () => false); console.log('S6 opened after the tap:', ok, site.asked.filter(a => a.file === own).map(a => a.how).join()); expect(ok).toBe(true);
+});
+test('S7 a visitor and a parent as the very first page, their part 404 and kept', async ({ page, site }) => {
+  let bad = true; const g = of('PublicPage').find(f => f.startsWith('PublicPage-'))!, p = of('ParentStart').find(f => f.startsWith('ParentStart-'))!; site.rule = f => (bad && (f === g || f === p) ? '404' : 'ok');
+  await openGuest(page, guestAnswers(W6[0])); await expect(again(page)).toBeVisible(); bad = false; await again(page).click(); await expect(page.getByTestId('v6-par_open')).toBeVisible();
+  bad = true; await page.goto('/parent?invite=abc'); await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeVisible(); console.log('S7 parent words:', (await page.locator('body').innerText()).replace(/\n/g, ' | '), page.url()); bad = false; await page.getByRole('button', { name: 'Try again', exact: true }).click(); await page.waitForTimeout(3000); console.log('S7 after the tap:', (await page.locator('body').innerText()).slice(0,300).replace(/\n/g, ' | ')); await expect(page.getByRole('textbox').first()).toBeVisible(); console.log('S7 address afterwards:', page.url());
+});
+test('S8 two files of one part kept as missing: one tap heals both', async ({ page, site }) => {
+  let bad = true; const l = lists.find(x => x.includes(growth))!.filter(f => !today.has(f) || f === growth).slice(0, 3); site.rule = f => (bad && l.includes(f) ? '404' : 'ok'); await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible(); bad = false; await again(page).click(); console.log('S8 files', l.length); await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible();
+});
+
+test('S9 the first way in for a parent, nothing wrong', async ({ page }) => { await page.goto('/parent?invite=abc'); await page.waitForTimeout(3000); console.log('S9', page.url(), (await page.locator('body').innerText()).slice(0, 300).replace(/\n/g, ' | ')); });
+test('S10 marks wait, version gone, Try again, and the coach stays', async ({ page, site }) => {
+  site.rule = f => (f === growth ? 'drop' : 'ok'); await open(page); await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await mark(page);
+  await page.evaluate(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/save_class_attendance_checked')) throw new TypeError('Failed to fetch'); if (String(i?.url ?? i) === '/') return new Response('<script src="/_expo/static/js/web/index-new.js"></script>'); return inner(i, o); }; });
+  await press(page, 'Done', 'class'); await page.waitForTimeout(500); await page.getByTestId('v6-bottombar').getByRole('button', { name: /^Today/ }).click(); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible();
+  let asked = 0; page.on('dialog', d => { asked++; void d.dismiss(); }); await again(page).click(); await page.waitForTimeout(4000); console.log('S10 the browser asked:', asked, '; card with Try again:', await error(page).count(), '; loading:', await page.getByTestId('v6-loading').count());
+});
+
+test('S11 one part hangs behind Today: do the others still come', async ({ page, site }) => {
+  test.setTimeout(70_000); const classes = lists.filter(l => l[0].startsWith('index-')).find(l => l.some(f => !today.has(f)) && text(l[0]).includes('attendance'))!, bad = classes.find(f => !today.has(f) && f.startsWith('index-'))!; site.rule = f => (f === bad ? 'hang' : 'ok');
+  await open(page); await page.waitForTimeout(40_000); const later = new Set(site.asked.map(a => a.file)); console.log('S11 hung:', bad, 'asked at all:', later.size, 'of', files.length, '; Menu part asked:', later.has(growth), '; parts:', await page.evaluate(() => document.documentElement.dataset.parts ?? 'not here')); expect(later.has(growth)).toBe(true);
+});
+test('S12 back on a good line by opening the app again', async ({ page, site }) => {
+  test.setTimeout(60_000); let bad = true; site.rule = f => (bad && f === growth ? 'hang' : 'ok'); await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await page.waitForTimeout(3000); bad = false; await page.reload(); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(page.getByTestId('v6-menu')).toBeVisible();
+});
+
+test('S13 slow but working: a file takes 45 s, the coach taps at 30 s: it opens, and is not cut off for ever', async ({ page, site }) => {
+  test.setTimeout(120_000); site.rule = f => (f === growth ? 'slow' : 'ok'); const t = Date.now(); await open(page); await page.clock.setSystemTime(new Date("2026-12-21T08:20:00Z")); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible({ timeout: 40_000 }); await again(page).click(); const ok = await page.getByTestId('v6-menu').getByText('Settings').first().waitFor({ timeout: 80_000 }).then(() => true, () => false);
+  console.log('S13 opened', ok, Date.now() - t, 'ms; requests', site.asked.filter(a => a.file === growth).length); expect(ok).toBe(true);
+});
+test('S14 nobody taps: one hang heals by itself', async ({ page, site }) => {
+  test.setTimeout(240_000); let bad = true; site.rule = f => (bad && f === growth ? 'hang' : 'ok'); await open(page); await page.clock.setSystemTime(new Date("2026-12-21T08:20:00Z")); await expect.poll(() => site.asked.some(a => a.file === growth), { timeout: 20_000 }).toBe(true); bad = false; const t = Date.now(); await expect(page.locator('html[data-parts="here"]')).toHaveCount(1, { timeout: 220_000 }); console.log('S14 all parts here after', Date.now() - t, 'ms');
+});
+test('S15 two parts hang, each opened with one tap; no page error', async ({ page, site }) => {
+  test.setTimeout(120_000); const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); const st = lists.map(l => l[0]).find(f => f.startsWith('index-') && f !== growth && !today.has(f) && !text(f).includes('opps.') && lists.find(l => l[0] === f)!.length > 20)!;
+  let bad = true; const hung = files.filter(f => f.startsWith('index-') && f !== first); site.rule = f => (bad && hung.includes(f) ? 'hang' : 'ok'); await open(page); await tab(page, 'Students'); await page.waitForTimeout(2000); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(again(page)).toBeVisible({ timeout: 40_000 }); bad = false; await again(page).click(); await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible({ timeout: 12_000 });
+  await tab(page, 'Students'); await expect(page.getByTestId('v6-students')).toBeVisible({ timeout: 45_000 }); if (await again(page).count()) await again(page).click(); await expect(page.getByTestId('v6-loading')).toHaveCount(0, { timeout: 45_000 }); console.log('S15 errors', errors, st); expect(errors).toEqual([]);
+});
