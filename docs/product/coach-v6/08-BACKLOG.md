@@ -62,7 +62,7 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | as 13409 |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
-| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | repaired in #914 (P333), SQL 202612254450 NOT applied yet; waits for the retest |
+| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | repaired in #914 (P333), SQL 202612254450 live since 27 Dec 2026; waits for the retest |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
@@ -75,6 +75,7 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 | W5 of P333 | S4 | Set-up by text: "at the house of Riya", "at Riya and Om's home" keep a name as the place | repaired in #918 (P337), waits for the retest |
 | 15020 | S4 | Hindi and Spoken English: the app's own sentence for home makes a group note ask 'Is "Hindi" a child's name?' | repaired in #918 (P337), waits for the retest |
 | K2 of P335 | S4 | The check of course texts passes "let go when your partner taps" for the whole lesson, not for that one sentence | found by P335, 27 Dec; nobody yet |
+| K6 of P334 | S4 | On a slow line that works, a tap on Try again starts the file over: 86 s instead of about 45 | found by P334, 27 Dec; nobody yet |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
