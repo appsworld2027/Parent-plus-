@@ -28,7 +28,7 @@ it.each([['Coach type', CoachTypeRow], ['Let coaches find my academy', Found]] a
 });
 it('an avatar wears no other subject’s things', async () => {
   const drawn = async (subject: string, home: string) => { await show(<LookPreview key={subject} coach={{ subject, home, gender: 'F' } as never}><CoachAvatar id="f1" size={48} /></LookPreview>); return host.innerHTML; };
-  const HEADPHONES = 'M19 30Q19 12 32 12Q45 12 45 30', BERET = /<ellipse/i;
-  expect(await drawn('drawing', 'drawing')).toMatch(BERET); expect(await drawn('phonetics', 'phonetics')).toContain(HEADPHONES);
-  for (const [subject, home] of [['handwriting', 'drawing'], ['chess', 'phonetics'], ['maths', 'phonetics'], ['hindi', 'phonetics'], ['storytelling', 'phonetics']]) { const html = await drawn(subject, home); expect(html, subject).not.toMatch(BERET); expect(html, subject).not.toContain(HEADPHONES); expect(html, subject).toMatch(/<svg/i); }
+  // Since 27 Dec 2026 an avatar is a painted face of its own: the same one whatever the coach teaches, so no beret or headphones of a neighbouring subject can stand on it.
+  const face = (html: string) => /<image href="([^"]+)"/.exec(html)?.[1], first = face(await drawn('drawing', 'drawing')); expect(first).toMatch(/\/library\/avatar-f1/);
+  for (const [subject, home] of [['phonetics', 'phonetics'], ['handwriting', 'drawing'], ['chess', 'phonetics'], ['maths', 'phonetics'], ['hindi', 'phonetics'], ['storytelling', 'phonetics']]) { const html = await drawn(subject, home); expect(face(html), subject).toBe(first); expect(html, subject).not.toMatch(/<ellipse|<path/i); }
 });

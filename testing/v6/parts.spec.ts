@@ -145,17 +145,23 @@ test('a question opens as a sheet, is read as a dialog, and closes', async ({ pa
 });
 /** Every shape of a drawing with its place and paint, so two drawings can be compared exactly. */
 const shapes = (page: Page, sel: string) => page.evaluate(s => [...document.querySelectorAll(s)].map(svg => [...svg.querySelectorAll('path,rect,circle,ellipse')].map(e => { const c = getComputedStyle(e), at = ['d', 'x', 'y', 'width', 'height', 'rx', 'ry', 'cx', 'cy', 'r'].map(k => (e.getAttribute(k) ?? '').replace(/(\.\d*?)0+(?=\D|$)/g, '$1')).join('|'); return `${e.tagName} ${at} ${c.fill} ${c.stroke} ${c.stroke === 'none' ? '' : c.strokeWidth} ${c.opacity}`; })), sel);
-for (const subject of ['drawing', 'phonetics', 'gymnastics', 'football']) test(`the six avatars wear the ${subject} outfit and prop, shape for shape as in V6 (V6-AVA, V6-R-40)`, async ({ page, browser }) => {
+for (const subject of ['drawing', 'phonetics', 'gymnastics', 'football']) test(`every avatar is its own painted picture on the ${subject} accent (V6-AVA, V6-R-40; founder, 27 Dec 2026)`, async ({ page, browser }) => {
   const v6 = await prototype(browser, 'library', { state: `S.exp='${KEY[subject]}'` }); await page.goto(`/?v6parts&only=avatars&subject=${subject}`); await expect(page.getByTestId('part-avatars')).toBeVisible();
-  const want = await shapes(v6, '#p1 .avg svg'); expect(want).toHaveLength(6); expect(await shapes(page, '[data-testid=part-avatars] svg')).toEqual(want);
+  const ground = async (on: Page, sel: string) => (await shapes(on, sel)).map(x => x.at(-1)); expect(await ground(page, '[data-testid=part-avatars] svg')).toEqual(await ground(v6, '#p1 .avg svg'));
+  const files = await page.locator('[data-testid=part-avatars] svg image').evaluateAll(all => all.map(e => e.getAttribute('href'))); expect(files.length).toBeGreaterThanOrEqual(18); expect(new Set(files).size).toBe(files.length);
+  for (const f of files) expect((await page.request.get(f!)).headers()['content-type']).toBe('image/webp');
+});
+test('an avatar whose picture cannot be fetched is V6’s small drawing, never an empty circle', async ({ page }) => {
+  await page.route(/\/library\/avatar-/, r => r.abort()); await page.goto('/?v6parts&only=avatars'); await expect(page.getByTestId('part-avatars')).toBeVisible();
+  const drawn = page.locator('[data-testid=part-avatars] svg'); await expect(drawn.locator('image')).toHaveCount(0); expect(await drawn.first().locator('path').count()).toBeGreaterThan(2);
 });
 test('the icons on Today are V6’s own drawings', async ({ page, browser }) => {
   const v6 = await prototype(browser, 'today', { state: 'setStage(7)' }); await page.goto('/?v6parts&only=hero,add,doors'); await expect(page.getByTestId('part-doors')).toBeVisible();
   for (const [part, sel] of [['hero', '.hq'], ['add', '.adb'], ['doors', '.tl']]) { const want = await shapes(v6, `#p1 ${sel} svg`); expect(want.length).toBeGreaterThan(1); expect(await shapes(page, `[data-testid=part-${part}] svg`)).toEqual(want); }
 });
-test('all 20 characters load, each its own picture (V6-CHR, V6-R-46)', async ({ page }) => {
+test('all 50 characters load, each its own picture (V6-CHR, V6-R-46)', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 1400 }); await page.goto('/?v6parts&people'); await expect(page.getByTestId('people-cricket')).toBeVisible();
-  const seen = () => page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLImageElement>('img[src*="/library/character-"]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.src))].length); await expect.poll(seen).toBe(20);
+  const seen = () => page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLImageElement>('img[src*="/library/character-"]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.src))].length); await expect.poll(seen).toBe(50);
 });
 test('the chosen page tab carries the accent line that fills in 3 seconds; with reduced motion it is simply full', async ({ page }) => {
   const line = page.getByTestId('v6-tab-line'), wide = () => line.evaluate(e => e.getBoundingClientRect().width);

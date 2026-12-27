@@ -14,6 +14,8 @@ export const SIZES = { page: 390, inside: 358, dots: 3 } as const;
 const PAD = 16, EDGE = 1, IN = PAD + EDGE;
 
 const load = (src: string) => new Promise<HTMLImageElement>((done, fail) => { const img = new Image(); img.onload = () => done(img); img.onerror = () => fail(new Error('picture')); img.src = src; });
+/** A painted avatar is a file of the library; V6's small drawing, which stands in for it, is markup. */
+const faceUrl = (avatar: string) => (avatar.startsWith('<') ? svgUrl(avatar) : avatar);
 const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 type Ctx = CanvasRenderingContext2D;
 type Line = { size: number; weight?: number; line?: number; track?: number; color: string };
@@ -51,7 +53,7 @@ async function panel(g: Ctx, a: Art, x: number, y: number, w: number, h: number,
 }
 /** The neutral avatar on its round accent ground, as beside the words on the screen. */
 async function neutral(g: Ctx, a: Art, x: number, y: number, size: number) {
-  const face = await load(svgUrl(a.avatar)); g.save(); g.beginPath(); g.arc(x + size / 2, y + size / 2, size / 2, 0, 2 * Math.PI); g.clip(); g.fillStyle = a.c.accent; g.fillRect(x, y, size, size); g.drawImage(face, x, y, size, size); g.restore();
+  const face = await load(faceUrl(a.avatar)); g.save(); g.beginPath(); g.arc(x + size / 2, y + size / 2, size / 2, 0, 2 * Math.PI); g.clip(); g.fillStyle = a.c.accent; g.fillRect(x, y, size, size); g.drawImage(face, x, y, size, size); g.restore();
 }
 /** V6's white square with the code, and its line. */
 async function code(g: Ctx, a: Art, y: number) {
@@ -97,7 +99,7 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
     g.fillStyle = a.c.white; g.beginPath(); g.roundRect(side, y, box, box, 12); g.fill(); g.drawImage(await load(svgUrl(a.qr)), side + 5, y + 5, box - 10, box - 10); const high = write(g, a.font, a.words.see, see, room - box - 14); write(g, a.font, a.words.see, see, room - box - 14, { x: side + box + 14, y: y + (box - high) / 2 }); return el;
   },
   // WhatsApp cuts a profile picture to a circle, so the ground runs to the corners.
-  async dp(a) { const { el, g } = sheet(90, 90, 8), face = await load(svgUrl(a.avatar)); g.fillStyle = a.c.accent; g.fillRect(0, 0, 90, 90); g.drawImage(face, 0, 0, 90, 90); return el; },
+  async dp(a) { const { el, g } = sheet(90, 90, 8), face = await load(faceUrl(a.avatar)); g.fillStyle = a.c.accent; g.fillRect(0, 0, 90, 90); g.drawImage(face, 0, 0, 90, 90); return el; },
   // Full to its edge, without V6's thin line around it: WhatsApp and phones draw their own corners.
   async group(a) {
     const w = SIZES.inside, h = w / 2.4, room = w - 2 * IN, { el, g } = sheet(w - 2 * EDGE, h - 2 * EDGE), name = { size: 20, weight: 700, line: 1.2, track: -0.01, color: a.c.ink };

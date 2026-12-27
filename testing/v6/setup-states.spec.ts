@@ -53,6 +53,7 @@ async function same(page: Page, v6: Page, id: 'profile' | 'academy', info: { out
 test('subject search matches V6, and choosing from it closes it', async ({ page, browser }, info) => {
   await newCoach(page); await button(page, '+ Other').click();
   const v6 = await prototype(browser, 'b_profile', { state: 'S.otherOpen=true' }); await profileV6(v6);
+  for (const p of [page, v6]) await p.addStyleTag({ content: 'svg image{visibility:hidden}' }); // the button bar cuts the two faces, which stand up to 2 points apart (allowed); setup.spec.ts compares them whole
   await same(page, v6, 'profile', info);
   await page.getByLabel('Search subjects', { exact: true }).fill('cri'); await subject(page, 'Cricket').click();
   await expect(page.getByLabel('Search subjects', { exact: true })).toHaveCount(0); await expect(subject(page, 'Cricket ✓')).toBeVisible();

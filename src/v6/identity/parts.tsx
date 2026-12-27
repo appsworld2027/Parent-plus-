@@ -29,8 +29,8 @@ function Loaded({ page, children }: { page: (data?: Identity) => React.Component
 function Drawn({ data, reload, children }: { data: Identity; reload: () => Promise<void>; children: Draw }) {
   return <>{children(data, useFacts(data), reload)}</>;
 }
-/** The markup of the avatar drawn inside `box`; only a browser has one. */
-const drawing = (box: unknown) => { const svg = (box as HTMLElement | null)?.querySelector?.('svg'); return svg ? new XMLSerializer().serializeToString(svg) : ''; };
+/** The avatar drawn inside `box`: V6's small drawing as markup, or the painted one's address, `large` for a file that is seen bigger than the screen's. Only a browser has one. */
+const drawing = (box: unknown, large: string | null) => { const svg = (box as HTMLElement | null)?.querySelector?.('svg'), painted = svg?.querySelector('image')?.getAttribute('href'); return painted ? large ?? painted : (svg ? new XMLSerializer().serializeToString(svg) : ''); };
 /** The three facts on the visiting card, on the screen and in the file. */
 export const cardFacts = (f: Facts) => [f.days && `🗓 ${f.days}`, f.hours && `🕓 ${f.hours}`, f.area && `📍 ${f.area}`].filter(Boolean) as string[];
 const FRESH_MS = 300_000; // the children's names that must stay off are read again after five minutes
@@ -43,7 +43,7 @@ export function useFile(data: Identity, facts: Facts, /** The one format to make
   const order = (kind: FileKind) => {
     const theme = { key: 'v4' as const, base: c.base, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
     const snap = assetSnapshot({ coachName: kind === 'brochure' ? facts.parentName : facts.name /* the brochure prints it in its last line */, ownName: data.published?.coach_name ?? '', activity: facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings, ...(kind === 'brochure' && { title: t('brochure.subject-programme', { subject: facts.subject }), by: facts.withCoach, fee: data.published?.price_note.trim(), gains: facts.gains, glance: glanceOf(facts, t) }) }, data.url!, data.my.ownAddress);
-    return [snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, kind === 'story' ? 720 : 358, 3), avatar: drawing(avatar.current), face: chosen.avatar, words: { coach: facts.parentName, with: facts.withCoach, tag: facts.tag,
+    return [snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, kind === 'story' ? 720 : 358, 3), avatar: drawing(avatar.current, lib.picture(`avatar/${chosen.avatar}`, 240, 3)), face: chosen.avatar, words: { coach: facts.parentName, with: facts.withCoach, tag: facts.tag,
           facts: cardFacts(facts), join: t('creative.join'), classes: t(kind === 'story' ? 'pubshare.classes' : 'common.subject-classes', { subject: facts.subject }), scan: t('card.scan-to-enquire'), see: t('pubshare.scan-to-see') } }] as const;
   };
   // Safari opens the share sheet only in the tap, and a picture takes longer than that: so it is made as the screen opens, and again when what it shows has changed.

@@ -9,7 +9,7 @@ const WIDTH = 1200, HEIGHT = 630, LIMIT = 300_000, LIST = 'src/library/data/link
 const scenes = JSON.parse(readFileSync('src/library/data/media.json', 'utf8')).filter(m => m.kind === 'scene');
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}), page = await browser.newPage(), made = [];
 for (const m of scenes) {
-  const src = `data:image/jpeg;base64,${readFileSync(`public${m.files[0].path}`).toString('base64')}`;
+  const src = `data:image/jpeg;base64,${readFileSync(`public${m.files.at(-1).path}`).toString('base64')}`;
   // The whole width; what is too high is cut off at the bottom, so that no head is cut.
   const url = await page.evaluate(async ([from, w, h]) => {
     const img = new Image(); img.src = from; await img.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h;

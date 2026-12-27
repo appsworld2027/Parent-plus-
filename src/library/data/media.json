@@ -1006,5 +1006,1637 @@
    }
   ],
   "status": "needs-original"
+ },
+ {
+  "id": "character/badminton-female",
+  "kind": "character",
+  "subject": "badminton",
+  "alt": "Illustrated woman who teaches badminton",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-badminton-female.b563505c1c.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-badminton-female-2x.72764abf11.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/badminton-female",
+  "kind": "scene",
+  "subject": "badminton",
+  "alt": "Illustrated woman who teaches badminton",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-badminton-female.be1af55bbe.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-badminton-female-2x.0567b17486.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/badminton-male",
+  "kind": "character",
+  "subject": "badminton",
+  "alt": "Illustrated man who teaches badminton",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-badminton-male.cd9e4a4764.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-badminton-male-2x.9bdb21479e.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/badminton-male",
+  "kind": "scene",
+  "subject": "badminton",
+  "alt": "Illustrated man who teaches badminton",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-badminton-male.162db370bc.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-badminton-male-2x.cdc9168f26.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/basketball-female",
+  "kind": "character",
+  "subject": "basketball",
+  "alt": "Illustrated woman who teaches basketball",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-basketball-female.89be3ea391.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-basketball-female-2x.cc432ccb2d.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/basketball-female",
+  "kind": "scene",
+  "subject": "basketball",
+  "alt": "Illustrated woman who teaches basketball",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-basketball-female.b2fdb38181.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-basketball-female-2x.8bffcbf7ec.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/basketball-male",
+  "kind": "character",
+  "subject": "basketball",
+  "alt": "Illustrated man who teaches basketball",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-basketball-male.02e8c3a156.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-basketball-male-2x.083e6a6bf0.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/basketball-male",
+  "kind": "scene",
+  "subject": "basketball",
+  "alt": "Illustrated man who teaches basketball",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-basketball-male.5289a55843.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-basketball-male-2x.f165f04cdb.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/calligraphy-female",
+  "kind": "character",
+  "subject": "calligraphy",
+  "alt": "Illustrated woman who teaches calligraphy",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-calligraphy-female.7f5f309c2a.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-calligraphy-female-2x.c8ab445ab9.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/calligraphy-female",
+  "kind": "scene",
+  "subject": "calligraphy",
+  "alt": "Illustrated woman who teaches calligraphy",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-calligraphy-female.1d66dc87ef.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-calligraphy-female-2x.b5af64856d.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/calligraphy-male",
+  "kind": "character",
+  "subject": "calligraphy",
+  "alt": "Illustrated man who teaches calligraphy",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-calligraphy-male.cb14408f4a.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-calligraphy-male-2x.a26fec2dd5.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/calligraphy-male",
+  "kind": "scene",
+  "subject": "calligraphy",
+  "alt": "Illustrated man who teaches calligraphy",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-calligraphy-male.9921e68b6d.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-calligraphy-male-2x.793a06497e.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/chess-female",
+  "kind": "character",
+  "subject": "chess",
+  "alt": "Illustrated woman who teaches chess",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-chess-female.2a987d014f.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-chess-female-2x.96b85f97c3.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/chess-female",
+  "kind": "scene",
+  "subject": "chess",
+  "alt": "Illustrated woman who teaches chess",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-chess-female.a780181579.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-chess-female-2x.3e2713d7ac.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/chess-male",
+  "kind": "character",
+  "subject": "chess",
+  "alt": "Illustrated man who teaches chess",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-chess-male.9d25313639.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-chess-male-2x.4cdfb67c27.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/chess-male",
+  "kind": "scene",
+  "subject": "chess",
+  "alt": "Illustrated man who teaches chess",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-chess-male.d7b3524967.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-chess-male-2x.59f11dfea7.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/handwriting-female",
+  "kind": "character",
+  "subject": "handwriting",
+  "alt": "Illustrated woman who teaches handwriting",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-handwriting-female.fb64d1ff40.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-handwriting-female-2x.8b3b11209d.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/handwriting-female",
+  "kind": "scene",
+  "subject": "handwriting",
+  "alt": "Illustrated woman who teaches handwriting",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-handwriting-female.1c5d5778eb.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-handwriting-female-2x.b7efa4d5c8.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/handwriting-male",
+  "kind": "character",
+  "subject": "handwriting",
+  "alt": "Illustrated man who teaches handwriting",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-handwriting-male.367903c5e1.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-handwriting-male-2x.2ec4217af8.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/handwriting-male",
+  "kind": "scene",
+  "subject": "handwriting",
+  "alt": "Illustrated man who teaches handwriting",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-handwriting-male.b79863c348.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-handwriting-male-2x.fbde3e796b.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/hindi-female",
+  "kind": "character",
+  "subject": "hindi",
+  "alt": "Illustrated woman who teaches Hindi",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-hindi-female.1697928fce.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-hindi-female-2x.ab37ae0174.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/hindi-female",
+  "kind": "scene",
+  "subject": "hindi",
+  "alt": "Illustrated woman who teaches Hindi",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-hindi-female.6b3b68537e.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-hindi-female-2x.c568dffd0d.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/hindi-male",
+  "kind": "character",
+  "subject": "hindi",
+  "alt": "Illustrated man who teaches Hindi",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-hindi-male.34052e2b50.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-hindi-male-2x.fb84e5bded.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/hindi-male",
+  "kind": "scene",
+  "subject": "hindi",
+  "alt": "Illustrated man who teaches Hindi",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-hindi-male.824d81622d.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-hindi-male-2x.c88268ea3c.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/maths-female",
+  "kind": "character",
+  "subject": "maths",
+  "alt": "Illustrated woman who teaches maths",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-maths-female.10b05b042e.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-maths-female-2x.db9cf694fc.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/maths-female",
+  "kind": "scene",
+  "subject": "maths",
+  "alt": "Illustrated woman who teaches maths",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-maths-female.cf96a40424.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-maths-female-2x.8575a28be4.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/maths-male",
+  "kind": "character",
+  "subject": "maths",
+  "alt": "Illustrated man who teaches maths",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-maths-male.9040cc7c8d.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-maths-male-2x.91519dd57c.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/maths-male",
+  "kind": "scene",
+  "subject": "maths",
+  "alt": "Illustrated man who teaches maths",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-maths-male.9615ba3f5e.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-maths-male-2x.870b24d758.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/painting-female",
+  "kind": "character",
+  "subject": "painting",
+  "alt": "Illustrated woman who teaches painting",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-painting-female.dde153514d.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-painting-female-2x.9b78c93514.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/painting-female",
+  "kind": "scene",
+  "subject": "painting",
+  "alt": "Illustrated woman who teaches painting",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-painting-female.5ab4a169dd.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-painting-female-2x.a3c144276d.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/painting-male",
+  "kind": "character",
+  "subject": "painting",
+  "alt": "Illustrated man who teaches painting",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-painting-male.c2e3f78c29.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-painting-male-2x.58813f872b.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/painting-male",
+  "kind": "scene",
+  "subject": "painting",
+  "alt": "Illustrated man who teaches painting",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-painting-male.4fb0c4088e.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-painting-male-2x.7454938d1f.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/sketching-female",
+  "kind": "character",
+  "subject": "sketching",
+  "alt": "Illustrated woman who teaches sketching",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-sketching-female.f89f2eb4b3.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-sketching-female-2x.3cc6a4dfdc.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/sketching-female",
+  "kind": "scene",
+  "subject": "sketching",
+  "alt": "Illustrated woman who teaches sketching",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-sketching-female.01f3a251c4.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-sketching-female-2x.7315a161fc.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/sketching-male",
+  "kind": "character",
+  "subject": "sketching",
+  "alt": "Illustrated man who teaches sketching",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-sketching-male.5a226b4692.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-sketching-male-2x.f80e0c0523.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/sketching-male",
+  "kind": "scene",
+  "subject": "sketching",
+  "alt": "Illustrated man who teaches sketching",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-sketching-male.917bec2bde.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-sketching-male-2x.c470f779cb.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/spoken_english-female",
+  "kind": "character",
+  "subject": "spoken_english",
+  "alt": "Illustrated woman who teaches spoken English",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-spoken_english-female.bf8e69eb4e.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-spoken_english-female-2x.8d5692f9b0.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/spoken_english-female",
+  "kind": "scene",
+  "subject": "spoken_english",
+  "alt": "Illustrated woman who teaches spoken English",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-spoken_english-female.043929d3b4.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-spoken_english-female-2x.ebc686b755.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/spoken_english-male",
+  "kind": "character",
+  "subject": "spoken_english",
+  "alt": "Illustrated man who teaches spoken English",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-spoken_english-male.4e5018083f.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-spoken_english-male-2x.2168c06382.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/spoken_english-male",
+  "kind": "scene",
+  "subject": "spoken_english",
+  "alt": "Illustrated man who teaches spoken English",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-spoken_english-male.a686a61f47.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-spoken_english-male-2x.5ca16011e6.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/storytelling-female",
+  "kind": "character",
+  "subject": "storytelling",
+  "alt": "Illustrated woman who teaches storytelling",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-storytelling-female.9f57837e79.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-storytelling-female-2x.b096c2e846.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/storytelling-female",
+  "kind": "scene",
+  "subject": "storytelling",
+  "alt": "Illustrated woman who teaches storytelling",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-storytelling-female.23472feeb7.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-storytelling-female-2x.d7ea09d5cf.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/storytelling-male",
+  "kind": "character",
+  "subject": "storytelling",
+  "alt": "Illustrated man who teaches storytelling",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-storytelling-male.fdbb097d29.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-storytelling-male-2x.c9dc43efcc.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/storytelling-male",
+  "kind": "scene",
+  "subject": "storytelling",
+  "alt": "Illustrated man who teaches storytelling",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-storytelling-male.0f33efa08c.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-storytelling-male-2x.54452db619.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/swimming-female",
+  "kind": "character",
+  "subject": "swimming",
+  "alt": "Illustrated woman who teaches swimming",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-swimming-female.8c2808898f.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-swimming-female-2x.4432617240.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/swimming-female",
+  "kind": "scene",
+  "subject": "swimming",
+  "alt": "Illustrated woman who teaches swimming",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-swimming-female.d3384bfdea.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-swimming-female-2x.6bd7ac3db7.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/swimming-male",
+  "kind": "character",
+  "subject": "swimming",
+  "alt": "Illustrated man who teaches swimming",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-swimming-male.25f189b064.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-swimming-male-2x.ba0be27d13.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/swimming-male",
+  "kind": "scene",
+  "subject": "swimming",
+  "alt": "Illustrated man who teaches swimming",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-swimming-male.93325c593e.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-swimming-male-2x.5915ecc1ee.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/tennis-female",
+  "kind": "character",
+  "subject": "tennis",
+  "alt": "Illustrated woman who teaches tennis",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-tennis-female.9966367db5.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-tennis-female-2x.b1d5bf672e.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/tennis-female",
+  "kind": "scene",
+  "subject": "tennis",
+  "alt": "Illustrated woman who teaches tennis",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-tennis-female.4aa0f95da0.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-tennis-female-2x.9a57a3cafe.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/tennis-male",
+  "kind": "character",
+  "subject": "tennis",
+  "alt": "Illustrated man who teaches tennis",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-tennis-male.a15de92e99.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-tennis-male-2x.a205bbff7c.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/tennis-male",
+  "kind": "scene",
+  "subject": "tennis",
+  "alt": "Illustrated man who teaches tennis",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-tennis-male.cebb5a8e16.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-tennis-male-2x.757899e2a1.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/tuition-female",
+  "kind": "character",
+  "subject": "tuition",
+  "alt": "Illustrated woman who teaches tuition",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-tuition-female.b157c391cc.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-tuition-female-2x.4a5375a11f.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/tuition-female",
+  "kind": "scene",
+  "subject": "tuition",
+  "alt": "Illustrated woman who teaches tuition",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-tuition-female.d8093d660b.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-tuition-female-2x.35e392f8f7.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/tuition-male",
+  "kind": "character",
+  "subject": "tuition",
+  "alt": "Illustrated man who teaches tuition",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-tuition-male.ab97881496.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-tuition-male-2x.4f05eef113.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/tuition-male",
+  "kind": "scene",
+  "subject": "tuition",
+  "alt": "Illustrated man who teaches tuition",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-tuition-male.08b6f85e77.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-tuition-male-2x.9436be8c23.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "character/yoga-female",
+  "kind": "character",
+  "subject": "yoga",
+  "alt": "Illustrated woman who teaches yoga",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-yoga-female.f07b45b7f7.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-yoga-female-2x.562c0f6310.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "scene/yoga-female",
+  "kind": "scene",
+  "subject": "yoga",
+  "alt": "Illustrated woman who teaches yoga",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-yoga-female.ba8c8dc478.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-yoga-female-2x.f614258b20.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "female"
+ },
+ {
+  "id": "character/yoga-male",
+  "kind": "character",
+  "subject": "yoga",
+  "alt": "Illustrated man who teaches yoga",
+  "files": [
+   {
+    "width": 220,
+    "height": 262,
+    "path": "/library/character-yoga-male.93166b6561.jpg"
+   },
+   {
+    "width": 440,
+    "height": 524,
+    "path": "/library/character-yoga-male-2x.056c17bd07.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "scene/yoga-male",
+  "kind": "scene",
+  "subject": "yoga",
+  "alt": "Illustrated man who teaches yoga",
+  "files": [
+   {
+    "width": 419,
+    "height": 262,
+    "path": "/library/scene-yoga-male.855f9c3987.jpg"
+   },
+   {
+    "width": 1126,
+    "height": 704,
+    "path": "/library/scene-yoga-male-2x.c0deb2ce04.jpg"
+   }
+  ],
+  "status": "ready",
+  "gender": "male"
+ },
+ {
+  "id": "avatar/f1",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, long hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f1-s.72879e6686.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f1.4eaeb19d4d.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f1-2x.05f9de4864.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/f2",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, bun, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f2-s.3debbf68ca.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f2.49f8d1a044.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f2-2x.f62f1b5d43.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/f3",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, glasses, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f3-s.10b8b69b1b.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f3.dfeceaa9c4.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f3-2x.f3127edcdf.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/f4",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, plait, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f4-s.088e3c97fa.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f4.82b7dcd927.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f4-2x.fb7d14a431.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/f5",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, hijab, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f5-s.b5d7df5f3f.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f5.b0b5fbe7d0.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f5-2x.2293c28e38.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/f6",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, ponytail, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f6-s.f083f466f0.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f6.79929eeff8.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f6-2x.683e541992.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/f7",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Woman, grey hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-f7-s.28b51f5894.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-f7.9ad5e9ed24.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-f7-2x.129a334b54.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m1",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, short hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m1-s.156f099adb.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m1.4d40dbbca5.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m1-2x.cd61d965a3.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m2",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, beard, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m2-s.4d6af8d855.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m2.7b388eb077.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m2-2x.fa5a54866d.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m3",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, turban, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m3-s.68e3d03c37.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m3.eaf8bfa264.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m3-2x.80a6163d86.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m4",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, glasses, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m4-s.04a5cfd418.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m4.2bb429ff60.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m4-2x.d445630947.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m5",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, grey hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m5-s.304c8a2405.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m5.82bf14a98d.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m5-2x.3c08f64e36.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m6",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, wavy hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m6-s.ac3f4bb850.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m6.c69895c293.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m6-2x.2185386724.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/m7",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Man, white cap, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-m7-s.9cc49dcbc9.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-m7.e45cd8955d.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-m7-2x.1342d2e0ab.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/n1",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Neutral, wavy hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-n1-s.4a80493db2.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-n1.75db1a2386.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-n1-2x.26fe729e98.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/n2",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Neutral, beanie, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-n2-s.34d8bc1655.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-n2.3c6c1a0210.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-n2-2x.1b7413be54.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/n3",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Neutral, curly hair, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-n3-s.38dc8b157d.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-n3.a2d1c2ac20.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-n3-2x.eee67b2ead.webp"
+   }
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "avatar/n4",
+  "kind": "avatar",
+  "subject": "any",
+  "alt": "Neutral, headset, illustrated",
+  "files": [
+   {
+    "width": 128,
+    "height": 128,
+    "path": "/library/avatar-n4-s.be0c73a55b.webp"
+   },
+   {
+    "width": 320,
+    "height": 320,
+    "path": "/library/avatar-n4.c47d00c0b3.webp"
+   },
+   {
+    "width": 560,
+    "height": 560,
+    "path": "/library/avatar-n4-2x.17d1754ad3.webp"
+   }
+  ],
+  "status": "ready"
  }
 ]

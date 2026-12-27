@@ -33,6 +33,6 @@ describe('V6 subjects', () => {
 describe('the character for an Other subject', () => {
   it('craft and singing have the arts and music characters', async () => {
     const { characterFor } = await import('../src/library/media'), { PICTURES } = await import('../src/library');
-    expect([characterFor(PICTURES, 'craft', 'F')?.id, characterFor(PICTURES, 'singing', 'M')?.id, characterFor(PICTURES, 'chess', 'F')]).toEqual(['character/arts-female', 'character/music-male', null]);
+    expect([characterFor(PICTURES, 'craft', 'F')?.id, characterFor(PICTURES, 'singing', 'M')?.id, characterFor(PICTURES, 'chess', 'F')?.id, characterFor(PICTURES, 'general', 'F')]).toEqual(['character/arts-female', 'character/music-male', 'character/chess-female', null]);
   });
 });

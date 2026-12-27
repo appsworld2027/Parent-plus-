@@ -15,3 +15,5 @@ export const Path = ({ d, stroke }: { d?: string; stroke?: string }) => <path d=
 export const Rect = ({ width, height }: { width?: number | string; height?: number | string }) => <rect width={width} height={height} />;
 // V6 parts (src/ui/v6).
 export const Ellipse = ({ cx, cy }: { cx?: number; cy?: number }) => <ellipse cx={cx} cy={cy} />;
+export const ClipPath = ({ id, children }: Kids & { id?: string }) => <clipPath id={id}>{children}</clipPath>;
+export const Image = ({ href, width, height }: { href?: { uri?: string } | string; width?: number | string; height?: number | string }) => <image href={typeof href === 'string' ? href : href?.uri} width={width} height={height} />;

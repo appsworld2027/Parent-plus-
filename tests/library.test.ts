@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { LOOK, PICTURES, SPECIALISATIONS, createLibrary, loadThemeCopy, parseRelease } from '../src/library';
+import { LOOK, PICTURES, SPECIALISATIONS, createLibrary, linkPicture, loadThemeCopy, parseRelease } from '../src/library';
 import { resolveLook } from '../src/library/look';
 
 const make = async (subject: string, saved = {}, release: any = null) => createLibrary({ subject, subjectName: 'Drawing', saved, themeCopy: await loadThemeCopy(subject), release });
@@ -59,9 +59,19 @@ describe('content library: looks and pictures', () => {
       for (const [g, word] of [['F', 'female'], ['M', 'male'], ['female', 'female']]) for (const kind of ['character', 'scene'] as const) expect(lib.character(g, kind)?.id).toBe(`${kind}/${s}-${word}`);
       expect(lib.character(null)).toBeNull();
     }
-    expect(createLibrary({ subject: 'chess', subjectName: 'Chess' }).character('F')).toBeNull();
+    expect(createLibrary({ subject: 'general', subjectName: 'My subject' }).character('F')).toBeNull();
     const lib = await make('drawing');
     expect(lib.picture('week/drawing-1', 100)).toMatch(/^\/library\/week-drawing-1\.[0-9a-f]{10}\.svg$/); expect(lib.picture('nope', 10)).toBeNull();
+  });
+  it('every subject a coach can choose has a woman and a man, in every shape (founder, 27 Dec 2026)', async () => {
+    const { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } = await import('../src/onboarding/v6Subjects');
+    for (const code of [...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(x => x.code), 'handwriting', 'tuition']) for (const g of ['F', 'M']) { const lib = createLibrary({ subject: code, subjectName: code });
+      for (const kind of ['character', 'scene'] as const) expect(lib.character(g, kind)?.status, `${code} ${g} ${kind}`).toBe('ready'); expect(linkPicture({ subject: code, gender: g }), `${code} ${g} link`).toMatch(/^\/library\/link-/); }
+  });
+  it('every avatar has its picture, and women, men and neutral people have several each', () => {
+    for (const a of LOOK.avatars) expect(PICTURES.find(p => p.id === `avatar/${a.id}`)?.files.map(f => f.width), a.id).toEqual([128, 320, 560]); // the last is for the pictures a coach shares
+    for (const [k, n] of [['f', 7], ['m', 7], ['n', 4]] as const) expect(LOOK.avatars.filter(a => a.id.startsWith(k)).length).toBe(n);
+    expect(new Set(LOOK.avatars.map(a => a.name)).size).toBe(LOOK.avatars.length);
   });
   it('no picture is listed twice', () => { const all = PICTURES.flatMap(p => p.files.map(f => f.path)); expect(new Set(all).size).toBe(all.length); });
 });
