@@ -92,7 +92,8 @@ const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 // After "at" these speak of a time or a level, not of a place; the second list ends a place.
 const NO_PLACE = /^(?:\d+|about|around|approx(?:imately)?|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
 const AFTER_PLACE = new Set(['on', 'every', 'from', 'and', 'for', 'with', 'then', 'also']);
-const SOMEONES_HOME = /^\S+['’]s?\s+(?:home|house|flat|place)$/iu;
+/** "Riya’s home", "Riya home": before it may stand a child's name, so only "Home" is kept. Ordinary words before "home" are no name; "house", "flat" and "place" without an apostrophe are names of buildings. The same line stands in supabase/functions/week-read/check.ts. */
+export const SOMEONES_HOME = /^(?:.+['’]s?\s+(?:home|house|flat|place)|(?!.*\b(?:my|our|your|his|her|their|the|a|an|old|age|aged|care|nursing|rest|retirement|children|kids|boys|girls|senior|seniors|citizens|community|society|club|foster|new|second|tutor|teacher|coach|student|parent)\b).+\s+home)$/iu;
 /** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
 function placed(rest: string, /** The class is named elsewhere: all after "at" is the place. */ only = false): { name: string; place?: string } {
   const words = wordsOf(rest.replace(/@/g, ' at '));
@@ -101,7 +102,7 @@ function placed(rest: string, /** The class is named elsewhere: all after "at" i
   const where = stop < 0 ? after : after.slice(0, stop), named = before.some(w => !FILLER.has(w.toLowerCase()));
   if (/^the$/i.test(where[0] ?? '')) where.shift();
   // "at Kothrud Beginners": where the place ends is not clear, so all of it stays the name.
-  if (at < 0 || !where.length || NO_PLACE.test(where[0]) || (!only && !named && where.length > 1)) return { name: className(rest) };
+  if (at < 0 || !where.length || NO_PLACE.test(where[0]) || (!only && !named && where.length > 1 && !SOMEONES_HOME.test(where.join(' ')))) return { name: className(rest) };
   const place = where.join(' ').slice(0, PLACE_MAX).trim();
   return { name: className([...before, ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: SOMEONES_HOME.test(place) ? 'Home' : big(place) };
 }
@@ -141,6 +142,8 @@ function about(piece: string): { name: string; days: Day[]; wide: Day[]; out: Da
   return { name: name === DEFAULT_NAME ? '' : name, days, wide, out, off: dayOff(rest), where: AT_FIRST.test(rest) };
 }
 const AT_FIRST = /^\s*(?:at\s|@)/i;
+/** Is the class named before its day and its hour? */
+const namedFirst = (piece: string) => { const at = [piece.search(A_DAY), readTime(piece)?.at ?? -1].filter(i => i >= 0); return !!at.length && !!about(piece.slice(0, Math.min(...at))).name; };
 /** Nothing but a day, an hour and where it is, beside words that name the class: that is no name (QA-DEF-14993). */
 const onlyPlace = (rest: string) => AT_FIRST.test(rest) && !!placed(rest, true).place;
 // QA-DEF-14402: "beginners on Monday at 4 pm and advanced on Saturday at 10 am" is two classes, "Monday and Wednesday" and "Art and Craft" are not.
@@ -234,7 +237,11 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
     heard.forEach((h, i) => { if (i && onlyPlace(h.rest) && heard.slice(0, i).some(b => b.name !== DEFAULT_NAME)) Object.assign(h, placed(h.rest, true)); });
     // "Beginners Monday 4 pm and Wednesday 6 pm", "4 pm and 6 pm Art": joined by "and", the one without a name is the same class.
     const lend = (to: typeof heard[number], from: typeof heard[number]) => { if (to.name === DEFAULT_NAME && from.name !== DEFAULT_NAME) { to.name = from.name; to.place ??= from.place; } };
-    heard.forEach((h, i) => { if (i && (h.part.joined || h.remark)) lend(h, heard[i - 1]); });
+    // "Beginners Monday 4 pm, Thursday 5 pm": where the name was said first, the next day behind a comma is the same class. Where names come last ("Mon 4 pm Beginners, Wed 5 pm, Fri 6 pm Advanced") nobody said whose it is.
+    let first = false;
+    heard.forEach((h, i) => {
+      if (h.name !== DEFAULT_NAME) first = namedFirst(h.part.text); else if (i && (h.part.joined || h.remark || (first && h.days.length))) lend(h, heard[i - 1]);
+    });
     // "4 pm, 5 pm and 6 pm beginners": an hour alone in such a list passes the name on.
     const bare = heard.map(h => h.name === DEFAULT_NAME && !h.days.length && !h.part.joined);
     for (let i = heard.length - 1; i > 0; i--) if (heard[i].part.joined || bare[i]) lend(heard[i - 1], heard[i]);

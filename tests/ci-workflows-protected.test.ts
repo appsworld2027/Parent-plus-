@@ -1,7 +1,7 @@
 // CI: the Git workflows keep checking the development branch and the Coach Plus baseline.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import earlier from '../playwright.config';
 import v6 from '../playwright.v6.config';
 
@@ -75,5 +75,17 @@ describe('CI keeps the integrated branch and the product baseline checked', () =
   it('CI-11 the app is built before the first test of either browser suite, so no test pays for it out of its own time', () => {
     // TP-14 on #909: the first page took 27.5 of its 30 seconds. With more machines more tests are the first one.
     for (const config of [earlier, v6]) expect(config.globalSetup).toMatch(/testing\/v6\/firstBuild\.ts$/);
+  });
+  it('CI-12 the offline tests also run with the sign-in shared over tabs, as on the preview, and a merge waits for them (QA-DEF-14609)', async () => {
+    const text = job('app-builds'), step = text.slice(text.indexOf('npm run test:v6 -- offline'));
+    expect(step).toMatch(/^npm run test:v6 -- offline --reporter=list\n\s+env:\n\s+V6_SHARED_SIGN_IN: '1'\n/);
+    expect(text).toContain('npx playwright install --with-deps chromium'); expect(minutes(text)).toBe(15);
+    expect(job('ready-to-merge')).toContain('app-builds');
+    // "offline" on purpose names every offline test, also those with the same words in both modes. A test that learns the switch and has another name has to be added to the job.
+    const reads = readdirSync('testing/v6').filter(f => f.endsWith('.spec.ts') && readFileSync(`testing/v6/${f}`, 'utf8').includes('V6_SHARED_SIGN_IN'));
+    expect(reads).toEqual(expect.arrayContaining(['offline-work.spec.ts', 'offline.spec.ts'])); expect(reads.filter(f => !f.includes('offline'))).toEqual([]);
+    // The switch reaches the app that is built for the tests: without it they would only expect other words of the same app.
+    const built = async (shared: string) => { vi.resetModules(); vi.stubEnv('V6_SHARED_SIGN_IN', shared); vi.stubEnv('PLAYWRIGHT_BASE_URL', undefined); const c = (await import('../playwright.v6.config')).default; vi.unstubAllEnvs(); return (c.webServer as { env: Record<string, string> }).env.EXPO_PUBLIC_WEB_PERSIST_SESSION; };
+    expect([await built('1'), await built('')]).toEqual(['on', undefined]);
   });
 });

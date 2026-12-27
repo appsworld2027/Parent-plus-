@@ -307,7 +307,7 @@ describe('a place is no class, and a corrected hour is no class (QA-DEF-14985, 1
     ['Chess Monday 4 pm and Thursday 5 pm at Meera’s home', ['Chess Mon 16:00', 'Chess Thu 17:00 @ Home']], // never a child's name
     ['Chess Monday 4 pm at Home and Tuesday at City Club 5 pm', ['Chess Mon 16:00 @ Home', 'Chess Tue 17:00 @ City Club']],
     ['Chess Monday 4 pm and 6 pm at City Club', ['Chess Mon 16:00', 'Chess Mon 18:00 @ City Club']],
-    ['Chess Monday 4 pm, Thursday 5 pm at City Club', ['Chess Mon 16:00', 'My class Thu 17:00 @ City Club']], // as without the place: the second name was not said
+    ['Chess Monday 4 pm, Thursday 5 pm at City Club', ['Chess Mon 16:00', 'Chess Thu 17:00 @ City Club']], // W4 of P316: as with "and"
     ['Art Monday 4 pm in the evening', ['Art Mon 16:00']], ['Art Monday and Thursday 4 pm in the evening', ['Art Mon Thu 16:00']],
     ['Art Monday 4 pm sorry 5 pm', ['Art Mon 17:00']], ['Art Monday 4 pm, no, sorry, 5 pm', ['Art Mon 17:00']], ['Art Monday at 4 pm, I mean at 5 pm', ['Art Mon 17:00']], ['Art Monday 4 to 5 pm sorry 5 to 6 pm', ['Art Mon 17:00']], ['Art Monday 4 pm sorry Tuesday 5 pm', ['Art Tue 17:00']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
@@ -315,5 +315,24 @@ describe('a place is no class, and a corrected hour is no class (QA-DEF-14985, 1
     ['Art in the Park Monday 4 pm', ['Art in the Park Mon 16:00']], ['Monday 4 pm Art in the Park', ['Art in the Park Mon 16:00']], ['Monday 4 pm at Kothrud Beginners', ['Kothrud Beginners Mon 16:00']],
     ['Chess Monday 4 pm and Clay Thursday 5 pm at City Club', ['Chess Mon 16:00', 'Clay Thu 17:00 @ City Club']], ['Sorry Batch Monday 4 pm', ['Sorry Batch Mon 16:00']],
     ['Art Monday and Wednesday 4 pm and Clay Tuesday 5 pm', ['Art Mon Wed 16:00', 'Clay Tue 17:00']],
+  ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
+describe('W4 of P316: a comma between two days of one class, and whose home it is', () => {
+  test.each([
+    ['Beginners Monday 4 pm, Thursday 5 pm at City Club', ['Beginners Mon 16:00', 'Beginners Thu 17:00 @ City Club']],
+    ['Beginners Monday 4 pm, Thursday 5 pm', ['Beginners Mon 16:00', 'Beginners Thu 17:00']],
+    ['Beginners at 4 pm on Monday, 5 pm on Thursday', ['Beginners Mon 16:00', 'Beginners Thu 17:00']],
+    ['Beginners Monday 4 pm, Thursday 5 pm, Saturday 6 pm', ['Beginners Mon 16:00', 'Beginners Thu 17:00', 'Beginners Sat 18:00']],
+    ['Beginners Monday 4 pm, Thursday 5 pm, Advanced Friday 6 pm', ['Beginners Mon 16:00', 'Beginners Thu 17:00', 'Advanced Fri 18:00']],
+    ['Beginners Monday 4 pm, Advanced Thursday 5 pm, Friday 6 pm at City Club', ['Beginners Mon 16:00', 'Advanced Thu 17:00', 'Advanced Fri 18:00 @ City Club']],
+    ['Beginners Monday 4 pm at Riya home', ['Beginners Mon 16:00 @ Home']], ['Beginners at Riya home on Monday at 4 pm', ['Beginners Mon 16:00 @ Home']],
+    ['Beginners Monday 4 pm at Riya Sharma home', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya Sharma’s home', ['Beginners Mon 16:00 @ Home']],
+    ['Monday 4 pm at Riya home', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home', ['My class Mon 16:00 @ Home']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test.each([
+    ['Beginners Monday 4 pm, Thursday 5 pm Advanced', ['Beginners Mon 16:00', 'Advanced Thu 17:00']],
+    ['Mon 4 pm Beginners, Wed 5 pm, Fri 6 pm Advanced', ['Beginners Mon 16:00', 'My class Wed 17:00', 'Advanced Fri 18:00']], // names said last: whose the middle one is, nobody said
+    ['Clay Sun 4 pm, 5 pm Collage', ['Clay Sun 16:00', 'Collage Sun 17:00']], ['Beginners Monday 4 pm. Thursday 5 pm', ['Beginners Mon 16:00', 'My class Thu 17:00']],
+    ['Beginners Monday 4 pm at my home', ['Beginners Mon 16:00 @ My home']], ['Beginners Monday 4 pm at old age home', ['Beginners Mon 16:00 @ Old age home']], ['Beginners Monday 4 pm at Market place', ['Beginners Mon 16:00 @ Market place']], ['Beginners Monday 4 pm at City Club house', ['Beginners Mon 16:00 @ City Club house']],
   ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
 });

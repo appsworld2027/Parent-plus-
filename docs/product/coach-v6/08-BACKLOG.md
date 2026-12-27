@@ -48,7 +48,6 @@ A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |
 | C1 | The open faults of section 3 | S3 / S4 | Retest what is repaired; then the rest. The first retest of all of them was on 26 Dec 2026 |
 | C5 | The child-safety text check of the database compiles its patterns again at every call (more than 32 of them): about 25 ms a text, in Publish too (P318, measured) | S4 | Fewer patterns with exactly the same answers, reviewed by P316's successor; P328, 27 Dec |
-| C3 | 14609, second half: GitHub never runs the offline tests in shared sign-in mode | S3 | A workflow change; the founder's word of 27 Dec 2026, "Proceed with the open backlog items", covers it: P327 |
 | C4 | Extra lessons for ages 3 to 5 and others (`v6/lib-lessons-3`) | - | Not reviewed for children's safety. A child-safety reader and a coach first; never merge unread |
 
 **Nobody may apply:** SQL 202612231910, 202612251400, 202612251700; blobs 09814c7e1 and f9a1ff73a. 202612232000 waits for the founder.
@@ -59,36 +58,25 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
-| 13002 | S3 | SPA URL stays at `/coach/signup` or `/parent/signup`; scroll carries across screens | repaired in f6ad0e6c, waits for the retest |
-| 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | repaired in 1411ffe6, waits for the retest |
+| 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | half on 1784f001b (P330): 39 of 88 fresh dangerous lines are stopped; P332 |
 | 13420 | S3 | No lesson for 13+ in gymnastics, football, music, maths, dance, yoga, skating, martial arts | still there on a0fb0e28: Football, music, maths, dance, yoga, skating, martial arts have them; gymnastics has none |
-| 13431 | S3 | Try at home is filled in and sent for any age, without an adult | repaired in f4225612, waits for the retest |
-| 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | repaired in 1411ffe6, waits for the retest |
-| 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | repaired in 1411ffe6, waits for the retest |
+| 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | as 13409; P332 |
+| 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | still there on 1784f001b (P330): 16 courses without movement accept no adult and no equipment; P332 |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13540 | S3 | Joy and rose cannot be written any more once such a child has left | still there on a0fb0e28: joy and roses go; "Will you bring crayons? May we start at 5?" is refused |
-| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | repaired in c55128ac (SQL live since 26 Dec), waits for the retest |
-| 13726 | S3 | V6 off: Retry is offered for a notice that can never go, and the way that works is not said | repaired in c55128ac, waits for the retest |
+| 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | half on 1784f001b (P330): 20 names a day by v6_words_to_ask, but saving a group note answers any number of guesses; P333 |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| W4 of P316 | S4 | "Beginners Monday 4 pm, Thursday 5 pm at City Club": with a comma the second class is called "My class"; "at Riya home" keeps the name as the place | older, not repaired |
-| 13449 | S4 | "Scan QR code" on the page snapshot is a picture that no phone can read | still there on a0fb0e28: "Scan QR code" on Your page is ready reads as nothing; the QR screen reads as the page address |
-| 13450 | S4 | Language names lose their capital letter; "1 weekly sessions" | still there on a0fb0e28: "teaches hindi", "Your spoken english classes"; "1 weekly session" is right |
-| 13496 | S4 | Reload: The choice is not kept (src/auth/AuthProvider.tsx, selectSpace) and no tab names the academy | repaired in f6ad0e6c, waits for the retest |
-| 13546 | S4 | The page counts all hidden class names as one batch | repaired in d73bf24e (SQL live since 26 Dec), waits for the retest |
-| 13547 | S4 | The owner cannot take the only class away from a coach | repaired in f6ad0e6c (SQL live since 26 Dec), waits for the retest |
-| 13548 | S4 | Set-up speaks of the plan for the next class although there is none | still there on a0fb0e28: "No class is assigned to you yet", below it "Prepared your plan for the next class" |
-| 13569 | S4 | Approve sheet: general weeks for the swimming class without the line why | repaired in f6ad0e6c, waits for the retest |
+| W4 of P316 | S4 | "Beginners Monday 4 pm, Thursday 5 pm at City Club": with a comma the second class is called "My class"; "at Riya home" keeps the name as the place | repaired in #911 (P327), waits for the retest |
+| 13450 | S4 | Language names lose their capital letter; "1 weekly sessions" | repaired in #911 (P327), waits for the retest |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 13748 | S4 | After a new admin password another device’s old key still passes library_admin_check for up to an hour | repaired in f6ad0e6c (SQL live since 26 Dec), waits for the retest |
 | 13749 | S4 | After media permission is withdrawn a photo already open stays until reload | not tried on 26 Dec: Needs file storage, which the local services do not have |
-| 13757 | S4 | A Schedule left open keeps a class that is over and misses the new seventh day | repaired in f6ad0e6c, waits for the retest |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 13852 | S4 | They wait with the word "Loading…" | repaired in f6ad0e6c, waits for the retest |
-| 13853 | S4 | Coach type and Let coaches find my academy stand without their value and nothing says why | repaired in fd69a747, waits for the retest |
-| 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | repaired in 93b46d1c, waits for the retest |
-| 14221 | S4 | The avatar wears another subject's things | repaired in fd69a747, waits for the retest |
+| 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | right for 9 to 12; the month written for 13 and over holds a lesson above beginner in six courses; P332 |
+| 15016 | S4 | Parent Home left open: the attendance list says "in progress" for a class that is over, and yesterday's date stays after midnight | new, P330 on 1784f001b; P333 |
+| 15017 | S3 | Set-up by text: a child's name stays in the place of a class when words come before or follow ("at Riya's home in Kothrud", "at my student Riya home") | older, found by P331; P333 |
+| 15018 | S4 | Set-up by text: "Théa home" keeps the name as the place, letters with accents | rest of W4, found by P331; nobody yet |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
@@ -105,6 +93,7 @@ These are not repairs. The app follows the locked V6; changing them means changi
 | 13437 | S3 | Words for a home tutor | "Your coaching business at a glance", "Hours / year" |
 | 13439 | S3 | An overview for an owner with staff: who teaches what, what waits | The same Today as everyone |
 | 13446 | S4 | The name of the next class | Only its time |
+| 13496 | S4 | The name of the open academy on Today, Classes, Students and Feedback, for a coach in two academies (that it stays open after a reload is repaired) | Nothing |
 | 13347 | S3 | Classes grouped by place for a coach with several venues | The place on each class |
 | 13855 | S4 | Something other than noughts on Growth for a coach without a class (the words on Try are repaired, f6ad0e6c) | 0 / 0 / 0 |
 | 3508 | S3 | A tone and a preview for a fee reminder, and a reminder before the due day | WhatsApp opens at once |
@@ -116,13 +105,12 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
 | 5505 | S2 | A copied class-media signed URL opens the image signed out for up to 60 s | not tried on 26 Dec: Kept by a provisional ruling; needs file storage |
-| 504 | S3 | Open, fix track | still there on a0fb0e28: V6: only the next-class band. Parent app: three on Home, two on Week and Explore |
+| 504 | S3 | Open, fix track | repaired in #911 (P327), waits for the retest |
 | 508 | S3 | Open, fix track | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 1101 | S3 | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-P... | still there on a0fb0e28: 3.92 MB, 1.14 MB compressed (6 Dec: 1.76 and 0.48); the parent app is a file of its own |
 | 3301 | S3 | Auth service accepts passwords shorter than the 15-character rule | not tried on 26 Dec: A setting of the hosted sign-in service; left easy until launch (DEBT-21) |
 | 3510 | S3 | Archiving a batch with upcoming classes is refused instead of the v4 second-tap confirm | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 3705 | S3 | Teaching path: promise and empty-name refusals are wiped by the draft autosave when Approve is tapped soon after typing | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
-| 6207 | S3 | Two devices sending the same reminder or announcement at the same moment both succeed and store two identical rows (families told twice) | repaired (#909, SQL 4330 live since 27 Dec), waits for the retest |
 | 12909 | S3 | Signup accepts `<15`-char password (11 chars) and documents 6-char min | still there on a0fb0e28: Account made |
 | 3401 | S4 | Text fields cut input silently at their limit instead of refusing with a message | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 3403 | S4 | A class saved on 2100-12-31 (an accepted boundary date) cannot be shown: the day fails to load | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |

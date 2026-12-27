@@ -12,5 +12,7 @@ export default defineConfig({
   fullyParallel: true, workers: Math.max(2, availableParallelism() - 1),
   globalSetup: resolve(__dirname, 'testing/v6/firstBuild.ts'),
   use: { ...base.use, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:18082', viewport: { width: 390, height: 812 }, ...(process.env.V6_GALLERY ? { deviceScaleFactor: 2 } : {}) },
-  webServer: server && { ...server, command: 'npm run web -- --host localhost --port 18082 --clear', url: 'http://127.0.0.1:18082', env: { ...server.env, CI: '1', EXPO_PUBLIC_COACH_V6: 'on', EXPO_PUBLIC_GOOGLE_AUTH: 'simulated', EXPO_PUBLIC_PERSONALISED_SPACE: 'on' } },
+  webServer: server && { ...server, command: 'npm run web -- --host localhost --port 18082 --clear', url: 'http://127.0.0.1:18082', env: { ...server.env, CI: '1', EXPO_PUBLIC_COACH_V6: 'on', EXPO_PUBLIC_GOOGLE_AUTH: 'simulated', EXPO_PUBLIC_PERSONALISED_SPACE: 'on',
+    // V6_SHARED_SIGN_IN=1: the sign-in shared over tabs, as on the preview; the offline tests read the same switch and expect the words and the one outbox that belong to it (QA-DEF-14609).
+    ...(process.env.V6_SHARED_SIGN_IN === '1' && { EXPO_PUBLIC_WEB_PERSIST_SESSION: 'on' }) } },
 });

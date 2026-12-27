@@ -1,0 +1,8 @@
+13547 before: [['fec845a4-a0cb-45d3-af02-22195b8ea23b', 'coach', '{b259b632-3d03-4862-b848-7cc25bc0602d}']] {'students': [['1']], 'batches': [['0']], 'enrolments': [['1']], 'class_sessions': [['1']], 'observations': [['0']]}
+13547 admin tries: (False, 'ERROR:  Not available')
+13547 the coach tries: (False, 'ERROR:  Not available')
+13547 null list: (False, 'ERROR:  Choose 0 to 50 batches of this academy')
+13547 owner, no class: (True, [['fec845a4-a0cb-45d3-af02-22195b8ea23b']]) [['fec845a4-a0cb-45d3-af02-22195b8ea23b', 'coach', '{}']] {'students': [['0']], 'batches': [['0']], 'enrolments': [['0']], 'class_sessions': [['0']], 'observations': [['0']]}
+13547 coach writes now: (False, 'ERROR:  Not available') (False, 'ERROR:  Not available')
+13547 given again: (True, [['fec845a4-a0cb-45d3-af02-22195b8ea23b']]) [['fec845a4-a0cb-45d3-af02-22195b8ea23b', 'coach', '{b259b632-3d03-4862-b848-7cc25bc0602d}']] {'students': [['1']], 'batches': [['0']], 'enrolments': [['1']], 'class_sessions': [['1']], 'observations': [['0']]}
+13547 admin to coach without a class: (True, [['49a8aed5-9c47-40f5-ad92-fbfd64083f5f']]) [['49a8aed5-9c47-40f5-ad92-fbfd64083f5f', 'coach', '{}']]

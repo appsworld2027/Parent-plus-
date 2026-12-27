@@ -19,6 +19,8 @@ export function toneText(copy: ToneCopy, slot: string, tone: unknown, release: R
 }
 /** A subject reads "Martial arts" on its own and "martial arts" inside a sentence; a language keeps its capital. */
 const LANGUAGES = /^(English|Hindi)$/;
+/** The same for the coach's own short lines, which name the subject as it is written: a subject with a language in it is a name ("Your Spoken English classes"). */
+export const subjectInLine = (name: string): string => (name.split(' ').some(w => LANGUAGES.test(w)) ? name : name.toLowerCase());
 const inSentence = (text: string, name: string) => text.replace(/\{subject\}/g, (_, at: number) => (/(^|[.!?])\s*$/.test(text.slice(0, at)) ? name : name.split(' ').map(w => (LANGUAGES.test(w) ? w : w.toLowerCase())).join(' ')));
 // Theme words; a theme with no words of its own (a subject V6 does not draw yet) uses the "any" set.
 export function themeText(sets: ThemeCopy, slot: ThemeSlot, theme: string, tone: unknown, release: Release | null, vars?: Vars): string {

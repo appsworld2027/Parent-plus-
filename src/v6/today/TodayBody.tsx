@@ -174,5 +174,5 @@ function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses
   const { t } = useLook(), calm = useReducedMotion(), now = useNow(calm), next = view.next!; // V6-R-08, 02-DESIGN-SPEC section 8
   const second = withSecond ? secondLine(view.stage, next.students, next.hasCourse, chooses, view.courseUnknown) : null;
   return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now, calm) })} time={next.label}
-    sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
+    sub={second ? t(second.key, { students: second.students }) : undefined} opens={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }
