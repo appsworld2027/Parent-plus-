@@ -1,7 +1,7 @@
 -- Coach Plus V6: many painted avatars, and a character for every subject (founder, 27 Dec 2026). Additive: one more picture kind, twelve ids a coach may save, the register of the new pictures.
 -- Until it is applied a coach who chooses one of the twelve new avatars is told that it could not be saved (the foreign key of coach_look). Everything else works without it.
 -- Needs 202612231000_content_library.sql and 202612240900_library_welcome_photos.sql. Re-runnable: a row that is there gets the new address. No function, right or policy changes.
--- ROLLBACK: update public.library_item set offered = false for the twelve ids (a coach may have saved one, so no row is deleted); delete from public.library_picture where kind = 'avatar', then the constraint as in 202612240900; the character and scene rows go back with the addresses of the media.json before this change (their old files are gone from the app, so only together with it).
+-- ROLLBACK: update public.library_item set offered = false for the twelve ids (a coach may have saved one, so no row is deleted); delete from public.library_picture the 78 ids inserted below (every one is new with this file), then the constraint as in 202612240900. Only together with the app before it, which does not ask for them.
 alter table public.library_picture drop constraint if exists library_picture_kind_check;
 alter table public.library_picture add constraint library_picture_kind_check check (kind in ('character','scene','activity','week','screen','road','avatar'));
 insert into public.library_item(id) values
@@ -56,12 +56,12 @@ insert into public.library_picture(id, kind, subject, gender, path, width, heigh
   ('scene/swimming-female', 'scene', 'swimming', 'F', '/library/scene-swimming-female.d3384bfdea.jpg', 419, 262),
   ('character/swimming-male', 'character', 'swimming', 'M', '/library/character-swimming-male.25f189b064.jpg', 220, 262),
   ('scene/swimming-male', 'scene', 'swimming', 'M', '/library/scene-swimming-male.93325c593e.jpg', 419, 262),
-  ('character/tennis-female', 'character', 'tennis', 'F', '/library/character-tennis-female.2428a4cae5.jpg', 220, 262),
-  ('scene/tennis-female', 'scene', 'tennis', 'F', '/library/scene-tennis-female.81536459e1.jpg', 419, 262),
+  ('character/tennis-female', 'character', 'tennis', 'F', '/library/character-tennis-female.9966367db5.jpg', 220, 262),
+  ('scene/tennis-female', 'scene', 'tennis', 'F', '/library/scene-tennis-female.4aa0f95da0.jpg', 419, 262),
   ('character/tennis-male', 'character', 'tennis', 'M', '/library/character-tennis-male.a15de92e99.jpg', 220, 262),
   ('scene/tennis-male', 'scene', 'tennis', 'M', '/library/scene-tennis-male.cebb5a8e16.jpg', 419, 262),
-  ('character/tuition-female', 'character', 'tuition', 'F', '/library/character-tuition-female.bde4046c99.jpg', 220, 262),
-  ('scene/tuition-female', 'scene', 'tuition', 'F', '/library/scene-tuition-female.dc5cf22820.jpg', 419, 262),
+  ('character/tuition-female', 'character', 'tuition', 'F', '/library/character-tuition-female.b157c391cc.jpg', 220, 262),
+  ('scene/tuition-female', 'scene', 'tuition', 'F', '/library/scene-tuition-female.d8093d660b.jpg', 419, 262),
   ('character/tuition-male', 'character', 'tuition', 'M', '/library/character-tuition-male.ab97881496.jpg', 220, 262),
   ('scene/tuition-male', 'scene', 'tuition', 'M', '/library/scene-tuition-male.08b6f85e77.jpg', 419, 262),
   ('character/yoga-female', 'character', 'yoga', 'F', '/library/character-yoga-female.f07b45b7f7.jpg', 220, 262),
@@ -82,7 +82,7 @@ insert into public.library_picture(id, kind, subject, gender, path, width, heigh
   ('avatar/m5', 'avatar', 'any', null, '/library/avatar-m5-s.304c8a2405.webp', 128, 128),
   ('avatar/m6', 'avatar', 'any', null, '/library/avatar-m6-s.ac3f4bb850.webp', 128, 128),
   ('avatar/m7', 'avatar', 'any', null, '/library/avatar-m7-s.9cc49dcbc9.webp', 128, 128),
-  ('avatar/n1', 'avatar', 'any', null, '/library/avatar-n1-s.0a7ec5a9d0.webp', 128, 128),
+  ('avatar/n1', 'avatar', 'any', null, '/library/avatar-n1-s.4a80493db2.webp', 128, 128),
   ('avatar/n2', 'avatar', 'any', null, '/library/avatar-n2-s.34d8bc1655.webp', 128, 128),
   ('avatar/n3', 'avatar', 'any', null, '/library/avatar-n3-s.38dc8b157d.webp', 128, 128),
   ('avatar/n4', 'avatar', 'any', null, '/library/avatar-n4-s.be0c73a55b.webp', 128, 128)
