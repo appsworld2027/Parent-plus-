@@ -1,0 +1,99 @@
+ok   1101 offline all parts said here: 
+ok   1101 offline all Classes: Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Students: Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Feedback: Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 cut Classes says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Today: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities |
+ok   1101 offline all Menu: 
+ok   1101 offline all Your page: Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 cut Students says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Growth: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Fees: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Nothing goes to parents until you are online and tap again. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Enquiries: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Nothing goes to parents until you are online and tap again. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Academy: Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline all Settings: ‹ | Settings | 📡 You’re offline. | Language: English | Notifications: class reminders | Support: message us | Privacy: parents only see what you approve | Coach type | Let coaches find my academy | S
+ok   1101 offline all no error thrown: []
+ok   1101 cut Feedback says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline early Today stays: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 9 h 53 m 56 s | Sun, 11 – 11:30 PM | 2 students · choose a course 
+ok   1101 cut Try again while still broken: says so again, no reload: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | �
+ok   1101 cut Try again opens Feedback: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 cut same page: 
+ok   1101 cut after it Classes: 
+ok   1101 V6 off opens: Coach Plus | Asha Rao Studio | · Owner | 🔔 | 2 | ☰ | Good afternoon | Asha | Sunday 27 December · 13:06:06 | Beginners batch | Open → | Sunday, 27 Dec · 23:00 · Beginners | Peek at your plan → | Edit | YOUR CLASSES ARE READY | Hi Asha. Your classes are ready.
+ok   1101 cut after it Students: 
+ok   1101 cut after it Feedback: 
+ok   1101 cut after it Today: 
+BAD  1101 V6 off visitor: Drawing | Age group: 5 to 12 | Area: Indiranagar | Ask about classes | When are the classes? | What are the fees? | What will my child learn? | What age group? | Seats available? | How do I join? | Yo
+ok   1101 offline early Classes says so: 30.457 s | Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline early the bar stays: 
+ok   1101 offline early back to Today: 
+ok   1101 offline early line back: Classes opens: by itself
+ok   1101 offline early no reload: 
+ok   1101 line back Classes: 
+ok   1101 line back Students: 
+ok   1101 line back Feedback: 
+ok   1101 line back Today: 
+ok   1101 way in coach cut says so: 0 s | coachplus. | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+ok   1101 way in coach cut Try again opens it: 1
+ok   1101 500 Classes says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 way in coach 404 says so: 0 s | coachplus. | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+ok   1101 500 Students says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 500 Feedback says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 way in coach 404 Try again opens it: 1
+ok   1101 hang: loading is shown: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 500 Try again while still broken: says so again, no reload: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | �
+ok   1101 500 Try again opens Feedback: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 500 same page: 
+ok   1101 500 after it Classes: 
+ok   1101 500 after it Students: 
+ok   1101 500 after it Feedback: 
+ok   1101 500 after it Today: 
+ok   1101 hang: says so: 28.487 s
+ok   1101 way in coach hang says so: 31 s | coachplus. | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+ok   1101 hang: one tap opens Classes: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 way in coach hang Try again opens it: 1
+ok   1101 way in parent cut says so: 0 s | Let’s reopen this screen | Something interrupted the app. You can try again. | Try again
+ok   1101 way in parent cut Try again opens it: 1
+ok   1101 way in parent 404 says so: 0 s | Let’s reopen this screen | Something interrupted the app. You can try again. | Try again
+ok   1101 way in parent 404 Try again opens it: 1
+ok   1101 hang shell says so: 30.447 s | coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 hang shell: one tap opens Today: 
+ok   1101 way in parent hang says so: 31 s | Let’s reopen this screen | Something interrupted the app. You can try again. | Try again
+ok   1101 way in parent hang Try again opens it: 1
+ok   1101 way in visitor cut says so: 0 s | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+ok   1101 way in visitor cut Try again opens it: 1
+ok   1101 way in visitor 404 says so: 0 s | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+ok   1101 way in visitor 404 Try again opens it: 1
+ok   1101 hang parent says so: 30.439 s | Let’s reopen this screen | Something interrupted the app. You can try again. | Try again
+ok   1101 hang parent: one tap opens Home: P | Parent Plus | ↻ | Good afternoon, Parent | Sunday, 27 December | Load your family records | Your space is connected, but its latest records have not loaded. | Load saved family records | Coach spa
+ok   1101 parent offline Week: P | Parent Plus | ↻ | Your week | A little view of your family’s rhythm | Ri | Ria | ＋ Add child | Your family plans | Add | No saved plans yet. | Memories and 
+ok   1101 parent offline Together: P | Parent Plus | ↻ | Together time | Ideas for you and Ria | Ri | Ria | ＋ Add child | One small idea at a time | Suggestions to try together. Time counts only 
+ok   1101 parent offline Explore: P | Parent Plus | ↻ | Explore | Tools for your family | Ri | Ria | ＋ Add child | Connection request: approved | Ria · q303-hpap-1a2b6725f41@example.test | Your 
+ok   1101 parent offline Home: P | Parent Plus | ↻ | Good afternoon, Parent | Sunday, 27 December | Ri | Ria | ＋ Add child | From coaches | Refresh | Your coach is connected | Reviewed update
+ok   1101 new version: said, not reloaded by itself: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 new version: still not by itself after 17 s: 0
+BAD  1101 hang: all parts come: 
+ok   1101 new version: the tap opened the new one, once: 1
+ok   1101 new version: still signed in: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEX
+ok   1101 new version: Classes opens: 
+ok   1101 way in visitor hang says so: 30 s | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+ok   1101 way in visitor hang Try again opens it: 1
+ok   1101 new version: no loop: 1
+ok   1101 new version between sign-in and Today: said: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 missing file: three taps, no reload: 1
+ok   1101 new version between sign-in and Today: opens, signed in: 2
+ok   1101 new version, all parts here: a message goes on: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Classes | This week · 1 session | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 11 – 11:30 PM | Beginners | 2 students | › | CHANGE BEGINNERS · 11 – 11:30 PM | Parents are told only aft
+ok   1101 404 Classes says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 404 Students says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 404 Feedback says so: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 404 Try again while still broken: says so again, no reload: Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | �
+ok   1101 404 Try again opens Feedback: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 404 same page: 
+ok   1101 404 after it Classes: 
+ok   1101 404 after it Students: 
+ok   1101 404 after it Feedback: 
+ok   1101 404 after it Today: 
+ok   1101 offline at once, a part never fetched: says so: 0.081 s | Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 offline tap on Try again: no reload, says so again: 
+ok   1101 line back: opens by itself: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   1101 hung parts come without a tap in the end: 136.427 s
