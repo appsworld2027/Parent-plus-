@@ -749,5 +749,5 @@ Checkpoint before it: LANES.md in 9d3492917. Read back at once: the fingerprints
 
 20261227080027 v6_fewer_patterns: 202612254410, blob 6ba0a98d8. Its condition was met first: 100,695 questions to the old and the new version on PostgreSQL 17.11, 0 different (testing/v6/p328/same-answers.mts). Read back: thirteen fingerprints right, the four new functions closed to everybody outside; a phone number, a claim and an address are refused, a plain sentence is not.
 
-## 27 Dec 2026 (Coach Plus V6, avatars): `202612271000_v6_avatars`, NOT APPLIED
-[202612271000_v6_avatars.sql](../../supabase/candidates/202612271000_v6_avatars.sql). Additive: twelve avatar ids a coach may save, one more picture kind, the register of 78 pictures. No function, right or policy. Until it is live, choosing one of the twelve new avatars shows at once but cannot be saved. Test: `tests/library-candidate.test.ts`, applied twice. Way back in the file.
+## 27 Dec 2026 (Coach Plus V6, avatars): `202612271000_v6_avatars`, LIVE on `parentplus-dev` as 20261227205557
+[202612271000_v6_avatars.sql](../../supabase/candidates/202612271000_v6_avatars.sql). Additive: twelve avatar ids a coach may save, one more picture kind, the register of 78 pictures. No function, right or policy. Read back: 18 avatars to choose, 18 avatar, 50 character and 50 scene pictures, the 78 rows the same as `media.json` (md5 01dfa85b), the check with `avatar`, rights unchanged (read only). Test: `tests/library-candidate.test.ts`, applied twice. Way back in the file.
