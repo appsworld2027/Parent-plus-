@@ -2,9 +2,13 @@
 // Why these and what they weigh: docs/engineering/architecture/ARCHITECTURE.md, "How the web app is fetched"; scripts/check-first-load.mjs fails when a first download grows past its limit.
 import { loadAsync } from 'expo-font';
 import { earlierFont } from './fonts';
-import { part } from './part';
+import { filesOnTheirWay } from './files';
+import { part as made } from './part';
 
-const letters = async () => { await loadAsync(earlierFont() as never); };
+export const part = <M>(name: string, get: () => Promise<M>) => made(name, get, filesOnTheirWay);
+const LETTERS_MS = 10_000;
+/** Without them the part is still readable, so it does not wait for them for ever. */
+const letters = () => Promise.race([(async () => { await loadAsync(earlierFont() as never); })(), new Promise<void>(r => { setTimeout(r, LETTERS_MS); })]);
 /** A part that may still show a piece of the app before V6 comes with that piece's letters. */
 export function withLetters<M>(get: () => Promise<M>) { return async (): Promise<M> => (await Promise.all([get(), letters().catch(() => undefined)]))[0]; }
 

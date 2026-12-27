@@ -2,6 +2,7 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { useOnline } from '../ui/useOnline';
+import { insist } from './files';
 import { replacedBy, type Part } from './part';
 
 /** What stands in the place of the screen. `retry` is there when the part could not come. */
@@ -11,15 +12,6 @@ export const PATIENCE_MS = 30_000;
 const WEB = Platform.OS === 'web';
 const published = async () => { const r = await fetch('/', { cache: 'no-store' }); return r.ok ? r.text() : ''; };
 const open = () => (WEB && typeof document !== 'undefined' ? [...document.querySelectorAll('script[src*="/_expo/static/js/web/"]')].at(-1)?.getAttribute('src') : null);
-
-/** Loads a part after a tap. An answer "not there" may have been kept by the browser as long as the file itself would be (vercel.json), so each file that fails is asked for afresh, once. */
-async function insist(from: Part, asked = new Set<string>()): Promise<unknown> {
-  try { return await from.load(); } catch (error) {
-    const file = (error as { request?: unknown } | null)?.request;
-    if (!WEB || typeof file !== 'string' || asked.has(file) || !(await fetch(file, { cache: 'reload' }).catch(() => null))?.ok) throw error;
-    return insist(from, asked.add(file));
-  }
-}
 
 export function later<M, P extends object>(from: Part<M>, pick: (m: M) => React.ComponentType<P>, Meanwhile: Meanwhile<P>): React.ComponentType<P> {
   return function Later(props: P) {
@@ -35,7 +27,7 @@ function Coming({ from, here, children }: { from: Part; here: () => void; childr
     (state.tapped ? insist(from) : from.load()).then(() => { if (live) here(); }, async () => {
       clearTimeout(slow);
       // Only after a tap: the app never opens itself again under somebody's hands.
-      if (state.tapped && await replacedBy(open(), published)) { if (live) globalThis.location.reload(); return; }
+      if (state.tapped && await replacedBy(open(), published)) { if (live) globalThis.location.reload(); } // and the card stays, for who answers the browser's question with "stay"
       failed();
     });
     return () => { live = false; clearTimeout(slow); };

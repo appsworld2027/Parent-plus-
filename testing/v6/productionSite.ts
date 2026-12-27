@@ -20,13 +20,14 @@ async function build(): Promise<string> {
   const words = readFileSync(said, 'utf8'); if (words !== 'built') throw new Error(words);
   return dir;
 }
-export type Site = { dir: string; url: string; /** Another version is published: the page names other files, and the open version's files are gone. Opening the page again gets the new version, which is the same one here. */ gone: boolean };
+export type Site = { dir: string; url: string; /** Script files that get no answer at all, neither a file nor a failure; and what was asked for. */ hangs: (file: string) => boolean; asked: string[]; /** Another version is published: the page names other files, and the open version's files are gone. Opening the page again gets the new version, which is the same one here. */ gone: boolean };
 export const test = base.extend<{ site: Site }>({
   site: [async ({}, use) => {
-    const dir = await build(), site: Site = { dir, url: '', gone: false };
+    const dir = await build(), site: Site = { dir, url: '', gone: false, hangs: () => false, asked: [] };
     const server = createServer((req, res) => {
       if (req.headers['sec-fetch-dest'] === 'document') site.gone = false;
       const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname); let file = join(dir, path);
+      if (path.endsWith('.js')) { const name = path.split('/').pop()!; site.asked.push(name); if (site.hangs(name)) return; }
       if (/^\/(_expo|assets)\//.test(path) && (site.gone || !existsSync(file))) { res.writeHead(404).end(); return; } // vercel.json: a file that is not there is not the page
       if (!file.startsWith(dir) || !existsSync(file) || statSync(file).isDirectory()) file = join(dir, 'index.html');
       res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });

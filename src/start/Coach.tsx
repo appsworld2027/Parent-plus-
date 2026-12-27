@@ -10,6 +10,7 @@ import type { EarlierBridge } from '../v6/shell/V6Shell';
 import { V6Look } from '../v6/shell/V6Look';
 import { again } from './again';
 import { CoachArriving } from './Arriving';
+import { insist } from './files';
 import { later } from './Later';
 import { fetchAll } from './part';
 import { EARLIER, HOME, INSIDE } from './parts';
@@ -23,10 +24,10 @@ const whole = () => { if (Platform.OS === 'web' && typeof document !== 'undefine
 function Ahead() {
   const inside = !!useAuth().session;
   // Signed out: only what the next step opens. Signed in: all of it, so that a coach in a hall without a connection can open every screen.
-  useEffect(() => fetchAll([INSIDE, HOME], again), []);
+  useEffect(() => fetchAll([INSIDE, HOME], again, undefined, insist), []);
   useEffect(() => {
     if (!inside) return; let live = true, stop: (() => void) | undefined;
-    const rest = () => HOME.load().then(m => { if (live) stop = fetchAll([...m.SHELL_PARTS, EARLIER], again, whole); }, () => { if (live) stop = again(() => { void rest(); }); });
+    const rest = () => HOME.load().then(m => { if (live) stop = fetchAll([...m.SHELL_PARTS, EARLIER], again, whole, insist); }, () => { if (live) stop = again(() => { void rest(); }); });
     void rest(); return () => { live = false; stop?.(); };
   }, [inside]);
   return null;

@@ -2,8 +2,8 @@
 // once Today stands (QA-DEF-1101). What a lane asks before the first screen (`start`) is small and never waits for its screens.
 import { appConfig } from '../../config';
 import { later } from '../../start/Later';
-import { part, type Part } from '../../start/part';
-import { withLetters } from '../../start/parts';
+import type { Part } from '../../start/part';
+import { part, withLetters } from '../../start/parts';
 import { invitedStart } from '../invited/start';
 import { startRoute } from '../look/service';
 import { lane as today } from '../today';

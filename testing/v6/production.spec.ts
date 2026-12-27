@@ -54,3 +54,14 @@ test('QA-DEF-1101: a visitor whose page cannot be fetched is told, and Try again
   let down = true; await page.route(/\/PublicPage-[0-9a-f]+\.js$/, r => (down ? r.abort() : r.fallback()));
   await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(tryAgain(page)).toBeVisible(); down = false; await tryAgain(page).click(); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme');
 });
+// P334 on #913, K1. The site really does not answer: page.route would switch the browser's own cache off, which is part of the question.
+test('QA-DEF-1101: a request that hangs: the parts after it still come, and one tap on Try again opens the screen', async ({ page, site }) => {
+  test.setTimeout(100_000); const file = growth(site.dir), times = () => site.asked.filter(f => f === file).length; site.hangs = f => f === file;
+  await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 });
+  await tab(page, 'Today'); const later = readdirSync(join(site.dir, '_expo/static/js/web')).find(f => /^EarlierApp-.*js$/.test(f))!; await expect.poll(() => site.asked.includes(later), { timeout: 30_000 }).toBe(true); // the last of the row
+  await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 }); site.hangs = () => false; const before = times(); await tryAgain(page).click();
+  await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible({ timeout: 10_000 }); expect(times()).toBeGreaterThan(before);
+});
+test('QA-DEF-1101: the way in itself hangs: one tap on Try again opens Welcome', async ({ page, site }) => {
+  test.setTimeout(80_000); site.hangs = f => f.startsWith('Coach-'); await page.goto('/', { waitUntil: 'commit' }); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 }); site.hangs = () => false; await tryAgain(page).click(); await expect(page.getByTestId('v6-welcome')).toBeVisible({ timeout: 10_000 });
+});
