@@ -126,6 +126,10 @@ const base: ExpertisePack = {
     { id: 'cr-month-3', title: 'Made for real life', ageBands: OLDER, weeks: [
       { theme: 'Clay and clean waste', templateIds: ['cr-clay-pot', 'cr-best-waste'] }, { theme: 'Needle and thread', templateIds: ['cr-stitch', 'cr-weaving'] },
       { theme: 'Neat folds', templateIds: ['cr-fold-start'] }, { theme: 'Finish and show', templateIds: ['cr-show-table'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'cr-month-4', title: 'Design and make', ageBands: OLDER, levels: ['intermediate'], weeks: [
+      { theme: 'Clay and clean waste', templateIds: ['cr-clay-pot', 'cr-best-waste'] }, { theme: 'Needle and thread', templateIds: ['cr-stitch', 'cr-weaving'] },
+      { theme: 'Design for someone', templateIds: ['cr-design-brief'] }, { theme: 'Finish and show', templateIds: ['cr-show-table'] }] },
   ],
   observationDimensions: ['hand skills', 'following steps', 'ideas', 'neatness', 'safe use of tools', 'patience'],
   faqDefaults: { learn: 'Tearing, cutting, folding, shaping clay, weaving and planning their own creations, step by step.', bring: 'Round-tip scissors, a glue stick and clean waste such as cartons and old paper.' },

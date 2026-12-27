@@ -164,6 +164,10 @@ const base: AnyPack = {
     { id: 'da-month-3', title: 'Move it, make it', ageBands: SENIOR, levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Find the groove', templateIds: ['da-hiphop-groove'] }, { theme: 'Tall and light', templateIds: ['da-ballet-start'] },
       { theme: 'Breath and flow', templateIds: ['da-flow'] }, { theme: 'Mini routine', templateIds: ['da-mini-routine'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'da-month-5', title: 'Make your own dance', ageBands: SENIOR, levels: ['intermediate'], weeks: [
+      { theme: 'Breath and flow', templateIds: ['da-flow'] }, { theme: 'Find the groove', templateIds: ['da-hiphop-groove'] },
+      { theme: 'Our mini routine', templateIds: ['da-mini-routine'] }, { theme: 'Make your own dance', templateIds: ['da-make-dance'] }] },
     { id: 'da-month-4', title: 'First beats', ageBands: ['3-5'], weeks: [
       { theme: 'Clap the beat', templateIds: ['da-beat-clap'] }, { theme: 'Feelings in motion', templateIds: ['da-movement-expression'] },
       { theme: 'High, middle, low', templateIds: ['da-space-levels'] }, { theme: 'My own shapes', templateIds: ['da-freestyle-shapes', 'da-beat-clap'] }] },

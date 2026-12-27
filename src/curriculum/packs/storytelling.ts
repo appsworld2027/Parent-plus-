@@ -128,6 +128,10 @@ const base: AnyPack = {
     { id: 'st-month-2', title: 'Tell it on stage', ageBands: ['9-12', '13+'], levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Places and senses', templateIds: ['st-setting', 'st-story-shape'] }, { theme: 'Voice, pace and pause', templateIds: ['st-voice-pace'] },
       { theme: 'My own story', templateIds: ['st-write-own'] }, { theme: 'On a small stage', templateIds: ['st-stage-basics'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'st-month-4', title: 'Twist it and speak up', ageBands: SENIOR, levels: ['intermediate'], weeks: [
+      { theme: 'Places and senses', templateIds: ['st-setting', 'st-story-shape'] }, { theme: 'New eyes on an old tale', templateIds: ['st-twist'] },
+      { theme: 'Voice, pace and pause', templateIds: ['st-voice-pace'] }, { theme: 'Speak to persuade', templateIds: ['st-speech'] }] },
     { id: 'st-month-3', title: 'Little storytellers', ageBands: ['3-5'], weeks: [
       { theme: 'Listen and join in', templateIds: ['st-listen-retell'] }, { theme: 'Stories from pictures', templateIds: ['st-picture-prompts'] },
       { theme: 'Be the character', templateIds: ['st-character-expression'] }, { theme: 'Puppets say hello', templateIds: ['st-puppet-theatre', 'st-story-shape'] }] },

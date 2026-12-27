@@ -129,7 +129,7 @@ const base: AnyPack = {
       { theme: 'Loops and flowing patterns', templateIds: ['hw-patterns', 'hw-grip-posture'] },
       { theme: 'First joins', templateIds: ['hw-joining'] },
       { theme: 'Joined words with even spacing', templateIds: ['hw-joining', 'hw-spacing-size'] },
-      { theme: 'Joined sentences', templateIds: ['hw-copy-compose'] }] },
+      { theme: 'Joined sentences', templateIds: ['hw-copy-compose', 'hw-own-style'] }] },
     { id: 'hw-month-3', title: 'Clear at any speed', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Speed and comfort', templateIds: ['hw-fast-clear'] }, { theme: 'Numbers and neat sums', templateIds: ['hw-numbers'] },
       { theme: 'A page that reads well', templateIds: ['hw-page-layout'] }, { theme: 'Fast and still clear', templateIds: ['hw-fast-clear', 'hw-page-layout'] }] },

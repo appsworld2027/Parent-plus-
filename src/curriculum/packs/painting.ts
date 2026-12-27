@@ -126,6 +126,10 @@ const base: ExpertisePack = {
     { id: 'pt-month-3', title: 'Light, layers and pattern', ageBands: OLDER, weeks: [
       { theme: 'Light and dark', templateIds: ['pt-light-dark', 'pt-still-fruit'] }, { theme: 'Water and sky', templateIds: ['pt-watercolour-sky', 'pt-feeling-abstract'] },
       { theme: 'Village stories', templateIds: ['pt-warli'] }, { theme: 'A finished painting', templateIds: ['pt-finish-show'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'pt-month-4', title: 'Layers and Mithila patterns', ageBands: OLDER, levels: ['intermediate'], weeks: [
+      { theme: 'Light and dark', templateIds: ['pt-light-dark', 'pt-still-fruit'] }, { theme: 'Working in layers', templateIds: ['pt-watercolour-sky', 'pt-acrylic-layers'] },
+      { theme: 'Patterns from Mithila', templateIds: ['pt-madhubani'] }, { theme: 'A finished painting', templateIds: ['pt-finish-show'] }] },
   ],
   observationDimensions: ['brush control', 'colour mixing', 'ideas', 'patience', 'care of materials'],
   faqDefaults: { learn: 'Using a brush, mixing colours, painting light and shadow, and finishing pictures of their own, step by step.', bring: 'An old shirt or apron, two brushes, basic colours and a small cloth. The coach can tell you the paper size.' },

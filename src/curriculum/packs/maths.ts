@@ -161,6 +161,10 @@ const base: AnyPack = {
     { id: 'ma-month-3', title: 'Thinking with unknowns', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Fractions you can see', templateIds: ['ma-fractions'] }, { theme: 'Keep the balance', templateIds: ['ma-balance'] },
       { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Look back and practise', templateIds: ['ma-balance', 'ma-fractions'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'ma-month-6', title: 'Percent and puzzles', ageBands: SENIOR, levels: ['intermediate'], weeks: [
+      { theme: 'Fractions and percent', templateIds: ['ma-fractions', 'ma-percent-shop'] }, { theme: 'Keep the balance', templateIds: ['ma-balance'] },
+      { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Puzzle lab', templateIds: ['ma-puzzle-lab'] }] },
     { id: 'ma-month-1', title: 'Mathematical discovery', ageBands: ['3-5'], weeks: [
       { theme: 'Seeing numbers', templateIds: ['ma-visual-number'] }, { theme: 'Patterns everywhere', templateIds: ['ma-patterns'] },
       { theme: 'Shapes all around', templateIds: ['ma-shapes'] }, { theme: 'One more, one less', templateIds: ['ma-add-take'] }] },

@@ -245,7 +245,7 @@ describe('Publish is refused when a check fails, in the database as in the app',
     for (const c of ALL_PACK_CODES) await aside(async () => {
       // All six in one draft, each in an item of its own: a check takes half a second.
       const pack = await fileOfCourse(c), draft = structuredClone(pack) as any; cases.forEach(([, go], n) => { const one = structuredClone(pack) as any; go(one); const list = n < 4 ? 'activities' : 'sessionTemplates', item = { ...one[list][0], id: `none-${n}` }; draft[list].push(item); expect(courseErrors({ ...structuredClone(pack), [list]: [...pack[list], item] }), `${c}: ${cases[n][0]}`).not.toEqual([]); });
-      await load(next(draft)); const found: string[] = await one('select coach_private.library_course_problems($1)', [`course:${c}`]); cases.forEach(([name], n) => expect(found.some(f => f.startsWith(`none-${n}: `)), `${c}: ${name}`).toBe(true)); expect(found.filter(f => !f.startsWith('none-')), c).toEqual([]);
+      await load({ ...next(draft), version: pack.version + 50 }); const found: string[] = await one('select coach_private.library_course_problems($1)', [`course:${c}`]); cases.forEach(([name], n) => expect(found.some(f => f.startsWith(`none-${n}: `)), `${c}: ${name}`).toBe(true)); expect(found.filter(f => !f.startsWith('none-')), c).toEqual([]);
     });
   }, 60_000);
   it('kit that never stands alone: a pool item without the adult at the water, however harmless its words', async () => {
