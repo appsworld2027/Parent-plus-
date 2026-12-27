@@ -1,11 +1,11 @@
-// QA-DEF-13540: "Will", "May", "Can" and "Do" that open a question or a wish are ordinary words, not a child called so. Read by tests/names-question.test.ts and tests/names-question-db.test.ts. Fictional names only.
-export const OPENERS = ['Will', 'May', 'Can', 'Do'];
-/** Goes through, though children called Will, May, Can and Do are, or were, in the academy. */
+// QA-DEF-13540: "Will" and "May" that open a plain question to the reader are ordinary words, not a child called so. Read by tests/names-question.test.ts and tests/names-question-db.test.ts. Fictional names only.
+export const OPENERS = ['Will', 'May'];
+/** Goes through, though children called Will and May are, or were, in the academy. */
 export const ORDINARY_OPENINGS: readonly string[] = [
   'Will you bring crayons? May we start at 5?', 'Will you bring crayons?', 'May we start at 5?', 'Will you please bring crayons, paper and glue tomorrow?', 'Will you all come on Friday at 5.30 pm?', 'May I call you after class?', 'May I know if you will come?',
-  'Will it rain tomorrow?\nMay we meet inside?', 'Will there be class on Monday?', 'Will your child come tomorrow?', 'Will the class start at 5:30?', 'Will everyone need a mat?', 'Will he need new shoes?', 'Will they get a certificate?', 'Will any of you bring a camera?',
+  'Will it rain tomorrow?\nMay we meet inside?', 'Will there be class on Monday?', 'Will your child come tomorrow?', 'Will the class start at 5:30?', 'Will everyone need a mat?', 'Will they get a certificate?', 'Will any of you bring a camera?',
   'Class update: Will you bring crayons?', 'Reminder: May we start at 5?', 'Thank you for today. Will you bring crayons?', 'Thank you! 🙏 Will you bring crayons?', 'Hello parents\n- Will you bring crayons?\n2. May we start at 5?', 'We finish at 5. Will you wait outside?',
-  'Can you send the form?', 'Will you let us know if your child is coming?', 'Can you check whether the hall is open?', 'Can we meet at 6?', 'Do you have a mat?', 'Do we need shoes?', 'WILL YOU BRING CRAYONS?', '“Will you join us?”', '"Will you join us?" May we start?', 'She asked: "Shall we go?" Will you come?', 'We will draw. Will you bring paper?', 'You may bring a friend on Wed 5 May. Will you come?',
+  'Will you let us know if your child is coming?', 'WILL YOU BRING CRAYONS?', '“Will you join us?”', '"Will you join us?" May we start?', 'She asked: "Shall we go?" Will you come?', 'We will draw. Will you bring paper?', 'You may bring a friend on Wed 5 May. Will you come?',
   'Will you come on Friday, or on Monday?', 'May we start at 5, please?', 'Will you help us, please?', 'Will you bring paper, glue, and crayons?', 'Will you pay 1,500 today?', 'May I know when we start?', 'Will we need 2–3 crayons?', 'Will you come at 5, at the hall?',
 ];
 /** Names the child, or can be read both ways: stays refused. */
@@ -35,8 +35,6 @@ export const STILL_A_CHILD: readonly string[] = [
   "May you look happy today, what happened?",
   "Will you work so hard, shall we celebrate?",
   "Will you make me proud, you know that?",
-  "Can you play so well, shall we go on?",
-  "Do you sing so nicely, can you teach us?",
   "Will you help everyone, thank you for that, okay?",
   "Will you sing so nicely can you teach us?",
   "May I like your painting can I keep it?",
@@ -55,4 +53,9 @@ export const STILL_A_CHILD: readonly string[] = [
   "May this week be on time please",
   "May this week bring your red brush, you forgot it",
   'Will you sing nicely I love it?', 'Will you sing nicely and we love it?', 'Will you sing nicely, wow?', 'Will you sing nicely - wow?', 'Will you sing nicely… again?', 'Will you sing nicely, well done?', 'Will you sing nicely, you and Om?', 'Will you sing nicely right?', 'Will you sing nicely don’t stop?', 'May your week be bright', 'May the new year bring joy!',
+  // the round after P331: not a question to the reader, a remark in the form of one, or more than one question mark
+  'May you sing first today?', 'May it be your turn?', 'Will he come today?', 'Will his brother come?', 'Will the painter come first?', 'Will our star sing first today?', 'Will you read well today?', 'Will you read so?', 'Will you put it down?', 'Will you sing well today?', 'Will you play beautifully?', 'Will you work hard?', 'Will you always help Om?',
+  'Will I like your painting?', 'Will you sing you know how?', 'Will you help you star?', 'Will you help me, you are the best?', 'Will you bring crayons??', 'Will you bring crayons?!', 'Will you bring crayons? ?', 'May I show your painting to all it is lovely?', 'Will I show your painting because it shines?',
 ];
+/** Children called Can and Do: as before this rule. */
+export const CAN_AND_DO: readonly string[] = ['Can you send the form?', 'Can we meet at 6?', 'Do you have a mat?', 'Do we need shoes?', "Can you play so well, shall we go on?", "Do you sing so nicely, can you teach us?"];

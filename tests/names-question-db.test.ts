@@ -4,7 +4,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OPENING_WORD, namesAChild, namesIn, type ChildName } from '../src/shared/childNames';
-import { OPENERS, ORDINARY_OPENINGS, STILL_A_CHILD } from './names-question-cases';
+import { CAN_AND_DO, OPENERS, ORDINARY_OPENINGS, STILL_A_CHILD } from './names-question-cases';
 import { academy, mira, namesDatabase, owner, shown } from './support/namesDatabase';
 const FILE = '202612254400_v6_question_openings', RED = process.env.QUESTION_RED === '1', NAMES = [...OPENERS, 'Rohan Roy'], sql = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8');
 let db: PGlite, key = 9000;
@@ -22,7 +22,7 @@ const left = NAMES.map((name): ChildName => ({ name, left: true }));
 
 describe('one rule in the app and in the database', () => {
   it('every case, for children who are there and who left', async () => {
-    const rows = [...ORDINARY_OPENINGS, ...STILL_A_CHILD].flatMap(text => [NAMES, left].flatMap(names => [null, 'Mira'].map(own => ({ text, names, own })))); expect(await sameAsApp(rows)).toEqual([]);
+    const rows = [...ORDINARY_OPENINGS, ...STILL_A_CHILD].flatMap(text => [NAMES, left].flatMap(names => [null, 'Mira'].map(own => ({ text, names, own })))); expect(await sameAsApp(rows)).toEqual([]); expect(await sameAsApp(CAN_AND_DO.map(text => ({ text, names: ['Can', 'Do'], own: null })))).toEqual([]);
     const stopped = async (text: string, names: ChildName[]) => (await db.query<{ certain: boolean }>('select certain from coach_private.name_check($1, $2::text[])', [text, marked(names)])).rows[0].certain;
     for (const names of [NAMES, left]) { for (const t of ORDINARY_OPENINGS) expect(await stopped(t, names), t).toBe(false); for (const t of STILL_A_CHILD) expect(await stopped(t, names), t).toBe(true); }
   });
@@ -34,7 +34,7 @@ describe('one rule in the app and in the database', () => {
     const open = ['Will', 'May', 'Can', 'Do', 'will', 'WILL', 'May', 'Will', 'Wıll', 'Rohan', 'Wíll'], who = ['you', 'we', 'I', 'they', 'he', 'she', 'it', 'there', 'your child', 'the class', 'any of you', 'everyone', 'you all', 'your week', 'the new year', 'You', 'Will', 'the', ''], verb = ['bring', 'start', 'be', 'know', 'know if', 'let me know', 'come', 'was', 'played', 'help', 'practise', 'put', 'hit', 'aſk', 'taĸe', 'bringt', 'Be'],
       rest = ['crayons', 'at 5.30', 'sad', 'was', 'need', 'red', 'tired', 'if it is wet', 'whether', 'May', 'Will', 'today', 'éwas', '5.', 'Mr.', 'ok.', '5:30', ', paper', '(wax)', '—', 'so nicely', 'can you', ', okay', ', please', 'right', '2–3', 'and we', ', glue and ink', '\n', '🙏', '’s', '-', 'नीला', '\u200d'], end = ['?', '?', '?', '.', '!', '', '? ', '! 🙏 ', '\n', '. ', '?\n- ', '\n2. ', ' '];
     // Two of three are near a real question, one of three is anything.
-    const near = () => `${pick(['', '', '', 'Thank you! ', 'We end at 5. ', 'Hi ', 'ok. ', 'Mr. ', '- ', '! 🙏 '])}${pick(['Will', 'May', 'Can', 'Do'])} ${pick(who.slice(0, 14))} ${pick(verb.slice(0, 14))} ${pick(rest)} ${pick(['', 'today', 'at 5.30', 'crayons', pick(rest)])}${pick(end.slice(0, 7))}`;
+    const near = () => `${pick(['', '', '', 'Thank you! ', 'We end at 5. ', 'Hi ', 'ok. ', 'Mr. ', '- ', '! 🙏 '])}${pick(['Will', 'May', 'Will', 'May', 'Can'])} ${pick([pick(who.slice(0, 14)), 'you', 'we', 'I'])} ${pick([pick(verb.slice(0, 14)), 'bring', 'start'])} ${pick(rest)} ${pick(['', 'today', 'at 5.30', 'crayons', pick(rest)])}${pick(end.slice(0, 7))}`;
     const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, (): Row => ({ text: rnd(3) ? near() : Array.from({ length: 1 + rnd(3) }, () => `${pick(['', '', '', 'Hi ', 'S. ', 'ok ', '🙏 '])}${pick(open)}${pick([' ', ' ', ' ', '  ', ', ', '\n'])}${pick(who)} ${pick(verb)} ${Array.from({ length: rnd(4) }, () => pick(rest)).join(' ')}${pick(end)}`).join(''), names: [pick(OPENERS), pick(['May Lobo', 'Rohan', 'Will Roy', 'नील'])].map((name): ChildName => (rnd(3) === 0 ? { name, left: true } : name)), own: pick([null, null, 'Mira', 'Will Roy']) }));
     const wrong: string[] = []; for (let i = 0; i < list.length; i += 1000) wrong.push(...await sameAsApp(list.slice(i, i + 1000))); expect(wrong.slice(0, 5)).toEqual([]);
     // Many of them hold an opening that is passed over, or this would show nothing.
