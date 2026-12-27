@@ -47,7 +47,6 @@ A1 to A10 (14990 to 14998, 14985 and the item without a number) were repaired by
 | B1 | Names in Indian languages (14979, 14980, 14981): repaired in the app; the database step SQL 202612253700 (blob 27dfd28da) is reviewed, NOT APPLIED | S2 until applied | Checkpoint, apply on `parentplus-dev`, read back. Rest: "ઇશાય" is silent for 64 of 455 names, "Ravis" without apostrophe, 14968 |
 | B2 | `week-read` in the repository is ahead of the deployed version 1 (Hindi days) | - | Measure the 28 remaining sentences, checkpoint, deploy, read back. Way back: deploy 82a7904b5 |
 | C1 | The open faults of section 3 | S3 / S4 | Retest what is repaired; then the rest. The first retest of all of them was on 26 Dec 2026 |
-| C5 | The child-safety text check compiled its patterns again at every call | S4 | Built (#912, P328): a page of 12 texts in 15 ms, before 444; SQL 202612254410 NOT applied yet |
 | C4 | Extra lessons for ages 3 to 5 and others (`v6/lib-lessons-3`) | - | Not reviewed for children's safety. A child-safety reader and a coach first; never merge unread |
 
 **Nobody may apply:** SQL 202612231910, 202612251400, 202612251700; blobs 09814c7e1 and f9a1ff73a. 202612232000 waits for the founder.
@@ -58,28 +57,23 @@ From the independent retest of 26 Dec 2026 (P321 and P324, `testing/results/2026
 
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
-| 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
+| 13409 | S3 | Gate for new content is a word list: 40 of 45 dangerous lines pass | half on 8297eec2a (P336): 66 of 103 fresh dangerous lines are stopped, 1 of 60 harmless ones is refused. A list of words is never complete: the reader before Publish is the protection; stays open for the qualified reader |
 | 13420 | S3 | No lesson for 13+ in gymnastics, football, music, maths, dance, yoga, skating, martial arts | still there on a0fb0e28: Football, music, maths, dance, yoga, skating, martial arts have them; gymnastics has none |
-| 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
-| 13464 | S3 | Course library: check on new content. Movement courses: refused (11 of 11), apart from a blank equipment word. The other 16: supervision and equipme | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
+| 13463 | S3 | Course library: gate for new content. Both merged: 17 of 98 caught, 81 pass; 3 of 42 harmless refused. Arts 7 of 78, sport 15 of 77. Hindi 0 of 11, | as 13409 |
 | 13478 | S3 | Course headlines (arts branch): 3 S3, 5 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
 | 13479 | S3 | Course headlines (sport branch): 1 S3, 2 S4 to fix before a coach gets it | not tried on 26 Dec: Hindi wording is parked (founder, 26 Dec) |
-| 13540 | S3 | Joy and rose cannot be written any more once such a child has left | repaired in #912 (P328): a plain question that begins with Will or May; SQL 4400 NOT applied yet; waits for the retest |
 | 13709 | S3 | An invited coach can find first names of children in other classes by guessing words in v6_words_to_ask | half on 1784f001b (P330): 20 names a day by v6_words_to_ask, but saving a group note answers any number of guesses; P333 |
 | 13765 | S3 | A refusal that comes from the server does not show the word on the class sheets and in the private conversation | not tried on 26 Dec: Its rest is about unusual spellings (vernacular, parked) |
 | 14906 | S3 | V6 off: no word that a name in another script could not be checked | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| W4 of P316 | S4 | "Beginners Monday 4 pm, Thursday 5 pm at City Club": with a comma the second class is called "My class"; "at Riya home" keeps the name as the place | repaired in #911 (P327), waits for the retest |
-| 13450 | S4 | Language names lose their capital letter; "1 weekly sessions" | repaired in #911 (P327), waits for the retest |
 | 13729 | S4 | App and database give different answers for one Cyrillic word | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 13749 | S4 | After media permission is withdrawn a photo already open stays until reload | repaired in #912 (P328), tested with a stand-in for file storage; waits for the retest |
 | 13777 | S4 | Four of eleven suggestions are wrong, Justin, Fathima, Balwinder and Aditya among them (known limit: 90 of 118 right) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
-| 14023 | S4 | A new class of 9 and over that meets four times a week or more gets lessons marked intermediate in its first month | repaired in #915 (P332); SQL 202612254430 NOT applied yet; waits for the retest |
 | 15016 | S4 | Parent Home left open: the attendance list says "in progress" for a class that is over, and yesterday's date stays after midnight | new, P330 on 1784f001b; P333 |
 | 15017 | S3 | Set-up by text: a child's name stays in the place of a class when words come before or follow ("at Riya's home in Kothrud", "at my student Riya home") | older, found by P331; P333 |
 | 15018 | S4 | Set-up by text: "Théa home" keeps the name as the place, letters with accents | rest of W4, found by P331; nobody yet |
 | 15019 | S4 | The names sheet: after "Take it away" the focus is lost on a slow machine | older, unsteady test leaving.spec.ts:40; P333, #916 |
 | G6 of P335 | S4 | A page published before the coach joined an academy tells once, at joining, which of its words are names of children there, uncounted | found by P335, 27 Dec; nobody yet |
-| W5 of P333 | S4 | Set-up by text: "at the house of Riya", "at Riya and Om's home" keep a name as the place | older; nobody yet |
+| W5 of P333 | S4 | Set-up by text: "at the house of Riya", "at Riya and Om's home" keep a name as the place | older; P337 |
+| 15020 | S4 | Hindi and Spoken English: the app's own sentence for home makes a group note ask 'Is "Hindi" a child's name?' | older, P336 on 8297eec2a; P337 |
 | 14473 | S4 | "First Sunday of the month" in Hindi becomes every Sunday; "Every weekday" goes into the name | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14911 | S4 | "ओम पटेल" is refused beside a child written last name first, "पटेल रिया" | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
 | 14968 | S4 | The child's own form is still asked about when its ending sounds like the near classmate's last name (rest of 14913) | not tried on 26 Dec: Vernacular faults are parked (founder, 26 Dec) |
@@ -108,7 +102,7 @@ Retested on 26 Dec 2026: 1902, 2104, 4101 and 6205 pass. Open on the earlier scr
 | QA-DEF | Sev. | Fault | State |
 |---|---|---|---|
 | 5505 | S2 | A copied class-media signed URL opens the image signed out for up to 60 s | not tried on 26 Dec: Kept by a provisional ruling; needs file storage |
-| 504 | S3 | Open, fix track | repaired in #911 (P327), waits for the retest |
+| 504 | S3 | Open, fix track | half on 8297eec2a (P336): left are Confirm paid on Fees, Invite to connect on Enquiries, controls on a child's page and Your page is ready; P337 |
 | 508 | S3 | Open, fix track | **Not to be repaired:** only on an earlier screen, which V6 replaced (P314, 27 Dec) |
 | 1101 | S3 | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-P... | built in #913 (P329): 416, 410 and 557 KB, sign-in after 15 s on a slow line, before 35; in review (P334) |
 | 3301 | S3 | Auth service accepts passwords shorter than the 15-character rule | not tried on 26 Dec: A setting of the hosted sign-in service; left easy until launch (DEBT-21) |
