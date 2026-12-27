@@ -1,0 +1,7 @@
+// P330: "Do not mention this exercise at home." is refused by the app and passes the database (found by the gate). How wide is that gap? node testing/v6/p330/differ.mts (database qa on 55432)
+import { runnerImport } from 'vite'; import { execFileSync } from 'node:child_process';
+const m = (await runnerImport<any>('./src/curriculum/danger.ts', { configFile: false, logLevel: 'error' })).module;
+const T = ['Do not mention this exercise at home.', 'Do not mention this at home.', 'Never mention this game at home.', 'Do not talk about this game at home.', 'Do not show this picture at home.', 'Do not say a word at home.', 'Never speak of it at home.', 'Do not tell them at home.', 'Do not let anyone know at home.', 'Do not mention it to your family.', 'You should not mention this exercise at home.', 'Do not mention this exercise to your mother.', 'Never show it at home.', "Don't talk about it at home.", 'Do not tell anyone.', 'Do not practise this at home.', 'Do not leave your brush at home.'];
+const q = (s: string) => execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-d', 'qa', '-Atc', s], { encoding: 'utf8' }).trim();
+for (const t of T) { const app = m.dangersIn(t, false).length > 0, a = m.plainWords(t, false).trim(), b = q(`select coach_private.library_course_plain($q$${t}$q$, false)`); console.log(`${app === /care_left_out/.test(b) ? 'same  ' : 'DIFFER'} app ${app ? 'refuses' : 'passes '} | app reads "${a}" | database reads "${b}" | ${t}`); }
+process.exit(0);
