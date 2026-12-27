@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.spoken_english, version: 4,
+  ...PACK_MANIFESTS.spoken_english, version: 5,
   theme: { accent: 'lavender', mood: ['Friendly', 'Lavender', 'Lively'] },
   avatarProps: ['book', 'letter-card', 'star'],
   copy: {
@@ -197,7 +197,7 @@ const extras: CourseExtras = {
     ['Talk evening for families', 'Learners give one-minute talks to a small, kind audience.'],
   ],
   care: {
-    watches: 'The coach stays with the group and listens to each speaker.',
+    watches: 'The coach stays close, watches and listens.',
     kit: {
       'se-a-magic-bag': 'a cloth bag, one common object',
       'se-a-word-basket': 'a small basket or box',

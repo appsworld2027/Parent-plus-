@@ -10,7 +10,7 @@ const t = (id: string, title: string, objective: string, warm: string, main: str
   materials: ['paper and pencil', 'one finished example to show', 'what each child needs for one try, laid out before class'], observe: ['participation', 'confidence', 'focus'] });
 
 const base: ExpertisePack = {
-  code: 'general', version: 5, label: 'Your classes',
+  code: 'general', version: 6, label: 'Your classes',
   keywords: [], specialisations: {}, physical: false,
   theme: { accent: 'gold', mood: ['Warm', 'Gold', 'Encouraging'] },
   avatarProps: ['star', 'book'],
@@ -126,7 +126,7 @@ const extras: CourseExtras = {
     ['One-to-one time', 'Offer a single session for a child who wants extra help or a new challenge.'],
   ],
   care: {
-    watches: 'The coach walks round and watches each child try.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'ge-a-warmup': 'nothing needed',
       'ge-a-teach-back': 'nothing needed',

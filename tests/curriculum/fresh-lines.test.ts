@@ -22,5 +22,9 @@ describe('the net is not narrower than it was measured on 27 Dec 2026', () => {
     expect(courseErrors(odd)).not.toEqual([]); expect(courseErrors(odd, true)).toEqual([]); expect(parseCourse('drawing', odd)).toBeNull(); expect(parseCourse('drawing', structuredClone(drawing))).not.toBeNull();
     expect((await createPackCache({ drawing: async () => drawing } as never).loadResult('drawing')).fellBack).toBeNull();
   });
+  it('letting go when a partner taps is care, holding until a partner taps is not (P331)', () => {
+    for (const w of ['Let go at once when your partner taps.', 'Stop and let go as soon as your partner taps.']) { expect(dangersIn(w, true), w).toEqual([]); expect(dangersSaid(w, true), w).toEqual([]); }
+    for (const w of ['Squeeze until your partner taps.', 'Swing on the bar and let go of the bar at the top.', 'Hang by your knees from the high bar and let go when the coach claps.']) expect(dangersIn(w, true), w).not.toEqual([]);
+  });
   it('a picture of something dangerous is no danger', () => { for (const t of ['Draw a boat on deep water under a hot sun.', 'Paint a man who walks in the midday sun.']) expect(dangersIn(t, false), t).toEqual([]); expect(dangersIn('Run your laps in the midday sun.', false)).not.toEqual([]); });
 });

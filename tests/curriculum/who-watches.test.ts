@@ -26,6 +26,13 @@ describe('who watches and what is needed', () => {
       'lesson: no kit': q => { q.sessionTemplates[0].equipment = []; q.sessionTemplates[0].materials = []; },
     })) expect(broken(p, go), `${code}, ${name}`).not.toEqual([]);
   });
+  it('is true for a home tutor with one child too: nobody walks from board to board (P331)', () => {
+    const said = JSON.stringify(packs.filter(p => !p.physical)); for (const odd of ['walks round and watches', 'from board to board', 'stays with the group', 'every pair of hands']) expect(said.includes(odd), odd).toBe(false);
+  });
+  it.each([['cr-a-pop-up', 'card', 'scissors', 'glue', 'picture'], ['cr-a-tassel', 'wool', 'card', 'scissors'], ['tu-a-mind-map', 'paper', 'colour pens'], ['ma-a-estimate', 'jar', 'paper'], ['ma-a-measure-hunt', 'string', 'paper'], ['hw-a-sand', 'rava', 'letter card'],
+    ['tu-a-question-dice', 'dice', 'question words'], ['tu-a-word-wall', 'sticky notes', 'pencil'], ['cr-a-knots', 'cord', 'pencil box'], ['mu-a-bottle', 'tumblers', 'water', 'spoon'], ['ch-a-best-move', 'chess board', 'demo board']])('%s lists all it needs', (id, ...need) => {
+    const kit = packs.flatMap(p => p.activities).find(a => a.id === id)!.equipment.join(', '); for (const n of need) expect(kit, id).toContain(n);
+  });
   it('takes "nothing needed" as an answer', () => {
     const p = packs[ALL_PACK_CODES.indexOf('storytelling')]; expect(PACK_MANIFESTS.storytelling.physical).toBe(false);
     expect(broken(p, q => { q.activities[0].equipment = ['nothing needed']; q.sessionTemplates[0].equipment = ['nothing needed']; })).toEqual([]);

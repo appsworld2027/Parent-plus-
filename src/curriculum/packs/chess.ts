@@ -10,7 +10,7 @@ const YOUNG = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 const BOARD = ['chess board and pieces'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.chess, version: 4,
+  ...PACK_MANIFESTS.chess, version: 5,
   theme: { accent: 'sky', mood: ['Thoughtful', 'Sky', 'Strategic'] },
   avatarProps: ['knight', 'board', 'clock', 'pawn'],
   copy: {
@@ -106,7 +106,7 @@ const base: AnyPack = {
     }, ['chess boards', 'notebook'], ['planning', 'calculation', 'patience'], ['intermediate'], ['chess board and pieces']),
   ],
   activities: [
-    activity('ch-a-best-move', 'Find the best move', 10, 'Compare options before choosing a move.', ['Set up a position on the demo board.'], ['Children list two or three possible moves.', 'Together, check what each move allows, then choose one and explain why.'], 'Offer two moves to choose from.', 'Ask what the other side would reply to each move.', A, BOARD),
+    activity('ch-a-best-move', 'Find the best move', 10, 'Compare options before choosing a move.', ['Set up a position on the demo board.'], ['Children list two or three possible moves.', 'Together, check what each move allows, then choose one and explain why.'], 'Offer two moves to choose from.', 'Ask what the other side would reply to each move.', A, [...BOARD, 'demo board']),
     activity('ch-a-loose-pieces', 'Loose piece hunt', 5, 'Notice pieces that have no guard.', ['Set up a busy position.'], ['Look at one side only. Touch each piece and ask: "Who guards you?"', 'Name every piece that nobody guards.', 'Make one move that protects a loose piece, or that attacks one.'], 'Coach points to the area to look in.', 'Find loose pieces for both sides.', A, BOARD),
     activity('ch-a-knight-tour', 'Knight hop', 10, 'Move the knight with confidence.', ['Mark four squares with large, flat paper stars. No coins or small counters. The coach counts everything back in.'], ['Say the knight’s move aloud: "two and one".', 'Hop to each marked square and take the paper away.', 'Count the hops. Can you do it with fewer?'], 'Use only two paper stars.', 'Collect all four in the fewest hops. Then put a pawn on one square: the knight may not land there.', [...YOUNG, '9-12'], ['chess board and pieces', 'large paper stars']),
     activity('ch-a-pawn-race', 'Pawn race', 10, 'Learn pawn moves and simple planning.', ['Under six, use large pieces, which the coach counts back in.', 'Set up only the pawns, eight each.'], ['A pawn steps forward one square, or two from its start square. It captures one square slanting forward.', 'Take turns. Look before you step: a pawn of the other side can take you if you stand one square slanting in front of it.', 'The first pawn on the far row ends the race. In a full game that pawn becomes a queen, rook, bishop or knight.'], 'Use four pawns each.', 'Add a king for each side. From nine years add one more rule: a pawn that has just moved two squares and stands beside an enemy pawn may be taken as if it had moved one, on the very next move only.', [...YOUNG, '9-12'], BOARD),
@@ -192,7 +192,7 @@ const extras: CourseExtras = {
     ['Park board', 'Set up a large board in a park or society garden for an hour.'],
   ],
   care: {
-    watches: 'The coach walks from board to board and watches.',
+    watches: 'The coach stays close and watches.',
     kit: {},
   },
   specialisationsOf: {

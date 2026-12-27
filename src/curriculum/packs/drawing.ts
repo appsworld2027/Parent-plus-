@@ -7,7 +7,7 @@ const ages = ['3-5', '6-8', '9-12'] as const;
 const A = [...ages];
 
 const base: ExpertisePack = {
-  code: 'drawing', version: 4, label: 'Drawing',
+  code: 'drawing', version: 5, label: 'Drawing',
   keywords: ['drawing', 'draw', 'art', 'arts', 'sketch', 'colouring', 'coloring', 'doodle', 'doodling', 'chitrakala', 'clay', 'strokes', 'illustration', 'crayon'],
   specialisations: {
     sketching: ['sketching'], shading: ['pencil shading'],
@@ -193,7 +193,7 @@ const extras: CourseExtras = {
     ['Teen design hour', 'Posters and characters for older learners who have outgrown colouring.'],
   ],
   care: {
-    watches: 'The coach walks round and watches each child draw.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'dr-a-circle': 'paper, crayons',
       'dr-a-squiggle': 'paper, crayons',

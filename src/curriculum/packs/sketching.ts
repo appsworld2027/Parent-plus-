@@ -6,7 +6,7 @@ import { course, lesson, MIDDLE, OLDER, SCHOOL, type CourseExtras } from './less
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.sketching, version: 3,
+  ...PACK_MANIFESTS.sketching, version: 4,
   theme: { accent: 'peach', mood: ['Observant', 'Peach', 'Quiet'] },
   avatarProps: ['pencil', 'easel'],
   copy: {
@@ -176,7 +176,7 @@ const extras: CourseExtras = {
     ['Teen portrait evenings', 'A weekly hour for older learners who want to draw faces.'],
   ],
   care: {
-    watches: 'The coach walks round and watches each child sketch.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'sh-a-parallel': 'rough paper, a pencil',
       'sh-a-wrong-hand': 'a simple object, paper, a pencil',
