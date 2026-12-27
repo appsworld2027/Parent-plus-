@@ -15,11 +15,11 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 
 | Session | Does | Branch (parent `v6/backlog-1`) | Status |
 |---|---|---|---|
-| P327 | V6 screens: rest of 504 and 13450, W4 of P316, unsteady `schedule.spec.ts:14`, C3 | `v6/bl-screens` | Active |
-| P328 | Server and rules: C5, 13540, 13749 | `v6/bl-server` | Active |
-| P329 | 1101: a smaller first download for coach and parent | `v6/bl-speed` | Active |
-| P330 | Tester: all rows "waits for the retest", then this round's repairs | `qa/bl` | Active |
-| P331 | Independent reviewer | `review/bl` | Active |
+| P327 (`session_01GSzEdi3Lum5n2Wfz6TX79r`) | V6 screens: rest of 504 and 13450, W4 of P316, unsteady `schedule.spec.ts:14`, C3 | `v6/bl-screens` | Active |
+| P328 (`session_01GSzEdhCihJ8H7BY3pjL21e`) | Server and rules: C5, 13540, 13749 | `v6/bl-server` | Active |
+| P329 (`session_01GSzEdffJ3snVQNPSWB36P6`) | 1101: a smaller first download for coach and parent | `v6/bl-speed` | Active |
+| P330 (`session_01GSzEdeNcusvTSnLmE9GySC`) | Tester: all rows "waits for the retest", then this round's repairs | `qa/bl` | Active |
+| P331 (`session_01GSzEdh9WhuUUuqNNgQKzzQ`) | Independent reviewer | `review/bl` | Active |
 
   Next free index P332; next free defect 15016 (P330 gives the numbers).
 
