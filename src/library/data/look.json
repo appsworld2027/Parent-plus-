@@ -397,7 +397,7 @@
  "avatars": [
   {"id": "f1", "name": "Woman, long hair", "skin": "#b07a52", "hair": "#1f140e", "default": true},
   {"id": "f2", "name": "Woman, bun", "skin": "#b07a52", "hair": "#1f140e", "default": false},
-  {"id": "f3", "name": "Woman, short hair and glasses", "skin": "#b07a52", "hair": "#1f140e", "default": false},
+  {"id": "f3", "name": "Woman, glasses", "skin": "#b07a52", "hair": "#1f140e", "default": false},
   {"id": "f4", "name": "Woman, plait", "skin": "#b07a52", "hair": "#1f140e", "default": false},
   {"id": "f5", "name": "Woman, hijab", "skin": "#b07a52", "hair": "#268c92", "default": false},
   {"id": "f6", "name": "Woman, ponytail", "skin": "#b07a52", "hair": "#1f140e", "default": false},
