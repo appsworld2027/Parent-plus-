@@ -1,0 +1,4 @@
+13546 save, publish: True True
+13546 guest page: [{'day': 'Mon', 'time': '07:30', 'group': 1, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Mon', 'time': '07:30', 'group': 2, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Tue', 'time': '07:30', 'group': 3, 'label': 'Class group', 'seats': None, 'minutes': 60}, {'day': 'Wed', 'time': '07:30', 'group': 4, 'label': 'Weekend art', 'seats': None, 'minutes': 60}]
+13546 a name or an id in the whole answer: []
+13546 the coach's own preview: [{'day': 1, 'name': 'Class group', 'time': '07:30', 'group': 1}, {'day': 1, 'name': 'Class group', 'time': '07:30', 'group': 2}, {'day': 2, 'name': 'Class group', 'time': '07:30', 'group': 3}, {'day': 3, 'name': 'Weekend art', 'time': '07:30', 'group': 4}]

@@ -1,0 +1,15 @@
+13709 the coach sees: [['Gauri Sen'], ['Harsh Rao']]
+13709 own child asked 5 times: [(True, [['{Gauriqz}']]), (True, [['{Gauriqz}']]), (True, [['{Gauriqz}']]), (True, [['{Gauriqz}']]), (True, [['{Gauriqz}']])]
+    ['Aarav', 'Vivaan', 'Aditya', 'Vihaan'] -> (True, [['{Aaravqz,Vivaanqz,Adityaqz,Vihaanqz}']])
+    ['Arjun', 'Reyansh', 'Ayaan', 'Krishna'] -> (True, [['{Arjunqz,Reyanshqz,Ayaanqz,Krishnaqz}']])
+    ['Ishaan', 'Rudra', 'Ananya', 'Diya'] -> (True, [['{Ishaanqz,Rudraqz,Ananyaqz,Diyaqz}']])
+    ['Pari', 'Saanvi', 'Aadhya', 'Kiara'] -> (True, [['{Pariqz,Saanviqz,Aadhyaqz,Kiaraqz}']])
+    ['Myra', 'Anika', 'Navya', 'Riya'] -> (True, [['{Myraqz,Anikaqz,Navyaqz,Riyaqz}']])
+13709 40 children of another class, one guess each: 20 told; stopped at (6, 'ERROR:  Too many questions. Try again tomorrow.')
+13709 after the limit: own child, plain words, another class, nobody: [(False, 'ERROR:  Too many questions. Try again tomorrow.'), (False, 'ERROR:  Too many questions. Try again tomorrow.'), (False, 'ERROR:  Too many questions. Try again tomorrow.'), (False, 'ERROR:  Too many questions. Try again tomorrow.')]
+13709 23 hours later: (False, 'ERROR:  Too many questions. Try again tomorrow.')
+13709 25 hours later: (True, [['{Nishaqz}']])
+13709 owner, 40 names in ten calls: 10 answered
+13709 a second coach of the academy begins anew: (True, [['{Aaravqz}']])
+13709 six in one call: [(True, []), (True, [])]
+13709 a class message with a name of another class, after the limit: (False, 'ERROR:  A message to a class cannot name a child. Take the name out.') | harmless: (True, [['(f20e9d2d-fc1c-468e-a986-f97a4ad15f4a,f,0)']])

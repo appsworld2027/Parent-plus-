@@ -1,0 +1,5 @@
+6207 V6 door: rounds with other than one message: 0 of 10; last answers [(True, [['(cd8b6f4c-eac4-4907-94cf-8ba47f177780,f,1)']]), (True, [['(cd8b6f4c-eac4-4907-94cf-8ba47f177780,t,1)']])]
+6207 earlier door: rounds with other than one message: 0 of 10; last answers [(True, [['05e1d75f-7371-4f65-9aad-6c853c726e91']]), (False, 'ERROR:  This message was already sent to this class today')]
+6207 other words at one moment: [(True, [['(7a83e2bf-cbfe-4041-8309-03c9d58385e7,f,1)']]), (True, [['(20deceb9-94c3-4ae2-9d92-6115390cd620,f,1)']])]
+6207 the same words after a minute: (True, [['(dc4f580e-2eaf-49b8-9774-e771f52a96bc,f,1)']])
+6207 another class, the same words: [(True, [['(0829fe5e-6517-41e0-9d9c-b48f90f9deef,f,1)']]), (True, [['(d0b5beb7-186b-42ed-9104-b4f20738a5df,f,0)']])]
