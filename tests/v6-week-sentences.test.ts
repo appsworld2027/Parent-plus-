@@ -355,3 +355,18 @@ describe('whose home it is, also with words before and after it (QA-DEF-15017)',
     ['Beginners Monday 4 pm at Asha old age home in Baner', ['Beginners Mon 16:00 @ Asha old age home in Baner']], ['Beginners Monday 4 pm at Market place in Baner', ['Beginners Mon 16:00 @ Market place in Baner']], ['Beginners Monday 4 pm at House of Dance', ['Beginners Mon 16:00 @ House of Dance']], ['Beginners Monday 4 pm at Homestead Hall', ['Beginners Mon 16:00 @ Homestead Hall']],
   ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
+describe('whose home it is, with "of" and for two children (W5 of P333)', () => {
+  test.each([
+    ...['the house of Riya', 'house of Riya', 'the house of Riya in Kothrud', 'the house of my student Riya', 'the place of Riya', 'the villa of Riya', 'the houses of Riya and Om', 'the house of Riya and Om', 'the home of Riya and Om', 'the home of Riya, Om and Dev', 'the home of Riya Shah and Om Rao in Baner',
+      'Riya and Om’s home', "Riya and Om's home", 'Riya and Om’s home in Baner', 'Riya and Om home', 'Riya & Om’s home', 'Riya, Om and Dev’s home', 'Riya’s and Om’s home', 'Riya or Om’s home', 'Riya with Om’s home', 'Riya Shah and Om Rao’s house', 'Sunita and Monika’s home', 'Théa and Zoë’s home', 'my student Riya and her brother Om’s home']
+      .flatMap(p => [[`Beginners Monday 4 pm at ${p}`, ['Beginners Mon 16:00 @ Home']], [`Beginners at ${p} on Monday at 4 pm`, ['Beginners Mon 16:00 @ Home']], [`Monday 4 pm at ${p}`, ['My class Mon 16:00 @ Home']],
+        [`Beginners Monday 4 pm at ${p} and Advanced Saturday 10 am at Kothrud`, ['Beginners Mon 16:00 @ Home', 'Advanced Sat 10:00 @ Kothrud']]]),
+    ['Beginners at Riya and Om’s home Monday and Thursday 5 pm', ['Beginners Mon Thu 17:00 @ Home']], ['Beginners Monday 4 pm at Riya and Om’s home. Advanced Friday 6 pm at City Club', ['Beginners Mon 16:00 @ Home', 'Advanced Fri 18:00 @ City Club']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test.each([
+    ['Beginners Monday 4 pm at House of Dance', ['Beginners Mon 16:00 @ House of Dance']], ['Beginners Monday 4 pm at the House of Music in Baner', ['Beginners Mon 16:00 @ House of Music in Baner']],
+    ['Beginners Monday 4 pm at the home of Riya and Sketching Tuesday 5 pm', ['Beginners Mon 16:00 @ Home', 'Sketching Tue 17:00']], ['Beginners Monday 4 pm at the home of Riya and Happy Hands on Tuesday 5 pm', ['Beginners Mon 16:00 @ Home', 'Happy Hands Tue 17:00']],
+    ['Beginners Monday 4 pm at Kothrud and Advanced Tuesday 5 pm at Riya’s home', ['Beginners Mon 16:00 @ Kothrud', 'Advanced Tue 17:00 @ Home']], ['Beginners Monday 4 pm at Kothrud, Advanced Tuesday 5 pm at Baner', ['Beginners Mon 16:00 @ Kothrud', 'Advanced Tue 17:00 @ Baner']],
+    ['Beginners Monday 4 pm at Community hall and my home', ['Beginners and my home Mon 16:00 @ Community hall']],
+  ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
