@@ -57,7 +57,9 @@ test('QA-DEF-1101: a visitor whose page cannot be fetched is told, and Try again
 // P334 on #913, K1. The site really does not answer: page.route would switch the browser's own cache off, which is part of the question.
 test('QA-DEF-1101: a request that hangs: the parts after it still come, and one tap on Try again opens the screen', async ({ page, site }) => {
   test.setTimeout(100_000); const file = growth(site.dir), times = () => site.asked.filter(f => f === file).length; site.hangs = f => f === file;
-  await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 });
+  await open(page);
+  // open() stops the page's clock, and the app measures how long a request has waited: with a standing clock it asked anew in the background at every round, and a tap in those 10 seconds came too late for this test (run 52075722082).
+  await page.clock.setSystemTime(new Date('2026-12-21T08:20:00Z')); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 });
   await tab(page, 'Today'); const later = readdirSync(join(site.dir, '_expo/static/js/web')).find(f => /^EarlierApp-.*js$/.test(f))!; await expect.poll(() => site.asked.includes(later), { timeout: 30_000 }).toBe(true); // the last of the row
   await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible({ timeout: 40_000 }); site.hangs = () => false; const before = times(); await tryAgain(page).click();
   await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible({ timeout: 10_000 }); expect(times()).toBeGreaterThan(before);
