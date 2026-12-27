@@ -40,8 +40,8 @@ export function packGuardErrors(pack: ExpertisePack): string[] {
     t.stages.forEach((s, j) => { if (!(s.weight > 0)) errors.push(`${at} stage ${j} weight must be positive`); if (!s.steps.length) errors.push(`${at} stage ${j} needs steps`); });
     if (!t.observe.length) errors.push(`${at} needs observation areas`);
     if (!t.ageBands.length) errors.push(`${at} needs an age band`);
-    if (!SUPERVISION_WORDS.test(t.stages.flatMap(st => st.steps).join(' '))) errors.push(`${at} must say in words who watches`);
-    if (!t.equipment.some(e => e.trim())) errors.push(`${at} must list what is needed (or "nothing needed")`);
+    if (!SUPERVISION_WORDS.test(t.stages.flatMap(st => st.steps).join(' '))) errors.push(`${at} must say in words who supervises`);
+    if (!t.equipment.some(e => e.trim())) errors.push(`${at} must list its equipment (or "nothing needed")`);
   });
   const activityIds = new Set<string>();
   pack.activities.forEach((a, i) => {
@@ -52,8 +52,8 @@ export function packGuardErrors(pack: ExpertisePack): string[] {
     if (!a.steps.length) errors.push(`${at} needs steps`);
     if (!a.supervised) errors.push(`${at} must be supervised`);
     if (!a.ageBands.length) errors.push(`${at} needs an age band`);
-    if (!a.equipment.some(e => e.trim())) errors.push(`${at} must list what is needed (or "nothing needed")`);
-    if (!SUPERVISION_WORDS.test([...a.preparation, ...a.steps].join(' '))) errors.push(`${at} must say in words who watches`);
+    if (!a.equipment.some(e => e.trim())) errors.push(`${at} must list its equipment (or "nothing needed")`);
+    if (!SUPERVISION_WORDS.test([...a.preparation, ...a.steps].join(' '))) errors.push(`${at} must say in words who supervises`);
   });
   pack.roadmaps.forEach((r, i) => {
     if (r.weeks.length !== 4) errors.push(`roadmaps[${i}] needs exactly 4 weeks`);

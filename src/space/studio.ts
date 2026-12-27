@@ -16,6 +16,7 @@ export type Safety = { ageBand?: AgeBand; equipment?: string[] };
 
 // Every equipment item the pack uses, first-use order (templates, then activities): the chips the coach picks from.
 export function packEquipment(pack: ExpertisePack): string[] {
+  if (!pack.physical) return []; // these chips are for movement only; since QA-DEF-13464 the other courses list what they need as well
   return [...new Set([...pack.sessionTemplates.flatMap(t => t.equipment), ...pack.activities.flatMap(a => a.equipment)])];
 }
 // G+1 B1: the studios use the engine's ONE gate (src/teaching fitsGate / isGated, lane L4 #457): strictest wins, and while
