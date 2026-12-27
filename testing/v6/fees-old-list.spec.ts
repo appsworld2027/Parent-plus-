@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KIDS, SUBJECTS, button, calls, openMenu, openToday } from './w6-support';
 
-const kids = KIDS.drawing.slice(0, 3).sort(), ID = '00000000-0000-4000-8000-000000000009', sure = (name: string) => button(page_, `Confirm ${name} paid ₹2,000`); let page_: Page;
+const kids = KIDS.drawing.slice(0, 3).sort(), ID = '00000000-0000-4000-8000-000000000009', sure = (name: string) => button(page_, `Confirm paid, ${name}, ₹2,000`); let page_: Page;
 const pay = async (name: string) => { await sure(name).click(); await page_.getByTestId('v6-sheet').getByRole('button', { name: 'UPI', exact: true }).click(); };
 const students = (names = kids) => names.map((name, i) => ({ id: `k${i}`, name, archived_at: null })), enrolments = (batches = kids.map(() => 'b1')) => batches.map((batch_id, i) => ({ id: `e${i}`, batch_id, student_id: `k${i}`, starts_on: '2026-01-01', ends_on: null }));
 async function open(page: Page, tables: Record<string, unknown[]> = {}, answer: unknown = ID) {
@@ -20,7 +20,7 @@ for (const how of ['refused', 'lost']) test(`two fees confirmed while the list i
   await pay(kids[0]); await expect(sure(kids[1])).toBeEnabled(LONG); await expect(sure(kids[0])).toBeDisabled(); await expect(page.getByTestId('v6-offline')).toHaveText(OLD);
   await pay(kids[1]); await expect.poll(() => sent(page)).toEqual(['e0', 'e1']); await expect(sure(kids[2])).toBeEnabled(LONG); await expect(sure(kids[0])).toBeDisabled(); await expect(sure(kids[1])).toBeDisabled();
   await expect(page.getByText(/up to date now/)).toHaveCount(0); await expect(page.getByTestId('v6-offline')).toHaveCount(1);
-  await heals(page, ['e0', 'e1']); await button(page, 'Try again').click(); for (const k of [0, 1]) await expect(button(page, `Open ${kids[k]}’s fee record`)).toBeVisible(LONG); await expect(page.getByTestId('v6-offline')).toHaveCount(0); await expect(sure(kids[2])).toBeEnabled(); expect(await sent(page)).toEqual(['e0', 'e1']);
+  await heals(page, ['e0', 'e1']); await button(page, 'Try again').click(); for (const k of [0, 1]) await expect(button(page, new RegExp(`Open ${kids[k]}’s fee record$`))).toBeVisible(LONG); await expect(page.getByTestId('v6-offline')).toHaveCount(0); await expect(sure(kids[2])).toBeEnabled(); expect(await sent(page)).toEqual(['e0', 'e1']);
 });
 test('a payment without an answer, saved by Try again while the list cannot be read: it is not asked about again and that child stays off', async ({ page }) => {
   test.setTimeout(90_000); await open(page, {}, { fail: 500 }); await pay(kids[0]); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible(LONG);
@@ -34,5 +34,5 @@ test('a refused payment does not call an old list up to date', async ({ page }) 
 test('two children of one name: a screen reader hears the class in each button', async ({ page }) => {
   const batches = ['Beginners', 'Intermediate'].map((name, i) => ({ id: `b${i + 1}`, name, archived_at: null, monthly_fee_paise: 200000 }));
   await open(page, { batches, students: students(['Aarav', 'Aarav', 'Mira S']), enrolments: enrolments(['b1', 'b2', 'b1']) });
-  for (const name of ['Confirm Aarav paid ₹2,000, Beginners', 'Confirm Aarav paid ₹2,000, Intermediate', 'Confirm Mira S paid ₹2,000']) await expect(button(page, name)).toHaveCount(1);
+  for (const name of ['Confirm paid, Aarav, ₹2,000, Beginners', 'Confirm paid, Aarav, ₹2,000, Intermediate', 'Confirm paid, Mira S, ₹2,000']) await expect(button(page, name)).toHaveCount(1);
 });

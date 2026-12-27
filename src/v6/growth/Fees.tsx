@@ -1,5 +1,6 @@
 // V6-SCR-47 Fees, route `fees`: who has paid this month. A paid row and the last line open the full records (receipts, corrections, UPI details), which V6 does not draw.
 import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
@@ -14,6 +15,7 @@ import { feeOverview, withoutFee, type NoFee, type StudentFee } from '../../fees
 import { formatFee } from '../../roster/model';
 import { Btn, Chip, Tap } from '../../ui/v6/kit';
 import { useStill } from '../../ui/v6/still';
+import { named } from '../../ui/v6/named';
 import { useLook } from '../../ui/v6/look';
 import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading, OfflineBanner } from '../../ui/v6/states';
@@ -71,9 +73,9 @@ export function Fees() {
   const isOld = read.stale || (old && !waits);
   const row = (r: StudentFee) => {
     const paid = r.expected > 0 && r.pending <= 0, due = r.pending > 0, amount = formatFee(due ? r.pending : r.expected);
-    const line = paid ? t('fees.amount-paid', { amount }) : due ? t('fees.amount-due', { amount }) : t('fees.no-fee-this-month'), twice = needsClass(v!.rows, r), sub = twice ? `${line} · ${r.batch}` : line, said = (words: string) => (twice ? `${words}, ${r.batch}` : words); // two buttons of one name say which class
-    return <ListRow key={r.enrolment} item={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees', r.invoice ? { invoice: r.invoice.id } : undefined) : undefined} label={paid ? said(t('fees.open-name', { name: r.student })) : undefined}
-      right={paid ? <Chip on title={t('fees.paid')} /> : due ? <Btn small title={t('fees.confirm-paid')} label={said(t('fees.confirm-name-paid', { name: r.student, amount }))} disabled={waits || !!stuck || (old && asked!.enrolments.includes(r.enrolment))} onPress={() => setPaying(r)} /> : undefined} />;
+    const line = paid ? t('fees.amount-paid', { amount }) : due ? t('fees.amount-due', { amount }) : t('fees.no-fee-this-month'), twice = needsClass(v!.rows, r), sub = twice ? `${line} · ${r.batch}` : line; // two buttons of one name say which class
+    return <ListRow key={r.enrolment} item={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees', r.invoice ? { invoice: r.invoice.id } : undefined) : undefined} label={paid ? named(r.student, sub, t('fees.open-name', { name: r.student })) : undefined}
+      right={paid ? <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /* the line beside it says so already */><Chip on title={t('fees.paid')} /></View> : due ? <Btn small title={t('fees.confirm-paid')} label={named(t('fees.confirm-name-paid', { name: r.student, amount }), twice && r.batch)} disabled={waits || !!stuck || (old && asked!.enrolments.includes(r.enrolment))} onPress={() => setPaying(r)} /> : undefined} />;
   };
   // Every child is listed (QA-DEF-13391): one who owes nothing opens their own page, where the owner gives them a class.
   const other = (k: NoFee) => { const sub = t(k.inClass ? 'fees.no-fee-this-month' : 'students.not-in-a-class-yet'); return <ListRow key={k.id} title={k.name} sub={sub} label={`${k.name}, ${sub}`} onPress={() => shell.go('student', { student: k.id })} />; };
@@ -90,7 +92,7 @@ export function Fees() {
           return answers.length ? <AskRow key={u.batch} calm top={0} question={t('fees.planned-not-used', { amount: formatFee(u.planned), name: u.name })} answers={answers} /> : null; })}
         {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={own?.title ?? t('fees.no-fees-yet')} message={own?.text ?? t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
           : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.no-fees-staff')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> /* an admin confirms fees; only the owner adds students */}
-        <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
+        <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={named(t('fees.parents-pay-you-directly-by-upi-link-you-con'), t('fees.open-records'))} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
         <Sheet visible={!!paying} title={kept.current ? t('fees.how-paid', { name: kept.current.student, amount: formatFee(kept.current.pending) }) : ''} onClose={() => { if (stands) setPaying(null); }}>
           {PAID_BY.map(([by, words], i) => <Btn key={by} title={t(words)} disabled={!stands} onPress={() => pay(by)} style={{ marginTop: i ? 10 : 14 }} />)}
         </Sheet>

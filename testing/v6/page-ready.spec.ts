@@ -33,7 +33,7 @@ for (const coach of ['Lakshmi', 'Priyanka']) test(`Coach ${coach}: the WhatsApp 
 });
 test('a name too long for its place ends in “…” before the WhatsApp sign, as in V6.5, and is read out whole', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, { ...SUBJECTS[0], coach: 'Venkataraman' } as unknown as Subject);
-  const card = button(page, 'WhatsApp profile link'), name = card.getByText('Coach Venkataraman', { exact: true }), a = (await name.boundingBox())!, b = (await card.getByRole('img', { name: 'Share on WhatsApp' }).boundingBox())!;
+  const card = button(page, /, Business profile, One tap to enquire\. WhatsApp profile link$/), name = card.getByText('Coach Venkataraman', { exact: true }), a = (await name.boundingBox())!, b = (await card.getByRole('img', { name: 'Share on WhatsApp' }).boundingBox())!;
   expect(a.x + a.width).toBeLessThanOrEqual(b.x); expect(a.height).toBeLessThan(22); expect(await name.evaluate(e => getComputedStyle(e).textOverflow)).toBe('ellipsis');
 });
 // The other three tabs. The first draft compared only the tab that opens, so white words on the cream paper of the second went unseen (P280).
@@ -73,7 +73,7 @@ test('every width and height: the preview scrolls inside itself to its last line
   for (const [width, height] of [[390, 812], [320, 568], [360, 640], [430, 932], [390, 812]]) {
     await page.setViewportSize({ width, height }); await page.waitForTimeout(200);
     for (const name of ['Edit my profile look', 'Looks good']) await expect(button(page, name), `${name} at ${width}`).toBeInViewport({ ratio: 1 });
-    if (height > 700) for (const name of ['Digital visiting card: scan QR code', 'WhatsApp profile link']) await expect(button(page, name), `${name} at ${width}`).toBeInViewport({ ratio: 1 });
+    if (height > 700) for (const name of [/, Scan QR code, Digital visiting card: scan QR code$/, /, Business profile, One tap to enquire\. WhatsApp profile link$/]) await expect(button(page, name), `${name} at ${width}`).toBeInViewport({ ratio: 1 });
     expect(await panel.evaluate(p => { const box = p.closest('[class]')!.parentElement!.parentElement!; box.scrollTop = 9999; const end = box.getBoundingClientRect().bottom + 1, last = [...p.querySelectorAll('*')].filter(e => !e.children.length && e.textContent).map(e => e.getBoundingClientRect().bottom); return Math.max(...last) <= end; }), `the last line at ${width}`).toBe(true);
   }
 });
@@ -146,8 +146,8 @@ for (const who of SUBJECTS) test(`640 and 812 high, 320 to 430 wide, ${who.id}: 
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who);
   for (const height of [640, 812]) for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath(`${width}x${height}.png`) }); const bar = (await button(page, 'Edit my profile look').boundingBox())!.y; /* in the bar, or in its place when all fits */
-    for (const name of ['Digital visiting card: scan QR code', 'WhatsApp profile link']) { const b = (await button(page, name).boundingBox())!; expect(b.y + b.height, `${name} at ${width} x ${height}`).toBeLessThanOrEqual(bar); }
-    const card = (await button(page, 'Digital visiting card: scan QR code').boundingBox())!, scan = (await page.getByText('Scan QR code', { exact: true }).boundingBox())!; expect(scan.y + scan.height, `Scan QR code at ${width} x ${height}`).toBeLessThanOrEqual(card.y + card.height); expect(scan.x).toBeGreaterThanOrEqual(card.x); expect(scan.x + scan.width).toBeLessThanOrEqual(card.x + card.width);
+    for (const name of [/, Scan QR code, Digital visiting card: scan QR code$/, /, Business profile, One tap to enquire\. WhatsApp profile link$/]) { const b = (await button(page, name).boundingBox())!; expect(b.y + b.height, `${name} at ${width} x ${height}`).toBeLessThanOrEqual(bar); }
+    const card = (await button(page, /, Scan QR code, Digital visiting card: scan QR code$/).boundingBox())!, scan = (await page.getByText('Scan QR code', { exact: true }).boundingBox())!; expect(scan.y + scan.height, `Scan QR code at ${width} x ${height}`).toBeLessThanOrEqual(card.y + card.height); expect(scan.x).toBeGreaterThanOrEqual(card.x); expect(scan.x + scan.width).toBeLessThanOrEqual(card.x + card.width);
     for (const name of ['Edit my profile look', 'Looks good']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
     const box = page.getByTestId('v6-preview'); expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(239);
     await button(page, 'FAQ').click(); await expect(page.getByTestId('v6-page-panel')).toContainText('Questions parents ask');

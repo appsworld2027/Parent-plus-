@@ -17,7 +17,7 @@ test('300 children are in name order on Students and on the Feedback chips (QA-D
   for (const tab of ['Students', 'Feedback'] as const) { await ST.tab(page, tab); expect(await shown(tab.toLowerCase())).toEqual(want); }
 });
 for (const size of ['M'] as const) test(`${size} text: the way to the full fee records answers in 44 by 44 and takes no tap from the row above (QA-DEF-13325)`, async ({ page }) => {
-  await W6.openToday(page, W6.SUBJECTS[0], { size, tables: { enrolment_pauses: [], fee_invoice_balances: [] } }); await W6.openMenu(page); await button(page, /Fees/).click(); const line = button(page, 'Open fee records and payment details'); await expect(line).toBeVisible();
+  await W6.openToday(page, W6.SUBJECTS[0], { size, tables: { enrolment_pauses: [], fee_invoice_balances: [] } }); await W6.openMenu(page); await button(page, /Fees/).click(); const line = button(page, /Open fee records and payment details$/); await expect(line).toBeVisible();
   const r = await reach(line); expect(r.h).toBeGreaterThanOrEqual(44); expect(r.w).toBeGreaterThanOrEqual(44);
   expect(await reach(button(page, /^Confirm /).last())).toEqual(await reach(button(page, /^Confirm /).first())); // the last row keeps all of its own
 });

@@ -5,6 +5,7 @@ import Svg, { Path, SvgXml } from 'react-native-svg';
 import { FixedContext, MainAction, type Box } from '../../ui/v6/dock';
 import { Btn, HeadButton, T, useBigText } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
+import { named } from '../../ui/v6/named';
 import { Quiet } from '../../ui/v6/parts';
 import { CoachAvatar } from '../../ui/v6/pictures';
 import { courseHeld, type PackCode } from '../../curriculum';
@@ -63,12 +64,12 @@ export function PageReadyScreen({ coachName, page, code, onBack, onEdit, onDone,
       <View style={{ marginTop: 4, marginBottom: noted ? 6 : 10 }}><Preview min={large ? 620 : 240} least={large ? 620 : 290} note={noted && <>{isDraftSport(pack) && <DraftNotice pack={pack} top={0} />}<CourseHeld course={coach.subject} /></>}><View style={{ flex: 1, borderRadius: 20, overflow: 'hidden' /* the page brings its own paper */ }}><CoachPage page={page} scrolls="panel" turning /></View></Preview></View>
 
       <View style={{ flexDirection: 'row', flexWrap: large ? 'wrap' : 'nowrap', gap: 10, marginBottom: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={[card, { borderColor: c.paperLine, backgroundColor: c.white }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={named(coachName, lib.text('profprev.scan-qr-code'), lib.text('profprev.digital-visiting-card-scan-qr-code'))} onPress={onCard} style={[card, { borderColor: c.paperLine, backgroundColor: c.white }]}>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={28} /><Ink ref={el} onLayout={see} size={NAME} weight={700} numberOfLines={lines} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
           {code ? <Code svg={code} /> : <CodePicture label={lib.text('common.qr-code')} />}
           <Ink size={12} weight={700} numberOfLines={lines}>{lib.text('profprev.scan-qr-code')}</Ink>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={[card, { borderColor: c.line, backgroundColor: c.whatsappCard }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={named(coachName, lib.text('profprev.business-profile'), lib.text('profprev.one-tap-to-enquire'), lib.text('profprev.whatsapp-profile-link'))} onPress={onWhatsApp} style={[card, { borderColor: c.line, backgroundColor: c.whatsappCard }]}>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={28} />
             <View style={{ flex: 1, minWidth: 0 }}><T size={12} weight={700} numberOfLines={lines}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
             <View accessibilityRole="image" accessibilityLabel={lib.text('card.share-on-whatsapp')} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.whatsapp, alignItems: 'center', justifyContent: 'center' }}>

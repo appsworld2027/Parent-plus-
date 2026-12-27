@@ -39,7 +39,7 @@ test('Review, what an invited coach saved: a late refusal moves nothing', async 
 });
 for (const [what, ids] of [['the line goes', [0, 1, 2, 3, 4, 5]], ['the line names children', [0]]] as const) test(`a private conversation: ${what}, and Block and Report stay where they are`, async ({ page }) => {
   const families = [{ student_id: KID(0), student_name: 'Aarav', status: 'connected', link_id: 'l1', held_count: 0 }]; await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { families, family_thread_states: [], family_messages: [{ id: 'm1', link_id: 'l1', sender: 'parent', body: 'Will there be class on Friday?', created_at: '2026-12-21T03:00:00Z' }] }) }); await hold(page);
-  await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await button(page, 'Messages with Aarav’s family').click(); await page.getByLabel('Message', { exact: true }).fill('आज अच्छा गाया'); await expect(page.getByText(/^We could not check the children’s names/)).toBeVisible();
+  await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await button(page, /Messages with Aarav’s family$/).click(); await page.getByLabel('Message', { exact: true }).fill('आज अच्छा गाया'); await expect(page.getByText(/^We could not check the children’s names/)).toBeVisible();
   const three = ['Send message', 'Block conversation', 'Report conversation'], before = await at(page, three); await arrive(page, spelt(ids.map(i => KID(i)))); await expect(page.getByText(/^We could not check the children’s names/)).toHaveCount(0); expect(await at(page, three)).toEqual(before);
 });
 

@@ -2,6 +2,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { parentBackend } from '../../e2e/support/parentBackend';
 import * as classes from './classesFixture';
+import * as ST from './studentsBackend';
+import { SCREENS, reached } from './w7/a11y-kit';
 
 /** Every control with a name of its own that leaves out words standing on it. */
 const lacking = (page: Page) => page.evaluate(() => {
@@ -14,6 +16,18 @@ test('coach, Today: the band of the next class says its day, its hour and what i
   await classes.open(page); const band = page.getByRole('button', { name: /^Next class, in .+ s, Mon, 4 – 5 PM.*, open plan$/ });
   await expect(band).toBeVisible(); expect(await lacking(page)).toEqual([]);
   await band.click(); await expect(page.getByTestId('v6-plan')).toBeVisible();
+});
+// P336 found the rest of it on screens nobody had asked before, so every screen of V6 is asked.
+for (const [n, id, open] of SCREENS) if (id !== 'verify') test(`screen ${n} ${id}: every name holds the words on its control`, async ({ page }) => {
+  await open(page, {}); await reached(page, id); expect(await lacking(page)).toEqual([]);
+});
+test('a control made wrong on purpose is found', async ({ page }) => {
+  await page.goto('/'); await reached(page, 'welcome'); await page.evaluate(() => { const b = document.body.appendChild(document.createElement('button')); b.textContent = 'Send now'; b.setAttribute('aria-label', 'Something else'); });
+  expect(await lacking(page)).toEqual([{ name: 'Something else', seen: 'Send now' }]);
+});
+test('a child whose family is connected: the card is named by its words and opens the messages', async ({ page }) => {
+  const who = ST.SUBJECTS[0], data = ST.people(who, {}); data.families = [{ student_id: ST.KID(0), student_name: who.kids[0], status: 'connected', link_id: 'l1', held_count: 0 }]; await ST.signIn(page, who, { data }); await ST.tab(page, 'Students'); await page.getByText(who.kids[0], { exact: true }).click(); await reached(page, 'student');
+  await expect(page.getByRole('button', { name: /Messages with/ })).toBeVisible(); expect(await lacking(page)).toEqual([]);
 });
 test('parent app: Home, Week, Together and Explore', async ({ page }) => {
   await parentBackend(page); await page.goto('/parent'); await page.getByLabel('Email address', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('FictionalParentPassword123'); await page.getByRole('button', { name: 'Sign in', exact: true }).click();
