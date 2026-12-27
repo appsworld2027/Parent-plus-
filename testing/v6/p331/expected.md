@@ -76,6 +76,7 @@ Seen on the way, not P328's: "W i l l sang" and "M.a.y sang" pass in silence tod
 ## (d) C3: how a merge could look green without the shared-sign-in tests (P327)
 
 The tests exist (`offline.spec.ts`, `offline-work.spec.ts`). They need **two** switches: `V6_SHARED_SIGN_IN=1` for the tests and `EXPO_PUBLIC_WEB_PERSIST_SESSION=on` for the app. Run by me on `1784f001b` with both on: 29 tests, 29 pass, 1.3 minutes on four cores. So the job must show 29 tests or say why not.
+Each switch alone, same machine: only the tests' switch, 14 pass, 15 fail; only the app's switch, 14 pass, 15 fail. So one missing switch shows itself where tests fail; both missing does not, and that is the case the job must catch by itself.
 
 | How it could look green | What I check |
 |---|---|
