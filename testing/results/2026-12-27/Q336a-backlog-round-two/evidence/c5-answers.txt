@@ -1,0 +1,10 @@
+3714 questions, 2932 different texts; answers of the text check: {'-': 3027, '{"kind": "address"}': 104, '{"kind": "child"}': 50, '{"kind": "claim"}': 157, '{"kind": "contact"}': 376}
+public_text_error: 0 different []
+strip_marks: 0 different []
+fold_text: 0 different []
+name_key: 0 different []
+name_tidy: 0 different []
+name_words: 0 different []
+text_names_child: 0 different []
+page_field_errors: 300 pages, same ; pages with something to correct: 200
+faq_field_errors: 150 lists, same ; with something to correct: 90

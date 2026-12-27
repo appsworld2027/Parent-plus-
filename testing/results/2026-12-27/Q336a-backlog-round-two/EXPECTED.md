@@ -32,3 +32,7 @@ Surfaces: **B** built app on fixtures; **R** real local sign-in, REST and databa
 | 1101 | B | Slow line (400 kbps, 400 ms, processor 4 times slower, empty cache): sign-in usable in clearly less than the 16.5 s of 6 Dec and at most half of what 8297eec2a needs here. Coach, parent and visitor each fetch only their own part first | Offline after a first visit: the app opens, and a tab never opened before gives a sentence and a way back, not an empty page. The line drops while a part is fetched: a sentence and Try again, which works. A new version published while the app is open: going to a new tab works, or the page renews itself once, never in a loop, and nothing typed is lost. V6 off opens as before |
 
 Not in this round: vernacular rows, a real phone, a screen reader, hosted file storage, anything hosted.
+
+## Corrections, dated
+
+- 27 Dec 2026, W4: I had expected "at City Club" on both classes. The app never guesses a place (src/v6/week/week.ts:97), 1784f001b read it the same way, and the register's fault is the name "My class" alone. The row is judged by the name; the empty place of the Monday class is written into the answer.

@@ -1,0 +1,14 @@
+ok   still allowed, photo | opened true | still there after 90 s | says: - | asked 4
+ok   still allowed, video | opened true | still there after 90 s | says: - | asked 4
+ok   withdrawn, photo | opened true | gone after 30 s | says: This photo is no longer shared with you. | asked 2
+ok   withdrawn, video | opened true | gone after 30 s | says: This video is no longer shared with you. | asked 2
+ok   withdrawn, tapped again | opened true | gone after 0 s | says: This photo or video is no longer shared with you. | asked 2
+ok   question refused 42501 | opened true | gone after 30 s | says: This photo is no longer shared with you. | asked 2
+ok   question refused, tapped again | opened true | gone after 0 s | says: This photo or video is no longer shared with you. | asked 2
+ok   no line | opened true | still there after 90 s | says: - | asked 4
+ok   server down 500 | opened true | still there after 90 s | says: - | asked 4
+ok   sign-in ran out | opened true | still there after 90 s | says: - | asked 4
+ok   no answer at all | opened true | still there after 90 s | says: - | asked 4
+ok   withdrawn while the file is gone too | opened true | gone after 30 s | says: This photo is no longer shared with you. | asked 2
+ok   control: the server still says yes, a tap opens it again | opened true | still there after 90 s | says: - | asked 2
+not as expected: 0
