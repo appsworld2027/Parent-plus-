@@ -24,7 +24,7 @@ const jpegSize = (b: Buffer) => { for (let i = 2; i < b.length;) { const m = b[i
 describe('the ready-made files', () => {
   it('there is one for every drawn character, 1200 x 630, under 300 KB, under the fingerprint of its content', () => {
     const drawn = media.filter(m => m.kind === 'scene').map(m => m.id.replace('scene/', 'link/')).sort();
-    expect(files.map(f => f.id).sort()).toEqual(drawn); expect(drawn).toHaveLength(20);
+    expect(files.map(f => f.id).sort()).toEqual(drawn); expect(drawn).toHaveLength(50);
     for (const f of files) {
       expect(f.files).toHaveLength(1); const { path, width, height } = f.files[0], bytes = readFileSync(`public${path}`);
       expect([f.id, bytes[0], bytes[1], ...jpegSize(bytes)]).toEqual([f.id, 0xff, 0xd8, 1200, 630]); expect([width, height]).toEqual([1200, 630]);
@@ -39,7 +39,7 @@ describe('which picture', () => {
   });
   it('a subject drawn under another name shows the character of the app', () => { expect(linkPicture({ subject: 'singing', gender: 'M' })).toMatch(/link-music-male/); expect(linkPicture({ subject: 'craft', gender: 'F' })).toMatch(/link-arts-female/); });
   it('stays the present picture for a subject nobody drew, no gender, or an answer that is not one', () => {
-    for (const x of [null, undefined, 'x', [], {}, { subject: 'maths', gender: 'F' }, { subject: 'drawing', gender: null }, { subject: 'drawing', gender: 'X' }, { subject: 5, gender: 'F' }, { subject: '../drawing', gender: 'F' }, { subject: '__proto__', gender: 'M' }]) expect(linkPicture(x), JSON.stringify(x)).toBeNull();
+    for (const x of [null, undefined, 'x', [], {}, { subject: 'general', gender: 'F' }, { subject: 'drawing', gender: null }, { subject: 'drawing', gender: 'X' }, { subject: 5, gender: 'F' }, { subject: '../drawing', gender: 'F' }, { subject: '__proto__', gender: 'M' }]) expect(linkPicture(x), JSON.stringify(x)).toBeNull();
   });
 });
 describe('the link', () => {

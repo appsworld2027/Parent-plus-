@@ -412,7 +412,7 @@
   {"id": "n1", "name": "Neutral, wavy hair", "skin": "#b07a52", "hair": "#1f140e", "default": false},
   {"id": "n2", "name": "Neutral, beanie", "skin": "#b07a52", "hair": "#e8845c", "default": false},
   {"id": "n3", "name": "Neutral, curly hair", "skin": "#b07a52", "hair": "#1f140e", "default": false},
-  {"id": "n4", "name": "Neutral, headphones", "skin": "#b07a52", "hair": "#1f140e", "default": false}
+  {"id": "n4", "name": "Neutral, headset", "skin": "#b07a52", "hair": "#1f140e", "default": false}
  ],
  "roadmapBand": {
   "drawing": {
