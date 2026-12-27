@@ -159,9 +159,9 @@ test('the icons on Today are V6’s own drawings', async ({ page, browser }) => 
   const v6 = await prototype(browser, 'today', { state: 'setStage(7)' }); await page.goto('/?v6parts&only=hero,add,doors'); await expect(page.getByTestId('part-doors')).toBeVisible();
   for (const [part, sel] of [['hero', '.hq'], ['add', '.adb'], ['doors', '.tl']]) { const want = await shapes(v6, `#p1 ${sel} svg`); expect(want.length).toBeGreaterThan(1); expect(await shapes(page, `[data-testid=part-${part}] svg`)).toEqual(want); }
 });
-test('all 48 characters load, each its own picture (V6-CHR, V6-R-46)', async ({ page }) => {
+test('all 50 characters load, each its own picture (V6-CHR, V6-R-46)', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 1400 }); await page.goto('/?v6parts&people'); await expect(page.getByTestId('people-cricket')).toBeVisible();
-  const seen = () => page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLImageElement>('img[src*="/library/character-"]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.src))].length); await expect.poll(seen).toBe(48);
+  const seen = () => page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLImageElement>('img[src*="/library/character-"]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.src))].length); await expect.poll(seen).toBe(50);
 });
 test('the chosen page tab carries the accent line that fills in 3 seconds; with reduced motion it is simply full', async ({ page }) => {
   const line = page.getByTestId('v6-tab-line'), wide = () => line.evaluate(e => e.getBoundingClientRect().width);

@@ -96,19 +96,20 @@ Top bar → hero → any "next step" card → next-class band → rhythm (stage 
 
 ## 6. Characters and avatars
 
-Twenty coach characters: a woman and a man for each of ten subjects. The one shown follows the coach's **main subject** and the **gender on their profile**, everywhere: ring on Today, parent page, card, WhatsApp banner, poster.
+Fifty coach characters: a woman and a man for each of twenty-five subjects. The one shown follows the coach's **main subject** and the **gender on their profile**, everywhere: ring on Today, parent page, card, WhatsApp banner, poster.
 
 | Subject in the app | Characters |
 |---|---|
 | Drawing, Phonetics, Gymnastics, Football, Dance, Music, Skating | `assets/character_{subject}-{female or male}.jpg` |
 | Martial arts | drawn as taekwondo |
+| Painting, Calligraphy, Sketching, Spoken English, Hindi, Storytelling, Chess, Maths, Yoga, Swimming, Badminton, Tennis, Basketball, Handwriting, Tuition | added 27 Dec 2026 (founder), painted from the first twenty with an open picture model that ran in the build workspace (DreamShaper XL v2 Turbo, licence openrail++; IP-Adapter, Apache 2.0): no paid service, no picture of a real person, no likeness. Craft uses Arts, Singing uses Music |
 | Arts (craft, pottery) and Cricket | drawn and stored; these subjects have no course pack yet, so they use the general course |
 
 Each has two shapes: **character** (portrait, 220 × 262, for the ring and cards) and **scene** (wide, 419 × 262). Other subjects, or no gender chosen: the neutral avatar. Welcome shows four: drawing and phonetics women, gymnastics and football men. Between them Welcome shows four real app screens in a phone frame 236 wide: home, attendance, feedback, fees. Text always sits above the dark fade. For a sharp Welcome on modern phones those four need originals at least 1170 wide.
 
 Before launch, check the flag, crest and "INDIA" lettering on the gymnastics and cricket clothing: they resemble national team kit.
 
-Illustrated avatars: six (woman long hair, woman bun, man short hair, man beard, neutral wavy hair, neutral beanie), each with the subject's outfit colour and prop. They appear in the menu, cards, WhatsApp and Make it yours. Skin, hair, outfit and prop colours are in `content.json`; the drawing is `av()` in the prototype.
+Avatars (founder, 27 Dec 2026: "multiple avatars for all the options, more Indian, in the same caricature"): eighteen painted faces, seven women, seven men and four neutral, listed with their names in `src/library/data/look.json`. They replace V6's six small drawings; `f1`, `f2`, `m1`, `m2`, `n1` and `n2` keep their ids, so what a coach saved stays. Each is a WebP with a see-through ground (`public/library/avatar-*`), so the coach's accent stands behind it. They no longer wear the subject's hat or headphones: the subject is shown by the character. A picture that cannot be fetched is V6's small drawing.
 
 ## 7. Pictures
 

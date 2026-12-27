@@ -57,7 +57,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | Which ids are on offer | Database, `library_item` | Lets the database itself refuse free text |
 | Each coach's choices | Database, `coach_look`: ids only | Same look on every device |
 | App pictures: characters, activity, week pictures | `public/library/`, sent by Vercel's delivery network, long-lived cache | Close to India; the database project is in Sydney. File names carry a fingerprint, so a new picture is a new name and never shows stale |
-| Avatars | Not pictures: drawn by the app from a recipe (skin, hair, outfit, prop) | A few bytes each, sharp at any size, change colour with the palette |
+| Avatars | Pictures since 27 Dec 2026: 18 faces, two sizes each, 128 and 320 wide, about 20 KB together per face; V6's drawing stands in when one cannot be fetched | Founder: painted Indian faces in the style of the characters; the see-through ground keeps the coach's own colour |
 | Logo and icons | Inside the app | Needed before the network answers |
 | A coach's finished poster, card or brochure | Made on the phone when shared; not stored | Nothing to keep, nothing to leak |
 | Private files (children's class photos, voice notes) | Supabase Storage, private, as today | Must stay behind sign-in; never in the library |
@@ -76,7 +76,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
 | Theme lines (`copy/themes/`): page headline, page about, roadmap title, poster headline | 12 themes + 1 shared set, × 3 tones × 4 places × 2 options = 312 |
 | Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 tones. The 3 text sizes are retired (V6.5): nobody is offered one, and everyone gets Medium |
-| Pictures (`media.json`) | 60: 20 characters, each as portrait and wide scene; 16 week pictures; 4 activity pictures (still small cut-outs) |
+| Pictures (`media.json`) | 146: 50 characters, 25 women and 25 men, each as portrait and wide scene; 18 avatars; 16 week pictures; 4 activity pictures (still small cut-outs) |
 
 Where V6 has a line, it is option 1 for the default theme in the Playful tone. Three corrections: "Sound adventures await" (V6 says "awaits"), Football's roadmap title follows V6, and the Football Purple button is slightly lighter so its text can be read (V6-FIX-14).
 

@@ -29,7 +29,7 @@ describe('content library tables', () => {
   it('list exactly the pictures the app ships, one per subject and gender', async () => {
     await as(null); const { rows } = await run('select id, gender, path from public.library_picture');
     expect(rows.map(r => `${r.id} ${r.path}`).sort()).toEqual(PICTURES.map(p => `${p.id} ${p.files[0].path}`).sort());
-    expect(rows.filter(r => r.id.startsWith('character/') && r.gender === 'F')).toHaveLength(24);
+    expect(rows.filter(r => r.id.startsWith('character/') && r.gender === 'F')).toHaveLength(25);
     expect((await run('delete from public.library_picture')).error).toBe('42501');
   });
   it('a coach saves ids and cannot save words, colours or a mixed subject', async () => {
