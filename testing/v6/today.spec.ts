@@ -8,6 +8,7 @@ import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
 import { shownIn } from './picks';
 import { peek } from '../../src/v6/today/teach';
 import { differences, measure, prototype } from './compare';
+import { test as published } from './productionSite'; // where a course or its words are a file of their own
 
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
 const SUBJECTS = [['drawing', 'drawing', 'Ananya', 'F'], ['phonetics', 'phonetics', 'Neha', 'F'], ['gymnastics', 'gym', 'Arjun', 'M'], ['football', 'football', 'Rahul', 'M']] as const;
@@ -135,7 +136,7 @@ test('the next-class clock ticks and the whole band opens the plan (V6-R-17)', a
   await button(page, 'Next class, open plan').click();
   await expect(page.getByTestId('v6-today')).toHaveCount(0);
 });
-test('football, course file missing: Today opens at once, names no general lesson, and the plan comes with Try again', async ({ page }) => {
+published('football, course file missing: Today opens at once, names no general lesson, and the plan comes with Try again', async ({ page }) => {
   await page.route(/packs\/football|web\/football-/, r => r.abort()); await open(page, 8, 'football', 'Rahul', 'M');
   await expect(button(page, 'End class')).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText(/Explore and practise/)).toHaveCount(0);
   await page.unroute(/packs\/football|web\/football-/); await button(page, 'Try again').click(); await expect(page.getByText('Tap to peek while you teach', { exact: false })).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);

@@ -5,6 +5,7 @@ import { shownIn } from './picks';
 import { loadPack } from '../../src/curriculum';
 import { addActivityToPlan as withIdea, buildPlan } from '../../src/teaching';
 import { fourWeeks } from '../../src/v6/classes/month';
+import { test as published } from './productionSite'; // where a course or its words are a file of their own
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -36,12 +37,12 @@ test('a plan that cannot be read offers Try again; no classes says so', async ({
 });
 /** The football course is a file of its own, fetched when it is first needed (its name in the dev server and in a build). */
 const COURSE = /packs\/football|web\/football-/;
-test('a course that cannot load is never replaced by the general one: the V6 error, then Try again', async ({ page }) => {
+published('a course that cannot load is never replaced by the general one: the V6 error, then Try again', async ({ page }) => {
   await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' }); await toClass(page); await page.getByText('Plan', { exact: true }).click();
   await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText(/Explore and practise/)).toHaveCount(0);
   await page.unroute(COURSE); await press(page, 'Try again'); await expect(page.getByText((await lesson('football')).plan.title, { exact: true })).toBeVisible();
 });
-test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
+published('nor on Try, Ideas and Course roadmap', async ({ page }) => {
   await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' });
   for (const [name, route] of [['Try this today', 'try'], ['Explore Class Activities', 'ideas'], [/Open →|Explore →/, 'roadmap']] as const) { await press(page, name); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByRole('button', { name: 'Use this course' })).toHaveCount(0); await page.getByTestId('v6-bottombar').getByText('Today', { exact: true }).click(); await expect(page.getByTestId('v6-today')).toBeVisible(); } // V6 has no Back on this screen
 });
@@ -153,11 +154,11 @@ test('and it is still that lesson once the class has begun: Plan and Today say i
   await open(page, { data, now: at(DAY, '16:20') }); await expect(page.getByTestId('v6-today').getByText(new RegExp(`^${plan.title} · `))).toBeVisible(); await expect.poll(async () => (await sent(page, 'update_session_plan')).map(a => [a.plan.sessionId, a.plan.templateId, a.plan.own])).toEqual([['mon1', plan.templateId, 'Bring the blue rope']]);
   await toPlan(page); await expect(page.getByText(plan.title, { exact: true })).toBeVisible(); await expect(page.getByText(closing.title, { exact: true })).toHaveCount(0); await expect(page.getByText('Bring the blue rope', { exact: true })).toBeVisible(); expect(await sent(page, 'update_session_plan')).toHaveLength(1); expect(await sent(page, 'save_session_plan')).toEqual([]);
 });
-for (const why of ['the course file comes last', 'the first try finds no connection'] as const) test(`the lesson of a class that has begun is saved also when ${why} (QA-DEF-13736)`, async ({ page }) => {
+for (const why of ['the course file comes last', 'the first try finds no connection'] as const) published(`the lesson of a class that has begun is saved also when ${why} (QA-DEF-13736)`, async ({ page }) => {
   const pack = await loadPack('craft'), old = pack.sessionTemplates.at(-1)!, data = week(); data.batch_teaching_paths.forEach((p: any) => { p.created_at = at(DAY, '15:43'); }); let asked = 0;
   data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, updated_at: at(DAY, '15:23'), source_plan_id: null, plan: { ...buildPlan({ pack, templateId: old.id, minutes: 60, batchId: 'b1', sessionId: 'mon1' }), own: 'Bring the blue rope' } }];
   // Craft is a file of its own, fetched when a class first needs it: here only after everything else has been read.
-  let arrives = () => {}; const course = new Promise<void>(done => { arrives = done; }); await page.route(/packs\/craft/, async route => { asked++; await course; await route.continue(); });
+  let arrives = () => {}; const course = new Promise<void>(done => { arrives = done; }); await page.route(/packs\/craft|web\/craft-/, async route => { asked++; await course; await route.continue(); });
   await open(page, { subject: 'craft', data, now: at(DAY, '16:03') }); const kept = () => page.evaluate(() => (window as any).__data.session_plans.map((p: any) => [p.version, p.plan.templateId, p.plan.own])); await expect.poll(() => asked).toBeGreaterThan(0); await page.waitForTimeout(1500);
   if (why === 'the first try finds no connection') await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (o?.method === 'PATCH' && String(i?.url ?? i).includes('/session_plans') && !w.__lost) { w.__lost = true; throw new TypeError('Failed to fetch'); } return inner(i, o); }; });
   arrives(); if (why === 'the first try finds no connection') { await expect.poll(() => page.evaluate(() => (window as any).__lost)).toBe(true); expect((await kept())[0][1]).toBe(old.id); await toClass(page); }
