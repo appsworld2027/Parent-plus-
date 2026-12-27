@@ -63,6 +63,11 @@ it('a screen that cannot ask is told the word, not to answer first', async () =>
   const s = server({ save_observation: ASK }, { v6_words_to_ask: ['devoted'] }), item = { id: 'i', studentId: 'k2', text: 'Mira S was devoted.', decision: 'approve' as const };
   await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: null, items: [item], batchStudents: kids, everyone }, s.rc)).rejects.toThrow('“devoted” looks like a child’s name. Write it another way.');
 });
+it('after the day’s limit the server says neither yes nor no: the coach reads the sentence V6 has for it, and nothing is saved (QA-DEF-13709)', async () => {
+  const no = { code: '22023', message: 'Too many questions. Try again tomorrow.' }, s = server({ save_observation: ASK, v6_words_to_ask: no }), item = { id: 'i', studentId: 'k2', text: 'Mira S sat with Quillon.', decision: 'approve' as const };
+  await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: null, items: [item], batchStudents: kids, everyone, ordinary: { i: [] } }, s.rc)).rejects.toThrow('A word in this may be a child’s name. Use other words, or a shorter text.');
+  expect(await sendBatchAnnouncement(server({ send_batch_announcement: ASK, v6_words_to_ask: no }).rc as never, 'b', 'Quillon is here', [], 'key')).toEqual({ ok: false, reason: 'A word in this may be a child’s name. Use other words, or a shorter text.' });
+});
 it('the earlier announcement with preview names the word too', async () => {
   const s = server({ send_batch_announcement: ASK }, { v6_words_to_ask: ['devoted'] }); expect(await sendBatchAnnouncement(s.rc as never, 'b', 'A devoted week', [], 'key')).toEqual({ ok: false, reason: '“devoted” looks like a child’s name. Write it another way.' });
   expect(await sendBatchAnnouncement(server({ send_batch_announcement: { code: '500', message: 'x' } }).rc as never, 'b', 'A devoted week', [], 'key')).toEqual({ ok: false, reason: 'Could not send. Your text is kept. Try again.' });

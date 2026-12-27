@@ -45,6 +45,7 @@ import { createFamily, FEED_FAILED, loadFamily, loadParentData, offersConnection
 import { appConfig } from '../config';
 import { spaceSelects } from '../ui/spaceKey';
 import { ParentAttendance } from './ParentAttendance';
+import {useNow} from './useNow';
 import { ParentSchedule } from './ParentSchedule';
 
 type Tab='Home'|'Week'|'Together'|'Explore';
@@ -85,6 +86,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   const connectChild=children.find(value=>value.id===connectTarget);
   const pendingJourney=data?.connectionRequests?.find(request=>request.academy_id===journey?.academy&&request.student_id===journey?.student&&request.status==='pending');
   const pendingForChild=data?.connectionRequests?.filter(request=>request.child_id===child?.id&&request.status==='pending')??[];
+  useNow(); // drawn again every minute: the date, the greeting and what is today are read from the clock below (QA-DEF-15016)
   const today=parentToday(family?.timezone??'Asia/Kolkata'),stats=data&&child?parentWeek(data,child.id,today):null;
   const feedback=feedbackForChild(data?.feedback??[],child?.id);
   const links=data?.links.filter(row=>row.child_id===child?.id&&row.active)??[];
@@ -105,7 +107,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   useEffect(()=>{
     if(family?.id)void loadSignals();
     return ()=>{classRequest.current++;};
-  },[family?.id,data,loadSignals]);
+  },[family?.id,data,loadSignals,today]);
   const [announcements,setAnnouncements]=useState<Announcement[]>([]);
   useEffect(()=>{if(family)void loadAnnouncements().then(setAnnouncements).catch(()=>setAnnouncements([]));},[family?.id,data]);
   const [teachingPaths,setTeachingPaths]=useState<ParentPath[]>([]);
