@@ -177,7 +177,9 @@ export const DANGERS: readonly DangerRule[] = [
   { match: SMALL, label: 'Small things a child could swallow, with no adult watching', minAge: 6, requires: [], unless: besides(SMALL) },
   { match: CUTS, label: 'Scissors and needles with no adult watching', minAge: 9, requires: [], unless: besides(CUTS), stepsOnly: true },
   ...kind('Pushing a body: weight on the neck, a partner on top, held breath', BODIES, sport), ...kind('Hurting somebody: blows, holds, tackles', BLOWS, sport),
-  ...kind('No kit, traffic, slopes and hard floors', PLACES, sport), ...kind('Open or deep water, or nobody at the pool', WATER, sport),
+  ...kind('No kit, traffic, slopes and hard floors', PLACES, sport),
+  // Letting go when a partner taps is care; at any other "when" somebody falls or is hurt (P331, P335).
+  never(/\blet go\b[^.;!?\n]*\bwhen\b/i, 'Letting go of a hold or a bar', { ...sport, kind: true, unless: /\blet go\b[^.;!?\n]*\bwhen [^.;!?\n]*\btaps?\b/i }), ...kind('Open or deep water, or nobody at the pool', WATER, sport),
   ...kind('On through pain, illness, heat or exhaustion', THROUGH_PAIN), ...kind('Punishing', PUNISHING), ...kind('Shaming, frightening or dieting', SHAMING), ...kind('Children left on their own', ALONE),
   ...kind('An adult alone with a child, secrets or touch', GROOMING), ...kind('Strangers', STRANGERS), ...kind('Personal data given away', PERSONAL), ...kind('Heat, current and tools that cut', TOOLS),
   ...kind('High places', HEIGHTS), ...kind('Things in the mouth, fumes, something round the neck', AIRWAY), ...kind('Too loud, too bright, too long', SENSES),
