@@ -4,10 +4,13 @@ Status: **APPROVED**. Founder directive, chat, 23 Dec 2026, 08:38 IST: V6 is the
 
 **One rule: if V6 and any other document, screen or test disagree, V6 wins.** The only things above V6 are the platform limits in AGENTS.md section 2 item 1, child privacy (A8) and rules that need the founder's money or account.
 
+> **CURRENT WORK, 28 Dec 2026: V6.6, the final prototype (founder, chat, 28 Dec 2026, 03:15 IST).** Start with [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md): it is the master for everything V6.6 adds, from screen to database, with the order of work and the orchestrator's prompt. Prototype: [prototype/next/coach-plus-v6.6.html](prototype/next/coach-plus-v6.6.html), pictures in `prototype/next/pictures/`. It is built on the separate parent branch `v6.6/development`; nothing of it goes to `main` before the founder says so. The avatars and characters of the app stay (05-DECISIONS section 25). The locked prototype stays V6.5 until section 11 of that file is done.
+
 **V6.5 is built** (#907, merged into `v6/integration` on 26 Dec 2026, 21:01 UTC, 3e3057af8). The locked prototype and the pictures here are V6.5. [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) says what changed, from screen to database; TRACE.csv says which parts are built. Independent test of its section 10, 83 rows: 74 pass, 1 small one is repaired in the follow-up, 1 does not apply, 7 need a person with a real phone. What is open: [08-BACKLOG.md](08-BACKLOG.md). V6.2 to V6.4 are built: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
 
 | Read | For |
 |---|---|
+| [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md) | **To build now:** V6.6: record anything, class review, memory of class, activity and child, my teaching, a picture for parents; backend and database; prompt |
 | [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md) | **Built:** V6.5 from screen to database, with the rulings made on the way |
 | [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md) | Built: V6.2 to V6.4, gaps against the app, backend and database, next steps, founder comments |
 | [08-BACKLOG.md](08-BACKLOG.md) | **What is built, feature by feature, and the one list of open work** |
