@@ -1,4 +1,22 @@
-# P335: #914 (P333), second look: guesses are counted (13709)
+# P335: #914 (P333), third look: guesses are counted (13709)
+
+Reviewed 27 Dec 2026: **`e68015ecd`**, the difference from `d442d2ef3`. Fictional names; PostgreSQL 16 with every SQL file, built anew, and PostgREST v13.0.7; nothing hosted was touched.
+
+## **MERGE, when `ready-to-merge` is green on this commit. SQL `202612254450`: PASS**, blob `6e8007c8b37169a062865af97feb9690057cc165`
+Never apply 4450 as `b3dad8342` or `b076591c6`.
+
+- **G5 is closed.** Only the sequence is counted now; the rows only spare a second charge for the same word. [by-cast.py](by-cast.py) through the REST server: the questions stop at 20 and then give one answer for all; for the address, saving a new name is refused after 20. A request that is taken back is counted (`doors.py undone`).
+- `doors.py`: `doors`, `address`, `honest`, `undone`, `race` and `back` (the way back, and applying it again) are all right.
+- P331's `guess-by-address.py` stops at 20; `honest-day.py`: ordinary notes go on.
+- Type check clean; 38 tests of `names-guesses-counted-db` and `name-answers` pass.
+
+**Stays, known:** up to 20 names a day can be confirmed (P331, G3). G6 below is in the backlog by P314's ruling. An app that asks and loses the connection may pay twice for the same word; it cannot tell more.
+
+**NOT RUN:** `doors.py speed` on this blob; the whole suites here (GitHub was running); the REST server of the hosted project; PostgreSQL other than 16.
+
+---
+
+# The second look, of `be13376cb` and `d442d2ef3` (kept as the record)
 
 Reviewed 27 Dec 2026: **`be13376cb`** and **`d442d2ef3`** (the newer head; it changes only the time limit of `names-question-db.test.ts`). SQL `202612254450`, blob `b076591c69b9749bd2bb057303d87abb25459fbe` in both. PostgreSQL 16 with every SQL file, and PostgREST v13.0.7 (the version of the repository's own stack) before it. Fictional names; nothing hosted was touched.
 
