@@ -41,7 +41,7 @@ describe('loadNameContext pins (service.ts)', () => {
 });
 
 describe('App.tsx wiring pin: both settings entries load the name context for the signed-in coach and current academy', () => {
-  const app = readFileSync('App.tsx', 'utf8');
+  const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
   it('every PersonaSettings is opened through PersonaSettingsGate with loadNameContext (Today entry)', () => {
     const today = app.match(/settings=\{[^]*?<PersonaSettingsGate loadNames=\{\(\) => loadNameContext\(supabase as never, auth\.session!\.user\.id, auth\.academy!\.id\)\}>\{names =>\s*<PersonaSettings [^>]*names=\{names\}/);
     expect(today).not.toBeNull();

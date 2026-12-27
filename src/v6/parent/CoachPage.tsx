@@ -2,7 +2,7 @@
 // It draws and nothing else: counting a visit is PublicPage's, sending is Express interest's (V6-R-69). The coach's bar and menu belong to the shell (V6-R-70).
 import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView, View, type ViewStyle } from 'react-native';
-import { agesOfClass } from '../../curriculum';
+import { agesOfClass } from '../../curriculum/lessons';
 import { safeFact } from '../../faq';
 import { Chip, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';

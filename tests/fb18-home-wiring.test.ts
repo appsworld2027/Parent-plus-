@@ -3,10 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const app = readFileSync('App.tsx', 'utf8');
+const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
 describe('Today mounts the FB18 home pieces', () => {
   it('HomeGreeting is imported and rendered with coachName and the academy timezone, before SpaceTodayTop', () => {
-    expect(app).toMatch(/import \{ HomeGreeting \} from '\.\/src\/today\/HomeGreeting'/);
+    expect(app).toMatch(/import \{ HomeGreeting \} from '\.\.\/today\/HomeGreeting'/);
     const at = app.indexOf('<HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? \'Asia/Kolkata\'} />');
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(app.indexOf('<SpaceTodayTop'));

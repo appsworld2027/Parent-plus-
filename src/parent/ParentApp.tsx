@@ -8,17 +8,15 @@ import { ParentAuroraBackground, ParentAvatar, ParentNavFade } from './ParentDec
 import { ParentBottomNav } from './ParentBottomNav';
 import { Button } from './Button';
 import { ClassMedia } from './ClassMedia';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { randomUUID } from 'expo-crypto';
-import { AuthProvider, useAuth } from '../auth/AuthProvider';
-import { AuthGate } from '../auth/AuthGate';
+import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { SignOutButton } from '../auth/SignOutButton';
-import { ErrorBoundary } from '../ErrorBoundary';
 import { FeedbackReactions } from './FeedbackReactions';
 import { MessageThread } from '../messages/MessageThread';
-import { ActionFeedback, FeedbackProvider } from '../ui/ActionFeedback';
+import { ActionFeedback } from '../ui/ActionFeedback';
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { FontLicense } from '../ui/FontLicense';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -34,7 +32,7 @@ import { activities, feedbackForChild, parentVersion, parentColors, parentToday,
 import { disablePush, enablePush, pushCopy, pushState, type PushState } from './push';
 import { readSeen, unseenCount, unseenLine, writeSeen } from './unseen';
 import { readFeedbackJourney, clearFeedbackJourney, type FeedbackJourney } from './feedbackJourney';
-import { clearPendingInvite, readPendingInvite, takeInviteFromUrl } from './inviteLink';
+import { clearPendingInvite, readPendingInvite } from './inviteLink';
 import { identityFailure } from './identity';
 import { loadParentPaths, pathsForChild, type ParentPath } from '../teachingpath/sync';
 import { ProgrammeSummaryCard } from './ProgrammeSummaryCard';
@@ -60,7 +58,7 @@ function Field({label,value,change,kind='text',disabled=false,multiline=false,ma
 }
 function Check({title,checked,action,disabled=false,strike=false}:{title:string;checked:boolean;action:()=>void;disabled?:boolean;strike?:boolean}) {return <Pressable accessibilityRole="checkbox" accessibilityLabel={title} accessibilityState={{checked,disabled}} aria-checked={checked} disabled={disabled} onPress={action} {...spaceSelects(action,disabled)} style={[s.check,disabled&&s.disabled]}><View style={[s.checkBox,checked&&s.checkBoxDone]}>{checked&&<PrototypeIcon name="check" source="parent" size={15} color={c.black} />}</View><Text style={[s.checkText,strike&&checked&&s.doneText]}>{title}</Text></Pressable>;}
 
-function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
+export function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   const modalStyle=usePrototypeModalStyle();
   const {width}=useWindowDimensions();
   const auth=useAuth(),owner=auth.session?.user.id;
@@ -334,16 +332,6 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   </View></SafeAreaView>;
 }
 
-export default function ParentApp(){
-  // QA-PC-011: take a tapped invite out of the address bar before sign-in renders, so it never sits in history.
-  useState(()=>{if(Platform.OS==='web'){try{takeInviteFromUrl(globalThis.location,globalThis.history,globalThis.sessionStorage);}catch{}}return null;});
-  useEffect(()=>{
-    if(Platform.OS!=='web')return;
-    const title=document.title,scheme=document.documentElement.style.colorScheme;
-    document.title='Parent Plus — Family space';document.documentElement.style.colorScheme='dark';
-    return()=>{document.title=title;document.documentElement.style.colorScheme=scheme;};
-  },[]);
-  return <SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider module="parent"><AuthGate render={exit=> <ParentWorkspace onExitPreview={exit} />} /></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider>;}
 const webNavFade={backgroundColor:'transparent',backgroundImage:`linear-gradient(180deg,transparent,${c.background} 30%)`};
 const webNavBlur={backgroundColor:'#0f1d2be8',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)'};
 const s=StyleSheet.create({

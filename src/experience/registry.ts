@@ -1,5 +1,5 @@
 // Card registry (ARCHITECTURE.md section 12). Adding a card = one definition + tests + one line here; Today never changes.
-import { fnv1a } from '../curriculum';
+import { fnv1a } from '../curriculum/lessons';
 import { sharingTeaser } from '../sharing';
 import { SCHEDULE_UNAVAILABLE } from './context';
 import type { CardDefinition, CardType, CoachContext, ExperienceCard } from './types';

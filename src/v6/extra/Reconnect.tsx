@@ -24,5 +24,3 @@ export function Reconnect({ screen, error, authFailure, retrying, onRetry, onSig
     <Ask visible={asking} title={t('b_profile.leave-title')} message={t('reconnect.leave-message')} yes={t('reconnect.stay')} no={t('b_profile.leave-sign-out')} onYes={() => setAsking(false)} onClose={() => setAsking(false)} onNo={() => { setAsking(false); onBack?.(); }} />
   </PlainPage>;
 }
-/** V6-XSC-05 On Sign in, for an address that is not confirmed yet. Its words count the seconds until the next e-mail may go (src/auth/flows.ts). */
-export function ResendButton(p: { title: string; disabled: boolean; onPress: () => void }) { return <Btn {...p} style={{ marginTop: 12 }} />; }

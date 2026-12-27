@@ -7,7 +7,7 @@ import { Btn, HeadButton, T, useBigText } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Quiet } from '../../ui/v6/parts';
 import { CoachAvatar } from '../../ui/v6/pictures';
-import { courseHeld, type PackCode } from '../../curriculum';
+import { courseHeld, type PackCode } from '../../curriculum/lessons';
 import { useCourse } from '../classes/lesson';
 import { CourseHeld, DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { HelpWindow } from '../help/HelpWindow';

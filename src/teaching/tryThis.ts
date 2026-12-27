@@ -1,5 +1,5 @@
 // Module M12 Try This Out (requirements 12.01, 12.03–12.06, 12.08). One idea a day per coach, deterministic.
-import { turnOf, type Activity, type AgeBand, type ExpertisePack } from '../curriculum';
+import { turnOf, type Activity, type AgeBand, type ExpertisePack } from '../curriculum/lessons';
 import { preferenceScore } from './preferences';
 import { fitsGate, isGated, SAFE_ALTERNATIVE, superviseReason } from './planner';
 

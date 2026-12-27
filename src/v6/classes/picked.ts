@@ -1,5 +1,5 @@
 // What one class is taught: its subject, ages, kit and turn in the month, worked out once and read by every screen that shows a lesson, an idea or a month. Pure.
-import { courseHeld, pickItem, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PackCode, type PastIdea } from '../../curriculum';
+import { courseHeld, pickItem, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PackCode, type PastIdea } from '../../curriculum/lessons';
 import type { AppTextKey, Words } from '../../library';
 import { localParts } from '../../classes/model';
 import { buildPlan, type SessionPlan } from '../../teaching';

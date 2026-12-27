@@ -5,7 +5,7 @@ vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {} } }));
 vi.mock('../../src/v6/shell/registry', () => ({ lanes: {} }));
 import { ALL_PACK_CODES, PACK_MANIFESTS } from '../../src/curriculum';
-import { coachFrom } from '../../src/v6/shell/V6Look';
+import { coachFrom } from '../../src/v6/shell/coachFrom';
 
 const nameOf = (code: string) => coachFrom({ name: 'Asha', subjects: [code], gender: '' }).subjectName;
 describe('the name of a subject', () => {

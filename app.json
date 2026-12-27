@@ -27,6 +27,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "experiments": {
+      "chunking": { "mode": "granular" }
+    },
     "scheme": "parentplus-coach",
     "plugins": [
       "expo-secure-store",

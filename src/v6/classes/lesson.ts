@@ -3,7 +3,7 @@
 import { forgetTeachFacts } from './teachFacts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
-import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
+import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum/lessons';
 import type { Library } from '../../library';
 import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlanOver, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';

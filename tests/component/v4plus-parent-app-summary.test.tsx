@@ -3,7 +3,7 @@
 // the programme summary card is on screen with the flag on, absent with it off, and absent when the path has no themes. Fictional data.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>, SafeAreaView: ({ children }: { children: React.ReactNode }) => <div>{children}</div>, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -24,7 +24,9 @@ vi.mock('../../src/parent/service', async () => ({
   loadParentData: async () => ({ identityReady: true, connectionRequests: [], children: [{ id: 'c1', family_id: 'f1', name: 'Fictional Ria', born_on: null, color: 'sun', archived_at: null }],
     moments: [], todos: [], events: [], links: [], permissions: [], feedback: [] }),
 }));
-import ParentApp from '../../src/parent/ParentApp';
+import ParentApp from '../../src/parent/ParentStart';
+import { PARENT_HOME } from '../../src/start/parts';
+beforeAll(async () => { await PARENT_HOME.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 const tick = async () => { for (let i = 0; i < 15; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)); }); };

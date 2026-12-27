@@ -1,5 +1,5 @@
 // QA-DEF-13376: a coach is never asked for a specialisation. It is read from what they already call their classes.
-import { classifyExpertise } from '../../curriculum';
+import { classifyExpertise } from '../../curriculum/names';
 import { SPECIALISATIONS } from '../../library';
 
 /** The one most names point to, for this subject only; none when no name says. */

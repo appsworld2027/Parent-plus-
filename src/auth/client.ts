@@ -1,4 +1,4 @@
-import 'react-native-url-polyfill/auto';
+import '../start/polyfills';
 import { boundedFetch, requestBudgetMs } from './requestBudget';
 import { createClient, processLock } from '@supabase/supabase-js';
 import { Platform } from 'react-native';

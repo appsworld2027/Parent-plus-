@@ -6,7 +6,7 @@ vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' })); vi.mock('expo-image-
 vi.mock('../../../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => undefined } }));
 import { PACK_MANIFESTS, agesOfClass, subjectOfClass, type AgeBand, type PackCode } from '../../../../src/curriculum';
 import { createLibrary, loadThemeCopy, type AppTextKey } from '../../../../src/library';
-import { coachFrom } from '../../../../src/v6/shell/V6Look';
+import { coachFrom } from '../../../../src/v6/shell/coachFrom';
 import { offeredTo, planOf } from '../../../../src/v6/classes/picked';
 import { fourWeeks } from '../../../../src/v6/classes/month';
 import { roadLine } from '../../../../src/v6/classes/picked';

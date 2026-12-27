@@ -52,7 +52,7 @@
     "test:e2e": "playwright test && npm run test:v6",
     "test:v6": "playwright test -c playwright.v6.config.ts",
     "check": "npm run typecheck && npm test && npm run test:component && npm run check:docs && npm run check:scenarios && npm run check:qa && npm run check:v4-register && npm run check:v4plus-register && npm run check:v6 && npm run check:library",
-    "export:web": "expo export --platform web",
+    "export:web": "expo export --platform web && node scripts/check-first-load.mjs dist",
     "export:android": "expo export --platform android",
     "prepare:owner-sql": "node scripts/prepare-owner-sql.mjs",
     "prepare:parent-sql": "node scripts/prepare-parent-sql.mjs",

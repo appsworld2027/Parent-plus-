@@ -2,10 +2,10 @@
 // Invite screen says the real name instead of "Your coach". Source checks (App.tsx is not mounted in unit tests); fictional data none.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-const app = readFileSync('App.tsx', 'utf8');
+const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
 describe('Families invite carries the coach name', () => {
   it('FCN-01 App imports loadCoachName from src/roster/coachName', () => {
-    expect(app).toMatch(/import \{ loadCoachName \} from '\.\/src\/roster\/coachName'/);
+    expect(app).toMatch(/import \{ loadCoachName \} from '\.\.\/roster\/coachName'/);
   });
   it('FCN-02 FamiliesMount receives coachName', () => {
     expect(app).toMatch(/<FamiliesMount[^>]*coachName=\{coachName\}/);

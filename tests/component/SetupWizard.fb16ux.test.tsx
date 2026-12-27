@@ -3,7 +3,7 @@
 // Fictional data only. Step 3 is the Launchpad (tests/component/Launchpad.w3b.test.tsx); leaving step 2 creates the academy (UX-08 to UX-08d, UX-15).
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ session: { user: { id: 'u1' } } as null | { user: { id: string } }, geo: 'ok' as 'ok' | 'denied', profile: null as null | { gender: string; expertise: string[]; class_name: string | null }, profileError: null as null | { code: string } }));
 const logout = vi.hoisted(() => vi.fn(async (_o?: unknown) => null));
 const rpc = vi.hoisted(() => vi.fn());
@@ -29,6 +29,8 @@ vi.mock('react-native-safe-area-context', async () => { const R = await import('
 import { AuthGate } from '../../src/auth/AuthGate';
 import { SetupWizard } from '../../src/onboarding/SetupWizard';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { INSIDE } from '../../src/start/parts';
+beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
 const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement;

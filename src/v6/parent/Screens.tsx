@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, type ViewStyle } from 'react-native';
 import { supabase } from '../../auth/client';
-import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../../analytics';
+import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../../analytics/record';
 import { matchIntent } from '../../faq';
 import { createLibrary } from '../../library';
 import type { RpcLike } from '../../visitors/rules';
@@ -15,7 +15,7 @@ import { useOnline } from '../../ui/useOnline';
 import { useShell } from '../shell/context';
 import { Page } from '../shell/Frame';
 import { parentName, toParents } from '../shell/called';
-import { coachFrom } from '../shell/V6Look';
+import { coachFrom } from '../shell/coachFrom';
 import { MESSAGE_MAX, checkEnquiry, sendEnquiry, type Enquiry, type EnquiryErrors } from './enquiry';
 import { pageClosed } from './data';
 import { CoachPage } from './CoachPage';

@@ -1,5 +1,5 @@
 // Module M11 next-class plan (requirements 11.02–11.09, 11.11, 12.07). Pure: same input → same plan.
-import { gateActivity, textGuardError, type Activity, type AgeBand, type ExpertisePack, type Level, type PackCode, type SessionTemplate, type StageKind } from '../curriculum';
+import { gateActivity, textGuardError, type Activity, type AgeBand, type ExpertisePack, type Level, type PackCode, type SessionTemplate, type StageKind } from '../curriculum/lessons';
 
 export type PlanStage = { kind: StageKind; title: string; minutes: number; steps: string[] };
 export type SessionPlan = {

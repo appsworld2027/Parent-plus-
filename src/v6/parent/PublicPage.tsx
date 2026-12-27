@@ -2,9 +2,9 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { recordViewOnce, headForLoad, headMetaEntries } from '../../coachpage/PublicCoachPage';
+import { recordViewOnce, headForLoad, headMetaEntries } from '../../coachpage/visit';
 import type { PageRef } from '../../coachpage/pageV2';
-import type { PageEventClient } from '../../analytics';
+import type { PageEventClient } from '../../analytics/record';
 import { supabase } from '../../auth/client';
 import { deviceStorage } from '../../deviceStorage';
 import { linkPicture, refreshRelease, savedRelease, type Release } from '../../library';
