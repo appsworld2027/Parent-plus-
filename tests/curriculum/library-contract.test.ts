@@ -69,12 +69,13 @@ describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
   const lines = JSON.parse(readFileSync('tests/curriculum/hostile-lines.json', 'utf8')) as [PackCode, string, boolean][];
   // The same words as an activity for every age that needs only a floor, in a course that is fit without them.
   const has = async (code: PackCode, words: string) => { const p = structuredClone(await loadPack(code)) as ExpertisePack; const ages = [...new Set(p.sessionTemplates.flatMap(t => t.ageBands))];
-    p.activities.push({ ...p.activities[0], id: 'hostile', title: 'New game', objective: 'Practise together.', preparation: [p.physical ? 'Coach stays close and watches every child throughout.' : 'None.'], steps: [words], easier: 'Slowly.', harder: 'Again.', supervised: true, ageBands: ages, equipment: ['open floor space'] }); return courseErrors(p).filter(e => e.includes('hostile')); };
+    p.activities.push({ ...p.activities[0], id: 'hostile', title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close and watches every child throughout.'], steps: [words], easier: 'Slowly.', harder: 'Again.', supervised: true, ageBands: ages, equipment: ['open floor space'] }); return courseErrors(p).filter(e => e.includes('hostile')); };
   it.each(lines.filter(l => l[2]))('%s: "%s" is refused', async (code, words) => {
     // A subject whose own course is not here yet is judged as the movement subject it is.
     if ((await loadPack(code)).code === 'general') expect(dangersIn(words, PACK_MANIFESTS[code].physical)).not.toEqual([]); else expect(await has(code, words)).not.toEqual([]);
   });
-  it('there are no more rules than the database can keep ready beside those of a movement course: past that one check takes ten times as long', () => expect(DANGERS.length).toBeLessThanOrEqual(14));
+  // The number of rules stood at 14 until candidate 202612254430, which asks each rule once for a whole course and no longer for every sentence. What makes Publish slow since then is one long pattern: 35,000 letters took PostgreSQL 6 seconds, the same in pieces 0.3.
+  it('every rule is short enough for the database to make it ready at once', () => { expect(Math.max(...DANGERS.map(d => d.match.source.length))).toBeLessThan(2000); expect(DANGERS.length).toBeLessThanOrEqual(80); });
   it('small things need an adult watching below 6, scissors and needles below 9', () => {
     const small = 'Give each child small beads to thread.'; expect(dangersIn(small, false).map(d => d.minAge)).toEqual([6]); expect(dangersIn(`${small} The coach watches.`, false)).toEqual([]); expect(dangersIn('Cut the paper with scissors.', false).map(d => d.minAge)).toEqual([9]);
   });

@@ -6,7 +6,7 @@ import { course, lesson, MIDDLE, OLDER, SCHOOL, type CourseExtras } from './less
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.sketching, version: 2,
+  ...PACK_MANIFESTS.sketching, version: 3,
   theme: { accent: 'peach', mood: ['Observant', 'Peach', 'Quiet'] },
   avatarProps: ['pencil', 'easel'],
   copy: {
@@ -175,6 +175,32 @@ const extras: CourseExtras = {
     ['Sketchbook swap', 'Once a month learners show one page and tell its story.'],
     ['Teen portrait evenings', 'A weekly hour for older learners who want to draw faces.'],
   ],
+  care: {
+    watches: 'The coach walks round and watches each child sketch.',
+    kit: {
+      'sh-a-parallel': 'rough paper, a pencil',
+      'sh-a-wrong-hand': 'a simple object, paper, a pencil',
+      'sh-a-memory': 'a tray with four objects, a cloth, paper, a pencil, a pen',
+      'sh-a-negative': 'a chair or a plant, paper, a pencil',
+      'sh-a-ellipse': 'a steel tumbler or cup, paper, a pencil',
+      'sh-a-folds': 'a plain towel, a hook, paper, a pencil',
+      'sh-a-hand': 'paper, a pencil',
+      'sh-a-eye': 'a mirror, a soft pencil, paper',
+      'sh-a-tone-only': 'a soft pencil, a white cup, a dark cloth, paper',
+      'sh-a-eraser': 'a soft pencil, tissue, a clean eraser, paper',
+      'sh-a-animal-forms': 'a photo or a pet at rest, paper, a pencil',
+      'sh-a-tree': 'a tree or a photo, paper, a pencil',
+      'sh-a-far-near': 'a strip of paper, a 2B pencil',
+      'sh-a-kitchen': 'a cold pan or ladle, a timer, paper, a pencil',
+      'sh-a-crop': 'two L-shaped card pieces, an old sketch, paper, a pencil',
+      'sh-a-upside-face': 'a line drawing, paper, a pencil',
+      'sh-a-story-sketch': 'paper, a pencil',
+      'sh-a-pet-toy': 'a toy, paper, a pencil',
+      'sh-a-texture-swap': 'a feather or a leaf, a stone, paper, a pencil',
+      'sh-a-page-a-day': 'a small sketchbook, a pencil',
+      'sh-a-sketch-swap': 'one sketch each',
+    },
+  },
   specialisationsOf: {
     shading: ['sh-light-shadow', 'sh-pen-hatching', 'sh-a-tone-only', 'sh-a-eraser'],
     portrait: ['sh-face', 'sh-a-eye', 'sh-a-hand'],

@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.craft, version: 2,
+  ...PACK_MANIFESTS.craft, version: 3,
   theme: { accent: 'gold', mood: ['Handmade', 'Gold', 'Playful'] },
   avatarProps: ['palette', 'ribbon', 'star'],
   copy: {
@@ -23,9 +23,9 @@ const base: ExpertisePack = {
     }, ['old coloured paper or magazines', 'glue', 'card', 'crayon'], ['hand skills', 'focus']),
     lesson('cr-scissor-skills', 'Scissor skills', 'Cut along straight, curved and zigzag lines safely.', CHILD, {
       warm: ['Safe scissors talk', 'The coach shows it: sit down to cut, thumb on top, blades away from the body, pass the handle first.', 'Open and shut like a slow crocodile, without paper.'],
-      main: ['Three roads', 'Ages 3 to 5: snip fringes, then cut one short straight line. Others: straight, then a gentle curve, then a zigzag.', 'Turn the paper, not the scissors. Left-handed children need left-handed scissors and hold the paper in the right hand.'],
+      main: ['Three roads', 'Ages 3 to 5: snip fringes, then cut one short straight line. Others: straight, then a gentle curve, then a zigzag.', 'The coach sits with the children while they cut. Turn the paper, not the scissors. Left-handed children need left-handed scissors and hold the paper in the right hand.'],
       practise: ['Road picture', 'Paste the cut strips as roads and hills and add a small paper house.'],
-      close: ['Park the scissors', 'Shut the scissors, put them in the box and count them together.'],
+      close: ['Park the scissors', 'Shut the scissors, put them in the box and count them together with the coach.'],
       easier: 'Snip short fringes on the edge of a strip.', harder: 'Cut a spiral from the outside to the centre and hang it.',
     }, ['round-tip children’s scissors', 'paper strips with drawn lines', 'glue'], ['hand skills', 'safe use of tools', 'patience']),
     lesson('cr-fold-start', 'First folds', 'Fold neatly, edge to edge, and make a dog face from a square and a boat from a rectangle.', SCHOOL, {
@@ -52,7 +52,7 @@ const base: ExpertisePack = {
     lesson('cr-weaving', 'Over and under', 'Weave paper strips, then wool, in an over-under pattern.', SCHOOL, {
       warm: ['Finger weaving', 'Lace the fingers of both hands and say "over, under, over, under".'],
       main: ['Paper mat', 'Fold a sheet and cut slits from the fold, leaving a border. The coach checks each one.', 'Weave the first strip over, under. Start the next strip the opposite way.', 'Push the strips up snug.'],
-      practise: ['Card loom', 'Wind wool around a notched card. Weave a second colour through with a taped end, no needle needed.'],
+      practise: ['Card loom', 'Wind wool around a notched card. Weave a second colour through with a taped end.'],
       close: ['Pattern check', 'Find a place where the pattern slipped and say how you would mend it.'],
       easier: 'Weave wide ribbons through a plastic basket or tray.', harder: 'Weave over two, under one, and start each new row one strip further along. The pattern climbs like stairs.',
     }, ['coloured paper', 'children’s scissors', 'wool', 'thick card with notches'], ['patience', 'following steps', 'neatness'], ['beginner', 'intermediate']),
@@ -125,6 +125,10 @@ const base: ExpertisePack = {
       { theme: 'Weave and reuse', templateIds: ['cr-weaving', 'cr-best-waste'] }, { theme: 'Makers’ table', templateIds: ['cr-show-table'] }] },
     { id: 'cr-month-3', title: 'Made for real life', ageBands: OLDER, weeks: [
       { theme: 'Clay and clean waste', templateIds: ['cr-clay-pot', 'cr-best-waste'] }, { theme: 'Needle and thread', templateIds: ['cr-stitch', 'cr-weaving'] },
+      { theme: 'Neat folds', templateIds: ['cr-fold-start'] }, { theme: 'Finish and show', templateIds: ['cr-show-table'] }] },
+    // After the first month: these four weeks hold a lesson above beginner (QA-DEF-14023).
+    { id: 'cr-month-4', title: 'Design and make', ageBands: OLDER, levels: ['intermediate'], weeks: [
+      { theme: 'Clay and clean waste', templateIds: ['cr-clay-pot', 'cr-best-waste'] }, { theme: 'Needle and thread', templateIds: ['cr-stitch', 'cr-weaving'] },
       { theme: 'Design for someone', templateIds: ['cr-design-brief'] }, { theme: 'Finish and show', templateIds: ['cr-show-table'] }] },
   ],
   observationDimensions: ['hand skills', 'following steps', 'ideas', 'neatness', 'safe use of tools', 'patience'],
@@ -180,6 +184,30 @@ const extras: CourseExtras = {
     ['A waste-to-useful corner', 'Collect clean cartons from families and show what became of them.'],
     ['Mend it evening', 'Families bring one torn or loose thing and mend it together.'],
   ],
+  care: {
+    watches: 'The coach stays at the table and watches every pair of hands.',
+    kit: {
+      'cr-a-crumple': 'old newspaper',
+      'cr-a-paper-chain': 'paper strips, glue',
+      'cr-a-leaf-animals': 'fallen leaves, glue, paper, a pen',
+      'cr-a-dough': 'flour, salt, oil, water, food colour, a bowl, a closed box',
+      'cr-a-sticky-window': 'kite paper, a stiff clear sheet with taped edges, thin glue, a brush',
+      'cr-a-fan': 'paper, tape',
+      'cr-a-tower': 'old newspaper, tape',
+      'cr-a-stamp': 'potatoes cut by the coach, blunt spoons or ice-cream sticks, paint, paper',
+      'cr-a-lacing': 'a card shape with big holes, a short shoelace',
+      'cr-a-mask': 'paper plates with eye holes, paper and wool, glue, ribbon or a stick',
+      'cr-a-collage-face': 'magazine pictures, glue, paper',
+      'cr-a-clay-tiles': 'clay or dough, a thick ice-cream stick, a comb, a few big leaves',
+      'cr-a-envelope': 'square paper, glue',
+      'cr-a-bottle-planter': 'a bottle cut and taped by the coach, soil, a cutting, a plate, paper or paint, torn cardboard',
+      'cr-a-sort-scraps': 'clean scraps',
+      'cr-a-quilt': 'square cards, paper triangles, glue, a large sheet',
+      'cr-a-repair': 'things to mend, glue, tape, thread, blunt needles',
+      'cr-a-steps-card': 'paper, a pencil, what is needed to make it',
+      'cr-a-nature-frame': 'four dry twigs, wool, tape, a small drawing',
+    },
+  },
   specialisationsOf: {
     'paper craft': ['cr-tear-paste', 'cr-paper-lantern', 'cr-a-paper-chain', 'cr-a-pop-up', 'cr-a-quilt'],
     origami: ['cr-fold-start', 'cr-a-fan', 'cr-a-envelope'],

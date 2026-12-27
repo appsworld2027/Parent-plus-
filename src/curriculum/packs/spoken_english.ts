@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.spoken_english, version: 3,
+  ...PACK_MANIFESTS.spoken_english, version: 4,
   theme: { accent: 'lavender', mood: ['Friendly', 'Lavender', 'Lively'] },
   avatarProps: ['book', 'letter-card', 'star'],
   copy: {
@@ -196,6 +196,32 @@ const extras: CourseExtras = {
     ['Speaking for interviews', 'A short course for older learners before school or college interviews.'],
     ['Talk evening for families', 'Learners give one-minute talks to a small, kind audience.'],
   ],
+  care: {
+    watches: 'The coach stays with the group and listens to each speaker.',
+    kit: {
+      'se-a-magic-bag': 'a cloth bag, one common object',
+      'se-a-word-basket': 'a small basket or box',
+      'se-a-puppet-shy': 'a soft toy or sock puppet',
+      'se-a-colour-find': 'open floor space, things in the room',
+      'se-a-feelings': 'a sheet with six faces',
+      'se-a-chain': 'nothing needed',
+      'se-a-two-truths': 'nothing needed',
+      'se-a-describe-draw': 'paper, a pencil, a simple shape picture',
+      'se-a-taboo': 'word cards',
+      'se-a-phone': 'two toy phones or hands, a message sheet, a pencil',
+      'se-a-just-talk': 'topics on slips, a watch',
+      'se-a-tone': 'nothing needed',
+      'se-a-rhyme-beat': 'a short rhyme',
+      'se-a-swap-words': 'five written sentences',
+      'se-a-news': 'a short news item',
+      'se-a-dub': 'a picture of two people',
+      'se-a-polite-swap': 'six written lines',
+      'se-a-how-to': 'nothing needed',
+      'se-a-mirror-line': 'a card with six phrases',
+      'se-a-debate-line': 'open floor space',
+      'se-a-word-diary': 'a small notebook, a pencil',
+    },
+  },
   specialisationsOf: {
     conversation: ['se-role-play', 'se-questions', 'se-want-like', 'se-a-phone', 'se-a-two-truths'],
     'public speaking': ['se-short-talk', 'se-opinions', 'se-a-just-talk', 'se-a-debate-line'],
