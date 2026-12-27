@@ -42,6 +42,11 @@ for (const act of ['Save', 'Take it away'] as const) test(`the names sheet: afte
   if (act === 'Save') { await page.getByLabel('Kabir in your language', { exact: true }).fill('कबिर'); } await button(page, act).focus(); await page.keyboard.press('Enter'); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await page.waitForTimeout(600);
   expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid=v6-spelling]'))).toBe(true);
 });
+test('the names sheet on a slow phone: it takes two seconds to close, and the focus is beside the answer all the same (QA-DEF-15019)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { [SPELT]: [said('कबीर')], 'rpc v6_save_child_spelling': [null] }) }); await tab(page, 'Students'); await page.getByText('Kabir', { exact: true }).click(); await button(page, /^In your language/).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  await page.addStyleTag({ content: '* { animation-duration: 2s !important; }' }); await button(page, 'Take it away').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(1000); await expect(page.getByTestId('v6-sheet')).toHaveCount(1); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-testid=v6-spelling]'))).toBe(true);
+});
 test('Review of a saved note: once the names are read, the line that they could not be read goes (QA-DEF-14904)', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { class_sessions: [], v6_waiting_for_owner: [{ ...note, note: 'कब्बू ने अच्छा गाया' }] }) });
   await page.evaluate(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => (String(i?.url ?? i).endsWith('/rpc/queue_parent_feedback') ? new Response(JSON.stringify({ code: '22023', message: 'This note names another child. Take that name out.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }) : inner(i, o)); });

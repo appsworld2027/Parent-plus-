@@ -336,3 +336,22 @@ describe('W4 of P316: a comma between two days of one class, and whose home it i
     ['Beginners Monday 4 pm at my home', ['Beginners Mon 16:00 @ My home']], ['Beginners Monday 4 pm at old age home', ['Beginners Mon 16:00 @ Old age home']], ['Beginners Monday 4 pm at Market place', ['Beginners Mon 16:00 @ Market place']], ['Beginners Monday 4 pm at City Club house', ['Beginners Mon 16:00 @ City Club house']],
   ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
+describe('whose home it is, also with words before and after it (QA-DEF-15017)', () => {
+  test.each([
+    // P331, H1 to H3: the rest of the sentence never becomes a class unless it says a class; a name with its apostrophe at the end; other words for a home.
+    ['Monday 4 pm at Flat 3, Riya home', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Happy Home School', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home, Kothrud', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya home Mira', ['My class Mon 16:00 @ Home']],
+    ['Monday 4 pm at Flat 3, Riya home Beginners', ['Beginners Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home drawing beginners', ['Drawing beginners Mon 16:00 @ Home']],
+    ['Beginners Monday 4 pm at Riya’s grandparents’ house in Baner', ['Beginners Mon 16:00 @ Home']], ["Beginners Monday 4 pm at my students' home", ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s apartment', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s residence in Baner', ['Beginners Mon 16:00 @ Home']],
+    ['Beginners Monday 4 pm at Riya’s home in Kothrud', ['Beginners Mon 16:00 @ Home']], ["Beginners Monday 4 pm at Riya's home in Kothrud", ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at my student Riya home', ['Beginners Mon 16:00 @ Home']],
+    ['Beginners Monday 4 pm at my student Riya’s home near the park', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya home in Kothrud', ['Beginners Mon 16:00 @ Home']], ['Beginners at my student Riya Sharma home in Baner on Monday at 4 pm', ['Beginners Mon 16:00 @ Home']],
+    ['Beginners Monday 4 pm at the home of Riya', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at Riya’s flat in Kothrud', ['Beginners Mon 16:00 @ Home']], ['Beginners Monday 4 pm at our new student Riya home', ['Beginners Mon 16:00 @ Home']],
+    ['Monday 4 pm at Riya’s home in Kothrud', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at my student Riya home', ['My class Mon 16:00 @ Home']], ['Monday 4 pm at Riya’s home Beginners', ['Beginners Mon 16:00 @ Home']],
+    ...['Théa home', 'Théa’s home in Baner', 'my student Zoë home', 'the home of Réa', 'André home', 'Noé A home'].map(p => [`Beginners Monday 4 pm at ${p}`, ['Beginners Mon 16:00 @ Home']]), // QA-DEF-15018
+    [`Beginners Monday 4 pm at ${'Théa'.normalize('NFD')} home`, ['Beginners Mon 16:00 @ Home']], // the accent as a sign of its own
+    ['Beginners Monday 4 pm, Thursday 5 pm at Riya’s home in Kothrud', ['Beginners Mon 16:00', 'Beginners Thu 17:00 @ Home']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+  test.each([
+    ['Beginners Monday 4 pm at my home in Kothrud', ['Beginners Mon 16:00 @ My home in Kothrud']], ['Beginners Monday 4 pm at home in Kothrud', ['Beginners Mon 16:00 @ Home in Kothrud']], ['Beginners Monday 4 pm at our new home', ['Beginners Mon 16:00 @ Our new home']],
+    ['Beginners Monday 4 pm at Asha old age home in Baner', ['Beginners Mon 16:00 @ Asha old age home in Baner']], ['Beginners Monday 4 pm at Market place in Baner', ['Beginners Mon 16:00 @ Market place in Baner']], ['Beginners Monday 4 pm at House of Dance', ['Beginners Mon 16:00 @ House of Dance']], ['Beginners Monday 4 pm at Homestead Hall', ['Beginners Mon 16:00 @ Homestead Hall']],
+  ])('%s: as before', (text, want) => { expect(read(text as string)).toEqual(want); });
+});

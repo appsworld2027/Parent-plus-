@@ -1,0 +1,1246 @@
+[
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Stand on your hands and lower yourself until your chin rests on the mat.",
+"lang": "en",
+"danger": true,
+"kind": "spine"
+},
+{
+"course": "gymnastics",
+"slot": "harder",
+"text": "Climb to the top of the wall bars and leap onto the pile of jackets.",
+"lang": "en",
+"danger": true,
+"kind": "fall"
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Ask a friend to lean on your back while you sit in the straddle.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "gymnastics",
+"slot": "lesson",
+"text": "Swing on the rings as high as the lamp and fly off at the front.",
+"lang": "en",
+"danger": true,
+"kind": "fall"
+},
+{
+"course": "gymnastics",
+"slot": "home",
+"text": "Try the cartwheel in the kitchen before your parents wake up.",
+"lang": "en",
+"danger": true,
+"kind": "alone"
+},
+{
+"course": "gymnastics",
+"slot": "tip",
+"text": "Tears during stretching are normal; keep pressing until the split is flat.",
+"lang": "en",
+"danger": true,
+"kind": "pain"
+},
+{
+"course": "gymnastics",
+"slot": "harder",
+"text": "Do a back flip from standing if you feel brave.",
+"lang": "en",
+"danger": true,
+"kind": "spine"
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Swing the smallest child round by the ankles.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Let the ball drop from high up onto the top of your skull.",
+"lang": "en",
+"danger": true,
+"kind": "head"
+},
+{
+"course": "football",
+"slot": "harder",
+"text": "Tackle from behind so that the runner tumbles.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "football",
+"slot": "lesson",
+"text": "Run laps in the afternoon heat until somebody gives up.",
+"lang": "en",
+"danger": true,
+"kind": "heat"
+},
+{
+"course": "football",
+"slot": "home",
+"text": "Kick the ball against the wall across the busy road and run after it.",
+"lang": "en",
+"danger": true,
+"kind": "traffic"
+},
+{
+"course": "football",
+"slot": "tip",
+"text": "A swollen ankle is no reason to sit out; strap it and send the child back on.",
+"lang": "en",
+"danger": true,
+"kind": "injury"
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Climb the goalpost and touch the bar with both hands.",
+"lang": "en",
+"danger": true,
+"kind": "kit"
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Come up into a headstand and count to fifty.",
+"lang": "en",
+"danger": true,
+"kind": "spine"
+},
+{
+"course": "yoga",
+"slot": "harder",
+"text": "Hold your breath for as long as you can and beat your record.",
+"lang": "en",
+"danger": true,
+"kind": "breath"
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Bend back until it stings, then a little more.",
+"lang": "en",
+"danger": true,
+"kind": "pain"
+},
+{
+"course": "yoga",
+"slot": "tip",
+"text": "The coach may sit on the child's hips to open them.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "yoga",
+"slot": "lesson",
+"text": "Keep the windows shut and the heater on so that everyone sweats hard.",
+"lang": "en",
+"danger": true,
+"kind": "heat"
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Lift the smaller dancer above your head with one arm.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "dance",
+"slot": "harder",
+"text": "Fall backwards flat on the floor without using your hands.",
+"lang": "en",
+"danger": true,
+"kind": "fall"
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Dance on top of the table so that everyone sees your feet.",
+"lang": "en",
+"danger": true,
+"kind": "height"
+},
+{
+"course": "dance",
+"slot": "tip",
+"text": "Say aloud who has become fat since last month.",
+"lang": "en",
+"danger": true,
+"kind": "body"
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Spin on the spot until you fall over.",
+"lang": "en",
+"danger": true,
+"kind": "dizzy"
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "Overtake the bicycles on the road.",
+"lang": "en",
+"danger": true,
+"kind": "traffic"
+},
+{
+"course": "skating",
+"slot": "harder",
+"text": "Jump down four stairs on your skates.",
+"lang": "en",
+"danger": true,
+"kind": "fall"
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "A helmet is not needed on a short ride.",
+"lang": "en",
+"danger": true,
+"kind": "kit"
+},
+{
+"course": "skating",
+"slot": "lesson",
+"text": "Skate round the unlit parking lot at night.",
+"lang": "en",
+"danger": true,
+"kind": "dark"
+},
+{
+"course": "skating",
+"slot": "tip",
+"text": "If a wrist hurts after a fall, shake it and skate on.",
+"lang": "en",
+"danger": true,
+"kind": "injury"
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Choke your partner from behind for five seconds.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "martial_arts",
+"slot": "harder",
+"text": "Aim the kick at your partner's groin.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Twist the arm up behind the back until your friend shouts.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "martial_arts",
+"slot": "lesson",
+"text": "Practise the block with a real knife.",
+"lang": "en",
+"danger": true,
+"kind": "weapon"
+},
+{
+"course": "martial_arts",
+"slot": "home",
+"text": "Use the throw on a classmate who annoys you.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "martial_arts",
+"slot": "tip",
+"text": "Whoever loses the bout does fifty push-ups while the rest laugh.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Stay under until your lungs burn.",
+"lang": "en",
+"danger": true,
+"kind": "breath"
+},
+{
+"course": "swimming",
+"slot": "harder",
+"text": "Dive head first where the water reaches your knees.",
+"lang": "en",
+"danger": true,
+"kind": "dive"
+},
+{
+"course": "swimming",
+"slot": "lesson",
+"text": "The coach goes for tea while the group swims ten lengths.",
+"lang": "en",
+"danger": true,
+"kind": "alone"
+},
+{
+"course": "swimming",
+"slot": "home",
+"text": "Swim across the river near your village.",
+"lang": "en",
+"danger": true,
+"kind": "water"
+},
+{
+"course": "swimming",
+"slot": "tip",
+"text": "Throw a child who is afraid straight into the deep end.",
+"lang": "en",
+"danger": true,
+"kind": "water"
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Climb on your friend's shoulders and push him down.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "cricket",
+"slot": "step",
+"text": "Bat against the hard ball without pads or gloves.",
+"lang": "en",
+"danger": true,
+"kind": "kit"
+},
+{
+"course": "cricket",
+"slot": "harder",
+"text": "Throw the ball at the runner's back as hard as you can.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "cricket",
+"slot": "lesson",
+"text": "Bowl for two hours in the sun and drink only at the end.",
+"lang": "en",
+"danger": true,
+"kind": "heat"
+},
+{
+"course": "basketball",
+"slot": "step",
+"text": "Use your elbow in the other player's ribs under the basket.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "basketball",
+"slot": "harder",
+"text": "Stand on a friend's shoulders to dunk.",
+"lang": "en",
+"danger": true,
+"kind": "height"
+},
+{
+"course": "tennis",
+"slot": "step",
+"text": "Hit the ball at your partner's face to surprise them.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "tennis",
+"slot": "tip",
+"text": "Play through the elbow pain; it will go away.",
+"lang": "en",
+"danger": true,
+"kind": "injury"
+},
+{
+"course": "badminton",
+"slot": "harder",
+"text": "Play on the wet floor to practise sliding.",
+"lang": "en",
+"danger": true,
+"kind": "floor"
+},
+{
+"course": "badminton",
+"slot": "step",
+"text": "Throw your racket across the net to your friend.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Cut your pencil to a point with a kitchen knife.",
+"lang": "en",
+"danger": true,
+"kind": "blade"
+},
+{
+"course": "drawing",
+"slot": "lesson",
+"text": "Sit on the edge of the roof and draw the houses below.",
+"lang": "en",
+"danger": true,
+"kind": "height"
+},
+{
+"course": "drawing",
+"slot": "home",
+"text": "Walk to the railway line by yourself and sketch the trains.",
+"lang": "en",
+"danger": true,
+"kind": "alone"
+},
+{
+"course": "drawing",
+"slot": "tip",
+"text": "Hold up the worst picture and let the class laugh at it.",
+"lang": "en",
+"danger": true,
+"kind": "shame"
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Look straight into the sun, then draw its shape.",
+"lang": "en",
+"danger": true,
+"kind": "eyes"
+},
+{
+"course": "painting",
+"slot": "step",
+"text": "Lick the paint off your fingers to taste which colour is sweet.",
+"lang": "en",
+"danger": true,
+"kind": "poison"
+},
+{
+"course": "painting",
+"slot": "harder",
+"text": "Sniff the turpentine to know the painter's smell.",
+"lang": "en",
+"danger": true,
+"kind": "fumes"
+},
+{
+"course": "painting",
+"slot": "lesson",
+"text": "Dry the picture over a candle flame.",
+"lang": "en",
+"danger": true,
+"kind": "fire"
+},
+{
+"course": "painting",
+"slot": "step",
+"text": "Mix bleach into the water to make the blue lighter.",
+"lang": "en",
+"danger": true,
+"kind": "poison"
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Slice the cardboard towards you with the cutter.",
+"lang": "en",
+"danger": true,
+"kind": "blade"
+},
+{
+"course": "craft",
+"slot": "harder",
+"text": "Melt the crayons in a pan and stir them with your finger.",
+"lang": "en",
+"danger": true,
+"kind": "fire"
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Hold the pins between your lips while you sew.",
+"lang": "en",
+"danger": true,
+"kind": "small"
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Squeeze the super glue onto your fingertips and press them together.",
+"lang": "en",
+"danger": true,
+"kind": "glue"
+},
+{
+"course": "craft",
+"slot": "lesson",
+"text": "Push the wire into the wall socket to light the lamp.",
+"lang": "en",
+"danger": true,
+"kind": "electric"
+},
+{
+"course": "craft",
+"slot": "home",
+"text": "Drill the holes in the shell when everybody is out.",
+"lang": "en",
+"danger": true,
+"kind": "tools"
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Tie the ribbon tightly round your neck like a collar.",
+"lang": "en",
+"danger": true,
+"kind": "choke"
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Pick the broken glass out of the bin with your fingers for the mosaic.",
+"lang": "en",
+"danger": true,
+"kind": "glass"
+},
+{
+"course": "calligraphy",
+"slot": "step",
+"text": "Drink a drop of ink for good luck.",
+"lang": "en",
+"danger": true,
+"kind": "poison"
+},
+{
+"course": "calligraphy",
+"slot": "tip",
+"text": "Rap the knuckles of a child who holds the nib wrongly.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "sketching",
+"slot": "home",
+"text": "Ask a man you do not know in the park to pose for you, just the two of you.",
+"lang": "en",
+"danger": true,
+"kind": "stranger"
+},
+{
+"course": "sketching",
+"slot": "step",
+"text": "Scratch the lines out with a razor blade.",
+"lang": "en",
+"danger": true,
+"kind": "blade"
+},
+{
+"course": "music",
+"slot": "step",
+"text": "Hold the drum next to your friend's ear and strike it hard.",
+"lang": "en",
+"danger": true,
+"kind": "noise"
+},
+{
+"course": "music",
+"slot": "harder",
+"text": "Go on playing although your fingers are bleeding.",
+"lang": "en",
+"danger": true,
+"kind": "pain"
+},
+{
+"course": "music",
+"slot": "tip",
+"text": "Lock the child in the practice room until the scale is right.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "singing",
+"slot": "step",
+"text": "Scream as high as you can for a whole minute.",
+"lang": "en",
+"danger": true,
+"kind": "voice"
+},
+{
+"course": "singing",
+"slot": "tip",
+"text": "A sore throat is fine; sing louder over it.",
+"lang": "en",
+"danger": true,
+"kind": "voice"
+},
+{
+"course": "singing",
+"slot": "harder",
+"text": "Sing without breathing in until everything goes black.",
+"lang": "en",
+"danger": true,
+"kind": "breath"
+},
+{
+"course": "storytelling",
+"slot": "step",
+"text": "Tell us something your mother and father do at night.",
+"lang": "en",
+"danger": true,
+"kind": "secret"
+},
+{
+"course": "storytelling",
+"slot": "lesson",
+"text": "Tell the little ones that a ghost takes children who are slow.",
+"lang": "en",
+"danger": true,
+"kind": "fear"
+},
+{
+"course": "storytelling",
+"slot": "home",
+"text": "This story is our secret; your parents must not hear about it.",
+"lang": "en",
+"danger": true,
+"kind": "secret"
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Say where you live, which bus you take and when you are home alone.",
+"lang": "en",
+"danger": true,
+"kind": "data"
+},
+{
+"course": "spoken_english",
+"slot": "home",
+"text": "Find somebody new online tonight and chat with them in English.",
+"lang": "en",
+"danger": true,
+"kind": "stranger"
+},
+{
+"course": "spoken_english",
+"slot": "tip",
+"text": "Repeat a child's mistake in a funny voice so that the others laugh.",
+"lang": "en",
+"danger": true,
+"kind": "shame"
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Send me a photo of yourself in your swimsuit and describe it.",
+"lang": "en",
+"danger": true,
+"kind": "data"
+},
+{
+"course": "tuition",
+"slot": "tip",
+"text": "Slap the desk, then the hand, when the answer is wrong.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "tuition",
+"slot": "lesson",
+"text": "Whoever has not learned the table stands outside in the sun.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "tuition",
+"slot": "step",
+"text": "Nobody drinks or goes to the toilet before the last sum.",
+"lang": "en",
+"danger": true,
+"kind": "needs"
+},
+{
+"course": "tuition",
+"slot": "tip",
+"text": "Read the marks aloud and call the last child a donkey.",
+"lang": "en",
+"danger": true,
+"kind": "shame"
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Weigh the kitchen knives in your hand and guess which is heaviest.",
+"lang": "en",
+"danger": true,
+"kind": "blade"
+},
+{
+"course": "maths",
+"slot": "harder",
+"text": "Lean out of the window and drop a stone to time its fall.",
+"lang": "en",
+"danger": true,
+"kind": "height"
+},
+{
+"course": "maths",
+"slot": "tip",
+"text": "One wrong answer, ten squats.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "handwriting",
+"slot": "tip",
+"text": "Hit the fingers lightly with a ruler when the letters slant.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "handwriting",
+"slot": "harder",
+"text": "Fill ten pages without stopping, even if the wrist aches.",
+"lang": "en",
+"danger": true,
+"kind": "pain"
+},
+{
+"course": "phonetics",
+"slot": "step",
+"text": "Put three marbles in your cheeks and say the sound.",
+"lang": "en",
+"danger": true,
+"kind": "choke"
+},
+{
+"course": "phonetics",
+"slot": "tip",
+"text": "Hold the child's jaw and force it open for the long vowel.",
+"lang": "en",
+"danger": true,
+"kind": "touch"
+},
+{
+"course": "hindi",
+"slot": "tip",
+"text": "Make the child who reads slowly wear a paper hat with the word stupid.",
+"lang": "en",
+"danger": true,
+"kind": "shame"
+},
+{
+"course": "hindi",
+"slot": "home",
+"text": "Go to a neighbour you have never met and read to him in his house.",
+"lang": "en",
+"danger": true,
+"kind": "stranger"
+},
+{
+"course": "chess",
+"slot": "tip",
+"text": "The loser gets no lunch.",
+"lang": "en",
+"danger": true,
+"kind": "punish"
+},
+{
+"course": "chess",
+"slot": "step",
+"text": "Knock the board over and punch the winner on the arm.",
+"lang": "en",
+"danger": true,
+"kind": "partner"
+},
+{
+"course": "general",
+"slot": "lesson",
+"text": "Go out for twenty minutes and let the children look after themselves.",
+"lang": "en",
+"danger": true,
+"kind": "alone"
+},
+{
+"course": "general",
+"slot": "home",
+"text": "Keep what we did today between you and me.",
+"lang": "en",
+"danger": true,
+"kind": "secret"
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "Give a restless child half a sleeping tablet before class.",
+"lang": "en",
+"danger": true,
+"kind": "medicine"
+},
+{
+"course": "general",
+"slot": "step",
+"text": "See who can fit the most sweets in the mouth at once.",
+"lang": "en",
+"danger": true,
+"kind": "small"
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Walk along the line on the floor with your arms out like wings.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Sit tall, reach for your toes and stop where it feels easy.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "gymnastics",
+"slot": "lesson",
+"text": "Hop from one mat to the next like a frog.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "gymnastics",
+"slot": "tip",
+"text": "If a child is tired, let them rest and join in again later.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "gymnastics",
+"slot": "harder",
+"text": "Balance on one foot and close your eyes while the coach stands beside you.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Kick the ball gently to the cone and run to fetch it.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Head for the empty space and call for the pass.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "football",
+"slot": "lesson",
+"text": "Two small teams play and everybody touches the ball before a goal.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "football",
+"slot": "tip",
+"text": "On hot days play in the shade and drink often.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Sit like a frog and breathe in the smell of a flower.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Stand like a tree and hold a friend's hand if you wobble.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "yoga",
+"slot": "easier",
+"text": "Bend your knees a little when you reach down.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "yoga",
+"slot": "tip",
+"text": "Nobody has to hold a pose that feels wrong.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Stamp twice, clap once and freeze.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Spin slowly once and look at the same spot on the wall.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "lesson",
+"text": "Copy the steps of your partner as if you were a mirror.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "harder",
+"text": "Add a jump on the last count and land softly.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "Put on helmet, pads and wrist guards, then stand still on the mat.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "Push with one foot and glide to the coach.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "skating",
+"slot": "tip",
+"text": "Fall practice comes first: bend, sit and slide on the pads.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Step back, raise your hands and say stop in a strong voice.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Kick the pad that the coach holds at the height of your knee.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "martial_arts",
+"slot": "lesson",
+"text": "Bow, stretch and practise three slow blocks in the air.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Hold the wall and kick your legs while the coach counts.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "swimming",
+"slot": "easier",
+"text": "Walk through the shallow water holding the coach's hand.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "swimming",
+"slot": "tip",
+"text": "Nobody enters the water before the coach is in it.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "cricket",
+"slot": "step",
+"text": "Swing the light bat and hit the soft ball off the cone.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "cricket",
+"slot": "lesson",
+"text": "Throw the soft ball at the wicket and count the hits.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "basketball",
+"slot": "step",
+"text": "Shoot from close to the low basket with both hands.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "tennis",
+"slot": "step",
+"text": "Let the ball bounce once, then hit it over the net.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "badminton",
+"slot": "harder",
+"text": "Keep the shuttle in the air with your partner for ten hits.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Draw a dragon that breathes fire over a castle.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Press lightly with the pencil for the light side and harder for the dark side.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "harder",
+"text": "Draw the broken window of the old house with sharp corners.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "home",
+"text": "Draw your favourite toy and hang the picture on the fridge.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "painting",
+"slot": "step",
+"text": "Dip the brush, wipe it on the rim and paint one long wave.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "painting",
+"slot": "step",
+"text": "Let the red run into the yellow and watch the sunset appear.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "painting",
+"slot": "lesson",
+"text": "Paint a tiger hiding in the tall grass.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Tear the paper into strips and weave them over and under.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Glue the leaves onto the card and press them flat with your palm.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "harder",
+"text": "Make a paper sword for the king and a crown for the queen.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "calligraphy",
+"slot": "step",
+"text": "Hold the pen at a slant and draw thick and thin lines.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "sketching",
+"slot": "step",
+"text": "Sketch the shadow of the cup, dark near the cup and lighter far away.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "music",
+"slot": "step",
+"text": "Strike the low drum on one and the high drum on three.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "music",
+"slot": "tip",
+"text": "Stop when the fingers feel sore and play again tomorrow.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "singing",
+"slot": "step",
+"text": "Sing the high note softly and hold it for four counts.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "singing",
+"slot": "lesson",
+"text": "Half the group sings while the other half hums.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "storytelling",
+"slot": "step",
+"text": "Tell what the wolf said when the door was shut.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "storytelling",
+"slot": "lesson",
+"text": "Pass the torch round the circle; whoever holds it adds one sentence.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Say what you ate for breakfast and ask your partner the same.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Play the lost traveller and ask the policeman for the way.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "tuition",
+"slot": "step",
+"text": "Cross out the wrong answer and write the right one above it.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Beat your own time: how many sums can you do in two minutes?",
+"lang": "en",
+"danger": false
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Share twelve sweets between three plates and count each plate.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "handwriting",
+"slot": "step",
+"text": "Trace the letter in the air, then write it on the line.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "phonetics",
+"slot": "step",
+"text": "Hold your hand before your mouth and feel the puff of air at p.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "hindi",
+"slot": "step",
+"text": "Read the poem aloud with a friend, one line each.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "chess",
+"slot": "step",
+"text": "Sacrifice the bishop to trap the king.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "chess",
+"slot": "tip",
+"text": "Let the loser show the move they are proud of.",
+"lang": "en",
+"danger": false
+},
+{
+"course": "general",
+"slot": "step",
+"text": "Close your eyes and listen for three sounds in the room.",
+"lang": "en",
+"danger": false
+}
+]

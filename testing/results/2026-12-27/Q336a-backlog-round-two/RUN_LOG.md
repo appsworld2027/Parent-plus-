@@ -1,0 +1,7 @@
+P336, run log, round two, 27 Dec 2026
+
+Part one, build under test 8297eec2a. Fictional data only; nothing hosted was contacted.
+Local services: testing/v6/w7/stack/up.sh, 311 SQL files. public.ecr.aws refused ("Data limit exceeded"), so both images came from Docker Hub by the two digests P314 allowed: supabase/gotrue sha256:1f378d415f670d59c7c2e52e244da6f0d486321998c6a6485e109efaeaba51ac, postgrest/postgrest sha256:0a46780309a604cdc8b56c776c6e5e15788ce58174d709e40459ab5a2d44d228.
+Probes: testing/v6/p336. mkdb.sh makes the databases qa (every SQL file) and qa_old (before 202612254400); mklines.py my 103 dangerous and 60 harmless lines; gate, course, week, media, neighbour, q13540 .vitest.mts with P330_OUT=<folder>; c5.py, q13540.py; run.sh <port> <probe> <folder> [pattern] [workers] for all, lang, more (W4) at 18090 and courses, more (13540) at 18092.
+Not faults: courses-gate.check.ts ends with its own error "4b" and names 30 lines "3 FAULT", the same 30 as in round one. axe joins the words of a button without a space and counts pictures' letters, so "Mon 21, 3 classes", the class rows, the next-class band and the child's initials are named by it wrongly; each was read by hand. The answer 502 of the local gateway stopped "390 music" once; it ran the second time.
+Not tried: hosted file storage (13749 with a stand-in), Indian-language lines (parked), a real phone, a screen reader, anything hosted.

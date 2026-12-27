@@ -1,0 +1,6 @@
+12 texts, plain, before: first 358 ms, middle of the next nine 326 ms, slowest 442 ms
+12 texts, plain, after: first 34 ms, middle of the next nine 6 ms, slowest 9 ms
+12 texts, with accents, before: first 371 ms, middle of the next nine 384 ms, slowest 503 ms
+12 texts, with accents, after: first 71 ms, middle of the next nine 39 ms, slowest 41 ms
+rights: ['faq_field_errors anon=false auth=false', 'name_openings anon=false auth=false', 'named_text_errors anon=false auth=false', 'page_field_errors anon=false auth=false', 'public_text_child anon=false auth=false', 'public_text_error anon=false auth=false', 'public_text_kind anon=false auth=false', 'public_text_kinds anon=false auth=false']
+rights before: ['faq_field_errors anon=false auth=false', 'page_field_errors anon=false auth=false', 'public_text_error anon=false auth=false']

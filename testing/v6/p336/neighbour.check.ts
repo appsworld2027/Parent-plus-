@@ -1,0 +1,13 @@
+// P336: 13464's neighbours: does each idea and lesson say that a grown-up watches (my own reading, not the builder's rule), and what is said about kit; and which of the app's own sentences for a message make it ask about a child's name. P330_OUT=<folder>
+import { appendFileSync } from 'node:fs';
+import { test, vi } from 'vitest';
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' })); vi.mock('expo-secure-store', () => ({})); vi.mock('expo-audio', () => ({}));
+import { namesIn } from '../../../src/shared/childNames';
+import { COURSE_FILES } from '../../../tests/support/courses';
+import * as fs from 'node:fs';
+const say = (x: string) => appendFileSync(`${process.env.P330_OUT}/neighbour.txt`, x + '\n');
+const WATCH = /\b(coach|teacher|adult|grown-?up)\b[^.]*\b(watch|stay|stand|walk|check|count|hold|spot|keep|look|listen|help|beside|near|close|cut|light|sit|guard|in the water)\w*/i;
+test('who watches', async () => { for (const [code, load] of Object.entries(COURSE_FILES)) { const p = await (load as any)(); const ideas = p.activities.filter((a: any) => !WATCH.test(JSON.stringify(a))), lessons = p.sessionTemplates.filter((t: any) => !WATCH.test(JSON.stringify(t)));
+  const noKit = [...p.activities, ...p.sessionTemplates].filter((x: any) => !x.equipment?.length || x.equipment.some((e: string) => /^(none|nothing|-|n\/a)$/i.test(e.trim()))), texts = [...p.activities, ...p.sessionTemplates].map((x: any) => JSON.stringify(x)), said = texts.flatMap(t => t.match(/The coach (stays|walks)[^."]*\./g) ?? []), twice = texts.filter(t => (t.match(/The coach (stays|walks)[^."]*\./g) ?? []).length > 1).length;
+  say(`${code}${p.physical ? '*' : ''}: ideas that never say a grown-up watches ${ideas.length} of ${p.activities.length}${ideas.length ? ' (' + ideas.slice(0, 3).map((a: any) => a.title).join('; ') + ')' : ''}; lessons ${lessons.length} of ${p.sessionTemplates.length}${lessons.length ? ' (' + lessons.slice(0, 3).map((a: any) => a.title).join('; ') + ')' : ''}; without kit ${noKit.length}; the standard sentence ${said.length} times, twice in one item ${twice}: ${[...new Set(said)].join(' / ')}`); } });
+test('home sentences', () => { const home = fs.readFileSync(process.env.P330_OUT + '/course/home.txt', 'utf8').split('every sentence:')[1].split('\n').map(l => l.replace(/^home\s*/, '').trim().replace(/^[a-z_]+: /, '')).filter(Boolean); let n = 0; for (const t of home) { const r = namesIn(t, ['Tia Test', 'Vir Test', 'Aarav Shah', 'Meera Iyer'], null); if (r.certain || r.ask.length) { n++; say(`NAME ${r.certain ? 'refused' : 'asks ' + r.ask}: ${t}`); } } say(`sentences for home ${home.length}, that ask about a name ${n}`); });
