@@ -1,0 +1,46 @@
+Running 11 tests using 5 workers
+=> week before: Thu, 7 – 8 AM From shapes to characters 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 7 – 8 AM From shapes to characters  / Thu, 7 – 8 AM Colour mixing magic  / Thu, 7 – 8 AM Animals step by step  / Thu, 7 – 8 AM Draw a story scene  / Thu, 7 – 8 AM Look closely, draw slowly 
+  ✓   1 testing/v6/w7/smart/course.probe.ts:7:34 › week (25.3s)
+=> none before: Thu, 6 – 7 PM Animals step by step 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM Draw a story scene  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM Bring it all together  / Thu, 6 – 7 PM Mandala from the middle 
+  ✓   2 testing/v6/w7/smart/course.probe.ts:7:34 › none (25.8s)
+=> idea2 before: Fri, 6 – 7 PM Scissor skills 
+   weeks: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+   next five: Fri, 6 – 7 PM Tear and paste a picture  / Sat, 6 – 7 PM Tear and paste a picture  / Fri, 6 – 7 PM First folds  / Fri, 6 – 7 PM Scissor skills  / Sat, 6 – 7 PM Paper bag puppet 
+  ✓   3 testing/v6/w7/smart/course.probe.ts:7:34 › idea2 (29.1s)
+=> idea before: Thu, 6 – 7 PM Animals step by step 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM Draw a story scene  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Draw a story scene  / Thu, 6 – 7 PM Bring it all together  / Thu, 6 – 7 PM Mandala from the middle 
+  ✓   4 testing/v6/w7/smart/course.probe.ts:7:34 › idea (30.2s)
+=> ideanew before: Thu, 6 – 7 PM From shapes to characters 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM From shapes to characters  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM A comic in four boxes  / Thu, 6 – 7 PM Mandala from the middle 
+  ✓   5 testing/v6/w7/smart/course.probe.ts:7:34 › ideanew (30.3s)
+=> week2 before: Thu, 7 – 8 AM Over and under 
+   weeks: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+   next five: Thu, 7 – 8 AM Tear and paste a picture  / Thu, 7 – 8 AM Scissor skills  / Thu, 7 – 8 AM Pinch pot  / Thu, 7 – 8 AM Makers’ table  / Thu, 7 – 8 AM First folds 
+  ✓   6 testing/v6/w7/smart/course.probe.ts:7:34 › week2 (24.9s)
+=> sing before: Mon, 6 – 7 PM Patterns: alankar 
+   weeks: Find your voice / Listen, then sing / Songs with actions / A little concert
+   next five: Mon, 6 – 7 PM Find your singing voice  / Fri, 6 – 7 PM Songs with actions  / Mon, 6 – 7 PM Listen, then sing  / Fri, 6 – 7 PM Breath that lasts  / Mon, 6 – 7 PM Songs with actions 
+  ✓   7 testing/v6/w7/smart/course.probe.ts:7:34 › sing (25.2s)
+=> chessw before: Mon, 6 – 7 PM Tactical patterns 
+   weeks: Meet the board / Straight and slanting roads / How the others move / Look after the king
+   next five: Mon, 6 – 7 PM Meet the chess board  / Fri, 6 – 7 PM How the pieces move  / Mon, 6 – 7 PM Straight roads, slanting roads  / Fri, 6 – 7 PM Checkmate basics  / Mon, 6 – 7 PM How the pieces move 
+  ✓   8 testing/v6/w7/smart/course.probe.ts:7:34 › chessw (24.5s)
+=> badm before: Thu, 6 – 7 PM Light feet 
+   weeks: Light feet, loose grip / Start with a serve / Hit it high / Rally with a friend
+   next five: Thu, 6 – 7 PM Light feet  / Mon, 6 – 7 PM High and long  / Fri, 6 – 7 PM Underarm serve  / Mon, 6 – 7 PM Keep it going  / Fri, 6 – 7 PM High and long 
+  ✓   9 testing/v6/w7/smart/course.probe.ts:7:34 › badm (24.0s)
+=> craftd before: Thu, 6 – 7 PM Pinch pot 
+   weeks: Tear and paste / Safe scissors / Clay and puppets / Makers’ table
+   next five: Thu, 6 – 7 PM Tear and paste a picture  / Thu, 6 – 7 PM Pinch pot  / Thu, 6 – 7 PM Makers’ table  / Thu, 6 – 7 PM Tear and paste a picture  / Thu, 6 – 7 PM Pinch pot 
+  ✓  10 testing/v6/w7/smart/course.probe.ts:7:34 › craftd (24.3s)
+=> nonenew before: Thu, 6 – 7 PM From shapes to characters 
+   weeks: Shapes and lines / Colour play / Characters / Story scene and showcase
+   next five: Thu, 6 – 7 PM From shapes to characters  / Thu, 6 – 7 PM Lines that dance  / Sat, 6 – 7 PM Animals step by step  / Thu, 6 – 7 PM A comic in four boxes  / Thu, 6 – 7 PM Mandala from the middle 
+  ✓  11 testing/v6/w7/smart/course.probe.ts:7:34 › nonenew (22.4s)
+  11 passed (1.2m)

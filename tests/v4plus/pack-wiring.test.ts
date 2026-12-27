@@ -13,7 +13,7 @@ describe('public index exports for consuming lanes', () => {
   it('loader, safety gate and pre-gate kit come from src/curriculum (one place)', () => {
     for (const f of [loadPack, gateActivity, preGateTemplates, preGateActivities]) expect(typeof f).toBe('function');
     expect([...SAFE_PRE_EQUIPMENT]).toEqual(['open floor space', 'mats']);
-    expect(Object.keys(PACK_MANIFESTS)).toHaveLength(15);
+    expect(Object.keys(PACK_MANIFESTS)).toHaveLength(27); // 15 + the 12 V6 subjects (23 Dec 2026), known by name before their course is ready
   });
   it('PackCode covers the nine later subjects', () => {
     const later: PackCode[] = [...LATER_PACK_CODES];

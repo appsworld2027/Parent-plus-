@@ -1,0 +1,6 @@
+{"step": "confirm cancel", "focus": "NOTHING \"\"", "title": "Classes · Coach Plus", "url": "/", "said": ["live status: Class cancelled. Parents have been told"], "sheets": []}
+{"step": "confirm cancel", "focus": "NOTHING \"\"", "title": "Classes · Coach Plus", "url": "/", "said": ["live status: Class cancelled. Parents have been told"], "sheets": []}
+{"focus3s": "NOTHING \"\"", "nextTab": "button \"Put the class back on›\""}
+{"afterConfirm": "NOTHING \"\"", "nextTab": "button \"Open Zed One’s fee record\"", "said": ["status: Marked paid by you"]}
+{"step": "profile", "focus": "NOTHING \"\"", "title": "Your profile · Coach Plus", "url": "/", "said": ["alert: Choose at least 1 subject."], "main": [], "tabs": 3, "lost": true}
+{"step": "academy", "focus": "NOTHING \"\"", "title": "Your profile · Coach Plus", "url": "/", "said": [], "main": [], "tabs": 13, "lost": true}

@@ -74,3 +74,6 @@ Use as the acceptance spine. Each scenario has Given / When / Then in one line, 
 
 ## Standard checks applied to every feature
 Required field empty; wrong format; boundaries; Indian scripts and emoji; loading, empty and error states with retry; double tap saves once; failed save keeps input; stale edit refused; signed-out, other academy and direct API call denied; leave-with-unsaved warning; large lists; 320 px width, keyboard and screen-reader names; history records actor, time, old and new; offline refused or safely held. (Source: `docs/product/coach-plus/REQUIREMENTS.md` X1 to X10.)
+
+## Onboarding v2 (21 Dec 2026; supersedes S-01 password wording)
+Scenarios S01 to S31 of Onboarding v2 (S03 retired) are listed in `../onboarding-v2/SPEC.md` section 2 by requirement; S-01 above now reads: password under 6 characters is refused with the hint.

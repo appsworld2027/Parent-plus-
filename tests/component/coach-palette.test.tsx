@@ -12,7 +12,8 @@ const softened = ['sun', 'rose', 'mint', 'grape', 'tangerine'] as const;
 // Files shared with (or owned by) the Parent workspace: must stay on prototypeColors.
 const parentOrShared = ['src/ErrorBoundary.tsx', 'src/auth/AuthGate.tsx', 'src/auth/SignOutButton.tsx', 'src/messages/MessageThread.tsx', 'src/parent/ParentApp.tsx', 'src/parent/ParentDecor.tsx', 'src/ui/ActionFeedback.tsx', 'src/ui/ConfirmDialog.tsx', 'src/ui/FontLicense.tsx', 'src/ui/PrototypeFrame.tsx', 'src/ui/SelectField.tsx', 'src/ui/Typography.tsx', 'src/ui/WorkspaceSwitcher.tsx', 'src/ui/prototypeTheme.ts'];
 const coachOnly = [
-  'App.tsx',
+  'src/start/Arriving.tsx', // the page App.tsx drew itself
+  'src/earlier/EarlierApp.tsx',
   'src/account/AccountDataCard.tsx',
   'src/auth/AccountSettings.tsx',
   'src/checkins/CheckInCard.tsx',

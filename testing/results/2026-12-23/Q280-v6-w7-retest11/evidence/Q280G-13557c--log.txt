@@ -1,0 +1,18 @@
+rows: coach account ; version ; title ; own words (rty-two*: two phones, rty-setw: late answer, rty-setc: words before the course)
+rty-setc-my1k9kgo|2|Tear and paste a picture|words before the course
+rty-setc-my1khupd|2|Scissor skills|words before the course
+rty-setc-my1kmzy5|2|Scissor skills|words before the course
+rty-setn-my1k91ls|1|Tear and paste a picture|-
+rty-setn-my1ke24k|1|Scissor skills|-
+rty-setn-my1kkq3y|1|Scissor skills|-
+rty-setn-my1kok6a|1|Tear and paste a picture|-
+rty-setn-my1kpyfq|1|Tear and paste a picture|-
+rty-setn-my1kr6ii|1|Scissor skills|-
+rty-setn-my1ks6u1|1|Tear and paste a picture|-
+rty-setw-my1k9are|1|Tear and paste a picture|-
+rty-setw-my1kezye|1|Scissor skills|-
+rty-setw-my1klpy9|2|Tear and paste a picture|newer words
+rty-twob-my1k44ca|2|Tear and paste a picture|words of the second phone
+rty-twoo-my1k6542|2|Tear and paste a picture|words of the second phone
+rty-twos-my1k54ov|2|Tear and paste a picture|words of the second phone
+

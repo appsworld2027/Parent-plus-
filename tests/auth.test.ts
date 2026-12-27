@@ -162,7 +162,15 @@ describe('web email-link storage',()=>{
 import { PASSWORD_HINT as FB16_HINT } from '../src/auth/rules';
 describe('FB16-S1-02 shared password hint (sign-up, new password and Settings all import it)', () => {
   it('says 6 characters and never 15', () => {
-    expect(FB16_HINT).toContain('at least 6 characters');
+    expect(FB16_HINT).toBe('At least 6 characters.'); // ONB-R01 wording
     expect(FB16_HINT).not.toContain('15');
+  });
+});
+
+describe('a screen can ask for a longer password (V6 sign-up, review finding 3)', () => {
+  it('names the length it really wants, once, for every shorter password', () => {
+    for (const p of ['five5', 'seven77']) expect(validateAuth('signup', 'coach@example.test', p, p, 8)).toBe('Choose a password with at least 8 characters.');
+    expect(validateAuth('signup', 'coach@example.test', 'eight888', 'eight888', 8)).toBe(null);
+    expect(validateAuth('login', 'coach@example.test', 'older6', '', 8)).toBe(null);
   });
 });

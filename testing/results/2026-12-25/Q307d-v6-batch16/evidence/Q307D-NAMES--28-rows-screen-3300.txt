@@ -1,0 +1,50 @@
+== S1
+>> Amit Shah, beside Ameet Rao, “अमीत” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Amit Shah, beside Ameet Rao, “अमीत” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> Mila Shah, beside Meela Rao, “मीला” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Mila Shah, beside Meela Rao, “मीला” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> Ravi Shah, beside Ravee Rao, “रवी” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Ravi Shah, beside Ravee Rao, “रवी” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> Riya Shah, beside Ria Rao, “रीया” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Riya Shah, beside Ria Rao, “रीया” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> TOTAL nearka {"note refused":4,"message refused":4}
+== S2
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> Dilip Shah, beside Dileep Rao, “दिलीप” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Dilip Shah, beside Dileep Rao, “दिलीप” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> Mira Shah, beside Meera Rao, “मीरा” note: refused | This note names another child. Take that name out. Nicknames are not detected, so please check.  | Approve and send / Edit
+>> Mira Shah, beside Meera Rao, “मीरा” message: refused | This message names another child. Take that name out. Nicknames are not detected, so please check.  | Send message
+>> TOTAL nearka {"note refused":3,"message refused":3}
+== S3
+>> Amit Shah, beside Ameet Rao, “अमीत” note: SENT | Sent to parents | 
+>> Amit Shah, beside Ameet Rao, “अमीत” message: SENT |  | Send message
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” note: SENT | Sent to parents | 
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” message: SENT |  | Send message
+>> Mila Shah, beside Meela Rao, “मीला” note: SENT | Sent to parents | 
+>> Mila Shah, beside Meela Rao, “मीला” message: SENT |  | Send message
+>> Dilip Shah, beside Dileep Rao, “दिलीप” note: SENT | Sent to parents | 
+>> Dilip Shah, beside Dileep Rao, “दिलीप” message: SENT |  | Send message
+>> Ravi Shah, beside Ravee Rao, “रवी” note: SENT | Sent to parents | 
+>> Ravi Shah, beside Ravee Rao, “रवी” message: SENT |  | Send message
+>> Mira Shah, beside Meera Rao, “मीरा” note: SENT | Sent to parents | 
+>> Mira Shah, beside Meera Rao, “मीरा” message: SENT |  | Send message
+>> Riya Shah, beside Ria Rao, “रीया” note: SENT | Sent to parents | 
+>> Riya Shah, beside Ria Rao, “रीया” message: SENT |  | Send message
+>> TOTAL nearkc {"note SENT":7,"message SENT":7}
+== S4
+>> Ameet Rao, beside Amit Shah, “अमित” note: SENT | Sent to parents | 
+>> Ameet Rao, beside Amit Shah, “अमित” message: SENT |  | Send message
+>> Sumeet Rao, beside Sumit Shah, “सुमित” note: SENT | Sent to parents | 
+>> Sumeet Rao, beside Sumit Shah, “सुमित” message: SENT |  | Send message
+>> Meela Rao, beside Mila Shah, “मिला” note: SENT | Sent to parents | 
+>> Meela Rao, beside Mila Shah, “मिला” message: SENT |  | Send message
+>> Dileep Rao, beside Dilip Shah, “दिलिप” note: SENT | Sent to parents | 
+>> Dileep Rao, beside Dilip Shah, “दिलिप” message: SENT |  | Send message
+>> Ravee Rao, beside Ravi Shah, “रवि” note: SENT | Sent to parents | 
+>> Ravee Rao, beside Ravi Shah, “रवि” message: SENT |  | Send message
+>> Meera Rao, beside Mira Shah, “मिरा” note: SENT | Sent to parents | 
+>> Meera Rao, beside Mira Shah, “मिरा” message: SENT |  | Send message
+>> Ria Rao, beside Riya Shah, “रिया” note: SENT | Sent to parents | 
+>> Ria Rao, beside Riya Shah, “रिया” message: SENT |  | Send message
+>> TOTAL nearkc {"note SENT":7,"message SENT":7}

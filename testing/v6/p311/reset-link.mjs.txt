@@ -1,0 +1,44 @@
+// P311 on #901: tries to break "Forgot password?" on both real admin pages in a real browser, with a pretend login service. Fictional addresses; nothing leaves the machine.
+// Copy to <checkout>/zz-reset-link.mjs, run: node zz-reset-link.mjs    (about 30 seconds). Each line says OK or LOOK.
+import { createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const HTML = { '/admin/': 'index.html', '/admin/courses.html': 'courses.html' };
+const server = createServer((q, r) => { const p = new URL(q.url, 'http://x').pathname, f = `public/admin/${HTML[p] ?? p.replace('/admin/', '')}`; if (!p.startsWith('/admin/') || p.includes('..') || !existsSync(f)) { r.writeHead(p === '/other' ? 200 : 404, { 'content-type': 'text/html' }); return r.end('other'); } r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'text/html; charset=utf-8' }); r.end(readFileSync(f)); });
+await new Promise(d => server.listen(18099, '127.0.0.1', d)); const base = 'http://127.0.0.1:18099';
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), say = (ok, what, more = '') => console.log(`${ok ? 'OK  ' : 'LOOK'}  ${what}${more !== '' ? ` | ${more}` : ''}`);
+const link = (key = 'KEY-RAVI') => `#access_token=${key}&expires_in=3600&refresh_token=REN-${key}&token_type=bearer&type=recovery`;
+async function visit(page, { hash = link(), answers = {}, signedIn = '' } = {}) {
+  const context = await browser.newContext(), tab = await context.newPage(), calls = [], gates = {}; let dialogs = 0; tab.on('dialog', d => { dialogs++; void d.dismiss(); });
+  await context.route(u => u.hostname.endsWith('.supabase.co'), async route => {
+    const q = route.request(), path = new URL(q.url()).pathname, method = q.method(), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }; if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const auth = q.headers().authorization ?? '', name = path.split('/').pop(); calls.push({ name, method, auth, body: q.postData() ?? '' }); const a = answers[`${method} ${name}`] ?? answers[name];
+    if (gates[name]) await gates[name]; if (a === 'dead') return route.abort(); const who = /RAVI/.test(auth) ? 'ravi@example.test' : /MIRA/.test(auth) ? 'mira@example.test' : '';
+    const [status, body] = a ?? (name === 'library_admin_check' ? [auth ? 200 : 401, auth ? true : {}] : name === 'library_admin_email' ? [200, true] : name === 'user' ? (who ? [200, { id: 'x', email: who }] : [401, {}]) : [200, name.startsWith('library') ? [] : {}]);
+    return route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) }).catch(() => undefined);
+  });
+  if (signedIn) { await tab.goto(`${base}/other`); await tab.evaluate(v => sessionStorage.setItem('cp_admin', v), signedIn); }
+  const hold = name => { let open; gates[name] = new Promise(d => { open = d; }); return () => { delete gates[name]; open(); }; };
+  const go = async (h = hash) => { await tab.goto(`${base}${page}${h}`); await tab.waitForTimeout(350); };
+  const save = async (p = 'longenough1') => { await tab.locator('#fpn').fill(p); await tab.locator('#fpr').fill(p); await tab.locator('#fp3 .btn').click(); await tab.waitForTimeout(350); };
+  return { tab, calls, go, hold, save, puts: () => calls.filter(c => c.method === 'PUT'), dialogs: () => dialogs, close: () => context.close(), see: async () => ({ form: await tab.locator('#fp3').isVisible(), who: await tab.locator('#fpwho').inputValue(), msg: await tab.locator('#fpmsg').innerText(), url: tab.url(), store: await tab.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage })) }) };
+}
+for (const page of Object.keys(HTML)) {
+  console.log(`== ${page}`); let v, s;
+  v = await visit(page); await v.go(); s = await v.see(); say(s.form && s.who === 'ravi@example.test' && !/KEY|token/.test(s.url) && !/KEY/.test(s.store), 'link opened: whose it is shown, no key in the address or in storage', s.who);
+  await v.tab.goto(`${base}/other`); await v.tab.goBack(); await v.tab.waitForTimeout(300); s = await v.see(); say(!/KEY|token/.test(s.url) && !/KEY/.test(s.store), 'away and Back: no key in the address', `form ${s.form}`); await v.close();
+  v = await visit(page, { signedIn: JSON.stringify({ a: 'KEY-MIRA', r: 'REN', until: Date.now() + 9e6 }) }); await v.go(); s = await v.see(); await v.save(); say(s.who === 'ravi@example.test' && v.puts().length === 1 && v.puts()[0].auth === 'Bearer KEY-RAVI', 'Mira is signed in, Ravi\'s link: his address, his key', v.puts().map(c => c.auth).join()); s = await v.see(); say(!/MIRA/.test(s.store), 'after saving, Mira\'s sign-in is not kept beside his'); await v.close();
+  v = await visit(page, { answers: { library_admin_check: [200, false] } }); await v.go(); s = await v.see(); say(!s.form && /not an admin/.test(s.msg) && !/KEY/.test(s.store + s.url) && !v.calls.some(c => c.name === 'user'), 'link of somebody who is no admin', s.msg); await v.close();
+  for (const [what, a] of [['error 500', [500, {}]], ['no address in the answer', [200, { id: 'x' }]], ['401', [401, {}]], ['no connection', 'dead'], ['address is no text', [200, { email: { x: 1 } }]]]) { v = await visit(page, { answers: { 'GET user': a } }); await v.go(); s = await v.see(); say(!s.form && !v.puts().length, `whose link: ${what}`, s.msg); await v.close(); }
+  v = await visit(page, { answers: { 'GET user': [200, { email: '"><img src=x onerror=alert(1)>@example.test' }] } }); await v.go(); s = await v.see(); say(!v.dialogs() && await v.tab.locator('#fp img').count() === 0, 'an address with HTML in it stays text', s.who); await v.close();
+  v = await visit(page, { hash: '#error=access_denied&error_code=otp_expired&error_description=%3Cimg+src%3Dx+onerror%3Dalert(1)%3E' }); await v.go(); s = await v.see(); say(!s.form && /too old/.test(s.msg) && !/error/.test(s.url) && !v.dialogs() && !v.calls.some(c => c.name === 'user'), 'expired or used link', s.msg); await v.close();
+  v = await visit(page); let open = v.hold('library_admin_check'); await v.go(); const before = await v.see(); say(!before.form, 'while the link is being checked nothing can be saved'); open(); await v.tab.waitForTimeout(300); say((await v.see()).form, 'and then the form comes'); await v.close();
+  v = await visit(page); await v.go(); await v.tab.locator('#fpback').click(); s = await v.see(); say(!s.form && s.who === '', 'Back to sign in: the address and the key are gone'); await v.tab.locator('#forgot').click(); say(!(await v.see()).form, 'and Forgot password starts at the beginning'); await v.close();
+  v = await visit(page); await v.go(); await v.go(link('KEY-MIRA')); s = await v.see(); say(s.who === 'mira@example.test' && !/KEY/.test(s.url), 'a second link put into the address bar of the same tab', `shows ${s.who}, address ${s.url.replace(base, '').slice(0, 40)}`); await v.save(); say(v.puts().every(c => c.auth === 'Bearer KEY-RAVI') === (s.who === 'ravi@example.test'), 'what is saved is for the account that is shown', v.puts().map(c => c.auth).join()); await v.close();
+  v = await visit(page); await v.go(); await v.tab.goto(`${base}/other`); await v.go(link('KEY-MIRA')); s = await v.see(); await v.save(); say(s.who === 'mira@example.test' && v.puts()[0]?.auth === 'Bearer KEY-MIRA', 'a second link that comes by way of the login service, as from the e-mail', s.who); await v.close();
+  v = await visit(page); await v.tab.goto(`${base}${page}`); await v.tab.waitForTimeout(200); await v.tab.locator('#forgot').click(); await v.tab.locator('#fpem').fill('MIRA@example.test'); await v.tab.locator('#fp1 .btn').click(); await v.tab.waitForTimeout(300); const text = await v.tab.locator('#fp2').innerText(); await v.tab.goto(`${base}/other`); await v.go(); s = await v.see(); await v.save(); say(/mira@example\.test/.test(text) && s.who === 'ravi@example.test' && v.puts()[0].auth === 'Bearer KEY-RAVI', 'asked for Mira, opened Ravi\'s link: Ravi is shown and changed', s.who); await v.close();
+  v = await visit(page, { answers: { 'PUT user': 'dead' } }); await v.go(); await v.save(); s = await v.see(); say(s.form && /No connection/.test(s.msg) && !/KEY/.test(s.store), 'no connection while saving: said, nothing kept', s.msg); await v.close();
+  v = await visit(page); await v.go(); await v.tab.locator('#fpwho').evaluate(e => { e.readOnly = false; e.value = 'mira@example.test'; }); await v.save(); say(v.puts()[0].auth === 'Bearer KEY-RAVI' && !/mira/.test(v.puts()[0].body), 'the address changed by hand in the page changes nothing', v.puts()[0].body); await v.close();
+}
+await browser.close(); server.close();

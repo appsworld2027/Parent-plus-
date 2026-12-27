@@ -1,0 +1,21 @@
+P311 on #900 (V6.4, v6/v64-build), head d80cdcf64c7674296683f7a6363674697a29d3cf, base 4e7d128c6, 25 Dec 2026. Fictional data; no hosted and no AI calls.
+VERDICT: MERGE for this commit, once GitHub is green.
+SQL files compared with DATABASE_CHANGES.md: 202612254000 = b2c6ac69f0600fc2b98543ad5cd811cf11c26300, 202612254010 = 13ff6cbb6f4c9d3a89b8807d05a8b231ca794d4e, as written there. Read in full; the hosted copies were not looked at.
+
+Right
+- The week while it is saved (week-save-fuzz: the real store, kept, confirm and save; a slow academy that refuses or loses answers; Back, Try again, adding, removing, the app closed at any moment). 4,500 coaches, 23,885 classes, 6,736 times closed: 0 classes lost, 0 made twice, 0 removed ones made while no answer was lost.
+- week-read, by reading: signed in, the owner's own academy, the count taken before the words go out; nothing stored or logged; the words go without account, academy or student. The app names Groq and Google at each way, before anything is given.
+- The server's check of the AI's answer: 20,000 random answers, 67,035 classes let through, 0 invented names or places, 0 malformed, 0 faults (week-read-fuzz).
+- class_setups: no words in it; owner and administrator read, nobody writes directly.
+- a9753bbed (speed test): judged by growth, and it proves that it sees a slow reader; not weaker. c097f13e5 (Reschedule): right.
+
+FOUND, S4 each, none blocks
+1. V6-R-57: a class begun by a save that broke off, and finished more than an hour later in the same Confirm as a new class, is left out of the setup record for good. record_class_setup compares the times in one record; the app sends both in one. Seen on the real function: Art (3 dates yesterday, 5 today) with Clay (today): only Clay is recorded; Art alone would be.
+   Way out in the app, no SQL: send what was `owed` in a record of its own.
+2. A write that arrived while its answer was lost, and it was the first of its class: the class waits as a draft again. (a) Finished later, it is not in the setup record (242 of 7,784 classes, with 6 answers in 100 lost). (b) Removed by the coach instead, its one date stays in the schedule (38). Way out: after a failed write read the academy again, as after a reload (lookWeek), before saying what is a draft.
+3. A recording that ends with an error loses what was said: browsers send error, then the last words, then stop, and Recorder.tsx is done at the error. It says "could not read"; the coach records again. Way out: be done at stop only; the wait of 3 seconds is there already. Simulated, not seen in a real browser.
+4. Fixed rules, by hand: "Chess Monday 4 pm at Home and Tuesday at City Club 5 pm" gives a class called City Club; "Art Monday 4 pm sorry 5 pm" gives a second class "Sorry". The coach sees both before saving.
+
+Before real coaches (not for this merge): Zero Data Retention has to be switched on in the Groq account, as 05-DECISIONS section 22 says; a coach's words can hold a child's name.
+RAN on this head: types; 1,241 unit and database tests (63 files), 262 component tests (34 files), 148 browser tests (V6.4 moves, sheet, touch; schedule, week, setup-back, page-ready); check:docs, v6, scenarios, library 0 problems.
+NOT RUN: the full suites, the hosted database and function, any AI, a real phone, iOS Safari, a screen reader. Read but not attacked with own cases: Help, Personalise, Camera, clash.

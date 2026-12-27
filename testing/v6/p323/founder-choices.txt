@@ -1,0 +1,19 @@
+P323, 26 Dec 2026. Left out on P314's word: the app shows what the locked V6 shows, so these wait for the founder. Nothing here is in the app.
+
+QA-DEF-13436  A new coach with a class and a course, and no students: nothing helps to find the first one.
+  One library line, for this type of coach only (src/library/data/coach-types/new_no_students.en.json, stage 6, goTo page in place of addstudents):
+  now:      Add your first students. Your course is ready for them.
+  proposed: Find your first students. Share your page with families near you. When they join, add the children.
+  Add students stays below it. tests/v6-coach-type-lines.test.ts holds V6's words there and would change with it.
+
+QA-DEF-13437  A home tutor reads the words of a business. Home tutors only; the same cards in the same places:
+  Expand your classes -> Small steps for your classes
+  Your coaching business at a glance -> Your classes at a glance
+  Your coaching business -> Your classes
+  Business growth simulator, Growth simulator -> Try out a change
+  Business expansion opportunities, Expansion opportunities -> Ideas for a next step
+  Marketing kit -> Page, card and poster
+  The code for Growth, At a glance, Opportunities, Simulator and Menu was written and tested: commit f4225612 (src/v6/growth/calm.ts, useCalm.ts, tests/v6-calm-words.test.ts). Today (P322) and Marketing kit (P320) would follow.
+
+QA-DEF-13855  Growth half: a coach without a class reads 0 / 0 / 0. V6 draws the noughts and testing/v6/growth.spec.ts holds them.
+  proposed: the words of At a glance: Nothing to show yet. Add your schedule and these numbers appear.

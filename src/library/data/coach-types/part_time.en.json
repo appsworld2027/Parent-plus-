@@ -1,0 +1,30 @@
+{
+ "coachType": "part_time", "version": 1, "label": "Part-time coach",
+ "nextActions": [
+  {"id": "part-time-next-which-days-are-for-coaching", "title": "Which days are for coaching?", "text": "Add only those. Your other days stay empty.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "part-time-next-add-your-students-in-one-sitting", "title": "Add your students in one sitting", "text": "Paste the list tonight and it is done before the weekend.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "part-time-next-give-your-students-a-day", "title": "Give your students a day", "text": "Choose the one that is truly free for you.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "part-time-next-take-the-ready-course", "title": "Take the ready course", "text": "Confirm it once and four weeks of planning are done.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "part-time-next-read-your-plan-on-the-way", "title": "Read your plan on the way", "text": "It is short, and it is the only thing to prepare.", "goTo": "plan", "tags": {"stages": [7]}},
+  {"id": "part-time-next-mark-attendance-now", "title": "Mark attendance now", "text": "You will not have to think of it after work.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "part-time-next-say-your-feedback-aloud", "title": "Say your feedback aloud", "text": "Record it on the way home and check it later.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "part-time-next-send-your-notes-in-one-go", "title": "Send your notes in one go", "text": "Read them together, then approve.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "part-time-next-your-next-teaching-day", "title": "Your next teaching day", "text": "See it here, and leave the rest of the week alone.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "part-time-next-free-again-to-coach", "title": "Free again to coach?", "text": "Bring back the day that fits your life now.", "goTo": "b_schedule", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "part-time-tip-pack-the-bag-the-night-before", "title": "Pack the bag the night before", "text": "Kit by the door means a late office day does not spoil the class."},
+  {"id": "part-time-tip-fix-one-hour-for-messages", "title": "Fix one hour for messages", "text": "Tell parents when you reply. Most will be glad to know."},
+  {"id": "part-time-tip-reuse-a-class-that-went-well", "title": "Reuse a class that went well", "text": "Another group will enjoy it too, and you save an evening."},
+  {"id": "part-time-tip-move-a-class-early", "title": "Move a class early", "text": "If work gets in the way, tell families as soon as you know."}
+ ],
+ "growthIdeas": [
+  {"id": "part-time-grow-fill-the-days-you-already-teach", "title": "Fill the days you already teach", "text": "A fuller class adds no extra travel or preparation.", "goTo": "observe"},
+  {"id": "part-time-grow-try-a-weekend-workshop", "title": "Try a weekend workshop", "text": "A one-off date is easier to fit in than a new weekly class.", "goTo": "opps"}
+ ],
+ "emptyStates": [
+  {"id": "part-time-empty-no-teaching-days-yet", "title": "No teaching days yet", "text": "Add the ones that are free for you.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "part-time-empty-no-students-yet", "title": "No students yet", "text": "Paste a list and you are ready for the weekend.", "goTo": "addstudents", "place": "students"},
+  {"id": "part-time-empty-nothing-this-week", "title": "Nothing this week", "text": "Your notes will wait here after your next class.", "goTo": "classes", "place": "feedback"}
+ ]
+}

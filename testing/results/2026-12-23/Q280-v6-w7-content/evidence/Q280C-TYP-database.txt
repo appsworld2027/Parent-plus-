@@ -1,0 +1,5 @@
+Owner typ-p9: courses approved, and who may read them
+Intermediate | 2026-12-23 15:19:03.744461+00
+Beginners | 2026-12-23 15:19:03.744875+00
+Advanced | 2026-12-23 15:19:03.74489+00
+teaching_paths_read | r | coach_private.owns_academy(academy_id)

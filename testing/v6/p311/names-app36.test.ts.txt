@@ -1,0 +1,46 @@
+// P311 on #899: the name rule of the app before (src/shared/zzOld.ts = childNames.ts of a4c2680c) and after, on very many random notes. Copy to tests/zz-p311-names-app36.test.ts. PAIRS=<names-pairs.test.ts.txt>, SEED, CLASSES. Fictional use of common names.
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import * as now from '../src/shared/childNames';
+import * as old from '../src/shared/zzOld';
+import { suggestSpelling } from '../src/shared/ownSpelling';
+let seed = Number(process.env.SEED ?? 1);
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
+const FIRST = [...new Set([.../const MORE = `([^`]+)`/.exec(readFileSync(process.env.PAIRS!, 'utf8'))![1].split(/\s+/), ...'Ameet Ravee Ravina Raveena Ravin Ravini Meela Sumeet Sumit Sumitra Dileep Dilip Ishan Isha Ish Riyan Riya Bhav Bhavna Devi Devika Nishan Nisha Anuj Anu Manasi Mana Sona Sonal Sonali Janhavi Jan Tejas Teja Kala Kalash Meghana Megha Roshani Roshan Chandani Chand'.split(' ')])];
+const LAST = 'Patel Shah Das Dev Rao Roy Sen Kumar Khan Nair Tara Kiran Mira Amit Ravi Sunil Isha Shetty'.split(' ');
+const bones = (n: string) => n.toLowerCase().replace(/h/g, '').replace(/(.)\1+/g, '$1').replace(/[aeiouy]/g, '').slice(0, 2);
+const groups = [...FIRST.reduce((m, n) => m.set(n[0] + bones(n), [...(m.get(n[0] + bones(n)) ?? []), n]), new Map<string, string[]>()).values()].filter(g => g.length > 1);
+/** Names that are, as written, another name with a listed ending behind it (Ravi, Ravina), and near names of both. */
+const made = FIRST.map(n => [n, suggestSpelling(n, 'devanagari') ?? ''] as const).filter(x => x[1]), ends0 = new Set([...now.ENDINGS, ...now.TAILS]);
+const ended = made.flatMap(([a, w]) => { const longer = made.filter(([, x]) => x !== w && x.startsWith(w) && ends0.has(x.slice(w.length))).map(x => x[0]); return longer.length && w.length > 1 ? [[a, ...longer, ...made.filter(([n]) => n !== a && n[0] === a[0] && bones(n) === bones(a)).map(x => x[0]).slice(0, 2)]] : []; });
+const flip: Record<string, string> = { 'ि': 'ी', 'ी': 'ि', 'ु': 'ू', 'ू': 'ु', 'િ': 'ી', 'ી': 'િ', 'ુ': 'ૂ', 'ૂ': 'ુ' };
+const heard = (w: string) => w.replace(/[िीुूિીુૂ]/g, c => (rnd() < 0.25 ? flip[c] : c));
+const listed = [...new Set([...now.ENDINGS, ...now.TAILS])].filter(e => /^[\u0900-\u0AFF]+$/.test(e)), of = (s: string) => listed.filter(e => (s === 'gujarati') === /^[\u0A80-\u0AFF]/.test(e));
+const MORE_ENDS: Record<string, string[]> = { devanagari: ['नेही', 'नेच', 'लाही', 'साठीच', 'भाई', 'सोबतच', 'ही', 'च', 'हीच', 'नेहीच', 'ता', 'ज', 'नेदेखील', 'तरी', 'सुद्धा', 'नेसुद्धा', 'पण', 'मुळे', 'नं', 'बरोबरच'], gujarati: ['નેજ', 'નેય', 'નીજ', 'ભાઈ', 'જ', 'ય', 'થીજ', 'પણ', 'નેપણ'] };
+const st = (r: { certain: boolean; ask: string[] }) => (r.certain ? 'refused' : r.ask.length ? 'asked' : 'goes');
+it('old and new, very many notes', () => {
+  const count: Record<string, number> = {}, add = (k: string, n = 1) => { count[k] = (count[k] ?? 0) + n; }, suspect: string[] = [], silent: string[] = [], odd: string[] = [], freedNoOwn: string[] = [], bareStopped: string[] = [];
+  for (let c = 0; c < Number(process.env.CLASSES ?? 3000); c++) {
+    const g = rnd() < 0.5 ? pick(ended) : pick(groups), script = rnd() < 0.7 ? 'devanagari' as const : 'gujarati' as const, last = pick(LAST);
+    const kids = Array.from({ length: 2 + Math.floor(rnd() * 4) }, (_, i) => { const f = rnd() < 0.85 ? pick(g) : pick(FIRST), r = rnd(), name = r < 0.1 ? f : r < 0.9 ? `${f} ${rnd() < 0.4 ? last : pick(LAST)}` : `${f} ${pick(g)} ${pick(LAST)}`, parts = name.split(' ').map(x => suggestSpelling(x, script)), all = parts.every(Boolean) ? parts.map(x => heard(x!)) : null; return { id: `k${i}`, name, written: all && rnd() < 0.75 ? (rnd() < 0.1 ? [...all].reverse() : all).join(' ') : undefined, would: all }; });
+    now.forgetNames(); old.forgetNames(); const said = kids.filter(k => k.written).map(k => ({ student: k.id, script, written: k.written! })); now.knowSpellings(said as never, 'x'); old.knowSpellings(said as never, 'x');
+    for (const me of kids) {
+      const others = kids.filter(k => k !== me), own = now.ownNameOf(me, kids), ownOld = old.ownNameOf(me, kids), names = now.childNamesOf(others), namesOld = old.childNamesOf(others); if (own !== ownOld) throw new Error('own name changed');
+      const mine = own.split(/[\s\u0003]+/).filter(w => /[\u0900-\u0AFF]/.test(w)), theirs = [...new Set(others.flatMap(o => o.written?.split(' ') ?? []))].filter(w => !mine.includes(w)), guessed = [...new Set(others.filter(o => !o.written).flatMap(o => o.would ?? []))].filter(w => !mine.includes(w));
+      const say: [string, string][] = []; for (const w of mine) for (let i = 0; i < 4; i++) say.push([w, pick(of(script))]); for (const w of [...theirs, ...guessed]) { say.push([w, pick(of(script))]); say.push([w, pick(MORE_ENDS[script])]); say.push([w, '']); /* her bare name can be his with an ending: Ravina, Ravi + -na */ } for (const w of mine) say.push([w, pick(MORE_ENDS[script])]);
+      for (const [w, e] of say) {
+        const x = w + e, text = `${x} ${script === 'gujarati' ? 'આજે સરસ' : 'आज छान'}`, a = old.namesIn(text, namesOld, own), b = now.namesIn(text, names, own), was = st(a), is = st(b), show = () => `note for ${me.name} [${own.replace(/\u0003/g, ' / ')}]: ${x} | ${was} > ${is} | ${kids.map(k => `${k.name}${k.written ? ` = ${k.written}` : ''}`).join(', ')}`; add('notes');
+        if (was === 'refused' && is !== 'refused') odd.push(`REFUSED BEFORE ${show()}`);
+        const longest = Math.max(0, ...mine.filter(m => x.startsWith(m)).map(m => m.length)), hers = [...theirs, ...guessed].filter(t => x.startsWith(t) && t.length > longest);
+        if (was !== 'goes' && is === 'goes') { add('opened'); const bare = mine.filter(m => x.startsWith(m)).sort((p, q) => q.length - p.length)[0]; if (bare && bare !== x) { const r = st(now.namesIn(bare, names, own)); if (r !== 'goes') { add(`opened, though the bare own word is ${r}`); bareStopped.push(`${r}: ${show()}`); } } if (!longest) freedNoOwn.push(show()); if (hers.length) suspect.push(show()); const sharp = [...theirs, ...guessed].filter(t => x.startsWith(t) && t.length <= longest && listed.includes(x.slice(t.length))); if (sharp.length) { add('opened, and also a shorter classmate word with a listed ending'); if ((count['opened, and also a shorter classmate word with a listed ending'] ?? 0) <= 4) odd.push(`BOTH ${show()}`); } }
+        if (was === 'goes' && is !== 'goes') { add('stricter'); if (mine.includes(x)) odd.push(`OWN BARE WORD STOPPED ${show()}`); if (longest && !hers.length) add('stricter on the own word with an ending'); }
+        if (longest && x.length > longest && listed.includes(x.slice(longest)) && (is === 'goes' || was === 'goes')) { const q = mine.find(m => x.startsWith(m) && m.length === longest)!; if (st(now.namesIn(q, names, own)) !== 'goes') { if (is === 'goes') add('own word with an ending goes, bare stopped'); if (was === 'goes') add('own word with an ending goes, bare stopped, before'); } }
+        if (theirs.some(t => x.startsWith(t) && t.length > longest)) { add('a classmate word'); if (is === 'goes') { add('a classmate word, silent'); silent.push(show()); } if (was === 'goes') add('a classmate word, silent before'); }
+        if (longest && !hers.length && listed.includes(x.slice(longest))) { add('own word, listed ending'); if (is !== 'goes') add('own word, listed ending, still stopped'); if (was !== 'goes') add('own word, listed ending, stopped before'); }
+      }
+    }
+  }
+  const few = (t: string, a: string[]) => `${t}: ${a.length}\n${[...new Set(a)].slice(0, 7).map(s => `   ${s}`).join('\n')}`;
+  console.log(`${JSON.stringify(count, null, 1)}\n${few('SUSPECT', suspect)}\n${few('OPENED WITHOUT OWN WORD', freedNoOwn)}\n${few('BARE OWN WORD STOPPED', bareStopped)}\n${few('ODD', odd)}\n${few('SILENT', silent)}`); expect([freedNoOwn.length, suspect.length]).toEqual([0, 0]);
+}, 150_000);

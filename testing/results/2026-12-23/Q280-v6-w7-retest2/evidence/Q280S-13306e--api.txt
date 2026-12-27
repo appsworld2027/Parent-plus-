@@ -1,0 +1,21 @@
+enrolment of Aarav before [['1', '-', '0']]
+coach end 403 pause 403 resume 403 add 403
+administrator end 403 pause 403 resume 403 add 403
+assistant end 403 pause 403 resume 403 add 403
+parent end 403 pause 403 resume 403 add 403
+other owner end 403 pause 403 resume 403 add 403
+signed out end 401 pause 401 resume 401 add 401
+after [['1', '-', '0']]
+owner writes card for Aarav 204 204
+owner writes card for Mira S 204 204
+owner reads card 200 {"pickup": "Only the aunt PICKWORD", "emergency_contact": "Aunt Test 90000 00001 | writes - | cards rows 2 | notes rows 2 | flags (200, ['69be8f99-127a-4d11-b80b-2a8521472d89', '1b98df3a-1e4f-415e-8034-d30671ba7a70'])
+coach reads card 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | writes 403 | cards rows 0 | notes rows 2 | flags (200, ['69be8f99-127a-4d11-b80b-2a8521472d89', '1b98df3a-1e4f-415e-8034-d30671ba7a70'])
+administrator reads card 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | writes 403 | cards rows 0 | notes rows 0 | flags (200, ['69be8f99-127a-4d11-b80b-2a8521472d89', '1b98df3a-1e4f-415e-8034-d30671ba7a70'])
+assistant reads card 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | writes 403 | cards rows 0 | notes rows 0 | flags (200, ['69be8f99-127a-4d11-b80b-2a8521472d89', '1b98df3a-1e4f-415e-8034-d30671ba7a70'])
+parent reads card 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | writes 403 | cards rows 0 | notes rows 0 | flags (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'})
+other owner reads card 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | writes 403 | cards rows 0 | notes rows 0 | flags (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'})
+signed out reads card 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied f | writes 401 | cards rows 401 | notes rows 401 | flags (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function student_safe
+card now [['Aunt Test 90000 00001', 'Only the aunt PICKWORD']]
+parent get_parent_feedback 404 card words in answer: False
+parent list_parent_fee_invoices 200 card words in answer: False
+parent get_parent_announcements 200 card words in answer: False

@@ -7,7 +7,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // V4+ capability modules (MODULE-CONTRACTS.md section 2). `possibilities` (lane L6) and `faq` (W3) may not exist yet.
-const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space', 'analytics',
+const V4PLUS = ['library', 'curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space', 'analytics',
   // W4 (lane L3, P129): moved from V4 so the new engines (homePractice.ts, weeklySuggestions.ts) get the purity and index
   // rules. No src file imports src/learning; the V4 builder feedbackContext.ts already meets the engine rules.
   'learning',
@@ -18,8 +18,8 @@ V4PLUS.push('sharing'); // lane L10 (W3.7): module 23 Sharing Engine; UI entry s
 const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
   'holidays', 'menu', 'messages', 'observations', 'onboarding', 'outbound', 'parent', 'photos', 'privacy',
-  'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'shared', 'spaces', 'staff', 'support', 'teachingpath', 'today',
-  'trials', 'ui', 'visitors', 'voice', 'workshops',
+  'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'shared', 'spaces', 'staff', 'start', 'earlier', 'support', 'teachingpath', 'today',
+  'trials', 'ui', 'v6', 'visitors', 'voice', 'workshops', // v6: the Coach Plus V6 screens and their shell (src/v6/shell/README.md)
 ];
 
 const SRC = resolve('src');
@@ -40,7 +40,7 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
 // Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
 const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], space: ['PersonaSettings', 'mount/index'], possibilities: ['ui'], faq: ['ui'], creative: ['ui'], sharing: ['ui'], insights: ['ui'], learning: ['ui'], analytics: ['ui'] }; // insights: lane L12 (W4) CoachingOverview screen
 // Data entries other modules may import directly (services reached by V4 screens); not UI, so rule 6 does not apply.
-const DATA_ENTRIES: Record<string, string[]> = { experience: ['service'] };
+const DATA_ENTRIES: Record<string, string[]> = { experience: ['service'], curriculum: ['names', 'lessons'], analytics: ['record'], space: ['flag'] /* subjects without their courses, one counted view without the product events, the switch without the studios: for what opens first (QA-DEF-1101) */ };
 const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' ||
   [...(UI_ENTRIES[module] ?? []), ...(DATA_ENTRIES[module] ?? [])].some(e => e === rest || e === `${rest}/index`);
 const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };

@@ -1,0 +1,132 @@
+name_check d3117fd9da6d84230eb69f9195716f9a
+!! STOP निशानेही छान गायले ['Nisha Rao']  => goes
+!! STOP निशानेही छान गायले ['Nisha Rao', 'निशा राव']  => goes
+!! STOP ईशानेही छान गायले ['Isha Rao'] Ishaan Shah => goes
+!! STOP ईशानेही छान गायले ['Isha Rao', 'ईशा राव'] Ishaan Shah = ईशान शाह => goes
+!! STOP देवीका छान नाच ['Devi Rao', 'देवी राव'] Devika Shah = देविका शाह => goes
+!! STOP देवीकाही नाच ['Devi Rao', 'देवी राव'] Devika Shah = देविका शाह => goes
+!! OWN सुमितने छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितने
+!! OWN सुमितचा छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितचा
+!! OWN सुमितची छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितची
+!! OWN सुमितचे छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितचे
+!! OWN सुमितसाठी छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितसाठी
+!! OWN सुमितपासून छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितपासून
+!! OWN सुमितजी छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितजी
+!! OWN सुमितला छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितला
+!! OWN सुमितही छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितही
+!! OWN सुमितको छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितको
+!! OWN सुमितका छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितका
+!! OWN सुमितके छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितके
+!! OWN सुमितकी छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितकी
+!! OWN सुमितसे छान गायले ['Sumeet Rao', 'सुमीत राव'] Sumit Shah = सुमित शाह => asked सुमितसे
+!! OWN निशाने छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाने
+!! OWN निशाला छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाला
+!! OWN निशाची छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाची
+!! OWN निशासाठी छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशासाठी
+!! OWN निशाही छान गायले ['Neesha Rao', 'नीशा राव'] Nisha Shah = निशा शाह => asked निशाही
+!! OWN રિયાએ સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાએ
+!! OWN રિયાને સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાને
+!! OWN રિયાનો સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાનો
+!! OWN રિયાની સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયાની
+!! OWN રિયામાટે સારું ગાયું ['Reeya Rao', 'રીયા રાવ'] Riya Shah = રિયા શાહ => asked રિયામાટે
+TOTAL {'STOP DIFFERENT': 6, 'STOP ok': 13, 'OWN DIFFERENT': 24, 'OWN ok': 9, 'EVERYDAY hi goes': 19, 'EVERYDAY hi asked': 6, 'EVERYDAY mr goes': 28, 'EVERYDAY mr asked': 2, 'EVERYDAY gu goes': 16, 'EVERYDAY gu asked': 4}
+name_check 2966d891d53b893950da67025e7795ad
+TOTAL {'STOP ok': 19, 'OWN ok': 33, 'EVERYDAY hi goes': 19, 'EVERYDAY hi asked': 6, 'EVERYDAY mr goes': 27, 'EVERYDAY mr asked': 3, 'EVERYDAY gu goes': 14, 'EVERYDAY gu asked': 6}
+name_twins [['77ea15d83bda8775f0b78a6a167a14ab']]
+!! for सुमित, “सुमितने” expected SENT: ['asked', 'asked']
+!! for सुमित, “सुमितचा” expected SENT: ['asked', 'asked']
+!! for सुमित, “सुमितसाठी” expected SENT: ['asked', 'asked']
+!! for सुमित, “सुमितपासून” expected SENT: ['asked', 'asked']
+!! for सुमित, “सुमितजी” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतने” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतचा” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतसाठी” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतपासून” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतसोबतच” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतजी” expected SENT: ['asked', 'asked']
+!! for दिलिप, “दिलिपने” expected SENT: ['asked', 'asked']
+!! for दिलिप, “दिलिपचा” expected SENT: ['asked', 'asked']
+!! for दिलिप, “दिलिपसाठी” expected SENT: ['asked', 'asked']
+!! for दिलिप, “दिलिपपासून” expected SENT: ['asked', 'asked']
+!! for दिलिप, “दिलिपजी” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपने” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपचा” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपसाठी” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपपासून” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपसोबतच” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपजी” expected SENT: ['asked', 'asked']
+!! for अनिता, “अनिताने” expected SENT: ['asked', 'asked']
+!! for अनिता, “अनिताचा” expected SENT: ['asked', 'asked']
+!! for अनिता, “अनितासाठी” expected SENT: ['asked', 'asked']
+!! for अनिता, “अनितापासून” expected SENT: ['asked', 'asked']
+!! for अनिता, “अनिताजी” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीताने” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीताचा” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतासाठी” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतापासून” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतासोबतच” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीताजी” expected SENT: ['asked', 'asked']
+   ordinary for अनिता: अनितांत शांत रहा => asked
+   ordinary for अनीता: अनितांत शांत रहा => asked
+!! for रवि, “रविने” expected SENT: ['asked', 'asked']
+!! for रवि, “रविचा” expected SENT: ['asked', 'asked']
+!! for रवि, “रविसाठी” expected SENT: ['asked', 'asked']
+!! for रवि, “रविपासून” expected SENT: ['asked', 'asked']
+!! for रवि, “रविजी” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीने” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीचा” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीसाठी” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीपासून” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीसोबतच” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीजी” expected SENT: ['asked', 'asked']
+   ordinary for रवि: रविवार को मिलते हैं => SENT
+   ordinary for रवी: रविवार को मिलते हैं => SENT
+   ordinary for रवि: रवीवार को मिलते हैं => SENT
+   ordinary for रवी: रवीवार को मिलते हैं => SENT
+   ordinary for रवि: रविवारी भेटू => SENT
+   ordinary for रवी: रविवारी भेटू => SENT
+!! for मिला, “मिलालाही” expected SENT: ['asked', 'asked']
+!! for मिला, “मिलाने” expected SENT: ['asked', 'asked']
+!! for मिला, “मिलाचा” expected SENT: ['asked', 'asked']
+!! for मिला, “मिलासाठी” expected SENT: ['asked', 'asked']
+!! for मिला, “मिलापासून” expected SENT: ['asked', 'asked']
+!! for मिला, “मिलाजी” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलालाही” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलाने” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलाचा” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलासाठी” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलापासून” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलासोबतच” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलाजी” expected SENT: ['asked', 'asked']
+   ordinary for मिला: मिलाकर रंग बनाया => SENT
+   ordinary for मीला: मिलाकर रंग बनाया => asked
+   ordinary for मिला: मिलाने में मदद की => asked
+   ordinary for मीला: मिलाने में मदद की => asked
+TOTAL {'other ok': 160, 'own ok': 103, 'own DIFFERENT': 57, 'ordinary asked': 5, 'ordinary SENT': 7}
+name_twins [['77ea15d83bda8775f0b78a6a167a14ab']]
+!! for सुमीत, “सुमीतसाठी” expected SENT: ['asked', 'asked']
+!! for सुमीत, “सुमीतसोबतच” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपसाठी” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपपासून” expected SENT: ['asked', 'asked']
+!! for दिलीप, “दिलीपसोबतच” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतासाठी” expected SENT: ['asked', 'asked']
+!! for अनीता, “अनीतासोबतच” expected SENT: ['asked', 'asked']
+   ordinary for अनिता: अनितांत शांत रहा => asked
+   ordinary for अनीता: अनितांत शांत रहा => asked
+!! for रवी, “रवीसाठी” expected SENT: ['asked', 'asked']
+!! for रवी, “रवीसोबतच” expected SENT: ['asked', 'asked']
+   ordinary for रवि: रविवार को मिलते हैं => SENT
+   ordinary for रवी: रविवार को मिलते हैं => SENT
+   ordinary for रवि: रवीवार को मिलते हैं => SENT
+   ordinary for रवी: रवीवार को मिलते हैं => SENT
+   ordinary for रवि: रविवारी भेटू => SENT
+   ordinary for रवी: रविवारी भेटू => SENT
+!! for मिला, “मिलालाही” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलालाही” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलासाठी” expected SENT: ['asked', 'asked']
+!! for मीला, “मीलासोबतच” expected SENT: ['asked', 'asked']
+   ordinary for मिला: मिलाकर रंग बनाया => SENT
+   ordinary for मीला: मिलाकर रंग बनाया => asked
+   ordinary for मिला: मिलाने में मदद की => SENT
+   ordinary for मीला: मिलाने में मदद की => asked
+TOTAL {'other ok': 160, 'own ok': 147, 'own DIFFERENT': 13, 'ordinary asked': 4, 'ordinary SENT': 8}

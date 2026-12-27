@@ -6,13 +6,13 @@ Production-ready: none. Counts at the end.
 ## A. Account and setup
 | ID | Feature | PRD | Pri | Wave | Status | Proto |
 |---|---|---|---|---|---|---|
-| CP-A1 | Sign up with email, 15+ character password, leaked-password check | C1.1 | M | 4 | Partial | Y |
+| CP-A1 | Sign up with email, password of 6+ characters with a hint, optional Google (flag); see ONB-R01 in `../onboarding-v2/SPEC.md` | C1.1 | M | 4 | Partial | Y |
 | CP-A2 | Email verification, resend limit, link on other device | C1.1 | M | 4 | Partial | Y |
 | CP-A3 | Password recovery, change password | C1.1 | M | 4 | Partial | Y |
 | CP-A4 | Session expiry, sign out this device or all, unsent drafts kept 7 days | C1.1 S1.1 | M | 4 | Partial | Y |
 | CP-A5 | Quick start: one class, first names, today's session | New (slice built) | M | 2 | Slice | Y |
 | CP-A6 | Create workspace (coach name, class name, time zone, INR) | C2.1 | M | 4 | Partial | Y |
-| CP-A7 | One academy per tutor guard | C2.1 | M | 4 | Partial | S |
+| CP-A7 | One own academy per coach (may also join others; replaces "one academy per tutor", Onboarding v2) | C2.1 | M | 4 | Partial | S |
 
 ## B. Profile, page, discovery
 | ID | Feature | PRD | Pri | Wave | Status | Proto |

@@ -1,0 +1,43 @@
+== K1
+>> text before Save: {"classes":[],"setups":[],"items":[],"uses":"1"} left on the device: ["page"]
+>> text after Save: {"classes":["Beginners 16","Seniors 8"],"setups":["text classes 2 sessions 3 true"],"items":["text Beginners 0 16:00","text Beginners 2 16:00","text Seniors 5 10:00"],"uses":"1"} | screen: Created 2 classes and 3 weekly sessions | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week | Your profile is ready →
+>> text left after saving: {"web":[],"tables":"","logs":"0","files":""} console: 0 sent to: ["/functions/v1/week-read"] asked: ["read:120bok","week-read 200"]
+>> text after a reload: ["text classes 2 sessions 3 true"] []
+  1 passed (20.4s)
+== K2
+>> text Close at the check asks: 4 PM | Edit | Seniors | Sat · 10 AM | Edit | + Add a class | Leave without saving these classes? | Leave | Keep checking
+>> text after Leave: closed {"classes":[],"setups":[],"items":[],"uses":"1"} {"web":[],"tables":"","logs":"0","files":""}
+>> text opened again: Tell us in your words | × | Write | AI reads | You check | Write it any way you like: class names, days and times. | Groq reads your words and finds the classes. We do not keep them. | Set up my classes words in the box: 
+>> text after a reload: {"classes":[],"setups":[],"items":[],"uses":"1"} []
+>> voice before Save: {"classes":[],"setups":[],"items":[],"uses":"1"} left on the device: ["page"]
+>> voice after Save: {"classes":["Beginners 16","Seniors 8"],"setups":["voice classes 2 sessions 3 true"],"items":["voice Beginners 0 16:00","voice Beginners 2 16:00","voice Seniors 5 10:00"],"uses":"1"} | screen: Created 2 classes and 3 weekly sessions | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week | Your profile is ready →
+>> voice left after saving: {"web":[],"tables":"","logs":"0","files":""} console: 0 sent to: ["/functions/v1/week-read"] asked: ["hear:ok 24244","week-voice 200","read:120bok","week-read 200","week-read 401 UNAUTHORIZED","week-read 403 UNAUTHORIZED","week-read 403 UNAUTHORIZED","week-read 403 UNAUTHORIZED","week-read 403 UNAUTHORIZED","week-read 403 UNAUTHORIZED"]
+>> voice after a reload: ["voice classes 2 sessions 3 true"] []
+>> voice Close at the check asks: 4 PM | Edit | Seniors | Sat · 10 AM | Edit | + Add a class | Leave without saving these classes? | Leave | Keep checking
+>> voice after Leave: closed {"classes":[],"setups":[],"items":[],"uses":"1"} {"web":[],"tables":"","logs":"0","files":""}
+>> voice opened again: Tell us by voice | × | Speak | AI reads | You check | I’m listening | Say the class name, the days and the time. | “Beginners, Monday and Wednesday at 4 pm.” | 0:00 | Up to 90 seconds | Groq writes down what you say and finds the classes. We do not keep the recording. | Tap when you’re done | Start again words in the box: -
+>> voice after a reload: {"classes":[],"setups":[],"items":[],"uses":"1"} []
+>> photo before Save: {"classes":[],"setups":[],"items":[],"uses":"1"} left on the device: []
+>> photo after Save: {"classes":["Beginners 16","Seniors 8"],"setups":["photo classes 2 sessions 3 true"],"items":["photo Beginners 0 16:00","photo Beginners 2 16:00","photo Seniors 5 10:00"],"uses":"1"} | screen: Created 2 classes and 3 weekly sessions | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week | Your profile is ready →
+>> photo left after saving: {"web":[],"tables":"","logs":"0","files":""} console: 0 sent to: ["/functions/v1/week-read"] asked: ["see:ok 31507","scan-roster 200","read:120bok","week-read 200"]
+>> photo after a reload: ["photo classes 2 sessions 3 true"] []
+>> photo Close at the check asks: 4 PM | Edit | Seniors | Sat · 10 AM | Edit | + Add a class | Leave without saving these classes? | Leave | Keep checking
+>> photo after Leave: closed {"classes":[],"setups":[],"items":[],"uses":"1"} {"web":[],"tables":"","logs":"0","files":""}
+>> photo opened again: Show us a photo | × | Snap | AI reads | You check | Fit the whole timetable inside the corners. | Google reads the photo and Groq finds the classes. We do not keep the photo. | Choose from my photos words in the box: -
+>> photo after a reload: {"classes":[],"setups":[],"items":[],"uses":"1"} []
+>> answer lost: {"classes":["Beginners 16","Seniors 8"],"setups":["text classes 2 sessions 3 true"],"items":["text Beginners 0 16:00","text Beginners 2 16:00","text Seniors 5 10:00"],"uses":"1"} Drafted your own page for parents | ✓ | Created 2 classes and 3 weekly sessions | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week | Your profile is ready →
+>> kept on the device: [{"user":"63517925-630f-4de4-b5f1-4aee0f665e75","id":"10aabd8c-1e3d-4c13-9d98-a18b2b368028","academy":"e9eea8ed-c00a-47dd-b6e7-23ded6d484cb","way":"text","items":[{"batch":"7ff231a1-a22d-4184-88e6-ee6815399e4d","day":0,"start":"16:00"},{"batch":"7ff231a1-a22d-4184-88e6-ee6815399e4d","day":2,"start":"16:00"},{"batch":"dbe7a489-2438-4268-83f5-741bbc2ad2fa","day":5,"start":"10:00"}]}]
+>> opened again: {"classes":["Beginners 16","Seniors 8"],"setups":["text classes 2 sessions 3 true"],"items":["text Beginners 0 16:00","text Beginners 2 16:00","text Seniors 5 10:00"],"uses":"1"} ids sent ["10aabd8c","10aabd8c"] kept nothing
+  6 passed (1.7m)
+== K4
+>> CONTROL, the word as a class name, must be found: [] 1 rows 0 1 log files
+>> stored things on the device ["parentplus.pkce.v1.sb-127-auth-token-flow-963be698cbd6fbdda8cecf8f67a03d57-code-verifier 166","parentplus.visited.v1 1","pp.location.v1.my39a5id-hr871oet3b.0 31","sb-127-auth-token-code-verifier.my39a4ol-cvmsynujlq.0 204","pp.location.v1 58","sb-127-auth-token-code-verifier 58","sb-127-auth-token-context-c78bd7b6-0482-4557-9e3e-19fb9533adf8-flows-code-verifier 58","sb-127-auth-token 58","v6look.my39a5s8-02mzqa20ka.0 219","sb-127-auth-token-context-c78bd7b6-0482-4557-9e3e-19fb9533adf8-flows-code-verifier.my39a4ol-yuoo21aik0.0 130","sb-127-auth-token.my39a4rc-mbra77dw7f.0 1500","sb-127-auth-token.my39a4rc-mbra77dw7f.1 928","pp.onb.subject.v1 58","v6look 58","pp.onb.subject.v1.my39a5nj-596ukgfcf8.0 7"] files in storage ["0"] voice notes ["0"]
+  1 passed (13.5s)
+== K7
+>> CONTROL: a class typed by hand and not saved yet, must be found on the device: ["page"] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Pick days, a time and a class name. | Mon | Tue | Wed | Thu | Fri | Sat | Sun | + Add this class | I’ll add this later
+  1 passed (8.9s)
+== K8
+>> CONTROL on the device ["session:pp.v6.week.v1","page"]
+>> CONTROL on the device ["session:pp.v6.week.v1","page"]
+>> CONTROL on the device ["session:pp.v6.week.v1","page"]
+  3 passed (38.1s)

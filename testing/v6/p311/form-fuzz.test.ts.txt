@@ -1,0 +1,84 @@
+// P311 on #897 (QA-DEF-14950): random coaches on a bad connection, against the real SQL functions. Copy to tests/zz-p311-form-fuzz.test.ts. SEED, RUNS. DISPOSABLE in-memory Postgres; fictional names.
+// Every request may be lost on the way, answered in silence, or arrive late at any later moment. The coach changes the words or the child, leaves and comes back, or opens the app anew. They never press "anyway".
+// Must hold: 1. all that families have is one message. 2. "sent" is said only when exactly the words on the screen, for exactly these children, are with them.
+// 3. on a good connection the coach is never stuck: sent, or told that the first has gone, and it has.
+import type { PGlite } from '@electric-sql/pglite';
+import { readFileSync, readdirSync } from 'node:fs';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import { supabaseDatabase } from './support/supabaseDatabase';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+vi.mock('../src/today/pushNotify', () => ({ notifyFamilies: async () => undefined }));
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const [owner, academy, batch, ria, dev] = [1, 11, 31, 21, 22].map(id);
+let db: PGlite;
+// The pause before the same request is asked once more is not waited for.
+const real = globalThis.setTimeout;
+(globalThis as any).setTimeout = (f: any, ms?: number, ...a: any[]) => real(f, ms === 700 ? 0 : ms, ...a);
+let seed = Number(process.env.SEED ?? 1);
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
+beforeAll(async () => {
+  db = await supabaseDatabase();
+  const cand = (f: string) => readFileSync(`supabase/candidates/${f}.sql`, 'utf8');
+  for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
+  for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612020010_enrolment_pause_resume', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
+  await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612202335_staff_coach_read_gaps', '202612231910_v6_staff_coach_sends', '202612231920_v6_owner_review']) await db.exec(cand(f));
+  await db.exec('reset role');
+  await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [owner, 'o@example.test']);
+  await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A')`, [academy, owner]);
+  await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Clay')`, [batch, academy]);
+  await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Ria Fiction'),($3,$2,'Dev Fiction')`, [ria, academy, dev]);
+  await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2020-01-01'),($1,$4,$3,'2020-01-01')`, [academy, ria, batch, dev]);
+}, 90_000);
+afterAll(async () => { await db?.close(); });
+const asOwner = () => db.exec(`reset role; set request.jwt.claim.sub='${owner}'; set role authenticated`);
+const rpc = async (name: string, a: any) => {
+  await asOwner(); await db.exec('savepoint r'); const k = Object.keys(a);
+  try {
+    const rows = (await db.query<any>(`select * from public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join()})`, Object.values(a))).rows;
+    await db.exec('release savepoint r'); return { error: null, data: name === 'save_observation' ? rows[0] : rows.map(r => Object.values(r)[0]) };
+  } catch (e) { await db.exec('rollback to savepoint r; release savepoint r'); return { data: null, error: { code: (e as any).code, message: (e as Error).message } }; }
+};
+const kids = [{ id: ria, name: 'Ria Fiction' }, { id: dev, name: 'Dev Fiction' }], CHILD = [ria, ria, dev, null], TEXT = ['Drew one tall tree.', 'Drew two tall trees.', 'Drew three tall trees.'];
+const words = ((k: string) => k) as never;
+let made = 1000;
+it('no family has two versions, and what is said is true', async () => {
+  const count: Record<string, number> = {}, wrong: string[] = [], runs = Number(process.env.RUNS ?? 150);
+  let send = await import('../src/v6/students/send');
+  for (let run = 0; run < runs; run++) {
+    await db.exec('reset role; begin');
+    const late: (() => Promise<unknown>)[] = [], log: string[] = []; let bad = 0.45, away = false, first: any, how = '';
+    const arrive = async (all = false) => { while (late.length && (all || rnd() < 0.3)) { const [f] = late.splice(Math.floor(rnd() * late.length), 1); await f(); log.push('late arrives'); } };
+    const net = async (name: string, go: () => Promise<any>) => {
+      await arrive(); if (bad && rnd() < 0.08) away = true; if (rnd() >= bad) return go();
+      const f = pick(['lost', 'silent', 'late'] as const); log.push(`${name} ${f}`); if (f === 'silent') await go(); if (f === 'late') late.push(go); throw new TypeError('Failed to fetch');
+    };
+    const has = async () => { await db.exec('reset role'); return (await db.query<{ n: string; s: string; r: string }>("select snapshot->>'note' n, student_id s, observation_id r from public.parent_feedback_handoffs where state<>'cancelled' order by 2")).rows; };
+    const rc: any = {
+      pending: async () => [], coachId: async () => owner, rpc: (n: string, a: any) => net(n, () => rpc(n, a)),
+      stored: (n: string) => net('read', async () => {
+        await asOwner(); const o = (await db.query<any>('select revision from public.observations where id=$1', [n])).rows[0]; if (!o) return null; if (rnd() < bad / 6) return { revision: Number(o.revision), gone: null };
+        const w = (await db.query("select 1 from public.parent_feedback_handoffs where observation_id=$1 and state<>'cancelled'", [n])).rows; return { revision: Number(o.revision), gone: w.length > 0 };
+      }),
+    };
+    /** As FromForm does it (src/v6/students/ReviewScreen.tsx). */
+    const press = async (child: string | null, text: string) => {
+      away = false; how = ''; const still = () => !away, m = { academy, batch, child, text, starts: [], inClass: kids, everyone: kids, skills: [], milestone: '' };
+      try { const n = await send.numberFor(first, m, { fresh: id(made++) }, rc, words); if (!still()) return 'left'; first = n; await send.sendApproved({ ...m, id: n.id }, rc, words, still); return 'sent'; }
+      catch (e) { how = (e as any).how ?? ''; return (e as Error).message; }
+    };
+    const steps = 2 + Math.floor(rnd() * 5); let child: string | null = ria, text = TEXT[0], said = '';
+    const story = () => log.join('\n   '), list = (h: { s: string; n: string }[]) => JSON.stringify(h.map(x => [x.s.slice(-2), x.n]));
+    for (let i = 0; i <= steps + 3 && said !== 'sent'; i++) {
+      if (i >= steps) bad = 0; else if (rnd() < 0.15) { vi.resetModules(); send = await import('../src/v6/students/send'); log.push('app opened anew'); }
+      if (i > 0 && i < steps) { if (rnd() < 0.6) text = pick(TEXT); if (rnd() < 0.35) child = pick(CHILD); }
+      said = await press(child, text); log.push(`${child === ria ? 'Ria' : child ? 'Dev' : 'all'}: ${text} => ${said} ${how}`);
+      if (said === 'sent') { const h = await has(), want = child ? [child] : [ria, dev]; if (h.map(x => x.s).join() !== want.join() || h.some(x => x.n !== text)) wrong.push(`SAID SENT, families have ${list(h)}\n   ${story()}`); }
+    }
+    if (said !== 'sent' && !(how === 'went' && (await has()).length)) wrong.push(`STUCK\n   ${story()}`);
+    await arrive(true); const h = await has(); if (new Set(h.map(x => `${x.r} ${x.n}`)).size > 1) wrong.push(`TWO VERSIONS ${list(h)}\n   ${story()}`);
+    const end = said === 'sent' ? 'sent' : `told: ${said}`; count[end] = (count[end] ?? 0) + 1; await db.exec('rollback; reset role');
+  }
+  console.log(runs, 'coaches', JSON.stringify(count), '| wrong:', wrong.length, `\n${wrong.slice(0, 3).join('\n')}`); expect(wrong.length).toBe(0);
+}, 110_000);

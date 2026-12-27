@@ -1,0 +1,615 @@
+value,kind,file_line,where_shown,verdict,seen_with_hindi_coach
+Ananya,coach name,public/admin/copy.js:51,Admin page copy list (founders),Library wording: mirror of the app library,
+Ananya,coach name,"src/ui/v6/Sample.tsx:16,36,73","Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+5 – 12 years,age range,src/ui/v6/Sample.tsx:70,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Indiranagar,venue,"src/ui/v6/Sample.tsx:43,70","Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Indiranagar,venue,src/v6/parent/page.ts:35,Comment in the code,Never shown,
+Bengaluru,venue,src/v6/parent/page.ts:35,Comment in the code,Never shown,
+"Indiranagar, Bengaluru",venue,src/v6/parent/page.ts:35,Comment in the code,Never shown,
+Beginners,class name,"src/ui/v6/Sample.tsx:34,43,65","Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Ages 5–7,class ages,src/v6/invited/flow.ts:20,Comment in the code,Never shown,
+Intermediate,class name,src/curriculum/packs/chess.ts:84,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Intermediate,class name,src/curriculum/packs/dance.ts:91,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Intermediate,class name,src/curriculum/packs/gymnastics.ts:104,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Intermediate,class name,src/curriculum/packs/music.ts:84,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Intermediate,class name,src/curriculum/packs/storytelling.ts:83,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Intermediate,class name,src/roster/model.ts:4,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+Ages 8–10,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Advanced,class name,src/curriculum/packs/drawing.ts:91,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Advanced,class name,src/curriculum/packs/general.ts:32,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Advanced,class name,src/possibilities/opportunities.ts:130,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Advanced,class name,src/roster/model.ts:4,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+Advanced,class name,src/v6/week/week.ts:83,Comment in the code,Never shown,
+Ages 11+,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate, Mon Wed Fri 6pm Advanced",typed week,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Shapes to characters,lesson: theme,"public/admin/copy-seed.json:843,1087",Admin page copy list (founders),Library wording: mirror of the app library,
+Shapes to characters,lesson: theme,src/curriculum/packs/drawing.ts:23,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Shapes to characters,lesson: theme,src/library/data/copy/lanes/students.en.json:73,"Feedback, Topic (suggested) [feedback.topic-dr-shapes-characters]",Library wording: plain name of the planned lesson,
+Shapes to characters,lesson: theme,src/library/data/copy/lanes/week.en.json:52,"Your coaching page is ready, Programme [profprev.theme-drawing]",FAULT: V6 sample lesson; also shown to coaches of the 20 other subjects (QA-DEF-13363),
+"One circle, five creations",lesson: tryT,src/curriculum/packs/drawing.ts:61,The app's own course for that subject,"Library wording (course), not a value of the coach",
+"One circle, five creations",lesson: tryT,src/library/data/media.json:606,"Themes, specialisations or looks list",Library wording,
+"One circle, five creations",lesson: tryT,"src/ui/v6/Sample.tsx:53,55","Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+A fun warm-up to spark creativity and thinking.,lesson: tryD,src/ui/v6/Sample.tsx:55,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Shows children that one simple shape can become anything.,lesson: tryWhy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Drew a character from a circle,lesson: mile,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Draw one circle and turn it into three things.,lesson: home,public/admin/copy-seed.json:1083,Admin page copy list (founders),Library wording: mirror of the app library,
+Draw one circle and turn it into three things.,lesson: home,src/library/data/copy/lanes/students.en.json:69,"Feedback, Try at home (filled in when empty) [feedback.home-drawing]","FAULT: V6 sample home task, one for every class and age",
+"Little strokes, big imagination.",lesson: pageT,public/admin/copy-seed.json:13,Admin page copy list (founders),Library wording: mirror of the app library,
+"Little strokes, big imagination.",lesson: pageT,src/library/data/copy/themes/drawing.en.json:5,"Themes, specialisations or looks list",Library wording,
+"Little strokes, big imagination.",lesson: pageT,src/ui/v6/Sample.tsx:27,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+"A gentle, structured art programme that builds hand skills, colour sense and confidence.",lesson: prog,public/admin/copy-seed.json:16,Admin page copy list (founders),Library wording: mirror of the app library,
+"A gentle, structured art programme that builds hand skills, colour sense and confidence.",lesson: prog,src/library/data/copy/themes/drawing.en.json:17,"Themes, specialisations or looks list",Library wording,
+Draw one circle on a page.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Turn it into five different things in two minutes each.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Share the favourite one with a friend.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Shapes and lines,week title,public/admin/copy-seed.json:844,Admin page copy list (founders),Library wording: mirror of the app library,
+Shapes and lines,week title,src/library/data/copy/lanes/week.en.json:53,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-1-drawing]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Shapes and lines,week title,src/library/data/media.json:620,"Themes, specialisations or looks list",Library wording,
+Colour play,week title,public/admin/copy-seed.json:845,Admin page copy list (founders),Library wording: mirror of the app library,
+Colour play,week title,src/library/data/copy/lanes/week.en.json:54,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-2-drawing]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Colour play,week title,src/library/data/media.json:635,"Themes, specialisations or looks list",Library wording,
+Characters,week title,public/admin/copy-seed.json:846,Admin page copy list (founders),Library wording: mirror of the app library,
+Characters,week title,src/creative/pdf.ts:3,Comment in the code,Never shown,
+Characters,week title,src/curriculum/packs/storytelling.ts:73,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Characters,week title,src/library/data/copy/lanes/week.en.json:55,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-3-drawing]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Characters,week title,src/library/data/media.json:650,"Themes, specialisations or looks list",Library wording,
+Story scene and showcase,week title,public/admin/copy-seed.json:847,Admin page copy list (founders),Library wording: mirror of the app library,
+Story scene and showcase,week title,src/library/data/copy/lanes/week.en.json:56,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-4-drawing]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Story scene and showcase,week title,src/library/data/media.json:665,"Themes, specialisations or looks list",Library wording,
+From shapes to characters,plan step,src/curriculum/packs/drawing.ts:23,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Draw your own character,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Gallery walk and kind words,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Paper,things to bring,src/curriculum/packs/drawing.ts:86,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Paper,things to bring,"src/curriculum/packs/maths.ts:60,68,69",The app's own course for that subject,"Library wording (course), not a value of the coach",
+Paper,things to bring,src/curriculum/packs/music.ts:66,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Paper,things to bring,src/curriculum/packs/tuition.ts:62,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Paper,things to bring,src/parent/model.ts:24,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+Paper,things to bring,src/ui/v6/Sample.tsx:70,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Paper,things to bring,src/ui/v6/parts.tsx:231,Name of a component,Not a sample value,
+Paper,things to bring,"src/v6/identity/Brochure.tsx:5,13,20",Name of a component,Not a sample value,
+Paper,things to bring,"src/v6/identity/PageScreen.tsx:5,19,30",Name of a component,Not a sample value,
+Paper,things to bring,src/v6/shell/README.md:31,Name of a component,Not a sample value,
+Paper,things to bring,"src/v6/students/ParentUpdateScreen.tsx:6,21,23",Name of a component,Not a sample value,
+Paper,things to bring,"src/v6/week/PageReadyScreen.tsx:8,64,83",Name of a component,Not a sample value,
+Pencils,things to bring,public/admin/copy-seed.json:26,Admin page copy list (founders),Library wording: mirror of the app library,
+Pencils,things to bring,src/curriculum/packs/drawing.ts:76,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Pencils,things to bring,src/library/data/copy/themes/drawing.en.json:65,"Themes, specialisations or looks list",Library wording,
+Crayons or paints,things to bring,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Colour mixing,feedback skill,"public/admin/copy-seed.json:1089,1113",Admin page copy list (founders),Library wording: mirror of the app library,
+Colour mixing,feedback skill,src/curriculum/packs/drawing.ts:35,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Colour mixing,feedback skill,src/library/data/copy/lanes/students.en.json:75,"Feedback, Topic (suggested) [feedback.topic-dr-colour-mixing]",Library wording: plain name of the planned lesson,
+Colour mixing,feedback skill,src/library/data/copy/lanes/students.en.json:99,"Feedback, Skills I saw [feedback.skills-drawing]",FAULT: V6 sample skills instead of the course,
+Colour mixing,feedback skill,"src/observations/postForm.ts:4,48","Earlier screen (V4), not opened by V6",Not shown in V6,
+Fine motor,feedback skill,"public/admin/copy-seed.json:315,378,842,1113",Admin page copy list (founders),Library wording: mirror of the app library,
+Fine motor,feedback skill,src/library/data/copy/app.en.json:115,Nowhere: key brochure.fine-motor-skills is not used by any screen,"Library wording, unused (left over from the prototype)",
+Fine motor,feedback skill,src/library/data/copy/app.en.json:178,Nowhere: key common.fine-motor-skills-colour-sense-creative-thin is not used by any screen,"Library wording, unused (left over from the prototype)",
+Fine motor,feedback skill,src/library/data/copy/lanes/students.en.json:99,"Feedback, Skills I saw [feedback.skills-drawing]",FAULT: V6 sample skills instead of the course,
+Fine motor,feedback skill,src/library/data/copy/lanes/week.en.json:51,"Page is ready; page, brochure [profprev.gains-drawing]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Fine motor,feedback skill,"src/observations/postForm.ts:4,49","Earlier screen (V4), not opened by V6",Not shown in V6,
+Fine motor,feedback skill,src/ui/v6/Sample.tsx:27,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Focus,feedback skill,"public/admin/copy-seed.json:451,1113,1114,1115,1211",Admin page copy list (founders),Library wording: mirror of the app library,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/curriculum/packs/martial_arts.ts:20,The app's own course for that subject,"Library wording (course), not a value of the coach",page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/identity/headlinesHi.ts:20,"Earlier screen (V4), not opened by V6",Not shown in V6,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/library/data/copy/app.en.json:251,Nowhere: key feedback.focus is not used by any screen,"Library wording, unused (left over from the prototype)",page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/library/data/copy/lanes/identity.en.json:45,Screen text [brochure.gains-any],Library wording,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/library/data/copy/lanes/students.en.json:99,"Feedback, Skills I saw [feedback.skills-drawing]",FAULT: V6 sample skills instead of the course,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/library/data/copy/lanes/students.en.json:100,"Feedback, Skills I saw [feedback.skills-phonetics]",FAULT: V6 sample skills instead of the course,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/library/data/copy/lanes/students.en.json:101,"Feedback, Skills I saw [feedback.skills-gymnastics]",FAULT: V6 sample skills instead of the course,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,src/observations/chips.ts:37,"Earlier screen (V4), not opened by V6",Not shown in V6,page-draft; page-refused; page-live; brochure; feedback-child
+Focus,feedback skill,"src/observations/postForm.ts:4,50","Earlier screen (V4), not opened by V6",Not shown in V6,page-draft; page-refused; page-live; brochure; feedback-child
+Confidence,feedback skill,"public/admin/copy-seed.json:313,365,378,447,842,854",Admin page copy list (founders),Library wording: mirror of the app library,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/curriculum/packs/skating.ts:20,The app's own course for that subject,"Library wording (course), not a value of the coach",today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/identity/headlinesHi.ts:19,"Earlier screen (V4), not opened by V6",Not shown in V6,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/app.en.json:113,Nowhere: key brochure.confidence is not used by any screen,"Library wording, unused (left over from the prototype)",today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/app.en.json:165,Nowhere: key common.confidence-2 is not used by any screen,"Library wording, unused (left over from the prototype)",today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/app.en.json:178,Nowhere: key common.fine-motor-skills-colour-sense-creative-thin is not used by any screen,"Library wording, unused (left over from the prototype)",today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/app.en.json:247,Screen text [feedback.confidence-effort],Library wording,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/identity.en.json:45,Screen text [brochure.gains-any],Library wording,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/students.en.json:99,"Feedback, Skills I saw [feedback.skills-drawing]",FAULT: V6 sample skills instead of the course,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/students.en.json:100,"Feedback, Skills I saw [feedback.skills-phonetics]",FAULT: V6 sample skills instead of the course,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/students.en.json:101,"Feedback, Skills I saw [feedback.skills-gymnastics]",FAULT: V6 sample skills instead of the course,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/students.en.json:102,"Feedback, Skills I saw [feedback.skills-football]",FAULT: V6 sample skills instead of the course,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/students.en.json:106,Screen text [feedback.say-confidence-effort],Library wording,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/students.en.json:107,Screen text [feedback.say-confidence],Library wording,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/today.en.json:9,Today and Course roadmap [today.road-line-phonetics],FAULT for other subjects: the line of the look subject is shown,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/week.en.json:51,"Page is ready; page, brochure [profprev.gains-drawing]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/week.en.json:63,"Page is ready; page, brochure [profprev.gains-gymnastics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,src/library/data/copy/lanes/week.en.json:70,"Page is ready; page, brochure [profprev.gains-football]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,"src/observations/postForm.ts:4,5,52","Earlier screen (V4), not opened by V6",Not shown in V6,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Confidence,feedback skill,"src/ui/v6/Sample.tsx:17,27","Parts page ?v6parts, never in production (App.tsx:571)",Test only,today; roadmap; page-draft; page-refused; page-live; brochure; feedback-child; today-later
+Following steps,feedback skill,public/admin/copy-seed.json:1113,Admin page copy list (founders),Library wording: mirror of the app library,
+Following steps,feedback skill,src/library/data/copy/lanes/students.en.json:99,"Feedback, Skills I saw [feedback.skills-drawing]",FAULT: V6 sample skills instead of the course,
+Following steps,feedback skill,"src/observations/postForm.ts:4,53","Earlier screen (V4), not opened by V6",Not shown in V6,
+Fine motor skills,what children gain,"public/admin/copy-seed.json:315,378,842",Admin page copy list (founders),Library wording: mirror of the app library,
+Fine motor skills,what children gain,src/library/data/copy/app.en.json:115,Nowhere: key brochure.fine-motor-skills is not used by any screen,"Library wording, unused (left over from the prototype)",
+Fine motor skills,what children gain,src/library/data/copy/app.en.json:178,Nowhere: key common.fine-motor-skills-colour-sense-creative-thin is not used by any screen,"Library wording, unused (left over from the prototype)",
+Fine motor skills,what children gain,src/library/data/copy/lanes/week.en.json:51,"Page is ready; page, brochure [profprev.gains-drawing]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Fine motor skills,what children gain,src/ui/v6/Sample.tsx:27,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Colour sense,what children gain,"public/admin/copy-seed.json:312,378,842",Admin page copy list (founders),Library wording: mirror of the app library,
+Colour sense,what children gain,src/library/data/copy/app.en.json:112,Nowhere: key brochure.colour-sense is not used by any screen,"Library wording, unused (left over from the prototype)",
+Colour sense,what children gain,src/library/data/copy/app.en.json:178,Nowhere: key common.fine-motor-skills-colour-sense-creative-thin is not used by any screen,"Library wording, unused (left over from the prototype)",
+Colour sense,what children gain,src/library/data/copy/lanes/week.en.json:51,"Page is ready; page, brochure [profprev.gains-drawing]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Colour sense,what children gain,src/ui/v6/Sample.tsx:27,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Creative thinking,what children gain,"public/admin/copy-seed.json:314,378,842",Admin page copy list (founders),Library wording: mirror of the app library,
+Creative thinking,what children gain,src/library/data/copy/app.en.json:114,Nowhere: key brochure.creative-thinking is not used by any screen,"Library wording, unused (left over from the prototype)",
+Creative thinking,what children gain,src/library/data/copy/app.en.json:178,Nowhere: key common.fine-motor-skills-colour-sense-creative-thin is not used by any screen,"Library wording, unused (left over from the prototype)",
+Creative thinking,what children gain,src/library/data/copy/lanes/week.en.json:51,"Page is ready; page, brochure [profprev.gains-drawing]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Creative thinking,what children gain,src/ui/v6/Sample.tsx:27,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Aarav,child name,src/onboarding/Launchpad.tsx:162,"Earlier setup, not opened by V6",Safe hint (placeholder) in an earlier screen,
+Aarav,child name,src/quickstart/QuickStart.tsx:36,"Earlier setup, not opened by V6",Safe hint (placeholder) in an earlier screen,
+Aarav,child name,src/ui/v6/Sample.tsx:54,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Aarav,child name,src/voice/service.ts:165,Comment in the code,Never shown,
+Mira S,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Mira K,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Kabir,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Diya,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Rohan,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Little strokes.,headline,public/admin/copy-seed.json:783,Admin page copy list (founders),Library wording: mirror of the app library,
+Little strokes.,headline,src/curriculum/packs/drawing.ts:19,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Little strokes.,headline,src/experience/compose.ts:50,Comment in the code,Never shown,
+Little strokes.,headline,src/identity/headlinesHi.ts:7,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Little strokes.,headline,src/library/data/copy/lanes/look.en.json:10,Screen text [library.tagline-playful-drawing],Library wording,
+Big imagination.,headline,public/admin/copy-seed.json:783,Admin page copy list (founders),Library wording: mirror of the app library,
+Big imagination.,headline,src/curriculum/packs/drawing.ts:19,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Big imagination.,headline,src/experience/compose.ts:50,Comment in the code,Never shown,
+Big imagination.,headline,src/identity/headlinesHi.ts:7,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Big imagination.,headline,src/library/data/copy/lanes/look.en.json:10,Screen text [library.tagline-playful-drawing],Library wording,
+A month of creativity awaits,roadmap title,public/admin/copy-seed.json:1006,Admin page copy list (founders),Library wording: mirror of the app library,
+A month of creativity awaits,roadmap title,src/curriculum/packs/drawing.ts:20,The app's own course for that subject,"Library wording (course), not a value of the coach",
+A month of creativity awaits,roadmap title,src/library/data/copy/lanes/classes.en.json:87,Course roadmap title [roadmap.title-drawing],Library wording (own subject only),
+4 weeks · Fun themes · Gradual skills,roadmap line,public/admin/copy-seed.json:909,Admin page copy list (founders),Library wording: mirror of the app library,
+4 weeks · Fun themes · Gradual skills,roadmap line,src/library/data/copy/lanes/today.en.json:8,Today and Course roadmap [today.road-line-drawing],FAULT for other subjects: the line of the look subject is shown,
+4 weeks · Fun themes · Gradual skills,roadmap line,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Neha,coach name,src/identity/avatars/parts.ts:40,Comment in the code,Never shown,
+Neha,coach name,src/ui/v6/Sample.tsx:16,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+4 – 8 years,age range,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Neha’s home studio,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Pune,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Neha’s home studio, Pune",venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ages 4–5,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ages 6–7,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ages 7–8,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Letter sounds – A, B, C",lesson: theme,public/admin/copy-seed.json:849,Admin page copy list (founders),Library wording: mirror of the app library,profprev-Programme
+"Letter sounds – A, B, C",lesson: theme,src/library/data/copy/lanes/week.en.json:58,"Your coaching page is ready, Programme [profprev.theme-phonetics]",FAULT: V6 sample lesson; also shown to coaches of the 20 other subjects (QA-DEF-13363),profprev-Programme
+Sound detective,lesson: tryT,src/curriculum/packs/phonetics.ts:60,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Sound detective,lesson: tryT,src/library/data/media.json:680,"Themes, specialisations or looks list",Library wording,
+A playful listening game to spot and say starting sounds.,lesson: tryD,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Trains the ear before the eye, the base of reading.",lesson: tryWhy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Letter sounds A, B, C",lesson: topic,public/admin/copy-seed.json:1094,Admin page copy list (founders),Library wording: mirror of the app library,
+"Letter sounds A, B, C",lesson: topic,src/library/data/copy/lanes/students.en.json:80,"Feedback, Topic (suggested) [feedback.topic-ph-letter-sounds]",Library wording: plain name of the planned lesson,
+Blended five words alone,lesson: mile,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Find three things at home that start with the sound A.,lesson: home,public/admin/copy-seed.json:1084,Admin page copy list (founders),Library wording: mirror of the app library,
+Find three things at home that start with the sound A.,lesson: home,src/library/data/copy/lanes/students.en.json:70,"Feedback, Try at home (filled in when empty) [feedback.home-phonetics]","FAULT: V6 sample home task, one for every class and age",
+"Little sounds, big discoveries.",lesson: pageT,public/admin/copy-seed.json:121,Admin page copy list (founders),Library wording: mirror of the app library,
+"Little sounds, big discoveries.",lesson: pageT,src/library/data/copy/themes/phonetics.en.json:5,"Themes, specialisations or looks list",Library wording,
+A playful phonics programme that turns letter sounds into confident reading.,lesson: prog,public/admin/copy-seed.json:124,Admin page copy list (founders),Library wording: mirror of the app library,
+A playful phonics programme that turns letter sounds into confident reading.,lesson: prog,src/library/data/copy/themes/phonetics.en.json:17,"Themes, specialisations or looks list",Library wording,
+Hide five picture cards around the room.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Children find a card and say its first sound.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Group the cards by sound.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Letter sounds A to F,week title,public/admin/copy-seed.json:850,Admin page copy list (founders),Library wording: mirror of the app library,profprev-Programme
+Letter sounds A to F,week title,src/library/data/copy/lanes/week.en.json:59,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-1-phonetics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),profprev-Programme
+Letter sounds A to F,week title,src/library/data/media.json:694,"Themes, specialisations or looks list",Library wording,profprev-Programme
+Blending three-letter words,week title,public/admin/copy-seed.json:851,Admin page copy list (founders),Library wording: mirror of the app library,profprev-Programme
+Blending three-letter words,week title,src/library/data/copy/lanes/week.en.json:60,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-2-phonetics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),profprev-Programme
+Blending three-letter words,week title,src/library/data/media.json:709,"Themes, specialisations or looks list",Library wording,profprev-Programme
+Short vowels,week title,public/admin/copy-seed.json:852,Admin page copy list (founders),Library wording: mirror of the app library,profprev-Programme
+Short vowels,week title,src/library/data/copy/lanes/week.en.json:61,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-3-phonetics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),profprev-Programme
+Short vowels,week title,src/library/data/media.json:724,"Themes, specialisations or looks list",Library wording,profprev-Programme
+Word play and mini story,week title,public/admin/copy-seed.json:853,Admin page copy list (founders),Library wording: mirror of the app library,profprev-Programme
+Word play and mini story,week title,src/library/data/copy/lanes/week.en.json:62,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-4-phonetics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),profprev-Programme
+Word play and mini story,week title,src/library/data/media.json:739,"Themes, specialisations or looks list",Library wording,profprev-Programme
+Listening for first sounds,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"A, B, C with actions",plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"c-a-t, b-a-t, m-a-t",plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Letter cards,things to bring,src/curriculum/packs/handwriting.ts:64,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Letter cards,things to bring,src/curriculum/packs/phonetics.ts:70,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Picture cards,things to bring,src/curriculum/packs/dance.ts:74,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Picture cards,things to bring,src/curriculum/packs/yoga.ts:68,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Small whiteboard,things to bring,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Blending,feedback skill,"public/admin/copy-seed.json:149,155,848,851,1095,1114",Admin page copy list (founders),Library wording: mirror of the app library,profprev-About; profprev-Programme
+Blending,feedback skill,src/library/data/copy/lanes/students.en.json:81,"Feedback, Topic (suggested) [feedback.topic-ph-blending]",Library wording: plain name of the planned lesson,profprev-About; profprev-Programme
+Blending,feedback skill,src/library/data/copy/lanes/students.en.json:100,"Feedback, Skills I saw [feedback.skills-phonetics]",FAULT: V6 sample skills instead of the course,profprev-About; profprev-Programme
+Blending,feedback skill,src/library/data/copy/lanes/week.en.json:57,"Page is ready; page, brochure [profprev.gains-phonetics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,profprev-About; profprev-Programme
+Blending,feedback skill,src/library/data/copy/lanes/week.en.json:60,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-2-phonetics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),profprev-About; profprev-Programme
+Blending,feedback skill,"src/library/data/copy/themes/phonetics.en.json:136,161","Themes, specialisations or looks list",Library wording,profprev-About; profprev-Programme
+Blending,feedback skill,src/library/data/media.json:709,"Themes, specialisations or looks list",Library wording,profprev-About; profprev-Programme
+Blending,feedback skill,src/teachingpath/path.ts:87,"Earlier screen (V4), not opened by V6",Not shown in V6,profprev-About; profprev-Programme
+Listening,feedback skill,"public/admin/copy-seed.json:812,848,1066,1114",Admin page copy list (founders),Library wording: mirror of the app library,profprev-About
+Listening,feedback skill,src/curriculum/packs/gymnastics.ts:84,The app's own course for that subject,"Library wording (course), not a value of the coach",profprev-About
+Listening,feedback skill,src/curriculum/packs/music.ts:20,The app's own course for that subject,"Library wording (course), not a value of the coach",profprev-About
+Listening,feedback skill,src/curriculum/packs/safety.ts:50,The app's own course for that subject,"Library wording (course), not a value of the coach",profprev-About
+Listening,feedback skill,src/curriculum/packs/storytelling.ts:29,The app's own course for that subject,"Library wording (course), not a value of the coach",profprev-About
+Listening,feedback skill,src/curriculum/packs/yoga.ts:47,The app's own course for that subject,"Library wording (course), not a value of the coach",profprev-About
+Listening,feedback skill,src/library/data/copy/lanes/students.en.json:52,Screen text [feedback.listening],Library wording,profprev-About
+Listening,feedback skill,src/library/data/copy/lanes/students.en.json:100,"Feedback, Skills I saw [feedback.skills-phonetics]",FAULT: V6 sample skills instead of the course,profprev-About
+Listening,feedback skill,src/library/data/copy/lanes/week.en.json:21,Screen text [b_schedule.tap-to-stop],Library wording,profprev-About
+Listening,feedback skill,src/library/data/copy/lanes/week.en.json:57,"Page is ready; page, brochure [profprev.gains-phonetics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,profprev-About
+Listening,feedback skill,"src/teachingpath/path.ts:86,87","Earlier screen (V4), not opened by V6",Not shown in V6,profprev-About
+Letter sounds,feedback skill,"public/admin/copy-seed.json:130,848,849,850,1094,1114",Admin page copy list (founders),Library wording: mirror of the app library,profprev-About; profprev-Programme
+Letter sounds,feedback skill,"src/curriculum/packs/phonetics.ts:28,80",The app's own course for that subject,"Library wording (course), not a value of the coach",profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/copy/lanes/students.en.json:80,"Feedback, Topic (suggested) [feedback.topic-ph-letter-sounds]",Library wording: plain name of the planned lesson,profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/copy/lanes/students.en.json:100,"Feedback, Skills I saw [feedback.skills-phonetics]",FAULT: V6 sample skills instead of the course,profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/copy/lanes/week.en.json:57,"Page is ready; page, brochure [profprev.gains-phonetics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/copy/lanes/week.en.json:58,"Your coaching page is ready, Programme [profprev.theme-phonetics]",FAULT: V6 sample lesson; also shown to coaches of the 20 other subjects (QA-DEF-13363),profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/copy/lanes/week.en.json:59,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-1-phonetics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/copy/themes/phonetics.en.json:46,"Themes, specialisations or looks list",Library wording,profprev-About; profprev-Programme
+Letter sounds,feedback skill,src/library/data/media.json:694,"Themes, specialisations or looks list",Library wording,profprev-About; profprev-Programme
+Reading confidence,what children gain,public/admin/copy-seed.json:848,Admin page copy list (founders),Library wording: mirror of the app library,profprev-About
+Reading confidence,what children gain,src/library/data/copy/lanes/week.en.json:57,"Page is ready; page, brochure [profprev.gains-phonetics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,profprev-About
+Ishaan,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Tara,child name,src/observations/assistant.ts:9,Comment in the code,Never shown,
+Tara,child name,src/reports/monthlyReport.ts:14,Comment in the code,Never shown,
+Zoya,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ved,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Anvi,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Kiaan,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Little sounds.,headline,public/admin/copy-seed.json:784,Admin page copy list (founders),Library wording: mirror of the app library,
+Little sounds.,headline,src/curriculum/packs/phonetics.ts:18,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Little sounds.,headline,src/identity/headlinesHi.ts:8,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Little sounds.,headline,src/library/data/copy/lanes/look.en.json:11,Screen text [library.tagline-playful-phonetics],Library wording,
+Big discoveries.,headline,public/admin/copy-seed.json:784,Admin page copy list (founders),Library wording: mirror of the app library,
+Big discoveries.,headline,src/curriculum/packs/phonetics.ts:18,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Big discoveries.,headline,src/identity/headlinesHi.ts:8,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Big discoveries.,headline,src/library/data/copy/lanes/look.en.json:11,Screen text [library.tagline-playful-phonetics],Library wording,
+A month of sound adventures awaits,roadmap title,src/curriculum/packs/phonetics.ts:19,The app's own course for that subject,"Library wording (course), not a value of the coach",
+4 weeks · Sounds · Words · Confidence,roadmap line,public/admin/copy-seed.json:910,Admin page copy list (founders),Library wording: mirror of the app library,today; roadmap; today-later
+4 weeks · Sounds · Words · Confidence,roadmap line,src/library/data/copy/lanes/today.en.json:9,Today and Course roadmap [today.road-line-phonetics],FAULT for other subjects: the line of the look subject is shown,today; roadmap; today-later
+4 weeks · Sounds · Words · Confidence,roadmap line,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,today; roadmap; today-later
+Arjun,coach name,src/ui/v6/Sample.tsx:16,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+4 – 10 years,age range,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Sports hall,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Koramangala,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Sports hall, Koramangala",venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ages 4–6,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ages 9–10,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Balance and body control,lesson: theme,"public/admin/copy-seed.json:855,856,1099",Admin page copy list (founders),Library wording: mirror of the app library,
+Balance and body control,lesson: theme,src/library/data/copy/lanes/students.en.json:85,"Feedback, Topic (suggested) [feedback.topic-gy-body-awareness]",Library wording: plain name of the planned lesson,
+Balance and body control,lesson: theme,src/library/data/copy/lanes/week.en.json:64,"Your coaching page is ready, Programme [profprev.theme-gymnastics]",FAULT: V6 sample lesson; also shown to coaches of the 20 other subjects (QA-DEF-13363),
+Balance and body control,lesson: theme,src/library/data/copy/lanes/week.en.json:65,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-1-gymnastics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Balance and body control,lesson: theme,src/library/data/media.json:768,"Themes, specialisations or looks list",Library wording,
+Balance explorer,lesson: tryT,src/curriculum/packs/gymnastics.ts:69,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Balance explorer,lesson: tryT,src/library/data/media.json:754,"Themes, specialisations or looks list",Library wording,
+"A simple, coach-supervised challenge to build control and stability.",lesson: tryD,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Builds control and trust before harder skills.,lesson: tryWhy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Walked the beam alone,lesson: mile,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Hold a one-leg balance for ten seconds, near a wall.",lesson: home,public/admin/copy-seed.json:1085,Admin page copy list (founders),Library wording: mirror of the app library,
+"Hold a one-leg balance for ten seconds, near a wall.",lesson: home,src/library/data/copy/lanes/students.en.json:71,"Feedback, Try at home (filled in when empty) [feedback.home-gymnastics]","FAULT: V6 sample home task, one for every class and age",
+"Small moves, big confidence.",lesson: pageT,public/admin/copy-seed.json:85,Admin page copy list (founders),Library wording: mirror of the app library,
+"Small moves, big confidence.",lesson: pageT,src/library/data/copy/themes/gymnastics.en.json:5,"Themes, specialisations or looks list",Library wording,
+"A safe, structured gymnastics programme that builds strength, balance and courage.",lesson: prog,public/admin/copy-seed.json:88,Admin page copy list (founders),Library wording: mirror of the app library,
+"A safe, structured gymnastics programme that builds strength, balance and courage.",lesson: prog,src/library/data/copy/themes/gymnastics.en.json:17,"Themes, specialisations or looks list",Library wording,
+"Every activity is coach-supervised on mats, age-appropriate, with no unsupervised practice.",lesson: safety,public/admin/copy-seed.json:860,Admin page copy list (founders),Library wording: mirror of the app library,
+"Every activity is coach-supervised on mats, age-appropriate, with no unsupervised practice.",lesson: safety,src/library/data/copy/lanes/week.en.json:69,"Page and plan, gymnastics [profprev.safety-gymnastics]",Library wording; promise not confirmed by the coach: see Q280C-SAF-23,
+Lay a low balance beam on a soft mat.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Children walk it, one at a time, coach beside them.",lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Add a cone to step over once steady.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Safe rolls,week title,public/admin/copy-seed.json:857,Admin page copy list (founders),Library wording: mirror of the app library,
+Safe rolls,week title,src/library/data/copy/lanes/week.en.json:66,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-2-gymnastics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Safe rolls,week title,src/library/data/media.json:783,"Themes, specialisations or looks list",Library wording,
+Strength and shapes,week title,public/admin/copy-seed.json:858,Admin page copy list (founders),Library wording: mirror of the app library,
+Strength and shapes,week title,src/library/data/copy/lanes/week.en.json:67,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-3-gymnastics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Strength and shapes,week title,src/library/data/media.json:798,"Themes, specialisations or looks list",Library wording,
+Mini routine,week title,public/admin/copy-seed.json:859,Admin page copy list (founders),Library wording: mirror of the app library,
+Mini routine,week title,src/curriculum/packs/dance.ts:56,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Mini routine,week title,src/curriculum/packs/gymnastics.ts:55,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Mini routine,week title,src/library/data/copy/lanes/week.en.json:68,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-4-gymnastics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Mini routine,week title,src/library/data/media.json:813,"Themes, specialisations or looks list",Library wording,
+Joint circles and light jog,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Beam walk and mat shapes,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Stretch and reflect,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Soft mats,things to bring,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Low beam,things to bring,src/curriculum/packs/safety.ts:17,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Cones,things to bring,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Balance,feedback skill,"public/admin/copy-seed.json:93,94,854,855,856,911",Admin page copy list (founders),Library wording: mirror of the app library,
+Balance,feedback skill,src/curriculum/packs/dance.ts:70,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Balance,feedback skill,"src/curriculum/packs/gymnastics.ts:27,69,72,99",The app's own course for that subject,"Library wording (course), not a value of the coach",
+Balance,feedback skill,"src/curriculum/packs/safety.ts:17,26,35,46",The app's own course for that subject,"Library wording (course), not a value of the coach",
+Balance,feedback skill,"src/curriculum/packs/skating.ts:20,24,36,74,77",The app's own course for that subject,"Library wording (course), not a value of the coach",
+Balance,feedback skill,src/curriculum/packs/yoga.ts:82,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Balance,feedback skill,"src/fees/FeesScreen.tsx:394,403","Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+Balance,feedback skill,src/fees/receipt.ts:27,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+Balance,feedback skill,src/identity/headlinesHi.ts:19,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Balance,feedback skill,src/library/data/copy/lanes/students.en.json:85,"Feedback, Topic (suggested) [feedback.topic-gy-body-awareness]",Library wording: plain name of the planned lesson,
+Balance,feedback skill,src/library/data/copy/lanes/students.en.json:101,"Feedback, Skills I saw [feedback.skills-gymnastics]",FAULT: V6 sample skills instead of the course,
+Balance,feedback skill,src/library/data/copy/lanes/today.en.json:10,Today and Course roadmap [today.road-line-gymnastics],FAULT for other subjects: the line of the look subject is shown,
+Balance,feedback skill,src/library/data/copy/lanes/week.en.json:63,"Page is ready; page, brochure [profprev.gains-gymnastics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Balance,feedback skill,src/library/data/copy/lanes/week.en.json:64,"Your coaching page is ready, Programme [profprev.theme-gymnastics]",FAULT: V6 sample lesson; also shown to coaches of the 20 other subjects (QA-DEF-13363),
+Balance,feedback skill,src/library/data/copy/lanes/week.en.json:65,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-1-gymnastics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Balance,feedback skill,"src/library/data/copy/themes/gymnastics.en.json:42,46","Themes, specialisations or looks list",Library wording,
+Balance,feedback skill,"src/library/data/media.json:754,768","Themes, specialisations or looks list",Library wording,
+Balance,feedback skill,src/reports/reportRules.ts:41,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+Balance,feedback skill,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Balance,feedback skill,"supabase/candidates/202612051400_money_v5.sql:98,213","Database file: number, comment or old seed",Not shown as a coach value,
+Balance,feedback skill,supabase/candidates/202612170110_stale_state_sqlstate.sql:3,"Database file: number, comment or old seed",Not shown as a coach value,
+Balance,feedback skill,supabase/candidates/202612171100_fee_admin_and_due_date.sql:89,"Database file: number, comment or old seed",Not shown as a coach value,
+Balance,feedback skill,supabase/migrations/202611140006_fees.sql:128,"Database file: number, comment or old seed",Not shown as a coach value,
+Balance,feedback skill,supabase/setup_after_001.sql:470,"Database file: number, comment or old seed",Not shown as a coach value,
+Strength,feedback skill,"public/admin/copy-seed.json:105,854,858,911,1115",Admin page copy list (founders),Library wording: mirror of the app library,
+Strength,feedback skill,"src/curriculum/packs/gymnastics.ts:83,90",The app's own course for that subject,"Library wording (course), not a value of the coach",
+Strength,feedback skill,src/library/data/copy/lanes/students.en.json:101,"Feedback, Skills I saw [feedback.skills-gymnastics]",FAULT: V6 sample skills instead of the course,
+Strength,feedback skill,src/library/data/copy/lanes/today.en.json:10,Today and Course roadmap [today.road-line-gymnastics],FAULT for other subjects: the line of the look subject is shown,
+Strength,feedback skill,src/library/data/copy/lanes/week.en.json:63,"Page is ready; page, brochure [profprev.gains-gymnastics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Strength,feedback skill,src/library/data/copy/lanes/week.en.json:67,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-3-gymnastics]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Strength,feedback skill,src/library/data/copy/themes/gymnastics.en.json:98,"Themes, specialisations or looks list",Library wording,
+Strength,feedback skill,src/library/data/media.json:798,"Themes, specialisations or looks list",Library wording,
+Strength,feedback skill,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Safe landing,feedback skill,public/admin/copy-seed.json:1115,Admin page copy list (founders),Library wording: mirror of the app library,
+Safe landing,feedback skill,src/library/data/copy/lanes/students.en.json:101,"Feedback, Skills I saw [feedback.skills-gymnastics]",FAULT: V6 sample skills instead of the course,
+Flexibility,what children gain,"public/admin/copy-seed.json:106,854,911",Admin page copy list (founders),Library wording: mirror of the app library,
+Flexibility,what children gain,src/library/data/copy/lanes/today.en.json:10,Today and Course roadmap [today.road-line-gymnastics],FAULT for other subjects: the line of the look subject is shown,
+Flexibility,what children gain,src/library/data/copy/lanes/week.en.json:63,"Page is ready; page, brochure [profprev.gains-gymnastics]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Flexibility,what children gain,src/library/data/copy/themes/gymnastics.en.json:102,"Themes, specialisations or looks list",Library wording,
+Flexibility,what children gain,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Rehan,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Anika,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Dev,child name,supabase/candidates/202612050041_voice_retention_schedule.sql:1,"Database file: number, comment or old seed",Not shown as a coach value,
+Sana,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ira,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Neil,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Small moves.,headline,public/admin/copy-seed.json:785,Admin page copy list (founders),Library wording: mirror of the app library,
+Small moves.,headline,src/curriculum/packs/gymnastics.ts:21,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Small moves.,headline,src/identity/headlinesHi.ts:9,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Small moves.,headline,src/library/data/copy/lanes/look.en.json:12,Screen text [library.tagline-playful-gymnastics],Library wording,
+Big confidence.,headline,"public/admin/copy-seed.json:785,786",Admin page copy list (founders),Library wording: mirror of the app library,
+Big confidence.,headline,src/curriculum/packs/gymnastics.ts:21,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Big confidence.,headline,src/identity/headlinesHi.ts:9,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Big confidence.,headline,src/library/data/copy/lanes/look.en.json:12,Screen text [library.tagline-playful-gymnastics],Library wording,
+Big confidence.,headline,src/library/data/copy/lanes/look.en.json:13,Screen text [library.tagline-playful-football],Library wording,
+A month of movement awaits,roadmap title,public/admin/copy-seed.json:1008,Admin page copy list (founders),Library wording: mirror of the app library,
+A month of movement awaits,roadmap title,src/curriculum/packs/gymnastics.ts:22,The app's own course for that subject,"Library wording (course), not a value of the coach",
+A month of movement awaits,roadmap title,src/library/data/copy/lanes/classes.en.json:89,Course roadmap title [roadmap.title-gymnastics],Library wording (own subject only),
+4 weeks · Strength · Balance · Flexibility,roadmap line,public/admin/copy-seed.json:911,Admin page copy list (founders),Library wording: mirror of the app library,
+4 weeks · Strength · Balance · Flexibility,roadmap line,src/library/data/copy/lanes/today.en.json:10,Today and Course roadmap [today.road-line-gymnastics],FAULT for other subjects: the line of the look subject is shown,
+4 weeks · Strength · Balance · Flexibility,roadmap line,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Rahul,coach name,src/ui/v6/Sample.tsx:16,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Navi Mumbai,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Indoor and outdoor,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Navi Mumbai · Indoor and outdoor,venue,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ages 11–12,class ages,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ball control and confidence,lesson: theme,"public/admin/copy-seed.json:862,1107",Admin page copy list (founders),Library wording: mirror of the app library,
+Ball control and confidence,lesson: theme,src/library/data/copy/lanes/students.en.json:93,"Feedback, Topic (suggested) [feedback.topic-fb-ball-control]",Library wording: plain name of the planned lesson,
+Ball control and confidence,lesson: theme,src/library/data/copy/lanes/week.en.json:71,"Your coaching page is ready, Programme [profprev.theme-football]",FAULT: V6 sample lesson; also shown to coaches of the 20 other subjects (QA-DEF-13363),
+3-Station Skill Challenge,lesson: tryT,src/library/data/media.json:828,"Themes, specialisations or looks list",Library wording,
+"A fun, engaging drill to build ball control, speed and focus.",lesson: tryD,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Fun and measurable, and children want to beat their own score.",lesson: tryWhy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Completed the 3-cone challenge,lesson: mile,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ten minutes of ball juggling with either foot.,lesson: home,public/admin/copy-seed.json:1086,Admin page copy list (founders),Library wording: mirror of the app library,
+Ten minutes of ball juggling with either foot.,lesson: home,src/library/data/copy/lanes/students.en.json:72,"Feedback, Try at home (filled in when empty) [feedback.home-football]","FAULT: V6 sample home task, one for every class and age",
+Football coaching with Coach Rahul.,lesson: pageT,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"A fun, structured football programme that builds fundamentals, fitness and a love for the game.",lesson: prog,public/admin/copy-seed.json:52,Admin page copy list (founders),Library wording: mirror of the app library,
+"A fun, structured football programme that builds fundamentals, fitness and a love for the game.",lesson: prog,src/library/data/copy/themes/football.en.json:17,"Themes, specialisations or looks list",Library wording,
+Set three cone stations 5 metres apart.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Dribble, pass, then shoot at each station.",lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Beat your own time.,lesson: try step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Fundamentals,week title,public/admin/copy-seed.json:863,Admin page copy list (founders),Library wording: mirror of the app library,
+Fundamentals,week title,src/library/data/copy/lanes/week.en.json:72,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-1-football]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Fundamentals,week title,src/library/data/media.json:842,"Themes, specialisations or looks list",Library wording,
+Technique,week title,public/admin/copy-seed.json:864,Admin page copy list (founders),Library wording: mirror of the app library,
+Technique,week title,src/curriculum/packs/martial_arts.ts:20,The app's own course for that subject,"Library wording (course), not a value of the coach",
+Technique,week title,src/identity/headlinesHi.ts:20,"Earlier screen (V4), not opened by V6",Not shown in V6,
+Technique,week title,src/library/data/copy/lanes/week.en.json:73,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-2-football]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Technique,week title,src/library/data/media.json:857,"Themes, specialisations or looks list",Library wording,
+Application,week title,public/admin/copy-seed.json:865,Admin page copy list (founders),Library wording: mirror of the app library,
+Application,week title,src/library/data/copy/lanes/week.en.json:74,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-3-football]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Application,week title,src/library/data/media.json:872,"Themes, specialisations or looks list",Library wording,
+Game and review,week title,public/admin/copy-seed.json:866,Admin page copy list (founders),Library wording: mirror of the app library,
+Game and review,week title,src/library/data/copy/lanes/week.en.json:75,"Page is ready, Programme; Course roadmap; saved for parents [profprev.week-4-football]",FAULT: V6 sample month written into the app (founder decision 23 Dec 14:50 UTC); borrowed by other subjects on the snapshot (QA-DEF-13363),
+Game and review,week title,src/library/data/media.json:887,"Themes, specialisations or looks list",Library wording,
+Dynamic movement and light ball work,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ball control and first touch,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Small-sided game,plan step,,"Bundle only: earlier teaching path words ""Small-sided games""",Not shown in V6,
+Stretch and feedback,plan step,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Balls,things to bring,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Bibs,things to bring,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+First touch,feedback skill,public/admin/copy-seed.json:1116,Admin page copy list (founders),Library wording: mirror of the app library,
+First touch,feedback skill,src/library/data/copy/lanes/students.en.json:102,"Feedback, Skills I saw [feedback.skills-football]",FAULT: V6 sample skills instead of the course,
+Fitness,feedback skill,"public/admin/copy-seed.json:1,69,70,105,861,1116",Admin page copy list (founders),Library wording: mirror of the app library,
+Fitness,feedback skill,src/library/data/copy/lanes/students.en.json:102,"Feedback, Skills I saw [feedback.skills-football]",FAULT: V6 sample skills instead of the course,
+Fitness,feedback skill,src/library/data/copy/lanes/week.en.json:70,"Page is ready; page, brochure [profprev.gains-football]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Fitness,feedback skill,"src/library/data/copy/themes/football.en.json:98,102","Themes, specialisations or looks list",Library wording,
+Fitness,feedback skill,src/library/data/copy/themes/gymnastics.en.json:97,"Themes, specialisations or looks list",Library wording,
+Fitness,feedback skill,"src/library/data/look.json:112,157","Themes, specialisations or looks list",Library wording,
+Teamwork,feedback skill,"public/admin/copy-seed.json:861,1116",Admin page copy list (founders),Library wording: mirror of the app library,
+Teamwork,feedback skill,src/library/data/copy/lanes/students.en.json:102,"Feedback, Skills I saw [feedback.skills-football]",FAULT: V6 sample skills instead of the course,
+Teamwork,feedback skill,src/library/data/copy/lanes/week.en.json:70,"Page is ready; page, brochure [profprev.gains-football]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Discipline,feedback skill,public/admin/copy-seed.json:1116,Admin page copy list (founders),Library wording: mirror of the app library,
+Discipline,feedback skill,src/library/data/copy/lanes/students.en.json:102,"Feedback, Skills I saw [feedback.skills-football]",FAULT: V6 sample skills instead of the course,
+Skill development,what children gain,public/admin/copy-seed.json:861,Admin page copy list (founders),Library wording: mirror of the app library,
+Skill development,what children gain,src/library/data/copy/lanes/week.en.json:70,"Page is ready; page, brochure [profprev.gains-football]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Fitness and agility,what children gain,public/admin/copy-seed.json:861,Admin page copy list (founders),Library wording: mirror of the app library,
+Fitness and agility,what children gain,src/library/data/copy/lanes/week.en.json:70,"Page is ready; page, brochure [profprev.gains-football]",FAULT on the snapshot for other subjects (QA-DEF-13363); library wording for its own subject,
+Veer,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Arnav,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Jai,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Aryan,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Neel,child name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Ball control.,headline,public/admin/copy-seed.json:786,Admin page copy list (founders),Library wording: mirror of the app library,
+Ball control.,headline,src/library/data/copy/lanes/look.en.json:13,Screen text [library.tagline-playful-football],Library wording,
+Your 4-Week Coaching Roadmap,roadmap title,"public/admin/copy-seed.json:50,1009",Admin page copy list (founders),Library wording: mirror of the app library,
+Your 4-Week Coaching Roadmap,roadmap title,src/library/data/copy/lanes/classes.en.json:90,Course roadmap title [roadmap.title-football],Library wording (own subject only),
+Your 4-Week Coaching Roadmap,roadmap title,src/library/data/copy/themes/football.en.json:9,"Themes, specialisations or looks list",Library wording,
+Your 4-Week Coaching Roadmap,roadmap title,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+A ready plan to build skills progressively,roadmap line,public/admin/copy-seed.json:912,Admin page copy list (founders),Library wording: mirror of the app library,
+A ready plan to build skills progressively,roadmap line,src/library/data/copy/lanes/today.en.json:11,Today and Course roadmap [today.road-line-football],FAULT for other subjects: the line of the look subject is shown,
+A ready plan to build skills progressively,roadmap line,src/ui/v6/Sample.tsx:17,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Aditya,coach name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Kavya,coach name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Meghna,coach name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Sunrise Arts Academy,academy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Sunrise Gym Hub,academy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Whitefield,academy area,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Bright Minds Academy,academy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Little Stars Sports Club,academy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+HSR Layout,academy area,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Sunny Days Studio,academy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Jayanagar,academy area,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Meera Rao,academy owner,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Meera,academy owner,src/today/todayHeader.ts:1,Comment in the code,Never shown,
+Sunrise Arts,academy,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Sunrise,academy,public/admin/copy-seed.json:1,Admin page copy list (founders),Library wording: mirror of the app library,
+Sunrise,academy,src/coachpage/validate.ts:94,Comment in the code,Never shown,
+Sunrise,academy,src/library/data/look.json:111,"Themes, specialisations or looks list",Library wording,
+Priya,parent name,src/onboarding/SetupSteps.tsx:43,"Earlier setup, not opened by V6",Safe hint (placeholder) in an earlier screen,
+Priya,parent name,src/ui/v6/Sample.tsx:66,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Priya,parent name,supabase/candidates/202612232120_v6_parent_page.sql:8,"Database file: number, comment or old seed",Not shown as a coach value,
+98450,phone number,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+123456,demo code,,Only digit strings of libraries,Not a sample value,
+demo code,demo code,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+24 members,count,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Colour Lab,class name,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Is there a trial class on Saturday,enquiry text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+trial class this week,enquiry text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+2 parents asked,count,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Your page answered them,count,public/admin/copy-seed.json:714,Admin page copy list (founders),Library wording: mirror of the app library,
+Your page answered them,count,src/library/data/copy/app.en.json:514,Nowhere: key today.your-page-answered-them is not used by any screen,"Library wording, unused (left over from the prototype)",
+4 weeks in a row,count,public/admin/copy-seed.json:348,Admin page copy list (founders),Library wording: mirror of the app library,
+4 weeks in a row,count,src/library/data/copy/app.en.json:148,Nowhere: key common.4-weeks-in-a-row is not used by any screen,"Library wording, unused (left over from the prototype)",
+3 this week,count,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+3 of 5 skills,count,supabase/candidates/202612231900_v6_feedback_facts.sql:3,"Database file: number, comment or old seed",Not shown as a coach value,
+45 minutes,count,src/curriculum/batchTemplates.ts:29,Comment in the code,Never shown,
+60 min,count,public/admin/copy-seed.json:311,Admin page copy list (founders),Library wording: mirror of the app library,brochure
+60 min,count,src/insights/glance.ts:17,Comment in the code,Never shown,brochure
+60 min,count,src/library/data/copy/app.en.json:111,Nowhere: key brochure.age-ages-3-days-a-week-60-min-sessions is not used by any screen,"Library wording, unused (left over from the prototype)",brochure
+3 days a week,count,public/admin/copy-seed.json:311,Admin page copy list (founders),Library wording: mirror of the app library,
+3 days a week,count,src/library/data/copy/app.en.json:111,Nowhere: key brochure.age-ages-3-days-a-week-60-min-sessions is not used by any screen,"Library wording, unused (left over from the prototype)",
+21 Dec 2026,date,src/auth/AuthProvider.tsx:23,Comment in the code,Never shown,
+21 Dec 2026,date,src/config.ts:43,Comment in the code,Never shown,
+21 Dec 2026,date,src/onboarding/location.ts:18,Comment in the code,Never shown,
+21 Dec 2026,date,src/space/PersonaSettings.tsx:4,Comment in the code,Never shown,
+21 Dec 2026,date,src/ui/v6/bars.tsx:7,Comment in the code,Never shown,
+21 Dec 2026,date,supabase/candidates/202612211000_onboarding_v2.sql:1,"Database file: number, comment or old seed",Not shown as a coach value,
+21 Dec 2026,date,supabase/candidates/202612211001_onboarding_v2_review_fixes.sql:1,"Database file: number, comment or old seed",Not shown as a coach value,
+"Mon, 21 Dec",date,src/ui/v6/bars.tsx:7,Comment in the code,Never shown,
+9:41,time,,Only a number in a character table,Not a sample value,
+4:20 PM,time,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+40 min,count,src/ui/v6/Sample.tsx:68,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+"Mon, 4 – 5 PM",time,"src/ui/v6/Sample.tsx:37,98","Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Mon · Wed · Fri,days,src/ui/v6/Sample.tsx:70,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+Mon · Wed · Fri,days,src/v6/invited/flow.ts:20,Comment in the code,Never shown,
+"Mon, Wed and Fri",days,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"4, 5 and 6 PM",time,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+4 PM · 5 PM · 6 PM,time,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+4:00 PM,time,public/admin/copy-seed.json:822,Admin page copy list (founders),Library wording: mirror of the app library,b_schedule-manual; add-class
+4:00 PM,time,src/creative/types.ts:19,Comment in the code,Never shown,b_schedule-manual; add-class
+4:00 PM,time,src/library/data/copy/lanes/week.en.json:31,Screen text [b_schedule.use-a-time],Library wording,b_schedule-manual; add-class
+4:00 PM,time,src/space/mount/StudioMount.tsx:67,Comment in the code,Never shown,b_schedule-manual; add-class
+4:00 PM,time,src/v6/week/ScheduleScreen.tsx:31,"Tell us when you teach > Manual, Add a class: the Time box","FAULT: filled-in value, not a hint",b_schedule-manual; add-class
+4pm Beginners,typed week,src/ui/v6/Sample.tsx:65,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+"Wed, 4 – 5 PM",time,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"₹2,000",price,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+2000,price,public/library/week-drawing-1.fd28c4b0fd.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-drawing-2.ea31424c4e.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-drawing-3.5499abde2a.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-drawing-4.3a34607cf4.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-football-1.7cd586bda3.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-football-2.f9ae276591.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-football-3.97c5a55d56.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-football-4.002aef1ae6.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-gymnastics-1.0a2c16c73d.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-gymnastics-2.899e1cd1cc.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-gymnastics-3.99b43f8965.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-gymnastics-4.c7d426a0da.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-phonetics-1.0694c2560f.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-phonetics-2.ec858bb6c6.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-phonetics-3.466defdd21.svg:1,Comment in the code,Never shown,
+2000,price,public/library/week-phonetics-4.911470a9db.svg:1,Comment in the code,Never shown,
+2000,price,src/auth/EyeIcon.tsx:9,Comment in the code,Never shown,
+2000,price,src/classes/MakeupCard.tsx:24,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/classes/model.ts:48,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/classes/repeat.ts:12,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/creative/assets.ts:148,Comment in the code,Never shown,
+2000,price,"src/creative/qr.ts:57,82",Comment in the code,Never shown,
+2000,price,src/holidays/rules.ts:5,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/onboarding/LinkAcademy.tsx:61,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/support/SupportCasesCard.tsx:73,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/teaching/savedItemsService.ts:15,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,src/ui/BrandLogo.tsx:8,Comment in the code,Never shown,
+2000,price,src/ui/CoachBottomNav.tsx:14,Comment in the code,Never shown,
+2000,price,src/ui/PrototypeIcon.tsx:13,Comment in the code,Never shown,
+2000,price,src/v6/classes/lesson.ts:16,A length limit,Not a sample value,
+2000,price,src/v6/week/ScheduleScreen.tsx:108,A length limit,Not a sample value,
+2000,price,src/workshops/model.ts:12,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,"src/workshops/service.ts:11,73","Ordinary word or number in the code (level name, limit, format example)",Not a sample value,
+2000,price,supabase/candidates/202611290061_page_text_screening_2.sql:11,"Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,supabase/candidates/202611290063_page_text_wide_separators.sql:8,"Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202611300077_academy_holidays.sql:5,24","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202612020010_enrolment_pause_resume.sql:266,267","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202612051400_money_v5.sql:92,298,304","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,supabase/candidates/202612051550_class_page_child_names.sql:15,"Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202612061520_support_case_no_phone.sql:7,20","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202612141826_coach_page_snapshot_a.sql:46,85","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202612170200_fee_plan_bounds.sql:23,38","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/candidates/202612171100_fee_admin_and_due_date.sql:39,40,83,189,204","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,supabase/candidates/202612231100_copy_admin.sql:75,Database file: library wording seed,Not shown as a coach value,
+2000,price,"supabase/migrations/202611140006_fees.sql:85,86,122","Database file: number, comment or old seed",Not shown as a coach value,
+2000,price,"supabase/setup_after_001.sql:427,428,464","Database file: number, comment or old seed",Not shown as a coach value,
+"₹1,500",price,,"Not in src, App.tsx, public or supabase",Clean: not in the app,sim
+1500,price,public/open.js:19,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,sim
+1500,price,src/auth/storage.ts:7,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,sim
+1500,price,src/coachpage/page.ts:13,"Earlier screen (V4), not opened by V6",Not shown in V6,sim
+1500,price,src/coachpage/unicodeData.ts:10,"Ordinary word or number in the code (level name, limit, format example)",Not a sample value,sim
+1500,price,src/possibilities/opportunities.ts:15,Comment in the code,Never shown,sim
+1500,price,src/possibilities/simulator.ts:9,"Earlier screen (V4), not opened by V6",Not shown in V6,sim
+1500,price,src/v6/growth/Sim.tsx:15,"Growth simulator, first opening","FAULT (small): 12 children and Rs 1,500 stand there before the coach sets any",sim
+1500,price,supabase/candidates/202612141825_unicode_name_data_04.sql:36,"Database file: number, comment or old seed",Not shown as a coach value,sim
+1500,price,supabase/candidates/202612141825_unicode_name_data_07.sql:96,"Database file: number, comment or old seed",Not shown as a coach value,sim
+coachplus.in,web address,src/ui/v6/Sample.tsx:71,"Parts page ?v6parts, never in production (App.tsx:571)",Test only,
+127.0.0.1,web address,,Only inside libraries and the test build address; live pages show the real host,Not a sample value,inbox-invite
+localhost,web address,,Only inside libraries and the test build address; live pages show the real host,Not a sample value,
+example.com,web address,public/admin/copy-seed.json:269,Admin page copy list (founders),Library wording: mirror of the app library,auth; invited-welcome
+example.com,web address,src/library/data/copy/app.en.json:69,"Create account, Sign in",Safe hint (placeholder),auth; invited-welcome
+did really well today,feedback text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+needs to keep going with focus,feedback text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Today the group worked on,feedback text,public/admin/copy-seed.json:1117,Admin page copy list (founders),Library wording: mirror of the app library,
+Today the group worked on,feedback text,src/library/data/copy/lanes/students.en.json:103,Screen text [feedback.say-group-topic],Library wording,
+Showed real focus today,feedback text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Add your own plan,ui,public/admin/copy-seed.json:332,Admin page copy list (founders),Library wording: mirror of the app library,class; attendance
+Add your own plan,ui,src/library/data/copy/app.en.json:132,Screen text [class.add-your-own-plan-or-take-help],Library wording,class; attendance
+Warm-up in 3 minutes,idea,public/admin/copy-seed.json:481,Admin page copy list (founders),Library wording: mirror of the app library,ideas
+Warm-up in 3 minutes,idea,src/library/data/copy/app.en.json:281,Ideas [ideas.warm-up-in-3-minutes],"FAULT: the same three V6 cards for every subject, no steps",ideas
+A calm closing ritual,idea,public/admin/copy-seed.json:477,Admin page copy list (founders),Library wording: mirror of the app library,ideas
+A calm closing ritual,idea,src/library/data/copy/app.en.json:277,Ideas [ideas.a-calm-closing-ritual],"FAULT: the same three V6 cards for every subject, no steps",ideas
+Share one thing you tried today,idea,public/admin/copy-seed.json:480,Admin page copy list (founders),Library wording: mirror of the app library,ideas
+Share one thing you tried today,idea,src/library/data/copy/app.en.json:280,Ideas [ideas.share-one-thing-you-tried-today],"FAULT: the same three V6 cards for every subject, no steps",ideas
+Rainy-day backup,idea,public/admin/copy-seed.json:479,Admin page copy list (founders),Library wording: mirror of the app library,ideas
+Rainy-day backup,idea,src/library/data/copy/app.en.json:279,Ideas [ideas.rainy-day-backup],"FAULT: the same three V6 cards for every subject, no steps",ideas
+A quiet version of today’s activity,idea,public/admin/copy-seed.json:478,Admin page copy list (founders),Library wording: mirror of the app library,ideas
+A quiet version of today’s activity,idea,src/library/data/copy/app.en.json:278,Ideas [ideas.a-quiet-version-of-today-s-activity],"FAULT: the same three V6 cards for every subject, no steps",ideas
+Exam-focused,course style,public/admin/copy-seed.json:614,Admin page copy list (founders),Library wording: mirror of the app library,roadmap
+Exam-focused,course style,src/library/data/copy/app.en.json:414,Screen text [roadmap.exam-focused],Library wording,roadmap
+Exam-focused,course style,supabase/candidates/202612231810_v6_course_style.sql:3,"Database file: number, comment or old seed",Not shown as a coach value,roadmap
+Monday’s plan,day,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+quick brown fox,font sample,public/admin/copy-seed.json:782,Admin page copy list (founders),Library wording: mirror of the app library,library-Fonts
+quick brown fox,font sample,src/library/data/copy/lanes/look.en.json:9,Screen text [library.font-sample],Library wording,library-Fonts
+New batch · admissions open,poster line,public/admin/copy-seed.json:444,Admin page copy list (founders),Library wording: mirror of the app library,creative
+New batch · admissions open,poster line,src/library/data/copy/app.en.json:244,Marketing poster on screen [creative.new-batch-admissions-open],FAULT: says admissions are open; the coach never said it,creative
+Free for coaches,ui,public/admin/copy-seed.json:379,Admin page copy list (founders),Library wording: mirror of the app library,welcome-1; welcome-2; welcome-3; welcome-4; welcome-5; welcome-6; welcome-7; welcome-8
+Free for coaches,ui,src/library/data/copy/app.en.json:179,Screen text [common.free-for-coaches],Library wording,welcome-1; welcome-2; welcome-3; welcome-4; welcome-5; welcome-6; welcome-7; welcome-8
+Phase 2 build,demo text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+SIMULATED,demo text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+SAMPLE,demo text,"src/observations/ReportPreviewStudio.tsx:7,28","Earlier screen (V4), not opened by V6",Not shown in V6,
+SAMPLE,demo text,"src/reports/childCard.ts:34,35,47","Earlier screen (V4), not opened by V6",Not shown in V6,
+SAMPLE,demo text,"src/teachingpath/TeachingPathCard.tsx:9,138,139","Earlier screen (V4), not opened by V6",Not shown in V6,
+SAMPLE,demo text,"src/teachingpath/path.ts:79,83,90","Earlier screen (V4), not opened by V6",Not shown in V6,
+sample timetable,demo text,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Prototype:,demo text,src/menu/MenuViews.tsx:15,Comment in the code,Never shown,
+two minutes,count,public/admin/copy-seed.json:190,Admin page copy list (founders),Library wording: mirror of the app library,
+two minutes,count,src/curriculum/packs/tuition.ts:59,The app's own course for that subject,"Library wording (course), not a value of the coach",
+two minutes,count,src/curriculum/packs/yoga.ts:43,The app's own course for that subject,"Library wording (course), not a value of the coach",
+two minutes,count,src/library/data/copy/tones.en.json:159,"Themes, specialisations or looks list",Library wording,
+"structured, consistent",fact,public/admin/copy-seed.json:469,Admin page copy list (founders),Library wording: mirror of the app library,glance
+"structured, consistent",fact,src/library/data/copy/app.en.json:269,At a glance [glance.you-re-running-a-structured-consistent-coach],"FAULT: praise for any week, one class included",glance
+Your classes are already waiting,fact,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+coach shares monthly fees,parent answer,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+A trial class is available,parent answer,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+Every activity is planned for the age group,parent answer,,"Not in src, App.tsx, public or supabase",Clean: not in the app,
+"Rehan, Anika, Dev, Sana, Ira, Neil",child name,public/library/screen-attendance.1a472a0a10.jpg,Welcome slide 4 (picture),"FAULT known: QA-DEF-13361, prototype pictures",
+"Veer, Arnav, Kabir, Jai, Aryan, Neel; Ball control and confidence","child name, lesson",public/library/screen-feedback.ce27cf125e.jpg,Welcome slide 6 (picture),FAULT known: QA-DEF-13361,
+"Ishaan, Tara, Zoya, Ved, Anvi; ₹2,000","child name, price",public/library/screen-fees.b8b9d104bb.jpg,Welcome slide 8 (picture),FAULT known: QA-DEF-13361,
+"Ananya; Mon, 21 Dec 2026; Mon, 4 – 5 PM; 4 weeks in a row","coach name, date",public/library/screen-today.a1d3429026.jpg,Welcome slide 2 (picture),FAULT known: QA-DEF-13361,
+"Warm-up, closing ritual, rainy day",lesson list in screen code,src/v6/classes/TeachScreens.tsx:85,Ideas,FAULT: list MORE is held by the screen,
+"Weekend batch, workshop, trial session",growth list in screen code,src/v6/growth/Opps.tsx:12,Expansion opportunities,"FAULT: list STEPS is held by the screen, the same for every coach",
+Phonetics lesson per week,lesson list in code,src/v6/classes/lesson.ts:88,"Course roadmap, saved for parents",FAULT: lesson ids fixed in code,
+Studio,venue word,src/v6/identity/facts.ts:21,"Your page, public page",FAULT: said when the coach never told where they teach,
+QR pattern,sample picture,src/v6/week/PageReadyScreen.tsx:23,Your coaching page is ready,"FAULT: drawn pattern with the words ""Scan QR code""; no scanner reads it",

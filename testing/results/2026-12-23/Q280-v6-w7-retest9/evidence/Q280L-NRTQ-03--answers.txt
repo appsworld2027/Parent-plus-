@@ -1,0 +1,91 @@
+--- thr-t1.txt
+child यशराज | message यश राज ने अच्छा गाया | SENT
+child ਹਰਪ੍ਰੀਤ | message ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ | SENT
+child செல்வம் | message செல்வத்தின் படம் அழகு | SENT
+family of Om reads: ['செல்வத்தின் படம் அழகு', 'Miraला शाबास', 'Divyaவுக்கு பாராட்டு', 'Rohanने छान गायले', 'Tanvila shabaas', 'Kiaraએ સરસ ગાયું', 'Dhruvbhai sang well', 'यश राज ने अच्छा गाया', 'ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ', 'Arunന്റെ പാട്ട് നന്നായി']
+--- two-short.txt
+class message | child অঙ্কিতা | অংকিতা ভালো গেয়েছে | SENT
+class message | child زویا | زویانے اچھا گایا | SENT
+class message | child ശുഭം | ശുഭത്തിന്റെ ചിത്രം | SENT
+class message | child जयदेव | जय देव ने गाया | SENT
+family of Om reads ['जय देव ने गाया', 'زویانے اچھا گایا', 'অংকিতা ভালো গেয়েছে', 'ശുഭത്തിന്റെ ചിത്രം']
+--- lines.txt
+ok  new endings | आरोही | आरोहीकडील वही | app stop | database stop | Marathi
+ok  new endings | तन्मय | तन्मयकरिता बक्षीस | app stop | database stop | Marathi
+ok  new endings | ओवी | ओवीपेक्षा उंच | app stop | database stop | Marathi
+ok  new endings | ईशा | ईशेजवळ बस | app stop | database stop | Marathi
+ok  new endings | मल्हार | मल्हारनं गाणं गायलं | app stop | database stop | Marathi
+ok  new endings | शिव | शिवावाचून खेळ नाही | app stop | database stop | Marathi
+ok  new endings | कृष्णा | कृष्णेची वही | app stop | database stop | Marathi
+ok  new endings | अनाया | अनायावाला चित्र सुंदर है | app stop | database stop | Hindi
+ok  new endings | युग | युगजी ने अच्छा गाया | app stop | database stop | Hindi
+ok  new endings | लावण्या | लावण्याभर की मेहनत | app stop | database stop | Hindi
+ok  new endings | હેત | હેતથીય સારું કોણ | app stop | database stop | Gujarati
+ok  new endings | જિયા | જિયાબેને ગાયું | app stop | database stop | Gujarati
+ok  new endings | વેદ | વેદવાળું ચિત્ર | app stop | database stop | Gujarati
+ok  new endings | રાજ | રાજે સરસ દોર્યું | app stop | database stop | Gujarati
+ok  new endings | অর্ণব | অর্ণবদের দল | app stop | database stop | Bengali
+ok  new endings | তিথি | তিথিকেও শাবাশ | app stop | database stop | Bengali
+BAD new endings | অঙ্কিতা | অংকিতা ভালো গেয়েছে | app send | database send | Bengali, the other nasal
+ok  new endings | ঋষি | ঋষিটা দারুণ | app stop | database stop | Bengali
+ok  new endings | நிலா | நிலாவோடு ஆடினோம் | app stop | database stop | Tamil
+ok  new endings | கவின் | கவினால் முடியும் | app stop | database stop | Tamil
+BAD new endings | செல்வம் | செல்வத்தின் படம் அழகு | app send | database send | Tamil: name in -am
+BAD new endings | சண்முகம் | சண்முகத்துக்கு பாராட்டு | app send | database send | Tamil: name in -am
+ok  new endings | రాము | రాముడితో ఆడాము | app stop | database stop | Telugu
+ok  new endings | సిరి | సిరిగారి బొమ్మ | app stop | database stop | Telugu
+ok  new endings | అంజలి | అంజలివల్ల గెలిచాం | app stop | database stop | Telugu
+ok  new endings | ಅನಿಕಾ | ಅನಿಕಾಳ ಹಾಡು | app stop | database stop | Kannada
+ok  new endings | ಗೌತಮ್ | ಗೌತಮನಿಂದ ಕಲಿಯಿರಿ | app stop | database stop | Kannada
+ok  new endings | ಸಿರಿ | ಸಿರಿಯೊಂದಿಗೆ ಆಡಿ | app stop | database stop | Kannada
+ok  new endings | ദേവിക | ദേവികയോട് പറയൂ | app stop | database stop | Malayalam
+BAD new endings | ശുഭം | ശുഭത്തിന്റെ ചിത്രം | app send | database send | Malayalam: name in -am
+ok  new endings | നിഖിൽ | നിഖിലുമായി കളിച്ചു | app stop | database stop | Malayalam
+ok  new endings | ਗੁਰਪ੍ਰੀਤ | ਗੁਰਪ੍ਰੀਤਵਾਲੀ ਤਸਵੀਰ | app stop | database stop | Punjabi
+ok  new endings | ਸਿਮਰਨ | ਸਿਮਰਨੋਂ ਸੋਹਣਾ ਗਾਇਆ | app stop | database stop | Punjabi
+BAD new endings | زویا | زویانے اچھا گایا | app send | database send | Urdu, written together
+BAD new endings | سارا | ساراکی تصویر | app send | database send | Urdu, written together
+BAD new endings | احمد | احمدکو شاباش | app send | database send | Urdu, written together
+ok  new endings | Rohan | Rohan’ll lead the warm up | app stop | database stop | English
+ok  new endings | Kiara | Kiara-style drawing for all | app stop | database stop | English
+ok  new endings | Tara | Tara and I led the song | app stop | database stop | English
+ok  new endings | James | James’s painting | app stop | database stop | English
+ok  new endings | Rohans | Rohans’ kite | app stop | database stop | English
+== new endings: 41 lines, 7 get through
+ok  listed words | राजा | राजा ने अच्छा गाया | app stop | database stop
+ok  listed words | राजा | राजासाठी टाळ्या | app stop | database stop
+ok  listed words | राजा | राजाभाऊ आला | app stop | database stop
+ok  listed words | राज | राजाने छान गायले | app stop | database stop | Marathi: Raj sang
+ok  listed words | कविता | कविता ने गाया | app stop | database stop
+ok  listed words | कविता | कवितेने गायले | app stop | database stop
+ok  listed words | वर्षा | वर्षासोबत नाच | app stop | database stop
+ok  listed words | नील | नीलाने गायले | app stop | database stop
+ok  listed words | तारा | तारेने गायले | app stop | database stop
+ok  listed words | रवि | रवीवर विश्वास | app stop | database stop | trust in Ravi
+ok  listed words | सोम | सोमवर विश्वास | app stop | database stop
+ok  listed words | ਰਾਜ | ਰਾਜ ਨੇ ਗਾਇਆ | app stop | database stop
+ok  listed words | ராஜா | ராஜா பாடினான் | app stop | database stop
+ok  listed words | ராஜா | ராஜாவின் படம் | app stop | database stop
+ok  listed words | కవిత | కవితకు బహుమతి | app stop | database stop
+ok  listed words | കവിത | കവിതയുടെ പാട്ട് | app stop | database stop
+ok  listed words | Rose Paul | Rose sang well | app stop | database stop
+ok  listed words | Rose Paul | rose sang well | app stop | database stop | small letters
+ok  listed words | Bell Dias | Bell sang well | app stop | database stop
+ok  listed words | Sunny | sunny sang well | app stop | database stop | small letters
+ok  listed words | Rose Bell | rosebell sang well | app stop | database stop
+ok  listed words | Joy | Joys painting | app stop | database stop
+ok  listed words | King | KING sang | app stop | database stop
+ok  listed words | Star Lobo | star sang | app stop | database stop
+ok  listed words | Goodwin | Goodwin sang | app stop | database stop
+ok  listed words | Goodwin | Good Win sang well | app stop | database stop
+ok  listed words | Rosemary | rose mary sang well | app stop | database stop
+ok  listed words | Will Roy | Will sang well | app stop | database stop
+ok  listed words | May Lobo | May’s painting | app stop | database stop
+BAD listed words | यशराज | यश राज ने अच्छा गाया | app send | database send | one name, written with a space
+BAD listed words | जयदेव | जय देव ने गाया | app send | database send | one name, written with a space
+BAD listed words | ओमकार | ओम कार ने गाया | app send | database send | one name, written with a space
+BAD listed words | ਹਰਪ੍ਰੀਤ | ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ | app send | database send | one name, written with a space
+ok  listed words | साईराम | साई राम ने गाया | app stop | database stop | one name, written with a space
+ok  listed words | अंकिता | अङ्किता ने गाया | app stop | database stop
+ok  listed words | नंदिनी | नन्दिनी ने गाया | app stop | database stop
+== listed words: 36 lines, 4 get through

@@ -1,0 +1,54 @@
+#!/bin/bash
+# P311 on #899: 202612253500 against 202612253600 directly, on a real, disposable Postgres 16. Fictional data, never a hosted database. About a minute for 100 classes.
+# bash names-cmp36.sh.txt <checkout with node_modules> <folder with P306's and P311's files> <empty work folder> [classes] [seed] [connections] [port]     as root.
+# Every child in turn gets a note with a written word of its own or of a classmate, with a random ending (listed ones, and everyday ones that are not listed). Judged as save_observation judges it.
+# OPENED (stopped by 3500, goes with 3600) must be: a word written for this child, letter for letter, with an ending, and no longer written word of a classmate stands at its beginning. "SUSPECT" lists the others.
+set -u; C=$1 H=$2 W=$3 PORT=${7:-54316}; P=$(mktemp -d /dev/shm/cmp36.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; S=$C/supabase/candidates
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p $PORT -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p "$PORT" -U postgres -qAt -v ON_ERROR_STOP=1 "$@" 2>&1 | grep -v NOTICE; }
+T=p311-cmp36-$PORT; cp "$H/names-cmp.test.ts.txt" "$C/tests/$T.test.ts"; cd "$C" || exit 1
+PAIRS=$H/names-pairs.test.ts.txt OUT=$W/cls.sql CLASSES=${4:-100} SEED=${5:-311} npx vitest run "tests/$T.test.ts" 2>&1 | grep -E "Error"; mv "$C/tests/$T.test.ts" "$W/"
+q -f "$H/names.sql" >/dev/null; q -f "$S/202612253500_v6_names_shared.sql"
+q -c "select pg_get_functiondef('coach_private.name_check(text,text[],text[])'::regprocedure)" | sed '1s/name_check/check_3500/' > "$W/old.sql"; q -f "$W/old.sql"
+echo "blob $(git hash-object "$S/202612253600_v6_own_name_endings.sql")"; q -f "$S/202612253600_v6_own_name_endings.sql"; q -f "$W/cls.sql"
+cat > "$W/a.sql" <<'SQL'
+create function uid(a int, b int) returns uuid language sql immutable as $$ select (lpad(a::text,8,'0')||'-0000-0000-0000-'||lpad(b::text,12,'0'))::uuid $$;
+set session_replication_role = replica;
+insert into public.academies(id,owner_id,name) select uid(7,c), uid(9,c), 'Fictional '||c from (select distinct c from cls) x;
+insert into public.students(id,academy_id,name) select uid(8,k), uid(7,c), name from cls;
+insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) select uid(8,k), script, written, coach_private.spelling_name_hash(name), '00000000-0000-0000-0000-000000000001' from cls where written is not null;
+set session_replication_role = origin;
+create table e(n serial, e text, script text);
+insert into e(e, script) select x, case when x ~ '^[\u0900-\u097F]' then 'devanagari' else 'gujarati' end from unnest(coach_private.name_endings()||coach_private.name_tails()) x where x ~ '^[\u0900-\u097F\u0A80-\u0AFF]+$';
+insert into e(e, script) select x, 'devanagari' from unnest(array['','','','नेही','नेच','लाही','साठीच','भाई','सोबतच','ही','च','हीच','नेहीच','ता','ज']) x;
+insert into e(e, script) select x, 'gujarati' from unnest(array['','','','નેજ','નેય','નીજ','ભાઈ','જ','ય','થીજ']) x;
+create function v(certain boolean, ask text[]) returns text language sql immutable as $$ select case when certain then 'refused' when cardinality(ask) > 0 then 'asked' else 'goes' end $$;
+create table res(c int, k int, mine text, own text, script text, w text, w_of int, ending text, txt text, was text, now text);
+analyze;
+SQL
+cat > "$W/b.sql" <<'SQL'
+insert into res select a.c, a.k, a.name, o.own, b.script, w.w, b.k, e.e, x.txt, coach_private.v35(x.txt, o.others, o.own), coach_private.v36(x.txt, o.others, o.own)
+  from cls a cross join lateral (select coach_private.child_own_name(uid(8,a.k)) own, coach_private.child_names(uid(7,a.c), array[uid(8,a.k)]) others offset 0) o
+  join cls b on b.c=a.c and b.written is not null cross join lateral unnest(regexp_split_to_array(b.written,' ')) with ordinality w(w,i)
+  cross join lateral (select e.e from e where e.script=b.script order by md5(a.k||' '||b.k||' '||w.i||' '||e.n) limit case when b.k=a.k then 6 else 3 end) e
+  cross join lateral (select w.w||e.e||case when b.script='gujarati' then ' આજે સરસ' else ' आज छान' end txt) x where a.c % N = PART;
+SQL
+cat > "$W/c.sql" <<'SQL'
+select count(*)||' notes, '||(select count(distinct c) from cls)||' classes; 3500: '||(select string_agg(was||' '||n, ', ') from (select was, count(*) n from res group by 1 order by 1) x)||'; 3600: '||(select string_agg(now||' '||n, ', ') from (select now, count(*) n from res group by 1 order by 1) x) from res;
+create table j as select r.*, w||ending x, array(select distinct z from regexp_split_to_table(own, '[ '||E'\x03'||']+') z where z ~ '[\u0900-\u0AFF]') mine_w, array(select distinct z from cls y, regexp_split_to_table(y.written,' ') z where y.c=r.c and y.k<>r.k and y.written is not null) theirs_w,
+  (select string_agg(y.name||coalesce(' = '||y.written,''), ', ' order by y.k) from cls y where y.c=r.c) class from res r;
+create table o as select *, exists(select 1 from unnest(mine_w) m where starts_with(x,m)) as own_word, exists(select 1 from unnest(theirs_w) t where starts_with(x,t) and t <> all(mine_w) and char_length(t) > (select max(char_length(m)) from unnest(mine_w) m where starts_with(x,m))) as also_theirs from j where was<>'goes' and now='goes';
+select 'refused by 3500 and not any more: '||count(*) from res where was='refused' and now<>'refused';
+select 'opened: '||count(*)||'; own word: '||count(*) filter (where own_word)||'; SUSPECT, begins with a longer written word of a classmate, or is not the own word: '||count(*) filter (where also_theirs or not own_word) from o;
+select distinct 'SUSPECT | note for '||mine||' ['||replace(own,E'\x03',' / ')||']: '||txt||' | '||was||' > '||now||' | '||class from o where also_theirs or not own_word limit 15;
+select 'stricter: '||count(*)||'; of them an own written word with nothing behind it, or a listed ending: '||count(*) filter (where x = any(mine_w)) from j where was='goes' and now<>'goes';
+create table s as select * from j where now='goes' and exists(select 1 from unnest(theirs_w) t where x=t or starts_with(x,t)) and w <> all(mine_w) and not exists(select 1 from unnest(mine_w) m where starts_with(x,m));
+select 'a classmate''s written word, with or without an ending, in silence and no own word: '||count(*)||' (3500: '||(select count(*) from j where was='goes' and w <> all(mine_w) and exists(select 1 from unnest(theirs_w) t where starts_with(x,t)) and not exists(select 1 from unnest(mine_w) m where starts_with(x,m)))||')' from s;
+select distinct 'SILENT | note for '||mine||' ['||replace(own,E'\x03',' / ')||']: '||txt||' | '||was||' > '||now||' | '||class from s limit 12;
+select 'the own written word, bare or with a listed ending, still stopped: '||count(*) filter (where now<>'goes')||' of '||count(*)||' (3500: '||count(*) filter (where was<>'goes')||')' from j where w = any(mine_w) and w_of = k;
+SQL
+q -f "$W/a.sql"
+for n in 35:check_3500 36:name_check; do q -c "create function coach_private.v${n%%:*}(t text, others text[], own text) returns text language sql stable as \$\$ select public.v(c.certain, c.ask) from coach_private.${n##*:}(t, others, array[own]) c \$\$"; done
+N=${6:-4}; for i in $(seq 0 $((N-1))); do q -f <(sed "s/% N = PART/% $N = $i/" "$W/b.sql") & done; wait; q -f "$W/c.sql"
+q -c "\\copy (select json_build_object('c',c,'k',k,'txt',txt,'now',now,'own',own) from res) to '$W/res.jsonl'"; q -c "\\copy (select json_build_object('c',c,'k',k,'name',name,'script',script,'written',written) from cls order by k) to '$W/cls.jsonl'"

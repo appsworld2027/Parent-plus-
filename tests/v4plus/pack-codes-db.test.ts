@@ -23,6 +23,7 @@ beforeAll(async () => {
   for (const f of ['202612131800_coach_persona.sql', '202612141820_session_plans.sql']) await db.exec(readFileSync(`supabase/candidates/${f}`, 'utf8'));
   await db.exec(readFileSync(CANDIDATE, 'utf8'));
   await db.exec(readFileSync(CANDIDATE, 'utf8')); // re-applies cleanly
+  await db.exec(readFileSync('supabase/candidates/202612233010_v6_course_codes.sql', 'utf8')); // the V6 subjects with a course of their own
   await db.exec('reset role');
   await db.query('insert into auth.users(id) values ($1)', [owner]);
   await db.query('insert into public.academies(id, owner_id, name) values ($1,$2,$3)', [academy, owner, 'Fictional Skate Studio']);
@@ -55,5 +56,11 @@ describe('candidate 1870: pack codes include skating and martial_arts', () => {
       values ($1,$2,$3,'draft',jsonb_build_object('pack',$3::text))`, [batch, session, pack]);
     expect(await ins('skating')).toBe('ok');
     expect(await ins('parkour')).toBe('23514');
+  });
+  it('a lesson kept when a class starts is only ever added: a second one is refused and the coach’s own stays (V6, review P297)', async () => {
+    await db.exec(`reset role; delete from public.session_plans; set request.jwt.claim.sub='${owner}'; set role authenticated`);
+    await db.query(`select public.save_session_plan($1,$2,'drawing','approved','{"pack":"drawing","own":"Bring the blue rope"}'::jsonb)`, [batch, session]);
+    await db.exec('savepoint s'); const again = await db.query(`insert into public.session_plans(batch_id,session_id,pack,status,plan) values ($1,$2,'drawing','approved','{"pack":"drawing"}'::jsonb)`, [batch, session]).then(() => 'ok', e => (e as { code?: string }).code);
+    await db.exec('rollback to savepoint s'); expect(again).toBe('23505'); expect((await db.query(`select version, plan->>'own' own from public.session_plans`)).rows).toEqual([{ version: 1, own: 'Bring the blue rope' }]);
   });
 });

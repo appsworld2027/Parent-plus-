@@ -11,7 +11,7 @@ declare global {
     __coachFixture: { academy: boolean; failCreate: boolean; calls: string[]; pkceMethods: string[]; roster: Roster; failStudent: boolean; loseStudentResponse: boolean; classes: ClassSession[]; attendance: Record<string, Marks>; failAttendance: boolean; loseAttendanceResponse: boolean; failClass: boolean; failArchive: boolean; holdAttendance: boolean; observations: Observation[]; observationRecipients: Record<string, string[]>; observationVersions: Record<string, { revision: number; note: string; status: string; saved_at: string }[]>; failObservation: boolean; loseObservationResponse: boolean; holdObservation: boolean };
   }
 }
-export async function backend(page: Page, options: { academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; checkinHistory?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
+export async function backend(page: Page, options: { onboardingStep?: string | null; academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; checkinHistory?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
   // A transport fixture installed before the real app/SDK loads. No Supabase
   // request can leave this browser; authentication and storage code are unchanged.
   await page.addInitScript(({ user, options }) => {
@@ -86,12 +86,19 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         status = options.failAcademy ? 500 : 200;
         data = options.failAcademy ? { message: 'private schema failure' } : state.academy
           ? [{ id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR' }] : [];
+      } else if (url.pathname.endsWith('/rpc/coach_onboarding_get') || url.pathname.endsWith('/rpc/coach_onboarding_set')) {
+        // ONB W3b: the server onboarding step. An academy that already exists in a fixture is an onboarded coach ('done') unless the spec passes
+        // onboardingStep (null or 'launchpad' = still at Step 3: Home stays closed until a class or student exists). Kept in sessionStorage so a reload keeps it.
+        const key = '__onboarding_step'; const stored = sessionStorage.getItem(key);
+        const current = stored !== null ? JSON.parse(stored) : ('onboardingStep' in options ? options.onboardingStep : (options.academy ? 'done' : null));
+        if (url.pathname.endsWith('/rpc/coach_onboarding_get')) data = current;
+        else { const next = current === 'done' ? 'done' : payload.p_step; sessionStorage.setItem(key, JSON.stringify(next)); data = next; }
       } else if (url.pathname.endsWith('/rpc/assistant_my_access')) {
         data = null; // G7: this fixture user is not an assistant
       } else if (url.pathname.endsWith('/rpc/create_academy')) {
         if (state.failCreate) { status = 500; data = { message: 'Internal private database text' }; }
         else { state.academy = true; data = { id: 'academy-test' }; }
-      } else if (url.pathname.endsWith('/rpc/save_coach_profile')) {
+      } else if (/\/rpc\/save_coach_profile(_extras)?$/.test(url.pathname)) {
         data = null; // FB16 S3: lean profile saved
       } else if ((url.pathname.endsWith('/rpc/save_student') || url.pathname.endsWith('/rpc/save_student_profile'))) {
         if (state.failStudent) { status = 500; data = { message: 'Fictional private server error' }; }
@@ -152,14 +159,22 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           for (const c of left) Object.assign(c, { status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' });
           persistClasses(); data = left.length;
         }
+      } else if (url.pathname.endsWith('/rpc/apply_due_fee_plans')) { data = 0; // no planned fee waits
       } else if (url.pathname.endsWith('/rpc/mark_class_notice_sent')) {
         const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
         if (c?.notice_state === 'not_sent') { c.notice_state = 'sent'; persistClasses(); data = true; } else data = false;
+      } else if (url.pathname.endsWith('/rpc/tell_class_families')) {
+        // As the database does it: the message and the mark "told" in one step, for the class as the coach sees it; the same key once only.
+        const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 }), keys = (f.keys ??= []);
+        const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
+        if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
+        else if (!c || c.status !== payload.became || Date.parse(c.starts_at) !== Date.parse(payload.begins)) { status = 500; data = { code: 'P0409', message: 'This class changed meanwhile' }; }
+        else { const dup = keys.includes(payload.key_in), connected = (window as unknown as { __connected?: number }).__connected ?? 1; if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } if (connected) { c.notice_state = 'sent'; persistClasses(); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: connected, told: connected > 0 }]; }
       } else if (url.pathname.endsWith('/rpc/send_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 });
         const keys = (f.keys ??= []);
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
-        else { const dup = keys.includes(payload.key_in); if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: 0 }]; }
+        else { const dup = keys.includes(payload.key_in); if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: (window as unknown as { __connected?: number }).__connected ?? 1 }]; }
       } else if (url.pathname.endsWith('/rpc/post_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number } }).__announceFixture ??= { posts: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.posts.push(payload.message); data = 'a1'; }
@@ -199,7 +214,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         else if (index >= 0 && state.classes[index].attendance_revision > 0 && (state.classes[index].starts_at !== payload.begins_at || state.classes[index].ends_at !== payload.finishes_at || state.classes[index].batch_id !== payload.target_batch)) {
           status = 400; data = { code: '22023', message: 'Attendance protects class timing' };
         } else {
-          const value = { id: payload.target_session, batch_id: payload.target_batch, starts_at: payload.begins_at, ends_at: payload.finishes_at, room: payload.class_room, status: payload.class_status, attendance_revision: index < 0 ? 0 : state.classes[index].attendance_revision, instructor: index < 0 ? null : (state.classes[index] as { instructor?: string | null }).instructor ?? null, cancel_reason: payload.class_status === 'cancelled' && index >= 0 ? (state.classes[index] as { cancel_reason?: string | null }).cancel_reason ?? null : null };
+          const was = state.classes[index] as { status?: string; notice_state?: string; cancel_told?: boolean } | undefined, owed = was?.status === 'cancelled' && payload.class_status === 'scheduled' && (was.notice_state === 'sent' || !!was.cancel_told); // P306: as class_notice_reset (202612251600) does it
+          const value = { ...(owed ? { notice_state: 'not_sent' as const, cancel_told: true } : {}), id: payload.target_session, batch_id: payload.target_batch, starts_at: payload.begins_at, ends_at: payload.finishes_at, room: payload.class_room, status: payload.class_status, attendance_revision: index < 0 ? 0 : state.classes[index].attendance_revision, instructor: index < 0 ? null : (state.classes[index] as { instructor?: string | null }).instructor ?? null, cancel_reason: payload.class_status === 'cancelled' && index >= 0 ? (state.classes[index] as { cancel_reason?: string | null }).cancel_reason ?? null : null };
           if (index < 0) state.classes.push(value); else state.classes[index] = value;
           persistClasses(); data = value.id;
         }
@@ -362,6 +378,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           persistRoster();
         }
         data = state.roster.batches.slice(Number(url.searchParams.get('offset') ?? 0), Number(url.searchParams.get('offset') ?? 0) + Number(url.searchParams.get('limit') ?? 1000));
+      } else if (/\/rpc\/class_(teaching|lessons)$/.test(url.pathname)) { status = 404; data = { code: 'PGRST202', message: 'Could not find the function' }; // as a database without it answers
+      } else if (/\/(batch_teaching_paths|session_plans|fee_plan_versions)$/.test(url.pathname)) { data = [];
       } else { status = 400; data = { message: 'Unexpected fixture request' }; }
       return new Response(status === 204 ? null : JSON.stringify(data), { status,
         headers: { 'Content-Type': 'application/json', 'X-Supabase-Api-Version': '2024-01-01' } });

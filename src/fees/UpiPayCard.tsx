@@ -8,12 +8,11 @@ import type { PaymentTarget } from './money';
 import { upiLink } from './upiLink';
 
 type Props = { role: 'coach' | 'parent'; target: PaymentTarget; claimId: string | null; onClaim: () => Promise<void>; onConfirm: () => Promise<void> };
-export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props) {
+/** One tap at a time, and what the card knows about a claim. Also used by the V6 drawing of the coach's side (src/v6/extra). */
+export function useUpiPay(target: PaymentTarget, claimId: string | null) {
   const busy = useRef(false);
   const [state, setState] = useState<'idle' | 'saving' | 'done' | 'failed'>('idle');
-  const [copied, setCopied] = useState(false);
   const due = target.amount_paise;
-  const link = target.vpa && target.payee && due > 0 ? upiLink({ vpa: target.vpa, payee: target.payee, amountPaise: due, note: target.note }) : null;
   // A second tap while saving, or after success, never reaches the service (the database also returns the same receipt).
   async function once(action: () => Promise<void>) {
     if (busy.current || state === 'done') return;
@@ -21,8 +20,14 @@ export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props)
     try { await action(); setState('done'); } catch { setState('failed'); } finally { busy.current = false; }
   }
   const says = !!claimId || target.open_claim;
+  return { state, once, due, says, /** QA-DEF-6440: when the coach has something to see. */ coachSees: says || (due > 0 && !target.vpa) };
+}
+export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props) {
+  const { state, once, due, says, coachSees } = useUpiPay(target, claimId);
+  const [copied, setCopied] = useState(false);
+  const link = target.vpa && target.payee && due > 0 ? upiLink({ vpa: target.vpa, payee: target.payee, amountPaise: due, note: target.note }) : null;
   // QA-DEF-6440: the pay panel is a PARENT control. A coach sees the card only to confirm a parent's claim (or to be told to add a UPI id).
-  if (role === 'coach' && !says && !(due > 0 && !target.vpa)) return null;
+  if (role === 'coach' && !coachSees) return null;
   return <View style={s.card}>
     {role === 'parent' && <Text accessibilityRole="header" style={s.title}>Pay by UPI · {formatFee(due)} due</Text>}
     {role === 'parent' && <Text style={s.body}>Plain UPI link. The app never moves money and never marks anything paid on its own.</Text>}

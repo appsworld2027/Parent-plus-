@@ -1,0 +1,16 @@
+S-drawing-F2-03.png READS https://coach.example.test/c/ananya-drawing-15
+S-football-F2-03.png READS https://coach.example.test/c/rahul-football-3
+S-gymnastics-F2-03.png READS https://coach.example.test/c/arjun-gymnastics-3
+S-phonetics-F2-03.png READS https://coach.example.test/c/neha-phonetics-3
+S-drawing-qrfile.png READS https://coach.example.test/c/ananya-drawing-15
+S-football-qrfile.png READS https://coach.example.test/c/rahul-football-3
+S-gymnastics-qrfile.png READS https://coach.example.test/c/arjun-gymnastics-3
+S-phonetics-qrfile.png READS https://coach.example.test/c/neha-phonetics-3
+S-drawing-screen.png READS https://coach.example.test/c/ananya-drawing-15
+S-football-screen.png READS https://coach.example.test/c/rahul-football-3
+S-gymnastics-screen.png READS https://coach.example.test/c/arjun-gymnastics-3
+S-phonetics-screen.png READS https://coach.example.test/c/neha-phonetics-3
+S-drawing-qr.png READS https://coach.example.test/c/ananya-drawing-15
+S-football-qr.png READS https://coach.example.test/c/rahul-football-3
+S-gymnastics-qr.png READS https://coach.example.test/c/arjun-gymnastics-3
+S-phonetics-qr.png READS https://coach.example.test/c/neha-phonetics-3

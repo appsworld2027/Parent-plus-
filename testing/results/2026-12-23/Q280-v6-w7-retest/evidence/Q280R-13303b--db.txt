@@ -1,0 +1,7 @@
+Two classes, both opened and marked while offline (rta-off.probe.ts, "two classes offline"):
+before: 0 rows, both kept on the phone
+3.5 s online: Advanced Kabir present, Advanced Zoya absent, Beginners Aarav present, Beginners Mira S absent (4 rows)
+
+Reopened while still offline (rta-off2.probe.ts A, sign-in per tab): browser asks first; "Let's reconnect"; marks still kept; online and Retry: Kabir absent, Zoya absent; nothing left on the phone
+Tab closed and a new one opened offline (B, sign-in shared over tabs as on the preview): marks still kept; online and Retry: Kabir present, Zoya present; nothing left on the phone
+Tab closed, sign-in per tab: the browser asks first (beforeunload); the coach who still closes it has 0 rows, as the message says

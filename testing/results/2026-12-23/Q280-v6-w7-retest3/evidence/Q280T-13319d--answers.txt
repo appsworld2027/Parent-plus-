@@ -1,0 +1,3 @@
+before Leela joins ['Your class', 'Your class', 'Your class', 'Your class', 'Beginners', 'Beginners', 'Your class', 'Your class', 'Your class', 'Your class', 'Leela and friends', 'Your class', 'Your class', 'Joyful painters', 'Joyful painters', 'Your class', 'Your class']
+after Leela joins ['Your class', 'Your class', 'Your class', 'Your class', 'Beginners', 'Beginners', 'Your class', 'Your class', 'Your class', 'Your class', 'Your class', 'Your class', 'Your class', 'Joyful painters', 'Joyful painters', 'Your class', 'Your class']
+old message now [('Your class', 'Class update: Leela and friends is cancelled.')]

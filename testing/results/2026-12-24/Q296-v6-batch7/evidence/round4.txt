@@ -1,0 +1,7 @@
+twice running though that week has another lesson 0 []
+groups 3600; Today says week 2 or later 200; first lesson not of the week Today names 0; held lessons changed 0; a lesson twice running from the last held one on 78; saved plans 388, wrong 0
+13606 week 1 {"week":1,"block":0,"confirmed":true} Meet the board / Straight and slanting roads / How the others move / Look after the king
+13606 week 4 {"week":4,"block":0,"confirmed":true} Meet the board / Straight and slanting roads / How the others move / Look after the king
+13606 week 5 {"week":1,"block":1,"confirmed":false} Play and review / Tactical patterns / Meet the chess board / Straight roads, slanting roads
+13606 week 8 {"week":4,"block":1,"confirmed":false} Play and review / Tactical patterns / Meet the chess board / Straight roads, slanting roads
+13606 week 9 {"week":1,"block":2,"confirmed":false} Values and special moves / Good starting ideas / Play and review / Checkmate basics

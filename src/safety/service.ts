@@ -1,5 +1,6 @@
 import { supabase } from '../auth/client';
 import { parseFlags } from './flags';
+import { CARD_CHANGED, sameCard, type CardInput } from './cardRules';
 // List indicator (P-01): ids only. Owner sees all; an assistant sees only their current batches. Throws on failure; null means malformed.
 export async function loadSafetyFlags(academy: string): Promise<Set<string> | null> {
   if (!supabase) throw new Error('Unavailable');
@@ -25,10 +26,19 @@ export async function loadSafetyCard(student: string): Promise<{ contact: string
   if (!d || typeof d.emergency_contact !== 'string') throw new Error('Malformed card');
   return { contact: d.emergency_contact, pickup: typeof d.pickup === 'string' ? d.pickup : '' };
 }
-export async function saveSafetyCard(student: string, card: { contact: string; pickup: string }) {
+/** `was`: the card this phone had read, null when there was none. A different one on the server is never written over: `cardChanged(error)` (P280, S1). */
+export async function saveSafetyCard(student: string, card: CardInput, was: CardInput | null) {
   if (!supabase) throw new Error('Unavailable');
-  const r = await supabase.rpc('save_student_safety_card', { target_student: student, contact_text: card.contact, pickup_text: card.pickup });
-  if (r.error) throw r.error;
+  const mine = { target_student: student, contact_text: card.contact, pickup_text: card.pickup };
+  const r = await supabase.rpc('save_safety_card_checked', { ...mine, was_contact: was?.contact ?? null, was_pickup: was?.pickup ?? null });
+  if (!r.error) return;
+  if (!['PGRST202', '42883'].includes(r.error.code)) throw r.error;
+  // 202612232180 is not on this database yet: look again right before saving. Two phones in the same second are only told apart by the database.
+  const now = await loadSafetyCard(student);
+  if (sameCard(now, card)) return;
+  if (!sameCard(now, was)) throw Object.assign(new Error('This card was changed on another phone'), { code: CARD_CHANGED });
+  const old = await supabase.rpc('save_student_safety_card', mine);
+  if (old.error) throw old.error;
 }
 export async function loadSafetyNote(student: string): Promise<string> {
   if (!supabase) throw new Error('Unavailable');

@@ -1,0 +1,8 @@
+WRONG drawing 8 profprev 320x640: ["title cut: Your page is ready","title cut: How parents will see you"]
+WRONG drawing 8 profprev 320x812: ["title cut: Your page is ready","title cut: How parents will see you"]
+measured drawing 8 profprev: Looks good [89 20x1 12x1]
+WRONG 200 drawing 8 profprev 320: ["title cut: Your page is ready","title cut: How parents will see you","cut: Your page is ready","cut: How parents will see you","cut: 127.0.0.1:18090/c/…"]
+WRONG football 8 profprev 320x640: ["title cut: Your page is ready","title cut: How parents will see you"]
+WRONG football 8 profprev 320x812: ["title cut: Your page is ready","title cut: How parents will see you"]
+measured football 8 profprev: Looks good [89 20x1 12x1]
+WRONG 200 football 8 profprev 320: ["title cut: Your page is ready","title cut: How parents will see you","cut: Your page is ready","cut: How parents will see you","cut: 127.0.0.1:18090/c/…"]

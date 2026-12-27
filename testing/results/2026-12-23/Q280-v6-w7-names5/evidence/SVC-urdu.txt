@@ -1,0 +1,12 @@
+== Urdu list, Hindi message
+before any message, scripts told {'said': [], 'scripts': []}
+after the first message, scripts told ['devanagari'] expected ['devanagari']
+unanswered {'SENT': 120, 'own note SENT': 12} | caught all the same 0 []
+skipped {'SENT': 120, 'own note SENT': 12} | caught all the same 0 []
+answered {'refused': 720, 'asked': 60, 'own note SENT': 12} | not as expected 0 []
+== Hindi list, Urdu message
+before any message, scripts told {'said': [], 'scripts': []}
+after the first message, scripts told ['urdu'] expected ['urdu']
+unanswered {'SENT': 120, 'own note SENT': 12} | caught all the same 0 []
+skipped {'SENT': 120, 'own note SENT': 12} | caught all the same 0 []
+answered {'refused': 240, 'asked': 120, 'own note SENT': 12} | not as expected 0 []

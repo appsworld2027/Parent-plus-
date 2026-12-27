@@ -1,0 +1,5 @@
+it('P306: a save that fails after the coach has left does not make the next screen ask about unsaved words', async () => {
+  let fail!: () => void; const Slow = () => { const s = useShell(); return <div>V6 SLOW<button aria-label="save" onClick={() => { s.hold(false); void new Promise<void>(r => { fail = r; }).then(() => { s.hold(true); }); }} /><button aria-label="back" onClick={s.back} /></div>; };
+  lanes.classes = { screens: { classes: Classes, class: Slow } }; await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('class'); await click('save'); await click('back'); expect(shown()).toContain('V6 CLASSES');
+  await act(async () => { fail(); }); await flush(); await click('class'); expect(document.body.textContent).not.toContain('Leave without saving?');
+});

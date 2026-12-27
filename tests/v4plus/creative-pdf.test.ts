@@ -4,7 +4,7 @@
 // Contract test: imports only src/creative/index.ts. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
-import { brochurePdf, encodePng, preparePhoto, renderAsset, TEMPLATES, textWidthPt, welcomeKitPdf, type CoachPhoto, type PdfResult } from '../../src/creative';
+import { brochurePdf, encodePng, preparePhoto, renderAsset, TEMPLATES, textWidthPt, welcomeKitPdf, withoutNamed, type CoachPhoto, type PdfResult } from '../../src/creative';
 import { CTX, has, jpegWithExif, jpegWithOrientation, publishedSnap } from './creative-fixtures';
 
 const themes: CoachTheme[] = [V4_THEME, ...Object.keys(ACCENTS).map(k => themeFor({ themeKey: k as keyof typeof ACCENTS }))];
@@ -38,6 +38,27 @@ describe('9.05 programme brochure PDF', () => {
     const text = shown(s);
     for (const t of ['Ananya Rao', 'Drawing', 'Indiranagar, Bengaluru', 'Ages 6\x9610', 'Mon, Wed, Fri \xB7 4:00 PM', 'Week 1 \xB7 Lines and shapes', 'Week 4 \xB7 Still life']) expect(text).toContain(t);
     expect(r.pages).toBe(2);
+  });
+  it('holds what the V6 brochure shows: what the child will gain, and at a glance (QA-DEF-13576)', () => {
+    const gains = ['Fine motor skills', 'Colour sense', 'Creative thinking', 'Confidence'], r = okPdf(brochurePdf(publishedSnap({ gains, glance: 'Ages 5 to 12 · 3 days a week · 60 minutes' }), V4_THEME, CTX)), text = shown(checkStructure(r.pdf, 2));
+    for (const t of ['What your child will gain', ...gains, 'At a glance', 'Ages 5 to 12 \xB7 3 days a week \xB7 60 minutes']) expect(text).toContain(t);
+    expect(shown(latin1(okPdf(brochurePdf(publishedSnap(), V4_THEME, CTX)).pdf))).not.toContain('What your child will gain'); // the earlier studio has neither
+    expect(brochurePdf(publishedSnap({ glance: 'Call 98765 43210' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'glance' });
+  });
+  it('a library line that holds the name of a child of the coach is left out, and the file is still made (review P267)', () => {
+    const r = okPdf(brochurePdf(withoutNamed(publishedSnap({ about: 'Rhythm, steps and stories.', gains: ['Rhythm', 'Balance'] }), ['Rhythm']), V4_THEME, { ...CTX, learnerTokens: ['Rhythm'] })), text = shown(latin1(r.pdf)); expect(text).toContain('Balance'); for (const t of ['Rhythm', 'About the classes']) expect(text).not.toContain(t);
+    const plain = publishedSnap({ gains: ['Balance'] }); expect(withoutNamed(plain, ['Riya'])).toEqual(plain);
+    expect(brochurePdf(withoutNamed(publishedSnap({ area: 'Near Riya' }), ['Riya']), V4_THEME, { ...CTX, learnerTokens: ['Riya'] })).toMatchObject({ ok: false, field: 'area' }); // what the coach wrote is still refused
+  });
+  it('"at a glance" is the app\'s own line too: a child called Min stops no brochure', () => {
+    const glance = 'Ages 5 to 12 · 3 days a week · 60 min', named = withoutNamed(publishedSnap({ glance }), ['Min Jun']); expect(named.glance).toBe(''); expect(shown(latin1(okPdf(brochurePdf(named, V4_THEME, { ...CTX, learnerTokens: ['Min Jun'] })).pdf))).not.toContain('At a glance'); expect(withoutNamed(publishedSnap({ glance }), ['Riya']).glance).toBe(glance);
+  });
+  it('a long class name goes on on a second line, never cut', () => { const long = 'Advanced weekend batch for children nine to twelve who already know the basics and want more', r = okPdf(brochurePdf(publishedSnap({ timings: [`Sat · 10 AM · ${long}`] }), V4_THEME, CTX)); expect(r.texts.map(t => t.text).join(' ')).toContain(long); });
+  it('every class time is in it, the days of one class together; a long week goes on on another page and no line leaves the paper (QA-DEF-13576)', () => {
+    const nine = ['Mon', 'Wed', 'Fri'].flatMap(d => ['4 PM · Beginners', '5 PM · Juniors', '6:30 PM · Seniors · advanced'].map(x => `${d} · ${x}`)), text = shown(checkStructure(okPdf(brochurePdf(publishedSnap({ timings: nine }), V4_THEME, CTX)).pdf, 2));
+    for (const t of ['Mon, Wed, Fri \xB7 4 PM \xB7 Beginners', 'Mon, Wed, Fri \xB7 5 PM \xB7 Juniors', 'Mon, Wed, Fri \xB7 6:30 PM \xB7 Seniors \xB7 advanced']) expect(text).toContain(t);
+    const many = Array.from({ length: 60 }, (_, i) => `${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i % 7]} · ${i % 12 || 12}:${String(i).padStart(2, '0')} PM · Group ${String.fromCharCode(65 + (i % 26))}`), r = okPdf(brochurePdf(publishedSnap({ timings: many, about: 'A calm class with a clear plan for each week. '.repeat(20), gains: ['Focus'], glance: 'Ages 5 to 12' }), V4_THEME, CTX));
+    checkStructure(r.pdf, r.pages); expect(r.pages).toBeGreaterThan(2); const all = r.texts.map(t => t.text).join('\n'); for (const x of many) expect(all).toContain(x.replaceAll('·', '\xB7')); for (const t of r.texts) expect(t.y + t.h, t.text).toBeLessThanOrEqual(842 - 20);
   });
   it('9.05 without approved roadmap themes it says the plan is shared after approval (never invents themes)', () => {
     const text = shown(latin1(okPdf(brochurePdf(publishedSnap({ roadmapThemes: undefined }), V4_THEME, CTX)).pdf));

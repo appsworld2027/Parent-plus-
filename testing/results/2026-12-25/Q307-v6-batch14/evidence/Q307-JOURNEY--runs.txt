@@ -1,0 +1,90 @@
+==== ja
+testing/v6/w7/p7b-journey.probe.ts:7:213 › journey a
+>> week: ‹ | Your week | We did not understand “alternate” for Music alternate. Check the day and time. | Beginners | Mon · Wed · 5:30 PM | Remove | Music alternate | Fri · 4 PM | Remove | + Add a class | Confirm my week
+>> Welcome to Today in 10 s
+>> classes ["Beginners\tMon 17:30\t8","Beginners\tWed 17:30\t8","Music alternate\tFri 16:00\t8"]
+>> ## add-class: ‹ | Your week | Little Stars | Sat · 9:15 AM | Remove | + Add a class | Confirm my week
+>> ## add-class-saved: BUILDING YOUR COACHING SPACE | One moment, Meera. | ✓ | Drafted your own page for parents | ✓ | Created 1 class and 1 weekly session | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week
+>> classes ["Beginners\tMon 17:30\t8","Beginners\tWed 17:30\t8","Little Stars\tSat 09:15\t8","Music alternate\tFri 16:00\t8"]
+>> ## add-students: ‹ | Add students | Type, paste or import | Two children with the same name are both kept. We warn you and never merge. | Add these students | 📷 Import from a photo | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> ## students-saved: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 2 children | K | Kabir Khan | Not in a class yet | › | M | Mira Shah | Not in a class yet | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> kids ["Kabir Khan","Mira Shah"]
+>> children in ["Beginners\t2"]
+>> ## feedback: ‹ | Review and approve | Nothing is sent yet | DRAFT | आज सबने अच्छा गाया | Group message. Parents must have consented to updates. | We could not check these names in your language: Kabir Khan and Mira Shah. Please read once more. You can write them on the child’s page. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> ## feedback-sent: ✅ | Sent to parents. | That’s feedback from 1 class this week. | 2 families are not connected yet. Their updates wait for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨
+>>    E: 503 POST /functions/v1/notify-batch || Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+>> ## today-waiting: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 6 h 04 m 14 s | Fri, 4 – 5 PM | 0 students · choose a course | → | MAKE IT YOURS | Match a course to your classes | You know your groups. Pick the four weeks that suit them. | Music awaits | 4 weeks · Beat
+>> ## child: ‹ | Kabir Khan | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing | PARENT | Not connected yet | Invite with consent. We never message without you. | Share feedback for Kabir Khan | Correct the name | › | How do you write Kabir Khan in your language? | कबीर खान | Another way | Skip | So that other families never read this name by mistake. Parents do not see this. If you skip it, we cannot check th
+>> ## child-sounds: ‹ | Kabir Khan | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing | PARENT | Not connected yet | Invite with consent. We never message without you. | Share feedback for Kabir Khan | Correct the name | › | Kabir Khan in your language | “शाबाश” does not sound like Kabir Khan. Every message with this word will be stopped. Save it only if this is the name. | Save it | Skip | Safety card | › | Pause, m
+>> saved so far []
+>> ## child-right: ‹ | Kabir Khan | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing | PARENT | Not connected yet | Invite with consent. We never message without you. | Share feedback for Kabir Khan | Correct the name | › | In your language | कबीर | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> saved ["कबीर"]
+>> ## fees: ‹ | Fees | This month | The planned fee of ₹3,000 for Beginners is not in use. | Use the planned fee | Keep ₹1,500 | Kabir Khan | ₹1,500 · Due | Confirm paid | Mira Shah | ₹1,500 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> ## fees-used: ‹ | Fees | This month | Kabir Khan | ₹3,000 · Due | Confirm paid | Mira Shah | ₹3,000 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> fee ["Beginners\t300000","Little Stars\t0","Music alternate\t0"]
+>> ## fees-reload: ‹ | Fees | This month | Kabir Khan | ₹3,000 · Due | Confirm paid | Mira Shah | ₹3,000 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> done in 52 s
+  1 passed (52.6s)
+==== jb
+testing/v6/w7/p7b-journey.probe.ts:7:213 › journey b
+>> week: ‹ | Your week | We did not understand “Sunday”. Add Dance bar with its days and time. | Juniors | Tue · Thu · 6 PM | Remove | + Add a class | Confirm my week
+>> Welcome to Today in 10 s
+>> classes ["Juniors\tThu 18:00\t8","Juniors\tTue 18:00\t8"]
+>> ## add-class: ‹ | Your week | Little Stars | Sat · 9:15 AM | Remove | + Add a class | Confirm my week
+>> ## add-class-saved: BUILDING YOUR COACHING SPACE | One moment, Meera. | ✓ | Drafted your own page for parents | ✓ | Created 1 class and 1 weekly session | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week
+>> classes ["Juniors\tThu 18:00\t8","Juniors\tTue 18:00\t8","Little Stars\tSat 09:15\t8"]
+>> ## add-students: ‹ | Add students | Type, paste or import | Two children with the same name are both kept. We warn you and never merge. | Add these students | 📷 Import from a photo | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> ## students-saved: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 2 children | K | Kabir Khan | Not in a class yet | › | M | Mira Shah | Not in a class yet | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> kids ["Kabir Khan","Mira Shah"]
+>> children in ["Juniors\t2"]
+>> ## feedback: ‹ | Review and approve | Nothing is sent yet | DRAFT | आज सबने अच्छा गाया | Group message. Parents must have consented to updates. | We could not check these names in your language: Mira Shah and Kabir Khan. Please read once more. You can write them on the child’s page. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> ## feedback-sent: ✅ | Sent to parents. | That’s feedback from 1 class this week. | 2 families are not connected yet. Their updates wait for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨
+>>    E: 503 POST /functions/v1/notify-batch || Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+>> ## today-waiting: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 23 h 20 m 29 s | Sat, 9:15 – 10:15 AM | 0 students · choose a course | → | MAKE IT YOURS | Take the ready course | Confirm it once and four weeks of planning are done. | Your 4-Week Coaching Roadmap | A rea
+>> ## child: ‹ | Kabir Khan | Juniors | PROGRESS | No progress noted yet | 0 of 6 skills growing | PARENT | Not connected yet | Invite with consent. We never message without you. | Share feedback for Kabir Khan | Correct the name | › | How do you write Kabir Khan in your language? | कबीर खान | Another way | Skip | So that other families never read this name by mistake. Parents do not see this. If you skip it, we cannot check the
+>> ## child-sounds: ‹ | Kabir Khan | Juniors | PROGRESS | No progress noted yet | 0 of 6 skills growing | PARENT | Not connected yet | Invite with consent. We never message without you. | Share feedback for Kabir Khan | Correct the name | › | Kabir Khan in your language | “शाबाश” does not sound like Kabir Khan. Every message with this word will be stopped. Save it only if this is the name. | Save it | Skip | Safety card | › | Pause, mov
+>> saved so far []
+>> ## child-right: ‹ | Kabir Khan | Juniors | PROGRESS | No progress noted yet | 0 of 6 skills growing | PARENT | Not connected yet | Invite with consent. We never message without you. | Share feedback for Kabir Khan | Correct the name | › | In your language | कबीर | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> saved ["कबीर"]
+>> ## fees: ‹ | Fees | This month | Kabir Khan | ₹1,500 · Due | Confirm paid | Mira Shah | ₹1,500 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! fees-used TimeoutError: locator.dblclick: Timeout 8000ms exceeded. ‹ | Fees | This month | Kabir Khan | ₹1,500 · Due | Confirm paid | Mira Shah | ₹1,500 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> fee ["Juniors\t150000","Little Stars\t0"]
+>> ## fees-reload: ‹ | Fees | This month | Kabir Khan | ₹1,500 · Due | Confirm paid | Mira Shah | ₹1,500 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> done in 58 s
+  1 passed (58.7s)
+==== jc
+testing/v6/w7/p7b-journey.probe.ts:25:1 › only a sentence that is not understood
+>> toast ["We couldn’t read that. Try: Mon Wed 4pm Class name"]
+>> stays: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Type or paste: days, time, class name. | Read my schedule | I’ll add this later
+  1 passed (11.7s)
+==== svasend
+testing/v6/w7/sva-send.probe.ts:5:1 › send
+>> ==== SEND Justin devanagari (skipped)
+>> message before: LINE above: We could not check these names in your language: Balwinder, Justin, Kabir and 2 more. Please read once more. You can write them on the child’s page.
+>> message pressed: toast ["Sent to the parents of 1 of 3 children. Please call the others."] | closed
+>> plain before: no line
+>> plain pressed: toast ["Sent to the parents of 1 of 3 children. Please call the others."] | closed
+>> cancel before: LINE above: We could not check these names in your language: Balwinder, Justin, Kabir and 2 more. Please read once more. You can write them on the child’s page.
+>> cancel pressed: toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | closed
+>> back before: LINE above: We could not check these names in your language: Balwinder, Justin, Kabir and 2 more. Please read once more. You can write them on the child’s page.
+>> back pressed: toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | closed
+>> move before: LINE above: We could not check these names in your language: Balwinder, Justin, Kabir and 2 more. Please read once more. You can write them on the child’s page.
+>> move pressed: toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | closed
+>> outage: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed ["Fri 11:01 scheduled none ","Sat 20:00 scheduled sent ","Sun 09:51 cancelled not_sent बारिश है","Mon 09:51 scheduled none "]
+>> tell before: LINE above: We could not check these names in your language: Balwinder, Justin, Kabir and 2 more. Please read once more. You can write them on the child’s page.
+>> tell pressed: toast ["Sent to the parents of 1 of 3 children. Please call the others."] | closed
+>> move-en before: no line
+>> move-en pressed: toast ["Class moved. Parents of 1 of 3 children were told. Please call the others."] | closed
+>> cancel-en before: no line
+>> cancel-en pressed: toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | closed
+>> back-en before: no line
+>> back-en pressed: toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | closed
+>> classes ["Fri 11:01 scheduled none ","Sat 20:00 scheduled sent ","Sun 09:51 cancelled sent बारिश है","Mon 19:00 scheduled sent "]
+>> sent ["1x जस्टिन ने आज सबसे अच्छा गाया","1x Bring your colours tomorrow","1x Class update: Beginners on Sat 26 Dec at 9:51 AM India time is cancelled. Reason: जस्टिन बीमार है","1x Class update: जस्टिन की कला on Sat 26 Dec at 9:51 AM India time is on again.","1x Class update: जस्टिन की कला is now on Sat 26 Dec at 8 PM India time, not Sat 26 Dec at 9:51 AM.","1x Class update: जस्टिन की कला on Sun 27 Dec at 9:51 AM India time is cancelled. Reason: बारिश है","1x Class update: Beginners is now on Mon 28 Dec at 7 PM India time, not Mon 28 Dec at 9:51 AM.","1x Class update: Beginners on Mon 28 Dec at 7 PM India time is cancelled. Reason: Heavy rain","1x Class update: Beginners on Mon 28 Dec at 7
+>> invited review LINE above: We could not check these names in your language: Balwinder, Meera and Justin. Please read once more. You can write them on the child’s page.
+>> invited saved ‹ | Review and approve | Nothing is sent yet | 📝 | Saved for the owner | No parent has seen it. It waits for your academy’s owner. | Back to Today | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> today [" Approve and send all "]
+>> today pressed => REVIEW LINE above: We could not check these names in your language: Balwinder, Meera, Justin and 2 more. Please read once more. You can write them on the child’s page. ‹ | Review and approve | Nothing is sent yet | DRAFT | जस्टिन ने आज सबसे अच्छा गाया | Group message. Parents must have consented to updates. | Written by Teacher | We could not check these names in your language: Balwinder, Meera, Justin and 2 more. Please read once more. You can write them on the child’s page. | Approve and send | Don’t send. Give it back | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> after ✅ | Sent to parents. | That’s feedback from 1 class this week. | 2 families are not connected yet. Their updates wait for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨
+>> notes ["जस्टिन ने आज सबसे अच्छा गाया\trecorded"]
+  1 passed (1.2m)

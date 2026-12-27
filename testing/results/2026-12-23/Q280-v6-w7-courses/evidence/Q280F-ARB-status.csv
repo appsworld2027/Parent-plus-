@@ -1,0 +1,26 @@
+course,item_id,severity,old_words,status,new_words,note
+phonetics,ph-month-1,S3,"phonetics: [['ph-listen-discover', 'ph-letter-sounds'], ['ph-blending'], ['ph-rhyme-time', 'ph-story-sounds'], ['ph-bring-together']]",OTHER OWNER,,
+phonetics,profprev.week-1-phonetics,S3,"""profprev.week-1-phonetics"": ""Letter sounds A to F""",OTHER OWNER,,
+phonetics,ph-blending,S3,"Blend four sounds, all taught: stop, sand.",FIXED,"After i, n, m, d: sand, spin, mint. After g, o, c, k: stop, spot.",Each word fits the sounds named.
+phonetics,ph-letter-sounds,S3,"Teach s and a first, then t and p in the next class.",FIXED,"When all four are known, slide the cards together and read: at, sat, tap, pat, sap.",
+phonetics,ph-set-four,S3,"Read as you go: red, hen, run, hut, bed, fun, leg.",FIXED,"First class: e and u. Read ten, pet, net, cup, sun.",Each class now has words it can read.
+phonetics,ph-month-2,S3,"{ theme: 'Letter sounds: e to l', templateIds: ['ph-set-four'] }",FIXED,"{ theme: 'Letter sounds: b, f, l', templateIds: ['ph-set-bfl', 'ph-blending'] }",Two classes a week for each half of the old set.
+phonetics,ph-letter-sounds,S4,"Build ""taps"" and ""past"" from the same four letters.",FIXED,"Build ""taps"" and ""spat"" from the same four letters.",
+phonetics,ph-a-hop,S4,"Call three in a row: s, u, n. Step on each, then say the word.",FIXED,"Call three in a row: s, a, t.",
+phonetics,ph-story-sounds,S4,a simple picture story (coach\'s own),FIXED,a sock to be the snake,
+spoken_english,se-meet-new,S3,"""You play the drums? Since when?""",FIXED,You play the drums? How long have you been learning?,
+spoken_english,se-a-polite-swap,S3,"The reply is ""Not at all. Here you are.""",FIXED,"Reply: ""Of course. Here you are.""","""Not at all"" now answers only ""Would you mind""."
+hindi,hi-month-2,S3,"{ theme: 'Letters into words', templateIds: ['hi-swar', 'hi-vyanjan', 'hi-two-letter'] }",PARTLY,"{ theme: 'More letter families', templateIds: ['hi-vyanjan-two'] }","Vowels, letters and first words now have a week each and matras their own month. Week 3 still holds seven families at ""One family a class"", so seven classes in a week; week 2 holds four. Left over: S3. Better: give the second letter lesson two weeks and move the words without matra to the start of the next month."
+hindi,hi-tip-2,S3,"Teach look-alike letters such as ब and व on different days first, then together.",FIXED,Show that ब has a line inside its bowl and व does not.,Agrees with the letter lesson.
+hindi,hi-story,S3,"Make the sounds of the story: rain टप-टप, a bell टन-टन.",FIXED,"the sparrow चीं-चीं, the leaves सर-सर.",
+hindi,hi-kavita,S4,"बादल आए, पानी लाए, | मेंढक ने भी गीत सुनाए। | छप-छप करते बच्चे आए, | रंग-बिरंगे छाते लाए।",FIXED,"मेंढक ने भी गीत सुनाए। छप-छप करते बच्चे आए, रंग-बिरंगे छाते लाए।",No stray strokes.
+hindi,hi-a-matra-swap,S4,then कल (yesterday or tomorrow) and काला (black),FIXED,कल (yesterday or tomorrow) and कला (art),One sign changes; meaning right.
+storytelling,st-month-3,S3,"{ id: 'st-month-3', title: 'Little storytellers', ageBands: ['3-5'], weeks: [",FIXED,"{ id: 'st-month-1', title: 'Story adventures', ageBands: ['6-8', '9-12'], weeks: [","The month for 6 to 12 is first again, the 3 to 5 month last. Choosing the month by age on the V6 screen: OTHER OWNER."
+storytelling,st-story-shape,S4,"Children say ""Once upon a time"" in different voices.",FIXED,"as if it were funny, then as if it were serious.",
+phonetics,ph-blending,S2,"Blend two sounds: at, in, up. ... Blend four sounds: frog, hand.",FIXED,"After g, o, c, k: stop, spot.",
+phonetics,ph-a-robot,S3,Think of five short words.,FIXED,"Pick five pictures: sun, apple, tap, pin, net.",Sound memory also names four pairs.
+spoken_english,se-hello,S3,"Greet someone, say your name and ask theirs.",FIXED,"templateIds: ['se-meet-new', 'se-daily-routine', 'se-want-like']",First week of month 2.
+hindi,hi-vyanjan,S3,"Group letters that look related: व ब क, then प ष फ, then ग म न, then ट ठ ढ.",FIXED,"रथ, सेब, खरगोश, शहद, तोता, लड्डू, चम्मच, जहाज़, घर, धनुष, छाता, यात्री, थाली, डमरू, सड़क, हाथी, झंडा.","Two lessons, 14 and 19 letters: all 33 consonants once each, none missing. Every word spelt right. Only ढ़ has no word of its own."
+hindi,hi-matra-rest,S3,"Below the letter: कुल, फूल. Above it: खेल, पैसा. At the side: मोर, पौधा.",FIXED,"{ theme: 'Matras at the side', templateIds: ['hi-matra-rest', 'hi-story'] }","The six matras now have two weeks, three each."
+storytelling,st-puppet-theatre,S3,Each child makes a sock or paper puppet say hello in a new voice.,FIXED,"children’s scissors, with the coach near",
+storytelling,st-a-what-next,S3,Children say what happened before and what happens next.,NOT FIXED,,Hot seat still repeats the practice step of Character and expression. Accepted as not done.

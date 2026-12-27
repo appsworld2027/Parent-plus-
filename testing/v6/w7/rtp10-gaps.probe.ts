@@ -1,0 +1,6 @@
+// Lane RTP: the parts of the screen rows not seen before: a back-to-back week, the simulator's door, "Pick up with your next class", and a second read of the brochure's gains.
+import { test } from '@playwright/test';
+import { b, signIn, sql } from './real';
+import { door, join, menu, phone, st, steps } from './rtp10-kit';
+test('back to back', async ({ browser }) => { test.setTimeout(100_000); const p = await phone(browser), s = steps(p, 'y', 420); await join(p, `rtp10-bb${Date.now().toString(36)}@example.test`, 'Meena Joshi', 'Drawing & Art', 'Female', 'Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate'); await s('observe', () => door(p, /Smart schedule/), 1500); await s('sim', () => door(p, /growth simulator/i), 1500); });
+test('pick up', async ({ browser }) => { test.setTimeout(100_000); const p = await phone(browser), s = steps(p, 'y', 420), m = st().la; sql(`update coach_persona set prefs=prefs||jsonb_build_object('lastSeenAt',to_char((now()-interval '40 days') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) where user_id=(select id from auth.users where email='${m}')`); await signIn(p, m); await p.getByTestId('v6-today').waitFor(); await p.waitForTimeout(1500); await s('pick', () => b(p, /Pick up with/).click(), 1800); });

@@ -1,0 +1,44 @@
+pages 23 left 0 makeup 0
+Menu¤ > ⚙️ Settings¤›
+Menu¤ > ⚙️ Settings¤› > Notifications: class reminders¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤ > Category fee¤¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤ > Category fee¤¤ > Category attendance¤¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤ > Category fee¤¤ > Category attendance¤¤ > Category safety¤¤
+Menu¤ > ⚙️ Settings¤› > Privacy: parents only see what you approve¤
+Menu¤ > ⚙️ Settings¤› > Privacy: parents only see what you approve¤ > Save password¤
+Menu¤ > 🏫 Academy¤›
+Menu¤ > 🏫 Academy¤› > Zuri · Owner¤
+Menu¤ > 🏫 Academy¤› > Zuri · Owner¤ > Change q303-mks-1a2a956c1a6@example.test¤
+Menu¤ > 🏫 Academy¤› > Zuri · Owner¤ > Change q303-mks-1a2a956c1a6@example.test¤ > Save role¤
+Menu¤ > 🏫 Academy¤› > Zuri · Owner¤ > Change q303-mks-1a2a956c1a6@example.test¤ > Save role¤ > Change q303-mka-1a2a956c1a6@example.test¤
+Menu¤ > 🏫 Academy¤› > Invite a coach¤
+Menu¤ > ₹ Fees¤›
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤ > Nov
+Menu¤ > 💬 Enquiries¤›
+Menu¤ > 💬 Enquiries¤› > See my page¤
+Menu¤ > 💬 Enquiries¤› > See my page¤ > Open as a parent sees it¤From a shared link or QR.¤
+Menu¤ > 💬 Enquiries¤› > See my page¤ > Open as a parent sees it¤From a shared link or QR.¤ > Share it¤
+--- words without the mark
+Zuri Studio	o v6-academy Menu¤ > 🏫 Academy¤›
+Zebras	o v6-academy Menu¤ > 🏫 Academy¤› > Zuri · Owner¤
+✓ Zebras	o v6-academy Menu¤ > 🏫 Academy¤› > Zuri · Owner¤ > Change q303-mks-1a2a956c1a6@example.test¤
+http://127.0.0.1:18092/?coach_invite=0e348e542cae4df4b3e3df4a62824c420279f798f0d64044a7a9fdc91e7fa1b9	o v6-academy Menu¤ > 🏫 Academy¤› > Invite a coach¤
+Zoya Zed	o v6-fees Menu¤ > ₹ Fees¤›
+Zoya Zed · 2026-12	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤
+[aria-label] Zoya Zed · 2026-12	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤
+Nov	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+✓ Dec	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+Jan	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+Zebras · 2026-12 · ₹1,000	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+[aria-label] Nov	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+[aria-label] Jan	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+✓ Nov	o v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤ > Nov
+No enquiries yet	o v6-inbox Menu¤ > 💬 Enquiries¤›
+Share the academy’s page so that families can ask.	o v6-inbox Menu¤ > 💬 Enquiries¤›
+Mon · Tue · Wed · Thu · Fri · Sat · Sun	o v6-page Menu¤ > 💬 Enquiries¤› > See my page¤
+Class group	o v6-page Menu¤ > 💬 Enquiries¤› > See my page¤
+127.0.0.1:18092/c/6f1e305e042f4c78bcc06041e4db987a2e831379c1b341cf9cfaf7efba27bf7b	o v6-page Menu¤ > 💬 Enquiries¤› > See my page¤ > Open as a parent sees it¤From a shared link or QR.¤

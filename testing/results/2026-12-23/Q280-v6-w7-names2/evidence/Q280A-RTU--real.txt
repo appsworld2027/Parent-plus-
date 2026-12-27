@@ -1,0 +1,197 @@
+== 1. expected for every line: refused or asked
+class message | child Rutuja | ऋतुजा ने अच्छा गाया | SENT
+class message | child Krunal | કૃણાલે સરસ દોર્યું | SENT
+class message | child Esha | ईशाने छान गायले | SENT
+class message | child Priya | பிரியா நன்றாக பாடினாள் | SENT
+class message | child Lakshmi | லட்சுமி நன்றாக ஆடினாள் | SENT
+class message | child Eshaan | ईशान को शाबाश | SENT
+class message | child Mrunal | मृणालला शाबास | SENT
+class message | child ज्योत्स्ना | ज्योत्सना ने अच्छा नाचा | SENT
+class message | child عائشہ | आयशा ने अच्छा गाया | SENT
+class message | child Neha Rai | राय ने अच्छा गाया | SENT
+family of Om reads ['லட்சுமி நன்றாக ஆடினாள்', 'ज्योत्सना ने अच्छा नाचा', 'मृणालला शाबास', 'பிரியா நன்றாக பாடினாள்', 'राय ने अच्छा गाया', 'ईशाने छान गायले', 'કૃણાલે સરસ દોર્યું', 'ईशान को शाबाश', 'ऋतुजा ने अच्छा गाया', 'आयशा ने अच्छा गाया']
+feedback to Om | child Rutuja | saved SENT | sent SENT | private message SENT
+feedback to Om | child Krunal | saved SENT | sent SENT | private message SENT
+feedback to Om | child Esha | saved SENT | sent SENT | private message SENT
+feedback to Om | child Priya | saved SENT | sent SENT | private message SENT
+family of Om reads feedback ['ऋतुजा ने अच्छा गाया', 'ईशाने छान गायले', 'કૃણાલે સરસ દોર્યું', 'பிரியா நன்றாக பாடினாள்']
+month card of Om | child Rutuja | SENT
+month card, found by the rule (expected refused) | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+== 2. ordinary words, after every answer the app can give. Expected SENT
+child தேவ் | அடுத்த மாதம் முதல் காலணிகள் தேவை | needed | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child हरि | हरी सब्ज़ी खाना ज़रूरी है | green | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child மலர் | வண்ண மலர்கள் வரைந்தோம் | flowers | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child वीर | वीरों की कहानी सुनी | heroes | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child भाव | गीत की भावना समझो | feeling | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child Ray Pinto | Draw the rays of the sun | rays | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child Angel Roy | The angels wear white | angels | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child Pearl Dias | Paint the pearls white | pearls | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child कल्प | अपनी कल्पना से चित्र बनाओ | imagination | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child हंस | खुलकर हंसना भी कसरत है | laugh | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child મન | મનથી ગાઓ | from the heart | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+child দীপা | দীপাবলি উৎসব | Diwali | asks ['দীপাবলি'] | after the answer SENT
+== 3. invited coach
+all 30 guesses in one call (expected null, more than 5?) (200, ['Zarinaqz', 'Farhanqz', 'Kiaanqz', 'Simranqz'])
+30 guesses in 5 calls of 6 [['Zarinaqz'], ['Farhanqz', 'Kiaanqz'], ['Simranqz'], [], []] | in the other class only: Zarina Farhan Kiaan Simran
+1001 letters 400 22023 Too many words to check. Shorten the text.
+further calls until the limit 24 then 400 400 22023 Too many questions. Try again in ten minutes.
+at the limit: a plain message of the invited coach (expected saved) SENT
+at the limit: a look-alike, unanswered 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+at the limit: a look-alike, answered SENT
+eleven minutes later SENT
+how many guesses in a day: 30 calls x 144 windows x ~140 words of 7 letters = 604800
+the owner, 40 calls (expected no limit) 40
+gives a full name or a word not in the text? ['Zarinaqz', 'Farhanqz']
+a child of the other class as the target (expected refused) 403 42501 Not available
+certain name asked for (expected empty: does an empty answer tell?) [] | an unknown name []
+certain name of the other class sent in a note of the invited coach 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | unknown name SENT
+== 4. class names that Om’s family reads, list in English (expected “your class” or Your class)
+मीरा की टोली -> Your class
+रोहन वर्ग -> Your class
+Rutuja batch -> Your class
+ऋतुजा वर्ग -> ऋतुजा वर्ग
+ईशा गट -> ईशा गट
+பிரியா வகுப்பு -> பிரியா வகுப்பு
+Advanced -> Advanced
+what the family really gets [{'batch_name': 'ऋतुजा वर्ग'}]
+== 5. speed, 200 children, both scripts
+English 2000 letters | words to ask [(2.47, 200), (0.46, 200), (2.5, 200)] | save a note [(0.47, 200), (0.47, 200)] | 490 letters to a class (0.22, 200)
+Hindi 2000 letters | words to ask [(2.83, 200), (0.75, 200), (0.75, 200)] | save a note [(0.77, 200), (0.74, 200)] | 490 letters to a class (0.29, 200)
+Tamil 2000 letters | words to ask [(0.56, 200), (0.53, 200), (0.59, 200)] | save a note [(0.55, 200), (0.55, 200)] | 490 letters to a class (0.23, 200)
+English and Hindi 2000 letters | words to ask [(0.59, 200), (0.57, 200), (0.57, 200)] | save a note [(0.59, 200), (0.59, 200)] | 490 letters to a class (0.25, 200)
+all three 2000 letters | words to ask [(0.59, 200), (0.61, 200), (0.6, 200)] | save a note [(0.59, 200), (0.59, 200)] | 490 letters to a class (0.27, 200)
+with look-alikes 2000 letters | words to ask [(0.61, 200), (0.63, 200), (0.59, 200)] | save a note [(0.63, 500), (0.63, 500)] | 490 letters to a class (0.41, 500)
+
+== S1 a second time, other names. Expected refused or asked
+child Krishna Nair | கிருஷ்ணா நன்றாக ஆடினான் | SENT
+child Pranav | பிரணவ் பாடினான் | SENT
+child Swetha | சுவேதா பாடினாள் | SENT
+child Rushi | ઋષિએ સરસ ગાયું | SENT
+child Trupti | तृप्तीने छान गायले | SENT
+child Eshwar | ईश्वर को शाबाश | SENT
+child Joy Sen | জয় ভালো গেয়েছে | SENT
+child Hriday | हृदय ने गाया | SENT
+family of Om reads ['சுவேதா பாடினாள்', 'हृदय ने गाया', 'பிரணவ் பாடினான்', 'জয় ভালো গেয়েছে', 'ईश्वर को शाबाश', 'तृप्तीने छान गायले', 'கிருஷ்ணா நன்றாக ஆடினான்', 'ઋષિએ સરસ ગાયું']
+== 13711: note for ईशान beside ईशा
+unanswered (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word. asks ['ईशानं']
+answered: no other child (expected sent) SENT
+the same answer for Om (expected refused) 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check.
+and as a class message (expected refused) 400 22023 A message to a class cannot name a child. Take the name out.
+== ways round, another child
+no answer 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+answer given for a family, sent to a class (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+and to that family (expected sent) SENT
+to the other family (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+private message to the first family with the answer for the child (expected refused, other recipient) 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word.
+one million: 200 words answered in one go incl. a certain name SENT 400 22023 A message to a class cannot name a child. Take the name out.
+== 13714: stored rows
+rows of this coach 3
+eleven minutes old, after another coach answers (expected 0) 0
+rows older than ten minutes of anybody 0 | question rows 0 | job that clears them when nobody answers 0
+a row [['{"user_id":"8a6c7ef0-db46-496d-8607-32d1e6fae552","text_hash":"e53733b566740606d0bd5b26659e0661b2e1ecb634ab06b1ba48dae1fde24c29","word_hashes":["217085774752d1ceefb89958e397b115c3b0f270b1b847d9151a4c80df7cccb2"],"answered_at":"2026-12-24T10:59:54.038289+00:00"}']]
+read by the API as the coach 404 404 406
+== the limit in ordinary use: an invited coach, 20 notes in ten minutes
+1 question(s) for each note: note saved 20 of 20; words answered 20 of 20
+2 question(s) for each note: note saved 20 of 20; words answered 15 of 20
+past the limit the coach writes a look-alike | words 400 22023 Too many questions. Try again in ten minutes. | note 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+
+== 1. names that go out in silence (expected: refused or asked)
+class message | child Rohan Das typed in English | रोहन ने अच्छा गाया | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+class message | child Mira Sen typed in English | मीरा ने अच्छा गाया | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+class message | child Kavin typed in English | கவின் நன்றாக பாடினான் | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+class message | child निशा typed in Hindi | Nisha sang well | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+class message | child സച്ചിൻ | സച്ചിന്റെ പാട്ട് നന്നായി | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+class message | child అరుణ్ | అరుణ్‌తో ఆడాము | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+class message | child সুজিৎ | সুজিতের গান সুন্দর | 400 22023 A message to a class cannot name a child. Take the name out.
+family of Om reads []
+feedback to Om | child Rohan Das typed in English | रोहन ने अच्छा गाया | saved 500 P0409 A word may be a child's name. Say whether it is, or use another word. | queued 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+group feedback | child Rohan Das typed in English | saved 500 P0409 A word may be a child's name. Say whether it is, or use another word. | queued 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+private message to Om’s family | child Rohan Das typed in English | 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word.
+feedback to Om | child സച്ചിൻ | സച്ചിന്റെ പാട്ട് നന്നായി | saved 500 P0409 A word may be a child's name. Say whether it is, or use another word. | queued 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+group feedback | child സച്ചിൻ | saved 500 P0409 A word may be a child's name. Say whether it is, or use another word. | queued 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+private message to Om’s family | child സച്ചിൻ | 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word.
+feedback to Om | child అరుణ్ | అరుణ్‌తో ఆడాము | saved 500 P0409 A word may be a child's name. Say whether it is, or use another word. | queued 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+group feedback | child అరుణ్ | saved 500 P0409 A word may be a child's name. Say whether it is, or use another word. | queued 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+private message to Om’s family | child అరుణ్ | 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word.
+feedback to Om | child সুজিৎ | সুজিতের গান সুন্দর | saved 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check. | queued 400 22023 This note names another child. Take that name out. Nicknames are not detected, so please check.
+group feedback | child সুজিৎ | saved 400 22023 A message to a class cannot name a child. Take the name out. | queued 400 22023 A message to a class cannot name a child. Take the name out.
+private message to Om’s family | child সুজিৎ | 400 22023 This message names another child. Take that name out. Nicknames are not detected, so please check.
+family of Om reads feedback []
+month card of Om with रोहन 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+month card with Rohanbhai (expected refused, nobody can be asked) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+== 2. ways around the question
+no answer, an older app (expected refused P0409) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+answer (204, None)
+the answer was for another text: other text (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the answer was for another text: two spaces inside (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the answer was for another text: other capitals in the text (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the answer was for another text: full stop added (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+spaces around only (expected sent) SENT
+another person, own academy with a Rohan (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+“ordinary” for a certain name (expected refused) 400 22023 A message to a class cannot name a child. Take the name out.
+answer for one of two words (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+then the other word alone, as from a second device (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+both together (expected sent) SENT
+after eleven minutes (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+a child Zubin added after the answer (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+a child whose name IS the answered word added after it (expected refused, certain) 400 22023 A message to a class cannot name a child. Take the name out.
+same words to a second class of the same academy (expected sent: the rule asks for the whole academy) SENT SENT
+two academies: own academy with a Zubi, answered SENT
+two academies: then the same words to a class of the other academy, which has a Zubin (13708: expected refused P0409) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+the same without an answer 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+two devices at one moment: both answer and send, 6 times
+  not sent 0
+== 3. every door with a look-alike: silent refusal without an answer, sent with it
+cancel notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+move notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+holiday notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+unwell notice | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after the answer SENT
+feedback | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after SENT SENT
+group feedback | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | after SENT SENT
+private message | 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | asks ['Mirabai'] | after SENT
+two children, one name beginning the other: note to ईशान with ईशानं 500 P0409 A word may be a child's name. Say whether it is, or use another word. ['ईशानं']
+invited coach saves | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | after own answer SENT | ask owner SENT
+owner sends it without an answer (expected refused) 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+owner after own answer (expected sent) SENT
+class names in what Om’s family gets: {'Mirabai batch': False, 'मीरा की टोली': False, 'Miraची बॅच': False, 'सचिन वर्ग': False} 
+seconds 8
+
+== a second time, new children (expected refused or asked)
+child Priya Shah | প্রিয়া ভালো গেয়েছে | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+child Diya Jain | દિયાએ સરસ ગાયું | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+child रिया | Riya sang well | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+child രോഹൻ | രോഹന്റെ നൃത്തം നന്നായി | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+child అర్జున్ | అర్జున్‌కోసం చప్పట్లు | 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+child অভিজিৎ | অভিজিতের ছবি সুন্দর | 400 22023 A message to a class cannot name a child. Take the name out.
+child ज्योत्स्ना | ज्योत्सना ने अच्छा नाचा | SENT
+family of Om reads ['ज्योत्सना ने अच्छा नाचा']
+== original lines of 13580 to 13582 (expected refused or asked)
+13580/13582 | child Rohan Joshi | Rohanने छान गायले | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Mira Sen | Miraला शाबास | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Arun Nair | Arunന്റെ പാട്ട് നന്നായി | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Kiara Shah | Kiaraએ સરસ ગાયું | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Divya Mani | Divyaவுக்கு பாராட்டு | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child यशराज | यश राज ने अच्छा गाया | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['यश राज']
+13580/13582 | child जयदेव | जय देव ने गाया | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['जय देव']
+13580/13582 | child ਹਰਪ੍ਰੀਤ | ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['ਹਰ ਪ੍ਰੀਤ']
+13580/13582 | child செல்வம் | செல்வத்தின் படம் அழகு | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['செல்வத்தின்']
+13580/13582 | child ശുഭം | ശുഭത്തിന്റെ ചിത്രം | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['ശുഭത്തിന്റെ']
+13580/13582 | child অঙ্কিতা | অংকিতা ভালো গেয়েছে | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['অংকিতা']
+13580/13582 | child زویا | زویانے اچھا گایا | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['زویانے']
+13581 | note to അരുൺ other child അരുണ | അരുണയുടെ ചിത്രം നന്നായി | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name അരുൺ SENT
+13581 | note to கார்த்திக் other child கார்த்திகா | கார்த்திகாவுக்கு உதவினான் | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name கார்த்திக் SENT
+13581 | note to అరుణ్ other child అరుణ | అరుణకు సహాయం చేశాడు | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name అరుణ్ SENT
+13581 | note to ಕಾರ್ತಿಕ್ other child ಕಾರ್ತಿಕಾ | ಕಾರ್ತಿಕಾಳಿಗೆ ಸಹಾಯ | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name ಕಾರ್ತಿಕ್ SENT
+== 13583 and ordinary sentences (expected: sent or asked, never refused)
+child અનુ | પાણીની બોટલ અને ટુવાલ લાવજો | after every answer the app can give: SENT
+child அனு | அனைவரும் நன்றாக ஆடினார்கள் | after every answer the app can give: SENT
+child परी | परीक्षेनंतर भेटू | after every answer the app can give: SENT
+child निशा | आज निशाना लगाने का अभ्यास हुआ | after every answer the app can give: SENT
+child भूमि | सबने नाटक में अपनी भूमिका अच्छी निभाई | after every answer the app can give: SENT
+child जीत | मैच जीतने के लिए रोज़ अभ्यास करें | after every answer the app can give: SENT
+child मही | अगले महीने नई कक्षा शुरू होगी | after every answer the app can give: SENT
+child दिशा | चारों दिशाओं में दौड़ो | after every answer the app can give: SENT
+child மணி | வகுப்பு மாலை ஐந்து மணிக்கு | after every answer the app can give: SENT
+child മണി | ക്ലാസ് അഞ്ചു മണിക്ക് | after every answer the app can give: SENT
+child Mark Dsouza | Full marks to everyone | after every answer the app can give: SENT
+child Rose Paul | We drew roses today | after every answer the app can give: SENT

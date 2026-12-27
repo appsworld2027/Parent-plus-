@@ -1,0 +1,17 @@
+// P311 on #899 (QA-DEF-14969): who is silent with Gujarati -j / -y behind a listed ending, whether Hindi and Marathi "even" and "only" are closed, and what a narrower rule would ask about. Copy to tests/zz-p311-names-guj36-narrow.test.ts. PAIRS=<names-pairs.test.ts.txt>. Fictional use of common names.
+// Narrow rule: the word without -j or -y is stopped, AND it is a stopped word with a listed ending behind it (Isha + ne + j). "Samay" (sam + y) has no ending between, and stays free.
+import { readFileSync } from 'node:fs'; import { it } from 'vitest';
+import * as now from '../src/shared/childNames'; import { suggestSpelling } from '../src/shared/ownSpelling';
+const stop = (t: string, o: any, me: string) => { const r = now.namesIn(t, o, me); return r.certain || r.ask.length > 0; };
+const FIRST = [...new Set(/const MORE = `([^`]+)`/.exec(readFileSync(process.env.PAIRS!, 'utf8'))![1].split(/\s+/))], ends = [...new Set([...now.ENDINGS, ...now.TAILS])];
+const narrow = (w: string, o: any, me: string) => { const b = w.replace(/[જય]$/, ''); return b !== w && stop(b, o, me) && ends.some(e => e && b.endsWith(e) && [...b.slice(0, -e.length)].length >= 2 && stop(b.slice(0, -e.length), o, me)); };
+it('Gujarati -j and -y, Hindi and Marathi -hi and -ch', () => {
+  for (const [script, es, ms] of [['gujarati', ['ને', 'ની', 'નો', 'એ', 'થી', 'માં'], ['જ', 'ય']], ['devanagari', ['ने', 'ला', 'को', 'का', 'से', 'साठी'], ['ही', 'च', 'हीच']]] as const) {
+    let n = 0, silent = 0, still = 0; const who = new Set<string>(); for (const f of FIRST) { const w = suggestSpelling(f, script); if (!w) continue; const o = [{ name: `${f} Patel` }], me = 'Omkar Bose'; for (const e of es) if (stop(w + e, o, me)) for (const m of ms) { n++; const x = w + e + m; if (!stop(x, o, me)) { silent++; who.add(f); if (!narrow(x, o, me)) still++; } } }
+    console.log(`${script}: ${n} stopped words with the particle behind: silent ${silent}, of ${who.size} names; with the narrow rule still silent ${still}`, [...who].slice(0, 70).join(' '));
+  }
+  const words = 'સમય વિજય રાજય ચાય જય પરિચય કાલેય ઘરેય પાણીય બધાજ રોજ સૂરજ કાગળ આજ કાજ સાંજ સમાજ અવાજ રાજ અનાજ ઇલાજ રિવાજ જહાજ નમાજ તાજ ગરજ ફરજ મગજ ચીજ બીજ ખીજ ત્રીજ મોજ ભોજ ખોજ બોજ હૃદય ઉદય સંશય નિર્ણય વિષય આશય અભિનય વિનય પ્રણય અન્યાય ન્યાય અધ્યાય ઉપાય સહાય રાય ગાય માય હાય કોઈય મનેય તનેય તેનેય એનેય અમનેય બધાનેય રમણીય મનનીય માનનીય પૂજનીય આદરણીય ભારતીય રાષ્ટ્રીય સ્વર્ગીય માનવીય દર્શનીય મનેજ તનેજ તેનેજ એનેજ અમનેજ બધાનેજ સવારેજ સાંજેજ ઘરમાંજ વર્ગમાંજ શાળામાંજ મેદાનમાંજ આમાંજ તેમાંજ એમાંય શાળામાંય પહેલેથીજ મનથીય કામનીજ રમતનોજ રમતનીજ પાણીનોજ સમયનોજ સમયેજ દિવસેજ રાજ્યનોજ કલાનીજ કલાનોજ માયાનીજ'.split(' ');
+  const o = FIRST.map(f => ({ name: `${f} Patel` })), all = 'Omkar Bose'; let was = 0; const more: string[] = []; for (const w of words) { if (stop(w, o, all)) was++; else if (narrow(w, o, all)) more.push(w); }
+  console.log(`everyday words beside all ${FIRST.length} names at once: ${words.length}; asked about today ${was}; the narrow rule would add ${more.length}: ${more.join(' ')}`);
+  const forty = 'Aarav,Aditi,Aditya,Amit,Ananya,Anika,Arjun,Asha,Ayaan,Dev,Devi,Diya,Ishaan,Isha,Jai,Kabir,Kavya,Kiran,Krish,Lata,Manav,Maya,Meera,Mohan,Neha,Nisha,Om,Pari,Pooja,Raj,Ravi,Riya,Rohan,Saanvi,Sachin,Sam,Sara,Sunita,Tara,Uma'.split(',').map(f => ({ name: `${f} Patel` })), m2 = words.filter(w => !stop(w, forty, all) && narrow(w, forty, all)); console.log(`beside the 40 names of P307: would add ${m2.length}: ${m2.join(' ')}`);
+}, 100_000);

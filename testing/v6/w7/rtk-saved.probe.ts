@@ -1,0 +1,18 @@
+// Lane RTK (round 9): a plan the coach saved while the mats were there (V6 off asks for age and kit), opened in V6 before and after "this class has no mats".
+// EXPECTED (written first): before: the coach's own approved plan is kept. After "no mats": the roll or kick plan is not shown as the next lesson; a lesson that needs no mats stands there.
+import { test } from '@playwright/test';
+import { b, PASS, signIn, sql } from './real';
+import { oldSignIn, shot } from './rtk-kit';
+import { phone } from './rtc';
+const mail = process.env.RTK_MAIL!, ac = sql(`select a.id from academies a join auth.users u on u.id=a.owner_id where u.email='${mail}'`)[0], O = 'http://127.0.0.1:18093/';
+const plans = () => sql(`select b.name, p.status, p.plan->>'title' from session_plans p join class_sessions c on c.id=p.session_id join batches b on b.id=c.batch_id where c.academy_id='${ac}'`).map(x => x.replace(/\t/g, ' / '));
+test('saved', async ({ browser }) => { test.setTimeout(118_000); const p = await phone(browser); await oldSignIn(p, mail);
+  for (const [cls, kit, want] of [['Gymnastics Sunshine', ['open floor space', 'mats'], /Rolling safely/], ['Karate Toddlers', ['open floor space', 'mats'], /Kicks into the air|Breakfalls/]] as const) {
+    await p.goto(O); await p.waitForTimeout(2200); await p.getByText(/Peek at your plan/).first().click(); await p.waitForTimeout(600); await b(p, cls).first().click(); await p.waitForTimeout(300); await b(p, '6–8 years').or(p.getByLabel('6–8 years', { exact: true })).first().click(); for (const k of kit) await b(p, k).or(p.getByLabel(k, { exact: true })).first().click(); await p.waitForTimeout(400);
+    for (let i = 0; i < 12 && !(await p.getByText(want).count()); i++) { await b(p, 'Another idea').click(); await p.waitForTimeout(250); } await b(p, /^Use this plan/).first().click(); await p.waitForTimeout(1500); await shot(p, `saved-old-${cls.slice(0, 3)}`); }
+  console.log('saved', plans());
+  const q = await phone(browser); await signIn(q, mail); await q.getByTestId('v6-today').waitFor();
+  const look = async (n: string) => { for (const cls of ['Gymnastics Sunshine', 'Karate Toddlers']) { const s = sql(`select c.id from session_plans p join class_sessions c on c.id=p.session_id join batches b on b.id=c.batch_id where c.academy_id='${ac}' and b.name='${cls}'`)[0]; sql(`update class_sessions set status=case when id='${s}' then 'scheduled' else 'cancelled' end where academy_id='${ac}'`); await q.goto('/'); await q.getByTestId('v6-today').waitFor(); await q.waitForTimeout(900); await q.getByRole('button', { name: /open plan/i }).first().click(); await q.waitForTimeout(1200); console.log(n, cls, '=>', (await q.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ').slice(0, 900)); await shot(q, `saved-${n}-${cls.slice(0, 3)}`); } sql(`update class_sessions set status='scheduled' where academy_id='${ac}'`); };
+  await look('before'); const H = { apikey: 'sb_publishable_example_public_test_key', 'content-type': 'application/json' }, tok = await (await fetch('http://127.0.0.1:54321/auth/v1/token?grant_type=password', { method: 'POST', headers: H, body: JSON.stringify({ email: mail, password: PASS }) })).json() as { access_token: string };
+  for (const x of sql(`select id from batches where academy_id='${ac}'`)) console.log('no mats answer', (await fetch('http://127.0.0.1:54321/rest/v1/rpc/save_class_kit', { method: 'POST', headers: { ...H, authorization: `Bearer ${tok.access_token}` }, body: JSON.stringify({ target_batch: x, items: ['mats'], have_in: false }) })).status);
+  console.log(sql(`select b.name, k.item, k.have from class_kit k join batches b on b.id=k.batch_id where k.academy_id='${ac}'`).map(x => x.replace(/\t/g, ' ')).join('; ')); await look('nomats'); });

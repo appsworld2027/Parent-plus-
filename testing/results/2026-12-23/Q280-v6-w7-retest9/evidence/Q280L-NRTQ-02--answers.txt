@@ -1,0 +1,46 @@
+--- two-short.txt
+note to അരുൺ | other child അരുണ | അരുണയുടെ ചിത്രം നന്നായി | saved 200  | sent 200  | family reads [note 'അരുണയുടെ ചിത്രം നന്നായി' in the feed of the family of 'അരുൺ']
+note to கார்த்திக் | other child கார்த்திகா | கார்த்திகாவுக்கு உதவினான் | saved 200  | sent 200  | family reads [note 'கார்த்திகாவுக்கு உதவினான்' in the feed of the family of 'கார்த்திக்']
+note to అరుణ్ | other child అరుణ | అరుణకు సహాయం చేశాడు | saved 200  | sent 200  | family reads [note 'అరుణకు సహాయం చేశాడు' in the feed of the family of 'అరుణ్']
+note to ಕಾರ್ತಿಕ್ | other child ಕಾರ್ತಿಕಾ | ಕಾರ್ತಿಕಾಳಿಗೆ ಸಹಾಯ | saved 200  | sent 200  | family reads [note 'ಕಾರ್ತಿಕಾಳಿಗೆ ಸಹಾಯ' in the feed of the family of 'ಕಾರ್ತಿಕ್']
+note to ईशान | other child ईशा | ईशानं मदत केली | saved 200  | sent 200  | family reads [note 'ईशानं मदत केली' in the feed of the family of 'ईशान']
+note to अरुण | other child अरुणा | अरुणाला मदत केली | saved 400 This note names another child. Take that name out. Nicknames are not detected, so please check. | sent -  | family reads -
+note to રિયાન | other child રિયા | રિયાને મદદ કરી | saved 400 This note names another child. Take that name out. Nicknames are not detected, so please check. | sent -  | family reads -
+--- lines.txt
+BAD two children | അരുണ | read by the family of അരുൺ | അരുണയുടെ ചിത്രം നന്നായി | app send | database send | Malayalam
+BAD two children | കാർത്തിക | read by the family of കാർത്തിക് | കാർത്തികയുടെ പാട്ട് കേട്ടു | app send | database send | Malayalam
+BAD two children | കാർത്തിക | read by the family of കാർത്തിക് | കാർത്തികയെ സഹായിച്ചു | app send | database send | Malayalam
+BAD two children | அருணா | read by the family of அருண் | அருணாவின் படம் அழகு | app send | database send | Tamil
+BAD two children | கார்த்திகா | read by the family of கார்த்திக் | கார்த்திகாவுக்கு உதவினான் | app send | database send | Tamil
+ok  two children | கார்த்திகா | read by the family of கார்த்திக் | கார்த்திகா உடன் ஆடினான் | app stop | database stop | Tamil
+BAD two children | అరుణ | read by the family of అరుణ్ | అరుణకు సహాయం చేశాడు | app send | database send | Telugu
+BAD two children | కార్తీక | read by the family of కార్తీక్ | కార్తీకకు సహాయం చేశాడు | app send | database send | Telugu
+BAD two children | కార్తీక | read by the family of కార్తీక్ | కార్తీకతో ఆడాడు | app send | database send | Telugu
+ok  two children | ಅರುಣಾ | read by the family of ಅರುಣ್ | ಅರುಣಾಗೆ ಸಹಾಯ ಮಾಡಿದ | app stop | database stop | Kannada
+BAD two children | ಕಾರ್ತಿಕಾ | read by the family of ಕಾರ್ತಿಕ್ | ಕಾರ್ತಿಕಾಳಿಗೆ ಸಹಾಯ | app send | database send | Kannada
+ok  two children | अरुणा | read by the family of अरुण | अरुणाला मदत केली | app stop | database stop | Marathi
+ok  two children | अरुणा | read by the family of अरुण | अरुणासाठी चित्र काढले | app stop | database stop | Marathi
+ok  two children | अरुणा | read by the family of अरुण | अरुणाजवळ बसला | app stop | database stop | Marathi
+ok  two children | अरुणा | read by the family of अरुण | अरुणाताईने शिकवले | app stop | database stop | Marathi
+ok  two children | कार्तिका | read by the family of कार्तिक | कार्तिकाबरोबर नाचला | app stop | database stop | Marathi
+ok  two children | ईशा | read by the family of ईशान | ईशाने मदत केली | app stop | database stop | Marathi
+BAD two children | ईशा | read by the family of ईशान | ईशानं मदत केली | app send | database send | Marathi, spoken
+ok  two children | રિયા | read by the family of રિયાન | રિયાને મદદ કરી | app stop | database stop | Gujarati
+ok  two children | રિયા | read by the family of રિયાન | રિયાનું ચિત્ર જોયું | app stop | database stop | Gujarati
+ok  two children | રિયા | read by the family of રિયાન | રિયાનો હાથ પકડ્યો | app stop | database stop | Gujarati
+ok  two children | रिया | read by the family of रियान | रियाला मदत केली | app stop | database stop | Marathi
+BAD two children | रिया | read by the family of रियान | रियानंतर तो धावला | app send | database send | Marathi: after Riya
+ok  two children | દેવ | read by the family of દેવેન | દેવે મદદ કરી | app stop | database stop | Gujarati
+ok  two children | দেব | read by the family of দেবেশ | দেবের সাথে খেলেছে | app stop | database stop | Bengali
+ok  two children | अरुणा | read by the family of अरुण | अरुणा के साथ खेला | app stop | database stop | Hindi
+ok  two children | हर्षल | read by the family of हर्ष | हर्षलला मदत केली | app stop | database stop | Marathi
+ok  two children | देवांश | read by the family of देव | देवांशला मदत केली | app stop | database stop | Marathi
+ok  two children | अनुज | read by the family of अनु | अनुजसोबत खेळला | app stop | database stop | Marathi
+ok  two children | रियान | read by the family of रिया | रियानला मदत केली | app stop | database stop | Marathi
+ok  two children | ईशान | read by the family of ईशा | ईशानला मदत केली | app stop | database stop | Marathi
+ok  two children | सियान | read by the family of सिया | सियानने मदत केली | app stop | database stop | Marathi
+ok  two children | રિયાન | read by the family of રિયા | રિયાનને મદદ કરી | app stop | database stop | Gujarati
+ok  two children | Aruna Rao | read by the family of Arun Rao | Aruna helped him | app stop | database stop | English
+ok  two children | Arun Das | read by the family of Aruna Rao | Arun helped her | app stop | database stop | English
+ok  two children | Ann Roy | read by the family of Anna Roy | Ann helped her | app stop | database stop | English
+== two children: 36 lines, 11 get through

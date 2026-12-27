@@ -72,7 +72,7 @@ describe('composeFeed', () => {
   it('Try This card shows the idea with duration (3.05); roadmap teaser (3.06); page teaser (3.07)', () => {
     const s = composeFeed(buildContext(input())).sections;
     expect(s.find(x => x.type === 'tryThis')!.description).toMatch(/^\d+ min$/);
-    expect(s.find(x => x.type === 'roadmap')!.title).toBe('A month of creativity awaits');
+    expect(s.find(x => x.type === 'roadmap')!.title).toBe('Explore your next 4 weeks');
     expect(s.find(x => x.type === 'page')).toMatchObject({ title: 'Your own page', action: { type: 'open:page' } });
   });
   it('at most two insight cards on Today, opening the insights screen (3.09)', () => {
@@ -104,7 +104,8 @@ describe('composeFeed', () => {
     const persona = derivePersona({ profileName: neha.name, batches: neha.batches });
     const f = composeFeed(buildContext(input({ coachId: 'coach-neha', persona, batches: neha.batches, sessions: neha.sessions })));
     expect(f.theme.accent).toBe('#CDBBEB');
-    expect(f.sections.find(x => x.type === 'roadmap')!.title).toBe('A month of sound adventures awaits');
+    expect(f.sections.find(x => x.type === 'roadmap')!.title).toBe('Explore your next 4 weeks'); // FB19 C15: no theme sentence; the pack still shows in the artwork key
+    expect(f.sections.find(x => x.type === 'roadmap')!.artworkKey).toBe(`${f.primary}/roadmap`);
   });
   it('state-driven: adding students, teaching a class and using a card change the feed (3.12)', () => {
     const none = types(composeFeed(buildContext(input({ studentCount: 0 }))));

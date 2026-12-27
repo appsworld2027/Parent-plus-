@@ -15,6 +15,11 @@ describe('toAssetSnapshot', () => {
       ageGroup: '6 to 10', about: 'Small friendly batches.', timings: [], feeText: '₹1,500 a month',
     });
   });
+  it('the page’s readable address, as everywhere else (V6-R-71); one that names a child is closed, so then the long link', () => {
+    const at = (slug: string, names?: string[]) => toAssetSnapshot(mine({ published: { ...mine().published, slug } }), 'A', 'https://o', names)!.url;
+    expect(at('ananya-drawing')).toBe('https://o/c/ananya-drawing'); expect(at('ananya-drawing', ['Ravi Kumar'])).toBe('https://o/c/ananya-drawing');
+    expect(at('ananya-drawing', ['Ananya Iyer'])).toBe('https://o/c/tok123'); expect(at('')).toBe('https://o/c/tok123');
+  });
   it('no fee text when the coach left it empty', () => {
     expect(toAssetSnapshot(mine({ published: { activity: 'Drawing', about: 'x', age_group: '', area: '', price_note: '', version: 1 } }), 'A', 'https://o')!.feeText).toBeUndefined();
   });

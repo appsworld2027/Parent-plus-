@@ -1,0 +1,8 @@
+not all seen drawing null false 13 of 22
+not all seen phonetics null false 18 of 20
+not all seen painting null false 12 of 22
+not all seen craft null false 11 of 22
+not all seen calligraphy null false 15 of 20
+not all seen sketching null false 16 of 21
+not all seen spoken_english null false 8 of 21
+13615 groups 172; same two days running 0 ; not every idea seen in 56 days 17; idea moved by a save 0 of 516; four coaches, one idea 0

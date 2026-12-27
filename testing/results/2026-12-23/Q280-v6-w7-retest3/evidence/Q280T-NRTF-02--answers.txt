@@ -1,0 +1,4 @@
+Kabir here, message naming him (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'A message to a class cannot name a child. Take the name out.'})
+Kabir left, message naming him 200 family of Om reads ['Kabir was great']
+Kabir left, feedback for Om naming him: saved 200 sent 200 family reads ['Om painted with Kabir today']
+Kabir left; plan naming him (200, 2) family Q reads [['Kabir leads the warm-up'], ['Two colours make a third']]

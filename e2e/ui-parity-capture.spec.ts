@@ -28,7 +28,7 @@ test('capture current app',async({page})=>{
   const shot=async(n:string)=>{await page.waitForTimeout(500);await page.screenshot({path:`${out}/current/${n}.png`});};
   await shot('owner-today');
   for(const t of ['Schedule','Post','Students','Fees']){
-    await page.getByRole('tab',{name:t,exact:true}).click();await shot('owner-'+t.toLowerCase());
+    await page.getByRole('tab',{name:t==='Post'?'Collect Feedback':t,exact:true}).click();await shot('owner-'+t.toLowerCase());
   }
   for(const [t,row] of [['Profile','Profile'],['Listing','Listing']]){
     await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('owner-menu');

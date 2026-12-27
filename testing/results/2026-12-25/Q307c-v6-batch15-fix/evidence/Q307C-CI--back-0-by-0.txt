@@ -1,0 +1,52 @@
+GitHub v6-screens (1) on 64dc40330: 1 failed, 647 passed. help-and-touch.spec.ts:38, first measure (line 43): Back 0 by 0.
+Here, same commit: the same test 40 of 40 passed. Which screen has a Back button after Sign in, at normal speed and slowed 6 and 15 times:
+RACE rate 1: first measure {"w":46,"h":45.5}
+  1 ms v6-account | Back 16,43 free
+  115 ms v6-opening,v6-loading | no Back
+  247 ms v6-profile | Back 16,41 free
+RACE rate 1: first measure {"w":46,"h":45.5}
+  1 ms v6-account | Back 16,43 free
+  104 ms v6-opening,v6-loading | no Back
+  203 ms v6-profile | Back 16,41 free
+RACE rate 1: first measure {"w":46,"h":45.5}
+  0 ms v6-account | Back 16,43 free
+  96 ms v6-opening,v6-loading | no Back
+  212 ms v6-profile | Back 16,41 free
+RACE rate 1: first measure {"w":46,"h":45.5}
+  0 ms v6-account | Back 16,43 free
+  136 ms v6-opening,v6-loading | no Back
+  279 ms v6-profile | Back 16,41 free
+RACE rate 6: first measure {"w":46,"h":45.5}
+  4 ms v6-account | Back 16,43 free
+  297 ms v6-opening,v6-loading | no Back
+  995 ms v6-profile | Back 16,41 free
+RACE rate 6: first measure {"w":46,"h":45.5}
+  6 ms v6-account | Back 16,43 free
+  336 ms v6-opening,v6-loading | no Back
+  970 ms v6-profile | Back 16,41 free
+RACE rate 6: first measure {"w":46,"h":45.5}
+  3 ms v6-account | Back 16,43 free
+  472 ms v6-opening,v6-loading | no Back
+  1144 ms v6-profile | Back 16,41 free
+RACE rate 6: first measure {"w":46,"h":45.5}
+  4 ms v6-account | Back 16,43 free
+  511 ms v6-opening,v6-loading | no Back
+  1451 ms v6-profile | Back 16,41 free
+RACE rate 15: first measure {"w":46,"h":45.5}
+  9 ms v6-account | Back 16,43 free
+  1223 ms v6-opening,v6-loading | no Back
+  3496 ms v6-profile | Back 16,41 free
+RACE rate 15: first measure {"w":46,"h":45.5}
+  19 ms v6-account | Back 16,43 free
+  2017 ms v6-opening,v6-loading | no Back
+  3812 ms v6-profile | Back 16,41 free
+RACE rate 15: first measure {"w":46,"h":45.5}
+  9 ms v6-account | Back 16,43 free
+  1410 ms v6-opening,v6-loading | no Back
+  4135 ms v6-profile | Back 16,41 free
+RACE rate 15: first measure {"w":46,"h":45.5}
+  22 ms v6-account | Back 16,43 free
+  1390 ms v6-opening,v6-loading | no Back
+  3773 ms v6-profile | Back 16,41 free
+  12 passed (47.1s)
+Reading: the test asks for Back without waiting for v6-profile; the sign-in screen has a Back too, which goes away. An element that has gone measures 0 by 0. Not reproduced here.

@@ -1,7 +1,11 @@
 // G6 settings: data export (a file the coach keeps) and account closure request. Closure never deletes anything by itself.
-export const EXPORT_TABLES = ['students', 'student_contacts', 'batches', 'enrolments', 'class_sessions', 'attendance', 'observations'] as const;
+export const EXPORT_TABLES = ['students', 'student_contacts', 'batches', 'enrolments', 'class_sessions', 'attendance', 'observations', 'feedback_facts'] as const;
 // attendance has no id column: its key is (session_id, student_id). Stable order is needed for paging.
-export const EXPORT_ORDER: Record<(typeof EXPORT_TABLES)[number], string[]> = { students: ['id'], student_contacts: ['id'], batches: ['id'], enrolments: ['id'], class_sessions: ['id'], attendance: ['session_id', 'student_id'], observations: ['id'] };
+export const EXPORT_ORDER: Record<(typeof EXPORT_TABLES)[number], string[]> = { students: ['id'], student_contacts: ['id'], batches: ['id'], enrolments: ['id'], class_sessions: ['id'], attendance: ['session_id', 'student_id'], observations: ['id'], feedback_facts: ['observation_id'] };
+/** feedback_facts is newer than some servers: there, a missing table holds nothing to export. Any other failure stops the export, so a file is never quietly incomplete. */
+export async function readForExport<T>(table: (typeof EXPORT_TABLES)[number], read: () => Promise<T[]>): Promise<T[]> {
+  try { return await read(); } catch (e) { if (table === 'feedback_facts' && ['42P01', 'PGRST205'].includes(String((e as { code?: unknown } | null)?.code))) return []; throw e; }
+}
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export function buildExport(tables: Record<string, unknown[]>, academy: string, now: Date) {
   const day = now.toISOString().slice(0, 10), slug = academy.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'academy';

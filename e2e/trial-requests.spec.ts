@@ -2,12 +2,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
-async function openBatch(page: Page) {
-  await backend(page, { academy: true, readyClass: true }); await login(page);
-  await page.getByRole('tab', { name: 'Students', exact: true }).click();
-  await page.getByRole('button', { name: 'Batches', exact: true }).click();
-  await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
+// FB19 C34 (founder, 21 Dec 2026): Trial requests live off the batch page: Explore (Imagine the possibilities, same panel) and Menu, Trials, behind a batch picker; not on the batch page.
+
+async function openTrials(page: Page) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: /^Trials/ }).click();
   await expect(page.getByRole('heading', { name: 'Trial requests', exact: true })).toBeVisible();
+}
+async function openBatch(page: Page) { await backend(page, { academy: true, readyClass: true }); await login(page); await openTrials(page); }
+// The roster count now lives on the Students > Batches list (the batch page no longer hosts trial requests), so read it there.
+async function students(page: Page) {
+  await page.getByRole('tab', { name: 'Students', exact: true }).click(); await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  return page.getByText(/\d+ active students?/).first().textContent();
 }
 async function add(page: Page, name: string, phone = '+910000000001') {
   await page.getByRole('button', { name: 'Add a trial request', exact: true }).click();
@@ -17,10 +22,10 @@ async function add(page: Page, name: string, phone = '+910000000001') {
 test('TR-01 empty state, then the coach logs a request and nothing is held', async ({ page }) => {
   await openBatch(page);
   await expect(page.getByText('No trial requests yet.')).toBeVisible(); await expect(page.getByText('Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.')).toBeVisible();
-  const before = await page.getByText(/\d+ students?/).first().textContent();
+  const before = await students(page); await openTrials(page);
   await add(page, 'Fictional Trial Tara');
   await expect(page.getByText('Fictional Trial Tara · New request')).toBeVisible(); await expect(page.getByText('Trial request saved. Nothing is held for this child yet.')).toBeVisible();
-  expect(await page.getByText(/\d+ students?/).first().textContent()).toBe(before);
+  expect(await students(page)).toBe(before);
 });
 test('TR-02 a blank name is refused and nothing is saved', async ({ page }) => {
   await openBatch(page); await page.getByRole('button', { name: 'Add a trial request', exact: true }).click();
@@ -30,7 +35,7 @@ test('TR-02 a blank name is refused and nothing is saved', async ({ page }) => {
 });
 test('TR-03 accept: decision saved, no seat held, no enrolment; a WhatsApp reply is offered', async ({ page }) => {
   await openBatch(page); await add(page, 'Fictional Trial Tara');
-  const before = await page.getByText(/\d+ students?/).first().textContent();
+  const before = await students(page); await openTrials(page);
   // Deliberate flow change (DEF-A4): accepting needs a proposed time first.
   await expect(page.getByRole('button', { name: 'Accept Fictional Trial Tara', exact: true })).toHaveCount(0);
   await page.getByLabel('Proposed day and time for Fictional Trial Tara', { exact: true }).fill('Saturday 4 pm');
@@ -40,7 +45,7 @@ test('TR-03 accept: decision saved, no seat held, no enrolment; a WhatsApp reply
   await expect(page.getByText('A seat is held for 48 hours and nobody is enrolled automatically.')).toBeVisible();
   await expect(page.getByText('Fictional Trial Tara · Accepted')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reply to Fictional Trial Tara on WhatsApp', exact: true })).toBeVisible();
-  expect(await page.getByText(/\d+ students?/).first().textContent()).toBe(before);
+  expect(await students(page)).toBe(before);
 });
 test('TR-04 waitlist gives numbered places in order; decline works', async ({ page }) => {
   await openBatch(page); await add(page, 'Fictional Trial One'); await add(page, 'Fictional Trial Two');

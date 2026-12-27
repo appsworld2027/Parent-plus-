@@ -1,0 +1,25 @@
+
+Running 4 tests using 1 worker
+
+>> one growth ‹ | Growth | Expand your classes | YOUR COACHING BUSINESS AT A GLANCE | 0 | Sessions / month | 0 | Hours / year | 1 | Batches | 🗓 Smart schedule observations | Fill the days you already teach. A fuller class adds no extra travel or preparation. | 🚀 Business growth simulator | Explore what your batches could look like | 🎯 Busi
+>> one glance ‹ | At a glance | Your coaching business | 📊 | No weekly rhythm yet | Only single dates are planned. Once a class comes back every week, you see more here. | Back to Today
+>> one observe ‹ | Schedule observations | From your current schedule | 🗓 | No weekly rhythm yet | Only single dates are planned. Once a class comes back every week, you see more here. | Back to Today
+>> one opps ‹ | Expansion opportunities | Small steps that fit your week | 🎯 | No weekly rhythm yet | Only single dates are planned. Once a class comes back every week, you see more here. | Back to Today
+  ✓  1 testing/v6/w7/ruc-single.probe.ts:7:57 › single one (6.5s)
+>> two growth ‹ | Growth | Expand your classes | YOUR COACHING BUSINESS AT A GLANCE | 0 | Sessions / month | 0 | Hours / year | 2 | Batches | 🗓 Smart schedule observations | Fill the days you already teach. A fuller class adds no extra travel or preparation. | 🚀 Business growth simulator | Explore what your batches could look like | 🎯 Busi
+>> two glance ‹ | At a glance | Your coaching business | 📊 | No weekly rhythm yet | Only single dates are planned. Once a class comes back every week, you see more here. | Back to Today
+>> two observe ‹ | Schedule observations | From your current schedule | 🗓 | No weekly rhythm yet | Only single dates are planned. Once a class comes back every week, you see more here. | Back to Today
+>> two opps ‹ | Expansion opportunities | Small steps that fit your week | 🎯 | No weekly rhythm yet | Only single dates are planned. Once a class comes back every week, you see more here. | Back to Today
+  ✓  2 testing/v6/w7/ruc-single.probe.ts:7:57 › single two (6.3s)
+>> mixed growth ‹ | Growth | Expand your classes | YOUR COACHING BUSINESS AT A GLANCE | 4 | Sessions / month | 52 | Hours / year | 1 | Batches | 🗓 Smart schedule observations | Fill the days you already teach. A fuller class adds no extra travel or preparation. | 🚀 Business growth simulator | Explore what your batches could look like | 🎯 Bus
+>> mixed glance ‹ | At a glance | Your coaching business | 4 | Sessions / month | 52 | Hours / year | 1 | Batches | ⚡ Show, then hide. Take your sample away before children begin, so that drawings do not all look alike. | Numbers come from your real schedule: sessions a week × 52 weeks ÷ 12 months, one hour each.
+>> mixed observe ‹ | Schedule observations | From your current schedule | ✓ | 1 session a week. A gentle start. | ✓ | Your sessions have breathing room between them. | 📅 | Some months will have 4 to 5 sessions. Plan your activities accordingly.
+>> mixed opps ‹ | Expansion opportunities | Small steps that fit your week | 👥 Add a weekend batch | You have no weekend class yet | › | 🎓 Run a short skills workshop | Draw outdoors. Take a small group to a garden with boards and crayons. | › | 🎯 Start a trial session | Let new families try you | › | Suggestions, never promises.
+  ✓  3 testing/v6/w7/ruc-single.probe.ts:7:57 › single mixed (6.1s)
+>> none growth ‹ | Growth | Expand your classes | YOUR COACHING BUSINESS AT A GLANCE | 0 | Sessions / month | 0 | Hours / year | 0 | Batches | 🗓 Smart schedule observations | Quick insights from your current schedule | 🚀 Business growth simulator | Explore what your batches could look like | 🎯 Business expansion opportunities | Weekend batc
+>> none glance ‹ | At a glance | Your coaching business | 📊 | Nothing to show yet | Add your schedule and these numbers appear. | Add my schedule
+>> none observe ‹ | Schedule observations | From your current schedule | 🗓 | No schedule yet | We need your week to see patterns. | Add my schedule
+>> none opps ‹ | Expansion opportunities | Small steps that fit your week | 🎯 | No schedule yet | Add your classes, and the steps that fit your week show here. | Add my schedule
+  ✓  4 testing/v6/w7/ruc-single.probe.ts:7:57 › single none (6.1s)
+
+  4 passed (26.0s)

@@ -1,0 +1,91 @@
+// P306: kept as .txt so that no suite collects it. Copy to tests/ (tell-real), tests/component/ (left), e2e/ (holiday-notice-told); hold.case goes at the end of tests/component/V6Shell.interact.test.tsx.
+// QA-DEF-13751: a message about a class and its mark are one step. supabase/candidates/202612251800_v6_tell_class_families.sql and 202612252200_v6_tell_class_families_once.sql on a DISPOSABLE in-memory database. Fictional names only.
+// What a parent reads is read as the parent does (get_parent_announcements).
+import { readFileSync } from 'node:fs';
+import type { PGlite } from '@electric-sql/pglite';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { supabaseDatabase } from './support/supabaseDatabase';
+import { l5Candidates } from './v4plus/coachpage-candidates';
+
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const [owner, parent, stranger, academy, batch, other, mira, kabir, family, child, enrol, session, staff] = [1, 2, 3, 11, 31, 32, 21, 22, 51, 52, 71, 41, 4].map(id);
+let db: PGlite;
+const cand = (f: string) => readFileSync(`supabase/candidates/${f}.sql`, 'utf8');
+const as = (u: string | null) => db.exec(u ? `reset role; set request.jwt.claim.sub='${u}'; set role authenticated;` : `reset role; reset request.jwt.claim.sub; set role anon;`);
+const rows = async (q: string) => (await db.query<Record<string, unknown>>(q)).rows;
+const one = async (q: string) => Object.values((await rows(q))[0])[0];
+const admin = async (q: string) => { await db.exec('reset role'); await db.exec(q); };
+const code = async (go: () => Promise<unknown>) => { await db.exec('savepoint v'); try { await go(); return ''; } catch (e) { return String((e as { code?: string }).code); } finally { await db.exec('rollback to savepoint v'); } };
+const messages = async () => { await as(parent); return (await rows('select body from public.get_parent_announcements() order by body')).map(r => r.body); };
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-23T06:30:00Z')); // noon in India: no test crosses midnight
+  db = await supabaseDatabase();
+  for (const f of ['20261117090944_parent_attendance_read', '202611270023_parent_quick_signals', '202612051610_observation_other_child_guard', '202611280031_student_safety_notes', '202612051200_families_held_left', '202612051202_left_ends_access_now']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
+  const run = async (f: string) => { try { await db.exec(cand(f)); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); } };
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611270026_class_announcements', '202611280030_web_push', '202611290034_coach_plus_p5', '202611290034_teaching_path', '202611290040_coach_page', '202611290050_security_hardening', '202611290060_page_text_screening', '202611290061_page_text_screening_2', '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300071_makeup_classes', '202611300073_followups', '202611300074_parent_messages', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010001_independent_support_triage', '202612010002_parent_messages_inbox', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612010071_fee_invoice_disputes', '202612020010_enrolment_pause_resume', '202612051310_makeup_request_accept', '202612051320_announcement_delivery', '202612051400_money_v5', '202612051510_staff_roles_matrix', '202612051810_attendance_no_double_save', '202612051850_announcement_preview_once', '202612051860_announcement_send_rate_limit', '202612061000_child_cards', '202612061200_child_cards_withdraw_on_change', '202612061900_announcement_post_fails_closed', '202612062300_attendance_class_day_guard', '202612070320_staff_coach_read', '202612070330_staff_admin_read', '202612070600_staff_coach_attendance_writes', '202612070610_staff_coach_announcements', '202612170300_student_name_guard', '202612171200_staff_coach_access', ...l5Candidates().filter(f => !f.startsWith('202612141827_')),
+    '202612231920_v6_owner_review', '202612231930_v6_child_names', '202612231940_v6_private_words', '202612231960_v6_class_names_for_families', '202612231980_v6_back_and_paused']) await run(f);
+  for (const f of ['202612051820_cancel_day_notice_state', '202612231700_v6_class_runs', '202612231800_v6_class_changes', '202612231820_v6_moved_untold', '202612251600_v6_back_on_untold', '202612251800_v6_tell_class_families', '202612251800_v6_tell_class_families', ...(process.env.TELL_ONCE_RED ? [] : ['202612252200_v6_tell_class_families_once', '202612252200_v6_tell_class_families_once'])]) await run(f); // the last twice: re-runnable
+  await db.exec('reset role');
+  for (const [u, e] of [[owner, 'o'], [parent, 'p'], [stranger, 's'], [staff, 'c']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
+  await db.exec(`insert into public.academies(id,owner_id,name) values ('${academy}','${owner}','Fictional Art House');
+    insert into public.students(id,academy_id,name) values ('${mira}','${academy}','Mira'),('${kabir}','${academy}','Kabir');
+    insert into public.batches(id,academy_id,name) values ('${batch}','${academy}','Beginners'),('${other}','${academy}','Painters');
+    insert into public.enrolments(id,academy_id,student_id,batch_id,starts_on) values ('${enrol}','${academy}','${mira}','${batch}','2020-01-01');
+    insert into public.parent_families(id,owner_id,parent_name,name) values ('${family}','${parent}','Fictional Parent','Fam'); insert into public.family_children(id,family_id,name) values ('${child}','${family}','Mira');
+    insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values ('${parent}','https://fcm.googleapis.com/fictional','${'k'.repeat(87)}','${'a'.repeat(22)}');
+    set session_replication_role = replica;
+    insert into public.parent_connection_requests(id,academy_id,student_id,family_id,child_id,parent_user_id,guardian_email,status,link_id,invite_id,parent_name,child_name) values ('${id(91)}','${academy}','${mira}','${family}','${child}','${parent}','p@example.test','approved','${id(81)}','${id(92)}','Fictional Parent','Mira');
+    insert into public.parent_coach_links(id,academy_id,student_id,family_id,child_id,parent_user_id,guardian_email,coach_approved_at,coach_approved_by,approval_request_id) values ('${id(81)}','${academy}','${mira}','${family}','${child}','${parent}','p@example.test',now(),'${owner}','${id(91)}');
+    insert into public.batch_announcements(academy_id,batch_id,body,created_by,created_at) values ('${academy}','${batch}','Before',  '${owner}', now()-interval '3 days'),('${academy}','${batch}','Now','${owner}',now());
+    set session_replication_role = origin;
+    insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values ('${session}','${academy}','${batch}',now()+interval '2 days',now()+interval '2 days 1 hour','scheduled');
+    delete from public.batch_announcements;`);
+  await as(owner); await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [academy, batch]); await db.exec('reset role');
+}, 90_000);
+afterAll(async () => { await db?.close(); vi.useRealTimers(); });
+beforeEach(async () => { await db.exec('reset role; begin'); });
+afterEach(async () => { await db.exec('rollback; reset role'); });
+const cancel = () => rows(`select public.cancel_class('${session}','Rain')`), back = () => rows(`select public.save_class_session('${academy}','${session}','${batch}',(select starts_at from public.class_sessions where id='${session}'),(select ends_at from public.class_sessions where id='${session}'),'','scheduled')`);
+const starts = async () => new Date(await one(`select starts_at from public.class_sessions where id='${session}'`) as Date).toISOString();
+const tell = async (became: string, message: string, key: number, begins?: string) => (await db.query('select * from public.tell_class_families($1,$2,$3,$4,$5)', [session, became, begins ?? await starts(), message, id(key)])).rows[0];
+const state = async () => { await db.exec('reset role'); const [r] = await rows(`select status, notice_state from public.class_sessions where id='${session}'`); await as(owner); return `${r.status} ${r.notice_state}`; };
+const net = vi.hoisted(() => ({ call: null as unknown as (n: string, a: Record<string, unknown>) => Promise<unknown>, look: null as unknown as (id: string) => Promise<unknown>, lose: [] as string[], drop: [] as string[], pushes: 0 }));
+vi.mock('../src/today/pushNotify', () => ({ notifyFamilies: async () => { net.pushes++; } }));
+vi.mock('../src/auth/client', () => ({ supabase: { rpc: (n: string, a: Record<string, unknown>) => net.call(n, a), from: () => ({ select: () => ({ eq: (_: string, id: string) => ({ single: () => net.look(id) }) }) }) } }));
+import { tellChange } from '../src/classes/tell';
+import { seen } from '../src/v6/shell/seen';
+const lost = { data: null, error: { message: 'Failed to fetch' } }, s2 = id(42);
+beforeEach(async () => {
+  seen.forget(); Object.assign(net, { lose: [], drop: [], pushes: 0 });
+  await db.exec(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values ('${s2}','${academy}','${batch}',now()+interval '2 days 3 hours',now()+interval '2 days 4 hours','scheduled')`); await as(owner);
+  net.call = async (n, a) => {
+    if (net.drop[0] === n) { net.drop.shift(); return lost; } // never reached the server
+    await as(owner); await db.exec('savepoint r'); const k = Object.keys(a);
+    try { const d = (await db.query(`select * from public.${n}(${k.map((x, i) => `${x} => $${i + 1}`).join()})`, Object.values(a))).rows; if (net.lose[0] === n) { net.lose.shift(); return lost; } return { data: d, error: null }; }
+    catch (e) { await db.exec('rollback to savepoint r'); return { data: null, error: { code: (e as { code: string }).code, message: (e as Error).message } }; }
+  };
+  net.look = async i => ({ data: (await rows(`select status, starts_at, ends_at, notice_state, cancel_reason from public.class_sessions where id='${i}'`)).map(r => ({ ...r, starts_at: (r.starts_at as Date).toISOString() }))[0], error: null });
+});
+const cls = async (...i: string[]) => { await db.exec('reset role'); const r = (await rows(`select id, status, starts_at from public.class_sessions where id = any('{${i.join()}}') order by starts_at`)).map(x => ({ id: x.id as string, status: x.status as 'scheduled', starts_at: (x.starts_at as Date).toISOString() })); await as(owner); return r; };
+const st = async (i: string) => { await db.exec('reset role'); const v = await one(`select notice_state from public.class_sessions where id='${i}'`); await as(owner); return v; };
+const said = async () => { await db.exec('reset role'); const v = (await rows('select body from public.batch_announcements')).map(r => r.body); await as(owner); return v; };
+const off = (i: string) => rows(`select public.cancel_class('${i}','Rain')`);
+const edit = (hours: number) => rows(`select public.save_class_session('${academy}','${session}','${batch}',now()+interval '${hours} hours',now()+interval '${hours + 1} hours','','scheduled')`);
+/** Cancelled and told, on again and told: the class is on and still marked "sent". */
+const toldTwice = async () => { await off(session); await tellChange(batch, await cls(session), 'Off', id(701)); await back(); await tellChange(batch, await cls(session), 'On', id(702)); };
+describe('P306: the one rule on the real functions', () => {
+  it('two classes, one message, first answer lost: once, both marked', async () => { await off(session); await off(s2); net.lose = ['tell_class_families']; expect(await tellChange(batch, await cls(session, s2), 'Off', id(701))).toBe(1); expect(await said()).toEqual(['Off']); expect([await st(session), await st(s2)]).toEqual(['sent', 'sent']); expect(net.pushes).toBe(1); });
+  it('the second class loses every answer, pressed again: once, both marked', async () => {
+    await off(session); await off(s2); const list = await cls(session, s2), call = net.call; let n = 0; net.call = async (a, b) => (++n > 1 ? lost : call(a, b)); await expect(tellChange(batch, list, 'Off', id(701))).rejects.toBeTruthy(); net.call = call;
+    expect(await tellChange(batch, list, 'Off', id(701))).toBe(1); expect(await said()).toEqual(['Off']); expect([await st(session), await st(s2)]).toEqual(['sent', 'sent']);
+  });
+  it('cancelled, on, cancelled again with the same words: sent three times, marked', async () => { await toldTwice(); await off(session); await tellChange(batch, await cls(session), 'Off', id(703)); expect(await said()).toHaveLength(3); expect(await st(session)).toBe('sent'); });
+  it('put on again by Edit class (13789): told, and not owed any more', async () => { await off(session); await tellChange(batch, await cls(session), 'Off', id(701)); await back(); expect(await st(session)).toBe('not_sent'); expect(await tellChange(batch, await cls(session), 'On', id(702), false)).toBe(1); expect(await st(session)).toBe('sent'); });
+  it('moved by Edit class away, back and away with the same words (13783), with the mark "sent" from before', async () => { await toldTwice(); let k = 710; for (const [h, m] of [[50, 'A'], [48, 'B'], [50, 'A']] as const) { await edit(h); expect(await st(session)).toBe('sent'); expect(await tellChange(batch, await cls(session), m, id(++k), true)).toBe(1); } expect(await said()).toHaveLength(5); });
+  it('a move whose message never reaches the server, on a class marked "sent" from before: never answers as if it were told', async () => {
+    await toldTwice(); await edit(50); net.drop = Array(3).fill('tell_class_families');
+    const r = await tellChange(batch, await cls(session), 'Moved', id(703), true).then(v => ({ answered: v }), () => 'thrown'), stored = (await said()).includes('Moved'); expect(stored || r === 'thrown', JSON.stringify({ r, stored })).toBe(true);
+  });
+  it('another phone put the class on again before the message: refused, nothing stored', async () => { await off(session); const list = await cls(session); await back(); await expect(tellChange(batch, list, 'Off', id(701))).rejects.toMatchObject({ code: 'P0409' }); expect(await said()).toEqual([]); });
+  it('nobody connected: 0, not marked', async () => { await admin(`set session_replication_role = replica; update public.parent_coach_links set active=false; set session_replication_role = origin`); await as(owner); await off(session); expect(await tellChange(batch, await cls(session), 'Off', id(701))).toBe(0); expect(await st(session)).toBe('not_sent'); });
+});

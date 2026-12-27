@@ -1,0 +1,27 @@
+==== G1 (97ac9f36a)
+>> group corrected left: []
+>>    shown: DRAFT | All sang two songs | Group message. No child is named. Parents must have consented
+>> group corrected => SENT ["3x All sang three songs"] notes ["All sang three songs r2"] 
+>> one child corrected left: []
+>>    shown: DRAFT | She sang two songs | Private to Meera’s parent. Parents must have consented to upd
+>> one child corrected => SENT ["1x She sang three songs"] notes ["She sang three songs r2"] 
+>> same words left: []
+>>    shown: DRAFT | All drew a map | Group message. No child is named. Parents must have consented to 
+>> same words => SENT ["3x All drew a map"] notes ["All drew a map r1"] 
+>> corrected twice left: []
+>>    shown: DRAFT | All ran one lap | Group message. No child is named. Parents must have consented to
+>>    left again: []
+>> corrected twice => SENT ["3x All ran three laps"] notes ["All ran three laps r3"] 
+>> app opened again left: []
+>>    shown: DRAFT | All read one page | Group message. No child is named. Parents must have consented 
+>> app opened again => REVIEW [] notes ["All read one page r1"]  Could not save the notes. Nothing was sent to parents. Try again. 
+  1 passed (1.4m)
+==== G2 (97ac9f36a)
+>> form left: [] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Feedback | Advan
+>>    words kept: All danced to one song
+>> form corrected => SENT ["2x All danced to two songs."]
+  1 passed (17.8s)
+==== G3 (97ac9f36a)
+>> another way and back, two taps: open 1, asked 2 Listening. Tap to stop  toast []
+>> left it: open 0, asked 2
+  1 passed (9.6s)

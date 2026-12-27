@@ -1,0 +1,6 @@
+// How long Postgres (PGlite) needs for each danger rule over every sentence of one course: a slow pattern makes Publish slow (P323).
+import { PGlite } from '@electric-sql/pglite'; import { test } from 'vitest'; import { writeFileSync } from 'node:fs'; import { DANGERS } from '../../../src/curriculum/danger'; import { football } from '../../../src/curriculum/packs/football';
+test('speed', async () => { const db = new PGlite(), texts: string[] = [], walk = (v: unknown) => { if (typeof v === 'string') texts.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(football);
+  await db.exec('create table t(x text)'); await db.query('insert into t select jsonb_array_elements_text($1::jsonb)', [JSON.stringify(texts)]); const out: string[] = [`${texts.length} texts`];
+  for (const d of DANGERS) { const p = d.match.source.replace(/\\b/g, '\\y'), t0 = performance.now(); await db.query('select count(*) from t where x ~* $1', [p]); const first = performance.now() - t0; const t1 = performance.now(); await db.query('select count(*) from t where x ~* $1', [p]); out.push(`${first.toFixed(0)} ms, again ${(performance.now() - t1).toFixed(0)} ms, ${p.length} letters: ${d.label}`); }
+  if (process.env.OUT) writeFileSync(process.env.OUT + '.speed', out.join('\n')); }, 60000);

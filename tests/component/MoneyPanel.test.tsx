@@ -9,6 +9,8 @@ vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 let uuid = 0; vi.mock('expo-crypto', () => ({ randomUUID: () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, '0')}` }));
 import { MoneyPanel } from '../../src/fees/MoneyPanel';
+import { parseRelease } from '../../src/library';
+import { LookProvider, NOBODY } from '../../src/ui/v6/look';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 beforeEach(() => { vi.clearAllMocks(); document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
@@ -88,5 +90,11 @@ describe('MoneyPanel', () => {
   });
   it('a failed load shows an honest retry line, not a guess', async () => {
     svc.loadPaymentTarget.mockRejectedValue(new Error('x')); await show(); expect(host.textContent).toContain('Payment details could not be loaded');
+  });
+  it('wording published while the card is open: no second read, nothing typed is lost, and the next message uses it (QA-DEF-13359)', async () => {
+    const still = () => undefined, saved = {}, at = async (words: string | null) => { await act(async () => { root.render(<LookProvider coach={NOBODY} saved={saved} change={still} release={words ? parseRelease({ version: 2, copy: { 'app|feerecords.credit-over-balance': words } }) : null}><MoneyPanel academy="a1" invoiceId="i1" balancePaise={70000} onChanged={onChanged} /></LookProvider>); }); await act(async () => {}); };
+    await at(null); await type('Credit amount in rupees', '701'); await type('Credit reason', 'Goodwill'); await at('More than is owed.');
+    expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(1); expect((host.querySelector('[aria-label="Credit reason"]') as HTMLInputElement).value).toBe('Goodwill');
+    await act(async () => { btn('Issue credit note').click(); }); expect(host.textContent).toContain('More than is owed.'); expect(svc.issueCredit).not.toHaveBeenCalled();
   });
 });

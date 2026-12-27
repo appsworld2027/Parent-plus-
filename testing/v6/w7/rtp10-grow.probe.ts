@@ -1,0 +1,16 @@
+// Lane RTP 2 and 3: QA-DEF-13440, 13414, 13415, 13438. One real coach whose week, students and record are changed in the local database; what Today, At a glance, observations and opportunities say.
+import { test, type Page } from '@playwright/test';
+import { b, sql } from './real';
+import { ac, buttons, door, home, join, keep, menu, phone, say, st, steps, text } from './rtp10-kit';
+const T: [number, number, number][] = []; void T;
+/** Rewrites the coach's coming four weeks: [day 0=Mon, "16:00", minutes, batch index, room]. */
+const plan = (a: string, week: [number, string, number, number, string?][], past = 0) => { const bs = sql(`select id from batches where academy_id='${a}' order by created_at,id`); sql(`delete from class_sessions where academy_id='${a}'`); for (const [d, at, m, i, room] of week) sql(`insert into class_sessions(academy_id,batch_id,starts_at,ends_at,room,status) select '${a}','${bs[i % bs.length]}',t,t+interval '${m} min','${room ?? ''}','scheduled' from (select ((date_trunc('week',(now() at time zone 'Asia/Kolkata'))+interval '${d} days'+interval '1 week'*w+time '${at}') at time zone 'Asia/Kolkata') t from generate_series(${-past},5) w) x where t>now() or ${past}>0`); };
+const see = async (p: Page, s: ReturnType<typeof steps>, n: string) => { await s(n + '-today', () => home(p), 600); await s(n + '-growth', () => menu(p, /Growth/), 1500); await s(n + '-glance', () => b(p, /At a glance|at a glance/i).first().click(), 2200); await s(n + '-observe', () => door(p, /Smart schedule/), 1500); await s(n + '-opps', () => door(p, /expansion opp/i), 2500); };
+test('praise', async ({ browser }) => { test.setTimeout(280_000); const p = await phone(browser), s = steps(p, 'gr', 560), mail = `rtp10-one${Date.now().toString(36)}@example.test`; await join(p, mail, 'Kavya Nair', 'Drawing & Art', 'Female', 'Wed 5pm Beginners'); keep({ one: mail }); const a = ac(mail);
+  await see(p, s, 'new-one');
+  plan(a, [[2, '17:00', 60, 0]], 5); say('past', sql(`select count(*) from class_sessions where academy_id='${a}' and ends_at<now()`)); await see(p, s, 'steady-one');
+  sql(`update class_sessions set status='cancelled' where academy_id='${a}' and ends_at between now()-interval '14 days' and now()-interval '7 days'`); await s('gap-glance', async () => { await menu(p, /Growth/); await p.waitForTimeout(1300); await b(p, /at a glance/i).first().click(); }, 2200);
+});
+test('weekend', async ({ browser }) => { test.setTimeout(280_000); const p = await phone(browser), s = steps(p, 'gr', 560), mail = `rtp10-we${Date.now().toString(36)}@example.test`; await join(p, mail, 'Rohan Das', 'Chess', 'Male', 'Sat Sun 10am Beginners'); keep({ we: mail }); const a = ac(mail);
+  await see(p, s, 'we-both'); plan(a, [[5, '10:00', 60, 0]]); await s('sat-growth', () => menu(p, /Growth/), 1500); await s('sat-opps', () => door(p, /expansion opp/i), 2200); plan(a, [[1, '18:00', 60, 0], [3, '18:00', 60, 0]]); await s('week-growth', () => menu(p, /Growth/), 1500); await s('week-opps', () => door(p, /expansion opp/i), 2200);
+  await s('week-tap', () => b(p, /weekend batch/i).first().click(), 700); say('saved', sql(`select * from coach_saved_items where user_id=(select id from auth.users where email='${mail}')`)); plan(a, [[6, '08:00', 60, 0]]); await s('sun-opps', () => door(p, /expansion opp/i), 2200); });

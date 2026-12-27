@@ -16,5 +16,16 @@ describe('vercel.json headers', () => {
   it('QA-DEF-2903: hashed JS bundles and assets are immutable for a year', () => {
     for (const source of ['/_expo/static/(.*)', '/assets/(.*)']) expect(header(source, 'Cache-Control')).toBe('public, max-age=31536000, immutable');
   });
-  it('keeps the single-page rewrite', () => { expect(config.rewrites).toEqual([{ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' }, { source: '/open', destination: '/open.html' }, { source: '/(.*)', destination: '/index.html' }]); }); // 8.14: the coach-page head function comes first, then the FB16 deep link page /open; the single-page catch-all stays last
+  it('S3: the founders\' /admin page runs only its own script and talks only to our database', () => {
+    const { supabaseUrl } = JSON.parse(readFileSync(new URL('../config/public-client.json', import.meta.url), 'utf8'));
+    expect(header('/admin(.*)', 'Content-Security-Policy')).toBe(`default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' ${supabaseUrl}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+    const at = (s: string) => config.headers!.findIndex(r => r.source === s); expect(at('/admin(.*)')).toBeGreaterThan(at('/(.*)'));   // the later rule wins
+    expect(readFileSync(new URL('../public/admin/index.html', import.meta.url), 'utf8')).not.toMatch(/<script(?![^>]*src="\/admin\/)| on\w+=/);
+  });
+  it('keeps the single-page rewrite', () => { expect(config.rewrites).toEqual([{ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' }, { source: '/open', destination: '/open.html' }, { source: '/((?!_expo/|assets/).*)', destination: '/index.html' }]); }); // 8.14: the coach-page head function comes first, then the FB16 deep link page /open; the single-page catch-all stays last
+  it('QA-DEF-1101: a part of a version that is gone is not there, never the page under its name: that answer would be kept for a year', () => {
+    const page = new RegExp(`^${(config.rewrites as { source: string }[]).at(-1)!.source}$`);
+    for (const path of ['/', '/parent', '/coach/signup', '/library/x', '/assetsx']) expect(page.test(path), path).toBe(true);
+    for (const path of ['/_expo/static/js/web/index-0123.js', '/assets/assets/fonts/x.ttf']) expect(page.test(path), path).toBe(false);
+  });
 });

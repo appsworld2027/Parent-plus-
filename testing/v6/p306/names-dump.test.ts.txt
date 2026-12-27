@@ -1,0 +1,16 @@
+// P306: writes the whole names database as one SQL script for a real, disposable Postgres. Fictional data.
+import { readFileSync, readdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { it, vi } from 'vitest';
+const OUT = process.env.OUT!;
+const lit = (v: unknown) => (v === null ? 'null' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+vi.mock('./support/supabaseDatabase', () => ({ supabaseDatabase: async () => ({
+  exec: async (q: string) => { appendFileSync(OUT, `${q}\n;\n`); },
+  query: async (q: string, p: unknown[] = []) => { appendFileSync(OUT, `${q.replace(/\$(\d+)/g, (_m, n) => lit(p[Number(n) - 1]))};\n`); return { rows: [{ x: { published: true } }] }; },
+  close: async () => {},
+}) }));
+import { namesDatabase } from './support/namesDatabase';
+it('dump', async () => {
+  const base = ['tests/fixtures/supabase-base.sql', ...readdirSync('supabase/migrations').filter(f => f.endsWith('.sql') && f <= '202611160014_verified_parent_connections.sql').sort().map(f => `supabase/migrations/${f}`)];
+  writeFileSync(OUT, base.map(f => `${readFileSync(f, 'utf8')}\n;\n`).join(''));
+  await namesDatabase(['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands']);
+});

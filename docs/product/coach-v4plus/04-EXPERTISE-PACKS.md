@@ -1,5 +1,7 @@
 # Coach Plus V4+ — Expertise packs
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product. Screens, flows, copy and priorities here are history; the subject packs and their safety limits still apply.
+
 Status: AI-drafted 13 Dec 2026, not separately approved. Packs are how one app engine feels made for twelve professions. A pack is typed content, not code paths: adding a subject means adding a data file and passing the guards.
 
 ## 1. Mental model

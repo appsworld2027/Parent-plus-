@@ -1,0 +1,28 @@
+#!/bin/bash
+# P311 on #899: which functions that a visitor WITHOUT sign-in may call can end in coach_private.name_check, directly, through other functions, or through a trigger on a table they write. A real, disposable Postgres 16.
+# bash names-anon.sh.txt <names.sql that names-cmp.sh left>     as root. Reads the source text of the functions: a name in a comment counts too, so a hit has to be looked at.
+N=$1; P=$(mktemp -d /dev/shm/anon.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54341 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54341 -U postgres -qAt "$@" 2>&1 | grep -v NOTICE; }
+q -f "$N" >/dev/null
+# PLANT=1: two planted visitor functions, one direct and one through a trigger; both must be reported, or the search is blind.
+[ -n "$PLANT" ] && q <<'SQL'
+create function public.zz_direct() returns void language plpgsql as $$ begin perform public.save_observation(); end $$;
+create table public.zz_t(a int);
+create function public.zz_trg() returns trigger language plpgsql as $$ begin perform coach_private.name_check(); return new; end $$;
+revoke execute on function public.zz_trg() from public;
+create trigger zz after insert on public.zz_t for each row execute function public.zz_trg();
+create function public.zz_by_trigger() returns void language plpgsql as $$ begin insert into public.zz_t values (1); end $$;
+grant execute on function public.zz_direct(), public.zz_by_trigger() to anon;
+SQL
+q <<'SQL'
+create temp table f as select p.oid, (n.nspname||'.'||p.proname)::text collate "default" as name, p.proname::text collate "default" as proname, p.prosrc src, has_function_privilege('anon',p.oid,'execute') anon from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','coach_private') and p.prokind='f';
+create temp table e as select distinct a.name caller, b.name callee from f a join f b on a.oid<>b.oid and a.src ~ ('\m'||b.proname||'\s*\(');
+insert into e select distinct a.name, tf.name from f a join pg_trigger t on not t.tgisinternal join pg_class c on c.oid=t.tgrelid join f tf on tf.oid=t.tgfoid where a.src ~* ('(insert\s+into|update)\s+(public\.|coach_private\.)?'||c.relname::text||'\M');
+create temp table r as with recursive r as (select 'coach_private.name_check'::text name, 'name_check' path, 0 d union select e.caller, replace(replace(e.caller,'public.',''),'coach_private.','')||' > '||r.path, d+1 from e join r on r.name=e.callee where d<7 and position(replace(replace(e.caller,'public.',''),'coach_private.','') in r.path)=0)
+select * from r;
+select 'control, reached for signed-in people: '||count(distinct f.name)||': '||string_agg(distinct f.proname, ', ') from r join f using (name) where not f.anon and f.name like 'public.%';
+select distinct on (f.name) 'VISITOR: '||r.path from r join f on f.name=r.name and f.anon and f.name like 'public.%' order by f.name, d;
+select 'visitor functions in all: '||count(*)||': '||string_agg(proname, ', ') from f where anon and name like 'public.%';
+SQL

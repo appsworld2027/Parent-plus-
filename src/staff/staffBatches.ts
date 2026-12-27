@@ -24,12 +24,21 @@ export async function staffRole(academy: string): Promise<Role | null> {
   }
   return r;
 }
+/** The list is also refused to a coach who has no class yet (QA-DEF-13486). Their own live grant says which it is; no grant, or
+ * no answer, leaves it a refusal. */
+async function noClassYet(academy: string, refusal: { code?: string }): Promise<boolean> {
+  if (refusal.code !== '42501' || !supabase) return false;
+  try {
+    const mine = await supabase.from('academy_staff').select('id').eq('academy_id', academy).eq('user_id', await signedInUser()).eq('role', 'coach').is('revoked_at', null).maybeSingle();
+    return !mine.error && !!mine.data;
+  } catch { return false; }
+}
 /** Live batches for a Coach through staff_batch_list (fee is never read: monthly_fee_paise is a 0 placeholder, not a price).
- * Returns null for every other role, so the caller keeps its current read. A refusal is thrown, never turned into an empty list. */
+ * Returns null for every other role, so the caller keeps its current read. A refusal is thrown, never turned into an empty list; a coach with no class yet gets one. */
 export async function loadStaffBatches(academy: string): Promise<Batch[] | null> {
   if (!supabase || (await staffRole(academy)) !== 'coach') return null;
   const r = await supabase.rpc('staff_batch_list', { target_academy: academy });
-  if (r.error) throw r.error;
+  if (r.error) { if (await noClassYet(academy, r.error)) return []; throw r.error; }
   return ((r.data ?? []) as { id: string; name: string; room: string | null; instructor: string | null }[])
     .map(b => ({ id: b.id, name: b.name, room: b.room ?? '', instructor: b.instructor ?? undefined, monthly_fee_paise: 0, archived_at: null }));
 }

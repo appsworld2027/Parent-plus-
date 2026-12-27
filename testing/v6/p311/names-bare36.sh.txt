@@ -1,0 +1,14 @@
+#!/bin/bash
+# P311 on #899: a child's own word that is refused bare, because a classmate is written the same, must not go with an ending behind it. 202612253500 and 202612253600 on a real, disposable Postgres 16. Fictional names.
+# bash names-bare36.sh.txt <checkout> <names.sql that names-cmp.sh left>     as root.
+P=$(mktemp -d /dev/shm/q36.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; C=$1; N=$2; S=$C/supabase/candidates
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54320 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54320 -U postgres -qAt "$@" 2>&1 | grep -v NOTICE; }
+q -f $N >/dev/null; q -f $S/202612253500_v6_names_shared.sql
+sql="select k.what||': '||w||e||' '||case when c.certain then 'refused' when cardinality(c.ask)>0 then 'asked' else 'GOES' end from (values
+ (1,'Atula beside Atula and Atul','अतुला',array['Atula Atul Mehta','Atula','अतुला','Atul Roy','अतुल रॉय','Atul Atula Mehta','मेहता अतुला अतूल'],E'Atula Roy\x03रॉय अतुला'),
+ (2,'Atula beside Atula','अतुला',array['Atula Shah','अतुला शाह'],E'Atula Roy\x03अतुला रॉय'),
+ (3,'Atula beside Atul Atula','अतुला',array['Atul Atula Mehta','अतुल अतुला मेहता'],E'Atula Roy\x03अतुला रॉय'),
+ (4,'Sumit Ravi beside Ravi','रवि',array['Ravi Das','रवि दास'],E'Sumit Ravi\x03सुमित रवि')) k(n,what,w,others,own), unnest(array['','ही','च','ने','सोबत','साठी','कडे']) with ordinality e(e,i), lateral (select * from coach_private.name_check(k.w||e.e||' आज छान', k.others, array[k.own])) c order by k.n, e.i"
+q -c "$sql" > "$P/a"; q -f $S/202612253600_v6_own_name_endings.sql; q -c "$sql" > "$P/b"; echo "3500 | 3600"; paste -d'|' "$P/a" <(sed 's/.* //' "$P/b")

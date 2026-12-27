@@ -1,5 +1,7 @@
 # 02 Personas, jobs to be done, segments
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 ## 1. Coach personas
 | Persona | Who and where | Day shape | Hard limits | What wins them |
 |---|---|---|---|---|

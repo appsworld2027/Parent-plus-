@@ -1,0 +1,7 @@
+14997 control Done speaking still there: yes
+14997 control bytes sent: [23901]
+14997 control screen: | 📷 Photo | ⌨ Text | ✋ Manual | Say it the way you’d tell a friend. | 🎙 | Tap to speak | AI sets up your classes. You check them before anything is saved. | I’ll add this later | Check your classes | × | Speak | AI reads | You check | WHAT YOU SAID | Say it again | Clay Monday 4 pm | 1 class to check | Clay | Mon · 4 PM | Edit | + Add a class | Save my classes | 1 session a week. Recording is deleted when you save.
+14997 early bytes sent: [17139]
+14997 early screen: | 📷 Photo | ⌨ Text | ✋ Manual | Say it the way you’d tell a friend. | 🎙 | Tap to speak | AI sets up your classes. You check them before anything is saved. | I’ll add this later | Check your classes | × | Speak | AI reads | You check | WHAT YOU SAID | Say it again | Clay Monday 4 pm | 1 class to check | Clay | Mon · 4 PM | Edit | + Add a class | Save my classes | 1 session a week. Recording is deleted when you save.
+14997 mute bytes sent: [17791]
+14997 mute screen: | 📷 Photo | ⌨ Text | ✋ Manual | Say it the way you’d tell a friend. | 🎙 | Tap to speak | AI sets up your classes. You check them before anything is saved. | I’ll add this later | Check your classes | × | Speak | AI reads | You check | WHAT YOU SAID | Say it again | Clay Monday 4 pm | 1 class to check | Clay | Mon · 4 PM | Edit | + Add a class | Save my classes | 1 session a week. Recording is deleted when you save.

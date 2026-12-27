@@ -5,6 +5,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { login } from './support/backend';
 import { complete, ids, newStore, providerBackend } from './support/providerBackend';
 
+// Nothing leaves the machine: a request that no stand-in answers would go to the real example.supabase.co, and the test would wait for whatever that does.
+let left: string[] = [];
+test.beforeEach(async ({ context }) => { left = []; await context.route(/\.supabase\.co\//, route => { left.push(new URL(route.request().url()).pathname); return route.abort(); }); });
+test.afterEach(() => { expect(left, 'requests that no stand-in answered').toEqual([]); });
 async function coachPageService(page: Page, options: { eligible: boolean; failSave?: boolean }) {
   await page.addInitScript(opts => {
     const key = '__coach_page', original = window.fetch.bind(window);
@@ -23,13 +27,14 @@ async function coachPageService(page: Page, options: { eligible: boolean; failSa
         const rows = readVisitors(), status = (url.searchParams.get('status') ?? '').replace(/^eq\./, '');
         return reply(status ? rows.filter(row => row.status === status) : rows);
       }
-      const rpc = /\/rest\/v1\/rpc\/(get_my_coach_page|save_coach_page|publish_coach_page|unpublish_coach_page|get_shared_coach_page|submit_visitor_request|mark_visitor_request_seen)$/.exec(url.pathname)?.[1];
+      const rpc = /\/rest\/v1\/rpc\/(get_my_coach_page|save_coach_page|publish_coach_page|unpublish_coach_page|get_shared_coach_page|get_shared_page_batches|submit_visitor_request|mark_visitor_request_seen)$/.exec(url.pathname)?.[1];
       if (!rpc) return original(input, init);
       const body = init?.body ? JSON.parse(String(init.body)) : {}, page = read();
       (window as any).__cpCalls.push(rpc);
       if (rpc === 'submit_visitor_request' || rpc === 'mark_visitor_request_seen') (window as any).__visitorFixture.calls.push(rpc);
       const mine = () => reply({ eligible: opts.eligible, status: page.status, token: page.token, shared_at: null, values: page.values });
       if (rpc === 'get_shared_coach_page') return reply(page.status === 'shared' && body.p_token === page.token ? { coach_name: 'Fictional Coach', ...page.values } : null);
+      if (rpc === 'get_shared_page_batches') return reply([]); // no class is shown on this page
       if (rpc === 'get_my_coach_page') return mine();
       if (rpc === 'submit_visitor_request') {
         if (page.status !== 'shared' || body.p_token !== page.token) return reply(false);

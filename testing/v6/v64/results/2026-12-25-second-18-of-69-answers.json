@@ -1,0 +1,488 @@
+{
+ "S04": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Morning batch",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+     ],
+     "start": "06:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 771,
+  "status": 200,
+  "tokens": [
+   1287,
+   115
+  ]
+ },
+ "S07": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Skating",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+     ],
+     "start": "17:30",
+     "end": "18:30",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 376,
+  "status": 200,
+  "tokens": [
+   1294,
+   141
+  ]
+ },
+ "S08": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Advanced",
+     "days": [],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 473,
+  "status": 200,
+  "tokens": [
+   1292,
+   220
+  ]
+ },
+ "S12": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 550,
+  "status": 200,
+  "tokens": [
+   2576,
+   183
+  ]
+ },
+ "S15": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Tue"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 304,
+  "status": 200,
+  "tokens": [
+   1298,
+   113
+  ]
+ },
+ "S17": {
+  "answer": {
+   "classes": [
+    {
+     "name": "art",
+     "days": [
+      "Mon"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 606,
+  "status": 200,
+  "tokens": [
+   1289,
+   121
+  ]
+ },
+ "S18": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Ages 5 to 7",
+     "days": [
+      "Sat"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Ages 8 to 12",
+     "days": [
+      "Sat"
+     ],
+     "start": "11:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 420,
+  "status": 200,
+  "tokens": [
+   1303,
+   205
+  ]
+ },
+ "S24": {
+  "answer": {
+   "classes": [
+    {
+     "name": "little ones",
+     "days": [
+      "Wed"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "big kids",
+     "days": [
+      "Wed"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 431,
+  "status": 200,
+  "tokens": [
+   1310,
+   200
+  ]
+ },
+ "S35": {
+  "answer": {
+   "classes": [
+    {
+     "name": "ड्राइंग",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "04:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 485,
+  "status": 200,
+  "tokens": [
+   1296,
+   169
+  ]
+ },
+ "S37": {
+  "answer": {
+   "classes": [
+    {
+     "name": "स्केटिंग",
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "07:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 350,
+  "status": 200,
+  "tokens": [
+   1289,
+   152
+  ]
+ },
+ "S47": {
+  "answer": {
+   "classes": [
+    {
+     "name": "शुरुआती बैच",
+     "days": [
+      "Mon"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "एडवांस",
+     "days": [
+      "Mon"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 737,
+  "status": 200,
+  "tokens": [
+   1294,
+   249
+  ]
+ },
+ "S50": {
+  "answer": {
+   "classes": [
+    {
+     "name": "yoga",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+     ],
+     "start": "06:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 689,
+  "status": 200,
+  "tokens": [
+   1287,
+   204
+  ]
+ },
+ "S55": {
+  "answer": {
+   "classes": [
+    {
+     "name": "under 8 football",
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": "Shivaji ground",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 332,
+  "status": 200,
+  "tokens": [
+   1295,
+   128
+  ]
+ },
+ "S59": {
+  "answer": {
+   "classes": [
+    {
+     "name": "swimming",
+     "days": [
+      "Tue",
+      "Sat"
+     ],
+     "start": "08:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 565,
+  "status": 200,
+  "tokens": [
+   1297,
+   209
+  ]
+ },
+ "S60": {
+  "answer": {
+   "classes": [
+    {
+     "name": "sketching",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 507,
+  "status": 200,
+  "tokens": [
+   1290,
+   204
+  ]
+ },
+ "S62": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Wed"
+     ],
+     "start": null,
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 582,
+  "status": 200,
+  "tokens": [
+   1283,
+   145
+  ]
+ },
+ "S66": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Art A",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": "17:00",
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Art B",
+     "days": [
+      "Mon",
+      "Tue"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 378,
+  "status": 200,
+  "tokens": [
+   1314,
+   206
+  ]
+ },
+ "S69": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Junior",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": "Hall 2",
+     "worked_out": []
+    },
+    {
+     "name": "Senior",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": "Hall 2",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 502,
+  "status": 200,
+  "tokens": [
+   1319,
+   275
+  ]
+ }
+}

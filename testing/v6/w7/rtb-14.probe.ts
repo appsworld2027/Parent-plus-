@@ -1,0 +1,14 @@
+// Lane RTB: a real parent's enquiry behind twenty junk ones, taken off the list; the hint a coach reads; the coach who may not pick a course; twins in the search and a class-less coach once more.
+import { test } from '@playwright/test';
+import { b, signIn, sql } from './real';
+import { buttons, menu, phone, st, steps, tab } from './rtb';
+const v = st();
+test('real parent', async ({ browser }) => {
+  test.setTimeout(150_000); const g = await phone(browser), t = steps(g, 'eqg', 300), p = await phone(browser), s = steps(p, 'eq', 260), me = sql(`select id from auth.users where email='${v.chess}'`)[0]; console.log('waiting', sql(`select status,count(*) from visitor_requests where coach_user_id='${me}' group by 1`));
+  await g.goto(v.chessUrl); await g.waitForTimeout(1500); await b(g, 'Enquire now').last().click(); await g.getByLabel('Your name').fill('Real Parent'); await g.getByLabel('Child age').fill('8'); await g.getByLabel('Phone number').fill('9833311122'); await g.getByRole('button', { name: /I agree/ }).or(g.getByRole('checkbox', { name: /I agree/ })).first().click(); await t('sent', () => b(g, 'Send to the coach').click(), 2000); console.log('REAL', sql(`select parent_first_name,status from visitor_requests where coach_user_id='${me}' and parent_first_name='Real Parent'`));
+  await signIn(p, v.chess); await p.getByTestId('v6-today').waitFor(); await s('list', () => menu(p, /Enquiries/), 1800); await s('ask', () => b(p, 'Remove the enquiry from Junk').first().click(), 600); console.log((await buttons(p)).slice(-120)); await s('keep', () => b(p, 'Keep').or(b(p, /Keep/)).last().click(), 600); await b(p, 'Remove the enquiry from Junk').first().click(); await p.waitForTimeout(500); await s('removed', () => b(p, 'Remove').last().click(), 1500); console.log(sql(`select status,count(*) from visitor_requests where coach_user_id='${me}' group by 1`)); await s('reload', async () => { await p.reload(); await p.getByTestId('v6-today').waitFor(); await menu(p, /Enquiries/); }, 1500);
+});
+test('course as an invited coach', async ({ browser }) => {
+  const p = await phone(browser), s = steps(p, 'cr', 500); await signIn(p, v.arjun); await p.getByTestId('v6-today').waitFor(); await menu(p, /Academy/); await p.waitForTimeout(1200); await b(p, /^Open Meera/).click(); await p.getByText('Pick a course').waitFor(); await s('course', () => b(p, /Pick a course/).click(), 1500); await p.mouse.move(195, 500); await p.mouse.wheel(0, 900); await s('course-low', undefined, 600); console.log(await buttons(p));
+  const q = await phone(browser), w = steps(q, 'cro', 500); await signIn(q, v.owner); await q.getByTestId('v6-today').waitFor(); await q.waitForTimeout(1500); if (await b(q, /Pick a course/).count()) { await b(q, /Pick a course/).click(); await q.waitForTimeout(1000); console.log('owner:', await buttons(q)); } else console.log('owner has a running class'); void w; void tab;
+});

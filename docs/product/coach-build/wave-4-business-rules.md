@@ -24,8 +24,8 @@ Done when: applied on dev (list_migrations), tests pass, paused child excluded f
 Sub-features: C2.2, C2.3, S1.2. Files: `src/staff/*`. Home tutors rarely need staff; scope: allow assistant role beyond attendance only where a role matrix row exists; add suspend and reactivate for an assistant.
 Test first: `tests/staff-assistant-rules.test.ts` additions: suspended assistant cannot read or write; owner can reactivate; matrix test lists every role and action.
 
-## W4-T6 One academy per tutor
-Sub-features: C2.1. Decision recorded in design: one academy per tutor. Add a guard so a second academy creation is rejected with a clear message, and a test that existing flows still work.
+## W4-T6 One own academy per coach (changed 21 Dec 2026)
+Sub-features: C2.1. Decision CHANGED 21 Dec 2026 (D-ONB-14, `../onboarding-v2/DECISIONS.md`): every coach has one own academy and may also join others. The guard rejects a second OWN academy with a clear message (joining another academy is allowed), and a test that existing flows still work.
 Test first: `tests/login-academy-isolation-database.test.ts` addition.
 
 ## W4-T7 Sign-in recovery and real email

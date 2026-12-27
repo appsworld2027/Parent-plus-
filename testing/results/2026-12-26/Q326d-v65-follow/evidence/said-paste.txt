@@ -1,0 +1,12 @@
+paste 390-normal: {"box":[16,374],"padRight":"60px","paste":[328.5,364]}
+paste 390-normal pressed: can be pressed
+paste 390-big: {"box":[16,374],"padRight":"60px","paste":[293.015625,364]}
+paste 390-big pressed: can be pressed
+paste 320-normal: {"box":[16,304],"padRight":"60px","paste":[258.5,294]}
+paste 320-normal pressed: can be pressed
+paste 320-big: {"box":[16,304],"padRight":"3px","paste":[223.015625,294]}
+paste 320-big pressed: can be pressed
+show 390 false: can be pressed
+show 390 true: can be pressed
+show 320 false: can be pressed
+show 320 true: can be pressed

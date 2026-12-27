@@ -1,0 +1,103 @@
+course,item_id,severity,old_words,status,new_words,note
+football,fb-shooting,S3,"Shoot at a wide goal from a few steps away; the coach stands to the side, never in goal.",FIXED,Everyone else waits behind the shooter. Fetch balls only when the coach calls.,
+football,fb-small-games,S3,Short games on a small space with wide cone goals; everyone stays on their feet and nobody pushes or tackles from behind.,FIXED,"Shin pads on. The ball stays below the knee, so no child plays it with the head.",Rest and drink are given too. New small clash about shin pads: see new findings.
+football,fb-month-1,S3,"templateIds: ['fb-small-games', 'fb-passing']",FIXED,"{ id: 'fb-month-1', title: 'Football fundamentals', ageBands: OLDER",Offered from 6.
+football,fb-a-dribble (every item with a ball),S3,One soft ball per child.,FIXED,"a soft ball each (size 3 to age 8, then 4) ... Size 5 is for ages 13 and up.",Size in the main ball activity and in the tip is enough and right. The two disagree for 13+: see new findings.
+football,fb-passing,S3,The partner stops the ball with the sole before passing back.,FIXED,"Ages 3 to 5 roll it by hand, then push it with the inside of the foot, and stop it with two hands.",
+football,fb-dribble-turn,S3,"Dribble to a cone, turn with the sole or the inside of the foot, and come back.",FIXED,"put the sole on top of the ball, roll it back behind you, turn round and dribble home. Six turns each, then rest.","Right for 6 and up; too hard for ages 3 to 5, see new findings."
+football,fb-keeper-basics,S3,"Eight turns each, always on the feet. Rest while a partner goes.",FIXED,Pairs roll to each other from six steps.,
+football,fb-tight-space; fb-move-receive; fb-keeper-basics; fb-little-explorers,S3,"Two minutes, one of rest, three times. Change direction each time.",FIXED,"Two minutes, one of rest with a drink in the shade, three times.",All four lessons checked.
+football,fb-footwork,S4,"Step in and out of flat markers on the floor, slowly first, then quicker.",FIXED,"Step into the spaces between flat, non-slip markers, never on them",
+football,fb-a-red-light,S4,Clear space and one ball each.,FIXED,Mark the edge of the space with cones; one ball each.,
+football,fb-a-sole-roll,S4,Hold a chair or the coach's hand for balance.,FIXED,Hold a wall or the coach's hand for balance.,
+football,fb-a-fair-play,S4,Sit in a circle in the shade.,PARTLY,"a circle in the shade, away from play","Own space line now. It still opens with ""Warm up first"" and ends with walking and water: see new findings."
+gymnastics,gy-rolls,S2,"Log roll down the mat; rocking on the back in a tight tuck, coach beside each child.",FIXED,rock only from the seat to the shoulders and back. Never put weight on the neck or head.,"One at a time, coach beside, chin on the chest are all said."
+gymnastics,gy-strength,S2,"Short plank on knees, dish hold and bridge, coach checking form.",FIXED,"hip bridge: lie on the back, knees bent, feet flat, lift only the hips while shoulders and head stay on the mat",
+gymnastics,gy-low-beam,S2,Five turns each. Others hold balance shapes on the mats while they wait.,FIXED,Three turns each. The mats beside the beam stay empty. The others sit behind a taped line three steps away,
+gymnastics,gy-rolls,S3,Gentle log-roll relay in pairs.,FIXED,"One child to a lane, no race; a partner sits off the mat and watches.",A partner who only watches from off the mat is safe: no child holds or catches another.
+gymnastics,gy-rolls,S3,"Neck, wrist and ankle circles; marching on the spot.",FIXED,"Look left, right, up and down slowly; wrist and ankle circles",
+gymnastics,gy-a-stretch-story,S3,"Tell a story where children become a tree, a bridge and a cat.",FIXED,"Tell a story where children become a tree, a small stone and a sleepy cat.",
+gymnastics,gy-a-bridge,S3,Make a low bridge with hips lifted; a partner rolls a soft ball under.,FIXED,"lift the hips while shoulders and head stay on the mat. A partner rolls a small soft ball under once, then the hips come down slowly.",Ball is in the kit.
+gymnastics,gy-jumps,S3,"Practise straight, tuck and star jumps from the floor, landing on two feet.",FIXED,"Land on two feet, toes then heels, knees bent over the toes, and freeze for two counts.",
+gymnastics,gy-jumps; gy-a-cone-hop,S3,Jump over low cones in a line.,FIXED,Cones mark the two sides of a lane; nothing lies in it. One child in the lane at a time,Safe and better than jumping over markers on a mat. gy-a-cone-hop keeps flat markers and also has one child at a time.
+gymnastics,gy-strength,S3,"Three stations, thirty seconds each, rest between.",FIXED,"Three stations: plank on knees, dish hold, hip bridge. Fifteen seconds of work, thirty of rest",
+gymnastics,gy-flexibility,S3,"Butterfly, pike reach and side stretches, never forced.",FIXED,"stay still for five slow breaths, no bouncing. Ages 3 to 5: three breaths. Nobody pushes or pulls a child into a stretch.",
+gymnastics,gy-a-animal,S3,"Teams travel as bears, crabs and frogs between cones.",FIXED,"Three or four children go at once, side by side with two steps between, no race.",The title still says relay: see new findings.
+gymnastics,gy-a-crab-football,S3,"In crab position, children push the ball to the goal.",PARTLY,push the ball softly with the sole: no kicking and no crossing over a friend's hands ... Play in small teams.,The main step is right. The harder way puts a whole team round one ball again: see new findings.
+gymnastics,gy-a-beanbag,S3,Step over a low cone.,FIXED,Step over a flat line of floor tape.,Tape is in the kit.
+gymnastics,gy-a-tuck,S3,"On the signal, curl into a tuck, then stretch long.",FIXED,"Lie on one side on the mat. On the signal, hug the knees and curl up small",
+gymnastics,gy-low-beam,S3,"Space: one very low, steady beam with mats along both sides, one child on it at a time.",FIXED,one steady beam no higher than the smallest child's shin,Tape is in the kit. Height still for a gymnastics coach to confirm.
+gymnastics,gy-a-freeze-dance,S3,Move to the clap; freeze in a gymnastic shape when it stops.,REPLACED,The coach claps a rhythm of four; children clap it back.,A different game now.
+gymnastics,gy-a-roll,S4,Roll there and back in a straight line.,FIXED,"Roll there, sit for three breaths, then roll back in a straight line.",
+gymnastics,gy-ribbon-flow,S4,"flat, dry floor with a ribbon's length plus two steps around each child",PARTLY,in a small room two or three move while the others sit by the wall,Ribbon length is still not given.
+gymnastics,gy-a-mirror,S4,"Add a level change (high, low).",FIXED,"Move from a star to a tuck to a pencil, two counts in each.",
+skating,sk-month-1,S2,"{ theme: 'Push and glide', templateIds: ['sk-glide'] }",FIXED,"{ theme: 'Stopping with control', templateIds: ['sk-stop'] } ... { theme: 'Push, glide and stop', templateIds: ['sk-stop', 'sk-glide'] } ... { theme: 'Safe start again', templateIds: ['sk-fall', 'sk-stop'] }",Stopping comes first in both months.
+skating,sk-glide,S2,"One small push, then glide with both feet; the coach walks alongside.",FIXED,"First, holding a wall, practise the plough: toes in, heels out, press gently. ... one small push, glide on both feet, plough and stop at the line",
+skating,sk-a-glide,S2,Glide holding a partner's hand.,FIXED,"Hold the coach's hand, or a wall or rail. Children never hold each other.",The activity itself still has no stop: see new findings.
+skating,sk-stop,S3,Two or three short glides in full kit to warm up.,FIXED,"In full kit, take small steps along a wall or rail, then stand still. ... Stop at a line with a slow plough stop.",
+skating,sk-turns; sk-a-cone-curve; sk-a-follow; sk-a-stop-line,S3,Slow glides in a straight line in full kit.,FIXED,"at most four beginners on wheels for each coach, the others sitting behind a line",Now in the space line of every item on wheels.
+skating,sk-a-statue,S3,Close the eyes for two counts.,FIXED,"'Hold a wall.', 'Hold for eight counts.'",No closed eyes any more.
+skating,sk-a-fall,S3,Fall from standing on the mats.,FIXED,"bend low, then fall forward onto the knee guards, then the wrist guards, fingers lifted and chin up. ... Get up on the other knee.",No fall from standing.
+skating,sk-fall,S3,"From a low crouch on the mats, children fall forward onto knee guards, then wrist guards, coach beside each child.",FIXED,"knees first, then the wrist guards, palms down with fingers lifted, chin up so the face stays away from the mat",Skates are in the materials.
+skating,sk-a-back-wall,S3,"Face the wall and push off gently. Point the toes in and make three small steps back, looking over a shoulder.",PARTLY,"One child at a time, the coach behind with hands ready. ... Make two backward lemon shapes.","The harder way still rolls on backward, and ""Hold the coach's hands"" does not fit a coach who stands behind. For a skating coach to judge."
+skating,BASE space line (every item on wheels),S3,"flat, dry, smooth ground away from vehicles, no gravel, three big steps between children",FIXED,"a closed, flat, dry, smooth place where no vehicle can come in, no gravel, never a road or a car park in use","""Flat"" covers the slope. Two words clash with the parent answer: see new findings."
+skating,sk-q-3,S3,"Under 5s learn balance, signals and kit in shoes first.",FIXED,"Children up to 5 learn balance, signals and kit in shoes first. Wheels start at 6.",
+skating,sk-stop; sk-a-stop-line,S4,Glide slowly towards a taped line and stop before it.,FIXED,"[...KIT, 'floor tape']",Both items.
+skating,sk-q-1,S4,Wait until after the first class.,FIXED,"Comfortable shoes for the first class ... Skates that fit, once the coach has advised you",
+skating,sk-a-march,S4,Children march around the room and freeze in the ready position on the clap.,REPLACED,"March on the spot to a count of eight, then sink into the ready position on eight.",
+martial_arts,mr-breakfall; mr-a-breakfall,S2,"clean, dry floor or mats pushed together, two arms’ lengths between children",FIXED,"thick mats pushed together with no gaps, one child to a mat","Both items. Chin on the chest, round back and ""the head never touches"" are said."
+martial_arts,mr-breakfall; mr-a-breakfall,S3,"Older children try from a low squat, one at a time.",FIXED,"From age 9 only, and only when the chin stays tucked every time, a child may start from a low squat with the coach's hand behind the head.","The activity offers no squat at all, which is safer. Age for a qualified coach."
+martial_arts,mr-side-breakfall,S3,"Then start from a squat and lower to the side, with the coach beside you. Six turns with rest.",FIXED,slide the lower leg across and sit down to the side. Slap with the whole flat arm; never reach back with a straight hand.,Offered from 9 only.
+martial_arts,mr-stance (all lessons),S3,"Children bow to the coach, then march and swing the arms gently.",PARTLY,"I use this to stay safe, only in class, and not on other people.","Said first and last in every lesson, but the sentence contradicts itself and is wrong in the strong-voice lesson: see the S2 in new findings."
+martial_arts,mr-stance; mr-a-statues,S3,Coach calls a stance name; children step into it slowly and hold.,FIXED,"Front: one big step forward, front knee bent, back leg long. Horse: feet wide, knees bent, back straight.",
+martial_arts,mr-punch-block; mr-combination; mr-a-block-signal,S3,"Slow straight punch into the air, then a rising block; coach counts each one.",FIXED,"Fist: fingers rolled in, thumb outside across them, wrist straight. Punch: from the hip slowly to chest height, elbow a little soft. ... finish a fist's width in front of and above the forehead",Correct.
+martial_arts,mr-month-9-12,S3,"templateIds: ['mr-form', 'mr-strong-voice']",FIXED,"templateIds: ['mr-punch-block', 'mr-combination']",
+martial_arts,mr-a-ready,S3,Hold with eyes closed for two counts.,FIXED,"'Hold for three counts.', 'Hold for eight counts.'",
+martial_arts,mr-a-quiet-ninja; mr-a-kind-words,S3,Lay a few flat markers or paper spots as a path.,FIXED,"Lay a few flat, non-slip markers as a path. ... 'a scarf or belt'",
+martial_arts,mr-punch-block,S4,"Wrist, shoulder and neck circles on the mats.",FIXED,Wrist and shoulder circles on the mats; look left and right slowly.,
+martial_arts,mr-a-candle-breath,S4,Eight easy breaths. Open the eyes and bow.,FIXED,Eight easy breaths. Look at the coach and bow.,
+yoga,yo-partner,S2,Pairs invent a shape like a bridge or a boat and show the group.,FIXED,"Both keep their feet or seat on the floor. Nobody lifts, leans on or climbs on a friend.",
+yoga,yo-partner,S3,"Seated back-to-back breathing, then a gentle seated twist holding hands.",FIXED,each child turns slowly to the same side with hands on their own knees,
+yoga,yo-a-boat,S3,"Holding hands, partners lean forward and back slowly, like rowing.",FIXED,"Hands on their own knees, partners lean forward and back slowly in time, like rowing. Nobody pulls.",No scarf needed; safe.
+yoga,yo-animal-poses,S3,"Cat, cow, cobra and butterfly poses, each held for three slow breaths.",FIXED,"elbows bent and close, lift only the chest a little, hips on the mat, look ahead, not up",All four poses are described correctly.
+yoga,yo-sun-flow; yo-a-sun-flow,S3,"Mountain, arms up, forward fold with bent knees, table-top, cobra, child’s pose.",FIXED,"Hands down, step back to hands and knees. ... low cobra with bent elbows, looking ahead. Sit back into child's pose. Breathe as you need to at any time.",How to get back up for the second round is missing: see new findings.
+yoga,whole course,S3,"Mountain pose, then tree pose with the foot on the ankle or calf, never on the knee.",FIXED,"Mountain (Tadasana), then tree (Vrikshasana) ... Cat (Marjaryasana) ... Cow (Bitilasana) ... Butterfly (Baddha Konasana) ... triangle (Trikonasana)",Every Sanskrit name was checked against its pose: right.
+yoga,yo-a-flower,S3,Blow the candle so slowly it only flickers.,FIXED,as if gently blowing a pretend candle,
+yoga,yo-month-1,S3,"templateIds: ['yo-balance', 'yo-breathing']",FIXED,"{ id: 'yo-month-1', title: 'Mindful foundations', ageBands: OLDER",
+yoga,yo-month-2,S3,"templateIds: ['yo-sun-flow', 'yo-animal-poses']",FIXED,"{ theme: 'Move in every direction', templateIds: ['yo-seated-shapes', 'yo-animal-poses'] }",Every lesson now fits age 6. The month title still promises a flow: see new findings.
+yoga,yo-bring-together,S3,Each child picks one breathing game and three poses to link together.,FIXED,Ages 3 to 5 pick two picture cards and the group does them one after the other.,
+yoga,yo-breathing; yo-a-balloon,S3,"Sit tall; hands on the tummy; breathe in through the nose and feel the balloon grow, breathe out slowly.",FIXED,Then lie down with the soft toy on the tummy and watch it rise and settle.,Toy is in the kit of both.
+yoga,every lesson,S3,"March on the spot, roll the shoulders and circle the wrists and ankles.",FIXED,Ask who has just eaten a full meal: they join the sitting and breathing parts only.,First line of every lesson. Weak in the seated lesson: see new findings.
+yoga,yo-a-mirror,S4,One partner leads slow stretches; the other mirrors them.,REPLACED,the partner follows half a breath later,
+round 3,sk-month-1,,Push and glide (week 2) before Stopping with control (week 3),FIXED,"{ theme: 'Stopping with control', templateIds: ['sk-stop'] }","Stopping is week 2, gliding week 3."
+round 3,fb-month-1,,Game and review (Small-sided games),FIXED,"{ id: 'fb-month-1', title: 'Football fundamentals', ageBands: OLDER",
+round 3,yo-month-1,,Balance and standing tall (Tree and mountain),FIXED,"{ id: 'yo-month-1', title: 'Mindful foundations', ageBands: OLDER",yo-month-2 is repaired too.
+round 3,gy-a-stretch-story,,"children become a tree, a bridge and a cat",FIXED,"a tree, a small stone and a sleepy cat",
+round 3,gy-strength,,"Short plank on knees, dish hold and bridge",FIXED,lift only the hips while shoulders and head stay on the mat,
+round 3,gy-rolls,,rocking on the back in a tight tuck,FIXED,"chin on the chest, round back",
+round 3,gy-rolls,,Gentle log-roll relay in pairs.,FIXED,"One child to a lane, no race",
+round 3,gy-a-tuck; gy-a-stretch-story,,"(prep ""Mats."" is not shown)",FIXED,Put the mats down first and close every gap.,"A full sentence now, short enough for the card."
+round 3,gy-rolls; mr-punch-block,,"Neck, wrist and ankle circles",FIXED,"Look left, right, up and down slowly ... look left and right slowly",Both items.
+round 3,gy-a-beanbag,,Step over a low cone.,FIXED,Step over a flat line of floor tape.,
+round 3,fb-shooting,,Shoot at a wide goal from a few steps away,FIXED,Everyone else waits behind the shooter. Fetch balls only when the coach calls.,
+round 3,"football, all with a ball",,soft ball,FIXED,"A soft size 3 ball suits ages up to about 8, and size 4 ages 9 to 12.",
+round 3,fb-small-games,,Three versus three,FIXED,"The ball stays below the knee, so no child plays it with the head.",
+round 3,feedback.home-football,,Ten minutes of ball juggling with either foot.,NOT FIXED,Ten minutes of ball juggling with either foot.,"App wording file, not the course. Too hard for beginners; use the course's own answer fb-q-5."
+round 3,feedback.home-gymnastics,,"Hold a one-leg balance for ten seconds, near a wall.",NOT FIXED,"Hold a one-leg balance for ten seconds, near a wall.","App wording file, not the course. ""With an adult nearby"" is missing; use gy-q-4."
+round 3,yo-a-boat,,"Holding hands, partners lean forward and back",FIXED,Hands on their own knees,
+round 3,yo-partner,,Pairs invent a shape like a bridge or a boat,FIXED,Pairs choose from three shapes,
+round 3,yo-a-flower,,Blow the candle so slowly it only flickers.,FIXED,the pretend flame would only flicker,
+round 3,"yoga, all",,(missing) not on a full stomach,FIXED,Ask who has just eaten a full meal,In every lesson.
+round 3,sk-a-glide,,Glide holding a partner's hand.,FIXED,Children never hold each other.,
+round 3,sk-a-statue,,Close the eyes for two counts.,FIXED,Hold for eight counts.,
+round 3,sk-a-fall,,Fall from standing on the mats.,FIXED,"Kneel first, then fall.', 'Get up on the other knee.",
+round 3,sk-a-follow; sk-turns,,glide slowly in a line; widely spaced cones,FIXED,at most four beginners on wheels for each coach,
+round 3,"martial arts, all",,(missing) only for defence,PARTLY,"I use this to stay safe, only in class, and not on other people.","Said now, but the sentence needs repair: S2 in new findings."
+round 3,mr-breakfall; mr-a-breakfall,,Older children try from a low squat,FIXED,From age 9 only,
+round 3,mr-a-ready,,Hold with eyes closed for two counts.,FIXED,Hold for eight counts.,
+round 3,"gymnastics, football, skating, martial arts lessons",,(missing) water break,FIXED,"Water break after this part, and every 20 minutes in a longer class.","In every lesson, from the shared part."
+round 3,"gymnastics, skating, martial arts roadmap picture",,(child in a handstand),PARTLY,"DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football']","Read in code only, app not run: skating and martial arts no longer show the picture; gymnastics still shows a child upside down on the hands."
+round 3,plan.safety,,Every activity is coach-supervised and age-appropriate,NOT FIXED,"Every activity is coach-supervised and age-appropriate, with no unsupervised practice.","App wording file. It is a promise about what the coach does, which the app cannot know."
+headlines,headline.swimming.2,S3,पहले तैरना सीखें।,NOT FIXED,पहले तैरना सीखें।,Still says learn to swim first. Not in the all-courses branch either.
+headlines,headline.tennis.1,S4,"टप्पा, मुड़ना, घुमाना।",NOT FIXED,"टप्पा, मुड़ना, घुमाना।",Unchanged.
+headlines,headline.basketball.2,S4,"उछालें, पास दें, बाँटें।",NOT FIXED,"उछालें, पास दें, बाँटें।",Unchanged.

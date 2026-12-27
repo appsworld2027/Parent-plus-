@@ -1,0 +1,16 @@
+>> Amit Shah, beside Ameet Rao, “अमीत” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Mila Shah, beside Meela Rao, “मीला” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Dilip Shah, beside Dileep Rao, “दिलीप” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ravi Shah, beside Ravee Rao, “रवी” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Mira Shah, beside Meera Rao, “मीरा” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Riya Shah, beside Ria Rao, “रीया” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> TOTAL MC0 {"message asked then sent":7}
+>> Ameet Rao, beside Amit Shah, “अमित” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Sumeet Rao, beside Sumit Shah, “सुमित” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Meela Rao, beside Mila Shah, “मिला” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Dileep Rao, beside Dilip Shah, “दिलिप” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ravee Rao, beside Ravi Shah, “रवि” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Meera Rao, beside Mira Shah, “मिरा” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ria Rao, beside Riya Shah, “रिया” message: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> TOTAL MC1 {"message asked then sent":7}

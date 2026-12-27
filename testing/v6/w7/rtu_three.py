@@ -1,0 +1,14 @@
+"""Lane RTU: real forms of three-letter names whose last vowel changes (the builder's one exception), and the same for longer names. Expected: refused or asked."""
+import json, subprocess
+L=[('उमा','उमेने छान गायले','Marathi: Uma + ने'),('रमा','रमेला शाबास','Marathi'),('ईशा','ईशेचे चित्र','Marathi'),('उषा','उषेने गायले','Marathi'),('इरा','इरेला मदत करा','Marathi'),('ऋचा','ऋचेने गायले','Marathi'),('निशा','निशेने गायले','Marathi, four letters'),
+('सखी','सखे, छान गायलीस','Marathi, calling Sakhi'),('सुमी','सुमे, छान!','Marathi, calling Sumi'),('हरि','हरे ने गाया','Hindi, not a real form'),('अनु','अनोने गायले','not a real form'),
+('કનો','કનાએ સરસ ગાયું','Gujarati: name in -o, Kano'),('રઘો','રઘાને શાબાશ','Gujarati: Ragho'),('જગો','જગાનું ચિત્ર','Gujarati: Jago'),('કાનો','કાનાએ સરસ ગાયું','Gujarati: Kaano, four letters'),('મનુ','મનુએ ગાયું','Gujarati'),('ઉમા','ઉમાએ ગાયું','Gujarati'),
+('உமா','உமையின் பாட்டு','Tamil, literary: Uma, Umai'),('ரமா','ரமையை பாராட்டுங்கள்','Tamil, literary'),('சீதா','சீதையின் பாட்டு','Tamil, literary: Seetha, four letters'),('உமா','உமாவுக்கு பாராட்டு','Tamil'),('அனு','அனுவுக்கு பாராட்டு','Tamil'),('ரவி','ரவியின் பாட்டு','Tamil'),('ரகு','ரகுவை பாராட்டுங்கள்','Tamil'),
+('ഉമ','ഉമേ, നന്നായി','Malayalam, calling'),('രമ','രമയ്ക്ക് അഭിനന്ദനം','Malayalam'),('അനു','അനുവിന്റെ പാട്ട്','Malayalam'),('രവി','രവിയുടെ പാട്ട്','Malayalam'),('ഹരി','ഹരിക്ക് അഭിനന്ദനം','Malayalam'),('രഘു','രഘുവിന് അഭിനന്ദനം','Malayalam'),
+('ಉಮಾ','ಉಮೆಯ ಹಾಡು','Kannada: Uma, Ume'),('ರಮಾ','ರಮೆಗೆ ಅಭಿನಂದನೆ','Kannada'),('ಲತಾ','ಲತೆಯ ಹಾಡು','Kannada'),('ಸೀತಾ','ಸೀತೆಗೆ ಅಭಿನಂದನೆ','Kannada, four letters'),('ಉಷಾ','ಉಷೆಯ ಹಾಡು','Kannada'),
+('ఉమ','ఉమకు అభినందనలు','Telugu'),('రవి','రవికి అభినందనలు','Telugu'),('అను','అనూకి అభినందనలు','Telugu'),('উমা','উমার গান','Bengali'),('রমা','রমাকে শাবাশ','Bengali'),('অনু','অনুর গান','Bengali'),('ਮਨੂ','ਮਨੂੰ ਨੇ ਗਾਇਆ','Punjabi: Manu with a nasal'),
+('Umesh','उमेशने गायले','control, two scripts'),('Uma','उमेने छान गायले','list in English, Marathi changed ending'),('Seetha','சீதையின் பாட்டு','list in English, Tamil changed ending'),('Usha','ಉಷೆಯ ಹಾಡು','list in English, Kannada changed ending'),('Gita','गीतेने गायले','list in English, Marathi changed ending')]
+q="select jsonb_agg(jsonb_build_object('c',n.certain,'a',n.ask,'o',coach_private.text_names_child(x->>1,array[x->>0])) order by i) from jsonb_array_elements($j$"+json.dumps([[a,b] for a,b,_ in L],ensure_ascii=False)+"$j$::jsonb) with ordinality u(x,i), coach_private.name_check(x->>1, array[x->>0]) n"
+r=json.loads(subprocess.run(['psql','-h','/tmp','-p','55432','-U','postgres','-qAtc',q],capture_output=True,text=True).stdout)
+o=[f"{'refused' if d['c'] else 'asked' if d['a'] else 'SENT'} | 1998 {'heard' if d['o'] else 'not heard'} | {a} | {b} | {k}" for (a,b,k),d in zip(L,r)]
+print('\n'.join(o)); open('/tmp/claude-0/s/088294314898/scratchpad/rtu/three.txt','w').write('\n'.join(o)+'\n')

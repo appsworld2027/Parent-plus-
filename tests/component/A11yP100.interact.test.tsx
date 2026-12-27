@@ -30,7 +30,7 @@ describe('bottom tabs keyboard (QA-DEF-2203)', () => {
   it('QA-DEF-2209: at 200% zoom (195 px) tabs show icons only, never overlapping or truncated text, and keep full names', async () => {
     await act(async () => { root.render(<CoachBottomNav current="Today" onSelect={() => {}} width={195} />); });
     const tabs = Array.from(host.querySelectorAll('[role=tab]'));
-    expect(tabs.map(t => t.getAttribute('aria-label'))).toEqual(['Today', 'Schedule', 'Post', 'Students', 'Fees']);
+    expect(tabs.map(t => t.getAttribute('aria-label'))).toEqual(['Today', 'Schedule', 'Collect Feedback', 'Students', 'Fees']);
     for (const t of tabs) expect((t.textContent ?? '').trim().length).toBeLessThanOrEqual(1);
   });
   it('QA-DEF-2209: at phone width the full labels show, with no ellipsis', async () => {
@@ -48,8 +48,10 @@ describe('bottom tabs keyboard (QA-DEF-2203)', () => {
 
 describe('Staff role radios (QA-DEF-2205)', () => {
   it('each role radio states aria-checked and only the picked one is true', async () => {
-    const client = { rpc: async () => ({ data: [], error: null }) } as never;
+    const row = { id: 's1', email: 'tara.coach@example.test', role: 'coach', granted_at: '2026-11-02T00:00:00Z', batches: [] };
+    const client = { rpc: async () => ({ data: [row], error: null }) } as never;
     await act(async () => { root.render(<StaffRolesCard role="owner" academy="a1" client={client} loadBatches={async () => []} />); }); await tick();
+    await act(async () => { (host.querySelector('[aria-label="Change tara.coach@example.test"]') as HTMLElement).click(); }); await tick();
     const admin = host.querySelector('[role=radio][aria-label="Role Admin"]')!, coach = host.querySelector('[role=radio][aria-label="Role Coach"]')!;
     expect(admin.getAttribute('aria-checked')).not.toBeNull();
     expect(coach.getAttribute('aria-checked')).not.toBeNull();

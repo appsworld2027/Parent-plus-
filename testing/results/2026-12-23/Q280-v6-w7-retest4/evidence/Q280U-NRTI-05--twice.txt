@@ -1,0 +1,6 @@
+{"twice": "today", "n": 8, "bad": ["CUT-SIDE \"✏️ Personalize\"", "OUTSIDE -6..173 \"View Your Profile\"", "CUT-SIDE \"View Your Profile\"", "OUTSIDE 268..395 \"Record Feedback\"", "CUT-SIDE \"Record Feedback\"", "OVER \"Ananya\" / \"👋\" 147x38", "OVER \"Explore Class Activities\" / \"Try this today\" 7x95", "OVER \"Students\" / \"Feedback\" 8x28"]}
+{"twice": "feedback", "n": 5, "bad": ["OVER \"coach\" / \"📅 Wed, 23 Dec 2026\" 6x12", "OVER \"plus.\" / \"📅 Wed, 23 Dec 2026\" 7x11", "OVER \"Students\" / \"Feedback\" 8x28", "FIELD-CUT \"Practise shapes to characters\"", "FIELD-CUT \"Draw one circle and turn it into three t\""]}
+{"twice": "attendance", "n": 1, "bad": ["OVER \"Students\" / \"Feedback\" 8x28"]}
+{"twice": "students", "n": 3, "bad": ["OVER \"coach\" / \"📅 Wed, 23 Dec 2026\" 6x12", "OVER \"plus.\" / \"📅 Wed, 23 Dec 2026\" 7x11", "OVER \"Students\" / \"Feedback\" 9x28"]}
+{"twice": "classes", "n": 1, "bad": ["OVER \"Students\" / \"Feedback\" 8x28"]}
+{"twice": "fees", "n": 1, "bad": ["OVER \"Students\" / \"Feedback\" 8x28"]}

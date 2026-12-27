@@ -1,0 +1,4 @@
+Sentences still written in code on a48b4a25:
+src/classes/scheduleNotice.ts:24-27 (class messages parents read)
+src/voice/service.ts:195 (group note refusal)
+src/auth/flows.ts:61 (Your account is ready ...)

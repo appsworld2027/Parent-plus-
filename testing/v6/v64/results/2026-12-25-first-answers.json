@@ -1,0 +1,1518 @@
+{
+ "S01": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 329,
+  "status": 200
+ },
+ "S02": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Advanced",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 727,
+  "status": 200
+ },
+ "S03": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Juniors",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Seniors",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 394,
+  "status": 200
+ },
+ "S04": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+     ],
+     "start": "06:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 491,
+  "status": 200
+ },
+ "S05": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Keyboard",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+     ],
+     "start": "05:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 649,
+  "status": 200
+ },
+ "S06": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days",
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 348,
+  "status": 200
+ },
+ "S07": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+     ],
+     "start": "17:30",
+     "end": "18:30",
+     "place": null,
+     "worked_out": [
+      "name"
+     ]
+    }
+   ]
+  },
+  "ms": 386,
+  "status": 200
+ },
+ "S08": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Advanced",
+     "days": [],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 643,
+  "status": 200
+ },
+ "S09": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Chess club",
+     "days": [],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 482,
+  "status": 200
+ },
+ "S10": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Intermediate",
+     "days": [
+      "Tue",
+      "Fri"
+     ],
+     "start": null,
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 345,
+  "status": 200
+ },
+ "S11": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Mon",
+      "Thu"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 363,
+  "status": 200
+ },
+ "S12": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 445,
+  "status": 200
+ },
+ "S13": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Karate",
+     "days": [
+      "Mon",
+      "Thu"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 358,
+  "status": 200
+ },
+ "S14": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 286,
+  "status": 200
+ },
+ "S15": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginners",
+     "days": [
+      "Tue"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 326,
+  "status": 200
+ },
+ "S16": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Under 10 football",
+     "days": [
+      "Sat"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": "Green Park",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 484,
+  "status": 200
+ },
+ "S17": {
+  "answer": {
+   "classes": [
+    {
+     "name": "art",
+     "days": [
+      "Mon"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 386,
+  "status": 200
+ },
+ "S18": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Sat"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": null,
+     "days": [
+      "Sat"
+     ],
+     "start": "11:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 369,
+  "status": 200
+ },
+ "S19": {
+  "answer": {
+   "classes": [
+    {
+     "name": "U12 batch",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "17:00",
+     "end": "18:30",
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "U16 batch",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "18:30",
+     "end": "20:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 452,
+  "status": 200
+ },
+ "S20": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Tiny Tots",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "15:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Intermediate",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Advanced",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Weekend Art",
+     "days": [
+      "Sat"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Adults",
+     "days": [
+      "Sun"
+     ],
+     "start": "11:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 735,
+  "status": 200
+ },
+ "S21": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Kathak",
+     "days": [
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 323,
+  "status": 200
+ },
+ "S22": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 207,
+  "status": 200
+ },
+ "S23": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 193,
+  "status": 200
+ },
+ "S24": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Wed"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": null,
+     "days": [
+      "Wed"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days"
+     ]
+    }
+   ]
+  },
+  "ms": 622,
+  "status": 200
+ },
+ "S25": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Yoga",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+     ],
+     "start": "06:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 306,
+  "status": 200
+ },
+ "S26": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 217,
+  "status": 200
+ },
+ "S27": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Violin",
+     "days": [
+      "Mon"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Violin",
+     "days": [
+      "Sat"
+     ],
+     "start": "11:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 409,
+  "status": 200
+ },
+ "S28": {
+  "answer": {
+   "classes": [
+    {
+     "name": "gymnastics",
+     "days": [
+      "Tue"
+     ],
+     "start": "16:00",
+     "end": "17:00",
+     "place": "Rosewood Society",
+     "worked_out": []
+    },
+    {
+     "name": "dance",
+     "days": [
+      "Tue"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": "Rosewood Society",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 475,
+  "status": 200
+ },
+ "S29": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Tue",
+      "Thu",
+      "Sat"
+     ],
+     "start": "07:00",
+     "end": "08:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 392,
+  "status": 200
+ },
+ "S30": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Fri"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 362,
+  "status": 200
+ },
+ "S31": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Craft",
+     "days": [
+      "Sat"
+     ],
+     "start": "10:00",
+     "end": "11:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 386,
+  "status": 200
+ },
+ "S32": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Carnatic music",
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "07:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 310,
+  "status": 200
+ },
+ "S33": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Cricket",
+     "days": [],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days"
+     ]
+    }
+   ]
+  },
+  "ms": 470,
+  "status": 200
+ },
+ "S34": {
+  "answer": {
+   "classes": [
+    {
+     "name": "शुरुआती बैच",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 400,
+  "status": 200
+ },
+ "S35": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days",
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 454,
+  "status": 200
+ },
+ "S36": {
+  "answer": {
+   "classes": [
+    {
+     "name": "फुटबॉल",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+     ],
+     "start": "17:15",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 487,
+  "status": 200
+ },
+ "S37": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "07:30",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 452,
+  "status": 200
+ },
+ "S38": {
+  "answer": {
+   "classes": [
+    {
+     "name": "योग",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+     ],
+     "start": "06:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 589,
+  "status": 200
+ },
+ "S39": {
+  "answer": {
+   "classes": [
+    {
+     "name": "छोटे बच्चे",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "बड़े बच्चे",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 418,
+  "status": 200
+ },
+ "S40": {
+  "answer": {
+   "classes": [
+    {
+     "name": "डांस",
+     "days": [
+      "Wed",
+      "Fri"
+     ],
+     "start": null,
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "name"
+     ]
+    }
+   ]
+  },
+  "ms": 439,
+  "status": 200
+ },
+ "S41": {
+  "answer": {
+   "classes": [
+    {
+     "name": "गिटार",
+     "days": [],
+     "start": "19:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "name"
+     ]
+    }
+   ]
+  },
+  "ms": 578,
+  "status": 200
+ },
+ "S42": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 197,
+  "status": 200
+ },
+ "S43": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 210,
+  "status": 200
+ },
+ "S44": {
+  "answer": {
+   "classes": [
+    {
+     "name": "कराटे",
+     "days": [
+      "Tue"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 624,
+  "status": 200
+ },
+ "S45": {
+  "answer": {
+   "classes": [
+    {
+     "name": "पेंटिंग",
+     "days": [
+      "Fri"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "name"
+     ]
+    }
+   ]
+  },
+  "ms": 497,
+  "status": 200
+ },
+ "S46": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Sat"
+     ],
+     "start": "14:30",
+     "end": "16:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 427,
+  "status": 200
+ },
+ "S47": {
+  "answer": {
+   "classes": [
+    {
+     "name": "शुरुआती बैच",
+     "days": [
+      "Mon"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "एडवांस",
+     "days": [],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days"
+     ]
+    }
+   ]
+  },
+  "ms": 636,
+  "status": 200
+ },
+ "S48": {
+  "answer": {
+   "classes": [
+    {
+     "name": "beginners batch",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 331,
+  "status": 200
+ },
+ "S49": {
+  "answer": {
+   "classes": [
+    {
+     "name": "junior batch",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 345,
+  "status": 200
+ },
+ "S50": {
+  "answer": {
+   "classes": [
+    {
+     "name": "yoga",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+     ],
+     "start": null,
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 462,
+  "status": 200
+ },
+ "S51": {
+  "answer": {
+   "classes": [
+    {
+     "name": "keyboard class",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "16:45",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 395,
+  "status": 200
+ },
+ "S52": {
+  "answer": {
+   "classes": [
+    {
+     "name": "football",
+     "days": [
+      "Mon"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "cricket",
+     "days": [
+      "Mon"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days"
+     ]
+    }
+   ]
+  },
+  "ms": 463,
+  "status": 200
+ },
+ "S53": {
+  "answer": {
+   "classes": [
+    {
+     "name": "badminton",
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "days",
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 469,
+  "status": 200
+ },
+ "S54": {
+  "answer": {
+   "classes": [
+    {
+     "name": "beginners",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    },
+    {
+     "name": "advanced",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 492,
+  "status": 200
+ },
+ "S55": {
+  "answer": {
+   "classes": [
+    {
+     "name": "football",
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": "Shivaji ground",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 370,
+  "status": 200
+ },
+ "S56": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 239,
+  "status": 200
+ },
+ "S57": {
+  "answer": {
+   "classes": [
+    {
+     "name": "dance",
+     "days": [
+      "Fri"
+     ],
+     "start": "17:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 415,
+  "status": 200
+ },
+ "S58": {
+  "answer": {
+   "classes": [
+    {
+     "name": "chess",
+     "days": [
+      "Thu"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 302,
+  "status": 200
+ },
+ "S59": {
+  "answer": {
+   "classes": [
+    {
+     "name": "swimming",
+     "days": [
+      "Tue",
+      "Sat"
+     ],
+     "start": "07:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "swimming",
+     "days": [
+      "Tue",
+      "Sat"
+     ],
+     "start": "08:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 891,
+  "status": 200
+ },
+ "S60": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    }
+   ]
+  },
+  "ms": 444,
+  "status": 200
+ },
+ "S61": {
+  "answer": {
+   "classes": [
+    {
+     "name": "adults batch",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "20:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 307,
+  "status": 200
+ },
+ "S62": {
+  "answer": {
+   "classes": [
+    {
+     "name": null,
+     "days": [
+      "Wed"
+     ],
+     "start": null,
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 444,
+  "status": 200
+ },
+ "S63": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Beginers",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Advancd",
+     "days": [
+      "Tue",
+      "Thu"
+     ],
+     "start": "17:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 396,
+  "status": 200
+ },
+ "S64": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Under 8",
+     "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+     ],
+     "start": "16:00",
+     "end": "17:00",
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Under 12",
+     "days": [
+      "Tue",
+      "Thu",
+      "Sat"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 516,
+  "status": 200
+ },
+ "S65": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Kathak",
+     "days": [
+      "Sat",
+      "Sun"
+     ],
+     "start": "10:30",
+     "end": null,
+     "place": null,
+     "worked_out": [
+      "time"
+     ]
+    },
+    {
+     "name": "Semi classica1",
+     "days": [
+      "Fri"
+     ],
+     "start": "18:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 564,
+  "status": 200
+ },
+ "S66": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Art A",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:00",
+     "end": "17:00",
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "Art B",
+     "days": [
+      "Mon",
+      "Tue"
+     ],
+     "start": "17:00",
+     "end": "18:00",
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 401,
+  "status": 200
+ },
+ "S67": {
+  "answer": {
+   "classes": [
+    {
+     "name": "ड्राइंग",
+     "days": [
+      "Mon",
+      "Wed"
+     ],
+     "start": "16:30",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    },
+    {
+     "name": "क्राफ्ट",
+     "days": [
+      "Sat"
+     ],
+     "start": "10:00",
+     "end": null,
+     "place": null,
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 487,
+  "status": 200
+ },
+ "S68": {
+  "answer": {
+   "classes": []
+  },
+  "ms": 208,
+  "status": 200
+ },
+ "S69": {
+  "answer": {
+   "classes": [
+    {
+     "name": "Junior",
+     "days": [],
+     "start": "16:00",
+     "end": null,
+     "place": "Hall 2",
+     "worked_out": []
+    },
+    {
+     "name": "Senior",
+     "days": [],
+     "start": "17:00",
+     "end": null,
+     "place": "Hall 2",
+     "worked_out": []
+    }
+   ]
+  },
+  "ms": 424,
+  "status": 200
+ }
+}

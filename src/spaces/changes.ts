@@ -2,6 +2,8 @@
 // owner and auto-approve after 24 hours. Pure rules, the coach's overlay and RPC wrappers; the database (candidate 202612161030) decides and
 // enforces every rule again. The 24 hours are by time, not by a job: this mirrors coach_private.change_status. The list call is a POST RPC
 // (it settles due changes first); a failed settlement never fails the read.
+// Words a V6 screen shows are the library's (`t`: that screen's own); what only the earlier screens show stays here.
+import { exact, shipped, type AppTextKey, type Words } from '../library';
 export type ChangeEntity = 'batch' | 'student' | 'guardian_phone';
 export type ChangeAction = 'update' | 'create';
 export type ChangeStatus = 'pending' | 'approved' | 'rejected' | 'superseded' | 'withdrawn';
@@ -50,7 +52,7 @@ export function applyOverlay<T extends { id: string }>(base: readonly T[], entit
   });
 }
 type Fail = { ok: false; reason: string };
-const NOT_NOW = 'Not available right now. Nothing was changed.';
+const NOT_NOW = shipped('shell.not-available-nothing-changed');
 export const changesService = {
   async list(c: RpcLike | null | undefined, academy: string): Promise<Change[]> {
     if (!c) return [];
@@ -68,38 +70,36 @@ export const changesService = {
       return r.error || !text(r.data) ? { ok: false, reason: 'Could not send this change. Check it is one of your classes. Nothing was changed.' } : { ok: true, id: r.data };
     } catch { return { ok: false, reason: NOT_NOW }; }
   },
-  async decide(c: RpcLike | null | undefined, change: string, approve: boolean): Promise<{ ok: true; result: 'approved' | 'rejected' | 'superseded' | 'withdrawn' } | Fail> {
-    if (!c) return { ok: false, reason: NOT_NOW };
+  async decide(c: RpcLike | null | undefined, change: string, approve: boolean, t: Words = shipped): Promise<{ ok: true; result: 'approved' | 'rejected' | 'superseded' | 'withdrawn' } | Fail> {
+    if (!c) return { ok: false, reason: t('shell.not-available-nothing-changed') };
     try {
       const r = await c.rpc('decide_change', { target_change: change, approve });
-      return r.error || !(r.data === 'approved' || r.data === 'rejected' || r.data === 'superseded' || r.data === 'withdrawn') ? { ok: false, reason: 'Could not save your answer. Nothing was changed.' } : { ok: true, result: r.data };
-    } catch { return { ok: false, reason: NOT_NOW }; }
+      return r.error || !(r.data === 'approved' || r.data === 'rejected' || r.data === 'superseded' || r.data === 'withdrawn') ? { ok: false, reason: t('changes.answer-not-saved') } : { ok: true, result: r.data };
+    } catch { return { ok: false, reason: t('shell.not-available-nothing-changed') }; }
   },
 };
 
-const FIELD_WORDS: Record<string, [string, (v: unknown) => string]> = {
-  name: ['name', v => `“${String(v)}”`], room: ['room', v => `“${String(v)}”`], capacity: ['seats', v => String(v)], age_years: ['age', v => String(v)], phone: ['phone', v => String(v)],
-};
-/** Plain words for a patch, e.g. `class name to “Clay B”, room to “Room 7”`. Only allowlisted fields are named. */
-export function describePatch(entity: ChangeEntity, patch: Record<string, unknown>): string {
-  const who = entity === 'batch' ? 'class' : entity === 'student' ? 'child' : 'guardian';
-  const parts = Object.entries(patch).filter(([k]) => k in FIELD_WORDS).map(([k, v]) => { const [word, fmt] = FIELD_WORDS[k]!; return `${k === 'name' || k === 'phone' ? `${who} ` : ''}${word} to ${fmt(v)}`; });
-  return parts.length ? parts.join(', ') : 'this item';
+const FIELD_WORDS: Record<string, AppTextKey> = { name: 'changes.field-name', room: 'changes.field-room', capacity: 'changes.field-seats', age_years: 'changes.field-age', phone: 'changes.field-phone' };
+/** Plain words for a patch, e.g. `class name to “Clay B”, room to “Room 7”`. Only allowlisted fields are named; a value stands as it was typed. */
+export function describePatch(entity: ChangeEntity, patch: Record<string, unknown>, t: Words = shipped): string {
+  const who = t(entity === 'batch' ? 'changes.who-class' : entity === 'student' ? 'changes.who-child' : 'changes.who-guardian');
+  const parts = Object.entries(patch).filter(([k]) => Object.hasOwn(FIELD_WORDS, k)).map(([k, v]) => exact(t, FIELD_WORDS[k]!, { who, value: String(v) }));
+  return parts.length ? parts.join(', ') : t('changes.this-item');
 }
-const when = (iso: string | null) => { const t = iso ? Date.parse(iso) : NaN; return Number.isFinite(t) ? new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : 'soon'; };
-/** The in-app notice each side sees (D8). Every outcome says what happens next. Status is judged by time, like the database. */
-export function noticeFor(c: Change, side: 'owner' | 'coach', at: Date): { text: string; open: boolean } {
+const when = (iso: string | null, t: Words) => { const due = iso ? Date.parse(iso) : NaN; return Number.isFinite(due) ? new Date(due).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : t('changes.soon'); };
+/** The in-app notice each side sees (D8). Every outcome says what happens next. Status is judged by time, like the database. No V6 screen shows the coach's side. */
+export function noticeFor(c: Change, side: 'owner' | 'coach', at: Date, t: Words = shipped): { text: string; open: boolean } {
   const status = changeStatusAt(c.status, c.createdAt, c.exempt, at);
   if (side === 'coach') {
     if (status === 'approved') return { text: 'Confirmed. The change is now part of the class record.', open: false };
     if (status === 'rejected') return { text: 'The owner declined this. The old value stays. You can send a new request.', open: false };
     if (status === 'superseded') return { text: 'The owner changed this first, so your request was dropped. Check the new value and ask again if needed.', open: false };
     if (status === 'withdrawn') return { text: 'Replaced by your newer request.', open: false };
-    return { text: c.exempt ? 'Waiting for the owner. A phone number is never confirmed by time: the owner must confirm it.' : `Waiting for the owner. It confirms by itself on ${when(c.dueAt)} if nobody answers. You see your change now.`, open: true };
+    return { text: c.exempt ? 'Waiting for the owner. A phone number is never confirmed by time: the owner must confirm it.' : `Waiting for the owner. It confirms by itself on ${when(c.dueAt, t)} if nobody answers. You see your change now.`, open: true };
   }
-  if (status === 'approved') return { text: 'Confirmed and live.', open: false };
-  if (status === 'rejected') return { text: 'Declined. The old value stays and the coach is told.', open: false };
-  if (status === 'superseded') return { text: 'You changed it since, so this older request was dropped.', open: false };
-  if (status === 'withdrawn') return { text: 'The coach replaced it with a newer request.', open: false };
-  return { text: c.exempt ? 'Needs your answer. A phone number never confirms by itself.' : `Confirm or decline. If you do nothing it confirms by itself on ${when(c.dueAt)}.`, open: true };
+  if (status === 'approved') return { text: t('changes.live'), open: false };
+  if (status === 'rejected') return { text: t('changes.now-declined'), open: false };
+  if (status === 'superseded') return { text: t('changes.you-changed-it-since'), open: false };
+  if (status === 'withdrawn') return { text: t('changes.coach-replaced-it'), open: false };
+  return { text: c.exempt ? t('changes.phone-needs-your-answer') : t('changes.confirms-by-itself', { when: when(c.dueAt, t) }), open: true };
 }

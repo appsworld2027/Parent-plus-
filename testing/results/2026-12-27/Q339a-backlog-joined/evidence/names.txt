@@ -1,0 +1,65 @@
+504 1 welcome: {"bad":[],"unsure":0,"looked":2}
+504 2 account: {"bad":[],"unsure":1,"looked":4}
+504 3 profile: {"bad":[],"unsure":1,"looked":8}
+504 4 academy: {"bad":[],"unsure":2,"looked":4}
+504 5 b_schedule: {"bad":[],"unsure":2,"looked":0}
+504 6 b_review: {"bad":[],"unsure":1,"looked":5}
+504 7 build: {"bad":[],"unsure":1,"looked":1}
+504 9 personalise: {"bad":[],"unsure":1,"looked":4}
+504 8 profprev: {"bad":[{"html":"<button aria-label=\"Coach Ananya, Scan Q...\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-wi...\">","name":"Coach Ananya, Scan QR code, Digital visiting card: scan QR code","seen":"Coach Ananya Scan QR code"},{"html":"<button aria-label=\"Coach Ananya, Busine...\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-wi...\">","name":"Coach Ananya, Business profile, One tap to enquire. WhatsApp profile link","seen":"Coach Ananya Business profile One tap to enquire."}],"unsure":1,"looked":4}
+504 10 invite: {"bad":[],"unsure":1,"looked":1}
+504 12 role: {"bad":[],"unsure":1,"looked":2}
+504 13 profile: {"bad":[],"unsure":1,"looked":8}
+504 14 assigned: {"bad":[],"unsure":1,"looked":1}
+504 15 today: {"bad":[{"html":"<button aria-label=\"Next class, in 6 h 1...\" role=\"button\" data-v6press=\"card\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"margin-top: 12p","name":"Next class, in 6 h 19 m 00 s, Mon, 4 – 5 PM, 6 students · course confirmed, open plan","seen":"NEXT CLASS in 6 h 19 m 00 s Mon, 4 – 5 PM 6 students · course confirmed →"}],"unsure":2,"looked":1}
+504 17 prep: {"bad":[],"unsure":1,"looked":1}
+504 16 plan: {"bad":[],"unsure":1,"looked":1}
+504 18 try: {"bad":[],"unsure":1,"looked":2}
+504 19 ideas: {"bad":[],"unsure":1,"looked":0}
+504 20 roadmap: {"bad":[],"unsure":1,"looked":3}
+504 21 classes: {"bad":[{"html":"<button aria-label=\"Mon 21, 3 classes\" aria-pressed=\"true\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-he.","name":"Mon 21, 3 classes","seen":"Mon 21"},{"html":"<button aria-label=\"Tue 22, 0 classes\" aria-pressed=\"false\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-he","name":"Tue 22, 0 classes","seen":"Tue 22"},{"html":"<button aria-label=\"Wed 23, 3 classes\" aria-pressed=\"false\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-he","name":"Wed 23, 3 classes","seen":"Wed 23"},{"html":"<button aria-label=\"Thu 24, 0 classes\" aria-pressed=\"false\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-he","name":"Thu 24, 0 classes","seen":"Thu 24"},{"html":"<button aria-label=\"Fri 25, 3 classes\" aria-pressed=\"false\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-he","name":"Fri 25, 3 classes","seen":"Fri 25"},{"html":"<button aria-label=\"Sat 26, 0 classes\" aria-pressed=\"false\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex: 1 1 0%; min-he","name":"Sat 26, 0 classes","seen":"Sat 26"},{"html":"<button aria-label=\"Sun 27, 0 classes\" aria-pressed=\"false\" role=\"button\" tabindex=\"0\" clas
+504 22 class: {"bad":[],"unsure":1,"looked":1}
+504 23 cancel: {"bad":[],"unsure":1,"looked":0}
+504 24 attendance: {"bad":[],"unsure":1,"looked":13}
+504 25 students: {"bad":[],"unsure":2,"looked":1}
+504 26 addstudents: {"bad":[],"unsure":1,"looked":2}
+504 27 student: {"bad":[{"html":"<button aria-label=\"Parent, Not connecte...\" role=\"button\" data-v6press=\"card\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"margin-top: 11p","name":"Parent, Not connected yet, Invite with consent. We never message without you. Connect Aarav’s parent","seen":"PARENT Not connected yet Invite with consent. We never message without you."}],"unsure":1,"looked":1}
+504 28 feedback: {"bad":[],"unsure":2,"looked":19}
+504 29 review: {"bad":[],"unsure":1,"looked":2}
+504 30 sent: {"bad":[],"unsure":0,"looked":1}
+504 31 library: {"bad":[],"unsure":1,"looked":2}
+504 32 kit: {"bad":[],"unsure":1,"looked":1}
+504 33 card: {"bad":[],"unsure":1,"looked":1}
+504 34 qr: {"bad":[],"unsure":1,"looked":1}
+504 35 wa: {"bad":[],"unsure":1,"looked":1}
+504 36 brochure: {"bad":[],"unsure":1,"looked":1}
+504 37 creative: {"bad":[],"unsure":1,"looked":1}
+504 38 share: {"bad":[],"unsure":1,"looked":0}
+504 40 growth: {"bad":[],"unsure":1,"looked":0}
+504 41 glance: {"bad":[],"unsure":1,"looked":0}
+504 39 page: {"bad":[],"unsure":1,"looked":4}
+504 42 observe: {"bad":[],"unsure":1,"looked":0}
+504 43 sim: {"bad":[],"unsure":1,"looked":0}
+504 44 opps: {"bad":[],"unsure":1,"looked":0}
+504 45 inbox: {"bad":[],"unsure":1,"looked":6}
+504 46 menu: {"bad":[],"unsure":1,"looked":0}
+504 47 fees: {"bad":[{"html":"<button aria-label=\"Mira K, ₹2,000 · Pai...\" role=\"button\" data-v6item=\"e2\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex-direction: ro","name":"Mira K, ₹2,000 · Paid, Open Mira K’s fee record","seen":"Mira K ₹2,000 · Paid Paid"},{"html":"<button aria-label=\"Mira S, ₹2,000 · Pai...\" role=\"button\" data-v6item=\"e1\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21...\" type=\"button\" style=\"flex-direction: ro","name":"Mira S, ₹2,000 · Paid, Open Mira S’s fee record","seen":"Mira S ₹2,000 · Paid Paid"}],"unsure":1,"looked":5}
+504 48 academy: {"bad":[],"unsure":1,"looked":1}
+504 49 settings: {"bad":[],"unsure":1,"looked":1}
+504 50 notif: {"bad":[],"unsure":1,"looked":0}
+504 51 par_update: {"bad":[],"unsure":1,"looked":0}
+504 52 par_open: {"bad":[],"unsure":0,"looked":2}
+504 53 par_faq: {"bad":[],"unsure":1,"looked":7}
+504 54 par_enq: {"bad":[],"unsure":1,"looked":2}
+504 control, a wrong button: {"bad":[{"html":"<button aria-label=\"Something else\" style=\"position:fixed;top:0;left:0;z-index:9999;background:#fff\">Send now</button>","name":"Something else","seen":"Send now"}],"unsure":0,"looked":3}
+504 parent signed out: {"bad":[],"unsure":0,"looked":4}
+504 parent tabs: ["Choose child Fictional Tara","Updates","Schedule","Receipts","Parent Home","Parent Week","Parent Together","Parent Explore"]
+504 parent signup: {"bad":[],"unsure":0,"looked":3}
+504 parent Choose child Fictional Tara: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":4}
+504 parent Updates: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":4}
+504 parent Schedule: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":4}
+504 parent Receipts: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":5}
+504 parent Parent Home: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":5}
+504 parent Parent Week: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":5}
+504 parent Parent Together: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":5}
+504 parent Parent Explore: {"bad":[{"html":"<button aria-label=\"Parent Plus, my family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1y00bll\" type=\"button\">","name":"Parent Plus, my family setup","seen":"F Parent Plus"},{"html":"<div aria-label=\"Choose child Fictional Tara\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-cpet4d r-rs99b7 r-1","name":"Choose child Fictional Tara","seen":"Fi Fictional Tara"}],"unsure":1,"looked":5}

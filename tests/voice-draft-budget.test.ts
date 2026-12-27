@@ -9,6 +9,9 @@ describe('requestBudgetMs', () => {
   it('gives voice-draft 45 s (server transcription budget is 40 s)', () => {
     expect(requestBudgetMs('https://x.supabase.co/functions/v1/voice-draft')).toBe(45_000);
   });
+  it('gives week-voice the same 45 s, and week-read a little more than the 20 s it is waited for (V6.4)', () => {
+    expect(requestBudgetMs('https://x.supabase.co/functions/v1/week-voice')).toBe(45_000); expect(requestBudgetMs('https://x.supabase.co/functions/v1/week-read')).toBe(25_000);
+  });
   it('keeps the other budgets', () => {
     expect(requestBudgetMs('https://x.supabase.co/functions/v1/scan-roster')).toBe(65_000);
     expect(requestBudgetMs('https://x.supabase.co/storage/v1/object/parentplus-class-media/a.jpg')).toBe(90_000);

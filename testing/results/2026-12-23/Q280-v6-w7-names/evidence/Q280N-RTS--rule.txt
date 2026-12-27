@@ -1,0 +1,109 @@
+== last round NEW: 41 | refused 7 | asked 34 | sent 0 | app and database differ 0
+== last round MIXED: 13 | refused 8 | asked 5 | sent 0 | app and database differ 0
+== last round LISTED: 36 | refused 21 | asked 15 | sent 0 | app and database differ 0
+== last round TWO: 36 | refused 19 | asked 17 | sent 0 | app and database differ 0
+== last round everyday English: 20 | refused 0 | asked 0 | sent 20 | app and database differ 0
+refused | Hindi | आशा है आप सब ठीक हैं | आशा | because of आशा
+refused | Hindi | सबने पूरा ध्यान दिया | दिया | because of दिया
+refused | Hindi | सारा सामान बैग में रखें | सारा | because of सारा
+== last round everyday Hindi: 20 | refused 3 | asked 0 | sent 17 | app and database differ 0
+asked | Marathi | परीक्षेनंतर नवीन वर्ग सुरू होईल | परीक्षेनंतर | because of परी
+asked | Marathi | निळा आणि पिवळा मिसळून हिरवा केला | निळा | because of नील
+== last round everyday Marathi: 20 | refused 0 | asked 2 | sent 18 | app and database differ 0
+refused | Gujarati | આજે અમે ચાંદો અને તારા દોર્યા | તારા | because of તારા
+refused | Gujarati | આશા છે કે સૌ મજામાં હશો | આશા | because of આશા
+refused | Gujarati | સારા પ્રયાસ માટે સૌને અભિનંદન | સારા | because of સારા
+== last round everyday Gujarati: 20 | refused 3 | asked 0 | sent 17 | app and database differ 0
+asked | Tamil | நிலாவும் நட்சத்திரங்களும் வரைந்தோம் | நிலாவும் | because of நீல்
+asked | Tamil | பரிசு வென்ற அனைவருக்கும் வாழ்த்துக்கள் | பரிசு | because of பரி
+asked | Tamil | அனுபவம் அருமையாக இருந்தது | அனுபவம் | because of அனு
+asked | Tamil | பரிசளிப்பு விழா சனிக்கிழமை | பரிசளிப்பு | because of பரி
+== last round everyday Tamil: 20 | refused 0 | asked 4 | sent 16 | app and database differ 0
+asked | गार्गी | Marathi ending | गार्गीसुद्धा छान खेळली | गार्गीसुद्धा
+asked | पार्थ | Marathi ending | पार्थनेच सुरुवात केली | पार्थनेच
+asked | स्वरा | Marathi, vowel turns | स्वरेपाशी ढोलकी ठेव | स्वरेपाशी
+refused | वेदांत | Marathi, other nasal | वेदान्तशी बोला | वेदान्तशी
+refused | हिमांशु | Hindi, vowel length | हिमांशू ने बढ़िया दौड़ लगाई | हिमांशू
+SENT | ज्योत्स्ना | Hindi, spelling without halant | ज्योत्सना ने नाचा | 
+asked | विश्वजीत | Hindi, split | विश्व जीत ने गोल किया | विश्व जीत
+refused | राम प्रसाद | Hindi, joined | रामप्रसाद ने गाया | रामप्रसाद
+asked | ऋतु | Hindi, ri spelling | रितु ने गाया | रितु
+asked | कृष्णा | Hindi, ri spelling | क्रिष्णा ने गाया | क्रिष्णा
+refused | फ़ातिमा | Hindi, dot | फातिमाजी ने गाया | फातिमाजी
+asked | सुजाता | Nepali ending | सुजातालाई बधाई | सुजातालाई
+asked | હાર્દિક | Gujarati ending | હાર્દિકેય દોડ્યો | હાર્દિકેય
+asked | કૃપા | Gujarati ending | કૃપાબહેનનું ગીત | કૃપાબહેનનું
+refused | ભૂમિ | Gujarati vowel length | ભુમીએ ગાયું | ભુમીએ
+asked | જયેશ | Gujarati ending | જયેશભાઈએ મદદ કરી | જયેશભાઈએ
+refused | મન મીત | Gujarati joined | મનમીતને શાબાશ | મનમીતને
+asked | সৌম্য | Bengali ending | সৌম্যকেই জিজ্ঞাসা করো | সৌম্যকেই
+refused | রিমঝিম | Bengali ending | রিমঝিমের নাচ | রিমঝিমের
+asked | সংগীতা | Bengali nasal | সঙ্গীতা ভালো গেয়েছে | সঙ্গীতা
+SENT | দেবজিৎ | Bengali, last letter turns | দেবজিতের ছবি | 
+asked | ৰিমি | Assamese ending | ৰিমিয়ে গালে | ৰিমিয়ে
+asked | முருகன் | Tamil ending | முருகனிடம் கொடுங்கள் | முருகனிடம்
+asked | யாழினி | Tamil ending | யாழினியோட நடனம் | யாழினியோட
+asked | வேலு | Tamil ending | வேலுவைப் பாராட்டுங்கள் | வேலுவைப்
+asked | சிவம் | Tamil name in -am | சிவத்தைக் கூப்பிடுங்கள் | சிவத்தைக்
+refused | ஹரிஷ் | Tamil ending | ஹரிஷுக்கு வாழ்த்துகள் | ஹரிஷுக்கு
+SENT | ஹரிணி | Tamil, h left out | அரிணி நன்றாகப் பாடினாள் | 
+asked | தமிழ் செல்வி | Tamil joined with a doubled letter | தமிழ்ச்செல்வி ஆடினாள் | தமிழ்ச்செல்வி
+asked | వంశీ | Telugu ending | వంశీతోపాటు ఆడాడు | వంశీతోపాటు
+asked | శ్రీను | Telugu ending | శ్రీనుగాడు గెలిచాడు | శ్రీనుగాడు
+asked | రాజ్యం | Telugu name in -am | రాజ్యాన్ని పిలవండి | రాజ్యాన్ని
+asked | లక్ష్మి | Telugu ending | లక్ష్మీదేవి పాడింది | లక్ష్మీదేవి
+asked | ಸುಮಂತ್ | Kannada ending | ಸುಮಂತನ ಚಿತ್ರ | ಸುಮಂತನ
+asked | ಪಲ್ಲವಿ | Kannada ending | ಪಲ್ಲವಿಯಿಂದ ಕಲಿತರು | ಪಲ್ಲವಿಯಿಂದ
+asked | ಅಮೃತ | Kannada ending | ಅಮೃತಳು ಹಾಡಿದಳು | ಅಮೃತಳು
+asked | രാഹുൽ | Malayalam ending | രാഹുലിനോട് ചോദിക്കൂ | രാഹുലിനോട്
+asked | ആതിര | Malayalam ending | ആതിരയ്ക്ക് അഭിനന്ദനം | ആതിരയ്ക്ക്
+asked | ശ്യാം | Malayalam name in -am | ശ്യാമിന്റെ ഓട്ടം | ശ്യാമിന്റെ
+asked | ഹരിത | Malayalam, spoken ending | ഹരിതേടെ പാട്ട് | ഹരിതേടെ
+asked | ਜਸਲੀਨ | Punjabi ending | ਜਸਲੀਨਜੀ ਨੇ ਗਾਇਆ | ਜਸਲੀਨਜੀ
+asked | ਮਨਪ੍ਰੀਤ | Punjabi split | ਮਨ ਪ੍ਰੀਤ ਦੌੜੀ | ਮਨ ਪ੍ਰੀਤ
+asked | ଲିପିକା | Odia ending | ଲିପିକାଠାରୁ ଶିଖ | ଲିପିକାଠାରୁ
+asked | فاطمہ | Urdu written together | فاطمہنے گایا | فاطمہنے
+asked | علی | Urdu written together | علیکو شاباش | علیکو
+refused | Sneha | Latin and Marathi | Snehaला शाबास | Sneha
+refused | Vikram | Latin and Gujarati | Vikramનું ચિત્ર | Vikram
+refused | Kavin | Latin and a Tamil sign | Kavinுக்கு பாராட்டு | Kavin
+refused | Lavanya | Latin and Telugu | Lavanyaకి అభినందనలు | Lavanya
+refused | Harish | Latin and Kannada | Harishಗೆ ಅಭಿನಂದನೆ | Harish
+asked | Sneha | Marathi in Latin letters | Snehalaa shabaas | Snehalaa
+asked | Aditi | Latin spelling | Adithi sang well | Adithi
+SENT | Zainab | Latin spelling | Zaynab ran fast | 
+refused | Maria Jose | Latin joined | mariajose danced | mariajose
+asked | Christopher | Latin split | Chris topher ran | Chris topher
+refused | Vaishnavi | English | Vaishnavi’s and Om’s kites | Vaishnavi
+asked | Shruti | Latin spelling | Shruthi did a fine drawing | Shruthi
+refused | Björn | Latin accents | Bjorn swam well | Bjorn
+refused | Rishabh | mixed capitals | risHabh won | risHabh
+asked | Ayaan | Latin spelling | Ayan won the race | Ayan
+asked | हर्षिता for हर्षित | two children | हर्षिताला मदत केली | हर्षिताला
+asked | நிவேதிதா for நிவேதி | two children | நிவேதிதாவுடன் ஆடினாள் | நிவேதிதாவுடன்
+refused | ప్రణవి for ప్రణవ్ | two children | ప్రణవికి సహాయం చేశాడు | ప్రణవికి
+refused | ಅನಿತಾ for ಅನಿತ್ | two children | ಅನಿತಾಗೆ ಸಹಾಯ | ಅನಿತಾಗೆ
+asked | നിഖില for നിഖിൽ | two children | നിഖിലയെ സഹായിച്ചു | നിഖിലയെ
+refused | Arjuna for Arjun | two children | Helped Arjuna today | Arjuna
+refused | Jai for Jaidev | two children | Shared the ball with Jai | Jai
+refused | স্বপ্না for স্বপ্ন | two children | স্বপ্নাকে সাহায্য করেছে | স্বপ্নাকে
+== fresh names: 68 | refused 22 | asked 42 | sent 4 | app and database differ 0
+asked | English | Veering left and right was the drill today | Veering | because of Veer
+== everyday English: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+refused | Hindi | पूजा की छुट्टियों के बाद मिलेंगे | पूजा | because of पूजा
+refused | Hindi | आज निशाना लगाने का अभ्यास हुआ | निशाना | because of निशा
+== everyday Hindi: 20 | refused 2 | asked 0 | sent 18 | app and database differ 0
+asked | Marathi | रंगमंचावर मदत करणाऱ्या पालकांचे आभार | करणाऱ्या | because of करण
+== everyday Marathi: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+asked | Gujarati | મંચ પર મદદ કરનાર વાલીઓનો આભાર | કરનાર | because of કરણ
+== everyday Gujarati: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+asked | Tamil | வீரர்கள் அனைவரும் வெள்ளை உடையில் வரவும் | வீரர்கள் | because of வீர்
+== everyday Tamil: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+== typed in English, message in Devanagari: 30 | refused 0 | asked 0 | sent 30 | app and database differ 0
+== typed in Devanagari, message in English: 30 | refused 0 | asked 0 | sent 30 | app and database differ 0
+== typed in English, message in another script: 10 | refused 0 | asked 0 | sent 10 | app and database differ 0
+== typed in another script, message in English: 10 | refused 0 | asked 0 | sent 10 | app and database differ 0
+English | 2000 letters, 200 children | app ms 18 23 19 24 19 | database ms with psql start 420 356 485 | SENT SENT
+Hindi | 2000 letters, 200 children | app ms 18 19 17 16 16 | database ms with psql start 1152 965 1099 | refused refused
+Tamil | 2000 letters, 200 children | app ms 170 142 135 127 117 | database ms with psql start 396 444 442 | SENT SENT
+five languages | 2000 letters, 200 children | app ms 23 15 20 17 19 | database ms with psql start 733 797 891 | refused refused

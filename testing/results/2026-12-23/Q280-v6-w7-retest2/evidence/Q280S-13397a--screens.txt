@@ -1,0 +1,5 @@
+Every read answered 500 once, then right. Error card and title "Something went wrong", Try again loads the screen:
+classes, students, feedback, notifications, child, share feedback, your page, enquiries, marketing kit, card, QR, WhatsApp, brochure, poster, at a glance, observations, simulator, fees, academy.
+Growth keeps its title and other cards (decision, section 9). Families connected and Support: own line and Try again, works. Fee records: message and Refresh fees.
+Shown from what the phone had already read: class, plan, Prepare, attendance (with "Safety notes could not load"), add students, menu, settings. No reads at opening: opportunities, reminders, coach type.
+Slow (2.5 s): the same screens load under the logo bar with the shimmer; Families connected and Fee records keep their own title above the shimmer.

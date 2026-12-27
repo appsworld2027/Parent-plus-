@@ -1,0 +1,114 @@
+Running 5 tests using 1 worker
+[1/5] testing/v6/w7/rtg-dates.probe.ts:15:100 › early Asia/Kolkata
+testing/v6/w7/rtg-dates.probe.ts:15:100 › early Asia/Kolkata
+!! class TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! plan TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! prep TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! attendance TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+>> early today 📅 Thu, 24 Dec 2026 | Try this today | in 23 h 59 m 40 s | Fri, 12:30 – 1:30 AM | 2 students · choose a course | 4 weeks · Fun themes · Gradual skills
+>> early classes 📅 Thu, 24 Dec 2026 | This week · 2 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | THU | No class on Thu
+>> early students 📅 Thu, 24 Dec 2026 | 2 children
+>> early student 0 of 5 skills growing
+>> early families 1/2 | 1 of 2 families connected | 0 updates held for 0 families. | 1 of 2 connected | 50%
+>> early feedback 📅 Thu, 24 Dec 2026
+>> early fees This month | ₹600 · Due | ₹600 · Due
+>> early records A record of money received outside the app. Coach Plus takes no payment. | ₹800 | of ₹2,000 | Due ₹1,200 · Overdue (this month) ₹0 | Overdue · all months | Beginners · 2026-12 · ₹1,000 · balance ₹600 | Beginners · 2026-12 · ₹1,000 · balance ₹600 | Create monthly invoices
+>> early growth 9 | Sessions / month | 104 | 1
+>> early glance 9 | Sessions / month | 104 | 1 | Numbers come from your real schedule: sessions a week × 52 weeks ÷ 12 months, one hour each.
+>> early observe 2 sessions a week on one day. A great rhythm. | Some months will have 8 to 10 sessions. Plan your activities accordingly.
+>> early opps 2 to 4 weeks
+>> early notif 
+>> early academy Studio 6b2c612b | Assistant 1 | Assistant 2
+>> early settings 
+>> early page 127.0.0.1:18092/c/… | Fri | 1 batch
+>> early enquiries 
+>> early staff rtg-sb6b2c612b@example.test · Coach | Beginners · added Tue, 22 Dec 2026 | Change rtg-sb6b2c612b@example.test | Remove rtg-sb6b2c612b@example.test | rtg-sa6b2c612b@example.test · Coach | Beginners · added Wed, 23 Dec 2026 | Change rtg-sa6b2c612b@example.test | Remove rtg-sa6b2c612b@example.test | Coaches can ask to change class details, a child’s name or age, or a guardian’s phone. They see their change at once. You 
+>> early invoice Aarav · 2026-12 | Beginners · amount fixed at ₹1,000 · due Thu, 31 Dec | Balance ₹600 | Invoice ₹1,000 · Received ₹400 · Balance ₹600. Manual entries are not gateway verified. | Created Thu, 24 Dec, 05:32 · by you | ₹200 | Wed, 23 Dec 2026 · Cash | Recorded Wed, 23 Dec, 00:30 · by you | ₹200 | Wed, 23 Dec 2026 · Cash | Recorded Wed, 23 Dec, 00:30 · by you
+>> early enrolment From Sun, 20 Dec 2026
+>> early conversation Aarav’s family · Wed, 23 Dec, 00:30 | You · Wed, 23 Dec, 23:30 | Block conversation | Report conversation
+[2/5] testing/v6/w7/rtg-dates.probe.ts:15:100 › early America/New_York
+testing/v6/w7/rtg-dates.probe.ts:15:100 › early America/New_York
+!! class TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! plan TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! prep TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! attendance TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+>> early today same
+>> early classes same
+>> early students same
+>> early student same
+>> early families same
+>> early feedback same
+>> early fees same
+>> early records same
+>> early growth same
+>> early glance same
+>> early observe same
+>> early opps same
+>> early notif DIFFERENT kolkata ["New message from Aarav’s family"] new york ["🔔","All caught up","Nothing needs you right now.","Back to Today"]
+>> early academy same
+>> early settings same
+>> early page same
+>> early enquiries same
+>> early staff same
+>> early invoice same
+>> early enrolment same
+>> early conversation same
+[3/5] testing/v6/w7/rtg-dates.probe.ts:15:100 › late Asia/Kolkata
+testing/v6/w7/rtg-dates.probe.ts:15:100 › late Asia/Kolkata
+!! class TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! plan TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! prep TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! attendance TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+>> late today 📅 Wed, 23 Dec 2026 | Try this today | in 24 h 59 m 40 s | Fri, 12:30 – 1:30 AM | 2 students · choose a course | 4 weeks · Fun themes · Gradual skills
+>> late classes 📅 Wed, 23 Dec 2026 | This week · 2 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | WED | No class on Wed
+>> late students 📅 Wed, 23 Dec 2026 | 2 children
+>> late student 0 of 5 skills growing
+>> late families 1/2 | 1 of 2 families connected | 0 updates held for 0 families. | 1 of 2 connected | 50%
+>> late feedback 📅 Wed, 23 Dec 2026
+>> late fees This month | ₹600 · Due | ₹600 · Due
+>> late records A record of money received outside the app. Coach Plus takes no payment. | ₹800 | of ₹2,000 | Due ₹1,200 · Overdue (this month) ₹0 | Overdue · all months | Beginners · 2026-12 · ₹1,000 · balance ₹600 | Beginners · 2026-12 · ₹1,000 · balance ₹600 | Create monthly invoices
+>> late growth 9 | Sessions / month | 104 | 1
+>> late glance 9 | Sessions / month | 104 | 1 | Numbers come from your real schedule: sessions a week × 52 weeks ÷ 12 months, one hour each.
+>> late observe 2 sessions a week on one day. A great rhythm. | Some months will have 8 to 10 sessions. Plan your activities accordingly.
+>> late opps 2 to 4 weeks
+>> late notif Back to Today
+>> late academy Studio 6b2c612b | Assistant 1 | Assistant 2
+>> late settings 
+>> late page 127.0.0.1:18092/c/… | Fri | 1 batch
+>> late enquiries 
+>> late staff rtg-sb6b2c612b@example.test · Coach | Beginners · added Tue, 22 Dec 2026 | Change rtg-sb6b2c612b@example.test | Remove rtg-sb6b2c612b@example.test | rtg-sa6b2c612b@example.test · Coach | Beginners · added Wed, 23 Dec 2026 | Change rtg-sa6b2c612b@example.test | Remove rtg-sa6b2c612b@example.test | Coaches can ask to change class details, a child’s name or age, or a guardian’s phone. They see their change at once. You 
+>> late invoice Aarav · 2026-12 | Beginners · amount fixed at ₹1,000 · due Thu, 31 Dec | Balance ₹600 | Invoice ₹1,000 · Received ₹400 · Balance ₹600. Manual entries are not gateway verified. | Created Thu, 24 Dec, 05:32 · by you | ₹200 | Wed, 23 Dec 2026 · Cash | Recorded Wed, 23 Dec, 00:30 · by you | ₹200 | Wed, 23 Dec 2026 · Cash | Recorded Wed, 23 Dec, 00:30 · by you
+>> late enrolment From Sun, 20 Dec 2026
+>> late conversation Aarav’s family · Wed, 23 Dec, 00:30 | You · Wed, 23 Dec, 23:30 | Block conversation | Report conversation
+[4/5] testing/v6/w7/rtg-dates.probe.ts:15:100 › late America/New_York
+testing/v6/w7/rtg-dates.probe.ts:15:100 › late America/New_York
+!! class TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! plan TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! prep TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+!! attendance TimeoutError: locator.click: Timeout 2500ms exceeded. waiting for getByRole('button', { name: /^Open / }).first()
+>> late today same
+>> late classes same
+>> late students same
+>> late student same
+>> late families same
+>> late feedback same
+>> late fees same
+>> late records same
+>> late growth same
+>> late glance same
+>> late observe same
+>> late opps same
+>> late notif same
+>> late academy same
+>> late settings same
+>> late page same
+>> late enquiries same
+>> late staff same
+>> late invoice same
+>> late enrolment same
+>> late conversation same
+[5/5] testing/v6/w7/rtg-dates.probe.ts:23:1 › assistant
+testing/v6/w7/rtg-dates.probe.ts:23:1 › assistant
+>> assistant Asia/Kolkata Studio 6b2c612b | You can mark attendance for: Beginners. Access ends Wed, 30 Dec 2026. | Open Beginners | Fri, 25 Dec, 00:30 | › | Sign out
+>> assistant America/New_York Studio 6b2c612b | You can mark attendance for: Beginners. Access ends Wed, 30 Dec 2026. | Open Beginners | Fri, 25 Dec, 00:30 | › | Sign out
+  5 passed (4.9m)

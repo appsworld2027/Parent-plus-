@@ -18,12 +18,12 @@ export type ParentsState = { kind: 'none' } | { kind: 'unchecked' } | { kind: 'o
 export function PathView({ path, onDescribe, onEditDraft, onShare, sharing, parents = { kind: 'none' }, draftSavedOnServer = false }: { parents?: ParentsState; path: TeachingPath; onDescribe: () => void; onEditDraft: () => void; onShare?: () => void; sharing?: boolean; draftSavedOnServer?: boolean }) {
   const live = parentView(path); const pending = latestUnshared(path); const lastShared = [...path.versions].reverse().find(v => v.shared);
   return <View>
-    {!lastShared && parents.kind === 'none' && <Text style={s.small}>Only you can see this for now. Parents do not see it yet.</Text>}
-    {!lastShared && parents.kind === 'unchecked' && <Text style={s.small}>We could not check what parents see right now. Leave this batch and open it again to retry.</Text>}
-    {parents.kind === 'other' && <Text style={s.small}>Parents can see a version approved on {parents.at.slice(0, 10)} that is not on this device.</Text>}
-    {lastShared && !pending && <Text style={s.small}>Parents of children in this batch can see version {lastShared.version}. Drafts are never shown.</Text>}
-    {lastShared && pending && <Text style={s.small}>Parents still see version {lastShared.version}. Version {pending.version} is not shared yet.</Text>}
-    {Platform.OS === 'web' && <Text style={s.small}>{draftSavedOnServer ? 'Drafts are saved to your account. Parents cannot see drafts.' : 'In this web preview it is kept in this browser only; closing this browser tab clears it.'}</Text>}
+    {!lastShared && parents.kind === 'none' && <Text style={s.note}>Private for now. Parents do not see it yet.</Text>}
+    {!lastShared && parents.kind === 'unchecked' && <Text style={s.note}>We could not check what parents see. Reopen this batch to retry.</Text>}
+    {parents.kind === 'other' && <Text style={s.note}>Parents see a version approved on {parents.at.slice(0, 10)}, not on this device.</Text>}
+    {lastShared && !pending && <Text style={s.note}>Parents can see version {lastShared.version}. Drafts stay private.</Text>}
+    {lastShared && pending && <Text style={s.note}>Parents see version {lastShared.version}. Version {pending.version} is not shared yet.</Text>}
+    {Platform.OS === 'web' && <Text style={s.note}>{draftSavedOnServer ? 'Drafts are saved to your account. Parents cannot see them.' : 'Web preview: kept in this browser only.'}</Text>}
     {!live && !path.draft && <Text style={s.line}>No teaching path yet</Text>}
     {live && <><Text style={s.bold}>Approved version {live.version}</Text><StageList stages={live.stages} /></>}
     {path.draft && <><Text style={s.bold}>Draft (not approved)</Text><Text style={s.small}>{path.draft.source}</Text></>}
@@ -144,7 +144,7 @@ export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV
 }
 const s = StyleSheet.create({
   card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', marginTop: 8 },
-  small: { color: c.text, opacity: 0.7, marginTop: 4 }, line: { color: c.text, marginTop: 4 }, stage: { marginTop: 8, paddingTop: 8 },
+  small: { color: c.text, opacity: 0.7, marginTop: 4 }, note: { color: c.text, opacity: 0.65, marginTop: 2, fontSize: 11.5, lineHeight: 16 }, line: { color: c.text, marginTop: 4 }, stage: { marginTop: 8, paddingTop: 8 },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, marginTop: 6, color: c.text }, error: { color: '#B3261E', marginTop: 8 },
   btn: { backgroundColor: c.text, borderRadius: 12, padding: 12, marginTop: 10, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' },
   btn2: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, btn2Text: { color: c.text, fontWeight: '700' },

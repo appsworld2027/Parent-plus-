@@ -1,0 +1,24 @@
+// Lane Q267: V6-R-33: the main tap of a screen while the server refuses, does not answer, or there is no connection; then once more when it is back (fixtures). And the pages that open without the app: loading, failure, offline.
+import { test, type Page } from '@playwright/test';
+import { SCREENS, net, prepare, reached } from './a11y-kit';
+import { say, seen, shot } from './st-kit';
+const box = (l: string, v: string) => (p: Page) => p.getByLabel(l, { exact: true }).fill(v), none = async () => undefined;
+/** Screen number, what is typed first, the main tap. */
+const TAPS: [number, (p: Page) => Promise<unknown>, string | RegExp][] = [
+  [2, async p => { await box('Email', 'new@example.test')(p); await box('Password', 'fictional-pass-9')(p); await box('Confirm password', 'fictional-pass-9')(p); }, 'Create account'],
+  [3, none, 'Continue'], [4, none, 'Continue'], [6, none, 'Confirm my week'], [8, none, /Looks good/], [9, none, /Continue|Save/],
+  [10, none, /^Accept/], [12, none, /^Looks right/], [13, p => p.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click(), 'Continue'], [14, none, /^Set up my space/],
+  [17, box('Your plan', 'Leaf prints outside'), 'Save my plan'], [18, none, /Add to my next class/], [20, none, /^Use this/], [26, box('Student names', 'Dev P\nZoya'), 'Add these students'], [24, p => p.getByText('Present', { exact: true }).first().click(), 'Done'],
+  [29, none, /Approve and send/], [39, none, /Publish/], [48, none, 'Invite a coach'], [53, none, /What are the timings/], [54, p => p.getByRole('checkbox').first().click(), /^Send/],
+];
+const only = process.env.ST_ONLY?.split(',').map(Number);
+for (let part = 0; part < 4; part++) test(`tap ${part}`, async ({ browser }) => { test.setTimeout(580_000);
+  for (const [n, fill, go] of TAPS.filter((x, i) => i % 4 === part && (!only || only.includes(x[0])))) for (const mode of ['500', 'hang', 'offline']) { const c = await browser.newContext({ viewport: { width: 390, height: 812 }, baseURL: process.env.PLAYWRIGHT_BASE_URL }), p = await c.newPage(), [, id, open] = SCREENS.find(s => s[0] === n)!; p.setDefaultTimeout(6000);
+    const typed = () => p.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('input,textarea')].map(i => i.value).join('¦')), b = () => p.getByRole('button', { name: go, ...(typeof go === 'string' ? { exact: true } : {}) }).first();
+    try { await prepare(p); await open(p, {}); await reached(p, id); if (n === 53 || n === 54) for (const i of await p.locator('input,textarea').all()) { const l = `${await i.getAttribute('aria-label')} ${await i.getAttribute('placeholder')}`; await i.fill(/phone|mobile|number|98/i.test(l) ? '9876543210' : /age/i.test(l) ? '6' : 'Priya').catch(() => undefined); } await fill(p); const was = await typed();
+      await net(p, mode); if (mode === 'offline') await c.setOffline(true); await p.waitForTimeout(200); await b().click(); await p.waitForTimeout(mode === 'hang' ? 1500 : 2200); const s = await seen(p); await shot(p, `tap-${String(n).padStart(2, '0')}-${id}-${mode}`);
+      const alerts = await p.evaluate(() => [...document.querySelectorAll('[role=alert],[aria-live]')].map(e => e.textContent!.slice(0, 120)).filter(Boolean)), on = await b().evaluate(e => e.getAttribute('aria-disabled') !== 'true' && !(e as HTMLButtonElement).disabled).catch(() => 'gone');
+      say('tap', n, id, mode, { route: s.route, kept: was === await typed(), on, rings: s.rings, load: s.load, off: s.off, alerts }, mode === 'hang' ? s.words.slice(0, 260) : '');
+      if (mode !== 'hang') { await net(p, 'ok'); await c.setOffline(false); await p.waitForTimeout(400); if (on === true) await b().click({ timeout: 2000 }).catch(() => undefined); await p.waitForTimeout(1500); const e = await seen(p); say('  again', n, id, mode, e.route, e.words.slice(0, 120)); }
+    } catch (e) { say('tap', n, id, mode, 'NOT REACHED', String(e).split('\n')[0].slice(0, 120), String(e).match(/waiting for .*/)?.[0].slice(0, 100) ?? '', (await seen(p).catch(() => null))?.words.slice(0, 260) ?? ''); } await c.close(); } });
+for (const n of [10, 52]) for (const mode of ['hang', '500', 'offline']) test(`open ${n} ${mode}`, async ({ browser }) => { const c = await browser.newContext({ viewport: { width: 390, height: 812 }, baseURL: process.env.PLAYWRIGHT_BASE_URL }), p = await c.newPage(), [, id, open] = SCREENS.find(s => s[0] === n)!; p.setDefaultTimeout(5000); await prepare(p, {}, mode); await open(p, {}).catch(() => undefined); await p.waitForTimeout(1500); await shot(p, `open-${n}-${id}-${mode}`); say('open', n, id, mode, await seen(p)); if (mode === 'hang') return; await net(p, 'ok'); const b = p.getByRole('button', { name: /try again|retry/i }).first(); if (await b.count()) { await b.click(); await p.waitForTimeout(2000); say('  then', n, mode, (await seen(p)).words.slice(0, 160)); } else say('  then', n, mode, 'NO WAY TO TRY AGAIN'); await c.close(); });

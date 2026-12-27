@@ -1,6 +1,7 @@
-// Rule-based splitter: assigns transcript sentences to roster children by exact
-// full-name or first-name match. No nickname guessing. Shared first names leave the
-// sentence unassigned so the tutor chooses; so does a sentence naming several children. Pure; every output is a transcript substring.
+// Rule-based splitter: assigns transcript sentences to roster children by any whole part of the name with 2 letters or more ("S. Anand" is
+// Anand; an accent makes no difference). No nickname guessing. A part two children share leaves the sentence unassigned so the tutor
+// chooses; so does a sentence naming several children. Pure; every output is a transcript substring.
+// It only sorts. What may be sent is decided by src/shared/childNames.ts and the same rule in the database, which are stricter.
 export type RosterChild={id:string;name:string};
 export type SplitItem={studentId:string|null;text:string;flag?:string};
 // Safety categories are never sent to parents (tutor decides the follow-up). Wording categories only warn the tutor while reviewing.
@@ -20,10 +21,46 @@ const FLAG_RULES:[string,RegExp][]=[
 ];
 const GROUP=rule("every(?:one|body)(?!\\s+else)|every child|all the children|all of them|all (?:the )?kids|whole (?:group|class|batch)|the (?:class|group|batch|kids|children)|class|क्लास|कक्षा|सब बच्चे|सभी बच्चे|सारे बच्चे");
 export const flagsOf=(sentence:string):string[]=>FLAG_RULES.filter(([,re])=>re.test(sentence)).map(([k])=>k);
-const norm=(s:string)=>s.normalize('NFC').toLocaleLowerCase();
-const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const has=(sentence:string,name:string)=>new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(norm(name.trim())).replace(/\s+/g,'\\s+')}(?![\\p{L}\\p{M}\\p{N}])`,'u').test(norm(sentence));
-const first=(n:string)=>n.trim().split(/\s+/)[0]??'';
+const norm=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').toLocaleLowerCase();
+// Names that are also everyday words: they are the child only with a capital ("Joy sang", not "a joy to teach").
+const EVERYDAY=new Set('an am as art autumn basil bill bob brook can dawn do drew faith fern frank gene go grace grant guy hazel he heather hi hope iris is it ivy jack jade jay jewel joy june lily mark may me melody mercy miles my no noble on or patience pat pearl penny poppy ray rich river rob robin rose ruby sandy sky so sterling storm summer sunny true to up us violet we will winter'.split(' '));
+type Word={key:string;capital:boolean;start:number;end:number;used:boolean};
+// "Anand's" is the word Anand; its s is no part of a name.
+const wordsOf=(s:string):Word[]=>[...s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)].filter(m=>!(/^s$/i.test(m[0])&&/['\u2019]/.test(s[m.index-1]??''))).map(m=>({key:norm(m[0]),capital:m[0][0]!==m[0][0].toLocaleLowerCase(),start:m.index,end:m.index+m[0].length,used:false}));
+const isName=(w:Word)=>w.capital||!EVERYDAY.has(w.key);
+type Known={id:string;all:string[];parts:Set<string>};
+const knownOf=(roster:RosterChild[]):Known[]=>roster.map(c=>{const all=wordsOf(c.name).map(w=>w.key);return{id:c.id,all,parts:new Set(all.filter(p=>[...p].length>1))};}).filter(k=>k.all.length>0);
+// Whole names first, longest first; then the parts that are left. Words side by side ("Aarav Rao") are read together.
+function namedIn(sentence:string,kids:Known[]):{ids:string[];unclear:boolean}{
+  const words=wordsOf(sentence),ids=new Set<string>();let unclear=false;
+  const take=(owners:Known[])=>{if(owners.length===1)ids.add(owners[0].id);else if(owners.length)unclear=true;};
+  const beside=(i:number)=>/^[\s.'\u2019-]*$/.test(sentence.slice(words[i-1].end,words[i].start));
+  for(const n of [...new Set(kids.filter(k=>k.all.length>1).map(k=>k.all.join(' ')))].sort((a,b)=>b.split(' ').length-a.split(' ').length)){
+    const all=n.split(' ');
+    for(let i=0;i+all.length<=words.length;i++){
+      const run=words.slice(i,i+all.length);
+      if(run.some((w,j)=>w.used||w.key!==all[j]||(j>0&&!beside(i+j))))continue;
+      run.forEach(w=>{w.used=true;});take(kids.filter(k=>k.all.join(' ')===n));
+    }
+  }
+  const ownersOf=(w:Word)=>w.used||!isName(w)?[]:kids.filter(k=>k.parts.has(w.key)||(k.all.length===1&&k.all[0]===w.key));
+  for(let i=0;i<words.length;i++){
+    let owners=ownersOf(words[i]);if(!owners.length)continue;
+    while(i+1<words.length&&beside(i+1)){const both=ownersOf(words[i+1]).filter(k=>owners.includes(k));if(!both.length)break;owners=both;i++;}
+    take(owners);
+  }
+  return{ids:[...ids],unclear};
+}
+// A dot after a single letter ends a sentence, unless that letter is an initial in some child's name ("S. Anand").
+function sentencesOf(text:string,kids:Known[]):string[]{
+  const initials=new Set(kids.flatMap(k=>k.all.filter(p=>[...p].length===1)));
+  const out:{start:number;end:number}[]=[];
+  for(const m of text.matchAll(/[^.!?।\n]+[.!?।]*/g)){
+    const last=out[out.length-1],tail=last&&/(?:^|[^\p{L}\p{M}\p{N}])([\p{L}]\p{M}*)\.$/u.exec(text.slice(last.start,last.end));
+    if(last&&tail&&initials.has(norm(tail[1]))&&last.end===m.index)last.end=m.index+m[0].length;else out.push({start:m.index,end:m.index+m[0].length});
+  }
+  return out.map(r=>text.slice(r.start,r.end).trim()).filter(Boolean);
+}
 // One parent note per child (G2 fix 6): sentences about the same child are joined in the order spoken. A safety sentence is never
 // joined into that note (it would hold back or leak the rest): it stays one separate coach-only item per child and category.
 function oneNotePerChild(items:SplitItem[]):SplitItem[]{
@@ -37,23 +74,14 @@ function oneNotePerChild(items:SplitItem[]):SplitItem[]{
   return out;
 }
 export function splitByChild(text:string,roster:RosterChild[]):SplitResult{
-  const sentences=(text.match(/[^.!?।\n]+[.!?।]*/g)??[]).map(s=>s.trim()).filter(Boolean);
+  const kids=knownOf(roster),sentences=sentencesOf(text,kids);
   const items:SplitItem[]=[];const loose:string[]=[];const batch:string[]=[];const flags=new Set<string>();const looseFlags:string[]=[];
   for(const sentence of sentences){
     const found=flagsOf(sentence);found.forEach(f=>flags.add(f));
-    const ids:string[]=[];const unclear=new Set<string>();const named=new Set<string>();
-    for(const child of roster){
-      if(has(sentence,child.name)){ids.push(child.id);named.add(norm(first(child.name)));continue;}
-      const given=first(child.name);if(!given||!has(sentence,given))continue;
-      if(roster.filter(o=>norm(first(o.name))===norm(given)).length>1)unclear.add(norm(given));else ids.push(child.id);
-    }
-    // A full name settles its shared first name, but only if the sentence does not also use the bare first name again.
-    const count=(re:RegExp)=>(norm(sentence).match(re)??[]).length;
-    const groupBroken=(g:string)=>count(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(g)}(?![\\p{L}\\p{M}\\p{N}])`,'gu'))>roster.filter(o=>norm(first(o.name))===g&&has(sentence,o.name)).length;
-    const ambiguous=[...unclear].some(g=>!named.has(g))||[...named].some(g=>roster.filter(o=>norm(first(o.name))===g).length>1&&groupBroken(g));
+    const {ids,unclear}=namedIn(sentence,kids);
     // A sentence naming two or more children is never copied to each parent: the tutor decides (privacy, A8).
-    if(ids.length===1&&!ambiguous)items.push({studentId:ids[0],text:sentence,...(found.length?{flag:found[0]}:{})});
-    else if(ids.length===0&&!unclear.size&&GROUP.test(sentence)&&!found.some(f=>(SAFETY_FLAGS as readonly string[]).includes(f)))batch.push(sentence);
+    if(ids.length===1&&!unclear)items.push({studentId:ids[0],text:sentence,...(found.length?{flag:found[0]}:{})});
+    else if(ids.length===0&&!unclear&&GROUP.test(sentence)&&!found.some(f=>(SAFETY_FLAGS as readonly string[]).includes(f)))batch.push(sentence);
     else{loose.push(sentence);if(found.length)looseFlags.push(found[0]);}
   }
   const unassignedFlag=FLAG_RULES.map(([k])=>k).find(k=>looseFlags.includes(k));

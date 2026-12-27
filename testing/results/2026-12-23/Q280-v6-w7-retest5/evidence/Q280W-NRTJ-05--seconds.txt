@@ -1,0 +1,30 @@
+children 500 classes 30
+publish 0.91 s 200 True
+publish 0.96 s 200 True
+publish 0.81 s 200 True
+guest public_coach_page_v2 2.45 s 200
+guest v6_page_extra 0.51 s 200
+guest get_shared_coach_faq_by_ref 0.01 s 200
+guest get_page_batches_by_ref 3.11 s 200
+guest public_coach_page_v2 2.78 s 200
+guest v6_page_extra 0.68 s 200
+guest get_shared_coach_faq_by_ref 0.01 s 200
+guest get_page_batches_by_ref 3.17 s 200
+guest public_coach_page_v2 3.17 s 200
+guest v6_page_extra 0.82 s 200
+guest get_shared_coach_faq_by_ref 0.01 s 200
+guest get_page_batches_by_ref 2.65 s 200
+left readable ['Mira mornings', 'Class group', 'Class group']
+class message 0.26 s 200 
+class message 0.26 s 200 
+class message 0.25 s 200 
+private message 0.22 s 200 
+private message 0.26 s 200 
+feedback for 1 children: save 0.25 s 200 send 0.23 s 200 
+feedback for 41 children: save 0.23 s 200 send 0.25 s 200 
+plan 0.28 s 200
+add a child with the page published 0.22 s
+family reads 0.01 s 200
+family reads messages 0.22 s 200
+answers save 0.86 publish 0.91 200 200
+page checked again (500 children) 0.97 s [['0']]

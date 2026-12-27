@@ -1,0 +1,19 @@
+ok   14985 | Chess on Monday and Thursday 4 pm at City Club => Chess|Mon,Thu|16:00|City Club
+ok   14985 | Handwriting Monday, Tuesday, Thursday 3 pm to 5 pm at the community hall => Handwriting|Mon,Tue,Thu|15:00|Community hall
+ok   14985 | Skating on Tuesday, Friday, Sunday at 6 am in the municipal ground => Skating|Tue,Fri,Sun|06:00|Municipal ground
+ok   14985 | Yoga Monday, Wednesday, Friday 7 am at Rose Garden => Yoga|Mon,Wed,Fri|07:00|Rose Garden
+ok   14985 | Tabla Wed, Sat 5:30 pm in the school hall => Tabla|Wed,Sat|17:30|School hall
+ok   14993 | Chess Monday 4 pm and Thursday 5 pm at City Club => Chess|Mon|16:00| ; Chess|Thu|17:00|City Club
+DIFF 14993 | Karate Tuesday 6 pm, Saturday 8 am at Lake View Hall => Karate|Tue|18:00| ; My class|Sat|08:00|Lake View Hall
+ok   14993 | Drama on Sunday 10 am and on Wednesday 4 pm at the library => Drama|Sun|10:00| ; Drama|Wed|16:00|Library
+ok   14998 | Art Monday 4 pm sorry 5 pm => Art|Mon|17:00|
+ok   14998 | Football Friday 6 pm, sorry, 7 pm => Football|Fri|19:00|
+ok   14998 | Dance on Tuesday at 3 pm no sorry 4 pm => Dance|Tue|16:00|
+ok   14998 | Singing Monday 4 pm, I mean Tuesday 5 pm => Singing|Tue|17:00|
+ok   14998 | Chess Monday 4 pm at City Club and Thursday 5 pm at City Club => Chess|Mon|16:00|City Club ; Chess|Thu|17:00|City Club
+ok   control | City Club Juniors on Monday at 4 pm => City Club Juniors|Mon|16:00|
+ok   control | Art in the Park on Sunday at 9 am => Art in the Park|Sun|09:00|
+ok   control | Beginners Monday 4 pm and Advanced Thursday 5 pm at City Club => Beginners|Mon|16:00| ; Advanced|Thu|17:00|City Club
+ok   control | Drawing Monday 4 pm in the evening => Drawing|Mon|16:00|
+ok   control | Clay Monday 4 pm and Paint Tuesday 4 pm => Clay|Mon|16:00| ; Paint|Tue|16:00|
+17 of 18

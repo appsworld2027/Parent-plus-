@@ -21,3 +21,5 @@ export function takeInvite(storage: Store | null = sessionStore()): string | nul
 }
 // For a user who already has an academy: an invite link opened in that tab is not theirs to keep.
 export function forgetInvite(storage: Store | null = sessionStore()): void { try { storage?.removeItem(KEY); } catch { /* nothing to do */ } }
+/** An invitation waits in this tab; it is not taken. */
+export function invitedAsAssistant(storage: Store | null = sessionStore()): boolean { try { return !!storage?.getItem(KEY); } catch { return false; } }

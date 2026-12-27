@@ -1,0 +1,54 @@
+screen,name,loading (request hangs),two minutes later,offline,server error (500),make-up counted,first words under a server error
+V6-SCR-01,welcome,content,not run again,content,content,0,"Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one hom"
+V6-SCR-02,auth,content,not run again,offline,content,0,‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with G
+V6-SCR-03,b_profile,content,not run again,offline,content,0,‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Pho
+V6-SCR-04,b_academy,content,not run again,offline,content,0,‹ | Your profile | Profile | Academy | Classes | Name | That did not save. Your entries are still here; try again. Reference: PP-D9VXTR-1 | What kids 
+V6-SCR-05,b_schedule,content,not run again,offline,content,0,‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Your academy could not be saved. Your entries are st
+V6-SCR-06,b_review,loading,not run again,loading+offline,error,0,‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later
+V6-SCR-07,build,loading,not run again,loading+offline,error,0,‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later
+V6-SCR-08,profprev,loading,not run again,loading+offline,error,0,‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later
+V6-SCR-09,personalise,content,content,offline,content,0,Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PA
+V6-SCR-10,a_invite,loading,not run again,offline,content,0,‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try a
+V6-SCR-12,a_role,content,not run again,error+offline,error,0,‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | Close
+V6-SCR-13,a_profile,content,not run again,offline,content,0,‹ | Your role | Step 2 of 3 | Coach at Meera Studio | You teach the batches assigned to you. The owner manages fees and the academy page. | Not right?
+V6-SCR-14,a_assigned,content,not run again,offline,content,0,‹ | Your profile | Profile | Academy | Classes | Name | That did not save. Your entries are still here; try again. | What kids and parents call you (o
+V6-SCR-15,today,loading,content,offline,content,0,‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try a
+V6-SCR-16,plan,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-17,prep,content,offline,offline,offline,0,‹ | Prepare your class | Fri · 5 – 5:45 PM | 📡 No answer right now. This is what was there before. | Make it your own. | Your plan | Save my plan | A 
+V6-SCR-18,try,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-19,ideas,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-20,roadmap,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-21,classes,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-22,class,content,offline,offline,offline,0,"‹ | Evening Group | Fri · 5 – 5:45 PM | 📡 No answer right now. This is what was there before. | PLAN | Look closely, draw slowly | 45 minutes · ready "
+V6-SCR-23,cancel,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-24,attendance,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-25,students,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-26,addstudents,content,offline,offline,offline,0,"‹ | Add students | Type, paste or import | 📡 No answer right now. This is what was there before. | Two children with the same name are both kept. We w"
+V6-SCR-27,student,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-28,feedback,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-29,review,content,offline,offline,offline,0,‹ | Review and approve | Nothing is sent yet | 📡 No answer right now. This is what was there before. | DRAFT | We painted a river. | Group message. No
+V6-SCR-30,sent,content,not run again,offline,content,0,✅ | Sent to parents. | That’s feedback from 1 class this week. | 1 family is not connected yet. Their update waits for up to 30 days. | SEE WHAT THE P
+V6-SCR-31,library,content,content,offline,content,0,"‹ | Library | Drawing · same set every time | Avatars | Themes | Colours | Fonts & tone | Illustrated, generic and never a likeness. Drawing outfit an"
+V6-SCR-32,kit,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-33,card,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-34,qr,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-35,wa,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-36,brochure,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-37,creative,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-38,share,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-39,page,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-40,growth,loading,error,loading+offline,error,0,‹ | Growth | Expand your classes | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🗓 Smart schedule observ
+V6-SCR-41,glance,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-42,observe,loading,error,offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-43,sim,loading,error,loading+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-44,opps,loading,error,loading+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-45,inbox,loading,error,loading+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-46,menu,content,content,offline,content,0,‹ | Meera | Meera | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings 
+V6-SCR-47,fees,loading,error,loading+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-48,academy,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-49,settings,content,content,offline,content,0,‹ | Settings | Language: English | Notifications: class reminders | Support: message us | Privacy: parents only see what you approve | Coach type | Le
+V6-SCR-50,notif,loading,error,error+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-51,par_update,loading,not run again,loading+offline,error,0,Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | 🏠 | Today | 📅 | Classes | 👥 | Stude
+V6-SCR-52,par_open,loading,not run again,offline,error,0,⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again
+V6-SCR-53,par_faq,content,not run again,offline,content,0,‹ | Ask & learn | Answers come from the coach’s own facts | What are the timings? | Where are the classes? | What are the fees? | What age is it for? 
+V6-SCR-54,par_enq,content,not run again,offline,content,0,‹ | Express interest | Goes straight to the coach | Your name | Child’s age | Message | Phone number | I agree to share these details with Coach Meera

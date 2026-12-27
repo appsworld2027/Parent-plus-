@@ -17,12 +17,13 @@ export function textGuardError(text: string): string | null {
 const REQUIRED_STAGES: StageKind[] = ['warmup', 'close'];
 
 // Walks every string in the pack and checks structure. Returns readable errors naming the field.
-// Physical packs: the `supervised` flag is invisible to a reader, so the shown text must also say who watches (04 section 6 item 5).
+// In every course (QA-DEF-13464; before, movement only): who watches and what is needed. The `supervised` flag is invisible to a reader, so the shown text must also say who watches (04 section 6 item 5).
+// "nothing needed" is an answer; an empty list or a blank word is not. The database asks the same (library_course_care, candidate 202612254430).
 const SUPERVISION_WORDS = /\b(coach|adult|supervis\w+|spotter|helper)\b/i;
 export function packGuardErrors(pack: ExpertisePack): string[] {
   const errors: string[] = [];
   const walk = (value: unknown, path: string) => {
-    if (typeof value === 'string') { const e = path.endsWith('.id') || path.includes('templateIds') ? null : textGuardError(value); if (e) errors.push(`${path} ${e}: "${value}"`); return; }
+    if (typeof value === 'string') { const e = path.endsWith('.id') || path.includes('templateIds') || path.includes('.tags.') ? null : textGuardError(value); if (e) errors.push(`${path} ${e}: "${value}"`); return; }
     if (Array.isArray(value)) { value.forEach((v, i) => walk(v, `${path}[${i}]`)); return; }
     if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k);
   };
@@ -39,7 +40,8 @@ export function packGuardErrors(pack: ExpertisePack): string[] {
     t.stages.forEach((s, j) => { if (!(s.weight > 0)) errors.push(`${at} stage ${j} weight must be positive`); if (!s.steps.length) errors.push(`${at} stage ${j} needs steps`); });
     if (!t.observe.length) errors.push(`${at} needs observation areas`);
     if (!t.ageBands.length) errors.push(`${at} needs an age band`);
-    if (pack.physical && !SUPERVISION_WORDS.test(t.stages.flatMap(st => st.steps).join(' '))) errors.push(`${at} must say in words that the coach supervises in a physical pack`);
+    if (!SUPERVISION_WORDS.test(t.stages.flatMap(st => st.steps).join(' '))) errors.push(`${at} must say in words who supervises`);
+    if (!t.equipment.some(e => e.trim())) errors.push(`${at} must list its equipment (or "nothing needed")`);
   });
   const activityIds = new Set<string>();
   pack.activities.forEach((a, i) => {
@@ -48,12 +50,10 @@ export function packGuardErrors(pack: ExpertisePack): string[] {
     activityIds.add(a.id);
     if (!(a.minutes > 0 && a.minutes <= 30)) errors.push(`${at} minutes must be 1 to 30`);
     if (!a.steps.length) errors.push(`${at} needs steps`);
-    if (pack.physical) {
-      if (!a.supervised) errors.push(`${at} must be supervised in a physical pack`);
-      if (!a.ageBands.length) errors.push(`${at} needs an age band in a physical pack`);
-      if (!a.equipment.length) errors.push(`${at} must list equipment (or "open floor space") in a physical pack`);
-      if (!SUPERVISION_WORDS.test([...a.preparation, ...a.steps].join(' '))) errors.push(`${at} must say in words that the coach supervises in a physical pack`);
-    }
+    if (!a.supervised) errors.push(`${at} must be supervised`);
+    if (!a.ageBands.length) errors.push(`${at} needs an age band`);
+    if (!a.equipment.some(e => e.trim())) errors.push(`${at} must list its equipment (or "nothing needed")`);
+    if (!SUPERVISION_WORDS.test([...a.preparation, ...a.steps].join(' '))) errors.push(`${at} must say in words who supervises`);
   });
   pack.roadmaps.forEach((r, i) => {
     if (r.weeks.length !== 4) errors.push(`roadmaps[${i}] needs exactly 4 weeks`);

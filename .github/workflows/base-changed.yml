@@ -1,0 +1,18 @@
+name: Check again after a change of base
+# The plan leaves the browsers out by comparing a change with the branch it goes into. When a pull request is pointed at another branch, other files come along on the same commit, so everything runs again there.
+on:
+  pull_request:
+    types: [edited]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  full-validation:
+    if: github.event.changes.base.ref.from != '' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.ref }}

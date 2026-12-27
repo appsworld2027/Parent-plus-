@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# P326, L9-01: test:v6 in parts side by side on one development server at 18082 (started as playwright.v6.config.ts starts it): v6.sh <log folder> [parts]. The last lines of each part are printed whole.
+cd "$(dirname "$0")/../../.."; D=$1; N=${2:-4}; mkdir -p "$D"
+for i in $(seq "$N"); do (QA_E2E_OUTPUT_DIR="$D/out$i" CI=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium PLAYWRIGHT_BASE_URL=http://127.0.0.1:18082 npx playwright test -c playwright.v6.config.ts --shard="$i/$N" --workers=1 --trace off --output "$D/out$i" --reporter=list > "$D/part$i.log" 2>&1; echo "part $i exit $? | $(sed 's/\x1b\[[0-9;]*m//g' "$D/part$i.log" | grep -E '^ +[0-9]+ (passed|failed|skipped|flaky|did not run)|^ +\[?.*› .*\(retry' | tr '\n' ' ')") & done; wait; echo "all parts done"

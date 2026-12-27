@@ -98,7 +98,7 @@ describe('"Make it yours" (W2.5 entry on Today)', () => {
   it('a labelled 44 px entry opens the persona settings in place; Back returns to Today and reloads it', async () => {
     const load = vi.fn(async () => input());
     await mount({ load, settings: (onBack: () => void) => <button aria-label="Fake settings back" onClick={onBack}>settings open</button> });
-    const entry = el('Make it yours')!;
+    const entry = el('Personalize')!;
     expect(entry.getAttribute('style')).toContain('min-height: 48px'); // FB18 B: a little bigger
     await act(async () => { entry.click(); }); await tick();
     expect(host.textContent).toContain('settings open');
@@ -109,7 +109,7 @@ describe('"Make it yours" (W2.5 entry on Today)', () => {
   });
   it('no settings available → no entry (never a dead button)', async () => {
     await mount({});
-    expect(el('Make it yours')).toBeNull();
+    expect(el('Personalize')).toBeNull(); expect(el('Edit your profile')).toBeNull();
   });
 });
 
@@ -167,7 +167,7 @@ describe('QA #454 r2: the celebration stays for the visit; a read that never res
 describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.tsx)', () => {
   it('App passes the L3 sources, the stores and the settings screen to the Today mount (SpaceTodayTop, flag from #478)', async () => {
     const { readFileSync } = await import('node:fs');
-    const app = readFileSync('App.tsx', 'utf8');
+    const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
     const mount = app.slice(app.indexOf('<SpaceTodayTop'), app.indexOf('/>', app.indexOf('<PersonaSettings client')) + 2);
     expect(mount).toContain('personalDepsFor(supabase');
     expect(mount).toContain('persist={supabase ? personalPersistFor(supabase');

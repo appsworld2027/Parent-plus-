@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 async function setup(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
 }
 async function compose(page: Page) {
@@ -28,7 +28,7 @@ test('private note autosaves locally, survives restart, records and retains immu
   await compose(page);
   await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => window.__coachFixture.observations.length)).toBe(0);
-  await page.reload(); await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.reload(); await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await page.getByRole('button', { name: 'Resume observation draft', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Observation text' })).toHaveValue('Fictional child practised shaping a clay bowl.');
   await record(page);
@@ -62,7 +62,7 @@ test('lost record response restores the confirmed server copy without duplicate 
   await page.evaluate(() => { window.__coachFixture.loseObservationResponse = true; });
   await record(page);
   await expect(page.getByTestId('action-feedback')).toContainText('could not be confirmed');
-  await page.reload(); await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.reload(); await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await page.getByRole('button', { name: 'Resume observation draft', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('already recorded');
   expect(await page.evaluate(() => window.__coachFixture.observations.length)).toBe(1);
@@ -91,7 +91,7 @@ test('changed server revision requires comparison and can copy device text to a 
   await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Today', exact: true }).click(); // QA-PC-005: leaving keeps the unsaved note as a workspace draft
   await expect.poll(() => page.evaluate(() => window.__coachFixture.observations[0]?.status)).toBe('draft');
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   // The device copy is kept (P115); Resume checks it against the workspace draft and opens that.
   await page.getByRole('button', { name: 'Resume observation draft', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('already saved as a draft in your workspace');
@@ -101,7 +101,7 @@ test('changed server revision requires comparison and can copy device text to a 
     const state = window.__coachFixture; state.observations[0].revision++; state.observations[0].note = 'Fictional change from another device.';
     sessionStorage.setItem('__fictional_observations', JSON.stringify({ observations: state.observations, recipients: state.observationRecipients, versions: state.observationVersions }));
   });
-  await page.reload(); await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.reload(); await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await page.getByRole('button', { name: 'Resume observation draft', exact: true }).click();
   await expect(page.getByText('Compare before continuing', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Copy device text to a new draft', exact: true }).click();
@@ -111,7 +111,7 @@ test('changed server revision requires comparison and can copy device text to a 
 });
 test('missing database update explains setup without showing a false empty history', async ({ page }) => {
   await backend(page, { academy: true, readyClass: true, missingObservationMigration: true }); await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('This needs an update on our side.');
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toHaveCount(0);
   await expect(page.getByText('No observations saved yet.', { exact: true })).toHaveCount(0);
@@ -132,7 +132,7 @@ test('device storage failure never claims a saved draft or sends an unprotected 
 test('an unreadable private draft blocks replacement until explicitly discarded', async ({ page }) => {
   await setup(page);
   await page.evaluate(() => sessionStorage.setItem('parentplus.coach.observation-draft.v1','not-json'));
-  await page.reload(); await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.reload(); await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('could not be read');
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Discard device observation draft', exact: true }).click();
@@ -150,7 +150,7 @@ test('history pagination retains equal-timestamp notes and roster reads cross th
       session_id: null, note: `Fictional note ${index}`, status: 'draft', audience: 'student', revision: 1, author_id: '00000000-0000-0000-0000-000000000001',
       created_at: '2026-11-12T10:00:00.000Z', updated_at: '2026-11-12T10:00:00.000Z', recorded_at: null }));
   });
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Open draft observation', exact: true })).toHaveCount(30);
   await page.getByRole('button', { name: 'Load older observations', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Open draft observation', exact: true })).toHaveCount(31);

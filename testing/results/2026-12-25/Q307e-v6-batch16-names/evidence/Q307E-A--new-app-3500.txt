@@ -1,0 +1,88 @@
+>> Amit Shah, beside Ameet Rao, “अमीत” note: refused | About “अमीत”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Amit Shah, beside Ameet Rao, “अमीत” voice: refused | About “अमीत”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Mira Shah, Ravi Shah and 3 more. Please read once more. You can writ | 
+>> Amit Shah, beside Ameet Rao, “अमीत” message: refused | About “अमीत”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Mira Shah, Ravi Shah and 3 more. Please read once more. You can w | 
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” note: refused | About “सुमीत”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” voice: refused | About “सुमीत”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can wri | 
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” message: refused | About “सुमीत”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can  | 
+>> Mila Shah, beside Meela Rao, “मीला” note: refused | About “मीला”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Mila Shah, beside Meela Rao, “मीला” voice: refused | About “मीला”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can writ | 
+>> Mila Shah, beside Meela Rao, “मीला” message: refused | About “मीला”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can w | 
+>> Dilip Shah, beside Dileep Rao, “दिलीप” note: refused | About “दिलीप”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Dilip Shah, beside Dileep Rao, “दिलीप” voice: refused | About “दिलीप”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can wri | 
+>> Dilip Shah, beside Dileep Rao, “दिलीप” message: refused | About “दिलीप”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can  | 
+>> Ravi Shah, beside Ravee Rao, “रवी” note: refused | About “रवी”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Ravi Shah, beside Ravee Rao, “रवी” voice: refused | About “रवी”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can write | 
+>> Ravi Shah, beside Ravee Rao, “रवी” message: refused | About “रवी”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Mira Shah and 3 more. Please read once more. You can wr | 
+>> Mira Shah, beside Meera Rao, “मीरा” note: refused | About “मीरा”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Mira Shah, beside Meera Rao, “मीरा” voice: refused | About “मीरा”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Ravi Shah and 3 more. Please read once more. You can writ | 
+>> Mira Shah, beside Meera Rao, “मीरा” message: refused | About “मीरा”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Riya Shah, Amit Shah, Ravi Shah and 3 more. Please read once more. You can w | 
+>> Riya Shah, beside Ria Rao, “रीया” note: refused | About “रीया”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Riya Shah, beside Ria Rao, “रीया” voice: refused | About “रीया”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Amit Shah, Mira Shah, Ravi Shah and 3 more. Please read once more. You can writ | 
+>> Riya Shah, beside Ria Rao, “रीया” message: refused | About “रीया”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Amit Shah, Mira Shah, Ravi Shah and 3 more. Please read once more. You can w | 
+>> TOTAL A-a {"note refused":7,"voice refused":7,"message refused":7}
+>> Ameet Rao, beside Amit Shah, “अमित” note: refused | About “अमित”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Ameet Rao, beside Amit Shah, “अमित” voice: refused | About “अमित”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Dileep Rao, Meera Rao, Sumeet Rao and 3 more. Please read once more. You can wr | 
+>> Ameet Rao, beside Amit Shah, “अमित” message: refused | About “अमित”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Dileep Rao, Meera Rao, Sumeet Rao and 3 more. Please read once more. You can | 
+>> Sumeet Rao, beside Sumit Shah, “सुमित” note: refused | About “सुमित”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Sumeet Rao, beside Sumit Shah, “सुमित” voice: refused | About “सुमित”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can wr | 
+>> Sumeet Rao, beside Sumit Shah, “सुमित” message: refused | About “सुमित”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can | 
+>> Meela Rao, beside Mila Shah, “मिला” note: refused | About “मिला”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Meela Rao, beside Mila Shah, “मिला” voice: refused | About “मिला”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can wri | 
+>> Meela Rao, beside Mila Shah, “मिला” message: refused | About “मिला”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can  | 
+>> Dileep Rao, beside Dilip Shah, “दिलिप” note: refused | About “दिलिप”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Dileep Rao, beside Dilip Shah, “दिलिप” voice: refused | About “दिलिप”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Meera Rao, Sumeet Rao and 3 more. Please read once more. You can wr | 
+>> Dileep Rao, beside Dilip Shah, “दिलिप” message: refused | About “दिलिप”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Meera Rao, Sumeet Rao and 3 more. Please read once more. You can | 
+>> Ravee Rao, beside Ravi Shah, “रवि” note: refused | About “रवि”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Ravee Rao, beside Ravi Shah, “रवि” voice: refused | About “रवि”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can writ | 
+>> Ravee Rao, beside Ravi Shah, “रवि” message: refused | About “रवि”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can w | 
+>> Meera Rao, beside Mira Shah, “मिरा” note: refused | About “मिरा”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Meera Rao, beside Mira Shah, “मिरा” voice: refused | About “मिरा”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Sumeet Rao and 3 more. Please read once more. You can wr | 
+>> Meera Rao, beside Mira Shah, “मिरा” message: refused | About “मिरा”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Sumeet Rao and 3 more. Please read once more. You can | 
+>> Ria Rao, beside Riya Shah, “रिया” note: refused | About “रिया”: This note names another child. Take that name out. Nicknames are not detected, so please check.  | 
+>> Ria Rao, beside Riya Shah, “रिया” voice: refused | About “रिया”: This note names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can wri | 
+>> Ria Rao, beside Riya Shah, “रिया” message: refused | About “रिया”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Ameet Rao, Dileep Rao, Meera Rao and 3 more. Please read once more. You can  | 
+>> TOTAL A-b {"note refused":7,"voice refused":7,"message refused":7}
+>> Amit Shah, beside Ameet Rao, “अमीत” note: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Amit Shah, beside Ameet Rao, “अमीत” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Amit Shah, beside Ameet Rao, “अमीत” message: SENT |  | 
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” note: asked then sent |  | answered No 1x: SENT 1x
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Sumit Shah, beside Sumeet Rao, “सुमीत” message: SENT |  | 
+>> Mila Shah, beside Meela Rao, “मीला” note: asked then sent |  | answered No 1x: SENT 1x
+>> Mila Shah, beside Meela Rao, “मीला” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Mila Shah, beside Meela Rao, “मीला” message: SENT |  | 
+>> Dilip Shah, beside Dileep Rao, “दिलीप” note: asked then sent |  | answered No 1x: SENT 1x
+>> Dilip Shah, beside Dileep Rao, “दिलीप” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Dilip Shah, beside Dileep Rao, “दिलीप” message: SENT |  | 
+>> Ravi Shah, beside Ravee Rao, “रवी” note: asked then sent |  | answered No 1x: SENT 1x
+>> Ravi Shah, beside Ravee Rao, “रवी” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ravi Shah, beside Ravee Rao, “रवी” message: SENT |  | 
+>> Mira Shah, beside Meera Rao, “मीरा” note: asked then sent |  | answered No 1x: SENT 1x
+>> Mira Shah, beside Meera Rao, “मीरा” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Mira Shah, beside Meera Rao, “मीरा” message: SENT |  | 
+>> Riya Shah, beside Ria Rao, “रीया” note: asked then sent |  | answered No 1x: SENT 1x
+>> Riya Shah, beside Ria Rao, “रीया” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Riya Shah, beside Ria Rao, “रीया” message: SENT |  | 
+>> TOTAL A-c0 {"note asked then sent":7,"voice asked then sent":7,"message SENT":7}
+>> Ameet Rao, beside Amit Shah, “अमित” note: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ameet Rao, beside Amit Shah, “अमित” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ameet Rao, beside Amit Shah, “अमित” message: SENT |  | 
+>> Sumeet Rao, beside Sumit Shah, “सुमित” note: asked then sent |  | answered No 1x: SENT 1x
+>> Sumeet Rao, beside Sumit Shah, “सुमित” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Sumeet Rao, beside Sumit Shah, “सुमित” message: SENT |  | 
+>> Meela Rao, beside Mila Shah, “मिला” note: asked then sent |  | answered No 1x: SENT 1x
+>> Meela Rao, beside Mila Shah, “मिला” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Meela Rao, beside Mila Shah, “मिला” message: SENT |  | 
+>> Dileep Rao, beside Dilip Shah, “दिलिप” note: asked then sent |  | answered No 1x: SENT 1x
+>> Dileep Rao, beside Dilip Shah, “दिलिप” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Dileep Rao, beside Dilip Shah, “दिलिप” message: SENT |  | 
+>> Ravee Rao, beside Ravi Shah, “रवि” note: asked then sent |  | answered No 1x: SENT 1x
+>> Ravee Rao, beside Ravi Shah, “रवि” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ravee Rao, beside Ravi Shah, “रवि” message: SENT |  | 
+>> Meera Rao, beside Mira Shah, “मिरा” note: asked then sent |  | answered No 1x: SENT 1x
+>> Meera Rao, beside Mira Shah, “मिरा” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Meera Rao, beside Mira Shah, “मिरा” message: SENT |  | 
+>> Ria Rao, beside Riya Shah, “रिया” note: asked then sent |  | answered No 1x: SENT 1x
+>> Ria Rao, beside Riya Shah, “रिया” voice: asked then sent |  | answered No 1x: SENT 1x | the same word again: asked again
+>> Ria Rao, beside Riya Shah, “रिया” message: SENT |  | 
+>> TOTAL A-c1 {"note asked then sent":7,"voice asked then sent":7,"message SENT":7}

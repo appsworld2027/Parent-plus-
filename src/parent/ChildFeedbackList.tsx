@@ -7,9 +7,10 @@ import { feedbackForChild, type ParentFeedback } from './model';
 import { timelineCount, timelineGroups } from './timeline';
 
 // Reviewed coach updates for ONE child, grouped by month. Reused by the Parent home (extras = reactions and media).
-export function ChildFeedbackList({ feedback, childId, timezone, focusedId, renderExtra }: { feedback: ParentFeedback[]; childId: string | undefined; timezone?: string | null; focusedId?: string | null; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
+export function ChildFeedbackList({ feedback, childId, timezone, focusedId, failed = false, renderExtra }: { failed?: boolean; feedback: ParentFeedback[]; childId: string | undefined; timezone?: string | null; focusedId?: string | null; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
   const rows = feedbackForChild(feedback, childId);
   if (!childId) return null;
+  if (!rows.length && failed) return <Text style={s.muted}>Updates could not be loaded just now. Try again in a moment.</Text>;
   if (!rows.length) return <Text style={s.muted}>No updates yet. Reviewed updates from your coach appear here.</Text>;
   return <>
     <Text style={s.muted}>{timelineCount(rows.length)}</Text>

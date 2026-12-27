@@ -1,0 +1,13 @@
+--- left.txt
+--- Joy and Rose left
+It was a joy to teach today | SENT
+We will paint roses next week | SENT
+Rose petals for the craft | A message to a class cannot name a child. Take the name out.
+Joy of painting day on Friday | A message to a class cannot name a child. Take the name out.
+Joy sang well | A message to a class cannot name a child. Take the name out.
+--- left2.txt
+It was a joy to teach today | f
+We will paint roses next week | f
+Will you bring crayons? May we start at 5? | t
+Will you bring crayons? | t
+You may bring a friend | f

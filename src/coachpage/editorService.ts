@@ -4,12 +4,18 @@ import type { PageValues } from './page';
 import { emptyV2, type PageV2Values } from './pageV2';
 import { PublishRefused, photoUrl, savePage, savePageV2, setPagePhoto, uploadPagePhoto, type RemovedField, type StrippedPhoto } from './service';
 
-export type MyPageV2 = { eligible: boolean; status: 'off' | 'shared'; token: string | null; v1: PageValues; v2: PageV2Values; photoFolder: string | null; photoPath: string | null; unpublishedChanges: boolean; removed: RemovedField[] };
-type Raw = { eligible: boolean; status: 'off' | 'shared'; token: string | null; values: PageValues; v2?: Partial<PageV2Values> & { photo_path?: string | null }; photo_folder?: string | null; unpublished_changes?: boolean; removed?: RemovedField[] };
+export type MyPageV2 = { eligible: boolean; status: 'off' | 'shared'; token: string | null; v1: PageValues; v2: PageV2Values; photoFolder: string | null; photoPath: string | null; unpublishedChanges: boolean; removed: RemovedField[]; /** The published address, where the server says that it was made from the coach's own name; null otherwise and on an older server. */ ownAddress: string | null };
+type Raw = { eligible: boolean; status: 'off' | 'shared'; token: string | null; values: PageValues; v2?: Partial<PageV2Values> & { photo_path?: string | null }; photo_folder?: string | null; unpublished_changes?: boolean; removed?: RemovedField[];
+  published?: { slug?: string } | null; /** Candidate 202612254120: the server made the address from the coach's own name. Missing on an older server. */ address_made?: boolean };
 async function rpc<T>(name: string, args?: object): Promise<T> { if (!supabase) throw new Error('Client unavailable'); const r = await supabase.rpc(name, args); if (r.error) throw r.error; return r.data as T; }
+/** The one address the server vouches for: the published one, or the saved one while the page is off. Only the server's own yes counts. */
+export function ownAddress(m: { status?: unknown; address_made?: unknown; published?: unknown; v2?: unknown } | null | undefined): string | null {
+  const from = (m?.status === 'shared' ? m.published : m?.v2) as { slug?: unknown } | null | undefined; return m?.address_made === true && typeof from?.slug === 'string' && from.slug ? from.slug : null;
+}
 export async function loadMyPageV2(): Promise<MyPageV2> {
   const m = await rpc<Raw>('get_my_coach_page'), e = emptyV2(), v = m.v2 ?? {};
   return { eligible: m.eligible, status: m.status, token: m.token, v1: m.values, photoFolder: m.photo_folder ?? null, photoPath: m.v2?.photo_path ?? null, unpublishedChanges: !!m.unpublished_changes, removed: m.removed ?? [],
+    ownAddress: ownAddress(m),
     v2: { slug: v.slug ?? e.slug, experience: v.experience ?? '', qualifications: v.qualifications ?? '', philosophy: v.philosophy ?? '', teaching_modes: v.teaching_modes ?? [], programmes: v.programmes ?? [], contact_channels: v.contact_channels ?? [] } };
 }
 // Draft first (v1, then v2). A shared page then republishes through the validated step; if the server refuses, the draft is kept and guests keep the last shared version.

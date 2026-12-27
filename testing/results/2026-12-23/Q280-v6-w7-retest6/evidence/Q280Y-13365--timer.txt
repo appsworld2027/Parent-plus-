@@ -1,0 +1,7 @@
+Running 1 test using 1 worker
+[1/1] testing/v6/w7/rtn-small.probe.ts:7:64 › timer
+testing/v6/w7/rtn-small.probe.ts:7:64 › timer
+>> 13365 reduce NEXT CLASS | in 3 h 04 m 59 s | Thu, 2:17 – 3:17 PM | 2 students · cho => NEXT CLASS | in 3 h 04 m 55 s | Thu, 2:17 – 3:17 PM | 2 students · cho
+>> 13365 no-preference NEXT CLASS | in 3 h 04 m 53 s | Thu, 2:17 – 3:17 PM | 2 students · cho => NEXT CLASS | in 3 h 04 m 49 s | Thu, 2:17 – 3:17 PM | 2 students · cho
+>> 13365 reduce NEXT CLASS | in 3 h 04 m 46 s | Thu, 2:17 – 3:17 PM | 2 students · cho => NEXT CLASS | in 3 h 04 m 43 s | Thu, 2:17 – 3:17 PM | 2 students · cho
+  1 passed (28.0s)

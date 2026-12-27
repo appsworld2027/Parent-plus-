@@ -1,0 +1,40 @@
+Running 3 tests using 1 worker
+[1/3] testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, hour
+testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, hour
+>> class after ‹ | Beginners | Thu · 10:45 – 11:45 AM | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | PLAN | Bring it all together | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE |
+>> plan ‹ | Prepare your class | Thu · 10:45 – 11:45 AM | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Make it your own. | Your plan | Save my plan | A little help, if you like | Texture rubbing hunt | A ready-to-review co
+>> names coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Students | 2 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Not sav
+>> list coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Students | 2 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students | 🏠 | Today | 📅 | Classes |
+>> attendance again ‹ | Attendance | Beginners | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | A | Aarav | Present | Absent | M | Mira S | Present | Absent | Done | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> kept ["parentplus.outbox.v1=[{\"kind\":\"attendance\",\"key\":\"9c6c16a1-477d-44d5-81f3-ca1b2ae2586f\",\"o"] 0 marks, 0 children | Aarav,Mira S |  []
+>> aged 1 ["sb-127-auth-token.my14bowj-4uwd3sq47l.0","sb-127-auth-token.my14bowj-4uwd3sq47l.1","pp.location.v1.my14bpq2-t3sdn4vr1b.0","pp.location.v1","sb-127-auth-token-context-0fdb89b5-ff68-4300-bbfc-716ec1277ab3-flows-code-verifier","sb-127-auth-token-code-verifier","sb-127-auth-token","sb-127-auth-token-code-verifier.my14bot9-i9sdjspekq.0","parentplus.outbox.v1","v6look","sb-127-auth-token-context-0fdb89b5-ff68-4300-bbfc-716ec1277ab3-flows-code-verifier.my14bot6-8hu0ocu1vj.0","v6look.my14bunn-s3n4b5ke10.0","parentplus.pkce.v1.sb-127-auth-token-flow-2e87bf58ef6bb9e973db2b04db3d4baa-code-verifier","parentplus.visited.v1"]
+>> 1h coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Nice class, Ananya! 🎉 | That’s 1 this week. | NEXT, 2 MINUTES | 
+>> online 2 marks, 2 children | Aarav,Mira S,Zed Offline,Yara Offline | 1 plan v1 Beginners Aarav present, Beginners Mira S absent ["token?grant_type=refresh_token","token?grant_type=refresh_token","token?grant_type=refresh_token","token?grant_type=refresh_token","rpc/save_session_plan"] [] coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 10:45 – 11:45 AM · 10:56 AM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR P
+>> today 15 s later 5 AM · 10:56 AM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR PLAN | Bring it all together · Finished piece | Tap to peek w
+>> today opened again 5 AM · 10:56 AM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR PLAN | Bring it all together · Finished piece | Tap to peek w
+>> students coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Students | 4 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | Y | Yara Offline | Beginners | › | Z | Zed Offline | Beginners | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> after a second drop and reload 2 marks, 2 children | Aarav,Mira S,Zed Offline,Yara Offline | 1 plan v1 Beginners Aarav present, Beginners Mira S absent
+[2/3] testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, plain
+  1) testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, plain ─────────────────
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /profile is ready/ })
+       at real.ts:28
+      26 |   if (c.week === null) { await b(page, 'I’ll add this later').click(); return; }
+      27 |   await b(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(c.week ?? 'Mon Wed Fri 4pm Beginners, Tue Thu 5pm Advanced'); await b(page, 'Read my schedule').click(); await page.getByTestId('v6-b_review').waitFor(); await each('week');
+    > 28 |   await b(page, 'Confirm my week').click(); await b(page, /profile is ready/).click({ timeout: 15000 }); await each('snapshot'); await b(page, /Looks good/).click(); await each('personalise'); await b(page, 'Continue to Today').click(); await page.getByTestId('v6-today').waitFor(); await page.getByText('Personalize').first().waitFor();
+         |                                                                               ^
+      29 | }
+      30 | /** Reads or arranges rows in the disposable local database (never the hosted one). Returns lines of tab-separated values. */
+      31 | export function sql(q: string): string[] { return execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt', '-F', '\t', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).split('\n').filter(Boolean); }
+        at onboard (/home/user/Parent-plus-/testing/v6/w7/real.ts:28:79)
+        at coach (/home/user/Parent-plus-/testing/v6/w7/rtn-kit.ts:13:26)
+        at /home/user/Parent-plus-/testing/v6/w7/rtn-save.probe.ts:8:91
+    Error Context: ../../..SCRATCH/rtn/out/rtn-save.probe.ts-work-saved-offline-arrives-once-plain/error-context.md
+[3/3] testing/v6/w7/rtn-save.probe.ts:19:1 › Classes the next morning, online
+testing/v6/w7/rtn-save.probe.ts:19:1 › Classes the next morning, online
+>> coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 10:47 – 11:47 AM | Beginners | 2 students | › | Tap a class to give feedback, message families, cancel o
+>> next morning coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Classes | This week · 4 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 4 – 5 PM | Beginners | 2 students | › | Tap a class to give feedback, message families, cancel or reschedule. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  1 failed
+    testing/v6/w7/rtn-save.probe.ts:7:47 › work saved offline arrives once, plain ──────────────────
+  2 passed (1.7m)

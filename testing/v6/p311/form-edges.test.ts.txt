@@ -1,0 +1,56 @@
+// P311 on #897: edges of numberFor and askOwner, real SQL functions of the names rule and the owner's list. Copy to tests/zz-p311-form-edges.test.ts. DISPOSABLE in-memory Postgres; fictional names.
+import type { PGlite } from '@electric-sql/pglite';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+vi.mock('../src/today/pushNotify', () => ({ notifyFamilies: async () => undefined }));
+import { numberFor, saveForOwner, sendApproved } from '../src/v6/students/send';
+import { askOwner, giveBackSeen, returnedToMe, savedForOwner } from '../src/v6/students/ownerReview';
+import { academy, namesDatabase, owner, shown as batch } from './support/namesDatabase';
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`, [ria, dev, coach] = [701, 702, 703].map(id);
+const FILES = ['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', '202612252300_v6_names_joined', '202612253300_v6_names_answer_stands'];
+let db: PGlite;
+beforeAll(async () => { ({ db } = await namesDatabase(FILES)); }, 240_000);
+afterAll(async () => { await db?.close(); });
+const as = (u: string) => db.exec(`reset role; set request.jwt.claim.sub='${u}'; set role authenticated`);
+beforeEach(async () => {
+  await db.exec('reset role; begin');
+  await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Ria Fiction'),($3,$2,'Rohan Fiction')`, [ria, academy, dev]);
+  await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2020-01-01'),($1,$4,$3,'2020-01-01')`, [academy, ria, batch, dev]);
+  await db.query(`insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,'c@example.test',now(),false)`, [coach]);
+  await as(owner); await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [academy, batch]);
+});
+afterEach(async () => { await db.exec('rollback; reset role'); });
+const client = (who: string, lose = ''): any => ({
+  pending: async () => [], coachId: async () => who,
+  rpc: async (name: string, a: any) => {
+    await as(who); await db.exec('savepoint r'); const k = Object.keys(a); let out: any;
+    try { const rows = (await db.query<any>(`select * from public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join()})`, Object.values(a))).rows; out = { error: null, data: name === 'save_observation' ? rows[0] : name === 'queue_parent_feedback' ? rows.map(r => Object.values(r)[0]) : rows }; }
+    catch (e) { await db.exec('rollback to savepoint r'); out = { data: null, error: { code: (e as any).code, message: (e as Error).message } }; }
+    if (name === lose) throw new TypeError('Failed to fetch'); return out;
+  },
+  stored: async (n: string) => { await as(who); const o = (await db.query<any>('select revision from public.observations where id=$1', [n])).rows[0], w = (await db.query("select 1 from public.parent_feedback_handoffs where observation_id=$1 and state<>'cancelled'", [n])).rows; return o ? { revision: Number(o.revision), gone: w.length > 0 } : null; },
+});
+const kids = [{ id: ria, name: 'Ria Fiction' }, { id: dev, name: 'Rohan Fiction' }], t = ((k: string) => k) as never;
+const about = (child: string, text: string) => ({ academy, batch, child, text, starts: [], inClass: kids, everyone: kids, skills: [], milestone: '' });
+const told = async () => { await db.exec('reset role'); return (await db.query<{ n: string }>("select snapshot->>'note' n from public.parent_feedback_handoffs order by 1")).rows.map(r => r.n); };
+
+for (const who of ['the app', 'the server'] as const) it(`"Rohanbhai" was asked about by ${who}, answered 11 minutes ago, the message never went, another child is chosen: the coach is not stuck (QA-DEF-14958)`, async () => {
+  const words = 'We sang with Rohanbhai today.', rc = client(owner), lose = client(owner, ''), none = { ...about(ria, words), ordinary: [] as string[] }, said = { ...none, ordinary: ['Rohanbhai'] }, go = lose.rpc;
+  lose.rpc = async (n: string, a: any) => { if (n === 'queue_parent_feedback') throw new TypeError('Failed to fetch'); return go(n, a); };
+  // As the form does it: the number is kept before the message is sent. Asked by the server: the first press goes without an answer.
+  let first = await numberFor(undefined, who === 'the app' ? said : none, { fresh: id(801) }, rc, t);
+  if (who === 'the server') { expect(await sendApproved({ ...none, id: first.id }, lose, t).then(() => 'sent', e => (e as Error).message)).toMatch(/names\./); first = await numberFor(first, said, { fresh: id(803) }, rc, t); }
+  expect(await sendApproved({ ...said, id: first.id }, lose, t).then(() => 'sent', e => (e as Error).message)).toBe('review.not-known'); expect(await rc.stored(first.id)).toEqual({ revision: 1, gone: false });
+  await db.exec("reset role; update coach_private.name_answers set answered_at = now() - interval '11 minutes'");
+  const next = await numberFor(first, about(dev, 'Drew a tall tree.'), { fresh: id(802) }, rc, t).then(() => 'a new number', e => `${(e as Error).message} (${(e as any).how})`); console.log(`asked by ${who}:`, next); expect(await told()).toEqual([]); expect(next).toBe('a new number');
+});
+it('an invited coach: given back, that notice put away, then sent once more from a form that still has the number: the owner sees it, or the coach is told they do not', async () => {
+  const c = client(coach), o = client(owner), first = await numberFor(undefined, about(ria, 'Drew a tree.'), { fresh: id(811), sends: false }, c, t); await saveForOwner({ ...about(ria, 'Drew a tree.'), id: first.id }, c, t); expect(await askOwner(first.id, c, academy)).toBe(true);
+  await o.rpc('v6_give_back', { target_observation: first.id }); expect((await returnedToMe(academy, c)).length).toBe(1); await giveBackSeen(first.id, c); // "Not sent" is read and put away
+  const next = await numberFor(first, about(ria, 'Drew two trees.'), { fresh: id(812), sends: false }, c, t); await saveForOwner({ ...about(ria, 'Drew two trees.'), id: next.id }, c, t); const told = await askOwner(next.id, c, academy), sees = (await savedForOwner(academy, o)).map(n => n.text);
+  console.log('put away, then again: coach reads that the owner sees it:', told, '| owner sees:', sees); expect(told && !sees.length).toBe(false);
+});
+it('the form keeps what the coach sees as progress only once, also when the number stays', async () => {
+  const rc = client(owner, 'queue_parent_feedback'), first = await numberFor(undefined, about(ria, 'Drew a tree.'), { fresh: id(821) }, rc, t); expect(await sendApproved({ ...about(ria, 'Drew a tree.'), id: first.id }, rc, t).then(() => 'sent', e => (e as Error).message)).toBe('review.not-known');
+  const ok = client(owner), again = await numberFor(first, about(ria, 'Drew a tree.'), { fresh: id(822) }, ok, t); expect(again.id).toBe(first.id); await sendApproved({ ...about(ria, 'Drew a tree.'), id: again.id }, ok, t); expect(await told()).toEqual(['Drew a tree.']);
+});

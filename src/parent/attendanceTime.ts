@@ -10,9 +10,9 @@ export function classTimeLabel(startsAt: string, tz: string) {
   const time = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: z });
   return `${date} · ${time}`;
 }
-export function sessionLabel(status: 'scheduled' | 'completed' | 'cancelled', endsAt: string, now = new Date()) {
+export function sessionLabel(status: 'scheduled' | 'completed' | 'cancelled', endsAt: string, now = new Date(), startsAt = '') {
   if (status === 'cancelled') return 'cancelled';
   if (status === 'completed') return 'held';
   const end = new Date(endsAt).getTime();
-  return Number.isFinite(end) && end <= now.getTime() ? 'held' : 'upcoming';
+  return Number.isFinite(end) && end <= now.getTime() ? 'held' : Date.parse(startsAt) <= now.getTime() ? 'in progress' : 'upcoming';
 }

@@ -218,7 +218,7 @@ export async function signInParent(page: Page, email: string) {
 }
 export async function sendUpdate(coach: Page, child: string, note: string) {
   // A fresh Post screen for each update (the screen keeps the last recorded note open); session and fixtures survive the reload.
-  await coach.reload(); await coach.getByRole('tab', { name: 'Post', exact: true }).click();
+  await coach.reload(); await coach.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   const batch = coach.getByRole('combobox', { name: 'Feedback batch', exact: true }); await expect(batch).toBeEnabled();
   await batch.selectOption('00000000-0000-0000-0000-000000000031');
   await coach.getByRole('button', { name: 'One child', exact: true }).click(); await coach.getByRole('button', { name: child, exact: true }).click();

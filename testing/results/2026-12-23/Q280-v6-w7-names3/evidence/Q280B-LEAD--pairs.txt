@@ -1,0 +1,14 @@
+Devanagari: 26 names, 7486 pairs, the genuine 1998 rule hears 7325, of these lost 88; pairs silent now, heard by neither or lost 125; 28 s
+Bengali: 12 names, 1769 pairs, the genuine 1998 rule hears 1604, of these lost 64; pairs silent now, heard by neither or lost 117; 8 s
+Gujarati: 12 names, 1804 pairs, the genuine 1998 rule hears 1779, of these lost 19; pairs silent now, heard by neither or lost 28; 6 s
+Gurmukhi: 8 names, 848 pairs, the genuine 1998 rule hears 832, of these lost 0; pairs silent now, heard by neither or lost 3; 3 s
+Odia: 6 names, 556 pairs, the genuine 1998 rule hears 537, of these lost 0; pairs silent now, heard by neither or lost 9; 1 s
+Tamil: 16 names, 2988 pairs, the genuine 1998 rule hears 2772, of these lost 116; pairs silent now, heard by neither or lost 166; 13 s
+Telugu: 12 names, 1431 pairs, the genuine 1998 rule hears 1335, of these lost 67; pairs silent now, heard by neither or lost 92; 5 s
+Kannada: 10 names, 1514 pairs, the genuine 1998 rule hears 1367, of these lost 107; pairs silent now, heard by neither or lost 138; 7 s
+Malayalam: 14 names, 2007 pairs, the genuine 1998 rule hears 1870, of these lost 68; pairs silent now, heard by neither or lost 85; 9 s
+Sinhala: 5 names, 230 pairs, the genuine 1998 rule hears 120, of these lost 0; pairs silent now, heard by neither or lost 100; 1 s
+Urdu: 10 names, 682 pairs, the genuine 1998 rule hears 114, of these lost 0; pairs silent now, heard by neither or lost 200; 2 s
+Cyrillic: 4 names, 196 pairs, the genuine 1998 rule hears 46, of these lost 0; pairs silent now, heard by neither or lost 59; 0 s
+Latin: 26 names, 4945 pairs, the genuine 1998 rule hears 985, of these lost 46; pairs silent now, heard by neither or lost 898; 17 s
+== 161 names, 26456 pairs, heard before 20686, judged by the database too 3809, lost in database 575, in app 575, lost against today's text_names_child 575; app and database differ 1

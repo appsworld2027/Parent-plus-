@@ -1,0 +1,108 @@
+ok   walk coach 390 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk parent 390 sign-in: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use email | Email address | Password 
+ok   walk coach 390 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk parent 390 sign-up: Sign up as a Coach | Sign up as a Parent | Parent Plus | Create your account | Continue with Google | or use email | Email address | Password | At least 6 characters. | Confirm password | Allow locati
+ok   walk parent 390 family: P | Parent Plus | ↻ | Good afternoon | Sunday, 27 December | Your family, your space | Start with your name and a family name. Your personal family records stay separate from your Coach space. | Your 
+ok   walk coach 390 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 390 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk parent 390 no child yet: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Your private family space is ready. Add your first child. | Dismiss | ＋ Add child | Start with your child | Add a name, optional bi
+ok   walk coach 390 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk parent 390 add child: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Your private family space is ready. Add your first child. | Dismiss | ＋ Add child | Start with your child | Add a name, optional bi
+ok   walk parent 390 Home: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs |
+ok   walk parent 390 Week: F | Parent Plus | ↻ | Your week | A little view of your family’s rhythm | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | Your family plans | Add | No saved plans yet. | Memories and
+ok   walk parent 390 Together: F | Parent Plus | ↻ | Together time | Ideas for you and Mira | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | One small idea at a time | Suggestions to try together. Time counts onl
+ok   walk parent 390 Explore: F | Parent Plus | ↻ | Explore | Tools for your family | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | Your family tools | Connect a coach | Add a family plan | Add a reminder | Sav
+ok   walk parent 390 after reload: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Mi | Mira | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitatio
+ok   walk coach 320 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 320 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 320 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 320 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 320 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk parent 320 sign-in: Sign up as a Coach | Sign up as a Parent | Parent Plus | Welcome to Parent Plus | See your child’s classes and updates from the coach. | Continue with Google | or use email | Email address | Password 
+ok   walk parent 320 sign-up: Sign up as a Coach | Sign up as a Parent | Parent Plus | Create your account | Continue with Google | or use email | Email address | Password | At least 6 characters. | Confirm password | Allow locati
+ok   walk parent 320 family: P | Parent Plus | ↻ | Good afternoon | Sunday, 27 December | Your family, your space | Start with your name and a family name. Your personal family records stay separate from your Coach space. | Your 
+ok   walk parent 320 no child yet: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Your private family space is ready. Add your first child. | Dismiss | ＋ Add child | Start with your child | Add a name, optional bi
+ok   walk parent 320 add child: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Your private family space is ready. Add your first child. | Dismiss | ＋ Add child | Start with your child | Add a name, optional bi
+ok   walk parent 320 Home: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs |
+ok   walk parent 320 Week: F | Parent Plus | ↻ | Your week | A little view of your family’s rhythm | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | Your family plans | Add | No saved plans yet. | Memories and
+ok   walk parent 320 Together: F | Parent Plus | ↻ | Together time | Ideas for you and Mira | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | One small idea at a time | Suggestions to try together. Time counts onl
+ok   walk parent 320 Explore: F | Parent Plus | ↻ | Explore | Tools for your family | Child saved to your family. | Dismiss | Mi | Mira | ＋ Add child | Your family tools | Connect a coach | Add a family plan | Add a reminder | Sav
+ok   walk parent 320 after reload: F | Parent Plus | ↻ | Good afternoon, Farida | Sunday, 27 December | Mi | Mira | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitatio
+ok   walk coach 390 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 320 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 390 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 320 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 390 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 320 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 390 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 320 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 390 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 text: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 text: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 320 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 390 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 320 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 390 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 320 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 390 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 320 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 390 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 text: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 text: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 check your classes: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 check your classes: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 snapshot: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | B
+BAD  walk coach 320 snapshot: ["dots: Your page is ready","dots: How parents will see you","dots: Coach Asha"]
+ok   walk coach 390 personalise: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore
+ok   walk coach 320 personalise: coachplus. | Sun, 27 Dec | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class A
+ok   walk coach 320 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 390 welcome: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. 
+ok   walk coach 320 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 390 auth: ‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Create account | or | Sign up with Google | Al
+ok   walk coach 320 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 390 profile: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & R
+ok   walk coach 320 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 390 academy: ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Asha’s Drawing Academy | Asha’s Drawing Studio |
+ok   walk coach 320 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 schedule: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 text: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 text: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 320 check your classes: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+ok   walk coach 390 check your classes: ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text
+BAD  walk coach 320 snapshot: ["dots: Your page is ready","dots: How parents will see you","dots: Coach Asha"]
+ok   walk coach 390 snapshot: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | B
+ok   walk coach 320 today: coachplus. | Sun, 27 Dec | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class A
+ok   walk coach 390 today: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore
+ok   walk coach 320 Classes: coachplus. | Sun, 27 Dec | 🔔 | ☰ | Classes | This week · 0 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | SUN | No cla
+ok   walk coach 390 Classes: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Classes | This week · 0 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | SUN 
+ok   walk coach 320 Students: coachplus. | Sun, 27 Dec | 🔔 | ☰ | Students | 0 children | 🙂 | Your register goes here | Paste the names or use a photo of the page. | Add students | 🏠 | Tod
+ok   walk coach 390 Students: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Students | 0 children | 🙂 | Your register goes here | Paste the names or use a photo of the page. | Add students | 
+ok   walk coach 320 Feedback: coachplus. | Sun, 27 Dec | 🔔 | ☰ | Feedback | Advanced | 🙂 | No students yet | Add the children in this class first. | Add students | 🏠 | Today | 📅 | Classe
+ok   walk coach 390 Feedback: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Feedback | Advanced | 🙂 | No students yet | Add the children in this class first. | Add students | 🏠 | Today | 📅 
+ok   walk coach 320 Today: coachplus. | Sun, 27 Dec | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class A
+ok   walk coach 390 Today: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore
+ok   walk coach 320 menu: ‹ | Asha | Independent coach | Asha | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › |
+ok   walk coach 390 menu: ‹ | Asha | Independent coach | Asha | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › |
+ok   walk coach 320 page draft: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | A
+ok   walk coach 390 page draft: ‹ | Your page | This is how parents will see it | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | A
+ok   walk coach 320 page live: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/asha-drawing-21 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Bat
+BAD  walk coach 320 page is published: ["shared","asha-drawing-21"]
+ok   walk coach 390 page live: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/asha-drawing-22 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Bat
+BAD  walk coach 390 page is published: ["shared","asha-drawing-22"]
+ok   walk visitor 320: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 🗓 | 2 batches | Weekly | Interested in Coach Asha’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach.
+ok   walk visitor 390: DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 🗓 | 2 batches | Weekly | Interested in Coach Asha’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach.
+ok   walk visitor 320 enquire: ‹ | Express interest | Goes straight to the coach | Your name | Child’s age | Message | Phone number | I agree to share these details with Coach Asha only. | Send to the coach | The coach sees your de
+ok   walk visitor 390 enquire: ‹ | Express interest | Goes straight to the coach | Your name | Child’s age | Message | Phone number | I agree to share these details with Coach Asha only. | Send to the coach | The coach sees your de
+ok   walk coach 320 still signed in after reload: coachplus. | Sun, 27 Dec | 🔔 | ☰ | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   walk coach 390 still signed in after reload: coachplus. | 📅 Sun, 27 Dec 2026 | 🔔 | ☰ | Hi Asha 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile
+walk parent 390 console: []
+walk parent 320 console: []
+walk 320 classes: ["Advanced\tCity Club","Beginners\tHome"]
+walk 390 classes: ["Advanced\tCity Club","Beginners\tHome"]
+walk coach 320 console: ["503 POST /functions/v1/week-read","Failed to load resource: the server responded with a status of 503 (Service Unavailable)"]
+walk visitor 320 console: []
+walk coach 390 console: ["503 POST /functions/v1/week-read","Failed to load resource: the server responded with a status of 503 (Service Unavailable)"]
+walk visitor 390 console: []

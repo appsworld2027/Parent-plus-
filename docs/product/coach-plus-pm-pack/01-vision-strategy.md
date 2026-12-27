@@ -11,7 +11,7 @@ Small coaches (a phonics tutor in a society, an art or craft teacher at home, a 
 2. Child reports and content go only inside Parent Plus, never WhatsApp. WhatsApp remains for non-child items: class page link, info sheet, fee reminders, trial replies, parent invite link (default, DEBT-18).
 3. Feedback by voice: tutor speaks, AI drafts per child, tutor approves. Free transcription provider now; Paid built but off (DEBT-17).
 4. Coach side built end to end first, then Parent side. Reuse built code; no clean slate.
-5. Free for coaches; one academy per tutor; UPI payment by plain link confirmed by the tutor; no new paid service.
+5. Free for coaches; every coach has one own academy and may also join others (Onboarding v2, D-ONB-14, replaces "one academy per tutor"); UPI payment by plain link confirmed by the tutor; no new paid service.
 6. Fictional data until launch; lawyer-reviewed parent consent before real families (DEBT-19).
 7. Speed and go-to-market over perfection; parked decisions become launch gates, not build gates.
 
@@ -31,7 +31,7 @@ Small coaches (a phonics tutor in a society, an art or craft teacher at home, a 
 **Wedge.** The one-minute class and the voice note: the fastest route to a visible, parent-valued update with the least tutor effort. Everything else (attendance, fees, schedule) exists so the update has the right children, dates and context.
 **Why parents join.** Because that is where their child's updates, photos, next class and receipt are. The tutor's job is to invite; the app's job is to make joining one tap.
 **Core risk.** Because child content is in-app only, parent adoption is the bottleneck. If parents do not connect, the tutor will fall back to WhatsApp. Mitigations: invite at trial acceptance, QR on class page and printed poster, an invite message containing no child content, "held until connected" delivery for 30 days, a visible "families connected" ring, and a single-tap re-invite.
-**Distribution.** Coach-shared Class Page link (no directory, no ratings, no paid placement), word of mouth inside a society, tutor-to-tutor referral later (P12.1).
+**Distribution.** Coach-shared Class Page link (no public directory, no ratings, no paid placement; note: a coach-side academy lookup exists, discoverable only by the academy's choice and under the guardrails of ONB-R26, see `../onboarding-v2/SPEC.md`), word of mouth inside a society, tutor-to-tutor referral later (P12.1).
 **Business model (open).** Free for coaches now. Candidates after validation: parent-paid premium (progress book, portfolio export), venue or society plans, optional paid transcription tier. No coach fees at launch.
 
 ## 6. Success measures

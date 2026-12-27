@@ -55,7 +55,7 @@ const ctx = (sessions: ClassSession[]): ClassContext => ({ sessions, batches: ro
 
 describe('M15 reachability from the V4+ Today (P1 audit rule)', () => {
   it('the Today feed mounts the V4 class card for every coach, not behind the personalisedSpace flag, so flag on and off both reach 15.01-15.07', () => {
-    const app = src('App.tsx');
+    const app = src('src/earlier/EarlierApp.tsx');
     expect(app).toMatch(/\{auth\.academy && <TodayClasses [^>]*onOpen=\{\(\) => navigate\('Schedule'\)\}[^>]*onOpenSession=/);
     expect(app).not.toMatch(/personalisedSpace[^\n]*<TodayClasses/);
     expect(personalisedSpaceEnabled({})).toBe(true); // default on: V4+ Today for every coach; env off is the kill switch
@@ -159,7 +159,7 @@ describe('15.06 Monthly reporting workspace: reports organise themselves as real
   it('reachable: Students → an active child’s profile shows the monthly report card, which builds on monthlyReport (P126 follow-up)', () => {
     expect(src('src/roster/RosterScreen.tsx')).toMatch(/\{!profile\.archived_at && <MonthlyReportCard [^>]*student=\{profile\.id\}/);
     expect(src('src/reports/MonthlyReportCard.tsx')).toMatch(/\bmonthlyReport\(/);
-    expect(src('App.tsx')).toMatch(/navigate\('Students'\)/);
+    expect(src('src/earlier/EarlierApp.tsx')).toMatch(/navigate\('Students'\)/);
   });
   it('an empty month says nothing was recorded; it never invents progress', () => {
     const r = monthlyReport('Fictional Art Studio', 'Fictional Ria', '2027-01', tz, marks, []);

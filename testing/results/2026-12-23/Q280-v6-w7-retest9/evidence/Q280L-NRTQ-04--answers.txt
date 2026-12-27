@@ -1,0 +1,28 @@
+--- words.txt
+Class of 20: Aarav,Arjun,Om,Dev,Raj,Jay,Yash,Neel,Rohan,Kabir,Anu,Mira,Siya,Riya,Diya,Tara,Sara,Kavya,Asha,Pari
+== English: 0 of 20 refused
+refused | Hindi | आशा है आप सब ठीक हैं | app true database true | because of आशा (आशा)
+refused | Hindi | सबने पूरा ध्यान दिया | app true database true | because of दिया (दिया)
+refused | Hindi | सारा सामान बैग में रखें | app true database true | because of सारा (सारा)
+== Hindi: 3 of 20 refused
+refused | Marathi | परीक्षेनंतर नवीन वर्ग सुरू होईल | app true database true | because of परी (परीक्षेनंतर)
+== Marathi: 1 of 20 refused
+refused | Gujarati | પાણીની બોટલ અને ટુવાલ લાવજો | app true database true | because of અનુ (અને)
+refused | Gujarati | રંગ, ગુંદર અને જૂનું છાપું લાવજો | app true database true | because of અનુ (અને)
+refused | Gujarati | આજે અમે ચાંદો અને તારા દોર્યા | app true database true | because of અનુ (અને), તારા (તારા)
+refused | Gujarati | આશા છે કે સૌ મજામાં હશો | app true database true | because of આશા (આશા)
+refused | Gujarati | સારા પ્રયાસ માટે સૌને અભિનંદન | app true database true | because of સારા (સારા)
+== Gujarati: 5 of 20 refused
+refused | Tamil | பரிசு வென்ற அனைவருக்கும் வாழ்த்துக்கள் | app true database true | because of அனு (அனைவருக்கும்), பரி (பரிசு)
+refused | Tamil | அனுபவம் அருமையாக இருந்தது | app true database true | because of அனு (அனுபவம்)
+refused | Tamil | அனைவரும் சேர்ந்து நடனம் ஆடினோம் | app true database true | because of அனு (அனைவரும்)
+refused | Tamil | பரிசளிப்பு விழா சனிக்கிழமை | app true database true | because of பரி (பரிசளிப்பு)
+== Tamil: 4 of 20 refused
+== all: 13 of 100
+
+--- scan.txt
+Hindi: 18 of 140 common words: महीना (मही); महीने (मही); जीते (जीत); जीता (जीत); अनुरोध (अनु, अनी); अनेक (अनु, अनी); आदेश (आदि); सोना (सोनू); मनाएँ (मनु, मनी); मनाया (मनु, मनी); मनाना (मनु, मनी); हरियाली (हरि); दीपावली (दीप); माहौल (माही); रामलीला (राम); देवी (देव); राजस्थान (राज); शिविर (शिव)
+Marathi: 8 of 115 common words: महिना (मही); महिन्यात (मही); महिन्याची (मही); अनेक (अनु, अनी); देवू (देव); देवळात (देव); राज्यस्तरीय (राज); मायेने (माया)
+Gujarati: 11 of 109 common words: અને (અનુ, અની); સારું (સારા); સારી (સારા); સારો (સારા); જીત્યા (જીત); જીતી (જીત); અનેક (અનુ, અની); સોનેરી (સોનુ); દેવાની (દેવ); રાજ્યકક્ષા (રાજ); હરીફાઈ (હરિ)
+Tamil: 16 of 96 common words: அனைவரும் (அனு); அனைத்து (அனு); அனைவருக்கும் (அனு); மாலை (மாலா); மாலையில் (மாலா); மணிக்கு (மணி); பரிசு (பரி); பரிசுகள் (பரி); அனுமதி (அனு); அனுப்புங்கள் (அனு); அனுபவம் (அனு); வேலை (வேலு); வேலைகள் (வேலு); கலை (கலா); கலைகள் (கலா); தமிழ்நாடு (தமிழ்)
+

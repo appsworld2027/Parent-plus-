@@ -1,0 +1,2 @@
+test_id,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q307F-FORM-1,Usability and flow,"After ""already gone"" the blue button is still ""Approve and send"", which only says the same again","Make ""Approve as a correction"" the main button there",Low,Small,testing/results/2026-12-25/Q307f-v6-batch16-17/evidence/Q307F-FORM--gone-320.png,Claude Code Q307f

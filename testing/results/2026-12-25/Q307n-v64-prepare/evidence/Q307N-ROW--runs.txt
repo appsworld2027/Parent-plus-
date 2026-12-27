@@ -1,0 +1,23 @@
+== K8
+>> touch, Add this class with the time row open: 1st press added false row open false
+>> touch: 2nd press added true
+>> touch  | 📷 Photo | ⌨ Text | ✋ Manual | Pick days, a time and a class name. | Mon | Tue | Wed | Thu | Fri | Sat | Sun | + Add this class | ADDED SO FAR | Quokkazebra | Mon · 6 PM | Preview my week | I’ll add this later | Added. Add another class or preview your week
+>> CONTROL on the device ["session:pp.v6.week.v1","page"]
+>> touch, Done with the time row open: 1st press closes the edit false
+>> touch: 2nd press true
+>> touch 2 classes to check | Beginners | Mon · Wed · 6 PM | Same time as Quokkazebra on Mon | Edit | Seniors | Sat · 10 AM | Edit | + Add a class | Save my classes | 3 sessions a week. Note is deleted when you save.
+>> mouse, Add this class with the time row open: 1st press added false row open false
+>> mouse: 2nd press added true
+>> mouse  | 📷 Photo | ⌨ Text | ✋ Manual | Pick days, a time and a class name. | Mon | Tue | Wed | Thu | Fri | Sat | Sun | + Add this class | ADDED SO FAR | Quokkazebra | Mon · 6 PM | Preview my week | I’ll add this later | Added. Add another class or preview your week
+>> CONTROL on the device ["session:pp.v6.week.v1","page"]
+>> mouse, Done with the time row open: 1st press closes the edit false
+>> mouse: 2nd press true
+>> mouse 2 classes to check | Beginners | Mon · Wed · 6 PM | Same time as Quokkazebra on Mon | Edit | Seniors | Sat · 10 AM | Edit | + Add a class | Save my classes | 3 sessions a week. Note is deleted when you save.
+>> slow touch, Add this class with the time row open: 1st press added false row open false
+>> slow touch: 2nd press added true
+>> slow touch  | 📷 Photo | ⌨ Text | ✋ Manual | Pick days, a time and a class name. | Mon | Tue | Wed | Thu | Fri | Sat | Sun | + Add this class | ADDED SO FAR | Quokkazebra | Mon · 6 PM | Preview my week | I’ll add this later | Added. Add another class or preview your week
+>> CONTROL on the device ["session:pp.v6.week.v1","page"]
+>> slow touch, Done with the time row open: 1st press closes the edit false
+>> slow touch: 2nd press true
+>> slow touch 2 classes to check | Beginners | Mon · Wed · 6 PM | Same time as Quokkazebra on Mon | Edit | Seniors | Sat · 10 AM | Edit | + Add a class | Save my classes | 3 sessions a week. Note is deleted when you save.
+  3 passed (38.1s)

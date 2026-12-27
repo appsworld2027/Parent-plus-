@@ -40,7 +40,7 @@ async function voiceStub(page: Page, failDraft = false) {
 async function toSpeak(page: Page, failDraft = false, upload = true, offline = false) {
   await backend(page, { academy: true, readyClass: true });
   await voiceStub(page, failDraft); await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => (window as any).__coachFixture.roster.batches[0].id));
   if (offline) await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }));
@@ -91,7 +91,7 @@ async function linkOne(page: Page) {
 // Same steps as the shared openSpeak helper, with the family-link stub added AFTER the backend fixture so it wraps it.
 async function openSpeakLinked(page: Page, scenario: 'p1', mic = false) {
   await backend(page, { academy: true, readyClass: true }); await v4VoiceStub(page, { scenario }); if (mic) await fakeMicrophone(page); await linkOne(page); await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => (window as any).__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'Speak feedback', exact: true }).click();

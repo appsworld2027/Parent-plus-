@@ -1,0 +1,7 @@
+test_id,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q307-L-SHEET,Usability and flow,A finger on Approve can meet Not now when the late line needs more than four lines,Keep the place the line really needs,Medium,Small,testing/results/2026-12-25/Q307-v6-batch14/evidence/Q307-L-SHEET--six-lines.png,Claude Code Q307
+Q307-L-PROTO,Visual and prototype parity,No issue found: the comparison with the locked prototype is green on this commit,,Low,Small,testing/results/2026-12-25/Q307-v6-batch14/evidence/Q307-LOOK--runs.txt,Claude Code Q307
+Q307-13791,Content and wording,"At the limit of messages the coach is told to try again, which cannot help for up to an hour","Say: too many messages to this class this hour, try later",Medium,Small,testing/results/2026-12-25/Q307-v6-batch14/evidence/Q307-13791--message.png,Claude Code Q307
+Q307-L-FEES,Accessibility,Two small buttons under each other: the upper answers in 41 to 43 points,Use the row spacing the kit already has,Low,Small,testing/results/2026-12-25/Q307-v6-batch14/evidence/Q307-L-FEES--stacked.png,Claude Code Q307
+Q307-13786,Performance and reliability,No issue found: lost answers are told truly and nobody is told twice,,Low,Small,testing/results/2026-12-25/Q307-v6-batch14/evidence/Q307-V6OFF--runs.txt,Claude Code Q307
+Q307-J5,"Trust, privacy and safety",No issue found: names not checked are said before each approval,,Low,Small,testing/results/2026-12-25/Q307-v6-batch14/evidence/Q307-JOURNEY--runs.txt,Claude Code Q307

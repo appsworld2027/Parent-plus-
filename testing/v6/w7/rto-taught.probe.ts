@@ -1,0 +1,12 @@
+// Lane RTO: QA-DEF-13421, second look, with a clean form each time. EXPECTED (written first): two classes with two lessons give two topics, each what its own plan looks for; every field but the hint is filled before anything is tapped.
+import { test } from '@playwright/test';
+import { b, sql } from './real';
+import { academyOf, enter, home, phone, say, shot, st, userOf, words } from './rto-kit';
+test('taught', async ({ browser }) => { test.setTimeout(500_000); const p = await phone(browser); await enter(p, st().all); const u = userOf(st().all), ac = academyOf(st().all), C = await import(process.env.RTE_TREE + '/src/curriculum/index.ts') as any;
+  const [x, y] = sql(`select id from class_sessions where academy_id='${ac}' order by id limit 2`); sql(`update class_sessions set status=case when id in ('${x}','${y}') then 'scheduled' else 'cancelled' end where academy_id='${ac}'`); sql(`delete from observations where academy_id='${ac}' and status<>'recorded'`);
+  const set = (id: string, m: number) => sql(`update class_sessions set starts_at=date_trunc('minute',now())+interval '${m} min', ends_at=date_trunc('minute',now())+interval '${m + 60} min' where id='${id}'`);
+  for (const c of (process.env.CODES ?? 'hindi,chess,skating,painting,maths,swimming').split(',')) { sql(`update coach_profile set expertise=array['${c}'] where user_id='${u}'`); const { pack } = await C.loadPackResult(c);
+    for (const slot of [0, 1]) { set(x, -10); set(y, slot ? -10 - 2880 : 4320); await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (!/auth/i.test(k)) localStorage.removeItem(k); });
+      await home(p); const plan = p.getByRole('button', { name: /plan/i }).first(); let title = '?'; if (await plan.count()) { await plan.click(); await p.waitForTimeout(1300); title = (await words(p)).match(/THEME \| ([^|]*) \|/)?.[1].trim() ?? '?'; await home(p); } else say('taught', 'no plan door', (await words(p)).slice(0, 500));
+      await b(p, /Feedback$/).last().click(); await p.waitForTimeout(1400); const v = async () => { const o: string[] = []; for (const l of ['Topic covered', 'Next step', 'Try at home']) o.push(await p.getByLabel(l, { exact: true }).inputValue()); return o.join(' / '); };
+      const tpl = pack.sessionTemplates.find((q: any) => q.title === title); say('taught', c, 'class', slot + 1, `| ${title} | looks for ${tpl?.observe.join(', ') ?? '-'} | ${await v()}`); await shot(p, `taught-${c}-${slot + 1}`, true); } } });

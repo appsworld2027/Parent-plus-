@@ -1,0 +1,234 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/Parent-plus-/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "testing/results/2026-12-21/Q264-onboarding-v2/playwright.q264.config.ts",
+      "--list"
+    ],
+    "configFile": "/home/user/Parent-plus-/testing/results/2026-12-21/Q264-onboarding-v2/playwright.q264.config.ts",
+    "rootDir": "/home/user/Parent-plus-/testing/results/2026-12-21/Q264-onboarding-v2",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/q264-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "",
+        "name": "",
+        "testDir": "/home/user/Parent-plus-/testing/results/2026-12-21/Q264-onboarding-v2",
+        "testIgnore": [],
+        "testMatch": [
+          "onboarding-v2.q264.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/q264-pw",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "",
+        "testDir": "/home/user/Parent-plus-/testing/results/2026-12-21/Q264-onboarding-v2",
+        "snapshotDir": "/home/user/Parent-plus-/testing/results/2026-12-21/Q264-onboarding-v2",
+        "testIgnore": [],
+        "testMatch": [
+          "onboarding-v2.q264.spec.ts"
+        ],
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://x",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 1,
+          "launchOptions": {}
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "run.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "onboarding-v2.q264.spec.ts",
+      "file": "onboarding-v2.q264.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Q264-041 removed copy absent on signed-out and create-account screens",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f7b768f1973187652224-bfc7438a099b98a13b6e",
+          "file": "onboarding-v2.q264.spec.ts",
+          "line": 22,
+          "column": 1
+        },
+        {
+          "title": "Q264-018 FieldError: under field, linked, 4.5:1, axe clean",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f7b768f1973187652224-62cfba3a2c6e7bda46d1",
+          "file": "onboarding-v2.q264.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "Q264-019 password reveal hides after 5 s",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f7b768f1973187652224-bcd7f0978ddfa71cf730",
+          "file": "onboarding-v2.q264.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "Q264-025 320 px: no sideways scroll on landing and create account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f7b768f1973187652224-80e7f47cb871ffcf8153",
+          "file": "onboarding-v2.q264.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "Q264-002 subject limit 3 for every role",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f7b768f1973187652224-66b712cd365de806a66f",
+          "file": "onboarding-v2.q264.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "Q264-049 no console or page errors on landing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f7b768f1973187652224-c03a9a09e9eefea5c495",
+          "file": "onboarding-v2.q264.spec.ts",
+          "line": 68,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-21T12:18:45.888Z",
+    "duration": 302.7399999999999,
+    "expected": 0,
+    "skipped": 6,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

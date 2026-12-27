@@ -1,0 +1,63 @@
+P326, repeated on 3e3057af8 (v6/v65-build), the last commit. Difference from fc9aa201a: src/ui/v6/body.tsx, dock.tsx, parts.tsx, one spec, documents.
+
+Main button, title bars, twice the text, open keyboard; 55 screens, four subjects (bars.probe): every line the same as in said-bars.txt.
+Look beside V6.5 (look.probe): every line the same as in said-look.txt.
+55 screens photographed on both commits (football, 390 x 812, twice the density): no visible difference; three differ in under 0.3 percent of the points: the address of the test server, a moving picture, the shade of a card.
+The blue haze above the bar was seen on neither commit: Chromium of this machine does not show it.
+
+C-23 phonetics 320x640: all in sight
+C-23 phonetics 360x640: all in sight
+C-23 phonetics 390x812: all in sight
+C-23 phonetics 430x932: all in sight
+C-23 phonetics 320x568: ["Scan QR code: WRONG 470-487 of 568, on top false, cut false","One tap to enquire.: WRONG 431-471 of 568, on top false, cut false"]
+C-23 phonetics 320x812: all in sight
+C-23 phonetics 360x812: all in sight
+C-23 gymnastics 320x640: all in sight
+C-23 gymnastics 360x640: all in sight
+C-23 gymnastics 390x812: all in sight
+C-23 drawing 320x640: all in sight
+C-23 gymnastics 430x932: all in sight
+C-23 drawing 360x640: all in sight
+C-23 gymnastics 320x568: ["Scan QR code: WRONG 466-483 of 568, on top false, cut false","One tap to enquire.: WRONG 427-467 of 568, on top false, cut false"]
+C-23 drawing 390x812: all in sight
+C-23 gymnastics 320x812: all in sight
+C-23 drawing 430x932: all in sight
+C-23 gymnastics 360x812: all in sight
+C-23 drawing 320x568: ["Scan QR code: WRONG 470-487 of 568, on top false, cut false","One tap to enquire.: WRONG 431-471 of 568, on top false, cut false"]
+C-23 drawing 320x812: all in sight
+C-23 drawing 360x812: all in sight
+C-29 small 320x640 after 1: [["Group 1: ok","Remove Group 1: ok","Preview my week: ok"],{"all":1,"inSight":1,"last":"Remove Group 1"}]
+C-23 football 320x640: all in sight
+C-23 football 360x640: all in sight
+C-29 small 320x640 after 2: [["Group 2: ok","Remove Group 2: ok","Preview my week: ok"],{"all":2,"inSight":2,"last":"Remove Group 2"}]
+C-23 football 390x812: all in sight
+C-23 football 430x932: all in sight
+C-23 football 320x568: ["Scan QR code: WRONG 466-483 of 568, on top false, cut false","One tap to enquire.: WRONG 427-467 of 568, on top false, cut false"]
+C-23 football 320x812: all in sight
+C-23 football 360x812: all in sight
+C-29 small 320x640 after 3: [["Group 3: ok","Remove Group 3: ok","Preview my week: ok"],{"all":3,"inSight":2,"last":"Remove Group 3"}]
+C-29 small 320x640 after 4: [["Group 4: ok","Remove Group 4: ok","Preview my week: ok"],{"all":4,"inSight":2,"last":"Remove Group 4"}]
+C-29 small 320x640 after 5: [["Group 5: ok","Remove Group 5: ok","Preview my week: ok"],{"all":5,"inSight":2,"last":"Remove Group 5"}]
+C-29 small 360x640 after 1: [["Group 1: ok","Remove Group 1: ok","Preview my week: ok"],{"all":1,"inSight":1,"last":"Remove Group 1"}]
+C-29 small 360x640 after 2: [["Group 2: ok","Remove Group 2: ok","Preview my week: ok"],{"all":2,"inSight":2,"last":"Remove Group 2"}]
+C-29 small 390x640 after 1: [["Group 1: ok","Remove Group 1: ok","Preview my week: ok"],{"all":1,"inSight":1,"last":"Remove Group 1"}]
+C-29 small 360x640 after 3: [["Group 3: ok","Remove Group 3: ok","Preview my week: ok"],{"all":3,"inSight":2,"last":"Remove Group 3"}]
+C-29 small 390x640 after 2: [["Group 2: ok","Remove Group 2: ok","Preview my week: ok"],{"all":2,"inSight":2,"last":"Remove Group 2"}]
+C-29 small 360x640 after 4: [["Group 4: ok","Remove Group 4: ok","Preview my week: ok"],{"all":4,"inSight":2,"last":"Remove Group 4"}]
+C-29 small 390x640 after 3: [["Group 3: ok","Remove Group 3: ok","Preview my week: ok"],{"all":3,"inSight":2,"last":"Remove Group 3"}]
+C-29 small 360x640 after 5: [["Group 5: ok","Remove Group 5: ok","Preview my week: ok"],{"all":5,"inSight":2,"last":"Remove Group 5"}]
+C-29 small 390x640 after 4: [["Group 4: ok","Remove Group 4: ok","Preview my week: ok"],{"all":4,"inSight":2,"last":"Remove Group 4"}]
+C-29 small 390x640 after 5: [["Group 5: ok","Remove Group 5: ok","Preview my week: ok"],{"all":5,"inSight":2,"last":"Remove Group 5"}]
+C-26 words about size: 0
+C-26 same sizes for S, M and L saved: [true,true]
+C-26 requests with size_id: []
+L10-14 Page published: ["Share it now","rgb(58, 190, 255)","rgb(4, 32, 46)",8]
+L10-15 at 320: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+L10-15 at 320, 200 percent: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+
+WRONG drawing 15 today: ["focus not in sight: 🚀Business growth simulator (body, 100% , on top false)"]
+WRONG drawing 43 sim: ["pressed but no role: <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null>"]
+WRONG football 15 today: ["focus not in sight: 🚀Business growth simulator (body, 100% , on top false)"]
+WRONG football 39 page: ["focus not in sight: Enquire now (body, 100% , on top false)","focus not in sight: Ask a question (body, 100% , on top false)"]
+WRONG football 43 sim: ["pressed but no role: <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null> / <DIV in Growth simulator, tabindex null>"]
+(as on fc9aa201a; what lies over the two buttons of Your page is the passing message, see said-keys.txt)

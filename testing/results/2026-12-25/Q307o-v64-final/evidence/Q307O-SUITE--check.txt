@@ -1,0 +1,12 @@
+full npm run check on d80cdcf64
+exit 0
+ Test Files  753 passed (753)
+      Tests  11141 passed | 2 expected fail (11143)
+ Test Files  372 passed (372)
+      Tests  3016 passed (3016)
+862 markdown files, 1561 relative links, 0 problems
+10453 baseline IDs, 13178 current IDs, 0 retired, 0 problems
+V6 V6.4: 401 rows · To do 0 · In progress 7 · Done 388 · Blocked 0 · Prototype only 6 · 0 problems
+Library: 2873 lines of copy · 85 V6 screens · 12 themes · 20 palettes · 68 pictures (8 waiting for originals) · 0 problems
+
+[exited with code 0]

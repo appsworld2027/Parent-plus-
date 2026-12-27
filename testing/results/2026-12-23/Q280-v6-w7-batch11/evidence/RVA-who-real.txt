@@ -1,0 +1,70 @@
+roles of the staff table [["CHECK ((role = ANY (ARRAY['admin'::text, 'coach'::text])))"]]
+no assistant role in the table
+owner | saves Adrian SENT | Karen SENT | wrong name given 500 P0409 The name was changed meanwhile | reads {"said": [{"script": "devanagari", "student": "KAREN", "written": "कैरेन"}, {"script": "gujarati", "student": "KAREN", "written": "કેરન"}, {"script": "devanagari", "student": "ADRIAN", "written": "एड्रियन"}], "scripts": []}
+admin | saves Adrian 403 42501 Student unavailable | Karen 403 42501 Student unavailable | wrong name given 403 42501 Student unavailable | reads 403 42501 Not available
+coach of the class | saves Adrian SENT | Karen 403 42501 Student unavailable | wrong name given 500 P0409 The name was changed meanwhile | reads {"said": [{"script": "devanagari", "student": "ADRIAN", "written": "एड्रियन"}], "scripts": []}
+coach of another class | saves Adrian 403 42501 Student unavailable | Karen SENT | wrong name given 403 42501 Student unavailable | reads {"said": [{"script": "devanagari", "student": "KAREN", "written": "कैरेन"}, {"script": "gujarati", "student": "KAREN", "written": "કેરન"}], "scripts": []}
+coach of another academy | saves Adrian 403 42501 Student unavailable | Karen 403 42501 Student unavailable | wrong name given 403 42501 Student unavailable | reads 403 42501 Not available
+parent | saves Adrian 403 42501 Student unavailable | Karen 403 42501 Student unavailable | wrong name given 403 42501 Student unavailable | reads 403 42501 Not available
+removed coach | saves Adrian 403 42501 Student unavailable | Karen 403 42501 Student unavailable | wrong name given 403 42501 Student unavailable | reads 403 42501 Not available
+assistant | saves Adrian SENT | Karen 403 42501 Student unavailable | wrong name given 500 P0409 The name was changed meanwhile | reads {"said": [{"script": "devanagari", "student": "ADRIAN", "written": "एड्रियन"}], "scripts": []}
+guest | saves Adrian 401 42501 permission denied for function v6_save_child_spelling | Karen 401 42501 permission denied for function v6_save_child_spelling | wrong name given 401 42501 permission denied for function v6_save_child_spelling | reads 401 42501 permission denied for function v6_child_spellings
+owner | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right SENT
+admin | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 403 42501 Student unavailable
+coach of the class | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 403 42501 Student unavailable
+coach of another class | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right SENT
+coach of another academy | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 403 42501 Student unavailable
+parent | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 403 42501 Student unavailable
+removed coach | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 403 42501 Student unavailable
+assistant | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 403 42501 Student unavailable
+guest | table directly [404] | private function 404 PGRST202 Could not find the function public.child_names(target_academy) in the schema cache | rename right 401 42501 permission denied for function v6_rename_student
+== overwriting the owner
+invited coach changes it SENT | owner reads [{'script': 'devanagari', 'student': '453ca337-a513-41d3-8706-cbb73591b5f6', 'written': 'अदिति'}] | skip over it SENT [{'script': 'devanagari', 'student': '453ca337-a513-41d3-8706-cbb73591b5f6', 'written': None}] | trace [['t', 't']]
+== values (expected refused 22023 unless said)
+digits '\u090f\u0921\u094d\u0930\u093f\u092f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+own digits '\u090f\u0921\u094d\u0930\u093f\u092f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+1 letter '\u090f' | 400 22023 Write the name in letters of that script, 2 to 60
+60 letters: saved '\u0915\u0915\u0915\u0915\u0915\u0915\u0 | SENT
+61 '\u0915\u0915\u0915\u0915\u0915\u0915\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+markup '<b>Adrian</b>' | 400 22023 Write the name in letters of that script, 2 to 60
+Latin in Devanagari 'Adrian' | 400 22023 Write the name in letters of that script, 2 to 60
+mixed '\u090f\u0921\u094d\u0930\u093f\u092f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+Cyrillic а as Latin '\u0410drian' | 400 22023 Write the name in letters of that script, 2 to 60
+Greek '\u0391\u03bdna' | 400 22023 Write the name in letters of that script, 2 to 60
+zero width space '\u090f\u0921\u094d\u200b\u0930\u093f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+soft hyphen '\u090f\u0921\u094d\xad\u0930\u093f\u092 | 400 22023 Write the name in letters of that script, 2 to 60
+right to left mark '\u090f\u0921\u094d\u202e\u0930\u093f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+joiner: saved '\u090f\u0921\u094d\u200d\u0930\u093f\u0 | SENT
+only marks '\u094d\u094d\u094d' | SENT
+only joiners '\u200d\u200d\u200d' | 400 22023 Write the name in letters of that script, 2 to 60
+empty '' | 400 22023 Write the name in letters of that script, 2 to 60
+spaces '   ' | 400 22023 Write the name in letters of that script, 2 to 60
+emoji '\u090f\u0921\u094d\u0930\u093f\u092f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+new line '\u090f\u0921\u094d\n\u0930\u093f\u092f\ | SENT
+no such script 'abc' | 400 22023 Write the name in letters of that script, 2 to 60
+danda '\u090f\u0921\u094d\u0930\u093f\u092f\u0 | 400 22023 Write the name in letters of that script, 2 to 60
+quote "O'Brien'); drop table x--" | 400 22023 Write the name in letters of that script, 2 to 60
+comma, two names '\u091c\u0949\u0928, \u092e\u0940\u0930\ | 400 22023 Write the name in letters of that script, 2 to 60
+two endings only '\u0928\u0947 \u0915\u094b' | SENT
+dots only behind '\u0915. \u0916. \u0917.' | 400 22023 Write the name in letters of that script, 2 to 60
+null script 400 22023 Write the name in letters of that script, 2 to 60 | null name 500 P0409 The name was changed meanwhile | no such child 403 42501 Student unavailable
+== a spelling that counts for nothing: saved, then the message
+ने को SENT | 400 22023 A message to a class cannot name a child. Take the name out.
+की की SENT | 400 22023 A message to a class cannot name a child. Take the name out.
+को SENT | 400 22023 A message to a class cannot name a child. Take the name out.
+र.व. ने SENT | 400 22023 A message to a class cannot name a child. Take the name out.
+== corrected name, retry
+class message (expected refused) 400 22023 A message to a class cannot name a child. Take the name out.
+told after the correction [] | late save for the old name (expected P0409) 500 P0409 The name was changed meanwhile
+back to the first name: counts again? ['एड्रियन']
+== two at one moment
+['SENT', 'SENT'] [['1', 'एड्रियन']]
+== moved, left, back, deleted
+in the first class; message to the other class 400 22023 A message to a class cannot name a child. Take the name out. | reads: coach 1 True coach 2 False
+add to the second SENT
+taken from the first SENT
+moved: coach 1 False coach 2 True | message 400 22023 A message to a class cannot name a child. Take the name out.
+archive SENT
+left: owner still reads True coach 2 False | message (expected refused, he has left) 400 22023 A message to a class cannot name a child. Take the name out. | save for one who left 403 42501 Student unavailable
+back: message 400 22023 A message to a class cannot name a child. Take the name out. | owner reads True
+delete with the child: only read from the table definition [['FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE'], ['FOREIGN KEY (written_by) REFERENCES auth.users(id) ON DELETE SET NULL']]

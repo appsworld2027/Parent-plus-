@@ -1,0 +1,28 @@
+
+ RUN  v5.1.0 /home/user/Parent-plus-
+
+13601 not of their week [n, of] by classes a week {"1":[0,400],"2":[0,800],"3":[0,1200]}
+13608 courses where a style changes nothing 0 of 27
+13613 older or younger 3 phonetics 9-12: "Listen. Discover. Say." for 3-5,6-8 said=false
+   phonetics 13+: "Listen. Discover. Say." for 3-5,6-8 said=false
+   hindi 13+: "स्वर: the vowels" for 3-5,6-8,9-12 said=false
+drawing "Sat 10-12": course drawing, age asked
+drawing "Evening 4 to 6": course drawing, age asked
+drawing "Morning 6-8": course drawing, age asked
+drawing "Weekend 9-11": course drawing, age asked
+drawing "4-6": course drawing, age asked
+drawing "Ages 6-8": course drawing, age 6-8
+drawing "Std 7": course drawing, age 9-12
+craft "Clay": course craft, age asked
+spoken_english "Reading club": course spoken_english, age asked
+spoken_english "English stories": course spoken_english, age asked
+dance "Flexibility": course dance, age asked
+swimming "Breathing": course swimming, age asked
+maths "Science of numbers": course maths, age asked
+13607 A {"week":4,"block":0,"confirmed":true} B {"week":1,"block":0,"confirmed":true}
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:38:17
+   Duration  1.06s (tests 69%, transform 19%, import 12%)
+

@@ -35,7 +35,7 @@ const type = async (value: string) => {
   const node = host.querySelector('[aria-label="Observation text"]') as HTMLTextAreaElement;
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(node, value); node.dispatchEvent(new Event('input', { bubbles: true })); }); await tick();
 };
-const waitDeviceSave = async () => { await act(async () => { await new Promise(r => setTimeout(r, 700)); }); await tick(); };
+const waitDeviceSave = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(700); }); await tick(); }; // the clock runs as usual and is moved on here
 // In-app navigation (tab or Back): App marks the leave intent before the screen unmounts.
 const leave = async () => { intent.current = true; await act(async () => { root.unmount(); }); await tick(); };
 // Session end (M18 / SIGNED_OUT), sign-out and academy switch unmount the screen WITHOUT a leave intent.
@@ -49,13 +49,14 @@ const confirmed = (draft: any, status: 'draft' | 'recorded') => ({ id: draft.id,
   audience: draft.audience, revision: draft.revision + 1, author_id: 'o1', created_at: '2026-12-07T00:00:00Z', updated_at: '2026-12-07T00:00:00Z', recorded_at: null });
 let mounted = false;
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
   intent = { current: false }; onKeepFailed.mockReset(); listObservations.mockReset(); listObservations.mockImplementation(async () => ({ observations: [], more: false }));
   store.clear(); saveObservation.mockReset(); saveObservation.mockImplementation(async (_a: string, draft: any, status: 'draft' | 'recorded') => confirmed(draft, status));
   document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); mounted = true;
   await render();
   await act(async () => { const sel = host.querySelector('select[aria-label="Feedback batch"]') as HTMLSelectElement; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(sel, 'b1'); sel.dispatchEvent(new Event('change', { bubbles: true })); }); await tick();
 });
-afterEach(async () => { if (mounted) await act(async () => { try { root.unmount(); } catch { /* already left */ } }); });
+afterEach(async () => { if (mounted) await act(async () => { try { root.unmount(); } catch { /* already left */ } }); vi.useRealTimers(); });
 
 describe('Feedback: one Save (QA-PC-005)', () => {
   it('FSS-01 a new note shows one "Save" button and no separate draft or "Save feedback" button', () => {

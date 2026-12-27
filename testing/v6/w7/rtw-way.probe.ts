@@ -1,0 +1,7 @@
+// Lane RTW: V6 off: the notice was refused for a word in the reason: can the coach still tell the families? Restore, cancel again with other words, send.
+import { test } from '@playwright/test';
+import { b, enterOff, msgs, nav, phone, S, say, seed, sql, steps, text } from './rtw-all';
+const v = seed(process.env.SEED ?? 'off');
+for (const [n, d] of [['cancel', /Fri, 25 Dec/], ['holiday', /Sat, 26 Dec/]] as const) test('way ' + n, async ({ browser }) => { test.setTimeout(120_000); const p = await phone(browser), s = steps(p, 'wy-' + n, 0); await enterOff(p, v.owner); await nav(p, 'Schedule').click(); await p.waitForTimeout(1500); await b(p, d).first().click(); await p.waitForTimeout(800);
+  const al = async () => say('  ALERT', (await p.locator('[role=alert],[role=status]').allInnerTexts()).filter(Boolean).join(' / ').replace(/\s*\n\s*/g, ' | ').slice(0, 500));
+  await s('restore', () => b(p, /^Restore class Beginners/).first().click(), 2500); await al(); await s('open', () => b(p, /^Cancel class Beginners/).first().click(), 700); await s('other', async () => { await p.getByLabel(/[Rr]eason/).or(p.locator('input:visible,textarea:visible')).last().fill('The hall is locked'); await b(p, /^Confirm cancel/).last().click(); }, 2500); await al(); await s('told', () => b(p, /^Send notice/).first().click(), 2500); await al(); say('db', msgs(v.b), sql(`select status,notice_state,cancel_reason from class_sessions where batch_id='${v.b}' and status='cancelled'`)); void S; void text; });

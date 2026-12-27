@@ -219,7 +219,7 @@ test('QA-PAR-012 reviewed coach feedback shows for the linked child only', async
 // parent-prd-trace-X-009 (P1.2 session management: sign-out)
 test('QA-PAR-013 sign-out returns to sign-in and reload stays signed out', async ({ page }) => {
   await seededHome(page);
-  await page.getByRole('button', { name: 'My family setup', exact: true }).click();
+  await page.getByRole('button', { name: 'Parent Plus, my family setup', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const confirm = page.getByRole('button', { name: /^Sign out$/ }).last();
   if (await page.getByText('Welcome to Parent Plus', { exact: true }).count() === 0 && await confirm.isVisible().catch(() => false)) await confirm.click();

@@ -1,0 +1,27 @@
+drawing |  | 3-5: 4 lessons 13 ideas | 6-8: 9 lessons 22 ideas | 9-12: 11 lessons 21 ideas | 13+: 6 lessons 7 ideas
+phonetics |  | 3-5: 10 lessons 18 ideas | 6-8: 14 lessons 20 ideas | 9-12: 0 lessons 0 ideas | 13+: 0 lessons 0 ideas
+gymnastics | movement | 3-5: 5 lessons 13 ideas | 6-8: 11 lessons 22 ideas | 9-12: 11 lessons 22 ideas | 13+: 0 lessons 0 ideas
+general |  | 3-5: 6 lessons 10 ideas | 6-8: 8 lessons 12 ideas | 9-12: 8 lessons 12 ideas | 13+: 8 lessons 12 ideas
+football | movement | 3-5: 7 lessons 15 ideas | 6-8: 10 lessons 22 ideas | 9-12: 10 lessons 21 ideas | 13+: 10 lessons 21 ideas
+dance | movement | 3-5: 6 lessons 13 ideas | 6-8: 12 lessons 19 ideas | 9-12: 15 lessons 20 ideas | 13+: 12 lessons 7 ideas
+music |  | 3-5: 5 lessons 10 ideas | 6-8: 13 lessons 20 ideas | 9-12: 13 lessons 19 ideas | 13+: 8 lessons 9 ideas
+chess |  | 3-5: 4 lessons 7 ideas | 6-8: 9 lessons 19 ideas | 9-12: 9 lessons 17 ideas | 13+: 9 lessons 12 ideas
+maths |  | 3-5: 4 lessons 7 ideas | 6-8: 10 lessons 18 ideas | 9-12: 13 lessons 17 ideas | 13+: 5 lessons 6 ideas
+storytelling |  | 3-5: 5 lessons 11 ideas | 6-8: 9 lessons 18 ideas | 9-12: 11 lessons 20 ideas | 13+: 7 lessons 8 ideas
+yoga | movement | 3-5: 7 lessons 15 ideas | 6-8: 9 lessons 18 ideas | 9-12: 11 lessons 20 ideas | 13+: 10 lessons 20 ideas
+handwriting |  | 3-5: 4 lessons 10 ideas | 6-8: 8 lessons 19 ideas | 9-12: 9 lessons 14 ideas | 13+: 4 lessons 6 ideas
+tuition |  | 3-5: 0 lessons 0 ideas | 6-8: 8 lessons 17 ideas | 9-12: 11 lessons 20 ideas | 13+: 10 lessons 18 ideas
+skating | movement | 3-5: 4 lessons 9 ideas | 6-8: 10 lessons 18 ideas | 9-12: 11 lessons 21 ideas | 13+: 11 lessons 21 ideas
+martial_arts | movement | 3-5: 4 lessons 11 ideas | 6-8: 10 lessons 21 ideas | 9-12: 11 lessons 21 ideas | 13+: 10 lessons 21 ideas
+painting |  | 3-5: 5 lessons 12 ideas | 6-8: 8 lessons 19 ideas | 9-12: 9 lessons 19 ideas | 13+: 8 lessons 15 ideas
+craft |  | 3-5: 5 lessons 11 ideas | 6-8: 9 lessons 20 ideas | 9-12: 10 lessons 19 ideas | 13+: 7 lessons 13 ideas
+calligraphy |  | 3-5: 0 lessons 0 ideas | 6-8: 7 lessons 15 ideas | 9-12: 10 lessons 20 ideas | 13+: 9 lessons 19 ideas
+sketching |  | 3-5: 0 lessons 0 ideas | 6-8: 7 lessons 16 ideas | 9-12: 11 lessons 21 ideas | 13+: 11 lessons 18 ideas
+spoken_english |  | 3-5: 4 lessons 8 ideas | 6-8: 8 lessons 19 ideas | 9-12: 10 lessons 19 ideas | 13+: 9 lessons 15 ideas
+hindi |  | 3-5: 8 lessons 12 ideas | 6-8: 11 lessons 20 ideas | 9-12: 12 lessons 17 ideas | 13+: 0 lessons 0 ideas
+singing |  | 3-5: 4 lessons 9 ideas | 6-8: 10 lessons 18 ideas | 9-12: 10 lessons 18 ideas | 13+: 9 lessons 14 ideas
+swimming |  | 3-5: 6 lessons 10 ideas | 6-8: 8 lessons 12 ideas | 9-12: 8 lessons 12 ideas | 13+: 8 lessons 12 ideas
+cricket | movement | 3-5: 0 lessons 0 ideas | 6-8: 6 lessons 13 ideas | 9-12: 10 lessons 21 ideas | 13+: 10 lessons 21 ideas
+badminton | movement | 3-5: 0 lessons 0 ideas | 6-8: 7 lessons 13 ideas | 9-12: 11 lessons 21 ideas | 13+: 11 lessons 21 ideas
+tennis | movement | 3-5: 0 lessons 0 ideas | 6-8: 8 lessons 15 ideas | 9-12: 10 lessons 21 ideas | 13+: 10 lessons 21 ideas
+basketball | movement | 3-5: 0 lessons 0 ideas | 6-8: 7 lessons 16 ideas | 9-12: 10 lessons 21 ideas | 13+: 10 lessons 21 ideas

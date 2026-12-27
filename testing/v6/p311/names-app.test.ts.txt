@@ -1,0 +1,12 @@
+// P311 on #895: the app against the SQL, on the classes and notes that names-cmp.sh judged. Copy to tests/zz-p311-names-app.test.ts; W=<its work folder>.
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { childNamesOf, forgetNames, knowSpellings, namesIn, ownNameOf } from '../src/shared/childNames';
+const read = (f: string) => readFileSync(`${process.env.W}/${f}.jsonl`, 'utf8').trim().split('\n').map(l => JSON.parse(l.replace(/\\\\/g, '\\')));
+it('the same own name and the same answer', () => {
+  const by = new Map<number, any[]>(), notes = new Map<number, any[]>(), differ: string[] = []; let n = 0; for (const k of read('cls')) by.set(k.c, [...(by.get(k.c) ?? []), k]); for (const r of read('res')) notes.set(r.c, [...(notes.get(r.c) ?? []), r]);
+  for (const [c, rows] of notes) { forgetNames(); const kids = by.get(c)!.map(k => ({ id: `k${k.k}`, name: k.name })); knowSpellings(by.get(c)!.filter(k => k.written).map(k => ({ student: `k${k.k}`, script: k.script, written: k.written })) as never, 'x');
+    for (const r of rows) { n++; const me = kids.find(k => k.id === `k${r.k}`)!, own = ownNameOf(me, kids), got = namesIn(r.txt, childNamesOf(kids.filter(k => k !== me)), own), is = got.certain ? 'refused' : got.ask.length ? 'asked' : 'goes', sorted = (s: string) => s.split('\u0003').sort().join('|');
+      if (sorted(own) !== sorted(r.own)) differ.push(`own ${me.name}: ${sorted(own)} / ${sorted(r.own)}`); if (is !== r.now) differ.push(`${me.name}: ${r.txt}: app ${is}, sql ${r.now}, class ${JSON.stringify(by.get(c)!.map(k => [k.name, k.written]))}`); } }
+  console.log(n, 'notes compared,', differ.length, 'differ', differ.slice(0, 8)); expect(differ).toEqual([]);
+}, 200_000);

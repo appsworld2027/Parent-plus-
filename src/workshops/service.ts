@@ -1,4 +1,5 @@
 // V7 S-42 service: the coach screen's calls to the workshop RPCs (candidate 202612051600). Money is whole paise; every answer is confirmed or the call fails closed.
+import { staleCode } from '../auth/requestBudget';
 type Db = { rpc: (name: string, args: Record<string, unknown>) => any };
 export type WorkshopForm = { id: string; title: string; startsOn: string; endsOn: string; capacity: number; feeRupees: string; kitRupees: string };
 export type EnrolResult = { invoice_id: string; total_paise: number; lines: { kind: 'fee' | 'kit'; amount_paise: number }[] };
@@ -24,7 +25,7 @@ export function workshopError(e: unknown, fallback = 'The request failed. Nothin
   }
   if (['23514', '23502', '23503', '22007', '22008', '22P02'].includes(code)) return 'Please check the workshop title, dates, capacity and fees and try again.';
   if (code === '42501') return 'This workshop action is unavailable for your account. Refresh and try again.';
-  if (code === '40001' || code === '57014') return 'The request timed out or changed elsewhere. Refresh and try again.';
+  if (staleCode(code) || code === '57014') return 'The request timed out or changed elsewhere. Refresh and try again.';
   if (['42P01', '42703', '42883'].includes(code) || code.startsWith('PGRST')) return 'Workshops are not ready on the server yet. Please try again later.';
   if (code || RAW_DB.test(msg)) return fallback;
   return msg || fallback;

@@ -1,0 +1,112 @@
+# Coach Plus V6: build plan
+
+Status: **APPROVED** to start (founder directive, 23 Dec 2026). Built by Claude Code in this repository. Owner of progress: [TRACE.csv](TRACE.csv).
+
+> **Now, 26 Dec 2026:** V6.5: [09-V6.5-CHANGES.md](09-V6.5-CHANGES.md).
+>
+> **Batch of 25 Dec 2026, built:** V6.4. Order of work, backend, database and finish line: [07-V6.4-CHANGES.md](07-V6.4-CHANGES.md).
+
+## 1. Where it is built
+
+Same repository, new root branch. A new repository would lose the working sign-in, database, privacy rules and thousands of tests, which are exactly the "pre-built modules".
+
+```
+main                      released app
+└─ MM/development         founder preview
+   └─ v6/development      ROOT for V6 (this plan)
+      ├─ v6/w0-foundation
+      ├─ v6/w1-look
+      └─ ... one branch per wave, each merged INTO v6/development by pull request
+```
+
+| Item | Value |
+|---|---|
+| Root | `v6/development` |
+| Starts from | `claude/fb19-integration` @ `170104833`, which is `MM/development` @ `ec1502b66` plus 49 commits |
+| Why that start | It holds the academy naming, invite reading, academy search and sign-up code, and the matching database changes are already on `parentplus-dev`. Starting from `MM/development` would lose them or rebuild them |
+| Goes to | `MM/development` after gate W7, then `main` by pull request with green checks |
+
+**Onboarding v2 and FB19 stop here.** Their branches (`onb/*`, `claude/fb19-*`, `docs/onb-v2-*`, `docs/fb19-understanding`) and pull request #724 build an onboarding V6 has replaced. Their code is inside the V6 root already where wave W0 confirms it. No new work goes into them. #724 is not merged on its own, so testers do not get an onboarding that is about to change again. Nothing is closed or deleted without the founder.
+
+## 2. The five locks against drift
+
+| Lock | What it does | How |
+|---|---|---|
+| 1. The prototype is frozen | Nobody can quietly edit the reference | `prototype/LOCK.json` holds its fingerprint; `npm run check:v6` fails if it differs |
+| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv`. Screens a coach can reach that V6 does not draw are listed there too: kind `extra screen`, ids `V6-XSC-..`, no reference picture (05-DECISIONS section 1, rules 3 and 4; added 23 Dec 2026) |
+| 3. Nothing is called done without proof | A row turns `Done` only with code, a test and evidence | The check fails if any of the three is empty or missing from the repository |
+| 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
+| 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |
+
+`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. How GitHub runs it is under "Checks on GitHub" below. A new screen adds one spec in `testing/v6/`.
+
+**Definition of done for a screen:** matches the picture for all four subjects · works at Small, Medium and Large text · loading, empty, offline and error states · real data, no sample values · rules on it tested · a different agent compared it with the picture and said so in writing.
+
+## 3. Waves
+
+Each wave: tests first, build, compare, independent review, merge into the root, update `TRACE.csv`.
+
+| Wave | Builds | Reuses | Gate: true before moving on |
+|---|---|---|---|
+| **W0 Foundation** | Comparison test (lock 4). Reuse audit: for each "start from" module, reuse, adapt or replace. Features-with-no-place list checked against the running app. Old visual tests that contradict V6 listed | This folder | Every row has a confirmed starting module or "new"; the comparison test fails on today's app, which proves it works |
+| **W1 The look** | Connect the content library already built in `src/library` ([06](06-CONTENT-LIBRARY.md)); theme service (12 themes, 20 palettes), type and sizes, tones, avatars, characters, top bar, bottom bar, cards, buttons, chips, messages, empty and error cards | `src/library`, `src/identity`, `src/ui` | A sample page of every component matches; contrast passes for all palettes; no screen holds a colour of its own |
+| **W2 First five minutes** | Welcome to Make it yours, both paths; library | `src/onboarding`, `src/auth`, `src/quickstart`, `src/coachpage`, `src/voice` | A new coach reaches Today for each subject; the invited path too; leaving and returning resumes |
+| **W3 Today** | The 12 stages, hero, bands, rail, doors | `src/experience`, `src/today` | Each stage appears from real facts; at most one highlighted card; timer correct across midnight |
+| **W4 Classes and teaching** | Week, class actions, add a class, attendance, class in progress, plan, prepare, try, ideas, roadmap | `src/classes`, `src/teaching`, `src/space` | Rules V6-R-20 to 23 pass; cancel and reschedule reach families only after approval |
+| **W5 Students and feedback** | Students, add, one child, three ways of feedback, review, sent, parent update | `src/roster`, `src/observations`, `src/voice`, `src/parent` | Nothing is sent without approval; a child's message never reaches another family |
+| **W6 Identity and growth** | Page, kit, card, QR, WhatsApp, brochure, poster, growth, simulator, parent page, questions, enquiries, menu, fees, academy, settings, notifications | `src/creative`, `src/sharing`, `src/possibilities`, `src/faq`, `src/visitors`, `src/fees` | Same character, accent and facts in every format; a parent can enquire without an account |
+| **W7 Whole journey** | 13 personas end to end, screen reader, reduced motion, slow phone, offline, full regression | All | Every row `Done`; independent QA report; founder walk-through on the preview |
+
+W1 must finish before W2 to W6, because every screen uses it. After W1, W2 and W3 can run side by side, then W4, W5 and W6 together. One owner per file.
+
+**What the founder sees:** a preview link at the end of each wave from W1, with side-by-side pictures of V6 and the app.
+
+## 4. Old tests
+
+Existing tests protect behaviour we keep (sign-in, privacy, money, attendance) and also old looks V6 replaces. When a test fails: if it protects behaviour, fix the code; if it only describes the old look, update it in the same pull request and name the V6 row that replaces it. The locked tests in `e2e/acceptance/` change only in a separate contract pull request.
+
+## 5. Risks
+
+| Risk | What we do |
+|---|---|
+| Characters look soft full-screen on Welcome | Four larger originals (02-DESIGN-SPEC section 6); they drop in without code changes |
+| React Native draws blur and fades differently from a web page | Prove the glass card and the glow on the preview in W1, before any screen is built |
+| A builder "improves" V6 | Locks 2 to 4, and the reviewer compares with the picture, not with taste |
+| The starting branch already fails one privacy test (WhatsApp link in `src/outbound/familyWhatsapp.ts`, test G1 R-G1) | First task of W0: child content must never go by WhatsApp; fix the code or prove the link carries none, then the test passes |
+| Prototype sample values get shipped | V6-FIX-11 and the list of words that never ship |
+| Two teams still build the old onboarding | Section 1: that work stops |
+
+## 6. Start prompt for Claude Code
+
+```
+Repo appsworld2027/Parent-plus-, branch v6/development. You are the V6 build orchestrator.
+
+V6 is the authorised product (founder directive, 23 Dec 2026). If V6 and any other document, screen or test disagree, V6 wins. Earlier code is pre-built modules only. Do not redesign, rename, reorder or add anything.
+
+Read fully, in this order: AGENTS.md; docs/product/coach-v6/README.md, 01-PRODUCT-SPEC.md, 02-DESIGN-SPEC.md, 05-DECISIONS.md, 04-BUILD-PLAN.md. Use 03-SCREENS.md, TRACE.csv and reference/ per screen. Open prototype/coach-plus-v6.html in a browser and walk all 12 stages and 13 personas before writing code.
+
+Do wave W0 on branch v6/w0-foundation (parent v6/development):
+0. Fix the privacy test that already fails on the starting branch (G1 R-G1, src/outbound/familyWhatsapp.ts).
+1. Build the comparison test in section 2, lock 4, and show it failing on today's app.
+2. Audit every start_from module in TRACE.csv: reuse, adapt or replace, with one line of reason.
+3. Check 05-DECISIONS.md section 3 against the running app.
+4. List old visual tests that contradict V6.
+5. npm run check, independent review, pull request into v6/development, merge, verify after merge.
+Then continue with W1 and onward without waiting, using the recommendations in 05-DECISIONS.md section 4 until the founder answers. Mark a TRACE row Done only with code, test and evidence. No work on onb/* or claude/fb19-*. No new paid service. No scheduled tasks. After each wave give the founder the preview link, side-by-side pictures and the TRACE counts.
+```
+
+## Checks on GitHub (founder, 26 Dec 2026: they must not hold up fast work)
+
+`.github/workflows/checks.yml`; `ci-plan.mjs` beside it decides what a change gets. No test was dropped; the full set runs once, before the merge, and not on every push.
+
+| Pull request | What runs |
+|---|---|
+| **Draft** (while you build) | Types and every unit, database and component test on three machines, and the V6 browser tests of the screens the change touches (TRACE.csv ties code to tests). A shortcut, not a verdict. |
+| **Ready for review** | Everything: all V6 browser tests on ten machines, the earlier ones on three, both app builds, and with them the offline tests once more with the sign-in shared over tabs, as on the preview (`V6_SHARED_SIGN_IN=1 npm run test:v6 -- offline`; QA-DEF-14609). |
+| **Ready, only documents or test results, into `main`, `MM/development` or `v6/integration`** | Everything without the browser tests and app builds. One file of another kind brings them back. |
+| Push to `main` or `MM/development`, a run by hand, a pull request into `ai/contract-*` | Everything. |
+
+1. Open a pull request as a draft. Mark it ready when it is finished: `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`. To go on building, turn it back into a draft.
+2. Merge only when **`ready-to-merge`** is green on the exact commit. It is skipped on a draft, and skipped or cancelled is not a pass (GitHub itself counts a skipped check as passed, so do not make it a required check as it is). Pointing a pull request at another branch starts everything again: wait for that run.
+3. A part that failed for the machine's sake is run again alone (`rerun-failed-jobs`); a test that is unsteady is a defect, and is not retried until it passes.
+4. Measured on the first run (#908, eight parts): quick checks 4 minutes, everything 14 (38 before). When a part of `v6-screens` passes 12 minutes, add a part.

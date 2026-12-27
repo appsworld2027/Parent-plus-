@@ -1,0 +1,12 @@
+closed page, copy: copy tap https://coach.example.test/c/ananya-drawing || said: Publish your page to get a link to share.
+plain, instagram: sheet tap coach-plus-story.png 2247733 || said: -
+closed page, instagram: sheet tap coach-plus-story.png 2247733 || said: Publish your page to get a link to share.
+closed page, whatsapp: tab tap ; tab closed || said: Publish your page to get a link to share.
+closed page, weblink: copy tap https://coach.example.test/c/ananya-drawing || said: Publish your page to get a link to share. / Added to your page: Beginners · Ages 5–7, Intermediate · Ages 8–10, Advanced · Ages 11+
+closed page, facebook: copy tap My class page is live. Come and see! ; tab tap ; tab closed || said: Publish your page to get a link to share.
+other screens, card: ["sheet tap coach-plus-card.png 873315"] || said: -
+instagram at once: ["sheet tap coach-plus-story.png 2247733"] || said: -
+other screens, qr: ["sheet tap coach-plus-qr.png 112057"] || said: -
+other screens, wa: ["sheet tap coach-plus-dp.png 44632,coach-plus-group.png 554602"] || said: -
+other screens, brochure: ["sheet tap coach-plus-brochure.pdf 30778"] || said: -
+other screens, creative: ["sheet tap coach-plus-poster.png 1517666"] || said: -

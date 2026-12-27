@@ -1,0 +1,39 @@
+
+Running 2 tests using 1 worker
+
+>>   refuses PATCH session_plans?session_id=eq.fd4ea4ce-6cbf-4a4e-81ec-8956001d
+>> plan 500 refused | toast: Not saved yet. Keep this page open: it’s tried again by itself | connection advice: none | not saved words: -
+>>   refuses PATCH session_plans?session_id=eq.fd4ea4ce-6cbf-4a4e-81ec-8956001d
+>> plan 404 refused | toast: Not saved yet. Keep this page open: it’s tried again by itself | connection advice: none | not saved words: -
+>> plan 404 works | toast: Plan saved. It’s yours | connection advice: none | not saved words: -
+>> !! kit500 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /^Yes/ }).last() 
+>> !! kit404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /^Yes/ }).last() 
+>> !! idea aside500 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>> !! idea aside404 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>> !! idea added500 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>> !! idea added404 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>>   refuses POST rpc/save_class_attendance_checked
+>>   refuses POST rpc/v6_academy_members
+>>   refuses POST rpc/class_teaching
+>>   refuses POST rpc/class_lessons
+>>   refuses POST rpc/coach_persona_save
+>>   refuses POST rpc/v6_waiting_for_owner
+>>   refuses POST rpc/v6_role_requests
+>> attendance 500 refused | toast: Not saved yet. Keep this page open: it’s tried again by itself | connection advice: none | not saved words: -
+>> attendance 404 refused | toast: - | connection advice: none | not saved words: -
+>> !! attendance again TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: 'Done', exact: true })     - locator resolved to <button tabindex="0" role="button" type="button" aria-label="Done" data-v6press="button" class="css-g5y9jx r-1loqt21 r-1otgn73">…</button>   - attempting click action     2 
+>> attendance 404 works | toast: - | connection advice: none | not saved words: -
+>> academy page ‹ | Academy | Bela’s Drawing Classes | Bela Sen · Owner | Invite a coach | You can own an academy and also join others. One workspace per role. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! academy name500 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Rename|Change|Correct|Edit).*/ }).first() 
+>> academy page ‹ | Academy | Bela’s Drawing Classes | Bela Sen · Owner | Invite a coach | You can own an academy and also join others. One workspace per role. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! academy name404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Rename|Change|Correct|Edit).*/ }).first() 
+>> fees page ‹ | Fees | This month | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! fee500 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Add|Ask|Set|New).*(fee|plan)/i }).first() 
+>> fees page ‹ | Fees | This month | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! fee404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Add|Ask|Set|New).*(fee|plan)/i }).first() 
+  ✓  1 testing/v6/w7/ruc-save.probe.ts:9:1 › refused saves (2.4m)
+>> taps 26 untrue 0 different 22
+>> Three colour challenge "Put aside. Here is another one" / Letter creatures "Put aside. Here is another one" / Texture rubbing hunt "Put aside. Here is another one" … One circle, five creations "Put aside. Here is another one" / One circle, five creations [SAME] "Put aside. There is no other idea today" / One circle, five creations [SAME] "Put aside. There is no other idea today" / One circle, five creations [SAME] "Put aside. There is no other idea today" / One circle, five creations [SAME] "Put aside. There is no other idea today"
+  ✓  2 testing/v6/w7/ruc-save.probe.ts:21:1 › aside until none is left (47.1s)
+
+  2 passed (3.2m)

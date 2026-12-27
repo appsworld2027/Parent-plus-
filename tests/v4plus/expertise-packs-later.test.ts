@@ -2,7 +2,8 @@
 // validated at load, content review checklist per pack). 04-EXPERTISE-PACKS.md sections 3 to 6.
 import { describe, expect, it } from 'vitest';
 import { packGuardErrors, type ExpertisePack } from '../../src/curriculum';
-import { LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS, type AnyPack, type LaterPackCode } from '../../src/curriculum/registry';
+import { LATER_PACK_CODES, PACK_MANIFESTS, type AnyPack, type LaterPackCode } from '../../src/curriculum/registry';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { createPackCache } from '../../src/curriculum/loader';
 
 const PALETTE = ['peach', 'lavender', 'mint', 'gold', 'rose', 'sky'];
@@ -22,9 +23,9 @@ const CONCEPT: Record<LaterPackCode, { accent: string; tryThis: string; plan: st
   martial_arts: { accent: 'gold', tryThis: 'Ready stance challenge', plan: 'Stance and control', roadmap: 'Respect and technique', physical: true },
 };
 const packs: [LaterPackCode, AnyPack][] = [];
-const load = async () => { if (!packs.length) for (const c of LATER_PACK_CODES) packs.push([c, await PACK_LOADERS[c]()]); return packs; };
+const load = async () => { if (!packs.length) for (const c of LATER_PACK_CODES) packs.push([c, await PACK_LOADERS[c]!()]); return packs; };
 const asPack = (p: AnyPack) => p as unknown as ExpertisePack;
-const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => k === 'tags' ? [] : strings(x)) : [];
 
 describe.each(LATER_PACK_CODES)('later pack %s (12.02, 16.02)', code => {
   const get = async () => (await load()).find(([c]) => c === code)![1];

@@ -1,0 +1,94 @@
+
+Running 4 tests using 1 worker
+
+[1/4] testing/v6/w7/rte-swim.probe.ts:7:79 › main
+testing/v6/w7/rte-swim.probe.ts:7:79 › main
+## main page course-word=none told=false notice=false: Your coaching page is ready | This is how parents will see you. It grows with every class. | 127.0.0.1:18092/c/… | SWIMMING | Little steps, big smiles. | Enquire now → | About | Programme | Batches | FAQ | About the programme | Small, happy steps in every Swimming class, with plenty of time to play and try. | 🗓 | 2 batches | We
+
+main stored [ '{}\t{}' ]
+
+## main today course-word=none told=false notice=false: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 0 h 39 m 04 s | Thu, 5:51 – 6:51 AM | → | A month of fun awaits | A ready plan to build skills progressively | Expl
+
+## main plan course-word=none told=false notice=false: ‹ | Your plan | Thu, 5:51 – 6:51 AM | THEME | Explore and practise | 60 minutes · ages 3+ | 8′ | Warm-up | Ask: what did you learn or try since we met? Each child answers in one sentence. | 26′ | Main learning | Choose one idea small enough to show in two minutes. Show it once in silence, once with words, then do it together slo
+
+## main prep course-word=none told=false notice=false: ‹ | Prepare your class | Thu · 5:51 – 6:51 AM | Make it your own. | Your plan | Save my plan | A little help, if you like | Teach it back | A ready-to-review course | Make it fit your teaching style. | The assistant only suggests. You edit, you decide.
+
+## main try course-word=none told=false notice=false: ‹ | Try this today | 5 minutes | New for your next class | Teach it back | Choose the one idea that matters most today. | HOW TO RUN IT | 1 | Ask a child to explain the idea as if you had missed the class. | 2 | Listen to the end without correcting. | 3 | Thank them, then add or mend one thing together. | WHY IT WORKS | Check un
+
+## main ideas course-word=none told=false notice=false: ‹ | Ideas | Activities & inspiration | Try this today | Teach it back | Check understanding. | Warm-up in 3 minutes | Warm-up | A calm closing ritual | Share one thing you tried today | Rainy-day backup | A quiet version of today’s activity
+
+## main road course-word=none told=false notice=false: ‹ | A month of fun awaits | A ready plan to build skills progressively | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Get to know each other | 2 | Week 2 | Small steps | 3 | Week 3 | Look back and practise | 4 | Week 4 | Show our work | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Use t
+
+## main personalise course-word=none told=false notice=false: Make it yours | AVATAR | THEME | Mint Arena | Tumbling and balance | Sunrise Hall | Fitness and flexibility | Night Court | Skill training | COLOUR PALETTE | Gold | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional | Rounded (default) | Classic serif | Clean sans | Browse the full li
+
+## main kit course-word=none told=false notice=false: ‹ | Marketing kit | Personalise and share your identity | 🌐 | Web page | Your full coaching profile | 🪪 | Digital card | Quick, shareable identity | ▦ | QR code | For venue, flyers, events | 💬 | WhatsApp kit | Profile, group banner | 📄 | Brochure | PDF to pin in a group | 🖼 | Poster | Join our classes | ⤴ Create & share
+
+## main Poster course-word=none told=false notice=false: ‹ | Marketing poster | Shareable creative | Join | Swimming Classes | with Coach Ananya | New batch · admissions open | Facts come from your profile. No exaggerated claims. | Share
+
+## main Brochure course-word=none told=false notice=false: ‹ | Programme brochure | PDF · pin in your WhatsApp group | Swimming Programme | with Coach Ananya | What your child will gain | ✓ New skills | ✓ Regular practice | ✓ Focus | ✓ Confidence | At a glance | 4 days a week · 60 min sessions | Share
+
+## main edit course-word=none told=false notice=false: ‹ | Your coaching page | Preview what parents see | 127.0.0.1:18092/c/… | SWIMMING | Little steps, big smiles. | New skills · Regular practice · Focus · Confidence | Enquire now → | 🗓 | Mon · Tue · Wed · Thu | 2 batches | About the programme | Small, happy steps in every Swimming class, with plenty of time to play and try. | Se
+
+main swimming files fetched: https://127.0.0.1:54322/rest/v1/library_course_release?select=version&course_id=eq.course%3Aswimming&order=version.desc&limit=1 | answers holding course words: none
+
+[2/4] testing/v6/w7/rte-swim.probe.ts:7:79 › second
+testing/v6/w7/rte-swim.probe.ts:7:79 › second
+## second page course-word=none told=false notice=false: Your coaching page is ready | This is how parents will see you. It grows with every class. | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | Enquire now → | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. |
+
+second stored [ '{}\t{}' ]
+
+## second today course-word=none told=false notice=false: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 0 h 39 m 30 s | Thu, 5:52 – 6:52 AM | → | Creativity awaits | 4 weeks · Fun themes · Gradual skills | Explore → | A
+
+## second plan course-word=none told=false notice=false: ‹ | Your plan | Thu, 5:52 – 6:52 AM | THEME | From shapes to characters | 60 minutes · ages 3–12 | 8′ | Shape warm-up | Draw circles, squares and triangles in the air, then on paper. | 26′ | Build a character | Show how a circle becomes a head and a rectangle a body. Children build one character from three shapes. | 17′ | Give i
+
+## second prep course-word=none told=false notice=false: ‹ | Prepare your class | Thu · 5:52 – 6:52 AM | Make it your own. | Your plan | Save my plan | A little help, if you like | One-line animal | A ready-to-review course | Make it fit your teaching style. | The assistant only suggests. You edit, you decide.
+
+## second try course-word=none told=false notice=false: ‹ | Try this today | 5 minutes | New for your next class | One-line animal | Pencils and paper. | HOW TO RUN IT | 1 | Put the pencil down on the nose of the animal. | 2 | Go all the way round without lifting it, and cross over lines if you need to. | 3 | Try again more slowly, then once with your eyes on the ceiling. | WHY IT WO
+
+## second ideas course-word=none told=false notice=false: ‹ | Ideas | Activities & inspiration | Try this today | One-line animal | Draw without lifting the pencil. | Warm-up in 3 minutes | Shape warm-up | A calm closing ritual | Share one thing you tried today | Rainy-day backup | A quiet version of today’s activity
+
+## second road course-word=none told=false notice=false: ‹ | A month of creativity awaits | 4 weeks · Fun themes · Gradual skills | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Lines that dance | 2 | Week 2 | Shapes with faces | 3 | Week 3 | Colour magic | 4 | Week 4 | My little show | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Use this cou
+
+second swimming files fetched: none | answers holding course words: none
+
+[3/4] testing/v6/w7/rte-swim.probe.ts:7:79 › first
+testing/v6/w7/rte-swim.probe.ts:7:79 › first
+## first page course-word=none told=false notice=false: Your coaching page is ready | This is how parents will see you. It grows with every class. | 127.0.0.1:18092/c/… | SWIMMING | Little steps, big smiles. | Enquire now → | About | Programme | Batches | FAQ | About the programme | Small, happy steps in every Swimming class, with plenty of time to play and try. | 🗓 | 2 batches | We
+
+first stored [ '{}\t{}' ]
+
+## first today course-word=none told=false notice=false: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 0 h 39 m 10 s | Thu, 5:52 – 6:52 AM | → | A month of fun awaits | A ready plan to build skills progressively | Expl
+
+## first plan course-word=none told=false notice=false: ‹ | Your plan | Thu, 5:52 – 6:52 AM | THEME | Explore and practise | 60 minutes · ages 3+ | 8′ | Warm-up | Ask: what did you learn or try since we met? Each child answers in one sentence. | 26′ | Main learning | Choose one idea small enough to show in two minutes. Show it once in silence, once with words, then do it together slo
+
+## first prep course-word=none told=false notice=false: ‹ | Prepare your class | Thu · 5:52 – 6:52 AM | Make it your own. | Your plan | Save my plan | A little help, if you like | Teach it back | A ready-to-review course | Make it fit your teaching style. | The assistant only suggests. You edit, you decide.
+
+## first try course-word=none told=false notice=false: ‹ | Try this today | 5 minutes | New for your next class | Teach it back | Choose the one idea that matters most today. | HOW TO RUN IT | 1 | Ask a child to explain the idea as if you had missed the class. | 2 | Listen to the end without correcting. | 3 | Thank them, then add or mend one thing together. | WHY IT WORKS | Check un
+
+## first ideas course-word=none told=false notice=false: ‹ | Ideas | Activities & inspiration | Try this today | Teach it back | Check understanding. | Warm-up in 3 minutes | Warm-up | A calm closing ritual | Share one thing you tried today | Rainy-day backup | A quiet version of today’s activity
+
+## first road course-word=none told=false notice=false: ‹ | A month of fun awaits | A ready plan to build skills progressively | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Get to know each other | 2 | Week 2 | Small steps | 3 | Week 3 | Look back and practise | 4 | Week 4 | Show our work | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Use t
+
+first swimming files fetched: https://127.0.0.1:54322/rest/v1/library_course_release?select=version&course_id=eq.course%3Aswimming&order=version.desc&limit=1 | answers holding course words: none
+
+[4/4] testing/v6/w7/rte-swim.probe.ts:7:79 › named
+testing/v6/w7/rte-swim.probe.ts:7:79 › named
+## named page course-word=none told=false notice=false: Your coaching page is ready | This is how parents will see you. It grows with every class. | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | Enquire now → | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. |
+
+named stored [ '{}\t{}' ]
+
+## named today course-word=none told=false notice=false: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 0 h 39 m 50 s | Thu, 5:53 – 6:53 AM | → | Creativity awaits | 4 weeks · Fun themes · Gradual skills | Explore → | A
+
+## named plan course-word=none told=false notice=false: ‹ | Your plan | Thu, 5:53 – 6:53 AM | THEME | From shapes to characters | 60 minutes · ages 3–12 | 8′ | Shape warm-up | Draw circles, squares and triangles in the air, then on paper. | 26′ | Build a character | Show how a circle becomes a head and a rectangle a body. Children build one character from three shapes. | 17′ | Give i
+
+## named prep course-word=none told=false notice=false: ‹ | Prepare your class | Thu · 5:53 – 6:53 AM | Make it your own. | Your plan | Save my plan | A little help, if you like | One-line animal | A ready-to-review course | Make it fit your teaching style. | The assistant only suggests. You edit, you decide.
+
+## named try course-word=none told=false notice=false: ‹ | Try this today | 5 minutes | New for your next class | One-line animal | Pencils and paper. | HOW TO RUN IT | 1 | Put the pencil down on the nose of the animal. | 2 | Go all the way round without lifting it, and cross over lines if you need to. | 3 | Try again more slowly, then once with your eyes on the ceiling. | WHY IT WO
+
+## named ideas course-word=none told=false notice=false: ‹ | Ideas | Activities & inspiration | Try this today | One-line animal | Draw without lifting the pencil. | Warm-up in 3 minutes | Shape warm-up | A calm closing ritual | Share one thing you tried today | Rainy-day backup | A quiet version of today’s activity
+
+## named road course-word=none told=false notice=false: ‹ | A month of creativity awaits | 4 weeks · Fun themes · Gradual skills | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Lines that dance | 2 | Week 2 | Shapes with faces | 3 | Week 3 | Colour magic | 4 | Week 4 | My little show | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Use this cou
+
+named swimming files fetched: none | answers holding course words: none
+
+  4 passed (1.6m)

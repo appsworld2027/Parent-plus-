@@ -1,0 +1,2 @@
+NOTICE:  found in public.student_safety_cards: 3 rows
+NOTICE:  tables searched: 194

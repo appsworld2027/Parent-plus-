@@ -33,20 +33,26 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
         await shot(page, '01-onboarding');
       });
       await test.step('2. Validation: empty form is refused with a clear message (no silent failure)', async () => {
-        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        // Onboarding v2 (21 Dec): Continue stays disabled until the step is valid; a field left empty says why.
+        await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
+        await page.getByLabel('Your name', { exact: true }).focus();
+        await page.getByLabel('Your name', { exact: true }).blur();
         await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
       });
       await test.step(`3. Create the academy "${a.name}"`, async () => {
         await page.getByRole('radio', { name: 'I am a teacher' }).click();
         await page.getByLabel('Your name', { exact: true }).fill(owner.name);
-        await page.getByRole('radio', { name: 'F', exact: true }).click();
+        await page.getByRole('radio', { name: 'Female', exact: true }).click();
         await page.getByRole('checkbox', { name: 'Drawing' }).click();
-        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await page.getByRole('button', { name: 'Continue', exact: true }).click();
         await page.getByLabel('Your academy name', { exact: true }).fill(a.name);
-        await page.getByRole('button', { name: 'Next', exact: true }).click();
-        await page.getByRole('radio', { name: 'Add students' }).click();
-        await page.getByRole('button', { name: 'Finish', exact: true }).click();
-        await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
+        await page.getByRole('button', { name: 'Continue', exact: true }).click();
+        // Step 3, the Launchpad: Home stays closed until the coach has a class or a student, so the first batch is created here.
+        await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Create your first class' }).click();
+        await page.getByRole('textbox', { name: 'Class name' }).fill(a.batches[0].name);
+        await page.getByRole('button', { name: 'Save class' }).click();
+        await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible({ timeout: 15000 });
         await shot(page, '03-today-empty');
       });
       await test.step('4. Today on an empty academy: Needs you is honest and no fake metrics are shown (PRD P2/C4: "no hard-coded values")', async () => {
@@ -54,8 +60,8 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
         await expect(page.getByText('All caught up', { exact: true })).toBeVisible({ timeout: 10000 });
         await expect(page.getByText(/91%|86%|Parents engaged/)).toHaveCount(0); // prototype sample numbers must never appear
       });
-      for (const [i, b] of a.batches.slice(0, 2).entries()) {
-        await test.step(`5.${i + 1} Create batch "${b.name}" from Students → Batches`, async () => {
+      for (const [i, b] of a.batches.slice(1, 2).entries()) {
+        await test.step(`5.${i + 2} Create batch "${b.name}" from Students → Batches`, async () => {
           await page.getByRole('tab', { name: 'Students', exact: true }).click();
           await page.getByRole('button', { name: 'Batches', exact: true }).click();
           await page.getByRole('button', { name: 'Create a batch', exact: true }).click();
@@ -121,7 +127,7 @@ test.describe('QA-LAB-UI screen relevance sweep (every Coach tab vs documentatio
     const tabs: [string, RegExp | string, (string | RegExp)[]][] = [
       ['Today', /Good (morning|afternoon|evening)/, ['Needs you', 'Your teaching workspace']],
       ['Schedule', 'Schedule', ['Add a class']],
-      ['Post', 'Post update', [/^Save$/]], // one Save since #404 (QA-PC-005)
+      ['Collect Feedback', 'Post update', [/^Save$/]], // one Save since #404 (QA-PC-005)
       ['Students', /Students|Roster/i, ['Add a student']],
       ['Fees', 'Fees', []],
     ];

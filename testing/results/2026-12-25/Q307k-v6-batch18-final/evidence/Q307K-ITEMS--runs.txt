@@ -1,0 +1,25 @@
+== O1
+>> ask lost: ‹ | Review and approve | Nothing is sent yet | DRAFT | Drew a cat c. | Private to Meera’s parent. Parents must have consented to updates. | Your academy’s owner sends messages to parents. Yours is saved for them. | We don’t know yet if your academy’s owner sees this. Tap Approve and save for the owner again; nothing is saved twice. | Approve and save for the owner | Edit
+>>    pressed again: ve | Nothing is sent yet | 📝 | Saved for the owner | No parent has seen it. It waits for your academy’s owner. | Back to Today ["Drew a cat c. waiting"]
+>> ask drop: ‹ | Review and approve | Nothing is sent yet | DRAFT | Drew a cat cc. | Private to Meera’s parent. Parents must have consented to updates. | Your academy’s owner sends messages to parents. Yours is saved for them. | We don’t know yet if your academy’s owner sees this. Tap Approve and save for the owner again; nothing is saved twice. | Approve and save for the owner | Edit
+>>    pressed again: ve | Nothing is sent yet | 📝 | Saved for the owner | No parent has seen it. It waits for your academy’s owner. | Back to Today ["Drew a cat cc. waiting"]
+>> ask e500: ‹ | Review and approve | Nothing is sent yet | DRAFT | Drew a cat ccc. | Private to Meera’s parent. Parents must have consented to updates. | Your academy’s owner sends messages to parents. Yours is saved for them. | This could not be saved for the owner. Try again; nothing is saved twice. | Approve and save for the owner | Edit
+>>    pressed again: ve | Nothing is sent yet | 📝 | Saved for the owner | No parent has seen it. It waits for your academy’s owner. | Back to Today ["Drew a cat ccc. waiting"]
+  1 passed (40.7s)
+== O2
+>> refused for a child this phone does not know:  message when they open the app. | No messages yet. | Say first whether it is a child’s name. | Is “कबीर” another child’s name? This family must not read it. | Yes | No, not another child | We could not check this name in your language: Nisha Rao. Please read once more. You can write it on the child’s page. | Send message | Block conversa stored 0
+>> 14962: asked by the phone 0, by the server 1: ‹ | Review and approve | Nothing is sent yet | DRAFT | ताराने छान गायले | Private to Sumit Shah’s parent. Parents must have consented to updates. | We could not check these names in your language: Kabir Das and Nisha Rao. Please read once more. You can write t
+>>    sent into a cut line: | ताराने छान गायले | Private to Sumit Shah’s parent. Parents must have consented to updates. | We could not check these names in your language: Kabir Das and Nisha Rao. Please read once more. You can write them on the child’s page. | We don’t know yet if this was sent. 
+>>    other child, new words: SENT ["Ishaan Shah: Drew a big tree."] 
+  1 passed (25.4s)
+== O4
+[1/1] testing/v6/w7/p7y-batch18.probe.ts:20:1 › look failed
+testing/v6/w7/p7y-batch18.probe.ts:20:1 › look failed
+>> look afterwards drop, cut v6_given_back: ve | Nothing is sent yet | DRAFT | Drew a dog drop. | Private to Meera’s parent. Parents must have consented to updates. | Your academy’s owner sends messages to parents. Yours is saved for them. | We don’t know yet if your academy’s owner sees this. Tap Approve and save for the owner again; nothing is saved  ["Drew a dog drop. waiting"]
+>> look afterwards e500, cut v6_given_back: ve | Nothing is sent yet | DRAFT | Drew a dog e500. | Private to Meera’s parent. Parents must have consented to updates. | Your academy’s owner sends messages to parents. Yours is saved for them. | We don’t know yet if your academy’s owner sees this. Tap Approve and save for the owner again; nothing is saved  ["Drew a dog e500. waiting"]
+  1 passed (23.9s)
+== W1
+>> “सुमित और फ़रहान ने गाया”: before nothing said; after: No messages yet. | This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check this name in your language: Nisha Rao. Please read once more. You can write it on the child stored 0
+>> “Sumit and Farhan sang”: before nothing said; after: No messages yet. | This message names another child. Take that name out. Nicknames are not detected, so please check. | Send message | Block conversation | Report conversation stored 0
+>> “सुमितने फ़रहानला मदत केली”: before nothing said; after: No messages yet. | This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check this name in your language: Nisha Rao. Please read once more. You can write it on the child stored 0
+  1 passed (15.9s)

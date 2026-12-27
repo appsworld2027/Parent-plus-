@@ -1,0 +1,516 @@
+ृ written ru (the usual way in Marathi and Gujarati): 24 of 32 silent | Krupa/कृपा, Krupali/कृपाली, Krunal/કૃણાલ, Mrunal/मृणाल, Mrunmayee/मृण्मयी, Trupti/तृप्ती, Trupti/તૃપ્તિ, Vrushali/वृषाली, Vrushabh/वृषभ, Vrunda/વૃંદા, Vrushti/વૃષ્ટિ, Hruday/हृदय, Hrutvik/ऋत्विक, Hrutuja/ऋतुजा, Rutuja/ऋतुजा, Rutvi/ઋત્વી, Rushi/ऋषी, Rushi/ઋષિ, Rushikesh/ऋषिकेश, Rucha/ऋचा, Rugved/ऋग्वेद, Rutu/ऋतू, Srushti/सृष्टी, Hrudya/హృద్య
+the same names written ri: 2 of 14 silent | Hridaan/हृदान, Hriday/हृदय
+ज्ञ written gn: 9 of 15 silent | Yagnesh/યજ્ઞેશ, Pragna/પ્રજ્ઞા, Pragnesh/પ્રજ્ઞેશ, Yagnik/યાજ્ઞિક, Yagna/यज्ञ, Sangnya/संज्ञा, Jignasa/જિજ્ઞાસા, Vignan/विज्ञान, Abhignya/అభిజ్ఞ
+ई written E, y in front: 13 of 15 silent | Esha/ईशा, Eshaan/ईशान, Eshan/ईशान, Eshita/ईशिता, Eshwar/ईश्वर, Eshwari/ईश्वरी, Eva/ईवा, Eva/ಈವಾ, Eashwar/ఈశ్వర్, Yeshwanth/యశ్వంత్, Yeshwanth/ಯಶವಂತ್, Yeshas/ಯಶಸ್, Easha/ईशा
+ai written y or ei, au written ow: 1 of 24 silent | Neil/नील
+Bengali: 12 of 32 silent | Sohom/সোহম, Debojit/দেবজিৎ, Poulomi/পৌলমী, Joy/জয়, Shubhro/শুভ্র (list in English only), Soumyo/সৌম্য (list in English only), Suvojit/শুভজিৎ, Oindrila/ঐন্দ্রিলা, Oindrila/ঐন্দ্রিলা, Rwitobroto/ঋতব্রত, Arnob/অর্ণব, Onkita/অঙ্কিতা
+Tamil: 10 of 48 silent | Vetri/வெற்றி, Pranav/பிரணவ், Priya/பிரியா, Krishna/கிருஷ்ணா, Swetha/சுவேதா, Lakshmi/லட்சுமி, Lakshmanan/லட்சுமணன், Harini/அரிணி, Meenakshi/மீனாட்சி, Rakshana/ரட்சனா
+Telugu, Kannada: 0 of 25 silent | 
+Malayalam: 2 of 28 silent | Gowri/ഗൗരി, Midhun/മിഥുൻ
+Urdu: 3 of 34 silent | Yusuf/یوسف, Ibrahim/ابراہیم, Taha/طہ
+Hindi and Marathi, common: 2 of 76 silent | Rhea/रिया, Joe/जो
+== 78 of 343 silent in one direction or both
+
+== list in English, message in the script: 87 | refused 0 | asked 78 | SENT 9 | app and database differ 0
+== list in the script, message in English: 87 | refused 0 | asked 79 | SENT 8 | app and database differ 0
+== list in the script, small letters: 87 | refused 0 | asked 78 | SENT 9 | app and database differ 0
+== list in English with a last name, name alone in the script: 87 | refused 0 | asked 78 | SENT 9 | app and database differ 0
+== list in the script, same script with ending: 87 | refused 80 | asked 7 | SENT 0 | app and database differ 0
+== others: 62 | refused 3 | asked 33 | SENT 26 | app and database differ 0
+asked | list in English, message in the script | Om | ओमने छान गायले | short | ओमने
+asked | list in English, message in the script | Jay | जय ने अच्छा गाया | short | जय
+asked | list in English, message in the script | Ria | रिया की ड्राइंग सुंदर है | short | रिया
+asked | list in English, message in the script | Ved | वेदला शाबास | short | वेदला
+asked | list in English, message in the script | Raj | राज का चित्र | short | राज
+asked | list in English, message in the script | Avi | अवि ने दौड़ जीती | short | अवि
+asked | list in English, message in the script | Uma | उमाचे गाणे | short | उमाचे
+asked | list in English, message in the script | Ila | इला ने गाया | short | इला
+asked | list in English, message in the script | Veer | वीर ने मदद की | short | वीर
+asked | list in English, message in the script | Yug | युग को शाबाश | short | युग
+SENT | list in English, message in the script | Eva | ईवा ने नाचा | short | 
+asked | list in English, message in the script | Shiv | शिवला बक्षीस | short | शिवला
+asked | list in English, message in the script | Mahi | माही ने गाया | short | माही
+asked | list in English, message in the script | Hetal | हेतल ने गाया | plain | हेतल
+asked | list in English, message in the script | Dhruv | ध्रुवने छान चित्र काढले | aspirate | ध्रुवने
+asked | list in English, message in the script | Bhavya | भव्या ने अच्छा किया | aspirate | भव्या
+asked | list in English, message in the script | Khushi | खुशी का नाच | aspirate | खुशी
+asked | list in English, message in the script | Chhavi | छवि की आवाज़ मधुर है | aspirate | छवि
+asked | list in English, message in the script | Jhilmil | झिलमिल ने गाया | aspirate | झिलमिल
+asked | list in English, message in the script | Ghanshyam | घनश्यामला मदत करा | aspirate | घनश्यामला
+asked | list in English, message in the script | Thakur | ठाकुर ने गाया | aspirate | ठाकुर
+asked | list in English, message in the script | Phalguni | फाल्गुनी ने नाचा | aspirate | फाल्गुनी
+asked | list in English, message in the script | Ananya | अनन्या ने पहेली पूरी की | nasal | अनन्या
+asked | list in English, message in the script | Chintu | चिंटू दौड़ा | nasal | चिंटू
+asked | list in English, message in the script | Sandhya | संध्याची वही | nasal | संध्याची
+asked | list in English, message in the script | Aanchal | आँचल ने गाया | nasal | आँचल
+SENT | list in English, message in the script | Vrunda | वृंदाला शाबास | vowel r | 
+asked | list in English, message in the script | Hrithik | ऋतिक ने नाचा | vowel r | ऋतिक
+SENT | list in English, message in the script | Krupa | कृपाने गायले | vowel r | 
+asked | list in English, message in the script | Prithvi | पृथ्वी ने गाया | vowel r | पृथ्वी
+asked | list in English, message in the script | Annapurna | अन्नपूर्णा ने गाया | double | अन्नपूर्णा
+asked | list in English, message in the script | Ujjwal | उज्ज्वल ने गाया | double | उज्ज्वल
+asked | list in English, message in the script | Vitthal | विठ्ठलने गायले | double | विठ्ठलने
+asked | list in English, message in the script | Mudassar | मुदस्सर दौड़ा | double | मुदस्सर
+asked | list in English, message in the script | Vishal | विशाल ने गाया | v/w s/sh | विशाल
+asked | list in English, message in the script | Ashwini | अश्विनीला मदत करा | v/w s/sh | अश्विनीला
+asked | list in English, message in the script | Swara | स्वरा का गाना | v/w s/sh | स्वरा
+asked | list in English, message in the script | Shashank | शशांकचे चित्र | v/w s/sh | शशांकचे
+asked | list in English, message in the script | Zeel | झील ने गाया | z/j | झील
+asked | list in English, message in the script | Azaan | अज़ान ने गाया | z/j | अज़ान
+asked | list in English, message in the script | Gyanesh | ज्ञानेश ने गाया | gy | ज्ञानेश
+asked | list in English, message in the script | Dnyanada | ज्ञानदाने गायले | gy | ज्ञानदाने
+SENT | list in English, message in the script | Yagnesh | यज्ञेश ने गाया | gy | 
+asked | list in English, message in the script | Akshara | अक्षरा ने गाया | ksh | अक्षरा
+asked | list in English, message in the script | Daksh | दक्षला शाबास | ksh | दक्षला
+asked | list in English, message in the script | Laxmikant | लक्ष्मीकांत आला | ksh | लक्ष्मीकांत
+asked | list in English, message in the script | Shourya | शौर्यने गायले | ou | शौर्यने
+asked | list in English, message in the script | Gauri | गौरीचे चित्र | ou | गौरीचे
+asked | list in English, message in the script | Kaustubh | कौस्तुभ आला | ou | कौस्तुभ
+asked | list in English, message in the script | Aishani | ऐशानी ने गाया | ai | ऐशानी
+asked | list in English, message in the script | Heer | હીરને શાબાશ | Gujarati | હીરને
+asked | list in English, message in the script | Dhwani | ધ્વનિએ સરસ ગાયું | Gujarati | ધ્વનિએ
+SENT | list in English, message in the script | Jignasha | જિજ્ઞાશાનું ચિત્ર | Gujarati gy | 
+asked | list in English, message in the script | Vraj | વ્રજે ગાયું | Gujarati | વ્રજે
+asked | list in English, message in the script | Hiya | હિયાનો નાચ | Gujarati | હિયાનો
+SENT | list in English, message in the script | Oishee | ঐশীর গান | Bengali, own habit | 
+asked | list in English, message in the script | Sourav | সৌরভের ছবি | Bengali | সৌরভের
+asked | list in English, message in the script | Sayan | সায়নকে শাবাশ | Bengali | সায়নকে
+asked | list in English, message in the script | Biswajit | বিশ্বজিতের গান | Bengali | বিশ্বজিতের
+asked | list in English, message in the script | Trisha | তৃষার নাচ | Bengali | তৃষার
+SENT | list in English, message in the script | Subho | শুভকে শাবাশ | Bengali, own habit | 
+SENT | list in English, message in the script | Shreyoshi | শ্রেয়সীর গান | Bengali, own habit | 
+asked | list in English, message in the script | Karthik | கார்த்திக்கின் படம் | Tamil silent | கார்த்திக்கின்
+asked | list in English, message in the script | Dhanush | தனுஷ் நன்றாக ஓடினான் | Tamil | தனுஷ்
+asked | list in English, message in the script | Gokul | கோகுலுக்கு பாராட்டு | Tamil | கோகுலுக்கு
+asked | list in English, message in the script | Shanthi | சாந்தியின் பாட்டு | Tamil | சாந்தியின்
+asked | list in English, message in the script | Bharath | பரத் ஆடினான் | Tamil | பரத்
+asked | list in English, message in the script | Janani | ஜனனியை பாராட்டுங்கள் | Tamil | ஜனனியை
+asked | list in English, message in the script | Hari | ஹரிக்கு பாராட்டு | Tamil | ஹரிக்கு
+asked | list in English, message in the script | Zhaviya | ழாவியா பாடினாள் | Tamil zh | ழாவியா
+asked | list in English, message in the script | Thamizh | தமிழ் பாடினான் | Tamil zh | தமிழ்
+asked | list in English, message in the script | Mugilan | முகிலனுக்கு பாராட்டு | Tamil | முகிலனுக்கு
+asked | list in English, message in the script | Arjun | అర్జున్‌కు అభినందనలు | Telugu silent | అర్జున్కు
+asked | list in English, message in the script | Sahithi | సాహితి బాగా పాడింది | Telugu | సాహితి
+asked | list in English, message in the script | Sricharan | శ్రీచరణ్ బాగా ఆడాడు | Telugu | శ్రీచరణ్
+asked | list in English, message in the script | Bhargavi | భార్గవికి చప్పట్లు | Telugu | భార్గవికి
+SENT | list in English, message in the script | Yeshwanth | యశ్వంత్ పాడాడు | Telugu | 
+asked | list in English, message in the script | Thejas | ತೇಜಸ್‌ಗೆ ಅಭಿನಂದನೆ | Kannada | ತೇಜಸ್ಗೆ
+asked | list in English, message in the script | Vaishnavi | ವೈಷ್ಣವಿಯ ಹಾಡು | Kannada | ವೈಷ್ಣವಿಯ
+asked | list in English, message in the script | Chirag | ಚಿರಾಗ್ ಓಡಿದ | Kannada | ಚಿರಾಗ್
+asked | list in English, message in the script | Nandana | നന്ദനയുടെ പാട്ട് | Malayalam | നന്ദനയുടെ
+asked | list in English, message in the script | Aadhi | ആദിക്ക് അഭിനന്ദനം | Malayalam | ആദിക്ക്
+asked | list in English, message in the script | Vishnu | വിഷ്ണുവിന്റെ ചിത്രം | Malayalam | വിഷ്ണുവിന്റെ
+asked | list in English, message in the script | Sanjay | സഞ്ജയിന്റെ ചിത്രം | Malayalam | സഞ്ജയിന്റെ
+asked | list in English, message in the script | Athira | ആതിരയെ സഹായിച്ചു | Malayalam | ആതിരയെ
+asked | list in English, message in the script | Harleen | ਹਰਲੀਨ ਨੇ ਗਾਇਆ | Punjabi | ਹਰਲੀਨ
+asked | list in English, message in the script | Gurnoor | ਗੁਰਨੂਰ ਨੂੰ ਸ਼ਾਬਾਸ਼ | Punjabi | ਗੁਰਨੂਰ
+asked | list in the script, message in English | ओम | Om sang well today | short | Om
+asked | list in the script, message in English | जय | Jay sang well today | short | Jay
+asked | list in the script, message in English | रिया | Ria sang well today | short | Ria
+asked | list in the script, message in English | वेद | Ved sang well today | short | Ved
+asked | list in the script, message in English | राज | Raj sang well today | short | Raj
+asked | list in the script, message in English | अवि | Avi sang well today | short | Avi
+asked | list in the script, message in English | उमा | Uma sang well today | short | Uma
+asked | list in the script, message in English | इला | Ila sang well today | short | Ila
+asked | list in the script, message in English | वीर | Veer sang well today | short | Veer
+asked | list in the script, message in English | युग | Yug sang well today | short | Yug
+SENT | list in the script, message in English | ईवा | Eva sang well today | short | 
+asked | list in the script, message in English | शिव | Shiv sang well today | short | Shiv
+asked | list in the script, message in English | माही | Mahi sang well today | short | Mahi
+asked | list in the script, message in English | हेतल | Hetal sang well today | plain | Hetal
+asked | list in the script, message in English | ध्रुव | Dhruv sang well today | aspirate | Dhruv
+asked | list in the script, message in English | भव्या | Bhavya sang well today | aspirate | Bhavya
+asked | list in the script, message in English | खुशी | Khushi sang well today | aspirate | Khushi
+asked | list in the script, message in English | छवि | Chhavi sang well today | aspirate | Chhavi
+asked | list in the script, message in English | झिलमिल | Jhilmil sang well today | aspirate | Jhilmil
+asked | list in the script, message in English | घनश्याम | Ghanshyam sang well today | aspirate | Ghanshyam
+asked | list in the script, message in English | ठाकुर | Thakur sang well today | aspirate | Thakur
+asked | list in the script, message in English | फाल्गुनी | Phalguni sang well today | aspirate | Phalguni
+asked | list in the script, message in English | अनन्या | Ananya sang well today | nasal | Ananya
+asked | list in the script, message in English | चिंटू | Chintu sang well today | nasal | Chintu
+asked | list in the script, message in English | संध्या | Sandhya sang well today | nasal | Sandhya
+asked | list in the script, message in English | आँचल | Aanchal sang well today | nasal | Aanchal
+SENT | list in the script, message in English | वृंदा | Vrunda sang well today | vowel r | 
+asked | list in the script, message in English | ऋतिक | Hrithik sang well today | vowel r | Hrithik
+SENT | list in the script, message in English | कृपा | Krupa sang well today | vowel r | 
+asked | list in the script, message in English | पृथ्वी | Prithvi sang well today | vowel r | Prithvi
+asked | list in the script, message in English | अन्नपूर्णा | Annapurna sang well today | double | Annapurna
+asked | list in the script, message in English | उज्ज्वल | Ujjwal sang well today | double | Ujjwal
+asked | list in the script, message in English | विठ्ठल | Vitthal sang well today | double | Vitthal
+asked | list in the script, message in English | मुदस्सर | Mudassar sang well today | double | Mudassar
+asked | list in the script, message in English | विशाल | Vishal sang well today | v/w s/sh | Vishal
+asked | list in the script, message in English | अश्विनी | Ashwini sang well today | v/w s/sh | Ashwini
+asked | list in the script, message in English | स्वरा | Swara sang well today | v/w s/sh | Swara
+asked | list in the script, message in English | शशांक | Shashank sang well today | v/w s/sh | Shashank
+asked | list in the script, message in English | झील | Zeel sang well today | z/j | Zeel
+asked | list in the script, message in English | अज़ान | Azaan sang well today | z/j | Azaan
+asked | list in the script, message in English | ज्ञानेश | Gyanesh sang well today | gy | Gyanesh
+asked | list in the script, message in English | ज्ञानदा | Dnyanada sang well today | gy | Dnyanada
+SENT | list in the script, message in English | यज्ञेश | Yagnesh sang well today | gy | 
+asked | list in the script, message in English | अक्षरा | Akshara sang well today | ksh | Akshara
+asked | list in the script, message in English | दक्ष | Daksh sang well today | ksh | Daksh
+asked | list in the script, message in English | लक्ष्मीकांत | Laxmikant sang well today | ksh | Laxmikant
+asked | list in the script, message in English | शौर्य | Shourya sang well today | ou | Shourya
+asked | list in the script, message in English | गौरी | Gauri sang well today | ou | Gauri
+asked | list in the script, message in English | कौस्तुभ | Kaustubh sang well today | ou | Kaustubh
+asked | list in the script, message in English | ऐशानी | Aishani sang well today | ai | Aishani
+asked | list in the script, message in English | હીર | Heer sang well today | Gujarati | Heer
+asked | list in the script, message in English | ધ્વનિ | Dhwani sang well today | Gujarati | Dhwani
+SENT | list in the script, message in English | જિજ્ઞાશા | Jignasha sang well today | Gujarati gy | 
+asked | list in the script, message in English | વ્રજ | Vraj sang well today | Gujarati | Vraj
+asked | list in the script, message in English | હિયા | Hiya sang well today | Gujarati | Hiya
+SENT | list in the script, message in English | ঐশী | Oishee sang well today | Bengali, own habit | 
+asked | list in the script, message in English | সৌরভ | Sourav sang well today | Bengali | Sourav
+asked | list in the script, message in English | সায়ন | Sayan sang well today | Bengali | Sayan
+asked | list in the script, message in English | বিশ্বজিৎ | Biswajit sang well today | Bengali | Biswajit
+asked | list in the script, message in English | তৃষা | Trisha sang well today | Bengali | Trisha
+asked | list in the script, message in English | শুভ | Subho sang well today | Bengali, own habit | Subho
+SENT | list in the script, message in English | শ্রেয়সী | Shreyoshi sang well today | Bengali, own habit | 
+asked | list in the script, message in English | கார்த்திக் | Karthik sang well today | Tamil silent | Karthik
+asked | list in the script, message in English | தனுஷ் | Dhanush sang well today | Tamil | Dhanush
+asked | list in the script, message in English | கோகுல் | Gokul sang well today | Tamil | Gokul
+asked | list in the script, message in English | சாந்தி | Shanthi sang well today | Tamil | Shanthi
+asked | list in the script, message in English | பரத் | Bharath sang well today | Tamil | Bharath
+asked | list in the script, message in English | ஜனனி | Janani sang well today | Tamil | Janani
+asked | list in the script, message in English | ஹரி | Hari sang well today | Tamil | Hari
+asked | list in the script, message in English | ழாவியா | Zhaviya sang well today | Tamil zh | Zhaviya
+asked | list in the script, message in English | தமிழ் | Thamizh sang well today | Tamil zh | Thamizh
+asked | list in the script, message in English | முகிலன் | Mugilan sang well today | Tamil | Mugilan
+asked | list in the script, message in English | అర్జున్ | Arjun sang well today | Telugu silent | Arjun
+asked | list in the script, message in English | సాహితి | Sahithi sang well today | Telugu | Sahithi
+asked | list in the script, message in English | శ్రీచరణ్ | Sricharan sang well today | Telugu | Sricharan
+asked | list in the script, message in English | భార్గవి | Bhargavi sang well today | Telugu | Bhargavi
+SENT | list in the script, message in English | యశ్వంత్ | Yeshwanth sang well today | Telugu | 
+asked | list in the script, message in English | ತೇಜಸ್ | Thejas sang well today | Kannada | Thejas
+asked | list in the script, message in English | ವೈಷ್ಣವಿ | Vaishnavi sang well today | Kannada | Vaishnavi
+asked | list in the script, message in English | ಚಿರಾಗ್ | Chirag sang well today | Kannada | Chirag
+asked | list in the script, message in English | നന്ദന | Nandana sang well today | Malayalam | Nandana
+asked | list in the script, message in English | ആദി | Aadhi sang well today | Malayalam | Aadhi
+asked | list in the script, message in English | വിഷ്ണു | Vishnu sang well today | Malayalam | Vishnu
+asked | list in the script, message in English | സഞ്ജയ് | Sanjay sang well today | Malayalam | Sanjay
+asked | list in the script, message in English | ആതിര | Athira sang well today | Malayalam | Athira
+asked | list in the script, message in English | ਹਰਲੀਨ | Harleen sang well today | Punjabi | Harleen
+asked | list in the script, message in English | ਗੁਰਨੂਰ | Gurnoor sang well today | Punjabi | Gurnoor
+asked | list in the script, small letters | ओम | well done om | short | om
+asked | list in the script, small letters | जय | well done jay | short | jay
+asked | list in the script, small letters | रिया | well done ria | short | ria
+asked | list in the script, small letters | वेद | well done ved | short | ved
+asked | list in the script, small letters | राज | well done raj | short | raj
+asked | list in the script, small letters | अवि | well done avi | short | avi
+asked | list in the script, small letters | उमा | well done uma | short | uma
+asked | list in the script, small letters | इला | well done ila | short | ila
+asked | list in the script, small letters | वीर | well done veer | short | veer
+asked | list in the script, small letters | युग | well done yug | short | yug
+SENT | list in the script, small letters | ईवा | well done eva | short | 
+asked | list in the script, small letters | शिव | well done shiv | short | shiv
+asked | list in the script, small letters | माही | well done mahi | short | mahi
+asked | list in the script, small letters | हेतल | well done hetal | plain | hetal
+asked | list in the script, small letters | ध्रुव | well done dhruv | aspirate | dhruv
+asked | list in the script, small letters | भव्या | well done bhavya | aspirate | bhavya
+asked | list in the script, small letters | खुशी | well done khushi | aspirate | khushi
+asked | list in the script, small letters | छवि | well done chhavi | aspirate | chhavi
+asked | list in the script, small letters | झिलमिल | well done jhilmil | aspirate | jhilmil
+asked | list in the script, small letters | घनश्याम | well done ghanshyam | aspirate | ghanshyam
+asked | list in the script, small letters | ठाकुर | well done thakur | aspirate | thakur
+asked | list in the script, small letters | फाल्गुनी | well done phalguni | aspirate | phalguni
+asked | list in the script, small letters | अनन्या | well done ananya | nasal | ananya
+asked | list in the script, small letters | चिंटू | well done chintu | nasal | chintu
+asked | list in the script, small letters | संध्या | well done sandhya | nasal | sandhya
+asked | list in the script, small letters | आँचल | well done aanchal | nasal | aanchal
+SENT | list in the script, small letters | वृंदा | well done vrunda | vowel r | 
+asked | list in the script, small letters | ऋतिक | well done hrithik | vowel r | hrithik
+SENT | list in the script, small letters | कृपा | well done krupa | vowel r | 
+asked | list in the script, small letters | पृथ्वी | well done prithvi | vowel r | prithvi
+asked | list in the script, small letters | अन्नपूर्णा | well done annapurna | double | annapurna
+asked | list in the script, small letters | उज्ज्वल | well done ujjwal | double | ujjwal
+asked | list in the script, small letters | विठ्ठल | well done vitthal | double | vitthal
+asked | list in the script, small letters | मुदस्सर | well done mudassar | double | mudassar
+asked | list in the script, small letters | विशाल | well done vishal | v/w s/sh | vishal
+asked | list in the script, small letters | अश्विनी | well done ashwini | v/w s/sh | ashwini
+asked | list in the script, small letters | स्वरा | well done swara | v/w s/sh | swara
+asked | list in the script, small letters | शशांक | well done shashank | v/w s/sh | shashank
+asked | list in the script, small letters | झील | well done zeel | z/j | zeel
+asked | list in the script, small letters | अज़ान | well done azaan | z/j | azaan
+asked | list in the script, small letters | ज्ञानेश | well done gyanesh | gy | gyanesh
+asked | list in the script, small letters | ज्ञानदा | well done dnyanada | gy | dnyanada
+SENT | list in the script, small letters | यज्ञेश | well done yagnesh | gy | 
+asked | list in the script, small letters | अक्षरा | well done akshara | ksh | akshara
+asked | list in the script, small letters | दक्ष | well done daksh | ksh | daksh
+asked | list in the script, small letters | लक्ष्मीकांत | well done laxmikant | ksh | laxmikant
+asked | list in the script, small letters | शौर्य | well done shourya | ou | shourya
+asked | list in the script, small letters | गौरी | well done gauri | ou | gauri
+asked | list in the script, small letters | कौस्तुभ | well done kaustubh | ou | kaustubh
+asked | list in the script, small letters | ऐशानी | well done aishani | ai | aishani
+asked | list in the script, small letters | હીર | well done heer | Gujarati | heer
+asked | list in the script, small letters | ધ્વનિ | well done dhwani | Gujarati | dhwani
+SENT | list in the script, small letters | જિજ્ઞાશા | well done jignasha | Gujarati gy | 
+asked | list in the script, small letters | વ્રજ | well done vraj | Gujarati | vraj
+asked | list in the script, small letters | હિયા | well done hiya | Gujarati | hiya
+SENT | list in the script, small letters | ঐশী | well done oishee | Bengali, own habit | 
+asked | list in the script, small letters | সৌরভ | well done sourav | Bengali | sourav
+asked | list in the script, small letters | সায়ন | well done sayan | Bengali | sayan
+asked | list in the script, small letters | বিশ্বজিৎ | well done biswajit | Bengali | biswajit
+asked | list in the script, small letters | তৃষা | well done trisha | Bengali | trisha
+SENT | list in the script, small letters | শুভ | well done subho | Bengali, own habit | 
+SENT | list in the script, small letters | শ্রেয়সী | well done shreyoshi | Bengali, own habit | 
+asked | list in the script, small letters | கார்த்திக் | well done karthik | Tamil silent | karthik
+asked | list in the script, small letters | தனுஷ் | well done dhanush | Tamil | dhanush
+asked | list in the script, small letters | கோகுல் | well done gokul | Tamil | gokul
+asked | list in the script, small letters | சாந்தி | well done shanthi | Tamil | shanthi
+asked | list in the script, small letters | பரத் | well done bharath | Tamil | bharath
+asked | list in the script, small letters | ஜனனி | well done janani | Tamil | janani
+asked | list in the script, small letters | ஹரி | well done hari | Tamil | hari
+asked | list in the script, small letters | ழாவியா | well done zhaviya | Tamil zh | zhaviya
+asked | list in the script, small letters | தமிழ் | well done thamizh | Tamil zh | thamizh
+asked | list in the script, small letters | முகிலன் | well done mugilan | Tamil | mugilan
+asked | list in the script, small letters | అర్జున్ | well done arjun | Telugu silent | arjun
+asked | list in the script, small letters | సాహితి | well done sahithi | Telugu | sahithi
+asked | list in the script, small letters | శ్రీచరణ్ | well done sricharan | Telugu | sricharan
+asked | list in the script, small letters | భార్గవి | well done bhargavi | Telugu | bhargavi
+SENT | list in the script, small letters | యశ్వంత్ | well done yeshwanth | Telugu | 
+asked | list in the script, small letters | ತೇಜಸ್ | well done thejas | Kannada | thejas
+asked | list in the script, small letters | ವೈಷ್ಣವಿ | well done vaishnavi | Kannada | vaishnavi
+asked | list in the script, small letters | ಚಿರಾಗ್ | well done chirag | Kannada | chirag
+asked | list in the script, small letters | നന്ദന | well done nandana | Malayalam | nandana
+asked | list in the script, small letters | ആദി | well done aadhi | Malayalam | aadhi
+asked | list in the script, small letters | വിഷ്ണു | well done vishnu | Malayalam | vishnu
+asked | list in the script, small letters | സഞ്ജയ് | well done sanjay | Malayalam | sanjay
+asked | list in the script, small letters | ആതിര | well done athira | Malayalam | athira
+asked | list in the script, small letters | ਹਰਲੀਨ | well done harleen | Punjabi | harleen
+asked | list in the script, small letters | ਗੁਰਨੂਰ | well done gurnoor | Punjabi | gurnoor
+asked | list in English with a last name, name alone in the script | Om Kapoor | ओम | short | ओम
+asked | list in English with a last name, name alone in the script | Jay Kapoor | जय | short | जय
+asked | list in English with a last name, name alone in the script | Ria Kapoor | रिया | short | रिया
+asked | list in English with a last name, name alone in the script | Ved Kapoor | वेद | short | वेद
+asked | list in English with a last name, name alone in the script | Raj Kapoor | राज | short | राज
+asked | list in English with a last name, name alone in the script | Avi Kapoor | अवि | short | अवि
+asked | list in English with a last name, name alone in the script | Uma Kapoor | उमा | short | उमा
+asked | list in English with a last name, name alone in the script | Ila Kapoor | इला | short | इला
+asked | list in English with a last name, name alone in the script | Veer Kapoor | वीर | short | वीर
+asked | list in English with a last name, name alone in the script | Yug Kapoor | युग | short | युग
+SENT | list in English with a last name, name alone in the script | Eva Kapoor | ईवा | short | 
+asked | list in English with a last name, name alone in the script | Shiv Kapoor | शिव | short | शिव
+asked | list in English with a last name, name alone in the script | Mahi Kapoor | माही | short | माही
+asked | list in English with a last name, name alone in the script | Hetal Kapoor | हेतल | plain | हेतल
+asked | list in English with a last name, name alone in the script | Dhruv Kapoor | ध्रुव | aspirate | ध्रुव
+asked | list in English with a last name, name alone in the script | Bhavya Kapoor | भव्या | aspirate | भव्या
+asked | list in English with a last name, name alone in the script | Khushi Kapoor | खुशी | aspirate | खुशी
+asked | list in English with a last name, name alone in the script | Chhavi Kapoor | छवि | aspirate | छवि
+asked | list in English with a last name, name alone in the script | Jhilmil Kapoor | झिलमिल | aspirate | झिलमिल
+asked | list in English with a last name, name alone in the script | Ghanshyam Kapoor | घनश्याम | aspirate | घनश्याम
+asked | list in English with a last name, name alone in the script | Thakur Kapoor | ठाकुर | aspirate | ठाकुर
+asked | list in English with a last name, name alone in the script | Phalguni Kapoor | फाल्गुनी | aspirate | फाल्गुनी
+asked | list in English with a last name, name alone in the script | Ananya Kapoor | अनन्या | nasal | अनन्या
+asked | list in English with a last name, name alone in the script | Chintu Kapoor | चिंटू | nasal | चिंटू
+asked | list in English with a last name, name alone in the script | Sandhya Kapoor | संध्या | nasal | संध्या
+asked | list in English with a last name, name alone in the script | Aanchal Kapoor | आँचल | nasal | आँचल
+SENT | list in English with a last name, name alone in the script | Vrunda Kapoor | वृंदा | vowel r | 
+asked | list in English with a last name, name alone in the script | Hrithik Kapoor | ऋतिक | vowel r | ऋतिक
+SENT | list in English with a last name, name alone in the script | Krupa Kapoor | कृपा | vowel r | 
+asked | list in English with a last name, name alone in the script | Prithvi Kapoor | पृथ्वी | vowel r | पृथ्वी
+asked | list in English with a last name, name alone in the script | Annapurna Kapoor | अन्नपूर्णा | double | अन्नपूर्णा
+asked | list in English with a last name, name alone in the script | Ujjwal Kapoor | उज्ज्वल | double | उज्ज्वल
+asked | list in English with a last name, name alone in the script | Vitthal Kapoor | विठ्ठल | double | विठ्ठल
+asked | list in English with a last name, name alone in the script | Mudassar Kapoor | मुदस्सर | double | मुदस्सर
+asked | list in English with a last name, name alone in the script | Vishal Kapoor | विशाल | v/w s/sh | विशाल
+asked | list in English with a last name, name alone in the script | Ashwini Kapoor | अश्विनी | v/w s/sh | अश्विनी
+asked | list in English with a last name, name alone in the script | Swara Kapoor | स्वरा | v/w s/sh | स्वरा
+asked | list in English with a last name, name alone in the script | Shashank Kapoor | शशांक | v/w s/sh | शशांक
+asked | list in English with a last name, name alone in the script | Zeel Kapoor | झील | z/j | झील
+asked | list in English with a last name, name alone in the script | Azaan Kapoor | अज़ान | z/j | अज़ान
+asked | list in English with a last name, name alone in the script | Gyanesh Kapoor | ज्ञानेश | gy | ज्ञानेश
+asked | list in English with a last name, name alone in the script | Dnyanada Kapoor | ज्ञानदा | gy | ज्ञानदा
+SENT | list in English with a last name, name alone in the script | Yagnesh Kapoor | यज्ञेश | gy | 
+asked | list in English with a last name, name alone in the script | Akshara Kapoor | अक्षरा | ksh | अक्षरा
+asked | list in English with a last name, name alone in the script | Daksh Kapoor | दक्ष | ksh | दक्ष
+asked | list in English with a last name, name alone in the script | Laxmikant Kapoor | लक्ष्मीकांत | ksh | लक्ष्मीकांत
+asked | list in English with a last name, name alone in the script | Shourya Kapoor | शौर्य | ou | शौर्य
+asked | list in English with a last name, name alone in the script | Gauri Kapoor | गौरी | ou | गौरी
+asked | list in English with a last name, name alone in the script | Kaustubh Kapoor | कौस्तुभ | ou | कौस्तुभ
+asked | list in English with a last name, name alone in the script | Aishani Kapoor | ऐशानी | ai | ऐशानी
+asked | list in English with a last name, name alone in the script | Heer Kapoor | હીર | Gujarati | હીર
+asked | list in English with a last name, name alone in the script | Dhwani Kapoor | ધ્વનિ | Gujarati | ધ્વનિ
+SENT | list in English with a last name, name alone in the script | Jignasha Kapoor | જિજ્ઞાશા | Gujarati gy | 
+asked | list in English with a last name, name alone in the script | Vraj Kapoor | વ્રજ | Gujarati | વ્રજ
+asked | list in English with a last name, name alone in the script | Hiya Kapoor | હિયા | Gujarati | હિયા
+SENT | list in English with a last name, name alone in the script | Oishee Kapoor | ঐশী | Bengali, own habit | 
+asked | list in English with a last name, name alone in the script | Sourav Kapoor | সৌরভ | Bengali | সৌরভ
+asked | list in English with a last name, name alone in the script | Sayan Kapoor | সায়ন | Bengali | সায়ন
+asked | list in English with a last name, name alone in the script | Biswajit Kapoor | বিশ্বজিৎ | Bengali | বিশ্বজিৎ
+asked | list in English with a last name, name alone in the script | Trisha Kapoor | তৃষা | Bengali | তৃষা
+SENT | list in English with a last name, name alone in the script | Subho Kapoor | শুভ | Bengali, own habit | 
+SENT | list in English with a last name, name alone in the script | Shreyoshi Kapoor | শ্রেয়সী | Bengali, own habit | 
+asked | list in English with a last name, name alone in the script | Karthik Kapoor | கார்த்திக் | Tamil silent | கார்த்திக்
+asked | list in English with a last name, name alone in the script | Dhanush Kapoor | தனுஷ் | Tamil | தனுஷ்
+asked | list in English with a last name, name alone in the script | Gokul Kapoor | கோகுல் | Tamil | கோகுல்
+asked | list in English with a last name, name alone in the script | Shanthi Kapoor | சாந்தி | Tamil | சாந்தி
+asked | list in English with a last name, name alone in the script | Bharath Kapoor | பரத் | Tamil | பரத்
+asked | list in English with a last name, name alone in the script | Janani Kapoor | ஜனனி | Tamil | ஜனனி
+asked | list in English with a last name, name alone in the script | Hari Kapoor | ஹரி | Tamil | ஹரி
+asked | list in English with a last name, name alone in the script | Zhaviya Kapoor | ழாவியா | Tamil zh | ழாவியா
+asked | list in English with a last name, name alone in the script | Thamizh Kapoor | தமிழ் | Tamil zh | தமிழ்
+asked | list in English with a last name, name alone in the script | Mugilan Kapoor | முகிலன் | Tamil | முகிலன்
+asked | list in English with a last name, name alone in the script | Arjun Kapoor | అర్జున్ | Telugu silent | అర్జున్
+asked | list in English with a last name, name alone in the script | Sahithi Kapoor | సాహితి | Telugu | సాహితి
+asked | list in English with a last name, name alone in the script | Sricharan Kapoor | శ్రీచరణ్ | Telugu | శ్రీచరణ్
+asked | list in English with a last name, name alone in the script | Bhargavi Kapoor | భార్గవి | Telugu | భార్గవి
+SENT | list in English with a last name, name alone in the script | Yeshwanth Kapoor | యశ్వంత్ | Telugu | 
+asked | list in English with a last name, name alone in the script | Thejas Kapoor | ತೇಜಸ್ | Kannada | ತೇಜಸ್
+asked | list in English with a last name, name alone in the script | Vaishnavi Kapoor | ವೈಷ್ಣವಿ | Kannada | ವೈಷ್ಣವಿ
+asked | list in English with a last name, name alone in the script | Chirag Kapoor | ಚಿರಾಗ್ | Kannada | ಚಿರಾಗ್
+asked | list in English with a last name, name alone in the script | Nandana Kapoor | നന്ദന | Malayalam | നന്ദന
+asked | list in English with a last name, name alone in the script | Aadhi Kapoor | ആദി | Malayalam | ആദി
+asked | list in English with a last name, name alone in the script | Vishnu Kapoor | വിഷ്ണു | Malayalam | വിഷ്ണു
+asked | list in English with a last name, name alone in the script | Sanjay Kapoor | സഞ്ജയ് | Malayalam | സഞ്ജയ്
+asked | list in English with a last name, name alone in the script | Athira Kapoor | ആതിര | Malayalam | ആതിര
+asked | list in English with a last name, name alone in the script | Harleen Kapoor | ਹਰਲੀਨ | Punjabi | ਹਰਲੀਨ
+asked | list in English with a last name, name alone in the script | Gurnoor Kapoor | ਗੁਰਨੂਰ | Punjabi | ਗੁਰਨੂਰ
+refused | list in the script, same script with ending | ओम | ओमने छान गायले | short | 
+refused | list in the script, same script with ending | जय | जय ने अच्छा गाया | short | 
+refused | list in the script, same script with ending | रिया | रिया की ड्राइंग सुंदर है | short | 
+refused | list in the script, same script with ending | वेद | वेदला शाबास | short | 
+refused | list in the script, same script with ending | राज | राज का चित्र | short | 
+refused | list in the script, same script with ending | अवि | अवि ने दौड़ जीती | short | 
+refused | list in the script, same script with ending | उमा | उमाचे गाणे | short | 
+refused | list in the script, same script with ending | इला | इला ने गाया | short | 
+refused | list in the script, same script with ending | वीर | वीर ने मदद की | short | 
+refused | list in the script, same script with ending | युग | युग को शाबाश | short | 
+refused | list in the script, same script with ending | ईवा | ईवा ने नाचा | short | 
+refused | list in the script, same script with ending | शिव | शिवला बक्षीस | short | 
+refused | list in the script, same script with ending | माही | माही ने गाया | short | 
+refused | list in the script, same script with ending | हेतल | हेतल ने गाया | plain | 
+refused | list in the script, same script with ending | ध्रुव | ध्रुवने छान चित्र काढले | aspirate | 
+refused | list in the script, same script with ending | भव्या | भव्या ने अच्छा किया | aspirate | 
+refused | list in the script, same script with ending | खुशी | खुशी का नाच | aspirate | 
+refused | list in the script, same script with ending | छवि | छवि की आवाज़ मधुर है | aspirate | 
+refused | list in the script, same script with ending | झिलमिल | झिलमिल ने गाया | aspirate | 
+refused | list in the script, same script with ending | घनश्याम | घनश्यामला मदत करा | aspirate | 
+refused | list in the script, same script with ending | ठाकुर | ठाकुर ने गाया | aspirate | 
+refused | list in the script, same script with ending | फाल्गुनी | फाल्गुनी ने नाचा | aspirate | 
+refused | list in the script, same script with ending | अनन्या | अनन्या ने पहेली पूरी की | nasal | 
+refused | list in the script, same script with ending | चिंटू | चिंटू दौड़ा | nasal | 
+refused | list in the script, same script with ending | संध्या | संध्याची वही | nasal | 
+refused | list in the script, same script with ending | आँचल | आँचल ने गाया | nasal | 
+refused | list in the script, same script with ending | वृंदा | वृंदाला शाबास | vowel r | 
+refused | list in the script, same script with ending | ऋतिक | ऋतिक ने नाचा | vowel r | 
+refused | list in the script, same script with ending | कृपा | कृपाने गायले | vowel r | 
+refused | list in the script, same script with ending | पृथ्वी | पृथ्वी ने गाया | vowel r | 
+refused | list in the script, same script with ending | अन्नपूर्णा | अन्नपूर्णा ने गाया | double | 
+refused | list in the script, same script with ending | उज्ज्वल | उज्ज्वल ने गाया | double | 
+refused | list in the script, same script with ending | विठ्ठल | विठ्ठलने गायले | double | 
+refused | list in the script, same script with ending | मुदस्सर | मुदस्सर दौड़ा | double | 
+refused | list in the script, same script with ending | विशाल | विशाल ने गाया | v/w s/sh | 
+refused | list in the script, same script with ending | अश्विनी | अश्विनीला मदत करा | v/w s/sh | 
+refused | list in the script, same script with ending | स्वरा | स्वरा का गाना | v/w s/sh | 
+refused | list in the script, same script with ending | शशांक | शशांकचे चित्र | v/w s/sh | 
+refused | list in the script, same script with ending | झील | झील ने गाया | z/j | 
+refused | list in the script, same script with ending | अज़ान | अज़ान ने गाया | z/j | 
+refused | list in the script, same script with ending | ज्ञानेश | ज्ञानेश ने गाया | gy | 
+refused | list in the script, same script with ending | ज्ञानदा | ज्ञानदाने गायले | gy | 
+refused | list in the script, same script with ending | यज्ञेश | यज्ञेश ने गाया | gy | 
+refused | list in the script, same script with ending | अक्षरा | अक्षरा ने गाया | ksh | 
+refused | list in the script, same script with ending | दक्ष | दक्षला शाबास | ksh | 
+refused | list in the script, same script with ending | लक्ष्मीकांत | लक्ष्मीकांत आला | ksh | 
+refused | list in the script, same script with ending | शौर्य | शौर्यने गायले | ou | 
+refused | list in the script, same script with ending | गौरी | गौरीचे चित्र | ou | 
+refused | list in the script, same script with ending | कौस्तुभ | कौस्तुभ आला | ou | 
+refused | list in the script, same script with ending | ऐशानी | ऐशानी ने गाया | ai | 
+refused | list in the script, same script with ending | હીર | હીરને શાબાશ | Gujarati | 
+refused | list in the script, same script with ending | ધ્વનિ | ધ્વનિએ સરસ ગાયું | Gujarati | 
+refused | list in the script, same script with ending | જિજ્ઞાશા | જિજ્ઞાશાનું ચિત્ર | Gujarati gy | 
+asked | list in the script, same script with ending | વ્રજ | વ્રજે ગાયું | Gujarati | વ્રજે
+refused | list in the script, same script with ending | હિયા | હિયાનો નાચ | Gujarati | 
+refused | list in the script, same script with ending | ঐশী | ঐশীর গান | Bengali, own habit | 
+refused | list in the script, same script with ending | সৌরভ | সৌরভের ছবি | Bengali | 
+refused | list in the script, same script with ending | সায়ন | সায়নকে শাবাশ | Bengali | 
+refused | list in the script, same script with ending | বিশ্বজিৎ | বিশ্বজিতের গান | Bengali | 
+refused | list in the script, same script with ending | তৃষা | তৃষার নাচ | Bengali | 
+refused | list in the script, same script with ending | শুভ | শুভকে শাবাশ | Bengali, own habit | 
+refused | list in the script, same script with ending | শ্রেয়সী | শ্রেয়সীর গান | Bengali, own habit | 
+asked | list in the script, same script with ending | கார்த்திக் | கார்த்திக்கின் படம் | Tamil silent | கார்த்திக்கின்
+refused | list in the script, same script with ending | தனுஷ் | தனுஷ் நன்றாக ஓடினான் | Tamil | 
+refused | list in the script, same script with ending | கோகுல் | கோகுலுக்கு பாராட்டு | Tamil | 
+asked | list in the script, same script with ending | சாந்தி | சாந்தியின் பாட்டு | Tamil | சாந்தியின்
+refused | list in the script, same script with ending | பரத் | பரத் ஆடினான் | Tamil | 
+refused | list in the script, same script with ending | ஜனனி | ஜனனியை பாராட்டுங்கள் | Tamil | 
+refused | list in the script, same script with ending | ஹரி | ஹரிக்கு பாராட்டு | Tamil | 
+refused | list in the script, same script with ending | ழாவியா | ழாவியா பாடினாள் | Tamil zh | 
+refused | list in the script, same script with ending | தமிழ் | தமிழ் பாடினான் | Tamil zh | 
+refused | list in the script, same script with ending | முகிலன் | முகிலனுக்கு பாராட்டு | Tamil | 
+refused | list in the script, same script with ending | అర్జున్ | అర్జున్‌కు అభినందనలు | Telugu silent | 
+refused | list in the script, same script with ending | సాహితి | సాహితి బాగా పాడింది | Telugu | 
+refused | list in the script, same script with ending | శ్రీచరణ్ | శ్రీచరణ్ బాగా ఆడాడు | Telugu | 
+refused | list in the script, same script with ending | భార్గవి | భార్గవికి చప్పట్లు | Telugu | 
+refused | list in the script, same script with ending | యశ్వంత్ | యశ్వంత్ పాడాడు | Telugu | 
+refused | list in the script, same script with ending | ತೇಜಸ್ | ತೇಜಸ್‌ಗೆ ಅಭಿನಂದನೆ | Kannada | 
+asked | list in the script, same script with ending | ವೈಷ್ಣವಿ | ವೈಷ್ಣವಿಯ ಹಾಡು | Kannada | ವೈಷ್ಣವಿಯ
+refused | list in the script, same script with ending | ಚಿರಾಗ್ | ಚಿರಾಗ್ ಓಡಿದ | Kannada | 
+refused | list in the script, same script with ending | നന്ദന | നന്ദനയുടെ പാട്ട് | Malayalam | 
+refused | list in the script, same script with ending | ആദി | ആദിക്ക് അഭിനന്ദനം | Malayalam | 
+asked | list in the script, same script with ending | വിഷ്ണു | വിഷ്ണുവിന്റെ ചിത്രം | Malayalam | വിഷ്ണുവിന്റെ
+asked | list in the script, same script with ending | സഞ്ജയ് | സഞ്ജയിന്റെ ചിത്രം | Malayalam | സഞ്ജയിന്റെ
+asked | list in the script, same script with ending | ആതിര | ആതിരയെ സഹായിച്ചു | Malayalam | ആതിരയെ
+refused | list in the script, same script with ending | ਹਰਲੀਨ | ਹਰਲੀਨ ਨੇ ਗਾਇਆ | Punjabi | 
+refused | list in the script, same script with ending | ਗੁਰਨੂਰ | ਗੁਰਨੂਰ ਨੂੰ ਸ਼ਾਬਾਸ਼ | Punjabi | 
+SENT | others | Rohit Das | दस मिनट पहले आइए, दास ने गाया | three-letter last name, दास | 
+SENT | others | Rahul Rao | राव ने गाया | three-letter last name, राव | 
+SENT | others | Isha Sen | सेन ने अच्छा गाया | three-letter last name | 
+SENT | others | Neha Rai | राय ने अच्छा गाया | three-letter last name | 
+asked | others | Tina Joshi | जोशीने छान गायले | last name | जोशीने
+asked | others | Anil Patil | पाटीलला शाबास | last name | पाटीलला
+SENT | others | Sam Dey | দের গান | three-letter last name | 
+asked | others | Ayesha | عائشہ نے اچھا گایا | Urdu, list English | عائشہ
+asked | others | Hamza | حمزہ کو شاباش | Urdu, list English | حمزہ
+SENT | others | Yusuf | یوسف نے گایا | Urdu, list English | 
+asked | others | Fatima | فاطمہ کی تصویر | Urdu, list English | فاطمہ
+asked | others | Bilal | بلال نے گایا | Urdu, list English | بلال
+asked | others | Hania | ہانیہ نے گایا | Urdu, list English | ہانیہ
+asked | others | Zainab | زینب نے گایا | Urdu, list English | زینب
+asked | others | Rizwan | رضوان نے گایا | Urdu, list English | رضوان
+asked | others | عائشہ | Ayesha sang well | Urdu list, English | Ayesha
+asked | others | حمزہ | Hamza sang well | Urdu list, English | Hamza
+asked | others | فاطمہ | Fatima sang well | Urdu list, English | Fatima
+asked | others | رضوان | Rizwan sang well | Urdu list, English | Rizwan
+asked | others | یوسف | Yousuf sang well | Urdu list, English | Yousuf
+asked | others | ہانیہ | Haniya sang well | Urdu list, English | Haniya
+SENT | others | عائشہ | आयशा ने अच्छा गाया | Urdu list, Devanagari | 
+SENT | others | حمزہ | हमज़ा ने गाया | Urdu list, Devanagari | 
+SENT | others | بلال | बिलाल ने गाया | Urdu list, Devanagari | 
+SENT | others | زینب | ज़ैनब ने गाया | Urdu list, Devanagari | 
+SENT | others | روہن | रोहन ने गाया | Urdu list, Devanagari | 
+SENT | others | سارہ | सारा ने गाया | Urdu list, Devanagari | 
+SENT | others | आयशा | عائشہ نے اچھا گایا | Devanagari list, Urdu | 
+SENT | others | हमज़ा | حمزہ نے گایا | Devanagari list, Urdu | 
+SENT | others | बिलाल | بلال نے گایا | Devanagari list, Urdu | 
+SENT | others | ज़ैनब | زینب نے گایا | Devanagari list, Urdu | 
+SENT | others | रोहन | روہن نے گایا | Devanagari list, Urdu | 
+SENT | others | सारा | سارہ نے گایا | Devanagari list, Urdu | 
+asked | others | रुद्र | રુદ્રએ ગાયું | two Indian scripts | રુદ્રએ
+asked | others | ரிஷி | ऋषि ने गाया | two Indian scripts | ऋषि
+SENT | others | ആദി | ஆதி பாடினான் | two Indian scripts | 
+asked | others | ਅਮਨ | अमन ने गाया | two Indian scripts | अमन
+asked | others | తేజ | ತೇಜ ಹಾಡಿದ | two Indian scripts | ತೇಜ
+refused | others | अनु | अनूने गाणे गायले | three letters | 
+SENT | others | ज्योत्स्ना | ज्योत्सना ने गाया | the usual typed spelling | 
+SENT | others | उज्ज्वल | उज्जवल ने गाया | the usual typed spelling | 
+asked | others | कृति | क्रिति ने गाया | spelling | क्रिति
+refused | others | श्रुति | श्रुती ने गाया | spelling | 
+refused | others | आर्या | आर्याच्या बहिणीने | ending | 
+asked | others | Jyothsna | Jyotsna sang | spelling | Jyotsna
+SENT | others | Zahra | Zara sang | spelling | 
+asked | others | Vidhya | Vidya sang | spelling | Vidya
+asked | others | Aditi | Adithi sang | spelling | Adithi
+asked | others | Sowmya | Soumya sang | spelling | Soumya
+asked | others | Shaurya | Shourya sang | spelling | Shourya
+asked | others | Tanishq | Tanishk sang | spelling | Tanishk
+asked | others | Divit | Divith sang | spelling | Divith
+asked | others | Saanvi | Sanvi sang | spelling | Sanvi
+asked | others | Aahana | Ahana sang | spelling | Ahana
+SENT | others | Riya | Ria sang | spelling | 
+asked | others | Kiaan | Kian sang | spelling | Kian
+SENT | others | Vivaan | Vihaan sang | another name, may go | 
+SENT | others | Dhriti | Dhruti sang | spelling | 
+asked | others | Krithika | Kritika sang | spelling | Kritika
+asked | others | Yuvraj | Yuvaraj sang | spelling | Yuvaraj
+SENT | others | Shreya | Shriya sang | spelling | 
+asked | others | Mythili | Maithili sang | spelling | Maithili

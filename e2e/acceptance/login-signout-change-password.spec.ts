@@ -169,6 +169,7 @@ async function authServer(page: Page, server: ServerState, device: string) {
       // Coach B owns only an empty academy: everything B is shown must come from B's own data.
       if (claims.sub === ids.b && url.pathname.includes('/rest/v1/')) {
         if (url.pathname.endsWith('/academies')) return json([{ id: 'academy-second', name: academy, timezone: 'Asia/Kolkata', currency: 'INR' }]);
+        if (url.pathname.endsWith('/rpc/coach_onboarding_get')) return json('done'); // Onboarding v2: B finished set-up earlier, so Home opens with its empty roster instead of Step 3 (the Launchpad)
         return json([]);
       }
       return inner(input, init);
@@ -241,7 +242,7 @@ async function signOutHere(page: Page) {
 }
 async function makeDrafts(page: Page) {
   // Feedback draft with a selected child, then an attendance draft (same steps as SS-05..SS-08).
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox', { name: 'Observation text', exact: true }).fill(NOTE);
@@ -455,7 +456,7 @@ test('SO-07 coach B signing in after coach A on one device sees none of A’s da
   await signedIn(page, B_EMAIL, B_PASSWORD);
   await expect(page.getByText(B_ACADEMY).first()).toBeVisible();
   for (const tab of ['Today', 'Schedule', 'Post', 'Students', 'Fees']) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await page.getByRole('tab', { name: tab === 'Post' ? 'Collect Feedback' : tab, exact: true }).click();
     await page.waitForTimeout(500);
     const text = await pageText(page);
     for (const value of [ACADEMY, RIA, CLASS, NOTE]) expect(text, `${tab} shows coach A's "${value}"`).not.toContain(value);

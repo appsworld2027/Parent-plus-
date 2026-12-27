@@ -1,0 +1,26 @@
+Running 5 tests using 1 worker
+[1/5] testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 1
+testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 1
+>> renamed 1 0 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[2/5] testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 2
+testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 2
+>> renamed 2 0 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[3/5] testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 3
+testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 3
+>> renamed 3 300 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[4/5] testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 4
+testing/v6/w7/rtn-two.probe.ts:12:68 › renamed, then Back 4
+>> renamed 4 0 Tell us when you teach · Coach Plus | [4,{"v6":2}] | ‹ | Name your academy | Profile | Academy | Classes | Shown 
+[5/5] testing/v6/w7/rtn-two.probe.ts:13:1 › chips off again
+testing/v6/w7/rtn-two.probe.ts:13:1 › chips off again
+>> ["false","false","false"]
+>> 0 tap ["true","false","false"]
+>> 1 tap ["true","true","false"]
+>> 1 tap ["true","false","false"]
+>> 0 tap ["true","false","false"]
+>> 1 Space ["true","true","false"]
+>> 2 Space ["true","true","true"]
+>> 2 Space ["true","true","false"]
+>> 2 Enter ["true","true","true"]
+>> 2 Enter ["true","true","false"]
+  5 passed (31.7s)

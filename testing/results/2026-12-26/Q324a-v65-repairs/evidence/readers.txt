@@ -1,0 +1,16 @@
+hindi PDFium {'मीरा': 2, 'इंदिरानगर': 1, 'चित्रकला': 1, 'शनिवार': 1, 'प्रति माह': 1} unknown letters: 0
+hindi Poppler {'मीरा': 2, 'इंदिरानगर': 1, 'चित्रकला': 1, 'शनिवार': 1, 'प्रति माह': 1} unknown letters: 0
+hindi pdfminer {'मीरा': 2, 'इंदिरानगर': 1, 'चित्रकला': 1, 'शनिवार': 1, 'प्रति माह': 1} unknown letters: 0
+hindi search in PDFium finds मीरा at [105, 750, 111, 750]
+tamil PDFium {'கவிதா': 2, 'ஓவியம்': 1} unknown letters: 0
+tamil Poppler {'கவிதா': 2, 'ஓவியம்': 1} unknown letters: 0
+tamil pdfminer {'கவிதா': 2, 'ஓவியம்': 1} unknown letters: 0
+tamil search in PDFium finds கவிதா at [113, 750, 119, 750]
+accents PDFium {'Łucja': 2} unknown letters: 0
+accents Poppler {'Łucja': 2} unknown letters: 0
+accents pdfminer {'Łucja': 2} unknown letters: 0
+accents search in PDFium finds Łucja at [110, 750, 113, 759]
+plain PDFium {'Beginners': 1} unknown letters: 0
+plain Poppler {'Beginners': 1} unknown letters: 0
+plain pdfminer {'Beginners': 1} unknown letters: 0
+plain search in PDFium finds Beginners at [110, 360, 116, 368]

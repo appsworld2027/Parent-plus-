@@ -1,0 +1,16 @@
+signed in as priv-lmy054u4r@example.test
+signed out: Teach. We’ll do the rest. Tell us when you teach. Everything else follows. Your 
+  parentplus.onb.draft.v1.d0aee3f1-383f-4702-a573-6984e31229bc = {"version":1,"generation":"my054ww7-0hg05hi1pr","count":1}
+  parentplus.onb.draft.v1.d0aee3f1-383f-4702-a573-6984e31229bc.my054ww7-0hg05hi1pr.0 = {"v":1,"savedAt":1798030836869,"step":2,"values":{"role":"","owner":"Bela Iyer","callName":"Bela Ma’am","gender":"F","expertise":["drawing"],"otherSubject":"","iso":"US","phone":"","academy":"Bela’s Drawing Classes","academyEdited":false}}
+  parentplus.onb.draft.v1.index = {"version":1,"generation":"my054ww7-ekzy0gpu54","count":1}
+  parentplus.onb.draft.v1.index.my054ww7-ekzy0gpu54.0 = ["d0aee3f1-383f-4702-a573-6984e31229bc"]
+  pp.onb.subject.v1 = {"version":1,"generation":"my054wtc-8hhhetcwxc","count":1}
+  pp.onb.subject.v1.my054wtc-8hhhetcwxc.0 = Drawing
+after a reload: 6 keys
+next coach, profile form: name="" picked=0
+  parentplus.onb.draft.v1.d0aee3f1-383f-4702-a573-6984e31229bc = {"version":1,"generation":"my054ww7-0hg05hi1pr","count":1}
+  parentplus.onb.draft.v1.d0aee3f1-383f-4702-a573-6984e31229bc.my054ww7-0hg05hi1pr.0 = {"v":1,"savedAt":1798030836869,"step":2,"values":{"role":"","owner":"Bela Iyer","callName":"Bela Ma’am","gender":"F","expertise":["drawing"],"otherSubject":"","iso":"US","phone":"","academy":"Bela’s Drawing Classes"
+  parentplus.onb.draft.v1.index = {"version":1,"generation":"my054ww7-ekzy0gpu54","count":1}
+  parentplus.onb.draft.v1.index.my054ww7-ekzy0gpu54.0 = ["d0aee3f1-383f-4702-a573-6984e31229bc"]
+  pp.onb.subject.v1 = {"version":1,"generation":"my054wtc-8hhhetcwxc","count":1}
+  pp.onb.subject.v1.my054wtc-8hhhetcwxc.0 = Drawing

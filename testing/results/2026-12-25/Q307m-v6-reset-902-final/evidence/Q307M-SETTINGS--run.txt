@@ -1,0 +1,11 @@
+== R3
+>> menu: ‹ | Meera | Academy owner | Meera | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> fields: 1
+>> wrong current: Your current password was not accepted. Nothing was changed.
+>> unlike: The passwords do not match.
+>> the old one again: This is your old password. Choose another one.
+>>    old still 200
+>> another one: Your new password was saved. Other devices will need to sign in again.
+>> => old 400 new 200 | other device 400
+>>    coach still in after a reload: true
+  1 passed (22.3s)

@@ -1,0 +1,41 @@
+Running 1 test using 1 worker
+[1/1] testing/v6/w7/rtn-keys.probe.ts:6:1 › keyboard journey
+testing/v6/w7/rtn-keys.probe.ts:6:1 › keyboard journey
+{"step":"welcome","focus":"main \"Create your account\"","title":"Create account · Coach Plus","url":"/","said":[],"main":["main: Create your account"],"tabs":2,"lost":false}
+{"step":"sign up","focus":"main \"Your profile\"","title":"Your profile · Coach Plus","url":"/","said":[],"main":["main: Your profile"],"tabs":2,"lost":false}
+{"chip":"checkbox \"Drawing & Art\" (checked=true)"}
+{"radio":"radio \"Female\" (checked=true)"}
+{"step":"profile","focus":"main \"Name your academy\"","title":"Name your academy · Coach Plus","url":"/","said":[],"main":["main: Name your academy"],"tabs":3,"lost":false}
+{"step":"academy","focus":"main \"Tell us when you teach\"","title":"Tell us when you teach · Coach Plus","url":"/","said":[],"main":["main: Tell us when you teach"],"tabs":8,"lost":false}
+{"afterText":"button \"⌨ Text\" (pressed=true)"}
+{"step":"schedule","focus":"main \"Your week\"","title":"Your week · Coach Plus","url":"/","said":[],"main":["main: Your week"],"tabs":2,"lost":false}
+{"step":"week","focus":"main \"One moment, Ananya.\"","title":"Building your coaching space · Coach Plus","url":"/","said":["polite: ✓Drafted your own page for parents✓Your week✓Prepared your plan for the next class✓Found a few smart observations for your week","polite: ✓Drafted your own page for parents✓Created 1 class and 7 weekly sessions✓Prepared your plan for the next class✓Found a few smart observations for your week"],"main":["main: Your week","main: One moment, Ananya."],"tabs":4,"lost":false}
+{"step":"build","focus":"main \"Your coaching page is ready\"","title":"Your coaching page is ready · Coach Plus","url":"/","said":[],"main":["main: Your coaching page is ready"],"tabs":1,"lost":false}
+{"step":"page ready","focus":"main \"Make it yours\"","title":"Make it yours · Coach Plus","url":"/","said":[],"main":["main: Make it yours"],"tabs":8,"lost":false}
+{"step":"personalise","focus":"main \"Today\"","title":"Today · Coach Plus","url":"/","said":[],"main":["main: Today"],"tabs":25,"lost":false}
+{"step":"students","focus":"main \"Students\"","title":"Students · Coach Plus","url":"/","said":[],"main":["main: Students"],"tabs":19,"lost":false}
+{"step":"add students","focus":"main \"Add students\"","title":"Add students · Coach Plus","url":"/","said":[],"main":["main: Add students"],"tabs":3,"lost":false}
+{"step":"typed","focus":"main \"Students\"","title":"Students · Coach Plus","url":"/","said":["status: 3 students added"],"main":["main: Students"],"tabs":1,"lost":false}
+{"classNow":1,"kids":"3"}
+{"step":"today","focus":"main \"Today\"","title":"Today · Coach Plus","url":"/","said":["polite: ✓Drafted your own page for parents✓Your week✓Prepared your plan for the next class✓Found a few smart observations for your week","polite: ✓Drafted your own page for parents✓Created 1 class and 7 weekly sessions✓Prepared your plan for the next class✓Found a few smart observations for your week","status: 3 students added"],"main":["main: Create your account","main: Your profile","main: Name your academy","main: Tell us when you teach","main: Your week","main: Your week","main: One moment, Ananya.","main: Your coaching page is ready","main: Make it yours","main: Today","main: Studen
+{"step":"today","stops":10,"noRing":[],"noName":0,"hidden":[],"order":["button \"Notifications\"","b
+{"step":"classes","focus":"main \"Classes\"","title":"Classes · Coach Plus","url":"/","said":[],"main":["main: Classes"],"tabs":9,"lost":false}
+{"step":"classes","stops":15,"noRing":[],"noName":0,"hidden":[],"order":["button \"Notifications\"",
+{"step":"class","focus":"main \"Beginners\"","title":"Classes · Coach Plus","url":"/","said":[],"main":["main: Beginners"],"tabs":12,"lost":false}
+{"step":"class","stops":9,"noRing":[],"noName":0,"hidden":[],"order":["button \"Back\"","button \"Pl
+{"step":"attendance","focus":"main \"Attendance\"","title":"Attendance · Coach Plus","url":"/","said":[],"main":["main: Attendance"],"tabs":5,"lost":false}
+{"step":"attendance","stops":12,"noRing":[],"noName":0,"hidden":[],"order":["button \"Back\"","butto
+{"mark":"button \"Present\" (pressed=true)"}
+{"mark":"button \"Present\" (pressed=true)"}
+{"mark":"button \"Present\" (pressed=true)"}
+{"step":"mark","focus":"main \"Beginners\"","title":"Classes · Coach Plus","url":"/","said":["status: 2 children still to mark. What you marked stays here"],"main":["main: Beginners"],"tabs":7,"lost":false}
+{"step":"feedback","focus":"main \"Feedback\"","title":"Feedback · Coach Plus","url":"/","said":[],"main":["main: Feedback"],"tabs":9,"lost":false}
+{"step":"feedback","stops":29,"noRing":[],"noName":0,"hidden":[],"order":["button \"Notifications\""
+{"steady":"button \"Steady\" (pressed=true)"}
+{"step":"steady","focus":"main \"Review and approve\"","title":"Review and approve · Coach Plus","url":"/","said":[],"main":["main: Review and approve"],"tabs":10,"lost":false}
+{"step":"steady","stops":7,"noRing":[],"noName":0,"hidden":[],"order":["button \"Back\"","button \"A
+{"step":"approve","focus":"main \"Sent to parents.\"","title":"Feedback · Coach Plus","url":"/","said":[],"main":["main: Sent to parents."],"tabs":3,"lost":false}
+{"step":"approve","stops":2,"noRing":[],"noName":0,"hidden":[],"order":["button \"See what the paren
+LOG 503 POST /functions/v1/notify-batch || Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+{"email":"rtn-keysmy14qx72@example.test"}
+  1 passed (58.3s)

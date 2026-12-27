@@ -1,0 +1,3 @@
+the same words, two devices [(True, [['(80360170-0bef-4905-972f-5a6cc71aa9a8,f,0)']]), (True, [['(f4e232ed-b6d4-47cc-b68a-920c336877f9,f,0)']])] rows: [['Please bring crayons tomorrow', '2']]
+earlier door, post_batch_announcement [(True, [['5c3e7ff7-02ad-4930-8239-e60bf22702a1']]), (True, [['9cea2740-637f-41c3-a665-fbc64f30b850']])] rows: [['Bring an apron', '2'], ['Please bring crayons tomorrow', '2']]
+one device, the same key twice (True, [['(ac59eaef-2c17-40a2-88ad-2728d6b091f3,f,0)']]) (True, [['(ac59eaef-2c17-40a2-88ad-2728d6b091f3,t,0)']])

@@ -1,0 +1,16 @@
+as admin: BEGIN ; INSERT 0 1 ; {"sub":"536d1331-19ba-4fdf-8325-420bf61c6fca","role":"authenticated","email_verified":true} ; SET ; SAVEPOINT ; course:drawing|0 ; ROLLBACK ; SAVEPOINT ; course:phonetics|0 ; ROLLBACK ; SAVEPOINT ; course:gymnastics|0 ; ROLLBACK ; SAVEPOINT ; course:general|0 ; ROLLBACK ; SAVEPOINT ; course:football|0 ; ROLLBACK ; SAVEPOINT ; course:dance|0 ; ROLLBACK ; SAVEPOINT ; course:music|0 ; ROLLBACK ; SAVEPOINT ; course:chess|0 ; ROLLBACK ; SAVEPOINT ; course:maths|0 ; ROLLBACK ; SAVEPOINT ; course:storytelling|0 ; ROLLBACK ; SAVEPOINT ; course:yoga|0 ; ROLLBACK ; SAVEPOINT ; course:handwriting|0 ; ROLLBACK ; SAVEPOINT ; course:tuition|0 ; ROLLBACK ; SAVEPOINT ; course:skating|0 ; ROLLBACK ; SAVEPOINT ; course:martial_arts|0 ; ROLLBACK ; SAVEPOINT ; course:painting|0 ; ROLLBACK ; SAVEPOINT ; course:craft|0 ; ROLLBACK ; SAVEPOINT ; course:calligraphy|0 ; ROLLBACK ; SAVEPOINT ; course:sketching|0 ; ROLLBACK ; SAVEPOINT ; course:spoken_english|0 ; ROLLBACK ; SAVEPOINT ; course:hindi|0 ; ROLLBACK ; SAVEPOINT ; course:singing|0 ; ROLLBACK ; SAVEPOINT ; course:cricket|0 ; ROLLBACK ; SAVEPOINT ; course:badminton|0 ; ROLLBACK ; SAVEPOINT ; course:tennis|0 ; ROLLBACK ; SAVEPOINT ; course:basketball|0 ; ROLLBACK ; SAVEPOINT ; coach:academy_admin|0 ; ROLLBACK ; SAVEPOINT ; coach:academy_owner|0 ; ROLLBACK ; SAVEPOINT ; coach:assistant|0 ; ROLLBACK ; SAVEPOINT ; coach:existing_timetable|0 ; ROLLBACK ; SAVEPOINT ; coach:full_time|0 ; ROLLBACK ; SAVEPOINT ; coach:home_tutor|0 ; ROLLBACK ; SAVEPOINT ; coach:independent|0 ; ROLLBACK ; SAVEPOINT ; coach:invited|0 ; ROLLBACK ; SAVEPOINT ; coach:multi_batch|0 ; ROLLBACK ; SAVEPOINT ; coach:multi_location|0 ; ROLLBACK ; SAVEPOINT ; coach:new_no_students|0 ; ROLLBACK ; SAVEPOINT ; coach:part_time|0 ; ROLLBACK ; SAVEPOINT ; coach:returning|0 ; ROLLBACK ; ROLLBACK ;  
+as a coach: ","role":"authenticated","email_verified":true}
+SET
+SAVEPOINT
+ROLLBACK
+ROLLBACK
+ ERROR:  Only a founder admin can change the app wording
+CONTEXT:  PL/pgSQL function coach_private.library_require_admin() line 4 at RAISE
+SQL statement "SELECT coach_private.library_require_admin()"
+P
+no safety rules -> ['ROLLBACK', 'ROLLBACK'] ERROR:  course:gymnastics: a movement course cannot be loaded without its safety rules CONTEXT:  PL/pgSQL function public.library_course_sync(jsonb) line 12 at RAISE 
+older version -> ['ROLLBACK', 'ROLLBACK'] ERROR:  course:gymnastics: this file is older than what is loaded (version 6 and rules 5, loaded 7 and 5) CONTEXT:  PL/pgSQL function coach_private.library_course_load(jsonb) line 
+not movement -> ['ROLLBACK', 'ROLLBACK'] ERROR:  course:gymnastics: this is a movement course and must keep its safety rules CONTEXT:  PL/pgSQL function public.library_course_sync(jsonb) line 10 at RAISE 
+other words under same number -> ['ROLLBACK', 'ROLLBACK'] ERROR:  course:gymnastics: version 7 is loaded with other content. Raise the version of the course. CONTEXT:  PL/pgSQL function coach_private.library_course_load(jsonb) line 16 at 
+newer version -> ['ROLLBACK', 'ROLLBACK'] 
+nonsense -> ['ROLLBACK', 'ROLLBACK'] ERROR:  Not a course file CONTEXT:  PL/pgSQL function public.library_course_sync(jsonb) line 8 at RAISE 

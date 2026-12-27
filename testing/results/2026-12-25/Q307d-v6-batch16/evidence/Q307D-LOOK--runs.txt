@@ -1,0 +1,28 @@
+== zz
+>> toomany-sheet-M-320 {"x":34,"r":34,"y":598,"h":70,"size":"12.5px","cut":false,"out":0}
+>> toomany-toast-M-320 {"x":28,"r":28,"y":574,"h":73,"size":"13px","cut":false,"out":0}
+>> lost-toast-M-320 {"x":28,"r":28,"y":606,"h":36,"size":"13px","cut":false,"out":0}
+>> lost-kept-M-320 {"x":32,"r":32,"y":271,"h":36,"size":"13px","cut":false,"out":0}
+    Error: expect(locator).toBeVisible() failed
+>> toomany-sheet-L-320 {"x":34,"r":34,"y":585,"h":78,"size":"14px","cut":false,"out":0}
+>> toomany-toast-L-320 {"x":28,"r":28,"y":574,"h":73,"size":"13px","cut":false,"out":0}
+>> lost-toast-L-320 {"x":28,"r":28,"y":605,"h":36,"size":"13px","cut":false,"out":0}
+>> lost-kept-L-320 {"x":32,"r":32,"y":307,"h":41,"size":"14.56px","cut":false,"out":0}
+    Error: expect(locator).toBeVisible() failed
+>> toomany-sheet-M-390 {"x":34,"r":34,"y":616,"h":53,"size":"12.5px","cut":false,"out":0}
+>> toomany-toast-M-390 {"x":28,"r":28,"y":593,"h":55,"size":"13px","cut":false,"out":0}
+>> lost-toast-M-390 {"x":28,"r":28,"y":606,"h":36,"size":"13px","cut":false,"out":0}
+>> lost-kept-M-390 {"x":32,"r":32,"y":271,"h":36,"size":"13px","cut":false,"out":0}
+    Error: expect(locator).toBeVisible() failed
+>> toomany-sheet-L-390 {"x":34,"r":34,"y":605,"h":59,"size":"14px","cut":false,"out":0}
+>> toomany-toast-L-390 {"x":28,"r":28,"y":593,"h":55,"size":"13px","cut":false,"out":0}
+>> lost-toast-L-390 {"x":28,"r":28,"y":606,"h":36,"size":"13px","cut":false,"out":0}
+>> lost-kept-L-390 {"x":32,"r":32,"y":285,"h":41,"size":"14.56px","cut":false,"out":0}
+    Error: expect(locator).toBeVisible() failed
+  4 failed
+  12 passed (1.0m)
+== newspecs
+  4 failed
+  72 passed (1.3m)
+== simt
+  15 passed (19.3s)

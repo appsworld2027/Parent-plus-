@@ -1,0 +1,9 @@
+// P324: Back on the QR screen after its file was shared (F2-08).
+import { test } from '@playwright/test';
+import { b, make, phone, signIn, sql } from '../accept3/kit';
+import { say, OUT } from './kit';
+test('back after sharing the code', async ({ browser }) => {
+  const SAFE = 'https://coach.example.test', s = make<Record<string, { email: string; id: string; ac: string }>>('bk', "o=coach('bk','Ananya Rao',('drawing',)); a=batch(o,'Beginners'); weekly(o,a,[2],'16:00'); must(o.rpc('ensure_coach_page_draft',p_activity='Classes',p_about='A calm class for beginners.',p_age_group='',p_area='Mylapore',p_price_note='')); must(o.rpc('publish_coach_page')); out(OUT,o=o)"), p = await phone(browser, { baseURL: SAFE });
+  await p.context().route(`${SAFE}/**`, async r => r.fulfill({ response: await r.fetch({ url: r.request().url().replace(SAFE, 'http://127.0.0.1:18092') }) })); await p.context().addInitScript(() => { Object.defineProperty(navigator, 'share', { value: async () => undefined }); Object.defineProperty(navigator, 'canShare', { value: () => true }); });
+  await signIn(p, s.o.email); await p.getByTestId('v6-today').waitFor({ timeout: 25000 }); await p.waitForTimeout(900); await b(p, 'Menu').click(); await b(p, /Your page/).first().click(); await b(p, 'Share').first().click(); await b(p, 'Open QR code').click(); await p.waitForTimeout(1500); const w = () => p.evaluate(() => [...document.querySelectorAll('[data-testid^=v6-]')].map(e => e.getAttribute('data-testid')).filter(x => /^v6-(qr|pubshare|page)$/.test(x!)).join());
+  await b(p, 'Share').click(); await p.waitForTimeout(3000); for (let i = 1; i < 4; i++) { say(`before Back ${i}`, [await w(), await b(p, 'Back').count(), await p.locator('body').evaluate(e => (e as HTMLElement).innerText.slice(0, 60))]); await p.screenshot({ path: `${OUT}/shots/back${i}.png` }); await b(p, 'Back').first().click(); await p.waitForTimeout(900); } say('at the end', await w()); void sql; });

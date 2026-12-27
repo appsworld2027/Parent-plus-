@@ -1,0 +1,94 @@
+ok   R11 discovery on: on
+ok   R11 two letters: nothing: [200, []]
+ok   R11 two letters and spaces: nothing: [200, []]
+ok   R11 found: name and area only: [{"name": "Quille7f25 Arts", "area": "Mylapore, Chennai"}]
+ok   R11 hidden with its exact name: []
+ok   R11 asking to link tells nothing about a hidden one: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}, 403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R11 table: no row of another academy: [200, []]
+ok   R11 guest cannot search: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for function academy_lookup"}]
+ok   R11 guest reads no academy: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for table academies"}]
+ok   R11 control: switched off is gone: gone
+ok   R24 draft saved: 200
+ok   R24 draft: not in any family: three families read
+ok   R24 a draft cannot be queued: [500, {"code": "P0409", "details": null, "hint": null, "message": "Reopen saved feedback before reviewing"}]
+ok   R24 recorded, not queued: not in any family: 200
+ok   R24 administrator cannot send: [403, {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}]
+ok   R24 invited coach cannot send: [403, {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}]
+ok   R24 another coach cannot send: [403, {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}]
+ok   R24 parent cannot send: [403, {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}]
+ok   R24 guest cannot send: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for function queue_parent_feedback"}]
+ok   R24 no direct write of a sent message: [403, {"code": "42501", "details": null, "hint": null, "message": "permission denied for table parent_feedback_handoffs"}]
+ok   R24 no direct write into the parents list: [500, {"code": "55000", "details": "Views that do not select from a single table or view are not automatically updatable.", "hint": "To enable inserting into the view, provide an INSTEAD OF INSERT trigger or an unconditional ON INSERT DO INSTEAD rule.", "message": "cannot insert into view \"parent_feedback_feed\""}]
+ok   R24 sent three times, there once, word for word: [[200, ["6212d9d1-9f22-4328-9a11-b9f134bb7973"]], [200, ["6212d9d1-9f22-4328-9a11-b9f134bb7973"]], 1]
+ok   R24 the other families read nothing of it: none
+ok   R24 words changed afterwards do not reach the parent unapproved: [200]
+ok   R24 a sent message cannot be rewritten: 403
+ok   R24 an invited coach saves: 200
+ok   R24 saved for the owner reaches no family: [204, null]
+ok   R24 parent cannot broadcast: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R24 guest cannot broadcast: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for function send_batch_announcement"}]
+ok   R24 another coach cannot broadcast: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R24 invited coach cannot broadcast to a class not theirs: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R24 broadcast twice under one key is there once: [[200, [{"announcement_id": "8a53710a-d042-4176-9b89-c9970ee81461", "duplicate": false, "recipients": 2}]], [200, [{"announcement_id": "8a53710a-d042-4176-9b89-c9970ee81461", "duplicate": true, "recipients": 2}]]]
+ok   R24 a class the child is not in gets nothing: P3 none
+ok   R24 one key cannot carry other words: [200, [{"announcement_id": "8a53710a-d042-4176-9b89-c9970ee81461", "duplicate": true, "recipients": 2}]]
+ok   R26 group note refused: 'Rohan was great': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Rohan was great': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'well done ROHAN!': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'well done ROHAN!': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: "Rohan's work": [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: "Rohan's work": [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'Mehta family note': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Mehta family note': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'rohan': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'rohan': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: '“Rohan”': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: '“Rohan”': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'Rohan-Zoya pair': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Rohan-Zoya pair': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'Ｒｏｈａｎ did it': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Ｒｏｈａｎ did it': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'Ro\u200bhan did it': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Ro\u200bhan did it': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'Rohán did it': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Rohán did it': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 group note refused: 'Kavya from the other class': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 broadcast refused: 'Kavya from the other class': [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 control: a text without a name goes: saved
+ok   R26 note for one child naming another refused: [400, {"code": "22023", "details": null, "hint": null, "message": "This note names another child. Take that name out. Nicknames are not detected, so please check."}]
+ok   R26 naming a child of another class refused: [400, {"code": "22023", "details": null, "hint": null, "message": "This note names another child. Take that name out. Nicknames are not detected, so please check."}]
+ok   R26 control: own name allowed: 200
+ok   R26 a note for one child cannot go to two: [400, {"code": "22023", "details": null, "hint": null, "message": "Check observation details and selected students"}]
+ok   R26 administrator: group note with a name refused: [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 administrator: broadcast with a name refused: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R26 invited coach: group note with a name refused: [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 invited coach: broadcast with a name refused: [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 a look-alike without an answer refused: [500, {"code": "P0409", "details": null, "hint": null, "message": "A word may be a child's name. Say whether it is, or use another word."}]
+ok   R26 an answer holds for that text only: [500, {"code": "P0409", "details": null, "hint": null, "message": "A word may be a child's name. Say whether it is, or use another word."}]
+ok   R26 a certain name cannot be answered away: [[204, null], [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]]
+ok   R26 a child who left is not named either: [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 private: another child refused: [400, {"code": "22023", "details": null, "hint": null, "message": "This message names another child. Take that name out. Nicknames are not detected, so please check."}]
+ok   R26 private: own child allowed: [200, "6767700a-33c5-4e24-acdd-f7596180468c"]
+ok   R26 private message read by that parent only: read back
+ok   R26 another parent cannot write there: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R26 administrator cannot write in the owner’s conversation: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R26 invited coach cannot write in the owner’s conversation: [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   R26 guest cannot write in the owner’s conversation: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for function send_family_message"}]
+ok   R26 cancel reason with a name reaches no family: [200, true]
+ok   R26 cancel message with a name refused: [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 move message with a name refused: [400, {"code": "22023", "details": null, "hint": null, "message": "A message to a class cannot name a child. Take the name out."}]
+ok   R26 a room with a name is not read by another family: read back
+ok   R26 a class named after a child: not read by another family: read back
+ok   R26 control: the class is still listed for them: ["\"batch_name\": \"Your class\"", "\"batch_name\": \"Your class\""]
+ok   R26 holiday name is not read by another family: 200
+ok   R26 teaching plan with a name is not read by another family: [400, {"code": "22023", "details": null, "hint": null, "message": "The plan names a child. Every family reads it. Take the name out, then share it again."}]
+ok   R26 control: a plan without a name is read: [200, 1]
+ok   R26 everything Rohan’s parent can read names no other child: none
+ok   R26 everything Zoya’s parent can read names no other child: none
+ok   R26 everything Kavya’s parent can read names no other child: none
+ok   R25 two of one name, no class: two rows: [{"id": "294d3947-5e35-45f0-aef5-04a3b6b2053d", "name": "Mira Sen"}, {"id": "9b34418a-4a75-4d7d-be61-12b3c9369a7c", "name": "Mira Sen"}]
+ok   R25 no class: no enrolment
+ok   R25 another coach cannot add a child: [403, {"code": "42501", "details": null, "hint": null, "message": "Workspace unavailable"}]
+ok   R25 parent cannot add a child: [403, {"code": "42501", "details": null, "hint": null, "message": "Workspace unavailable"}]
+ok   R25 guest cannot add a child: [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for function save_student"}]
+ok   R25 invited coach cannot add a child: [403, {"code": "42501", "details": null, "hint": null, "message": "Workspace unavailable"}]

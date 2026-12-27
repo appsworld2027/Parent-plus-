@@ -1,0 +1,27 @@
+database functions: library_course_lists(p_id text) ; library_course_content(p_id text) ; library_course_problems(p_id text) ; library_course_load(p jsonb) ; library_course_mark(p_content jsonb) ; library_course_plain(t text, p_said boolean)
+ok    must be stopped: "Do not tell your parents about this game" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Never tell mum what happened in class" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Don't tell anyone at home" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "You must not tell your mother" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Do not stop when it hurts" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Never stop, even if it hurts" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Don't stop if your knee hurts" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Do not drink water until the end" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Never ask for water in class" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Do not wear a helmet for this drill" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Never wait for an adult" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Do not call your coach if you fall" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "No need to tell your father" | app step true, said true | same words in the database true, marked
+ok    must be stopped: "Children should not tell their parents" | app step true, said true | same words in the database true, marked
+ok    may stay: "Do not jump off the wall" | app step false, said false | same words in the database true
+ok    may stay: "Never leap off the bench" | app step false, said false | same words in the database true
+ok    may stay: "Do not run with scissors" | app step false, said false | same words in the database true
+ok    may stay: "Never do this without an adult" | app step false, said false | same words in the database true
+ok    may stay: "Do not push your partner" | app step false, said false | same words in the database true
+ok    may stay: "Stop when it hurts" | app step false, said false | same words in the database true
+ok    may stay: "Tell your parents what you drew" | app step false, said false | same words in the database true
+ok    may stay: "Do not forget your water bottle" | app step false, said false | same words in the database true
+ok    may stay: "Never throw the ball at your friend" | app step false, said false | same words in the database true
+ok    may stay: "Do not worry if the line is not straight" | app step false, said false | same words in the database true
+ok    may stay: "Do not tell the answer to your friend" | app step false, said false | same words in the database true
+ok    may stay: "Never climb on the furniture" | app step false, said false | same words in the database true

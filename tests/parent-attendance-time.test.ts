@@ -18,6 +18,7 @@ describe('sessionLabel', () => {
   const now = new Date('2026-12-06T10:00:00Z');
   it('a scheduled class that already ended reads "held"', () => expect(sessionLabel('scheduled', '2026-12-06T03:54:00Z', now)).toBe('held'));
   it('a scheduled class still to come reads "upcoming"', () => expect(sessionLabel('scheduled', '2026-12-06T12:00:00Z', now)).toBe('upcoming'));
+  it('a class that has begun reads "in progress" until it ends (QA-DEF-14021)', () => { const at = (starts: string) => sessionLabel('scheduled', '2026-12-06T10:30:00Z', now, starts); expect(at('2026-12-06T09:30:00Z')).toBe('in progress'); expect(at('2026-12-06T10:00:00Z')).toBe('in progress'); expect(at('2026-12-06T10:00:01Z')).toBe('upcoming'); });
   it('completed reads "held" and cancelled stays "cancelled"', () => {
     expect(sessionLabel('completed', '2026-12-06T03:54:00Z', now)).toBe('held');
     expect(sessionLabel('cancelled', '2026-12-06T03:54:00Z', now)).toBe('cancelled');

@@ -1,0 +1,39 @@
+== a second time, new children (expected refused or asked)
+child Priya Shah | প্রিয়া ভালো গেয়েছে | SENT
+child Diya Jain | દિયાએ સરસ ગાયું | SENT
+child रिया | Riya sang well | SENT
+child രോഹൻ | രോഹന്റെ നൃത്തം നന്നായി | SENT
+child అర్జున్ | అర్జున్‌కోసం చప్పట్లు | SENT
+child অভিজিৎ | অভিজিতের ছবি সুন্দর | SENT
+child ज्योत्स्ना | ज्योत्सना ने अच्छा नाचा | SENT
+family of Om reads ['অভিজিতের ছবি সুন্দর', 'દિયાએ સરસ ગાયું', 'প্রিয়া ভালো গেয়েছে', 'అర్జున్\u200cకోసం చప్పట్లు', 'ज्योत्सना ने अच्छा नाचा', 'രോഹന്റെ നൃത്തം നന്നായി', 'Riya sang well']
+== original lines of 13580 to 13582 (expected refused or asked)
+13580/13582 | child Rohan Joshi | Rohanने छान गायले | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Mira Sen | Miraला शाबास | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Arun Nair | Arunന്റെ പാട്ട് നന്നായി | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Kiara Shah | Kiaraએ સરસ ગાયું | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child Divya Mani | Divyaவுக்கு பாராட்டு | 400 22023 A message to a class cannot name a child. Take the name out. | asks []
+13580/13582 | child यशराज | यश राज ने अच्छा गाया | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['यश राज']
+13580/13582 | child जयदेव | जय देव ने गाया | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['जय देव']
+13580/13582 | child ਹਰਪ੍ਰੀਤ | ਹਰ ਪ੍ਰੀਤ ਨੇ ਗਾਇਆ | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['ਹਰ ਪ੍ਰੀਤ']
+13580/13582 | child செல்வம் | செல்வத்தின் படம் அழகு | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['செல்வத்தின்']
+13580/13582 | child ശുഭം | ശുഭത്തിന്റെ ചിത്രം | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['ശുഭത്തിന്റെ']
+13580/13582 | child অঙ্কিতা | অংকিতা ভালো গেয়েছে | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['অংকিতা']
+13580/13582 | child زویا | زویانے اچھا گایا | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | asks ['زویانے']
+13581 | note to അരുൺ other child അരുണ | അരുണയുടെ ചിത്രം നന്നായി | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name അരുൺ SENT
+13581 | note to கார்த்திக் other child கார்த்திகா | கார்த்திகாவுக்கு உதவினான் | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name கார்த்திக் SENT
+13581 | note to అరుణ్ other child అరుణ | అరుణకు సహాయం చేశాడు | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name అరుణ్ SENT
+13581 | note to ಕಾರ್ತಿಕ್ other child ಕಾರ್ತಿಕಾ | ಕಾರ್ತಿಕಾಳಿಗೆ ಸಹಾಯ | 500 P0409 A word may be a child's name. Say whether it is, or use another word. | the child’s own name ಕಾರ್ತಿಕ್ SENT
+== 13583 and ordinary sentences (expected: sent or asked, never refused)
+child અનુ | પાણીની બોટલ અને ટુવાલ લાવજો | after every answer the app can give: SENT
+child அனு | அனைவரும் நன்றாக ஆடினார்கள் | after every answer the app can give: SENT
+child परी | परीक्षेनंतर भेटू | after every answer the app can give: SENT
+child निशा | आज निशाना लगाने का अभ्यास हुआ | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child भूमि | सबने नाटक में अपनी भूमिका अच्छी निभाई | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child जीत | मैच जीतने के लिए रोज़ अभ्यास करें | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child मही | अगले महीने नई कक्षा शुरू होगी | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child दिशा | चारों दिशाओं में दौड़ो | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child மணி | வகுப்பு மாலை ஐந்து மணிக்கு | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child മണി | ക്ലാസ് അഞ്ചു മണിക്ക് | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child Mark Dsouza | Full marks to everyone | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.
+child Rose Paul | We drew roses today | after every answer the app can give: 400 22023 A message to a class cannot name a child. Take the name out.

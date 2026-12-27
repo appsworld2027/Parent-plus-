@@ -1,0 +1,16 @@
+#!/bin/bash
+# P311 on #903: the app is newer than the database (202612253700 not applied), and the other way round: the answer "not a child" for ઇશાનેજ, then the save and the send, as signed-in owner. A real, disposable Postgres 16; fictional data, never a hosted database.
+# bash names-37-newer-app.sh.txt <checkout> <names.sql that names-cmp.sh left>     as root.
+C=$1 N=$2; P=$(mktemp -d /dev/shm/na37.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; S=$C/supabase/candidates
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null; rm -rf "$P"' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54372 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54372 -U postgres -qAt "$@" 2>&1 | grep -v NOTICE; }
+q -f "$N" >/dev/null; q -f "$S/202612253500_v6_names_shared.sql"; q -f "$S/202612253600_v6_own_name_endings.sql"
+O=00000000-0000-0000-0000-000000000001 AC=00000000-0000-0000-0000-000000000011 BA=00000000-0000-0000-0000-000000000031
+q -c "set session_replication_role=replica" -c "insert into public.students(id,academy_id,name) values ('00000000-0000-0000-0002-000000000001','$AC','Omkar Bose'),('00000000-0000-0000-0002-000000000002','$AC','Isha Patel')" -c "insert into public.enrolments(academy_id,student_id,batch_id,starts_on) select academy_id,id,'$BA','2020-01-01' from public.students where id::text like '00000000-0000-0000-0002-%'"
+i=0; T='ઇશાનેજ આજે મદદ કરી'; K="array['00000000-0000-0000-0002-000000000001']::uuid[]"
+go(){ i=$((i+1)); local n; n=$(printf '00000000-0000-0000-0009-%012d' $i); echo "$1, $2: $(q -c "set request.jwt.claim.sub='$O'" -c "set role authenticated" -c "$3" -c "select 'saved' from public.save_observation('$AC','$n',0,'$BA',null,'student',$K,'$T','recorded')" -c "select 'sent to '||count(*) from public.queue_parent_feedback('$AC','$n',1,'$n',$K,'{}')" | tr '\n' ' ' | cut -c1-260)"; }
+A="select 'answered' from public.v6_ordinary_words('00000000-0000-0000-0002-000000000001','$T',array['ઇશાનેજ'])"
+q -c "select left(pg_get_functiondef(p.oid),1500) from pg_proc p where proname='v6_ordinary_words'" | grep -iE 'function|raise|insert' | cut -c1-300
+go 3600 "answered in the newer app" "$A"; go 3600 "older app, no question" "select 1 where false"; q -c "delete from coach_private.name_answers"
+q -f "$S/202612253700_v6_names_particles.sql"; go 3700 "older app, no answer" "select 1 where false"; go 3700 "answered" "$A"

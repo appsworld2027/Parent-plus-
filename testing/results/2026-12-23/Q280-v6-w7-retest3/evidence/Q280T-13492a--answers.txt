@@ -1,0 +1,60 @@
+
+draft (200, {'v2': {'slug': '', 'experience': '', 'philosophy': '', 'photo_path': None, 'programmes': [], 'qualifications': '', 'teaching_modes': [], 'contact_channels': []}, 'token': None, 'status': 'off', 'values': {'area': 'Indiranagar, SECONDPLACE', 'about': 'OLDWORDS about our patient drawing lessons', 'activity': 'Drawing', 'age_group': '6 to 10', 'price_note': '₹1,200 a month'}, 'academy': None, 'created': True, 'removed': [], 'eligible': True, 'published': None, 'shared_at': None, 'photo_folder': '0e0826d9-a58f-4782-9b08-ffa9d4019889', 'unpublished_changes': False})
+save 200 {"v2": {"slug": "", "experience": "OLDWORDS experience", "philosophy": "OLDWORDS play first", "photo_path": null, "programmes": [{"name": "OLDWORDS camp", "outcomes": ["OLDWORDS outcome"]}], "qualifications": "OLDWORDS diploma", "teaching_modes": ["online", "home"], "contact_channels": ["whatsapp"]}, "token": null, "status": "off", "values": {"area": "Indiranagar, SECONDPLACE", "about": "OLDWORDS about our patient drawing lessons", "activity": "Drawing", "age_group": "6 to 10", "price_note": "\u
+publish 200 {"v2": {"slug": "", "experience": "OLDWORDS experience", "philosophy": "OLDWORDS play first", "photo_path": null, "programmes": [{"name": "OLDWORDS camp", "outcomes": ["OLDWORDS outcome"]}], "qualifications": "OLDWORDS diploma", "teaching_modes": ["online", "home"], "contact_channels": ["whatsapp"]}, "token": "985b77583eb44161a6b4293b0a746b1394160b168a45453da6f59a01b9adb768", "status": "shared", "values": {"area": "Indiranagar, SECONDPLACE", "about": "OLDWORDS about our patient drawing lessons", "activity": "Drawing", "age_group": "6 to 10", "price_note": "₹1,200 a month"}, "academy": null, "removed": [], "version": 1, "eligible": true, "published": true, "shared_at": "2026-12-23T23:26:57.388624+00:00", "field_errors": {}, "photo_folder": "0e0826d9-a58f-4782-9b08-ffa9d4019889", "unpublished_changes": false}
+published public_coach_page_v2 200 {"area": "Indiranagar, SECONDPLACE", "pack": "general", "slug": null, "about": "", "academy": null, "timings": [{"day": "Mon", "time": "04:56", "label": "Annemarie group", "seats": null, "minutes": 30}, {"day": "Tue", "time": "04:56", "label": "MiraKabir", "seats": null, "minutes": 30}, {"day": "Fri", "time": "04:56", "label": "Class group", "seats": null, "minutes": 30}, {"day": "Sun", "time": "04:56", "label": "कबीरकी कक्षा", "seats": null, "minutes": 30}], "activity": "Drawing", "age_group": "6 to 10", "theme_key": null, "coach_name": "", "experience": "OLDWORDS experience", "philosophy": "", "photo_path": null, "price_note": "₹1,200 a month", "programmes": [], "qualifications": "OLDWORDS diploma", "teaching_modes": ["online", "home"], "contact_channels": []}
+published v6_page_extra 200 {"look": {"font": null, "size": null, "tone": null, "theme": null, "avatar": null, "palette": null}, "name": "Asha", "gender": "F", "classes": [], "subject": "drawing"}
+published get_shared_coach_faq_by_ref 200 {"fees": "OLDWORDS fee answer"}
+published get_page_batches_by_ref 200 [{"id": "30b6a6c1-9f1c-4225-9a06-161c8029ada5", "name": "Annemarie group", "seats": "open"}, {"id": "ab5f4c8a-2e4b-4a0a-af6a-aa8294bf2ba2", "name": "HIDDENCLASS Seniors", "seats": "open"}, {"id": "f2e3e51d-69e7-4fba-8090-a59d7d20902b", "name": "Class group", "seats": "open"}, {"id": "2ba0cd1e-19a7-4c03-98bf-4c7850d791b6", "name": "MiraKabir", "seats": "open"}, {"id": "85aa24cc-7213-4075-a251-8e2267f2d44b", "name": "कबीरकी कक्षा", "seats": "open"}]
+published get_shared_coach_page 200 {"area": "Indiranagar, SECONDPLACE", "about": "", "academy": null, "activity": "Drawing", "age_group": "6 to 10", "coach_name": "", "price_note": "₹1,200 a month"}
+published get_shared_coach_faq 200 {"fees": "OLDWORDS fee answer"}
+published get_shared_page_batches 200 [{"id": "30b6a6c1-9f1c-4225-9a06-161c8029ada5", "name": "Annemarie group", "seats": "open"}, {"id": "ab5f4c8a-2e4b-4a0a-af6a-aa8294bf2ba2", "name": "HIDDENCLASS Seniors", "seats": "open"}, {"id": "f2e3e51d-69e7-4fba-8090-a59d7d20902b", "name": "Class group", "seats": "open"}, {"id": "2ba0cd1e-19a7-4c03-98bf-4c7850d791b6", "name": "MiraKabir", "seats": "open"}, {"id": "85aa24cc-7213-4075-a251-8e2267f2d44b", "name": "कबीरकी कक्षा", "seats": "open"}]
+a signed-in stranger reads the same: [('public_coach_page_v2', True), ('v6_page_extra', True), ('get_shared_coach_faq_by_ref', True), ('get_page_batches_by_ref', True), ('get_shared_coach_page', True), ('get_shared_coach_faq', True), ('get_shared_page_batches', True)]
+tables asked as a guest 126 answered [('library_item', 200, 3), ('library_picture', 200, 3)] others [401]
+functions asked as a guest without arguments 298 not refused: [('v6_page_extra', 200, 'None')]
+wrong link public_coach_page_v2 200 null
+wrong link v6_page_extra 200 null
+wrong link get_shared_coach_faq_by_ref 200 null
+wrong link get_page_batches_by_ref 200 []
+wrong link get_shared_coach_page 200 null
+wrong link get_shared_coach_faq 200 null
+wrong link get_shared_page_batches 200 []
+coach id as link public_coach_page_v2 200 null
+coach id as link v6_page_extra 200 null
+coach id as link get_shared_coach_faq_by_ref 200 null
+coach id as link get_page_batches_by_ref 200 []
+coach id as link get_shared_coach_page 200 null
+coach id as link get_shared_coach_faq 200 null
+coach id as link get_shared_page_batches 200 []
+empty public_coach_page_v2 200 null
+empty v6_page_extra 200 null
+empty get_shared_coach_faq_by_ref 200 null
+empty get_page_batches_by_ref 200 []
+empty get_shared_coach_page 200 null
+empty get_shared_coach_faq 200 null
+empty get_shared_page_batches 200 []
+sql in link public_coach_page_v2 200 null
+sql in link v6_page_extra 200 null
+sql in link get_shared_coach_faq_by_ref 200 null
+sql in link get_page_batches_by_ref 200 []
+sql in link get_shared_coach_page 200 null
+sql in link get_shared_coach_faq 200 null
+sql in link get_shared_page_batches 200 []
+writes by a guest [('coach_pages', 401), ('coach_page_snapshots', 401), ('coach_look', 401), ('coach_faq_published', 401)]
+child joins later whose name is in a published word: {"area": "Indiranagar, SECONDPLACE", "pack": "general", "slug": null, "about": "", "academy": null, "timings": [{"day": "Mon", "time": "04:56", "label": "Annemarie group", "seats": null, "minutes": 30}, {"day": "Tue", "time": "04:56", "label": "MiraKabir", "seats": null, "minutes": 30}, {"day": "Fri", "time": "04:56", "label": "Class group", "seats": null, "minutes": 30}, {"day": "Sun", "time": "04:56", "label": "कबीरकी कक्षा", "seats": null, "minutes": 30}], "activity": "Drawing", "age_group": 
+unpublished public_coach_page_v2 200 null
+unpublished v6_page_extra 200 null
+unpublished get_shared_coach_faq_by_ref 200 null
+unpublished get_page_batches_by_ref 200 []
+unpublished get_shared_coach_page 200 null
+unpublished get_shared_coach_faq 200 null
+unpublished get_shared_page_batches 200 []
+new address differs True
+old link after publishing again public_coach_page_v2 200 null
+old link after publishing again v6_page_extra 200 null
+old link after publishing again get_shared_coach_faq_by_ref 200 null
+old link after publishing again get_page_batches_by_ref 200 []
+old link after publishing again get_shared_coach_page 200 null
+old link after publishing again get_shared_coach_faq 200 null
+old link after publishing again get_shared_page_batches 200 []
+photo rules [["coach_photo_read SELECT {authenticated} ((bucket_id = 'parentplus-coach-photos'::text) AND coach_private.photo_path_owned(name, false))"], ["coach_photo_delete DELETE {authenticated} ((bucket_id = 'parentplus-coach-photos'::text) AND coach_private.photo_path_owned(name, false) AND (NOT (EXISTS ( SELECT 1"], ['   FROM coach_photos p'], ['  WHERE (p.object_path = objects.name)))))'], ['coach_photo_insert INSERT {authenticated} '], ['coach_photos_own_write INSERT {authenticated} '], ["coach_photos_own_delete DELETE {authenticated} ((bucket_id = 'coach-photos'::text) AND (coach_private.photo_folder() IS NOT NULL) AND (split_part(name, '/'::text, 1) = coach_private.photo_folder()))"], ["coach_photos_read_own SELECT {authenticated} ((bucket_id = 'coach-photos'::text) AND (coach_private.photo_folder() IS NOT NULL) AND (split_part(name, '/'::text, 1) = coach_private.photo_folder()))"]]

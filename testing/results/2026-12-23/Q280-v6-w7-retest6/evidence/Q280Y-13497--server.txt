@@ -1,0 +1,256 @@
+ages stored [['f0bb7b32-02dc-4398-8118-f7819f190e87', '1202b2f8-41f7-4317-b607-6b03d1232398', '3-5', '6aca1ebd-bb02-4959-b68d-5cac54b5b1e7', '2026-12-24 05:25:55.9435+00']]
+class_teaching  | owner | 200 [{"batch_id": "f0bb7b32-02dc-4398-8118-f7819f190e87", "started_at": null, "weeks": null, "kit": [], "no_kit": [], "subjects": ["drawing"], "ages": "3-
+class_teaching  | coach | 200 [{"batch_id": "f0bb7b32-02dc-4398-8118-f7819f190e87", "started_at": null, "weeks": null, "kit": [], "no_kit": [], "subjects": ["drawing"], "ages": "3-
+class_teaching  | admin | 200 [{"batch_id": "f0bb7b32-02dc-4398-8118-f7819f190e87", "started_at": null, "weeks": null, "kit": [], "no_kit": [], "subjects": ["drawing"], "ages": "3-
+class_teaching  | assistant | 200 []
+class_teaching  | parent | 200 []
+class_teaching  | other | 200 []
+class_teaching  | invited | 200 []
+class_teaching  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function class_teaching"}
+coach_reminder_inputs  | owner | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+coach_reminder_inputs  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_reminder_inputs"}
+push_targets  | owner | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+push_targets  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function push_targets"}
+announcement_audience  | owner | 200 [{"student_id": "fef00c52-d022-4714-ac47-927a31845afd", "student_name": "Ira Bose", "connected": false}, {"student_id": "5bc4cb1c-3d9d-44e2-8368-be8a6
+announcement_audience  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+announcement_audience  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function announcement_audience"}
+get_parent_announcements  | owner | 200 []
+get_parent_announcements  | coach | 200 []
+get_parent_announcements  | admin | 200 []
+get_parent_announcements  | assistant | 200 []
+get_parent_announcements  | parent | 200 []
+get_parent_announcements  | other | 200 []
+get_parent_announcements  | invited | 200 []
+get_parent_announcements  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_parent_announcements"}
+get_parent_today_signals  | owner | 200 []
+get_parent_today_signals  | coach | 200 []
+get_parent_today_signals  | admin | 200 []
+get_parent_today_signals  | assistant | 200 []
+get_parent_today_signals  | parent | 200 [{"session_id": "73cc7f77-a060-42d1-9e63-931ebe2138e2", "student_id": "5bc4cb1c-3d9d-44e2-8368-be8a618e7a8a", "child_id": "59b6985d-ec72-46a3-b7d5-970
+get_parent_today_signals  | other | 200 []
+get_parent_today_signals  | invited | 200 []
+get_parent_today_signals  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_parent_today_signals"}
+v6_invited_classes  | owner | 200 []
+v6_invited_classes  | coach | 200 []
+v6_invited_classes  | admin | 200 []
+v6_invited_classes  | assistant | 200 []
+v6_invited_classes  | parent | 200 []
+v6_invited_classes  | other | 200 []
+v6_invited_classes  | invited | 200 []
+v6_invited_classes  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_invited_classes"}
+v6_invited_classes (real invitation) | owner | 200 []
+v6_invited_classes (real invitation) | coach | 200 []
+v6_invited_classes (real invitation) | admin | 200 []
+v6_invited_classes (real invitation) | assistant | 200 []
+v6_invited_classes (real invitation) | parent | 200 []
+v6_invited_classes (real invitation) | other | 200 []
+v6_invited_classes (real invitation) | invited | 200 []
+v6_invited_classes (real invitation) | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_invited_classes"}
+library_course_sync  | owner | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+library_course_sync  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function library_course_sync"}
+get_student_safety_card  | owner | 200 {"pickup": "Pick A", "emergency_contact": "NEW number 90000 00002"}
+get_student_safety_card  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_student_safety_card  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_student_safety_card  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_student_safety_card  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_student_safety_card  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_student_safety_card  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+get_student_safety_card  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function get_student_safety_card"}
+get_shared_page_batches  | owner | 200 []
+get_shared_page_batches  | coach | 200 []
+get_shared_page_batches  | admin | 200 []
+get_shared_page_batches  | assistant | 200 []
+get_shared_page_batches  | parent | 200 []
+get_shared_page_batches  | other | 200 []
+get_shared_page_batches  | invited | 200 []
+get_shared_page_batches  | guest | 200 []
+v6_page_extra  | owner | 200 null
+v6_page_extra  | coach | 200 null
+v6_page_extra  | admin | 200 null
+v6_page_extra  | assistant | 200 null
+v6_page_extra  | parent | 200 null
+v6_page_extra  | other | 200 null
+v6_page_extra  | invited | 200 null
+v6_page_extra  | guest | 200 null
+coach_saved_item_mark  | owner | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | coach | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | admin | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | assistant | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | parent | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | other | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | invited | 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_saved_items\" violates check constraint \"coach_saved_items_
+coach_saved_item_mark  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function coach_saved_item_mark"}
+v6_academy_members  | owner | 200 [{"name": "Meera Rao", "role": "owner", "subject": "drawing"}, {"name": "Teacher", "role": "coach", "subject": null}, {"name": "Teacher", "role": "adm
+v6_academy_members  | coach | 200 [{"name": "Meera Rao", "role": "owner", "subject": "drawing"}, {"name": "Teacher", "role": "coach", "subject": null}, {"name": "Teacher", "role": "adm
+v6_academy_members  | admin | 200 [{"name": "Meera Rao", "role": "owner", "subject": "drawing"}, {"name": "Teacher", "role": "coach", "subject": null}, {"name": "Teacher", "role": "adm
+v6_academy_members  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_academy_members  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_academy_members  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_academy_members  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_academy_members  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_academy_members"}
+v6_waiting_for_owner  | owner | 200 []
+v6_waiting_for_owner  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+v6_waiting_for_owner  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+v6_waiting_for_owner  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+v6_waiting_for_owner  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+v6_waiting_for_owner  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+v6_waiting_for_owner  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+v6_waiting_for_owner  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_waiting_for_owner"}
+v6_given_back  | owner | 200 []
+v6_given_back  | coach | 200 []
+v6_given_back  | admin | 200 []
+v6_given_back  | assistant | 200 []
+v6_given_back  | parent | 200 []
+v6_given_back  | other | 200 []
+v6_given_back  | invited | 200 []
+v6_given_back  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_given_back"}
+v6_role_requests  | owner | 200 []
+v6_role_requests  | coach | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests  | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests  | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests  | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests  | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests  | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+v6_role_requests  | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_role_requests"}
+--- tables
+class_ages | admin | 200 1
+class_ages | coach | 200 1
+class_ages | assistant | 200 0
+class_ages | parent | 200 0
+class_ages | other | 200 0
+class_ages | invited | 200 0
+class_ages | guest | 401 permission denied for table class_ages
+student_safety_cards | admin | 200 0
+student_safety_cards | coach | 200 0
+student_safety_cards | assistant | 200 0
+student_safety_cards | parent | 200 0
+student_safety_cards | other | 200 0
+student_safety_cards | invited | 200 0
+student_safety_cards | guest | 401 permission denied for table student_safety_cards
+enrolment_pauses | admin | 200 1
+enrolment_pauses | coach | 200 1
+enrolment_pauses | assistant | 200 0
+enrolment_pauses | parent | 200 0
+enrolment_pauses | other | 200 0
+enrolment_pauses | invited | 200 0
+enrolment_pauses | guest | 401 permission denied for table enrolment_pauses
+enrolments | admin | 200 9
+enrolments | coach | 200 7
+enrolments | assistant | 200 0
+enrolments | parent | 200 0
+enrolments | other | 200 0
+enrolments | invited | 200 0
+enrolments | guest | 401 permission denied for table enrolments
+students | admin | 200 11
+students | coach | 200 7
+students | assistant | 200 0
+students | parent | 200 0
+students | other | 200 0
+students | invited | 200 0
+students | guest | 401 permission denied for table students
+class_kit | admin | 200 0
+class_kit | coach | 200 0
+class_kit | assistant | 200 0
+class_kit | parent | 200 0
+class_kit | other | 200 0
+class_kit | invited | 200 0
+class_kit | guest | 401 permission denied for table class_kit
+class_teaching | admin | 404 Could not find the table 'public.class_teaching' in the schema cache
+class_teaching | coach | 404 Could not find the table 'public.class_teaching' in the schema cache
+class_teaching | assistant | 404 Could not find the table 'public.class_teaching' in the schema cache
+class_teaching | parent | 404 Could not find the table 'public.class_teaching' in the schema cache
+class_teaching | other | 404 Could not find the table 'public.class_teaching' in the schema cache
+class_teaching | invited | 404 Could not find the table 'public.class_teaching' in the schema cache
+class_teaching | guest | 404 Could not find the table 'public.class_teaching' in the schema cache
+--- writes nobody else may do
+save_class_ages | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+save_class_ages | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+save_class_ages | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+save_class_ages | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+save_class_ages | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Class unavailable"}
+save_class_ages | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function save_class_ages"}
+add_batch_students | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+add_batch_students | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+add_batch_students | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+add_batch_students | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+add_batch_students | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Batch unavailable"}
+add_batch_students | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function add_batch_students"}
+send_batch_announcement | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_batch_announcement | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_batch_announcement | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_batch_announcement | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_batch_announcement | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_batch_announcement | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function send_batch_announcement"}
+send_parent_signal | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_parent_signal | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_parent_signal | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_parent_signal | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_parent_signal | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+send_parent_signal | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function send_parent_signal"}
+request_makeup | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+request_makeup | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+request_makeup | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+request_makeup | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+request_makeup | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+request_makeup | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function request_makeup"}
+offer_makeup | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+offer_makeup | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+offer_makeup | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+offer_makeup | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+offer_makeup | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+offer_makeup | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function offer_makeup"}
+save_safety_card_checked | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_safety_card_checked | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_safety_card_checked | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_safety_card_checked | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_safety_card_checked | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_safety_card_checked | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function save_safety_card_checked"}
+save_student_safety_card | admin | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_student_safety_card | assistant | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_student_safety_card | parent | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_student_safety_card | other | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_student_safety_card | invited | 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+save_student_safety_card | guest | 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function save_student_safety_card"}
+card after [['NEW number 90000 00002', 'Pick A']] Kabir [['2026-12-23']]
+--- two first cards at one moment, 20 times
+pairs not ended as one saved, one refused: 0
+older app over a changed card 500 {"code": "P0409", "details": null, "hint": null, "message": "This card was changed on another phone"} [['N0']]
+
+--- an idea set aside, right id
+not_relevant activity:drawing:rtl-idea (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_saved_items" violates check constraint "coach_saved_items_item_id_check"'})
+not_relevant drawing-rtl-idea (204, None)
+saved activity:drawing:rtl-idea (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_saved_items" violates check constraint "coach_saved_items_item_id_check"'})
+saved drawing-rtl-idea (204, None)
+shown activity:drawing:rtl-idea (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_saved_items" violates check constraint "coach_saved_items_item_id_check"'})
+shown drawing-rtl-idea (204, None)
+tried activity:drawing:rtl-idea (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_saved_items" violates check constraint "coach_saved_items_item_id_check"'})
+tried drawing-rtl-idea (204, None)
+useful activity:drawing:rtl-idea (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_saved_items" violates check constraint "coach_saved_items_item_id_check"'})
+useful drawing-rtl-idea (204, None)
+owner reads (200, [{'user_id': '6aca1ebd-bb02-4959-b68d-5cac54b5b1e7', 'item_id': 'drawing-rtl-idea', 'state': 'useful', 'state_on': '2026-12-24', 'saved_on': '2026-12-24', 'updated_at': '2026-12-24T05:30:37.206019+00:00', 'times_aside': 0}])
+coach reads (200, [])
+other reads (200, [])
+parent reads (200, [])

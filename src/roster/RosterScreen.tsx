@@ -4,24 +4,25 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
-import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
+import type { Batch, BatchDraft, Student, StudentDraft, Proficiency } from './model';
 import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { enrolmentDates, formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
-import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, pauseEnrolment, restoreBatch, resumeEnrolment, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
-import { currentPause, pauseDetail, pauseFailure, pauseLabel, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
-import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
+import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
+import { useRosterData } from './useRosterData';
+import { enrolmentsOf, hasPlace, useEnrolment } from './useEnrolment';
+import { currentPause, pauseDetail, pauseLabel } from './pauses';
+import { archiveBatchFailure, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
 import { loadCoachName } from './coachName';
 import { Chip, ConsentCard, ParentConnectionCard, SafetyBanner } from './ProfileCards';
-import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
 import { MakeupCard } from '../classes/MakeupCard';
 import { MakeupProposeCard } from '../classes/MakeupProposeCard';
 import { AnnounceSendCard } from '../messages/AnnounceSendCard';
 import { CoachThread } from '../messages/CoachThread';
 import { CheckInCard } from '../checkins/CheckInCard';
-import { RescheduleHistoryCard, VenueNoteCard } from '../classes/VenueCards';
+import { RescheduleHistoryCard } from '../classes/VenueCards';
 import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
@@ -36,9 +37,13 @@ import { firstWhatsappPhone, whatsappNumber } from '../outbound/familyWhatsapp';
 import { deviceStorage } from '../deviceStorage';
 import { ScanRosterScreen, type SavedRosterImport } from '../onboarding/ScanRosterScreen';
 import { PhotoControl } from '../photos/PhotoControl';
-import { localParts } from '../classes/model';
+import { localParts, type ClassDraft } from '../classes/model';
+import { saveClass, loadScheduleOverview } from '../classes/service';
+import { createRepeats, planWeekdays, DEFAULT_WEEKS } from '../classes/repeat';
+import { loadHolidayDates } from '../holidays/rules';
+import { supabase } from '../auth/client';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { BatchDetail, type BatchSuggestion } from './BatchDetail';
+import { BatchDetail, type BatchSuggestion, type BatchSetupItem } from './BatchDetail';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useShowsOwnerSetup } from '../today/ownerSetup';
 
@@ -52,20 +57,7 @@ function Field({ label, value, onChange, disabled, kind = 'text', max }: { label
     keyboardType={kind === 'email' ? 'email-address' : kind === 'phone' ? 'phone-pad' : kind === 'number' ? 'number-pad' : kind === 'money' ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
-// QA-DEF-4101: a roster load always ends. Each try has a deadline (the shared fetch budget is 15 s per request, but the
-// auth lock and paging are outside it); one network-level failure (no server code) is retried once before the
-// error with Refresh roster is shown. A server refusal (it has a code) is shown at once.
-export const ROSTER_LOAD_DEADLINE_MS = 20_000;
-const transient = (failure: unknown) => { const code = typeof failure === 'object' && failure && 'code' in failure ? (failure as { code?: unknown }).code : undefined; return code === undefined || code === null || code === ''; };
-function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('Roster load timed out'), { code: '' })), ms); });
-  return Promise.race([work, late]).finally(() => clearTimeout(timer));
-}
-async function loadRosterBounded(academy: string) {
-  try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
-  catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
-}
+export { ROSTER_LOAD_DEADLINE_MS } from './useRosterData';
 export function RosterScreen({ templatePicker, templateTools, repeatTemplates, academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, initialBatchName = '', openStudentId = null, openBatchId = null, batchSuggestion, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { templatePicker?: (p: { disabled: boolean; onPick: (t: { name: string; room: string }) => void }) => React.ReactNode; templateTools?: (b: { id: string; name: string; room: string }) => React.ReactNode; repeatTemplates?: React.ComponentProps<typeof RepeatClassesCard>['templateSlot']; academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; initialBatchName?: string; openStudentId?: string | null; openBatchId?: string | null; batchSuggestion?: (b: { id: string; name: string }) => BatchSuggestion | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
   // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
@@ -79,22 +71,15 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
   const [photoUrls,setPhotoUrls]=useState<Record<string,string>>({});
-  const [data, setData] = useState<Roster | null>(null);
+  const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
+  const [notice, setNotice] = useFeedbackMessage('success', 'Saved to your workspace');
+  const roster = useRosterData(academy, setError, setNotice), { data, loading, reload, loadVersion, busy, setBusy, settling, writeLock, lockedWrite } = roster;
   const [signals, setSignals] = useState<Record<string, StudentSummary>>({});
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   // QA-DEF-4101: paginate rendered student rows (50 per step) so large rosters stay responsive.
   const [visibleCount, setVisibleCount] = useState(50);
   const [photoBusy, setPhotoBusy] = useState(false);
   const working = busy || photoBusy;
-  // P28 review of #405: after a confirmed write the busy flag is released (the shell is not blocked), but the roster on screen is
-  // stale until the refresh lands. `settling` keeps the roster's own action buttons disabled until then, so a second tap cannot
-  // send the same write again. It is not reported through onBusyChange.
-  const [settling, setSettling] = useState(false);
-  const settlingRef = useRef(false);
   const locked = working || settling;
-  const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
-  const [notice, setNotice] = useFeedbackMessage('success', 'Saved to your workspace');
   const [search, setSearch] = useState('');
   const [batchFilter, setBatchFilter] = useState('all');
   const [showArchived, setShowArchived] = useState(false);
@@ -104,35 +89,26 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const [profileId,setProfileId]=useState<string|null>(null);
   const [profileAddBatch,setProfileAddBatch]=useState(false);
   const [activeBatch, setActiveBatch] = useState<string | null>(null);
+  // FB19 C32: the batch page opens secondary tools as their own page (null = the batch page itself).
+  const [batchPage, setBatchPage] = useState<null | 'makeup'>(null);
+  // FB19 C38: optional class days, start time and length taken when a batch is first built.
+  const [timing, setTiming] = useState<{ days: number[]; start: string; minutes: string }>({ days: [], start: '16:00', minutes: '60' });
+  // FB19 C29: null = not known (a failed or missing read never marks a batch as not set up).
+  const [hasClasses, setHasClasses] = useState<boolean | null>(null);
   const [addingMembers, setAddingMembers] = useState(false);
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [memberSearch, setMemberSearch] = useState('');
-  const writeLock = useRef(false);
-  const [pausing, setPausing] = useState<{ batch: Batch; from: string; until: string } | null>(null);
   const today = localParts(new Date().toISOString(), timezone).date;
+  const enrol = useEnrolment({ academy, today, student: profileId, roster, setError, setNotice }), { pausing, setPausing, leaving, setLeaving, transferring, setTransferring } = enrol;
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<Student | null>(null);
   const [archiveBatchTarget, setArchiveBatchTarget] = useState<Batch | null>(null);
-  const [transferring, setTransferring] = useState<Batch | null>(null);
-  // QA-DEF-2006: a Pause, Leave or Transfer form belongs to one child; opening another child (or none) closes it.
-  useEffect(() => { setPausing(null); setLeaving(null); setTransferring(null); }, [profileId]);
   const [connectionKey, setConnectionKey] = useState(0);
-  const [leaving, setLeaving] = useState<{ batch: Batch; date: string } | null>(null);
-  // Ignore stale responses after another reload or unmount. This avoids restoring
-  // old roster data over a newer save; it does not cancel the network requests.
-  const loadVersion = useRef(0);
-
-  const reload = useCallback(async () => {
-    const version = ++loadVersion.current;
-    setLoading(true); setError('');
-    try { const result = await loadRosterBounded(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
-    catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, 'Your roster could not be loaded. Check the connection and retry.')); return null; }
-    finally { if (loadVersion.current === version) setLoading(false); }
-  }, [academy]);
   // Optional row signals; a failed read leaves plain rows (never blocks the roster).
   useEffect(()=>{let on=true;if(data)void loadStudentSignals(academy,today).then(r=>{if(on)setSignals(summariseStudents({...r,enrolmentStudent:Object.fromEntries(data.enrolments.flatMap(e=>e.id?[[e.id,e.student_id]]:[]))}));}).catch(()=>{if(on)setSignals({});});return()=>{on=false;};},[academy,data,today]);
   useEffect(()=>{if(startWithBatch) onLaunchHandled?.();},[startWithBatch,onLaunchHandled]);
+  useEffect(()=>{setBatchPage(null);},[activeBatch]);
   useEffect(()=>{if(openBatchId){setTab('batches');setProfileId(null);setAddingMembers(false);setActiveBatch(openBatchId);}},[openBatchId]);
   useEffect(()=>{if(openStudentId){setTab('students');setProfileId(openStudentId);setProfileAddBatch(false);onStudentOpened?.();}},[openStudentId,onStudentOpened]);
   useEffect(()=>{if(startWithScan){setScanOpen(true);onLaunchHandled?.();}},[startWithScan,onLaunchHandled]);
@@ -162,6 +138,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   }
   function editBatch(batch?: Batch) {
     setBatchDraft({ id: batch?.id ?? randomUUID(), name: batch?.name ?? '', room: batch?.room ?? '', fee: batch ? (batch.monthly_fee_paise / 100).toFixed(2) : '', instructor: batch?.instructor ?? '', instructorWas: !!batch?.instructor });
+    setTiming({ days: [], start: '16:00', minutes: '60' });
     setDirty(!!studentDraft); setError(''); setNotice(''); setArchiveTarget(null);
   }
   function close() {
@@ -195,16 +172,28 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       const twin = data?.students.find(x => !x.archived_at && x.name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase() === twinKey);
       if (twin && sameNameWarned.current !== twinKey) { sameNameWarned.current = twinKey; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
     }
+    // FB19 C38: a first-time batch can take its weekly timings. Plan them before anything is saved, so a bad time saves nothing.
+    let timingPlan: ClassDraft[] = [];
+    if (batchDraft && !data?.batches.some(x => x.id === batchDraft.id) && timing.days.length) {
+      const planned = await planFirstClasses(batchDraft);
+      if (typeof planned === 'string') { setError(planned); onViewChange(); return; }
+      timingPlan = planned;
+    }
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
     let saved = false;
     try {
       if (batchDraft) {
         await saveBatch(academy, batchDraft);
+        let classNote = '';
+        if (timingPlan.length) {
+          const made = await createRepeats(academy, timingPlan.map(draft => ({ date: draft.startDate, startTime: draft.startTime, endTime: draft.endTime, draft })), timezone, saveClass);
+          classNote = made.failed ? ` ${made.created} of ${timingPlan.length} classes were created; ${made.failed} could not be saved (${made.firstError}). Open the batch and use Repeat a class weekly to add the rest.` : ` ${made.created} ${made.created === 1 ? 'class' : 'classes'} added to the schedule.`;
+        }
         if (studentDraft) {
           setStudentDraft(value => value ? { ...value, batches: [...new Set([...value.batches, batchDraft.id])] } : value);
           setBatchDraft(null); setDirty(true);
-          setNotice('Batch created and selected. Save the student to finish.');
-        } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice('Batch saved.'); }
+          setNotice(`Batch created and selected. Save the student to finish.${classNote}`);
+        } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice(`Batch saved.${classNote}`); }
       } else if (studentDraft) { await saveStudent(academy, studentDraft); const wasSeparate = sameNameWarned.current === twinKey && twinKey !== ''; close(); setNotice(wasSeparate ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
       saved = true;
     } catch (failure) { setError(rosterFailure(failure, 'The save could not be confirmed. Your entries are still here. Retry safely.')); onViewChange(); }
@@ -212,28 +201,25 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     // QA-DEF-4101: the save is confirmed, so the busy flag is already released; the list refresh has its own loading state.
     if (saved) await reload();
   }
+  // Plans the first weekly classes from the form (8 weeks from today, holidays skipped). Returns the drafts, or the problem text.
+  async function planFirstClasses(draft: BatchDraft): Promise<ClassDraft[] | string> {
+    const minutes = Number(timing.minutes.trim());
+    const [h, m] = timing.start.trim().split(':').map(Number);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(timing.start.trim()) || !Number.isInteger(minutes) || minutes < 15 || minutes > 480) return 'Enter the class start as HH:MM (for example 16:00) and the length in minutes (15 to 480).';
+    const endMin = h * 60 + m + minutes; if (endMin >= 1440) return 'The class must end before midnight. Use an earlier start or a shorter length.';
+    const endTime = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+    let holidays: string[] = []; try { holidays = supabase ? await loadHolidayDates(supabase as never, academy) : []; } catch { holidays = []; }
+    const from = today, until = new Date(Date.parse(`${from}T12:00:00Z`) + 7 * (DEFAULT_WEEKS - 1) * 86_400_000).toISOString().slice(0, 10);
+    const plan = planWeekdays({ batch: draft.id, days: timing.days, from, until, startTime: timing.start.trim(), endTime, room: draft.room }, { timezone, existing: [], holidayDates: holidays, newId: randomUUID });
+    if (!plan.ok) return plan.reason;
+    return plan.items.map(i => i.draft);
+  }
   async function saveBeforePhoto() {
     if (!studentDraft || writeLock.current) throw new Error('Student unavailable');
     const invalid=validateStudent(studentDraft);if(invalid){setError(invalid);throw new Error('Complete the student fields first');}
     writeLock.current=true;
     try {await saveStudent(academy,studentDraft);await reload();setDirty(false);setNotice('Student details saved.');}
     finally {writeLock.current=false;}
-  }
-  // QA-DEF-4101 follow-up (#400 pattern): hold busy/writeLock only for the write itself. Once the write is confirmed the lock is
-  // released in finally, the confirmation is shown, and only then is the list refreshed (it has its own loading state).
-  // The write is sent once; a failure is shown and never retried automatically.
-  async function lockedWrite(write: () => Promise<() => void>, fail: (failure: unknown) => void) {
-    if (busy || writeLock.current || settlingRef.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    let confirmed: (() => void) | null = null;
-    try { confirmed = await write(); }
-    catch (failure) { fail(failure); }
-    finally { writeLock.current = false; setBusy(false); }
-    if (!confirmed) return;
-    settlingRef.current = true; setSettling(true);
-    const refreshing = reload();
-    confirmed();
-    try { await refreshing; } finally { settlingRef.current = false; setSettling(false); }
   }
   async function confirmArchive() {
     const target = archiveTarget; if (!target) return;
@@ -255,56 +241,6 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     await lockedWrite(async () => { await restoreBatch(batch.id); return () => setNotice(`${batch.name} is active again.`); },
       failure => setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')));
   }
-  // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
-  async function undoLeave(student: Student, batch: Batch) {
-    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); },
-      failure => {
-        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
-      });
-  }
-  // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
-  async function confirmLeave(student: Student) {
-    if (!leaving || busy || writeLock.current) return;
-    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === leaving.batch.id);
-    const date = leaving.date.trim(), problem = enrolment ? endDateProblem(date, enrolment, today) : 'This student is not in that batch.';
-    if (problem) { setError(problem); return; }
-    const batch = leaving.batch;
-    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today)); },
-      failure => {
-        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
-      });
-  }
-
-  // V3 3.2-F5: pause or resume ONE enrolment. The child stays enrolled; attendance and fees skip the paused days. Nothing is deleted.
-  async function confirmPause(student: Student) {
-    if (!pausing || busy || writeLock.current) return;
-    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === pausing.batch.id);
-    const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
-    if (problem) { setError(problem); return; }
-    const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
-      failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
-  }
-  async function confirmResume(student: Student, batch: Batch) {
-    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === batch.id && !e.ends_on);
-    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); if (enrolment) setData(cur => cur ? { ...cur, pauses: (cur.pauses ?? []).filter(p => p.enrolment_id !== enrolment.id) } : cur); return () => setNotice(resumeMessage(student.name, batch.name)); },
-      failure => setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')));
-  }
-
-  // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
-  async function confirmTransfer(student: Student, from: Batch, to: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    let joined = false;
-    try { await addBatchStudents(academy, to.id, [student.id]); joined = true; await endEnrolment(student.id, from.id, today); setTransferring(null); await reload(); setNotice(`${student.name} moved from ${from.name} to ${to.name}.`); }
-    catch (failure) {
-      if (joined) { setTransferring(null); await reload(); setError(`${student.name} is now in both ${from.name} and ${to.name}: joining ${to.name} worked, but leaving ${from.name} could not be confirmed. Use Leave this batch on ${from.name} to finish.`); }
-      else setError(rosterFailure(failure, `Moving ${student.name} could not be confirmed. Nothing was changed. Retry safely.`));
-    }
-    finally { writeLock.current = false; setBusy(false); }
-  }
   async function saveMembers() {
     if (!activeBatch || !selectedMembers.length || writeLock.current) return;
     writeLock.current = true; setBusy(true); setError('');
@@ -315,17 +251,25 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const profile = data?.students.find(student=>student.id===profileId);
   const profileBatches = profile ? data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).map(e=>data.batches.find(b=>b.id===e.batch_id)).filter((b):b is Batch=>!!b)??[] : [];
   const profileContact = data?.contacts.find(contact=>contact.student_id===profile?.id);
-  const profileEnrolments = profile ? (data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).flatMap(e=>{const batch=data.batches.find(b=>b.id===e.batch_id);return batch?[{enrolment:e,batch}]:[];})??[]) : [];
-  const leftBefore = (batch: Batch) => !!profile && !!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id);
-  const transferTargets = profile ? batches.filter(batch=>!leftBefore(batch)) : [];
-  const transferSkipped = profile ? batches.filter(batch=>leftBefore(batch)&&!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
+  const { enrolments: profileEnrolments, targets: transferTargets, skipped: transferSkipped } = enrolmentsOf(data, profile, today);
   const [childStages,setChildStages]=useState<string[]>([]);
   const stageKey=profileBatches.map(b=>b.id).join(',');
   useEffect(()=>{let on=true;setChildStages([]);if(profile&&stageKey)void Promise.all(stageKey.split(',').map(b=>loadPath(deviceStorage as KV,academy,b).catch(()=>null))).then(ps=>{if(on)setChildStages(stagesForChild(ps.filter((p):p is TeachingPath=>!!p)));});return()=>{on=false;};},[academy,profile?.id,stageKey]);
   const selectedBatch = data?.batches.find(batch => batch.id === activeBatch && !batch.archived_at);
   const members = data && activeBatch ? batchStudents(data, activeBatch, today) : [];
+  function setupItems(b: Batch): BatchSetupItem[] {
+    const items: BatchSetupItem[] = [];
+    if (!members.length) items.push({ key: 'students', text: 'Add students', onPress: () => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); } });
+    if (!(b.monthly_fee_paise > 0)) items.push({ key: 'fees', text: 'Add fees', onPress: () => editBatch(b) });
+    if (!(b.room ?? '').trim()) items.push({ key: 'location', text: 'Add location', onPress: () => editBatch(b) });
+    if (hasClasses === false) items.push({ key: 'schedule', text: 'Add schedule', onPress: onScheduleBatch ? () => onScheduleBatch(b.id) : undefined });
+    return items;
+  }
+  // FB19 C29: whether the open batch has any class in the schedule window. Unknown (read failed) never counts as missing.
+  const selectedBatchId = selectedBatch?.id;
+  useEffect(() => { let on = true; setHasClasses(null); if (selectedBatchId) void loadScheduleOverview(academy, new Date().toISOString()).then(rows => { if (on) setHasClasses(rows.some(r => r.batch_id === selectedBatchId)); }).catch(() => { if (on) setHasClasses(null); }); return () => { on = false; }; }, [academy, selectedBatchId, data]);
   const heading = batchDraft ? (studentDraft ? 'Create a batch for this student' : data?.batches.some(x => x.id === batchDraft.id) ? 'Edit batch' : 'Create a batch') : studentDraft ? (data?.students.some(x => x.id === studentDraft.id) ? 'Edit student' : 'Add a student')
-    : profile ? profile.name : selectedBatch ? selectedBatch.name : tab === 'students' ? 'Students' : 'Your batches';
+    : profile ? profile.name : selectedBatch ? (batchPage === 'makeup' ? 'Make-up classes' : selectedBatch.name) : tab === 'students' ? 'Students' : 'Your batches';
   const list = data?.students.filter(student => (!!student.archived_at === showArchived) && student.name.toLowerCase().includes(search.toLowerCase())
     && (batchFilter === 'all' || data.enrolments.some(e => e.student_id === student.id && e.batch_id === batchFilter))) ?? [];
   async function refreshImported(result:SavedRosterImport){
@@ -338,7 +282,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     onOpenBatch={id=>{setScanOpen(false);setProfileId(null);setStudentDraft(null);setTab('batches');setActiveBatch(id);setAddingMembers(false);setDirty(false);onViewChange();}}
     onOpenStudent={id=>{setScanOpen(false);setStudentDraft(null);setTab('students');setProfileId(id);setProfileAddBatch(false);setDirty(false);onViewChange();}}/>;
   return <View style={s.root} pointerEvents={photoBusy ? 'none' : 'auto'}>
-    <Text style={s.kicker}>THE PEOPLE BEHIND YOUR TEACHING</Text><Text accessibilityRole="header" style={s.heading}>{heading}</Text>
+    <Text accessibilityRole="header" style={s.heading}>{heading}</Text>
     {tab==='students'&&!profile&&!selectedBatch&&!studentDraft&&!batchDraft&&!!data&&<Text style={s.body}>{(n=>`${n} ${n===1?'child':'children'}`)(data.students.filter(x=>!x.archived_at).length)} · {(n=>`${n} ${n===1?'batch':'batches'}`)(data.batches.filter(x=>!x.archived_at).length)}</Text>}
     {/* Inline context stays available; ActionFeedback announces the result outside scrolling. */}
     {!!notice && <Text style={s.notice}>{notice}</Text>}
@@ -379,6 +323,15 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       <Text style={s.body}>Only a batch name is required. Fees can be set later.</Text>
       <Field label="Monthly fee (₹)" kind="money" max={12} value={batchDraft.fee} disabled={locked} onChange={value => updateBatch('fee', value)} />
       <Text style={s.body}>This sets a default fee. It does not issue an invoice or collect money.</Text>
+      {!data?.batches.some(x => x.id === batchDraft.id) && <View style={s.field}>
+        <Text style={s.label}>Class days and time (optional)</Text>
+        <Text style={s.body}>Pick the weekly days to add the next 8 weeks of classes now. Holidays are skipped. You can also do this later.</Text>
+        <View style={s.chips}>{([[1, 'Mon', 'Monday'], [2, 'Tue', 'Tuesday'], [3, 'Wed', 'Wednesday'], [4, 'Thu', 'Thursday'], [5, 'Fri', 'Friday'], [6, 'Sat', 'Saturday'], [0, 'Sun', 'Sunday']] as [number, string, string][]).map(([v, short, long]) => { const on = timing.days.includes(v); return <Pressable key={v} accessibilityRole="button" accessibilityLabel={long} aria-pressed={on} accessibilityState={{ selected: on, disabled: locked }} disabled={locked} onPress={() => { setTiming(x => ({ ...x, days: on ? x.days.filter(d => d !== v) : [...x.days, v] })); setDirty(true); }} style={[s.chip, on && s.selected]}><Text style={[s.label, on && s.selectedText]}>{short}</Text></Pressable>; })}</View>
+        {timing.days.length > 0 && <>
+          <Field label="Class start time" value={timing.start} disabled={locked} max={5} onChange={v => { setTiming(x => ({ ...x, start: v })); setDirty(true); }} />
+          <Field label="Class length (minutes)" kind="number" max={3} value={timing.minutes} disabled={locked} onChange={v => { setTiming(x => ({ ...x, minutes: v })); setDirty(true); }} />
+        </>}
+      </View>}
       <Button label={busy ? 'Saving…' : 'Save batch'} disabled={locked} onPress={() => { void save(); }} />
       <Button label="Back to batches" soft disabled={locked} onPress={back} />
     </View> : profile ? <>
@@ -392,31 +345,31 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           <View style={s.studentHeading}><Text style={[s.title,s.grow]}>{batch.name}</Text>{(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p&&p.paused_from<=today&&!batch.archived_at?<Chip label="Paused" tone="warn" />:<Chip label={batch.archived_at?'Archived':'Active'} tone={batch.archived_at?'neutral':'good'} />;})()}</View>
           <Text style={s.body}>{enrolmentDates(enrolment,today)}{batch.archived_at?' · read only':''}</Text>
           {(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p?<Text accessibilityLabel={pauseLabel(p,today)} style={s.body}>{pauseDetail(p)} Not on the attendance list; no new fee invoice for a fully paused month.</Text>:null;})()}
-          <Button label={`Open batch ${batch.name}`} soft disabled={working||!!batch.archived_at} onPress={()=>{setProfileId(null);setProfileAddBatch(false);setTab('batches');setActiveBatch(batch.id);onViewChange();}}/>
+          <Button label={`See your batch ${batch.name}`} soft disabled={working||!!batch.archived_at} onPress={()=>{setProfileId(null);setProfileAddBatch(false);setTab('batches');setActiveBatch(batch.id);onViewChange();}}/>
           {!profile.archived_at&&!batch.archived_at&&(leaving?.batch.id===batch.id?<View style={s.card}>
             <Field label={`Last class date in ${batch.name} (YYYY-MM-DD)`} value={leaving.date} disabled={locked} max={10} onChange={value=>setLeaving({batch,date:value})}/>
             <Text style={s.caption}>{profile.name} stays in all other batches. Attendance already recorded is kept. A future date can be undone.</Text>
-            <Button label={`Confirm leaving ${batch.name}`} disabled={locked} onPress={()=>{void confirmLeave(profile);}}/>
+            <Button label={`Confirm leaving ${batch.name}`} disabled={locked} onPress={()=>{void enrol.confirmLeave(profile);}}/>
             <Button label={`Keep in ${batch.name}`} soft disabled={locked} onPress={()=>{setLeaving(null);setError('');}}/>
           </View>:transferring?.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
             <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
-            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
-            {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already left them: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
+            {transferTargets.some(target=>target.id!==batch.id)?transferTargets.filter(target=>target.id!==batch.id).map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void enrol.confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
+            {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already has a place there from a later day: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
             <Button label="Cancel transfer" soft disabled={locked} onPress={()=>setTransferring(null)}/>
           </View>:pausing?.batch.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Pause {profile.name} in {batch.name}</Text>
             <Field label={`First paused day in ${batch.name} (YYYY-MM-DD, blank = today)`} value={pausing.from} disabled={locked} max={10} onChange={value=>setPausing({batch,from:value,until:pausing.until})}/>
             <Field label={`Last paused day in ${batch.name} (YYYY-MM-DD, blank = until I resume)`} value={pausing.until} disabled={locked} max={10} onChange={value=>setPausing({batch,from:pausing.from,until:value})}/>
-            <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.</Text>
-            <Button label={`Confirm pause in ${batch.name}`} disabled={locked} onPress={()=>{void confirmPause(profile);}}/>
+            <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, class messages wait until {profile.name} is back, and a month paused on every day gets no new invoice. Resume any time.</Text>
+            <Button label={`Confirm pause in ${batch.name}`} disabled={locked} onPress={()=>{void enrol.confirmPause(profile);}}/>
             <Button label={`Keep ${profile.name} active in ${batch.name}`} soft disabled={locked} onPress={()=>{setPausing(null);setError('');}}/>
           </View>:<View style={s.tabs}>
             {currentPause(data?.pauses,enrolment.id,today)
-              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{void enrol.confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
               :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
             {enrolment.ends_on&&enrolment.ends_on>=today
-              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void enrol.undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
               :<Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>}
             <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
           </View>)}
@@ -428,7 +381,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       </View>
       {profileAddBatch&&!profile.archived_at&&<View style={s.card}>
         <Text style={s.body}>Choose an existing batch. The student keeps their other batches.</Text>
-        {batches.filter(batch=>!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={locked} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
+        {batches.filter(batch=>!hasPlace(data,profile.id,batch.id,today)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={locked} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
         <Button label="Create a batch for this student" soft disabled={locked} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
       </View>}
       {!profile.archived_at&&<ParentConnectionCard key={`conn-${profile.id}`} academy={academy} studentId={profile.id} guardian={profileContact?.name??null} reloadKey={connectionKey} />}
@@ -456,7 +409,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       {tab==='batches'&&<View style={s.tabs}><Button label="Students" soft disabled={locked} onPress={() => { setTab('students'); setError(''); }} />
         <Button label="Batches" disabled={locked} onPress={() => { setTab('batches'); setError(''); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading roster" color={c.sky} />}
-      {tab==='batches'&&<Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />}
+      {tab==='batches'&&!!error&&<Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />}
       {tab === 'students' ? <>
         {!!data && !error && <SafetyFlagsNotice state={safety} />}
         {data && <>
@@ -481,6 +434,10 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
         {ownerTools && <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>}
         <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
           <Button label="Batches" soft disabled={locked} onPress={() => { setTab('batches'); setError(''); }} /></View>
+      </> : selectedBatch && batchPage === 'makeup' ? <>
+        <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, enrolment: en?.id, pauses: data?.pauses, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
+        <MakeupProposeCard key={`makeup-propose-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: null }))} />
+        <Button label="Back to batch" soft disabled={locked} onPress={() => { setBatchPage(null); onViewChange(); }} />
       </> : selectedBatch ? <>
         <BatchDetail name={selectedBatch.name} room={selectedBatch.room ?? ''} instructor={selectedBatch.instructor ?? ''}
           feeText={ownerTools ? `${formatFee(selectedBatch.monthly_fee_paise)} per student / month` : null} loading={loading && !data} locked={locked}
@@ -492,7 +449,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={locked} onChange={setMemberSearch} />
           {data?.students.filter(student => !student.archived_at && student.name.toLowerCase().includes(memberSearch.toLowerCase())
-            && !data.enrolments.some(e => e.student_id === student.id && e.batch_id === activeBatch)).map(student => <Pressable key={student.id}
+            && !hasPlace(data, student.id, activeBatch!, today)).map(student => <Pressable key={student.id}
               accessibilityRole="checkbox" accessibilityLabel={`Add ${student.name} to batch`} aria-checked={selectedMembers.includes(student.id)}
               accessibilityState={{ checked: selectedMembers.includes(student.id), disabled: busy }} disabled={locked}
               onPress={() => { setSelectedMembers(ids => ids.includes(student.id) ? ids.filter(id => id !== student.id) : [...ids, student.id]); setDirty(true); }} style={[s.check, selectedMembers.includes(student.id) && s.selected]}>
@@ -515,33 +472,26 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           </View>)}
         </>}
           </>}
+          setup={ownerTools ? { missing: setupItems(selectedBatch), onSetItUp: () => editBatch(selectedBatch) } : undefined}
           onEdit={ownerTools ? () => editBatch(selectedBatch) : undefined} onAddStudents={ownerTools ? () => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); } : undefined} />
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} templateSlot={repeatTemplates} />
-        {ownerTools ? templateTools?.({ id: selectedBatch.id, name: selectedBatch.name, room: selectedBatch.room ?? '' }) : null}
-        <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
-        <MakeupProposeCard key={`makeup-propose-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: null }))} />
+        <Button label="Make-up classes" soft disabled={locked} onPress={() => { setBatchPage('makeup'); onViewChange(); }} />
         <AnnounceSendCard key={`announce-${selectedBatch.id}`} batch={selectedBatch.id} />
-        <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
         <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
-        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
+        {ownerTools && <Button label={`Archive batch ${selectedBatch.name}`} soft disabled={locked} onPress={() => setArchiveBatchTarget(selectedBatch)} />}
         <Button label="Back to batches" soft disabled={locked} onPress={() => { setActiveBatch(null); onViewChange(); }} />
       </> : <>
-        {ownerTools && <Button label="Create a batch" disabled={!data || loading || working} onPress={() => editBatch()} />}
-        <Button label="Load all saved batches" soft disabled={loading || working} onPress={()=>{void loadAllBatches();}} />
-        {showAllBatches && <Button label="Show active batches only" soft disabled={loading || working} onPress={()=>setShowAllBatches(false)} />}
-        {data && <Text style={s.body}>{showAllBatches?'Showing all saved batches':'Showing active batches'} for this academy: {batches.length} active, {data.batches.length-batches.length} archived.</Text>}
-        {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Earlier batches may be archived. Load all saved batches to review them.':(ownerTools ? 'No batches yet. Create your first teaching group.' : 'No batches assigned to you yet. Ask the academy owner to add you to a batch.')}</Text>}
+        {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Your earlier batches are archived. Open Archived batches to review them.':(ownerTools ? 'No batches yet. Create your first teaching group.' : 'No batches assigned to you yet. Ask the academy owner to add you to a batch.')}</Text>}
         {displayedBatches.map(batch => <View key={batch.id} style={s.card}><Text style={s.title}>{batch.name}</Text>
           {!!batch.archived_at && <Text style={s.body}>Archived · read only</Text>}
-          <Text style={s.body}>{batch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(batch.monthly_fee_paise)}/month` : ''}</Text>
-          {!!batch.instructor?.trim() && <Text style={s.body}>Instructor: {batch.instructor.trim()}</Text>}
-          <Text style={s.body}>{data ? batchStudents(data, batch.id, today).length : 0} active students</Text>
-          <Button label={`Open batch ${batch.name}`} disabled={working || !!batch.archived_at} onPress={() => { setActiveBatch(batch.id); setAddingMembers(false); onViewChange(); }} />
-          {ownerTools && <Button label={`Edit ${batch.name}`} soft disabled={working || !!batch.archived_at} onPress={() => editBatch(batch)} />}
-          {ownerTools && !batch.archived_at && <Button label={`Archive batch ${batch.name}`} soft disabled={locked} onPress={() => setArchiveBatchTarget(batch)} />}
+          <Text style={s.body}>{batch.room || 'Location not set'} · {data ? batchStudents(data, batch.id, today).length : 0} active students</Text>
+          {!batch.archived_at && <Button label={`See your batch ${batch.name}`} disabled={working} onPress={() => { setActiveBatch(batch.id); setAddingMembers(false); onViewChange(); }} />}
           {ownerTools && !!batch.archived_at && <Button label={`Restore batch ${batch.name}`} soft disabled={locked} onPress={() => { void confirmRestoreBatch(batch); }} />}
         </View>)}
+        {ownerTools && <Button label="Create a batch" soft disabled={!data || loading || working} onPress={() => editBatch()} />}
+        {ownerTools && !showAllBatches && <Button label="Archived batches" soft disabled={loading || working} onPress={()=>{void loadAllBatches();}} />}
+        {ownerTools && showAllBatches && <Button label="Hide archived batches" soft disabled={loading || working} onPress={()=>setShowAllBatches(false)} />}
       </>}
 
       <ConfirmDialog visible={archiveBatchTarget !== null} title={`Archive ${archiveBatchTarget?.name ?? 'batch'}?`}
@@ -560,7 +510,7 @@ const s = StyleSheet.create({
   profileHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,borderRadius:18,padding:14,gap:12,alignItems:'center'},profileAvatar:{width:64,height:64,borderRadius:32},profileInitial:{fontSize:26,fontWeight:'800',color:c.black},profileName:{fontSize:24,fontWeight:'700',letterSpacing:-0.8,color:c.text},profileTags:{flexDirection:'row',flexWrap:'wrap',gap:6,justifyContent:'center'},profileTag:{color:c.text,backgroundColor:c.raised,borderRadius:999,paddingHorizontal:9,paddingVertical:4,fontSize:10.5,fontWeight:'800'},
   studentHeading: { flexDirection: 'row', gap: 11, alignItems: 'center' }, smallAvatar: {width:34,height:34,borderRadius:17}, initialAvatar: {width:34,height:34,borderRadius:17,backgroundColor:c.sky,alignItems:'center',justifyContent:'center'}, initial:{fontSize:12,fontWeight:'800',color:c.black},
   batchHero: { backgroundColor:c.surface,borderWidth:1,borderColor:c.border,borderRadius:18,padding:14,gap:12 }, heroTitle: { color:c.text,fontSize:24,fontWeight:'700',letterSpacing:-0.8 }, heroBody: { color:c.muted,fontSize:12.5,lineHeight:19 },
-  root: { gap:16 }, kicker: { color:c.sky,fontSize:10,letterSpacing:1.5,fontWeight:'800' },
+  root: { gap:16 },
   heading: { fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.text },
   title: { fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text }, body: { color:c.muted,fontSize:13,lineHeight:20 },
   enrolment: { gap:8,paddingBottom:6 }, grow: { flex:1 },

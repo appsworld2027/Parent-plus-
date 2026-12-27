@@ -1,0 +1,150 @@
+
+ RUN  v5.1.0 /home/user/Parent-plus-
+
+## independent
+  s2: Tell us when you teach. | Voice, photo, text or manual. One minute. -> b_schedule
+  s4: Turn them into a class | Tell us when you teach and we group everyone. -> b_schedule
+  s5: Pick a course for these classes | A ready-to-review plan that fits your style. -> roadmap
+  s6: Add your first students | Your course is ready for them. -> addstudents
+  s9: Share how it went | Quick, voice or type. Parents hear from you, not from us. -> feedback
+  s12: Check that your week still fits | Start with the days you teach now. The rest can follow. -> classes
+  empty: Picture your students here
+  tips 4 growth 3 empty places students,classes,feedback,inbox
+## invited
+  s2: V6 words / none
+  s4: V6 words / none
+  s5: Meet your students | Read the names before class. A child notices when you know theirs. -> students
+  s6: Get your first plan ready | Your class is set. The children appear once the academy adds them. -> plan
+  s9: Write a line about today | The owner reads it before any parent does. -> feedback
+  s12: Check which classes are yours now | The academy may have changed them while you were away. -> classes
+  empty: No students in your classes yet
+  tips 4 growth 2 empty places classes,students,feedback
+## existing_timetable
+  s2: Bring your timetable as it is | Take a photo or paste the text. You check it before anything is saved. -> b_schedule
+  s4: Add the timetable for these students | A photo of it is enough. We read the days and times. -> b_schedule
+  s5: Match a course to your classes | You know your groups. Pick the four weeks that suit them. -> roadmap
+  s6: Bring your student list too | Paste the names you already have, or use a photo of the register. -> addstudents
+  s9: Add the note you would have written | A line here is kept with the class and easy to find. -> feedback
+  s12: Bring in your new timetable | A photo or a few lines will do. Nothing old is lost. -> b_schedule
+  empty: Your register goes here
+  tips 4 growth 2 empty places classes,students,feedback
+## new_no_students
+  s2: Choose the days you want to teach | A plan for the week is enough. You can change it later. -> b_schedule
+  s4: Give your first students a course | Start small: four weeks, one theme each. -> roadmap
+  s5: Give your first students a course | Start small: four weeks, one theme each. -> roadmap
+  s6: Add your first students | Your course is ready for them. -> addstudents
+  s9: Write down what went well | Your first notes show parents how you see their child. -> feedback
+  s12: Start again with one class | One day and one group is plenty to begin with. -> b_schedule
+  empty: Your first student will be here
+  tips 4 growth 4 empty places students,classes,inbox,feedback
+## multi_batch
+  s2: Bring in all your classes at once | Say the whole week in one go. We sort it into groups. -> b_schedule
+  s4: Put your students into groups | Add the classes first, then give each child a place. -> b_schedule
+  s5: Confirm the course for every class | One confirmation covers each group that has none yet. -> roadmap
+  s6: Fill one class at a time | Open a class and add its students there, so nobody lands in the wrong group. -> classes
+  s9: Note this class before the next begins | One line per group keeps them apart in your mind. -> feedback
+  s12: Check each class is still running | Cancel a date that will not happen, and keep the rest. -> classes
+  empty: No students in your groups yet
+  tips 4 growth 2 empty places classes,students,feedback
+## home_tutor
+  s2: When do you teach? | A day and a time is all we need. -> b_schedule
+  s4: Choose a time for your little group | Pick the afternoon that suits you and the families. -> b_schedule
+  s5: Pick four easy weeks | A gentle plan. Look it over first, then confirm it. -> roadmap
+  s6: Add the children you teach | Just their names. It is a small list and it stays private. -> addstudents
+  s9: Tell one parent something lovely | A small moment from today is enough. -> feedback
+  s12: Open your door again | Choose a day, and let the families know when you are ready. -> classes
+  empty: No children added yet
+  tips 4 growth 3 empty places classes,students,feedback
+## part_time
+  s2: Which days are for coaching? | Add only those. Your other days stay empty. -> b_schedule
+  s4: Give your students a day | Choose the one that is truly free for you. -> b_schedule
+  s5: Take the ready course | Confirm it once and four weeks of planning are done. -> roadmap
+  s6: Add your students in one sitting | Paste the list tonight and it is done before the weekend. -> addstudents
+  s9: Say your feedback aloud | Record it on the way home and check it later. -> feedback
+  s12: Free again to coach? | Bring back the day that fits your life now. -> b_schedule
+  empty: No students yet
+  tips 4 growth 2 empty places classes,students,feedback
+## full_time
+  s2: Set up your working week | Add every class you run, on every day you run it. -> b_schedule
+  s4: Build classes around your students | Start with your busiest day. -> b_schedule
+  s5: Set the month for all your classes | A confirmed course gives you back your planning evenings. -> roadmap
+  s6: Bring in your full student list | Paste it once, then connect parents as you go. -> addstudents
+  s9: Let families see the work | A regular line from you is what they tell others about. -> feedback
+  s12: Restart with your strongest class | Bring back one group, then add the others. -> classes
+  empty: Your student list is empty
+  tips 4 growth 3 empty places classes,students,fees,feedback
+## academy_owner
+  s2: Enter the academy’s timetable | Add every class first. Coaches can be given theirs after that. -> b_schedule
+  s4: Open classes for your students | Set the days, then decide who teaches them. -> b_schedule
+  s5: Agree one course for the academy | Every class then teaches from the same four weeks. -> roadmap
+  s6: Enrol the academy’s students | Paste the list, then place each child in a class. -> addstudents
+  s9: Tell parents about today | Write a line about the class while it is fresh. -> feedback
+  s12: Take stock of the academy | Check which classes still run before you restart. -> classes
+  empty: No students enrolled yet
+  tips 4 growth 3 empty places classes,students,fees,inbox
+## academy_admin
+  s2: V6 words / none
+  s4: Check the student list | Look for missing or doubled names and tell the owner. -> students
+  s5: Check the student list | Look for missing or doubled names and tell the owner. -> students
+  s6: See which classes are still empty | The owner can add students once you have the names. -> classes
+  s9: See whether the register was saved | If it was not, remind the coach while it is fresh. -> classes
+  s12: Get to know the week again | Start with the classes, then look at the fees. -> classes
+  empty: No students to look after yet
+  tips 4 growth 2 empty places classes,students,fees
+## assistant
+  s2: V6 words / none
+  s4: V6 words / none
+  s5: Learn the names in your class | You will be the one they turn to when the lead coach is busy. -> students
+  s6: Look at what the class will do | Knowing the plan is half of helping well. -> plan
+  s9: Write what you saw from the side | You notice things the lead coach cannot. -> feedback
+  s12: Ask which class you help with now | It shows here once it is yours. -> classes
+  empty: No names yet
+  tips 4 growth 2 empty places classes,students,feedback
+## multi_location
+  s2: Add your week, place by place | Put the place in the class name, so you always know where to go. -> b_schedule
+  s4: Set a day for each place | Leave time to travel between them. -> b_schedule
+  s5: One course for every place | The same four weeks keep your groups level with each other. -> roadmap
+  s6: Add students for one place first | Finish that group, then turn to the next one. -> addstudents
+  s9: Write before you travel | The next place will take over your thoughts. -> feedback
+  s12: Which places are you back at? | Keep those classes and cancel the dates that will not run. -> classes
+  empty: No students added yet
+  tips 4 growth 2 empty places classes,students,feedback
+## returning
+  s2: Finish what you started | A few answers are left, then your space is ready. -> b_schedule
+  s4: Give your students a new day | Choose what suits you now, not what suited you then. -> b_schedule
+  s5: Start a fresh month | Begin the four weeks again. Children enjoy meeting an old favourite. -> roadmap
+  s6: See who is coming back | Add the students who will join you this time. -> addstudents
+  s9: Tell families it was good to be back | A warm line is a lovely way to restart. -> feedback
+  s12: Pick up with your next class | Your plan is ready when you are. -> plan
+  empty: No students in your list
+  tips 4 growth 2 empty places classes,students,feedback
+TIP phonetics s5: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Ears before eyes. Play one listening gam / Five minutes, then move. Change the acti / Keep sounds pure. Say "s", not "suh". Ex
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A sound list for each group. Tick the so / Ears before eyes. Play one listening gam / Five minutes, then move. Change the acti / Keep sounds pure. Say "s", not "suh". Ex / One bag that moves with you. Pack cards,
+TIP phonetics s7: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Five minutes, then move. Change the acti / Keep sounds pure. Say "s", not "suh". Ex
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A sound list for each group. Tick the so / Five minutes, then move. Change the acti / Keep sounds pure. Say "s", not "suh". Ex / One bag that moves with you. Pack cards,
+TIP drawing s5: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Bigger paper for smaller hands. Young ch / Date every sheet. Write the date on the  / Show, then hide. Take your sample away b
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A folder for each group. Keep one sample / Bigger paper for smaller hands. Young ch / Date every sheet. Write the date on the  / One theme, two levels. Give two groups t / Show, then hide. Take your sample away b
+TIP drawing s7: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Date every sheet. Write the date on the  / Show, then hide. Take your sample away b
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A folder for each group. Keep one sample / Date every sheet. Write the date on the  / One theme, two levels. Give two groups t / Show, then hide. Take your sample away b
+TIP football s5: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: A ball for each child. If you are short  / Right ball, right size. A soft size 3 ba / Short lines, short talks. Keep talks und / Walk the ground first. Look for stones, 
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A ball for each child. If you are short  / Fix a ground for each group. The same co / Right ball, right size. A soft size 3 ba / Short lines, short talks. Keep talks und / Teach a helper your stop call. Two adult / Walk the ground first. Look for stones, 
+TIP football s7: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Short lines, short talks. Keep talks und / Walk the ground first. Look for stones, 
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: Fix a ground for each group. The same co / Short lines, short talks. Keep talks und / Teach a helper your stop call. Two adult / Walk the ground first. Look for stones, 
+TIP gymnastics s5: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Check every gap. Mats slide apart during / Eyes on the riskiest place. Stand where  / Say what to do. "Slow, soft knees" works
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A second adult for a fuller class. When  / Check every gap. Mats slide apart during / Eyes on the riskiest place. Stand where  / Say what to do. "Slow, soft knees" works / Set the hall out once. Plan classes that
+TIP gymnastics s7: 2 different sets
+   independent,invited,existing_timetable,new_no_students,home_tutor,part_time,assistant,returning: Check every gap. Mats slide apart during / Eyes on the riskiest place. Stand where  / Say what to do. "Slow, soft knees" works
+   multi_batch,full_time,academy_owner,academy_admin,multi_location: A second adult for a fuller class. When  / Check every gap. Mats slide apart during / Eyes on the riskiest place. Stand where  / Say what to do. "Slow, soft knees" works / Set the hall out once. Plan classes that
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:38:16
+   Duration  555ms (transform 40%, tests 36%, import 24%, worker 1%)
+

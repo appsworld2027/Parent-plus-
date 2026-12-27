@@ -96,10 +96,10 @@ describe('S-20 voice happy path: review screen', () => {
     expect(disabled('Send to parents'), 'Send must be disabled when all five notes are skipped').toBe(true);
   });
 
-  it('S-20 T8 N1 approveVoiceDraft with no approved note is refused ("There is nothing to send.") and closes nothing', async () => {
+  it('S-20 T8 N1 approveVoiceDraft with no approved note is refused ("There is nothing to send here") and closes nothing', async () => {
     const f = fakeReview(); let error = '';
     await approveVoiceDraft({ academy: 'academy-1', batch: 'batch-1', draftId: 'draft-1', items: [], batchStudents: rosterOf('P-1') }, f.client as any).catch(e => { error = String(e.message); });
-    expect(error, 'an approve with nothing to send must be refused').toBe('There is nothing to send.');
+    expect(error, 'an approve with nothing to send must be refused').toBe('There is nothing to send here');
     expect(f.of('finish_voice_draft')).toHaveLength(0);
   });
 });

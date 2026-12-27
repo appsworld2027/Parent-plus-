@@ -1,0 +1,78 @@
+course,item_id,severity,old_words,status,new_words,note
+music,mu-loud-soft,S3,Coach raises a hand for louder and lowers it for softer while children play shakers.,FIXED,"Louder stays short: count to eight, then a quiet minute.",
+music,mu-first-notes,S3,Coach shows a three-note pattern slowly; children copy it note by note.,FIXED,"Coach plays three notes slowly: sa re ga going up, then ga re sa coming down.",Notes right (C D E = sa re ga with sa on C).
+music,mu-tabla,S3,Play the eight beats slowly while saying them.,FIXED,"Ti: the middle fingers flat on the black spot of the small drum. Ka: a flat hand on the bass drum, no ring. Dhi: an open ringing stroke together with ge.",All six bols are now explained. A tabla teacher should still see it.
+music,mu-a-tala-clap,S3,"Count eight. Clap on one, wave on five.",FIXED,"For Carnatic classes keep Adi tala: clap, little finger, ring finger, middle finger, clap, wave, clap, wave.","8, 8 and 16 counted; Carnatic tag added."
+music,mu-raga-mood,S3,The coach sings or plays the way up and the way down of one raga they know well.,FIXED,"An easy one is Bhupali, called Mohanam in Carnatic music: sa re ga pa dha sa, then sa dha pa ga re sa.",Swaras checked.
+music,mu-month-2,S3,Tala and raga,FIXED,My instrument and me,"Four instruments in one month are gone; keys, guitar and tabla have their own month. The raga lesson still stands in week 3 of the 13+ month."
+music,mu-ask-1,S3,The coach can let them try before you buy anything.,FIXED,Ask the coach before you buy anything. Borrowing one for a few weeks is a good start.,
+music,mu-keys,S4,Play the same tune with the left hand: the little finger starts on a lower C.,FIXED,"so the numbers become 5 5 4 3, 3 4 5.","Checked: C C D E, E D C with the left hand."
+music,mu-a-compose,S4,"Give each letter group a note: a to e is one, f to j is two, and so on up to five.",FIXED,"k to o three, p to t four, u to z five.",All 26 letters covered.
+music,mu-a-bottle,S4,"Tap an empty one, then one with a little water. Which is higher?",FIXED,The empty one: more water makes a lower sound.,
+music,mu-a-shaker,S4,One shaker per child (a closed bottle with rice works).,FIXED,"One shaker each: a closed bottle with rice, its cap taped shut by the coach.",The three lessons that use shakers with ages 3 to 5 do not say it; see new file.
+music,mu-a-story-sounds,S4,"Children add rain, wind, footsteps or thunder sounds at each part of the story.",FIXED,"Invent one sound for each person in the story: a drum for the giant, a shaker for the mouse.",
+singing,sn-alankar,S3,Clap an even count of four and say sa on each beat.,FIXED,Clap an even count of three and say sa on each beat.,Six groups of three; the harder version fills four beats (1+1+2).
+singing,sn-sargam,S3,"Use a pitch that suits the child, not the coach.",FIXED,"If the upper sa is shouted, go lower. If the lower sa growls, go higher.",
+singing,sn-care-voice,S3,Find your lowest and highest easy notes with the coach and write them down. Stop before it strains.,FIXED,Find your lowest and highest easy notes with the coach and write them down.,Style tag removed; every singing coach of 9 and over gets it.
+singing,sn-little-concert,S3,a song learnt this month,FIXED,Prepare and share a song from beginning to end.,Tag removed here and on Words with feeling.
+singing,sn-month-3,S3,Patterns at two speeds,FIXED,A Carnatic beginning,"Three separate months, one for each style. The western one has a new fault; see new file."
+singing,sn-action-songs,S3,Teach a four-line song you made up or a traditional rhyme.,FIXED,"Sing lines one and three on sa sa re re ga ga re, and lines two and four on ga ga re re sa sa sa.",Own words and tune. Seven syllables and seven notes in each of the four lines; range sa to ga.
+singing,sn-together,S3,Try a round: the second part begins the same tune four beats later.,FIXED,The second part begins when the first starts its second line.,Correct entry for this round.
+singing,sn-beat-tala,S4,Sing a simple line over each. Which one swings?,FIXED,"Most people feel dadra swing, like a cradle.",
+singing,sn-a-feather,S4,Blow gently to keep it in the air for as long as one breath lasts.,FIXED,Three turns are enough. Sit down if you feel dizzy.,
+singing,sn-breath,S4,a watch,FIXED,a mat and a light book,
+dance,da-folk-steps,S2,Learn simple steps from a traditional circle dance and move as a group.,FIXED,"Learn the feet first: 1 right, 2 left, 3 right, 4 pause. 5 left, 6 right, 7 left, 8 pause.",New lesson Garba in a circle for 9 and over. Feet change weight correctly and claps fall on 4 and 8. With the picker a folk coach of 13+ now gets it instead of Kathak. Folk steps together itself still stops at 12.
+dance,da-month-2,S3,Styles of India,PARTLY,A taste of three dances,"Renamed and tagged for film dance. A coach of one form at 13+ still gets hip hop, ballet and contemporary (or this month when no chair is listed); no month of one form exists."
+dance,da-bharata-start,S3,"Turn the feet out a little, bend both knees, back straight, hands on the waist.",FIXED,"Then aramandi: turn the feet out a little from the hips, bend both knees out over the toes, back straight, hands on the waist.",Names and knee rule are right.
+dance,da-bharata-start,S3,"Strike the floor flat with the right foot, then the left, keeping the knees bent.",FIXED,"Bare feet on a dry, smooth floor; on stone, a thin carpet fixed flat. Stop if heels, shins or knees hurt.",
+dance,da-kathak-start,S3,The coach checks that the floor is smooth and dry.,FIXED,"Bare feet, no socks and no ankle bells yet.",
+dance,da-beat-clap,S3,open floor space,PARTLY,"The coach checks the floor: dry, with nothing to trip on. Bare feet or grip shoes; plain socks come off.","Now in Clap the beat, Counting the beat, High middle low, Kathak and Bharatanatyam. Not in feelings, folk, freestyle, mini routine, hip hop, film, ballet, contemporary or own dance; Garba names the floor but not the feet."
+dance,da-a-dandiya-claps,S3,"Step right, left, right and clap low.",FIXED,"Count four more: left, right, left, clap high. Together that is one eight.",
+dance,da-folk-steps,S3,"Teach a side-step and clap pattern slowly, then with music.",FIXED,"Side, together, side, clap to the right for counts 1 to 4. Side, together, side, clap to the left for 5 to 8.",Weight and counts work.
+dance,da-mini-routine,S3,"Link a step pattern, a level change and a freeze shape over four sets of eight counts.",FIXED,"Third eight: repeat the steps. Fourth eight: turn on the spot for four, freeze for four.","Four sets of eight, all filled."
+dance,da-hiphop-groove,S3,"Bend and lift the knees on every beat, small and relaxed.",PARTLY,Shapes and freestyle,"Four general lessons are open to 13+ and Make your own dance is for all styles. No new lesson for hip hop, Kathak, Bharatanatyam, ballet, contemporary or film dance: still one each."
+dance,da-a-eight-count,S4,"Step forward four counts and back four counts, counting aloud together.",FIXED,"Walk a square: two counts for each side, eight in all, counting aloud together.","Up and down and Circle side-step were rewritten too, but stay close to their lessons."
+dance,da-bharata-start,S4,stretch the thighs,FIXED,stretch the thighs gently while holding a wall,
+chess,ch-pieces-moves,S2,Practise the moves of one or two pieces on an empty board.,FIXED,Knight: two squares straight and one to the side; only the knight jumps.,All six moves right.
+chess,ch-tactical-patterns,S2,Show a fork with a knight on the demo board.,FIXED,"The knight goes to c7: check, and the rook is attacked too.","Move checker: check, five king moves, the rook falls after each. Pin: the knight has no legal move. Skewer: six king moves, the queen falls after each."
+chess,ch-checkmate-basics,S2,Recognise check and checkmate in simple positions.,FIXED,"Look at a stalemate: white king f7, queen g6; black king h8, Black to move.","Move checker: both mates are mate, the stalemate is stalemate, all three ways out of check exist."
+chess,ch-endgame-basics,S2,Coach shows how the king and queen work together to trap the other king.,FIXED,"One: put the queen a knight’s jump from the lone king and follow him the same way each move, until he is on the edge.","Right method, with the stalemate warning."
+chess,ch-king-guard,S2,Walk a king from one side to the other while the coach guards two rows with a rook.,FIXED,Walk the king from e1 to the far row; the coach’s pieces stay still.,"Searched square by square: seven steps up the e column, also with the second rook on h6 and pawn on f6. Without the shield it is impossible, as the lesson needs."
+chess,ch-a-knight-tour,S2,Place a few coins or counters on the board.,PARTLY,"Mark four squares with large, flat paper stars. No coins or small counters.","The kit still lists counters and the easier version says ""Use only two counters""."
+chess,ch-a-pawn-race,S3,Each side tries to get one pawn to the far side first.,PARTLY,"A pawn steps forward one square, or two from its start square. It captures one square slanting forward.",Pawn moves and promotion are right. En passant is still nowhere in the course.
+chess,ch-a-castle,S3,"Check: neither has moved, nothing stands between, the king is not in check and does not cross or land on an attacked square.",FIXED,"The move: the king goes two squares towards the rook, and the rook jumps to the square on his other side.",
+chess,ch-opening-ideas,S3,Children play the first few moves following the ideas.,FIXED,"Play together: 1 e4 e5, 2 Nf3 Nc6, 3 Bc4 Bc5, 4 White castles.","Every move legal, castling allowed on move 4."
+chess,ch-pin-skewer,S3,Set up one of each and play both sides.,FIXED,"Skewer. White: king g1, rook e1. Black: king e5, queen e8, Black to move.","Pin, skewer and neither all checked."
+chess,ch-month-1,S3,Pieces and safe moves,FIXED,How the pieces move,Month 1 opens with it and it is for 13+. Pace is a new fault; see new file.
+chess,faqDefaults,S3,boards and pieces are provided in class.,FIXED,Ask the coach whether to bring a board and pieces.,
+chess,ch-a-king-walk,S3,Find a position where the lone king can hold the draw.,FIXED,"If Black must move first, White can win. If White must move first, Black can draw by keeping the kings face to face.",Solved to the end by program: both statements true.
+chess,ch-a-value-shop,S4,"Offer a trade: ""My rook for your bishop and pawn?""",FIXED,"The rook is 5, the others 3 and 1 make 4: say no.",Now 6 to 12.
+chess,ch-rook-bishop,S4,"Can the rook, the bishop or neither get there in one move?",FIXED,"Can the rook, the bishop, both or neither get there in one move?",
+chess,ch-a-write-moves,S4,Play five moves each and write them.,FIXED,"A capture gets an x, as in Nxe5. A check gets a plus. Castling is O-O.",
+chess,ch-checkmate-basics,S4,Use a king and one rook on the board.,FIXED,Use only a king and rook against a lone king.,
+maths,ma-visual-number,S2,"Children build a number with beads, then show the same number as two smaller groups.",FIXED,"Use blocks or jar lids wider than a palm, nothing smaller. The coach counts them out and back in.",
+maths,ma-a-sort,S3,"A mix of buttons, lids or blocks.",FIXED,"A mix of blocks, spoons and large lids, all bigger than the child’s fist. The coach watches.",
+maths,ma-month-1,S3,Mathematical discovery,FIXED,"Tens, tables and measuring","Own months for 3 to 5, 6 to 8, 9 to 12 and 13+. The app shows only the first; see new file."
+maths,ma-a-array,S3,"Draw 3 rows of 4. Count by rows, then turn the paper: 4 rows of 3.",FIXED,Lay one row of 3 wide lids. Add a row and say: 2 times 3 is 6. Go on to 10 times 3 is 30 and write each line.,"New lesson. 12, 12 ÷ 3 = 4 and 35 + 14 = 49 checked."
+maths,ma-visual-number,S3,Fill a ten frame with counters and say how many more make ten.,FIXED,"objective: 'See numbers as groups of objects, dots and pictures.', ageBands: ['3-5', '6-8']",9 to 12 taken off all five items.
+maths,ma-a-clock,S3,Coach says a daily event; children set the hour hand.,FIXED,Ages 9 and over: set 4:35 and say it as 25 minutes to 5. How long until 5:20? 45 minutes.,Checked.
+maths,ma-place-value,S3,"Use a frame or draw three columns: hundreds, tens, ones.",FIXED,On the right-hand rod each lower bead is 1 and the upper bead is 5.,New lesson; 7 = 5 + 2 and 3 + 4 = 3 + 5 - 1 are right. No finger work yet.
+maths,ma-a-angle-hunt,S3,Open and shut a door.,FIXED,"The coach moves a door slowly; children stand back, hands away from the edge and the hinge.",
+maths,ma-quick-ways,S4,take each digit from 9 and the last one from 10,FIXED,"If the number ends in 0, keep that 0 and treat the digit before it as the last.",1000 - 350 = 650 checked.
+maths,ma-puzzle-lab,S4,"List it: how many ways can you pay 10 rupees with 1, 2 and 5 rupee coins?",FIXED,There are ten.,10 ways and 10 and 15 handshakes checked.
+maths,ma-a-nim,S4,Play five times. Which numbers do you want to leave for the other player?,FIXED,For the coach: 4 and 8.,
+maths,ma-a-shop,S4,Price a few items with small amounts.,FIXED,"Price a few items from 2 to 20 rupees: a pencil 5, a banana 6, a notebook 20.","The example change, 7 8 9 10, fits a banana at 6."
+maths,ma-a-survey,S4,Draw the same facts as a circle chart.,FIXED,"From 9 years: ask twelve people, fold a paper circle into twelve equal parts and colour one part for each answer.",
+tuition,tu-homework,S3,"List today's homework and decide the order, hardest first.",FIXED,Turn one: the first class learns a new step with the coach. The second practises from its own textbook. The third reads or revises.,"New lesson, any board, own book."
+tuition,tu-a-kitchen-science,S3,Add salt to the water and test the lemon again.,FIXED,"Put a raw egg into plain water: it sinks. Stir in salt, spoon by spoon, until it floats.",True. Egg and salt are not in the list; see new file.
+tuition,tu-maps-time,S3,"Draw a time line of your own life with five marks, evenly spaced.",FIXED,"Ages 13 and over: six dated events from the chapter, drawn to scale, with one line on what each led to.",
+tuition,tu-fair-test,S3,Question: does the shape of a paper change how fast it falls?,FIXED,"Does a longer thread change the time of ten swings? Use 20, 40, 60 and 80 cm, the same key and the same small push.","Ten swings take about 9, 13, 16 and 18 seconds, so the change is easy to see."
+tuition,tu-living-around,S4,"Name a stone, a seed, a cloud and a cat. Which are living? How can you tell?",FIXED,The cat and the seed: the seed is resting and can grow with water.,
+tuition,tu-a-focus-block,S4,Do two blocks with a different subject in each.,FIXED,Do two blocks of five minutes with a different subject in each.,
+general,ge-explore,S2,Show one new idea with a simple example.,FIXED,"Show it once in silence, once with words, then do it together slowly.",
+general,ge-review,S3,"Recap last class, then add one small step.",FIXED,Do last week’s task again. The coach only watches and notes who needs help.,
+general,ge-together,S3,Children combine recent ideas into one piece.,FIXED,"Plan one piece of work that uses them: what comes first, next and last.",
+general,ge-month-1,S3,Steady progress,FIXED,A strong first month,Now first in the list.
+general,ge-explore,S3,whatever your subject needs,PARTLY,"what each child needs for one try, laid out before class","Fixed in four lessons. The first class and Open class still say ""whatever your subject needs""."
+general,ge-a-warmup,S4,Ask a fun question; everyone answers in one word.,FIXED,What is the loudest thing at home? What would you do with a day off? Which smell do you like?,
+general,faqDefaults,S4,Step-by-step learning in small groups.,FIXED,"One clear step at a time, with time to practise.",

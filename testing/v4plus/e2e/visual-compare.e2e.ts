@@ -23,9 +23,9 @@ const PAIRS: Pair[] = [
   { id: 'VIS-04-arjun-urgent', coach: ARJUN, stage: 'after', route: 'today', heading: /Mark (today[’']s attendance|attendance for \d+ class)/, urgent: true },
   { id: 'VIS-05-ananya-plan', coach: ANANYA, stage: 'first', route: 'plan', open: p => p.getByText(/^Peek at your plan\b/).click(), heading: /Your suggested session/ },
   { id: 'VIS-06-ananya-try-this', coach: ANANYA, stage: 'first', route: 'idea', open: p => p.getByTestId('suggested-activity').click(), heading: /Try this out/ },
-  { id: 'VIS-07-ananya-roadmap', coach: ANANYA, stage: 'first', route: 'roadmap', open: p => p.getByText(/^A month of .+ awaits$/).click(), heading: /Your next four weeks/ },
+  { id: 'VIS-07-ananya-roadmap', coach: ANANYA, stage: 'first', route: 'roadmap', open: p => p.getByText(/^Explore your next 4 weeks$/).click(), heading: /Your next four weeks/ },
   { id: 'VIS-08-ananya-glance', coach: ANANYA, stage: 'first', route: 'overview', open: p => p.getByText('A little look at your coaching world', { exact: true }).click(), heading: /Your coaching at a glance/ },
-  { id: 'VIS-09-ananya-settings', coach: ANANYA, stage: 'first', route: 'settings', open: p => p.getByRole('button', { name: 'Make it yours', exact: true }).click(), heading: /Make it yours/ },
+  { id: 'VIS-09-ananya-settings', coach: ANANYA, stage: 'first', route: 'settings', open: p => p.getByRole('button', { name: 'Personalize', exact: true }).click(), heading: /Personalize/ },
   { id: 'VIS-10-arjun-plan-gated', coach: ARJUN, stage: 'first', route: 'plan', open: p => p.getByText(/^Peek at your plan\b/).click(), heading: /Your suggested session/ },
 ];
 

@@ -1,0 +1,34 @@
+Moving back the same day, 6d8fa1d08, real server.
+Zubin Vaz first: Beginners 2026-12-04 - no pause
+offered: Transfer to Advanced
+moved:  Zubin Vaz moved from Beginners to Advanced.  | Advanced 2026-12-24 - no pause ; Beginners 2026-12-04 2026-12-24 no pause
+back offered: Transfer to Beginners; -
+moved back:  Zubin Vaz moved from Advanced to Beginners.  | Advanced 2026-12-24 2026-12-24 no pause ; Beginners 2026-12-04 - no pause
+Om Patel first: Beginners 2026-12-04 - no pause
+offered: Transfer to Advanced
+moved:  Om Patel moved from Beginners to Advanced.  | Advanced 2026-12-24 - no pause ; Beginners 2026-12-04 2026-12-24 no pause
+back offered: Transfer to Beginners; -
+moved back:  Om Patel moved from Advanced to Beginners.  | Advanced 2026-12-24 2026-12-24 no pause ; Beginners 2026-12-04 - no pause
+a second time offered: Transfer to Advanced
+moved a second time:  Zubin Vaz moved from Beginners to Advanced.  | Advanced 2026-12-24 - no pause ; Beginners 2026-12-04 2026-12-24 no pause
+undo: Undo leaving
+undone:  Zubin Vaz stays in Beginners. The planned leave date was removed. Zubin Vaz is also in Advanced.  | Advanced 2026-12-24 - no pause ; Beginners 2026-12-04 - no pause
+in both classes, offered from Beginners: none;  No other class to move to. Add a class first. 
+one class, leave and Undo:  Om Patel stays in Advanced. The planned leave date was removed. Om Patel is also in Beginners.  | Advanced 2026-12-24 - no pause ; Beginners 2026-12-04 - no pause
+owner, Om: PARENT | Connected | Updates you approve reach them in Parent Plus. Tap for messages. ; a button: 1
+owner taps at the edge: screen changed true; ‹ | Messages | Messages with Om Patel’s family | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No mess
+owner, Zubin: PARENT | Not connected yet | Invite with consent. We never message without you. ; a button: 1
+admin, Om: PARENT | Connected | Updates you approve reach them in Parent Plus. ; a button: 0
+admin taps at the edge: screen changed false; ‹ | Om Patel | Beginners · Advanced | PROGRESS | No progress noted yet | 0 of 5 skills growing | PARENT | Connected | Updates you approve reach them in Parent P
+admin, Zubin: PARENT | Not connected yet | Invite with consent. We never message without you. ; a button: 0
+coach, Om: PARENT | Connected | Updates you approve reach them in Parent Plus. ; a button: 0
+coach taps at the edge: screen changed false; ‹ | Om Patel | Beginners | PROGRESS | No progress noted yet | 0 of 5 skills growing | PARENT | Connected | Updates you approve reach them in Parent Plus. | Shar
+coach, Zubin: PARENT | Not connected yet | Invite with consent. We never message without you. ; a button: 0
+date offered: 
+Mira leaves in 0 days: Beginners 2026-12-04 2026-12-24 no pause | ‹ | Enrolments | Mira Shah | Mira Shah will leave Beginners after Thu, 24 Dec 2026. Other classes are not affected. | Beginners | Active | From Fri, 4 Dec 2026 · Last class today | See your class Beginners | Pause | Undo leaving | Transfer
+undo hidden by the form
+Undo: Beginners 2026-12-04 - no pause | ‹ | Enrolments | Mira Shah | Mira Shah stays in Beginners. The planned leave date was removed. | Beginners | Active | From Fri, 4 Dec 2026 | See your class Beginners | Pause | Leave this class | Transfer
+date offered: 
+Mira leaves in 7 days: Beginners 2026-12-04 2026-12-31 no pause | ‹ | Enrolments | Mira Shah | Mira Shah will leave Beginners after Thu, 31 Dec 2026. Other classes are not affected. | Beginners | Active | From Fri, 4 Dec 2026 · Leaves after Thu, 31 Dec 2026 | See your class Beginners | Pause | Undo leaving | Transfer
+undo hidden by the form
+Undo: Beginners 2026-12-04 - no pause | ‹ | Enrolments | Mira Shah | Mira Shah stays in Beginners. The planned leave date was removed. | Beginners | Active | From Fri, 4 Dec 2026 | See your class Beginners | Pause | Leave this class | Transfer

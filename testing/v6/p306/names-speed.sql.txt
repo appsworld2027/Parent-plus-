@@ -1,0 +1,18 @@
+set statement_timeout='25s';
+\pset tuples_only on
+\pset format unaligned
+begin;
+create temp table t0(ms numeric, what text);
+set local session_replication_role = replica;
+insert into public.students(id,academy_id,name) select ('00000000-0000-0000-0002-'||lpad(i::text,12,'0'))::uuid, '00000000-0000-0000-0000-000000000011', (array['Aman','Riya','Kiran','Tara','Mira','Rohan','Diya','Kabir','Neel','Sana'])[1+i%10]||' '||case when :same then 'Patel' else (array['Patel','Shah','Das','Rao','Sen','Joshi','Khan','Mehta','Nair','Iyer','Bose','Kumar','Pinto'])[1+i%13] end||case when i>130 then ' '||chr(65+i%26)||chr(97+i%23)||'na' else '' end from generate_series(1,:n) i;
+insert into public.enrolments(academy_id,student_id,batch_id,starts_on) select academy_id,id,'00000000-0000-0000-0000-000000000031','2020-01-01' from public.students where id::text like '00000000-0000-0000-0002-%';
+insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) select s.id, 'devanagari', (array['अमन','रिया','किरण','तारा','मीरा','रोहन','दिया','कबीर','नील','सना'])[1+i%10]||' '||case when :same then 'पटेल' else (array['पटेल','शाह','दास','राव','सेन','जोशी','खान','मेहता','नायर','अय्यर','बोस','कुमार','पिंटो'])[1+i%13] end||case when i>130 then ' अना' else '' end, coach_private.spelling_name_hash(s.name), '00000000-0000-0000-0000-000000000001' from public.students s, lateral (select substr(s.id::text,25)::int i) x where s.id::text like '00000000-0000-0000-0002-%' and i > 1;
+set local session_replication_role = origin;
+analyze public.students; analyze coach_private.child_spellings;
+do $$ declare t timestamptz; k uuid; n int:=0; begin
+ t:=clock_timestamp(); perform coach_private.child_own_name('00000000-0000-0000-0002-000000000001'); raise notice 'own name of the child nobody wrote: % ms', round(extract(epoch from clock_timestamp()-t)*1000);
+ t:=clock_timestamp(); perform coach_private.child_own_name('00000000-0000-0000-0002-000000000002'); raise notice 'own name of a written child: % ms', round(extract(epoch from clock_timestamp()-t)*1000);
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+ t:=clock_timestamp(); begin perform public.save_observation('00000000-0000-0000-0000-000000000011',gen_random_uuid(),0,'00000000-0000-0000-0000-000000000031',null,'student',array['00000000-0000-0000-0002-000000000001']::uuid[],'रिया पटेल ने आज बहुत अच्छा गाया और रंग भी भरे','recorded'); raise notice 'note saved: % ms', round(extract(epoch from clock_timestamp()-t)*1000); exception when others then raise notice 'note % : % ms', sqlstate, round(extract(epoch from clock_timestamp()-t)*1000); end;
+end $$;
+rollback;

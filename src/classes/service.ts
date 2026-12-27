@@ -11,7 +11,7 @@ export function classFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   const status = error && typeof error === 'object' && 'status' in error ? Number(error.status) : 0; // P247: a refusal is a permission, not a lost connection
   const detail = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
-  const text = ['40001', 'P0409', '22023'].includes(code) && /not enrolled for this (session|class)|Roster changed/i.test(detail) ? 'The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'The classes database update is needed. Your coding partner has the setup script.'
+  const text = ['40001', 'P0409', '22023'].includes(code) && /not enrolled for this (session|class)|Roster changed/i.test(detail) ? 'The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'Classes are not available yet. Nothing was changed.'
     : code === '42501' || status === 403 ? 'Your role is not allowed to change this class. Ask the academy owner to make the change. Your entries are still on this screen.'
     : code === '40001' || code === 'P0409' ? 'The saved class, roster or attendance changed. Reopen the class and review before saving.'
     : code === '23505' ? 'A class already exists for this batch and start time. Refresh the list before retrying.' : fallback;
@@ -28,23 +28,18 @@ export async function loadClasses(academy: string, date: string, timezone: strin
   const older = <T,>(newer: () => PromiseLike<T & { error: unknown }>, fallback: () => PromiseLike<T>) => Promise.resolve(newer()).then(result => result.error && ['42703', 'PGRST204'].includes(String((result.error as { code?: unknown }).code)) ? fallback() : result);
   // S-33/S-34: notice_state arrives with candidate 202612051820; an older database is read without it (held notices then live on this screen only).
   const withNotice = () => supabase!.from('class_sessions').select(`${SESSION_COLUMNS},instructor,cancel_reason,notice_state`).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at');
+  const withTold = () => supabase!.from('class_sessions').select(`${SESSION_COLUMNS},instructor,cancel_reason,notice_state,cancel_told`).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at'); // cancel_told: 202612251600
   // P120: a Coach reads batch names through staff_batch_list (no fee); owner and admin keep the table read.
   const coachBatches = await loadStaffBatches(academy);
   const batchRead = coachBatches ? Promise.resolve({ data: coachBatches, error: null }) : older(batches, () => supabase!.from('batches').select('id,name,room,monthly_fee_paise,archived_at').eq('academy_id', academy).order('name'));
   const results = await Promise.all([
-    older(withNotice, () => older(sessions, () => supabase!.from('class_sessions').select(SESSION_COLUMNS).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at'))),
+    older(withTold, () => older(withNotice, () => older(sessions, () => supabase!.from('class_sessions').select(SESSION_COLUMNS).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at')))),
     batchRead,
     supabase.from('students').select('id,name,age_years,archived_at').eq('academy_id', academy).order('name'),
     supabase.from('enrolments').select('id,student_id,batch_id,starts_on,ends_on').eq('academy_id', academy),
   ]);
   for (const result of results) if (result.error) throw result.error;
   return { sessions: results[0].data ?? [], batches: results[1].data ?? [], students: results[2].data ?? [], enrolments: results[3].data ?? [], pauses: await loadPauses(academy) } as ClassContext;
-}
-// S-33/S-34: the coach told families about a cancelled class; flips the stored notice state once (a second call changes nothing).
-// An older database without the function keeps working: the notice itself was already sent.
-export async function markNoticeSent(session: string): Promise<void> {
-  if (!supabase) return;
-  try { await supabase.rpc('mark_class_notice_sent', { target_session: session }); } catch { /* the notice was sent; the stored flag is best effort */ }
 }
 export async function saveClass(academy: string, draft: ClassDraft, timezone: string) {
   if (!supabase) throw new Error('Client unavailable');

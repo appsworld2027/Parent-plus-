@@ -1,0 +1,18 @@
+#!/bin/bash
+# P311 on #899: how long the check of one note takes with 202612253500 and 202612253600, on a real, disposable Postgres 16. Fictional data, never a hosted database. About a minute.
+# bash names-speed36.sh.txt <checkout> <names.sql that names-cmp.sh left>     as root. A hosted request of a signed-in user is cut off after 8 seconds.
+# "even" and "only": 30 different words that end in -hi or -ch; with a classmate's name among them (Nisha-ne-hi), each is looked at on its own.
+set -u; C=$1 N=$2; P=$(mktemp -d /dev/shm/spd36.XXXXXX); chown postgres "$P"; B=/usr/lib/postgresql/16/bin; S=$C/supabase/candidates
+trap 'su postgres -c "$B/pg_ctl -D $P/d -m immediate stop" >/dev/null' EXIT
+su postgres -c "$B/initdb -D $P/d -E UTF8 --locale=C.UTF-8 -A trust >/dev/null && $B/pg_ctl -D $P/d -w -l $P/log -o '-p 54317 -k $P -c listen_addresses= -c jit=off -c fsync=off' start" >/dev/null
+q(){ psql -h "$P" -p 54317 -U postgres -qAt "$@" 2>&1 | grep -v NOTICE; }
+q -v ON_ERROR_STOP=1 -f "$N" >/dev/null; q -f "$S/202612253500_v6_names_shared.sql"
+q -c "select pg_get_functiondef('coach_private.name_check(text,text[],text[])'::regprocedure)" | sed '1s/name_check/check_3500/' > "$P/old.sql"; q -f "$P/old.sql"; q -f "$S/202612253600_v6_own_name_endings.sql"
+q -c "create function kids(n int) returns text[] language sql immutable as \$\$ select array_agg(x) from (select (array['Kabir','Sumeet','Riya','Amit','Tara','Dev','Mira','Ishan','Zoya','Rohan'])[1+i%10]||chr(97+i%26)||' K'||chr(97+i%25)||chr(97+(i/25)%25)||'t' x from generate_series(1,n) i union all select 'Kabir Rao' union all select 'कबीर राव' union all select 'Nisha Rao' union all select 'निशा राव' union all select (array['कबीर','सुमीत','रिया','अमित','तारा','देव','मीरा','इशान','ज़ोया','रोहन'])[1+i%10]||' '||(array['कपूर','खन्ना','गोरे','चव्हाण','जोशी'])[1+i%5]||(array['कर','वार','ले'])[1+i%3] from generate_series(1,n,2) i) y \$\$"
+OWN="E'Sumit Shah\\x03सुमित शाह'"
+W="आजही तोच खूपच चित्रही रंगही मुलेही सगळेच तसेच कामही पुस्तकही गाणेही नाचही घरीच शाळेतही खेळही वेळेतच मनापासूनच छानच उद्याही कालही तिथेच इथेच मोठेच लहानही हातही पायही आवाजही शब्दही रेषाही ओळीच"
+one(){ q -c "set statement_timeout='25s'" -c "\\timing on" -c "select c.certain, cardinality(c.ask) from coach_private.$1('$2', kids($3), array[$OWN]) c" | grep -E "Time|ERROR" | sed 's/Time: //; s/ ms.*/ ms/' | tr '\n' ' '; }
+row(){ for n in 40 100 400; do echo "$1, $n children: 3500 $(one check_3500 "$2" $n)| 3600 $(one name_check "$2" $n)"; done; }
+[ "${3:-}" = short ] || row "a plain note of 60 letters" "सुमितने आज छान चित्र काढले आणि सगळ्यांना मदत केली."
+[ "${3:-}" = short ] || row "30 words with even or only" "सुमितने $W केले."
+row "the same, and Nisha with -ne-hi" "सुमितने $W निशानेही केले."

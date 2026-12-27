@@ -1,0 +1,50 @@
+
+Running 3 tests using 1 worker
+
+>>   refuses POST rpc/save_class_kit_checked
+>> kit 500 refused | toast: That did not save. Please try again | connection advice: none | said: [" That did not save. Please try again"] online true
+>>   refuses POST rpc/save_class_kit_checked
+>> kit 404 refused | toast: That did not save. Please try again | connection advice: none | said: [" That did not save. Please try again"] online true
+>> kit 404 works | toast: - | connection advice: none | said: - online true
+>>   refuses POST rpc/coach_saved_item_mark
+>> idea aside 500 refused | toast: That did not save. Please try again | connection advice: none | said: [" That did not save. Please try again"] online true
+>>   refuses POST rpc/coach_saved_item_mark
+>> idea aside 404 refused | toast: That did not save. Please try again | connection advice: none | said: [" That did not save. Please try again"] online true
+>> idea aside 404 works | toast: Put aside. Here is another one | connection advice: none | said: - online true
+>>   refuses POST session_plans
+>> idea added 500 refused | toast: That did not save. Please try again | connection advice: none | said: [" That did not save. Please try again"] online true
+>>   refuses POST session_plans
+>> idea added 404 refused | toast: That did not save. Please try again | connection advice: none | said: [" That did not save. Please try again"] online true
+>> idea added 404 works | toast: Added to Friday’s plan | connection advice: none | said: - online true
+  ✓  1 testing/v6/w7/ruc-save2.probe.ts:9:1 › kit and idea (38.3s)
+>>   refuses POST rpc/create_academy
+>> academy first 500 refused | toast: - | connection advice: none | said: [" Your academy could not be saved. Your entries are still here; try again. Reference: PP-UV6LW5-1 "] online true
+>>   refuses POST rpc/create_academy
+>> academy first 404 refused | toast: - | connection advice: none | said: [" Your academy could not be saved. Your entries are still here; try again. Reference: PP-UV6LW5-2 "] online true
+>> academy first 404 works | toast: - | connection advice: none | said: - online true
+>> now ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | 
+>>   refuses PATCH academies?id=eq.eae7b798-5eb0-483b-96c0-92772c685a73
+>> academy name 500 refused | toast: That did not save. Please try again
+Dismiss | connection advice: none | said: [" That did not save. Please try again "] online true
+>>   refuses PATCH academies?id=eq.eae7b798-5eb0-483b-96c0-92772c685a73
+>> academy name 404 refused | toast: That did not save. Please try again
+Dismiss | connection advice: none | said: [" That did not save. Please try again "] online true
+>> academy name 404 works | toast: That did not save. Please try again
+Dismiss | connection advice: none | said: [" That did not save. Please try again "] online true
+>> saved ["Fictional Second 404"]
+  ✓  2 testing/v6/w7/ruc-save2.probe.ts:12:1 › academy (14.1s)
+>> fees ‹ | Fees | This month | Asha Kulkarni | ₹1,500 · Due | Confirm paid | Diya Nair | ₹1,500 · Due | Confirm paid | Esha Rao | ₹1,500 · Due | Confirm paid | Isha Pillai | ₹1,000 · Due | Confirm paid | Kabir Khan | ₹1,000 · Due | Confirm paid | Krunal Joshi | ₹1,500 · Due | Confirm paid | Mira Shah | ₹1,500 · Due | Confirm paid | Om Patel | ₹1,500 · Due | Confirm paid | Priya Desai | ₹1,500 · Due | Confirm paid | Rohan Mehta | ₹1,500 · Due | Confirm paid | Zubin Vaz | ₹1,000 · Due | Confirm paid | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> records ‹ | Rohan Mehta · 2026-12 | Beginners · amount fixed at ₹1,500 · due Thu, 31 Dec | Due | Balance ₹1,500 | Invoice ₹1,500 · Received ₹0 · Balance ₹1,500. Manual entries are not gateway verified. | Created Thu, 24 Dec, 21:27 · by you | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Parent says paid | You check your bank | Confirm only when the money arrived. Tapping twice records one receipt. | Confirm receipt | Credit note | This lowers what the family owes. It cannot be more than the balance. | Credit amount in rupees | Credit reason | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>   refuses POST rpc/confirm_upi_claim
+>> fee records confirm 500 refused | toast: - | connection advice: [" Not saved. Check the connection and try again. "] | said: [" Not saved. Check the connection and try again. "," A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. "] online true
+>> records ‹ | Rohan Mehta · 2026-12 | Beginners · amount fixed at ₹1,500 · due Thu, 31 Dec | Due | Balance ₹1,500 | Invoice ₹1,500 · Received ₹0 · Balance ₹1,500. Manual entries are not gateway verified. | Created Thu, 24 Dec, 21:27 · by you | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Parent says paid | You check your bank | Confirm only when the money arrived. Tapping twice records one receipt. | Confirm receipt | Credit note | This lowers what the family owes. It cannot be more than the balance. | Credit amount in rupees | Credit reason | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>>   refuses POST rpc/confirm_upi_claim
+>> fee records confirm 404 refused | toast: - | connection advice: [" Not saved. Check the connection and try again. "] | said: [" Not saved. Check the connection and try again. "," A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. "] online true
+>> fee records confirm 404 works | toast: - | connection advice: none | said: [" A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. "] online true
+>>   refuses POST rpc/collect_student_fee
+>> fee list confirm 500 refused | toast: - | connection advice: none | said: [" We could not check that the last payment was saved. Try again: it is never counted twice. "," Try again "] online true
+>> !! fee list confirm404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /^Confirm/ }).first()     - locator resolved to <button disabled role="button" tabindex="-1" type="button" aria-disabled="true" class="css-g5y9jx r-12vffkv" aria-label="Confirm Asha Kulkarni paid ₹1,500">…</button>   - att
+>> !! fee list confirm again TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /^Confirm/ }).first()     - locator resolved to <button disabled role="button" tabindex="-1" type="button" aria-disabled="true" class="css-g5y9jx r-12vffkv" aria-label="Confirm Asha Kulkarni paid ₹1,500">…</button>   - att
+  ✓  3 testing/v6/w7/ruc-save2.probe.ts:15:1 › fees (43.9s)
+
+  3 passed (1.6m)

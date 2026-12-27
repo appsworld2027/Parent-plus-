@@ -1,0 +1,5 @@
+part 1 exit 0 |   557 passed (32.5m) 
+part 3 exit 0 |   518 passed (32.7m) 
+part 2 exit 0 |   519 passed (40.6m) 
+part 4 exit 0 |   517 passed (41.2m) 
+all parts done

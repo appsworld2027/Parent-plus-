@@ -1,0 +1,49 @@
+==== H1
+>> uh none group note | LINE above: We could not check these names in your language: زینب, ثنا, یوسف and 1 more. | button on | new for families 1 | after: Sent to parents. 
+>> uh none private note | LINE above: We could not check these names in your language: زینب, یوسف and عائشہ. | button on | new for families 1 | after: Sent to parents. 
+>> uh none saved by a coach | LINE above: We could not check these names in your language: زینب, ثنا, یوسف and 1 more. | button on | new for families 1 | after: Sent to parents. 
+>> uh none class message | LINE above: We could not check these names in your language: ثنا, زینب, عائشہ and 1 more. | button on | new for families 1 | after: 
+>> uh none cancel | LINE above: We could not check these names in your language: ثنا, زینب, عائشہ and 1 more. | button on | new for families 1 | after: 
+>> uh none private message | LINE above: We could not check these names in your language: زینب, یوسف and عائشہ. | button on | new for families 1 | after: 
+>> uh saved group note | LINE above: We could not check these names in your language: زینب, ثنا and یوسف. + About “आयशा” | button on | new for families 0 | after: About “आयशा”: A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) 
+>> uh saved private note | LINE above: We could not check these names in your language: زینب and یوسف. + About “आयशा” | button on | new for families 0 | after: About “आयशा”: This note names another child. Take that name out. Nicknames are not detected, so please check. 
+>> uh saved the coach’s own save: ERROR:  A message to a class cannot name a child. Take the name out.
+>> !! saved-saved by a coach Error: refused when the coach saves it ‹ | Review and approve | Nothing is sent yet | DRAFT | आयशा ने अच्छा गाया !!!!!!! | Private to ثنا’s parent. Parents must have consented to updates. | We could not check these names in your language: زینب and یوسف. Please read once more. You can write them on the child’s page. | About “आयशा”: This note names another child. Take that name out. Nicknames are not detected, so please check. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> uh saved class message | no line + About “आयशा” | button off | new for families 0 | after: About “आयशा”: This goes to every family, so it cannot name a child. Take the name out. 
+>> uh saved cancel | no line + About “आयशा” | button off | new for families 0 | after: About “आयशा”: This goes to every family, so it cannot name a child. Take the name out. 
+>> uh saved private message | LINE above: We could not check these names in your language: زینب and یوسف. | button on | new for families 0 | after: About “आयशा”: This message names another child. Take that name out. Nicknames are not detected, so please chec
+>> uh the family reads the name in: ["आयशा ने अच्छा गाया !!!","आयशा ने अच्छा गाया !!","आयशा ने अच्छा गाया !","आयशा ने अच्छा गाया !!!!!"]
+==== H2
+>> hu none group note | LINE above: We could not check these names in your language: आयशा, सना, ज़ैनब and 1 more. | button on | new for families 1 | after: Sent to parents. 
+>> hu none private note | LINE above: We could not check these names in your language: आयशा, ज़ैनब and यूसुफ़. | button on | new for families 1 | after: Sent to parents. 
+>> hu none saved by a coach | LINE above: We could not check these names in your language: आयशा, सना, ज़ैनब and 1 more. | button on | new for families 1 | after: Sent to parents. 
+>> hu none class message | LINE above: We could not check these names in your language: आयशा, ज़ैनब, यूसुफ़ and 1 more. | button on | new for families 1 | after: 
+>> hu none cancel | LINE above: We could not check these names in your language: आयशा, ज़ैनब, यूसुफ़ and 1 more. | button on | new for families 1 | after: 
+>> hu none private message | LINE above: We could not check these names in your language: आयशा, ज़ैनब and यूसुफ़. | button on | new for families 1 | after: 
+>> hu saved group note | LINE above: We could not check these names in your language: सना, ज़ैनब and यूसुफ़. + About “عائشہ” | button on | new for families 0 | after: About “عائشہ”: A group note goes to every family, so it cannot name a child. Remove any name (even a nickname)
+>> hu saved private note | LINE above: We could not check these names in your language: ज़ैनब and यूसुफ़. + About “عائشہ” | button on | new for families 0 | after: About “عائشہ”: This note names another child. Take that name out. Nicknames are not detected, so please check.
+>> hu saved the coach’s own save: ERROR:  A message to a class cannot name a child. Take the name out.
+>> !! saved-saved by a coach Error: refused when the coach saves it ‹ | Review and approve | Nothing is sent yet | DRAFT | عائشہ نے اچھا گایا !!!!!!! | Private to सना’s parent. Parents must have consented to updates. | We could not check these names in your language: ज़ैनब and यूसुफ़. Please read once more. You can write them on the child’s page. | About “عائشہ”: This note names another child. Take that name out. Nicknames are not detected, so please check. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> hu saved class message | no line + About “عائشہ” | button off | new for families 0 | after: About “عائشہ”: This goes to every family, so it cannot name a child. Take the name out. 
+>> hu saved cancel | no line + About “عائشہ” | button off | new for families 0 | after: About “عائشہ”: This goes to every family, so it cannot name a child. Take the name out. 
+>> hu saved private message | LINE above: We could not check these names in your language: ज़ैनब and यूसुफ़. | button on | new for families 0 | after: About “عائشہ”: This message names another child. Take that name out. Nicknames are not detected, so please che
+>> hu the family reads the name in: ["عائشہ نے اچھا گایا !!!","عائشہ نے اچھا گایا !!","عائشہ نے اچھا گایا !","عائشہ نے اچھا گایا !!!!!"]
+==== H3
+>> mt none group note | LINE above: We could not check these names in your language: ദേവിക, ആദി and രവി. | button on | new for families 1 | after: Sent to parents. 
+>> mt none private note | LINE above: We could not check these names in your language: ദേവിക and ആദി. | button on | new for families 1 | after: Sent to parents. 
+>> mt none saved by a coach | LINE above: We could not check these names in your language: ദേവിക, ആദി and രവി. | button on | new for families 1 | after: Sent to parents. 
+>> mt none class message | LINE above: We could not check these names in your language: ആദി, ദേവിക and രവി. | button on | new for families 1 | after: 
+>> mt none cancel | LINE above: We could not check these names in your language: ആദി, ദേവിക and രവി. | button on | new for families 1 | after: 
+>> mt none private message | LINE above: We could not check these names in your language: ദേവിക and ആദി. | button on | new for families 1 | after: 
+>> mt saved group note | LINE above: We could not check these names in your language: ദേവിക and രവി. + About “ஆதி” | button on | new for families 0 | after: About “ஆதி”: A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) o
+>> mt saved private note | LINE above: We could not check this name in your language: ദേവിക. + About “ஆதி” | button on | new for families 0 | after: About “ஆதி”: This note names another child. Take that name out. Nicknames are not detected, so please check. 
+>> mt saved the coach’s own save: ERROR:  A message to a class cannot name a child. Take the name out.
+>> !! saved-saved by a coach Error: refused when the coach saves it ‹ | Review and approve | Nothing is sent yet | DRAFT | ஆதி நன்றாகப் பாடினான் !!!!!!! | Private to രവി’s parent. Parents must have consented to updates. | We could not check this name in your language: ദേവിക. Please read once more. You can write it on the child’s page. | About “ஆதி”: This note names another child. Take that name out. Nicknames are not detected, so please check. | Approve and send | Edit | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> mt saved class message | no line + About “ஆதி” | button off | new for families 0 | after: About “ஆதி”: This goes to every family, so it cannot name a child. Take the name out. 
+>> mt saved cancel | no line + About “ஆதி” | button off | new for families 0 | after: About “ஆதி”: This goes to every family, so it cannot name a child. Take the name out. 
+>> mt saved private message | LINE above: We could not check this name in your language: ദേവിക. | button on | new for families 0 | after: About “ஆதி”: This message names another child. Take that name out. Nicknames are not detected, so please check
+>> mt the family reads the name in: ["ஆதி நன்றாகப் பாடினான் !!!","ஆதி நன்றாகப் பாடினான் !!","ஆதி நன்றாகப் பாடினான் !","ஆதி நன்றாகப் பாடினான் !!!!!"]
+==== H4
+>> before Save: nothing about names
+>> after Save:  Recent saved versions (up to 5)  families 0 stored ["1"]
+>> buttons: 

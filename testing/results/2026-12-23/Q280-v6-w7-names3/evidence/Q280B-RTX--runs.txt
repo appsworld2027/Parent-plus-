@@ -1,0 +1,218 @@
+Written 24 Dec 12:05 UTC, before any run of the second pass (lane RTX, 60750e6da).
+13713 No stays after Yes in cancel sheet and conversation. 13710 V6 off announce with a real name says so. 13715 no "No child is named" beside question/refusal in owner's review; no "or skip it".
+13724 share: says a word may be a child's name, not "updated elsewhere". 13725 cannot teach: families can be told, or a way that works is said. 13726 holiday/cancel: no Retry that can never go, or the way that works is said.
+13727 an answered word is not asked again while writing on. 13728 no "Message saved." beside a refusal. 13730 check-in: look-alike not called another child; word shown. 13731 button dimmed after Yes. 13732 "must not".
+DOORS Priya, Krunal, Esha in Hindi/Gujarati: asked at every V6 door; Yes keeps it here; server refuses P0409 without an answer; own name passes.
+CARRY after "ordinary", the sentence changed so that the word names the child: must be asked again (V6-R-27: an answer is about a meaning, not a spelling). Other class, reopened sheet: asked again. Child whose name is that word added in between: refused/asked by the server.
+
+
+===== x-server
+>> प्रिया ने अच्छा गाया | class 500 P0409 A word may be a child's name. Say whether it is, or use another word. | cancel notice 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    one child 500 P0409 A word may be a child's name. Say whether it is, or use another word. | group 500 P0409 A word may be a child's name. Say whether it is, or use another word. | conversation 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | invited saves 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    invited after an answer SENT | owner sends it without one 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    own child Priya Desai SENT SENT
+>> પ્રિયાએ સરસ ગાયું | class 500 P0409 A word may be a child's name. Say whether it is, or use another word. | cancel notice 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    one child 500 P0409 A word may be a child's name. Say whether it is, or use another word. | group 500 P0409 A word may be a child's name. Say whether it is, or use another word. | conversation 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | invited saves 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    invited after an answer SENT | owner sends it without one 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    own child Priya Desai SENT SENT
+>> કૃણાલ સરસ રમ્યો | class 500 P0409 A word may be a child's name. Say whether it is, or use another word. | cancel notice 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    one child 500 P0409 A word may be a child's name. Say whether it is, or use another word. | group 500 P0409 A word may be a child's name. Say whether it is, or use another word. | conversation 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | invited saves 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    invited after an answer SENT | owner sends it without one 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    own child Krunal Joshi SENT SENT
+>> कृणाल का चित्र सुंदर है | class 500 P0409 A word may be a child's name. Say whether it is, or use another word. | cancel notice 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    one child 500 P0409 A word may be a child's name. Say whether it is, or use another word. | group 500 P0409 A word may be a child's name. Say whether it is, or use another word. | conversation 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | invited saves 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    invited after an answer SENT | owner sends it without one 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    own child Krunal Joshi SENT SENT
+>> ईशा ने अच्छा गाया | class 500 P0409 A word may be a child's name. Say whether it is, or use another word. | cancel notice 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    one child 500 P0409 A word may be a child's name. Say whether it is, or use another word. | group 500 P0409 A word may be a child's name. Say whether it is, or use another word. | conversation 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | invited saves 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    invited after an answer SENT | owner sends it without one 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    own child Esha Rao SENT SENT
+>> ઈશાનું ચિત્ર સરસ છે | class 500 P0409 A word may be a child's name. Say whether it is, or use another word. | cancel notice 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    one child 500 P0409 A word may be a child's name. Say whether it is, or use another word. | group 500 P0409 A word may be a child's name. Say whether it is, or use another word. | conversation 500 P0409 This message names another child, or a word in it may be a child's name. Say whether it is, or use another word. | invited saves 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    invited after an answer SENT | owner sends it without one 500 P0409 A word may be a child's name. Say whether it is, or use another word.
+>>    own child Esha Rao SENT SENT
+>> family of Om reads [] [] [['0']]
+
+===== x-doors1
+>> class priya-hi Is “प्रिया” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> class priya-gu Is “પ્રિયાએ” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> class krunal-gu Is “કૃણાલ” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> class krunal-hi Is “कृणाल” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> class esha-hi Is “ईशा” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> class esha-gu Is “ઈશાનું” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> yes About “ઈશાનું”: This goes to every family, so it cannot name a child. Take the name out. // Is “ઈશાનું” a child’s name? Other families must not read it. | No, not a child false
+>> cancel priya-hi Is “प्रिया” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> cancel priya-gu Is “પ્રિયાએ” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> cancel krunal-gu Is “કૃણાલ” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> cancel krunal-hi Is “कृणाल” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> cancel esha-hi Is “ईशा” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> cancel esha-gu Is “ઈશાનું” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> cancel yes About “Rohanbhai”: This goes to every family, so it cannot name a child. Take the name out. // Is “Rohanbhai” a child’s name? Other families must not read it. | No, not a child way back 1 false
+>> undo nothing asked true
+>> db ["Class update: Beginners on Sat 26 Dec at 5:31 PM is cancelled. Reason:"] ["Class update: Beginners on Sat 26 Dec at 5:31 PM is cancelled. Reason: Hall key is with Rohanbhai"]
+>> Whole group priya-hi Is “प्रिया” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> Whole group priya-gu Is “પ્રિયાએ” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> Whole group krunal-gu Is “કૃણાલ” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> Whole group krunal-hi Is “कृणाल” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> Whole group esha-hi Is “ईशा” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> Whole group esha-gu Is “ઈશાનું” a child’s name? Other families must not read it. | Yes | No, not a child | can false
+>> Mira Shah priya-hi Is “प्रिया” another child’s name? This family must not read it. | Yes | No, not another child | can false
+>> Mira Shah priya-gu Is “પ્રિયાએ” another child’s name? This family must not read it. | Yes | No, not another child | can false
+>> Mira Shah krunal-gu Is “કૃણાલ” another child’s name? This family must not read it. | Yes | No, not another child | can false
+>> Mira Shah krunal-hi Is “कृणाल” another child’s name? This family must not read it. | Yes | No, not another child | can false
+>> Mira Shah esha-hi Is “ईशा” another child’s name? This family must not read it. | Yes | No, not another child | can false
+>> Mira Shah esha-gu Is “ઈશાનું” another child’s name? This family must not read it. | Yes | No, not another child | can false
+>> yes Is “ઈશાનું” another child’s name? This family must not read it. | No, not another child can false
+>> group yes ‹ | Review and approve | Nothing is sent yet | DRAFT | प्रिया ने अच्छा गाया | Is “प्रिया” a child’s name? Other families must not read it. | No, not a child | About “प्रिया”: A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it. | Approve and send | Edit can false
+>> own Priya Desai nothing asked
+>> own Krunal Joshi nothing asked
+>> own Esha Rao Is “ईशा” another child’s name? This family must not read it. | Yes | No, not another child
+>> invited Whole group પ્રિયાએ સરસ ગાયું Is “પ્રિયાએ” a child’s name? Other families must not read it. | Yes | No, not a child false ["પ્રિયાએ"]
+>> invited Whole group कृणाल का चित्र सुंदर है Is “कृणाल” a child’s name? Other families must not read it. | Yes | No, not a child false ["कृणाल"]
+>> invited Mira Shah ईशा ने अच्छा गाया Is “ईशा” another child’s name? This family must not read it. | Yes | No, not another child false ["ईशा"]
+>> invited Mira Shah मीरा ने अच्छा गाया nothing asked true []
+>> db ["recorded ; batch ; પ્રિયાએ સરસ ગાયું ; ","recorded ; batch ; कृणाल का चित्र सुंदर है ; ","recorded ; student ; ईशा ने अच्छा गाया ; ","recorded ; student ; मीरा ने अच्छा गाया ; "]
+>> owner ‹ | Review and approve | Nothing is sent yet | DRAFT | પ્રિયાએ સરસ ગાયું | Written by Teacher | Is “પ્રિયાએ” a child’s name? Other families must not read it. | Yes | No, not a child | Approve and send | Don’t send. Give it back | can false
+>> owner yes ‹ | Review and approve | Nothing is sent yet | DRAFT | પ્રિયાએ સરસ ગાયું | Written by Teacher | Is “પ્રિયાએ” a child’s name? Other families must not read it. | No, not a child | About “પ્રિયાએ”: This message names a child it is not about, so it cannot be sent. Give it back to be reworded. | Approve and send | Don’t send. Give it back false
+>> owner ‹ | Review and approve | Nothing is sent yet | DRAFT | कृणाल का चित्र सुंदर है | Written by Teacher | Is “कृणाल” a child’s name? Other families must not read it. | Yes | No, not a child | Approve and send | Don’t send. Give it back | can false
+>> owner ‹ | Review and approve | Nothing is sent yet | DRAFT | ईशा ने अच्छा गाया | Private to Mira Shah’s parent. Parents must have consented to updates. | Written by Teacher | Is “ईशा” another child’s name? This family must not read it. | Yes | No, not another child | Approve and send | Don’t send. Give it back | can false
+>> owner ‹ | Review and approve | Nothing is sent yet | DRAFT | मीरा ने अच्छा गाया | Private to Mira Shah’s parent. Parents must have consented to updates. | Written by Teacher | Approve and send | Don’t send. Give it back | can true
+>> db ["recorded ; batch ; પ્રિયાએ સરસ ગાયું ; Mira Shah+Rohan Mehta+Priya Desai+Diya Nair+Esha Rao+Om Patel+Krunal Joshi","recorded ; batch ; कृणाल का चित्र सुंदर है ; Mira Shah+Rohan Mehta+Priya Desai+Diya Nair+Esha Rao+Om Patel+Krunal Joshi","recorded ; student ; ईशा ने अच्छा गाया ; Mira Shah","recorded ; student ; मीरा ने अच्छा गाया ; Mira Shah"]
+
+===== x-talk
+>> talk priya-hi Say first whether it is a child’s name. // Is “प्रिया” another child’s name? This family must not read it. | Yes | No, not another child
+>>    E: 500 POST /rest/v1/rpc/send_family_message || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> talk priya-gu Say first whether it is a child’s name. // Is “પ્રિયાએ” another child’s name? This family must not read it. | Yes | No, not another child
+>> talk krunal-gu Say first whether it is a child’s name. // Is “કૃણાલ” another child’s name? This family must not read it. | Yes | No, not another child
+>> talk krunal-hi Say first whether it is a child’s name. // Is “कृणाल” another child’s name? This family must not read it. | Yes | No, not another child
+>> talk esha-hi Say first whether it is a child’s name. // Is “ईशा” another child’s name? This family must not read it. | Yes | No, not another child
+>> talk esha-gu Say first whether it is a child’s name. // Is “ઈશાનું” another child’s name? This family must not read it. | Yes | No, not another child
+>>    E: 500 POST /rest/v1/rpc/send_family_message || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> yes Is “ઈશાનું” another child’s name? This family must not read it. | No, not another child // About “ઈશાનું”: This message names another child. Take that name out. Nicknames are not detected, so please check. way back 1 false
+>> undo nothing asked true
+>> ["See you","Rohanbhai opens the hall"]
+
+===== rtx-carry.probe
+>> gave Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child
+>> now the child nothing asked can true
+>> db ["दिया ने सबसे अच्छा गाया"]
+>> reopened Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child
+>> answered, closed, opened Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child
+>> after Yes, a longer other word About “दिया”: This goes to every family, so it cannot name a child. Take the name out. // Is “दिया” a child’s name? Other families must not read it. | No, not a child false
+>> no Advanced today
+>> Zubin Is “Zubinbhai” a child’s name? Other families must not read it. | Yes | No, not a child
+>> child Zubinbhai added meanwhile nothing asked true
+>>    E: 400 POST /rest/v1/rpc/send_batch_announcement || Failed to load resource: the server responded with a status of 400 (Bad Request)
+>> after the tap nothing asked Send broadcast message | Goes to every family in Beginners, inside their app. | Your message | PARENTS WILL READ | Zubinbhai sang so well today | This goes to every family, so it cannot name a child. Take the name out. | Approve and send | Not now
+>> db ["दिया ने सबसे अच्छा गाया"]
+>> asked times 1 true
+>> a new word Is “Mirabai” a child’s name? Other families must not read it. | Yes | No, not a child
+>> ["Diyaben opens the gate at four for all and the door today. Mirabai too"]
+>> cancel gave Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child
+>> cancel: the child nothing asked true
+>> ["Class update: Beginners on Sat 26 Dec at 5:31 PM is cancelled. Reason: दिया बीमार है"]
+
+===== rtx-end.probe
+>> longer word on its own Is “दियासलाई” a child’s name? Other families must not read it. | Yes | No, not a child
+>> hope Is “आशा” a child’s name? Other families must not read it. | Yes | No, not a child
+>> Asha was crying nothing asked true
+>> ["Class update: Beginners on Sat 26 Dec at 5:31 PM is cancelled. Reason:","आशा आज रो रही थी"]
+>> family of Mira reads it 1
+
+===== rtx-other.probe
+>> first Is “आशा” a child’s name? Other families must not read it. | Yes | No, not a child
+>> other class Is “आशा” a child’s name? Other families must not read it. | Yes | No, not a child []
+
+===== x-off-cancel
+>> cancel-look ALERT ✓ Class cancelled | Class cancelled. Nothing has been sent to families yet.
+>>    E: 500 POST /rest/v1/rpc/send_batch_announcement || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> cancel-send ALERT ! Action needs attention | Families have not been told. “Rohanbhai” looks like a child’s name. Write it another way.
+>>  needs attention | Families have not been told. “Rohanbhai” looks like a child’s name. Write it another way. | Dismiss | Coach Plus | Studio 6b2d099f | · Owner | 🔔 | 12 | ☰ | Schedule | Class sessions and repeating plans | Tue, 22 Dec | Wed, 23 Dec | Thu, 24 Dec | Fri, 25 Dec | Sat, 26 Dec | Sun, 27 Dec | Mon, 28 Dec | Tue, 29 Dec | Wed, 30 Dec | Thu, 31 Dec | Fri, 1 Jan | Sat, 2 Jan | Sun, 3 Jan | Mon, 4 Jan | Weekly rhythm | A | Advanced | Next: Fri, 25 Dec 17:31 | B | Beg
+>>    E: 500 POST /rest/v1/rpc/send_batch_announcement || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> cancel-again ALERT ! Action needs attention | Families have not been told. “Rohanbhai” looks like a child’s name. Write it another way.
+>> db [] ["cancelled\tnot_sent\tHall key is with Rohanbhai"]
+>> buttons ["Send notice to 7 families","Edit class Beginners at 17:31","Restore class Beginners at 17:31","Edit class Advanced at 17:31","Remind families about Advanced at 17:31"]
+
+===== x-off-holiday
+>> holiday-mark ALERT Mark this day as a holiday? | Cancel 1 class for a holiday? Families of the affected batches are notified automatically. | Cancel classes | Keep classes
+>>    E: 500 POST /rest/v1/rpc/post_batch_announcement || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> holiday-confirm ALERT ⓘ Schedule updated | Holiday set: 1 class cancelled. 1 family notice could not be sent.
+>> i, 25 Dec 17:31 | B | Beginners | Next: Thu, 24 Dec 20:01 | Families have not been told yet | “Rohanbhai” looks like a child’s name. Write it another way. | The schedule change is saved, but 1 notice could not be sent. | Tell families in your own words with an announcement. | Sat, 26 Dec | B | Beginners | 17:31–18:01 · Location not set · 7 children | Cancelled | Cancelled: Holiday: Rohanbhai has the keys | Families have not been told about this change. | Send notice to 7 fami
+>> db []
+
+===== x-off-announce
+>>    E: 400 POST /rest/v1/rpc/post_batch_announcement || Failed to load resource: the server responded with a status of 400 (Bad Request)
+>> announce-name ALERT This goes to every family, so it cannot name a child. Take the name out.
+>>    E: 500 POST /rest/v1/rpc/post_batch_announcement || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> announce-look ALERT “Rohanbhai” looks like a child’s name. Write it another way.
+>>    E: 500 POST /rest/v1/rpc/post_batch_announcement || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> announce-script ALERT “रोहन” looks like a child’s name. Write it another way.
+>> announce-clean ALERT Posted to Beginners.
+>> db ["Bring red paper on Monday"]
+
+===== x-pic
+>> Rohan danced well => This goes to every family, so it cannot name a child. Take the name out.
+>> Mira and Diya sang well => This goes to every family, so it cannot name a child. Take the name out.
+>> ["दिया ने सबसे अच्छा गाया","Diyaben opens the gate at four for all and the door today. Mirabai too","Class update: Beginners on Sat 26 Dec at 5:31 PM is cancelled. Reason:","आशा आज रो रही थी","आशा है सब खुश हैं"]
+
+===== x-off-share
+>> saved ["recorded ; student ; Mira thanked Rohanbhai kindly ; "]
+>> — Your coach | Made-up records to show the layout. A sample can never be approved or sent to a family. | Workspace history | Beginners · recorded | 2026-12-24 · Individual · revision 1 | Mira thanked Rohanbhai kindly | Open recorded observation | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | Collect Feedback | ☺ | Students | ₹ | Fees
+>> opened Coach Plus | Studio 6b2d099f | · Owner | 🔔 | 12 | ☰ | Post update | Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp. | Edit r Go back · 12 items need you · Menu · Observation text · Colour mixing · Fine motor · Focus · Sharing · Confidence · Following steps · Milestone (optional) · Try at home (optional) · Save · Review and share to Parent · Start a new update · Class: Beginners · Class: Advanced · For Om Patel · For Rohan Mehta · For Mira Shah · For Diya Nair · For Esha Rao · For Priya Desai · For Krunal Joshi · Feedback draft · Area: participation · Area: confidence · Area: focus · Area: effort · Prepare from my note · Open recorded observation
+>>    E: 500 POST /rest/v1/rpc/queue_parent_feedback || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> share-tap-one ALERT A word in this may be a child’s name. Use other words, or a shorter text. Change the note, then share it again.
+>> db []
+>>    E: 500 POST /rest/v1/rpc/queue_parent_feedback || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> share-tap-two ALERT A word in this may be a child’s name. Use other words, or a shorter text. Change the note, then share it again.
+>> db []
+
+===== x-off-unwell
+>> unwell-open ALERT
+>>    card I cannot teach today | One action for every class left today. No reason about your health is shared. | 20:01 Rohanbhai batch | 1 class will be cancelled. No message goes out until you send it. | Cancel today’s classes
+>> unwell-cancel ALERT
+>>    card Today is cancelled | Send each notice yourself. | 2 classes cancelled. No family has been told yet. | Rohanbhai batch | “Class update: your coach is unavailable, so Rohanbhai batch on Thu 24 Dec at 17:11, 20:01 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Send notice to Rohanbhai batch families
+>>    E: 500 POST /rest/v1/rpc/send_batch_announcement || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> unwell-send ALERT Could not send. Nothing was marked as sent.
+>>    card Today is cancelled | Send each notice yourself. | “Rohanbhai” looks like a child’s name. Write it another way. Tell these families in your own words with an announcement. | Rohanbhai batch | “Class update: your coach is unavailable, so Rohanbhai batch on Thu 24 Dec at 17:11, 20:01 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Could not send. Nothing was marked as sent. | Try sending again
+>> reminder buttons 1
+>> unwell-remind ALERT ✓ Reminder sent | Families notified.
+>> no card
+>> db ["Bring red paper on Monday","Reminder: your class Mon 28 Dec at 17:31. See you there!"]
+
+===== x-off-checkin
+>> today no check-in on Today
+>> draft Studio 6b2d099f
+>>    E: 500 POST /rest/v1/rpc/send_family_message || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> checkin-look ALERT “Mirabai” looks like a child’s name. Write it another way.
+>>    E: 400 POST /rest/v1/rpc/send_family_message || Failed to load resource: the server responded with a status of 400 (Bad Request)
+>> checkin-name ALERT This message names another child. Take that name out. Nicknames are not detected, so please check.
+>>    E: 500 POST /rest/v1/rpc/send_family_message || Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+>> checkin-script ALERT “मीरा” looks like a child’s name. Write it another way.
+>> checkin-clean ALERT Check-in sent.
+>> db ["Studio 6b2d099f","Hi, Rohan Mehta was marked absent for the last 3 classes (2026-1"]
+
+===== whole journey
+## welcome (0.4 s): Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. | Your week | become
+account qa-w7-walk-my1iqmhp@example.test class at 5:42pm
+## account (1.2 s): ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics 
+## profile (1.9 s): ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics 
+## academy (0.2 s): ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Ananya’s Craft Academy | Ananya’s Craft Studio | Teach at another ac
+## schedule (0.9 s): ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Say it 
+## week (0.2 s): ‹ | Your week | Paper craft | Mon · Tue · Wed · Thu · Fri · Sat · Sun · 5:42 PM | Remove | + Add a class | Confirm my week
+## snapshot (3.6 s): Your coaching page is ready | This is how parents will see you. It grows with every class. | 127.0.0.1:18092/c/… | CRAFT | Little steps, big smiles. | Enquire now → | About | Prog
+## personalise (0.1 s): Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE |
+## today (1.6 s): coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try
+## students (3.2 s): coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Students | 3 children | A | Aarav | Paper craft | › | K | Kabir | Paper craft | › | M | Mira S | Paper craft | › | + Add students | 🏠 | T
+## try (3.7 s): ‹ | Try this today | 10 minutes | New for your next class | Paper chain | Cut paper strips of the same size in two or three colours. | HOW TO RUN IT | 1 | Glue a strip into a loop. | 2
+## idea saved (1.6 s): ‹ | Try this today | 10 minutes | New for your next class | Paper chain | Cut paper strips of the same size in two or three colours. | HOW TO RUN IT | 1 | Glue a strip into a lo
+## course (3.8 s): ‹ | A month of making awaits | 4 weeks · Folding · Building · Ideas | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Tear and paste | 2 | Week 2 | Safe scisso
+## course approved (1.9 s): ‹ | A month of making awaits | 4 weeks · Folding · Building · Ideas | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Tear and paste | 2 | Week 2 | Sa
+## own plan (7.4 s): ‹ | Prepare your class | Thu · 5:42 – 6:42 PM | Make it your own. | Your plan | Save my plan | A little help, if you like | Paper chain | A ready-to-review course | Make it fit yo
+## started (6.6 s): coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Paper craft | 5:42 – 6:42 PM · 5:40 PM now | 62 | min | 0 of 3 marked present | ✓ Mark attendance | ✎ Quick note | E
+## attendance (3.8 s): coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Paper craft | 5:42 – 6:42 PM · 5:40 PM now | 62 | min | 3 of 3 marked present | ✓ Mark attendance | ✎ Quick note 
+## ended (4.5 s): coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Nice class, Ananya! 🎉 | That’s 1 this week. | ✓ | Attendance saved | NEXT, 2 MINUTES | Add the note you would have written | A line here is 
+## feedback (2.3 s): ‹ | Review and approve | Nothing is sent yet | DRAFT | Today the group worked on hand skills and focus. Skills we saw: hand skills. Confidence: strong. Next: Turn the paper, not t
+## sent (3.6 s): ✅ | Sent to parents. | That’s feedback from 1 class this week. | 3 families are not connected yet. Their updates wait for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view 
+   errors: ["503 POST /functions/v1/notify-batch"]
+## signed out (8.0 s): Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Classes, plans and what’s next, on one home screen. | Your week | bec
+other hosts [] WHOLE JOURNEY DONE

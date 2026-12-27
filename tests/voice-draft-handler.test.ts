@@ -51,6 +51,12 @@ describe('voice-draft handler',()=>{
     const r=await call(make({reserveQuota:vi.fn(async()=>'limit_month' as const)}));
     expect(r.status).toBe(429);expect((await r.json()).code).toBe('LIMIT_MONTH');
   });
+  it('stops its time limit once the provider has answered or refused, so nothing of a request is left waiting',async()=>{
+    for(const transcribe of [async()=>({text:'Riya did well',language:'en'}),async()=>{throw new Error('refused');}]){
+      let limit:AbortSignal|undefined;const d=make({timeoutMs:30,transcriber:{transcribe:(_a:unknown,_m:unknown,s:AbortSignal)=>{limit=s;return transcribe();}} as never});
+      await call(d);await new Promise(r=>setTimeout(r,80));expect(limit).toBeDefined();expect(limit!.aborted).toBe(false);
+    }
+  });
   it('504 on timeout and nothing written',async()=>{
     const d=make({timeoutMs:20,transcriber:{transcribe:()=>new Promise(()=>{})}});
     expect((await call(d)).status).toBe(504);expect(d.saveDraft).not.toHaveBeenCalled();expect(d.deleteAudio).not.toHaveBeenCalled();

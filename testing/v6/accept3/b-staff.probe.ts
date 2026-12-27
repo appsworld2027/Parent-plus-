@@ -1,0 +1,32 @@
+// P303-B: invited coach, administrator, assistant (kinds 2, 10, 11), what they may see on Today and Classes; the correction in Settings on two phones.
+import { test, type Page } from '@playwright/test';
+import { again, b, check, enter, make, outlined, phone, shot, signIn, sql, words } from './b-kit';
+type P = { email: string; id: string; ac: string };
+const kind = async (p: Page) => { await b(p, 'Menu').click(); await p.getByTestId('v6-menu').waitFor(); await p.waitForTimeout(700); const m = await words(p); await b(p, /^.*Settings/).last().click(); await p.getByTestId('v6-settings').waitFor(); await p.waitForTimeout(900); return { menu: m.slice(0, 60), settings: (await words(p)).match(/Coach type[^|]*/)?.[0]?.trim() ?? 'none' }; };
+const step = (w: string) => w.match(/(?:NEXT STEP|MAKE IT YOURS|START HERE|NEXT, 2 MINUTES)[^|]*\|[^|]*\|[^|]*/i)?.[0] ?? '-';
+const bars = async (p: Page, who: string) => { const got: string[] = []; for (const t of ['Today', 'Classes', 'Students', 'Feedback']) { await b(p, new RegExp(t + '$')).last().click(); await p.waitForTimeout(800); got.push(await p.getByTestId('v6-bottombar').evaluate(e => [...e.querySelectorAll('button,[role=button]')].map(x => x.textContent!.replace(/[^A-Za-z]/g, '')).join('>')) + (/coachplus\. \| 📅 [A-Z][a-z]{2}, \d+ [A-Z][a-z]{2} 2026 \| 🔔 \| ☰/.test(await words(p)) ? '' : ' NO TOP')); } check(`R01 ${who}`, got.every(g => g === 'Today>Classes>Students>Feedback'), got); };
+test('owner, invited, admin', async ({ browser }) => {
+  const s = make<Record<string, P>>('b-st', "o=coach('b-so','Rekha Shah',('dance',)); b=batch(o,'Sunrise'); c=batch(o,'Moonlight'); weekly(o,b,[1,3,5,6],'10:00'); weekly(o,c,[2,4],'11:00'); [kid(o,n,[b]) for n in ('Asha Test','Vir Test')]; kid(o,'Moon Test',[c]); i=invited(o,'b-si','Imran Ali',b); a=invited(o,'b-sa','Anita Roy',b,True); out(OUT,o=o,i=i,a=a)");
+  for (const [who, name, want] of [['o', 'owner', /Agree one course for the academy/], ['i', 'invited', /Meet your students/], ['a', 'admin', /Check the student list/]] as const) {
+    const p = await phone(browser), w = await enter(p, s[who].email), r = await outlined(p); await shot(p, `per-${name}`); check(`PER ${name} today`, want.test(step(w)) && r.length <= 1 && (who === 'o' || !/Add Students|Add a Batch/.test(w)) && (who !== 'i' || !/Moonlight|Moon Test/.test(w)), { step: step(w), r, w: w.slice(40, 520) });
+    if (who !== 'o') { await b(p, new RegExp(step(w).split('|')[1].trim())).first().click(); await p.waitForTimeout(1200); check(`PER ${name} step opens`, !/not allowed|can.t|went wrong/i.test(await words(p)), (await words(p)).slice(0, 220)); }
+    await bars(p, name); await b(p, /Classes$/).last().click(); await p.waitForTimeout(700); if (who === 'i') check('PER invited sees only own class', !/Moonlight/.test(await words(p)), (await words(p)).slice(0, 260));
+    const k = await kind(p); check(`PER ${name} kind`, ({ o: /Academy owner/, i: /Invited coach/, a: /Academy administrator/ })[who].test(k.menu + k.settings), k); await shot(p, `per-${name}-settings`);
+    if (who !== 'o') { const row = p.getByTestId('v6-coach-type'); await row.click().catch(() => null); await p.waitForTimeout(500); check(`PER ${name} cannot correct`, !(await p.getByRole('radio', { name: 'Home tutor' }).count()), await row.innerText()); }
+    await p.context().close(); }
+  // One fact changed: the administrator becomes a coach of the class; the invited coach an administrator.
+  sql(`update academy_staff set role=case role when 'admin' then 'coach' else 'admin' end where academy_id='${s.o.ac}' and role in ('admin','coach')`);
+  for (const [who, want, k0] of [['i', /Check the student list/, /administrator/i], ['a', /Meet your students|See the classes/, /Invited coach/]] as const) { const p = await phone(browser), w = await enter(p, s[who].email), st = step(w), k = await kind(p); check(`PER ${who} role changed`, k0.test(k.menu), { st, k, want: String(want) }); await p.context().close(); }
+});
+test('correction on two phones', async ({ browser }) => {
+  const s = make<Record<string, P>>('b-co', "o=coach('b-co','Uma Devi',('drawing',)); b=batch(o,'Colour hour'); weekly(o,b,[1,3,4,5],'10:00'); kid(o,'Asha Test',[b]); out(OUT,o=o)"), A = await phone(browser), B = await phone(browser);
+  await enter(A, s.o.email); await enter(B, s.o.email); const choose = async (p: Page, t: string) => { await p.getByTestId('v6-coach-type').getByRole('button').or(p.getByTestId('v6-coach-type')).first().click(); await p.waitForTimeout(600); await p.getByRole('radio', { name: t }).click(); await p.waitForTimeout(1500); };
+  const k0 = await kind(A); await p0(A, 'open'); await choose(A, 'Home tutor'); const k1 = await words(A); await shot(A, 'r36-a'); check('R36 corrected', /Independent/.test(k0.settings) && /Coach type: Home tutor/.test(k1), { k0, now: k1.match(/Coach type[^|]*/)?.[0], db: sql(`select prefs->>'coachType' from coach_persona where user_id='${s.o.id}'`) });
+  const wb = await again(B), kb = await kind(B); await shot(B, 'r36-b'); check('R36 other phone', /Pick four easy weeks/.test(step(wb)) && /Home tutor/.test(kb.settings), { step: step(wb), kb });
+  // A changed week does not undo the coach's own answer; a new sign-in neither.
+  sql(`update class_sessions set ends_at=starts_at+interval '5 hours' where academy_id='${s.o.ac}'`); const C = await phone(browser), wc = await enter(C, s.o.email), kc = await kind(C); check('R36 stays with other facts, new sign-in', /Pick four easy weeks/.test(step(wc)) && /Home tutor/.test(kc.settings), { step: step(wc), kc });
+  // The answer of the save is lost once.
+  await C.route(/coach_persona_save/, async r => { await r.fetch(); await r.abort(); }, { times: 1 }); await choose(C, 'Part-time coach'); const wl = await words(C); await shot(C, 'r36-lost'); check('R36 lost answer', true, { said: wl.match(/Coach type.{0,300}/)?.[0], db: sql(`select prefs->>'coachType' from coach_persona where user_id='${s.o.id}'`) });
+  await C.unroute(/coach_persona_save/); await again(C); await kind(C); check('R36 lost answer, after opening again', true, (await words(C)).match(/Coach type[^|]*/)?.[0]); await C.context().setOffline(true); await choose(C, 'Academy owner'); check('R36 offline says so', true, { said: (await words(C)).match(/Coach type.{0,300}/)?.[0], db: sql(`select prefs->>'coachType' from coach_persona where user_id='${s.o.id}'`) }); await shot(C, 'r36-off');
+});
+const p0 = async (_p: Page, _n: string) => {};

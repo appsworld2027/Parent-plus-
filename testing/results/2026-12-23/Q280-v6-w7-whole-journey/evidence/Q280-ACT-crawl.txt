@@ -1,0 +1,381 @@
+# today v6-today 26 | 
+  Notifications -> v6-notif <-v6-today  mark [38, 38]  
+  Menu -> v6-menu <-v6-today  mark [38, 38]  
+  Personalize your Profile -> v6-personalise <-no Back  mark   
+  Personalize your Profile -> v6-personalise <-no Back  mark [88, 22]  
+  View Your Profile -> v6-page <-v6-today  mark [112, 29]  
+  Your week -> v6-classes <-no Back  mark   
+  Record Feedback -> v6-feedback <-no Back  mark   
+  Explore Class Activities -> v6-ideas <-v6-today  mark   
+  Try this today -> v6-try <-v6-today  mark   
+  Next class, open plan -> v6-plan <-v6-today  mark   
+  Week 1 of 4 is ready 4 weeks · Fun themes · Gr -> v6-roadmap <-v6-today  mark   
+  📊 Your coaching business at a glance -> v6-glance <-v6-today  mark   
+  🗓 Smart schedule observations -> v6-observe <-v6-today  mark   
+  🚀 Business growth simulator -> v6-sim <-v6-today  mark   
+  🪪 Marketing kit: poster, brochure, card -> v6-kit <-v6-today  mark   
+  💡 Try this out -> v6-try <-v6-today  mark   
+  🎯 Your 4-week roadmap -> v6-roadmap <-v6-today  mark   
+  Add Students -> v6-addstudents <-v6-today  mark   
+  Add a Batch -> v6-b_schedule <-v6-today  mark   
+  Schedule Your class calendar -> v6-classes <-no Back  mark   
+  Ideas Activities & inspiration -> v6-ideas <-v6-today  mark   
+  Growth Expand your classes -> v6-growth <-v6-today  mark   
+  🏠 Today ->   "in 22 h 31 m 24 s"    
+# personalise v6-personalise 26 | 
+  DEAD Woman, long hair ->       
+  Woman, bun ->    mark   
+  Man, short hair ->    mark   
+  Man, beard ->    mark   
+  Neutral, wavy hair ->    mark   
+  Neutral, beanie ->    mark   
+  DEAD Studio Peach Colour and sketching ->       
+  Sketchbook Pencil and line work ->    mark   
+  Ink Night Ink and calligraphy ->    mark   
+  DEAD Mint ->     [34, 34]  
+  Peach ->   "Peach" mark [34, 34]  
+  Rose ->   "Rose" mark [34, 34]  
+  Sky ->   "Sky" mark [34, 34]  
+  Gold ->   "Gold" mark [34, 34]  
+  Small ->    mark [61, 36]  
+  Medium ->    mark [77, 36]  
+  Large ->    mark [62, 36]  
+  DEAD Playful ->     [69, 36]  
+  Friendly ->    mark [76, 36]  
+  Professional ->    mark [103, 36]  
+  DEAD Rounded (default) ->     [138, 36]  
+  Classic serif ->    mark [92, 36]  
+  Clean sans ->    mark [95, 36]  
+  Browse the full library Avatars, themes, palet -> v6-library <-v6-personalise  mark   
+  Continue to Today -> v6-today <-no Back  mark   
+  Reset to the original look ->   "Mint" mark [155, 33]  
+# library v6-library 15 | 
+  Back -> v6-personalise <-no Back  mark [38, 38]  
+  DEAD Avatars ->     [83, 34]  
+  Themes ->   "Chosen by what you teach, not by who you are. / Studio Peach / Fits: Colour and sketching / Sketchbook / Fits:" mark [83, 34]  
+  Colours ->   "Five colour pairs for Drawing. Contrast is checked for you. / Mint / Peach / Rose / Sky / Gold" mark [83, 34]  
+  Fonts & tone ->   "FONT STYLE / Rounded (default) / The quick brown fox teaches drawing. / Classic serif / Clean sans / TONE / Pl" mark [83, 34]  
+  DEAD Woman, long hair ->       
+  Woman, bun ->    mark   
+  Man, short hair ->    mark   
+  Man, beard ->    mark   
+  Neutral, wavy hair ->    mark   
+  Neutral, beanie ->    mark   
+  👥 Students -> v6-students <-no Back  mark   
+# page v6-page 5 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  💬 Feedback -> v6-today <-no Back  mark   
+# ideas v6-ideas 9 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  Try this today Pass the picture Build a pictur -> v6-try <-v6-ideas  mark   
+  Warm-up in 3 minutes Shape warm-up ->   "Saved to your ideas"    
+  DEAD A calm closing ritual Share one thing you trie ->       
+  DEAD Rainy-day backup A quiet version of today’s ac ->       
+  🏠 Today -> v6-today <-no Back  mark   
+# try v6-try 6 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  Add to my next class ->   "Added to Thursday’s plan"    
+  📅 Classes -> v6-classes <-no Back  mark   
+# plan v6-plan 7 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  Make it your own -> v6-prep <-v6-plan  mark   
+  TRY THIS TODAY Pass the picture -> v6-try <-v6-plan  mark   
+  👥 Students -> v6-students <-no Back  mark   
+# prep v6-prep 9 | 
+  Back -> v6-plan <-v6-today (differs)  mark [38, 38]  
+  Your plan ->       
+  Save my plan ->   "Plan saved. It’s yours"    
+  A little help, if you like Pass the picture -> v6-try <-v6-prep (differs)  mark   
+  A ready-to-review course Make it fit your teac -> v6-roadmap <-v6-prep  mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# roadmap v6-roadmap 8 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  DEAD Playful ->     [67, 34]  
+  Structured ->   "✓ Course confirmed · Structured" mark [92, 34]  
+  Exam-focused ->   "✓ Course confirmed · Exam-focused" mark [116, 34]  
+  🏠 Today -> v6-today <-no Back  mark   
+# addstudents v6-addstudents 8 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  Student names ->       
+  - Add these students hand
+  📷 Import from a photo ->   "Reading the photo…"   ['file chooser'] 
+  📅 Classes -> v6-classes <-no Back  mark   
+# b_schedule v6-b_schedule 7 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  DEAD 🎙 Voice ->     [83, 36]  
+  📷 Photo ->   "Photograph a timetable, notebook page or WhatsApp screenshot. / 📷 / Drop a photo here / Choose a photo / Googl" mark [83, 36]  
+  ⌨ Text ->   "Type or paste: days, time, class name. / Read my schedule" mark [83, 36]  
+  ✋ Manual ->   "Pick days, a time and a class name. / Mon / Tue / Wed / Thu / Fri / Sat / Sun / + Add this class" mark [83, 36]  
+  Start recording ->   "We couldn’t use the microphone. Type your week instead."    
+  I’ll add this later -> v6-today <-no Back  mark [103, 33]  
+# b_schedule_photo v6-b_schedule 7 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  🎙 Voice ->   "Say it the way you’d tell a friend. / 🎙 / Tap the mic / Groq turns your recording into words. We do not keep i" mark [83, 36]  
+  DEAD 📷 Photo ->     [83, 36]  
+  ⌨ Text ->   "Type or paste: days, time, class name. / Read my schedule" mark [83, 36]  
+  ✋ Manual ->   "Pick days, a time and a class name. / Mon / Tue / Wed / Thu / Fri / Sat / Sun / + Add this class" mark [83, 36]  
+  Choose a photo ->   "Reading…"  [122, 34] ['file chooser'] 
+  I’ll add this later -> v6-today <-no Back  mark [103, 33]  
+# b_schedule_text v6-b_schedule 8 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  🎙 Voice ->   "Say it the way you’d tell a friend. / 🎙 / Tap the mic / Groq turns your recording into words. We do not keep i" mark [83, 36]  
+  📷 Photo ->   "Photograph a timetable, notebook page or WhatsApp screenshot. / 📷 / Drop a photo here / Choose a photo / Googl" mark [83, 36]  
+  DEAD ⌨ Text ->     [83, 36]  
+  ✋ Manual ->   "Pick days, a time and a class name. / Mon / Tue / Wed / Thu / Fri / Sat / Sun / + Add this class" mark [83, 36]  
+  Your schedule ->       
+  Read my schedule ->   "We couldn’t read that. Try: Mon Wed 4pm Class name"    
+  I’ll add this later -> v6-today <-no Back  mark [103, 33]  
+# b_schedule_manual v6-b_schedule 16 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  🎙 Voice ->   "Say it the way you’d tell a friend. / 🎙 / Tap the mic / Groq turns your recording into words. We do not keep i" mark [83, 36]  
+  📷 Photo ->   "Photograph a timetable, notebook page or WhatsApp screenshot. / 📷 / Drop a photo here / Choose a photo / Googl" mark [83, 36]  
+  ⌨ Text ->   "Type or paste: days, time, class name. / Read my schedule" mark [83, 36]  
+  DEAD ✋ Manual ->     [83, 36]  
+  Mon ->    mark [52, 34]  
+  Tue ->    mark [47, 34]  
+  Wed ->    mark [54, 34]  
+  Thu ->    mark [47, 34]  
+  Fri ->    mark [41, 34]  
+  Sat ->    mark [46, 34]  
+  Sun ->    mark [49, 34]  
+  Time ->       
+  Class name ->       
+  + Add this class ->   "ADDED SO FAR / My class / Mon · Tue · Wed · Thu · Fri · Sat · Sun · 4 PM / Preview my week / Added. Add anothe" mark [326, 34]  
+  I’ll add this later -> v6-today <-no Back  mark [103, 33]  
+# classes v6-classes 14 | 
+  Notifications -> v6-notif <-v6-classes  mark [38, 38]  
+  Menu -> v6-menu <-v6-classes  mark [38, 38]  
+  Mon 21, 1 class ->   "MON 28 · 4 – 5 PM / Beginners / 2 students / › / Tap a class to give feedback, message families, cancel or res" mark   
+  Tue 22, 1 class ->   "TUE 29 · 5 – 6 PM / Advanced / 1 student / › / Tap a class to give feedback, message families, cancel or resch" mark   
+  DEAD Wed 23, 0 classes ->       
+  Thu 24, 1 class ->   "5 – 6 PM / Advanced / 1 student / › / Tap a class to give feedback, message families, cancel or reschedule." mark   
+  Fri 25, 0 classes ->   "FRI / No class on Fri" mark   
+  Sat 26, 0 classes ->   "SAT / No class on Sat" mark   
+  Sun 27, 0 classes ->   "SUN / No class on Sun" mark   
+  + Add a class -> v6-b_schedule <-v6-classes  mark [104, 34]  
+  👥 Students -> v6-students <-no Back  mark   
+# students v6-students 11 | 
+  Notifications -> v6-notif <-v6-students  mark [38, 38]  
+  Menu -> v6-menu <-v6-students  mark [38, 38]  
+  A Aarav Beginners › -> v6-student <-v6-students  mark   
+  M Mira S Beginners › -> v6-student <-v6-students  mark   
+  K Kabir Advanced › -> v6-student <-v6-students  mark   
+  D Diya Not in a class yet › -> v6-student <-v6-students  mark   
+  + Add students -> v6-addstudents <-v6-students  mark   
+  📅 Classes -> v6-classes <-no Back  mark   
+# student v6-student 7 | 
+  Back -> v6-students <-no Back  mark [38, 38]  
+  Connect Aarav’s parent ->   "Connect Aarav’s parent / Parent’s email / I checked this email with the parent, and they agreed to updates. / " mark   
+  Share feedback for Aarav -> v6-feedback <-no Back  mark   
+  👥 Students -> v6-students <-no Back  mark   
+# feedback v6-feedback 27 | 
+  Notifications -> v6-notif <-v6-feedback  mark [38, 38]  
+  Menu -> v6-menu <-v6-feedback  mark [38, 38]  
+  DEAD ⚡ Quick ->     [113, 36]  
+  🎙 Voice ->   "🎙 / Tap and talk / Names are matched to your students. Anything unclear is shown for you to fix." mark [113, 36]  
+  ⌨ Type ->   "The assistant only tidies your words. It never adds claims." mark [113, 36]  
+  DEAD Whole group ->     [104, 34]  
+  Kabir ->    mark [57, 34]  
+  Colour mixing ->    mark [109, 34]  
+  Fine motor ->    mark [91, 34]  
+  Focus ->    mark [63, 34]  
+  Confidence ->    mark [97, 34]  
+  Following steps ->    mark [121, 34]  
+  Growing ->    mark [78, 34]  
+  Steady ->    mark [69, 34]  
+  Strong ->    mark [67, 34]  
+  Effort: Low ->    mark [93, 34]  
+  Effort: Good ->    mark [102, 34]  
+  Effort: Great ->    mark [102, 34]  
+  Topic covered ->       
+  Milestone (optional) ->       
+  Next step ->       
+  Try at home ->       
+  Preview message -> v6-review <-v6-feedback  mark   
+  DEAD 💬 Feedback ->       
+# review_form v6-review 7 | 
+  Back -> v6-feedback <-no Back  mark [38, 38]  
+  - Approve and send hand
+  Edit -> v6-feedback <-no Back  mark   
+  👥 Students -> v6-students <-no Back  mark   
+# menu v6-menu 12 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  🌐 Your page › -> v6-page <-v6-menu  mark   
+  💬 Enquiries (1) › -> v6-inbox <-v6-menu  mark   
+  🪪 Marketing kit › -> v6-kit <-v6-menu     
+  📈 Growth › -> v6-growth <-v6-menu  mark   
+  ₹ Fees › -> v6-fees <-v6-menu  mark   
+  🏫 Academy › -> v6-academy <-v6-menu  mark   
+  ⚙️ Settings › -> v6-settings <-v6-menu  mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# notif v6-notif 6 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  New enquiry from your page -> v6-inbox <-v6-notif  mark   
+  🏠 Today -> v6-today <-no Back  mark   
+# growth v6-growth 10 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  YOUR COACHING BUSINESS AT A GLANCE 22 Sessions -> v6-glance <-v6-growth  mark   
+  🗓 Smart schedule observations Quick insights f -> v6-observe <-v6-growth  mark   
+  🚀 Business growth simulator Explore what your  -> v6-sim <-v6-growth  mark   
+  🎯 Business expansion opportunities Weekend bat -> v6-opps <-v6-growth  mark   
+  🪪 Marketing kit Page, card, QR, WhatsApp, broc -> v6-kit <-v6-growth  mark   
+  📅 Classes -> v6-classes <-no Back  mark   
+# share v6-share 10 | 
+  Back -> v6-page <-v6-today (differs)  mark [38, 38]  
+  🌐 Web page link Copy ->   "Link copied. Only people you share it with see it"    
+  ▦ QR code › -> v6-qr <-v6-share (differs)  mark   
+  🪪 Digital card › -> v6-card <-v6-share  mark   
+  💬 WhatsApp share › -> v6-wa <-v6-share (differs)  mark   
+  📄 Programme brochure › -> v6-brochure <-v6-share (differs)  mark   
+  🏠 Today -> v6-today <-no Back  mark   
+# page v6-page 8 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  - Unpublish hand
+  Open as a parent sees it From a shared link or ->      ['new window http://127.0.0.1:18092/c/5ffe89cf99e74b8d888c7282e8b110b88e0efea6b4634e6ca1655d7dcbb644ac'] 
+  Share it -> v6-share <-v6-page (differs)  mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# feedback_type v6-feedback 13 | 
+  Notifications -> v6-notif <-v6-feedback  mark [38, 38]  
+  Menu -> v6-menu <-v6-feedback  mark [38, 38]  
+  ⚡ Quick ->   "Skills I saw / Colour mixing / Fine motor / Focus / Confidence / Following steps / Confidence · Effort / Growi" mark [113, 36]  
+  🎙 Voice ->   "🎙 / Tap and talk / Names are matched to your students. Anything unclear is shown for you to fix." mark [113, 36]  
+  DEAD ⌨ Type ->     [113, 36]  
+  DEAD Whole group ->     [104, 34]  
+  Kabir ->    mark [57, 34]  
+  Write feedback ->       
+  Preview message ->   "Write or pick something first"    
+  🏠 Today -> v6-today <-no Back  mark   
+# feedback_voice v6-feedback 13 | 
+  Notifications -> v6-notif <-v6-feedback  mark [38, 38]  
+  Menu -> v6-menu <-v6-feedback  mark [38, 38]  
+  ⚡ Quick ->   "Skills I saw / Colour mixing / Fine motor / Focus / Confidence / Following steps / Confidence · Effort / Growi" mark [113, 36]  
+  DEAD 🎙 Voice ->     [113, 36]  
+  ⌨ Type ->   "The assistant only tidies your words. It never adds claims." mark [113, 36]  
+  DEAD Whole group ->     [104, 34]  
+  Kabir ->    mark [57, 34]  
+  Record feedback ->   "We couldn’t use the microphone. Type it instead."    
+  Preview message ->   "Record what you saw first"    
+  📅 Classes -> v6-classes <-no Back  mark   
+# opps v6-opps 8 | 
+  Back -> v6-growth <-v6-today (differs)  mark [38, 38]  
+  👥 Add a weekend batch Early slots fill first › ->   "Saved. We’ll help you plan it"    
+  DEAD 🎓 Run a short skills workshop 2 to 4 weeks › ->       
+  DEAD 🎯 Start a trial session Let new families try y ->       
+  📅 Classes -> v6-classes <-no Back  mark   
+# kit v6-kit 12 | 
+  Back -> v6-menu <-v6-today (differs)   [38, 38]  
+  🌐 Web page Your full coaching profile -> v6-page <-v6-kit  mark   
+  🪪 Digital card Quick, shareable identity -> v6-card <-v6-kit  mark   
+  ▦ QR code For venue, flyers, events -> v6-qr <-v6-kit  mark   
+  💬 WhatsApp kit Profile, group banner -> v6-wa <-v6-kit  mark   
+  📄 Brochure PDF to pin in a group -> v6-brochure <-v6-kit  mark   
+  🖼 Poster Join our classes -> v6-creative <-v6-kit  mark   
+  ⤴ Create & share -> v6-share <-v6-kit  mark   
+  👥 Students -> v6-students <-no Back  mark   
+# card v6-card 7 | 
+  Back -> v6-kit <-v6-menu (differs)  mark [38, 38]  
+  Open your page -> v6-page <-v6-card  mark [124, 34]  
+  Share -> v6-share <-v6-card  mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# qr v6-qr 7 | 
+  Back -> v6-kit <-v6-menu (differs)  mark [38, 38]  
+  Open your page -> v6-page <-v6-qr  mark [124, 34]  
+  Share -> v6-share <-v6-qr  mark   
+  🏠 Today -> v6-today <-no Back  mark   
+# wa v6-wa 6 | 
+  Back -> v6-kit <-v6-menu (differs)  mark [38, 38]  
+  Share -> v6-share <-v6-wa  mark   
+  📅 Classes -> v6-classes <-no Back  mark   
+# brochure v6-brochure 6 | 
+  Back -> v6-kit <-v6-menu (differs)  mark [38, 38]  
+  Share -> v6-share <-v6-brochure  mark   
+  👥 Students -> v6-students <-no Back  mark   
+# creative v6-creative 6 | 
+  Back -> v6-kit <-v6-menu (differs)  mark [38, 38]  
+  Share -> v6-share <-v6-creative (differs)  mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# inbox v6-inbox 7 | 
+  Back -> v6-menu <-v6-today (differs)  mark [38, 38]  
+  Reply to Fictional Parent ->   "Reply to Fictional Parent / Child’s age: 6 · +919845000000 / Your message / Reply drafted. You approve before " mark [60, 34]  
+  Invite Fictional Parent to connect ->   "Invite Fictional Parent to connect / Child’s age: 6 · +919845000000 / Your message / Invite ready for your app" mark [128, 34]  
+  📅 Classes -> v6-classes <-no Back  mark   
+# fees v6-fees 9 | 
+  Back -> v6-menu <-v6-today (differs)  mark [38, 38]  
+  Open Aarav’s fee record -> EARLIER <-v6-fees  mark   
+  - Confirm Kabir paid ₹2,000 hand
+  - Confirm Mira S paid ₹2,000 hand
+  Open fee records and payment details -> EARLIER <-v6-fees  mark [358, 18]  
+  👥 Students -> v6-students <-no Back  mark   
+# academy v6-academy 7 | 
+  Back -> v6-menu <-v6-today (differs)  mark [38, 38]  
+  Ananya Rao · Owner ->   "Roles and invites / Staff and roles / Admin and coaches / An Admin can run the academy day to day but cannot a" mark   
+  Invite a coach ->   "Your invite link / http://127.0.0.1:18092/?coach_invite=885d42cb792d48bfb0a9dea0690f87227879b3301ad94053a01cce" mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# settings v6-settings 9 | 
+  Back -> v6-menu <-v6-today (differs)  mark [38, 38]  
+  Notifications: class reminders ->   "Notifications / Reminders / Reminders never include a child or family detail. Your choices are saved on this d" mark   
+  Support: message us ->   "Support / Contact support / Support and safety cases / Not an emergency service. In immediate danger, call 112" mark   
+  Privacy: parents only see what you approve ->   "Privacy / Password, your data and devices / Change password / Current password / New password / Confirm passwo" mark   
+  - Sign out hand
+  🏠 Today -> v6-today <-no Back  mark   
+# settings_reminders v6-settings 8 | 
+  Back ->   "Settings / Language: English / Notifications: class reminders / Support: message us / Privacy: parents only se" mark [38, 38]  
+  30 minutes before class ->   "On" mark   
+  End-of-day feedback ->    mark   
+  Holiday on a class day ->    mark   
+  📅 Classes -> v6-classes <-no Back  mark   
+# settings_support v6-settings 17 | 
+  Back ->   "Settings / Language: English / Notifications: class reminders / Support: message us / Privacy: parents only se" mark [38, 38]  
+  Contact support ->      ['leaves to mailto:Spngmm@gmail.com?subject=Coach%20Plus%20support&body=Hello%20Coach%20Plus%20support%2C%0A%0AWhat%20happened%3A%0A%0A%0APlease%20do%20not%20include%20passwords%20or%20any%20child%20details%20in%20this%20email.%0A%0A---%20Added%20automatically%20---%0AApp%20version%3A%200.14.0%2Blocal%0APlatform%3A%20web%0AScreen%3A%20settings', 'new window '] ["Not allowed to launch 'mailto:' because a user gesture is required."]
+  Category fee ->   "✓ fee / other"  [44, 39]  
+  Category attendance ->   "fee / ✓ attendance"  [100, 39]  
+  Category safety ->   "attendance / ✓ safety"  [66, 39]  
+  Category conduct ->   "safety / ✓ conduct"  [78, 39]  
+  Category other ->   "conduct / ✓ other"    
+  Urgency: normal (tap for urgent) ->   "Urgency: urgent (tap for normal)"  [326, 39]  
+  Case summary ->     [326, 39]  
+  Open a case ->   "Describe the case in a few words."  [326, 37]  
+  Problem description ->       
+  Prepare report ->   "Describe what went wrong."  [326, 39]  
+  DEAD Share problem report ->     [326, 37]  
+  👥 Students -> v6-students <-no Back  mark   
+# settings_privacy v6-settings 15 | 
+  Back ->   "Language: English / Notifications: class reminders / Support: message us / Privacy: parents only see what you " mark [38, 38]  
+  Current password ->       
+  New password ->       
+  Confirm password ->       
+  Save password ->   "Enter your password."    
+  - Sign out of all devices hand
+  Download my data ->   "Your data file is ready. It holds your students, enrolments and batches; it does not include contacts, fees or"  [326, 37] ['download coach-plus-data-2026-12-23.json'] 
+  - Request account closure hand
+  Export my data ->   "Saved ananya-s-drawing-classes-export-2026-12-23.json."   ['download ananya-s-drawing-classes-export-2026-12-23.json'] 
+  Contact support ->      ['leaves to mailto:Spngmm@gmail.com?subject=Coach%20Plus%20support&body=Hello%20Coach%20Plus%20support%2C%0A%0AWhat%20happened%3A%0A%0A%0APlease%20do%20not%20include%20passwords%20or%20any%20child%20details%20in%20this%20email.%0A%0A---%20Added%20automatically%20---%0AApp%20version%3A%200.14.0%2Blocal%0APlatform%3A%20web%0AScreen%3A%20Settings%20About', 'new window '] ["Not allowed to launch 'mailto:' because a user gesture is required."]
+  Back to Settings and account ->   "Language: English / Notifications: class reminders / Support: message us / Privacy: parents only see what you " mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# class v6-class 8 | 
+  Back -> v6-classes <-no Back  mark [38, 38]  
+  PLAN From shapes to characters 60 minutes · re -> v6-plan <-v6-class  mark   
+  PREPARE Make it your own Add your own plan, or -> v6-prep <-v6-class  mark   
+  ATTENDANCE 0 of 3 marked -> v6-attendance <-v6-class  mark   
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# attendance v6-attendance 12 | 
+  Back -> v6-class <-v6-classes (differs)  mark [38, 38]  
+  Present ->    mark [73, 34]  
+  Absent ->    mark [69, 34]  
+  Present ->    mark [73, 34]  
+  Absent ->    mark [69, 34]  
+  Present ->    mark [73, 34]  
+  Absent ->    mark [69, 34]  
+  Done -> v6-class <-v6-classes (differs)  mark   
+  🏠 Today -> v6-today <-no Back  mark   
+# glance v6-glance 5 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  👥 Students -> v6-students <-no Back  mark   
+# observe v6-observe 5 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  💬 Feedback -> v6-feedback <-no Back  mark   
+# sim v6-sim 7 | 
+  Back -> v6-today <-no Back  mark [38, 38]  
+  Students per batch ->   "Students per batch: 17 / 34 / ₹51,000"    
+  Monthly fee ->   "Monthly fee: ₹2,800 / ₹95,200"    
+  🏠 Today -> v6-today <-no Back  mark   

@@ -1,0 +1,569 @@
+testing/v6/w7/svb-off.probe.ts:10:1 › lost answers
+>> cancelled again, answer lost
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> on again, request lost
+     class The notice could not be sent, so families have not been told the class is on again. Tap the button again. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> tried again
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    scheduled 14:00 sent
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again."]
+>> cancelled, every answer lost
+     class The notice could not be sent, so families have not been told. Tap Send notice again. // Families have not been told about this change. // Send notice to 2 families · Send 1 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> tried again
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-off.probe.ts:14:1 › holiday
+>> holiday-1
+     class Holiday set: 3 classes cancelled. Families of 3 batches notified. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families have not been told about this change. // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characte
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>>      some cancelled 10:00 sent cancel_told ["1x Holiday: no Beginners class on Mon 28 Dec."] none cancelled 12:00 not_sent ["0x Holiday: no Advanced class on Mon 28 Dec."]
+>> all restored, reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 2
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> told on again
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    scheduled 14:00 sent
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again."]
+>> holiday-2
+     class Holiday set: 3 classes cancelled. Families of 3 batches notified. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families have not been told about this change. // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characte
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec."]
+>>      some cancelled 10:00 sent cancel_told ["1x Holiday: no Beginners class on Mon 28 Dec.","1x Class update: Beginners on Mon 28 Dec at 10 AM India time is on again.","1x Holiday: no Beginners class on Mon 28 Dec."] none cancelled 12:00 not_sent ["0x Holiday: no Advanced class on Mon 28 Dec.","0x Holiday: no Advanced class on Mon 28 Dec."]
+>> FAMILY reads, from the top: ["Holiday: no Juniors class on Mon 28 Dec.","Class update: Juniors on Mon 28 Dec at 2 PM India time is on again.","Holiday: no Juniors class on Mon 28 Dec."]
+>> all restored, reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 2
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec."]
+>> told on again
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    scheduled 14:00 sent
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again."]
+>> holiday-3
+     class Holiday set: 3 classes cancelled. Families of 3 batches notified. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families have not been told about this change. // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characte
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec."]
+>>      some cancelled 10:00 sent cancel_told ["1x Holiday: no Beginners class on Mon 28 Dec.","1x Class update: Beginners on Mon 28 Dec at 10 AM India time is on again.","1x Holiday: no Beginners class on Mon 28 Dec.","1x Class update: Beginners on Mon 28 Dec at 10 AM India time is on again.","1x Holiday: no Beginners class on Mon 28 Dec."] none cancelled 12:00 not_sent ["0x Holiday: no Advanced class on Mon 28 Dec.
+>> reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families have not been told about this change. // Send notice to 2 families · Send 1 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec.","2x Juniors on Mon 28 Dec at 2 PM is on again.","2x Holiday: no Juniors class on Mon 28 Dec."]
+testing/v6/w7/svb-off2.probe.ts:6:49 › mark request lost
+>> told, mark lost
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Beginners on Sat 26 Dec at 10 AM is cancelled. Reason: Hall is closed"]
+>> reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Beginners on Sat 26 Dec at 10 AM is cancelled. Reason: Hall is closed"]
+>> restored, reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 10:00 not_sent cancel_told
+     read  ["1x Beginners on Sat 26 Dec at 10 AM is cancelled. Reason: Hall is closed"]
+>> told, reload
+     class  · Send 0 · Tell on again 0
+     db    scheduled 10:00 sent
+     read  ["1x Beginners on Sat 26 Dec at 10 AM is cancelled. Reason: Hall is closed","1x Beginners on Sat 26 Dec at 10 AM is on again."]
+>> FAMILY reads, from the top: ["Class update: Beginners on Sat 26 Dec at 10 AM India time is on again.","Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-off2.probe.ts:6:49 › mark answer lost
+>> told, mark lost
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Beginners on Sun 27 Dec at 10 AM is cancelled. Reason: Hall is closed"]
+>> reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Beginners on Sun 27 Dec at 10 AM is cancelled. Reason: Hall is closed"]
+>> restored, reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 10:00 not_sent cancel_told
+     read  ["1x Beginners on Sun 27 Dec at 10 AM is cancelled. Reason: Hall is closed"]
+>> told, reload
+     class  · Send 0 · Tell on again 0
+     db    scheduled 10:00 sent
+     read  ["1x Beginners on Sun 27 Dec at 10 AM is cancelled. Reason: Hall is closed","1x Beginners on Sun 27 Dec at 10 AM is on again."]
+>> FAMILY reads, from the top: ["Class update: Beginners on Sun 27 Dec at 10 AM India time is on again.","Class update: Beginners on Sun 27 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-off2.probe.ts:7:1 › holiday, answer lost
+>> holiday, answers lost
+     class Holiday set: 3 classes cancelled. 3 family notices could not be sent. // Families have not been told yet // The schedule change is saved, but 3 notices could not be sent. // Send notice to families // Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. //
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> restored, reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 2 · Tell on again 0
+     db    scheduled 14:00 none
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> FAMILY reads, from the top: ["Holiday: no Juniors class on Mon 28 Dec."]
+testing/v6/w7/svb-off2.probe.ts:8:1 › holiday, mark lost
+>> holiday, mark lost
+     class Holiday set: 3 classes cancelled. Families of 3 batches notified. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families have not been told about this change. // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characte
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> restored, reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 2 · Tell on again 0
+     db    scheduled 14:00 none
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> FAMILY reads, from the top: ["Holiday: no Juniors class on Tue 29 Dec."]
+testing/v6/w7/svb-off2.probe.ts:10:1 › nobody
+>> nobody connected, told
+     class No family of this class is connected in the app yet, so nobody has been told. Please call them. // Families have not been told about this change. // Send notice to 2 families · Send 1 · Tell on again 0
+     db    cancelled 12:00 not_sent
+     read  ["0x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class Families have not been told about this change. // Send notice to 2 families · Send 1 · Tell on again 0
+     db    cancelled 12:00 not_sent
+     read  ["0x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-unwell.probe.ts:10:1 › normal, then twice
+>> card I cannot teach today | One action for every class left today. No reason about your health is shared. | 06:22 Beginners | 18:00 Beginners | 19:00 Advanced | 20:00 Juniors | 4 classes will be cancelled. No message goes out until you send it. | Cancel today’s classes
+>> card Today is cancelled | Send each notice yourself. | 4 classes cancelled. No family has been told yet. | Beginners | “Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Send notice to Beginners families | Advanced | “Class update: your coach is unavailable, so Advanced
+>> cancelled, nothing sent
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 not_sent | []
+>> card Today is cancelled | Send each notice yourself. | 4 classes cancelled. No family has been told yet. | Beginners | “Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Sent in Parent Plus. | Advanced | “Class update: your coach is unavailable, so Advanced on Fri 25 De
+>> all sent
+     Beginners: cancelled 18:00 sent cancel_told | ["1x Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 India time is cancelled"]
+     Advanced: cancelled 19:00 sent cancel_told | ["0x Class update: your coach is unavailable, so Advanced on Fri 25 Dec at 19:00 India time is cancelled. We wil"]
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> FAMILY reads, from the top: ["Fri, 25 Dec · 20:00 · cancelled","Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this m"]
+>> V6 on Advanced (nobody connected) [Parents are told only after you confirm. · Tell parents 0]
+>> restored, reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 20:00 not_sent cancel_told
+     read  ["2x your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 is cancelle"]
+>> told on again
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    scheduled 20:00 sent
+     read  ["2x your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 is cancelle","2x Juniors on Fri 25 Dec at 8 PM is on again."]
+>> card I cannot teach today | One action for every class left today. No reason about your health is shared. | 20:00 Juniors | 1 class will be cancelled. No message goes out until you send it. | Cancel today’s classes
+>> card Today is cancelled | Send each notice yourself. | 1 class cancelled. No family has been told yet. | Juniors | “Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Sent in Parent Plus.
+>> CANCELLED AGAIN, sent
+     Beginners: cancelled 18:00 sent cancel_told | ["1x Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 India time is cancelled"]
+     Advanced: cancelled 19:00 sent cancel_told | ["0x Class update: your coach is unavailable, so Advanced on Fri 25 Dec at 19:00 India time is cancelled. We wil"]
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will","2x Class update: Juniors on Fri 25 Dec at 8 PM India time is on again."]
+>> FAMILY reads, from the top: ["Fri, 25 Dec · 20:00 · cancelled","Class update: Juniors on Fri 25 Dec at 8 PM India time is on again.","Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this m"]
+>> V6 on Juniors [Parents are told only after you confirm. · Tell parents 0]
+>> Schedule after reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 20:00 sent cancel_told
+     read  ["2x your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 is cancelle","2x Juniors on Fri 25 Dec at 8 PM is on again."]
+testing/v6/w7/svb-note.probe.ts:5:1 › note
+>> ["devanagari\tरोहन"]
+>> मीरा ने रोहन के साथ गाया => ! Observation needs attention // This note names another child. Take that name out. Nicknames are not detected, so please check. Your text remains available. Reference: PP-KRP8FL-1 // Draft saved on this device. Not yet saved to your workspace. // No observations saved yet. 
+>>    db []
+>> Mira sang with Rohan today => ! Observation needs attention // This note names another child. Take that name out. Nicknames are not detected, so please check. Your text remains available. Reference: PP-KRP8FL-2 // Draft saved on this device. Not yet saved to your workspace. // No observations saved yet. 
+>>    db []
+>> Mira sang with Rohanbhai today => ! Observation needs attention // A word in this may be a child’s name. Use other words, or a shorter text. Your device draft is retained. Reference: PP-KRP8FL-3 // Draft saved on this device. Not yet saved to your workspace. // No observations saved yet. 
+>>    db []
+>> Mira sang well today =>  Recent saved versions (up to 5) 
+>>    db ["Mira sang well today recorded"]
+testing/v6/w7/svb-unwell.probe.ts:14:1 › lost answers
+>> cancel, answer lost: I cannot teach today | One action for every class left today. No reason about your health is shared. | 06:22 Beginners | 18:00 Beginners | 19:00 Advanced | 20:00 Juniors | 4 classes will be cancelled. No message goes out until you send it. | Cancel today’s classes | No class was cancelled and no family was told. Try again.
+>> cancel, answer lost
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 not_sent | []
+>> pressed again: I cannot teach today | One action for every class left today. No reason about your health is shared. | No class was cancelled: none was left to cancel today. No family was told. | Check again
+>> Schedule after reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 4 · Tell on again 0
+     db    cancelled 20:00 not_sent
+     read  []
+testing/v6/w7/svb-unwell.probe.ts:17:1 › message or mark lost
+>> Juniors, answer lost: s | Juniors | “Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Could not send. Nothing was marked as sent. | Try sending again
+>> answer lost
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 not_sent | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> again: ass update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Sent in Parent Plus.
+>> sent again
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> Beginners, mark lost
+     Beginners: cancelled 18:00 not_sent | ["1x Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 India time is cancelled"]
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 3 · Tell on again 0
+     db    cancelled 18:00 not_sent
+     read  ["1x your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 is"]
+>> not on screen /Cancel class Beginners at 18/
+>> restored, reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 2 · Tell on again 0
+     db    cancelled 18:00 not_sent
+     read  ["1x your coach is unavailable, so Beginners on Fri 25 Dec at 06:22, 18:00 is"]
+testing/v6/w7/svb-off2.probe.ts:7:1 › holiday, answer lost
+>> holiday, answers lost
+     class Holiday set: 3 classes cancelled. 3 family notices could not be sent. // Families have not been told yet // The schedule change is saved, but 3 notices could not be sent. // Send notice to families // Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. //
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> restored, reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 2 · Tell on again 0
+     db    scheduled 14:00 none
+     read  ["2x Holiday: no Juniors class on Mon 28 Dec."]
+>> FAMILY reads, from the top: ["Holiday: no Juniors class on Mon 28 Dec."]
+testing/v6/w7/svb-off2.probe.ts:8:1 › holiday, mark lost
+>> holiday, mark lost
+     class Holiday set: 3 classes cancelled. Families of 3 batches notified. // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families have not been told about this change. // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characte
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> restored, reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 2 · Tell on again 0
+     db    scheduled 14:00 none
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> FAMILY reads, from the top: ["Holiday: no Juniors class on Tue 29 Dec."]
+testing/v6/w7/svb-off2.probe.ts:10:1 › nobody
+>> nobody connected, told
+     class No family of this class is connected in the app yet, so nobody has been told. Please call them. // Families have not been told about this change. // Send notice to 2 families · Send 1 · Tell on again 0
+     db    cancelled 12:00 not_sent
+     read  ["0x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class Families have not been told about this change. // Send notice to 2 families · Send 1 · Tell on again 0
+     db    cancelled 12:00 not_sent
+     read  ["0x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed"]
+>> V6 says [Parents have not been told about this change yet. · Tell parents 1]
+>> one connected later, told
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 12:00 sent cancel_told
+     read  ["0x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed","1x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed"]
+>> V6 says [Parents are told only after you confirm. · Tell parents 0]
+>> restored
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 12:00 not_sent cancel_told
+     read  ["0x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed","1x Advanced on Sat 26 Dec at 12 PM is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-v6.probe.ts:5:1 › answers lost
+>> some cancel: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+>> some back: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 10:00 sent
+     read  ["1x Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Sat 26 Dec at 10 AM India time is on again."]
+>> some move: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["1x Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Sat 26 Dec at 10 AM India time is on again.","1x Class update: Beginners is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 10 AM."]
+>> some cancel: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["1x Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Sat 26 Dec at 10 AM India time is on again.","1x Class update: Beginners is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 10 AM.","1x Class update: Beginners on Sat 26 Dec at 6:15 PM India time is cancelled. Reason: Hall is closed"]
+>> some: reload
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["1x Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Sat 26 Dec at 10 AM India time is on again.","1x Class update: Beginners is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 10 AM.","1x Class update: Beginners on Sat 26 Dec at 6:15 PM India time is cancelled. Reason: Hall is closed"]
+>> some back, answered: toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["1x Class update: Beginners on Sat 26 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Sat 26 Dec at 10 AM India time is on again.","1x Class update: Beginners is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 10 AM.","1x Class update: Beginners on Sat 26 Dec at 6:15 PM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on S
+>> all cancel: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+>> all back: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 14:00 sent
+     read  ["2x Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 2 PM India time is on again."]
+>> all move: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.","2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 2 PM."]
+>> all cancel: toast ["Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["2x Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.","2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 2 PM.","2x Class update: Juniors on Sat 26 Dec at 6:15 PM India time is cancelled. Reason: Hall is closed"]
+>> all: reload
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["2x Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.","2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 2 PM.","2x Class update: Juniors on Sat 26 Dec at 6:15 PM India time is cancelled. Reason: Hall is closed"]
+>> all back, answered: toast ["The class is back on. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.","2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM India time, not Sat 26 Dec at 2 PM.","2x Class update: Juniors on Sat 26 Dec at 6:15 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 
+testing/v6/w7/svb-v6.probe.ts:7:1 › nobody, answers lost
+>> nobody cancel: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 12:00 not_sent
+     read  ["0x Class update: Advanced on Sun 27 Dec at 12 PM India time is cancelled. Reason: Hall is closed"]
+>> nobody: reload
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 12:00 not_sent
+     read  ["0x Class update: Advanced on Sun 27 Dec at 12 PM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-v6.probe.ts:8:1 › normal
+>> all cancel: toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Class update: Juniors on Mon 28 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+>> all back: toast ["The class is back on. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 14:00 sent
+     read  ["2x Class update: Juniors on Mon 28 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Mon 28 Dec at 2 PM India time is on again."]
+>> all cancel: toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Class update: Juniors on Mon 28 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Mon 28 Dec at 2 PM India time is on again.","2x Class update: Juniors on Mon 28 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+>> some cancel: toast ["Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Class update: Beginners on Mon 28 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+>> some back: toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 10:00 sent
+     read  ["1x Class update: Beginners on Mon 28 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Mon 28 Dec at 10 AM India time is on again."]
+>> some cancel: toast ["The class is back on. Parents of 1 of 3 children were told. Please call the others.","Class cancelled. Parents of 1 of 3 children were told. Please call the others."] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 10:00 sent cancel_told
+     read  ["1x Class update: Beginners on Mon 28 Dec at 10 AM India time is cancelled. Reason: Hall is closed","1x Class update: Beginners on Mon 28 Dec at 10 AM India time is on again.","1x Class update: Beginners on Mon 28 Dec at 10 AM India time is cancelled. Reason: Hall is closed"]
+>> none cancel: toast ["Class cancelled. No parent is connected yet, so nobody was told. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 12:00 not_sent
+     read  ["0x Class update: Advanced on Mon 28 Dec at 12 PM India time is cancelled. Reason: Hall is closed"]
+>> none back: toast ["The class is back on"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 12:00 none
+     read  ["0x Class update: Advanced on Mon 28 Dec at 12 PM India time is cancelled. Reason: Hall is closed"]
+>> none cancel: toast ["Class cancelled. No parent is connected yet, so nobody was told. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 12:00 not_sent
+     read  ["0x Class update: Advanced on Mon 28 Dec at 12 PM India time is cancelled. Reason: Hall is closed","0x Class update: Advanced on Mon 28 Dec at 12 PM India time is cancelled. Reason: Hall is closed"]
+>> cancel, request lost: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 14:00 not_sent
+     read  []
+>> all: reload
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 14:00 not_sent
+     read  []
+>> tell: toast ["Sent to parents"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Class update: Juniors on Sun 27 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+>> FAMILY reads, from the top: ["Class update: Juniors on Sun 27 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-v6.probe.ts:11:1 › crossing
+>> V6 cancels: toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+>> V6 off sees it
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Juniors on Tue 29 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> V6 after restore with V6 off: 
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+>> V6 after told with V6 off: 
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 14:00 sent
+     read  ["2x Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Tue 29 Dec at 2 PM India time is on again."]
+>> cancelled and told with V6 off: 
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 14:00 sent cancel_told
+     read  ["2x Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Tue 29 Dec at 2 PM India time is on again.","2x Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+>> V6 puts back, request lost: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+>> V6 off offers
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Tue 29 Dec at 2 PM is cancelled. Reason: Hall is closed","2x Juniors on Tue 29 Dec at 2 PM is on again.","2x Juniors on Tue 29 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> V6 at the end: 
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 14:00 sent
+     read  ["2x Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Tue 29 Dec at 2 PM India time is on again.","2x Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed","2x Class update: Juniors on Tue 29 Dec at 2 PM India time is on again."]
+>> FAMILY reads, from the top: ["Class update: Juniors on Tue 29 Dec at 2 PM India time is on again.","Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed","Class update: Juniors on Tue 29 Dec at 2 PM India time is on again.","Class update: Juniors on Tue 29 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-unwell.probe.ts:10:1 › normal, then twice
+>> card I cannot teach today | One action for every class left today. No reason about your health is shared. | 06:27 Beginners | 18:00 Beginners | 19:00 Advanced | 20:00 Juniors | 4 classes will be cancelled. No message goes out until you send it. | Cancel today’s classes
+>> card Today is cancelled | Send each notice yourself. | 4 classes cancelled. No family has been told yet. | Beginners | “Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Send notice to Beginners families | Advanced | “Class update: your coach is unavailable, so Advanced
+>> cancelled, nothing sent
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 not_sent | []
+>> card Today is cancelled | Send each notice yourself. | 4 classes cancelled. No family has been told yet. | Beginners | “Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Sent in Parent Plus. | Advanced | “Class update: your coach is unavailable, so Advanced on Fri 25 De
+>> all sent
+     Beginners: cancelled 18:00 sent cancel_told | ["1x Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 India time is cancelled"]
+     Advanced: cancelled 19:00 sent cancel_told | ["0x Class update: your coach is unavailable, so Advanced on Fri 25 Dec at 19:00 India time is cancelled. We wil"]
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> FAMILY reads, from the top: ["Fri, 25 Dec · 20:00 · cancelled","Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this m"]
+>> V6 on Advanced (nobody connected) [Parents are told only after you confirm. · Tell parents 0]
+>> restored, reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 20:00 not_sent cancel_told
+     read  ["2x your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 is cancelle"]
+>> told on again
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    scheduled 20:00 sent
+     read  ["2x your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 is cancelle","2x Juniors on Fri 25 Dec at 8 PM is on again."]
+>> card I cannot teach today | One action for every class left today. No reason about your health is shared. | 20:00 Juniors | 1 class will be cancelled. No message goes out until you send it. | Cancel today’s classes
+>> card Today is cancelled | Send each notice yourself. | 1 class cancelled. No family has been told yet. | Juniors | “Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Sent in Parent Plus.
+>> CANCELLED AGAIN, sent
+     Beginners: cancelled 18:00 sent cancel_told | ["1x Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 India time is cancelled"]
+     Advanced: cancelled 19:00 sent cancel_told | ["0x Class update: your coach is unavailable, so Advanced on Fri 25 Dec at 19:00 India time is cancelled. We wil"]
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will","2x Class update: Juniors on Fri 25 Dec at 8 PM India time is on again."]
+>> FAMILY reads, from the top: ["Fri, 25 Dec · 20:00 · cancelled","Class update: Juniors on Fri 25 Dec at 8 PM India time is on again.","Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this m"]
+>> V6 on Juniors [Parents are told only after you confirm. · Tell parents 0]
+>> Schedule after reload
+     class In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 0 · Tell on again 0
+     db    cancelled 20:00 sent cancel_told
+     read  ["2x your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 is cancelle","2x Juniors on Fri 25 Dec at 8 PM is on again."]
+testing/v6/w7/svb-unwell.probe.ts:17:1 › message or mark lost
+>> Juniors, answer lost: s | Juniors | “Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Could not send. Nothing was marked as sent. | Try sending again
+>> answer lost
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 not_sent | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> again: ass update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will share a make-up date soon. Reply to this message if you need anything.” | Sent in Parent Plus.
+>> sent again
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> Beginners, mark lost
+     Beginners: cancelled 18:00 not_sent | ["1x Class update: your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 India time is cancelled"]
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 sent cancel_told | ["2x Class update: your coach is unavailable, so Juniors on Fri 25 Dec at 20:00 India time is cancelled. We will"]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 3 · Tell on again 0
+     db    cancelled 18:00 not_sent
+     read  ["1x your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 is"]
+>> restored, reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // In-app notice queued once for connected guardians. Families who are not connected still need to be told by you · Send 2 · Tell on again 0
+     db    scheduled 18:00 none
+     read  ["1x your coach is unavailable, so Beginners on Fri 25 Dec at 06:27, 18:00 is"]
+testing/v6/w7/svb-edit.probe.ts:7:1 › moved twice
+>>   notice: Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified.
+>> moved to 16:00
+     class Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified. · Send 0 · Tell on again 0
+     db    scheduled 16:00 none
+     read  ["0x Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM."]
+>>   notice: Class saved. 2026-12-26 14:00 – 2026-12-26 15:00 (Asia/Kolkata). Families of 1 batch notified.
+>> back to 14:00
+     class Class saved. 2026-12-26 14:00 – 2026-12-26 15:00 (Asia/Kolkata). Families of 1 batch notified. · Send 0 · Tell on again 0
+     db    scheduled 14:00 none
+     read  ["0x Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM.","0x Juniors is now on Sat 26 Dec at 2 PM India time, not Sat 26 Dec at 4 PM."]
+>>   notice: Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified.
+>> MOVED AGAIN to 16:00
+     class Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified. · Send 0 · Tell on again 0
+     db    scheduled 16:00 none
+     read  ["0x Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM.","0x Juniors is now on Sat 26 Dec at 2 PM India time, not Sat 26 Dec at 4 PM."]
+>> FAMILY reads, from the top: ["Class update: Juniors is now on Sat 26 Dec at 2 PM India time, not Sat 26 Dec at 4 PM.","Class update: Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM."]
+>> V6 says [Parents are told only after you confirm. · Tell parents 0]
+testing/v6/w7/svb-edit.probe.ts:9:1 › on again twice by Edit class
+>>   notice: Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified.
+>> on again by Edit class, 1
+     class Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","0x Juniors on Sun 27 Dec at 2 PM is on again."]
+>>   notice: Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified.
+>> on again by Edit class, 2
+     class Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","0x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","0x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> FAMILY reads, from the top: ["Class update: Juniors on Sun 27 Dec at 2 PM India time is cancelled. Reason: Hall is closed","Class update: Juniors on Sun 27 Dec at 2 PM India time is on again.","Class update: Juniors on Sun 27 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-off2.probe.ts:9:1 › holiday, answer lost, sent again
+>> sent again from the card
+     class Families notified. // Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characters) · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>>      some cancelled 10:00 not_sent ["1x Holiday: no Beginners class on Tue 29 Dec."]
+testing/v6/w7/svb-edit.probe.ts:7:1 › moved twice
+>>   notice: Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified.
+>> moved to 16:00
+     class Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified. · Send 0 · Tell on again 0
+     db    scheduled 16:00 none
+     read  ["0x Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM."]
+>>   notice: Class saved. 2026-12-26 14:00 – 2026-12-26 15:00 (Asia/Kolkata). Families of 1 batch notified.
+>> back to 14:00
+     class Class saved. 2026-12-26 14:00 – 2026-12-26 15:00 (Asia/Kolkata). Families of 1 batch notified. · Send 0 · Tell on again 0
+     db    scheduled 14:00 none
+     read  ["0x Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM.","0x Juniors is now on Sat 26 Dec at 2 PM India time, not Sat 26 Dec at 4 PM."]
+>>   notice: Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified.
+>> MOVED AGAIN to 16:00
+     class Class saved. 2026-12-26 16:00 – 2026-12-26 17:00 (Asia/Kolkata). Families of 1 batch notified. · Send 0 · Tell on again 0
+     db    scheduled 16:00 none
+     read  ["0x Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM.","0x Juniors is now on Sat 26 Dec at 2 PM India time, not Sat 26 Dec at 4 PM."]
+>> FAMILY reads, from the top: ["Class update: Juniors is now on Sat 26 Dec at 2 PM India time, not Sat 26 Dec at 4 PM.","Class update: Juniors is now on Sat 26 Dec at 4 PM India time, not Sat 26 Dec at 2 PM."]
+>> V6 says [Parents are told only after you confirm. · Tell parents 0]
+testing/v6/w7/svb-edit.probe.ts:9:1 › on again twice by Edit class
+>>   notice: Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified.
+>> on again by Edit class, 1
+     class Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","0x Juniors on Sun 27 Dec at 2 PM is on again."]
+>>   notice: Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified.
+>> on again by Edit class, 2
+     class Class saved. 2026-12-27 14:00 – 2026-12-27 15:00 (Asia/Kolkata). Families of 1 batch notified. // Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","0x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> reload
+     class Families were told this class was cancelled. They have not been told it is on again. // Tell families the class is on again · Send 0 · Tell on again 1
+     db    scheduled 14:00 not_sent cancel_told
+     read  ["2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed","0x Juniors on Sun 27 Dec at 2 PM is on again.","2x Juniors on Sun 27 Dec at 2 PM is cancelled. Reason: Hall is closed"]
+>> FAMILY reads, from the top: ["Class update: Juniors on Sun 27 Dec at 2 PM India time is cancelled. Reason: Hall is closed","Class update: Juniors on Sun 27 Dec at 2 PM India time is on again.","Class update: Juniors on Sun 27 Dec at 2 PM India time is cancelled. Reason: Hall is closed"]
+testing/v6/w7/svb-off2.probe.ts:9:1 › holiday, answer lost, sent again
+>> sent again from the card
+     class Families notified. // Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families // Marking this day as a holiday cancels the scheduled classes on this day and tells their families. // Note to families (optional, up to 200 characters) · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>> reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 3 · Tell on again 0
+     db    cancelled 14:00 not_sent
+     read  ["2x Holiday: no Juniors class on Tue 29 Dec."]
+>>      some cancelled 10:00 not_sent ["1x Holiday: no Beginners class on Tue 29 Dec."]
+testing/v6/w7/svb-unwell.probe.ts:14:1 › lost answers
+>> cancel, answer lost: I cannot teach today | One action for every class left today. No reason about your health is shared. | 06:39 Beginners | 18:00 Beginners | 19:00 Advanced | 20:00 Juniors | 4 classes will be cancelled. No message goes out until you send it. | Cancel today’s classes | No class was cancelled and no family was told. Try again.
+>> cancel, answer lost
+     Beginners: cancelled 18:00 not_sent | []
+     Advanced: cancelled 19:00 not_sent | []
+     Juniors: cancelled 20:00 not_sent | []
+>> pressed again: I cannot teach today | One action for every class left today. No reason about your health is shared. | No class was cancelled: none was left to cancel today. No family was told. | Check again
+>> Schedule after reload
+     class Families have not been told about this change. // Send notice to 3 families // Send notice to 2 families · Send 4 · Tell on again 0
+     db    cancelled 20:00 not_sent
+     read  []
+
+== 13761a, database after the three rounds: messages to Juniors for Sat 26 Dec, in order
+00:14:31  2 children  Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed
+00:14:36  2 children  Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.
+00:14:41  2 children  Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed
+00:15:04  2 children  Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.
+00:15:22  2 children  Class update: Juniors on Sat 26 Dec at 2 PM India time is cancelled. Reason: Hall is closed
+00:15:33  2 children  Class update: Juniors on Sat 26 Dec at 2 PM India time is on again.

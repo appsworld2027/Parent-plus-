@@ -1,0 +1,18 @@
+P=/dev/shm/p306b; q(){ psql -h $P -p 54993 -U postgres -qAt -d $1 2>&1; }
+O=00000000-0000-0000-0000-000000000001; AC=00000000-0000-0000-0000-000000000011; B=00000000-0000-0000-0000-000000000031
+k(){ printf '00000000-0000-0000-0001-%012d' $1; }
+kid(){ echo "insert into public.students(id,academy_id,name) values ('$(k $1)','$AC','$2'); insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('$AC','$(k $1)','$B','2020-01-01');"; }
+say(){ echo "set request.jwt.claim.sub='$O'; set role authenticated; select public.v6_save_child_spelling('$(k $1)','$2','devanagari','$3'); reset role;"; }
+note(){ echo "set request.jwt.claim.sub='$O'; set role authenticated; select case when (public.save_observation('$AC',gen_random_uuid(),0,'$B',null,'student',array['$(k $1)']::uuid[],'$2','recorded')).id is not null then 'SAVED' end; reset role;"; }
+run(){ for d in names names2; do r=$( { echo "\\set VERBOSITY sqlstate"; echo 'begin;'; echo "$2"; echo 'rollback;'; } | q $d | grep -E "SAVED|ERROR|lent" | head -1); printf '%s=%s  ' $d "$r"; done; echo "$1"; }
+run "Aman Das, beside Amaan Rao (अमान राव): अमान ने गाया" "$(kid 1 'Aman Das'; kid 2 'Amaan Rao'; say 2 'Amaan Rao' 'अमान राव'; note 1 'अमान ने गाया')"
+run "Sai Das, beside Saee Rao (सई राव): सई ने गाया" "$(kid 1 'Sai Das'; kid 2 'Saee Rao'; say 2 'Saee Rao' 'सई राव'; note 1 'सई ने गाया')"
+run "Harry Das, beside Hari Rao (हरि राव): हरि ने गाया" "$(kid 1 'Harry Das'; kid 2 'Hari Rao'; say 2 'Hari Rao' 'हरि राव'; note 1 'हरि ने गाया')"
+run "Aman Das: Amaan sang (typed letters)" "$(kid 1 'Aman Das'; kid 2 'Amaan Rao'; say 2 'Amaan Rao' 'अमान राव'; note 1 'Amaan sang')"
+run "Kiran Patel beside Riya Patel, and Patel Shah whose first name it is (पटेल शाह): पटेल ने मदद की" "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel'; kid 3 'Patel Shah'; say 2 'Riya Patel' 'रिया पटेल'; say 3 'Patel Shah' 'पटेल शाह'; note 1 'पटेल ने मदद की')"
+run "the same without a third child: पटेल ने गाया" "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel'; say 2 'Riya Patel' 'रिया पटेल'; note 1 'किरण पटेल ने गाया')"
+run "name corrected afterwards, Riya Patel is Diya Shah now: पटेल ने गाया (nobody else is called so)" "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel'; say 2 'Riya Patel' 'रिया पटेल'; echo "update public.students set name='Diya Shah' where id='$(k 2)';"; note 1 'पटेल ने गाया')"
+run "name corrected, then रिया ने गाया for Kiran, with another Riya in class" "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel'; kid 3 'Riya Rao'; say 2 'Riya Patel' 'रिया पटेल'; echo "update public.students set name='Diya Shah' where id='$(k 2)';"; note 1 'रिया ने गाया')"
+run "wrong spelling for the place: Riya Patel written रिया कबीर, Kabir in class: कबीर ने गाया for Kiran Patel" "$(kid 1 'Kiran Patel'; kid 2 'Riya Patel'; kid 3 'Kabir Rao'; say 2 'Riya Patel' 'रिया कबीर'; note 1 'कबीर ने गाया')"
+run "middle name: Riya Tara Patel (रिया तारा पटेल), for Kiran Patel: तारा ने गाया" "$(kid 1 'Kiran Patel'; kid 2 'Riya Tara Patel'; say 2 'Riya Tara Patel' 'रिया तारा पटेल'; note 1 'तारा ने गाया')"
+run "a child of another academy lends nothing" "$(echo "insert into public.academies(id,owner_id,name) values ('$(k 99)','00000000-0000-0000-0000-000000000002','Fictional Other');"; kid 1 'Kiran Patel'; echo "insert into public.students(id,academy_id,name) values ('$(k 2)','$(k 99)','Riya Patel'); insert into coach_private.child_spellings(student_id,script,written,name_hash,written_by) values ('$(k 2)','devanagari','रिया पटेल',coach_private.spelling_name_hash('Riya Patel'),'00000000-0000-0000-0000-000000000002');"; echo "select 'lent: '||coalesce(replace(coach_private.child_own_name('$(k 1)'),E'\\x03',' / '),'-'), 'SAVED';")"

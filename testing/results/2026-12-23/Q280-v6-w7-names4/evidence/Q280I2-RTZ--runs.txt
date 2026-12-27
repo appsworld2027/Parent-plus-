@@ -1,0 +1,656 @@
+
+===== day.log
+Running 2 tests using 1 worker
+testing/v6/w7/rtz-day.probe.ts:11:1 › move and back
+>> mv-clean  | before the press - | after - | sent 1 ["Class update: Beginners is now on Fri 25 Dec at 6:15 PM, not Fri 25 Dec at 7:57 PM."] | class ["Thu 22:27 scheduled none ","Fri 18:15 scheduled sent ","Sat 19:57 scheduled none ","Sun 19:57 scheduled none ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> mv-look  | before the press - | after now | sent 0 [] | class unchanged | SHEET ri 25 Dec at 6:15 PM. | NEW DAY | Thu 24 | Fri 25 | Sat 26 | Sun 27 | … New time | PARENTS WILL READ | Class update: Beginners is now on Fri 25 Dec at 5:15 PM, not Fri 25 Dec at 6:15 PM. | Is “now” a child’s name? Other families must not read it. | Yes | No, not a child | Move and tell parents | Not now | Fri 25 · 5:15 – 5:45 PM
+>> mv-look-changed  | before the press - | after now | sent 0 [] | class unchanged | SHEET ri 25 Dec at 6:15 PM. | NEW DAY | Thu 24 | Fri 25 | Sat 26 | Sun 27 | … New time | PARENTS WILL READ | Class update: Beginners is now on Fri 25 Dec at 5:20 PM, not Fri 25 Dec at 6:15 PM. | Is “now” a child’s name? Other families must not read it. | Yes | No, not a child | Move and tell parents | Not now | Fri 25 · 5:20 – 5:50 PM
+>> mv-look-no  | before the press - | after - | sent 1 ["Class update: Beginners is now on Fri 25 Dec at 5:20 PM, not Fri 25 Dec at 6:15 PM."] | class ["Thu 22:27 scheduled none ","Fri 17:20 scheduled sent ","Sat 19:57 scheduled none ","Sun 19:57 scheduled none ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> mv2  | before the press - | after now | sent 0 [] | class unchanged | SHEET at 26 Dec at 7:57 PM. | NEW DAY | Thu 24 | Fri 25 | Sat 26 | Sun 27 | … New time | PARENTS WILL READ | Class update: Beginners is now on Sat 26 Dec at 5:25 PM, not Sat 26 Dec at 7:57 PM. | Is “now” a child’s name? Other families must not read it. | Yes | No, not a child | Move and tell parents | Not now | Sat 26 · 5:25 – 5:55 PM
+>> mv yes SHEET : Sat 26 Dec at 7:57 PM. | NEW DAY | Thu 24 | Fri 25 | Sat 26 | Sun 27 | … New time | About “now”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Is “now” a child’s name? Other families must not read it. | No, not a child | Move the class | Not now | Sat 26 · 5:25 – 5:55 PM
+>> mv-yes-press  | before the press now | after - | sent 0 [] | class ["Thu 22:27 scheduled none ","Fri 17:20 scheduled sent ","Sat 17:25 scheduled not_sent ","Sun 19:57 scheduled none ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … old about this change yet. | Tell parents | › | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> ca-clean  | before the press - | after - | sent 1 ["Class update: Beginners on Sun 27 Dec at 7:57 PM is cancelled. Reason: Hall is closed"] | class ["Thu 22:27 scheduled none ","Fri 17:20 scheduled sent ","Sat 17:25 scheduled not_sent ","Sun 19:57 cancelled sent Hall is closed","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … inners | 10 students | › | CHANGE BEGINNERS · 7:57 – 8:27 PM | Parents are told only after you confirm. | Send broadcast message | › | Put the class back on | ›
+>> bk-look  | before the press - | after - | sent 1 ["Class update: Beginners on Sun 27 Dec at 7:57 PM is on again."] | class ["Thu 22:27 scheduled none ","Fri 17:20 scheduled sent ","Sat 17:25 scheduled not_sent ","Sun 19:57 scheduled none ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> certain, move SHEET Reschedule to another day or time | Only this date: Sun 27 Dec at 7:57 PM. | NEW DAY | Thu 24 | Fri 25 | Sat 26 | Sun 27 | … New time | About “PM”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Move the class | Not now | Sun 27 · 4:15 – 4:45 PM
+>> mv-certain  | before the press - | after - | sent 0 [] | class ["Thu 22:27 scheduled none ","Fri 17:20 scheduled sent ","Sat 17:25 scheduled not_sent ","Sun 16:15 scheduled not_sent ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … old about this change yet. | Tell parents | › | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> afterwards the class says Parents have not been told about this change yet.  1
+>> tell certain SHEET Tell parents | PARENTS WILL READ | Class update: Beginners is now on Sun 27 Dec at 4:15 PM. | About “PM”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Approve and send | Not now
+>> certain in the notice, cancel SHEET Cancel the class | Only this date: Sun 27 Dec at 4:15 PM. | Reason (parents will read it) | About “PM”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Cancel the class | Not now
+>> ca-certain-words  | before the press - | after - | sent 0 [] | class ["Thu 22:27 scheduled none ","Fri 17:20 scheduled sent ","Sat 17:25 scheduled not_sent ","Sun 16:15 cancelled not_sent Hall is closed","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … HANGE BEGINNERS · 4:15 – 4:45 PM | Parents have not been told about this change yet. | Tell parents | › | Send broadcast message | › | Put the class back on | ›
+testing/v6/w7/rtz-day.probe.ts:22:1 › cancel message class name
+>> cancel certain SHEET Cancel the class | Only this date: Fri 25 Dec at 7:57 PM. | Reason (parents will read it) | About “Rohan”: This goes to every family, so it cannot name a child. Take the name out. | Cancel and tell parents | Not now free false
+>> ca-look  | before the press - | after दिया | sent 0 [] | class unchanged | SHEET Cancel the class | Only this date: Fri 25 Dec at 7:57 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 7:57 PM is cancelled. Reason: मैंने हॉल दिया | Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child | Cancel and tell parents | Not now
+>> ca-changed  | before the press - | after दिया | sent 0 [] | class unchanged | SHEET Cancel the class | Only this date: Fri 25 Dec at 7:57 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 7:57 PM is cancelled. Reason: दिया घर पर है | Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child | Cancel and tell parents | Not now
+>> ca-answer-lost  | before the press - | after - | sent 0 [] | class ["Thu 22:27 scheduled none ","Fri 19:57 cancelled not_sent दिया घर पर है","Sat 19:57 scheduled none ","Sun 19:57 scheduled none ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … HANGE BEGINNERS · 7:57 – 8:27 PM | Parents have not been told about this change yet. | Tell parents | › | Send broadcast message | › | Put the class back on | ›
+>> the class says Parents have not been told about this change yet. 
+>> tell-look  | before the press - | after दिया | sent 0 [] | class unchanged | SHEET Tell parents | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 7:57 PM is cancelled. Reason: दिया घर पर है | Is “दिया” a child’s name? Other families must not read it. | Yes | No, not a child | Approve and send | Not now
+>> tell-no  | before the press - | after - | sent 1 ["Class update: Beginners on Fri 25 Dec at 7:57 PM is cancelled. Reason: दिया घर पर है"] | class ["Thu 22:27 scheduled none ","Fri 19:57 cancelled sent दिया घर पर है","Sat 19:57 scheduled none ","Sun 19:57 scheduled none ","Mon 19:57 scheduled none "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … i batch | 3 students | › | CHANGE BEGINNERS · 7:57 – 8:27 PM | Parents are told only after you confirm. | Send broadcast message | › | Put the class back on | ›
+>> name-move  | before the press - | after - | sent 1 ["Class update: your class is now on Fri 25 Dec at 5:40 PM, not Fri 25 Dec at 7:57 PM."] | class ["Fri 17:40 scheduled sent "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> name-server-stops  | before the press - | after - | sent 0 [] | class ["Fri 17:10 scheduled not_sent "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … old about this change yet. | Tell parents | › | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> then the class says Parents have not been told about this change yet.  1
+>> name-tell  | before the press - | after - | sent 1 ["Class update: your class is now on Fri 25 Dec at 5:10 PM."] | class ["Fri 17:10 scheduled sent "] | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> message certain SHEET Send broadcast message | Goes to every family in Beginners, inside their app. | Your message | About “Rohan”: This goes to every family, so it cannot name a child. Take the name out. | Approve and send | Not now
+>> ms-no-word  | before the press - | after - | sent 0 [] | class unchanged | SHEET Send broadcast message | Goes to every family in Beginners, inside their app. | Your message | PARENTS WILL READ | Jinalben sang so well | A word in this may be a child’s name. Use other words, or a shorter text. | Approve and send | Not now
+>> ms-no-word-again  | before the press - | after - | sent 0 [] | class unchanged | SHEET Send broadcast message | Goes to every family in Beginners, inside their app. | Your message | PARENTS WILL READ | Jinalben sang so well | A word in this may be a child’s name. Use other words, or a shorter text. | Approve and send | Not now
+>> ms-clean  | before the press - | after - | sent 1 ["Bring red paper"] | class unchanged | closed: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Classes | This w … PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+  2 passed (2.5m)
+
+===== lost.log
+Running 2 tests using 1 worker
+testing/v6/w7/rtz-lost.probe.ts:11:1 › lost
+>> ca-lost - | sent [] | ["Fri 20:02 cancelled not_sent","Sat 20:02 scheduled none","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | SHEET class | Only this date: Fri 25 Dec at 8:02 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 8:02 PM is cancelled. Reason: Hall is closed | That did not save. Check your connection and try again. | Cancel and tell parents | Not now
+>> ca-lost-2 - | sent [] | ["Fri 20:02 cancelled not_sent","Sat 20:02 scheduled none","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | SHEET class | Only this date: Fri 25 Dec at 8:02 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 8:02 PM is cancelled. Reason: Hall is closed | That did not save. Check your connection and try again. | Cancel and tell parents | Not now
+>> ca-lost-online - | sent [] | ["Fri 20:02 cancelled not_sent","Sat 20:02 scheduled none","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | SHEET  class | Only this date: Fri 25 Dec at 8:02 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 8:02 PM is cancelled. Reason: Hall is closed | This class changed meanwhile. Open it again and check. | Cancel and tell parents | Not now
+>> writes ["rpc/my_spaces","rpc/coach_onboarding_get","rpc/staff_role","rpc/v6_academy_members","rpc/class_teaching","rpc/class_lessons","rpc/coach_persona_save","visitor_requests?select=id&status=eq.new","rpc/list_academy_link_requests","rpc/list_message_inbox","rpc/get_coach_parent_requests","rpc/v6_waiting_for_owner","rpc/v6_role_requests","rpc/get_my_coach_page","rpc/cancel_class"]
+>> mv-lost - | sent [] | ["Fri 20:02 cancelled not_sent","Sat 18:15 scheduled not_sent","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | SHEET Fri 1 | Sat 2 | Sun 3 | Mon 4 | Tue 5 | Wed 6 | New time | PARENTS WILL READ | Class update: Beginners is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 8:02 PM. | That did not save. Check your connection and try again. | Move and tell parents | Not now | Sat 26 · 6:15 – 6:45 PM
+>> mv-lost-online - | sent ["Class update: Beginners is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 8:02 PM."] | ["Fri 20:02 cancelled not_sent","Sat 18:15 scheduled sent","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | closed; card: Parents are told only after you confirm. 
+>> Sat card closed; card: Parents are told only after you confirm.  tell offered 0
+>> Fri card closed; card: Parents have not been told about this change yet.  tell 1
+>> fri-tell - | sent ["Class update: Beginners on Fri 25 Dec at 8:02 PM is cancelled. Reason: Hall is closed"] | ["Fri 20:02 cancelled sent","Sat 18:15 scheduled sent","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | closed; card: Parents are told only after you confirm. 
+>> back, certain SHEET Put the class back on | Only this date: Fri 25 Dec at 8:02 PM. | About “PM”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Put the class back on | Not now
+>> bk-certain - | sent [] | ["Fri 20:02 scheduled none","Sat 18:15 scheduled sent","Sun 20:02 scheduled none","Mon 20:02 scheduled none"] | closed; card: Parents are told only after you confirm. 
+>> Fri card closed; card: Parents are told only after you confirm.  tell offered 0
+testing/v6/w7/rtz-lost.probe.ts:16:1 › back and today
+>> back: before -
+>> back: after again ["Class update: Beginners on Fri 25 Dec at 8:02 PM is cancelled. Reason: Hall is closed"] SHEET Put the class back on | Only this date: Fri 25 Dec at 8:02 PM. | PARENTS WILL READ | Class update: Beginners on Fri 25 Dec at 8:02 PM is on again. | Is “again” a child’s name? Other families must not read it. | Yes | No, not a child | Put it back and tell parents | Not now
+>> yes SHEET back on | Only this date: Fri 25 Dec at 8:02 PM. | About “again”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Is “again” a child’s name? Other families must not read it. | No, not a child | Put the class back on | Not now
+>> no ["Class update: Beginners on Fri 25 Dec at 8:02 PM is on again."] closed; card: Parents are told only after you confirm. 
+  1) testing/v6/w7/rtz-lost.probe.ts:16:1 › back and today ─────────────────────────────────────────
+    TimeoutError: locator.click: Timeout 6000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /Approve and send all/ })
+      17 |   await day(p, /^Fri/); await b(p, /^Cancel/).first().click(); await p.waitForTimeout(400); await sheet(p).locator('input,textarea').first().fill('Hall is closed'); await main(p, /^Cancel/).click(); await p.waitForTimeout(1800); execFileSync('python3', ['testing/v6/w7/rtz_kid.py', 'n4', process.env.LOOK ?? 'Aga Rao']); await day(p, /^Fri/); await b(p, /Put the class back/).first().click(); await p.waitForTimeout(500); say('back: before', await q(p)); await main(p, /^Put/).dblclick(); await p.waitForTimeout(800); await shot(p, 'l-bk-look'); say('back: after', await q(p), A(), await what(p)); if (await no(p).count()) { await b(p, 'Yes').click(); await p.waitForTimeout(300); await shot(p, 'l-bk-yes'); say('yes', await what(p)); await no(p).click(); await p.waitForTimeout(300); await main(p, /^Put/).dblclick(); await p.waitForTimeout(1800); say('no', A().slice(-1), await what(p));
+      18 |   const draft = (kids: string[], words: string) => sql(`with n as (insert into voice_notes(academy_id,batch_id,created_by,storage_path,state,duration_seconds,mime,expires_at) select a.id,'${w.b}',a.owner_id,'rtz/'||gen_random_uuid(),'drafted',12,'audio/webm',now()+interval '1 day' from academies a where a.id='${w.ac}' returning id,academy_id), d as (insert into voice_drafts(voice_note_id,academy_id,transcript,status,expires_at) select id,academy_id,'Fictional','draft',now()+interval '1 day' from n returning id,academy_id) insert into voice_draft_items(draft_id,academy_id,student_id,text,status,scope) select d.id,d.academy_id,s.id,'${words}','pending','student' from d, students s where s.academy_id=d.academy_id and s.name in (${kids.map(k => `'${k}'`).join(',')}) returning 1`);
+    > 19 |   const sendAll = async (tag: string) => { await home(p); await p.waitForTimeout(1500); const n = notes(w.ac).length; await b(p, /Approve and send all/).click(); await p.waitForTimeout(2500); await shot(p, 'l-' + tag); say(tag, 'sent', notes(w.ac).slice(n), '|', (await text(p)).slice(0, 330)); };
+         |                                                                                                                                                          ^
+      20 |   draft(['Mira Shah'], 'दिया ने सबसे अच्छा गाया'); draft(['Om Patel'], 'Kept a steady pace today'); await sendAll('today-look'); if (await no(p).count()) { await no(p).click(); await p.waitForTimeout(300); await main(p, /^Approve and send/).click(); await p.waitForTimeout(2500); say('after no', notes(w.ac), (await text(p)).slice(0, 200)); }
+      21 |   await sendAll('today-clean').catch(e => say('clean', String(e).slice(0, 80))); draft(['Mira Shah'], 'Rohan sang very well'); await sendAll('today-certain');
+      22 |   draft(['Om Patel'], 'Vasudhaben helped him'); await home(p); await p.waitForTimeout(1500); execFileSync('python3', ['testing/v6/w7/rtz_kid.py', 'n4', 'Vasudha Kale']); const n = notes(w.ac).length; await b(p, /Approve and send all/).click(); await p.waitForTimeout(2500); await shot(p, 'l-today-added'); say('child added meanwhile: sent', notes(w.ac).slice(n), (await text(p)).slice(0, 400)); });
+        at sendAll (/home/user/Parent-plus-/testing/v6/w7/rtz-lost.probe.ts:19:154)
+        at /home/user/Parent-plus-/testing/v6/w7/rtz-lost.probe.ts:20:101
+    Error Context: ../../../tmp/claude-0/s/088294314898/scratchpad/rtz/out/rtz-lost.probe.ts-back-and-today/error-context.md
+  1 failed
+    testing/v6/w7/rtz-lost.probe.ts:16:1 › back and today ──────────────────────────────────────────
+  1 passed (1.5m)
+
+===== lost2.log
+Running 2 tests using 1 worker
+testing/v6/w7/rtz-lost.probe.ts:16:1 › today
+ERROR:  duplicate key value violates unique constraint "class_sessions_academy_id_batch_id_starts_at_key"
+DETAIL:  Key (academy_id, batch_id, starts_at)=(d08f9fa9-bf00-4b7f-8e62-ec10ae68a17c, afe45966-24a9-4bce-b5dd-179662a18319, 2026-12-24 11:37:41.765691+00) already exists.
+  1) testing/v6/w7/rtz-lost.probe.ts:16:1 › today ──────────────────────────────────────────────────
+    Error: Command failed: psql -h /tmp -p 55432 -U postgres -qAt -F 	 -v ON_ERROR_STOP=1 -c update class_sessions set starts_at=now()-interval '3 hours', ends_at=now()-interval '2 hours' where batch_id='afe45966-24a9-4bce-b5dd-179662a18319' and starts_at<now()+interval '4 hours' and starts_at>now()-interval '2 hours' returning 1
+    ERROR:  duplicate key value violates unique constraint "class_sessions_academy_id_batch_id_starts_at_key"
+    DETAIL:  Key (academy_id, batch_id, starts_at)=(d08f9fa9-bf00-4b7f-8e62-ec10ae68a17c, afe45966-24a9-4bce-b5dd-179662a18319, 2026-12-24 11:37:41.765691+00) already exists.
+       at real.ts:31
+      29 | }
+      30 | /** Reads or arranges rows in the disposable local database (never the hosted one). Returns lines of tab-separated values. */
+    > 31 | export function sql(q: string): string[] { return execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt', '-F', '\t', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).split('\n').filter(Boolean); }
+         |                                                   ^
+      32 | /** Moves this coach's next class so that it started `minutesAgo` minutes ago (negative: starts later) and lasts an hour. */
+      33 | export function classNow(email: string, minutesAgo = 10) { return sql(`update class_sessions set starts_at=date_trunc('minute',now())-interval '${minutesAgo} min', ends_at=date_trunc('minute',now())-interval '${minutesAgo} min'+interval '60 min' where id=(select s.id from class_sessions s join academies a on a.id=s.academy_id join auth.users u on u.id=a.owner_id where u.email='${email}' and s.ends_at>now() order by s.starts_at limit 1) returning id`); }
+      34 |
+        at sql (/home/user/Parent-plus-/testing/v6/w7/real.ts:31:51)
+        at /home/user/Parent-plus-/testing/v6/w7/rtz-lost.probe.ts:17:3
+    Error Context: ../../../tmp/claude-0/s/088294314898/scratchpad/rtz/out/rtz-lost.probe.ts-today/error-context.md
+testing/v6/w7/rtz-lost.probe.ts:26:1 › put back, the message fails
+>> told off ["Class update: Beginners on Fri 25 Dec at 8:05 PM is cancelled. Reason: Hall is closed"] ["Fri cancelled sent","Sat scheduled none","Sun scheduled none","Mon scheduled none"]
+>> toast undefined
+>> put back, message failed ["Class update: Beginners on Fri 25 Dec at 8:05 PM is cancelled. Reason: Hall is closed"] ["Fri scheduled none","Sat scheduled none","Sun scheduled none","Mon scheduled none"] closed; card: Parents are told only after you confirm.  tell offered 0 3 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 8:05 – 8:35 PM | Beginners | 8 students | › | 8:05 – 8:35 PM | Advanced | 3 students | › | CHANGE BEGINNERS · 8:05 – 8:35 PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> cancel lost, Not now: db ["Fri scheduled none","Sat scheduled none","Sun cancelled not_sent","Mon scheduled none"]  Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 8:05 – 8:35 PM | Beginners | 8 students | › | CHANGE BEGINNERS · 8:05 – 8:35 PM | Parents are told only after you confirm. | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | ›
+>> after Today and back  Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 8:05 – 8:35 PM · CANCELLED | Beginners | 8 students | › | Tap a class to give feedback, message families, cancel or reschedule.
+  1 failed
+    testing/v6/w7/rtz-lost.probe.ts:16:1 › today ───────────────────────────────────────────────────
+  1 passed (49.1s)
+
+===== lost3.log
+Running 2 tests using 1 worker
+testing/v6/w7/rtz-lost.probe.ts:16:1 › today
+>> today-look sent [] | ‹ | Review and approve | Nothing is sent yet | DRAFT | दिया ने सबसे अच्छा गाया | Private to Mira Shah’s parent. Parents must have consented to updates. | Is “दिया” another child’s name? This family must not read it. | Yes | No, not another child | Approve and send | Edit
+>> after no ["recorded ; student ; दिया ने सबसे अच्छा गाया ; Mira Shah"] ‹ | Review and approve | Nothing is sent yet | DRAFT | Kept a steady pace today | Private to Om Patel’s parent. Parents must have consented to updates. | Approve and send | Edit
+>> today-clean sent ["recorded ; student ; Kept a steady pace today ; Om Patel"] | ✅ | Sent to parents. | That’s feedback from 1 class this week. | YOUR TEACHING RHYTHM | 🔥 2 weeks in a row | 3 of 7 this week | M | T | W | T | F | S | S | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨
+>> today-certain sent [] | coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 1 update is waiting | Nothing is sent until you say so. | Mira Shah | Rohan sang very well | Approve and send all | Review one by one | NEXT CLASS | in 23 h 58 m 36 s | Fri, 8:08 – 8:38 PM | → | Add Students | Add a Batch | Schedule | Your class calendar | Ide
+>> child added meanwhile: sent [] coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | READY FOR YOUR APPROVAL | 2 updates are waiting | Nothing is sent until you say so. | Mira Shah | Rohan sang very well | Om Patel | Vasudhaben helped him | Approve and send all | Review one by one | NEXT CLASS | in 23 h 58 m 29 s | Fri, 8:08 – 8:38 PM | → | Add Students | Add a Batch | Schedule | Your class calendar | Ideas | Activities & inspiration | G
+testing/v6/w7/rtz-lost.probe.ts:23:1 › back
+>> back: before -
+>> back: after again ["Class update: Beginners on Sat 26 Dec at 8:08 PM is cancelled. Reason: Hall is closed"] SHEET Put the class back on | Only this date: Sat 26 Dec at 8:08 PM. | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 8:08 PM is on again. | Is “again” a child’s name? Other families must not read it. | Yes | No, not a child | Put it back and tell parents | Not now
+>> yes SHEET back on | Only this date: Sat 26 Dec at 8:08 PM. | About “again”: The message to parents reads as if it names a child, so it is not sent. Tell them in your own words. | Is “again” a child’s name? Other families must not read it. | No, not a child | Put the class back on | Not now
+>> no ["Class update: Beginners on Sat 26 Dec at 8:08 PM is on again."] closed; card: Parents are told only after you confirm. 
+  2 passed (58.9s)
+
+===== lost4.log
+Running 1 test using 1 worker
+testing/v6/w7/rtz-lost.probe.ts:30:1 › added on today
+>> child added meanwhile: sent [] ‹ | Review and approve | Nothing is sent yet | DRAFT | Vasudhaben helped him | Private to Om Patel’s parent. Parents must have consented to updates. | Is “Vasudhaben” another child’s name? This family must not read it. | Yes | No, not another child | Approve and send | Edit
+  1 passed (13.6s)
+
+===== toast.log
+Running 1 test using 1 worker
+testing/v6/w7/rtz-toast.probe.ts:4:1 › toast
+>> ‹ | Review and approve | Nothing is sent yet | DRAFT | Rohan sang very well | Private to Mira Shah’s parent. Parents must have consented to updates. | About “Rohan”: This note names another child. Take that name out. Nicknames are not detected, so please check … o Mira Shah’s parent. Parents must have consented to updates. | About “Rohan”: This note names another child. Take that name out. Nicknames are not detected, so please check. | Approve and send | Edit
+  1 passed (8.2s)
+
+===== fresh.txt
+== list English, message in the script: 60 | silent 1 | asked 59 | refused 0 | app and database differ 0
+== list in the script, message English: 60 | silent 1 | asked 59 | refused 0 | app and database differ 0
+== list in the script, small letters: 60 | silent 1 | asked 59 | refused 0 | app and database differ 0
+== same script with ending: 60 | silent 0 | asked 1 | refused 59 | app and database differ 0
+== list English, with ben: 60 | silent 0 | asked 60 | refused 0 | app and database differ 0
+== 60 sentences beside 60 names in English: 60 | silent 59 | asked 1 | refused 0 | app and database differ 0
+== 60 sentences beside 60 names in the script: 60 | silent 59 | asked 1 | refused 0 | app and database differ 0
+== words that are a name too, list English: 15 | silent 2 | asked 12 | refused 1 | app and database differ 0
+== words that are a name too, list in the script: 15 | silent 5 | asked 1 | refused 9 | app and database differ 0
+asked | list English, message in the script | Aarush | आरुष ने अच्छा गाया | आरुष
+asked | list English, message in the script | Abhinav | अभिनव को शाबाश | अभिनव
+asked | list English, message in the script | Akash | आकाश की कॉपी यहाँ है | आकाश
+asked | list English, message in the script | Apoorva | अपूर्वाचे चित्र छान | अपूर्वाचे
+asked | list English, message in the script | Bhoomi | भूमि ने अच्छा गाया | भूमि
+asked | list English, message in the script | Charvi | चार्वी ने गाया | चार्वी
+asked | list English, message in the script | Darshan | दर्शन ने अच्छा गाया | दर्शन
+asked | list English, message in the script | Deepika | दीपिका का नाच | दीपिका
+asked | list English, message in the script | Devansh | देवांश ने पहेली पूरी की | देवांश
+asked | list English, message in the script | Falak | फलक ने गाया | फलक
+asked | list English, message in the script | Gaurav | गौरव को शाबाश | गौरव
+asked | list English, message in the script | Harshada | हर्षदाने गायले | हर्षदाने
+asked | list English, message in the script | Ishita | इशिता की आवाज़ मधुर है | इशिता
+asked | list English, message in the script | Kartik | कार्तिक ने गाया | कार्तिक
+asked | list English, message in the script | Keshav | केशव ने मदद की | केशव
+asked | list English, message in the script | Madhav | माधवला बक्षीस | माधवला
+asked | list English, message in the script | Manasi | मानसीने छान गायले | मानसीने
+asked | list English, message in the script | Manish | मनीष दौड़ा | मनीष
+asked | list English, message in the script | Mayank | मयंक ने गाया | मयंक
+asked | list English, message in the script | Megha | मेघा ने नाचा | मेघा
+silent | list English, message in the script | Namrata | नम्रता ने गाया | 
+asked | list English, message in the script | Nikita | निकिता का गाना | निकिता
+asked | list English, message in the script | Palak | पलक ने गाया | पलक
+asked | list English, message in the script | Parth | पार्थला शाबास | पार्थला
+asked | list English, message in the script | Prisha | प्रिशा ने अच्छा गाया | प्रिशा
+asked | list English, message in the script | Raghav | राघव को शाबाश | राघव
+asked | list English, message in the script | Rashmi | रश्मि ने गाया | रश्मि
+asked | list English, message in the script | Ritika | रितिका ने गाया | रितिका
+asked | list English, message in the script | Samarth | समर्थ ने गाया | समर्थ
+asked | list English, message in the script | Sanika | सानिकाने गायले | सानिकाने
+asked | list English, message in the script | Shubham | शुभम ने गाया | शुभम
+asked | list English, message in the script | Snehal | स्नेहलचे चित्र | स्नेहलचे
+asked | list English, message in the script | Suhani | सुहानी ने गाया | सुहानी
+asked | list English, message in the script | Tushar | तुषार दौड़ा | तुषार
+asked | list English, message in the script | Varun | वरुण ने गाया | वरुण
+asked | list English, message in the script | Smruti | स्मृतिने गायले | स्मृतिने
+asked | list English, message in the script | Rahi | राही ने गाया | राही
+asked | list English, message in the script | Navneet | नवनीत ने गाया | नवनीत
+asked | list English, message in the script | Trishna | तृष्णा ने गाया | तृष्णा
+asked | list English, message in the script | Jinal | જિનલે સરસ ગાયું | જિનલે
+asked | list English, message in the script | Hetvi | હેત્વીનું ચિત્ર સરસ છે | હેત્વીનું
+asked | list English, message in the script | Dhara | ધારાએ સરસ ગાયું | ધારાએ
+asked | list English, message in the script | Kunj | કુંજ સરસ રમ્યો | કુંજ
+asked | list English, message in the script | Bhargav | ભાર્ગવને શાબાશ | ભાર્ગવને
+asked | list English, message in the script | Dhyey | ધ્યેયને શાબાશ | ધ્યેયને
+asked | list English, message in the script | Mansi | માનસીનું ગીત | માનસીનું
+asked | list English, message in the script | Tirth | તીર્થને શાબાશ | તીર્થને
+asked | list English, message in the script | Misha | મિશાએ સરસ ગાયું | મિશાએ
+asked | list English, message in the script | Jeet | જીતને શાબાશ | જીતને
+asked | list English, message in the script | Rutva | ઋત્વા સરસ રમી | ઋત્વા
+asked | list English, message in the script | Vihan | વિહાનને શાબાશ | વિહાનને
+asked | list English, message in the script | Prachi | પ્રાચીનું ચિત્ર | પ્રાચીનું
+asked | list English, message in the script | Sahil | साहिल ने गाया | साहिल
+asked | list English, message in the script | Payal | पायल ने नाचा | पायल
+asked | list English, message in the script | Neelam | नीलम ने गाया | नीलम
+asked | list English, message in the script | Sonali | सोनाली ने गाया | सोनाली
+asked | list English, message in the script | Avani | अवनीचे चित्र | अवनीचे
+asked | list English, message in the script | Swapnil | स्वप्नीलला शाबास | स्वप्नीलला
+asked | list English, message in the script | Utkarsh | उत्कर्ष ने गाया | उत्कर्ष
+asked | list English, message in the script | Vanshika | वंशिका ने गाया | वंशिका
+asked | list in the script, message English | आरुष | Aarush sang well today | Aarush
+asked | list in the script, message English | अभिनव | Abhinav sang well today | Abhinav
+asked | list in the script, message English | आकाश | Akash sang well today | Akash
+asked | list in the script, message English | अपूर्वा | Apoorva sang well today | Apoorva
+asked | list in the script, message English | भूमि | Bhoomi sang well today | Bhoomi
+asked | list in the script, message English | चार्वी | Charvi sang well today | Charvi
+asked | list in the script, message English | दर्शन | Darshan sang well today | Darshan
+asked | list in the script, message English | दीपिका | Deepika sang well today | Deepika
+asked | list in the script, message English | देवांश | Devansh sang well today | Devansh
+asked | list in the script, message English | फलक | Falak sang well today | Falak
+asked | list in the script, message English | गौरव | Gaurav sang well today | Gaurav
+asked | list in the script, message English | हर्षदा | Harshada sang well today | Harshada
+asked | list in the script, message English | इशिता | Ishita sang well today | Ishita
+asked | list in the script, message English | कार्तिक | Kartik sang well today | Kartik
+asked | list in the script, message English | केशव | Keshav sang well today | Keshav
+asked | list in the script, message English | माधव | Madhav sang well today | Madhav
+asked | list in the script, message English | मानसी | Manasi sang well today | Manasi
+asked | list in the script, message English | मनीष | Manish sang well today | Manish
+asked | list in the script, message English | मयंक | Mayank sang well today | Mayank
+asked | list in the script, message English | मेघा | Megha sang well today | Megha
+silent | list in the script, message English | नम्रता | Namrata sang well today | 
+asked | list in the script, message English | निकिता | Nikita sang well today | Nikita
+asked | list in the script, message English | पलक | Palak sang well today | Palak
+asked | list in the script, message English | पार्थ | Parth sang well today | Parth
+asked | list in the script, message English | प्रिशा | Prisha sang well today | Prisha
+asked | list in the script, message English | राघव | Raghav sang well today | Raghav
+asked | list in the script, message English | रश्मि | Rashmi sang well today | Rashmi
+asked | list in the script, message English | रितिका | Ritika sang well today | Ritika
+asked | list in the script, message English | समर्थ | Samarth sang well today | Samarth
+asked | list in the script, message English | सानिका | Sanika sang well today | Sanika
+asked | list in the script, message English | शुभम | Shubham sang well today | Shubham
+asked | list in the script, message English | स्नेहल | Snehal sang well today | Snehal
+asked | list in the script, message English | सुहानी | Suhani sang well today | Suhani
+asked | list in the script, message English | तुषार | Tushar sang well today | Tushar
+asked | list in the script, message English | वरुण | Varun sang well today | Varun
+asked | list in the script, message English | स्मृति | Smruti sang well today | Smruti
+asked | list in the script, message English | राही | Rahi sang well today | Rahi
+asked | list in the script, message English | नवनीत | Navneet sang well today | Navneet
+asked | list in the script, message English | तृष्णा | Trishna sang well today | Trishna
+asked | list in the script, message English | જિનલ | Jinal sang well today | Jinal
+asked | list in the script, message English | હેત્વી | Hetvi sang well today | Hetvi
+asked | list in the script, message English | ધારા | Dhara sang well today | Dhara
+asked | list in the script, message English | કુંજ | Kunj sang well today | Kunj
+asked | list in the script, message English | ભાર્ગવ | Bhargav sang well today | Bhargav
+asked | list in the script, message English | ધ્યેય | Dhyey sang well today | Dhyey
+asked | list in the script, message English | માનસી | Mansi sang well today | Mansi
+asked | list in the script, message English | તીર્થ | Tirth sang well today | Tirth
+asked | list in the script, message English | મિશા | Misha sang well today | Misha
+asked | list in the script, message English | જીત | Jeet sang well today | Jeet
+asked | list in the script, message English | ઋત્વા | Rutva sang well today | Rutva
+asked | list in the script, message English | વિહાન | Vihan sang well today | Vihan
+asked | list in the script, message English | પ્રાચી | Prachi sang well today | Prachi
+asked | list in the script, message English | साहिल | Sahil sang well today | Sahil
+asked | list in the script, message English | पायल | Payal sang well today | Payal
+asked | list in the script, message English | नीलम | Neelam sang well today | Neelam
+asked | list in the script, message English | सोनाली | Sonali sang well today | Sonali
+asked | list in the script, message English | अवनी | Avani sang well today | Avani
+asked | list in the script, message English | स्वप्नील | Swapnil sang well today | Swapnil
+asked | list in the script, message English | उत्कर्ष | Utkarsh sang well today | Utkarsh
+asked | list in the script, message English | वंशिका | Vanshika sang well today | Vanshika
+asked | list in the script, small letters | आरुष | well done aarush | aarush
+asked | list in the script, small letters | अभिनव | well done abhinav | abhinav
+asked | list in the script, small letters | आकाश | well done akash | akash
+asked | list in the script, small letters | अपूर्वा | well done apoorva | apoorva
+asked | list in the script, small letters | भूमि | well done bhoomi | bhoomi
+asked | list in the script, small letters | चार्वी | well done charvi | charvi
+asked | list in the script, small letters | दर्शन | well done darshan | darshan
+asked | list in the script, small letters | दीपिका | well done deepika | deepika
+asked | list in the script, small letters | देवांश | well done devansh | devansh
+asked | list in the script, small letters | फलक | well done falak | falak
+asked | list in the script, small letters | गौरव | well done gaurav | gaurav
+asked | list in the script, small letters | हर्षदा | well done harshada | harshada
+asked | list in the script, small letters | इशिता | well done ishita | ishita
+asked | list in the script, small letters | कार्तिक | well done kartik | kartik
+asked | list in the script, small letters | केशव | well done keshav | keshav
+asked | list in the script, small letters | माधव | well done madhav | madhav
+asked | list in the script, small letters | मानसी | well done manasi | manasi
+asked | list in the script, small letters | मनीष | well done manish | manish
+asked | list in the script, small letters | मयंक | well done mayank | mayank
+asked | list in the script, small letters | मेघा | well done megha | megha
+silent | list in the script, small letters | नम्रता | well done namrata | 
+asked | list in the script, small letters | निकिता | well done nikita | nikita
+asked | list in the script, small letters | पलक | well done palak | palak
+asked | list in the script, small letters | पार्थ | well done parth | parth
+asked | list in the script, small letters | प्रिशा | well done prisha | prisha
+asked | list in the script, small letters | राघव | well done raghav | raghav
+asked | list in the script, small letters | रश्मि | well done rashmi | rashmi
+asked | list in the script, small letters | रितिका | well done ritika | ritika
+asked | list in the script, small letters | समर्थ | well done samarth | samarth
+asked | list in the script, small letters | सानिका | well done sanika | sanika
+asked | list in the script, small letters | शुभम | well done shubham | shubham
+asked | list in the script, small letters | स्नेहल | well done snehal | snehal
+asked | list in the script, small letters | सुहानी | well done suhani | suhani
+asked | list in the script, small letters | तुषार | well done tushar | tushar
+asked | list in the script, small letters | वरुण | well done varun | varun
+asked | list in the script, small letters | स्मृति | well done smruti | smruti
+asked | list in the script, small letters | राही | well done rahi | rahi
+asked | list in the script, small letters | नवनीत | well done navneet | navneet
+asked | list in the script, small letters | तृष्णा | well done trishna | trishna
+asked | list in the script, small letters | જિનલ | well done jinal | jinal
+asked | list in the script, small letters | હેત્વી | well done hetvi | hetvi
+asked | list in the script, small letters | ધારા | well done dhara | dhara
+asked | list in the script, small letters | કુંજ | well done kunj | kunj
+asked | list in the script, small letters | ભાર્ગવ | well done bhargav | bhargav
+asked | list in the script, small letters | ધ્યેય | well done dhyey | dhyey
+asked | list in the script, small letters | માનસી | well done mansi | mansi
+asked | list in the script, small letters | તીર્થ | well done tirth | tirth
+asked | list in the script, small letters | મિશા | well done misha | misha
+asked | list in the script, small letters | જીત | well done jeet | jeet
+asked | list in the script, small letters | ઋત્વા | well done rutva | rutva
+asked | list in the script, small letters | વિહાન | well done vihan | vihan
+asked | list in the script, small letters | પ્રાચી | well done prachi | prachi
+asked | list in the script, small letters | साहिल | well done sahil | sahil
+asked | list in the script, small letters | पायल | well done payal | payal
+asked | list in the script, small letters | नीलम | well done neelam | neelam
+asked | list in the script, small letters | सोनाली | well done sonali | sonali
+asked | list in the script, small letters | अवनी | well done avani | avani
+asked | list in the script, small letters | स्वप्नील | well done swapnil | swapnil
+asked | list in the script, small letters | उत्कर्ष | well done utkarsh | utkarsh
+asked | list in the script, small letters | वंशिका | well done vanshika | vanshika
+refused | same script with ending | आरुष | आरुष ने अच्छा गाया | 
+refused | same script with ending | अभिनव | अभिनव को शाबाश | 
+refused | same script with ending | आकाश | आकाश की कॉपी यहाँ है | 
+refused | same script with ending | अपूर्वा | अपूर्वाचे चित्र छान | 
+refused | same script with ending | भूमि | भूमि ने अच्छा गाया | 
+refused | same script with ending | चार्वी | चार्वी ने गाया | 
+refused | same script with ending | दर्शन | दर्शन ने अच्छा गाया | 
+refused | same script with ending | दीपिका | दीपिका का नाच | 
+refused | same script with ending | देवांश | देवांश ने पहेली पूरी की | 
+refused | same script with ending | फलक | फलक ने गाया | 
+refused | same script with ending | गौरव | गौरव को शाबाश | 
+refused | same script with ending | हर्षदा | हर्षदाने गायले | 
+refused | same script with ending | इशिता | इशिता की आवाज़ मधुर है | 
+refused | same script with ending | कार्तिक | कार्तिक ने गाया | 
+refused | same script with ending | केशव | केशव ने मदद की | 
+refused | same script with ending | माधव | माधवला बक्षीस | 
+refused | same script with ending | मानसी | मानसीने छान गायले | 
+refused | same script with ending | मनीष | मनीष दौड़ा | 
+refused | same script with ending | मयंक | मयंक ने गाया | 
+refused | same script with ending | मेघा | मेघा ने नाचा | 
+refused | same script with ending | नम्रता | नम्रता ने गाया | 
+refused | same script with ending | निकिता | निकिता का गाना | 
+refused | same script with ending | पलक | पलक ने गाया | 
+refused | same script with ending | पार्थ | पार्थला शाबास | 
+refused | same script with ending | प्रिशा | प्रिशा ने अच्छा गाया | 
+refused | same script with ending | राघव | राघव को शाबाश | 
+refused | same script with ending | रश्मि | रश्मि ने गाया | 
+refused | same script with ending | रितिका | रितिका ने गाया | 
+refused | same script with ending | समर्थ | समर्थ ने गाया | 
+refused | same script with ending | सानिका | सानिकाने गायले | 
+refused | same script with ending | शुभम | शुभम ने गाया | 
+refused | same script with ending | स्नेहल | स्नेहलचे चित्र | 
+refused | same script with ending | सुहानी | सुहानी ने गाया | 
+refused | same script with ending | तुषार | तुषार दौड़ा | 
+refused | same script with ending | वरुण | वरुण ने गाया | 
+refused | same script with ending | स्मृति | स्मृतिने गायले | 
+refused | same script with ending | राही | राही ने गाया | 
+refused | same script with ending | नवनीत | नवनीत ने गाया | 
+refused | same script with ending | तृष्णा | तृष्णा ने गाया | 
+asked | same script with ending | જિનલ | જિનલે સરસ ગાયું | જિનલે
+refused | same script with ending | હેત્વી | હેત્વીનું ચિત્ર સરસ છે | 
+refused | same script with ending | ધારા | ધારાએ સરસ ગાયું | 
+refused | same script with ending | કુંજ | કુંજ સરસ રમ્યો | 
+refused | same script with ending | ભાર્ગવ | ભાર્ગવને શાબાશ | 
+refused | same script with ending | ધ્યેય | ધ્યેયને શાબાશ | 
+refused | same script with ending | માનસી | માનસીનું ગીત | 
+refused | same script with ending | તીર્થ | તીર્થને શાબાશ | 
+refused | same script with ending | મિશા | મિશાએ સરસ ગાયું | 
+refused | same script with ending | જીત | જીતને શાબાશ | 
+refused | same script with ending | ઋત્વા | ઋત્વા સરસ રમી | 
+refused | same script with ending | વિહાન | વિહાનને શાબાશ | 
+refused | same script with ending | પ્રાચી | પ્રાચીનું ચિત્ર | 
+refused | same script with ending | साहिल | साहिल ने गाया | 
+refused | same script with ending | पायल | पायल ने नाचा | 
+refused | same script with ending | नीलम | नीलम ने गाया | 
+refused | same script with ending | सोनाली | सोनाली ने गाया | 
+refused | same script with ending | अवनी | अवनीचे चित्र | 
+refused | same script with ending | स्वप्नील | स्वप्नीलला शाबास | 
+refused | same script with ending | उत्कर्ष | उत्कर्ष ने गाया | 
+refused | same script with ending | वंशिका | वंशिका ने गाया | 
+asked | list English, with ben | Aarush | Aarushben helped | Aarushben
+asked | list English, with ben | Abhinav | Abhinavben helped | Abhinavben
+asked | list English, with ben | Akash | Akashben helped | Akashben
+asked | list English, with ben | Apoorva | Apoorvaben helped | Apoorvaben
+asked | list English, with ben | Bhoomi | Bhoomiben helped | Bhoomiben
+asked | list English, with ben | Charvi | Charviben helped | Charviben
+asked | list English, with ben | Darshan | Darshanben helped | Darshanben
+asked | list English, with ben | Deepika | Deepikaben helped | Deepikaben
+asked | list English, with ben | Devansh | Devanshben helped | Devanshben
+asked | list English, with ben | Falak | Falakben helped | Falakben
+asked | list English, with ben | Gaurav | Gauravben helped | Gauravben
+asked | list English, with ben | Harshada | Harshadaben helped | Harshadaben
+asked | list English, with ben | Ishita | Ishitaben helped | Ishitaben
+asked | list English, with ben | Kartik | Kartikben helped | Kartikben
+asked | list English, with ben | Keshav | Keshavben helped | Keshavben
+asked | list English, with ben | Madhav | Madhavben helped | Madhavben
+asked | list English, with ben | Manasi | Manasiben helped | Manasiben
+asked | list English, with ben | Manish | Manishben helped | Manishben
+asked | list English, with ben | Mayank | Mayankben helped | Mayankben
+asked | list English, with ben | Megha | Meghaben helped | Meghaben
+asked | list English, with ben | Namrata | Namrataben helped | Namrataben
+asked | list English, with ben | Nikita | Nikitaben helped | Nikitaben
+asked | list English, with ben | Palak | Palakben helped | Palakben
+asked | list English, with ben | Parth | Parthben helped | Parthben
+asked | list English, with ben | Prisha | Prishaben helped | Prishaben
+asked | list English, with ben | Raghav | Raghavben helped | Raghavben
+asked | list English, with ben | Rashmi | Rashmiben helped | Rashmiben
+asked | list English, with ben | Ritika | Ritikaben helped | Ritikaben
+asked | list English, with ben | Samarth | Samarthben helped | Samarthben
+asked | list English, with ben | Sanika | Sanikaben helped | Sanikaben
+asked | list English, with ben | Shubham | Shubhamben helped | Shubhamben
+asked | list English, with ben | Snehal | Snehalben helped | Snehalben
+asked | list English, with ben | Suhani | Suhaniben helped | Suhaniben
+asked | list English, with ben | Tushar | Tusharben helped | Tusharben
+asked | list English, with ben | Varun | Varunben helped | Varunben
+asked | list English, with ben | Smruti | Smrutiben helped | Smrutiben
+asked | list English, with ben | Rahi | Rahiben helped | Rahiben
+asked | list English, with ben | Navneet | Navneetben helped | Navneetben
+asked | list English, with ben | Trishna | Trishnaben helped | Trishnaben
+asked | list English, with ben | Jinal | Jinalben helped | Jinalben
+asked | list English, with ben | Hetvi | Hetviben helped | Hetviben
+asked | list English, with ben | Dhara | Dharaben helped | Dharaben
+asked | list English, with ben | Kunj | Kunjben helped | Kunjben
+asked | list English, with ben | Bhargav | Bhargavben helped | Bhargavben
+asked | list English, with ben | Dhyey | Dhyeyben helped | Dhyeyben
+asked | list English, with ben | Mansi | Mansiben helped | Mansiben
+asked | list English, with ben | Tirth | Tirthben helped | Tirthben
+asked | list English, with ben | Misha | Mishaben helped | Mishaben
+asked | list English, with ben | Jeet | Jeetben helped | Jeetben
+asked | list English, with ben | Rutva | Rutvaben helped | Rutvaben
+asked | list English, with ben | Vihan | Vihanben helped | Vihanben
+asked | list English, with ben | Prachi | Prachiben helped | Prachiben
+asked | list English, with ben | Sahil | Sahilben helped | Sahilben
+asked | list English, with ben | Payal | Payalben helped | Payalben
+asked | list English, with ben | Neelam | Neelamben helped | Neelamben
+asked | list English, with ben | Sonali | Sonaliben helped | Sonaliben
+asked | list English, with ben | Avani | Avaniben helped | Avaniben
+asked | list English, with ben | Swapnil | Swapnilben helped | Swapnilben
+asked | list English, with ben | Utkarsh | Utkarshben helped | Utkarshben
+asked | list English, with ben | Vanshika | Vanshikaben helped | Vanshikaben
+silent | 60 sentences beside 60 names in English | all | Please send a water bottle and a small towel tomorrow | 
+silent | 60 sentences beside 60 names in English | all | We learned the first two lines of the new song today | 
+silent | 60 sentences beside 60 names in English | all | Class begins fifteen minutes late on Friday | 
+silent | 60 sentences beside 60 names in English | all | Everyone practised the forward stroke for ten minutes | 
+silent | 60 sentences beside 60 names in English | all | Kindly collect the children from the back gate | 
+silent | 60 sentences beside 60 names in English | all | Bring crayons and two sheets of white paper | 
+silent | 60 sentences beside 60 names in English | all | The chess board and clocks are ready for the small tournament | 
+silent | 60 sentences beside 60 names in English | all | We will play a clapping game to warm up | 
+silent | 60 sentences beside 60 names in English | all | Homework is one page of neat handwriting | 
+silent | 60 sentences beside 60 names in English | all | The studio is closed for Christmas and opens on Monday | 
+silent | 60 sentences beside 60 names in English | all | Practise the scale slowly, five minutes each evening | 
+silent | 60 sentences beside 60 names in English | all | Parking is easier on the side road after five | 
+silent | 60 sentences beside 60 names in English | all | The children were calm and listened well | 
+silent | 60 sentences beside 60 names in English | all | Next month we begin with simple origami | 
+silent | 60 sentences beside 60 names in English | all | Shoes stay outside the hall, socks are fine | 
+silent | 60 sentences beside 60 names in English | all | Fees for January can be paid by the tenth | 
+silent | 60 sentences beside 60 names in English | all | It may rain, so please pack a light jacket | 
+silent | 60 sentences beside 60 names in English | all | The dance will be shown on the last Saturday | 
+silent | 60 sentences beside 60 names in English | all | We counted in twos and threes with beads | 
+silent | 60 sentences beside 60 names in English | all | Thank you for the warm wishes and the sweets | 
+silent | 60 sentences beside 60 names in English | all | कल की कक्षा शाम पाँच बजे शुरू होगी | 
+silent | 60 sentences beside 60 names in English | all | कृपया पानी की बोतल और रूमाल साथ भेजिए | 
+silent | 60 sentences beside 60 names in English | all | आज सबने नई कविता याद की | 
+silent | 60 sentences beside 60 names in English | all | बच्चों ने मिट्टी के दीये बनाए | 
+silent | 60 sentences beside 60 names in English | all | इस हफ्ते घर पर दस मिनट अभ्यास कराइए | 
+silent | 60 sentences beside 60 names in English | all | बारिश के कारण कक्षा अंदर होगी | 
+silent | 60 sentences beside 60 names in English | all | आसमान में बादल देखे और उनके चित्र बनाए | 
+silent | 60 sentences beside 60 names in English | all | सब लोग समय पर आएँ, दरवाज़ा जल्दी बंद होगा | 
+asked | 60 sentences beside 60 names in English | all | अगले महीने छोटी सी प्रतियोगिता है | प्रतियोगिता
+silent | 60 sentences beside 60 names in English | all | फीस इस तारीख तक जमा कर दीजिए | 
+silent | 60 sentences beside 60 names in English | all | खेल के बाद सबने हाथ धोए | 
+silent | 60 sentences beside 60 names in English | all | जूते बाहर रखें और मोज़े पहनकर आएँ | 
+silent | 60 sentences beside 60 names in English | all | आज गिनती और पहाड़े दोहराए | 
+silent | 60 sentences beside 60 names in English | all | गुब्बारे फुलाकर कमरा सजाया | 
+silent | 60 sentences beside 60 names in English | all | नाश्ते में फल भेजें, चिप्स नहीं | 
+silent | 60 sentences beside 60 names in English | all | छुट्टी के बाद सोमवार को मिलते हैं | 
+silent | 60 sentences beside 60 names in English | all | रंगीन पेंसिल और कागज़ लेकर आइए | 
+silent | 60 sentences beside 60 names in English | all | धीरे धीरे साँस लेना सीखा | 
+silent | 60 sentences beside 60 names in English | all | सबके सहयोग के लिए धन्यवाद | 
+silent | 60 sentences beside 60 names in English | all | नए गाने की धुन बहुत प्यारी है | 
+silent | 60 sentences beside 60 names in English | all | उद्या वर्ग सकाळी नऊ वाजता आहे | 
+silent | 60 sentences beside 60 names in English | all | सर्वांनी पाण्याची बाटली आणावी | 
+silent | 60 sentences beside 60 names in English | all | आज आपण नवीन खेळ शिकलो | 
+silent | 60 sentences beside 60 names in English | all | मुलांनी कागदाची होडी बनवली | 
+silent | 60 sentences beside 60 names in English | all | पावसामुळे वर्ग उशिरा सुरू होईल | 
+silent | 60 sentences beside 60 names in English | all | घरी रोज थोडा सराव करा | 
+silent | 60 sentences beside 60 names in English | all | पुढच्या आठवड्यात छोटा कार्यक्रम आहे | 
+silent | 60 sentences beside 60 names in English | all | रंगपेटी आणि कात्री घेऊन या | 
+silent | 60 sentences beside 60 names in English | all | सुट्टीनंतर भेटूया, काळजी घ्या | 
+silent | 60 sentences beside 60 names in English | all | तबल्याचा ताल सगळ्यांना आवडला | 
+silent | 60 sentences beside 60 names in English | all | આવતીકાલે વર્ગ સાંજે છ વાગ્યે છે | 
+silent | 60 sentences beside 60 names in English | all | બધાએ પાણીની બોટલ સાથે લાવવી | 
+silent | 60 sentences beside 60 names in English | all | આજે અમે નવું ગીત શીખ્યા | 
+silent | 60 sentences beside 60 names in English | all | બાળકોએ કાગળની હોડી બનાવી | 
+silent | 60 sentences beside 60 names in English | all | વરસાદને કારણે વર્ગ અંદર થશે | 
+silent | 60 sentences beside 60 names in English | all | રોજ ઘરે થોડો અભ્યાસ કરાવજો | 
+silent | 60 sentences beside 60 names in English | all | રંગ અને પીંછી લઈને આવજો | 
+silent | 60 sentences beside 60 names in English | all | આવતા અઠવાડિયે નાનો કાર્યક્રમ છે | 
+silent | 60 sentences beside 60 names in English | all | રમત પછી બધાએ હાથ ધોયા | 
+silent | 60 sentences beside 60 names in English | all | સહકાર માટે આભાર | 
+silent | 60 sentences beside 60 names in the script | all | Please send a water bottle and a small towel tomorrow | 
+silent | 60 sentences beside 60 names in the script | all | We learned the first two lines of the new song today | 
+silent | 60 sentences beside 60 names in the script | all | Class begins fifteen minutes late on Friday | 
+silent | 60 sentences beside 60 names in the script | all | Everyone practised the forward stroke for ten minutes | 
+silent | 60 sentences beside 60 names in the script | all | Kindly collect the children from the back gate | 
+asked | 60 sentences beside 60 names in the script | all | Bring crayons and two sheets of white paper | Bring
+silent | 60 sentences beside 60 names in the script | all | The chess board and clocks are ready for the small tournament | 
+silent | 60 sentences beside 60 names in the script | all | We will play a clapping game to warm up | 
+silent | 60 sentences beside 60 names in the script | all | Homework is one page of neat handwriting | 
+silent | 60 sentences beside 60 names in the script | all | The studio is closed for Christmas and opens on Monday | 
+silent | 60 sentences beside 60 names in the script | all | Practise the scale slowly, five minutes each evening | 
+silent | 60 sentences beside 60 names in the script | all | Parking is easier on the side road after five | 
+silent | 60 sentences beside 60 names in the script | all | The children were calm and listened well | 
+silent | 60 sentences beside 60 names in the script | all | Next month we begin with simple origami | 
+silent | 60 sentences beside 60 names in the script | all | Shoes stay outside the hall, socks are fine | 
+silent | 60 sentences beside 60 names in the script | all | Fees for January can be paid by the tenth | 
+silent | 60 sentences beside 60 names in the script | all | It may rain, so please pack a light jacket | 
+silent | 60 sentences beside 60 names in the script | all | The dance will be shown on the last Saturday | 
+silent | 60 sentences beside 60 names in the script | all | We counted in twos and threes with beads | 
+silent | 60 sentences beside 60 names in the script | all | Thank you for the warm wishes and the sweets | 
+silent | 60 sentences beside 60 names in the script | all | कल की कक्षा शाम पाँच बजे शुरू होगी | 
+silent | 60 sentences beside 60 names in the script | all | कृपया पानी की बोतल और रूमाल साथ भेजिए | 
+silent | 60 sentences beside 60 names in the script | all | आज सबने नई कविता याद की | 
+silent | 60 sentences beside 60 names in the script | all | बच्चों ने मिट्टी के दीये बनाए | 
+silent | 60 sentences beside 60 names in the script | all | इस हफ्ते घर पर दस मिनट अभ्यास कराइए | 
+silent | 60 sentences beside 60 names in the script | all | बारिश के कारण कक्षा अंदर होगी | 
+silent | 60 sentences beside 60 names in the script | all | आसमान में बादल देखे और उनके चित्र बनाए | 
+silent | 60 sentences beside 60 names in the script | all | सब लोग समय पर आएँ, दरवाज़ा जल्दी बंद होगा | 
+silent | 60 sentences beside 60 names in the script | all | अगले महीने छोटी सी प्रतियोगिता है | 
+silent | 60 sentences beside 60 names in the script | all | फीस इस तारीख तक जमा कर दीजिए | 
+silent | 60 sentences beside 60 names in the script | all | खेल के बाद सबने हाथ धोए | 
+silent | 60 sentences beside 60 names in the script | all | जूते बाहर रखें और मोज़े पहनकर आएँ | 
+silent | 60 sentences beside 60 names in the script | all | आज गिनती और पहाड़े दोहराए | 
+silent | 60 sentences beside 60 names in the script | all | गुब्बारे फुलाकर कमरा सजाया | 
+silent | 60 sentences beside 60 names in the script | all | नाश्ते में फल भेजें, चिप्स नहीं | 
+silent | 60 sentences beside 60 names in the script | all | छुट्टी के बाद सोमवार को मिलते हैं | 
+silent | 60 sentences beside 60 names in the script | all | रंगीन पेंसिल और कागज़ लेकर आइए | 
+silent | 60 sentences beside 60 names in the script | all | धीरे धीरे साँस लेना सीखा | 
+silent | 60 sentences beside 60 names in the script | all | सबके सहयोग के लिए धन्यवाद | 
+silent | 60 sentences beside 60 names in the script | all | नए गाने की धुन बहुत प्यारी है | 
+silent | 60 sentences beside 60 names in the script | all | उद्या वर्ग सकाळी नऊ वाजता आहे | 
+silent | 60 sentences beside 60 names in the script | all | सर्वांनी पाण्याची बाटली आणावी | 
+silent | 60 sentences beside 60 names in the script | all | आज आपण नवीन खेळ शिकलो | 
+silent | 60 sentences beside 60 names in the script | all | मुलांनी कागदाची होडी बनवली | 
+silent | 60 sentences beside 60 names in the script | all | पावसामुळे वर्ग उशिरा सुरू होईल | 
+silent | 60 sentences beside 60 names in the script | all | घरी रोज थोडा सराव करा | 
+silent | 60 sentences beside 60 names in the script | all | पुढच्या आठवड्यात छोटा कार्यक्रम आहे | 
+silent | 60 sentences beside 60 names in the script | all | रंगपेटी आणि कात्री घेऊन या | 
+silent | 60 sentences beside 60 names in the script | all | सुट्टीनंतर भेटूया, काळजी घ्या | 
+silent | 60 sentences beside 60 names in the script | all | तबल्याचा ताल सगळ्यांना आवडला | 
+silent | 60 sentences beside 60 names in the script | all | આવતીકાલે વર્ગ સાંજે છ વાગ્યે છે | 
+silent | 60 sentences beside 60 names in the script | all | બધાએ પાણીની બોટલ સાથે લાવવી | 
+silent | 60 sentences beside 60 names in the script | all | આજે અમે નવું ગીત શીખ્યા | 
+silent | 60 sentences beside 60 names in the script | all | બાળકોએ કાગળની હોડી બનાવી | 
+silent | 60 sentences beside 60 names in the script | all | વરસાદને કારણે વર્ગ અંદર થશે | 
+silent | 60 sentences beside 60 names in the script | all | રોજ ઘરે થોડો અભ્યાસ કરાવજો | 
+silent | 60 sentences beside 60 names in the script | all | રંગ અને પીંછી લઈને આવજો | 
+silent | 60 sentences beside 60 names in the script | all | આવતા અઠવાડિયે નાનો કાર્યક્રમ છે | 
+silent | 60 sentences beside 60 names in the script | all | રમત પછી બધાએ હાથ ધોયા | 
+silent | 60 sentences beside 60 names in the script | all | સહકાર માટે આભાર | 
+asked | words that are a name too, list English | all | आकाश नीला था और धूप खिली थी | आकाश
+asked | words that are a name too, list English | all | भूमि पर बैठकर ध्यान किया | भूमि
+silent | words that are a name too, list English | all | सागर की लहरों का चित्र बनाया | 
+asked | words that are a name too, list English | all | पालक और गाजर का सूप पिया | पालक
+asked | words that are a name too, list English | all | पलक झपकते ही घंटी बज गई | पलक
+asked | words that are a name too, list English | all | समर्थ और बड़े बच्चे कल आएँगे | समर्थ
+asked | words that are a name too, list English | all | मेघ गरजे और हम अंदर आ गए | मेघ
+asked | words that are a name too, list English | all | राही मतलब यात्री, यह हमने कहानी में पढ़ा | राही
+asked | words that are a name too, list English | all | काजल मत लगाइए, रंग फैल जाता है | फैल
+asked | words that are a name too, list English | all | पायल पहनकर नाचना सीखा | पायल
+asked | words that are a name too, list English | all | તીર્થ વિશે વાર્તા સાંભળી | તીર્થ
+asked | words that are a name too, list English | all | જીત કે હાર, રમવું મહત્વનું છે | જીત
+asked | words that are a name too, list English | all | ધારા એટલે વહેતું પાણી | ધારા
+silent | words that are a name too, list English | all | We drew the blue sky and the sea | 
+refused | words that are a name too, list English | all | Sahil means the shore, we read it in a poem | 
+refused | words that are a name too, list in the script | all | आकाश नीला था और धूप खिली थी | 
+refused | words that are a name too, list in the script | all | भूमि पर बैठकर ध्यान किया | 
+silent | words that are a name too, list in the script | all | सागर की लहरों का चित्र बनाया | 
+silent | words that are a name too, list in the script | all | पालक और गाजर का सूप पिया | 
+refused | words that are a name too, list in the script | all | पलक झपकते ही घंटी बज गई | 
+refused | words that are a name too, list in the script | all | समर्थ और बड़े बच्चे कल आएँगे | 
+silent | words that are a name too, list in the script | all | मेघ गरजे और हम अंदर आ गए | 
+refused | words that are a name too, list in the script | all | राही मतलब यात्री, यह हमने कहानी में पढ़ा | 
+silent | words that are a name too, list in the script | all | काजल मत लगाइए, रंग फैल जाता है | 
+refused | words that are a name too, list in the script | all | पायल पहनकर नाचना सीखा | 
+refused | words that are a name too, list in the script | all | તીર્થ વિશે વાર્તા સાંભળી | 
+refused | words that are a name too, list in the script | all | જીત કે હાર, રમવું મહત્વનું છે | 
+refused | words that are a name too, list in the script | all | ધારા એટલે વહેતું પાણી | 
+silent | words that are a name too, list in the script | all | We drew the blue sky and the sea | 
+asked | words that are a name too, list in the script | all | Sahil means the shore, we read it in a poem | Sahil
+
+===== m2.log
+Namrata नम्रता | SILENT | SILENT
+Samrat सम्राट | SILENT | SILENT
+Ramya रम्या | SILENT | SILENT
+Saumya सौम्या | SILENT | SILENT
+Soumya सौम्या | SILENT | SILENT
+Sowmya सौम्या | SILENT | SILENT
+Kamya काम्या | SILENT | SILENT
+Namya नम्या | SILENT | SILENT
+Samyak सम्यक | SILENT | SILENT
+Samyukta संयुक्ता | SILENT | SILENT
+Samyukta सम्युक्ता | SILENT | SILENT
+Amrapali आम्रपाली | SILENT | SILENT
+Vaishampayan वैशम्पायन | asked | asked
+Samyra सम्यरा | SILENT | SILENT
+Tamra ताम्र | SILENT | SILENT
+Sumya सुम्या | SILENT | SILENT
+Shyamli श्याम्ली | SILENT | SILENT
+Pramlata प्रम्लता | SILENT | SILENT
+Simran सिमरन | asked | asked
+Simran सिम्रन | SILENT | SILENT
+Kamran काम्रान | SILENT | SILENT
+Imran इम्रान | SILENT | SILENT
+Umrao उम्राव | SILENT | SILENT
+Aamna आम्ना | SILENT | SILENT
+Yamna यम्ना | SILENT | SILENT
+Yamuna यम्ना | SILENT | SILENT
+Pramiti प्रमिती | asked | asked
+Karmanya कर्मण्या | asked | asked
+Tamanna तमन्ना | asked | asked
+Sharmin शर्मिन | asked | asked
+Samvit सम्वित | asked | asked
+Samvit संवित | asked | asked
+Samvedna संवेदना | asked | asked
+Samhita संहिता | SILENT | SILENT
+Samhita सम्हिता | SILENT | SILENT
+Samved संवेद | asked | asked
+Samskruti संस्कृति | SILENT | SILENT
+Samyogita संयोगिता | SILENT | SILENT
+Hamza हमज़ा | asked | asked
+Amla आमला | asked | asked
+Amla अम्ला | SILENT | SILENT
+Ayesha आयशा | SILENT | SILENT
+Ayesha आयेशा | asked | asked
+Ayisha आयशा | asked | asked
+Aisha आयशा | asked | asked
+Aysha आयशा | asked | asked
+Aaisha आयशा | asked | asked
+Umesh उमेश | asked | asked
+Zoya ज़ोया | asked | asked
+Maya माया | asked | asked
+Mayesha मायशा | SILENT | SILENT
+Hrishikesh हृषीकेश | SILENT | SILENT
+Hrithik हृतिक | SILENT | SILENT
+Hridya हृद्या | SILENT | SILENT
+Hriday हृदय | SILENT | SILENT
+Hridayansh हृदयांश | SILENT | SILENT
+Hritvik हृत्विक | SILENT | SILENT
+Hrutvik हृत्विक | SILENT | SILENT
+Hruday हृदय | SILENT | SILENT
+Hrutuja ऋतुजा | asked | asked
+Raam राम | asked | asked
+Hrehaan रेहान | asked | asked

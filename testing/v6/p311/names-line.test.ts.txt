@@ -1,0 +1,20 @@
+// P311 on #895 (QA-DEF-14907): the names line against the app's own refusal rule, not against its list of scripts. Copy to tests/zz-p311-names-line.test.ts. Fictional names.
+import { expect, it } from 'vitest';
+import { childNamesOf, namesIn } from '../src/shared/childNames';
+import { namesToSay } from '../src/shared/ownSpelling';
+/** One name in every alphabet the app knows; the same child, so a rule that compares two alphabets finds it. */
+const SAME: Record<string, string>[] = [
+  { latin: 'Aarav', devanagari: 'आरव', gujarati: 'આરવ', gurmukhi: 'ਆਰਵ', bengali: 'আরব', tamil: 'ஆரவ்', telugu: 'ఆరవ్', kannada: 'ಆರವ್', malayalam: 'ആരവ്', odia: 'ଆରବ', urdu: 'آرو' },
+  { latin: 'Kamal', devanagari: 'कमल', gujarati: 'કમલ', gurmukhi: 'ਕਮਲ', bengali: 'কমল', tamil: 'கமல்', telugu: 'కమల్', kannada: 'ಕಮಲ್', malayalam: 'കമൽ', odia: 'କମଳ', urdu: 'کمل' },
+  { latin: 'Nita', devanagari: 'नीता', gujarati: 'નીતા', gurmukhi: 'ਨੀਤਾ', bengali: 'নীতা', tamil: 'நீதா', telugu: 'నీతా', kannada: 'ನೀತಾ', malayalam: 'നീതാ', odia: 'ନୀତା', urdu: 'نیتا' }];
+it('a child whose name the rule does not find in these letters is always named, never only counted', () => {
+  const blind: string[] = [], hidden: string[] = [], fill = ['Diya', 'Kabir', 'Rohan', 'Zoya', 'Ishaan'].map(name => ({ name }));
+  for (const n of SAME) for (const typed of Object.keys(n)) for (const said of Object.keys(n)) { if (typed === said || said === 'latin') continue;
+    const r = namesIn(`${n[said]} ।`, childNamesOf([{ id: 'x', name: n[typed] }] as never)), found = r.certain || r.ask.length > 0; if (found) continue; blind.push(`${typed}>${said}`);
+    if (!namesToSay([...fill, { name: n[typed] }], [n[said]]).names.includes(n[typed])) hidden.push(`${n[typed]} (${typed}) in ${said}`); }
+  console.log('pairs the rule does not hear:', [...new Set(blind)].length, '| hidden behind a number:', hidden); expect(hidden).toEqual([]);
+});
+it('in 20,000 random classes: nobody is lost from the count, nobody named twice, "1 more" is never said', () => {
+  let s = 7; const r = (n: number) => (s = (s * 1103515245 + 12345) % 2147483648) % n, all = SAME.flatMap(n => Object.values(n));
+  for (let i = 0; i < 20000; i++) { const kids = Array.from({ length: 1 + r(12) }, () => ({ name: all[r(all.length)] })), { names, more } = namesToSay(kids, Array.from({ length: 1 + r(3) }, () => all[r(all.length)])); if (names.length + more !== kids.length || more === 1 || more < 0) throw new Error(JSON.stringify({ kids, names, more })); const left = kids.map(k => k.name); for (const n of names) { const at = left.indexOf(n); if (at < 0) throw new Error('twice'); left.splice(at, 1); } }
+});

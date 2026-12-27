@@ -1,0 +1,20 @@
+christian-hi: 16 of 74 silent | Adrian / एड्रियन ; Alexander / एलेक्ज़ेंडर ; Bernard / बर्नार्ड ; Eugene / यूजीन ; Janet / जैनेट ; Jerome / जेरोम ; Justin / जस्टिन ; Karen / कैरेन ; Leon / लियोन ; Patricia / पैट्रिशिया ; Raymond / रेमंड ; Rosy / रोज़ी ; Sandra / सैंड्रा ; Valerie / वैलेरी ; Winston / विंस्टन ; Zachary / ज़ैकरी
+goan-konkani-hi: 6 of 10 silent | Agnelo / एग्नेलो ; Caetano / कायतान ; Fernandes / फ़र्नांडिस ; Joaquim / जोकिम ; Lourdes / लूर्डेस ; Rosario / रोज़ारियो
+muslim-hi: 4 of 68 silent | Azhar / अज़हर ; Farah / फ़राह ; Ilyas / इलियास ; Mehjabeen / महजबीन
+sikh-pa: 3 of 30 silent | Fateh / ਫ਼ਤਿਹ ; Lovepreet / ਲਵਪ੍ਰੀਤ ; Mehtab / ਮਹਿਤਾਬ
+sikh-hi: 0 of 9 silent | -
+kerala-ml: 5 of 28 silent | Aby / എബി ; Basil / ബേസിൽ ; Jincy / ജിൻസി ; Kurian / കുര്യൻ ; Varghese / വർഗീസ്
+tamil-ta: 2 of 14 silent | Jenifer / ஜெனிபர் ; Jerome / ஜெரோம்
+northeast-hi: 3 of 12 silent | Chingkhei / चिंगखेई ; Mawii / माविई ; Sangay / सांगे
+parsi-hi: 0 of 9 silent | -
+jain-buddhist-hi: 0 of 8 silent | -
+ALL 39 of 262
+hi names 82 silent, list in English 0 reverse 1
+   -
+   only in reverse: मार्क / Mark
+ml names 14 silent, list in English 0 reverse 1
+   -
+   only in reverse: റോസ് / Rose
+pa names 10 silent, list in English 0 reverse 0
+   -
+   only in reverse: -

@@ -1,0 +1,39 @@
+ok   R43 control: library ids are saved (201, [{'user_id': '4ad9042d-aa7d-415c-ac43-cde5c44efc00', 'theme_id': 'theme:drawing.ink-night', 'palette_id': 'palette:drawing.mint', 'avatar_id': 'avatar:f2', 'tone_id': 'tone:professional', 'font_id': 'font:classic', 'size_id': 'size:L', 'updated_at': '202
+ok   R43 refused theme_id=#ff0000 (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_same_subject"'})
+ok   R43 refused theme_id=theme:my own theme (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_same_subject"'})
+ok   R43 refused theme_id=palette:drawing.mint (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_theme_id_check"'})
+ok   R43 refused theme_id=theme:football.floodlight (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_same_subject"'})
+ok   R43 refused palette_id=#123456 (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_palette_id_check"'})
+ok   R43 refused palette_id=palette:football.purple (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_same_subject"'})
+ok   R43 refused avatar_id=https://x.test/me.jpg (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_avatar_id_check"'})
+ok   R43 refused tone_id=Be funny and warm (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_tone_id_check"'})
+ok   R43 refused tone_id=tone:sarcastic (409, {'code': '23503', 'details': 'Key is not present in table "library_item".', 'hint': None, 'message': 'insert or update on table "coach_look" violates foreign key constraint "coach_look_tone_id_fkey"'})
+ok   R43 refused font_id=Comic Sans (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_font_id_check"'})
+ok   R43 refused size_id=400 (400, {'code': '23514', 'details': None, 'hint': None, 'message': 'new row for relation "coach_look" violates check constraint "coach_look_size_id_check"'})
+ok   R43 refused size_id=size:XXL (409, {'code': '23503', 'details': 'Key is not present in table "library_item".', 'hint': None, 'message': 'insert or update on table "coach_look" violates foreign key constraint "coach_look_size_id_fkey"'})
+ok   R43 refused theme_id=theme:drawing.ink-night'; drop table x;-- (409, {'code': '23503', 'details': 'Key is not present in table "library_item".', 'hint': None, 'message': 'insert or update on table "coach_look" violates foreign key constraint "coach_look_theme_id_fkey"'})
+ok   R43 no free-text column (400, {'code': 'PGRST204', 'details': None, 'hint': None, 'message': "Could not find the 'note' column of 'coach_look' in the schema cache"})
+ok   R43 nothing of it was kept [['4ad9042d-aa7d-415c-ac43-cde5c44efc00', 'theme:drawing.ink-night', 'palette:drawing.mint', 'avatar:f2', 'tone:professional', 'font:classic', 'size:L', '2026-12-24 18:19:02.408365+00']]
+ok   R39 another coach cannot write this look (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'new row violates row-level security policy for table "coach_look"'})
+ok   R39 nor read it (200, [])
+ok   R39 guest reads none (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table coach_look'})
+ok   R43 a coach cannot write library_item (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table library_item'})
+ok   R43 a coach cannot write library_copy (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table library_copy'})
+ok   R43 a coach cannot write library_release (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table library_release'})
+ok   R48 a coach cannot read drafts (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Only a founder admin can change the app wording'})
+columns library_copy [['id:text, place:text, label:text, vars:ARRAY, max_len:integer, options:jsonb, live:integer, shipped:jsonb, sort:integer, updated_at:timestamp with time zone, updated_by:uuid']]
+uniques [["CHECK ((id ~ '^(app[|][a-z0-9_.-]{1,80}|tone[|][a-z.]{1,40}[|](playful|friendly|professional)|theme[|][a-z.]{1,40}[|][a-z.-]{1,40}[|](playful|friendly|professional))$'::text))"], ['CHECK ((char_length(label) <= 120))'], ['CHECK ((live >= 1))'], ['CHECK ((live <= jsonb_array_length(options)))'], ['CHECK (((max_len >= 4) AND (max_len <= 400)))'], ["CHECK (((jsonb_typeof(options) = 'array'::text) AND ((jsonb_array_length(options) >= 1) AND (jsonb_array_length(options) <= 9)) AND (octet_length((options)::text) <= 8192)))"], ['PRIMARY KEY (id)'], ['CHECK ((char_length(place) <= 80))'], ["CHECK ((jsonb_typeof(shipped) = 'array'::text))"], ['FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL'], ['CHECK ((cardinality(vars) <= 12))'], ["CHECK ((array_to_string(vars, ','::text, '?'::text) ~ '^([A-Za-z0-9_]{1,30}(,[A-Za-z0-9_]{1,30})*)?$'::text))"]] [['CREATE UNIQUE INDEX library_copy_pkey ON public.library_copy USING btree (id)']]
+rows [['0']] [['0']] [['tone', '3', '3'], ['palette', '20', '20'], ['avatar', '6', '6'], ['theme', '12', '12'], ['font', '3', '3'], ['size', '3', '3']]
+R42 db CREATE OR REPLACE FUNCTION coach_private.library_require_admin()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if auth.uid() is null or not coach_private.caller_email_verified() or not exists (select 1 from coach_private.provider_admins a where a.user_id = auth.uid()) then
+    raise exception 'Only a founder admin can change the app wording' using errcode = '42501';
+  end if;
+  return auth.uid();
+end $function$
+

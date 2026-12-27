@@ -1,0 +1,55 @@
+{"en right":7,"en WRONG":3,"en said":3,"hinglish WRONG":1,"hinglish right":2,"hinglish said":2,"hindi unread":2,"hindi said":1}
+right	en	Beginners Monday 4 pm and Wednesday 5 pm
+	got beginners|Mon|16:00 ; beginners|Wed|17:00
+right	en	Piano on Monday at 3 pm, violin on Tuesday at 4 pm and guitar on Thursday at 6:30 pm
+	got piano|Mon|15:00 ; violin|Tue|16:00 ; guitar|Thu|18:30
+right	en	Tabla Monday 5 pm and Tabla Friday 5 pm
+	got tabla|Mon Fri|17:00
+WRONG	en	My juniors come Monday to Friday at 4 pm and seniors only Saturday at 5 pm
+	got juniors|Mon Tue Wed Thu Fri|16:00 ; seniors only|Sat|17:00
+	want juniors|Mon Tue Wed Thu Fri|16:00 ; seniors|Sat|17:00
+said	en	Karate on weekends at 7 am and cricket on weekdays at 5 pm
+	got nothing ; told: [{"name":"Karate on weekends","days":[],"time":"07:00"},{"name":"Cricket on weekdays","days":[],"time":"17:00"}]
+	want karate|Sat Sun|07:00 ; cricket|Mon Tue Wed Thu Fri|17:00
+right	en	Reading and writing Monday 4 pm and maths and science Tuesday 5 pm
+	got reading and writing|Mon|16:00 ; maths and science|Tue|17:00
+right	en	Group A and Group B on Monday at 4 pm
+	got group a and group b|Mon|16:00
+said	en	Beginners at 4 pm and advanced at 5 pm on Monday
+	got advanced|Mon|17:00 ; told: [{"name":"Beginners","days":[],"time":"16:00"}]
+	want beginners|Mon|16:00 ; advanced|Mon|17:00
+WRONG	en	I have dance every day at 6 pm except Sunday
+	got dance every day|Sun|18:00
+	want dance|Mon Tue Wed Thu Fri Sat|18:00
+right	en	Vitamin A painting club Friday 4 pm
+	got vitamin a painting club|Fri|16:00
+right	en	Yoga on Monday at 6 am & Zumba on Monday at 7 am
+	got yoga|Mon|06:00 ; zumba|Mon|07:00
+WRONG	en	Football on Sunday at 9 am, also on Sunday at 4 pm
+	got football|Sun|09:00 ; my class|Sun|16:00
+	want football|Sun|09:00 ; football|Sun|16:00
+said	en	Chess on Tuesday at five pm and carrom on Thursday at half past five in the evening
+	got chess|Tue|17:00 ; told: [{"name":"Carrom on at half past five in the evening","days":["Thu"]}]
+	want chess|Tue|17:00 ; carrom|Thu|17:30
+WRONG	hinglish	Main Monday aur Thursday shaam 5 baje drawing sikhati hoon aur Sunday subah 10 baje craft
+	got drawing sikhati hoon|Thu|17:00 ; craft|Sun|10:00 ; told: [{"name":"Main","days":["Mon"]}]
+	want drawing|Mon Thu|17:00 ; craft|Sun|10:00
+right	hinglish	Mangalwar shaam 6 baje kathak phir Guruwar shaam 7 baje bharatanatyam
+	got kathak|Tue|18:00 ; bharatanatyam|Thu|19:00
+said	hinglish	Budhwar ko chaar baje maths
+	got nothing ; told: [{"name":"Maths","days":["Wed"]}]
+	want maths|Wed|16:00
+right	hinglish	Beginners Somvar se Shukravar shaam 4 se 5 baje
+	got beginners|Mon Tue Wed Thu Fri|16:00
+said	hinglish	Itvaar subah saadhe saat baje skating
+	got nothing ; told: [{"name":"Subah saadhe skating","days":["Sun"]}]
+	want skating|Sun|07:30
+unread	hindi	मंगलवार शाम 6 बजे कथक
+	got nothing
+	want कथक|Tue|18:00
+said	hindi	Monday शाम 5 बजे drawing
+	got nothing ; told: [{"name":"शाम 5 बज drawing","days":["Mon"]}]
+	want drawing|Mon|17:00
+unread	hindi	शनिवार और रविवार सुबह 8 बजे स्केटिंग
+	got nothing
+	want स्केटिंग|Sat Sun|08:00

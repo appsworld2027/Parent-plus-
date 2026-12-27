@@ -1,0 +1,54 @@
+{"en right":13,"en WRONG":1,"hinglish said":1,"hinglish right":4,"hindi unread":3,"control right":2}
+right	en	I teach beginners on Monday and Wednesday at 4 pm and advanced on Saturday at 10 am
+	got beginners|Mon Wed|16:00 ; advanced|Sat|10:00
+right	en	Football juniors Tuesday 5pm and seniors Thursday 6pm
+	got football juniors|Tue|17:00 ; seniors|Thu|18:00
+right	en	Kathak on Monday at 6 pm and yoga on Friday at 7 am
+	got kathak|Mon|18:00 ; yoga|Fri|07:00
+right	en	On Tuesday and Thursday at 5 pm I take chess and on Sunday at 11 am I take maths
+	got chess|Tue Thu|17:00 ; maths|Sun|11:00
+right	en	Swimming Monday 7am and Monday 6pm
+	got swimming|Mon|07:00 ; swimming|Mon|18:00
+right	en	Arts and crafts on Monday at 4 pm
+	got arts and crafts|Mon|16:00
+right	en	Song and dance on Friday at 5 pm and storytelling on Saturday at 9 am
+	got song and dance|Fri|17:00 ; storytelling|Sat|09:00
+right	en	Phonics Monday Wednesday Friday 4 to 5 pm and handwriting Tuesday 5 to 6 pm
+	got phonics|Mon Wed Fri|16:00 ; handwriting|Tue|17:00
+right	en	Skating on Sunday at 8 in the morning
+	got skating|Sun|08:00
+right	en	Batch A Monday 4 pm and Batch B Tuesday 4 pm
+	got batch a|Mon|16:00 ; batch b|Tue|16:00
+right	en	Mon 4pm Batch A, Tue 4pm Batch B
+	got batch a|Mon|16:00 ; batch b|Tue|16:00
+right	en	Group A on Wed at 5 pm
+	got group a|Wed|17:00
+right	en	Section A Monday Thursday 3:30 pm then Section B Monday Thursday 4:30 pm
+	got section a|Mon Thu|15:30 ; section b|Mon Thu|16:30
+WRONG	en	Class 5 A Monday 4 pm
+	got 5 a|Mon|16:00
+	want class 5 a|Mon|16:00
+said	hinglish	Monday ko 5 baje drawing aur Tuesday ko 6 baje painting
+	got nothing ; told: [{"name":"Drawing","days":["Mon"]},{"name":"Painting","days":["Tue"]}]
+	want drawing|Mon|17:00 ; painting|Tue|18:00
+right	hinglish	Beginners Monday aur Wednesday 4 pm aur advanced Saturday 10 am
+	got beginners|Mon Wed|16:00 ; advanced|Sat|10:00
+right	hinglish	Somvar ko 5 pm yoga aur Shanivar ko 9 am dance
+	got yoga|Mon|17:00 ; dance|Sat|09:00
+right	hinglish	Cricket Ravivar subah 7 baje
+	got cricket|Sun|07:00
+right	hinglish	Batch A Monday 4 pm aur Batch B Friday 5 pm
+	got batch a|Mon|16:00 ; batch b|Fri|17:00
+unread	hindi	सोमवार को 5 बजे ड्रॉइंग और मंगलवार को 6 बजे पेंटिंग
+	got nothing
+	want ड्रॉइंग|Mon|17:00 ; पेंटिंग|Tue|18:00
+unread	hindi	सोमवार और बुधवार शाम 4 बजे योग और शनिवार सुबह 10 बजे डांस
+	got nothing
+	want योग|Mon Wed|16:00 ; डांस|Sat|10:00
+unread	hindi	रविवार सुबह 7 बजे क्रिकेट
+	got nothing
+	want क्रिकेट|Sun|07:00
+right	control	Mon Wed Fri 4pm Beginners, Tue Thu 5pm Advanced
+	got beginners|Mon Wed Fri|16:00 ; advanced|Tue Thu|17:00
+right	control	Chess on Monday and Tuesday at 4 pm
+	got chess|Mon Tue|16:00

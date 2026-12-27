@@ -1,0 +1,30 @@
+== N1
+>> only the server refuses: [] No messages yet. | About “पटेल”: This message names another child. Take that name out. Nicknames are not detected, so please check. | We could not check these names in your language: Kay Thomas, Sai Rao, Aman Khan and 2 more. Please read once more. You can write them on the child’s page. | Send message
+  1 passed (8.7s)
+== N2
+>> arrived, changed [want A then A+B] | after the first press: No messages yet. | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First a"] You · Fri, 25 Dec, 16:13 | First a | Your first message had arrived: it is above. Tap Send message to send these words too. | Send message
+>>    third press: ["First a","New b"] You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | Message saved. | Send message
+>> === OK arrived, changed: ["First a","New b"]
+>> not arrived, changed [want B] | after the first press: You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["New bb"] You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | Message saved. | Send message
+>> === OK not arrived, changed: ["New bb"]
+>> arrived, changed, cannot be read [want A then A+B] | after the first press: You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First aaa"] You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | We can’t check right now whether your first message arrived, so these words were not sent. Try again in a moment, or send them anyway: the family may then get both. | Send message | Send anyway
+>>    pressed Send anyway
+>>    third press: ["First aaa","New bbb"]  Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | Message saved. | Send message
+>> === OK arrived, changed, cannot be read: ["First aaa","New bbb"]
+>> not arrived, cannot be read [want none then B] | after the first press: | You · Fri, 25 Dec, 16:13 | New bb | You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: [] You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | We can’t check right now whether your first message arrived, so these words were not sent. Try again in a moment, or send them anyway: the family may then get both. | Send message | Send anyway
+>>    pressed Send anyway
+>>    third press: ["New bbbb"] Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | You · Fri, 25 Dec, 16:14 | New bbbb | Message saved. | Send message
+>> === OK not arrived, cannot be read: ["New bbbb"]
+>> arrived, left and back, changed [want A then A+B] | after the first press: You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | You · Fri, 25 Dec, 16:14 | New bbbb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First aaaaa"] You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | You · Fri, 25 Dec, 16:14 | New bbbb | You · Fri, 25 Dec, 16:14 | First aaaaa | Your first message had arrived: it is above. Tap Send message to send these words too. | Send message
+>>    third press: ["First aaaaa","New bbbbb"] 3 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | You · Fri, 25 Dec, 16:14 | New bbbb | You · Fri, 25 Dec, 16:14 | First aaaaa | You · Fri, 25 Dec, 16:14 | New bbbbb | Message saved. | Send message
+>> === OK arrived, left and back, changed: ["First aaaaa","New bbbbb"]
+>> arrived, the same words [want A] | after the first press: · Fri, 25 Dec, 16:14 | New bbbb | You · Fri, 25 Dec, 16:14 | First aaaaa | You · Fri, 25 Dec, 16:14 | New bbbbb | We don’t know yet if your message was saved. Tap Send again: we look first, so it is not saved twice. | Send message
+>>    second press: ["First aaaaaa"] You · Fri, 25 Dec, 16:13 | First a | You · Fri, 25 Dec, 16:13 | New b | You · Fri, 25 Dec, 16:13 | New bb | You · Fri, 25 Dec, 16:13 | First aaa | You · Fri, 25 Dec, 16:14 | New bbb | You · Fri, 25 Dec, 16:14 | New bbbb | You · Fri, 25 Dec, 16:14 | First aaaaa | You · Fri, 25 Dec, 16:14 | New bbbbb | You · Fri, 25 Dec, 16:14 | First aaaaaa | Message saved. | Send message
+>> === OK arrived, the same words: ["First aaaaaa"]
+>> !! refused TimeoutError: locator.click: Timeout 8000ms exceeded. coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | Z | Zubin | Advanced | › | + Add students | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+  2 passed (2.0m)

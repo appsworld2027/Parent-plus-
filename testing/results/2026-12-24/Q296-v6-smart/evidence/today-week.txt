@@ -1,0 +1,12 @@
+week 1 after approval: stage 7, Today says "Week 1 of 4 (ready line)"
+week 2 after approval: stage 7, Today says "Week 2 of 4 is ready"
+week 3 after approval: stage 7, Today says "Week 3 of 4 is ready"
+week 4 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 5 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 6 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 8 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 12 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 13 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 20 after approval: stage 7, Today says "Week 4 of 4 is ready"
+week 30 after approval: stage 7, Today says "Week 4 of 4 is ready"
+Chess A approved 3 weeks ago, Chess B approved today; next class Chess B: Today says week 4 of 4

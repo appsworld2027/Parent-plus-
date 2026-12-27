@@ -1,0 +1,2 @@
+{"timer": "reduce", "x": "in 3 h 04 m 58 s", "y": "in 3 h 04 m 55 s", "name": "Next class, open plan"}
+{"timer": "no-preference", "x": "in 3 h 04 m 53 s", "y": "in 3 h 04 m 49 s", "name": "Next class, open plan"}

@@ -1,0 +1,170 @@
+{
+ "phonetics.lavender-playroom": {
+  "playful": {
+   "page.headline": [
+    "Little sounds, big discoveries.",
+    "Every letter has a secret."
+   ],
+   "roadmap.title": [
+    "Sound adventures await",
+    "A month of sound games"
+   ],
+   "poster.headline": [
+    "Join {subject} Classes",
+    "Ssss, aaa, t. Sat!"
+   ],
+   "page.about": [
+    "A playful phonics programme that turns letter sounds into confident reading.",
+    "Songs, cards and silly sounds. Reading starts with play."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Phonics classes that feel like play.",
+    "A happy start to reading."
+   ],
+   "roadmap.title": [
+    "Four weeks of sounds",
+    "Your sound month"
+   ],
+   "poster.headline": [
+    "Join our phonics classes.",
+    "A gentle start to reading."
+   ],
+   "page.about": [
+    "We learn one sound at a time, with games and stories, until words start to click.",
+    "Small groups, lots of listening and plenty of praise as children begin to read."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Structured early phonics classes.",
+    "Phonics, taught in the right order."
+   ],
+   "roadmap.title": [
+    "4-week phonics plan",
+    "Letter sounds programme"
+   ],
+   "poster.headline": [
+    "Phonics classes. New batch open.",
+    "Early reading, step by step."
+   ],
+   "page.about": [
+    "A sequenced phonics programme covering letter sounds, blending and first words.",
+    "Each class adds a small set of sounds and practises blending them into words."
+   ]
+  }
+ },
+ "phonetics.story-corner": {
+  "playful": {
+   "page.headline": [
+    "Once upon a word.",
+    "Open a book, meet a friend."
+   ],
+   "roadmap.title": [
+    "Story time all month",
+    "A month of stories"
+   ],
+   "poster.headline": [
+    "Come for the story, stay for the words.",
+    "A new story every week."
+   ],
+   "page.about": [
+    "We read it, act it and tell it again our own way. Stories make words stick.",
+    "Dragons, trains and talking cats help children fall in love with reading."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Reading together, one story at a time.",
+    "A cosy place for young readers."
+   ],
+   "roadmap.title": [
+    "Four weeks of stories",
+    "Your story month"
+   ],
+   "poster.headline": [
+    "Join our reading circle.",
+    "Let’s read together."
+   ],
+   "page.about": [
+    "Children listen, talk and read together, growing their words and their confidence.",
+    "A warm reading circle where every child gets a turn and nobody is rushed."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Reading and comprehension classes.",
+    "Guided reading for young learners."
+   ],
+   "roadmap.title": [
+    "4-week reading plan",
+    "Guided reading programme"
+   ],
+   "poster.headline": [
+    "Reading classes. Enrol now.",
+    "Guided reading in small groups."
+   ],
+   "page.about": [
+    "Guided reading classes that build vocabulary, fluency and understanding.",
+    "Each week centres on one text, with reading aloud, new words and questions."
+   ]
+  }
+ },
+ "phonetics.sound-lab": {
+  "playful": {
+   "page.headline": [
+    "Mix a sound. Make a word.",
+    "Sound scientists wanted."
+   ],
+   "roadmap.title": [
+    "Sound experiments ahead",
+    "A month in the sound lab"
+   ],
+   "poster.headline": [
+    "Join the sound lab.",
+    "What happens when s meets h?"
+   ],
+   "page.about": [
+    "We mix sounds like colours and see what words pop out. sh, ch, th and more.",
+    "Clap it, tap it, blend it. Every class is a small word experiment."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "From sounds to words, together.",
+    "Blending made simple."
+   ],
+   "roadmap.title": [
+    "Four weeks of blending",
+    "Your blending month"
+   ],
+   "poster.headline": [
+    "Join our blending classes.",
+    "Sounds today, words tomorrow."
+   ],
+   "page.about": [
+    "We help children join sounds into words, with patient practice and lots of games.",
+    "When children know their letters but words feel hard, this is a friendly next step."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Blends, digraphs and decoding classes.",
+    "Systematic phonics, next level."
+   ],
+   "roadmap.title": [
+    "4-week blending plan",
+    "Blends and digraphs plan"
+   ],
+   "poster.headline": [
+    "Blending and decoding classes.",
+    "The next step after letter sounds."
+   ],
+   "page.about": [
+    "A focused course on blends, digraphs and decoding for children who know letter sounds.",
+    "Classes follow a set order of sound patterns, with review built into every week."
+   ]
+  }
+ }
+}

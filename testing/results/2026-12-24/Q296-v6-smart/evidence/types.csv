@@ -1,0 +1,7 @@
+who,type,steps
+"weekend only, 2 classes","part_time","growth.skills-workshop growth.trial-session"
+"home tutor, 2 afternoons, 4 children","independent","growth.weekend-batch growth.skills-workshop growth.trial-session"
+"weekday mornings only","independent","growth.weekend-batch growth.skills-workshop growth.trial-session"
+"two places, 4 batches","multi_location","growth.weekend-batch growth.skills-workshop growth.trial-session"
+"staff, no students yet","academy_owner","growth.weekend-batch growth.skills-workshop growth.trial-session"
+"no classes yet, 5 students","independent","growth.weekend-batch growth.skills-workshop growth.trial-session"

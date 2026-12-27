@@ -51,11 +51,11 @@ afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.E
 const label = (l: string) => host.querySelector(`[aria-label^="${l}: "]`)?.getAttribute('aria-label');
 
 describe('PersonaSettings teaching fields (VIS-B, FB18 rows)', () => {
-  it('unset: every row reads Not set (neutral), nothing is saved on load, and the helper note is gone', async () => {
+  it('unset: every row reads Choose, nothing is saved on load, and the helper note is gone', async () => {
     const st = fakeStore(null); await mount(st);
-    expect(label('Style')).toBe('Style: Not set (neutral)');
-    expect(label('Age group')).toBe('Age group: Not set (neutral)');
-    expect(label('Teaching mode')).toBe('Teaching mode: Not set (neutral)');
+    expect(label('Style')).toBe('Style: Choose');
+    expect(label('Age group')).toBe('Age group: Choose');
+    expect(label('Teaching mode')).toBe('Teaching mode: Choose');
     expect(st.calls).toEqual([]);
     expect(host.textContent).not.toContain('never change your theme');
   });
@@ -91,12 +91,12 @@ describe('PersonaSettings teaching fields (VIS-B, FB18 rows)', () => {
   });
   it('unknown stored values read as Not set (never shown, never guessed)', async () => {
     await mount(fakeStore({ prefs: { teachStyle: 'wild', ageGroup: 99 } }));
-    expect(label('Style')).toBe('Style: Not set (neutral)');
+    expect(label('Style')).toBe('Style: Choose');
   });
   it('Hindi: labels and options follow the saved language (machine draft)', async () => {
     const st = fakeStore({ prefs: { teachStyle: 'calm' } }); (st.row() as unknown as { language?: string }).language = 'hi'; await mount(st);
     expect(label('शैली')).toBe('शैली: शांत');
-    expect(host.textContent).toContain('आयु वर्ग'); expect(host.textContent).toContain('तय नहीं (तटस्थ)');
+    expect(host.textContent).toContain('आयु वर्ग'); expect(host.textContent).toContain('चुनें');
     expect(host.textContent).toContain('पढ़ाने का तरीका');
   });
 });

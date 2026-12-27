@@ -1,0 +1,76 @@
+ok   14440 i 500 control: ["‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 A","‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 A"]
+ok   14440 i 500 no other type: ‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ok   14440 o hang control: ["‹ | Meera | Academy owner | Meera | Drawing & Art | 🌐 Your ","‹ | Meera | Academy owner | Meera | Drawing & Art | 🌐 Your "]
+ok   14440 o hang no other type: ‹ | Meera | Meera | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Studen
+ok   14440 a hang control: ["‹ | Teacher | Academy administrator | Teacher | Drawing & Ar","‹ | Teacher | Academy administrator | Teacher | Drawing & Ar"]
+ok   14440 a hang no other type: ‹ | Teacher | Academy administrator | Teacher | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today 
+ok   14440 i hang control: ["‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 A","‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 A"]
+ok   14440 i hang no other type: ‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+FAIL 14401 none snapshot: ["Football coaching with Coach Rohan.","Coach Rohan","Rohan"]
+ok   14401 none card: ["Coach Rohan"]
+ok   14401 none poster: ["with Coach Rohan"]
+ok   14401 none wa: ["Coach Rohan · Football","Coach Rohan"]
+ok   14401 none brochure: ["with Coach Rohan"]
+ok   14401 none page: ["Football coaching with Coach Rohan."]
+ok   14401 none guest: ["Football coaching with Coach Rohan."]
+ok   14401 none enquiry: ["I agree to share these details with Coach Rohan only."]
+ok   14401 none invitation: Hi! Rohan invites you to join Rohan’s Football Classes on Parent Plus. Open this link to connect: http://127.0.0.1:18092/parent#invite=1e0e71a9c23c42f1b3c756d5892fcc028ceb7bb1ed784c97807aa22caa389c62
+ok   14401 none inside the app: [["Hi Rohan 👋"],["Hi Rohan 👋"]]
+FAIL 14401 sir snapshot: ["Rohan Sir","Rohan"]
+ok   14401 sir card: ["Rohan Sir"]
+ok   14401 sir poster: ["with Rohan Sir"]
+ok   14401 sir wa: ["Rohan Sir · Drawing","Rohan Sir"]
+ok   14401 sir brochure: ["with Rohan Sir"]
+FAIL 14401 sir page: []
+FAIL 14401 sir guest: []
+FAIL 14401 sir enquiry: ["I agree to share these details with Coach Rohan Sir only."]
+ok   14401 sir invitation: Hi! Rohan Sir invites you to join Rohan’s Drawing Classes on Parent Plus. Open this link to connect: http://127.0.0.1:18092/parent#invite=61e5de6f59894eabb2c960494d8dbc1551f8249ac8f5460eac57a557174df657
+ok   14401 sir inside the app: [["Hi Rohan 👋"],["Hi Rohan 👋"]]
+FAIL 14401 maam snapshot: ["Meera Ma’am","Meera"]
+ok   14401 maam card: ["Meera Ma’am"]
+ok   14401 maam poster: ["with Meera Ma’am"]
+ok   14401 maam wa: ["Meera Ma’am · Phonetics","Meera Ma’am"]
+ok   14401 maam brochure: ["with Meera Ma’am"]
+FAIL 14401 maam page: []
+FAIL 14401 maam guest: []
+FAIL 14401 maam enquiry: ["I agree to share these details with Coach Meera Ma’am only."]
+ok   14401 maam invitation: Hi! Meera Ma’am invites you to join Meera’s Phonetics Classes on Parent Plus. Open this link to connect: http://127.0.0.1:18092/parent#invite=0e7875b7dde9446384c02d3824d4d846939a8b09d1f345f2be9433b4f6e84f36
+ok   14401 maam inside the app: [["Hi Meera 👋"],["Hi Meera 👋"]]
+ok   14440 o 500 control: ["‹ | Meera | Academy owner | Meera | Drawing & Art | 🌐 Your ","‹ | Meera | Academy owner | Meera | Drawing & Art | 🌐 Your "]
+ok   14440 o 500 no other type: ‹ | Meera | Meera | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Studen
+ok   14440 a 500 control: ["‹ | Teacher | Academy administrator | Teacher | Drawing & Ar","‹ | Teacher | Academy administrator | Teacher | Drawing & Ar"]
+ok   14440 a 500 no other type: ‹ | Teacher | Academy administrator | Teacher | Drawing & Art | 🌐 Your page | › | 💬 Enquiries | › | 🪪 Marketing kit | › | 📈 Growth | › | ₹ Fees | › | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today 
+FAIL 14401 raj snapshot: ["Coach Raj","Raj"]
+ok   14401 raj card: ["Coach Raj"]
+ok   14401 raj poster: ["with Coach Raj"]
+ok   14401 raj wa: ["Coach Raj · Chess","Coach Raj"]
+ok   14401 raj brochure: ["with Coach Raj"]
+FAIL 14401 raj page: []
+FAIL 14401 raj guest: []
+FAIL 14401 raj enquiry: ["I agree to share these details with Coach Coach Raj only."]
+ok   14401 raj invitation: Hi! Coach Raj invites you to join Rajesh’s Chess Classes on Parent Plus. Open this link to connect: http://127.0.0.1:18092/parent#invite=7340acbbab8045239efc31c803c80428720698a10ca74e889e674f16f9428c92
+ok   14401 raj inside the app: [["Hi Rajesh 👋"],["Hi Rajesh 👋"]]
+FAIL 14401 same snapshot: ["Coach Farida","Farida"]
+ok   14401 same card: ["Coach Farida"]
+ok   14401 same poster: ["with Coach Farida"]
+ok   14401 same wa: ["Coach Farida · Drawing","Coach Farida"]
+ok   14401 same brochure: ["with Coach Farida"]
+FAIL 14401 same page: []
+FAIL 14401 same guest: []
+ok   14401 same enquiry: ["I agree to share these details with Coach Farida only."]
+ok   14401 same invitation: Hi! Farida invites you to join Farida’s Drawing Classes on Parent Plus. Open this link to connect: http://127.0.0.1:18092/parent#invite=835f9c941c9c454f9309df05cc703ea2158d6c6eba794ca1a7e8701688c8ec6f
+ok   14401 same inside the app: [["Hi Farida 👋"],["Hi Farida 👋"]]
+ok   14440 i 500 control: ["‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 A","‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 A"]
+ok   14440 i 500 no other type: ‹ | Teacher | Invited coach | Teacher | Drawing & Art | 🏫 Academy | › | ⚙️ Settings | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+FAIL 14401 fsir snapshot: ["Football coaching with Rohan Sir.","Rohan Sir","Rohan"]
+ok   14401 fsir card: ["Rohan Sir"]
+ok   14401 fsir poster: ["with Rohan Sir"]
+ok   14401 fsir wa: ["Rohan Sir · Football","Rohan Sir"]
+ok   14401 fsir brochure: ["with Rohan Sir"]
+ok   14401 fsir page: ["Football coaching with Rohan Sir."]
+FAIL 14401 fsir guest: ["Football coaching with Coach Rohan Sir."]
+FAIL 14401 fsir enquiry: ["I agree to share these details with Coach Rohan Sir only."]
+ok   14401 fsir invitation: Hi! Rohan Sir invites you to join Rohan’s Football Classes on Parent Plus. Open this link to connect: http://127.0.0.1:18092/parent#invite=737dcd47c79d483c8be01c98d94c829e09a0d333433f4177a4ad36782ab2c15d
+ok   14401 fsir inside the app: [["Hi Rohan 👋"],["Hi Rohan 👋"]]
+ok   14401 lone: Rohan
+ok   14401 lone: [224,661.5,38.125,17.5,"Rohan Sir\nScan QR code\nRohan\nSir\nRohan Sir\nBusiness profile\nOne tap to enquire.",658]

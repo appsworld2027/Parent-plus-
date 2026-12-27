@@ -41,11 +41,11 @@ describe('6.05 trial concept under the safety gate', () => {
     }
   });
   it('gated gymnastics never gets a jumping template: only the shared pre-gate template, and only for an age it serves (P147)', () => {
-    expect(preGateTemplates(gym).map(x => x.id)).toEqual(['gy-animal-play']);
-    expect(trialConcept(gym)).toEqual({ available: false, reason: NO_SAFE_TRIAL }); // no age: gy-animal-play is 3-5 only, not all-ages
-    const t = trialConcept(gym, { ageBand: '3-5' });
-    expect(t.available && t.templateId).toBe('gy-animal-play');
-    expect(trialConcept(gym, { ageBand: '6-8' })).toEqual({ available: false, reason: NO_SAFE_TRIAL }); // no pre-gate template serves 6-8
+    // 24 Dec 2026 (P280 on #818): body awareness opens with animal walks and no longer with frog jumps, so it may be shown before the mats are named.
+    expect(preGateTemplates(gym).map(x => x.id)).toEqual(['gy-body-awareness', 'gy-animal-play']);
+    for (const x of preGateTemplates(gym)) expect(JSON.stringify([x.title, x.objective, x.stages])).not.toMatch(/\bjump|\bhop|\broll|\bland/i);
+    for (const ageBand of [undefined, '3-5', '6-8', '9-12'] as (AgeBand | undefined)[]) { const t = trialConcept(gym, { ageBand }); expect(t.available && t.templateId, `${ageBand}`).toBe('gy-body-awareness'); }
+    expect(trialConcept(gym, { ageBand: '13+' })).toEqual({ available: false, reason: NO_SAFE_TRIAL }); // the course does not serve 13+
   });
   it('yoga (lazy pack): the trial follows the shared gate exactly: the first pre-gate template in roadmap order', async () => {
     const yoga = await loadPack('yoga' as never) as ExpertisePack;

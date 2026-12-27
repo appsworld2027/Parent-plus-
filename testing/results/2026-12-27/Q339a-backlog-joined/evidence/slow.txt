@@ -1,0 +1,19 @@
+# old = 8297eec2a, on = 9d3492917; 400 kbps, 400 ms, processor 4 times slower, empty cache; one after the other, nothing else running
+slow old coach sign-in usable s: 36.1
+slow old coach asked: index
+slow old sign-in tap to Today s: 5.249
+slow old empty looks: 0
+slow old signed-in coach to Today s: 38.1
+slow old visitor page s: 36.9
+slow old visitor asked: index drawing
+slow old parent sign-in usable s: 37.3
+slow old parent asked: index ParentApp
+slow on coach sign-in usable s: 15.7
+slow on coach asked: __expo index Coach __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared inside __shared __shared __shared __shared __shared
+slow on sign-in tap to Today s: 16.298
+slow on empty looks: 0
+slow on signed-in coach to Today s: 25.7
+slow on visitor page s: 20
+slow on visitor asked: __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __expo index PublicPage __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared drawing
+slow on parent sign-in usable s: 15.5
+slow on parent asked: __expo index ParentStart __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared __shared ParentApp __shared __shared __shared __shared

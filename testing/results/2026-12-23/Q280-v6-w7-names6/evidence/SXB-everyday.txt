@@ -1,0 +1,173 @@
+=== everyday.txt
+English, class 1: 60 sentences: sent 60, asked 0, refused 0 | without spellings 60, 0, 0
+English, class 2: 60 sentences: sent 59, asked 1, refused 0 | without spellings 59, 1, 0
+English, class 3: 60 sentences: sent 60, asked 0, refused 0 | without spellings 60, 0, 0
+== English: sent 179, asked 1, refused 0 | without spellings 179, 1, 0
+Hindi, class 1: 60 sentences: sent 58, asked 1, refused 1 | without spellings 58, 2, 0
+Hindi, class 2: 60 sentences: sent 57, asked 1, refused 2 | without spellings 58, 2, 0
+Hindi, class 3: 60 sentences: sent 56, asked 1, refused 3 | without spellings 56, 4, 0
+== Hindi: sent 171, asked 3, refused 6 | without spellings 172, 8, 0
+Marathi, class 1: 60 sentences: sent 59, asked 1, refused 0 | without spellings 60, 0, 0
+Marathi, class 2: 60 sentences: sent 56, asked 4, refused 0 | without spellings 58, 2, 0
+Marathi, class 3: 60 sentences: sent 58, asked 2, refused 0 | without spellings 58, 2, 0
+== Marathi: sent 173, asked 7, refused 0 | without spellings 176, 4, 0
+Gujarati, class 1: 60 sentences: sent 55, asked 3, refused 2 | without spellings 58, 2, 0
+Gujarati, class 2: 60 sentences: sent 55, asked 4, refused 1 | without spellings 55, 5, 0
+Gujarati, class 3: 60 sentences: sent 53, asked 4, refused 3 | without spellings 56, 4, 0
+== Gujarati: sent 163, asked 11, refused 6 | without spellings 169, 11, 0
+Tamil, class 1: 60 sentences: sent 54, asked 6, refused 0 | without spellings 54, 6, 0
+Tamil, class 2: 60 sentences: sent 57, asked 3, refused 0 | without spellings 57, 3, 0
+Tamil, class 3: 60 sentences: sent 53, asked 7, refused 0 | without spellings 54, 6, 0
+== Tamil: sent 164, asked 16, refused 0 | without spellings 165, 15, 0
+== app and database compared on 3399 texts, different 0
+4 x Gujarati: asked “સારી” (Sara/સારા)
+3 x Gujarati: asked “કરીશું” (Krish/કૃષ)
+2 x Hindi: refused “सारा” (Sara/सारा)
+2 x Marathi: asked “खाणे” (Rohan Khan/रोहन खान)
+2 x Marathi: asked “निळा” (Neel/नील)
+2 x Gujarati: asked “તારીખે” (Tara/તારા)
+2 x Gujarati: refused “તારા” (Tara/તારા)
+2 x Gujarati: refused “સારા” (Sara/સારા)
+2 x Tamil: asked “பாட்டில்” (Kavya Patil/காவ்யா பாட்டீல்)
+2 x Tamil: asked “அனைவரும்” (Anaya/அனயா)
+2 x Tamil: asked “தேவை” (Dev/தேவ்)
+2 x Tamil: asked “நிலாவும்” (Neel/நீல்)
+1 x English: asked “parents” (प्रेम नायर/Prem Nair)
+1 x Hindi: asked “जाएँ” (Jay Kumar/जय कुमार)
+1 x Hindi: refused “हरी” (Rohan Khan/रोहन खान, Hari/हरि)
+1 x Hindi: asked “खाना” (Rohan Khan/रोहन खान)
+1 x Hindi: refused “आशा” (Asha Iyer/आशा अय्यर)
+1 x Hindi: asked “जाएँ” (Jay/जय)
+1 x Hindi: refused “आशा” (Asha/आशा)
+1 x Hindi: refused “दिया” (Diya/दिया)
+1 x Marathi: asked “साहित्य” (Aarav Shah/आरव शाह)
+1 x Marathi: asked “परीक्षेनंतर” (Pari Gupta/परी गुप्ता)
+1 x Marathi: asked “परीक्षेनंतर” (Pari/परी)
+1 x Gujarati: asked “ફરી” (Pari Gupta/પરી ગુપ્તા)
+1 x Gujarati: refused “આશા” (Asha Iyer/આશા ઐયર)
+1 x Gujarati: asked “ફરી” (Pari/પરી)
+1 x Gujarati: refused “આશા” (Asha/આશા)
+1 x Tamil: asked “அனைவருக்கும்” (Anaya/அனயா)
+1 x Tamil: asked “பரிசு” (Pari Gupta/பரி குப்தா)
+1 x Tamil: asked “பரிசளிப்பு” (Pari Gupta/பரி குப்தா)
+1 x Tamil: asked “வசதியான” (Diya/தியா)
+1 x Tamil: asked “அனுப்புங்கள்” (Anu/அனு)
+1 x Tamil: asked “பரிசு” (Pari/பரி)
+1 x Tamil: asked “அனுபவம்” (Anu/அனு)
+1 x Tamil: asked “பரிசளிப்பு” (Pari/பரி)
+class 2 | All parents are welcome to watch | English: asked “parents” (प्रेम नायर/Prem Nair)
+class 1 | रविवार को पोशाक ले जाएँ | Hindi: asked “जाएँ” (Jay Kumar/जय कुमार)
+class 1 | सारा सामान बैग में रखें | Hindi: refused “सारा” (Sara/सारा)
+class 2 | हरी सब्ज़ी खाना ज़रूरी है | Hindi: refused “हरी” (Rohan Khan/रोहन खान, Hari/हरि)
+class 2 | मिल बाँटकर खाना अच्छी आदत है | Hindi: asked “खाना” (Rohan Khan/रोहन खान)
+class 2 | आशा है आप सब ठीक हैं | Hindi: refused “आशा” (Asha Iyer/आशा अय्यर)
+class 3 | रविवार को पोशाक ले जाएँ | Hindi: asked “जाएँ” (Jay/जय)
+class 3 | आशा है आप सब ठीक हैं | Hindi: refused “आशा” (Asha/आशा)
+class 3 | सबने पूरा ध्यान दिया | Hindi: refused “दिया” (Diya/दिया)
+class 3 | सारा सामान बैग में रखें | Hindi: refused “सारा” (Sara/सारा)
+class 1 | सर्व साहित्य पिशवीत ठेवा | Marathi: asked “साहित्य” (Aarav Shah/आरव शाह)
+class 2 | हिरव्या भाज्या खाणे गरजेचे आहे | Marathi: asked “खाणे” (Rohan Khan/रोहन खान)
+class 2 | वाटून खाणे ही चांगली सवय आहे | Marathi: asked “खाणे” (Rohan Khan/रोहन खान)
+class 2 | परीक्षेनंतर नवीन वर्ग सुरू होईल | Marathi: asked “परीक्षेनंतर” (Pari Gupta/परी गुप्ता)
+class 2 | निळा आणि पिवळा मिसळून हिरवा केला | Marathi: asked “निळा” (Neel/नील)
+class 3 | परीक्षेनंतर नवीन वर्ग सुरू होईल | Marathi: asked “परीक्षेनंतर” (Pari/परी)
+class 3 | निळा आणि पिवळा मिसळून हिरवा केला | Marathi: asked “निळा” (Neel/नील)
+class 1 | વાર્ષિક કાર્યક્રમ વીસ તારીખે છે | Gujarati: asked “તારીખે” (Tara/તારા)
+class 1 | શિક્ષકની તબિયત સારી નથી | Gujarati: asked “સારી” (Sara/સારા)
+class 1 | વહેંચીને ખાવું સારી ટેવ છે | Gujarati: asked “સારી” (Sara/સારા)
+class 1 | આજે અમે ચાંદો અને તારા દોર્યા | Gujarati: refused “તારા” (Tara/તારા)
+class 1 | સારા પ્રયાસ માટે સૌને અભિનંદન | Gujarati: refused “સારા” (Sara/સારા)
+class 2 | કાલે આપણે બગીચામાં અભ્યાસ કરીશું | Gujarati: asked “કરીશું” (Krish/કૃષ)
+class 2 | આવતા અઠવાડિયે નવું ગીત શરૂ કરીશું | Gujarati: asked “કરીશું” (Krish/કૃષ)
+class 2 | તહેવાર પછી ફરી મળીશું | Gujarati: asked “ફરી” (Pari Gupta/પરી ગુપ્તા)
+class 2 | આવતા અઠવાડિયે પાણીના રંગ શરૂ કરીશું | Gujarati: asked “કરીશું” (Krish/કૃષ)
+class 2 | આશા છે કે સૌ મજામાં હશો | Gujarati: refused “આશા” (Asha Iyer/આશા ઐયર)
+class 3 | વાર્ષિક કાર્યક્રમ વીસ તારીખે છે | Gujarati: asked “તારીખે” (Tara/તારા)
+class 3 | તહેવાર પછી ફરી મળીશું | Gujarati: asked “ફરી” (Pari/પરી)
+class 3 | શિક્ષકની તબિયત સારી નથી | Gujarati: asked “સારી” (Sara/સારા)
+class 3 | વહેંચીને ખાવું સારી ટેવ છે | Gujarati: asked “સારી” (Sara/સારા)
+class 3 | આજે અમે ચાંદો અને તારા દોર્યા | Gujarati: refused “તારા” (Tara/તારા)
+class 3 | આશા છે કે સૌ મજામાં હશો | Gujarati: refused “આશા” (Asha/આશા)
+class 3 | સારા પ્રયાસ માટે સૌને અભિનંદન | Gujarati: refused “સારા” (Sara/સારા)
+class 1 | தண்ணீர் பாட்டில் கொண்டு வாருங்கள் | Tamil: asked “பாட்டில்” (Kavya Patil/காவ்யா பாட்டீல்)
+class 1 | அனைவரும் கடினமாக உழைத்தார்கள் | Tamil: asked “அனைவரும்” (Anaya/அனயா)
+class 1 | அடுத்த மாதம் முதல் காலணிகள் தேவை | Tamil: asked “தேவை” (Dev/தேவ்)
+class 1 | தண்ணீர் பாட்டில், துண்டு கொண்டு வாருங்கள் | Tamil: asked “பாட்டில்” (Kavya Patil/காவ்யா பாட்டீல்)
+class 1 | பரிசு வென்ற அனைவருக்கும் வாழ்த்துக்கள் | Tamil: asked “அனைவருக்கும்” (Anaya/அனயா)
+class 1 | அனைவரும் சேர்ந்து நடனம் ஆடினோம் | Tamil: asked “அனைவரும்” (Anaya/அனயா)
+class 2 | நிலாவும் நட்சத்திரங்களும் வரைந்தோம் | Tamil: asked “நிலாவும்” (Neel/நீல்)
+class 2 | பரிசு வென்ற அனைவருக்கும் வாழ்த்துக்கள் | Tamil: asked “பரிசு” (Pari Gupta/பரி குப்தா)
+class 2 | பரிசளிப்பு விழா சனிக்கிழமை | Tamil: asked “பரிசளிப்பு” (Pari Gupta/பரி குப்தா)
+class 3 | வசதியான உடை அணிந்து வாருங்கள் | Tamil: asked “வசதியான” (Diya/தியா)
+class 3 | வீட்டுப் பயிற்சியின் புகைப்படம் அனுப்புங்கள் | Tamil: asked “அனுப்புங்கள்” (Anu/அனு)
+class 3 | அடுத்த மாதம் முதல் காலணிகள் தேவை | Tamil: asked “தேவை” (Dev/தேவ்)
+class 3 | நிலாவும் நட்சத்திரங்களும் வரைந்தோம் | Tamil: asked “நிலாவும்” (Neel/நீல்)
+class 3 | பரிசு வென்ற அனைவருக்கும் வாழ்த்துக்கள் | Tamil: asked “பரிசு” (Pari/பரி)
+class 3 | அனுபவம் அருமையாக இருந்தது | Tamil: asked “அனுபவம்” (Anu/அனு)
+class 3 | பரிசளிப்பு விழா சனிக்கிழமை | Tamil: asked “பரிசளிப்பு” (Pari/பரி)
+
+=== words.txt
+518245 pairs of an everyday sentence and one name (1547 names); asked before 157, now 156; different 1
+short | आज ॲनिमेशन के लिए | ॲना | {"certain":false,"ask":["ॲनिमेशन"]} -> {"certain":false,"ask":[]}
+
+=== short-lost.txt
+32242 pairs of a name and a word: {"lost":59,"won":428,"both":683,"none":31072}
+LOST ॲना | ॲनी
+LOST ॲना | ॲनीने
+LOST ॲना | ॲनीला
+LOST ॲना | ॲनीची
+LOST ॲना | ॲनीचा
+LOST ॲना | ॲनीसाठी
+LOST ॲना | ॲनीसोबत
+LOST ॲना | ॲनीबाई
+LOST ॲना | ॲनीजी
+LOST ॲना | ॲनीताई
+LOST ॲना | ॲनीको
+LOST ॲना | ॲनीका
+LOST ॲना | ऍनी
+LOST ॲना | अॅनी
+LOST ॲना | ॲनि
+LOST ॲना | ऍनीने
+LOST ॲना | ऍनीला
+LOST ॲना | ऍनीची
+LOST ॲना | ऍनीचा
+LOST ॲना | ऍनीसाठी
+LOST ॲना | ऍनीसोबत
+LOST ॲना | ऍनीबाई
+LOST ॲना | ऍनीजी
+LOST ॲना | ऍनीताई
+LOST ॲना | ऍनीको
+LOST ॲना | ऍनीका
+LOST ॲना | ऍनि
+LOST ॲनी | ॲना
+LOST ॲनी | ॲनाने
+LOST ॲनी | ॲनाला
+LOST ॲनी | ॲनाची
+LOST ॲनी | ॲनाचा
+LOST ॲनी | ॲनासाठी
+LOST ॲनी | ॲनासोबत
+LOST ॲनी | ॲनाबाई
+LOST ॲनी | ॲनाजी
+LOST ॲनी | ॲनाताई
+LOST ॲनी | ॲनाको
+LOST ॲनी | ॲनाका
+LOST ॲनी | ऍना
+LOST ॲनी | अॅना
+LOST ॲनी | ॲने
+LOST ॲनी | ॲनेचा
+LOST ऍनी | ॲना
+LOST ऍनी | ॲनाने
+LOST ऍनी | ॲनाला
+LOST ऍनी | ॲनाची
+LOST ऍनी | ॲनाचा
+LOST ऍनी | ॲनासाठी
+LOST ऍनी | ॲनासोबत
+LOST ऍनी | ॲनाबाई
+LOST ऍनी | ॲनाजी
+LOST ऍनी | ॲनाताई
+LOST ऍनी | ॲनाको
+LOST ऍनी | ॲनाका
+LOST ऍनी | ऍना
+LOST ऍनी | अॅना
+LOST ऍनी | ॲने
+LOST ऍनी | ॲनेचा

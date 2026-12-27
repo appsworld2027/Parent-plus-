@@ -1,0 +1,24 @@
+// Lane RTE: the class kit question on the screens, and long classes. Uses the coaches of rte-all.
+// EXPECTED (written first): a question about the kit where a lesson waits for it, once, can be skipped; skating without an answer, or with a helmet only, shows nothing on wheels; a class of 240 minutes names a water break.
+import { test, type Page } from '@playwright/test';
+import { b, PASS, signIn, sql } from './real';
+import { academyOf, home, phone, tab } from './rtc';
+const D = '/tmp/claude-0/s/088294314898/scratchpad/shots/rte/kit-', last = (k: string) => sql(`select email from auth.users where email like 'rte-s-${k}%' order by created_at desc limit 1`)[0];
+const WHEELS = /skates\b|plough|glide|on wheels|lemon|helmet/i, ASK = /do(es)? (you|this class) have|what (kit|equipment)|which (kit|equipment)|kit (do|does)|have (mats|helmets|balls|rackets)/i;
+for (const k of (process.env.RTE_KIT ?? 'skating,yoga,football,gymnastics,badminton').split(',')) test(k, async ({ browser }) => {
+  test.setTimeout(240_000); const mail = last(k), ac = academyOf(mail), p = await phone(browser); await signIn(p, mail); await p.getByTestId('v6-today').waitFor();
+  const w = async (q: Page = p) => (await q.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ').replace(/ \| 🏠.*/, '');
+  const at = (mins: number) => { sql(`update class_sessions set starts_at=starts_at-interval '20 days'-random()*interval '9 hours', ends_at=ends_at-interval '20 days'-interval '1 min' where false`); const id = sql(`select s.id from class_sessions s join batches b on b.id=s.batch_id where b.academy_id='${ac}' and b.name='Beginners' and s.starts_at>now()+interval '30 hours' order by s.starts_at limit 1`)[0]; sql(`update class_sessions set status='cancelled' where academy_id='${ac}' and starts_at<now()+interval '30 hours' and ends_at>now()-interval '1 hour'`); sql(`update class_sessions set status='scheduled', starts_at=date_trunc('minute',now())+interval '40 min'+random()*interval '9 min', ends_at=date_trunc('minute',now())+interval '40 min'+${mins}*interval '1 min' where id='${id}'`); };
+  const asked: string[] = []; const look = async (n: string) => { await p.waitForTimeout(700); const t = await w(); if (ASK.test(t)) asked.push(n + ': ' + t.match(ASK)![0]); return t; };
+  const plan = async (n: string) => { await home(p); await p.getByRole('button', { name: /open plan/i }).first().click(); const t = await look(n); await p.screenshot({ path: `${D}${k}-${n}.png`, fullPage: true }); console.log(`## ${k} ${n} wheels=${WHEELS.test(t)} water=${/water|drink/i.test(t)}: ${t.replace(/.*THEME \| /, '').slice(0, 230)}`); return t; };
+  at(60); await plan('noanswer'); await b(p, 'Make it your own').click(); await look('prepare');
+  await home(p); await tab(p, 'Classes'); await look('classes'); await b(p, /^Open /).first().click(); await look('class'); await p.screenshot({ path: `${D}${k}-class.png` });
+  const ideas = new Set<string>(), now = Date.now(); const days = async (n: string) => { ideas.clear(); for (let i = 0; i < 14; i++) { await p.goto('/'); await p.clock.setFixedTime(new Date(now + i * 86400000)); await b(p, /Try this today/).first().click(); await p.waitForTimeout(350); const x = await w(); ideas.add((x.split('New for your next class | ')[1]?.split(' | ')[0] ?? x.slice(0, 60)) + (WHEELS.test(x) ? ' WHEELS/KIT' : '')); } console.log(`## ${k} 14 days of ideas, ${n}:`, [...ideas].join(' ; ')); await p.clock.setFixedTime(new Date(now)); };
+  if (k === 'skating') await days('no answer');
+  const tok = await (await fetch('http://127.0.0.1:54321/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: 'sb_publishable_example_public_test_key', 'content-type': 'application/json' }, body: JSON.stringify({ email: mail, password: PASS }) })).json() as { access_token: string }, bt = sql(`select id from batches where academy_id='${ac}' and name='Beginners'`)[0];
+  const answer = async (items: string[]) => console.log(k, 'answered', items.join('+'), (await fetch('http://127.0.0.1:54321/rest/v1/rpc/save_class_kit', { method: 'POST', headers: { apikey: 'sb_publishable_example_public_test_key', authorization: `Bearer ${tok.access_token}`, 'content-type': 'application/json' }, body: JSON.stringify({ target_batch: bt, items, have_in: true }) })).status);
+  const KIT: Record<string, string[][]> = { skating: [['helmet'], ['knee guards', 'elbow guards', 'wrist guards', 'skates', 'flat smooth floor']], yoga: [['yoga mat']], football: [['soft ball', 'cones']], gymnastics: [['mats']], badminton: [['racket', 'shuttlecock', 'net']] };
+  for (const [i, x] of KIT[k].entries()) { await answer(x); await plan(`answered${i + 1}`); if (k === 'skating' && !i) await days('helmet only'); }
+  at(240); await plan('240'); at(10); await plan('10');
+  console.log(`## ${k} question about kit seen on:`, asked.join(' ; ') || 'no screen');
+});

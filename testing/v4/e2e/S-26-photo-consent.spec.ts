@@ -7,7 +7,7 @@ import { classMediaBackend } from '../../../e2e/support/classMediaBackend';
 
 async function toShareWithUnconsentedPhoto(page: Page) {
   await classMediaBackend(page); await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => (window as any).__coachFixture.roster.batches[0].id));
   const ids = await page.evaluate(() => ({ student: (window as any).__coachFixture.roster.students[0].id, session: (window as any).__coachFixture.classes[0].id }));
   await page.evaluate(({ student, session }) => { const m = (window as any).__mediaFixture; m.consents = []; m.media = [{ id: '00000000-0000-0000-0000-0000000000f1', session_id: session, subject_ids: [student], kind: 'photo', object_path: 'fictional/photo.jpg', content_type: 'image/jpeg', byte_size: 2048, state: 'ready', created_at: '2026-12-05T04:00:00Z' }]; }, ids);

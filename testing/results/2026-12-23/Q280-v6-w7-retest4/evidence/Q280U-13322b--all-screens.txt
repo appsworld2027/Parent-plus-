@@ -1,0 +1,53 @@
+{"n": 1, "id": "welcome", "title": "Coach Plus", "focus": "BODY|null|", "mains": [], "h": ["H1:Teach.We’ll do the rest.", "H1:Your schedule,sorted.", "H1:Your weekbecomes classes.", "H1:Attendancein one tap.", "H1:A page parentstrust.", "H1:One-clickfeedback.", "H1:Grow withconfidence.", "H1:Fees,tracked."]}
+{"n": 2, "id": "account", "title": "Create account · Coach Plus", "focus": "MAIN|main|Create your account", "mains": ["Create your account"], "h": ["1:Create your account"]}
+{"n": 3, "id": "profile", "title": "Your profile · Coach Plus", "focus": "DIV|checkbox|Drawing & Art", "mains": ["Your profile"], "h": ["1:Your profile"]}
+{"n": 4, "id": "academy", "title": "Name your academy · Coach Plus", "focus": "MAIN|main|Name your academy", "mains": ["Name your academy"], "h": ["1:Name your academy", "2:Teach at another academy too? Optional."]}
+{"n": 5, "id": "b_schedule", "title": "Tell us when you teach · Coach Plus", "focus": "MAIN|main|Tell us when you teach", "mains": ["Tell us when you teach"], "h": ["1:Tell us when you teach", "2:We’ll do the rest."]}
+{"n": 6, "id": "b_review", "title": "Your week · Coach Plus", "focus": "MAIN|main|Your week", "mains": ["Your week"], "h": ["1:Your week"]}
+{"n": 7, "id": "build", "title": "Building your coaching space · Coach Plus", "focus": "MAIN|main|One moment, Ananya.", "mains": ["One moment, Ananya."], "h": ["1:One moment, Ananya."]}
+{"n": 8, "id": "profprev", "title": "Your coaching page is ready · Coach Plus", "focus": "MAIN|main|Your coaching page is ready", "mains": ["Your coaching page is ready"], "h": ["1:Your coaching page is ready", "2:Little strokes, big imagination.", "2:About the programme"]}
+{"n": 9, "id": "personalise", "title": "Make it yours · Coach Plus", "focus": "MAIN|main|Make it yours", "mains": ["Make it yours"], "h": ["1:Make it yours"]}
+{"n": 10, "id": "invite", "title": "Your invitation · Coach Plus", "focus": "MAIN|main|Your invitation", "mains": ["Your invitation"], "h": ["1:Your invitation"]}
+{"n": 12, "id": "role", "title": "Your role · Coach Plus", "focus": "MAIN|main|Your role", "mains": ["Your role"], "h": ["1:Your role"]}
+{"n": 13, "id": "profile", "title": "Your profile · Coach Plus", "focus": "MAIN|main|Your profile", "mains": ["Your profile"], "h": ["1:Your profile"]}
+{"n": 14, "id": "assigned", "title": "Your classes · Coach Plus", "focus": "MAIN|main|Your classes", "mains": ["Your classes"], "h": ["1:Your classes"]}
+{"n": 15, "id": "today", "title": "Today · Coach Plus", "focus": "MAIN|main|Today", "mains": ["Today"], "h": ["1:", "2:Explore what’s ready for you"]}
+{"n": 16, "id": "plan", "title": "Your plan · Coach Plus", "focus": "MAIN|main|Your plan", "mains": ["Your plan"], "h": ["1:Your plan", "2:From shapes to characters"]}
+{"n": 17, "id": "prep", "title": "Prepare your class · Coach Plus", "focus": "MAIN|main|Prepare your class", "mains": ["Prepare your class"], "h": ["1:Prepare your class", "2:Make it your own."]}
+{"n": 18, "id": "try", "title": "Try this today · Coach Plus", "focus": "MAIN|main|Try this today", "mains": ["Try this today"], "h": ["1:Try this today"]}
+{"n": 19, "id": "ideas", "title": "Ideas · Coach Plus", "focus": "MAIN|main|Ideas", "mains": ["Ideas"], "h": ["1:Ideas"]}
+{"n": 20, "id": "roadmap", "title": "Your 4-week plan · Coach Plus", "focus": "MAIN|main|A month of creativity awaits", "mains": ["A month of creativity awaits"], "h": ["1:A month of creativity awaits"]}
+{"n": 21, "id": "classes", "title": "Classes · Coach Plus", "focus": "MAIN|main|Classes", "mains": ["Classes"], "h": ["1:Classes"]}
+{"n": 22, "id": "class", "title": "Classes · Coach Plus", "focus": "MAIN|main|Beginners", "mains": ["Beginners"], "h": ["1:Beginners"]}
+{"n": 23, "id": "cancel", "title": "Select a class · Coach Plus", "focus": "MAIN|main|Change Mon’s class", "mains": ["Change Mon’s class"], "h": ["1:Change Mon’s class"]}
+{"n": 24, "id": "attendance", "title": "Attendance · Coach Plus", "focus": "MAIN|main|Attendance", "mains": ["Attendance"], "h": ["1:Attendance"]}
+{"n": 25, "id": "students", "title": "Students · Coach Plus", "focus": "MAIN|main|Students", "mains": ["Students"], "h": ["1:Students"]}
+{"n": 26, "id": "addstudents", "title": "Add students · Coach Plus", "focus": "MAIN|main|Add students", "mains": ["Add students"], "h": ["1:Add students"]}
+{"n": 27, "id": "student", "title": "Students · Coach Plus", "focus": "MAIN|main|Aarav", "mains": ["Aarav"], "h": ["1:Aarav"]}
+{"n": 28, "id": "feedback", "title": "Feedback · Coach Plus", "focus": "MAIN|main|Feedback", "mains": ["Feedback"], "h": ["1:Feedback"]}
+{"n": 29, "id": "review", "title": "Review and approve · Coach Plus", "focus": "MAIN|main|Review and approve", "mains": ["Review and approve"], "h": ["1:Review and approve"]}
+{"n": 30, "id": "sent", "title": "Feedback · Coach Plus", "focus": "MAIN|main|Sent to parents.", "mains": ["Sent to parents."], "h": ["1:Sent to parents."]}
+{"n": 31, "id": "library", "title": "Library · Coach Plus", "focus": "MAIN|main|Library", "mains": ["Library"], "h": ["1:Library"]}
+{"n": 32, "id": "kit", "title": "Marketing kit · Coach Plus", "focus": "MAIN|main|Marketing kit", "mains": ["Marketing kit"], "h": ["1:Marketing kit"]}
+{"n": 33, "id": "card", "title": "Digital visiting card · Coach Plus", "focus": "MAIN|main|Digital visiting card", "mains": ["Digital visiting card"], "h": ["1:Digital visiting card"]}
+{"n": 34, "id": "qr", "title": "QR code · Coach Plus", "focus": "MAIN|main|QR code", "mains": ["QR code"], "h": ["1:QR code"]}
+{"n": 35, "id": "wa", "title": "WhatsApp kit · Coach Plus", "focus": "MAIN|main|WhatsApp kit", "mains": ["WhatsApp kit"], "h": ["1:WhatsApp kit"]}
+{"n": 36, "id": "brochure", "title": "Programme brochure · Coach Plus", "focus": "MAIN|main|Programme brochure", "mains": ["Programme brochure"], "h": ["1:Programme brochure"]}
+{"n": 37, "id": "creative", "title": "Marketing poster · Coach Plus", "focus": "MAIN|main|Marketing poster", "mains": ["Marketing poster"], "h": ["1:Marketing poster", "2:Join\nDrawing Classes"]}
+{"n": 38, "id": "share", "title": "Create & share · Coach Plus", "focus": "MAIN|main|Create & share", "mains": ["Create & share"], "h": ["1:Create & share"]}
+{"n": 39, "id": "page", "title": "Your coaching page · Coach Plus", "focus": "MAIN|main|Your coaching page", "mains": ["Your coaching page"], "h": ["1:Your coaching page", "2:Little strokes, big imagination."]}
+{"n": 40, "id": "growth", "title": "Growth · Coach Plus", "focus": "MAIN|main|Growth", "mains": ["Growth"], "h": ["1:Growth"]}
+{"n": 41, "id": "glance", "title": "At a glance · Coach Plus", "focus": "MAIN|main|At a glance", "mains": ["At a glance"], "h": ["1:At a glance"]}
+{"n": 42, "id": "observe", "title": "Schedule observations · Coach Plus", "focus": "MAIN|main|Schedule observations", "mains": ["Schedule observations"], "h": ["1:Schedule observations"]}
+{"n": 43, "id": "sim", "title": "Growth simulator · Coach Plus", "focus": "MAIN|main|Growth simulator", "mains": ["Growth simulator"], "h": ["1:Growth simulator"]}
+{"n": 44, "id": "opps", "title": "Expansion opportunities · Coach Plus", "focus": "MAIN|main|Expansion opportunities", "mains": ["Expansion opportunities"], "h": ["1:Expansion opportunities"]}
+{"n": 45, "id": "inbox", "title": "Enquiries · Coach Plus", "focus": "MAIN|main|Enquiries", "mains": ["Enquiries"], "h": ["1:Enquiries"]}
+{"n": 46, "id": "menu", "title": "Menu · Coach Plus", "focus": "MAIN|main|Menu", "mains": ["Menu"], "h": ["1:Ananya"]}
+{"n": 47, "id": "fees", "title": "Fees · Coach Plus", "focus": "MAIN|main|Fees", "mains": ["Fees"], "h": ["1:Fees"]}
+{"n": 48, "id": "academy", "title": "Name your academy · Coach Plus", "focus": "MAIN|main|Academy", "mains": ["Academy"], "h": ["1:Academy"]}
+{"n": 49, "id": "settings", "title": "Settings · Coach Plus", "focus": "MAIN|main|Settings", "mains": ["Settings"], "h": ["1:Settings"]}
+{"n": 50, "id": "notif", "title": "Notifications · Coach Plus", "focus": "MAIN|main|Notifications", "mains": ["Notifications"], "h": ["1:Notifications"]}
+{"n": 51, "id": "par_update", "title": "Parent Plus view · Coach Plus", "focus": "MAIN|main|Parent Plus", "mains": ["Parent Plus"], "h": ["1:Parent Plus"]}
+{"n": 52, "id": "par_open", "title": "Ananya · Drawing & Art", "focus": "MAIN|main|Little strokes, big imagination.", "mains": ["Little strokes, big imagination."], "h": ["1:Little strokes, big imagination."]}
+{"n": 53, "id": "par_faq", "title": "Ananya · Drawing & Art", "focus": "MAIN|main|Ask & learn", "mains": ["Ask & learn"], "h": ["1:Ask & learn"]}
+{"n": 54, "id": "par_enq", "title": "Ananya · Drawing & Art", "focus": "MAIN|main|Express interest", "mains": ["Express interest"], "h": ["1:Express interest"]}

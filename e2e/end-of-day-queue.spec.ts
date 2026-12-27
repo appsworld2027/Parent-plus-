@@ -21,7 +21,7 @@ test('EQ-01/03 a started class with no attendance is listed and opens Schedule',
 test('EQ-02/03 feedback drafts are listed and open Feedback', async ({ page }) => {
   await open(page, { drafts: 2 });
   await page.getByRole('button', { name: '2 feedback drafts to finish', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Post', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('tab', { name: 'Collect Feedback', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 test('EQ-05 nothing pending shows no card', async ({ page }) => {
   await open(page, { startedMinutesAgo: 1, revision: 1 });

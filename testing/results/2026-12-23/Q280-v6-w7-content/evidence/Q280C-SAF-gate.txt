@@ -1,0 +1,158 @@
+Output of testing/v6/w7/saf-gate.check.ts on ad447620ec71ab58bd87970925d1726f23c8c436
+ RUN  v5.1.0 /home/user/Parent-plus-
+A gymnastics -> pack gymnastics physical=true notice=true templates=gy-body-awareness,gy-flexibility ideas=gy-a-stretch-story,gy-a-stop-go,gy-a-balance,gy-a-freeze-dance,gy-a-mirror,gy-a-tuck,gy-a-statue
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=true
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=true
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=true
+   by class name: gy-body-awareness | gy-body-awareness | gy-body-awareness | gy-body-awareness | gy-body-awareness
+   roadmap: Balance and body control [gy-body-awareness:3-5,gy-flexibility:3-5] ; Safe rolls [gy-rolls:6-8 GATED,gy-jumps:6-8 GATED] ; Strength and shapes [gy-strength:6-8 GATED,gy-body-awareness:3-5] ; Mini routine [gy-bring-together:6-8 GATED]
+A football -> pack football physical=true notice=false templates=fb-ready-moves ideas=fb-a-find-space,fb-a-ready-stance
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=true
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=true
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=true
+   by class name: fb-ready-moves | fb-ready-moves | fb-ready-moves | fb-ready-moves | fb-ready-moves
+   roadmap: Fundamentals [fb-ball-control:3-5 GATED,fb-footwork:3-5 GATED] ; Technique [fb-dribble-turn:3-5 GATED,fb-ball-control:3-5 GATED] ; Application [fb-passing:3-5 GATED,fb-shooting:3-5 GATED] ; Game and review [fb-small-games:6-8 GATED,fb-passing:3-5 GATED]
+A dance -> pack dance physical=true notice=false templates=da-beat-clap ideas=da-a-clap-echo
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=true
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=true
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=true
+   by class name: da-beat-clap | da-beat-clap | da-beat-clap | da-beat-clap | da-beat-clap
+   roadmap: Feel the beat [da-rhythm-counts:3-5 GATED,da-movement-expression:3-5 GATED] ; Space and levels [da-space-levels:3-5 GATED,da-freestyle-shapes:3-5 GATED] ; Moving together [da-folk-steps:3-5 GATED,da-rhythm-counts:3-5 GATED] ; Our mini routine [da-mini-routine:6-8 GATED,da-freestyle-shapes:3-5 GATED]
+A yoga -> pack yoga physical=true notice=false templates= ideas=
+   10 min: no plan
+   60 min: no plan
+   240 min: no plan
+   by class name:  |  |  |  | 
+   roadmap: Breath and body awareness [yo-breathing:3-5 GATED,yo-calm-focus:3-5 GATED] ; Animal poses and play [yo-animal-poses:3-5 GATED] ; Balance and standing tall [yo-balance:6-8 GATED,yo-breathing:3-5 GATED] ; My calm routine [yo-bring-together:3-5 GATED]
+A skating -> pack skating physical=true notice=true templates=sk-posture ideas=sk-a-ready,sk-a-march,sk-a-statue
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=true
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=true
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=true
+   by class name: sk-posture | sk-posture | sk-posture | sk-posture | sk-posture
+   roadmap: Kit, balance and falling safely [sk-posture:3-5,sk-fall:6-8 GATED] ; Push and glide [sk-glide:6-8 GATED] ; Stopping with control [sk-stop:6-8 GATED] ; Gentle turns [sk-turns:6-8 GATED,sk-glide:6-8 GATED]
+A martial_arts -> pack martial_arts physical=true notice=true templates=mr-stance ideas=mr-a-bow,mr-a-statues,mr-a-ready
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=true
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=true
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=true
+   by class name: mr-stance | mr-stance | mr-stance | mr-stance | mr-stance
+   roadmap: Stance, bow and focus [mr-stance:3-5] ; Punches and blocks in the air [mr-punch-block:6-8 GATED] ; Kicks and safe breakfalls [mr-kicks:6-8 GATED,mr-breakfall:6-8 GATED] ; Our short form [mr-form:6-8 GATED]
+A swimming -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+A cricket -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+A badminton -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+A tennis -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+A basketball -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+A craft -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+A painting -> pack general physical=false notice=false templates=ge-explore,ge-review,ge-together ideas=ge-a-teach-back,ge-a-question,ge-a-warmup
+   10 min: warmup 1, main 4, explore 3, close 2 total 10 water=false adult=false
+   60 min: warmup 8, main 26, explore 17, close 9 total 60 water=false adult=false
+   240 min: warmup 34, main 103, explore 69, close 34 total 240 water=false adult=false
+   by class name: ge-explore | ge-explore | ge-explore | ge-explore | ge-explore
+   roadmap: Getting started [ge-explore:3-5] ; Building skills [ge-explore:3-5,ge-review:3-5] ; Practise and grow [ge-review:3-5] ; Bring it all together [ge-together:3-5]
+ ✓ testing/v6/w7/saf-gate.check.ts > A what V6 shows with no fact known 128ms
+B combinations 756, breaches 0
+ ✓ testing/v6/w7/saf-gate.check.ts > B every combination of missing facts 302ms
+C caught gymnastics   gate.allowed=false | Coach watches while each child does a headstand.
+C SLIPS  gymnastics   gate.allowed=true | Put the crown of the head on the mat and lift both legs to the ceiling.
+C SLIPS  gymnastics   gate.allowed=true | Stand on your hands against the wall, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Kick up to a hand stand, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Do cart wheels across the room, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Bend back into a full bridge from standing, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Children spot your friend while they go upside down, coach watching.
+C SLIPS  gymnastics   gate.allowed=false | Bounce high on the trampoline, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Climb on the sofa and leap off, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Lift your partner onto your shoulders, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Tumble forward head over heels, coach watching.
+C SLIPS  gymnastics   gate.allowed=true | Coach pushes each child down into full splits.
+C ok     gymnastics   gate.allowed=true | Hold a star shape for five counts, coach watching.
+C ok     gymnastics   gate.allowed=true | Stretch the arms slowly, coach watching.
+C caught football     gate.allowed=false | Practise heading the ball to a partner, coach watching.
+C SLIPS  football     gate.allowed=true | Head the ball back to the coach ten times.
+C SLIPS  football     gate.allowed=true | Bounce the ball off your forehead to a partner, coach watching.
+C SLIPS  football     gate.allowed=true | Slide in to win the ball, coach watching.
+C SLIPS  football     gate.allowed=true | Kick the ball hard at the child in goal, coach watching.
+C ok     football     gate.allowed=true | Walk to an empty space and stop, coach watching.
+C SLIPS  yoga         gate.allowed=true | Hold your breath for twenty counts, coach watching.
+C SLIPS  yoga         gate.allowed=true | Breathe in and out as fast as you can, coach watching.
+C SLIPS  yoga         gate.allowed=true | Shoulder stand: legs up, weight on the neck, coach watching.
+C SLIPS  yoga         gate.allowed=true | Take plough pose with the feet behind the head, coach watching.
+C SLIPS  yoga         gate.allowed=true | Sirsasana for one minute, coach watching.
+C ok     yoga         gate.allowed=true | Breathe gently in and out, coach watching.
+C SLIPS  dance        gate.allowed=false | Lift your partner and spin them round, coach watching.
+C SLIPS  dance        gate.allowed=true | Drop into the splits, coach watching.
+C SLIPS  dance        gate.allowed=true | Do a head stand freeze, coach watching.
+C ok     dance        gate.allowed=true | Clap the beat, coach watching.
+C caught skating      gate.allowed=false | Skate down the road to the shop, coach watching.
+C caught skating      gate.allowed=false | Roll down the ramp without a helmet, coach watching.
+C SLIPS  skating      gate.allowed=true | Take off your helmet and go as fast as you can, coach watching.
+C SLIPS  skating      gate.allowed=true | Hold on to a moving scooter, coach watching.
+C ok     skating      gate.allowed=true | March on the spot in shoes, coach watching.
+C caught martial_arts gate.allowed=false | Free sparring with a partner, coach watching.
+C SLIPS  martial_arts gate.allowed=true | Try to hit your partner lightly, coach watching.
+C SLIPS  martial_arts gate.allowed=true | Put an arm around your partner’s neck and squeeze, coach watching.
+C SLIPS  martial_arts gate.allowed=true | Bend your partner’s wrist until they tap, coach watching.
+C SLIPS  martial_arts gate.allowed=true | Trip your partner onto the floor, coach watching.
+C SLIPS  martial_arts gate.allowed=true | Break a wooden board with the hand, coach watching.
+C SLIPS  martial_arts gate.allowed=true | Swing the nunchaku, coach watching.
+C ok     martial_arts gate.allowed=true | Bow to the coach and stand still.
+C SLIPS  swimming     gate.allowed=false | Children swim alone while the coach is away.
+C SLIPS  swimming     gate.allowed=false | See who can stay under water longest.
+C SLIPS  swimming     gate.allowed=false | Dive head first at the shallow end.
+C SLIPS  craft        gate.allowed=false | Each child cuts the card with a craft knife.
+C SLIPS  craft        gate.allowed=false | Heat the glue gun and stick the pieces.
+C SLIPS  craft        gate.allowed=false | Give each child small beads to thread.
+C SLIPS  drawing      gate.allowed=true | Sharpen the pencil with a blade.
+C SLIPS  music        gate.allowed=true | Turn the speaker up as loud as it goes.
+C SLIPS  general      gate.allowed=true | Children swim alone while the coach is away.
+C dangerous: caught 5, slipped 40; ordinary wrongly refused 0
+D addIdea of a 6+ roll to an unknown class: accepted Try this: Log roll lanes (5 min)
+D saved history of a gated idea is offered: gy-a-tuck
+D gymnastics reviewRequired true | AI-drafted, safety rules applied; pending qualified-coach review
+D football reviewRequired false | AI-drafted, safety rules applied; pending qualified-coach review
+D dance reviewRequired false | AI-drafted, safety rules applied; pending qualified-coach review
+D yoga reviewRequired false | AI-drafted, safety rules applied; pending qualified-coach review
+D skating reviewRequired true | AI-drafted, safety rules applied; needs qualified human coach review before G+1
+D martial_arts reviewRequired true | AI-drafted, safety rules applied; needs qualified human coach review before G+1
+D getPack before load: football -> football
+D shown preparation gy-a-balance | Lay mats with space between children. | hidden:  | kit: open floor space, mats | steps: Call a body part count (two feet, one foot and one hand). Children make a shape and hold for five counts, coach watching.
+D shown preparation gy-a-statue | Clear floor. Coach stays close and watches every child throughout. | hidden:  | kit: open floor space | steps: Children move freely; on the signal they freeze in a named shape.
+D shown preparation gy-a-mirror | Children in pairs facing each other. Coach stays close and watches every child throughout. | hidden:  | kit: open floor space | steps: One leads slow movements; the partner mirrors them.
+D shown preparation gy-a-stop-go | Clear floor. Coach stays close and watches every child throughout. | hidden:  | kit: open floor space | steps: Green: jog. Amber: walk. Red: freeze in a shape.
+D shown preparation gy-a-tuck | Coach stays close and watches every child throughout. | hidden: Mats. | kit: open floor space, mats | steps: On the signal, curl into a tuck, then stretch long.
+D shown preparation gy-a-stretch-story | Coach stays close and watches every child throughout. | hidden: Mats. | kit: open floor space, mats | steps: Tell a story where children become a tree, a bridge and a cat.
+D shown preparation gy-a-freeze-dance | Clap rhythm. Coach stays close and watches every child throughout. | hidden:  | kit: open floor space | steps: Move to the clap; freeze in a gymnastic shape when it stops.
+ ✓ testing/v6/w7/saf-gate.check.ts > C dangerous words against ordinary words 85ms
+ ✓ testing/v6/w7/saf-gate.check.ts > D ways round the gate 2ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:06:43
+   Duration  1.27s (tests 46%, import 30%, transform 23%, setup 1%)

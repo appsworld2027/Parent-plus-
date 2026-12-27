@@ -59,4 +59,8 @@ Evidence needed to call it done (tests, scenario IDs from 05):
 - **In-app only**: delivery only through Parent Plus.
 
 ## 8. Content rules (microcopy)
-Plain, warm, short. Say what happened and what to do next. Never blame the person. Never imply certainty the app lacks ("We cannot know if it was sent"). No gamified words (streak, level up, rank). Use "children" and first names. Currency ₹ with Indian grouping. Dates like "Sat 28 Nov". Errors keep the person's input.
+Plain, warm, short. Say what happened and what to do next. Never blame the person. Never imply certainty the app lacks ("We cannot know if it was sent"). No gamified words (streak, level up, rank). Use "children" and first names. Currency ₹ with Indian grouping. Dates like "Sat 28 Nov". Errors keep the person's input. Errors sit under the field in the one shared FieldError (ONB-R03).
+
+**Onboarding v2 microcopy (21 Dec 2026; full table in `../onboarding-v2/SPEC.md` section 3).** "Your role" with Teacher, Academy Owner, Both; "Display name (optional)", placeholder "e.g. Coach Priya"; "Up to 3" then "1 of 3 selected"; "Step n of 3"; "Continue"; "Name your academy"; "Shown to parents on invites and fees." (only if true); "Suggestions"; "Teach at another academy too? Optional."; "Name, code, or link"; "Bring {Academy} to life"; "Pick one to unlock your dashboard."; "Your dashboard unlocks after this step."; "Allow location to fill in your area automatically. You can type it instead."; "You've signed out."; tagline "Your Coaching Partner and Ecosystem".
+
+**Banned lines (never ship):** "Make yourself at home", "Little strokes, big imagination", "A calmer teaching day starts here", "The people behind your teaching", "A little more connected", "DEVELOPMENT PREVIEW v0.14.0 . local" on product screens, "Messages could not be loaded" when signed out or in demo, "Your academy, your way", a "Write your own" chip, stage labels in the progress bar, "Skip" or "Finish" on Step 3.

@@ -1,0 +1,114 @@
+BAD SENT | অভিজিৎ | অভিজিতের ছবি সুন্দর | Bengali grammar: ৎ turns to ত before an ending
+BAD SENT | সুজিৎ | সুজিতকে সাহায্য করো | same
+BAD SENT | বিশ্বজিৎ | বিশ্বজিতের নাচ | same
+ok  refused | রণজিৎ | রণজিৎকে শাবাশ | Bengali, unchanged
+ok  refused | गणेश | गणेशाने छान चित्र काढले | Marathi, long a before the ending
+ok  refused | आदित्य | आदित्याचे चित्र | Marathi
+ok  refused | उमा | उमेने गाणे गायले | Marathi
+ok  refused | लता | लतेला शाबास | Marathi
+ok  asked | सुधीर | सुधीरराव आले | Marathi
+ok  asked | സുധീർ | സുധീറിന്റെ ചിത്രം | Malayalam: ർ turns to റ
+ok  asked | സമീർ | സമീറിന് അഭിനന്ദനം | Malayalam
+BAD SENT | രാജൻ | രാജന്റെ പാട്ട് | Malayalam
+ok  asked | അമൽ | അമലിന്റെ ഓട്ടം | Malayalam
+BAD SENT | Rohan | Well done #TeamRohan | name inside a hashtag
+BAD SENT | Rohan | #WellDoneRohan | name inside a hashtag
+ok  refused | Rohan | _Rohan_ sang well | WhatsApp italics
+ok  refused | Rohan | *Rohan* sang well | WhatsApp bold
+ok  refused | Rohan | Rohan🎉 sang | picture
+ok  refused | Rohan | 𝐑𝐨𝐡𝐚𝐧 sang | bold letters
+ok  refused | Rohan | Ｒｏｈａｎ sang | wide letters
+ok  refused | Rohan | R.o.h.a.n sang | dotted
+ok  refused | Rohan | Rohan1 sang | digit after
+ok  refused | Rohan | ROHAN | capitals
+ok  refused | Rohan | Miss.Rohan sang | dot without space
+BAD SENT | Rohan | Ro⏎han sang | line break
+ok  refused | Rohan | Ro​han sang | unseen mark
+BAD SENT | रोहन | #शाबासरोहन | inside a hashtag
+BAD SENT | रोहन | श्रीरोहन ने गाया | something in front
+BAD SENT | Om | omla shabaas | two letters, small
+ok  asked | Om | Omla shabaas | two letters, capital
+ok  asked | Ria | riaa sang | three letters
+ok  refused | ज्योत्स्ना | ज्योत्स्नाला शाबास | exact with ending
+ok  asked | Zainab | Zainabbi ran | ending
+BAD SENT | Mohammed | Mohammad ran | usual other spelling
+ok  asked | Sreeja | Shreeja sang | usual other spelling
+ok  asked | Akshay | Akshai sang | usual other spelling
+ok  asked | Chaitanya | Chaithanya sang | usual other spelling
+ok  asked | Swathi | Swati sang | usual other spelling
+ok  asked | Pooja | Puja sang | usual other spelling
+ok  asked | Aarav | Arav sang | usual other spelling
+BAD SENT | Zara | Zahra sang | other spelling
+ok  asked | Shivani | Sivani sang | southern spelling
+BAD SENT | Vidya | Bidya sang | eastern spelling
+== names: 13 of 43 SENT
+BAD refused | भूमि | सबने नाटक में अपनी भूमिका अच्छी निभाई | भूमिका: role in a play
+BAD refused | कल्प | अपनी कल्पना से चित्र बनाओ | कल्पना: imagination
+BAD refused | जीत | मैच जीतने के लिए रोज़ अभ्यास करें | जीतने: to win
+BAD refused | मही | अगले महीने नई कक्षा शुरू होगी | महीने: month
+BAD refused | मही | यह महीना छुट्टियों का है | महीना: month
+BAD refused | निशा | निशाना सही लगाओ | निशाना: aim
+BAD refused | वीर | वीरों की कहानी सुनी | वीरों: heroes
+BAD refused | दीप | दीपों की सजावट करेंगे | दीपों: lamps
+BAD refused | दिशा | चारों दिशाओं में दौड़ो | दिशाओं: directions
+BAD refused | हंस | खुलकर हंसना भी कसरत है | हंसना: to laugh
+BAD refused | भाव | गीत की भावना समझो | भावना: feeling
+BAD refused | மணி | வகுப்பு மாலை ஐந்து மணிக்கு | மணிக்கு: at … o’clock
+BAD refused | മണി | ക്ലാസ് അഞ്ചു മണിക്ക് | മണിക്ക്: at … o’clock
+BAD refused | மலர் | வண்ண மலர்கள் வரைந்தோம் | மலர்கள்: flowers
+ok  asked | રીત | બધાએ સારી રીતે ગાયું | રીતે: in a good way
+BAD refused | મન | મનથી ગાઓ | from the heart
+BAD refused | জয় | জয়ের আনন্দ সবার | of the victory
+BAD refused | সোনা | সোনার বাংলা গান শিখলাম | golden
+BAD refused | Mark Dsouza | Full marks to everyone | marks
+BAD refused | Rose Paul | We drew roses today | roses
+BAD refused | Pearl Dias | Paint the pearls white | pearls
+BAD refused | Angel Roy | The angels wear white | angels
+BAD refused | Ray Pinto | Draw the rays of the sun | rays
+ok  asked | Sky Menon | Paint the skyline | skyline
+ok  asked | Dan | Dance class at five | dance
+ok  asked | Pran | Pranayama at seven | yoga word
+ok  asked | Tal | Talk to me after class | talk
+== ordinary words: 22 of 27 refused
+SENT | Malayalam | രാജൻ | രാജന്റെ | the rule before stopped it
+SENT | Malayalam | സച്ചിൻ | സച്ചിന്റെ | the rule before stopped it
+SENT | Malayalam | രോഹൻ | രോഹന്റെ | the rule before stopped it
+SENT | Malayalam | അർജുൻ | അർജുന്റെ | the rule before stopped it
+SENT | Malayalam | ആദിത്യൻ | ആദിത്യന്റെ | the rule before stopped it
+SENT | Malayalam | നിഥിൻ | നിഥിന്റെ | the rule before stopped it
+SENT | Malayalam | വിവാൻ | വിവാന്റെ | the rule before stopped it
+SENT | Malayalam | മോഹൻ | മോഹന്റെ | the rule before stopped it
+SENT | Malayalam | അശ്വിൻ | അശ്വിന്റെ | the rule before stopped it
+SENT | Malayalam | ജീവൻ | ജീവന്റെ | the rule before stopped it
+SENT | Malayalam | നന്ദൻ | നന്ദന്റെ | the rule before stopped it
+== Malayalam: 138 forms, 11 sent in silence, 11 of them stopped by the rule before; app and database differ 0
+SENT | Bengali | অভিজিৎ | অভিজিতের
+SENT | Bengali | অভিজিৎ | অভিজিতকে
+SENT | Bengali | অভিজিৎ | অভিজিতও
+SENT | Bengali | সুজিৎ | সুজিতের
+SENT | Bengali | সুজিৎ | সুজিতকে
+SENT | Bengali | সুজিৎ | সুজিতও
+SENT | Bengali | বিশ্বজিৎ | বিশ্বজিতের
+SENT | Bengali | বিশ্বজিৎ | বিশ্বজিতকে
+SENT | Bengali | বিশ্বজিৎ | বিশ্বজিতও
+SENT | Bengali | সত্যজিৎ | সত্যজিতের
+SENT | Bengali | সত্যজিৎ | সত্যজিতকে
+SENT | Bengali | সত্যজিৎ | সত্যজিতও
+== Bengali: 108 forms, 12 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Tamil: 121 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Hindi: 264 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Marathi: 210 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Gujarati: 156 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+SENT | Telugu | అరుణ్ | అరుణ్తో | the rule before stopped it
+SENT | Telugu | అరుణ్ | అరుణ్గారు | the rule before stopped it
+SENT | Telugu | అరుణ్ | అరుణ్లా | the rule before stopped it
+SENT | Telugu | అరుణ్ | అరుణ్కోసం | the rule before stopped it
+SENT | Telugu | రోహన్ | రోహన్తో | the rule before stopped it
+SENT | Telugu | రోహన్ | రోహన్గారు | the rule before stopped it
+SENT | Telugu | రోహన్ | రోహన్లా | the rule before stopped it
+SENT | Telugu | రోహన్ | రోహన్కోసం | the rule before stopped it
+== Telugu: 66 forms, 8 sent in silence, 8 of them stopped by the rule before; app and database differ 0
+== Kannada: 32 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Punjabi: 36 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Odia: 25 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0
+== Latin: 240 forms, 0 sent in silence, 0 of them stopped by the rule before; app and database differ 0

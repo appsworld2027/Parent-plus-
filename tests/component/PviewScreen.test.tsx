@@ -4,7 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const load = vi.hoisted(() => vi.fn());
-vi.mock('../../src/roster/familiesService', () => ({ loadDeliveredUpdates: load, familiesFailure: () => 'The Families list could not be loaded. Check your connection and try again.' }));
+vi.mock('../../src/roster/familiesService', () => ({ loadDeliveredUpdates: load, familiesFailure: () => 'The Families list could not be loaded. Please try again.' }));
 import { PviewScreen } from '../../src/roster/PviewScreen';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

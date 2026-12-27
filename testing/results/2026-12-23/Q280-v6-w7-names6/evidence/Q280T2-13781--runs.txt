@@ -1,0 +1,109 @@
+>> == plain [Reply Priya] Hello Priya, thank you. We meet on Saturday at 5. | button on: true
+>>   after press: closed | copied: Hello Priya, thank you. We meet on Saturday at 5.
+>> == typed [Reply Priya] Hello Priya, Justin and Kabir love this class. | button on: false
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == spelled [Reply Priya] बल्लू ने आज अच्छा गाया, आप भी आइए | button on: false
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “बल्लू”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == open-hi [Reply Priya] जस्टिन को यह क्लास पसंद है | button on: true
+>>   after press: closed | copied: जस्टिन को यह क्लास पसंद है
+>> == like-no [Reply Priya] Mira will show you the hall. | button on: true
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Is “Mira” another child’s name? This family must not read it. | Yes | No, not another child | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>>   answered No | on: true | copied: (empty)
+>>   end: closed | copied: Mira will show you the hall.
+>> == like-yes [Reply Priya] Mira will show you the hall. | button on: true
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Is “Mira” another child’s name? This family must not read it. | Yes | No, not another child | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>>   answered Yes | on: false | copied: (empty)
+>>   end: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Mira”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Is “Mira” another child’s name? This family must not read it. | No, not another child | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == left [Reply Priya] Zubin liked it very much. | button on: false
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Zubin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == own [Reply Anita] Hello Anita, Justin can come on Saturday. | button on: true
+>>   after press: closed | copied: Hello Anita, Justin can come on Saturday.
+>> == own-other [Reply Anita] Hello Anita, Justin can come with Kabir. | button on: false
+>>   after press: Reply to Anita | Child’s age: 7 · +919000000001 | Your message | About “Kabir”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == note [Reply Sunita] Hello Sunita, Kabir comes on Saturday too. | button on: true
+>>   after press: Reply to Sunita | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Is “Kabir” another child’s name? This family must not read it. | Yes | No, not another child | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>>   answered No | on: true | copied: (empty)
+>>   end: closed | copied: Hello Sunita, Kabir comes on Saturday too.
+>> !! inv-plain TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Notifications | 🔔 | All caught up | Nothing needs you right now. | Back to Today | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! inv-typed TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Notifications | 🔔 | All caught up | Nothing needs you right now. | Back to Today | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! inv-spelled TimeoutError: locator.click: Timeout 8000ms exceeded. ‹ | Notifications | 🔔 | All caught up | Nothing needs you right now. | Back to Today | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> rows ["Anita seen","Priya seen","Sunita seen"]
+  1 passed (1.4m)
+#####  open-hi,inv-plain,inv-typed,inv-spelled
+>> == open-hi [Reply Priya] जस्टिन को यह क्लास पसंद है | button on: true | before press:  | Reply drafted. You approve before it’s sent | We could not check these names in your language: Meera, Justin and Kabir. Please read once more. You can write them on the child’s page. | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: जस्टिन को यह क्लास पसंद है
+>> == inv-plain [Invite Priya] Hello Priya, please open http://127.0.0.1/parent to connect. | button on: true | before press:  | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: Hello Priya, please open http://127.0.0.1/parent to connect.
+>> == inv-typed [Invite Priya] Hello Priya, sit with Kabir. | button on: false | before press:  | About “Kabir”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now
+>>   after press: Invite Priya to connect | Child’s age: 7 · +919000000001 | Your message | About “Kabir”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == inv-spelled [Invite Priya] बल्लू भी आता है | button on: false | before press:  | About “बल्लू”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now
+>>   after press: Invite Priya to connect | Child’s age: 7 · +919000000001 | Your message | About “बल्लू”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> rows ["Anita new","Priya new","Sunita new"]
+##### late spelled,open-hi,typed
+>> == typed [Reply Priya] Hello Priya, Justin and Kabir love this class. | button on: false | before press:  | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == spelled [Reply Priya] बल्लू ने आज अच्छा गाया, आप भी आइए | button on: true | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: बल्लू ने आज अच्छा गाया, आप भी आइए
+>> == open-hi [Reply Priya] जस्टिन को यह क्लास पसंद है | button on: true | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: जस्टिन को यह क्लास पसंद है
+>> rows ["Anita new","Priya seen","Sunita new"]
+##### fail spelled,open-hi,typed
+>> == typed [Reply Priya] Hello Priya, Justin and Kabir love this class. | button on: false | before press:  | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> == spelled [Reply Priya] बल्लू ने आज अच्छा गाया, आप भी आइए | button on: true | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: बल्लू ने आज अच्छा गाया, आप भी आइए
+>> == open-hi [Reply Priya] जस्टिन को यह क्लास पसंद है | button on: true | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: जस्टिन को यह क्लास पसंद है
+>> rows ["Anita new","Priya seen","Sunita new"]
+##### list plain,typed
+>> == plain [Reply Priya] Hello Priya, thank you. We meet on Saturday at 5. | button on: false | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> !! plain TimeoutError: locator.click: Timeout 8000ms exceeded. Anita (parent) | May my child come on Saturday? | Reply | Invite to connect | Remove | Sunita (parent) | The mother of Kabir told me about you | Reply | Invite to connect | Remove | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>> == typed [Reply Priya] Hello Priya, Justin and Kabir love this class. | button on: false | before press:  | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now | copied: (empty)
+>> !! typed TimeoutError: locator.click: Timeout 8000ms exceeded. bout you | Reply | Invite to connect | Remove | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Reply to Priya | Child’s age: 7 · +919000000001 | Your message | About “Justin”: This person is not one of your families yet, so the message cannot name a child of your classes. Take the name out. | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>> rows ["Anita new","Priya new","Sunita new"]
+## abort
+>> 1 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 5 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 10 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 20 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> stopped rpc/v6_academy_members coach_persona students student_contacts batches enrolments enrolment_pauses rpc/class_teaching rpc/class_lessons rpc/v6_child_spellings
+>> again Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now Hello Priya, see you on Saturday.
+>> copied Hello Priya, see you on Saturday.
+## 500
+>> 1 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 5 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 10 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 20 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> stopped rpc/v6_academy_members coach_persona students student_contacts batches enrolments enrolment_pauses rpc/class_teaching rpc/class_lessons rpc/v6_child_spellings
+>> again Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now Hello Priya, see you on Saturday.
+>> copied Hello Priya, see you on Saturday.
+## part abort
+>> 1 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>> 5 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>> 10 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 20 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> stopped students enrolments
+>> again Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now Hello Priya, see you on Saturday.
+>> copied Hello Priya, see you on Saturday.
+## part 500
+>> 1 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 5 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 10 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> 20 Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | We could not read your list of children, so the names in this message are not checked. | Try again | Approve and copy | Call +919000000001 | Not now
+>> stopped students enrolments
+>> again Reply to Priya | Child’s age: 7 · +919000000001 | Your message | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now Hello Priya, see you on Saturday.
+>> copied Hello Priya, see you on Saturday.
+## late
+>> == spelled [Reply Priya] बल्लू ने आज अच्छा गाया, आप भी आइए | button on: true | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: बल्लू ने आज अच्छा गाया, आप भी आइए
+>> == inv-spelled [Invite Priya] बल्लू भी आता है | button on: true | before press:  | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: बल्लू भी आता है
+>> rows ["Anita new","Priya seen","Sunita new"]
+## fail
+>> == spelled [Reply Priya] बल्लू ने आज अच्छा गाया, आप भी आइए | button on: true | before press:  | Reply drafted. You approve before it’s sent | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: बल्लू ने आज अच्छा गाया, आप भी आइए
+>> == inv-spelled [Invite Priya] बल्लू भी आता है | button on: true | before press:  | Invite ready for your approval | Approve and copy | Call +919000000001 | Not now
+>>   after press: closed | copied: बल्लू भी आता है
+>> rows ["Anita new","Priya seen","Sunita new"]

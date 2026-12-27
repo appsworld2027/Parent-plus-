@@ -1,0 +1,93 @@
+
+Running 2 tests using 1 worker
+
+>>   refuses PATCH session_plans?session_id=eq.fd4ea4ce-6cbf-4a4e-81ec-8956001d
+>> plan 500 refused | toast: Not saved yet. Keep this page open: it’s tried again by itself | connection advice: none | not saved words: -
+>>   refuses PATCH session_plans?session_id=eq.fd4ea4ce-6cbf-4a4e-81ec-8956001d
+>> plan 404 refused | toast: Not saved yet. Keep this page open: it’s tried again by itself | connection advice: none | not saved words: -
+>> plan 404 works | toast: Plan saved. It’s yours | connection advice: none | not saved words: -
+>> !! kit500 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /^Yes/ }).last() 
+>> !! kit404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /^Yes/ }).last() 
+>> !! idea aside500 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>> !! idea aside404 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>> !! idea added500 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>> !! idea added404 TimeoutError: locator.click: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('button', { name: /Try this today/ }).first() 
+>>   refuses POST rpc/save_class_attendance_checked
+>>   refuses POST rpc/v6_academy_members
+>>   refuses POST rpc/class_teaching
+>>   refuses POST rpc/class_lessons
+>>   refuses POST rpc/coach_persona_save
+>>   refuses POST rpc/v6_waiting_for_owner
+>>   refuses POST rpc/v6_role_requests
+>> attendance 500 refused | toast: Not saved yet. Keep this page open: it’s tried again by itself | connection advice: none | not saved words: -
+>> attendance 404 refused | toast: - | connection advice: none | not saved words: -
+>> !! attendance again TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: 'Done', exact: true })     - locator resolved to <button tabindex="0" role="button" type="button" aria-label="Done" data-v6press="button" class="css-g5y9jx r-1loqt21 r-1otgn73">…</button>   - attempting click action     2 
+>> attendance 404 works | toast: - | connection advice: none | not saved words: -
+>> academy page ‹ | Academy | Bela’s Drawing Classes | Bela Sen · Owner | Invite a coach | You can own an academy and also join others. One workspace per role. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! academy name500 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Rename|Change|Correct|Edit).*/ }).first() 
+>> academy page ‹ | Academy | Bela’s Drawing Classes | Bela Sen · Owner | Invite a coach | You can own an academy and also join others. One workspace per role. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! academy name404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Rename|Change|Correct|Edit).*/ }).first() 
+>> fees page ‹ | Fees | This month | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! fee500 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Add|Ask|Set|New).*(fee|plan)/i }).first() 
+>> fees page ‹ | Fees | This month | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link. You confirm. | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+>> !! fee404 TimeoutError: locator.click: Timeout 4000ms exceeded. Call log:   - waiting for getByRole('button', { name: /(Add|Ask|Set|New).*(fee|plan)/i }).first() 
+  ✓  1 testing/v6/w7/ruc-save.probe.ts:9:1 › refused saves (2.4m)
+>> taps 26 untrue 0 different 22
+>> Three colour challenge "Put aside. Here is another one" / Letter creatures "Put aside. Here is another one" / Texture rubbing hunt "Put aside. Here is another one" … One circle, five creations "Put aside. Here is another one" / One circle, five creations [SAME] "Put aside. There is no other idea today" / One circle, five creations [SAME] "Put aside. There is no other idea today" / One circle, five creations [SAME] "Put aside. There is no other idea today" / One circle, five creations [SAME] "Put aside. There is no other idea today"
+  ✓  2 testing/v6/w7/ruc-save.probe.ts:21:1 › aside until none is left (47.1s)
+
+  2 passed (3.2m)
+
+Running 3 tests using 1 worker
+
+>> saved ["Fictional Third 1"] screen ‹ | Tell us when you teach | Profile | A says That did not save. Please try again
+Dismiss
+>> 12 s later says That did not save. Please try again
+Dismiss
+>> saved ["Fictional Third 2"] screen ‹ | Tell us when you teach | Profile | A says That did not save. Please try again
+Dismiss
+>> 12 s later says That did not save. Please try again
+Dismiss
+>> found ‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Teach at another academy too? Optional. | Studio 6b2d3f87 | Fictionpur | Link | Search shows academies that chose to be found. Type at least 3 letters. | Continue | That did not save. Please try again | Dismiss
+>> ask refused 500 Not sent
+Check your connection and try again.
+Dismiss [" Check your connection and try again. "]
+>> ask refused 404 Not sent
+Check your connection and try again.
+Dismiss [" Check your connection and try again. "]
+  ✓  1 testing/v6/w7/ruc-last.probe.ts:8:1 › stale message (42.2s)
+>> says Not saved yet. Keep this page open: it’s tried again by itself
+ERROR:  column "academy_id" does not exist
+LINE 1: select count(*) from session_plans where academy_id='ef4b3bb...
+                                                 ^
+  ✘  2 testing/v6/w7/ruc-last.probe.ts:12:1 › plan by itself (18.5s)
+>> records 500 ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ✓ All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Fees need attention | Fees could not be loaded. Please try again. Reference: PP-9GFKCH-1 | Dismiss
+>> no Try again ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ✓ All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Fees need at
+  ✓  3 testing/v6/w7/ruc-last.probe.ts:13:1 › fee records not loaded (11.6s)
+
+
+  1) testing/v6/w7/ruc-last.probe.ts:12:1 › plan by itself ─────────────────────────────────────────
+
+    Error: Command failed: psql -h /tmp -p 55432 -U postgres -qAt -F 	 -v ON_ERROR_STOP=1 -c select count(*) from session_plans where academy_id='ef4b3bbb-4258-4177-9f01-469f8f6751d4' and session_plans::text like '%Kites by itself%'
+    ERROR:  column "academy_id" does not exist
+    LINE 1: select count(*) from session_plans where academy_id='ef4b3bb...
+                                                     ^
+
+
+       at real.ts:31
+
+      29 | }
+      30 | /** Reads or arranges rows in the disposable local database (never the hosted one). Returns lines of tab-separated values. */
+    > 31 | export function sql(q: string): string[] { return execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt', '-F', '\t', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).split('\n').filter(Boolean); }
+         |                                                   ^
+      32 | /** Moves this coach's next class so that it started `minutesAgo` minutes ago (negative: starts later) and lasts an hour. */
+      33 | export function classNow(email: string, minutesAgo = 10) { return sql(`update class_sessions set starts_at=date_trunc('minute',now())-interval '${minutesAgo} min', ends_at=date_trunc('minute',now())-interval '${minutesAgo} min'+interval '60 min' where id=(select s.id from class_sessions s join academies a on a.id=s.academy_id join auth.users u on u.id=a.owner_id where u.email='${email}' and s.ends_at>now() order by s.starts_at limit 1) returning id`); }
+      34 |
+        at sql (/home/user/Parent-plus-/testing/v6/w7/real.ts:31:51)
+        at /home/user/Parent-plus-/testing/v6/w7/ruc-last.probe.ts:12:668
+
+    Error Context: ../../../tmp/claude-0/s/088294314898/scratchpad/ruc/out-ruc-last/ruc-last.probe.ts-plan-by-itself/error-context.md
+
+  1 failed
+    testing/v6/w7/ruc-last.probe.ts:12:1 › plan by itself ──────────────────────────────────────────
+  2 passed (1.3m)

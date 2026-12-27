@@ -1,0 +1,29 @@
+>> empty fees ‹ | Fees | This month | ₹ | No fees yet | Add students first. | Add students | Parents pay you directly by UPI link. You confirm.
+>> empty notif ‹ | Notifications | 🔔 | All caught up | Nothing needs you right now. | Back to Today
+>> empty enquiries ‹ | Enquiries | From your page | 💬 | No enquiries yet | Share your page to start. | See my page
+>> empty feedback coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Feedback | Beginners | 🙂 | No students yet | Add the children in this class first. | Add students
+>> empty students coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Students | 0 children | 🙂 | Your register goes here | Paste the names or use a photo of the page. | Add students
+>> classes loading / card / offline line
+>> class content at once / NO CARD / ‹ | Beginners | Thu · 7:13 – 8:13 PM | 📡 No answer right now. This is what was there before. | PLAN | Lines that dance | 60 minutes · ready | PREPARE | Make it / offline line
+>> plan content at once / NO CARD / ‹ | Your plan | Thu, 7:13 – 8:13 PM | 📡 No answer right now. This is what was there before. | THEME | Lines that dance | 60 minutes · ages 3–12 | 8′ | Line gam / offline line
+>> prep content at once / NO CARD / ‹ | Prepare your class | Thu · 7:13 – 8:13 PM | 📡 No answer right now. This is what was there before. | Make it your own. | Your plan | Save my plan | A little / offline line
+>> attendance loading / card / offline line
+>> students loading / card / offline line
+>> student loading / card / offline line
+>> families loading / card / offline line
+>> feedback loading / card / offline line
+>> fees loading / card / offline line
+>> records loading / NO CARD / ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ✓ All | Overdue · all months | Due | Paid | Voided | C / offline line
+>> growth loading / card / offline line
+>> glance loading / card / offline line
+>> observe loading / card / offline line
+>> opps loading / card / offline line
+>> notif loading / card / offline line
+>> academy loading / card / offline line
+>> settings content at once / NO CARD / ‹ | Settings | Language: English | Notifications: class reminders | Support: message us | Privacy: parents only see what you approve | Coach type | Let coaches  / offline line
+>> reminders content at once / NO CARD / ‹ | Notifications | Reminders | Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled  / offline line
+>> page loading / card / offline line
+>> enquiries loading / card / offline line
+>> kit loading / card / offline line
+>> card loading / card / offline line
+>> brochure loading / card / offline line

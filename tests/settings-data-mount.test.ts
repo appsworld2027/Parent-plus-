@@ -2,10 +2,10 @@
 // DataRequestsCard (verified-state model) and the backup card offers no closure. Source checks; fictional data none.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-const app = readFileSync('App.tsx', 'utf8'), backup = readFileSync('src/account/AccountDataCard.tsx', 'utf8');
+const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8'), backup = readFileSync('src/account/AccountDataCard.tsx', 'utf8');
 describe('S-45 one account-data implementation', () => {
   it('ST-06 the settings screen mounts DataRequestsCard for the signed-in academy', () => {
-    expect(app).toMatch(/import \{ DataRequestsCard \} from '\.\/src\/settings\/DataRequestsCard'/);
+    expect(app).toMatch(/import \{ DataRequestsCard \} from '\.\.\/settings\/DataRequestsCard'/);
     const settings = app.slice(app.indexOf('<AccountSettings'), app.indexOf('</AccountSettings>'));
     expect(settings).toMatch(/<DataRequestsCard[^>]*academy=\{auth\.academy\.id\}/);
   });

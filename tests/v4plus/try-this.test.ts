@@ -15,10 +15,10 @@ describe('fnv1a', () => {
 });
 
 describe('pickTryThis', () => {
-  it('same coach and date → same idea; index = hash(coach + date) mod eligible (12.01)', () => {
+  it('same coach and date → same idea; the eligible ones come in turn, from a place of the coach (12.01)', () => {
     const a = pickTryThis({ ...base, history: [] })!;
     expect(pickTryThis({ ...base, history: [] })).toEqual(a);
-    expect(a.id).toBe(drawing.activities[fnv1a('coach-ananya2026-12-14') % drawing.activities.length].id);
+    expect(a.id).toBe(drawing.activities[(fnv1a('coach-ananya') + 20801) % drawing.activities.length].id /* in turn by the day, 20801 days since 1970 (QA-DEF-13615) */);
   });
   it('different days give at least 5 different ideas over 7 days', () => {
     const ids = new Set(['14', '15', '16', '17', '18', '19', '20'].map(d => pickTryThis({ ...base, date: `2026-12-${d}`, history: [] })!.id));

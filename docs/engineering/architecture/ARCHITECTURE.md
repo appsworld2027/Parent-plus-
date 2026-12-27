@@ -73,11 +73,47 @@ flowchart TD
 File responsibilities:
 
 - `index.ts`: installs crypto support before the auth client is imported, then registers the app.
-- `App.tsx`: wraps providers, displays the workspace/navigation, and guards leaving feature forms with pending edits or writes.
+- `App.tsx`: decides which way in it is (coach, parent, a coach's public page) and fetches that part; `src/start/Coach.tsx` and `src/parent/ParentStart.tsx` wrap the providers; `src/earlier/EarlierApp.tsx` is the workspace before V6, which guards leaving feature forms with pending edits or writes.
 - `src/auth/AuthProvider.tsx`: owns session/academy state, validates the user, handles email links and native refresh lifecycle.
 - `src/auth/AuthGate.tsx`: renders the appropriate form, loading/error state, onboarding or workspace. It is a UI gate, not the database security boundary.
 
 Development/test builds also allow **Explore interface preview**. That branch renders the shell without loading a real academy/roster. It grants no database permissions. Unknown/unset app environments default to production, hiding developer controls.
+
+### How the web app is fetched (QA-DEF-1101, 27 Dec 2026)
+
+A person waits for what they download. Until 27 Dec 2026 every person fetched the whole app before the first screen: 3.99 MB, 1.16 MB compressed. Now the first file holds what every way in needs, and the rest comes in parts.
+
+| Step | What comes | When |
+|---|---|---|
+| 1 | The first file: React, the V6 drawing kit, the words (`App.tsx`) | At once |
+| 2 | One way in: `COACH` (Welcome, sign-in), `PARENT` (sign-in) or `GUEST` (the page behind a link), with the letters of that way only | At once, side by side |
+| 3 | `INSIDE` (set-up, invitation; "Let's reconnect" is with the sign-in, for who meets it can fetch nothing) and `HOME` (the V6 shell with Today) | While the coach reads and types; asked for at once if they are faster |
+| 4 | Every other V6 lane, then the app before V6 | One after the other behind Today. From then on every screen opens without a connection, as before; `<html data-parts="here">` says so to a test |
+
+The parts are listed in `src/start/parts.ts` and `src/v6/shell/registry.ts`; `src/start/part.ts` fetches one and `src/start/Later.tsx` draws the place it will stand in.
+
+- **Rules.** A part is always a whole screen, never a piece of a form, so nothing typed can hang on it. While it is on its way the person sees V6's own loading; when it cannot come, V6's own error with Try again. It is asked for again by itself when the connection returns. A request that gets no answer holds up nobody: after 20 seconds the parts behind it are fetched, after 30 the person sees the error, and their tap gives the old request up and sends a new one (`src/start/files.ts`); without a tap that happens after two minutes, so that a very slow line is not cut off.
+- **A new version published while the app is open.** The old files are gone from the server. Try again then finds that the published page names another first file and opens the app again; never without a tap. `vercel.json` answers 404 for a missing file under `/_expo/` and `/assets/`: the page in its place would have been kept for a year. Try again asks afresh for the file that failed, in case the browser kept that answer (after a version is taken back). Vercel's side is not tried yet.
+- **Expo setting.** `app.json`, `experiments.chunking.mode: granular` (Expo SDK 58, experimental): what parts share is fetched with the parts that need it. With `legacy` everything shared by two parts is put into the first download. If a later Expo takes it away, the check below fails.
+- **The check of a course** (`src/curriculum/fit.ts`, with the list of dangers) is fetched with the first course. Without it no course is shown that it has not seen: the general one stands in and the next look asks again.
+- **The phone app** is one file on the device as before (`npm run export:android`); the parts are simply there. `src/start/polyfills.native.ts` holds what only a phone's engine needs.
+- **Browser tests** of the development server run with `EXPO_NO_METRO_LAZY=1`, one file; the parts themselves are tested on a production build (`testing/v6/production.spec.ts`).
+
+Sizes, compressed (gzip), and the time until the sign-in or the page can be used (`node scripts/measure-first-load.mjs <export>`; slow = 400 kbps with 400 ms delay, 4G = 9 Mbps with 165 ms):
+
+| Who | Script before | Script now | All before | All now | Slow line | 4G |
+|---|---|---|---|---|---|---|
+| Coach, until the sign-in | 1161 KB | 417 KB | 1641 KB | 649 KB | 34.7 s → 15.5 s | 3.0 s → 2.1 s |
+| Parent, until the sign-in | 1192 KB | 411 KB | 1672 KB | 673 KB | 36.2 s → 15.4 s | 2.8 s → 1.6 s |
+| Visitor on a coach's page | 1163 KB | 551 KB | 1644 KB | 796 KB | 35.6 s → 19.0 s | 3.3 s → 3.0 s |
+
+A coach who is already signed in, until Today (measured by the reviewer, P334): 35.5 s → 28.9 s on the slow line, 2.6 s → 2.5 s on 4G.
+
+"Script now" is read from the export (`check-first-load.mjs`); the times are from this machine's browser with the line slowed down, not from a phone.
+
+**The limit.** `scripts/check-first-load.mjs` runs after every `npm run export:web` (the app-builds job) and in `testing/v6/production.spec.ts`: 450 KB for coach and parent (a little room above today, well under half of what it was), 600 KB for a visitor (half of what it was). `tests/first-load.test.ts` runs in `npm run check` and names the import that would bring the courses, the app or another screen back into a first download. To add a screen: put it in its lane; nothing else.
+
+**Left for later:** the letters are now a third of the coach's first download (223 KB; five weights of Plus Jakarta Sans with every script they know), the words about 48 KB of which the sign-in needs a tenth.
 
 ## 4. Registration, login and recovery
 

@@ -1,0 +1,15 @@
+\set u '00000000-0000-0000-0000-0000000abc01'
+\set a '00000000-0000-0000-0000-0000000abc02'
+insert into auth.users(id,email,email_confirmed_at) values (:'u','g@example.test',now());
+insert into public.profiles(id,display_name) values (:'u','Gopa') on conflict (id) do update set display_name='Gopa';
+insert into public.academies(id,owner_id,name) values (:'a',:'u','Fictional House');
+insert into public.students(id,academy_id,name) values (gen_random_uuid(),:'a','Mira Rao');
+with b as (insert into public.batches(id,academy_id,name,show_on_page) select gen_random_uuid(),:'a',case i when 1 then 'Beginners' when 2 then 'Weekend batch' else 'Mira '||i end,true from generate_series(1,32) i returning id, name)
+insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at) select :'a',id,date_trunc('hour',now())+k*interval '1 day',date_trunc('hour',now())+k*interval '1 day'+interval '1 hour' from b, generate_series(1,2) k;
+\echo with the file:
+select count(*) rows, count(distinct t->>'group') classes, count(*) filter (where t->>'label'='Beginners') beginners, count(*) filter (where t->>'label'='Weekend batch') weekend from jsonb_array_elements(coach_private.page_timings(:'u')) t;
+select set_config('request.jwt.claim.sub',:'u',false) is null;
+select count(*) rows, count(distinct t->>'group') classes from jsonb_array_elements(public.v6_page_extra(null)->'classes') t;
+\i old.sql
+\echo before the file:
+select count(*) rows, count(*) filter (where t->>'label'='Beginners') beginners, count(*) filter (where t->>'label'='Weekend batch') weekend from jsonb_array_elements(coach_private.page_timings(:'u')) t;

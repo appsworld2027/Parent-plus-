@@ -1,0 +1,15 @@
+== b17s
+[104/173] testing/v6/review.spec.ts:37:1 › a failed send says so, keeps the words, and the next try is the same message
+[144/173] testing/v6/review.spec.ts:116:1 › a failed send keeps the message with the owner and asks to read it again
+  42 failed
+  131 passed (2.8m)
+== b17u
+ Test Files  4 passed (4)
+      Tests  70 passed (70)
+== b17c
+ Test Files  8 passed (8)
+      Tests  52 passed (52)
+== bt
+ Test Files  3 passed (3)
+      Tests  119 passed (119)
+more-student.spec.ts: 42 cannot run on this machine (module map of the development server), the same on the build without #897; GitHub v6-screens 1 to 3 are green on 944734875

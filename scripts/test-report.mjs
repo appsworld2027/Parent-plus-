@@ -1,8 +1,19 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const run = (cmd, args, timeout = 600000) =>
   spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout });
+
+// Same result shape as run(), without blocking, so independent suites can overlap.
+const runAsync = (cmd, args, timeout, env = process.env) =>
+  new Promise((resolve) => {
+    const child = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'inherit'], timeout, env });
+    child.once('error', (error) => resolve({ error, status: null, signal: null }));
+    child.once('close', (status, signal) => resolve({ status, signal }));
+  });
 
 const runnerFailure = (result) => {
   if (result.error) return `process could not start: ${result.error.message}`;
@@ -11,27 +22,36 @@ const runnerFailure = (result) => {
   return '';
 };
 
+// The job in .github/workflows/checks.yml stops at 15 minutes and then leaves no report. Setting up takes under a minute and what follows the suites a few seconds, so the
+// suites share 13 minutes from here: a run that is too slow is stopped here and reported as a failure.
+const endBy = Date.now() + 780000;
+
 const reportsDir = 'reports';
 mkdirSync(reportsDir, { recursive: true });
 
-const typeResult = run('npx', ['tsc', '--noEmit'], 180000);
-const typeFailure = runnerFailure(typeResult);
-const types = {
-  name: 'TypeScript',
-  files: [],
-  total: 1,
-  passed: typeFailure ? 0 : 1,
-  failed: typeFailure ? 1 : 0,
-  skipped: 0,
-  runner_status: typeFailure ? 'FAIL' : 'PASS',
-  exit_code: typeResult.status,
-  failures: typeFailure ? [{ name: 'TypeScript runner', message: typeFailure }] : [],
-};
+/** The types run beside the suites, on one core: alone they took 49 of 519 seconds while the other cores waited (26 Dec 2026). */
+async function checkTypes() {
+  const typeResult = await runAsync('npx', ['tsc', '--noEmit'], 180000);
+  const typeFailure = runnerFailure(typeResult);
+  return {
+    name: 'TypeScript',
+    files: [],
+    total: 1,
+    passed: typeFailure ? 0 : 1,
+    failed: typeFailure ? 1 : 0,
+    skipped: 0,
+    runner_status: typeFailure ? 'FAIL' : 'PASS',
+    exit_code: typeResult.status,
+    failures: typeFailure ? [{ name: 'TypeScript runner', message: typeFailure }] : [],
+  };
+}
 
-function runSuite(name, args, outputFile) {
+const lostReporter = fileURLToPath(new URL('./lost-errors-reporter.mjs', import.meta.url));
+async function runSuite(name, args, outputFile) {
   // Remove prior output first: a failed process must never inherit a stale PASS report.
-  rmSync(outputFile, { force: true });
-  const result = run('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`]);
+  const lostFile = `${outputFile}.lost`;
+  rmSync(outputFile, { force: true }); rmSync(lostFile, { force: true });
+  const result = await runAsync('npx', [...args, '--reporter=json', `--reporter=${lostReporter}`, `--outputFile=${outputFile}`], Math.max(1000, endBy - Date.now()), { ...process.env, REPORT_LOST_ERRORS: resolve(lostFile) });
   const processFailure = runnerFailure(result);
 
   let json = null;
@@ -78,6 +98,10 @@ function runSuite(name, args, outputFile) {
       })),
   );
 
+  if (existsSync(lostFile)) {
+    for (const message of JSON.parse(readFileSync(lostFile, 'utf8'))) failures.push({ name: 'Error outside the tests', message });
+    rmSync(lostFile, { force: true });
+  }
   if (processFailure) {
     failures.push({ name: 'Runner process', message: processFailure });
   }
@@ -99,17 +123,59 @@ function runSuite(name, args, outputFile) {
     runner_status: processFailure || countFailure ? 'FAIL' : 'PASS',
     exit_code: result.status,
     failures,
+    json,
   };
 }
 
-const suites = [
-  runSuite('Unit and in-memory database', ['vitest', 'run'], 'reports/unit.json'),
-  runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts'], 'reports/component.json'),
-];
+/** The parts of one suite as one: every number added up, and a failure in any part is a failure of the suite. One report file for all, as if it had run in one piece. */
+function joinParts(name, parts, outputFile) {
+  const sum = (key) => parts.reduce((total, part) => total + part[key], 0), bad = parts.find((part) => part.runner_status !== 'PASS');
+  if (parts.every((part) => part.json)) {
+    const add = (key) => parts.reduce((total, part) => total + Number(part.json[key] || 0), 0);
+    writeFileSync(outputFile, JSON.stringify({ ...parts[0].json, ...Object.fromEntries(Object.keys(parts[0].json).filter((key) => key.startsWith('num')).map((key) => [key, add(key)])),
+      success: parts.every((part) => part.json.success !== false), startTime: Math.min(...parts.map((part) => part.json.startTime ?? Infinity)), testResults: parts.flatMap((part) => part.json.testResults) }));
+  }
+  return { name, files: parts.flatMap((part) => part.files), total: sum('total'), passed: sum('passed'), failed: sum('failed'), skipped: sum('skipped'),
+    runner_status: bad ? 'FAIL' : 'PASS', exit_code: bad ? bad.exit_code : 0, failures: parts.flatMap((part) => part.failures) };
+}
+
+// The two suites are separate processes with separate output files. Most of their time is starting each file, not testing, so every core is kept busy: the unit files share
+// all cores but one, the types and then the component suite run beside them, the latter in parts, and the parts still waiting when the unit suite is done share its cores.
+// Files are isolated: own temp folders, no ports. The parts are Vitest's own shards: together they are every file, once.
+const cores = Math.max(2, availableParallelism());
+const unitWorkers = Math.min(3, cores - 1);
+const PARTS = 8;
+// GitHub shares the suites over several machines (TEST_PART=2/3: the second of three). Each takes its share of the unit files and of the eight component parts; the first also takes the types.
+const [machine, machines] = (process.env.TEST_PART || '1/1').split('/').map(Number);
+if (!(Number.isInteger(machine) && Number.isInteger(machines) && machine >= 1 && machine <= machines && machines <= PARTS)) throw new Error(`TEST_PART must be like 2/3, at most ${PARTS} machines: ${process.env.TEST_PART}`);
+const mine = Array.from({ length: PARTS }, (_, i) => i + 1).filter((n) => n % machines === machine % machines);
+const takesTypes = machine === 1;
+const componentReport = 'reports/component.json';
+rmSync(componentReport, { force: true });
+const parts = [];
+let free = cores - unitWorkers - (takesTypes ? 1 : 0), next = 0, partsDone; // one core for the types first
+const allParts = new Promise((resolve) => { partsDone = resolve; });
+function startParts() {
+  while (free > 0 && next < mine.length) {
+    const at = next++, n = mine[at]; free--;
+    void runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts', `--shard=${n}/${PARTS}`], `reports/component-${n}.json`).then((part) => {
+      rmSync(`reports/component-${n}.json`, { force: true }); parts[at] = part; free++;
+      if (parts.filter(Boolean).length === mine.length) partsDone(); else startParts();
+    });
+  }
+}
+startParts();
+const typesDone = takesTypes ? checkTypes().then((result) => { free++; startParts(); return result; }) : null;
+const unit = await runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`, ...(machines > 1 ? [`--shard=${machine}/${machines}`] : [])], 'reports/unit.json');
+free += unitWorkers; startParts();
+await allParts;
+const types = await typesDone;
+const suites = [unit, joinParts('Component and journey', parts, componentReport)];
 
 let auditNote = 'Not run (local execution).';
-if (process.env.CI === 'true') {
-  const audit = run('npm', ['audit', '--json'], 120000);
+if (!takesTypes) auditNote = 'On the first machine.';
+else if (process.env.CI === 'true') {
+  const audit = run('npm', ['audit', '--json'], 40000);
   if (audit.stdout) {
     writeFileSync('reports/dependency-audit.json', audit.stdout);
     auditNote = `Captured (npm exit code ${audit.status ?? 'unavailable'}; vulnerability findings are tracked separately from test pass/fail).`;
@@ -118,7 +184,7 @@ if (process.env.CI === 'true') {
   }
 }
 
-const allSuites = [types, ...suites];
+const allSuites = types ? [types, ...suites] : suites;
 const total = allSuites.reduce((sum, suite) => sum + suite.total, 0);
 const passed = allSuites.reduce((sum, suite) => sum + suite.passed, 0);
 const failed = allSuites.reduce((sum, suite) => sum + suite.failed, 0);
@@ -127,7 +193,7 @@ const runnerOk = allSuites.every((suite) => suite.runner_status === 'PASS');
 const ok = runnerOk && failed === 0 && suites.every((suite) => suite.total > 0);
 
 const lines = [
-  '# Test report',
+  machines > 1 ? `# Test report, machine ${machine} of ${machines}` : '# Test report',
   '',
   `Generated: ${new Date().toISOString()}`,
   `Overall: ${ok ? 'PASS' : 'FAIL'}`,

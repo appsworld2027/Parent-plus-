@@ -1,0 +1,41 @@
+=== shared.txt
+== r1 devanagari [('Kiran Patel', None), ('Riya Patel', 'रिया पटेल')] | for Kiran Patel
+ok S | किरण ने आज अच्छा गाया | sent / sent / sent | told [''] []
+NOT AS EXPECTED S | किरण पटेल ने आज अच्छा गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | रिया ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | रिया पटेल ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r2 gujarati [('Kiran Patel', None), ('Riya Patel', 'રિયા પટેલ')] | for Kiran Patel
+NOT AS EXPECTED S | કિરણ પટેલે આજે સરસ ગાયું | asked / asked / asked | told ["A word may be a child's name. Say whether it is, or use another word."] ['પટેલે']
+ok B | રિયાએ ગાયું | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r3 devanagari [('Tara Roy', None), ('Tara Roy', 'तारा रॉय')] | for Tara Roy
+ok S | तारा ने आज अच्छा गाया | sent / sent / sent | told [''] []
+NOT AS EXPECTED S | तारा रॉय ने आज अच्छा गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r4 devanagari [('Mira Das', None), ('Meera Sen', 'मीरा सेन')] | for Mira Das
+NOT AS EXPECTED S | मीरा ने आज अच्छा गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+NOT AS EXPECTED S | मीरा दास ने आज अच्छा गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | मीरा सेन ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r5 devanagari [('Riya Das', None), ('Ria Shah', 'रिया शाह')] | for Riya Das
+NOT AS EXPECTED S | रिया दास ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | रिया शाह ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r6 devanagari [('Mira Das', 'मीरा दास'), ('Meera Sen', 'मीरा सेन')] | for Mira Das
+ok S | मीरा दास ने गाया | sent / sent / sent | told [''] []
+ok B | मीरा सेन ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r7 devanagari [('Anna Maria Pinto', None), ('Anna Maria Lobo', 'ॲना मारिया लोबो')] | for Anna Maria Pinto
+ok S | ॲना ने गाया | sent / sent / sent | told [''] []
+NOT AS EXPECTED S | ॲना मारिया ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | ॲना मारिया लोबो ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | लोबो ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r8 devanagari [('Tara Roy', None), ('Tara Bose', 'बोस तारा')] | for Tara Roy
+ok ? | तारा ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+NOT AS EXPECTED B | बोस ने गाया | sent / sent / sent | told [''] []
+ok B | बोस तारा ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r9 devanagari [('Mira', None), ('Mira Sen', 'मीरा सेन'), ('Mira Shah', 'मिरा शाह')] | for Mira
+ok S | मीरा ने गाया | sent / sent / sent | told [''] []
+ok S | मिरा ने गाया | sent / sent / sent | told [''] []
+ok B | सेन ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | शाह ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+ok B | मीरा शाह ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+== r10 devanagari [('मीरा दास', None), ('मीरा सेन', None)] | for मीरा दास
+ok S | मीरा दास ने गाया | sent / sent / sent | told [''] []
+ok B | मीरा सेन ने गाया | refused / refused / refused | told ['This note names another child. Take that name out. Nicknames are not detected, so please check.'] []
+tries 87 not as expected 8

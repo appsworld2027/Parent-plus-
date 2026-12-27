@@ -1,0 +1,64 @@
+course,item_id,severity,old_words,status,new_words,note
+painting,pt-print-play,S2,bottle lids,FIXED,jar lids wider than your palm,
+painting,pt-new-colours,S3,"Repeat for red with yellow, and red with blue.",FIXED,"For a clear purple use a pinkish red such as crimson, not scarlet","The materials still say only red, yellow and blue."
+painting,pt-light-dark,S3,"Add a very little dark blue or brown for the two darker boxes, not black.",FIXED,"green into red, blue into orange, red into green",All three opposites checked: right.
+painting,pt-watercolour-sky,S3,"Brush yellow near the bottom, then orange, then blue at the top while it is still shiny.",FIXED,"Leave a finger-wide band of clean wet paper, then brush blue at the top.",
+painting,pt-watercolour-sky,S3,Harder: Lift out soft clouds with a dry tissue before the wash dries.,FIXED,"while the wash is still damp, lift out soft clouds with a dry tissue","Drying time now has work of its own, and the board is listed."
+painting,pt-finish-show,S3,Make a thumb-sized plan first.,FIXED,Ages 3 to 5 skip the plan,
+painting,pt-warli,S3,Look at pictures of Warli walls and talk about who paints them,FIXED,two or three pictures of Warli wall paintings,pt-madhubani also lists two pictures.
+painting,pt-meet-brush,S3,poster colours | one thick and one thin round brush | two water cups,FIXED,"Brushes and fingers stay out of mouths. The coach uses non-toxic, water-based colours",Washing hands at the end was not added.
+painting,pt-a-blow,S3,"Blow gently through the straw, close to the paper, to push branches upwards. Blow out only.",FIXED,"Three short puffs, then breathe normally. Stop and sit if you feel dizzy.",Now for 6 to 12 only.
+painting,pt-a-negative,S3,Hold the toothbrush low and rub it with a thumb to spray fine dots around the leaf.,FIXED,"Pull your thumb across it towards you, so that the paint flies away from you.",Direction checked: right.
+painting,pt-a-big-floor,S3,"Stand or kneel. Paint long curves without stopping, using your whole arm.",FIXED,"Bare feet, no socks.",
+painting,pt-ask-1,S3,We use water-based colours made for children.,FIXED,"Ask the coach which paints are used and look for ""non-toxic"" on the label.",
+painting,pt-tip-3,S3,Dry work travels badly wet,FIXED,Let paintings dry before they travel,
+painting,pt-a-sponge-clouds,S4,Add a little grey below each cloud.,FIXED,"Put white, pale blue and a little grey on a plate.",Sponge is now listed in pt-print-play.
+craft,cr-clay-pot,S2,"a leaf, a comb and pen caps",FIXED,"a leaf, a comb and a big spoon",Pen caps are gone.
+craft,cr-a-bottle-planter,S2,"Put small stones, then soil, inside.",FIXED,For ages 3 to 5 use torn cardboard instead.,The coach handles the stones. Stones and cardboard are missing from the preparation (see new findings).
+craft,cr-a-sticky-window,S2,a sheet of clear plastic from packing,FIXED,Never a plastic bag or thin film.,
+craft,cr-fold-start,S3,"With a rectangle, fold a paper boat together, one step at a time.",FIXED,Hold the two top points and pull them gently apart.,Each fold followed in order: it does make a boat.
+craft,cr-scissor-skills,S3,"Cut a strip along a straight road, then a zigzag, then a gentle curve.",FIXED,"snip fringes, then cut one short straight line",
+craft,cr-stitch,S3,Stitch a border on a cloth strip and sew on one big button.,FIXED,"Come up through one hole and go down through the next, five times, a little loose.",
+craft,cr-weaving,S3,"Harder: Weave over two, under one to make slanting lines.",FIXED,start each new row one strip further along,
+craft,cr-month-3,S3,cr-show-table | cr-clay-pot,FIXED,Clay and clean waste,Clay moved to week 1; week 4 is the show table only.
+craft,cr-clay-pot,S3,Smooth cracks with a damp finger.,FIXED,"Wash hands in a bucket, not the sink, and wipe the floor dry at once.",Wheat allergy check added too.
+craft,cr-a-clay-tiles,S3,Press leaves and shells only.,FIXED,Press big leaves and a comb only.,
+craft,cr-a-lacing,S3,Wrap tape on the end of a shoelace.,FIXED,"laces stay on the table, never around a neck",Now marked as supervised.
+craft,cr-a-bottle-planter,S3,"Plant the cutting, water it and choose a sunny spot.",FIXED,keep it in bright shade for two weeks,Three holes and a plate added.
+craft,cr-a-repair,S3,"Does it need glue, tape, thread or a new part?",FIXED,"For sewing, blunt needles only: the coach counts them out and back in.",Now marked as supervised.
+craft,cr-best-waste,S4,"Cover it with old wrapping paper, cloth or paint.",FIXED,Cover it with old wrapping paper or cloth.,
+calligraphy,cl-letter-families,S3,Mark the letter height as five widths of the pen tip. Rule the lines.,PARTLY,"then one line five widths above for h and l, and one five widths below for q","Italic is named and the lines are given, but d and t, taught in the same lesson, have no height."
+calligraphy,cl-letter-families,S3,Family one: i l t. Family two: n m h r u. Family three: o c e d q a.,PARTLY,The rest of the alphabet,"Order given for n, o and a; the missing 12 letters have a lesson. That lesson gives no order or height for its letters, and month 2 leaves it out."
+calligraphy,cl-pen-angle,S3,Rest the flat tip along it.,FIXED,"this is 45 degrees, halfway between level and upright",Left-handed advice added.
+calligraphy,cl-capitals,S3,"Practise I, L, E, then O, C, then A, V.",FIXED,Rule capitals seven pen widths high.,"Stroke order given for E, O, A and V."
+calligraphy,cl-devanagari,S3,Write नमन or कमल.,FIXED,"Write नमन, मन or कम.","All words spelt right and built only from न, म, क. कमल now follows practice of ल."
+calligraphy,cl-devanagari,S3,"Practise the curve of व, then ब and क. Then write ग, म and न.",PARTLY,"draw the bowl first, from the bar round to the left and back, then the upright bar","Order is right for व, ब and क. Still no letter height in pen widths and no stroke order for ग, म and न."
+calligraphy,cl-a-matra-row,S3,A Devanagari-cut pen or chisel marker,FIXED,turn it so that the flat edge slopes down to the right,Checked: this makes the stroke falling to the left the thick one.
+calligraphy,cl-dip-pen,S4,The coach fits the nibs.,FIXED,"A nib is sharp: point it at the paper, never at a person, and stay seated.",
+calligraphy,cl-a-name-card,S4,"Write the middle letter first in pencil, then the letters on each side.",FIXED,Even number: leave the middle mark in the gap between the two middle letters.,
+sketching,sh-pencil-tour,S3,"Try HB, 2B and 4B and label them.",FIXED,"B means softer and blacker: the bigger the number, the darker the line.",
+sketching,sh-light-shadow,S4,Shine a torch on a ball and move it.,FIXED,"Shine a torch on a ball, never at a face, and move it.",
+sketching,sh-finished-study,S4,HB to 6B pencils,FIXED,"HB, 2B and 4B pencils",
+sketching,sh-month-2,S4,sh-measure | sh-basic-forms,FIXED,"'sh-basic-forms', 'sh-measure'",Forms now come first.
+drawing,dr-a-texture,S2,"Collect leaves, coins and a comb.",FIXED,"The coach picks big leaves, a comb and a piece of net or basket. Nothing small enough to swallow.",Coins are gone.
+drawing,dr-colour-mixing,S3,Mix primary colours on a plate and paint a swatch of each new colour.,FIXED,pinkish red with a little blue makes purple,All mixes checked: right.
+drawing,dr-colour-mixing,S3,poster colours,FIXED,"mandala: ['mandala art'], 'clay modelling': ['clay modeling'],",Watercolour and acrylic are no longer specialisations of Drawing.
+drawing,dr-story-scene,S3,"Sketch a ground line, then the big shapes, then details.",FIXED,Put one big thing low on the page: it is near. Put small things higher up: they are far.,
+drawing,dr-bring-together,S3,"Draw one shape, one line pattern and one mixed colour.",FIXED,"list two changes to your mandala, character, comic or poster and make them",Crayon layering replaces the mixed paint in the warm-up.
+drawing,dr-month-1,S3,dr-story-scene | dr-shapes-characters,FIXED,First lines and colours,Ages 3 to 5 have a month of their own; every lesson in it serves that age.
+drawing,dr-month-2,S3,Characters and stories,FIXED,"title: 'Design and detail', ageBands: ['9-12', '13+']",
+drawing,dr-a-upside,S3,"Copy it upside down, then turn both around.",REPLACED,Half and half animal,New activity read in full: it works with two or more people.
+drawing,dr-a-fingerprint,S3,Ink pad or poster colour on a plate.,FIXED,"Washable, non-toxic poster colour on a damp cloth on a plate.",
+drawing,dr-a-emotion,S4,Use faces allowed.,FIXED,Faces are allowed.,
+drawing,dr-a-bold-card,S4,Let the gaps between the shapes make a picture.,FIXED,Move the shapes apart and let the gaps between them make a picture.,
+drawing,dr-a-colour-walk,S4,Use two colours plus black.,FIXED,Use two colours and no black.,
+handwriting,hw-letter-formation,S2,Coach shows where each letter starts and which way the pencil moves.,FIXED,"Round letters: c a d g o q. Start near one o’clock, go back and round.","Five families; starts and directions checked for the first three. e, s and f have no movement in words, and the month does not say which family belongs to which week."
+handwriting,hw-a-grip,S2,A bowl of small beads or dried beans,FIXED,pom-poms or crumpled paper balls bigger than a bottle cap,Beads and buttons are gone. The size named is a little small (see new findings).
+handwriting,hw-grip-posture,S2,a small piece of eraser tucked under the ring and little fingers,FIXED,Tuck a crumpled tissue under the last two fingers.,Eraser piece is gone from steps and materials.
+handwriting,hw-grip-posture,S3,"Feet flat, back straight, paper slightly tilted, the other hand holding the page.",FIXED,"Left-handed: a little to the right, pencil held a little higher, hand below the line.",The hold is described.
+handwriting,hw-letter-formation,S3,"Children write each letter three times on ruled lines, saying the movement aloud.",FIXED,"write it large in the air, in rava and once with a crayon on plain paper",The materials were not changed to match (see new findings).
+handwriting,hw-spacing-size,S3,"Name the lines on the page: top, middle, base, and below.",FIXED,Tail letters g j p q y reach down.,"All 26 letters checked: each in the right group, none missing. The four-line notebook is on the bring list."
+handwriting,hw-joining,S3,"Practise joins like in, an, th and ll, writing each pair slowly.",FIXED,"High joins: from the top of o, r, v and w go straight across: on, we.",
+handwriting,hw-a-grid,S3,Hide the cards and write the one you hear.,FIXED,Ages 3 to 5 work on b on one day and d on another.,Movements for b and d are right.
+handwriting,hw-month-1,S3,hw-copy-compose | hw-letter-formation,FIXED,"title: 'Writing development', ageBands: SCHOOL",Ages 3 to 5 now start with hw-month-4.
+handwriting,hw-a-tall-small,S3,"Children place each letter card under tall, small or tail.",PARTLY,Skyline words,hw-a-tall-small is new and good. hw-a-finger-space and hw-a-pattern still copy their lessons and hw-a-slow-fast is still close to its own; the author says these were not done.

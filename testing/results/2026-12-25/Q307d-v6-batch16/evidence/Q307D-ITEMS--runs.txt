@@ -1,0 +1,69 @@
+== Q3
+>> first dropped, Back: requests 1, stored 0, toast [[60,""],[1861,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello first dropped Back" sent again, new 1
+>> first dropped, Back twice: requests 1, stored 0, toast [[60,""],[1862,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello first dropped Back twice" sent again, new 1
+>> first dropped, Today: requests 1, stored 0, toast [[61,""],[1865,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello first dropped Today" sent again, new 1
+>> all dropped, Back: requests 1, stored 0, toast [[60,""],[1863,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello all dropped Back" sent again, new 1
+>> all dropped, Back twice: requests 1, stored 0, toast [[62,""],[1920,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello all dropped Back twice" sent again, new 1
+>> all dropped, Today: requests 1, stored 0, toast [[60,""],[1921,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello all dropped Today" sent again, new 1
+>> refused 500, Back: requests 1, stored 0, toast [[60,""],[1862,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on ‹ | Meera | Beginners | PROGRESS | No progress noted yet | 0
+>>    kept: "Hello refused 500 Back" sent again, new 1
+>> refused 500, Back twice: requests 1, stored 0, toast [[60,""],[1860,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 5 chi
+>>    kept: "Hello refused 500 Back twice" sent again, new 1
+>> refused 500, Today: requests 1, stored 0, toast [[60,""],[1865,"Your message to Meera’s family did not arrive. It is kept in the conversation."]], on coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ 
+>>    kept: "Hello refused 500 Today" sent again, new 1
+  1 passed (2.7m)
+== R2
+>> Leave after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Leave => scheduled none []  closed
+>> nothing after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> !! back-nothing Error: locator.innerText: Error: strict mode violation: getByTestId('v6-sheet') resolved to 2 elements: | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Cancel the class | Only this date: Sat 26 Dec at 2:15 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 2:15 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now | Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing
+>> Stay after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Stay => scheduled none []  SHEET d it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 2:15 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now
+  1 passed (35.6s)
+== R3
+>> goes along focus: Rohan Zed in your language
+>> goes along => ["Rohan Zed=रोहन ज़ेड"] toast ["1 student added"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 6 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | R | Rohan Zed | Not in a class yet | › | Z | Zubin | Advanced | › | + Add st
+>> does not sound focus: Tanvi Zed in your language
+>> does not sound => ["Tanvi Zed=-"] toast ["Added. How you write Tanvi Zed was not saved. Open Tanvi Zed to write it there."] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 7 children | B | Balwinder | Beginners | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | › | R | Rohan Zed | Not in a class yet | › | T | Tanvi Zed | Not in a class yet 
+>> another name typed after focus: Aarav Zed in your language
+>> another name typed after => ["Aarav Zed=आरव ज़ेड"] toast ["2 students added"] coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Students | 9 children | A | Aarav Zed | Not in a class yet | › | B | Balwinder | Beginners | › | I | Ira Zed | Not in a class yet | › | J | Justin | Beginners | › | K | Kabir | Advanced | › | M | Meera | Beginners | 
+>> Skip, focus: DIV v6-spelling ""
+>> written, focus: DIV v6-spelling ""
+>> sheet closed with Escape, nothing saved, focus: BUTTON  ""
+>> Save sheet open, focus: INPUT  "Aarav Zed in your language"
+>> Save focus: DIV v6-spelling "" Correct the name | › | In your language | आरव ज़ेड | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | Classes
+>> Take it away sheet open, focus: INPUT  "Aarav Zed in your language"
+>> Take it away focus: DIV v6-spelling "" Correct the name | › | In your language | Not written yet | › | Safety card | › | Pause, move or leave a class | › | Families connected | › | 🏠 | Today | 📅 | 
+  1 passed (54.1s)
+== R4
+>> Today 6 s after leaving: coachplus. | 📅 Fri, 25 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 1 h 09 m 38 s | Fri, 3:25 – 3:55 PM | 3 studen stored ["3x आज सबने गाया"]
+  1 passed (14.6s)
+== R5
+>> Leave question: 1
+>>    copied (empty) status new
+>> Keep editing question: 1
+>>    copied (empty) status new
+>>    pressed again: copied आप शनिवार को आइए status seen
+>> no answer question: 1
+>>    copied (empty) status new
+>> harmless slow2 1ms yes 499 no 723 LINE > 729ms yes 499 no 723 NOT-READ > 1759ms yes 499 no 723 -
+>> harmless slow6 1ms yes 499 no 723 LINE > 677ms yes 499 no 723 NOT-READ > 5770ms yes 499 no 723 -
+>> harmless e500 1ms yes 499 no 723 NOT-READ
+>> refused slow2 1ms yes 499 no 723 LINE > 728ms yes 499 no 723 NOT-READ > 1771ms yes 499off no 723 - WORD
+>> refused slow6 1ms yes 499 no 723 LINE > 728ms yes 499 no 723 NOT-READ > 5763ms yes 499off no 723 - WORD
+>> refused e500 1ms yes 499 no 723 NOT-READ
+  1 passed (1.2m)
+== R6
+>> Leave after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Leave => scheduled none []  closed
+>> nothing after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> !! back-nothing Error: locator.innerText: Error: strict mode violation: getByTestId('v6-sheet') resolved to 2 elements: | Provide feedback | › | Send broadcast message | › | Cancel the class | › | Reschedule to another day or time | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback | Cancel the class | Only this date: Sat 26 Dec at 2:16 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 2:16 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now | Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing
+>> Stay after Back: Leave without saving? | What you changed here is not saved yet. | Leave | Keep editing ["Cancel and tell parents","Not now","Leave","Keep editing"]
+>> Stay => scheduled none []  SHEET d it) | PARENTS WILL READ | Class update: Beginners on Sat 26 Dec at 2:16 PM India time is cancelled. Reason: Rain | Cancel and tell parents | Not now
+  1 passed (33.5s)

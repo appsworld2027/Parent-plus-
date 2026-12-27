@@ -149,9 +149,9 @@ test('S-30 B11 the receipt form has a "Save receipt" button that saves once and 
   await expect(page.getByText('Balance ₹400', { exact: true })).toBeVisible({ timeout: 3000 });
   expect(await fixturePayments(page)).toEqual([{ amount: 50000, reversed: false }, { amount: 30000, reversed: false }]);
 });
-test('S-30 B12 a receipt above the balance says "That is more than the balance. Overpayment rules are not decided (D-23)."', async ({ page }) => {
+test('S-30 B12 a receipt above the balance says "That is more than the balance. Enter the balance or less."', async ({ page }) => {
   await openInvoice(page); await enter(page, '700.01');
-  await expect(feedback(page)).toHaveText('That is more than the balance. Overpayment rules are not decided (D-23).', { timeout: 3000 });
+  await expect(feedback(page)).toHaveText('That is more than the balance. Enter the balance or less.', { timeout: 3000 });
 });
 test('S-30 B13 a zero amount says "Enter an amount above zero with up to 2 decimals." and a future date says "The date cannot be empty or in the future."', async ({ page }) => {
   await openInvoice(page); await enter(page, '0');

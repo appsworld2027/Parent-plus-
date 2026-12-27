@@ -89,7 +89,7 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   await same(page.getByRole('tablist'),v3.locator('#nav'),['border-radius','background-color','border-top-color','border-top-width']);
   await same(page.getByRole('tab',{name:'Today',exact:true}),v3.locator('#nav button[aria-current=true]'),['background-color','border-radius','min-height']);
   expect(await page.getByRole('tablist').evaluate(n=>getComputedStyle(n).position)).not.toBe('absolute');
-  expect(await v3.locator('#nav button').allInnerTexts().then(a=>a.map(t=>t.split('\n').pop()))).toEqual(await page.getByRole('tab').allInnerTexts().then(a=>a.map(t=>t.trim().split('\n').pop())));
+  expect(await v3.locator('#nav button').allInnerTexts().then(a=>a.map(t=>t.split('\n').pop()))).toEqual(await page.getByRole('tab').allInnerTexts().then(a=>a.map(t=>t.trim().split('\n').pop()).map(t=>t==='Collect Feedback'?'Post':t)));
   await v3.close();
   // Coach Plus (G10): stat backgrounds are the Coach Plus pastels; geometry still matches the reference.
   for(const [label,index,rgb] of [["View today's active classes",0,'rgb(174, 223, 200)'],["View today's cancelled classes",1,'rgb(178, 212, 240)'],['View saved attendance',2,'rgb(242, 213, 138)']] as const) {
@@ -102,8 +102,8 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   await same(page.getByLabel('Batch name',{exact:true}),ref.locator('#visual-probes .in'),['background-color','color','border-color','font-size']);
   await page.screenshot({path:info.outputPath('coach-batch-form.png'),fullPage:true,animations:'disabled'});
   for(const name of ['Schedule','Post','Students','Fees']) {
-    await page.getByRole('tab',{name,exact:true}).click();
-    await expect(page.getByRole('tab',{name,exact:true})).toHaveAttribute('aria-current','page');
+    const tabName=name==='Post'?'Collect Feedback':name;await page.getByRole('tab',{name:tabName,exact:true}).click();
+    await expect(page.getByRole('tab',{name:tabName,exact:true})).toHaveAttribute('aria-current','page');
     await page.screenshot({path:info.outputPath(`coach-${name.toLowerCase()}.png`),fullPage:true,animations:'disabled'});
   }
   await ref.close();
@@ -120,10 +120,10 @@ test('VIS-03 Parent final Aurora surface, type, selected child and floating navi
   const nav=page.getByRole('tab',{name:'Parent Home',exact:true}).locator('..');
   await same(nav,ref.locator('.bottomnav .in'),['height','background-color','border-color','border-radius']);
   expect(await css(page.getByRole('tab',{name:'Parent Home',exact:true}).locator('div').last(),'font-size')).toBe('10px');
-  await same(page.getByRole('button',{name:'Add a family plan',exact:true}),ref.locator('.next-band'),['background-color','border-radius']);
+  await same(page.getByRole('button',{name:'Make a little time together Add your next family plan',exact:true}),ref.locator('.next-band'),['background-color','border-radius']);
   await expect(page.getByRole('button',{name:'Log a family moment',exact:true}).locator('svg path').last()).toHaveAttribute('stroke','#000000');
   await page.screenshot({path:info.outputPath('parent-home.png'),fullPage:true,animations:'disabled'});
-  await page.getByRole('button',{name:'Add a child',exact:true}).click();
+  await page.getByRole('button',{name:'＋ Add child',exact:true}).click();
   await same(page.getByLabel('Child name',{exact:true}),ref.locator('#visual-probes .text-in'),['background-color','color','border-color','font-size']);
   await page.screenshot({path:info.outputPath('parent-child-form.png'),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Close Parent form',exact:true}).click();
@@ -145,18 +145,16 @@ test('VIS-04 desktop phone dimensions and modal containment preserve prototype g
   await page.screenshot({path:info.outputPath('coach-desktop.png'),fullPage:true,animations:'disabled'});await ref.close();
   await page.unrouteAll();await parentHome(page);ref=await reference(page,'parent');
   await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height','border-radius']);
-  await page.getByRole('button',{name:'Add a child',exact:true}).click();
+  await page.getByRole('button',{name:'＋ Add child',exact:true}).click();
   const phone=await page.getByTestId('prototype-phone').boundingBox();const input=await page.getByLabel('Child name',{exact:true}).boundingBox();
   expect(phone).not.toBeNull();expect(input).not.toBeNull();expect(input!.x).toBeGreaterThanOrEqual(phone!.x);expect(input!.x+input!.width).toBeLessThanOrEqual(phone!.x+phone!.width);
   await page.screenshot({path:info.outputPath('parent-desktop-form.png'),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Close Parent form',exact:true}).click();
   await page.setViewportSize({width:1280,height:800});await ref.setViewportSize({width:1280,height:800});
-  await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height']);
-  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeGreaterThan(800);
-  await page.mouse.move(1100,400);await page.mouse.wheel(0,1000);
-  await expect.poll(()=>page.evaluate(()=>document.body.scrollTop)).toBeGreaterThan(0);
+  // On a lower window the phone fits it, as V6's does, so its bottom bar needs no scrolling (QA-DEF-13202; this prototype scrolled).
+  await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width']);
   await expect.poll(async()=>(await page.getByTestId('prototype-phone').boundingBox())!.y+(await page.getByTestId('prototype-phone').boundingBox())!.height).toBeLessThanOrEqual(800);
-  await page.evaluate(()=>document.body.scrollTop=0);
+  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeLessThanOrEqual(800);
   await page.setViewportSize({width:320,height:740});await ref.setViewportSize({width:320,height:740});
   await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height','border-radius']);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);await aurora(page,ref);

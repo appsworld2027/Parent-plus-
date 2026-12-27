@@ -42,6 +42,7 @@ async function start(page: Page) {
         if (url.pathname.endsWith('/auth/v1/user')) return json(user);
         if (url.pathname.endsWith('/logout')) return json(null, 204);
         if (url.pathname.endsWith('/academies')) return json([{ id: 'academy-second', name: 'Fictional Second Academy', timezone: 'Asia/Kolkata', currency: 'INR' }]);
+        if (url.pathname.endsWith('/rpc/coach_home_ready')) return json(true);   // B is an existing coach: past the 21 Dec Home gate
         if (url.pathname.includes('/rest/v1/')) return json(url.pathname.includes('/rpc/') ? null : []);
       }
       return inner(input, init);
@@ -183,7 +184,7 @@ test('S-46 B8 coach B signing in on the same device sees none of A\'s drafts and
   await signIn(page, B_EMAIL, B_PASSWORD);
   await expect(page.getByText('Fictional Second Academy').first()).toBeVisible();
   for (const tab of ['Today', 'Schedule', 'Post', 'Students']) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await page.getByRole('tab', { name: tab === 'Post' ? 'Collect Feedback' : tab, exact: true }).click();
     await expect(RESUME(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Resume observation draft', exact: true })).toHaveCount(0);
     await expect(page.getByText('Attendance draft on this device', { exact: true })).toHaveCount(0);

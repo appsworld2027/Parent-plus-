@@ -1,0 +1,4 @@
+course,item_id,file_line,severity,exact_words,why,better_words
+phonetics,ph-set-bfl,src/curriculum/packs/phonetics.ts:60,S4,"Read the list and fetch the picture: bun, ham, fig, lid, rug.","b and f come in the first class and l in the next, so ""lid"" (and ""fat lid"" at the close) cannot be read in the first class.","First class: bun, ham, fig, rug. Next class, with l: lid, leg, lamp."
+phonetics,ph-set-four,src/curriculum/packs/phonetics.ts:50,S4,Learn two more vowels and two breathy sounds.,"h is breathy, r is not: it is made with the voice, as the warm-up itself shows with a growl.","Learn two more vowels, then r and h."
+hindi,hi-vyanjan,src/curriculum/packs/hindi.ts:34,S4,"Lay out cards that are easy to mix up: ब and व, भ and म, घ and ध.","घ and ध moved to the next lesson, so the class has not met them here.","Lay out cards that are easy to mix up: ब and व, भ and म, ट and ढ. Say one, and point."

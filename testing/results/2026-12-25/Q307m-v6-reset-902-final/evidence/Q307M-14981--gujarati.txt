@@ -1,0 +1,21 @@
+Isha Rao|ઇશાને|f|{ઇશાને}
+Isha Rao|ઇશાનેજ|f|{}
+Isha Rao|ઇશાનેય|f|{}
+Maya Sen|માયાનેજ|f|{}
+Raj Das|રાજનેજ|f|{}
+Om Das|ઓમનીજ|f|{}
+Isha Rao|ઇશાજ|f|{}
+name_check 4b0bc8de90df58adc30f044284f0ad0f
+!! STOP देवीकाही नाच ['Devi Rao', 'देवी राव'] Devika Shah = देविका शाह => goes
+!! STOP ઇશાનેજ ગમ્યું ['Isha Rao']  => goes
+!! STOP ઇશાનેય ગમ્યું ['Isha Rao']  => goes
+!! STOP માયાનેજ ગમ્યું ['Maya Sen']  => goes
+!! STOP માયાનેય ગમ્યું ['Maya Sen']  => goes
+!! STOP રાજનેજ ગમ્યું ['Raj Das']  => goes
+!! STOP રાજનેય ગમ્યું ['Raj Das']  => goes
+!! STOP ઓમનીજ ગમ્યું ['Om Das']  => goes
+!! STOP ઓમનીય ગમ્યું ['Om Das']  => goes
+!! STOP રવિજ આવ્યો ['Ravi Rao', 'રવિ રાવ'] Sumit Ravi = સુમિત રવિ => goes
+!! STOP રવિય આવ્યો ['Ravi Rao', 'રવિ રાવ'] Sumit Ravi = સુમિત રવિ => goes
+!! STOP રવિનેજ આવ્યો ['Ravi Rao', 'રવિ રાવ'] Sumit Ravi = સુમિત રવિ => goes
+TOTAL {'STOP ok': 40, 'STOP DIFFERENT': 12, 'OWN ok': 33, 'EVERYDAY hi goes': 19, 'EVERYDAY hi asked': 6, 'EVERYDAY mr goes': 27, 'EVERYDAY mr asked': 3, 'EVERYDAY gu goes': 16, 'EVERYDAY gu asked': 4}

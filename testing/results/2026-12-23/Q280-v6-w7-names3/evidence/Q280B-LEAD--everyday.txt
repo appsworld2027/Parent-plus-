@@ -1,0 +1,21 @@
+English, class 1, list in English: of 40 sent 40, asked 0, refused 0
+English, class 1, list in Devanagari: of 40 sent 40, asked 0, refused 0
+English, class 2, list in English: of 40 sent 40, asked 0, refused 0
+English, class 2, list in Devanagari: of 40 sent 40, asked 0, refused 0
+Hindi, class 1, list in the own script: of 40 sent 40, asked 0, refused 0
+Hindi, class 1, list in English: of 40 sent 39, asked 1, refused 0
+Hindi, class 2, list in the own script: of 40 sent 38, asked 1, refused 1
+Hindi, class 2, list in English: of 40 sent 39, asked 1, refused 0
+Marathi, class 1, list in the own script: of 40 sent 40, asked 0, refused 0
+Marathi, class 1, list in English: of 40 sent 40, asked 0, refused 0
+Marathi, class 2, list in the own script: of 40 sent 38, asked 2, refused 0
+Marathi, class 2, list in English: of 40 sent 40, asked 0, refused 0
+Gujarati, class 1, list in the own script: of 40 sent 37, asked 3, refused 0
+Gujarati, class 1, list in English: of 40 sent 40, asked 0, refused 0
+Gujarati, class 2, list in the own script: of 40 sent 40, asked 0, refused 0
+Gujarati, class 2, list in English: of 40 sent 37, asked 3, refused 0
+Tamil, class 1, list in the own script: of 40 sent 38, asked 2, refused 0
+Tamil, class 1, list in English: of 40 sent 37, asked 3, refused 0
+Tamil, class 2, list in the own script: of 40 sent 40, asked 0, refused 0
+Tamil, class 2, list in English: of 40 sent 40, asked 0, refused 0
+== list in the message's script: sent 391, asked 8, refused 1; list in the other script: sent 392, asked 8, refused 0; app and database differ 0

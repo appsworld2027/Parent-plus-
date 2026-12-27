@@ -1,0 +1,44 @@
+== Y1
+>> not an admin: e-mails to that address: 0
+>> unknown address: | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/index.html
+>>    "short" / "short": Use at least 8 characters.
+>>    "second-pass-2" / "second-pass-3": The two passwords are not the same.
+>>    "first-pass-1" / "first-pass-1": This is your old password. Choose another one.
+>>    "äääääääääääää" / "äääääääääääää": This password is too long.
+>> while it is saved: Back can be pressed: false | said: Saving. Please wait.
+>> Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 A, tab 1 after reload A | said ["The new password of p7ztbmy30tdbk1@example.test was saved. Another account is signed in here."] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 400
+>> Back while it is saved: Coach Plus wording | Everything is published | Publish | Courses | History | Sign out | By subject and theme | Greetings and messages | Whole app | Drawing | Phonetics | Gymnastics | Football | Other  | old 400 new 200
+>> Cancel: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 A, tab 1 after reload A | said [] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 200
+>> reload then Save: shown B, B, no form; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 A, tab 1 after reload A | said [] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 200
+>> refused link of the same account, signed in A
+>>    used link in a new tab: new-password page: false | Link not used | signed in A
+>> A signs out, Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 nobody, tab 1 after reload nobody | said ["Your new password was saved. Other devices will need to sign in again."] | tab 2: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | Your ses | another device of B still in: 400
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+>> refused link of another account, signed in A
+>>    used link in a new tab: new-password page: false | Link not used | signed in A
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+  7 passed (1.3m)
+== Y2
+>> not an admin: e-mails to that address: 0
+>> unknown address: | E-mail | Send e-mail | This e-mail is not an admin. Contact an admin to be added as admin. | Back to sign in || account shown: - | password form: false | address /admin/courses.html
+>>    "short" / "short": Use at least 8 characters.
+>>    "second-pass-2" / "second-pass-3": The two passwords are not the same.
+>>    "first-pass-1" / "first-pass-1": This is your old password. Choose another one.
+>>    "äääääääääääää" / "äääääääääääää": This password is too long.
+>> while it is saved: Back can be pressed: false | said: Saving. Please wait.
+>> Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 B, tab 1 after reload A | said ["Your new password was saved. Other devices will need to sign in again."] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 400
+>> Back while it is saved: Coach Plus courses | Wording | Sign out | Coaches see a course only after a person has read it here and published it under their name. Until then the app shows the courses that came with it. | Load th | old 400 new 200
+>> Cancel: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 200 new 400 | signed in: tab 2 nobody, tab 1 after reload A | said [] | tab 2: Teach. | We’ll do the rest. | Tell us when you teach. Everything else follows. | Your schedule, | sorted. | Cl | another device of B still in: 200
+>> reload then Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 B, tab 1 after reload A | said ["Your new password was saved. Other devices will need to sign in again."] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 400
+>> refused link of the same account, signed in A
+>>    used link in a new tab: new-password page: false | This link could not be used. Request a new one from this device, then open the newest email here. | signed in nobody
+>> A signs out, Save: shown B, B, B; typed words kept: true | A old 200 new 400 | B old 400 new 200 | signed in: tab 2 B, tab 1 after reload A | said ["Your new password was saved. Other devices will need to sign in again."] | tab 2: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do yo | another device of B still in: 400
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+>> refused link of another account, signed in A
+>>    used link in a new tab: new-password page: false | This link could not be used. Request a new one from this device, then open the newest email here. | signed in nobody
+>>    used link in the same tab: new-password page: false | signed in A
+>>    opened again: new-password page: false | signed in A
+  7 passed (1.3m)

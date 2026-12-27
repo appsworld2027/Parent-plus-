@@ -50,7 +50,7 @@ describe('structured safety card form', () => {
     expect(host.querySelector('[aria-label="Parent agreed to this being recorded"]')).toBeNull();
     await press('Save safety card'); expect(save).not.toHaveBeenCalled(); expect(html()).toMatch(/emergency contact/i);
     await type('Emergency contact', 'Asha 98450 00000'); await press('Save safety card');
-    expect(save).toHaveBeenCalledWith('s', { contact: 'Asha 98450 00000', pickup: '' }); expect(html()).toMatch(/saved/i);
+    expect(save).toHaveBeenCalledWith('s', { contact: 'Asha 98450 00000', pickup: '' }, null); expect(html()).toMatch(/saved/i);
   });
   it('SI-C7 a failed save says so and keeps what was typed', async () => {
     const save = vi.fn().mockRejectedValue({ code: '42501' });
@@ -63,7 +63,7 @@ describe('structured safety card form', () => {
     await render(<SafetyCardForm studentId="s" save={save} load={load} />);
     expect(html()).toMatch(/card saved/i); expect(field('Emergency contact').value).toBe('Asha');
     await type('Emergency contact', 'Asha B'); await press('Save safety card');
-    expect(save).toHaveBeenCalledWith('s', { contact: 'Asha B', pickup: 'Gran' });
+    expect(save).toHaveBeenCalledWith('s', { contact: 'Asha B', pickup: 'Gran' }, { contact: 'Asha', pickup: 'Gran' });
   });
   it('SI-C10 a failed card load warns and does not claim there is no card', async () => {
     await render(<SafetyCardForm studentId="s" save={vi.fn()} load={() => Promise.reject(new Error('x'))} />);

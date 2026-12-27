@@ -1,0 +1,12 @@
+// 13483 and 13484 tried again on today's code (P323).
+import { expect, test } from 'vitest'; import { agesOfClass, subjectOfClass, safeCourse, pickLesson, courseErrors, type AgeBand, type ExpertisePack } from '../../../src/curriculum'; import { COURSE_FILES } from '../../../tests/support/courses'; import { writeFileSync } from 'node:fs';
+test('facts', async () => { const out: string[] = [];
+  for (const n of ['10+2 maths', 'Class 1', 'Class 9 maths', 'Std 5', '7th standard', 'Kids 4-10', 'Drawing 5-8', 'Chess 5-6 pm', 'Batch 9-12', 'Nursery', 'Toddlers', 'U12']) out.push(`${n} => ${agesOfClass({ className: n } as never)}`);
+  out.push(`child of 2 => ${agesOfClass({ studentAges: [2] } as never)}`, `2 in Ages 9-12 => ${agesOfClass({ className: 'Ages 9-12', studentAges: [2] } as never)}`);
+  out.push(`Reading club/hindi => ${subjectOfClass({ className: 'Reading club', subjects: ['hindi'] }).code}`, `Chess/drawing,chess => ${subjectOfClass({ className: 'Chess', subjects: ['drawing', 'chess'] }).code}`);
+  for (const [c, load] of Object.entries(COURSE_FILES)) { const p = await load!() as ExpertisePack, by = new Map(p.sessionTemplates.map(t => [t.id, t]));
+    for (const band of ['3-5', '6-8', '9-12', '13+'] as AgeBand[]) for (const r of safeCourse(p, { ageBand: band }).roadmaps) for (const w of r.weeks) for (const id of w.templateIds) if (by.get(id)!.ageBands.length && !by.get(id)!.ageBands.includes(band) && p.sessionTemplates.some(t => t.ageBands.includes(band))) out.push(`WRONG AGE ${c} ${band} ${id}`);
+    const un = pickLesson(p, { coachId: 'a', date: '2026-12-26' }); if (!un.missing.includes('ageBand')) out.push(`AGE NOT SAID ${c}`);
+    const bad: [string, (x: any) => void][] = [['month without ages', x => { delete x.roadmaps[0].ageBands; }], ['month empty ages', x => { x.roadmaps[0].ageBands = []; }], ['no title', x => { delete x.activities[0].title; }], ['blank kit', x => { x.activities[0].equipment = [' ']; }], ['steps numbers', x => { x.activities[0].steps = [1]; }], ['week no name', x => { x.roadmaps[0].weeks[0].theme = ''; }], ['no levels', x => { delete x.sessionTemplates[0].levels; }], ['supervised missing', x => { delete x.activities[0].supervised; }], ['no idea age', x => { x.activities[0].ageBands = []; }]];
+    for (const [n, f] of bad) { const x = structuredClone(p); f(x); if (!courseErrors(x).length) out.push(`ACCEPTED ${c}: ${n}`); } }
+  if (process.env.OUT) writeFileSync(process.env.OUT + '.facts', out.join('\n')); expect(out.filter(x => /^(WRONG|ACCEPTED|AGE)/.test(x))).toEqual([]); });

@@ -1,0 +1,31 @@
+course,item_id,severity,old_words,status,new_words,note
+maths,ma-month-1,S2,"title: 'Mathematical discovery', ageBands: ['3-5']",PARTLY,"title: 'Tens, tables and measuring', ageBands: ['6-8']","Course order repaired: the first month is now for 6 to 8, so nobody of school age is shown the 3 to 5 month. What is left is in the app: fourWeeks still takes the first month whatever the age, so tutors of 9 and over, 3 to 5 or abacus see this one. Now S3."
+music,mu-month-5,S3,"title: 'Guitar, first month'",FIXED,"{ theme: 'Play for others', templateIds: ['mu-play-out'] }","Same in the keys, tabla and 13+ months."
+music,mu-first-notes,S4,"Children arrange the same three notes in a new order, such as ga re sa, and play it.",FIXED,"Children arrange the same three notes in a new order, such as re sa ga, and play it.",
+music,mu-loud-soft,S4,"materials: ['shakers', 'a small drum', 'spoons']",FIXED,"closed plastic bottles with a little rice, caps taped shut by the coach",All three lessons.
+singing,sn-month-5,S3,title: 'Sing in parts',FIXED,"The coach holds sa on ""oo"". The learner sings sa re ga re sa above it. Change over.",Marked for beginners; the picker now gives it to a beginner of 9 and over.
+singing,sn-action-songs,S4,a small bell,FIXED,the four lines of the song on a card for the coach,
+dance,da-month-2,S4,A taste of three dances,FIXED,A taste of four dances,
+dance,da-mini-routine,S4,Dance two of the three parts.,FIXED,"Dance the first two eights only: the steps, then sink and rise.",
+dance,da-garba-circle,S4,"Now travel around the circle, leaning in for the low clap and opening out for the high one.",FIXED,"Now travel around the circle, all the same way: move to your right, against the clock.",Direction right for dancers who face the centre. Bare feet or grip shoes added.
+dance,da-a-circle-step,S4,"Step to the side and close, eight counts to the right. Clap twice.",FIXED,"Step to the side and close, three times, for counts 1 to 6. Clap on 7 and 8.",Six and two make eight.
+chess,ch-month-1,S3,"{ theme: 'How the pieces move', templateIds: ['ch-pieces-moves'] }",FIXED,"{ theme: 'King, knight and pawn', templateIds: ['ch-pieces-moves'] }",Two weeks for the moves; checkmate only in week 3; forks and endings left for later.
+chess,ch-special-moves,S3,"ch-special-moves', 'Values and special moves', 'Know what pieces are worth, how a pawn is promoted and how to castle.', ['6-8', '9-12']",FIXED,"may be taken as if it had moved only one, on the very next move. This is called en passant.",For 13+ too. Rule checked with the move checker.
+chess,ch-a-knight-tour,S3,Use only two counters.,FIXED,Use only two paper stars.,Counters are out of the kit list as well.
+chess,ch-a-knight-tour,S3,Collect them without landing on a marked square.,FIXED,Collect all four in the fewest hops. Then put a pawn on one square: the knight may not land there.,Possible and true for a pawn of the same side.
+chess,ch-pieces-moves,S3,"materials: ['chess boards', 'pieces'], observe: ['rule knowledge', 'focus', 'patience']",FIXED,"large pieces, never a small travel set for children under six; the coach counts them back into the box",Also in Pawn race and Capture game.
+chess,ch-a-pawn-race,S4,Look before you step next to another pawn.,FIXED,Look before you step: a pawn of the other side can take you if you stand one square slanting in front of it.,True.
+maths,ma-abacus-start,S3,a child’s abacus for each learner,FIXED,"an abacus with one bead above the bar and four below it on every rod, one for each learner; not the frame with ten beads on a wire",
+maths,ma-abacus-start,S4,Then do three sums that need the friends of five.,FIXED,"Then: 4 + 1 (add 5, take away 4), 3 + 3 (add 5, take away 2), 2 + 4 (add 5, take away 1).","5, 6 and 6: all moves possible on the beads."
+maths,ma-month-5,S3,"title: 'Abacus, first month'",FIXED,"{ theme: 'Friends of ten', templateIds: ['ma-abacus-tens'] }",New second abacus lesson; week 4 stays with the abacus.
+maths,ma-patterns,S4,"materials: ['beads or blocks', 'coloured paper']",FIXED,large blocks; beads only from six years,
+tuition,tu-month-1,S3,"{ theme: 'Settling in and homework habits', templateIds: ['tu-many-classes', 'tu-homework'] }",FIXED,"templateIds: ['tu-homework', 'tu-many-classes']","Homework first, and the easier version now works with one child."
+tuition,tu-many-classes,S4,Children who are stuck put the slip upright and go on with the next question.,FIXED,Fold the slip in half so that it can stand like a tent.,
+tuition,tu-fair-test,S4,"['two equal sheets of paper', 'notebook', 'a watch']",FIXED,"from 13 years: a key, one metre of thread, a ruler and squared paper",
+tuition,tu-a-kitchen-science,S4,"A bowl of water, a spoon, a leaf, a coin, a lemon and a ball of clay.",FIXED,"For the harder version also a raw egg, a tall glass and about six spoons of salt.",
+dance,da-month-2,S3,Styles of India,PARTLY,"'bollywood dance': ['da-film-combo', 'da-month-2']",Title now true. A coach of one form still has no month of that form: accepted as not done.
+dance,da-beat-clap,S3,open floor space,FIXED,"Before holding hands, check the floor: dry, nothing to trip on, no plain socks.",All 15 lessons now name both floor and feet.
+dance,da-hiphop-groove,S3,"Bend and lift the knees on every beat, small and relaxed.",PARTLY,Shapes and freestyle,Unchanged. More lessons for each form: accepted as not done.
+chess,ch-a-knight-tour,S2,Place a few coins or counters on the board.,FIXED,"['chess board and pieces', 'large paper stars']",
+chess,ch-a-pawn-race,S3,Each side tries to get one pawn to the far side first.,FIXED,"From nine years add one more rule: a pawn that has just moved two squares and stands beside an enemy pawn may be taken as if it had moved one, on the very next move only.","Pawn moves, promotion and en passant all right."
+general,ge-explore,S3,whatever your subject needs,FIXED,three short tasks laid out before class,Open class too: what each child and guest needs for one try.

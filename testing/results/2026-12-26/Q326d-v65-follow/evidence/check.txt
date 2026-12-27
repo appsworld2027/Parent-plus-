@@ -1,0 +1,14 @@
+types exit 0 | 
+docs exit 0 | 889 markdown files, 1598 relative links, 0 problems 
+scenarios exit 0 | 10453 baseline IDs, 13531 current IDs, 0 retired, 0 problems 
+qa exit 0 | check:qa OK (111 lane result files, one report format) 
+v4-register exit 0 | OK: every PASS row has evidence; no hidden skips. 
+v4plus-register exit 0 | OK: every master-list ID has one valid row; Done rows have real code and tests; BUILD-PLAN names every ID in its wave. 
+v6 exit 0 | V6 V6.5: 427 rows · To do 0 · In progress 0 · Done 421 · Blocked 0 · Prototype only 6 · 0 problems 
+library exit 0 | Library: 2926 lines of copy · 89 V6 screens · 12 themes · 20 palettes · 68 pictures (8 waiting for originals) · 0 problems 
+unit1 exit 0 |  Test Files  256 passed (256)       Tests  3853 passed (3853) 
+unit3 exit 0 |  Test Files  256 passed (256)       Tests  3963 passed | 2 expected fail (3965) 
+unit2 exit 0 |  Test Files  256 passed (256)       Tests  3708 passed (3708) 
+component exit 0 |  Test Files  381 passed (381)       Tests  3131 passed (3131) 
+all done
+In one plain run (npm run check, 26 Dec 2026 21:26 UTC): 1 of 768 unit files fails, tests/v6-screens-side-by-side.test.ts: Requiring @playwright/test second time. Beside tests/curriculum/course-words.test.ts it fails with seeds 1 to 4, whichever comes second (QA-DEF-15015).

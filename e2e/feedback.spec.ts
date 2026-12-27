@@ -16,6 +16,7 @@ test('save notification remains fully visible when scrolled and identical saves 
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt === 0) await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
     await page.getByRole('button', { name: 'Edit Fictional Clay Class', exact: true }).click();
     await page.getByRole('button', { name: 'Save batch', exact: true }).click();
     await expect(page.getByTestId('action-feedback')).toContainText('Batch saved.');

@@ -13,6 +13,6 @@ describe('no developer wording in coach-facing copy', () => {
     }
   });
   it('the app shell (settings card) has no "coding partner" wording', () => {
-    for (const f of ['App.tsx', 'src/fees/service.ts', 'src/observations/service.ts']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/coding partner|setup script/i);
+    for (const f of ['App.tsx', 'src/earlier/EarlierApp.tsx', 'src/fees/service.ts', 'src/observations/service.ts']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/coding partner|setup script/i);
   });
 });

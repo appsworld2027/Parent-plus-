@@ -2,29 +2,36 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { changeStatusAt, changesService, describePatch, noticeFor, type Change } from './changes';
 import { Btn, ui } from './ui';
 
 // FB16 S4c-UI (D8, A5 #4): the owner confirms or declines what coaches changed; a coach sees their own requests with the outcome and next step.
 // Time is judged like the database does (24 h, never for phone numbers). Settling happens inside the list call (POST RPC); a failed read says so.
 type Client = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
-export function ConfirmChangesCard({ academy, side, client = supabase as unknown as Client | null, now = () => new Date(), hideWhenEmpty = false }: { academy: string; side: 'owner' | 'coach'; client?: Client | null; now?: () => Date; hideWhenEmpty?: boolean }) {
+export type ConfirmChangesProps = { academy: string; side: 'owner' | 'coach'; client?: Client | null; now?: () => Date; hideWhenEmpty?: boolean };
+/** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
+export function useChanges({ academy, side, client = supabase as unknown as Client | null, now = () => new Date() }: ConfirmChangesProps) {
   const [rows, setRows] = useState<Change[] | null>(null), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
-  const lock = useRef(false);
+  const lock = useRef(false), { t } = useLook();
   const load = useCallback(async () => { const r = await changesService.fetch(client, academy); if (!r.ok) { setFailed(true); return; } setRows(r.rows); setFailed(false); }, [client, academy]);
   useEffect(() => { setRows(null); setFailed(false); void load(); }, [load]);
   async function decide(c: Change, approve: boolean) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setErr(''); setMsg('');
     try {
-      const r = await changesService.decide(client, c.id, approve);
+      const r = await changesService.decide(client, c.id, approve, t);
       if (!r.ok) { setErr(r.reason); return; }
-      setMsg(r.result === 'approved' ? 'Confirmed. The change is live.' : r.result === 'rejected' ? 'Declined. The old value stays and the coach is told.' : 'You changed it since, so this older request was dropped.');
+      setMsg(t(r.result === 'approved' ? 'changes.now-live' : r.result === 'rejected' ? 'changes.now-declined' : 'changes.you-changed-it-since'));
       await load();
     } finally { lock.current = false; setBusy(false); }
   }
   const owner = side === 'owner', at = now();
   const mine = (rows ?? []).filter(c => owner || c.mine);
   const open = mine.filter(c => noticeFor(c, side, at).open), closed = mine.filter(c => !noticeFor(c, side, at).open && changeStatusAt(c.status, c.createdAt, c.exempt, at) !== 'withdrawn');
+  return { rows, failed, setFailed, busy, msg, err, load, decide, owner, at, mine, open, closed };
+}
+export function ConfirmChangesCard(props: ConfirmChangesProps) {
+  const { rows, failed, setFailed, busy, msg, err, load, decide, owner, at, mine, open, closed } = useChanges(props), { side, hideWhenEmpty = false } = props;
   // On Today the card stays quiet: nothing to answer, still loading, or the changes service not available yet all show nothing. The full page says so.
   if (hideWhenEmpty && (failed || rows === null || mine.length === 0)) return null;
   const heading = owner ? 'Confirm changes' : 'Your change requests';

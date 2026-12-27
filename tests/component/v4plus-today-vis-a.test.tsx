@@ -17,9 +17,10 @@ const html = (extra: Partial<React.ComponentProps<typeof TodayFeed>> = {}) =>
   renderToStaticMarkup(<TodayFeed feed={composeFeed(buildContext(input()))} onAction={() => {}} {...extra} />);
 
 describe('VIS-A Today cards match the V4+ prototype', () => {
-  it('VIS-01 #9 roadmap teaser: "YOUR NEXT FOUR WEEKS" kicker and an arrow', () => {
+  it('VIS-01 #9 / FB19 C15 roadmap teaser: just "Explore your next 4 weeks" and an arrow (no kicker, no description)', () => {
     const h = html();
-    expect(h).toContain('YOUR NEXT FOUR WEEKS');
+    expect(h).not.toContain('YOUR NEXT FOUR WEEKS');
+    expect(h).toContain('Explore your next 4 weeks');
     expect(h).toContain('data-testid="roadmap-arrow"');
   });
   it('VIS-01 #7 / FB18 B next class: lean card with a forward arrow (decorative, hidden from screen readers); no calendar glyph', () => {

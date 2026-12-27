@@ -1,3 +1,4 @@
+import { exact, shipped, type Words } from '../library';
 import { NOTE_LIMIT } from './scheduleNotice';
 
 // Cancel with a reason (P5-6). The database enforces the same length rule.
@@ -14,7 +15,7 @@ export function affectedFamiliesText(students: number): string {
   return `${students} enrolled ${students === 1 ? 'student' : 'students'} affected. Nothing is sent until you choose to notify. Then connected families get one in-app notice with your reason; other families need to be told by you.`;
 }
 // The notice text is limited, so only the notice (not the saved reason) is shortened.
-export function cancelNote(reason: string): string {
-  const text = `Reason: ${reason.trim()}`;
+export function cancelNote(reason: string, t: Words = shipped): string {
+  const text = exact(t, 'classes.notice-reason', { reason: reason.trim() });
   return text.length <= NOTE_LIMIT ? text : `${text.slice(0, NOTE_LIMIT - 1)}…`;
 }

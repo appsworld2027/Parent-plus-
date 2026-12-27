@@ -30,7 +30,7 @@ if(process.env.UI_PARITY){
     await page.waitForTimeout(4500); // let the Signed in toast auto-dismiss (4 s)
     const shot=async(n:string)=>{await settle(page);await page.screenshot({path:`${out}/cur-${n}.png`});};
     await shot('today');
-    for(const t of ['Schedule','Post','Students']){await page.getByRole('tab',{name:t,exact:true}).click();await shot(t.toLowerCase());}
+    for(const t of ['Schedule','Post','Students']){await page.getByRole('tab',{name:t==='Post'?'Collect Feedback':t,exact:true}).click();await shot(t.toLowerCase());}
     await page.getByRole('button',{name:/View profile for/}).first().click();await shot('student-s0');
     await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('more');
   });

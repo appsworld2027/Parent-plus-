@@ -1,0 +1,9 @@
+// Lane RTJ 1 and 4: the public page as a guest sees it, and what the coach is told on the V6 page.
+import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { b, signIn } from './real';
+import { buttons, menu, phone, steps, text } from './rtb';
+const R = (f: string) => JSON.parse(readFileSync(`/tmp/claude-0/s/088294314898/scratchpad/rtj/${f}.json`, 'utf8')), g = R('guest'), v = R('page'), sp = R('speed');
+test('guest', async ({ browser }) => { test.setTimeout(200_000);
+  for (const [n, t] of [['g-first', g.ta], ['g-later', g.tb], ['g-big', sp.t], ['g-area', v.t]]) { const p = await phone(browser), s = steps(p, '../rtj/' + n, 1500), a = Date.now(); await p.goto(`/c/${t}`); await p.getByText(/Drawing/).first().waitFor({ timeout: 25000 }).catch(() => console.log('no page')); console.log(n, 'page open after ms', Date.now() - a); await s('open', undefined, 2500); const w = await text(p); console.log('Class group x', (w.match(/Class group/g) ?? []).length, 'names', w.match(/कबीर|मीरा|Annemarie|Kabir|Zoes|கவின|મીરા|Maryann|HIDDEN/g)); const c = p.getByText('Class group').first(); if (await c.count()) { await c.scrollIntoViewIfNeeded(); await s('classes', undefined, 300); } await p.close(); }
+  for (const [n, m] of [['v6', v.c], ['v6art', v.c2]]) { const p = await phone(browser), s = steps(p, '../rtj/' + n, 1300); await signIn(p, m); await p.waitForTimeout(3500); await s('page', () => menu(p, /Your page|page/i), 2500); console.log(await buttons(p)); if (await b(p, /Correct what/).count()) { await s('correct', () => b(p, /Correct what/).first().click(), 1200); console.log(await p.locator('input,textarea').evaluateAll(e => e.map(x => x.getAttribute('aria-label') + '=' + (x as HTMLInputElement).value))); console.log((await buttons(p)).slice(-500)); if (await b(p, /^(Save|Publish)/).count()) await s('saved', () => b(p, /^(Save|Publish)/).last().click(), 2500); } } });

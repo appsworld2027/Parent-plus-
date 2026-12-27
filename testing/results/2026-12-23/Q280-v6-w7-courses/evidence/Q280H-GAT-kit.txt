@@ -1,0 +1,39 @@
+v6/lib-sport @ e561267c: lessons and month left when one piece of kit is not named
+skating 6-8: all kit 10 lessons sk-month-1; nothing said 3 lessons safe-month
+   without "skates": 4 lessons safe-month
+   without "helmet": 3 lessons safe-month
+   without "knee guards": 3 lessons safe-month
+   without "elbow guards": 3 lessons safe-month
+   without "wrist guards": 3 lessons safe-month
+   without "mats": 9 lessons safe-month
+   without "floor tape": 8 lessons safe-month
+skating 9-12: all kit 11 lessons sk-month-9-12+sk-month-1; nothing said 3 lessons safe-month
+   without "skates": 4 lessons safe-month
+   without "helmet": 3 lessons safe-month
+   without "knee guards": 3 lessons safe-month
+   without "elbow guards": 3 lessons safe-month
+   without "wrist guards": 3 lessons safe-month
+   without "mats": 10 lessons safe-month
+   without "floor tape": 9 lessons safe-month
+football 6-8: all kit 10 lessons fb-month-1; nothing said 7 lessons safe-month
+   without "small goal or two cones": 9 lessons safe-month
+   without "coloured bibs": 9 lessons safe-month
+   without "flat markers": 9 lessons safe-month
+football 9-12: all kit 10 lessons fb-month-9-12+fb-month-1; nothing said 7 lessons safe-month
+   without "small goal or two cones": 9 lessons safe-month
+   without "coloured bibs": 9 lessons safe-month
+   without "flat markers": 9 lessons fb-month-9-12
+cricket 6-8: all kit 6 lessons cr-month-6-8; nothing said 6 lessons cr-month-6-8
+cricket 9-12: all kit 10 lessons cr-month-9-12; nothing said 10 lessons cr-month-9-12
+tennis 6-8: all kit 8 lessons tn-month-6-8; nothing said 8 lessons tn-month-6-8
+tennis 9-12: all kit 10 lessons tn-month-9-12; nothing said 10 lessons tn-month-9-12
+swimming 6-8: all kit 5 lessons sw-month-land; nothing said 3 lessons safe-month
+   without "mats": 3 lessons safe-month
+   without "empty closed bottle": 4 lessons safe-month
+   without "towel": 3 lessons safe-month
+   without "floor tape": 4 lessons safe-month
+swimming 9-12: all kit 5 lessons sw-month-land; nothing said 3 lessons safe-month
+   without "mats": 3 lessons safe-month
+   without "empty closed bottle": 4 lessons safe-month
+   without "towel": 3 lessons safe-month
+   without "floor tape": 4 lessons safe-month

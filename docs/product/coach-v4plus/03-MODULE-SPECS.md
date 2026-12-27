@@ -1,5 +1,7 @@
 # Coach Plus V4+ — Module specifications and acceptance criteria
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Status: AI-drafted 13 Dec 2026, not separately approved. One row per requirement of the founder's master list (173). Each row gives the acceptance criterion a test must prove. Test file names are the plan; a row is PASS only when the named test exists and passes. Phase column: P0–P4 (see [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md)). Fictional data only.
 Shared fixtures (in `tests/v4plus/fixtures.ts`): **Ananya** drawing, 3 batches (4, 5, 6 PM) Mon/Wed/Fri, 60 min, Asia/Kolkata; **Neha** phonetics, 1 batch Mon 4 PM; **Arjun** gymnastics, 2 batches Tue/Thu; **Blank** coach with no batch.
 

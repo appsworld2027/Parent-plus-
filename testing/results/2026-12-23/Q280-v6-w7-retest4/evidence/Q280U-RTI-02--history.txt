@@ -1,0 +1,40 @@
+{
+ "history": [
+  " | about:blank",
+  "Menu · Coach Plus | http://127.0.0.1:18092/",
+  "Settings · Coach Plus | http://127.0.0.1:18092/",
+  "Coach Plus | http://127.0.0.1:18092/"
+ ],
+ "titles": [
+  "Create account · Coach Plus",
+  "Coach Plus",
+  "Today · Coach Plus",
+  "Students · Coach Plus",
+  "Feedback · Coach Plus",
+  "Menu · Coach Plus",
+  "Fees · Coach Plus",
+  "Classes · Coach Plus",
+  "Your plan · Coach Plus",
+  "Your coaching page · Coach Plus",
+  "Settings · Coach Plus"
+ ],
+ "addresses": [
+  "/ {\"v6\":1}",
+  "/ {\"v6\":2}",
+  "/ {\"v6\":3}",
+  "/ {\"v6\":4}"
+ ]
+}
+{"deep": "child Correct the n", "title": "Students · Coach Plus", "url": "/", "focus": "div \"Correct the nameNameSave the name\"", "h1": ["Aarav"]}
+{"deep": "child Pause, move", "title": "Students · Coach Plus", "url": "/", "focus": "main \"Enrolments\"", "h1": ["Enrolments"]}
+{"deep": "child Families conn", "title": "Students · Coach Plus", "url": "/", "focus": "main \"Families connected\"", "h1": ["Families connected"]}
+{"deep": "child Share feedbac", "title": "Feedback · Coach Plus", "url": "/", "focus": "main \"Feedback\"", "h1": ["Feedback"]}
+{"deep": "fees records", "title": "Coach Plus", "url": "/", "focus": "main \"Fees\"", "h1": ["Fees"]}
+{"deep": "fee confirm", "title": "Fees · Coach Plus", "url": "/", "focus": "NOTHING \"\"", "h1": ["Fees"]}
+{"deep": "fee open", "title": "Coach Plus", "url": "/", "focus": "main \"Kabir · 2026-12\"", "h1": ["Kabir · 2026-12"]}
+{"deep": "plan", "title": "Your plan · Coach Plus", "url": "/", "focus": "main \"Your plan\"", "h1": ["Your plan"]}
+{"deep": "your page", "title": "Your coaching page · Coach Plus", "url": "/", "focus": "main \"Your coaching page\"", "h1": ["Your coaching page"]}
+{"deep": "settings", "title": "Settings · Coach Plus", "url": "/", "focus": "main \"Settings\"", "h1": ["Settings"]}
+{"deep": "sign out", "title": "Coach Plus", "url": "/", "focus": "NOTHING \"\"", "h1": ["Teach.We’ll do the rest.", "Your schedule,sorted.", "Your weekbecomes classes.", "Attendancein one tap.", "A page parentstrust.", "One-clickfeedback.", "Grow withconfidence.", "Fees,tracked."]}
+{"deep": "sign out yes", "title": "Coach Plus", "url": "/", "focus": "NOTHING \"\"", "h1": ["Teach.We’ll do the rest.", "Your schedule,sorted.", "Your weekbecomes classes.", "Attendancein one tap.", "A page parentstrust.", "One-clickfeedback.", "Grow withconfidence.", "Fees,tracked."]}
+{"deep": "back after sign out", "title": "", "focus": "NOTHING \"\"", "h1": []}

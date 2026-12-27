@@ -1,0 +1,11 @@
+ok   class5: Your week (read by eye): ‹ | Your week | Class 5 | Mon · 4 PM | Remove | Class 5 A | Tue · 5 PM | Remove | + Add a class | Confirm my week
+ok   except: Your week (read by eye): ‹ | Your week | Dance | Mon · Tue · Wed · Thu · Fri · Sat · 6 PM | Remove | + Add a class | Confirm my week
+ok   two: Your week (read by eye): ‹ | Your week | Dance | Mon · Tue · Wed · Thu · Fri · Sat · 6 PM | Remove | Yoga | Sun · 8 AM | Remove | + Add a class | Confirm my week
+ok   class5: saved so: ["Class 5 A|Tue|17:00","Class 5|Mon|16:00"]
+ok   except: saved so: ["Dance|Fri|18:00","Dance|Mon|18:00","Dance|Sat|18:00","Dance|Thu|18:00","Dance|Tue|18:00","Dance|Wed|18:00"]
+ok   two: saved so: ["Dance|Fri|18:00","Dance|Mon|18:00","Dance|Sat|18:00","Dance|Thu|18:00","Dance|Tue|18:00","Dance|Wed|18:00","Yoga|Sun|08:00"]
+ok   leaving: Your week (read by eye): ‹ | Your week | Dance every day leaving | Sun · 6 PM | Remove | + Add a class | Confirm my week
+ok   hindi: Your week (read by eye): ‹ | Your week | कथक | Mon · Tue · Thu · Fri · Sat · 6 PM | Remove | चित्रकला | Sun · 9 AM | Remove | + Add a class | Confirm my week
+ok   half: Your week (read by eye): ‹ | Your week | No time was given for Shaam साढ़े संगीत. Add it with its time. | योग | Tue · 5 PM | Remove | + Add a class | Confirm my week
+ok   hindi: saved so: ["कथक|Fri|18:00","कथक|Mon|18:00","कथक|Sat|18:00","कथक|Thu|18:00","कथक|Tue|18:00","चित्रकला|Sun|09:00"]
+ok   half: saved so: ["योग|Tue|17:00"]

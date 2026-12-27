@@ -1,0 +1,15 @@
+// Lane RTM (round 10): second look at the new faults, and the notice under Programme. Real services.
+// EXPECTED (written first): a weekly class starts with week 1 after "Use this course"; the notice stands under Programme; Today never says "course confirmed" where nothing was confirmed.
+import { appendFileSync } from 'node:fs';
+import { test } from '@playwright/test';
+import { b, onboard, sql } from './real';
+import { academyOf, home, phone } from './rtc';
+const D = '/tmp/claude-0/s/088294314898/scratchpad/shots/rtm/', LOG = '/tmp/claude-0/s/088294314898/scratchpad/rtm/last.txt', say = (x: string) => appendFileSync(LOG, x + '\n');
+const DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(new Date());
+for (const [k, subject, week] of [['weekly', 'Craft', `${DAY} 7am Kids Craft`], ['weekly2', 'Drawing & Art', `${DAY} 7am Ages 6-8`], ['sport', 'Gymnastics', 'Mon 4pm Toddlers, Tue 4pm Ages 6-8, Wed 5pm Yoga Toddlers']] as const) test(k, async ({ browser }) => { test.setTimeout(200_000); const p = await phone(browser), mail = `rtm-last-${k}${Date.now().toString(36)}@example.test`; p.setDefaultTimeout(9000);
+  const w = async () => (await p.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ').replace(/ \| 🏠.*/, ''), see = async (n: string, len = 330) => { await p.waitForTimeout(800); await p.screenshot({ path: `${D}last-${k}-${n}.png` }); say(`## ${k} ${n}: ${(await w()).slice(0, len)}`); };
+  await onboard(p, { email: mail, name: 'Ananya Rao', gender: 'Female', subjects: subject === 'Craft' ? [] : [subject], week }, async n => { if (n === 'profile' && subject === 'Craft') { await p.getByText('+ Other').click(); await p.getByRole('checkbox', { name: /^Craft/ }).first().click(); } if (n === 'snapshot') { await p.getByText('Programme', { exact: true }).first().click(); await see('programme', 1200); } });
+  const ac = academyOf(mail); say('MAIL ' + mail); const plan = async () => { await home(p); await p.getByRole('button', { name: /open plan/i }).first().click(); };
+  if (k !== 'sport') { say('next ' + sql(`select to_char(min(starts_at) at time zone 'Asia/Kolkata','Dy DD Mon HH24:MI') from class_sessions where academy_id='${ac}' and starts_at>now()`)); await plan(); await see('before'); await home(p); await p.getByRole('button', { name: /(Explore|Open) →$/ }).last().click(); await b(p, /^Use this course/).first().click(); await b(p, /^Approve/).last().click(); await p.waitForTimeout(1400); await see('approved', 420); await plan(); await see('after'); await home(p); await see('today', 900); return; }
+  await home(p); await see('today', 700); await p.route(/rpc\/class_teaching/, r => r.fulfill({ status: 500, contentType: 'application/json', body: '{"code":"XX000","message":"x"}' })); await home(p); await see('today-unread', 700); await p.unroute(/class_teaching/);
+  sql(`update class_sessions set status='cancelled' where academy_id='${ac}' and batch_id not in (select id from batches where name like 'Yoga%')`); await plan(); await see('yoga', 900); await p.close(); });

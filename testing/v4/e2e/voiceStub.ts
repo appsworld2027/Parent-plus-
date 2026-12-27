@@ -65,7 +65,7 @@ export async function openSpeak(page: Page, stub: Parameters<typeof voiceStub>[1
   await backend(page, { academy: true, readyClass: true });
   await voiceStub(page, stub); if (mic) await fakeMicrophone(page);
   await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => (window as any).__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'Speak feedback', exact: true }).click();

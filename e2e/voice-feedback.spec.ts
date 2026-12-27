@@ -55,7 +55,7 @@ async function toSpeak(page: Page, failDraft = false) {
   await backend(page, { academy: true, readyClass: true });
   await voiceStub(page, failDraft);          // registered after the shared backend so it sees requests first
   await login(page);
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'Speak feedback', exact: true }).click();

@@ -1,0 +1,51 @@
+good: 200 true stored 1
+same again: 200 true stored 0
+script text: 200 true stored 1
+200 letters: 200 true stored 1
+201 letters: 200 false stored 0
+1 MB message: 200 false stored 0
+41 letter name: 200 false stored 0
+blank name: 200 false stored 0
+age 1: 200 false stored 0
+age 18: 200 false stored 0
+letters in phone: 200 false stored 0
+link in message: 200 false stored 0
+e-mail in message: 200 false stored 0
+null fields: 200 false stored 0
+unknown page: 200 false stored 0
+coach id as page: 200 false stored 0
+quote: 200 true stored 1
+null byte: 400 {"code": "22P05", "details": "\\u0000 cannot be converted to text.", "hint": null, "message": "unsupported Unicode escape sequence"} stored 0
+one number, three a day: ['200 true stored 1', '200 true stored 1', '200 true stored 1', '200 false stored 0']
+flood of 30 from new numbers: ['true stored 1', 'true stored 1', 'true stored 1', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0', 'false stored 0']
+waiting now 10
+a real parent straight after the flood: 200 false stored 0
+next hour, 12 more: ['true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'true stored 1', 'false stored 0', 'false stored 0'] waiting 20
+a real parent five days later, 20 unread: 200 false stored 0
+guest reads requests: (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table visitor_requests'})
+guest reads pages: (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table coach_pages'}) 401
+public_coach_page_v2 200 {"area": "Indiranagar, Bengaluru", "pack": "general", "slug": null, "about": "Small, happy steps in every Drawing & Art class, with plenty of time to play and try.", "academy": null, "timings": [{"day": "Mon", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Tue", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Wed", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Wed", "time": "23:18", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Thu", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Fri", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Sat", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}, {"day": "Sun", "time": "21:00", "label": "Beginners", "seats": null, "minutes": 60}], "activity": "Drawing & A
+   e-mail: False coach id: False any id: [] child: [] count of children: []
+v6_page_extra 200 {"look": {"font": null, "size": null, "tone": null, "theme": null, "avatar": null, "palette": null}, "name": "Ananya", "gender": "F", "classes": [], "subject": "drawing"}
+   e-mail: False coach id: False any id: [] child: [] count of children: []
+get_shared_coach_faq_by_ref 200 {}
+   e-mail: False coach id: False any id: [] child: [] count of children: []
+get_page_batches_by_ref 200 [{"id": "03ed344d-13ab-48ff-84e1-8d74a4a7a1c6", "name": "Beginners", "seats": "open"}, {"id": "d7ba5ae2-7a5b-4a1b-bcf2-45d6c40fdb21", "name": "Class group", "seats": "open"}]
+   e-mail: False coach id: False any id: ['03ed344d', 'd7ba5ae2'] child: [] count of children: []
+get_shared_coach_page 200 {"area": "Indiranagar, Bengaluru", "about": "Small, happy steps in every Drawing & Art class, with plenty of time to play and try.", "academy": null, "activity": "Drawing & Art", "age_group": "6 to 12 years", "coach_name": "", "price_note": ""}
+   e-mail: False coach id: False any id: [] child: [] count of children: []
+get_shared_coach_faq 200 {}
+   e-mail: False coach id: False any id: [] child: [] count of children: []
+get_shared_page_batches 200 [{"id": "03ed344d-13ab-48ff-84e1-8d74a4a7a1c6", "name": "Beginners", "seats": "open"}, {"id": "d7ba5ae2-7a5b-4a1b-bcf2-45d6c40fdb21", "name": "Class group", "seats": "open"}]
+   e-mail: False coach id: False any id: ['03ed344d', 'd7ba5ae2'] child: [] count of children: []
+== unpublished
+public_coach_page_v2 (200, None)
+v6_page_extra (200, None)
+get_shared_coach_faq_by_ref (200, None)
+get_page_batches_by_ref (200, [])
+get_shared_coach_page (200, None)
+get_shared_coach_faq (200, None)
+get_shared_page_batches (200, [])
+enquiry to an unpublished page: 200 false stored 0
+draft without a ref as a guest: (200, None)
+published again, same address: False

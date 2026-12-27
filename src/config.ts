@@ -39,3 +39,8 @@ export const appConfig = readConfig({
 
 // The interface preview (the app shell with no account) is a developer tool only: never offered to real users and never in production.
 export const devPreviewEnabled = appConfig.environment !== 'production' && process.env.EXPO_PUBLIC_DEV_PREVIEW === '1';
+
+// ONB W1 (founder, 21 Dec 2026). Support address for every "Contact support" link (mailto built in src/support/mailto.ts).
+export const SUPPORT_EMAIL = 'Spngmm@gmail.com';
+// Subjects a coach may pick in setup, for every role (addendum A3).
+export const SUBJECT_LIMIT = 3;

@@ -1,0 +1,33 @@
+note / private message; 3300 (b7a2f8e6) | 3500 (blob 01a1cdb96)
+Amit (own not written) beside Ameet अमीत | refused / refused | SENT / SENT
+Amit (own अमित) beside Ameet अमीत | SENT / SENT | SENT / SENT
+Ameet (own not written) beside Amit अमित | refused / refused | SENT / SENT
+Ameet (own अमीत) beside Amit अमित | SENT / SENT | SENT / SENT
+Sumit (own not written) beside Sumeet सुमीत | refused / refused | SENT / SENT
+Sumit (own सुमित) beside Sumeet सुमीत | SENT / SENT | SENT / SENT
+Sumeet (own not written) beside Sumit सुमित | refused / refused | SENT / SENT
+Sumeet (own सुमीत) beside Sumit सुमित | SENT / SENT | SENT / SENT
+Mila (own not written) beside Meela मीला | refused / refused | SENT / SENT
+Mila (own मिला) beside Meela मीला | SENT / SENT | SENT / SENT
+Meela (own not written) beside Mila मिला | refused / refused | SENT / SENT
+Meela (own मीला) beside Mila मिला | SENT / SENT | SENT / SENT
+Dilip (own not written) beside Dileep दिलीप | refused / refused | SENT / SENT
+Dilip (own दिलिप) beside Dileep दिलीप | SENT / SENT | SENT / SENT
+Dileep (own not written) beside Dilip दिलिप | refused / refused | SENT / SENT
+Dileep (own दिलीप) beside Dilip दिलिप | SENT / SENT | SENT / SENT
+Ravi (own not written) beside Ravee रवी | refused / refused | SENT / SENT
+Ravi (own रवि) beside Ravee रवी | SENT / SENT | SENT / SENT
+Ravee (own not written) beside Ravi रवि | refused / refused | SENT / SENT
+Ravee (own रवी) beside Ravi रवि | SENT / SENT | SENT / SENT
+Mira (own not written) beside Meera मीरा | refused / refused | SENT / SENT
+Mira (own मिरा) beside Meera मीरा | SENT / SENT | SENT / SENT
+Meera (own not written) beside Mira मिरा | refused / refused | SENT / SENT
+Meera (own मीरा) beside Mira मिरा | SENT / SENT | SENT / SENT
+Riya (own not written) beside Ria रीया | refused / refused | SENT / SENT
+Riya (own रिया) beside Ria रीया | SENT / SENT | SENT / SENT
+Ria (own not written) beside Riya रिया | refused / refused | SENT / SENT
+Ria (own रीया) beside Riya रिया | SENT / SENT | SENT / SENT
+Kay (own not written) beside Kai काई | refused / refused | refused / refused
+Kay (own के) beside Kai काई | refused / refused | refused / refused
+Kai (own not written) beside Kay के | refused / refused | refused / refused
+Kai (own काई) beside Kay के | refused / refused | refused / refused

@@ -1,0 +1,29 @@
+{
+ "coachType": "assistant", "version": 1, "label": "Assistant coach",
+ "nextActions": [
+  {"id": "assistant-next-find-the-class-you-help-with", "title": "Find the class you help with", "text": "Your lead coach or academy gives it to you.", "goTo": "classes", "tags": {"stages": [2, 3, 4]}},
+  {"id": "assistant-next-learn-the-names-in-your-class", "title": "Learn the names in your class", "text": "You will be the one they turn to when the lead coach is busy.", "goTo": "students", "tags": {"stages": [5]}},
+  {"id": "assistant-next-look-at-what-the-class-will-do", "title": "Look at what the class will do", "text": "Knowing the plan is half of helping well.", "goTo": "plan", "tags": {"stages": [6]}},
+  {"id": "assistant-next-read-the-plan-for-your-class", "title": "Read the plan for your class", "text": "Then ask the lead coach where they need you most.", "goTo": "plan", "tags": {"stages": [7]}},
+  {"id": "assistant-next-take-the-register", "title": "Take the register", "text": "It frees the lead coach to begin.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "assistant-next-write-what-you-saw-from-the-side", "title": "Write what you saw from the side", "text": "You notice things the lead coach cannot.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "assistant-next-complete-your-note", "title": "Complete your note", "text": "Save it, and the owner takes it from there.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "assistant-next-see-where-you-are-needed-next", "title": "See where you are needed next", "text": "Your classes are listed by day.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "assistant-next-ask-which-class-you-help-with-now", "title": "Ask which class you help with now", "text": "It shows here once it is yours.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "assistant-tip-arrive-before-the-children", "title": "Arrive before the children", "text": "Setting up together is the best time to ask questions."},
+  {"id": "assistant-tip-stand-where-you-can-see-everyone", "title": "Stand where you can see everyone", "text": "Move to the child who has gone quiet."},
+  {"id": "assistant-tip-let-the-child-try-first", "title": "Let the child try first", "text": "Count to five in your head before you help."},
+  {"id": "assistant-tip-tell-the-lead-coach-first", "title": "Tell the lead coach first", "text": "A worry about a child goes to them before anyone else."}
+ ],
+ "growthIdeas": [
+  {"id": "assistant-grow-keep-a-list-of-good-ideas", "title": "Keep a list of good ideas", "text": "What you see working today you can teach yourself one day.", "goTo": "ideas"},
+  {"id": "assistant-grow-offer-to-lead-the-warm-up", "title": "Offer to lead the warm-up", "text": "A few minutes in front of the class is good practice.", "goTo": "try"}
+ ],
+ "emptyStates": [
+  {"id": "assistant-empty-you-have-no-class-yet", "title": "You have no class yet", "text": "It appears here once your academy gives you one.", "place": "classes"},
+  {"id": "assistant-empty-no-names-yet", "title": "No names yet", "text": "The children in your class will show here.", "place": "students"},
+  {"id": "assistant-empty-nothing-to-note-yet", "title": "Nothing to note yet", "text": "After class, write what you saw.", "goTo": "classes", "place": "feedback"}
+ ]
+}

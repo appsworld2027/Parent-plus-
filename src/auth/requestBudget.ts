@@ -9,12 +9,15 @@ export function requestBudgetMs(url: string): number {
   const rpc = /\/rest\/v1\/rpc\/([a-z_]+)(?:\?|$)/.exec(url)?.[1];
   if (rpc && FEE_WRITES.has(rpc)) return FEE_WRITE_BUDGET_MS;
   if (url.endsWith('/functions/v1/scan-roster')) return 65_000;
-  if (url.endsWith('/functions/v1/voice-draft')) return 45_000;
+  if (/\/functions\/v1\/(?:voice-draft|week-voice)$/.test(url)) return 45_000; // both may transcribe for up to 40 s
+  if (url.endsWith('/functions/v1/week-read')) return 25_000; // src/v6/week/reading.ts gives up by itself after 20 s
   if (url.includes('/storage/v1/object/parentplus-class-media/')) return 90_000;
   return 15_000;
 }
 
-// QA-DEF-6323: stale-state guards raise P0409 on the server (PostgREST retried 40001 until a 504). Hand screens the 40001 they already understand.
+/** Somebody else changed it meanwhile. PostgREST answers P0409 with HTTP 500, which `staleStateReply` below does not touch, so a screen hears either code (P267). */
+export const staleCode = (code: unknown) => code === 'P0409' || code === '40001';
+// QA-DEF-6323: stale-state guards raise P0409 on the server (PostgREST retried 40001 until a 504). An answer with 400 is handed on as the 40001 screens already understand.
 export function staleStateReply(url: string, body: ArrayBuffer): Response | null {
   if (!/\/rest\/v1\/rpc\//.test(url)) return null;
   try {

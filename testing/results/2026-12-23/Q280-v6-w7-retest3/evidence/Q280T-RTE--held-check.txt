@@ -1,0 +1,43 @@
+ RUN  v5.1.0 /home/user/Parent-plus-
+swimming load held -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+swimming month clean {"id":"ge-month-2","title":"A strong first month","weeks":[{"theme":"Get to know each othe
+swimming getPack -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+swimming Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+swimming Today idea clean "Freeze and listen"
+swimming courseHeld true
+drawing load held -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+drawing month clean {"id":"ge-month-2","title":"A strong first month","weeks":[{"theme":"Get to know each othe
+drawing getPack -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+drawing Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+drawing Today idea clean "Freeze and listen"
+drawing courseHeld true
+phonetics load held -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+phonetics month clean {"id":"ge-month-2","title":"A strong first month","weeks":[{"theme":"Get to know each othe
+phonetics getPack -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+phonetics Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+phonetics Today idea clean "Freeze and listen"
+phonetics courseHeld true
+gymnastics load held -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+gymnastics month clean {"id":"ge-month-2","title":"A strong first month","weeks":[{"theme":"Get to know each othe
+gymnastics getPack -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+gymnastics Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+gymnastics Today idea clean "Freeze and listen"
+gymnastics courseHeld true
+football load held -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+football month clean {"id":"ge-month-2","title":"A strong first month","weeks":[{"theme":"Get to know each othe
+football getPack -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+football Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+football Today idea clean "Freeze and listen"
+football courseHeld true
+yoga load held -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+yoga month clean {"id":"ge-month-2","title":"A strong first month","weeks":[{"theme":"Get to know each othe
+yoga getPack -> general clean {"code":"general","version":2,"label":"Your classes","keywords":[],"specialisations":{},"p
+yoga Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+yoga Today idea clean "Freeze and listen"
+yoga courseHeld true
+held after it was opened this session -> football football
+ ✓ testing/v6/w7/rte-held.check.ts > held 360ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  23:31:50
+   Duration  526ms (tests 87%, transform 9%, setup 2%, worker 1%, import 1%)

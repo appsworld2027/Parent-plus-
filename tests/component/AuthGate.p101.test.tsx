@@ -3,7 +3,7 @@
 // and a ref-based double-submit guard so two quick Enter presses send one sign-in request.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest';
 const state = vi.hoisted(() => ({ module: 'coach' as 'coach' | 'parent', recovery: false, session: null as null | { user: { id: string } }, client: true }));
 const signIn = vi.hoisted(() => vi.fn());
 const update = vi.hoisted(() => vi.fn(async () => ({ error: null })));
@@ -21,9 +21,11 @@ vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: ({ fallback }: { fallback: React.ReactNode }) => fallback }));
 vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
-vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; }); // StickyActionBar (ONB W1) reads the insets context
 import { AuthGate } from '../../src/auth/AuthGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { INSIDE } from '../../src/start/parts';
+beforeAll(async () => { await INSIDE.load(); }, 60_000); // fetched ahead, as it is while a person signs in (QA-DEF-1101)
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
 const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement;
@@ -101,7 +103,7 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
   it('FB16-A1: the sign-up hint asks for at least 6 characters', async () => {
     await mount();
     await act(async () => { btn('Create an account').click(); });
-    expect(host.textContent).toContain('Use at least 6 characters.');
+    expect(host.textContent).toContain('At least 6 characters.');
     expect(host.textContent).not.toContain('15 characters');
   });
   it('QA-DEF-2414: a sign-in that fails at the network level is retried once before any error shows', async () => {

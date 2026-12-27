@@ -1,6 +1,7 @@
 // FB16 S3 (CP-A5, CP-A6, CP-B1, CP-A2): lean first-run profile. Pure: no I/O, no clock.
 // Time zone and currency are never asked (IST and INR are database defaults; later from location).
 import { ALL_PACK_CODES, PACK_MANIFESTS } from '../curriculum';
+import { cleanOtherSubject } from './nameSuggestions';
 
 export type Gender = 'M' | 'F';
 
@@ -39,12 +40,13 @@ function clock(t: string): string | null {
   if (h > 23) return null;
   return `${h % 12 || 12}${min === '00' ? '' : ':' + min} ${h < 12 ? 'am' : 'pm'}`;
 }
-export type NameInput = { expertise: string[]; ageBand?: string; schedule?: { days: string[]; time?: string } };
+export type NameInput = { expertise: string[]; ageBand?: string; schedule?: { days: string[]; time?: string }; otherSubject?: string };
 // Class name and batch name are separate fields; both are suggestions the user edits before saving.
 export function suggestNames(i: NameInput): { className: string; batchName: string } {
   const first = i.expertise.find(c => EXPERTISE_CODES.has(c));
-  if (!first) return { className: 'My class', batchName: 'Batch 1' };
-  const label = PACK_MANIFESTS[first as keyof typeof PACK_MANIFESTS].label;
+  const other = i.expertise.includes('other') ? cleanOtherSubject(i.otherSubject) : ''; // FB19 C06: a typed subject names the first class when no listed subject was chosen
+  if (!first && !other) return { className: 'My class', batchName: 'Batch 1' };
+  const label = first ? PACK_MANIFESTS[first as keyof typeof PACK_MANIFESTS].label : other;
   const age = i.ageBand && /^\d+_\d+$/.test(i.ageBand) ? `${i.ageBand.replace('_', '-')} yrs` : '';
   const days = (i.schedule?.days ?? []).map(d => DAYS[d]).filter(Boolean).join('/');
   const time = i.schedule?.time ? clock(i.schedule.time) : null;

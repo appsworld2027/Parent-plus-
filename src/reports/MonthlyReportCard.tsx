@@ -1,3 +1,4 @@
+import { type ChildName, childNamesOf } from '../shared/childNames';
 import React, { useRef, useState } from 'react';
 import { assertWithinPages } from '../shared/paging';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -37,11 +38,11 @@ export async function loadFacts(db: NonNullable<typeof supabase>, academy: strin
     for (const o of chunk) { if (isSentReport(o.note)) continue; const mine = rec.filter(r => r.observation_id === o.id); if (o.recorded_at && mine.length === 1 && mine[0].student_id === student) notes.push({ recorded_at: o.recorded_at, note: o.note }); }
   }
   // DEF-B5: names of the other children in this academy, so a note or Next line naming one is kept out of this family's text. A failed read fails the whole preparation (nothing is shown unchecked).
-  const people = await paged<{ id: string; name: string }>((f, t) => db.from('students').select('id,name').eq('academy_id', academy).neq('id', student).order('id').range(f, t));
-  return { marks, notes, others: people.map(p => p.name).filter(Boolean) };
+  const people = await paged<{ id: string; name: string; archived_at: string | null }>((f, t) => db.from('students').select('id,name,archived_at').eq('academy_id', academy).neq('id', student).order('id').range(f, t));
+  return { marks, notes, others: childNamesOf(people.filter(p => p.name)) };
 }
 export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, stages = [], disabled }: { academy: string; stages?: string[]; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[]; others: string[] } | null>(null), [next, setNext] = useState(''), [sending, setSending] = useState(false), [sent, setSent] = useState(false), [sendError, setSendError] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[]; others: ChildName[] } | null>(null), [next, setNext] = useState(''), [sending, setSending] = useState(false), [sent, setSent] = useState(false), [sendError, setSendError] = useState('');
   const ids = useRef<{ obs: string; req: string } | null>(null);
   const [panelSent, setPanelSent] = useState<string | null>(null);
   const current = useRef(student); current.current = student;

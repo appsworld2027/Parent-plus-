@@ -1,0 +1,33 @@
+// Lane RTE (round 7): the words and pictures of every course screen, for every subject, on the real services. RTE_ONLY=Chess,Yoga limits it. The words are saved, then read by a person.
+// EXPECTED (written first): each subject shows its own course on every screen; swimming (held) shows the general course and one honest line; nothing runs off a 390 or 320 wide screen.
+import { appendFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { test, type Page } from '@playwright/test';
+import { b, onboard, sql } from './real';
+import { academyOf, home, phone, tab } from './rtc';
+const D = '/tmp/claude-0/s/088294314898/scratchpad/shots/rte/', FOUR = ['Drawing & Art', 'Phonetics & Reading', 'Gymnastics', 'Football'];
+const ALL = [...FOUR, 'Painting', 'Craft', 'Calligraphy', 'Sketching', 'Spoken English', 'Hindi', 'Storytelling', 'Music', 'Singing', 'Chess', 'Maths', 'Dance', 'Yoga', 'Swimming', 'Skating', 'Martial arts', 'Cricket', 'Badminton', 'Tennis', 'Basketball', 'handwriting', 'tuition'];
+/** Text that leaves the screen, or that is cut by its own box. */
+const off = (p: Page) => p.evaluate(() => { const w = innerWidth, out: string[] = []; if (document.documentElement.scrollWidth > w + 1) out.push('PAGE WIDER ' + document.documentElement.scrollWidth);
+  for (const e of document.querySelectorAll<HTMLElement>('div,span')) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue; let s: HTMLElement | null = e.parentElement, scroll = false; while (s) { const o = getComputedStyle(s).overflowX; if ((o === 'auto' || o === 'scroll') && s.scrollWidth > s.clientWidth + 2) { scroll = true; break; } s = s.parentElement; } if (scroll) continue;
+    if (r.right > w + 1 || r.left < -1) out.push('OFF ' + e.textContent!.slice(0, 50)); else if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === 'hidden') out.push('CUT ' + e.textContent!.slice(0, 60)); } return [...new Set(out)]; });
+for (const subject of (process.env.RTE_ONLY ?? ALL.join()).split(',')) test(subject, async ({ browser }) => {
+  test.setTimeout(240_000); const id = subject.toLowerCase().replace(/[^a-z]+/g, ''), late = ['handwriting', 'tuition'].includes(subject), mail = `rte-s-${id}${Date.now().toString(36)}@example.test`, p = await phone(browser);
+  const see = async (n: string, q: Page = p) => { await q.waitForTimeout(800); await q.screenshot({ path: `${D}${id}-${n}.png` }); const sh = q.getByTestId('v6-sheet'), w = (await (await sh.count() ? sh.last() : q.locator('body')).innerText()).replace(/\s*\n\s*/g, ' | ').replace(/ \| 🏠.*/, ''), f = (await q.locator('input,textarea').evaluateAll(e => e.map(x => `${x.getAttribute('aria-label')}={${(x as HTMLInputElement).value}/${(x as HTMLInputElement).placeholder}}`))).join(' · '), pics = await q.evaluate(() => [...new Set([...document.querySelectorAll('img')].map(i => i.src).filter(x => /activity|week|road|library/.test(x)).map(x => x.split('/').slice(-2).join('/')))].join(','));
+    const wide = await off(q); await q.setViewportSize({ width: 320, height: 700 }); await q.waitForTimeout(250); const narrow = await off(q); if (narrow.length) await q.screenshot({ path: `${D}${id}-${n}-320.png` }); await q.setViewportSize({ width: 390, height: 812 });
+    appendFileSync(`${D}words.txt`, `## ${id} ${n}: ${w}${f ? ` F: ${f}` : ''}${pics ? ` PIC: ${pics}` : ''}${wide.length ? ` 390: ${wide.join(' ; ')}` : ''}${narrow.length ? ` 320: ${narrow.join(' ; ')}` : ''}\n`); };
+  const go = async (n: string, f: () => Promise<unknown>, q: Page = p) => { try { await f(); } catch (e) { appendFileSync(`${D}words.txt`, `!! ${id} ${n} ${String(e).split('\n')[0].slice(0, 120)} ${String(e).match(/waiting for .*/)?.[0].slice(0, 120) ?? ''}\n`); } await see(n, q); };
+  await onboard(p, { email: mail, name: 'Ananya Rao', gender: 'Female', subjects: FOUR.includes(subject) ? [subject] : late ? ['Drawing & Art'] : [], week: 'Mon Wed Fri 4pm Beginners, Tue Thu 5pm Ages 9-12' }, async n => {
+    if (n === 'profile' && !FOUR.includes(subject) && !late) { await p.getByText('+ Other').click(); await p.getByRole('checkbox', { name: subject, exact: true }).click(); }
+    if (n === 'snapshot' && !late) { await see('page'); await go('page-programme', () => p.getByText('Programme', { exact: true }).first().click()); } });
+  const ac = academyOf(mail); if (late) sql(`select set_config('coach_profile.confirm','on',false); update coach_profile set expertise=array['${subject}'] where user_id=(select id from auth.users where email='${mail}')`);
+  await home(p); await see('today');
+  await go('plan', () => p.getByRole('button', { name: /open plan/i }).first().click()); await home(p); await go('try', () => b(p, /Try this today/).first().click()); await home(p); await go('ideas', () => b(p, /Explore Class Activities/).first().click());
+  await home(p); await go('road', () => p.getByRole('button', { name: /(Explore|Open) →$/ }).last().click()); await go('sheet', () => b(p, /^Use this course/).first().click()); await go('approved', () => b(p, /^Approve/).last().click());
+  await home(p); await go('growth', () => b(p, /^Growth/).last().click()); await go('opps', () => b(p, /opportunit/i).first().click());
+  sql(`insert into students(academy_id,name,age_years) values('${ac}','Tiya',10)`); sql(`insert into enrolments(academy_id,student_id,batch_id,starts_on) select '${ac}',s.id,b.id,current_date-10 from students s, batches b where s.academy_id='${ac}' and b.academy_id='${ac}' and b.name='Beginners'`);
+  sql(`update class_sessions set starts_at=date_trunc('minute',now())-interval '10 min', ends_at=date_trunc('minute',now())+interval '50 min' where id=(select s.id from class_sessions s join batches b on b.id=s.batch_id where b.academy_id='${ac}' and b.name='Beginners' and s.starts_at>now() order by s.starts_at limit 1)`);
+  await home(p); await see('live'); await go('feedback', () => tab(p, 'Feedback'));
+  try { const ref = execFileSync('python3', ['-c', `import sys;sys.path.insert(0,'testing/v6/w7')\nfrom priv_api import U\nu=U('${mail}');r=u.rpc('get_my_coach_page')\nif not (r[1] or {}).get('values'): u.rpc('ensure_coach_page_draft',p_activity='${subject.replace('&', 'and')}',p_about='',p_age_group='',p_area='',p_price_note='')\nprint(u.rpc('publish_coach_page')[1]['token'])`], { encoding: 'utf8', cwd: '/home/user/Parent-plus-' }).trim();
+    const g = await phone(browser); await g.goto(`/c/${ref}`); await g.waitForTimeout(2500); await see('public', g); await g.screenshot({ path: `${D}${id}-public-full.png`, fullPage: true }); } catch (e) { appendFileSync(`${D}words.txt`, `!! ${id} public ${String(e).slice(0, 200)}\n`); }
+});

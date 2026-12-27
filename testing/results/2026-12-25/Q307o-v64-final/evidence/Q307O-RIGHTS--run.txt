@@ -1,0 +1,71 @@
+staff [['admin'], ['coach']]
+ok   write by visitor refused [401, {"code": "42501", "details": null, "hint": null, "message": "permission denied for function record_class_setup"}]
+ok   write by stranger refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   write by other owner refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   write by invited coach refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   write by administrator refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   write by parent refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   nothing written by them
+ok   owner writes [200, {"classes": 1, "sessions": 2}]
+ok   same id again: same answer, nothing changed [200, {"classes": 1, "sessions": 2}]
+ok   same id from another academy refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   another academy's class refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   own class into another academy refused [403, {"code": "42501", "details": null, "hint": null, "message": "Not available"}]
+ok   classes that have a record keep it [200, {"classes": 0, "sessions": 0}]
+ok   a time without a class is not recorded [200, {"classes": 0, "sessions": 0}]
+ok   one row in all [["voice", "0", "16:00:00"], ["voice", "2", "16:00:00"]]
+ok   read by visitor 401 0 0
+ok     how often AI read, closed to visitor 401
+ok   read by stranger 200 0 0
+ok     how often AI read, closed to stranger 403
+ok   read by other owner 200 0 0
+ok     how often AI read, closed to other owner 403
+ok   read by invited coach 200 0 0
+ok     how often AI read, closed to invited coach 403
+ok   read by parent 200 0 0
+ok     how often AI read, closed to parent 403
+ok   read by owner 200 1 2
+ok     how often AI read, closed to owner 403
+ok   read by administrator 200 1 2
+ok     how often AI read, closed to administrator 403
+ok   visitor: no direct insert, update, delete on class_setups [401, 401, 401]
+ok   visitor: no direct insert, update, delete on class_setup_items [401, 401, 401]
+ok   visitor: no direct insert, update, delete on week_read_uses [401, 401, 401]
+ok   owner: no direct insert, update, delete on class_setups [403, 403, 403]
+ok   owner: no direct insert, update, delete on class_setup_items [403, 403, 403]
+ok   owner: no direct insert, update, delete on week_read_uses [403, 403, 403]
+ok   other owner: no direct insert, update, delete on class_setups [403, 403, 403]
+ok   other owner: no direct insert, update, delete on class_setup_items [403, 403, 403]
+ok   other owner: no direct insert, update, delete on week_read_uses [403, 403, 403]
+ok   administrator: no direct insert, update, delete on class_setups [403, 403, 403]
+ok   administrator: no direct insert, update, delete on class_setup_items [403, 403, 403]
+ok   administrator: no direct insert, update, delete on week_read_uses [403, 403, 403]
+ok   counting by visitor refused 401
+ok   counting by owner refused 403
+ok   counting by other owner refused 403
+ok   refused: no list [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: empty [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: a name in it [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: day 7 [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: 25:00 [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: day in quotes [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: 211 lines [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: not an id [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   refused: an unknown way [400, {"code": "22023", "details": null, "hint": null, "message": "Unknown setup"}]
+ok   eight at once with one id: one record [[200, {"classes": 1, "sessions": 1}], [200, {"classes": 1, "sessions": 1}]]
+ok   week-read refuses visitor [401, {"code": "UNAUTHORIZED"}]
+ok   week-read refuses stranger [403, {"code": "UNAUTHORIZED"}]
+ok   week-read refuses other owner [403, {"code": "UNAUTHORIZED"}]
+ok   week-read refuses invited coach [403, {"code": "UNAUTHORIZED"}]
+ok   week-read refuses administrator [403, {"code": "UNAUTHORIZED"}]
+ok   week-read refuses parent [403, {"code": "UNAUTHORIZED"}]
+ok   week-read counted nothing for them
+ok   week-read refuses 2,001 letters [400, {"code": "INVALID"}]
+ok   week-read refuses only blanks [400, {"code": "INVALID"}]
+ok   week-read refuses unknown way [400, {"code": "INVALID"}]
+ok   fourteen at once: ten read, four told of the limit [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 429, 429, 429, 429]
+ok   sixty in 30 days: the month is full [429, {"code": "LIMIT_MONTH"}]
+removing a class directly 403
+academy not removable by hand: ERROR:  update or delete on table "academies" violates foreign key constraint "students_academy_id_fkey" on table "students"
+DETAIL:  Key (id)=(478e6450-b7ae-4f74-a370-05a4ba789a2f) is still reference
+DIFFERENT: 0

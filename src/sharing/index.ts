@@ -2,7 +2,7 @@
 export type { Entitlements, ShareFormat, ShareKind, ShareLang, ShareResult, ShareRole, ShareSnapshot } from './types';
 export { SHARE_FORMATS } from './types';
 export { FORMAT_LABELS, shareGuard, shareText } from './messages';
-export { shareAllowed } from './channels';
+export { facebookPageLink, shareAllowed } from './channels';
 export { copyLink, runShare, type ShareCaps, type ShareOutcome } from './actions';
 export { sharingEntitlements } from './entitlements';
 export { sharingTeaser, type SharingTeaser } from './teaser';

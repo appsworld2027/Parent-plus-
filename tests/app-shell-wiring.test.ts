@@ -2,7 +2,7 @@
 // Source checks, plus e2e `coach-v3-menu` (MENU-01, MENU-06) in a browser. Each assertion names the founder rule it protects.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-const app = readFileSync('App.tsx', 'utf8');
+const app = readFileSync('src/earlier/EarlierApp.tsx', 'utf8');
 describe('App.tsx wiring', () => {
   it('both inbox cards get the session state, so a signed-out shell never calls the inbox (401 loop)', () => {
     const cards = app.match(/<CoachMessagesToday [^\n]*/g) ?? [];
@@ -16,8 +16,9 @@ describe('App.tsx wiring', () => {
     expect(app.match(/<MenuSignOut/g)).toHaveLength(1);
     expect(app).not.toContain('<SignOutButton');
   });
-  it('the development banner needs the dev flag as well as the preview, and the top bar has no tagline fallback', () => {
-    expect(app).toContain('exitPreview&&devPreviewEnabled&&');
+  it('ONB-R17: no development banner or version on product screens (the version lives in Settings, About)', () => {
+    expect(app).not.toContain('DEVELOPMENT PREVIEW');
+    expect(app).not.toMatch(/\bv\{appVersion\}/);
     expect(app).not.toMatch(/more connected/i);
   });
 });

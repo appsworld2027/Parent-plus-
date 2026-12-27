@@ -12,7 +12,7 @@ export function markCounts(marks: Record<string, string>): Record<Mark, number> 
 }
 export type Marks = Record<string, Mark>;
 export type ClassSession = { id: string; batch_id: string; starts_at: string; ends_at: string; room: string;
-  status: 'scheduled' | 'completed' | 'cancelled'; attendance_revision: number; instructor?: string | null; cancel_reason?: string | null; notice_state?: 'none' | 'not_sent' | 'sent' };
+  status: 'scheduled' | 'completed' | 'cancelled'; attendance_revision: number; instructor?: string | null; cancel_reason?: string | null; notice_state?: 'none' | 'not_sent' | 'sent'; /** Families have read that it is cancelled, and nothing since (202612251600). */ cancel_told?: boolean };
 export type ClassDraft = { id: string; batch: string; startDate: string; startTime: string; endDate: string; endTime: string;
   room: string; status: ClassSession['status']; instructor?: string };
 export type ClassContext = { sessions: ClassSession[]; batches: Batch[]; students: Student[]; enrolments: Enrolment[]; pauses?: Pause[] };
@@ -32,10 +32,17 @@ function formatterFor(timezone: string): Intl.DateTimeFormat {
   return f;
 }
 
+// Screens ask for the same few classes again and again, so the last answers are kept: a moment in a zone never changes. Each caller gets its own copy.
+const answers = new Map<string, { date: string; time: string }>();
 export function localParts(iso: string, timezone: string) {
+  const key = `${timezone}|${iso}`, known = answers.get(key);
+  if (known) return { ...known };
   const parts = formatterFor(timezone).formatToParts(new Date(iso));
   const get = (type: string) => parts.find(p => p.type === type)!.value;
-  return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  const answer = { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  if (answers.size >= 2000) answers.clear();
+  answers.set(key, answer);
+  return { ...answer };
 }
 
 // Native Date parsing uses the phone timezone. Explicitly resolve academy wall

@@ -1,0 +1,55 @@
+ RUN  v5.1.0 /home/user/Parent-plus-
+football loadPackResult held -> general clean {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+football month offered clean {"id":"ge-month-1","title":"Steady progress","weeks":[{"theme":"Getting started","templateIds":["ge-explore"]}
+football peek false
+football getPack -> general clean {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+football Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+football Today idea clean "One-minute warm-up"
+football feedback skills clean ["participation","confidence","focus","effort"]
+football coach is told clean ["A named person must read this first."]
+chess loadPackResult held -> general clean {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+chess month offered clean {"id":"ge-month-1","title":"Steady progress","weeks":[{"theme":"Getting started","templateIds":["ge-explore"]}
+chess peek false
+chess getPack -> general clean {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+chess Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+chess Today idea clean "One-minute warm-up"
+chess feedback skills clean ["participation","confidence","focus","effort"]
+chess coach is told clean ["A named person must read this first."]
+yoga loadPackResult held -> general LEAK Bring it all together {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+yoga month offered LEAK Bring it all together {"id":"ge-month-1","title":"Steady progress","weeks":[{"theme":"Getting started","templateIds":["ge-explore"]}
+yoga peek false
+yoga getPack -> general LEAK Bring it all together {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+yoga Today plan clean {"title":"Explore and practise","stage":{"name":"main","title":"Main learning"}}
+yoga Today idea clean "One-minute warm-up"
+yoga feedback skills clean ["participation","confidence","focus","effort"]
+yoga coach is told clean ["A named person must read this first."]
+drawing loadPackResult held -> general LEAK Bring it all together | Bring it all together {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+drawing month offered LEAK Bring it all together | Bring it all together {"id":"ge-month-1","title":"Steady progress","weeks":[{"theme":"Getting started","templateIds":["ge-explore"]}
+drawing peek false
+drawing getPack -> drawing LEAK From shapes to characters | Lines that dance | Colour mixing magic | Draw a story scene | Look closely, draw slowly {"code":"drawing","version":1,"label":"Drawing","keywords":["drawing","draw","art","arts","sketch","painting",
+drawing Today plan LEAK From shapes to characters {"title":"From shapes to characters","stage":{"name":"main","title":"Build a character"}}
+drawing Today idea LEAK Shadow tracing "Shadow tracing"
+drawing feedback skills clean ["confidence","line control","colour use","imagination","focus"]
+drawing coach is told clean ["A named person must read this first."]
+phonetics loadPackResult held -> general LEAK Bring it all together {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+phonetics month offered LEAK Bring it all together {"id":"ge-month-1","title":"Steady progress","weeks":[{"theme":"Getting started","templateIds":["ge-explore"]}
+phonetics peek false
+phonetics getPack -> phonetics LEAK Listen. Discover. Say. | Letter sounds: a, b, c | Blend it together | Rhyme time | Storytelling through sounds {"code":"phonetics","version":1,"label":"Phonetics","keywords":["phonics","phonetics","phonetic","letter sound
+phonetics Today plan LEAK Listen. Discover. Say. {"title":"Listen. Discover. Say.","stage":{"name":"main","title":"Picture sounds"}}
+phonetics Today idea LEAK Rhyme catch "Rhyme catch"
+phonetics feedback skills clean ["sound recognition","blending","listening","confidence","participation"]
+phonetics coach is told clean ["A named person must read this first."]
+gymnastics loadPackResult held -> general LEAK Bring it all together {"code":"general","version":1,"label":"Your classes","keywords":[],"specialisations":{},"physical":false,"them
+gymnastics month offered LEAK Bring it all together {"id":"ge-month-1","title":"Steady progress","weeks":[{"theme":"Getting started","templateIds":["ge-explore"]}
+gymnastics peek false
+gymnastics getPack -> gymnastics LEAK Find your balance | Rolling safely | Jump and land | Little strength circuit | Flexible and calm {"code":"gymnastics","version":3,"label":"Gymnastics","keywords":["gymnastics","gymnastic","gym","tumble","tum
+gymnastics Today plan LEAK Find your balance {"title":"Find your balance","stage":{"name":"main","title":"Balance shapes"}}
+gymnastics Today idea LEAK Shape statues "Shape statues"
+gymnastics feedback skills clean ["balance","body control","strength","coordination","confidence","listening to instructions"]
+gymnastics coach is told clean ["A named person must read this first."]
+held after it was opened this session -> football football
+·
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:36:43
+   Duration  452ms (transform 53%, import 26%, tests 15%, setup 4%, worker 1%)

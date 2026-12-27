@@ -1,0 +1,51 @@
+L6-01 drawing f: ["ok","Asha · Classes","https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg",[1200,630],80,1,"1200","630"]
+L6-01 drawing m: ["ok","Vikram · Classes","https://coach.example.test/library/link-drawing-male.f5b299c266.jpg",[1200,630],79,1,"1200","630"]
+L6-01 phonetics f: ["ok","Asha · Classes","https://coach.example.test/library/link-phonetics-female.f35b2e3ca9.jpg",[1200,630],79,1,"1200","630"]
+L6-01 phonetics m: ["ok","Vikram · Classes","https://coach.example.test/library/link-phonetics-male.d342050c85.jpg",[1200,630],88,1,"1200","630"]
+L6-01 gymnastics f: ["ok","Asha · Classes","https://coach.example.test/library/link-gymnastics-female.74bde5ab23.jpg",[1200,630],85,1,"1200","630"]
+L6-01 gymnastics m: ["ok","Vikram · Classes","https://coach.example.test/library/link-gymnastics-male.5259fe5604.jpg",[1200,630],91,1,"1200","630"]
+L6-01 football f: ["ok","Asha · Classes","https://coach.example.test/library/link-football-female.d10f42f166.jpg",[1200,630],95,1,"1200","630"]
+L6-01 football m: ["ok","Vikram · Classes","https://coach.example.test/library/link-football-male.2e4c4355f9.jpg",[1200,630],85,1,"1200","630"]
+L6-01 cricket f: ["ok","Asha · Classes","https://coach.example.test/library/link-cricket-female.00b1eefcb8.jpg",[1200,630],86,1,"1200","630"]
+L6-01 cricket m: ["ok","Vikram · Classes","https://coach.example.test/library/link-cricket-male.62e8a1f6b9.jpg",[1200,630],83,1,"1200","630"]
+L6-01 dance f: ["ok","Asha · Classes","https://coach.example.test/library/link-dance-female.162db19491.jpg",[1200,630],86,1,"1200","630"]
+L6-01 dance m: ["ok","Vikram · Classes","https://coach.example.test/library/link-dance-male.b22dc46449.jpg",[1200,630],82,1,"1200","630"]
+L6-01 music f: ["ok","Asha · Classes","https://coach.example.test/library/link-music-female.498a168482.jpg",[1200,630],85,1,"1200","630"]
+L6-01 music m: ["ok","Vikram · Classes","https://coach.example.test/library/link-music-male.ab2696c75e.jpg",[1200,630],73,1,"1200","630"]
+L6-01 martial_arts f: ["ok","Asha · Classes","https://coach.example.test/library/link-martial_arts-female.b8fd853aa7.jpg",[1200,630],77,1,"1200","630"]
+L6-01 martial_arts m: ["ok","Vikram · Classes","https://coach.example.test/library/link-martial_arts-male.a7f63cbb66.jpg",[1200,630],92,1,"1200","630"]
+L6-01 skating f: ["ok","Asha · Classes","https://coach.example.test/library/link-skating-female.ad690d3ab2.jpg",[1200,630],89,1,"1200","630"]
+L6-01 skating m: ["ok","Vikram · Classes","https://coach.example.test/library/link-skating-male.3d26d225be.jpg",[1200,630],80,1,"1200","630"]
+L6-01 arts f: ["ok","Asha · Classes","https://coach.example.test/library/link-arts-female.61643db6a9.jpg",[1200,630],83,1,"1200","630"]
+L6-01 arts m: ["ok","Vikram · Classes","https://coach.example.test/library/link-arts-male.f23beaf3d7.jpg",[1200,630],80,1,"1200","630"]
+L6-01 different pictures: 20
+L6-01 wrong: 0
+L6-01 whole head: <meta name="robots" content="index,follow">
+<meta name="description" content="Classes for ages 5 – 12 years in Mylapore.">
+<meta property="og:title" content="Asha · Classes">
+<meta property="og:description" content="Classes for ages 5 – 12 years in Mylapore.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg">
+<meta property="og:image:alt" content="Classes by Asha">
+<meta name="twitter:title" content="Asha · Classes">
+<meta name="twitter:description" content="Classes for ages 5 – 12 years in Mylapore.">
+L6-01 by the long link: {"status":200,"ms":40,"title":"Asha · Classes","ogTitle":"Asha · Classes","desc":"Classes for ages 5 – 12 years in Mylapore.","image":"https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg","w":"1200","h":"630","images":1,"url":null,"robots":"noindex,nofollow","keep":"public, s-maxage=30, stale-while-revalidate=30"}
+L6-03 noarea: {"status":200,"ms":43,"title":"Leela · Classes","ogTitle":"Leela · Classes","desc":"Classes for ages 5 – 12 years.","image":"https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg","w":"1200","h":"630","images":1,"url":null,"robots":"index,follow","keep":"public, s-maxage=30, stale-while-revalidate=30"}
+L6-03 noage: {"status":200,"ms":28,"title":"Mira · Classes","ogTitle":"Mira · Classes","desc":"Classes in Mylapore.","image":"https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg","w":"1200","h":"630","images":1,"url":null,"robots":"index,follow","keep":"public, s-maxage=30, stale-while-revalidate=30"}
+L6-03 neither: {"status":200,"ms":26,"title":"Nila · Classes","ogTitle":"Nila · Classes","desc":"Classes.","image":"https://coach.example.test/library/link-drawing-female.e90ddd8d57.jpg","w":"1200","h":"630","images":1,"url":null,"robots":"index,follow","keep":"public, s-maxage=30, stale-while-revalidate=30"}
+L6-02 unknown subject: {"status":200,"ms":27,"title":"Omar · Classes","ogTitle":"Omar · Classes","desc":"Classes for ages 5 – 12 years in Mylapore.","image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":"index,follow","keep":"public, s-maxage=30, stale-while-revalidate=30"}
+L6-02 closed: {"status":200,"ms":6,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store","namesTheCoach":false}
+L6-02 closed long link: {"status":200,"ms":5,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store","namesTheCoach":false}
+L6-02 unknown address: {"status":200,"ms":5,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store"}
+L6-02 bad address: {"status":200,"ms":1,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store"}
+L6-02 database slow: {"status":200,"ms":2502,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store","namesTheCoach":false}
+L6-02 database slow-extra: {"status":200,"ms":2505,"title":"Classes","ogTitle":"Classes","desc":"Classes for ages 5 – 12 years in Mylapore.","image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":"index,follow","keep":"no-store","namesTheCoach":false}
+L6-02 database refused: {"status":200,"ms":2,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store","namesTheCoach":false}
+L6-02 database nonsense: {"status":200,"ms":1,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store","namesTheCoach":false}
+L6-02 database down: {"status":200,"ms":2,"title":"Coach Plus","ogTitle":null,"desc":null,"image":"https://coach.example.test/og-coach-page.png","w":"1200","h":"630","images":1,"url":null,"robots":null,"keep":"no-store","namesTheCoach":false}
+L6-02 foreign host: {"status":200,"ms":1,"title":"Coach Plus","ogTitle":null,"desc":null,"image":null,"w":null,"h":null,"images":0,"url":null,"robots":null,"keep":"no-store"}
+L6-04 kept: {"live":"public, s-maxage=30, stale-while-revalidate=30","closed":"no-store","unknown":"no-store","slowExtra":"no-store","down":"no-store"}

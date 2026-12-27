@@ -1,0 +1,22 @@
+## R-24/26 messages
+group names full => 400 {"code": "22023", "details": null, "hint": null, "message": "Remove Mira Shah from this note. Nicknames are not detected, so please check."}
+group names first (owner) => 200 {"id": "804392b0-d1d5-45da-b2f7-f60ac331e114", "academy_id": "116318a7-3cd5-42b5-8327-98919cf2687f", "author_id": "905e1dd4-ca9d-4a2a-a1e5-50de1e05cb2d", "batch_id": "cb020087-66cb-45e4-8f49-405562801536", "session_id": null, "status": "recorded", "note": "Om was great today.", "created_at": "2026-12-23T12:54:42.203906+00:00", "
+group fine => 200 {"id": "64176773-05ec-4731-90d4-752a2b79a2d9", "academy_id": "116318a7-3cd5-42b5-8327-98919cf2687f", "author_id": "905e1dd4-ca9d-4a2a-a1e5-50de1e05cb2d", "batch_id": "cb020087-66cb-45e4-8f49-405562801536", "session_id": null, "status": "recorded", "note": "Everyone drew shapes.", "created_at": "2026-12-23T12:54:42.213214+00:00",
+child note names other full => 400 {"code": "22023", "details": null, "hint": null, "message": "Remove Om Kapoor from this note. Nicknames are not detected, so please check."}
+child note names other first => 200 {"id": "e4b87376-8b3b-459c-8ea7-3db4ab46115f", "academy_id": "116318a7-3cd5-42b5-8327-98919cf2687f", "author_id": "905e1dd4-ca9d-4a2a-a1e5-50de1e05cb2d", "batch_id": "cb020087-66cb-45e4-8f49-405562801536", "session_id": null, "status": "recorded", "note": "She helped Om.", "created_at": "2026-12-23T12:54:42.226457+00:00", "revis
+child not in class => 400 {"code": "22023", "details": null, "hint": null, "message": "Selected students changed; review recipients"}
+other coach writes => 403 {"code": "42501", "details": null, "hint": null, "message": "Observation unavailable"}
+two children in child note => 400 {"code": "22023", "details": null, "hint": null, "message": "Check observation details and selected students"}
+draft => 200 {"id": "c3e13cb9-9e85-4b48-9900-2add509a3ccd", "academy_id": "116318a7-3cd5-42b5-8327-98919cf2687f", "author_id": "905e1dd4-ca9d-4a2a-a1e5-50de1e05cb2d", "batch_id": "cb020087-66cb-45e4-8f49-405562801536", "session_id": null, "status": "draft", "note": "Draft words.", "created_at": "2026-12-23T12:54:42.282571+00:00", "revision":
+queue a draft => 500 {"code": "P0409", "details": null, "hint": null, "message": "Reopen saved feedback before reviewing"}
+child note => 200 {"id": "7df060a7-7092-4189-bfca-077035cd513c", "academy_id": "116318a7-3cd5-42b5-8327-98919cf2687f", "author_id": "905e1dd4-ca9d-4a2a-a1e5-50de1e05cb2d", "batch_id": "cb020087-66cb-45e4-8f49-405562801536", "session_id": null, "status": "recorded", "note": "Mira mixed green from blue and yellow.", "created_at": "2026-12-23T12:54:
+queue to another child => 403 {"code": "42501", "details": null, "hint": null, "message": "Recipient is outside saved feedback"}
+queue by other coach => 403 {"code": "42501", "details": null, "hint": null, "message": "Feedback unavailable"}
+queue ok => 200 ["a861587a-807e-486a-9993-181b89e788d1"]
+direct handoff insert => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table parent_feedback_handoffs"}
+direct observation insert => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table observations"}
+edit recorded note directly => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table observations"}
+broadcast naming full child => 200 [{"announcement_id": "7cb36ae0-dfb5-4251-bc49-6165a26ebaac", "duplicate": false, "recipients": 0}]
+post_batch_announcement naming => 200 "610d7a0f-d9c8-4d70-a7a9-64241cb2368d"
+broadcast other coach => 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+direct announcement => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table batch_announcements"}

@@ -4,7 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const disconnect = vi.hoisted(() => vi.fn());
-vi.mock('../../src/roster/familiesService', () => ({ disconnectFamily: disconnect, familiesFailure: () => 'The Families list could not be loaded. Check your connection and try again.' }));
+vi.mock('../../src/roster/familiesService', () => ({ disconnectFamily: disconnect, familiesFailure: () => 'The Families list could not be loaded. Please try again.' }));
 vi.mock('../../src/roster/ParentLinkCard', () => ({ ParentLinkCard: (p: { name: string }) => <div data-testid="link-card">card for {p.name}</div> }));
 import { InviteScreen } from '../../src/roster/InviteScreen';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

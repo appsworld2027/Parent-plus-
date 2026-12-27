@@ -1,0 +1,18 @@
+import { appendFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { namesDatabase, owner } from './support/namesDatabase';
+import { buildServerHead, parsePublishedSnapshot } from '../src/coachpage/serverHead';
+const n = (i: number) => '00000000-0000-0000-0000-00000000000' + i, log = (k: string, v: unknown) => appendFileSync('/tmp/claude-0/s/624728266238/scratchpad/probe2.log', k + ' ' + JSON.stringify(v) + '\n');
+it('p', async () => {
+  const { db } = await namesDatabase(['202612231997_v6_names_and_class_words','202612231998_v6_names_begin','202612251000_v6_names_ask','202612252300_v6_names_joined','202612232010_v6_publish_leaves_old_text_out','202612252400_v6_old_text_answers_nobody','202612252800_v6_page_called']);
+  const one = async (q: string, p: unknown[] = []) => { try { return Object.values((await db.query<any>(q, p)).rows[0] ?? {})[0] as any; } catch (e) { return 'ERR ' + (e as Error).message; } };
+  const as = (u: string | null) => db.exec(u ? `reset role; set request.jwt.claim.sub='${u}'; set role authenticated;` : 'reset role; reset request.jwt.claim.sub; set role anon;');
+  for (const i of [3, 4]) { await db.exec('reset role'); await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [n(i), `u${i}@example.test`]); await db.query("insert into public.profiles(id,display_name) values ($1,$2) on conflict (id) do update set display_name=excluded.display_name", [n(i), i === 3 ? 'Ananya Sharma' : 'Other Person']); }
+  const pub = async (i: number, act: string) => { await as(n(i)); await one('select public.save_coach_page($1,$2,$3,$4,$5)', [act, 'Weekend classes for young children.', '', 'Indiranagar', '']); await one('select public.save_coach_page_v2($1::jsonb)', [JSON.stringify({ slug: 'ananya-drawing', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] })]); return (await one('select public.publish_coach_page()')); };
+  const get = async () => { await as(null); const g = await one("select public.public_coach_page_v2('ananya-drawing')"); return g; };
+  log('A publishes', (await pub(3, 'Drawing'))?.published); const g = await get(); log('guest A name/activity', [g.coach_name, g.activity]); log('head', buildServerHead(parsePublishedSnapshot(g), 'https://x.test', 'slug')?.slice(0, 260)); await as(null); log('extra', await one("select public.v6_page_extra('ananya-drawing')"));
+  await db.exec('reset role'); const d = await one('delete from auth.users where id=$1 returning id', [n(3)]); log('deleted', d); log('row left', (await db.query('select count(*)::int c from public.coach_pages where user_id=$1', [n(3)])).rows[0]); log('guest after delete', await get());
+  log('B publishes same', (await pub(4, 'Chess'))?.published); log('guest now', (await get())?.activity);
+  await db.exec('reset role'); await db.exec(`update public.coach_pages set area='' where user_id='${n(4)}'`); await as(n(4)); await one('select public.publish_coach_page()'); const h = await get(); log('no area: head', [h.area, buildServerHead(parsePublishedSnapshot(h), 'https://x.test', 'slug')]);
+  await db.close();
+}, 200000);

@@ -21,11 +21,11 @@ const feed = (page: Page) => ({
   eyebrow: page.getByText('YOUR CLASSES ARE READY', { exact: true }),
   celebration: page.getByText("Look what you've set up.", { exact: true }),
   gotIt: page.getByRole('button', { name: 'Got it', exact: true }).or(page.getByText('Got it', { exact: true })).first(),
-  makeItYours: page.getByRole('button', { name: 'Make it yours', exact: true }),
+  makeItYours: page.getByRole('button', { name: 'Personalize', exact: true }),
   nextClass: page.getByTestId('batch-ribbon'), // FB18 B: the blue batch ribbon replaces the "Your next class" card
   peek: page.getByText(/^Peek at your plan\b/), // 3.04 wording, now the second line of the ribbon
   tryThis: page.getByTestId('suggested-activity'), // FB18 B (D6): the "Suggested activity" bubble, no longer a card
-  roadmap: page.getByText(/^A month of .+ awaits$/),
+  roadmap: page.getByText(/^Explore your next 4 weeks$/),
   pageTeaser: page.getByText('Your own page', { exact: true }),
   glance: page.getByText('A little look at your coaching world', { exact: true }),
   observations: page.getByText('OBSERVATION', { exact: true }),
@@ -56,7 +56,7 @@ async function firstVisit(page: Page, coach: Coach, accent: string, classesAWeek
   await expect(page.getByText(`${classesAWeek} ${classesAWeek === 1 ? 'class' : 'classes'} a week. Your next-class plan, a new idea and a private page draft are waiting.`, { exact: true })).toBeVisible();
   // 2.04 / 3.03 pack headline (two lines) from the coach's own pack.
   const body = await page.locator('body').innerText();
-  expect(HEADLINES[coach.key].some(([a, b]) => body.includes(`${a}\n${b}`)), `one of the ${coach.key} pack headlines is shown`).toBe(true);
+  expect(HEADLINES[coach.key].some(([a]) => body.includes(a)), `FB19 C13: no ${coach.key} pack headline is shown on home`).toBe(false);
   await expect(page.locator('svg').first()).toBeVisible(); // avatar illustration (2.02: SVG, no photo)
   // 2.01 the pack accent applies with no extra step.
   await expect(feed(page).makeItYours).toHaveCSS('background-color', accent); // FB18 B: the button inside the panel carries the accent
@@ -64,8 +64,8 @@ async function firstVisit(page: Page, coach: Coach, accent: string, classesAWeek
   for (const l of [f.nextClass, f.peek, f.tryThis, f.roadmap, f.pageTeaser, f.glance]) await expect(l.first()).toBeVisible();
   // 3.09 at most two observations on Today.
   expect(await f.observations.count()).toBeLessThanOrEqual(2);
-  // FB18 B order (flag on): Suggested activity bubble and batch ribbon at the very top → hero → roadmap teaser → page teaser → glance → observations, all above V4 class work.
-  const ys = [await top(f.tryThis), await top(f.nextClass), await top(f.eyebrow), await top(f.roadmap), await top(f.pageTeaser), await top(f.glance)];
+  // FB18 B order (flag on): batch ribbon at the very top → hero → Suggested activity pill (FB19 C11) → roadmap teaser → page teaser → glance → observations, all above V4 class work.
+  const ys = [await top(f.nextClass), await top(f.eyebrow), await top(f.tryThis), await top(f.roadmap), await top(f.pageTeaser), await top(f.glance)];
   if (await f.observations.count()) ys.push(await top(f.observations));
   expect(ys, 'M3 feed order').toEqual([...ys].sort((a, b) => a - b));
   expect(ys[ys.length - 1]).toBeLessThan(await top(f.oneMinute));
@@ -78,7 +78,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     // 3.04 next class: day, time and batch on the ribbon (her first class after today is a Mon/Wed/Fri at 16:00).
     await expect(page.getByText(/^(Monday|Wednesday|Friday), \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Watercolour 4 PM$/)).toBeVisible();
     // 3.06 the roadmap teaser uses the drawing month theme.
-    await expect(page.getByText('A month of creativity awaits', { exact: true })).toBeVisible();
+    await expect(page.getByText('Explore your next 4 weeks', { exact: true })).toBeVisible();
     // 4.01 back-to-back classes (gap < 10 min) are named with their days, once.
     const breathing = page.getByText('A little breathing room?', { exact: true });
     await expect(breathing).toHaveCount(1);
@@ -102,7 +102,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
 
   test('V4P-W2-E2E-02 Ananya "Not now" hides a discovery card and it stays hidden after a reload (3.13)', async ({ page }) => {
     await openToday(page, ANANYA);
-    const card = page.getByText('A month of creativity awaits', { exact: true });
+    const card = page.getByText('Explore your next 4 weeks', { exact: true });
     await expect(card).toBeVisible();
     // The "Not now" inside the roadmap teaser card (the card is the nearest ancestor holding both texts).
     const roadmapCard = page.locator('div').filter({ has: card }).filter({ has: page.getByText('Not now', { exact: true }) }).last();
@@ -118,7 +118,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     const T = Date.parse('2026-12-14T06:30:00Z'); // Monday 12:00 Asia/Kolkata
     await page.clock.install({ time: new Date(T) });
     await openToday(page, ANANYA);
-    const card = page.getByText('A month of creativity awaits', { exact: true });
+    const card = page.getByText('Explore your next 4 weeks', { exact: true });
     const roadmapCard = page.locator('div').filter({ has: card }).filter({ has: page.getByText('Not now', { exact: true }) }).last();
     await roadmapCard.getByText('Not now', { exact: true }).click();
     await expect(card).toHaveCount(0);
@@ -159,7 +159,7 @@ test.describe('W2.9 first-batch aha — Neha (phonetics, 1 batch Mon 4 PM)', () 
     await openToday(page, NEHA);
     await firstVisit(page, NEHA, LAVENDER, 1);
     await expect(page.getByText(/^Monday, \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Jolly Phonics$/)).toBeVisible();
-    await expect(page.getByText('A month of sound adventures awaits', { exact: true })).toBeVisible();
+    await expect(page.getByText('Explore your next 4 weeks', { exact: true })).toBeVisible();
     // 4.01 and the prep-reuse observation need two or more classes or batches: never for a single Monday batch.
     await expect(page.getByText('A little breathing room?', { exact: true })).toHaveCount(0);
     await expect(page.getByText(/^Prepare once\./)).toHaveCount(0);
@@ -211,7 +211,7 @@ test.describe('W2.9 first-batch aha — Arjun (gymnastics, 2 batches Tue/Thu, sa
     await openToday(page, ARJUN);
     await firstVisit(page, ARJUN, MINT, 4);
     await expect(page.getByText(/^(Tuesday|Thursday), \d{1,2} [A-Z][a-z]{2} · 17:00 · Fictional Gymnastics Juniors$/)).toBeVisible();
-    await expect(page.getByText('A month of movement awaits', { exact: true })).toBeVisible();
+    await expect(page.getByText('Explore your next 4 weeks', { exact: true })).toBeVisible();
     await expect(page.getByText('Fictional Gymnastics Juniors and Fictional Gymnastics Seniors run back to back on Tuesday and Thursday. Explore a short transition between classes.', { exact: true })).toBeVisible();
     await expect(page.getByText('Prepare once. Adapt twice.', { exact: true })).toBeVisible(); // two batches (not "Adapt twice times.")
     await shoot(page, info, 'V4P-W2-E2E-20', 'first-visit');

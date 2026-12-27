@@ -2,6 +2,7 @@
 Rows below are AI-drafted and reversible (tier 2 or 3) unless they say the founder stated them. They never override the approved prototype (see BASELINE.json).
 | Date | Decision | Why | Where |
 |---|---|---|---|
+| 21 Dec | CHANGES 2.1-F1: every coach has one own academy and may also join others (replaces "one academy per tutor"); coach-side academy lookup exists for discoverable academies under guardrails; 1.1-F4 replaced by ONB-R06..R15 | Founder chat 21 Dec "Gemini wins"; see `../onboarding-v2/DECISIONS.md` | onboarding-v2 |
 | 29 Nov | Quick start = one form (class name, time today, up to 12 children) creating batch, children, today's class; class length fixed at 1 hour | Shortest path to a first marked class; reuses existing save functions, no database change | slice A |
 | 29 Nov | Class safety card reads only `student_safety_notes` (coach-only table); a failed read warns instead of hiding | Safety: silence must never mean "no allergies" | slice A |
 | 29 Nov | Teaching path built in parts: pure rules + `PathDrafter` interface with template stand-in first; screen and database after. Parent sees only the latest approved version | Works with no AI key or cost; visibility rule proven before any storage exists | slice B |

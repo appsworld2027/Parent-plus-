@@ -1,0 +1,34 @@
+== RM
+>> main app, A signed in: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents ca
+>> main app, expired: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> link of B opened beside it: coachplus. | Choose a new password. | Enter your new password twice to finish resetting it. | This changes the password of p7zkmy2yvoj51@example.test only. | New password | Show | At least 8 characters. | Confirm password | Save new password | Cancel | Contact support | names B: true names A: false
+>> => A old 200 A new 400 | B old 400 B new 200
+>> used twice: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account
+>> main app, login service silent: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+  2 passed (26.2s)
+== RP
+>> main app, A signed in: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents ca
+>> main app, expired: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>> link of B opened beside it: coachplus. | Choose a new password. | Enter your new password twice to finish resetting it. | This changes the password of p7zkmy2yyvfi1@example.test only. | New password | Show | At least 8 characters. | Confirm password | Save new password | Cancel | Contact support | names B: true names A: false
+>> => A old 200 A new 400 | B old 400 B new 200
+>> used twice: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO PERSONALISE YOUR PROFILE | Female | Male | Continue | Link not used | This link could not be used. Request a n
+>> C signs in in another tab: shown B: true
+>> main app, login service silent: ‹ | Sign up as a Coach | Parent | coachplus. | Sign in | Email | Password | Show | Forgot password? | This link could not be used. Request a new one from this device, then open the newest email here. | Details | Request a new link | Contact support | Sign in | or | Continue with Google | Create account | old 200
+>>    the other tab opens on: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (op
+>>    (that tab is already in as somebody; nobody else can sign in there without signing out)
+>>    still shown: B
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO 
+>> A reloads in another tab: shown B: true
+>>    still shown: B
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO 
+  4 passed (42.8s)
+== TB
+>> shown: B
+>> shown: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>>    first tab after signing in as A: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and 
+>>    second tab shows: B
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+>> => A old 200 A new 400 | B old 400 B new 200 | page: ‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other
+  2 passed (19.6s)

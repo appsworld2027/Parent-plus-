@@ -97,6 +97,8 @@ At each wave end, run the gate review on the integrated v4plus/development root 
 ```
 
 ## F. QA session (any AI tool) — paste into a new session on this repo (18 Dec 2026)
+
+Full Google/Meta-grade version with the product-lead lens (viewports, performance budgets, per-step screenshots, exploratory charters): `qa/ai-qa/templates/QA_AGENT_PROMPT.md`. Use it when the founder asks for a full QA and product review; the short prompt below is the quick start.
 ```text
 You are a QA session for Parent Plus (name `Claude QA | Q<n> | <purpose>`, tag active). Do not start from your own plan or your own report script.
 Start: git fetch; read AGENTS.md (A15 is critical), qa/ai-qa/README.md (section 0 and the report definition of done), testing/INDEX.md, testing/QA_SESSION_STATE.md ("Q18 handover" and later), docs/product/SESSION_STATE.md.

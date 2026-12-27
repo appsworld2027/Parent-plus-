@@ -1,6 +1,6 @@
 // Module M13 monthly roadmap (requirements 13.01–13.07). Real sessions in the next 28 days, grouped into four pack themes.
 import { localParts, type ClassSession } from '../classes/model';
-import { textGuardError, type AgeBand, type ExpertisePack, type Level, type PackCode, type Roadmap } from '../curriculum';
+import { textGuardError, type AgeBand, type ExpertisePack, type Level, type PackCode, type Roadmap } from '../curriculum/lessons';
 import { buildPlan, type SafetyInput, type SessionPlan } from './planner';
 
 export type RoadmapSession = { sessionId: string; date: string; time: string; label: string; minutes: number; templateId: string };

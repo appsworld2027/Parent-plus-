@@ -1,0 +1,108 @@
+F1-05 celebrated: false
+F1-05 message: We don’t know yet if your page changed. Check it here once you are back online.
+F1-08 celebrated: false
+F1-08 message: We don’t know yet if your page changed. Check it here once you are back online.
+F1-05 really: closed
+F1-08 really: ananya-drawing
+F1-09b celebrated: false
+F1-09b message: We don’t know yet if your page changed. Check it here once you are back online.
+F1-09b really: closed
+F1-09 celebrated: false
+F1-09 message: Your page was not changed. Try again.
+F1-09 really: closed
+F1-03 celebrated: true
+F2-11 really: closed
+F1-03--note: ‹ | Your page | Live · this is what parents see | 127.0.0.1:18092/c/ananya-drawing-3 | DRAWING & ART | Little strokes, big imagination. | About | Programme | Batches | FAQ | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Fine motor skills | Colour sense | Creative thinking | Confidence | 👥 | 5 – 12 years | Age group | 📍 | Mylapore | 🗓 | 1 batch | Weekly | Interested in Coach Ananya’s classes? | Enquire now | Ask a question | No account needed. Your details go only to the coach. | Your page is live. These could not be shown, so they were changed or left out: about your classes. | Your page is live |
+F1-03 alerts: ["Your page is live. These could not be shown, so they were changed or left out: about your classes."]
+F1-03 really: ananya-drawing-3
+F1-03 what guests get: null
+F2-11 Share on WhatsApp message: 
+F2-11 Share on WhatsApp: [{"opened":[""],"shared":[],"copied":[]},"v6-pubshare,v6-bottombar"]
+F1-04 message: Please verify your email address before continuing.
+F2-11 Share on Instagram message: Publish your page to get a link to share.
+F1-04 message: 
+F2-11 Share on Instagram: [{"opened":[],"shared":[],"copied":[]},"v6-page,v6-bottombar"]
+F2-11 button gone: ["Share on Facebook","v6-page,v6-bottombar"]
+F2-11 button gone: ["/^Copy page link/","v6-page,v6-bottombar"]
+F1-04 celebrated: false
+F1-04 really: closed
+F2-11 ig really: closed
+F2-11 wa really: closed
+F2-11 ig message: Publish your page to get a link to share.
+F2-11 wa message: Publish your page to get a link to share.
+F2-11 ig: [{"opened":[],"shared":[],"copied":[]},"v6-page,v6-bottombar"]
+F2-11 wa: [{"opened":["","closed"],"shared":[],"copied":[]},"v6-page,v6-bottombar"]
+F2-11 fb really: closed
+F2-11 copy really: closed
+F2-11 fb message: Publish your page to get a link to share.
+F2-11 copy message: Publish your page to get a link to share.
+F2-11 fb: [{"opened":["","closed"],"shared":[],"copied":[]},"v6-page,v6-bottombar"]
+F2-11 copy: [{"opened":[],"shared":[],"copied":[]},"v6-page,v6-bottombar"]
+S-drawing address: ananya-drawing-10
+S-drawing F2-01 message: WhatsApp opens with your page link. You choose who gets it
+S-drawing F2-01: {"opened":["","https://wa.me/?text=Hello!%20Here%20is%20my%20class%20page.%20https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-10"],"shared":[],"copied":[]}
+S-drawing F2-02 blocked message: 
+S-drawing F2-02 blocked: {"opened":[""],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-10","text":"Coaching page: https://coach.example.test/c/ananya-drawing-10","title":"Coaching page"}],"copied":[]}
+S-drawing F2-02 no sheet message: It did not open, so the link is copied. Paste it where you want to share it.
+S-drawing F2-02 no sheet: {"opened":[""],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-10"]}
+S-drawing F2-03 message: 
+S-drawing F2-03: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247789]}],"copied":[]}
+S-drawing F2-05 message: Facebook opens with your page link. The words are copied: paste them in your post
+S-drawing F2-05: {"opened":["","https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcoach.example.test%2Fc%2Fananya-drawing-10"],"shared":[],"copied":["My class page is live. Come and see!"]}
+S-drawing F2-06 blocked message: 
+S-drawing F2-06 blocked: {"opened":[""],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-10","text":"Coaching page: https://coach.example.test/c/ananya-drawing-10","title":"Coaching page"}],"copied":["My class page is live. Come and see!"]}
+S-drawing F2-06 no sheet message: It did not open, so the link is copied. Paste it where you want to share it.
+S-drawing F2-06 no sheet: {"opened":[""],"shared":[],"copied":["My class page is live. Come and see!","https://coach.example.test/c/ananya-drawing-10"]}
+S-drawing F2-09 closed WhatsApp message: 
+S-drawing F2-09 closed WhatsApp: {"opened":[""],"shared":[{"url":"https://coach.example.test/c/ananya-drawing-10","text":"Coaching page: https://coach.example.test/c/ananya-drawing-10","title":"Coaching page"}],"copied":[]}
+S-drawing F2-09 closed Instagram message: 
+S-drawing F2-09 closed Instagram: {"opened":[],"shared":[{"file":["coach-plus-story.png","image/png",2247789]}],"copied":[]}
+S-drawing F2-04 message: Picture saved. Add it to your story in Instagram.
+S-drawing F2-04: ["coach-plus-story.png",{"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-10"]}]
+S-drawing F2-07 message: Link copied
+S-drawing F2-07: {"opened":[],"shared":[],"copied":["https://coach.example.test/c/ananya-drawing-10"]}
+S-drawing F2-07 refused message: Could not copy. Open your page and copy the address.
+S-drawing F2-07 refused: {"opened":[],"shared":[],"copied":[]}
+S-drawing QR file: {"opened":[],"shared":[{"file":["coach-plus-qr.png","image/png",112151]}],"copied":[]}
+S-drawing F2-08 Back from QR: v6-pubshare,v6-bottombar
+S-drawing F2-08 More ways: ‹ | Create & share | Choose the format that works best | 🌐 Web page link | Copy | ▦ QR code | › | 🪪 Digital card | › |
+S-drawing F2-08 Back: v6-pubshare,v6-bottombar
+S-drawing F2-08 Back to Today: v6-today,v6-topbar,v6-bottombar
+big own 320x640: [["Programme",true,["My little show",true]],["Batches",true,["Mon · Wed · Fri · 6 PM",true]],["FAQ",true,["The coach will answer this one",true]],["About",true,["Weekly",true]]]
+big own 320x640 rooms: [["v6-body",314,650],["-",240,1562]]
+big own 320x640 Publish my page: can be pressed
+big own 390x812: [["Programme",true,["My little show",true]],["Batches",true,["Mon · Wed · Fri · 6 PM",true]],["FAQ",true,["The coach will answer this one",true]],["About",true,["Weekly",true]]]
+big own 390x812 rooms: [["v6-body",585,840],["-",312,1096]]
+big own 320x640 Enquire now: can be pressed
+big own 390x812 Publish my page: can be pressed
+big own 320x640 Ask a question: can be pressed
+big own 390x812 Enquire now: can be pressed
+big own 390x812 Ask a question: can be pressed
+big guest 390x812: [["Programme",true,["My little show",true]],["Batches",true,["Mon · Wed · Fri · 6 PM",true]],["FAQ",true,["The coach will answer this one",true]],["About",true,["Weekly",true]]]
+big guest 390x812 rooms: [["-",528,998]]
+big guest 390x812 Enquire now: can be pressed
+big guest 390x812 Ask a question: can be pressed
+big guest 320x640: [["Programme",true,["My little show",true]],["Batches",true,["Mon · Wed · Fri · 6 PM",true]],["FAQ",true,["The coach will answer this one",true]],["About",true,["Weekly",true]]]
+big guest 320x640 rooms: [["-",284,1078]]
+big guest 320x640 Enquire now: can be pressed
+big guest 320x640 Ask a question: can be pressed
+C-23 phonetics words: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | PHONETICS & READING | Little sounds, big discoveries. | About | Programme | Batches | FAQ | About the programme | A playful phonics programme that turns letter sounds into confident reading. | Letter sounds | Blending | Listening | Reading confidence | 🗓 | 2 batches | Weekly | Coach Neha | Scan QR code | Coach Neha | Business profile | One tap to enquire. | Edit my profile look | Looks good
+C-23 football words: ‹ | Your page is ready | How parents will see you | Help | Skip | 127.0.0.1:18092/c/… | FOOTBALL | Football coaching with Coach Rahul. | About | Programme | Batches | FAQ | About the programme | A fun, structured football programme that builds fundamentals, fitness and a love for the game. | Skill development | Fitness and agility | Teamwork | Confidence | 🗓 | 2 batches | Weekly | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | Coach Rahul | Scan QR code | Coach Rahul | Business profile | One tap to enquire. | Edit my profile look | Looks good
+C-23 phonetics 320x640: ["Scan QR code: WRONG 520-537 of 640, on top false, cut false"]
+C-23 phonetics lists: [["v6-body",89,514,482,425],["-",338,389,222,51]]
+C-23 football 320x640: ["Scan QR code: WRONG 607-624 of 640, on top false, cut false","One tap to enquire.: WRONG 567-607 of 640, on top false, cut false"]
+C-23 football lists: [["v6-body",89,514,569,425],["-",338,389,277,51]]
+C-23 phonetics 360x640: ["Scan QR code: WRONG 520-537 of 640, on top false, cut false"]
+C-23 football 360x640: ["Scan QR code: WRONG 607-624 of 640, on top false, cut false","One tap to enquire.: WRONG 567-607 of 640, on top false, cut false"]
+C-23 phonetics 390x812: all in sight
+C-23 football 390x812: all in sight
+C-23 phonetics 430x932: all in sight
+C-23 football 430x932: all in sight
+C-23 phonetics 320x568: ["Scan QR code: WRONG 520-537 of 568, on top false, cut false","One tap to enquire.: WRONG 481-521 of 568, on top false, cut false"]
+C-23 football 320x568: ["Scan QR code: WRONG 607-624 of 568, on top false, cut false","One tap to enquire.: WRONG 567-607 of 568, on top false, cut false"]
+C-23 phonetics 320x812: all in sight
+C-23 football 320x812: all in sight
+C-23 phonetics 360x812: all in sight
+C-23 football 360x812: all in sight
+C-23 phonetics Looks good leads to: coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Hi Neha 👋 | ✓ | Your classes are re
+C-23 football Looks good leads to: coachplus. | 📅 Sat, 26 Dec 2026 | 🔔 | ☰ | Hi Rahul 👋 | ✓ | Your classes are r

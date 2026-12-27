@@ -1,0 +1,88 @@
+ RUN  v5.1.0 /home/user/Parent-plus-
+general unknown ge-month-1 wrong band: - | words of a dropped lesson: - | not for 3-5: - 
+drawing 3-5 dr-month-1 wrong band: - | words of a dropped lesson: Create characters and stories: dropped dr-story-scene; Bring it all together: dropped dr-observe-object | not for 3-5: - 
+drawing 13+ NONE
+drawing unknown dr-month-1 wrong band: - | words of a dropped lesson: Create characters and stories: dropped dr-story-scene; Bring it all together: dropped dr-observe-object | not for 3-5: - 
+phonetics 9-12 NONE
+phonetics 13+ NONE
+phonetics unknown ph-month-1 wrong band: - | words of a dropped lesson: - | not for 3-5: - 
+gymnastics 13+ NONE
+gymnastics unknown gy-month-preschool wrong band: - | words of a dropped lesson: - | not for 3-5: - | gate lets 2/7
+football 3-5 fb-month-1 wrong band: - | words of a dropped lesson: Play together: dropped fb-small-games | not for 3-5: - | gate lets 1/7
+football 13+ NONE
+football unknown fb-month-1 wrong band: - | words of a dropped lesson: Play together: dropped fb-small-games | not for 3-5: - | gate lets 1/7
+dance 3-5 da-month-1 wrong band: - | words of a dropped lesson: Our mini routine: dropped da-mini-routine | not for 3-5: - | gate lets 1/7
+dance 13+ NONE
+dance unknown da-month-1 wrong band: - | words of a dropped lesson: Our mini routine: dropped da-mini-routine | not for 3-5: - | gate lets 1/7
+music 3-5 mu-month-1 wrong band: - | words of a dropped lesson: First notes and voices: dropped mu-first-notes | not for 3-5: - 
+music 13+ NONE
+music unknown mu-month-1 wrong band: - | words of a dropped lesson: First notes and voices: dropped mu-first-notes | not for 3-5: - 
+chess 3-5 NONE
+chess 6-8 ch-month-1 wrong band: - | words of a dropped lesson: Simple endings and review: dropped ch-endgame-basics | not for 3-5: - 
+chess 13+ ch-month-1 wrong band: - | words of a dropped lesson: Pieces and safe moves: dropped ch-pieces-moves | not for 3-5: - 
+chess unknown ch-month-1 wrong band: - | words of a dropped lesson: Simple endings and review: dropped ch-endgame-basics | not for 3-5: - 
+maths 3-5 ma-month-1 wrong band: - | words of a dropped lesson: Measure and think: dropped ma-measure,ma-mental | not for 3-5: - 
+maths 13+ NONE
+maths unknown ma-month-1 wrong band: - | words of a dropped lesson: Measure and think: dropped ma-measure,ma-mental | not for 3-5: - 
+storytelling 3-5 st-month-1 wrong band: - | words of a dropped lesson: Characters come alive: dropped st-voice-pace; My own story: dropped st-write-own | not for 3-5: - 
+storytelling 13+ NONE
+storytelling unknown st-month-1 wrong band: - | words of a dropped lesson: Characters come alive: dropped st-voice-pace; My own story: dropped st-write-own | not for 3-5: - 
+yoga 3-5 yo-month-1 wrong band: - | words of a dropped lesson: Balance and standing tall: dropped yo-balance | not for 3-5: - | gate lets 0/7
+yoga 13+ NONE
+yoga unknown yo-month-1 wrong band: - | words of a dropped lesson: Balance and standing tall: dropped yo-balance | not for 3-5: - | gate lets 0/7
+handwriting 3-5 hw-month-1 wrong band: - | words of a dropped lesson: Size and spacing: dropped hw-spacing-size; Copy and write my own: dropped hw-copy-compose | not for 3-5: - 
+handwriting 9-12 hw-month-1 wrong band: - | words of a dropped lesson: Grip, posture and patterns: dropped hw-patterns | not for 3-5: - 
+handwriting 13+ NONE
+handwriting unknown hw-month-1 wrong band: - | words of a dropped lesson: Size and spacing: dropped hw-spacing-size; Copy and write my own: dropped hw-copy-compose | not for 3-5: - 
+tuition 3-5 NONE
+tuition unknown tu-month-1 wrong band: - | words of a dropped lesson: - | not for 3-5: - 
+skating 3-5 NONE
+skating 13+ NONE
+skating unknown sk-month-1 wrong band: - | words of a dropped lesson: - | not for 3-5: sk-fall,sk-glide,sk-stop,sk-turns,sk-glide | gate lets 1/5
+martial_arts 3-5 NONE
+martial_arts 13+ NONE
+martial_arts unknown mr-month-1 wrong band: - | words of a dropped lesson: - | not for 3-5: mr-punch-block,mr-kicks,mr-breakfall,mr-form | gate lets 1/5
+NAME Toddlers -> 3 3-5
+NAME Tiny Tots -> 3 3-5
+NAME Little ones -> null unknown
+NAME Little Stars -> null unknown
+NAME Mini Movers -> null unknown
+NAME Junior batch -> null unknown
+NAME Juniors -> null unknown
+NAME Kids -> null unknown
+NAME Babies -> null unknown
+NAME Mommy and me -> null unknown
+NAME Mother & toddler -> 3 3-5
+NAME Preschool -> 3 3-5
+NAME Pre-K -> null unknown
+NAME Nursery -> 3 3-5
+NAME Playgroup -> 3 3-5
+NAME Bal Vihar -> null unknown
+NAME Under 5 -> 3 3-5
+NAME U-7 -> 4 3-5
+NAME 3+ -> 3 3-5
+NAME 3 to 5 yrs -> 3 3-5
+NAME Ages 3–5 -> 3 3-5
+NAME Ages 6-8 -> 6 6-8
+NAME Ages 9-12 -> 9 9-12
+NAME Teens -> 13 13+
+NAME Age 4 -> 4 3-5
+NAME 4 year olds -> 4 3-5
+NAME Mon 3-5pm -> null unknown
+NAME Batch 2 -> null unknown
+NAME Sr KG -> 3 3-5
+NAME Jr. KG -> 3 3-5
+NAME Grade 1 -> 6 6-8
+NAME Class 3 -> 8 6-8
+NAME Group 5-6 -> null unknown
+NAME Beginners -> null unknown
+NAME Toddlers & Teens -> 3 3-5
+NAME 5 & up -> null unknown
+NAME शिशु -> null unknown
+NAME Small kids -> null unknown
+MIX teens with a child of 4: 3-5 | no name, 4 and unknown: unknown | no name, 4 and 10: 3-5
+·
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:36:42
+   Duration  440ms (transform 57%, import 25%, tests 13%, setup 3%, worker 1%)

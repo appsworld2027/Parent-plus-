@@ -1,0 +1,37 @@
+first message 200
+Kabir leaves, last day 5 days ago (200, True) [['Beginners', '2026-12-04', '2026-12-19', '']]
+message while he is away 200
+Kabir’s old family reads []
+comes back (200, 1) [['Beginners', '2026-12-04', '', '2026-12-20..2026-12-23 away']]
+attendance kept [['1']] old family reads after the return [] link 200
+a second time in one day (200, 0) [['Beginners', '2026-12-04', '', '2026-12-20..2026-12-23 away']]
+Zoya leaves 3 days ago and comes back through the other class 200 200 [['Advanced', '2026-12-24', '', ''], ['Beginners', '2026-12-04', '2026-12-21', '']] old family reads []
+pause Mira from today 200
+message on a paused day 200
+Mira’s family reads [] | Om’s family reads ['Colours on Friday', 'Bring paper', 'Paused day message']
+counted for ['Joy Dias', 'Kabir Das', 'May Lobo', 'Om Patil', 'Rose Paul', 'Will Roy']
+today at the parent []
+resume 200 reads ['Colours on Friday', 'Bring paper', 'Paused day message']
+--- joy, rose, will, may while the children are here, then after they left
+here | It was a joy to teach today | t
+here | We will paint roses next week | t
+here | Will you bring crayons? May we start at 5? | t
+here | You may bring a friend | f
+here | Joy sang well | t
+here | Rose painted a boat | t
+here | ROSE and JOY | t
+here | May was calm | t
+left [200, 200, 200, 200]
+left | It was a joy to teach today | f
+left | We will paint roses next week | f
+left | Will you bring crayons? May we start at 5? | t
+left | You may bring a friend | f
+left | Joy sang well | t
+left | Rose painted a boat | t
+left | ROSE and JOY | t
+left | May was calm | t
+sent to a class after they left | It was a joy to teach today | 200 
+sent to a class after they left | We will paint roses next week | 200 
+sent to a class after they left | Will you bring crayons? May we start at 5? | 400 A message to a class cannot name a child. Take the name out.
+sent to a class after they left | You may bring a friend | 200 
+sent to a class after they left | Joy sang well | 400 A message to a class cannot name a child. Take the name out.

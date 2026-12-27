@@ -1,0 +1,10 @@
+C-26 Make it yours: ‹ | Make it yours | See each change as you tap | Profile | Skip | Hi Ananya 👋 | Little strokes. | Big imagination. | Avatar | Woman, long hair | Woman, bun | Man, short hair | Man, beard | Neutral, wavy hair | Neutral, beanie | Theme and colours | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | Writing style and tone | Playful | Friendly | Professional | Rounded (default) | Classic serif | Clean sans | Browse the full library | Avatars, themes, palettes, fonts and tones for Drawing | �
+C-26 words about size: 0
+C-26 same sizes for S, M and L saved: [true,true]
+C-26 requests with size_id: []
+L10-14 Page published: ["Share it now","rgb(58, 190, 255)","rgb(4, 32, 46)",8]
+L10-15 at 320: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+L10-15 at 320, 200 percent: [["It did not open, so the link is copied. Paste it where you want to share it.",14,306,320,false]]
+L10-11 class screen: ‹ | Your plan | Tue, 4 – 5 PM | THEME | From shapes to characters | 60 minutes · ages 3–12 | 8′ | Shape warm-up | Draw circles, squares and triangles in the air, then on paper. | 26′ | Build a character | Show how a circle becomes a head and a rectangle a body
+L10-11 other days seen: ["Classes: Mon  / Wed  / Thu  / Fri "]
+L10-09 times seen: ["4 – 5 PM","4 PM"]

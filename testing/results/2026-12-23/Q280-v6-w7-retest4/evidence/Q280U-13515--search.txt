@@ -1,0 +1,27 @@
+sentences of swimming.ts searched: 307
+18090 files fetched 117 bytes 6950890 names with swim [] sentences found 2
+    qualified adult at the water ['_expo/static/js/web/index-189921d97539ebcc3d87cc7f2ab5afea.js']
+    What can we practise at home? ['_expo/static/js/web/cricket-81df3f77d6f0f858436c9e0de66433e9.js']
+18092 files fetched 117 bytes 6950886 names with swim [] sentences found 2
+    qualified adult at the water ['_expo/static/js/web/index-189921d97539ebcc3d87cc7f2ab5afea.js']
+    What can we practise at home? ['_expo/static/js/web/cricket-81df3f77d6f0f858436c9e0de66433e9.js']
+18093 files fetched 117 bytes 6950887 names with swim [] sentences found 2
+    qualified adult at the water ['_expo/static/js/web/index-c4037c2ee72501b8edaf6d20eff9a1e7.js']
+    What can we practise at home? ['_expo/static/js/web/cricket-81df3f77d6f0f858436c9e0de66433e9.js']
+ten of the sentences:
+  - A friend sits beyond the line and calls "help". Shout for an adult first.
+  - Bend one knee, hold that leg behind the thigh, and draw with that foot.
+  - Comfortable clothes that let them stretch, bare feet or grip socks, and hair tied back.
+  - Enter by the steps, walk in the shallow pool and feel at ease.
+  - Hide one card and say which is missing.
+  - Keep balance while moving through water.
+  - Lift the chin and breathe in again. Five hums, rest, five more.
+  - Now change arms smoothly. Turn one ear to the shoulder to breathe in as that arm finishes. Four sets of eight with a rest between.
+  - Put the board away. Kick with arms by the sides, then lift one straight arm at a time, little finger in first. Four widths with rest.
+  - Sit still, take five slow breaths, and each say one rule to share at home.
+  - Swim beside the wall, one behind the other. Leave only when the one in front is standing.
+  - Two minutes: walk round the room. One clap means stop, two claps mean come to the coach.
+  - Winter land practice for strokes and shapes
+control yoga: Sit tall and move the spine gently in every direction. True
+control yoga: Two minutes: sit, tap the arms and legs lightly, then circle the wrists and ankl True
+control yoga: Three easy breaths in each, two rounds. Move only as far as feels nice. True

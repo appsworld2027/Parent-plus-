@@ -1,0 +1,42 @@
+== last round NEW: 41 | refused 7 | asked 34 | sent 0 | app and database differ 0
+== last round MIXED: 13 | refused 8 | asked 5 | sent 0 | app and database differ 0
+== last round LISTED: 36 | refused 21 | asked 15 | sent 0 | app and database differ 0
+== last round TWO: 36 | refused 19 | asked 17 | sent 0 | app and database differ 0
+== last round everyday English: 20 | refused 0 | asked 0 | sent 20 | app and database differ 0
+== last round everyday Hindi: 20 | refused 3 | asked 0 | sent 17 | app and database differ 0
+== last round everyday Marathi: 20 | refused 0 | asked 2 | sent 18 | app and database differ 0
+== last round everyday Gujarati: 20 | refused 3 | asked 0 | sent 17 | app and database differ 0
+== last round everyday Tamil: 20 | refused 0 | asked 4 | sent 16 | app and database differ 0
+== fresh names: 68 | refused 23 | asked 43 | sent 2 | app and database differ 0
+== everyday English: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+== everyday Hindi: 20 | refused 1 | asked 1 | sent 18 | app and database differ 0
+== everyday Marathi: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+== everyday Gujarati: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+== everyday Tamil: 20 | refused 0 | asked 1 | sent 19 | app and database differ 0
+== typed in English, message in Devanagari: 30 | refused 0 | asked 30 | sent 0 | app and database differ 0
+== typed in Devanagari, message in English: 30 | refused 0 | asked 30 | sent 0 | app and database differ 0
+== typed in English, message in another script: 10 | refused 0 | asked 9 | sent 1 | app and database differ 0
+== typed in another script, message in English: 10 | refused 0 | asked 9 | sent 1 | app and database differ 0
+== names: 4 of 43 SENT
+== ordinary words: 12 of 27 refused
+BAD SENT | Rohan | Ro⏎han sang | line break
+BAD SENT | Om | omla shabaas | two letters, small
+BAD SENT | Zara | Zahra sang | other spelling
+BAD SENT | Vidya | Bidya sang | eastern spelling
+BAD refused | कल्प | अपनी कल्पना से चित्र बनाओ | कल्पना: imagination
+BAD refused | वीर | वीरों की कहानी सुनी | वीरों: heroes
+BAD refused | दीप | दीपों की सजावट करेंगे | दीपों: lamps
+BAD refused | हंस | खुलकर हंसना भी कसरत है | हंसना: to laugh
+BAD refused | भाव | गीत की भावना समझो | भावना: feeling
+BAD refused | மலர் | வண்ண மலர்கள் வரைந்தோம் | மலர்கள்: flowers
+BAD refused | મન | મનથી ગાઓ | from the heart
+BAD refused | জয় | জয়ের আনন্দ সবার | of the victory
+BAD refused | সোনা | সোনার বাংলা গান শিখলাম | golden
+BAD refused | Pearl Dias | Paint the pearls white | pearls
+BAD refused | Angel Roy | The angels wear white | angels
+BAD refused | Ray Pinto | Draw the rays of the sun | rays
+
+English | 2000 letters, 200 children | app ms 331 265 264 230 213 | database ms with psql start 3667 3054 2796 | SENT SENT
+Hindi | 2000 letters, 200 children | app ms 20 19 18 19 17 | database ms with psql start 890 842 871 | refused refused
+Tamil | 2000 letters, 200 children | app ms 933 904 941 945 923 | database ms with psql start 2755 2677 2725 | SENT SENT
+five languages | 2000 letters, 200 children | app ms 24 16 15 16 19 | database ms with psql start 759 814 745 | refused refused

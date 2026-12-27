@@ -6,9 +6,8 @@ import { backend, login } from '../../../e2e/support/backend';
 
 async function openBatch(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
-  await page.getByRole('tab', { name: 'Students', exact: true }).click();
-  await page.getByRole('button', { name: 'Batches', exact: true }).click();
-  await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
+  // FB19 C34: Trial requests are no longer on the batch page; open them from Menu, Trials (same batch picker as Explore).
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: /^Trials/ }).click();
   await expect(page.getByRole('heading', { name: 'Trial requests', exact: true })).toBeVisible();
 }
 test('S-11 T8 a same-name trial child shows "A child with this name already exists. Records are never merged by name."', async ({ page }) => {

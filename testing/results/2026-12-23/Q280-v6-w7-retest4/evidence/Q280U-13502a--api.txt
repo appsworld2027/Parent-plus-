@@ -1,0 +1,46 @@
+server 2026-12-24T01:16+00:00
+-- d1 zone <TST>-23:13: academy time 2026-12-25 00:29, UTC day 2026-12-24. Expected for staff: Plus, Stays, Today
+   coach students ['Plus', 'Stays', 'Today'] OK
+   coach contacts ['Plus', 'Stays', 'Today'] OK
+   coach notes ['Plus', 'Stays', 'Today'] OK
+   coach enrolments ['Plus', 'Stays', 'Today'] OK
+   coach families ['Plus', 'Stays', 'Today'] OK
+   coach flags ['Plus', 'Stays', 'Today'] OK
+   assistant flags ['Plus', 'Stays', 'Today'] OK
+   owner students ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] owner flags ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] assistant context n/a
+-- d2 zone <TST>-27:43: academy time 2026-12-25 04:59, UTC day 2026-12-24. Expected for staff: Plus, Stays, Today
+   coach students ['Plus', 'Stays', 'Today'] OK
+   coach contacts ['Plus', 'Stays', 'Today'] OK
+   coach notes ['Plus', 'Stays', 'Today'] OK
+   coach enrolments ['Plus', 'Stays', 'Today'] OK
+   coach families ['Plus', 'Stays', 'Today'] OK
+   coach flags ['Plus', 'Stays', 'Today'] OK
+   assistant flags ['Plus', 'Stays', 'Today'] OK
+   owner students ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] owner flags ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] assistant context n/a
+-- d3 zone <TST>+01:47: academy time 2026-12-23 23:29, UTC day 2026-12-24. Expected for staff: Plus, Stays, Today
+   coach students ['Plus', 'Stays', 'Today'] OK
+   coach contacts ['Plus', 'Stays', 'Today'] OK
+   coach notes ['Plus', 'Stays', 'Today'] OK
+   coach enrolments ['Plus', 'Stays', 'Today'] OK
+   coach families ['Plus', 'Stays', 'Today'] OK
+   coach flags ['Plus', 'Stays', 'Today'] OK
+   assistant flags ['Plus', 'Stays', 'Today'] OK
+   owner students ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] owner flags ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] assistant context n/a
+-- ny zone America/New_York: academy time 2026-12-23 20:16, UTC day 2026-12-24. Expected for staff: Plus, Stays, Today
+   coach students ['Plus', 'Stays', 'Today'] OK
+   coach contacts ['Plus', 'Stays', 'Today'] OK
+   coach notes ['Plus', 'Stays', 'Today'] OK
+   coach enrolments ['Plus', 'Stays', 'Today'] OK
+   coach families ['Plus', 'Stays', 'Today'] OK
+   coach flags ['Plus', 'Stays', 'Today'] OK
+   assistant flags ['Plus', 'Stays', 'Today'] OK
+   owner students ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] owner flags ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] assistant context n/a
+-- ko zone Asia/Kolkata: academy time 2026-12-24 06:46, UTC day 2026-12-24. Expected for staff: Plus, Stays, Today
+   coach students ['Plus', 'Stays', 'Today'] OK
+   coach contacts ['Plus', 'Stays', 'Today'] OK
+   coach notes ['Plus', 'Stays', 'Today'] OK
+   coach enrolments ['Plus', 'Stays', 'Today'] OK
+   coach families ['Plus', 'Stays', 'Today'] OK
+   coach flags ['Plus', 'Stays', 'Today'] OK
+   assistant flags ['Plus', 'Stays', 'Today'] OK
+   owner students ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] owner flags ['Before', 'Moved', 'Plus', 'Stays', 'Today', 'Yday'] assistant context n/a

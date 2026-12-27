@@ -1,0 +1,23 @@
+// P306: which different first names open each other? Every pair of a list; the other child is written the way the app suggests. Fictional use of common names.
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { childNamesOf, forgetNames, knowSpellings, namesIn, ownNameOf } from '../src/shared/childNames';
+import { suggestSpelling } from '../src/shared/ownSpelling';
+import { COMMON } from './names-scripts-cases';
+const MORE = `Aarav Aarohi Aaron Aarti Arti Aditi Aditya Adya Aadya Ahan Ahana Aisha Asha Isha Usha Ajay Ajit Akash Akshay Alia Aliya Alok Aman Amann Amaan Amit Amita Amrit Amrita Anan Anand Ananda Ananya Anaya Anya Aniya Angad Anika Anil Anila Anita Anit Anjali Anjan Anjana Ankit Ankita Anna Ana Ann Anne Annie Ani Anuj Anuja Anu Arjun Arjan Arjuna Armaan Arman Arnav Arun Aruna Aarun Aryan Arian Aryaan Arya Aria Aryaa Ashok Asif Atul Atula Ayan Ayaan Ayana Ayush Ayushi Ayesha
+Bala Bela Bella Bharat Bharati Bhavna Bhavin Bhavya Bina Beena Chetan Chetna Chirag Dara Dora Daya Diya Dia Deepa Dipa Deep Dip Deepak Dipak Deepika Dipika Dev Deva Devi Devika Devan Dhruv Dhruva Dina Deena Dinesh Divya Divyam Eshan Ishan Ishaan Eisha Esha Eva Iva Farah Fara Farhan Farhana Gauri Gouri Gaurav Gita Geeta Gita Gopal Govind Hari Harry Haru Harsh Harsha Harshi Hina Heena Hema Hemant Ila Ela Ira Era Isha Ishika Ishita Jaya Jay Jai Jia Jiya Jaya Joy Joya Zoya Juhi Kabir Kabeer Kala Kalu Kali Kamal Kamala Karan Kiran Kirin Karen Kareena Karina Kartik Karthik Kavita Kavitha Kavya Kaya Kia Khushi Kishan Krishan Krishna Krish Kumar Kumari Lata Lalit Lalita Leela Lila Lola Laila Leila Lina Leena Lena Luna
+Maaya Maya Mia Miya Mahi Mahira Mihir Mihira Maira Mira Meera Myra Mayra Maria Mariya Mary Marie Mari Manan Manav Mann Man Mini Meenu Minu Manu Mona Mina Meena Mohan Mohana Mohini Mohit Mohita Nabil Naina Nina Neena Nayan Nayana Neel Neil Nil Nila Neela Neha Nehal Nidhi Nikhil Nikhila Niraj Neeraj Nisha Nishi Nita Neeta Nitin Nitya Nithya Nora Noor Nur Nura Omkar Om Pari Paree Parth Partha Pia Piya Priya Pooja Puja Pranav Prem Prema Priti Preeti Preity Prithvi Radha Rahil Rahul Raj Raja Raji Rajiv Rajeev Rakesh Rama Ram Rami Rima Reema Rina Reena Rana Rani Ranya Raina Rashi Rishi Rushi Ravi Riva Reva Rava Rhea Riya Ria Reya Raya Roy Ritu Reetu Rita Reeta Rohan Rehan Ruhan Rohana Rohini Rohit Rohita Roma Rumi Romi Rosie Rosy Rosa Rose Roopa Rupa Rupesh Rutvi Ritvi
+Saba Sabah Sahil Sohail Suhail Sai Sia Siya Saya Saira Sara Sarah Sera Sira Suri Saurabh Sourabh Samir Sameer Sameera Samira Sumir Samar Sumer Sana Sanaa Sona Sonu Sunny Suni Sanjay Sanjana Sachin Shaan Shan San Sean Shaun Shiv Shiva Shivani Shaila Sheela Shila Shalini Shreya Shriya Sita Seeta Simran Sneha Snehal Soham Sohan Suhan Suhana Sohana Sonal Sonali Sunil Sunila Suman Saman Sumit Sumita Sumeet Suraj Surya Swati Taj Tanu Tanvi Tanya Tania Tina Teena Tara Tera Tiara Toral Tushar Uma Umar Omar Uday Udaya Varun Varuna Ved Veda Vidya Vedant Vedanta Veer Vir Vira Veera Vijay Vijaya Vikas Vikram Vina Veena Vani Vinay Vinaya Vishal Vishala Vivan Vivaan Yash Yasha Yusuf Yousuf Zara Zahra Zahir Zahira Zain Zayn Zaina Zoe Zoya Ziya Zia`.split(/\s+/);
+it('pairs', () => {
+  const names = [...new Set([...COMMON.map(c => String(c[0]).split(' ')[0]), ...MORE])], open: string[] = []; let pairs = 0;
+  for (const script of ['devanagari', 'gujarati'] as const) for (const b of names) {
+    const w = suggestSpelling(b, script); if (!w) continue;
+    for (const a of names) {
+      if (a.toLowerCase() === b.toLowerCase() || a[0].toLowerCase() !== b[0].toLowerCase()) continue; pairs++;
+      forgetNames(); const all = [{ id: '1', name: `${a} Das` }, { id: '2', name: `${b} Rao` }]; knowSpellings([{ student: '2', script, written: `${w} ${script === 'devanagari' ? 'राव' : 'રાવ'}` }], 'x');
+      const own = ownNameOf(all[0], all), others = childNamesOf(all.slice(1)), at = (o: string) => { const r = namesIn(`${w} ${script === 'devanagari' ? 'ने गाया' : 'આજે ગાયું'}`, others, o); return r.certain ? 'refused' : r.ask.length ? 'asked' : 'goes'; };
+      if (at(own) === 'goes' && at(all[0].name) !== 'goes') open.push(`${script === 'devanagari' ? 'hi' : 'gu'} ${a} <- ${b} ${w} (was ${at(all[0].name)})`);
+    }
+  }
+  writeFileSync(process.env.OUT!, `${names.length} names, ${pairs} pairs, ${open.length} open\n${open.join('\n')}\n`);
+}, 300_000);

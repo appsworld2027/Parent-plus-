@@ -1,0 +1,16 @@
+// Lane RTO (round 11): what Ideas offers in 28 days for all 27 subjects, and the activities that carry a picture. Pure reading of the build (RTE_TREE).
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+const T = process.env.RTE_TREE!, OUT = '/tmp/claude-0/s/088294314898/scratchpad/rto/ideas-model.txt';
+const RISK = /\broll\w*|\bjump\w*|\bhop\w*|\bleap\w*|\blanding\w*|cartwheel\w*|\bbridge\w*|stand on (your|their) (head|hands)|handstand|\bbeam\b|\bvault/ig;
+it('ideas', async () => {
+  const C: any = await import(`${T}/src/curriculum/index.ts`), P: any = await import(`${T}/src/v6/classes/picked.ts`); writeFileSync(OUT, ''); const say = (x: string) => appendFileSync(OUT, x + '\n');
+  for (const code of ['drawing', 'phonetics', 'gymnastics', 'football']) { const { pack } = await C.loadPackResult(code); for (const a of pack.activities) if (a.tags?.pictureId) say(`PICTURE ${a.tags.pictureId} ${a.id} "${a.title}" prep ${a.preparation.join(' ')} STEPS ${a.steps.join(' ')}`); }
+  for (const code of [...new Set([...C.ALL_PACK_CODES, 'swimming'])] as string[]) for (const [n, kit] of [['no answer', []], ['no mats', [{ batch_id: 'b', item: 'mats', have: false }]], ['mats', [{ batch_id: 'b', item: 'mats', have: true }]]] as any) for (const name of ['Sunshine', 'Ages 6-8', 'Ages 13+', 'Ages 3-5']) {
+    const f = P.batchFacts({ timezone: 'Asia/Kolkata', batches: [{ id: 'b', name }], students: [], enrolments: [], sessions: [], kit, subjects: { b: [code] }, asks: true }, [code], 'b', new Date('2026-12-24')), { pack } = await C.loadPackResult(f.course), counts = new Set<number>(), ids = new Set<string>(), bad = new Set<string>();
+    let dup = 0; for (let d = 1; d <= 28; d++) { const date = `2026-12-${String(d).padStart(2, '0')}`, day = P.ideaOf(pack, f, 'c1', date, []), more = P.moreIdeas(pack, f, 'c1', date, [], day); counts.add(more.length); if (new Set([day?.id, ...more.map((m: any) => m.id)]).size !== more.length + (day ? 1 : 0)) dup++; for (const a of [day, ...more].filter(Boolean)) { ids.add(a.id); if (!a.easier || !a.harder || !a.steps.length) bad.add('EMPTY ' + a.id); if (n !== 'mats' && pack.physical) for (const s of [a.title, a.objective, ...a.steps, a.easier, a.harder]) if (s.match(RISK)) bad.add(`${a.id}: ${s}`); } }
+    if (n === 'no answer' || pack.physical) say(`${code} -> ${pack.code} | ${name} | ${n} | more ${[...counts]} | twice ${dup} | seen ${ids.size} of ${pack.activities.length}${bad.size ? ' !! ' + [...bad].join(' // ') : ''}`);
+  }
+});
+it('frogs and pictures beside', async () => { const C: any = await import(`${T}/src/curriculum/index.ts`), P: any = await import(`${T}/src/v6/classes/picked.ts`), { pack } = await C.loadPackResult('gymnastics');
+  for (const kit of [[], [{ batch_id: 'b', item: 'mats', have: false }]]) for (const name of ['Beginners', 'Ages 6-8']) { const f = P.batchFacts({ timezone: 'Asia/Kolkata', batches: [{ id: 'b', name }], students: [], enrolments: [], sessions: [], kit, subjects: { b: ['gymnastics'] }, asks: true }, ['gymnastics'], 'b', new Date('2026-12-24')), o = P.offeredTo(pack, f); appendFileSync(OUT, `FROGS ${name} ${kit.length ? 'no mats' : 'no answer'} ideas ${o.activities.map((a: any) => a.id)} asks ${P.kitToAsk(pack, f)}\n`); } });

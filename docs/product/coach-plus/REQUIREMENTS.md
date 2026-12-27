@@ -61,7 +61,7 @@ Test data: one provider in each verification status; fictional evidence files. L
 Open decisions: D-02 who verifies providers and what evidence is needed. D-03 whether public listing is in scope. D-01 is decided: see the decision log.
 ## C2 Staff and roles
 | ID | Feature and required behaviour | Now | Checks
-| 2.1-F1 | Memberships and switching. One identity can belong to several academies; each screen shows only the chosen one. (Changed for My Week on 29 Nov: see DECISIONS_LOG.md.) | G | X2 X5 X6 X8
+| 2.1-F1 | Memberships and switching. CHANGED 21 Dec 2026 (replaces "one academy per tutor"): every coach has one own academy and may also join others. One identity can belong to several academies; each screen shows only the chosen one. (Changed for My Week on 29 Nov: see DECISIONS_LOG.md.) | G | X2 X5 X6 X8
 | 2.1-F2 | Actor record. Every change stores acting user and academy. | G | X5 X9
 | 2.2-F1 | Invite staff. Individual invitation: pending, accepted, expired, revoked. | G | X1 X2 X3 X5 X6 X9
 | 2.2-F2 | Roles and assignment. Owner, admin, coach; coach sees only assigned batches and permitted actions. | G | X3 X4 X5 X9

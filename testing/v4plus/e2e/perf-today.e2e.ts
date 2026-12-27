@@ -111,7 +111,7 @@ async function measure(page: Page, size: Size, p: Profile): Promise<Row> {
 
   // Dismiss: "Not now" on the roadmap teaser (or the first card that has it).
   await expect(page.getByText('Not now', { exact: true }).first()).toBeVisible();
-  const card = page.getByText(/^A month of .+ awaits$/).first();
+  const card = page.getByText(/^Explore your next 4 weeks$/).first();
   const title = (await card.textContent()) ?? '';
   await arm(page, [title], true);
   await page.locator('div').filter({ has: card }).filter({ has: page.getByText('Not now', { exact: true }) }).last().getByText('Not now', { exact: true }).click();

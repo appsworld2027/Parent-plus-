@@ -1,0 +1,12 @@
+published 200 True
+Krishna joins: guest reads area ''
+coach is told by the server: removed [{'field': 'area', 'reason': 'Do not name children on anything parents or the public see.', 'removed_at': '2026-12-24T05:27:16.804633+00:00'}] draft area Krishna Nagar status shared
+13 classes named after children | public_coach_page_v2 0.24 s
+13 classes named after children | v6_page_extra 0.62 s
+13 classes named after children | get_page_batches_by_ref 0.28 s
+13 classes named after children | public_coach_page_v2 0.39 s
+13 classes named after children | v6_page_extra 0.43 s
+13 classes named after children | get_page_batches_by_ref 0.31 s
+13 classes named after children | public_coach_page_v2 0.25 s
+13 classes named after children | v6_page_extra 0.47 s
+13 classes named after children | get_page_batches_by_ref 0.29 s

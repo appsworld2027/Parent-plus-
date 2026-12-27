@@ -7,6 +7,7 @@ import { Text } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
 import { acceptMakeup, type RpcLike } from '../classes/makeup';
 import { localParts } from '../classes/model';
+import { zoneName } from '../shared/zoneName';
 import type { CoachLink } from './model';
 
 export const MAKEUP_TITLE = 'Make-up classes';
@@ -140,7 +141,7 @@ export function ParentMakeupCard({ client, links, childName, timezone = 'Asia/Ko
         <Text style={s.buttonText}>Retry make-up classes</Text>
       </Pressable>
     </View> : rows.map(row => {
-      const slotLabel = row.slot_starts_at ? `${localParts(row.slot_starts_at, timezone).date} · ${localParts(row.slot_starts_at, timezone).time.slice(0, 5)}` : null;
+      const slotLabel = row.slot_starts_at ? `${localParts(row.slot_starts_at, timezone).date} · ${localParts(row.slot_starts_at, timezone).time.slice(0, 5)} ${zoneName(timezone)}` : null;
       const statusText = row.status === 'requested' ? 'Waiting for your coach to suggest a slot.'
         : row.status === 'proposed' ? (slotLabel ? `Coach suggested ${slotLabel}.` : 'Your coach suggested a make-up slot.')
         : row.status === 'accepted' ? (slotLabel ? `Confirmed for ${slotLabel}.` : 'Make-up class confirmed.')

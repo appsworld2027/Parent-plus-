@@ -1,0 +1,7 @@
+// Round 15, 13355: "Balance explorer" (floor) without a beam, "Beam and back" (low beam) with it; all other ideas of the course are put aside in the local database.
+import { test } from '@playwright/test'; import { b, sql } from './real'; import { academyOf, home, make, phone, shot, userOf, words } from './rto-kit';
+test.use({ baseURL: 'http://127.0.0.1:18092', timezoneId: 'Asia/Kolkata' });
+test('beam', async ({ browser }) => { const p = await phone(browser), m = await make(p, 'beam', ['Gymnastics'], 'Mon 4pm Beginners'), u = userOf(m), { default: _, ...x } = await import(process.env.W7_PACK!) as Record<string, unknown>, pack = Object.values(x).find((v): v is { activities: { id: string; title: string }[] } => !!v && typeof v === 'object' && 'activities' in v)!;
+  for (const id of ['gy-a-balance', 'gy-a-beam-touch']) { const other = pack.activities.filter(a => a.id !== id).map(a => `'${a.id}'`).join();
+    sql(`delete from coach_saved_items where user_id='${u}'; insert into coach_saved_items(user_id,item_id,state,state_on,times_aside) select '${u}',x,'not_relevant',current_date,3 from unnest(array[${other}]) x`);
+    await home(p); await p.reload(); await p.waitForTimeout(1500); await p.getByText(/Try this today/i).first().click(); await p.waitForTimeout(1500); console.log('>>', id, (await words(p)).slice(0, 200), 'PICTURES', await p.locator('img').evaluateAll(l => l.map(i => (i as HTMLImageElement).src.split('/').pop()!.slice(0, 60)))); await shot(p, 'pic-' + id); } void b; void academyOf; });

@@ -2,6 +2,8 @@ import type { Stage, TeachingPath } from './path';
 // B3: share an approved version with the database (coach side) and read it back (parent side). Drafts are never sent.
 export type RpcClient = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type ShareResult = { ok: true; version: number | null } | { ok: false; reason: string };
+/** Why the server did not take a plan. A child's name in it (202612231970) is something the coach can put right, so it is said; it never says the name. */
+export const notShared = (error: { message?: string } | null): string => error?.message?.startsWith('The plan names a child') ? 'The plan names a child. Every family reads it. Take the name out, then share it again.' : 'Could not share with parents yet.';
 // Never throws: any failure leaves the version unshared so the coach can retry; the device copy stays the source of truth.
 export async function sharePath(client: RpcClient | null | undefined, p: TeachingPath): Promise<ShareResult> {
   const latest = p.versions[p.versions.length - 1];
@@ -10,7 +12,7 @@ export async function sharePath(client: RpcClient | null | undefined, p: Teachin
   if (!client) return { ok: false, reason: 'Sharing is not available right now.' };
   try {
     const r = await client.rpc('publish_teaching_path', { target_batch: p.batchId, new_stages: latest.stages });
-    if (r.error) return { ok: false, reason: 'Could not share with parents yet.' };
+    if (r.error) return { ok: false, reason: notShared(r.error) };
     return { ok: true, version: typeof r.data === 'number' ? r.data : null };
   } catch { return { ok: false, reason: 'Could not share with parents yet.' }; }
 }
