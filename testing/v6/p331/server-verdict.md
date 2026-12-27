@@ -57,3 +57,14 @@ The whole suites here; GitHub's run on this commit was cancelled before it ended
 - **N1 and N2 are still there:** the same 28 of 34 lines go through (app pattern; a test of P328 holds the database's to it letter for letter). P328 had not read them when it wrote this commit. Blob `b3e967c1d` is replaced and is never to be applied.
 - `202612254410` is unchanged, `6ba0a98d8`: PASS stands. 13749 unchanged: MERGE stands.
 - NOT RUN on this commit: the database side, the whole suites.
+
+# Third read: `a9c425441`, 4400 with blob `6f0625d65ce27016fc550f391b733d9910effcac`: **PASS, and MERGE for the branch** once `ready-to-merge` is green on it
+
+27 Dec 2026. Read: the difference from `18ece3154`. The verdict counts only for this commit and this blob; `b3e967c1d` and `b8381ed16` are never to be applied.
+- **N2 closed:** wishes are out. **N1 closed:** a second sentence, a comma that is no list, a dash, "okay", "right?" behind the question leave the child a child. It is stricter than my own trial.
+- **App and database, both lists:** all 69 lines of the first list and 32 of the 34 of the second stay refused; the other two are the oddities I accepted ("Will you teach sings well?", "Will you meet every day plays the drum?"). All 22 ordinary questions pass. App and database answer alike on every line. All 107 of P328's `STILL_A_CHILD` stay refused, all 41 ordinary openings pass.
+- The lower bound in the random test ("enough texts hold an opening") is no bound on a fault: accepted.
+- Prices, accepted: "Will you bring crayons (wax)?", "May the new year bring joy!".
+- Long texts built to be slow: at most 21 ms for 4,500 letters in the database, 1 ms in the app.
+- Ran: 675 unit tests of the names rule with both files put in. `202612254410` (`6ba0a98d8`) and 13749 are unchanged, their PASS and MERGE stand.
+- NOT RUN: whole suites here (GitHub was still running), PostgreSQL other than 16, anything hosted.
