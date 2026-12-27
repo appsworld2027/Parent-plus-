@@ -68,3 +68,12 @@ The whole suites here; GitHub's run on this commit was cancelled before it ended
 - Long texts built to be slow: at most 21 ms for 4,500 letters in the database, 1 ms in the app.
 - Ran: 673 unit tests of the names rule, and my two lists with both files put in. `202612254410` (`6ba0a98d8`) and 13749 are unchanged, their PASS and MERGE stand.
 - NOT RUN: whole suites here (GitHub was still running), PostgreSQL other than 16, anything hosted.
+
+# Fourth read: `09e359a29`, 4400 with blob `d711f6474a87a9710be2dd4b8271a5bc0993bf19`: **PASS, and MERGE for the branch** once `ready-to-merge` is green on it
+
+27 Dec 2026. Replaces the third read. Read: the difference from `a9c425441`. The verdict counts only for this commit and this blob; `b3e967c1d`, `b8381ed16` and `6f0625d65` are never to be applied.
+- Narrower than before: only Will and May, no "he, she, his, her", no free noun, after May no "you", no *read, put, set, like, want*, no words of praise, one question mark.
+- **App and database, both lists:** all 69 lines of the first list and 33 of the 34 of the second stay refused; the one left is "Will you meet every day plays the drum?", which I accept. All 22 ordinary questions pass. App and database answer alike on every line. All 127 of P328's `STILL_A_CHILD` stay refused, all 35 ordinary openings pass.
+- 21 fresh lines of mine: what passes is a real question ("Will your son come?", "May we show your painting?"). It may be said to Will or May as well; nobody can tell, and the ruling allows it.
+- Ran: type check clean; 688 unit tests of the names rule, and my two lists with both SQL files put in. `202612254410` (`6ba0a98d8`) and 13749 are unchanged, their PASS and MERGE stand.
+- NOT RUN: whole suites here (GitHub was still running), PostgreSQL other than 16, anything hosted.
