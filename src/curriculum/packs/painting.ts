@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.painting, version: 3,
+  ...PACK_MANIFESTS.painting, version: 4,
   theme: { accent: 'peach', mood: ['Colourful', 'Peach', 'Free'] },
   avatarProps: ['brush', 'palette', 'easel'],
   copy: {
@@ -184,7 +184,7 @@ const extras: CourseExtras = {
     ['Paint with a parent', 'A child and a grown-up share a sheet of paper for an hour.'],
   ],
   care: {
-    watches: 'The coach walks round and watches each child paint.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'pt-a-rinse-relay': 'two water cups, a cloth, two bright colours, a brush, paper',
       'pt-a-blow': 'thin brown paint, a straw for each child, paper',

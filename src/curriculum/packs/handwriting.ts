@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const SCHOOL = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.handwriting, version: 5,
+  ...PACK_MANIFESTS.handwriting, version: 6,
   theme: { accent: 'sky', mood: ['Neat', 'Sky', 'Patient'] },
   avatarProps: ['pencil', 'ruled-notebook', 'eraser', 'slate'],
   copy: {
@@ -100,7 +100,7 @@ const base: AnyPack = {
   activities: [
     activity('hw-a-pattern', 'Pattern play', 5, 'Warm up the hand with flowing patterns.', ['A pattern sheet or plain paper.'], ['Coach draws a pattern (waves, bridges, loops).', 'Children continue the row from left to right without rushing.'], 'Trace over dotted patterns first.', 'Make the pattern smaller to fit between two lines.', A),
     activity('hw-a-air', 'Sky writing', 3, 'Feel the movement of a letter.', ['Space to stand.'], ['Watch the coach write the letter in the air and say its path: "down, up and over".', 'Write it large with a straight arm, then small with one finger.', 'Close your eyes and write it once more.'], 'Coach holds up the letter to copy.', 'Write a short word in the air for a partner to guess.', A),
-    activity('hw-a-sand', 'Sand tray letters', 5, 'Form letters with a finger before a pencil.', ['A tray with a thin layer of rava. The coach stays near, and hands are washed after.'], ['Look at the letter card and find its starting point.', 'Draw the letter with one finger, saying its path.', 'Shake the tray gently to clear it and try the next letter.'], 'Trace a letter card placed beside the tray.', 'Write a short word in the tray.', ['3-5', '6-8'], ['a shallow tray', 'rava']),
+    activity('hw-a-sand', 'Sand tray letters', 5, 'Form letters with a finger before a pencil.', ['A tray with a thin layer of rava. The coach stays near, and hands are washed after.'], ['Look at the letter card and find its starting point.', 'Draw the letter with one finger, saying its path.', 'Shake the tray gently to clear it and try the next letter.'], 'Trace a letter card placed beside the tray.', 'Write a short word in the tray.', ['3-5', '6-8'], ['a shallow tray', 'rava', 'letter cards']),
     activity('hw-a-dough', 'Dough letters', 10, 'Build letter shapes with the hands.', ['Play dough for each child.'], ['Roll the dough into two long snakes.', 'Bend and join them on the table to make the letter.', 'Trace over it with a finger in the direction you would write it.'], 'Lay the dough over a printed letter.', 'Make a short word and read it aloud.', ['3-5', '6-8'], ['play dough']),
     activity('hw-a-grip', 'Pinch and pick', 5, 'Strengthen the pencil-holding fingers.', ['Under six: pom-poms or crumpled paper balls as big as a lemon, too big to fit in a mouth. Older children: dried beans. The coach counts them out and back in.'], ['Hold the last two fingers folded against the palm.', 'Pick up one at a time with the thumb and the next two fingers and carry it to the other bowl.', 'Change hands and see which is steadier.'], 'Use a clothes peg to pick up paper balls.', 'Sort them by colour into two bowls as you go.', ['3-5', '6-8'], ['pom-poms or dried beans', 'two bowls'], true),
     activity('hw-a-rainbow', 'Rainbow letters', 5, 'Repeat a letter shape with care.', ['Colour pencils and paper.'], ['Write one large letter in a light colour, starting at the right place.', 'Go over it in a second and a third colour, without lifting inside a stroke.', 'Write the same letter small beside it.'], 'Start from a dotted letter.', 'Do it with a joined pair of letters.', A),
@@ -189,7 +189,7 @@ const extras: CourseExtras = {
     ['Little hands club', 'Dough, lacing and patterns for children who are not ready for letters.'],
   ],
   care: {
-    watches: 'The coach walks round and watches each hand at work.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'hw-a-pattern': 'a pattern sheet or plain paper, pencils',
       'hw-a-air': 'open floor space',

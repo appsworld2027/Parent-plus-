@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.singing, version: 4,
+  ...PACK_MANIFESTS.singing, version: 5,
   theme: { accent: 'rose', mood: ['Melodic', 'Rose', 'Joyful'] },
   avatarProps: ['star', 'book'],
   copy: {
@@ -194,7 +194,7 @@ const extras: CourseExtras = {
     ['Grown-ups may join', 'A beginners’ hour for parents who always wanted to sing.'],
   ],
   care: {
-    watches: 'The coach stays with the group and listens to each voice.',
+    watches: 'The coach stays close, watches and listens.',
     kit: {
       'sn-a-siren': 'nothing needed',
       'sn-a-feather': 'a light tissue or a small feather',

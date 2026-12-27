@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.storytelling, version: 4,
+  ...PACK_MANIFESTS.storytelling, version: 5,
   theme: { accent: 'lavender', mood: ['Imaginative', 'Lavender', 'Expressive'] },
   avatarProps: ['open-book', 'puppet', 'lantern', 'quill'],
   copy: {
@@ -188,7 +188,7 @@ const extras: CourseExtras = {
     ['Puppet weekend', 'Make a puppet in the morning and perform in the afternoon.'],
   ],
   care: {
-    watches: 'The coach stays with the group, watches and listens.',
+    watches: 'The coach stays close, watches and listens.',
     kit: {
       'st-a-finish-story': 'nothing needed',
       'st-a-story-chain': 'nothing needed',

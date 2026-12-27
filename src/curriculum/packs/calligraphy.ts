@@ -6,7 +6,7 @@ import { course, lesson, MIDDLE, OLDER, SCHOOL, type CourseExtras } from './less
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.calligraphy, version: 3,
+  ...PACK_MANIFESTS.calligraphy, version: 4,
   theme: { accent: 'gold', mood: ['Graceful', 'Gold', 'Unhurried'] },
   avatarProps: ['pencil', 'letter-card', 'brush'],
   copy: {
@@ -167,7 +167,7 @@ const extras: CourseExtras = {
     ['Two scripts, one course', 'Offer Roman and Devanagari lettering side by side.'],
   ],
   care: {
-    watches: 'The coach walks round and watches each hand at work.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'cl-a-breath-line': 'ruled paper, a pen',
       'cl-a-plus': 'a chisel marker, squared paper',

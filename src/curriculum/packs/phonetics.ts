@@ -7,7 +7,7 @@ import { course, lesson, withVersions, type CourseExtras, YOUNG } from './lesson
 const A = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 
 const base: ExpertisePack = {
-  code: 'phonetics', version: 4, label: 'Phonetics',
+  code: 'phonetics', version: 5, label: 'Phonetics',
   keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'abc', 'alphabet', 'spelling', 'reading readiness'],
   specialisations: {
     'sounds with actions': ['jolly phonics'], 'synthetic phonics': [], blending: ['blends', 'blend'], pronunciation: ['diction'], 'sight words': [],
@@ -207,7 +207,7 @@ const extras: CourseExtras = {
     ['From words to stories', 'A next step for children who can already blend.'],
   ],
   care: {
-    watches: 'The coach stays with the group and listens to each child.',
+    watches: 'The coach stays close, watches and listens.',
     kit: {
       'ph-a-detective': 'picture cards',
       'ph-a-bag': 'a cloth bag, five safe things bigger than a fist',

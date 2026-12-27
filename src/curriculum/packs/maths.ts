@@ -10,7 +10,7 @@ const A: AgeBand[] = ['3-5', '6-8', '9-12'];
 const OLDER: AgeBand[] = ['6-8', '9-12'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.maths, version: 4,
+  ...PACK_MANIFESTS.maths, version: 5,
   theme: { accent: 'gold', mood: ['Curious', 'Gold', 'Playful'] },
   avatarProps: ['counting-beads', 'shapes', 'ruler', 'dice'],
   copy: {
@@ -133,10 +133,10 @@ const base: AnyPack = {
     activity('ma-a-pattern-next', 'What comes next', 5, 'Continue a pattern.', ['Large blocks in two or three colours for children under six. Older children may use beads, which the coach counts out and back in.'], ['The coach lays a pattern twice: red, blue, blue, red, blue, blue.', 'Say it aloud and add the next three pieces.', 'Make a pattern for someone else and hide one piece in the middle.'], 'Use a two-colour pattern.', 'Use a growing pattern.', A, ['large blocks'], true),
     activity('ma-a-shape-feel', 'Feely bag shapes', 5, 'Describe shapes by touch.', ['Put a few solid shapes in a cloth bag.'], ['Put one hand in the bag and hold one shape.', 'Say what you feel: "six flat faces", "it rolls", "one point".', 'Others guess its name, then find the same shape in the room.'], 'Use only two very different shapes.', 'Name the number of faces or corners.', A, ['cloth bag', 'solid shapes']),
     activity('ma-a-number-line', 'Number line jumps', 10, 'Add and take away on a number line.', ['Draw a number line from 0 to 20 on paper or on the floor with chalk. Use a palm-sized paper frog to jump.'], ['Put the frog on 6. Add 3: three jumps forward. Where is it?', 'Take away 5: five jumps back.', 'Write or say the sum that the frog just made.'], 'Jump in ones only.', 'Jump in twos or fives.', A, ['chalk or paper', 'a paper frog']),
-    activity('ma-a-estimate', 'Guess the jar', 5, 'Estimate and check.', ['A clear jar with some beans or beads.'], ['Look at the jar and write down your guess.', 'Count the first ten out and guess again. Did you change your mind?', 'Count the rest in tens and see how close the second guess was.'], 'Use fewer beans.', 'Explain how they made their guess.', OLDER, ['clear jar', 'beans or beads'], true),
+    activity('ma-a-estimate', 'Guess the jar', 5, 'Estimate and check.', ['A clear jar with some beans or beads.'], ['Look at the jar and write down your guess.', 'Count the first ten out and guess again. Did you change your mind?', 'Count the rest in tens and see how close the second guess was.'], 'Use fewer beans.', 'Explain how they made their guess.', OLDER, ['clear jar', 'beans or beads', 'paper and a pencil'], true),
     activity('ma-a-sort', 'Sorting party', 5, 'Sort objects by a rule.', ['A mix of blocks, spoons and large lids, all bigger than the child’s fist. The coach watches.'], ['Put things that belong together in one hoop or plate.', 'Say your rule: "All of these are round."', 'Mix them up and sort again by another rule.'], 'Coach gives the rule.', 'A partner guesses the hidden sorting rule.', ['3-5', '6-8'], ['blocks, spoons and large lids'], true),
     activity('ma-a-double', 'Double trouble', 5, 'Practise doubles and halves.', ['Blocks or crayons, large enough for small hands. The coach watches.'], ['Build a tower of three. Build its twin beside it.', 'Put them together and count: double three is six.', 'Break six into two equal towers and say the half.'], 'Doubles up to five.', 'Halve even numbers back again.', ['3-5', '6-8'], ['large blocks'], true),
-    activity('ma-a-measure-hunt', 'Measure hunt', 10, 'Compare lengths around the room.', ['One short piece of string for each child, as long as a forearm. It stays in the hand.'], ['Hold the string against a book. Longer, shorter or the same?', 'Find three things that are longer and three that are shorter.', 'Draw them in two columns.'], 'Find just one of each.', 'Order all six things from shortest to longest.', OLDER, ['string']),
+    activity('ma-a-measure-hunt', 'Measure hunt', 10, 'Compare lengths around the room.', ['One short piece of string for each child, as long as a forearm. It stays in the hand.'], ['Hold the string against a book. Longer, shorter or the same?', 'Find three things that are longer and three that are shorter.', 'Draw them in two columns.'], 'Find just one of each.', 'Order all six things from shortest to longest.', OLDER, ['string', 'a book', 'paper and a pencil']),
     activity('ma-a-fraction-roti', 'Fair shares', 10, 'Share equally into halves and quarters.', ['Paper circles and round-tipped scissors. Children sit to cut while the coach watches.'], ['Fold the circle in half and press. Are both parts equal?', 'Fold again for four people. Cut along the folds.', 'Put two quarters on one half: what do you see?'], 'Share into halves only.', 'Compare a half with two quarters.', OLDER, ['paper circles', 'scissors'], true),
     activity('ma-a-clock', 'Paper clock', 10, 'Read the hour on a clock.', ['A paper plate clock with movable hands.'], ['Set the clock to seven and say what you do then.', 'The coach names a time of day: school begins, lunch, bedtime. Move the hour hand.', 'Read the time aloud and put three times in order.', 'Ages 9 and over: set 4:35 and say it as 25 minutes to 5. How long until 5:20? 45 minutes.'], 'Use only o\'clock times.', 'Add half past.', OLDER, ['paper plate', 'paper fastener']),
     activity('ma-a-hundred', 'Hidden hundred', 10, 'Learn how numbers sit in a grid of 100.', ['A number grid from 1 to 100 and paper to cover some boxes.'], ['Cover one number. What is it, and how do you know?', 'Look at the box right under it. Which digit changed?', 'Cover a cross of five and fill it in.'], 'Use a grid up to 30.', 'Work on an empty grid with only two numbers written.', MIDDLE),
@@ -222,7 +222,7 @@ const extras: CourseExtras = {
     ['Puzzle circle', 'A weekly hour for learners who enjoy hard problems.'],
   ],
   care: {
-    watches: 'The coach stays close and watches each child work.',
+    watches: 'The coach stays close and watches.',
     kit: {
       'ma-a-hundred': 'a number grid, paper',
       'ma-a-array': 'squared paper, crayons',

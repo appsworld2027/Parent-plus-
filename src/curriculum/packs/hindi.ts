@@ -6,7 +6,7 @@ import { CHILD, course, lesson, MIDDLE, YOUNG, type CourseExtras } from './lesso
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.hindi, version: 3,
+  ...PACK_MANIFESTS.hindi, version: 4,
   theme: { accent: 'lavender', mood: ['Warm', 'Lavender', 'Lyrical'] },
   avatarProps: ['book', 'letter-card', 'pencil'],
   copy: {
@@ -199,7 +199,7 @@ const extras: CourseExtras = {
     ['Spoken Hindi for new families', 'Everyday lines for families who have moved from another state.'],
   ],
   care: {
-    watches: 'The coach stays with the group and listens to each child.',
+    watches: 'The coach stays close, watches and listens.',
     kit: {
       'hi-a-touch': 'open floor space, things in the room',
       'hi-a-clap-letter': 'nothing needed',
