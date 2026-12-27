@@ -215,8 +215,8 @@ const CLAUSE = r`(?:(?![^a-z](?:if|whether)[^a-z])[^.!?\n\r]|\.[0-9])*`;
 /** Said of somebody: with one of these words the sentence may be about the child. */
 const SAID_OF = `(?:am|are|did|does|had|has|is|was|were|aren|didn|doesn|hadn|hasn|isn|wasn|weren|ate|began|broke|came|danced|drew|fell|felt|forgot|gave|got|hurt|left|lost|made|ran|said|sang|sat|slept|spoke|stood|threw|told|took|went|won|wrote|(?!(?:bed|feed|indeed|need|red|seed|shed|speed)${NO_LETTER})[a-z]+ed)${NO_LETTER}`;
 const WISHED = `(?:all|every|our|the|this|your) +(?:coming +|new +|next +)?(?:christmas|day|diwali|eid|festival|holi|holidays?|month|navratri|onam|pongal|season|term|week|weekend|year) +(?:be|bring)${NO_LETTER}`;
-/** The start of a line, with its bullet or number, or the end of the sentence before; not "Mr." nor an initial. */
-const STARTS = r`(?:^|[\n\r])[ \t]*(?:[-*\u2022][ \t]*|[0-9]{1,2}[.)][ \t]*)?|(?:[!?]|[0-9]\.|[^\s.\uD800-\uDFFF]{2}(?<!(?<![a-z])(?:dr|jr|mr|mrs|ms|prof|smt|sr|st))\.)(?:[ \t\u2600-\u27BF]|[\uD83C-\uD83E][\uDC00-\uDFFF])*`;
+/** The start of a line, with its bullet, number or quotation mark, or the end of the sentence before; not "Mr." nor an initial. */
+const STARTS = r`(?:^|[\n\r])[ \t]*(?:[-*\u2022][ \t]*|[0-9]{1,2}[.)][ \t]*)?["'\u2018\u201C]?|(?:[!?]|[0-9]\.|[^\s.\uD800-\uDFFF]{2}(?<!(?<![a-z])(?:dr|jr|mr|mrs|ms|prof|smt|sr|st))\.)(?:[ \t"'\u2018\u2019\u201C\u201D\u2600-\u27BF]|[\uD83C-\uD83E][\uDC00-\uDFFF])*`;
 export const OPENING_WORD = new RegExp(r`(${STARTS})(?:(?:will|may|can|do)(?= +${ASKED}${REST}\?)(?!${CLAUSE}[^a-z]${SAID_OF})|may(?= +${WISHED}))`, 'gi');
 
 /** The text as it is read: without the app's own opening and dates, and with what stands between two children marked. */

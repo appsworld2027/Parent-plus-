@@ -27,7 +27,7 @@ describe('one rule in the app and in the database', () => {
     for (const names of [NAMES, left]) { for (const t of ORDINARY_OPENINGS) expect(await stopped(t, names), t).toBe(false); for (const t of STILL_A_CHILD) expect(await stopped(t, names), t).toBe(true); }
   });
   it('the pattern is the same, letter for letter', () => {
-    expect(sql).toContain(`'${OPENING_WORD.source.replace('[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]', '[\\U0001F000-\\U0001FBFF]').replace('\\uD800-\\uDFFF', '\\U00010000-\\U0010FFFF')}'`);
+    expect(sql).toContain(`'${OPENING_WORD.source.replace('[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]', '[\\U0001F000-\\U0001FBFF]').replace('\\uD800-\\uDFFF', '\\U00010000-\\U0010FFFF').replaceAll("'", "''")}'`);
   });
   it('random sentences of openings, subjects, verbs and signs', async () => {
     let state = Number(process.env.SEED ?? 13540); const rnd = (n: number) => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; }, pick = <T>(a: readonly T[]) => a[rnd(a.length)];
