@@ -1,0 +1,14 @@
+{
+  "title": "Coach Plus V6.6 prototype: class review",
+  "version": "V6.6",
+  "file": "coach-plus-v6.6.html",
+  "source": "claude.ai artifact 2e8efe99-b5d1-40b0-8e86-81269b098734, version 1798407368-6561",
+  "approved": "Founder, chat, 28 Dec 2026 03:15 IST: final prototype to follow, except avatar changes done in the app; separate parent branch",
+  "bytes": 1214180,
+  "sha256": "8dab90efa81bede3c513e765cc6f688788c5c4aff03af0fc48b6906c90dde980",
+  "replaces": "V6.5, 8d615b6620e70040d035446c00ed59354ebff296ada7b7be558dce15d6b3ce67",
+  "screens": 63,
+  "newScreens": ["actm", "recs", "rec1", "chist", "crec", "teach", "shr1"],
+  "avatars": "the app's own (05-DECISIONS section 25), not the prototype's",
+  "next": "../../10-V6.6-CHANGES.md section 11"
+}
