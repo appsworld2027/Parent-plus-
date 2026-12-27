@@ -5,7 +5,7 @@ import { earlierFont } from './fonts';
 import { filesOnTheirWay } from './files';
 import { part as made } from './part';
 
-export const part = <M>(name: string, get: () => Promise<M>) => made(name, get, filesOnTheirWay);
+export function part<M>(name: string, get: () => Promise<M>) { return made(name, get, filesOnTheirWay); }
 const LETTERS_MS = 10_000;
 /** Without them the part is still readable, so it does not wait for them for ever. */
 const letters = () => Promise.race([(async () => { await loadAsync(earlierFont() as never); })(), new Promise<void>(r => { setTimeout(r, LETTERS_MS); })]);
