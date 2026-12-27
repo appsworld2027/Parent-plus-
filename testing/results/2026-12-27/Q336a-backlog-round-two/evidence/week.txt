@@ -1,0 +1,24 @@
+LOOK Beginners Monday 4 pm, Thursday 5 pm at City Club -> Mon 16:00 Beginners @ - ; Thu 17:00 Beginners @ City Club
+LOOK Little Stars Tuesday 5 pm, Friday 6 pm at Lake View Hall -> Tue 17:00 Little Stars @ - ; Fri 18:00 Little Stars @ Lake View Hall
+ok   Toddlers Mon 10 am, Wed 11 am, Sat 9 am -> Mon 10:00 Toddlers @ - ; Wed 11:00 Toddlers @ - ; Sat 09:00 Toddlers @ -
+ok   Beginners Monday 4 pm, Seniors Thursday 5 pm at City Club -> Mon 16:00 Beginners @ - ; Thu 17:00 Seniors @ City Club
+ok   Beginners Monday 4 pm; Advanced Tuesday 6 pm -> Mon 16:00 Beginners @ - ; Tue 18:00 Advanced @ -
+ok   Monday 4 pm, Thursday 5 pm -> Mon 16:00 My class @ - ; Thu 17:00 My class @ -
+ok   Drawing Monday 4 pm at Riya home -> Mon 16:00 Drawing @ Home
+ok   Drawing Monday 4 pm at Riya's home -> Mon 16:00 Drawing @ Home
+ok   Drawing Monday 4 pm at Kabir Shah home -> Mon 16:00 Drawing @ Home
+ok   Drawing Monday 4 pm at riya home -> Mon 16:00 Drawing @ Home
+LOOK Drawing Monday 4 pm at my home -> Mon 16:00 Drawing @ My home
+LOOK Drawing Monday 4 pm at the old age home -> Mon 16:00 Drawing @ Old age home
+ok   Drawing Monday 4 pm at Rose Garden -> Mon 16:00 Drawing @ Rose Garden
+LOOK Drawing Monday 4 pm at Sunrise Home School -> Mon 16:00 Drawing at Sunrise Home School @ -
+ok   Drawing Monday 4 pm at Tulip House -> Mon 16:00 Drawing @ Tulip House
+LOOK Drawing Monday 4 pm at Riya's home in Kothrud -> Mon 16:00 Drawing @ Riya's home in Kothrud
+LOOK Drawing Monday 4 pm at my student Riya home -> Mon 16:00 Drawing @ My student Riya home
+ok   Drawing Monday 4 pm at student Riya's place -> Mon 16:00 Drawing @ Home
+LOOK Drawing Monday 4 pm at Riya's home near the temple -> Mon 16:00 Drawing @ Riya's home near the temple
+LOOK Drawing Monday 4 pm at Théa home -> Mon 16:00 Drawing @ Théa home
+ok   Drawing Monday 4 pm at Zoë's home -> Mon 16:00 Drawing @ Home
+ok   Drawing Monday 4 pm at José home -> Mon 16:00 Drawing @ Home
+ok   Drawing Monday 4 pm at Café Noël -> Mon 16:00 Drawing @ Café Noël
+ok   Drawing Monday 4 pm at Shivaji Park in Dadar -> Mon 16:00 Drawing @ Shivaji Park in Dadar

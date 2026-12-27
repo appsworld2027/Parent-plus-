@@ -1,0 +1,65 @@
+ok   left pass pass | Will you bring a water bottle tomorrow?
+ok   left pass pass | May we start ten minutes later on Friday?
+ok   left pass pass | Will you bring crayons? May we start at 5?
+ok   left pass pass | Will you come to the show on Sunday?
+ok   left pass pass | May I change the class to 6 pm?
+ok   left pass pass | Will you send the form back this week?
+ok   left pass pass | Will there be a class in the holidays?
+ok   left pass pass | May I share the song list with you?
+ok   left pass pass | Good evening! Will you join the parents' meeting?
+ok   left pass pass | Will you be away next week?
+ok   left pass pass | May we use old newspapers for the craft class?
+ok   left pass pass | Will your child need a new sketchbook?
+ok   left stop stop | Will was sad today
+ok   left stop stop | May did not eat her lunch
+ok   left stop stop | Will, please sit down
+ok   left stop stop | Will Will come tomorrow?
+ok   left stop stop | May is ill, is she not?
+ok   left stop stop | Will cried when you left, did you know?
+ok   left stop stop | I saw May run
+ok   left stop stop | Can Will bring crayons?
+ok   left stop stop | Will you tell Will to stop?
+ok   left stop stop | Will you ask May why she cried?
+ok   left stop stop | Will and May fought today
+ok   left stop stop | Is May coming?
+ok   left stop stop | Will you believe that Will bit a friend?
+ok   left stop stop | May I tell you that May fell?
+now  left see pass | It was a joy to teach today
+now  left see pass | We will paint roses next week
+now  left see pass | You may bring a friend
+now  left see pass | We will start on Wed 5 May
+now  left see stop | Joy sang well
+now  left see stop | Rose drew a cat
+ok   here pass pass | Will you bring a water bottle tomorrow?
+ok   here pass pass | May we start ten minutes later on Friday?
+ok   here pass pass | Will you bring crayons? May we start at 5?
+ok   here pass pass | Will you come to the show on Sunday?
+ok   here pass pass | May I change the class to 6 pm?
+ok   here pass pass | Will you send the form back this week?
+ok   here pass pass | Will there be a class in the holidays?
+ok   here pass pass | May I share the song list with you?
+ok   here pass pass | Good evening! Will you join the parents' meeting?
+ok   here pass pass | Will you be away next week?
+ok   here pass pass | May we use old newspapers for the craft class?
+ok   here pass pass | Will your child need a new sketchbook?
+ok   here stop stop | Will was sad today
+ok   here stop stop | May did not eat her lunch
+ok   here stop stop | Will, please sit down
+ok   here stop stop | Will Will come tomorrow?
+ok   here stop stop | May is ill, is she not?
+ok   here stop stop | Will cried when you left, did you know?
+ok   here stop stop | I saw May run
+ok   here stop stop | Can Will bring crayons?
+ok   here stop stop | Will you tell Will to stop?
+ok   here stop stop | Will you ask May why she cried?
+ok   here stop stop | Will and May fought today
+ok   here stop stop | Is May coming?
+ok   here stop stop | Will you believe that Will bit a friend?
+ok   here stop stop | May I tell you that May fell?
+now  here see stop | It was a joy to teach today
+now  here see asks | We will paint roses next week
+now  here see pass | You may bring a friend
+now  here see pass | We will start on Wed 5 May
+now  here see stop | Joy sang well
+now  here see stop | Rose drew a cat
+app, not as expected: 0

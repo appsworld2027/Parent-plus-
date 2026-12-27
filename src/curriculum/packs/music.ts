@@ -10,7 +10,7 @@ const A: AgeBand[] = ['3-5', '6-8', '9-12'];
 const OLDER: AgeBand[] = ['6-8', '9-12', '13+'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.music, version: 3,
+  ...PACK_MANIFESTS.music, version: 4,
   theme: { accent: 'sky', mood: ['Elegant', 'Sky', 'Melodic'] },
   avatarProps: ['music-note', 'keyboard', 'drum', 'metronome'],
   copy: {
@@ -207,6 +207,26 @@ const extras: CourseExtras = {
     ['Try an instrument day', 'A morning to hold and hear different instruments.'],
     ['Small group band', 'A small band meets to make one piece together each month.'],
   ],
+  care: {
+    watches: 'The coach stays close, watches and listens.',
+    kit: {
+      'mu-a-echo': 'nothing needed',
+      'mu-a-statues': 'a drum or keyboard',
+      'mu-a-name-beat': 'a list of names',
+      'mu-a-high-low': 'a keyboard, harmonium or the coach’s voice',
+      'mu-a-beat-walk': 'open floor space, a drum',
+      'mu-a-question': 'an instrument or clapping hands',
+      'mu-a-finger': 'the child’s instrument or a tabletop',
+      'mu-a-count-in': 'shakers or claps',
+      'mu-a-loop': 'instruments, claps or voices',
+      'mu-a-chord-mood': 'a keyboard or guitar',
+      'mu-a-practice-plan': 'a card and a pencil, a watch, the child’s instrument',
+      'mu-a-slow-master': 'the child’s instrument',
+      'mu-a-instrument-guess': 'instruments or recordings',
+      'mu-a-tala-clap': 'nothing needed',
+      'mu-a-compose': 'a keyboard, an instrument or the voice, paper and a pencil',
+    },
+  },
   specialisationsOf: {
     'carnatic music': ['mu-raga-mood', 'mu-a-tala-clap'], 'hindustani music': ['mu-raga-mood', 'mu-a-tala-clap'], piano: ['mu-month-4', 'mu-keys', 'mu-a-chord-mood', 'mu-a-finger'],
     guitar: ['mu-month-5', 'mu-guitar', 'mu-a-chord-mood'], tabla: ['mu-month-6', 'mu-tabla', 'mu-a-tala-clap'], 'western vocals': ['mu-sing-together'],

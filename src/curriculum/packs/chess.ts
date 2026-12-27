@@ -10,7 +10,7 @@ const YOUNG = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 const BOARD = ['chess board and pieces'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.chess, version: 3,
+  ...PACK_MANIFESTS.chess, version: 4,
   theme: { accent: 'sky', mood: ['Thoughtful', 'Sky', 'Strategic'] },
   avatarProps: ['knight', 'board', 'clock', 'pawn'],
   copy: {
@@ -191,6 +191,10 @@ const extras: CourseExtras = {
     ['Puzzle of the week', 'Share one position in class each week and talk about it in the next.'],
     ['Park board', 'Set up a large board in a park or society garden for an hour.'],
   ],
+  care: {
+    watches: 'The coach walks from board to board and watches.',
+    kit: {},
+  },
   specialisationsOf: {
     tactics: ['ch-tactical-patterns', 'ch-pin-skewer', 'ch-a-fork-finder', 'ch-a-three-checks'], openings: ['ch-opening-ideas', 'ch-a-castle'], endgames: ['ch-endgame-basics', 'ch-a-king-walk'],
   },

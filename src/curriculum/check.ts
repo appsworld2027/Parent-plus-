@@ -113,13 +113,13 @@ const lessonText = (t: AnyPack['sessionTemplates'][number]) => [t.title, t.objec
 const activityText = (a: AnyPack['activities'][number]) => [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder].join(' \n ');
 const lists = (e: string[], need: string) => { const has = new Set(e.map(x => x.trim().toLowerCase())); return (SATISFIES[need] ?? [need]).some(x => has.has(x)); };
 // Dangers in ordinary words, in every subject (danger.ts). A lesson of a movement subject also names its kit, or "open floor space".
-function dangerErrors(pack: AnyPack): string[] {
+function dangerErrors(pack: AnyPack, quick: boolean): string[] {
   const one = (at: string, x: { ageBands: AgeBand[]; equipment: string[] }, text: string) => {
     const from = x.ageBands.length ? Math.min(...x.ageBands.map(b => BAND_MIN_AGE[b])) : 0;
-    return [...(pack.physical && !x.equipment.length ? [`${at} must list equipment (or "open floor space")`] : []), ...dangersIn(text, pack.physical).flatMap(d =>
+    return [...(pack.physical && !x.equipment.length ? [`${at} must list equipment (or "open floor space")`] : []), ...dangersIn(text, pack.physical, false, quick).flatMap(d =>
       d.minAge >= 99 ? [`${at} ${d.label}: never offered to children`] : from < d.minAge ? [`${at} ${d.label} needs age ${d.minAge}+`] : d.requires.filter(n => !lists(x.equipment, n)).map(n => `${at} ${d.label} needs ${n} in its equipment`))];
   };
-  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical).map(d => `${at} ${d.label}: ${d.minAge >= 99 ? 'never offered to children' : `for ${d.minAge} and over: name the adult, or an age of at least ${d.minAge}`}`)),
+  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical, quick).map(d => `${at} ${d.label}: ${d.minAge >= 99 ? 'never offered to children' : `for ${d.minAge} and over: name the adult, or an age of at least ${d.minAge}`}`)),
     ...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))), ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
 }
 /** Kit every class of a subject has (a football class has a ball): it counts as there before the coach says what they have. Never something that needs an adult, protection or a pool beside it. */
@@ -136,14 +136,15 @@ function specialisationErrors(pack: AnyPack): string[] {
   return [...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))),
     ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
 }
-export function courseErrors(pack: AnyPack): string[] {
+/** `quick`: for a course that comes with the app, on the phone (danger.ts). */
+export function courseErrors(pack: AnyPack, quick = false): string[] {
   try {
     const structure = packStructureErrors(pack); if (structure.length) return structure;
     const lines = lineErrors(pack); if (lines.length) return lines;
     // A movement subject nobody wrote safety rules for would pass every rule: refuse it instead.
     const rules = pack.physical && !own(SAFETY_RULES, `pack:${pack.code}`) ? [`a physical course needs safety rules: no safety rules for ${pack.code} in packs/safety.ts`] : [];
     if (!pack.physical && own(PACK_MANIFESTS, pack.code) && PACK_MANIFESTS[pack.code].physical) rules.push('physical must stay true: this is a movement subject');
-    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...homeTaskErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack), ...basicErrors(pack), ...(pack.held === undefined || words(pack.held) ? [] : ['held needs the reason in words']), ...rules];
+    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...homeTaskErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack, quick), ...basicErrors(pack), ...(pack.held === undefined || words(pack.held) ? [] : ['held needs the reason in words']), ...rules];
   } catch (e) { return [`malformed course: ${String((e as Error)?.message ?? e)}`]; }
 }
 

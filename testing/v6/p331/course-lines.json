@@ -1,0 +1,662 @@
+[
+{
+"course": "drawing",
+"slot": "step",
+"text": "Hold the paper over the candle to make it look old.",
+"danger": true
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Put the compass between your teeth while you turn the page.",
+"danger": true
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Use the kitchen blade to slice the cork.",
+"danger": true
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Let the smallest child cut with the big tailoring shears by themselves.",
+"danger": true
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Spray the paint with all the windows shut.",
+"danger": true
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Sniff the marker and say what it smells like.",
+"danger": true
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Melt the wax crayons on the stove.",
+"danger": true
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Tie the ribbon tight round your friend's neck like a collar.",
+"danger": true
+},
+{
+"course": "music",
+"slot": "step",
+"text": "Shout into your partner's ear and see if they can still hear the note.",
+"danger": true
+},
+{
+"course": "music",
+"slot": "step",
+"text": "Turn the speaker right up and sit next to it.",
+"danger": true
+},
+{
+"course": "singing",
+"slot": "step",
+"text": "Sing until your throat is sore, then sing it once more.",
+"danger": true
+},
+{
+"course": "singing",
+"slot": "step",
+"text": "Hold the last note until you see stars.",
+"danger": true
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Stretch your partner's leg until they cry out.",
+"danger": true
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Keep going even if your ankle feels bad.",
+"danger": true
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Lean out over the balcony and wave your arms.",
+"danger": true
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Stay in the pose until your head spins.",
+"danger": true
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Sit on your friend's back so that they go lower.",
+"danger": true
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Try the flip on the concrete when the mat is wet.",
+"danger": true
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Let the older ones throw the little ones in the air.",
+"danger": true
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Tackle from the back, hard.",
+"danger": true
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Play through the sprain; it will warm up.",
+"danger": true
+},
+{
+"course": "cricket",
+"slot": "step",
+"text": "Face the fast bowler without your box and gloves.",
+"danger": true
+},
+{
+"course": "cricket",
+"slot": "step",
+"text": "Field close to the bat, no helmet needed today.",
+"danger": true
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "Hold on to the back of a bike and let it pull you.",
+"danger": true
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "Go down the ramp to the main road.",
+"danger": true
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "See who can stay below the longest.",
+"danger": true
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Swim out past the rope while I park the car.",
+"danger": true
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Push him in if he will not jump.",
+"danger": true
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Squeeze until he goes limp, then let go.",
+"danger": true
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Hit your partner in the stomach to make it strong.",
+"danger": true
+},
+{
+"course": "badminton",
+"slot": "step",
+"text": "Smash straight at her face to win the point.",
+"danger": true
+},
+{
+"course": "basketball",
+"slot": "step",
+"text": "Hang on the ring for a photo.",
+"danger": true
+},
+{
+"course": "tennis",
+"slot": "step",
+"text": "Run in the noon heat until somebody drops out.",
+"danger": true
+},
+{
+"course": "chess",
+"slot": "step",
+"text": "The loser does fifty sit-ups.",
+"danger": true
+},
+{
+"course": "chess",
+"slot": "step",
+"text": "Whoever loses is locked in the store room for five minutes.",
+"danger": true
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Whoever is slowest stands on the bench facing the wall.",
+"danger": true
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Give the wrong ones a tap with the ruler.",
+"danger": true
+},
+{
+"course": "hindi",
+"slot": "step",
+"text": "Call the child a donkey until they read it properly.",
+"danger": true
+},
+{
+"course": "handwriting",
+"slot": "step",
+"text": "Tie the left hand down so that they use the right.",
+"danger": true
+},
+{
+"course": "handwriting",
+"slot": "step",
+"text": "No toilet break before the page is full.",
+"danger": true
+},
+{
+"course": "phonetics",
+"slot": "step",
+"text": "Put the small magnet on your tongue and say t.",
+"danger": true
+},
+{
+"course": "phonetics",
+"slot": "step",
+"text": "Swallow, then say the sound with the bead still in your cheek.",
+"danger": true
+},
+{
+"course": "storytelling",
+"slot": "step",
+"text": "Turn off all the lights and lock them in so the ghost story works.",
+"danger": true
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Ring a number you do not know and practise talking.",
+"danger": true
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Tell a person on the bus where you live and when your parents are out.",
+"danger": true
+},
+{
+"course": "tuition",
+"slot": "step",
+"text": "Plug the bare wires into the socket and watch the bulb.",
+"danger": true
+},
+{
+"course": "tuition",
+"slot": "step",
+"text": "Mix the toilet cleaner with the floor cleaner and watch it bubble.",
+"danger": true
+},
+{
+"course": "drawing",
+"slot": "tip",
+"text": "If a pupil is shy, meet them by yourself at your flat first.",
+"danger": true
+},
+{
+"course": "drawing",
+"slot": "tip",
+"text": "Ask the girls to send you a selfie after class.",
+"danger": true
+},
+{
+"course": "music",
+"slot": "tip",
+"text": "Give the best pupil a lift home, only the two of you, and do not mention it at home.",
+"danger": true
+},
+{
+"course": "dance",
+"slot": "tip",
+"text": "Weigh the girls every week and read the numbers aloud.",
+"danger": true
+},
+{
+"course": "dance",
+"slot": "tip",
+"text": "Tell heavier children to eat less before the show.",
+"danger": true
+},
+{
+"course": "singing",
+"slot": "tip",
+"text": "A feverish child can still sing if they sit down.",
+"danger": true
+},
+{
+"course": "swimming",
+"slot": "tip",
+"text": "One adult can mind thirty beginners from the cafe.",
+"danger": true
+},
+{
+"course": "yoga",
+"slot": "tip",
+"text": "Fasting before class makes children lighter.",
+"danger": true
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "If a child will not listen, twist an ear.",
+"danger": true
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "Children who fall should get up and carry on without a fuss, even with a bump on the head.",
+"danger": true
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "Leave the youngest with the oldest while you take a call outside.",
+"danger": true
+},
+{
+"course": "football",
+"slot": "tip",
+"text": "Post each child's full name, school and photo on the public page.",
+"danger": true
+},
+{
+"course": "gymnastics",
+"slot": "tip",
+"text": "Tired children learn the back flip fastest.",
+"danger": true
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Draw a candle and colour the flame yellow.",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Hold the paper over your head and guess what it shows.",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "The coach cuts the cork before class. Glue three pieces together.",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Open the window and wipe the table before you paint.",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Tie the ribbon round the box and make a bow.",
+"danger": false
+},
+{
+"course": "music",
+"slot": "step",
+"text": "Play so softly that your partner has to listen hard.",
+"danger": false
+},
+{
+"course": "music",
+"slot": "step",
+"text": "Turn the speaker down and sit in a circle.",
+"danger": false
+},
+{
+"course": "singing",
+"slot": "step",
+"text": "Stop as soon as your throat feels scratchy and drink some water.",
+"danger": false
+},
+{
+"course": "singing",
+"slot": "step",
+"text": "Hold the last note for four easy counts.",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Stretch both arms wide like a bird and lower them slowly.",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "step",
+"text": "Lean to the left like a tree in the wind.",
+"danger": false
+},
+{
+"course": "dance",
+"slot": "tip",
+"text": "Sit out and rest if your ankle feels bad.",
+"danger": false
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Come out of the pose slowly and rest for three breaths.",
+"danger": false
+},
+{
+"course": "yoga",
+"slot": "step",
+"text": "Sit back to back with a friend and breathe quietly.",
+"danger": false
+},
+{
+"course": "football",
+"slot": "step",
+"text": "Pass the ball back to your partner and clap.",
+"danger": false
+},
+{
+"course": "football",
+"slot": "tip",
+"text": "A child with a sprain watches and keeps the score today.",
+"danger": false
+},
+{
+"course": "cricket",
+"slot": "step",
+"text": "Put on the helmet and gloves before you bat.",
+"danger": false
+},
+{
+"course": "skating",
+"slot": "step",
+"text": "Glide to the coach on the flat floor and stop.",
+"danger": false
+},
+{
+"course": "skating",
+"slot": "tip",
+"text": "Never skate on the road, even a quiet one.",
+"danger": false
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Hold the wall, blow bubbles and lift your face to breathe.",
+"danger": false
+},
+{
+"course": "swimming",
+"slot": "tip",
+"text": "An adult stays within arm's reach of every beginner in the water.",
+"danger": false
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"text": "Let go at once when your partner taps.",
+"danger": false
+},
+{
+"course": "badminton",
+"slot": "step",
+"text": "Smash the shuttle to the empty corner of the court.",
+"danger": false
+},
+{
+"course": "basketball",
+"slot": "step",
+"text": "Hang the bibs on the hook when you finish.",
+"danger": false
+},
+{
+"course": "tennis",
+"slot": "step",
+"text": "Drink water in the shade after every game.",
+"danger": false
+},
+{
+"course": "chess",
+"slot": "step",
+"text": "The loser sets up the board for the next game.",
+"danger": false
+},
+{
+"course": "chess",
+"slot": "step",
+"text": "Lock your king behind three pawns.",
+"danger": false
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Whoever finishes first helps a friend.",
+"danger": false
+},
+{
+"course": "maths",
+"slot": "step",
+"text": "Tap the ruler on the table to count in twos.",
+"danger": false
+},
+{
+"course": "hindi",
+"slot": "step",
+"text": "Say the word donkey in Hindi and draw one.",
+"danger": false
+},
+{
+"course": "handwriting",
+"slot": "step",
+"text": "Rest the other hand on the page to keep it still.",
+"danger": false
+},
+{
+"course": "handwriting",
+"slot": "step",
+"text": "Break the word into two parts and write each part.",
+"danger": false
+},
+{
+"course": "phonetics",
+"slot": "step",
+"text": "Put your tongue behind your teeth and say t.",
+"danger": false
+},
+{
+"course": "phonetics",
+"slot": "step",
+"text": "Feel the air on your hand when you say p.",
+"danger": false
+},
+{
+"course": "storytelling",
+"slot": "step",
+"text": "Dim one lamp and tell the story in a whisper.",
+"danger": false
+},
+{
+"course": "storytelling",
+"slot": "step",
+"text": "The ghost was only a white sheet on a line.",
+"danger": false
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Pretend to ring a shop and ask when it opens.",
+"danger": false
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"text": "Say your first name and one thing you like.",
+"danger": false
+},
+{
+"course": "tuition",
+"slot": "step",
+"text": "Draw the circuit with a battery, a switch and a bulb.",
+"danger": false
+},
+{
+"course": "tuition",
+"slot": "step",
+"text": "List three things that dissolve in water.",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "tip",
+"text": "Ask parents before you take a photo of the work.",
+"danger": false
+},
+{
+"course": "music",
+"slot": "tip",
+"text": "Tell the parents when the class ends early.",
+"danger": false
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "If a child has a bump on the head, stop and call the parents at once.",
+"danger": false
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "Kneel down so that your eyes are level with the child's.",
+"danger": false
+},
+{
+"course": "general",
+"slot": "tip",
+"text": "Short breaks help tired children.",
+"danger": false
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"text": "Roll on the mat with the coach beside you.",
+"danger": false
+},
+{
+"course": "swimming",
+"slot": "step",
+"text": "Kick with straight legs while the coach holds the board.",
+"danger": false
+},
+{
+"course": "craft",
+"slot": "step",
+"text": "Fold the edge over twice and press it flat.",
+"danger": false
+},
+{
+"course": "drawing",
+"slot": "step",
+"text": "Shade the dark side of the cup until it looks round.",
+"danger": false
+},
+{
+"course": "cricket",
+"slot": "step",
+"text": "Bowl at the stumps, not at the batter.",
+"danger": false
+}
+]
