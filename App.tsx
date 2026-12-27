@@ -9,7 +9,7 @@ import { diagnostics } from './src/diagnostics';
 import { captureCoachInvite } from './src/spaces/inviteCapture';
 import { captureInvite } from './src/staff/inviteLink';
 import { CoachArriving, ParentArriving, PlainArriving } from './src/start/Arriving';
-import { EARLIER_FONT, V6_FONTS } from './src/start/fonts';
+import { earlierFont, v6Fonts } from './src/start/fonts';
 import { later } from './src/start/Later';
 import { COACH, GUEST, GUEST_EARLIER, PARENT, SAMPLE } from './src/start/parts';
 import { PrototypeFrame } from './src/ui/PrototypeFrame';
@@ -42,7 +42,7 @@ const Guest = later(GUEST, m => m.PublicPage, guestArriving), GuestEarlier = lat
 { const { parentRoute, sharedRef } = wayIn(); void (sharedRef ? (coachV6() ? GUEST : GUEST_EARLIER) : parentRoute ? PARENT : COACH).load().catch(() => undefined); }
 export default function App() {
   const { parentRoute, sharedRef } = wayIn();
-  const [fontsLoaded,fontError] = useFonts(coachV6() && !(parentRoute && !sharedRef) ? [V6_FONTS] : [EARLIER_FONT]);
+  const [fontsLoaded,fontError] = useFonts([coachV6() && !(parentRoute && !sharedRef) ? v6Fonts() : earlierFont()]);
   useEffect(() => { void diagnostics.connect(deviceStorage); }, []);
   if (!fontsLoaded && !fontError && sharedRef) return <PrototypeFrame variant="parent"><Ground /></PrototypeFrame>;
   if (!fontsLoaded && !fontError && coachV6() && !parentRoute) return <PrototypeFrame variant="coach"><SafeAreaProvider initialMetrics={FIRST_FRAME}><Opening /></SafeAreaProvider></PrototypeFrame>;

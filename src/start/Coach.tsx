@@ -8,18 +8,12 @@ import { FeedbackProvider } from '../ui/ActionFeedback';
 import { coachV6 } from '../ui/v6/flag';
 import type { EarlierBridge } from '../v6/shell/V6Shell';
 import { V6Look } from '../v6/shell/V6Look';
+import { again } from './again';
 import { CoachArriving } from './Arriving';
 import { later } from './Later';
 import { fetchAll } from './part';
 import { EARLIER, HOME, INSIDE } from './parts';
 
-const RETRY_MS = 15_000;
-/** Again when the connection returns, or after a while: a phone does not always say it was offline. */
-const again = (go: () => void) => {
-  const web = Platform.OS === 'web' && typeof window !== 'undefined', timer = setTimeout(now, RETRY_MS); function now() { stop(); go(); }
-  const stop = () => { clearTimeout(timer); if (web) window.removeEventListener('online', now); };
-  if (web) window.addEventListener('online', now); return stop;
-};
 const Arriving = ({ retry }: { retry?: () => void }) => <CoachArriving academy={useAuth().academy} retry={retry} />;
 const Shell = later(HOME, m => m.V6Shell, Arriving), Earlier = later(EARLIER, m => m.default, Arriving);
 

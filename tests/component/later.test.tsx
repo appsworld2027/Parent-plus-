@@ -39,3 +39,7 @@ it('after a new version: the tap opens the app again, and nothing does so withou
     await act(async () => { host.querySelector('button')!.click(); }); await act(async () => { await new Promise(r => setTimeout(r, 0)); }); expect(reload).toHaveBeenCalledTimes(1);
   } finally { script.remove(); vi.unstubAllGlobals(); }
 });
+it('the parent’s workspace is fetched while the parent is still signing in', async () => {
+  vi.doMock('../../src/auth/client', () => ({ supabase: null })); const { PARENT_HOME } = await import('../../src/start/parts'), load = vi.spyOn(PARENT_HOME, 'load').mockResolvedValue({} as never), { default: ParentStart } = await import('../../src/parent/ParentStart');
+  await act(async () => { root.render(<ParentStart />); }); expect(load).toHaveBeenCalled(); expect(host.querySelector('input[autocomplete="email"]')).toBeTruthy(); load.mockRestore();
+}, 60_000);

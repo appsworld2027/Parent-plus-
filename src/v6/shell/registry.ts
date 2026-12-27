@@ -3,6 +3,7 @@
 import { appConfig } from '../../config';
 import { later } from '../../start/Later';
 import { part, type Part } from '../../start/part';
+import { withLetters } from '../../start/parts';
 import { invitedStart } from '../invited/start';
 import { startRoute } from '../look/service';
 import { lane as today } from '../today';
@@ -11,10 +12,10 @@ import { Arriving } from './Arriving';
 import type { LaneModule, V6Screen } from './lane';
 import { ROUTES, ROUTE_NAMES, type EarlierScreen, type Lane, type RouteName } from './routes';
 
-const EXTRA = part('v6-extra', () => import('../more'));
+const EXTRA = part('v6-extra', withLetters(() => import('../more')));
 const FAR = {
-  classes: part('v6-classes', () => import('../classes')), students: part('v6-students', () => import('../students')), week: part('v6-week', () => import('../week')), growth: part('v6-growth', () => import('../growth')),
-  identity: part('v6-identity', () => import('../identity')), look: part('v6-look', () => import('../look')), parent: part('v6-parent', () => import('../parent')), invited: part('v6-invited', () => import('../invited')),
+  classes: part('v6-classes', withLetters(() => import('../classes'))), students: part('v6-students', withLetters(() => import('../students'))), week: part('v6-week', withLetters(() => import('../week'))), growth: part('v6-growth', withLetters(() => import('../growth'))),
+  identity: part('v6-identity', withLetters(() => import('../identity'))), look: part('v6-look', withLetters(() => import('../look'))), parent: part('v6-parent', withLetters(() => import('../parent'))), invited: part('v6-invited', withLetters(() => import('../invited'))),
 } satisfies Partial<Record<Lane, Part<{ lane: LaneModule }>>>;
 /** In the order a coach is likely to need them. */
 export const SHELL_PARTS: readonly Part[] = [FAR.classes, FAR.students, FAR.week, FAR.growth, FAR.identity, EXTRA, FAR.look, FAR.parent, FAR.invited];

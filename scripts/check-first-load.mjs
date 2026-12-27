@@ -1,7 +1,7 @@
 // QA-DEF-1101: the script a person downloads before the first screen, read from a web export without opening a browser. Fails when one of the ways in grows past its limit.
 //   npm run export:web            (runs this after the export)
 //   node scripts/check-first-load.mjs <export folder>
-// How long people really wait: scripts/measure-first-load.mjs. Why these parts and limits: docs/engineering/architecture/FIRST_DOWNLOAD.md.
+// How long people really wait: scripts/measure-first-load.mjs. Why these parts and limits: docs/engineering/architecture/ARCHITECTURE.md, "How the web app is fetched".
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';

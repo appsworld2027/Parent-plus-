@@ -7,7 +7,6 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { firstLoad } from '../../scripts/check-first-load.mjs';
 import { open } from './classesFixture';
 import { guestAnswers, openGuest } from './parent-support';
 import { SUBJECTS } from './w6-support';
@@ -51,7 +50,7 @@ const menu = async (page: Page) => { await page.getByRole('button', { name: 'Men
 const tab = (page: Page, name: string) => page.getByTestId('v6-bottombar').getByRole('button', { name: new RegExp(`^${name}`) }).click();
 
 test('QA-DEF-1101: the first download of a coach, a parent and a visitor stays under its limit', () => {
-  for (const [who, way] of Object.entries(firstLoad(out))) expect(way.kb, `${who}: ${way.kb} KB in ${way.files} files`).toBeLessThanOrEqual(way.limit);
+  const check = spawnSync('node', ['scripts/check-first-load.mjs', out], { encoding: 'utf8' }); console.log(check.stdout); expect(check.status, check.stdout + check.stderr).toBe(0);
 });
 test('QA-DEF-1101: the sign-in is there while the app behind it is still on its way', async ({ page }) => {
   await page.route(/\/(V6Shell|inside)-[0-9a-f]+\.js$/, () => undefined /* never answers */); await page.goto('/');
@@ -60,7 +59,7 @@ test('QA-DEF-1101: the sign-in is there while the app behind it is still on its 
 test('QA-DEF-1101: once the app is there, every screen opens without a connection', async ({ page, context }) => {
   await open(page); await whole(page); await context.setOffline(true);
   for (const [name, id] of [['Classes', 'classes'], ['Students', 'students'], ['Feedback', 'feedback'], ['Today', 'today']]) { await tab(page, name); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); }
-  await menu(page); const rows = page.getByTestId('v6-menu'); for (const [name, id] of [['Settings', 'settings'], ['Library', 'library']]) { await rows.getByText(name, { exact: true }).first().click(); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); await page.goBack(); await expect(rows).toBeVisible(); }
+  await menu(page); const rows = page.getByTestId('v6-menu'); for (const [name, id] of [['Your page', 'page'], ['Growth', 'growth'], ['Fees', 'fees'], ['Settings', 'settings']]) { await rows.getByText(name).first().click(); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); await page.goBack(); await expect(rows).toBeVisible(); }
 });
 /** The file that holds the lane "growth": Menu, Settings, Growth. The lanes' files are all called index-…; this one names its own screens. */
 const growth = () => { const js = '_expo/static/js/web', first = readFileSync(join(out, 'index.html'), 'utf8'); return readdirSync(join(out, js)).filter(f => f.endsWith('.js') && !first.includes(f) && readFileSync(join(out, js, f), 'utf8').includes('opps.expansion-opportunities'))[0]; };
@@ -70,7 +69,7 @@ test('QA-DEF-1101: a screen whose part cannot come says so, the rest of the app 
   await open(page); await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(page.getByText('We couldn’t load this', { exact: true })).toBeVisible();
   await tab(page, 'Today'); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
   await page.getByRole('button', { name: 'Menu', exact: true }).first().click(); await expect(tryAgain(page)).toBeVisible(); down = false; await tryAgain(page).click();
-  await expect(page.getByTestId('v6-menu').getByText('Settings', { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId('v6-menu').getByText('Settings').first()).toBeVisible();
 });
 test('QA-DEF-1101: a new version published while the app is open: Try again opens the new one, and the coach is still signed in', async ({ page }) => {
   let down = true; await page.route(`**/${growth()}`, r => (down ? r.abort() : r.fallback()));

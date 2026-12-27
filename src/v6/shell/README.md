@@ -11,7 +11,7 @@ Owner: lane W1 (`src/v6/shell/**`, `src/ui/v6/**`, `App.tsx`). Lanes edit only t
    **Back** is one list for the browser and the phone (`src/ui/v6/back.ts`). `TitleBar`, `Sheet` and the shell are already in it: a screen that gives `TitleBar` its own `onBack` for an inner step gets the browser's Back with it. Only a Back you draw yourself needs `useBack(STEP, close)`. `useShell().behind` says whether another screen is behind this one.
 3. **Look** with `useLook()`: `t('today.next-class', {…})` for words, `lib.toneText`, `lib.themeText`, `lib.picture`, `c.main`, `c.accent`, `c.panelFrom` … for colours, `coach` for name, subject and gender, `chosen` and `change()` for the saved look. No screen holds a colour, a font or a sentence: `tests/v6-own-nothing.test.ts` fails if it does.
 4. **New words** go in your own file `src/library/data/copy/lanes/<lane>.en.json` as `"<screen>.<short-name>": "…"`, then run `node scripts/build-copy-seed.mjs`. Never edit another lane's file.
-5. **Start somewhere else than Today** (unfinished setup, an invitation): export `start` from the lanes week, invited or look. Asked once per sign-in, in the order invited, week, look.
+5. **Start somewhere else than Today** (unfinished setup, an invitation): add `start` for the lanes week, invited or look in `registry.ts`, from a small file of its own (`week/start.ts`): it is asked before any of their screens is fetched. Asked once per sign-in, in the order invited, week, look.
 6. **The shell draws** the theme's background. Your screen draws its bars and body with the shared parts in `src/ui/v6`.
 7. **Role checks** stay in your screen, as in the earlier one: the shell does not know who may see fees.
 
@@ -52,3 +52,5 @@ A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays
 - `testing/v6/pixels.spec.ts` damages copies of the prototype on purpose. Never raise the limits to pass: find the cause.
 - **A gradient in a box with a see-through line** needs `underLine(angle, stops)` on the box and `<Gradient under …>` inside: V6 paints it under the line too.
 - **Motion** lives in `src/ui/v6/motion.tsx`: V6's own keyframes on the web, the same numbers on Animated on a phone. `Appear` (a message, the last button of Building), `Light` (a line of Building), `move(name, ms, …)`. `Tap press="card"` or `"button"` shrinks under a finger as V6 does; everything else stays still, as in V6. With reduced motion nothing moves. `testing/v6/motion.spec.ts` compares each one with the prototype's own animations.
+
+**How a lane is fetched:** Today comes with the shell; every other lane is a file of its own, fetched when one of its screens is opened and otherwise behind Today (`registry.ts`, ARCHITECTURE.md section 3). `screenFor` answers by the route's name before the lane is there; `tests/component/V6LaneParts.test.tsx` holds each lane to it.
