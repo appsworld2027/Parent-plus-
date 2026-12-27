@@ -102,7 +102,11 @@ Sizes, compressed (gzip), and the time until the sign-in or the page can be used
 
 | Who | Script before | Script now | All before | All now | Slow line | 4G |
 |---|---|---|---|---|---|---|
-@@ROWS@@
+| Coach, until the sign-in | 1161 KB | 408 KB | 1641 KB | 639 KB | 34.7 s → 15.0 s | 3.0 s → 2.1 s |
+| Parent, until the sign-in | 1192 KB | 402 KB | 1672 KB | 664 KB | 36.2 s → 14.9 s | 2.8 s → 1.6 s |
+| Visitor on a coach's page | 1163 KB | 556 KB | 1644 KB | 795 KB | 35.6 s → 18.9 s | 3.3 s → 3.0 s |
+
+"Script now" is read from the export (`check-first-load.mjs`); the times are from this machine's browser with the line slowed down, not from a phone.
 
 **The limit.** `scripts/check-first-load.mjs` runs after every `npm run export:web` (the app-builds job) and in `testing/v6/production.spec.ts`: 450 KB for coach and parent (a tenth of room above today), 580 KB for a visitor (half of what it was). `tests/first-load.test.ts` runs in `npm run check` and names the import that would bring the courses, the app or another screen back into a first download. To add a screen: put it in its lane; nothing else.
 
