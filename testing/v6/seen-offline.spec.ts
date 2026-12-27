@@ -32,7 +32,7 @@ test('families connected: read, left, and opened again without a connection; dis
   await openToday(page, undefined, DATA); await real(page); await go(); await expect(list).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(list).toBeVisible(); await expect(page.getByText(/could not be loaded/)).toHaveCount(0); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
 });
 test('fee records: read, left, and opened again without a connection', async ({ page, context }) => {
-  const go = async () => { await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); }, row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` });
+  const go = async () => { await SCREENS[3][2](page); await button(page, /Open fee records and payment details$/).click(); }, row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` });
   await openToday(page, undefined, DATA); await real(page); await go(); await expect(row).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(row).toBeVisible(); await expect(page.getByText(/could not be loaded/)).toHaveCount(0); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
 });
 // Who asks to join an academy stands beside the members (review P267 of #864).
@@ -45,8 +45,8 @@ test('academy: who asks to join is remembered too, nothing says that it could no
 // P267's review of #821: one open record or family is read again too, not only the lists.
 test('a fee record opened without a connection is read again when it returns', async ({ page, context }) => {
   const record = (over: object) => ({ get_fee_invoice: { invoice: { ...FEE, ...over }, payments: [] } }), row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` }), body = page.getByTestId('v6-more-fees');
-  await openToday(page, undefined, { ...DATA, rpcs: { ...DATA.rpcs, ...record({ due_on: '2026-12-10' }) } }); await real(page); await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); await row.click(); await expect(body.getByRole('heading', { name: `${KIDS.drawing[0]} · 2026-12` })).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp')).toBeVisible();
-  await context.setOffline(true); await today(page); await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); await row.click(); await expect(body.getByText(/₹2,000/).first()).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp'), 'nothing goes to a parent from an old record').toHaveCount(0);
+  await openToday(page, undefined, { ...DATA, rpcs: { ...DATA.rpcs, ...record({ due_on: '2026-12-10' }) } }); await real(page); await SCREENS[3][2](page); await button(page, /Open fee records and payment details$/).click(); await row.click(); await expect(body.getByRole('heading', { name: `${KIDS.drawing[0]} · 2026-12` })).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp')).toBeVisible();
+  await context.setOffline(true); await today(page); await SCREENS[3][2](page); await button(page, /Open fee records and payment details$/).click(); await row.click(); await expect(body.getByText(/₹2,000/).first()).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp'), 'nothing goes to a parent from an old record').toHaveCount(0);
   await page.evaluate(r => { Object.assign((window as any).__data.rpcs, r); }, record({ due_on: '2026-12-10', paid_paise: 123400, balance_paise: 76600 })); await context.setOffline(false); await expect(body.getByText(/₹766/).first()).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp')).toBeVisible(); await expect(body.getByRole('heading', { name: `${KIDS.drawing[0]} · 2026-12` })).toBeVisible();
 });
 test('a family opened without a connection is read again when it returns', async ({ page, context }) => {
@@ -90,8 +90,8 @@ test('the server refuses: said, never hidden behind what was read before', async
 });
 test('fees: a payment confirmed without an answer is asked about again after leaving and coming back, and no other can be confirmed meanwhile', async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await SCREENS[3][2](page); await read(page, 'fees', /₹2,000/); await context.setOffline(true);
-  await button(page, /^Confirm .* paid/).first().click(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'UPI', exact: true }).click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
-  await expect(button(page, 'Try again')).toBeVisible(); for (const b of await button(page, /^Confirm .* paid/).all()) await expect(b).toBeDisabled(); expect((await calls(page)).filter(c => /payment/.test(c[0]))).toEqual([]);
+  await button(page, /^Confirm paid, /).first().click(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'UPI', exact: true }).click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
+  await expect(button(page, 'Try again')).toBeVisible(); for (const b of await button(page, /^Confirm paid, /).all()) await expect(b).toBeDisabled(); expect((await calls(page)).filter(c => /payment/.test(c[0]))).toEqual([]);
 });
 test('nothing of it is on the device, and after signing out nothing is left', async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await SCREENS[5][2](page); await read(page, 'student', SCREENS[5][1]);

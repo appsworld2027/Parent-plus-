@@ -8,6 +8,7 @@ import { loadFamilies } from '../../roster/familiesService';
 import { BottomBar } from '../../ui/v6/bars';
 import { Btn, TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
+import { named } from '../../ui/v6/named';
 import { Banner, Card, Label, LinkCard, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -60,7 +61,7 @@ export function StudentScreen({ params }: { params: Params }) {
 
   const pack = course.pack ?? getPack('general'), progress = progressOf(facts!, areasOf(pack, forChild(taught, people.roster.students.find(s => s.id === kid.id)?.age_years)), knownSkills(pack)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, words] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')], line = family?.status === 'connected' && !link ? 'student.connected-no-messages' as const : words; // only the owner's tap opens messages (QA-DEF-13567)
-  const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
+  const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>, saying = (opens: string) => named(t('common.parent'), t(title), t(line), opens);
   const join = async (batch: { id: string; name: string }) => {
     if (lock.current || !academy) return; lock.current = true; setBusy(true); setNotSaved(false);
     try { await putInClass(academy, batch.id, kid.id); setPicking(false); shell.toast(t('student.added-to-class', { student: kid.name, className: batch.name })); retry(); }
@@ -70,7 +71,7 @@ export function StudentScreen({ params }: { params: Params }) {
   return <Page title={kid.name} sub={kid.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}>
     <Card><Label>{t('student.progress')}</Label><Title>{progress.headline ?? t('student.no-progress-yet')}</Title><ProgressBar share={progress.total ? progress.done / progress.total : 0} label={counted} /><Quiet>{counted}</Quiet></Card>
     {/* Only the owner may invite and approve a parent; the server refuses anyone else. */}
-    {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
+    {owner && family?.status !== 'connected' ? <Card label={saying(t('student.connect-parent', { student: kid.name }))} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={saying(t('student.messages-with', { student: kid.name }))} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? (setNotSaved(false), setPicking(true)) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}

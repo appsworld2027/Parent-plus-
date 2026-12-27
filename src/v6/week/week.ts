@@ -93,11 +93,22 @@ const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 // After "at" these speak of a time or a level, not of a place; the second list ends a place.
 const NO_PLACE = /^(?:\d+|about|around|approx(?:imately)?|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
 const AFTER_PLACE = new Set(['on', 'every', 'from', 'and', 'for', 'with', 'then', 'also']);
-/** "Riya’s home in Kothrud", "my student Riya home", "the home of Riya": wherever it stands, before "home" may be a child's name, so only "Home" is kept (QA-DEF-15017). Ordinary words before "home" are no name, and an "old age home" is nobody's; "house", "flat" and "place" without an apostrophe are names of buildings. The same line stands in supabase/functions/week-read/check.ts. */
-export const SOMEONES_HOME = /['’]s?\s+(?:home|house|flat|place|apartment|residence|bungalow|villa)(?!\p{L})|(?<!\p{L})(?:home|flat)\s+of\s|(?<!\S)(?!(?:my|our|your|his|her|their|the|a|an|own|old|new|second|small|big|tutor|teacher|coach|student|students|parent|child|kid|friend|family)\s)\S+\s+(?:\S+\s+)*?(?<!(?<!\S)(?:age|aged|care|nursing|rest|retirement|children|kids|boys|girls|senior|seniors|citizens|community|society|club|foster)\s+)home(?!\p{L})/iu;
+/** "Riya’s home in Kothrud", "my student Riya home", "the home of Riya", "the house of Riya" (but not "House of Dance"): wherever it stands, before "home" may be a child's name, so only "Home" is kept (QA-DEF-15017). Ordinary words before "home" are no name, and an "old age home" is nobody's; "house", "flat" and "place" without an apostrophe are names of buildings. The same line stands in supabase/functions/week-read/check.ts. */
+export const SOMEONES_HOME = /['’]s?\s+(?:home|house|flat|place|apartment|residence|bungalow|villa)(?!\p{L})|(?<!\p{L})(?:homes?|flats?)\s+of\s|(?<!\p{L})(?:houses?|places?|apartments?|residence|bungalow|villa)\s+of\s+(?!(?:the\s+|fine\s+|performing\s+)?(?:dance|dancing|music|arts?|craft|crafts|yoga|chess|learning|knowledge|books|sports?|fitness|martial|colou?rs|worship|prayer|god)(?!\p{L}))|(?<!\S)(?!(?:my|our|your|his|her|their|the|a|an|own|old|new|second|small|big|tutor|teacher|coach|student|students|parent|child|kid|friend|family)\s)\S+\s+(?:\S+\s+)*?(?<!(?<!\S)(?:age|aged|care|nursing|rest|retirement|children|kids|boys|girls|senior|seniors|citizens|community|society|club|foster)\s+)home(?!\p{L})/iu;
 const HOME_WORD = /^(?:home|house|flat|place|apartment|residence|bungalow|villa)$/i, A_HALL = new Set(['school', 'academy', 'studio', 'club', 'gym', 'theatre', 'theater', 'home']);
 /** Words that say a class and nothing else: "Drawing beginners", not "Kothrud", "Mira" or the "School" of "Happy Home School". */
 const saysClass = (words: string[]) => words.length > 0 && words.every(w => CLASS_WORDS.includes(w.toLowerCase()) && !A_HALL.has(w.toLowerCase()));
+// "at Riya and Om’s home", "the home of Riya and Om": one home of two children. "And" also parts two classes, so the second name would become a class and the first a place; one of them is enough to say whose home it is, and that is left out later.
+const NAME_WORD = `(?!(?:at|on|every|from|for|with|then|also|and|or|aur|in|near|by|my|our|am|pm|baje|${DAY_WORD})(?!\\p{L}))\\p{L}[\\p{L}\\p{M}'’.-]*`, NAME_SAID = `(?:(?:my|our|his|her|their|the)\\s+)?${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}`, JOINS = '(?:\\s+(?:and|or|with|aur)\\s+|\\s*&\\s*)', HOMES = '(?:homes?|houses?|flats?|places?|apartments?|residence|bungalow|villa)';
+const BEFORE_HOME = new RegExp(`(?<!\\p{L})(at\\s+(?:the\\s+)?)((?:${NAME_SAID}(?:\\s*,\\s*|${JOINS})){0,5}?${NAME_SAID}\\s*,?${JOINS})(${NAME_SAID}\\s+${HOMES})(?!\\p{L})`, 'giu');
+const AFTER_HOME = new RegExp(`(?<!\\p{L})(${HOMES}\\s+of\\s+${NAME_SAID}?)((?:(?:\\s*,\\s*|${JOINS})${NAME_WORD}(?:\\s+${NAME_WORD})?){0,5}?${JOINS}${NAME_WORD}(?:\\s+${NAME_WORD})?)(?=\\s*(?:$|[.;\\n]|&)|\\s+(?:and|in|near)\\s|(\\s*,|\\s+(?:on|every|from|${DAY_WORD}(?!\\p{L}))))`, 'giu');
+const SMALL = new Set(['and', 'or', 'with', 'the', 'of', 'my', 'student']);
+const aClass = (words: string) => wordsOf(words).some(w => !HOME_WORD.test(w) && CLASS_WORDS.includes(w.toLowerCase()) && !SMALL.has(w.toLowerCase()));
+function oneHome(text: string): string {
+  return text.replace(BEFORE_HOME, (all, at: string, others: string, last: string) => (SOMEONES_HOME.test(last) && !aClass(`${others} ${last}`) ? `${at}${last}` : all))
+    // A day after the names may belong to a class of its own ("the home of Riya and Sketchers on Tuesday"), unless no hour was said yet.
+    .replace(AFTER_HOME, (all, home: string, others: string, day: string | undefined, from: number) => (SOMEONES_HOME.test(home) && !aClass(others) && !(day && readTime(text.slice(0, from))) ? home : all));
+}
 /** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
 function placed(rest: string, /** The class is named elsewhere: all after "at" is the place. */ only = false): { name: string; place?: string } {
   const words = wordsOf(rest.replace(/@/g, ' at '));
@@ -241,7 +252,7 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
     const words = unknownIn(readDays(piece).raw), { name, days, off } = about(words ? piece.replace(words, ' ') : piece);
     if (!off && (days.length ? name || beside || words : name && (joined || words))) missed.push({ name, days, ...ask(words) });
   };
-  for (const segment of dayInName(plainWords(text)).split(/[;\n|]+|\.(?=\s|$)/)) {
+  for (const segment of oneHome(dayInName(plainWords(text))).split(/[;\n|]+|\.(?=\s|$)/)) {
     let broad: Day[] = [], said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
     const { out: read, left } = pieces(segment);
     const heard = read.filter(part => { if (!NO_CLASS.test(part.text)) return true; const at = readTime(part.text)!; for (const d of about(part.text).days) free.push({ day: d, start: hhmm(at.from) }); return false; })

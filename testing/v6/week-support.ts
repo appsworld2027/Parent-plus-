@@ -13,7 +13,7 @@ export const SUBJECTS = [
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
 export const SAMPLE = 'Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate, Mon Wed Fri 6pm Advanced';
-export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+export const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
 
 export type Fake = { transcript?: string; photoLines?: string[]; /** What AI answers in week-read; without it AI is off and the app's own rules read the words. */ classes?: object[]; /** week-voice, scan-roster and week-read fail with this status and code. */ failing?: [number, string]; failClasses?: boolean; /** No profile until the coach saves one. */ fresh?: boolean };
 export async function fixtures(page: Page, who: Subject, fake: Fake = {}) {

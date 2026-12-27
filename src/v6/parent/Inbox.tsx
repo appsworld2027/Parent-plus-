@@ -5,6 +5,7 @@ import { Linking, Platform, Share, View } from 'react-native';
 import { supabase } from '../../auth/client';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { PICTURE_BASE, useLook } from '../../ui/v6/look';
+import { named } from '../../ui/v6/named';
 import { Banner, Card, Quiet, Together } from '../../ui/v6/parts';
 import { Ask, Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -42,7 +43,7 @@ export function Inbox() {
       : rows.slice(0, shown).map(r => <Card key={r.id}>
         <T weight={700}>{r.parent_first_name ? t('inbox.name-parent', { name: first(r) }) : first(r)}</T><Quiet>{r.note?.trim() || t('inbox.asked')}</Quiet>
         <Together style={{ marginTop: 10, gap: 4 }}><Btn small rows title={t('inbox.reply')} label={t('inbox.reply-to', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'reply' })} />
-          <Btn small rows kind="main" title={t('inbox.invite-to-connect')} label={t('inbox.invite-name', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'invite' })} />
+          <Btn small rows kind="main" title={t('inbox.invite-to-connect')} label={named(t('inbox.invite-to-connect'), first(r))} onPress={() => setOpen({ row: r, kind: 'invite' })} />
           <Btn small rows title={t('inbox.remove')} label={t('inbox.remove-name', { name: first(r) })} onPress={() => { setKept(false); setRemoving(r); }} /></Together></Card>)}
     {!!rows && rows.length > shown && <Btn style={{ marginTop: 11 }} title={t('inbox.more')} onPress={() => setShown(n => n + STEP)} />}
     <Ask visible={!!removing} title={removing ? t('inbox.remove-name', { name: first(removing) }) : ''} message={t('inbox.remove-note')} yes={t('inbox.remove')} no={t('inbox.keep')} busy={busy} onNo={() => setRemoving(null)} onYes={() => { if (removing) void remove(removing); }} />

@@ -5,13 +5,13 @@ import { KID, uuid, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn,
 const seen = (who: Who) => people(who, { feedback_facts: [{ student_id: KID(0), skills: NOTED(who), milestone: who.mile, recorded_at: '2026-12-21T12:00:00Z' }, { student_id: KID(1), skills: ['Confidence'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] });
 const NOTED = (who: Who) => [who.skills[0], ...who.skills.slice(-2)];
 const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { await signIn(page, who, { data: seen(who), ...setup }); await tab(page, 'Students'); await page.getByText(who.kids[0], { exact: true }).click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
-const parentCard = (page: Page) => button(page, 'Connect Aarav’s parent');
+const parentCard = (page: Page) => button(page, /Connect Aarav’s parent$/);
 
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who);
   // The name row (05-DECISIONS section 7) and the doors to kept screens (section 1, ruling 3) stand below everything V6 draws; nothing V6 draws may move for it.
   // The Parent card is also the way to invite: V6 draws it but has no place to do it. Only that button is extra, and its words are compared.
-  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/, /^(Correct the name|Safety card|Pause, move or leave a class|Families connected)›?$/, /^›$/], ['Safety card›', 'Correct the name›', 'Pause, move or leave a class›', 'Families connected›'])).toEqual([]);
+  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Parent, Not connected yet, Invite with consent\. We never message without you\. Connect .+’s parent$/, /^(Correct the name|Safety card|Pause, move or leave a class|Families connected)›?$/, /^›$/], ['Safety card›', 'Correct the name›', 'Pause, move or leave a class›', 'Families connected›'])).toEqual([]);
 });
 test('progress is this child’s own; with none it says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });
@@ -60,21 +60,21 @@ test('a parent who asked is connected only after the coach checked', async ({ pa
 });
 const connected = () => { const data = seen(SUBJECTS[0]); data.families = [{ student_id: KID(0), student_name: 'Aarav', status: 'connected', link_id: 'l1', held_count: 0 }, { student_id: KID(1), student_name: 'Mira S', status: 'connected', link_id: 'l2', held_count: 0 }]; data.family_thread_states = []; data.family_messages = [{ id: 'm1', link_id: 'l1', sender: 'parent', body: 'Will there be class on Friday?', created_at: '2026-12-21T03:00:00Z' }, { id: 'm2', link_id: 'l2', sender: 'parent', body: 'Another family’s words', created_at: '2026-12-22T03:00:00Z' }]; return data; };
 test('a connected family’s conversation opens from the Parent card, this family’s only, and Back returns to the child', async ({ page }) => {
-  await open(page, SUBJECTS[0], { data: connected() }); await expect(page.getByText('Connected', { exact: true })).toBeVisible(); await expect(page.getByText('Updates you approve reach them in Parent Plus. Tap for messages.', { exact: true })).toBeVisible(); await button(page, 'Messages with Aarav’s family').click();
+  await open(page, SUBJECTS[0], { data: connected() }); await expect(page.getByText('Connected', { exact: true })).toBeVisible(); await expect(page.getByText('Updates you approve reach them in Parent Plus. Tap for messages.', { exact: true })).toBeVisible(); await button(page, /Messages with Aarav’s family$/).click();
   await expect(page.getByText('Will there be class on Friday?', { exact: true })).toBeVisible(); await expect(page.getByText('Another family’s words', { exact: true })).toHaveCount(0);
   await page.getByLabel('Message', { exact: true }).fill('Yes, at 4 PM.'); await button(page, 'Send message').click(); await expect(page.getByText('Message saved.', { exact: true })).toBeVisible();
   expect((await sent(page, 'send_family_message')).map(x => x[1])).toEqual([{ target_link: 'l1', body_in: 'Yes, at 4 PM.' }]);
   await button(page, 'Back').click(); await expect(button(page, 'Share feedback for Aarav')).toBeVisible();
 });
 test('a private message: a word that may be a child’s name is asked first, then it goes (V6-R-27)', async ({ page }) => {
-  await open(page, SUBJECTS[0], { data: { ...connected(), 'rpc v6_message_words_to_ask': [['Kabirbhai']] } }); await button(page, 'Messages with Aarav’s family').click(); await page.getByLabel('Message', { exact: true }).fill('He danced with Kabirbhai.'); await button(page, 'Send message').click();
+  await open(page, SUBJECTS[0], { data: { ...connected(), 'rpc v6_message_words_to_ask': [['Kabirbhai']] } }); await button(page, /Messages with Aarav’s family$/).click(); await page.getByLabel('Message', { exact: true }).fill('He danced with Kabirbhai.'); await button(page, 'Send message').click();
   await expect(page.getByText('Is “Kabirbhai” another child’s name? This family must not read it.', { exact: true })).toBeVisible(); expect(await sent(page, 'send_family_message')).toEqual([]); await button(page, 'No, not another child').click(); await button(page, 'Send message').click(); await expect(page.getByText('Message saved.', { exact: true })).toBeVisible();
   expect((await sent(page)).map(x => x[0]).filter(n => /v6_ordinary|send_family/.test(n))).toEqual(['v6_ordinary_words', 'send_family_message']);
 });
 test('"Tap for messages" stands only where a tap opens them: not for the administrator (QA-DEF-13567)', async ({ page }) => {
-  await open(page, SUBJECTS[0], { role: 'admin', data: connected() }); await expect(page.getByText('Connected', { exact: true })).toBeVisible(); await expect(page.getByText('Updates you approve reach them in Parent Plus.', { exact: true })).toBeVisible(); await expect(page.getByText(/Tap for messages/)).toHaveCount(0); await expect(button(page, 'Messages with Aarav’s family')).toHaveCount(0);
+  await open(page, SUBJECTS[0], { role: 'admin', data: connected() }); await expect(page.getByText('Connected', { exact: true })).toBeVisible(); await expect(page.getByText('Updates you approve reach them in Parent Plus.', { exact: true })).toBeVisible(); await expect(page.getByText(/Tap for messages/)).toHaveCount(0); await expect(button(page, /Messages with Aarav’s family$/)).toHaveCount(0);
 });
-test('a coach who is not the owner is offered no conversation: the server gives it to the owner only', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', data: { ...connected(), families: null } }); await expect(page.getByText('Ask your academy', { exact: true })).toBeVisible(); await expect(button(page, 'Messages with Aarav’s family')).toHaveCount(0); });
+test('a coach who is not the owner is offered no conversation: the server gives it to the owner only', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', data: { ...connected(), families: null } }); await expect(page.getByText('Ask your academy', { exact: true })).toBeVisible(); await expect(button(page, /Messages with Aarav’s family$/)).toHaveCount(0); });
 for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); expect(await cutOff(page, 'student', width)).toEqual([]);
 });
@@ -105,7 +105,7 @@ test('how the owner wrote a name stands: an invited coach reads it and cannot ch
   await page.getByRole('button', { name: /આરવ/ }).click(); await button(page, 'Take it away').click(); await expect(page.getByText('This name is written already. Ask the owner of the academy to change it.', { exact: true })).toBeVisible();
 });
 test('a private message: whose names could not be checked is said, not the child’s own; a refusal shows the word (QA-DEF-13758, 13765)', async ({ page }) => {
-  const spelt = (written: string | null) => [{ scripts: ['devanagari'], said: written ? [{ student: '00000000-0000-4000-8000-000000000103', script: 'devanagari', written }] : [] }]; await open(page, SUBJECTS[0], { data: { ...connected(), 'rpc v6_child_spellings': spelt(null) } }); await button(page, 'Messages with Aarav’s family').click(); const box = page.getByLabel('Message', { exact: true });
+  const spelt = (written: string | null) => [{ scripts: ['devanagari'], said: written ? [{ student: '00000000-0000-4000-8000-000000000103', script: 'devanagari', written }] : [] }]; await open(page, SUBJECTS[0], { data: { ...connected(), 'rpc v6_child_spellings': spelt(null) } }); await button(page, /Messages with Aarav’s family$/).click(); const box = page.getByLabel('Message', { exact: true });
   await box.fill('He sang well'); await expect(page.getByText(/^We could not check/)).toHaveCount(0); await box.fill('कब्बू ने आज अच्छा गाया'); const line = page.getByText(/^We could not check these names in your language: /); await expect(line).toBeVisible(); await expect(line).not.toContainText('Aarav');
   await page.evaluate(s => { const w = window as any; w.__data['rpc v6_child_spellings'] = s; const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => (String(i?.url ?? i).endsWith('/rpc/send_family_message') ? new Response(JSON.stringify({ code: '22023', message: 'This message names another child. Take that name out.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }) : inner(i, o)); }, spelt('कब्बू'));
   await button(page, 'Send message').click(); await expect(page.getByText(/^About “कब्बू”: /)).toBeVisible();

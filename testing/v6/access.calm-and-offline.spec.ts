@@ -35,5 +35,5 @@ for (const width of [320, 390]) for (const size of ['M', 'L'] as const) test(`a 
 });
 test('one child in two classes: each Confirm paid says its class', async ({ page }) => {
   await W6.openToday(page, undefined, { tables: { students: [{ id: 'k0', name: 'Aarav', archived_at: null }], enrolments: ['b1', 'b2'].map((batch_id, i) => ({ id: `e${i}`, batch_id, student_id: 'k0', starts_on: '2026-01-01', ends_on: null })), fee_invoice_balances: [], enrolment_pauses: [] } });
-  await W6.openMenu(page); await W6.button(page, /Fees/).click(); for (const c of ['Beginners', 'Intermediate']) await expect(W6.button(page, `Confirm Aarav paid ₹2,000, ${c}`)).toHaveCount(1);
+  await W6.openMenu(page); await W6.button(page, /Fees/).click(); for (const c of ['Beginners', 'Intermediate']) await expect(W6.button(page, `Confirm paid, Aarav, ₹2,000, ${c}`)).toHaveCount(1);
 });

@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KIDS, SUBJECTS, button, calls, fits, openMenu, openToday, same, type Data, type Subject } from './w6-support';
 
-const OPENS = /^Open (.+’s fee record|fee records and payment details)$/;
+const OPENS = /^(.+, ₹[\d,]+ · Paid, Open .+’s fee record|Parents pay you directly by UPI link\. You confirm\. Open fee records and payment details)$/;
 const five = (who: Subject) => KIDS[who.id].slice(0, 5).sort((a, b) => a.localeCompare(b));
 const invoice = (i: number, name: string, over = {}) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, academy_id: 'academy-test', enrolment_id: `e${i}`, billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 200000, balance_paise: 0, excess_paise: 0, test_paise: 0, student_name: name, batch_name: 'Beginners', created_at: '2026-12-01T00:00:00Z', created_by: null, voided_at: null, voided_by: null, void_reason: null, ...over });
 const tables = (who: Subject, invoices: unknown[] = five(who).slice(0, 3).map((n, i) => invoice(i, n))): NonNullable<Data['tables']> => ({
@@ -12,20 +12,20 @@ const tables = (who: Subject, invoices: unknown[] = five(who).slice(0, 3).map((n
 });
 const open = async (page: Page, who: Subject = SUBJECTS[0], data: Data = {}) => { await openToday(page, who, { ...data, tables: { ...tables(who), ...data.tables } }); await openMenu(page); await button(page, /Fees/).click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const paid = async (page: Page) => (await calls(page)).filter(c => c[0] === 'collect_student_fee');
-const diya = (page: Page) => button(page, 'Confirm Mira K paid ₹2,000');
+const diya = (page: Page) => button(page, 'Confirm paid, Mira K, ₹2,000');
 /** Confirm paid asks how the parent paid (QA-DEF-14606). */
 const how = (page: Page, way = 'UPI') => page.getByTestId('v6-sheet').getByRole('button', { name: way, exact: true });
 
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who);
-  await page.getByTestId('v6-fees').evaluate(() => document.querySelectorAll('[aria-label^="Confirm "]').forEach(e => e.setAttribute('aria-label', 'Confirm paid'))); // the longer name is only for screen readers
+  await page.getByTestId('v6-fees').evaluate(() => document.querySelectorAll('[aria-label^="Confirm paid, "]').forEach(e => e.setAttribute('aria-label', 'Confirm paid'))); // the longer name is only for screen readers
   await same(page, browser, info, 'fees', who, { state: `S.kids=${JSON.stringify(five(who))};`, opens: OPENS });
 });
 test('Confirm paid records the money once, even on a double tap, and says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } });
   await page.evaluate(() => { const w = window as any, rows = w.__data.tables.fee_invoice_balances; const push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'collect_student_fee') rows.push({ ...rows[0], id: '00000000-0000-4000-8000-000000000003', enrolment_id: 'e3', student_name: 'Mira K' }); return push(c); }; });
   await diya(page).dblclick(); await how(page).dblclick(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
-  await expect(diya(page)).toHaveCount(0); await expect(button(page, 'Open Mira K’s fee record')).toBeVisible();
+  await expect(diya(page)).toHaveCount(0); await expect(button(page, /Open Mira K’s fee record$/)).toBeVisible();
   const sent = await paid(page); expect(sent).toHaveLength(1);
   expect(sent[0][1]).toMatchObject({ target_academy: 'academy-test', target_enrolment: 'e3', month_start: '2026-12-01', expected_invoice: null, expected_fee: 200000, payment_amount: 200000, payment_date: '2026-12-21', payment_method: 'upi' });
 });
@@ -42,7 +42,7 @@ test('a first fee saved for this month is asked for as soon as Fees is opened (Q
   const plan = (batch_id: string, monthly_fee_paise: number, effective_from: string) => ({ id: `${batch_id}-${effective_from}`, batch_id, monthly_fee_paise, effective_from });
   await openToday(page, SUBJECTS[0], { tables: { ...tables(SUBJECTS[0], []), batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], fee_plan_versions: [plan('b1', 0, '2000-01-01'), plan('b1', 250000, '2026-12-01')] } });
   await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'apply_due_fee_plans') w.__data.tables.batches[0].monthly_fee_paise = 250000; return push(c); }; w.__data.rpcs.apply_due_fee_plans = 1; });
-  await openMenu(page); await button(page, /Fees/).click(); await expect(button(page, 'Confirm Mira K paid ₹2,500')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'apply_due_fee_plans')).toEqual([['apply_due_fee_plans', { target_academy: 'academy-test' }]]);
+  await openMenu(page); await button(page, /Fees/).click(); await expect(button(page, 'Confirm paid, Mira K, ₹2,500')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'apply_due_fee_plans')).toEqual([['apply_due_fee_plans', { target_academy: 'academy-test' }]]);
 });
 for (const from of ['2026-12-05', '2026-12-21'] as const) test(`a planned fee that did not start because another was typed: said, and used with one tap, from ${from} (P266)`, async ({ page }) => {
   const plan = (monthly_fee_paise: number, effective_from: string) => ({ id: `p-${effective_from}`, batch_id: 'b1', monthly_fee_paise, effective_from });
@@ -50,8 +50,8 @@ for (const from of ['2026-12-05', '2026-12-21'] as const) test(`a planned fee th
   // The server: a plan from today counts at once; one that is planned from today already changes nothing (202612171100), so then the class's own fee is saved.
   await page.evaluate(() => { const w = window as any, inner = w.fetch, push = w.__calls.push.bind(w.__calls), t = w.__data.tables; w.__calls.push = (c: any) => { if (c[0] === 'set_fee_plan' && !t.fee_plan_versions.some((p: any) => p.effective_from === c[1].from_day)) { t.batches[0].monthly_fee_paise = c[1].new_fee_paise; t.fee_plan_versions.push({ id: 'p9', batch_id: 'b1', monthly_fee_paise: c[1].new_fee_paise, effective_from: c[1].from_day }); } return push(c); };
     w.fetch = async (i: any, o: any) => { const u = String(i.url ?? i); if (o?.method === 'PATCH' && u.includes('/batches')) { const body = JSON.parse(o.body); w.__patched = [u, body]; Object.assign(t.batches[0], body); return new Response(JSON.stringify([{ id: 'b1' }]), { status: 200, headers: { 'Content-Type': 'application/json' } }); } return inner(i, o); }; });
-  await openMenu(page); await button(page, /Fees/).click(); const line = page.getByText('The planned fee of ₹3,000 for Beginners is not in use.', { exact: true }); await expect(line).toBeVisible(); await expect(button(page, 'Confirm Mira K paid ₹1,500')).toBeVisible();
-  await button(page, 'Use the planned fee').dblclick(); await expect(button(page, 'Confirm Mira K paid ₹3,000')).toBeVisible(); await expect(line).toHaveCount(0); const planned = (await calls(page)).filter(c => c[0] === 'set_fee_plan'), patched = await page.evaluate(() => (window as any).__patched ?? null);
+  await openMenu(page); await button(page, /Fees/).click(); const line = page.getByText('The planned fee of ₹3,000 for Beginners is not in use.', { exact: true }); await expect(line).toBeVisible(); await expect(button(page, 'Confirm paid, Mira K, ₹1,500')).toBeVisible();
+  await button(page, 'Use the planned fee').dblclick(); await expect(button(page, 'Confirm paid, Mira K, ₹3,000')).toBeVisible(); await expect(line).toHaveCount(0); const planned = (await calls(page)).filter(c => c[0] === 'set_fee_plan'), patched = await page.evaluate(() => (window as any).__patched ?? null);
   if (from === '2026-12-05') { expect(planned.map(c => c[1])).toMatchObject([{ target_batch: 'b1', new_fee_paise: 300000, from_day: '2026-12-21' }]); expect(patched).toBeNull(); } else { expect(planned).toEqual([]); expect(patched[1]).toEqual({ monthly_fee_paise: 300000 }); expect(patched[0]).toContain('monthly_fee_paise=eq.150000'); }
 });
 const typed = (from: string, fee = 150000): Data => ({ rpcs: { set_fee_plan: 'p9' }, tables: { ...tables(SUBJECTS[0], []), batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: fee, archived_at: null, instructor: '' }], fee_plan_versions: [{ id: 'p0', batch_id: 'b1', monthly_fee_paise: 200000, effective_from: '2000-01-01' }, { id: 'p1', batch_id: 'b1', monthly_fee_paise: 300000, effective_from: from }] } });
@@ -59,7 +59,7 @@ for (const from of ['2026-12-05', '2026-12-21'] as const) test(`the typed fee is
   await open(page, SUBJECTS[0], typed(from)); const line = page.getByText(/^The planned fee of/); await expect(line).toBeVisible();
   // As the server: the day's plan is made, or corrected (202612171100).
   await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls), t = w.__data.tables; w.__calls.push = (c: any) => { if (c[0] === 'set_fee_plan') { t.fee_plan_versions = t.fee_plan_versions.filter((p: any) => p.effective_from !== c[1].from_day); t.fee_plan_versions.push({ id: 'p9', batch_id: 'b1', monthly_fee_paise: c[1].new_fee_paise, effective_from: c[1].from_day }); } return push(c); }; });
-  await button(page, 'Keep ₹1,500').dblclick(); await expect(line).toHaveCount(0); await expect(button(page, 'Confirm Mira K paid ₹1,500')).toBeVisible();
+  await button(page, 'Keep ₹1,500').dblclick(); await expect(line).toHaveCount(0); await expect(button(page, 'Confirm paid, Mira K, ₹1,500')).toBeVisible();
   expect((await calls(page)).filter(c => c[0] === 'set_fee_plan').map(c => c[1])).toMatchObject([{ target_batch: 'b1', new_fee_paise: 150000, from_day: '2026-12-21' }]);
 });
 for (const [answer, paise] of [['Use the planned fee', 300000], ['Keep ₹1,500', 150000]] as const) test(`${answer}, on a server that does it in one step: one request with the fee that was shown (202612253400, P308)`, async ({ page }) => {
@@ -69,7 +69,7 @@ for (const [answer, paise] of [['Use the planned fee', 300000], ['Keep ₹1,500'
 test('no fee at all cannot be a plan, so it is not offered to keep', async ({ page }) => { await open(page, SUBJECTS[0], typed('2026-12-05', 0)); await expect(button(page, 'Use the planned fee')).toBeVisible(); await expect(button(page, /^Keep/)).toHaveCount(0); });
 for (const answer of ['Use the planned fee', 'Keep ₹1,500']) test(`${answer}: the fee was changed on another phone meanwhile, so nothing is saved and the list shows it (P267)`, async ({ page }) => {
   await open(page, SUBJECTS[0], typed('2026-12-05')); await page.evaluate(() => { (window as any).__data.tables.batches[0].monthly_fee_paise = 180000; });
-  await button(page, answer).click(); await expect(page.getByText(/^We could not check that/)).toBeVisible(); await expect(button(page, 'Confirm Mira K paid ₹1,800')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'set_fee_plan')).toEqual([]);
+  await button(page, answer).click(); await expect(page.getByText(/^We could not check that/)).toBeVisible(); await expect(button(page, 'Confirm paid, Mira K, ₹1,800')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'set_fee_plan')).toEqual([]);
 });
 test('the planned fee could not be saved: said, and the line stays', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { set_fee_plan: { fail: 500 } }, tables: { batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 150000, archived_at: null, instructor: '' }], fee_plan_versions: [{ id: 'p0', batch_id: 'b1', monthly_fee_paise: 0, effective_from: '2000-01-01' }, { id: 'p1', batch_id: 'b1', monthly_fee_paise: 300000, effective_from: '2026-12-05' }] } });
@@ -101,7 +101,7 @@ test('an unfinished reversal from the full records is never repeated or called a
 });
 test('a part-paid fee asks only for what is left, with its own invoice', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: [invoice(0, 'Aarav', { paid_paise: 50000, balance_paise: 150000 })] }, rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000000' } });
-  await expect(page.getByText('₹1,500 · Due', { exact: true })).toBeVisible(); await button(page, 'Confirm Aarav paid ₹1,500').click(); await how(page).click();
+  await expect(page.getByText('₹1,500 · Due', { exact: true })).toBeVisible(); await button(page, 'Confirm paid, Aarav, ₹1,500').click(); await how(page).click();
   await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   expect((await paid(page))[0][1]).toMatchObject({ expected_invoice: '00000000-0000-4000-8000-000000000000', expected_fee: 200000, payment_amount: 150000 });
 });
@@ -138,7 +138,7 @@ test('a staff coach has no way to fees, and none is asked for', async ({ page })
   await expect(button(page, /Fees/)).toHaveCount(0); await expect(page.getByText(/₹2,000/)).toHaveCount(0);
 });
 test('a paid row opens the full records, where a mistake is corrected', async ({ page }) => {
-  await open(page); await button(page, 'Open Aarav’s fee record').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);
+  await open(page); await button(page, /Open Aarav’s fee record$/).click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);
 });
 for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { size }); await fits(page, 'fees');

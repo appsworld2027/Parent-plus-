@@ -26,7 +26,7 @@ test('Back from a tab returns to Today; the app’s own Back and the tabs leave 
   await back(page); await at(page, 'today'); await depth(page, 0);
 });
 test('Back closes an open sheet and nothing else', async ({ page }) => {
-  await S.signIn(page, S.SUBJECTS[0], { data: S.people(S.SUBJECTS[0], {}) }); await S.tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await at(page, 'student'); await button(page, 'Connect Aarav’s parent').click();
+  await S.signIn(page, S.SUBJECTS[0], { data: S.people(S.SUBJECTS[0], {}) }); await S.tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await at(page, 'student'); await button(page, /Connect Aarav’s parent$/).click();
   const sheet = page.getByTestId('v6-sheet'); await expect(sheet).toBeVisible();
   await back(page); await expect(sheet).toHaveCount(0); await at(page, 'student');
   await back(page); await at(page, 'students'); await inApp(page);

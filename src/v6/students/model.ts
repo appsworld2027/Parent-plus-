@@ -107,18 +107,18 @@ export function tidy(text: string): string {
   return /[\p{L}\p{N}]$/u.test(up) ? `${up}.` : up;
 }
 /** The exact message, or null when there is nothing in it. A part the coach left empty is left out: nothing is made up for it (V6-R-27). */
-export function compose(form: Form, suggested: Suggested, child: string | null, t: Say): { text: string; starts: string[] } | null {
-  if (form.mode === 'type') { const text = tidy(form.text); return text ? { text, starts: [] } : null; }
-  const f = fieldsOf(form, suggested, t), topic = bare(f.topic), next = bare(f.next), milestone = bare(f.milestone), home = f.home.replace(/\s+/g, ' ').trim(), out: string[] = [];
+export function compose(form: Form, suggested: Suggested, child: string | null, t: Say): { text: string; starts: string[]; /** Its sentences that are the app's own suggestion, untouched by the coach (QA-DEF-15020). */ own: string[] } | null {
+  if (form.mode === 'type') { const text = tidy(form.text); return text ? { text, starts: [], own: [] } : null; }
+  const f = fieldsOf(form, suggested, t), topic = bare(f.topic), next = bare(f.next), milestone = bare(f.milestone), home = f.home.replace(/\s+/g, ' ').trim(), out: string[] = [], own: string[] = [];
   if (wordy(topic)) out.push(child ? t('feedback.say-child-topic', { student: child, topic: topic.toLowerCase() }) : t('feedback.say-group-topic', { topic: topic.toLowerCase() }));
   if (form.skills.length) out.push(t('feedback.say-skills', { skills: form.skills.join(', ').toLowerCase() }));
   const confidence = form.conf.toLowerCase(), effort = form.eff.toLowerCase();
   if (confidence && effort) out.push(t('feedback.say-confidence-effort', { confidence, effort }));
   else if (confidence) out.push(t('feedback.say-confidence', { confidence })); else if (effort) out.push(t('feedback.say-effort', { effort }));
   if (wordy(milestone)) out.push(t('feedback.say-milestone', { milestone }));
-  if (wordy(next)) out.push(t('feedback.say-next', { next }));
-  if (wordy(home)) out.push(t('feedback.say-home', { home }));
-  return out.length ? { text: out.join(' '), starts: [milestone, next, home].filter(wordy) } : null;
+  if (wordy(next)) { const said = t('feedback.say-next', { next }); out.push(said); if (form.next === undefined && form.topic === undefined) own.push(said); }
+  if (wordy(home)) { const said = t('feedback.say-home', { home }); out.push(said); if (form.home === undefined) own.push(said); }
+  return out.length ? { text: out.join(' '), starts: [milestone, next, home].filter(wordy), own } : null;
 }
 
 /** An unclear name: the children who share a first name said in the sentence, or everyone when no name is known (V6-R-27, V6-ACT-48). */

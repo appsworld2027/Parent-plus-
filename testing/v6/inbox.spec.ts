@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => page.addInitScript(() => { const w = window 
 
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who);
-  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-inbox] [role=button]').forEach(b => { if (/^(Reply to|Invite|Remove the enquiry from) Priya/.test(b.getAttribute('aria-label') ?? '')) b.removeAttribute('aria-label'); })); // spoken names say whom; V6 has none
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-inbox] [role=button]').forEach(b => { if (/^(Reply to|Invite to connect,|Remove the enquiry from) Priya/.test(b.getAttribute('aria-label') ?? '')) b.removeAttribute('aria-label'); })); // spoken names say whom; V6 has none
   await same(page, browser, info, 'inbox', who, { state: `S.enq=['Priya (parent)']`, added: 'Remove' });
 });
 test('none yet: V6’s empty card leads to the page', async ({ page, browser }, info) => {
@@ -40,7 +40,7 @@ test('words the coach typed are not lost on Back without a question; an untouche
 });
 // V6-R-26 on the way to somebody who is no family here (QA-DEF-13781). Children of this academy: Aarav, Mira S, Mira K, Kabir, Diya, Rohan.
 const YES = 'Approve and copy', copied = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
-for (const [kind, opens] of [['Reply', 'Reply to Priya'], ['Invite', 'Invite Priya to connect']] as const) test(`${kind}: a child of the academy is not named to a stranger`, async ({ page, context }) => {
+for (const [kind, opens] of [['Reply', 'Reply to Priya'], ['Invite', 'Invite to connect, Priya']] as const) test(`${kind}: a child of the academy is not named to a stranger`, async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page); await page.evaluate(() => navigator.clipboard.writeText('before')); await button(page, opens).click(); const words = page.getByLabel('Your message', { exact: true }), sheet = page.getByTestId('v6-sheet');
   await words.fill('Hello Priya, Kabir and Rohan love this class.'); await expect(sheet.getByText('This person is not one of your families yet', { exact: false })).toBeVisible(); await expect(sheet).toContainText('“Kabir”'); await expect(button(page, YES)).toBeDisabled();
   await words.fill('Hello Priya, everybody loves this class.'); await expect(button(page, YES)).toBeEnabled(); await button(page, YES).click(); await expect(sheet).toHaveCount(0); expect(await copied(page)).toBe('Hello Priya, everybody loves this class.');
@@ -72,7 +72,7 @@ test('Reply: the coach’s own spelling of a name counts, also when it comes lat
 const SAID = { scripts: ['devanagari'], said: [{ student: 'k5', script: 'devanagari', written: 'गोलू' }] }, UNREAD = 'We could not read how the children’s names are written in your language, so the names in this message are not checked.';
 /** Answers of one request that come after `ms`; window.__slow changes it. */
 const slowly = (page: Page, part: string, ms: number) => page.evaluate(([part, ms]) => { const w = window as any, inner = w.fetch; w.__slow = ms; w.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes(part as string)) await new Promise(r => setTimeout(r, w.__slow)); return inner(i, o); }; }, [part, ms] as const);
-for (const [kind, opens, how] of [['Reply', 'Reply to Priya', 'fail'], ['Invite', 'Invite Priya to connect', 'late']] as const) test(`${kind}: when the coach’s spellings ${how === 'fail' ? 'cannot be read' : 'come too late'} nothing goes, the coach reads why, and Try again repairs it`, async ({ page, context }) => {
+for (const [kind, opens, how] of [['Reply', 'Reply to Priya', 'fail'], ['Invite', 'Invite to connect, Priya', 'late']] as const) test(`${kind}: when the coach’s spellings ${how === 'fail' ? 'cannot be read' : 'come too late'} nothing goes, the coach reads why, and Try again repairs it`, async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await openToday(page, SUBJECTS[0], { tables: { [NEW]: [row()] }, rpcs: { mark_visitor_request_seen: true, v6_child_spellings: how === 'fail' ? { fail: 500 } : SAID } });
   await page.evaluate(() => navigator.clipboard.writeText('before')); if (how === 'late') await slowly(page, '/rpc/v6_child_spellings', 20_000);
   await openMenu(page); await button(page, /Enquiries/).click(); await button(page, opens).click(); const sheet = page.getByTestId('v6-sheet'), words = page.getByLabel('Your message', { exact: true }), line = sheet.getByText(UNREAD, { exact: true });
@@ -101,13 +101,13 @@ for (const [i, [note, answer]] of ([['What should we buy?', 'Plain paper, two pe
   await open(page, SUBJECTS[i], [row({ note })]); await button(page, 'Reply to Priya').click(); const sheet = page.getByTestId('v6-sheet'), words = page.getByLabel('Your message', { exact: true });
   await expect(words).toHaveValue(`Hello Priya, thank you for your question. ${answer}`); await expect(sheet.getByText(/^Draft content/)).toHaveCount(i > 1 ? 1 : 0); // sport nobody qualified has read yet
   await words.fill('Hello Priya, my own words.'); await expect(words).toHaveValue('Hello Priya, my own words.'); expect((await calls(page)).filter(c => c[0].startsWith('mark_visitor'))).toEqual([]);
-  await button(page, 'Not now').click(); await button(page, 'Invite Priya to connect').click(); await expect(page.getByLabel('Your message', { exact: true })).not.toHaveValue(new RegExp(answer.slice(0, 20)));
+  await button(page, 'Not now').click(); await button(page, 'Invite to connect, Priya').click(); await expect(page.getByLabel('Your message', { exact: true })).not.toHaveValue(new RegExp(answer.slice(0, 20)));
 });
 test('a coach of two subjects gets V6’s ordinary draft: the enquiry does not say which class it is about', async ({ page }) => {
   await open(page, SUBJECTS[0], [row({ note: 'What should we buy?' })], { expertise: ['drawing', 'chess'] }); await button(page, 'Reply to Priya').click(); await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello Priya, thank you for your interest/);
 });
 test('Not now sends and marks nothing', async ({ page }) => {
-  await open(page); await button(page, 'Invite Priya to connect').click(); await expect(page.getByTestId('v6-sheet')).toContainText('Invite ready for your approval');
+  await open(page); await button(page, 'Invite to connect, Priya').click(); await expect(page.getByTestId('v6-sheet')).toContainText('Invite ready for your approval');
   await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello Priya, you are welcome to join me on Parent Plus.*\/parent$/);
   await button(page, 'Not now').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); expect(await opened(page)).toEqual([]); expect((await calls(page)).filter(c => c[0].startsWith('mark_visitor'))).toEqual([]);
 });

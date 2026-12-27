@@ -15,7 +15,7 @@ const ROOT = '[data-testid=v6-more-fees]', sheet = '[data-testid=v6-sheet]';
 async function open(page: Page, data: Data = {}, who: (typeof SUBJECTS)[number] = SUBJECTS[0]) {
   await openToday(page, who, { ...data, tables: { fee_invoice_balances: [PAID, PART, DUE, VOID], enrolment_pauses: [], fee_invoice_disputes: [{ invoice_id: id(2) }], fee_payment_claims: [{ id: 'k1' }], academy_payment_settings: [{ upi_vpa: 'coach@examplebank', payee_name: 'Fictional Studio' }], student_contacts: [], ...data.tables },
     rpcs: { get_fee_invoice: { invoice: PART, payments: PAYMENTS }, get_fee_payment_target: target(), fee_reconciliation: RECON, ...data.rpcs } });
-  await openMenu(page); await button(page, /₹ Fees/).click(); await button(page, 'Open fee records and payment details').click(); await expect(page.locator(ROOT)).toBeVisible(); await expect(page.getByTestId('fee-collected')).toBeVisible();
+  await openMenu(page); await button(page, /₹ Fees/).click(); await button(page, /Open fee records and payment details$/).click(); await expect(page.locator(ROOT)).toBeVisible(); await expect(page.getByTestId('fee-collected')).toBeVisible();
 }
 const heading = (page: Page, name: string) => page.locator(ROOT).getByRole('heading', { name, exact: true });
 const sent = async (page: Page, name: string) => (await calls(page)).filter(c => c[0] === name);
@@ -38,9 +38,9 @@ for (const [name, go] of Object.entries(VIEWS)) for (const size of SIZES) test(`
 for (const who of SUBJECTS.slice(1)) test(`the colours follow the subject, ${who.id}`, async ({ page }) => { await open(page, {}, who); expect(await broken(page, ROOT, who.id)).toEqual([]); });
 
 test('a paid child on Fees opens that child’s own record, and Back returns to Fees (QA-DEF-13336)', async ({ page }) => {
-  await open(page, { rpcs: { get_fee_invoice: { invoice: PAID, payments: [] } } }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); const row = page.getByRole('button', { name: /^Open .+’s fee record$/ }).first(), name = (await row.getAttribute('aria-label'))!.replace(/^Open (.+)’s fee record$/, '$1');
+  await open(page, { rpcs: { get_fee_invoice: { invoice: PAID, payments: [] } } }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); const row = page.getByRole('button', { name: /Open .+’s fee record$/ }).first(), name = (await row.getAttribute('aria-label'))!.replace(/^.*Open (.+)’s fee record$/, '$1');
   await row.click(); await expect(page.locator(ROOT).getByRole('heading', { name: `${name} · 2026-12`, exact: true })).toBeVisible();
-  await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await button(page, 'Open fee records and payment details').click(); await expect(page.getByTestId('fee-collected')).toBeVisible();
+  await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await button(page, /Open fee records and payment details$/).click(); await expect(page.getByTestId('fee-collected')).toBeVisible();
 });
 const FOCUS = { 'a fee without an invoice': 'collect', 'a reversal': 'reverse' } as const;
 for (const [what, view] of Object.entries(FOCUS)) for (const how of ['keyboard', 'pointer'] as const) test(`after ${what} is confirmed by ${how}, the focus is on the page's heading, not back in the closing question (QA-DEF-2210)`, async ({ page }) => {
@@ -108,7 +108,7 @@ test('the records cannot be read: the page says so in place of the list, and Try
   await failing(page, null); await button(page, 'Try again').click(); await expect(page.getByTestId('fee-collected')).toBeVisible(); await expect(error(page)).toHaveCount(0);
 });
 test('Fee plan, when the records were never read: says so there, not "Loading" for ever; Try again brings the classes', async ({ page }) => {
-  const rows = [PAID, PART, DUE, VOID]; await openToday(page, SUBJECTS[0], { tables: { fee_invoice_balances: rows, enrolment_pauses: [], fee_invoice_disputes: [], fee_payment_claims: [], academy_payment_settings: [], student_contacts: [] } }); await openMenu(page); await button(page, /₹ Fees/).click(); await expect(button(page, 'Open fee records and payment details')).toBeVisible(); await failing(page, '/fee_invoice_balances'); await button(page, 'Open fee records and payment details').click();
+  const rows = [PAID, PART, DUE, VOID]; await openToday(page, SUBJECTS[0], { tables: { fee_invoice_balances: rows, enrolment_pauses: [], fee_invoice_disputes: [], fee_payment_claims: [], academy_payment_settings: [], student_contacts: [] } }); await openMenu(page); await button(page, /₹ Fees/).click(); await expect(button(page, /Open fee records and payment details$/)).toBeVisible(); await failing(page, '/fee_invoice_balances'); await button(page, /Open fee records and payment details$/).click();
   await expect(error(page)).toBeVisible(); await noBox(page); await button(page, 'Fee plan').click(); await expect(error(page)).toBeVisible(); await expect(page.getByText(/^Loading your/)).toHaveCount(0); await expect(button(page, 'Save new fee')).toHaveCount(0);
   await failing(page, null); await button(page, 'Try again').click(); await expect(button(page, 'Save new fee')).toBeVisible(); await expect(error(page)).toHaveCount(0); await noBox(page);
 });
