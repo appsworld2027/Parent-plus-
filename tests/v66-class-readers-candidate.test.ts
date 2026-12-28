@@ -58,8 +58,8 @@ describe('the tables, read directly', () => {
 describe('the functions', () => {
   it('each is a definer with an empty search path, closed to visitors; the server ones closed to the signed-in too', async () => {
     const all = await w.rows<{ name: string; def: boolean; path: string | null; anon: boolean; auth: boolean; srv: boolean }>(`select p.pronamespace::regnamespace || '.' || p.proname name, p.prosecdef def, p.proconfig::text path, has_function_privilege('anon', p.oid, 'execute') anon, has_function_privilege('authenticated', p.oid, 'execute') auth, has_function_privilege('service_role', p.oid, 'execute') srv
-      from pg_proc p where p.proname in ('save_class_review','save_capture','change_capture','delete_class_review','delete_capture','set_activity_done','class_memory','student_memory','my_teaching','my_captures','class_media_agreements','parent_media_choices','get_parent_media_choices','prepare_moment_picture','share_moment_picture','withdraw_moment_picture','reserve_ai_use','moment_pictures_to_delete','moment_picture_deleted') or p.proname like 'v66\\_%'`);
-    const pub = all.filter(f => f.name.startsWith('public.')), server = ['public.reserve_ai_use', 'public.moment_pictures_to_delete', 'public.moment_picture_deleted']; expect(pub).toHaveLength(19);
+      from pg_proc p where p.proname in ('save_class_review','save_capture','change_capture','delete_class_review','delete_capture','set_activity_done','class_memory','student_memory','my_teaching','my_captures','ai_child_names','class_media_agreements','parent_media_choices','get_parent_media_choices','prepare_moment_picture','share_moment_picture','withdraw_moment_picture','reserve_ai_use','moment_pictures_to_delete','moment_picture_deleted') or p.proname like 'v66\\_%'`);
+    const pub = all.filter(f => f.name.startsWith('public.')), server = ['public.reserve_ai_use', 'public.ai_child_names', 'public.moment_pictures_to_delete', 'public.moment_picture_deleted']; expect(pub).toHaveLength(20);
     for (const f of all) expect(f).toMatchObject({ path: '{"search_path=\\"\\""}', anon: false }); for (const f of pub) expect(f).toMatchObject({ def: true, auth: !server.includes(f.name) }); for (const f of pub.filter(x => server.includes(x.name))) expect(f.srv).toBe(true);
     const open = all.filter(f => !f.name.startsWith('public.') && f.auth).map(f => f.name); expect(open).toEqual(['coach_private.v66_my_academy_ids']); // the row rules need it; it answers only about the caller
   });
@@ -104,7 +104,7 @@ describe('my_teaching', () => {
 
 describe('my_captures', () => {
   it('only the caller\u2019s own recordings, with class and children', async () => {
-    await w.as(coach); const r = await recordings() as CaptureOut[]; expect(r).toHaveLength(2); expect(r.find(x => x.id === id(401))).toMatchObject({ revision: 1, session_id: s2, class_name: 'Little Artists', starts_at: expect.any(String), students: [{ id: kabir, name: 'Kabir Sen' }], title: 'Green', words: 'Mixed green', points: [], share: null }); expect(r.find(x => x.id === id(402))).toMatchObject({ session_id: null, students: [], purpose: 'me' });
+    await w.as(coach); const r = await recordings() as CaptureOut[]; expect(r).toHaveLength(2); expect(r.find(x => x.id === id(401))).toMatchObject({ revision: 1, session_id: s2, class_name: 'Little Artists', starts_at: expect.any(String), students: [{ id: kabir, name: 'Kabir Sen' }], title: 'Green', words: 'Mixed green', points: [], with_ai: false, share: null }); expect(r.find(x => x.id === id(402))).toMatchObject({ session_id: null, students: [], purpose: 'me' });
     expect(JSON.stringify(r)).not.toMatch(/path|http/); for (const u of [owner, admin, other]) { await w.as(u); expect(await recordings()).toEqual([]); }
   });
 });

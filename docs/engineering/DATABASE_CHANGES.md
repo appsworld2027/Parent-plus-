@@ -762,7 +762,7 @@ By P342 (lane B). Requirement: [10-V6.6-CHANGES.md](../product/coach-v6/10-V6.6-
 | `202612281010_v66_class_notes_tables` | `class_reviews`, `captures`, `capture_students`, `class_notes`, `class_note_skills`, `coach_reflections`, `class_activity_ticks`, `moment_shares`, private `kept_requests`; row security | Nothing |
 | `202612281020_v66_class_notes_writes` | `save_class_review`, `save_capture`, `change_capture`, `delete_class_review`, `delete_capture`, `set_activity_done` | Nothing |
 | `202612281030_v66_class_notes_reads` | `class_memory`, `student_memory`, `my_teaching`, `my_captures` | Nothing |
-| `202612281040_v66_ai_uses` | `ai_uses`, `reserve_ai_use` | Nothing |
+| `202612281040_v66_ai_uses` | `ai_uses`, `reserve_ai_use`, `ai_child_names` | Nothing |
 | `202612281050_v66_moment_pictures` | `prepare_`, `share_`, `withdraw_moment_picture`; taking back by itself; the list of files to delete | `class_media` (two columns, two looser checks), four functions, two new triggers: section 7 |
 | `202612281060_v66_moment_pictures_schedule` | The job that calls the Edge Function `picture-cleanup` | Nothing. **Only after that function is deployed** |
 | `202612281900_v66_close_old_ways` | Section 6.7 of the master | **NOT APPLIED until V6.6 is in `main`**; own checkpoint |
@@ -775,7 +775,7 @@ All have `academy_id` (deleting an academy takes the rows along), times are `tim
 | Table | Columns beyond ids | Checks | Goes away with |
 |---|---|---|---|
 | `class_reviews` | revision, mode, seconds, aim, pace, topic, course, course_month, course_week, lesson, saved_at, created_at | One for a class and coach. Words from the lists in the contract | academy, class |
-| `captures` | revision, batch and session (both may be empty), mode, purpose, title 80, words 3000, points (up to 7), seconds, activity_key, activity_name, has_sound, from_file, created_at, updated_at | purpose `keep`: no class, no child. No path, address or file name has a place here | academy, class, coach |
+| `captures` | revision, batch and session (both may be empty), mode, purpose, title 80, words 3000, points (up to 7), seconds, activity_key, activity_name, has_sound, from_file, with_ai, created_at, updated_at | purpose `keep`: no class, no child. No path, address or file name has a place here | academy, class, coach |
 | `capture_students` | capture, academy, student | The children a recording is about or who can be seen in it, up to 30 | recording, child; a recording about that child alone goes too |
 | `class_notes` | review_id (empty: not reviewed yet), capture_id, section, student_id, activity_key, activity_name, worked, body 500, source, quote 500, at_seconds, edited, safety, created_at, updated_at | student exactly with section `student`; key and name of an activity together; `worked` only on a class line with an activity; `safety` is one of the four kinds of `splitByChild.ts` | academy, class, child, review |
 | `class_note_skills` | academy, pack, skill 60, value | Once a line in small letters; at most 8 (the function counts) | line |
@@ -821,7 +821,8 @@ Arguments and answers: contract. All answer 42501 (hint `access`) with the same 
 | `class_memory`, `student_memory`, `my_teaching`, `my_captures` | Pages of at most 200, newest first, by the start of the class; rows with the same start always come together, so no page loses one. A class into which others were joined (`batches.merged_into`) also gives their dates |
 | `class_media_agreements(p_academy, p_session)` | Yes or no of each parent, for whoever may write for the class. An invited coach cannot read the agreements themselves and does not get names or evidence |
 | `parent_media_choices`, `get_parent_media_choices` | The parent's screen with the fifth question |
-| `reserve_ai_use(p_academy, p_user, p_kind)` | Server only. Words 20, sort 20, moment 10 in 24 hours for a person; then P0409, hint `limit` |
+| `reserve_ai_use(p_academy, p_user, p_kind)` | Server only. Words 20, sort 20, moment 10 in 24 hours for a person; then P0409, hint `limit`. 42501 for a person who does not belong to that academy |
+| `ai_child_names(p_academy)` | Server only. Every name of every child, archived ones too, to hide them before an AI is asked |
 | `prepare_`, `share_`, `withdraw_moment_picture` | Section 6 |
 | `moment_pictures_to_delete(p_max)`, `moment_picture_deleted(p_path)` | Server only. Section 6 |
 
@@ -831,19 +832,20 @@ Arguments and answers: contract. All answer 42501 (hint `access`) with the same 
 - **The same request twice** (lost answer, double tap, outbox): the fingerprint of the last request of an id is kept. Equal: the answer of then, nothing written. For a recording: other content under the same id is refused (`different`).
 - **Two phones:** the second save carries an old revision, or another id for the same class: P0409 `changed`. The app reads `class_memory` and shows the newer one. A moment that joins a review counts the revision up as well, so a phone that has not seen it cannot save over it.
 - **Deleted meanwhile:** a deleted id stays known as deleted (no words are kept). A late retry is refused (`deleted`) and cannot bring a child's note back.
-- **Class cancelled, child left, class moved:** the note is kept with that class date.
+- **Class cancelled, child left, class moved:** the note is kept with that class date. For the same reason the database takes a review of a class whose time is still to come: it may have been moved after it was held. Whether a class is over is decided by the app (V6-GAP-24).
+- **The highest revision counts:** a repeat of a save answers with the revision of then. A phone keeps the highest one it was told by any answer, or its next save is told `changed`.
 - **A line another coach wrote, or of another class,** can not be changed by naming its id: 42501.
 
 **Locks, always in this order:** academy row (pictures and agreements only, as every existing media function) → advisory lock of class and coach → recording → handoffs → `moment_shares` → `class_media`. Taking back starts with the handoffs, because existing functions cancel handoffs without the academy lock.
 
 ### 6. A picture for a parent (4.6, 6.6)
-1. `save_capture`, then `prepare_moment_picture`: owner only; the recording is a photo or video with a class; one child (yes to photos and sharing, and to videos when it is a still of a video) or nobody visible (`no_child`). It makes the `class_media` row, marked `moment`, and answers the place to upload to. JPEG only, 5 MB.
+1. `save_capture`, then `prepare_moment_picture`: owner only; the recording is a photo or video with a class that was not cancelled; exactly the one child the recording names as visible (yes to photos and sharing, and to videos when it is a still of a video) or nobody visible (`no_child`). It makes the `class_media` row, marked `moment`, and answers the place to upload to. JPEG only, 5 MB.
 2. The app uploads. The existing storage rule lets the owner upload to exactly that place, once.
 3. `share_moment_picture`: asks all of it again, sees that the file arrived, checks the caption with the rule for messages, then writes the recorded observation and the handoff through `save_observation` and `queue_parent_feedback`. Receivers: the child's parent, or every connected parent of a child who was in the class that day and still is. **Nobody connected: refused**, so no picture waits in the cloud for a parent who may never come. The parent's row also holds activity, class, time and coach for the card; a class or activity name that names another child is left out.
 4. The parent reads feed, picture, reaction and reply exactly as today. Links to the picture live ten seconds (`PrivateMedia.tsx`).
 5. **Taking back** cancels the handoffs. As soon as no handoff of a share is alive, a trigger closes it: `withdrawn_at`, the media row is `removed`, the file is on the list. So it does not matter why: the coach, the agreement, the connection, a child who left. A new link is refused at once, one already open lives at most ten seconds, and the file goes with the next run.
 6. **Agreement withdrawn:** a trigger on `coach_media_consent_events` cancels the pictures of that child, also when only the yes to videos went and the picture came from a video. A picture with no child in it needs no agreement and stays.
-7. **Deleting the file** needs the Storage API, so a server job does it: `moment_pictures_to_delete` also finds what was uploaded and never shared (after an hour) and shares nobody can see any more; the Edge Function deletes, a 404 counts as gone, then `moment_picture_deleted` clears the list, sets `file_deleted_at` and removes the `class_media` row. No answer from storage: it stays on the list for the next run. **This function, `picture-cleanup`, is not written yet and no lane owns it**; `voice-retention` is the pattern (same handler, same secret, two other calls, bucket `parentplus-class-media`). It runs every ten minutes. Until it runs, a picture taken back is closed for everybody but its file stays.
+7. **Deleting the file** needs the Storage API, so a server job does it: `moment_pictures_to_delete` also finds what was uploaded and never shared (after an hour) and shares nobody can see any more; the Edge Function deletes, a 404 counts as gone, then `moment_picture_deleted` clears the list, sets `file_deleted_at` and removes the `class_media` row. No answer from storage: it stays on the list for the next run. **This function, `picture-cleanup`, is P343's**; `voice-retention` is the pattern (same handler, same secret, two other calls, bucket `parentplus-class-media`). It runs every ten minutes. Until it runs, a picture taken back is closed for everybody but its file stays.
 8. A picture made this way can be sent only by its own share: `queue_parent_feedback` refuses it for any other message, so "taken back" is true everywhere.
 
 ### 7. What of `main` changes, before and after
@@ -860,7 +862,7 @@ Arguments and answers: contract. All answer 42501 (hint `access`) with the same 
 ### 8. Existing duties (6.8)
 | Duty | How |
 |---|---|
-| Export | Reads tables under row security. The app adds the eight tables of `CLASS_REVIEW_EXPORT` to `src/account/rules.ts`. An owner's file holds the staff's class notes, never their My teaching or Recordings |
+| Export | Reads tables under row security. `src/account/rules.ts` adds the eight tables of `CLASS_REVIEW_EXPORT`; a table that is not there yet, or empty, leaves the file as it is today (`tests/v66-export.test.ts`). An owner's file holds the staff's class notes, never their My teaching or Recordings |
 | Closing an account | Today a request is only recorded and a person does it. Academy: every row goes with it. Coach: see 2.3. Pictures: run `withdraw_moment_picture` first; if not, a trigger still puts the file on the list |
 | Child archived | Notes stay with the child's other records and can be restored with the child. The parent loses the picture at once (existing rule: an archived child has no agreement) |
 | Child deleted (no function does this today) | Lines, skills, recordings about the child and pictures go with the row; the file goes on the list. A name inside a line about the class stays: whoever deletes must search the words |
@@ -883,23 +885,23 @@ Indexes: every foreign key; (academy, batch, session) and (academy, student, ses
 First `202612281050_v66_moment_pictures.down.txt`, then `202612281000_v66_class_notes.down.txt` for the five files before it. Tried by a test: afterwards every function, right, table, check and policy is as before. What coaches wrote in V6.6 is then lost, so after the first real use the way back is the app, not the database. It stops while a shared picture is still there.
 
 ### 11. Tested
-- **New tests,** `tests/v66-*.test.ts`: 150, on a database with every live SQL file (`tests/v66-database.ts`). Written before the SQL and seen failing. Owner, admin, coach, another coach, a coach who left, another academy's owner, parent and visitor on every table and function.
+- **New tests,** `tests/v66-*.test.ts` of this lane: 165, on a database with every live SQL file (`tests/v66-database.ts`). Written before the SQL and seen failing. Owner, admin, coach, another coach, a coach who left, another academy's owner, parent and visitor on every table and function.
 - **Mutations:** 40 faults put into the SQL one at a time (My teaching open to the owner, no revision asked, a late retry, no agreement, and so on): 39 noticed, two of them only after a new test. The one left over is harmless: `v66_drop_picture` asks a second time whether it is a shared picture.
 - **Main's app, line 13 of section 12:** `tests/v66-existing-objects-candidate.test.ts` writes down every function, right, table, column, check, index, policy, trigger and bucket before and after: only what section 7 names differs, and applying twice changes nothing.
 - **The older tests on the changed functions:** all 256 test files that open a database, unchanged, with V6.6 inside (`testing/v6/p342/with-v66.sh`): 3,262 tests, 3,261 passed. The one that failed found a fault of that script, not of the SQL (rights missing in its shortened copy); passes since. Honest limit: these tests build only a part of the schema, so 243 of their databases got the changed objects of today (columns, checks, triggers, the four functions), not the new tables.
 - **Real connections,** `testing/v6/p342/race.mts`, PostgreSQL 17.11 and 16: 30 times the same review, 30 phones at once, moments while the review is saved, 12 taps on "share", families leaving, taking back, the parent's no and the server's run at one moment, 25 rounds each: 12 of 12, no deadlock. With two locks taken out on purpose 4 of 12 fail.
-- **NOT RUN:** anything hosted; real storage (here only its table); the Edge Function `picture-cleanup` (not written); a real phone.
+- **NOT RUN:** anything hosted; real storage (here only its table); the Edge Function `picture-cleanup` (P343's); a real phone.
 
 Files, in the order to apply:
 
 | Blob | File |
 |---|---|
 | 77783ea58 | `202612281000_v66_agreements.sql` |
-| 44b01183b | `202612281010_v66_class_notes_tables.sql` |
-| af4e1c569 | `202612281020_v66_class_notes_writes.sql` |
-| a215c06a9 | `202612281030_v66_class_notes_reads.sql` |
-| 2ea311f6e | `202612281040_v66_ai_uses.sql` |
-| 21167a23b | `202612281050_v66_moment_pictures.sql` |
+| 8ecf99b4e | `202612281010_v66_class_notes_tables.sql` |
+| 46c6bfbee | `202612281020_v66_class_notes_writes.sql` |
+| eea2ec2b4 | `202612281030_v66_class_notes_reads.sql` |
+| 3e93a1e4f | `202612281040_v66_ai_uses.sql` |
+| dee951b6d | `202612281050_v66_moment_pictures.sql` |
 | 76dc421f9 | `202612281060_v66_moment_pictures_schedule.sql` (after picture-cleanup is deployed) |
 | 0a972af72 | `202612281900_v66_close_old_ways.sql` (NOT before V6.6 is in main) |
 

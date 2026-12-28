@@ -153,8 +153,9 @@ create or replace function coach_private.v66_receivers(cap public.captures, c pu
 declare kids uuid[]; got uuid[]; today date;
 begin
   if cap.mode not in ('photo', 'video') or c.id is null then perform coach_private.v66_refuse('form'); end if;
+  if c.status = 'cancelled' then perform coach_private.v66_refuse('cancelled'); end if;
   -- Exactly the one child the coach said can be seen, or nobody (V6-R-87, OPEN-1).
-  if array(select x.student_id from public.capture_students x where x.capture_id = cap.id) <> array_remove(array[child], null) then perform coach_private.v66_refuse('child', child::text); end if;
+  if array(select x.student_id from public.capture_students x where x.capture_id = cap.id) <> array_remove(array[child], null) then perform coach_private.v66_refuse('one_child', child::text); end if;
   kids := coach_private.v66_children(c);
   if child is not null then
     if child <> all(kids) then perform coach_private.v66_refuse('child', child::text); end if;
@@ -205,7 +206,9 @@ begin
   select * into had from coach_private.kept_requests k where k.id = p_request;
   if had.id is not null then
     if had.coach_id <> me or had.kind <> 'share' then perform coach_private.v66_refuse('access'); end if;
-    if had.fingerprint <> print then perform coach_private.v66_refuse('different'); end if; return had.answer;
+    if had.fingerprint <> print then perform coach_private.v66_refuse('different'); end if;
+    if not exists (select 1 from public.moment_shares s where s.id = p_request and s.withdrawn_at is null) then perform coach_private.v66_refuse('deleted'); end if; -- taken back since
+    return had.answer;
   end if;
   if exists (select 1 from public.moment_shares s where s.capture_id = p_capture or s.id = p_request) then perform coach_private.v66_refuse('different'); end if;
   select * into c from public.class_sessions s where s.id = cap.session_id; kids := coach_private.v66_receivers(cap, c, p_student);

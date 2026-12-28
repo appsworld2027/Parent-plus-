@@ -1,7 +1,7 @@
 -- WAY BACK of 202612281000 to 202612281040, as one transaction, after 202612281050_v66_moment_pictures.down.txt. NOT a file to apply. What coaches wrote in V6.6 is lost with it: export the tables first.
 begin;
 do $$ begin if to_regprocedure('public.share_moment_picture(uuid,uuid,uuid,uuid,text)') is not null then raise exception 'Run 202612281050_v66_moment_pictures.down.txt first; nothing changed'; end if; end $$;
-drop function public.reserve_ai_use(uuid,uuid,text); drop table public.ai_uses;
+drop function public.reserve_ai_use(uuid,uuid,text), public.ai_child_names(uuid); drop table public.ai_uses;
 drop function public.class_memory(uuid,uuid,timestamptz,integer), public.student_memory(uuid,uuid,timestamptz,integer), public.my_teaching(uuid,timestamptz,integer), public.my_captures(uuid,timestamptz,integer),
   public.save_class_review(jsonb,jsonb,jsonb,jsonb,integer), public.save_capture(jsonb,jsonb,jsonb,jsonb), public.change_capture(uuid,text,text,boolean,integer), public.delete_class_review(uuid), public.delete_capture(uuid), public.set_activity_done(uuid,text,text,boolean),
   public.class_media_agreements(uuid,uuid), public.parent_media_choices(uuid,boolean,boolean,boolean,boolean), public.get_parent_media_choices();

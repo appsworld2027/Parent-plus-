@@ -53,12 +53,12 @@ export type CapturePoint = { body: string; source: NoteSource; quote?: string | 
  *  `students`: the children it is about and, for a photo or video, every child who can be seen in it. Each of those needs a parent's yes. */
 export type CaptureIn = {
   id: string; academy: string; session?: string | null; students?: string[]; mode: CaptureMode; purpose: CapturePurpose; title: string; words?: string | null; points?: CapturePoint[]; seconds?: number | null;
-  activity_key?: string | null; activity_name?: string | null; has_sound?: boolean; from_file?: boolean;
+  activity_key?: string | null; activity_name?: string | null; has_sound?: boolean; from_file?: boolean; /** The words were written with AI and checked by the coach. */ with_ai?: boolean;
 };
 
 // ---- The functions: name, arguments, answer -------------------------------------------------------------------------------------------------------
 export type ClassReviewFunctions = {
-  /** expected_revision 0 for the first save, else the revision the phone last read. */
+  /** p_expected_revision: 0 for the first save, else the HIGHEST revision this phone was told, by any answer or read. A repeat of a save answers with the revision of then, which can be lower than the one a moment saved since has given it. */
   save_class_review: { in: { p_review: ClassReviewIn; p_lines: NoteLineIn[]; p_skills: NoteSkillIn[]; p_reflections: ReflectionIn[]; p_expected_revision: number }; out: { id: string; revision: number; saved_at: string; /** Waiting lines that joined. */ joined: number } };
   save_capture: { in: { p_capture: CaptureIn; p_lines: NoteLineIn[]; p_skills: NoteSkillIn[]; p_reflections: ReflectionIn[] }; out: { id: string; state: 'joined' | 'waiting' | 'alone'; review: string | null; revision: number | null } };
   /** Title, words and "the sound is still on my phone". null leaves a field as it is. The lines are changed in the review. p_expected_revision: the one the phone last read; null does not ask, for "Remove the sound". */
@@ -90,7 +90,9 @@ export type ClassReviewFunctions = {
 export const CLASS_PICTURE_BUCKET = 'parentplus-class-media';
 /** For Edge Functions only, with the service key. */
 export type ClassReviewServerFunctions = {
-  /** Counts one use, or refuses with P0409 and hint `limit`. Call it after sign-in and access were checked, before the AI service. */
+  /** Every child of the academy, also archived ones, with every written spelling of their name: to hide the names before an AI is asked. Never sent back to a phone. */
+  ai_child_names: { in: { p_academy: string }; out: { id: string; names: string[] }[] };
+  /** Counts one use. Refuses with 42501 (hint `access`) a person who is neither the owner nor active staff of that academy, with P0409 (hint `limit`) at the limit of the day. Before the AI service. */
   reserve_ai_use: { in: { p_academy: string; p_user: string; p_kind: AiKind }; out: null };
   /** Paths of shared pictures to delete now, oldest first, at most p_max. */
   moment_pictures_to_delete: { in: { p_max: number }; out: string[] };
@@ -121,7 +123,7 @@ export type MyTeachingRow = ReflectionOut & { at: string; session_id: string | n
 /** No path, address or file name. `share`: the picture of this recording that is with a parent now. */
 export type CaptureOut = {
   id: string; revision: number; session_id: string | null; batch_id: string | null; class_name: string | null; starts_at: string | null; students: { id: string; name: string }[]; mode: CaptureMode; purpose: CapturePurpose; title: string; words: string; points: CapturePoint[]; seconds: number | null;
-  activity_key: string | null; activity_name: string | null; has_sound: boolean; from_file: boolean; share: string | null; created_at: string;
+  activity_key: string | null; activity_name: string | null; has_sound: boolean; from_file: boolean; /** "Written with AI, checked by you", else "Your words". */ with_ai: boolean; share: string | null; created_at: string;
 };
 export type MediaAgreementRow = { student_id: string; photos: boolean; videos: boolean; sharing: boolean; ai_notes: boolean };
 export type ParentMediaChoicesRow = { link_id: string; allow_photos: boolean; allow_videos: boolean; allow_parent_sharing: boolean; allow_ai_notes: boolean; source: string; recorded_at: string };
@@ -144,12 +146,13 @@ export const CLASS_REVIEW_EXPORT = {
 /** `code` and `hint` of the error. The texts are for logs; the screens use their own words.
  *  changed: another phone saved first, read again and show the newer one. deleted: it was deleted meanwhile. different: this id was used for something else. shared: take the picture back first.
  *  child: a child who was not in the class on that date (`details` holds the id). agreement: a parent has not agreed (`details` holds the id, where the caller may know it). form, limit: the request itself is wrong.
- *  not_connected: no parent of this child, or of this class, is connected. upload: the picture did not arrive. owner: only the academy's owner shares pictures. empty: nothing to keep.
+ *  one_child: in a photo or video only the one child who can be seen may be shared, or nobody; more than one, or another one than the recording names, is refused. cancelled: no picture of a cancelled class.
+ *  not_connected: no parent of this child, or of this class, is connected; nothing was uploaded or sent. For the coach: "No parent of (child) is connected to Parent Plus yet. Connect them first, then share." For a class: "No parent of this class is connected yet." upload: the picture did not arrive. owner: only the academy's owner shares pictures. empty: nothing to keep.
  *  A caption that names a child is refused by the older name check, without a hint: 22023, or P0409 when it asks whether a word is a name, as for every message to a parent. */
-export const CLASS_REVIEW_HINTS = ['changed', 'deleted', 'different', 'shared', 'child', 'agreement', 'form', 'limit', 'not_connected', 'upload', 'owner', 'empty', 'access'] as const;
+export const CLASS_REVIEW_HINTS = ['changed', 'deleted', 'different', 'shared', 'child', 'one_child', 'cancelled', 'agreement', 'form', 'limit', 'not_connected', 'upload', 'owner', 'empty', 'access'] as const;
 export type ClassReviewHint = (typeof CLASS_REVIEW_HINTS)[number];
 export const CLASS_REVIEW_CODES: Record<ClassReviewHint, '42501' | '22023' | 'P0409'> = {
-  changed: 'P0409', deleted: 'P0409', different: 'P0409', shared: 'P0409', child: '22023', agreement: '42501', form: '22023', limit: '22023', not_connected: 'P0409', upload: 'P0409', owner: '42501', empty: '22023', access: '42501',
+  changed: 'P0409', deleted: 'P0409', different: 'P0409', shared: 'P0409', child: '22023', one_child: '22023', cancelled: 'P0409', agreement: '42501', form: '22023', limit: '22023', not_connected: 'P0409', upload: 'P0409', owner: '42501', empty: '22023', access: '42501',
 };
 
 // ---- activity_key ---------------------------------------------------------------------------------------------------------------------------------

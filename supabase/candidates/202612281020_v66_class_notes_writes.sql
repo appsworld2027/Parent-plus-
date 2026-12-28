@@ -10,8 +10,8 @@ do $$ begin if to_regclass('coach_private.kept_requests') is null then raise exc
 create or replace function coach_private.v66_refuse(why text, about text default null) returns void language plpgsql set search_path = '' as $$
 begin
   raise exception '%', case why when 'access' then 'Not available' when 'changed' then 'This was changed on another phone' when 'deleted' then 'This was deleted' when 'different' then 'This number was used for something else' when 'shared' then 'Take the shared picture back first'
-      when 'child' then 'This child was not in the class on that date' when 'agreement' then 'The parent has not agreed to this' when 'limit' then 'Too much for one request' when 'empty' then 'There is nothing to keep' when 'not_connected' then 'No parent is connected' when 'upload' then 'The picture did not arrive' else 'Check what is sent' end
-    using errcode = case when why in ('access', 'agreement') then '42501' when why in ('changed', 'deleted', 'different', 'shared', 'not_connected', 'upload') then 'P0409' else '22023' end, hint = why, detail = coalesce(about, '');
+      when 'child' then 'This child was not in the class on that date' when 'agreement' then 'The parent has not agreed to this' when 'limit' then 'Too much for one request' when 'empty' then 'There is nothing to keep' when 'one_child' then 'Exactly the one child who can be seen, or nobody' when 'cancelled' then 'This class was cancelled' when 'not_connected' then 'No parent is connected' when 'upload' then 'The picture did not arrive' else 'Check what is sent' end
+    using errcode = case when why in ('access', 'agreement') then '42501' when why in ('changed', 'deleted', 'different', 'shared', 'cancelled', 'not_connected', 'upload') then 'P0409' else '22023' end, hint = why, detail = coalesce(about, '');
 end $$;
 create or replace function coach_private.v66_only(o jsonb, keys text[]) returns void language plpgsql immutable set search_path = '' as $$
 begin if o is null or pg_catalog.jsonb_typeof(o) <> 'object' or o - keys <> '{}'::jsonb then perform coach_private.v66_refuse('form'); end if; end $$;
@@ -102,6 +102,7 @@ begin
   perform coach_private.v66_only(p_review, array['id', 'session', 'mode', 'seconds', 'aim', 'pace', 'topic', 'course', 'course_month', 'course_week', 'lesson', 'removed']);
   one := coach_private.v66_id(p_review, 'id', true); c := coach_private.v66_class(coach_private.v66_id(p_review, 'session', true)); gone := coach_private.v66_list(p_review, 'removed', 400);
   if p_expected_revision is null or p_expected_revision < 0 then perform coach_private.v66_refuse('form', 'revision'); end if;
+  if coach_private.v66_text(p_review, 'course', 40) !~ '\A[a-z_]{2,40}\Z' then perform coach_private.v66_refuse('form', 'course'); end if;
   print := pg_catalog.sha256(pg_catalog.convert_to(pg_catalog.jsonb_build_array(p_review, p_lines, p_skills, p_reflections, p_expected_revision)::text, 'UTF8'));
   perform coach_private.v66_lock(c.id::text || me::text);
   select * into had from coach_private.kept_requests k where k.id = one;
@@ -116,7 +117,7 @@ begin
     if p_expected_revision <> 0 then perform coach_private.v66_refuse('changed'); end if;
     insert into public.class_reviews(id, academy_id, batch_id, session_id, coach_id, mode, seconds, aim, pace, topic, course, course_month, course_week, lesson)
       values (one, c.academy_id, c.batch_id, c.id, me, coach_private.v66_word(p_review, 'mode', array['voice', 'file', 'write', 'taps'], true), coach_private.v66_int(p_review, 'seconds', 0, 36000), coach_private.v66_word(p_review, 'aim', array['yes', 'part', 'no']), coach_private.v66_word(p_review, 'pace', array['short', 'right', 'long']),
-        coach_private.v66_text(p_review, 'topic', 200), coach_private.v66_word(p_review, 'course', array[coach_private.v66_text(p_review, 'course', 40)]), coach_private.v66_int(p_review, 'course_month', 1, 60), coach_private.v66_int(p_review, 'course_week', 1, 60), coach_private.v66_text(p_review, 'lesson', 120)) returning * into r;
+        coach_private.v66_text(p_review, 'topic', 200), coach_private.v66_text(p_review, 'course', 40), coach_private.v66_int(p_review, 'course_month', 1, 60), coach_private.v66_int(p_review, 'course_week', 1, 60), coach_private.v66_text(p_review, 'lesson', 120)) returning * into r;
   else
     if r.id <> one or r.revision <> p_expected_revision then perform coach_private.v66_refuse('changed', pg_catalog.jsonb_build_object('id', r.id, 'revision', r.revision)::text); end if;
     update public.class_reviews x set mode = coach_private.v66_word(p_review, 'mode', array['voice', 'file', 'write', 'taps'], true), seconds = coach_private.v66_int(p_review, 'seconds', 0, 36000), aim = coach_private.v66_word(p_review, 'aim', array['yes', 'part', 'no']),
@@ -157,7 +158,7 @@ create or replace function public.save_capture(p_capture jsonb, p_lines jsonb, p
 declare me uuid := auth.uid(); c public.class_sessions; had coach_private.kept_requests; r public.class_reviews; one uuid; academy uuid; session uuid; kids uuid[]; seen uuid[]; whom uuid; l jsonb; points jsonb := '[]'; what text; how text; akey text; aname text; sound boolean; print bytea; answer jsonb; any_line boolean;
 begin
   if me is null then perform coach_private.v66_refuse('access'); end if;
-  perform coach_private.v66_only(p_capture, array['id', 'academy', 'session', 'students', 'mode', 'purpose', 'title', 'words', 'points', 'seconds', 'activity_key', 'activity_name', 'has_sound', 'from_file']);
+  perform coach_private.v66_only(p_capture, array['id', 'academy', 'session', 'students', 'mode', 'purpose', 'title', 'words', 'points', 'seconds', 'activity_key', 'activity_name', 'has_sound', 'from_file', 'with_ai']);
   one := coach_private.v66_id(p_capture, 'id', true); academy := coach_private.v66_id(p_capture, 'academy', true); session := coach_private.v66_id(p_capture, 'session'); seen := array(select distinct x from unnest(coach_private.v66_list(p_capture, 'students', 30)) x);
   what := coach_private.v66_word(p_capture, 'purpose', array['class', 'student', 'me', 'keep', 'review'], true); how := coach_private.v66_word(p_capture, 'mode', array['audio', 'video', 'photo', 'file', 'text'], true); sound := coalesce(coach_private.v66_flag(p_capture, 'has_sound'), false);
   akey := coach_private.v66_text(p_capture, 'activity_key', 160); aname := coach_private.v66_text(p_capture, 'activity_name', 160);
@@ -188,8 +189,8 @@ begin
   -- Which children: those of the class on its date, or without a class those the coach teaches.
   kids := case when session is not null then coach_private.v66_children(c) else array(select s.id from public.students s where s.id = any(seen) and s.academy_id = academy and s.archived_at is null and (coach_private.staff_can_write_feedback(academy, null) or coach_private.staff_coach_sees_student(academy, s.id))) end;
   foreach whom in array seen loop if whom <> all(kids) then perform coach_private.v66_refuse('child', whom::text); end if; end loop;
-  insert into public.captures(id, academy_id, coach_id, batch_id, session_id, mode, purpose, title, words, points, seconds, activity_key, activity_name, has_sound, from_file)
-    values (one, academy, me, c.batch_id, session, how, what, coach_private.v66_text(p_capture, 'title', 80, true), coalesce(coach_private.v66_text(p_capture, 'words', 3000), ''), points, coach_private.v66_int(p_capture, 'seconds', 0, 36000), akey, aname, sound, coalesce(coach_private.v66_flag(p_capture, 'from_file'), false));
+  insert into public.captures(id, academy_id, coach_id, batch_id, session_id, mode, purpose, title, words, points, seconds, activity_key, activity_name, has_sound, from_file, with_ai)
+    values (one, academy, me, c.batch_id, session, how, what, coach_private.v66_text(p_capture, 'title', 80, true), coalesce(coach_private.v66_text(p_capture, 'words', 3000), ''), points, coach_private.v66_int(p_capture, 'seconds', 0, 36000), akey, aname, sound, coalesce(coach_private.v66_flag(p_capture, 'from_file'), false), coalesce(coach_private.v66_flag(p_capture, 'with_ai'), false));
   insert into public.capture_students(capture_id, academy_id, student_id) select one, academy, x from unnest(seen) x;
   if session is not null then select * into r from public.class_reviews x where x.session_id = session and x.coach_id = me for update; end if;
   perform coach_private.v66_put_lines(academy, c, me, r.id, one, p_lines, p_skills, p_reflections);
