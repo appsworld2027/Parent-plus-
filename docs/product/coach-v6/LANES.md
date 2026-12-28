@@ -29,7 +29,8 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | CLOSED, nothing unpushed; picture sharing goes to P350 |
 | P349 (`session_01GSzEdh2PaZtMcLCEoSyuPa`) | E2: Class history, Saved class review, Activity memory, My teaching | `v6.6/history` (from `v6.6/review`) | `src/v6/memory/screens/` | Active |
 | P350 (`session_01GSzEdegpJbyfBQb7QwijHL`) | D2: check step, Fill in the notes, Keep, Recordings | `v6.6/check-step` (from `v6.6/record`) | `src/v6/record/check/`, `src/v6/record/recordings/` | Active |
-| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | Active |
+| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | CLOSED, followed by P363 |
+| P363 (`session_01GSzEddLRfwdg7SgLLaxT5e`) | Q: acceptance tester after P351, section 12, QA report | `qa/v66` | `testing/results/`, `scripts/qa_import_lanes.py` | Active |
 | P352 (`session_01GSzEdgVSVb99oPyRbxWGfy`) | D3: capture audio, video, photo, file, write | `v6.6/capture` | `src/v6/record/capture/`, `RecordSheet.tsx`, `src/voice/Recorder.tsx` | Active |
 | P353 (`session_01GSzEdgpDqgc69aDWhLU6g9`) | D4: store on the phone, settings, menu | `v6.6/phone-store` | `src/v6/record/store/`, menu and settings screens | Active; also the size of the first download (`v6.6/size`) |
 | P354 (`session_01GSzEde9yA5dWns4p3gjLwh`) | F2: Class, Plan, Roadmap, Classes | `v6.6/screens-class` | `src/v6/classes/` | Active |
@@ -42,9 +43,9 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P361 (`session_01GSzEddpKxSSWSUjudssQ92`) | Q3: privacy and rights | `qa/v66-privacy` | `testing/v6/p361/` | Active |
 | P314's agent (P362 is closed unused) | Founder's pages, rules book, phone test | `v6.6/founder-pack` | the scripts of those | Active |
 
-  Next free index P363; next free defect 15030 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+  Next free index P364; next free defect 15033 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
 
-**State 28 Dec 2026, 07:56 UTC.** The 5-hour usage limit of the account stopped all sessions from about 05:19 to 07:50 UTC; the 15 with work left run again. Train 1 = #944, `v6.6/join` 844516655 (152bf7215 plus one line of a test; P357 and P358 MERGE for 152bf7215), waits for a green `ready-to-merge`; P314 merges. Train 2 = `v6.6/join-next`, all screens, the testers P351, P360, P361 work on it. To save the limit: short outputs, no agents without need, changes in batches, no full GitHub run of a single lane (keep lane pull requests in draft).
+**State 28 Dec 2026, 09:05 UTC.** #944 (train 1) is not merged alone, all of it is in #945 (`v6.6/join-next`, train 2). #945 gets one last push: size (coach 442 to 392 KB), check-step-2, screens-class 82fd6850a, history e8c8b8c78, capture 6ec7ba8d2, review-ui (15100 S1 gone). Train 3: 15101 S2 (P352; stops `main`), 15164 (P353), the AI's last commit (P343), `v6.6/database-2` (15108). Taken back by P314 because the founder said to add and rename nothing: "What we heard. Check it", open heard words, extra buttons and a 60-second wait; V6.6 and the master's 15 seconds stand. Usage limit: short outputs, changes in batches, single lanes in draft without a full GitHub run.
 
 **Closing a session (rule after a mistake of P314, 05:08 UTC: P348 and P345 were closed while working, and opened again):** read `get_session` for each one first; close only when it is IDLE and `unpushed_work` is false, one after the other, never several at once on their word alone.
 
