@@ -131,7 +131,7 @@ export const oneOfTwo = (l: DraftLine): boolean => l.ask.length > 1;
 /** The coach says who is meant: a child, or null: "Not a child", and of two children of one name "Leave it out". One answer settles every line with that spelling; two children of one name are asked each time. */
 export function answerAsk(lines: readonly DraftLine[], at: number, student: string | null): DraftLine[] {
   const key = lines[at]?.key;
-  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, ...(student ? { section: 'student' as const } : { section: 'class' as const, guess: false, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
+  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, guess: false /* the coach has said it */, ...(student ? { section: 'student' as const } : { section: 'class' as const, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
 }
 
 /* ---------- what review-sort answered ---------- */
@@ -144,7 +144,7 @@ export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext):
       const named = refs.find(r => r.child?.id === child && child) ?? null, meant = child ? refs.find(r => r.ask.length === 1 && r.ask[0] === child) : refs.find(r => !r.child && (l.unknown ? r.unknown : r.ask.length > 0));
       const last = !named && !meant && child ? [...out].reverse().find(x => x.student === child || x.ask.includes(child)) : undefined;
       if (named) who = asked(named); else if (meant) who = asked(meant); else if (last && kindOf(last) === 'ask') who = { ask: last.ask, unknown: last.unknown, said: last.said, key: last.key, on: false, student: null };
-      else if (child) who = { ...who, student: child }; else who = { ask: l.ask.filter(a => ctx.children.some(c => c.id === a)), unknown: !l.ask.length, said: l.unknown ?? '', key: `one:${l.id}`, on: false, student: null };
+      else if (child) who = { ...who, student: child }; else who = { ask: l.ask.filter(a => ctx.children.some(c => c.id === a)), unknown: !l.ask.length, said: l.unknown ?? /\b(he|she)\b/i.exec(l.guess ? l.quote : '')?.[0].toLowerCase() ?? refs[0]?.said ?? '', key: `one:${l.id}`, on: false, student: null };
     }
     const id = newId(); ids.set(l.id, id); const activity = ctx.activities.find(a => a.key === l.activity) ?? null;
     out.push({ id, section: l.section, text: l.text, quote: l.quote, from: l.from, at: ctx.second?.(l.from) ?? null, source: ctx.way, edited: false, guess: l.guess, ...who, activity, worked: l.section === 'class' && activity ? l.worked : null, skills: l.section === 'student' ? l.skills.flatMap(s => { const skill = book.get(s.skill.toLowerCase()); return skill ? [{ skill, value: s.value }] : []; }) : [], theme: l.section === 'you' ? l.theme : null, safety: l.safety });

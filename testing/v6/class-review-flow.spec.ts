@@ -134,6 +134,10 @@ test('the page is reloaded in the middle of checking: the lines, the ticks and t
   await page.reload(); await resume(page); await says(page, 'Check your review'); await expect(page.getByRole('checkbox', { name: `Keep: ${WALK}` })).toHaveAttribute('aria-checked', 'false'); await expect(page.getByRole('checkbox', { name: `Keep: ${AARAV}` })).toHaveAttribute('aria-checked', 'true'); await expect(button(page, 'Yes')).toHaveAttribute('aria-pressed', 'true');
   await save(page).click(); await saved(page); await says(page, /stays on this phone only/); expect(bodies((await saves(page))[0])).toEqual([AARAV, DIYA]); expect((await kept(page)).map(r => [r.kind, r.sounds[0]])).toEqual([['sound', row.sounds[0]]]); expect(only('review-words')).toHaveLength(1);
 });
+test('the phone drops the page while recording: what was said is found again and can be listened to, and nothing was sent', async ({ page }) => {
+  await openReview(page, SUBJECTS[0], OFF); await button(page, 'Start recording').click(); await says(page, '● Recording on this phone'); await page.waitForTimeout(7000); await page.reload(); await resume(page); await says(page, 'Listen back'); await expect(sheet(page).getByText(/^0:0[3-9] recorded$/)).toBeVisible();
+  expect(only(...ASKED)).toEqual([]);
+});
 test('the page is reloaded while writing beside a recording: words and sound are found again', async ({ page }) => {
   await openReview(page, SUBJECTS[0], OFF); await talk(page); await button(page, 'Write it myself instead').click(); await page.getByLabel('Your words about the class').fill('Half a sent'); await page.waitForTimeout(1000); await page.reload(); await resume(page); await expect(page.getByLabel('Your words about the class')).toHaveValue('Half a sent'); await expect(button(page, 'Play')).toBeEnabled(); expect(only(...ASKED)).toEqual([]);
 });
