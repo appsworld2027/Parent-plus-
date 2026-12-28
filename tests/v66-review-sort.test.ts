@@ -99,4 +99,5 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
   it('M12 a small i is the coach', () => expect(sort('i spent too much time explaining.')[0].section).toBe('you'));
   it('"I did not talk too long" gives no theme', () => expect(sort('I did not talk too long.')[0].theme).toBeNull());
   it('one of two Miras twice in a sentence: asked each time', () => { const l = sort('Mira was brave and Mira was shy.'); expect(l.map(x => [x.said, x.text])).toEqual([['Mira', 'Brave'], ['Mira', 'Shy']]); expect(answerAsk(l, 0, 'mira1').map(x => x.student)).toEqual(['mira1', null]); });
+  it('an ordinary word asks nothing (P351); where a person stands it does or is the child', () => { const joy = { children: [{ id: 'joy', name: 'Joy' }, { id: 'rose', name: 'Rose' }], everyone: [] }; expect(sort('We had joy today and drew a rose.', joy).map(l => [l.section, l.ask.length, l.unknown])).toEqual([['class', 0, false]]); expect(sort('Joy was brave.', joy)[0].student).toBe('joy'); expect(sort('We sang with rose.', joy)[0].section).toBe('student'); });
 });

@@ -139,5 +139,7 @@
  "review.refused-message": "This class was reviewed on another phone meanwhile. Your words are still on this phone.",
  "review.open-feedback": "Open Feedback",
  "review.saved-later": "Class review saved",
- "review.refused-other": "The server did not take it. Your words are still on this phone."
+ "review.refused-other": "The server did not take it. Your words are still on this phone.",
+ "memory.coach-covered-one": "In {count} class where the coach said the aim was reached or partly reached",
+ "memory.coach-covered": "In {count} classes where the coach said the aim was reached or partly reached"
 }
