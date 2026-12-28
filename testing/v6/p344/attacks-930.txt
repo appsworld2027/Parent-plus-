@@ -1,0 +1,180 @@
+import { createRequire } from 'node:module';
+import * as W from '<v6.6/database>/tests/v66-database.ts';
+export * from '<v6.6/database>/tests/v66-database.ts';
+const { Pool } = createRequire('<folder with pg>/x.js')('pg');
+export const pool = new Pool({ host:'/tmp', port:Number(process.env.PORT??5517), user:'postgres', database:'postgres', max:30, statement_timeout:20000 });
+export const root = async (s:string,p:unknown[]=[]) => (await pool.query(s,p)).rows;
+export async function as(who:string|null,sql:string,params:unknown[]=[]):Promise<any>{ const c=await pool.connect();
+ try{await c.query('begin'); await c.query(who==='server'?'set local role service_role':who===null?`set local role anon; select set_config('request.jwt.claim.sub','',true)`:`set local role authenticated; select set_config('request.jwt.claim.sub','${who}',true)`); const r=await c.query(sql,params); await c.query('commit'); return r.rows;}
+ catch(e:any){await c.query('rollback'); return `${e.code}:${e.hint??''}:${e.message}`;} finally{c.release();}}
+export const fn=async(who:string|null,name:string,args:unknown[])=>{const r=await as(who,`select public.${name}(${args.map((_,i)=>`$${i+1}`).join(',')}) r`,args.map(a=>a&&typeof a==='object'?JSON.stringify(a):a)); return Array.isArray(r)? (r.length===1?r[0].r:r.map((x:any)=>x.r)) : r;};
+let n=Number(process.env.N0??700000); export const next=()=>W.id(n++);
+export const say=(k:string,v:unknown)=>console.log(k,'=>',typeof v==='string'?v:JSON.stringify(v));
+export const yes=async()=>{await fn(W.parent,'parent_media_choices',[W.miraLink,true,true,true,false]);await fn(W.parent2,'parent_media_choices',[W.kabirLink,true,true,true,false]);};
+export async function cap(o:any={},who=W.owner,lines:any[]=[],sk:any[]=[],me:any[]=[]){const c=next();const r=await fn(who,'save_capture',[{id:c,academy:W.academy,session:W.s2,mode:'photo',purpose:'class',title:'M',words:'w',students:[],...o},lines,sk,me]);return {c,r};}
+export const upload=(who:string,path:string)=>as(who,`insert into storage.objects(bucket_id,name,metadata) values('parentplus-class-media',$1,'{"mimetype":"image/jpeg","size":9}')`,[path]);
+export async function pic(c:string,child:string|null,caption='A fine day'){const m=next(),s=next();const path=await fn(W.owner,'prepare_moment_picture',[c,m,child,9]);if(!/jpg$/.test(String(path)))return {m,s,path,share:'prepare refused '+path};const up=await upload(W.owner,path);const share=await fn(W.owner,'share_moment_picture',[s,c,m,child,caption]);return {m,s,path,up:Array.isArray(up)?'up':up,share};}
+export const feed=(who:string)=>as(who,`select h.id,h.student_id,h.state,h.snapshot->>'note' note,h.snapshot->'moment' moment,h.media_ids from public.parent_feedback_handoffs h`);
+export const sees=async(who:string|null,path:string)=>{const r=await as(who,`select 1 from storage.objects where name=$1`,[path]);return Array.isArray(r)?r.length:r;};
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,mira,mira2,kabir,tara,dev,zoya,owner,coach,admin,parent,parent2,rival,gone,other,s2,s9,soon,academy}=X;
+if(!(await root(`select 1 from public.academies where id='${academy}'`)).length) await root(X.worldSql());
+await X.yes();
+// two visible children, share as one
+let k=await cap({students:[mira,kabir]}); say('cap 2 seen',k.r); let p=await pic(k.c,mira); say('share naming only Mira',p.share); say('Mira parent sees',await X.sees(parent,p.path)); say('Kabir parent sees',await X.sees(parent2,p.path));
+// one visible child, share as nobody
+k=await cap({students:[mira]}); say('cap Mira seen',k.r); p=await pic(k.c,null); say('share as "no child"',p.share); say('other family sees',await X.sees(parent2,p.path)); 
+// child seen A, shared to B
+k=await cap({students:[mira]}); p=await pic(k.c,kabir); say('seen Mira, shared as Kabir',p.share); say('Kabir parent sees Mira picture',await X.sees(parent2,p.path));
+// line names a child, no students list, share as nobody
+k=await cap({},owner,[{id:X.next(),section:'student',student:mira,body:'jumped',source:'moment'}]); say('cap line',k.r); p=await pic(k.c,null); say('line names Mira, shared as nobody',p.share);
+// child without agreement
+k=await cap({students:[mira2]}); say('no agreement capture',k.r); 
+for (const u of [rival,coach,admin,other,gone,parent2,null]) say('sees '+u,await X.sees(u,p.path));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,next,mira,mira2,kabir,tara,dev,zoya,omar,owner,coach,admin,parent,parent2,rival,gone,other,s2,s9,s16,soon,c3,f3,academy,elsewhere,art,clay,miraLink,kabirLink}=X;
+await X.yes();
+// privileges
+say('new functions callable by anon/public',await root(`select n.nspname||'.'||p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where (p.proname ~ '^v66_|moment_p|class_memory|student_memory|my_teaching|my_captures|_capture$|class_review|activity_done|reserve_ai_use|media_agreements|media_choices') and has_function_privilege('anon',p.oid,'execute')`));
+say('coach_private v66 callable by authenticated',await root(`select p.proname f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='coach_private' and p.proname ~ '^v66_' and has_function_privilege('authenticated',p.oid,'execute')`));
+say('no search_path',await root(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where (p.proname ~ '^v66_|moment_p|class_memory|student_memory|my_teaching|my_captures|_capture$|class_review|activity_done|reserve_ai_use|media_agreements|media_choices') and (p.proconfig is null or not p.proconfig::text ~ 'search_path')`));
+say('tables rights beyond select',await root(`select table_name,grantee,string_agg(privilege_type,',') p from information_schema.role_table_grants where table_schema='public' and table_name in ('class_reviews','class_notes','captures','capture_students','class_note_skills','coach_reflections','class_activity_ticks','moment_shares','ai_uses','class_media','coach_media_consents','coach_media_consent_events') and grantee in ('anon','authenticated','service_role') group by 1,2 order by 1,2`));
+// coach data
+const L=next(),Q=next(),R=next(); const rv=[{id:R,session:s9,mode:'voice',aim:'yes'},[{id:L,section:'student',student:kabir,body:'cried a lot',source:'said',quote:'Kabir cried',safety:'distress'},{id:next(),section:'next',body:'paint',source:'added'}],[{note:L,pack:'drawing',skill:'Focus',value:'up'}],[{id:Q,body:'I talked too long',source:'said',theme:'time'}],0];
+say('review',await fn(coach,'save_class_review',rv)); const kc=await cap({session:s9,mode:'audio',purpose:'me',title:'mine',words:'secret'},coach,[],[],[{id:next(),body:'secret2',source:'said'}]); say('kc',kc.r);
+const tick=await fn(coach,'set_activity_done',[s9,'own:run','Run',true]); say('tick',tick);
+const T=['class_reviews','class_notes','class_note_skills','class_activity_ticks','coach_reflections','captures','capture_students','moment_shares'];
+for(const [n,u] of Object.entries({owner,admin,coach,other,gone,rival,parent,anon:null})){const o:any={};for(const t of T){const r=await as(u as any,`select count(*)::int n from public.${t}${t==='coach_reflections'||t==='captures'?` where coach_id='${coach}'`:''}`);o[t]=Array.isArray(r)?r[0].n:r.split(':')[0];}
+ for(const [f,a] of [['class_memory',[academy,null,null,200]],['student_memory',[academy,kabir,null,200]],['my_teaching',[academy,null,200]],['my_captures',[academy,null,200]],['class_media_agreements',[academy,s9]],['class_media_agreements',[academy,null]]] as any){const r=await fn(u as any,f,a);o[f+(a[1]?'':'*')]=Array.isArray(r)?r.length+(JSON.stringify(r).match(/secret|talked too/)?'SECRET':''):typeof r==='string'?(r.startsWith('(')?1+(r.match(/secret|talked too/)?'SECRET':''):r.slice(0,12)):r;}
+ say(n,o);}
+// hijacks
+say('other writes art class',await fn(other,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes'},[],[],[],0]));
+say('gone writes',await fn(gone,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes'},[],[],[],0]));
+say('parent writes',await fn(parent,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes'},[],[],[],0]));
+say('owner takes coach review id',await fn(owner,'save_class_review',[{id:R,session:s9,mode:'taps',aim:'yes'},[],[],[],1]));
+say('owner overwrites coach line',await fn(owner,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes'},[{id:L,section:'class',body:'x',source:'said'}],[],[],0]));
+say('owner removes coach line',await fn(owner,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes',removed:[L,Q]},[],[],[],0])); say('coach line still',(await root('select count(*)::int n from public.class_notes where id=$1',[L]))[0].n);
+say('owner deletes coach review',await fn(owner,'delete_class_review',[R]));
+say('future class review',await fn(coach,'save_class_review',[{id:next(),session:soon,mode:'taps',aim:'yes'},[],[],[],0]));
+say('Dev (joined later)',await fn(coach,'save_class_review',[{id:next(),session:s16,mode:'taps',aim:'yes'},[{id:next(),section:'student',student:dev,body:'x',source:'said'}],[],[],0]));
+say('Zoya other class',await fn(coach,'save_class_review',[{id:next(),session:s16,mode:'taps',aim:'yes'},[{id:next(),section:'student',student:zoya,body:'x',source:'said'}],[],[],0]));
+say('bad course',await fn(coach,'save_class_review',[{id:next(),session:s16,mode:'taps',aim:'yes',course:'Bad Course!'},[],[],[],0]));
+say('empty string session',await fn(coach,'save_class_review',[{id:next(),session:'',mode:'taps'},[],[],[],0]));
+say('null jsonb',await fn(coach,'save_class_review',[null,null,null,null,0]));
+say('null lines',await fn(coach,'save_class_review',[{id:next(),session:s16,mode:'taps',aim:'yes'},null,[],[],0]));
+say('array review',await fn(coach,'save_class_review',[[1],[],[],[],0]));
+say('line not object',await fn(coach,'save_class_review',[{id:next(),session:s16,mode:'taps',aim:'yes'},[1],[],[],0]));
+say('nul char',await as(coach,`select public.save_capture($1::jsonb,'[]','[]','[]')`,[`{"id":"${next()}","academy":"${academy}","mode":"text","purpose":"keep","title":"a\\u0000b"}`]));
+say('path in words key',(await cap({mode:'video',path:'x/y.mp4'},coach)).r);
+say('capture no class for child of other class (coach)',(await cap({session:null,mode:'text',purpose:'student',students:[zoya]},coach)).r);
+say('capture other academy',(await cap({academy:elsewhere,session:null,mode:'text',purpose:'keep'},coach)).r);
+say('reserve as user',await fn(coach,'reserve_ai_use',[academy,coach,'words'])); say('to_delete as owner',await fn(owner,'moment_pictures_to_delete',[5]));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,next,mira,kabir,owner,coach,parent,parent2,s2,s9,academy,art,clay,miraLink,kabirLink}=X;
+await X.yes(); const st=async(s:string)=>(await root(`select s.withdrawn_at is not null w, s.file_deleted_at is not null d, m.state, (select count(*)::int from coach_private.picture_deletions p where p.path=m.object_path) listed from public.moment_shares s left join public.class_media m on m.id=s.media_id where s.id=$1`,[s]))[0];
+let k=await cap({students:[mira]}), p=await pic(k.c,mira,'Mira had a fine day'); say('own name in caption',p.share); say('card',(await X.feed(parent) as any[]).filter(x=>x.media_ids[0]===p.m)[0]);
+for(const c of ['Mira and Kabir jump','with कबीर','with K a b i r','kabeer smiled','See Zoya too','Kabir!','KABIR','Kábir']){const kk=await cap({students:[mira]});say('caption "'+c+'"',String((await pic(kk.c,mira,c)).share?.id?'ACCEPTED':(await pic(kk.c,mira,c)).share).slice(0,110));}
+{const kk=await cap({}); say('no child, own class child named',JSON.stringify((await pic(kk.c,null,'Mira jumps')).share).slice(0,140));}
+// reuse in other messages
+const ob=next(); say('observation',await fn(owner,'save_observation',[academy,ob,0,art,s2,'student',[kabir],'A plain message','recorded'].map((x,i)=>i===6?`{${kabir}}`:x)));
+say('queue with a moment picture',await fn(owner,'queue_parent_feedback',[academy,ob,1,next(),`{${kabir}}`,`{${p.m}}`]));
+say('withdraw by coach',await fn(coach,'withdraw_moment_picture',[p.s])); say('withdraw',await fn(owner,'withdraw_moment_picture',[p.s])); say('state',await st(p.s)); say('parent sees after',[await X.sees(parent,p.path),await X.sees(owner,p.path)]);
+say('retry of share after taking back',await fn(owner,'share_moment_picture',[p.s,k.c,p.m,mira,'Mira had a fine day']));
+say('second share of same recording',(await pic(k.c,mira)).share);
+say('finish removed',await fn(owner,'finish_class_media',[academy,p.m]));
+say('upload into removed path',await X.upload(owner,p.path));
+// cancelled class
+await root(`update public.class_sessions set status='cancelled' where id='${s9}'`); k=await cap({students:[mira],session:s9}); say('cap cancelled',k.r); say('share cancelled class',(await pic(k.c,mira)).share); await root(`update public.class_sessions set status='scheduled' where id='${s9}'`);
+// class moves to another batch
+k=await cap({students:[mira]}); p=await pic(k.c,mira); say('move class',await root(`update public.class_sessions set batch_id='${clay}' where id='${s2}' returning id`).catch(e=>e.message)); say('moved rows',await root(`select (select count(*)::int from public.captures where session_id='${s2}' and batch_id='${clay}') c,(select count(*)::int from public.moment_shares where session_id='${s2}' and batch_id='${clay}') m`)); say('parent still',await X.sees(parent,p.path)); await root(`update public.class_sessions set batch_id='${art}' where id='${s2}'`).catch(()=>0);
+// archive, consent by the coach, video only
+await root(`update public.students set archived_at=now() where id='${mira}'`); say('archived: parent sees',await X.sees(parent,p.path)); say('state',await st(p.s)); await root(`update public.students set archived_at=null where id='${mira}'`);
+k=await cap({students:[mira],mode:'video'}); let v=await pic(k.c,mira); say('old function of main: no to videos',await fn(parent,'parent_media_permission',[miraLink,true,false,true])); say('still of video',await st(v.s)); say('photo stays',await st(p.s)); say('main: no to sharing',await fn(parent,'parent_media_permission',[miraLink,true,true,false])); say('photo',await st(p.s));
+// job
+say('to delete',await fn('server','moment_pictures_to_delete',[200]));
+// coach record of consent over the parent
+await X.yes(); k=await cap({students:[mira]}); p=await pic(k.c,mira); await root(`update public.parent_coach_links set active=false, ended_reason='x', ended_at=now() where id='${miraLink}'`).catch(e=>say('link',e.message)); say('link ended by hand',await st(p.s)); say('sees',await X.sees(parent,p.path));
+await root(`set session_replication_role=replica; update public.parent_coach_links set active=true, ended_reason=null, ended_at=null; set session_replication_role=origin`); 
+// prepared, never shared
+k=await cap({students:[mira]}); const m=next(); await X.yes(); const pa=await fn(owner,'prepare_moment_picture',[k.c,m,mira,9]); await X.upload(owner,pa); await root(`update public.class_media set created_at=now()-interval '2 hours' where id='${m}'`); say('unshared listed',(await fn('server','moment_pictures_to_delete',[200])).includes?.(pa)); say('late share',await fn(owner,'share_moment_picture',[next(),k.c,m,mira,'x']));
+say('constraint: file with ready row cannot go',await root(`delete from storage.objects where name='${p.path}'`).then(()=>'deleted',e=>e.code));
+say('delete capture while shared',await fn(owner,'delete_capture',[k.c]));
+// paused family
+say('pause fns',(await root(`select p.oid::regprocedure::text f from pg_proc p where proname ~ 'pause'`)).map((x:any)=>x.f));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,next,mira,kabir,owner,coach,parent,parent2,s2,s9,s16,academy,art,clay,rival,elsewhere,f3,omar}=X;
+await X.yes();
+// class with only notes moves batch
+const R=next(),L=next(); say('r',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'voice',aim:'yes'},[{id:L,section:'class',body:'x',source:'said',activity_key:'own:run',activity_name:'Run',worked:true}],[],[],0])); await fn(coach,'set_activity_done',[s16,'own:run','Run',true]);
+say('move class with notes',await root(`update public.class_sessions set batch_id='${clay}' where id='${s16}' returning batch_id`).catch((e:any)=>e.message)); say('notes follow',await root(`select r.batch_id, n.batch_id b2 from public.class_reviews r join public.class_notes n on n.review_id=r.id where r.id='${R}'`));
+say('coach of old class changes the review now',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'taps',aim:'no'},[],[],[],1])); say('coach still reads',JSON.stringify(await as(coach,`select aim from public.class_reviews where id='${R}'`))); await root(`update public.class_sessions set batch_id='${art}' where id='${s16}'`);
+// lost answer: first save, then a moment joins, then the retry of the first save
+const c=next(); const cr=[{id:c,academy,session:s16,mode:'text',purpose:'class',title:'t',words:'w'},[{id:next(),section:'class',body:'more',source:'moment'}],[],[]]; say('moment joins',await fn(coach,'save_capture',cr)); say('retry of first save gives',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'voice',aim:'yes'},[{id:L,section:'class',body:'x',source:'said',activity_key:'own:run',activity_name:'Run',worked:true}],[],[],0]));
+// deleting review: moment lines come back? retry of the capture after delete
+say('delete review',await fn(coach,'delete_class_review',[R])); say('retry of old capture',await fn(coach,'save_capture',cr)); say('retry old review',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'taps',aim:'no'},[],[],[],0])); const R2=next(); say('new review of same class',await fn(coach,'save_class_review',[{id:R2,session:s16,mode:'taps',aim:'no'},[],[],[],0]));
+// whole class with a paused family
+say('enrol',await root(`select id from public.enrolments where student_id='${kabir}'`)); const e=(await root(`select id from public.enrolments where student_id='${kabir}'`))[0].id; const pz=await as(owner,`select public.pause_enrolment($1,$2,current_date,current_date+5)`,[academy,e]); say('pause',pz);
+let k=await cap({}); let p=await pic(k.c,null,'A fine day'); say('whole class, Kabir paused',p.share); say('Mira parent, Kabir parent',[await X.sees(parent,p.path),await X.sees(parent2,p.path)]);
+k=await cap({students:[kabir]}); p=await pic(k.c,kabir); say('one paused child',p.share);
+say('handoff states',await root(`select state,count(*)::int from public.parent_feedback_handoffs group by 1`));
+// class_media raw state by owner; other owner of other academy uses id
+k=await cap({session:f3,academy:elsewhere,students:[]},rival); say('rival capture',k.r); say('rival prepares with media id of ours',await fn(rival,'prepare_moment_picture',[k.c,p.m,null,9]));
+k=await cap({students:[mira]}); say('non-owner coach prepares own',await (async()=>{const q=await cap({students:[mira]},coach);return fn(coach,'prepare_moment_picture',[q.c,next(),mira,9]);})());
+say('png size limits',await fn(owner,'prepare_moment_picture',[k.c,next(),mira,5242881]));
+// text capture shared
+k=await cap({students:[mira],mode:'text'}); say('share from text',(await pic(k.c,mira)).share);
+// parent media choices by other parent
+say('other parent answers',await fn(parent2,'parent_media_choices',[X.miraLink,false,false,false,true])); say('ai yes',await fn(parent,'parent_media_choices',[X.miraLink,true,true,true,true])); say('agreements',await as(coach,`select * from public.class_media_agreements('${academy}','${s2}')`)); say('old app saves',await fn(parent,'parent_media_permission',[X.miraLink,true,true,true])); say('ai after',(await as(coach,`select student_id,ai_notes from public.class_media_agreements('${academy}','${s2}')`) as any[])[0]);
+say('owner records consent over parent: ai',await fn(owner,'record_coach_media_consent',[academy,mira,'G','paper',true,true,true]));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,mira,kabir,owner,parent,parent2,s2,art,academy}=X;
+await X.yes(); await root(`delete from public.class_media where state='prepared'`);
+say('pause',await as(owner,`select public.pause_enrolment($1,$2,current_date,current_date+5)`,[kabir,art]));
+let k=await cap({session:X.s16}); let p=await pic(k.c,null,'A fine day'); say('whole class, Kabir paused',p.share); say('Mira parent, Kabir parent',[await X.sees(parent,p.path),await X.sees(parent2,p.path)]); say('handoffs',await root(`select h.student_id,h.state,h.snapshot->'moment' is not null card from public.parent_feedback_handoffs h where h.snapshot->'moment'->>'share'='${p.s}' or h.media_ids @> array['${p.m}'::uuid]`));
+k=await cap({session:X.s16,students:[kabir]}); p=await pic(k.c,kabir); say('one paused child',p.share); say('Kabir parent',await X.sees(parent2,p.path));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,mira,kabir,owner,coach,parent,parent2,s2,s9,academy,art}=X;
+await X.yes();
+// identity: a new guardian replaces the one who agreed
+let k=await cap({students:[mira]}), p=await pic(k.c,mira); say('share',p.share); say('disconnect',await as(owner,'select public.disconnect_parent_link($1)',[X.miraLink])); say('sees',await X.sees(parent,p.path)); say('withdrawn',(await root(`select withdrawn_at is not null w from public.moment_shares where id='${p.s}'`))[0]);
+say('agreement after leaving',((await as(coach,`select * from public.class_media_agreements('${academy}','${s2}')`)) as any[]).find(x=>x.student_id===mira));
+await root(`set session_replication_role=replica; update public.parent_coach_links set active=true, ended_reason=null, ended_at=null; set session_replication_role=origin`); await X.yes();
+// end enrolment -> closes
+k=await cap({students:[kabir]}); p=await pic(k.c,kabir); say('share K',p.share); say('leaves class',await root(`update public.enrolments set ends_on=current_date-1 where student_id='${kabir}' returning 1 r`).catch(e=>e.message)); say('withdrawn',(await root(`select withdrawn_at is not null w from public.moment_shares where id='${p.s}'`))[0]); await root(`set session_replication_role=replica; update public.enrolments set ends_on=null where student_id='${kabir}'; update public.parent_coach_links set active=true, ended_reason=null, ended_at=null; set session_replication_role=origin`);
+// child deleted (nobody does today)
+await X.yes(); k=await cap({students:[mira],purpose:'student'}); p=await pic(k.c,mira); say('share',p.share); say('delete child by hand',await root(`delete from public.students where id='${mira}' returning 1 r`).catch(e=>e.message));
+// a no-child picture and the owner changes
+k=await cap({}); p=await pic(k.c,null); say('no child',p.share); const h=(await X.feed(parent) as any[]).find(x=>x.media_ids[0]===p.m); say('parent reacts',await as(parent,`select public.react_to_feedback($1,'thanks')`,[h?.id])); say('other parent reads first parents row',await as(parent2,`select 1 from public.parent_feedback_handoffs where id=$1`,[h?.id])); say('parent reads captures/notes/shares',[await as(parent,'select 1 from public.captures'),await as(parent,'select 1 from public.class_notes'),await as(parent,'select 1 from public.moment_shares')]);
+say('class_media row to parent',await as(parent,`select subject_ids,no_child,moment,created_by from public.class_media where id=$1`,[p.m]));
+// owner writes media table directly
+say('owner updates class_media',await as(owner,`update public.class_media set no_child=true where id=$1`,[p.m])); say('owner inserts moment_shares',await as(owner,`insert into public.moment_shares(id) values('${X.next()}')`));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,pic,fn,as,root,next,mira,mira2,kabir,owner,coach,parent,s2,s9,s16,academy,art,clay}=X;
+await X.yes(); const listed=async(p:string)=>JSON.stringify(await fn('server','moment_pictures_to_delete',[500])).includes(p);
+// 1 fractions
+const L=next(),R=next(); say('1 fraction',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'voice',seconds:41.7,aim:'yes'},[{id:L,section:'class',body:'x',source:'said',at_seconds:12.9}],[],[],0])); say('  kept',await root(`select r.seconds,n.at_seconds from public.class_reviews r join public.class_notes n on n.review_id=r.id where r.id='${R}'`)); for(const v of [-1,36000.5,36001,'12',1e400]) say('  bad '+v,await fn(coach,'save_class_review',[{id:R,session:s16,mode:'voice',seconds:v,aim:'yes'},[],[],[],1]).then((r:any)=>typeof r==='string'?r.slice(0,40):'ACCEPTED'));
+// 2 my teaching through class_memory
+await cap({session:s9,mode:'audio',purpose:'me',words:''},coach,[],[],[{id:next(),body:'PRIVATE',source:'said'}]); await cap({session:s9,mode:'text'},owner,[{id:next(),section:'class',body:'o',source:'moment'}]); say('2 owner sees private',JSON.stringify(await as(owner,`select * from public.class_memory('${academy}',null,null,200)`)).includes('PRIVATE'));
+// 3 archive
+let k=await cap({students:[mira]}),p=await pic(k.c,mira); say('3 archive',await fn(owner,'archive_student',[mira])); say('  sees, listed',[await X.sees(parent,p.path),await listed(p.path)]);
+await root(`update public.students set archived_at=null where id='${mira}'`); await X.yes();
+// no_child + archived
+k=await cap({}); p=await pic(k.c,null); await fn(owner,'archive_student',[mira]); say('7 no child, archived family sees',await X.sees(parent,p.path)); await root(`update public.students set archived_at=null where id='${mira}'`); say('  back after restoring',await X.sees(parent,p.path));
+// 4 planned leave: day passes
+await X.yes(); k=await cap({students:[mira]}); p=await pic(k.c,mira); say('4 share',!!(p.share as any).id); await root(`set session_replication_role=replica; update public.enrolments set ends_on=current_date-1 where student_id='${mira}'; set session_replication_role=origin`); say('  sees, listed',[await X.sees(parent,p.path),await listed(p.path)]); await root(`set session_replication_role=replica; update public.enrolments set ends_on=null where student_id='${mira}'; set session_replication_role=origin`);
+// 6 delete first
+const D=next(); say('6 delete unknown',await fn(coach,'delete_class_review',[D])); say('  late save',await fn(coach,'save_class_review',[{id:D,session:s9,mode:'taps',aim:'yes'},[],[],[],0])); const E=next(); await fn(coach,'delete_capture',[E]); say('  late capture',await fn(coach,'save_capture',[{id:E,academy,session:s9,mode:'text',purpose:'class',title:'t',words:'w'},[],[],[]])); say('  stranger marks an id, then owner of it saves',await (async()=>{const f=next();await fn(X.rival,'delete_capture',[f]);return fn(coach,'save_capture',[{id:f,academy,session:s9,mode:'text',purpose:'class',title:'t',words:'w'},[],[],[]]);})());
+// 9 moving line of a photo to a child without agreement
+const l9=next(); const ph=await cap({session:s9,mode:'photo'},coach,[{id:l9,section:'class',body:'b',source:'ai_saw'}]); const r9=next(); say('9 move to mira2',await fn(coach,'save_class_review',[{id:r9,session:s9,mode:'taps',aim:'yes'},[{id:l9,section:'student',student:mira2,body:'b',source:'ai_saw'}],[],[],0])); say('  link',await root(`select student_id,capture_id from public.class_notes where id='${l9}'`));
+// names, reserve
+say('ai_child_names as owner',await fn(owner,'ai_child_names',[academy])); say('  as server',JSON.stringify(await fn('server','ai_child_names',[academy])).slice(0,200)); say('reserve stranger',await fn('server','reserve_ai_use',[academy,X.rival,'words'])); say('reserve removed coach',await fn('server','reserve_ai_use',[academy,X.gone,'words'])); say('reserve admin',await fn('server','reserve_ai_use',[academy,X.admin,'words']));
+// 5 merge last
+const rv=next(); say('5 merge',await fn(owner,'merge_batches',[clay,art]).then((r:any)=>typeof r==='string'?r.slice(0,150):'ok')); say('merge args',await root(`select pg_get_function_arguments(oid) a from pg_proc where proname in('merge_batches','fb16_apply_merge')`)); await as(owner,`select public.merge_batches('${academy}'::uuid,'${clay}'::uuid,'${art}'::uuid)`).then(r=>say('  try 3 args',r)); say('  merged',await root(`select merged_into from public.batches where id='${art}'`)); say('  coach corrects old date',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'taps',aim:'no'},[],[],[],1])); say('  removed coach',await fn(X.gone,'save_class_review',[{id:rv,session:s2,mode:'taps',aim:'no'},[],[],[],0]));
+await X.pool.end();
+import * as X from './lib.mts'; const {say,cap,fn,as,root,next,kabir,mira,owner,coach,s2,s9,s16,academy,art,clay}=X; await root(X.worldSql());
+const L=next(),R=next(); say('fraction',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'voice',seconds:41.7,aim:'yes'},[{id:L,section:'class',body:'x',source:'said',at_seconds:12.9}],[],[],0])); say('kept',await root(`select r.seconds,n.at_seconds from public.class_reviews r join public.class_notes n on n.review_id=r.id where r.id='${R}'`)); for(const v of [-1,-0.5,36000.5,'12',true]) say('bad '+v,await fn(coach,'save_class_review',[{id:R,session:s16,mode:'voice',seconds:v,aim:'yes'},[],[],[],1]).then((r:any)=>typeof r==='string'?r.slice(0,40):'ACCEPTED'));
+say('bad course',await fn(coach,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes',course:'Bad!'},[],[],[],0]));
+// which Mira
+const c=await cap({session:s9,mode:'audio',purpose:'student',students:[mira]},coach,[{id:L.replace(/.$/,'f').replace(/f$/,'9'),section:'student',student:mira,body:'b',source:'said'}]); say('cap',c.r); const l=(await root(`select id from public.class_notes where capture_id='${c.c}'`))[0].id; say('moved',await fn(coach,'save_class_review',[{id:next(),session:s9,mode:'taps',aim:'yes'},[{id:l,section:'student',student:kabir,body:'b',source:'said'}],[],[],0])); say('recording now about',await root(`select student_id from public.capture_students where capture_id='${c.c}'`));
+say('student purpose without child',(await cap({mode:'text',purpose:'student',students:[]},coach)).r);
+say('merge',await fn(owner,'merge_batches',[clay,art])); say('coach corrects old date',await fn(coach,'save_class_review',[{id:R,session:s16,mode:'taps',aim:'no'},[],[],[],1])); say('new review old date',await fn(coach,'save_class_review',[{id:next(),session:s2,mode:'taps',aim:'no'},[],[],[],0])); say('capture',(await cap({session:s2,mode:'text'},coach)).r); say('removed coach',await fn(X.gone,'save_class_review',[{id:next(),session:s2,mode:'taps',aim:'no'},[],[],[],0])); say('rival',await fn(X.rival,'save_class_review',[{id:next(),session:s2,mode:'taps',aim:'no'},[],[],[],0]));
+await X.pool.end();

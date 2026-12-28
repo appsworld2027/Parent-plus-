@@ -1,9 +1,11 @@
 -- WAY BACK of 202612281050_v66_moment_pictures.sql, as one transaction. NOT a file to apply. It stops when a shared picture is still there: take the pictures back and let the files be deleted first.
 begin;
 do $$ begin if exists (select 1 from public.class_media m where m.no_child or m.moment or m.state = 'removed') or exists (select 1 from coach_private.picture_deletions) then raise exception 'Shared pictures are still there: take them back and delete their files first; nothing changed'; end if; end $$;
-drop trigger v66_handoffs_ended on public.parent_feedback_handoffs; drop trigger v66_agreement_changed on public.coach_media_consent_events; drop trigger v66_share_deleted on public.moment_shares;
+do $$ begin perform pg_catalog.set_config('lock_timeout', '500ms', true); lock table public.coach_media_consent_events, public.parent_feedback_handoffs, public.class_media in access exclusive mode;
+  if to_regclass('cron.job') is not null then execute $q$ select cron.unschedule('picture-cleanup') where exists (select 1 from cron.job where jobname = 'picture-cleanup') $q$; end if; end $$; -- the job of 202612281060 would go on calling what is gone
+drop trigger v66_picture_row_deleted on public.class_media; drop trigger v66_handoffs_ended on public.parent_feedback_handoffs; drop trigger v66_agreement_changed on public.coach_media_consent_events; drop trigger v66_share_deleted on public.moment_shares;
 drop function public.prepare_moment_picture(uuid,uuid,uuid,bigint), public.share_moment_picture(uuid,uuid,uuid,uuid,text), public.withdraw_moment_picture(uuid), public.moment_pictures_to_delete(integer), public.moment_picture_deleted(text),
-  coach_private.v66_handoffs_ended(), coach_private.v66_agreement_changed(), coach_private.v66_share_deleted(), coach_private.v66_close_shares(uuid[]), coach_private.v66_drop_picture(uuid), coach_private.v66_receivers(public.captures,public.class_sessions,uuid), coach_private.v66_own_moment(uuid);
+  coach_private.v66_picture_row_deleted(), coach_private.v66_still_seen(uuid,uuid), coach_private.v66_handoffs_ended(), coach_private.v66_agreement_changed(), coach_private.v66_share_deleted(), coach_private.v66_close_shares(uuid[]), coach_private.v66_drop_picture(uuid), coach_private.v66_receivers(public.captures,public.class_sessions,uuid), coach_private.v66_own_moment(uuid);
 create or replace function coach_private.class_media_path_allowed(path text,uploading boolean)
 returns boolean language sql stable security definer set search_path='' as $function$
   select exists(select 1 from public.class_media m where m.object_path=path

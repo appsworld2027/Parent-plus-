@@ -1,10 +1,8 @@
 [
-{"trace": "V6-SCR-15", "route": "today", "not_yet": "CHG-43 to 45: Today's activities, the class review card, the theme on the next class"},
-{"trace": "V6-SCR-22", "route": "class", "not_yet": "CHG-46: Remember for this class, Class history, Review this class"},
-{"trace": "V6-SCR-16", "route": "plan", "not_yet": "CHG-47: Remember for this class"},
-{"trace": "V6-SCR-20", "route": "roadmap", "not_yet": "CHG-48: Covered in 4 classes"},
-{"trace": "V6-SCR-27", "route": "student", "not_yet": "CHG-49: Overview, Moments, Next steps"},
-{"trace": "V6-SCR-28", "route": "feedback", "not_yet": "CHG-50: After class and To parents"},
-{"trace": "V6-SCR-29", "route": "review", "not_yet": "CHG-52: an untouched draft names no skill and no confidence"},
-{"trace": "V6-SCR-51", "route": "par_update", "not_yet": "CHG-52: the same words as the parent sees them"}
+{"trace": "V6-SCR-15", "route": "today", "changes": ["V6.6-CHG-43", "V6.6-CHG-44", "V6.6-CHG-45"], "not_yet": "Today's activities, the class review card, the theme on the next class"},
+{"trace": "V6-SCR-22", "route": "class", "changes": ["V6.6-CHG-46"], "not_yet": "Remember for this class, Class history, Review this class"},
+{"trace": "V6-SCR-16", "route": "plan", "changes": ["V6.6-CHG-47"], "not_yet": "Remember for this class"},
+{"trace": "V6-SCR-20", "route": "roadmap", "changes": ["V6.6-CHG-48"], "not_yet": "Covered in 4 classes"},
+{"trace": "V6-SCR-27", "route": "student", "changes": ["V6.6-CHG-49"], "not_yet": "Overview, Moments, Next steps"},
+{"trace": "V6-SCR-28", "route": "feedback", "changes": ["V6.6-CHG-50"], "not_yet": "After class and To parents"}
 ]

@@ -37,23 +37,31 @@ describe('V6 drift check', () => {
 
 // While the app moves to V6.6 screen by screen: what is not built yet stands on one list, tied to its row, and is compared with V6.5 (testing/v6/notYet.ts).
 describe('the list of what is not V6.6 yet', () => {
-  type Line = { trace: string; route?: string; part?: string; not_yet: string };
+  type Line = { trace: string; route?: string; part?: string; changes: string[]; not_yet: string };
   const list = (root: string, change: (l: Line[]) => Line[]) => { const p = join(root, LIST); writeFileSync(p, JSON.stringify(change(JSON.parse(readFileSync(p, 'utf8'))))); };
   const status = (root: string, id: string, to: string) => edit(root, t => t.split('\n').map(l => l.startsWith(`${id},`) ? l.replace(/,(To do|In progress|Done),/, `,${to},`) : l).join('\n'));
-  const plan = { trace: 'V6-SCR-16', route: 'plan', not_yet: 'Remember for this class' };
+  const plan = { trace: 'V6-SCR-16', route: 'plan', changes: ['V6.6-CHG-47'], not_yet: 'Remember for this class' };
   /** A version before of our own, so these tests also hold when the last screen of V6.6 is built and the real one is gone. */
   const OLD = 'coach-plus-old.html', old = (root: string) => join(root, DIR, 'prototype', OLD), lockOf = (root: string) => join(root, DIR, 'prototype/LOCK.json');
   const only = (root: string, ...lines: Line[]) => {
     list(root, () => lines); status(root, plan.trace, 'In progress'); writeFileSync(old(root), 'V6.5');
-    writeFileSync(lockOf(root), JSON.stringify({ ...JSON.parse(readFileSync(lockOf(root), 'utf8')), before: { version: 'V6.5', file: OLD, sha256: createHash('sha256').update('V6.5').digest('hex') } }));
+    writeFileSync(lockOf(root), JSON.stringify({ ...JSON.parse(readFileSync(lockOf(root), 'utf8')), before: { version: 'V6.5', file: OLD, sha256: createHash('sha256').update('V6.5').digest('hex'), listAtTheLock: ['plan', 'today'] } }));
   };
   it('one screen being built, with the old prototype beside the new one, is no problem', () => { const root = copy(); only(root, plan); expect(run(root).out).not.toMatch(/coach-plus-old|not-yet-v66/); });
   it('fails when a line names a row that is Done', () => { const root = copy(); only(root, plan); status(root, plan.trace, 'Done'); const r = run(root); expect(r.status).toBe(1); expect(r.out).toContain('V6-SCR-16 is Done, but "plan" is still on the list'); });
+  it('fails when the change itself says Done while its screen is still on the list', () => {
+    const root = copy(); only(root, plan); status(root, 'V6.6-CHG-47', 'Done'); const r = run(root); expect(r.status).toBe(1); expect(r.out).toContain('V6.6-CHG-47 is Done, but "plan" is still on the list');
+    const other = copy(); only(other, { ...plan, changes: [] }); expect(run(other).out).toContain('"plan" names no change');
+  });
   it('fails when a line names no row, or the row of another screen', () => {
     const root = copy(); only(root, { ...plan, trace: 'V6-SCR-999' }, { ...plan, trace: 'V6-SCR-17' }); const r = run(root);
     expect(r.status).toBe(1); expect(r.out).toContain('V6-SCR-999 is not in TRACE.csv'); expect(r.out).toContain('V6-SCR-17 is not the row of the screen "plan"');
   });
   it('fails when a screen stands on it twice', () => { const root = copy(); only(root, plan, plan); expect(run(root).out).toContain('"plan" stands on it twice'); });
+  it('only gets shorter: a screen that was not on it when the lock moved cannot be added', () => {
+    const root = copy(); only(root, plan, { trace: 'V6-SCR-21', route: 'classes', changes: ['V6.6-CHG-51'], not_yet: 'later' }); const r = run(root);
+    expect(r.status).toBe(1); expect(r.out).toContain('"classes" was not on it when the lock moved: the list only gets shorter'); expect(r.out).not.toContain('"plan" was not on it');
+  });
   it('fails when the old prototype is edited', () => { const root = copy(); only(root, plan); appendFileSync(old(root), ' '); expect(run(root).out).toContain(`${OLD} changed`); });
   it('empty: the old prototype has to go, and then all is well', () => {
     const root = copy(); only(root); const r = run(root); expect(r.status).toBe(1); expect(r.out).toContain(`the list is empty: take ${OLD} and "before" in LOCK.json away`);

@@ -1,6 +1,6 @@
 // V6-SCR-28, route `feedback`: Quick, Voice or Type, for the whole group or one child. V6-ACT-43 to 50. Nothing here is sent: Preview only opens the exact words (V6-R-24).
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { localParts } from '../../classes/model';
 import { getPack } from '../../curriculum';
@@ -17,7 +17,7 @@ import type { Params } from '../shell/nav';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
-import { classFor, compose, fieldsOf, inClassToday, tellApart, type Form } from './model';
+import { classFor, compose, fieldsOf, inClassToday, offersOf, tellApart, type Form } from './model';
 import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
 import { forChild, skillsFor, suggestedFor } from './taught';
@@ -44,7 +44,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
 
   const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
   const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
-  const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested, t), skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
+  const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested), offers = { ...offersOf(form, suggested, t), milestone: suggested.milestone ?? '', home: '' }, skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
   const preview = () => {
     const where: Params = { batch, ...(found.session ? { session: found.session.id } : {}) };
@@ -56,7 +56,11 @@ export function FeedbackScreen({ params }: { params: Params }) {
     if (!compose(form, suggested, child?.name ?? null, t)) { shell.toast(t('feedback.write-something-first')); return; }
     put({ ...now, form, offered: suggested }); shell.go('review', { ...where, from: 'form' });
   };
-  const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} placeholder={key === 'milestone' ? suggested.milestone || undefined : undefined} onChangeText={v => set({ [key]: v })} maxLength={300} /></View>;
+  const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => {
+    // A topic and a next step are offered in grey until the coach takes them, by a tap or Enter, or writes something else (V6.6-CHG-52). The milestone's grey words are only an example.
+    const takes = (key === 'topic' || key === 'next') && form[key] === undefined && !!offers[key], take = takes ? () => set({ [key]: offers[key] }) : undefined;
+    return <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} placeholder={(takes || key === 'milestone') && offers[key] ? offers[key] : undefined} onChangeText={v => set({ [key]: v })} onSubmitEditing={take} {...(Platform.OS === 'web' ? { onClick: take } : { onPress: take })} maxLength={300} /></View>;
+  };
   return <TabScreen>
     <Heading sub={sub}>{t('common.feedback')}</Heading>
     <Segments label={t('common.feedback')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
