@@ -64,6 +64,18 @@ from qa_report import is_ui
 print([is_ui({'test_type': kind_of(s)}) for s in ('Class review sheet in Chromium, answers from fixtures', 'Disposable local database', 'Rules; not the screen', 'Edge Function code with a stand-in service')])`], { encoding: 'utf8' });
     expect(out.trim()).toBe('[True, False, False, False]');
   });
+  it('QI-05 a JPG named in the evidence counts as the picture of a browser row; a file that is not there does not', () => {
+    const out = execFileSync('python3', ['-c', `
+import sys, tempfile; from pathlib import Path
+sys.path.insert(0,'scripts')
+from qa_report import index_screenshots, scenario_screenshots
+root = Path(tempfile.mkdtemp()); d = root / 'testing/results/2026-12-28/Q1-x/evidence'; d.mkdir(parents=True)
+(d / 'A--one.jpg').write_bytes(b'x'); (d / 'B--two.jpeg').write_bytes(b'x')
+shots, _ = index_screenshots(root)
+at = 'testing/results/2026-12-28/Q1-x/evidence/'
+print([len(scenario_screenshots({'sources': [], 'test_id': i, 'tester_evidence': at + f}, root, shots)) for i, f in (('A', 'A--one.jpg'), ('B', 'B--two.jpeg'), ('C', 'C--gone.jpg'))])`], { encoding: 'utf8' });
+    expect(out.trim()).toBe('[1, 1, 0]');
+  });
   it('QI-04 --refresh takes the rows of one day again from their lane, and leaves older days and a plain import alone', () => {
     withPack((_d, imp, lane, pack) => {
       lane('2026-12-27', [row('OLD', 'Today')]); lane('2026-12-28', [row('A', 'Today', 'evidence/a.txt', 'FAIL'), row('B', 'Today')]);
