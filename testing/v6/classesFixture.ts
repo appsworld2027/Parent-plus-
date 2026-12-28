@@ -4,6 +4,7 @@ import { expect, type Browser, type Page, type TestInfo } from '@playwright/test
 import { backend } from '../../e2e/support/backend';
 import { DRAFT_NOTICE_EN, safeCourse } from '../../src/curriculum';
 import { shownIn } from './picks';
+import { klass, line } from './memoryRows';
 import { differences, measure, prototype, type Item } from './compare';
 
 export const SUBJECTS = [['drawing', 'drawing', 'Ananya', 'F'], ['phonetics', 'phonetics', 'Neha', 'F'], ['gymnastics', 'gym', 'Arjun', 'M'], ['football', 'football', 'Rahul', 'M']] as const;
@@ -79,6 +80,9 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'send_batch_announcement') { const said = w.__said ??= [], duplicate = said.some((m: any) => m.key === args.key_in); if (!duplicate) said.push({ key: args.key_in, message: args.message }); return reply([{ announcement_id: 'a', duplicate, recipients: w.__connected ?? 6 }]); } // __connected: how many of the six children have a parent in the app
         return reply(null);
       }
+      // What was kept of a class (V6.6). `__memory`: 'missing' is a server without its tables, 'fails' one that breaks, 'slow' one that does not answer until `__remember()`.
+      if (rpc === 'class_memory') { if (w.__memory === 'missing') return reply({ code: 'PGRST202', message: 'Could not find the function' }, 404); if (w.__memory === 'fails') return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500); if (w.__memory === 'slow') await new Promise(done => { w.__remember = () => { w.__memory = ''; done(null); }; });
+        return reply((D.class_memory ?? []).filter((r: any) => (!args.p_batch || r.batch_id === args.p_batch) && (!args.p_before || r.starts_at < args.p_before)).sort((a: any, z: any) => z.starts_at.localeCompare(a.starts_at))); }
       if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);
       if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
       if (rpc === 'class_lessons') return reply(D.batches.map((b: any) => ({ batch_id: b.id, first_class: D.class_sessions.filter((s: any) => s.batch_id === b.id).map((s: any) => s.starts_at).sort()[0] ?? null, course_from: null,
@@ -121,7 +125,13 @@ export async function toClass(page: Page, name = 'Beginners') { await toClasses(
 export async function press(page: Page, name: string | RegExp, route?: string) { await page.getByRole('button', { name }).first().click(); if (route) await settled(page, route); }
 
 /** V6 on `route` with that same week. */
-export const v6At = (browser: Browser, route: string, key: string, more = '') => prototype(browser, route, { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(7);${more}` });
+export const v6At = (browser: Browser, route: string, key: string, more = '') => prototype(browser, route, { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(7);S.hist=false;${more}` });
+/** What a coach kept of Beginners a week ago: an idea, one more line for next time, and a child who needs practice; the same in V6, whose days count from the first of the month. */
+export function kept(subject: string, data: Data = week(subject)): { data: Data; v6: string } {
+  const [a, b] = KIDS[subject], notes = [line({ section: 'next', body: 'Start with a shorter explanation', source: 'ai_idea' }), line({ section: 'next', body: 'Bring the big box from the shelf', source: 'said' }), line({ section: 'student', student: 'k1', student_name: b, body: 'Needs practice, enjoys it', skills: [{ pack: subject, skill: 'Colour mixing', value: 'work' }] }), line({ section: 'student', student: 'k0', student_name: a, body: 'Going well', skills: [{ pack: subject, skill: 'Colour mixing', value: 'up' }] })];
+  const row = klass({ id: 'before1', batch_id: 'b1', starts_at: at('2026-12-14', '16:00'), ends_at: at('2026-12-14', '17:00') }, { notes }), v6 = [{ id: 'x|14', n: 14, cls: 'Beginners', wk: 0, here: [], away: [], aim: 'yes', notes: [{ sec: 'next', t: notes[0].body, src: 'idea' }, { sec: 'next', t: notes[1].body, src: 'said' }, { sec: 'stu', k: b, t: notes[2].body, src: 'said', sig: [['Colour mixing', 'work']] }, { sec: 'stu', k: a, t: notes[3].body, src: 'said', sig: [['Colour mixing', 'up']] }] }];
+  row.review!.course = subject; return { data: { ...data, class_memory: [row] }, v6: `S.recs=${JSON.stringify(v6)}.map(r=>({...r,cls:nextS().name}));` };
+}
 /** Rewrites V6's sample words: [selector inside the phone, its place among the matches, the new words]. */
 export async function rewrite(v6: Page, list: [string, number, string][]) {
   await v6.evaluate(l => { for (const [sel, n, text] of l) { const e = document.querySelectorAll(`#p1 ${sel}`)[n]; if (!e) throw new Error(`V6 has no ${sel} ${n}`); e.textContent = text; } }, list);

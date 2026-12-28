@@ -49,6 +49,14 @@ describe('a photo or video with a child', () => {
   it('a child who was not in that class cannot be seen in it', async () => { await w.as(owner); await attest(zoya, true, true, true); await attest(dev, true, true, true); for (const x of [zoya, dev]) expect(await keep(1, 'photo', { students: [x] })).toBe('22023:child'); expect(await keep(1, 'photo', { students: Array.from({ length: 31 }, (_, i) => id(i)) })).toBe('22023:limit'); });
 });
 
+describe('ai_child_names', () => {
+  it('every child of the academy with every way their name is written, also one who was archived, in one value and for the server only', async () => {
+    await w.root(); await w.db.exec(`insert into coach_private.child_spellings(student_id, script, written, name_hash) values ('${kabir}', 'deva', 'कबीर', 'x'); set session_replication_role = replica; update public.students set archived_at = now() where id = '${mira}'; set session_replication_role = origin`); await w.server();
+    const r = await w.fn<{ id: string; names: string[] }[]>('ai_child_names', { p_academy: academy }); expect(r).toHaveLength(6); expect(r.find(x => x.id === kabir)!.names).toEqual(['Kabir Sen', 'कबीर']); expect(r.find(x => x.id === mira)!.names).toEqual(['Mira Shah']); expect(await w.fn('ai_child_names', { p_academy: id(999) })).toEqual([]);
+    for (const u of [owner, coach, null]) { await w.as(u); expect(await w.fn('ai_child_names', { p_academy: academy })).toBe('42501:'); }
+  });
+});
+
 describe('reserve_ai_use', () => {
   const use = (p_kind: unknown, p_user = coach) => w.fn('reserve_ai_use', { p_academy: academy, p_user, p_kind });
   it.each(Object.entries(AI_USES_A_DAY))('%s: %i in 24 hours for one person, then P0409', async (kind, most) => {
@@ -56,5 +64,6 @@ describe('reserve_ai_use', () => {
     await w.root(); await w.db.exec(`update public.ai_uses set at = at - interval '25 hours'`); await w.server(); expect(await use(kind)).toBe('');
   });
   it('counts each kind by itself, and keeps who and when, nothing else', async () => { await w.server(); for (let i = 0; i < 10; i++) await use('moment'); expect(await use('moment')).toBe('P0409:limit'); expect(await use('words')).toBe(''); expect((await w.rows(`select column_name c from information_schema.columns where table_name='ai_uses' order by 1`)).map(x => x.c)).toEqual(['academy_id', 'at', 'id', 'kind', 'user_id']); });
+  it('only for a person of that academy: owner, or staff whose access stands', async () => { await w.server(); for (const u of [owner, admin, coach, other]) expect(await use('words', u)).toBe(''); for (const u of [gone, rival, parent, id(99)]) expect(await use('words', u)).toBe('42501:access'); expect(await w.rows('select 1 from public.ai_uses')).toHaveLength(4); });
   it('only the server, and only a known kind', async () => { for (const u of [coach, owner, null]) { await w.as(u); expect(await use('words')).toBe('42501:'); } await w.server(); expect(await use('chat')).toBe('22023:form'); expect(await use(null)).toBe('22023:form'); });
 });

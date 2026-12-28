@@ -1,0 +1,9 @@
+import { it } from 'vitest';
+import { academy, art, coach, s2, v66World } from './v66-database';
+it('tick', async () => { const w = await v66World(); await w.db.exec('begin'); await w.as(coach);
+  console.log('tick:', await w.fn('set_activity_done', { p_session: s2, p_activity: 'own:beam walk', p_name: 'Beam walk', p_done: true }));
+  const read = async () => (await w.db.query(`select session_id, done from public.class_memory('${academy}','${art}',null,50)`)).rows;
+  console.log('rows with a tick only:', JSON.stringify(await read()));
+  console.log('review:', JSON.stringify(await w.fn('save_class_review', { p_review: { id: '00000000-0000-4000-8000-000000000999', session: s2, mode: 'taps', seconds: null, aim: 'yes' }, p_lines: [], p_skills: [], p_reflections: [], p_expected_revision: 0 })));
+  console.log('rows after review:', JSON.stringify(await read()));
+}, 100000);

@@ -43,6 +43,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
       if (w.__broken.includes(name)) { w.__sent.push([`failed ${name}`, body]); return reply({ message: 'Fictional failure' }, 500); }
       if (path.includes('/functions/v1/voice-draft')) { w.__sent.push([name, body]); return heard ? reply(heard) : reply({ code: 'SETUP' }, 503); }
       if (path.includes('/functions/v1/scan-roster')) return heard ? reply(heard) : reply({ code: 'SETUP' }, 503);
+      if (path.includes('/functions/v1/') && data[`fn ${name}`]) { w.__sent.push([name, body]); const a = data[`fn ${name}`][0]; if (a.wait) await new Promise(() => undefined); return reply(a.body ?? a, a.status ?? 200); } // an answer of an Edge Function a spec gives itself
       if (path.includes('/functions/v1/')) { w.__sent.push([name, body]); return reply({}); }
       if (path.includes('/storage/v1/')) { w.__sent.push(['upload', {}]); return reply({ Key: 'x', Id: 'x' }); }
       if (path.includes('/rpc/')) {
@@ -52,6 +53,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
         if (name === 'send_family_message' || name === 'mark_family_thread_read') { w.__sent.push([name, body]); return reply(name === 'send_family_message' ? 'm9' : true); }
         if (/^v6_(waiting_for_owner|given_back)$/.test(name)) return data[name] ? reply(data[name]) : reply({ code: 'PGRST202', message: 'no function' }, 404);
         if (/^v6_(ask_owner|give_back|give_back_seen)$/.test(name)) { w.__sent.push([name, body]); if (!data.marker) return reply({ code: 'PGRST202', message: 'no function' }, 404); for (const l of ['v6_waiting_for_owner', 'v6_given_back']) if (data[l]) data[l] = data[l].filter(n => n.id !== body.target_observation); return reply(null); }
+        if (name === 'prepare_moment_picture') { w.__sent.push([name, body]); const c = w.__sent.find((x: any) => x[0] === 'save_capture')?.[1]; return reply(`${c.p_capture.academy}/${c.p_capture.session}/${body.p_media}.jpg`); }
         if (data[`rpc ${name}`]) { w.__sent.push([name, body]); return reply(data[`rpc ${name}`][0]); } // an answer a spec gives itself, as `rpc <name>`: [answer]
         if (name === 'v6_rename_student') { w.__sent.push([name, body]); const kid = data.students.find(k => k.id === body.target_student); if (kid.name !== body.was) return reply({ code: 'P0409', message: 'changed' }, 409); kid.name = body.new_name; return reply(null); }
         if (name === 'get_coach_parent_requests') return reply(data.requests ?? []);
@@ -94,10 +96,11 @@ export const tab = async (page: Page, name: 'Home' | 'Students' | 'Feedback') =>
 export const sent = (page: Page, name?: string): Promise<[string, any][]> => page.evaluate(n => (window as any).__sent.filter((x: [string, unknown]) => !n || x[0] === n), name);
 
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
-export async function v6On(browser: Browser, who: Who, route: string, state = '') {
+export async function v6On(browser: Browser, who: Who, route: string, state = '', /** Fields the coach took or wrote. */ took: ('fbtopic' | 'fbnext')[] = []) {
   const lists = route === 'students' || route === 'feedback'; // the app lists children by name; V6's sample list is not in any order
   const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${route === 'feedback' || route === 'review' ? `EXP[S.exp].chips=${JSON.stringify(who.skills)};` : ''}${state}` }); // V6's skills are samples too: the app offers those of the class's own course and lesson
   if (route === 'student') await v6.evaluate(of => { for (const p of document.querySelectorAll('#p1 p')) if (p.textContent === '3 of 5 skills growing') p.textContent = `3 of ${of} skills growing`; document.querySelector<HTMLElement>('#p1 .bar i')!.style.width = `${300 / of}%`; }, who.areas);
+  if (route === 'feedback') await v6.evaluate((took: string[]) => { for (const id of ['fbtopic', 'fbnext']) { const f = document.querySelector<HTMLInputElement>(`#p1 #${id}`); if (f && !took.includes(id)) { f.placeholder = f.value; f.value = ''; } } }, took); // V6.6-CHG-52 (corrected by P340): a topic and a next step nobody took are offered in grey, as V6 offers a milestone
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
     for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') { b.nextElementSibling.textContent = 'Mira S'; b.textContent = 'Mira K'; } // "Which Mira?" by name too
     document.querySelectorAll('#p1 label + input').forEach(e => e.setAttribute('aria-label', e.previousElementSibling!.textContent!)); // V6's four fields have a label beside them, not tied to them

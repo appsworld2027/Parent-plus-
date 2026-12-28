@@ -41,7 +41,7 @@ export async function openMemory(page: Page, route: string, params: Record<strin
     const w = window as any, inner = window.fetch.bind(window); w.__memory = kept; w.__asked = [];
     window.fetch = async (input: any, init?: any) => {
       const url = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.origin), rpc = url.pathname.split('/rest/v1/rpc/')[1], M = w.__memory;
-      if (!/^(class_memory|student_memory|my_teaching|my_captures|delete_class_review)$/.test(rpc ?? '')) return inner(input, init);
+      if (!/^(class_memory|student_memory|my_teaching|my_captures|delete_capture|delete_class_review)$/.test(rpc ?? '')) return inner(input, init);
       const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }), a = JSON.parse(init?.body ?? '{}');
       w.__asked.push({ name: rpc, args: a }); if (M.slow) await new Promise(done => { w.__answer = done; });
       if (M.missing) return reply({ code: 'PGRST202', message: 'Could not find the function' }, 404);
@@ -50,7 +50,8 @@ export async function openMemory(page: Page, route: string, params: Record<strin
       if (rpc === 'class_memory') return reply(page_(M.rows.filter((r: any) => !a.p_batch || r.batch_id === a.p_batch), r => r.starts_at));
       if (rpc === 'my_teaching') return reply(page_(M.teaching, r => r.at));
       if (rpc === 'delete_class_review') { if (M.refuse) return reply({ code: M.refuse, message: 'refused', hint: M.hint }, 400); const row = M.rows.find((r: any) => r.review?.id === a.p_review); M.rows = M.rows.filter((r: any) => r !== row); M.teaching = M.teaching.filter((t: any) => t.session_id !== row?.session_id); return reply({ id: a.p_review, pictures: M.pictures ?? 0 }); }
-      return reply(rpc === 'my_captures' ? M.captures ?? [] : []);
+      if (rpc === 'delete_capture') { M.captures = (M.captures ?? []).filter((c: any) => c.id !== a.p_capture); return reply({ id: a.p_capture }); }
+      return reply(rpc === 'my_captures' ? page_(M.captures ?? [], r => r.created_at) : []);
     };
   }, kept as never);
   await goTo(page, route, params);

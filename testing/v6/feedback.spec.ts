@@ -12,7 +12,7 @@ const record = async (page: Page) => { await button(page, 'Record feedback').cli
 for (const who of SUBJECTS) {
   test(`Quick matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await open(page, who); const topic = who.topic; // V6's topic is a sample; the app offers the topic of that class's plan.
-    await expect(page.getByLabel('Topic covered', { exact: true })).toHaveValue(topic); await expect(page.getByLabel('Next step', { exact: true })).toHaveValue(`Practise ${topic.toLowerCase()}`);
+    await expect(page.getByLabel('Topic covered', { exact: true })).toHaveAttribute('placeholder', topic); await expect(page.getByLabel('Next step', { exact: true })).toHaveAttribute('placeholder', `Practise ${topic.toLowerCase()}`);
     expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.topic=${JSON.stringify(topic)};S.fb.next=${JSON.stringify(`Practise ${topic.toLowerCase()}`)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
   });
   test(`Type matches V6, ${who.id}`, async ({ page, browser }, info) => {
@@ -24,16 +24,16 @@ for (const who of SUBJECTS) {
     expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.mode='voice'`), 'feedback', n => info.outputPath(n))).toEqual([]);
   });
 }
-test('during a class started early, Quick note is about that class', async ({ page }) => {
+test('during a class started early, Feedback is about that class, and Quick note opens Record', async ({ page }) => {
   const early = { ...SESSIONS[4], id: uuid(70), batch_id: uuid(32), starts_at: at('2026-12-23', '17:25'), ends_at: at('2026-12-23', '18:25') }, own = people(SUBJECTS[0]);
   await open(page, SUBJECTS[0], { data: { ...own, batches: [...own.batches!, { ...(own.batches![0] as object), id: uuid(32), name: 'Advanced' }], class_sessions: [...SESSIONS, early], class_runs: [{ session_id: early.id, started_at: at('2026-12-23', '17:19'), ended_at: null }],
     enrolments: [...own.enrolments!, { id: uuid(300), student_id: KID(5), batch_id: uuid(32), starts_on: '2026-01-01', ends_on: null }] } });
   await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible(); await expect(button(page, 'Aarav')).toHaveCount(0);
-  await tab(page, 'Home'); await button(page, '✎ Quick note').click(); await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible();
+  await tab(page, 'Home'); await button(page, '✎ Quick note').click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible();
 });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
-  await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Confidence').click(); await button(page, 'Preview message').click();
+  await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).click(); await button(page, 'Preview message').click();
   await expect(page.getByText('Private to Aarav, added 21 Dec 2026’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Aarav worked on/)).toBeVisible();
 });
 test('Quick with choices made matches V6', async ({ page, browser }, info) => {
@@ -67,7 +67,7 @@ test('Type: nothing written opens no preview; the words are tidied and nothing i
   await page.getByLabel('Write feedback', { exact: true }).fill('we drew  cats together'); await button(page, 'Preview message').click(); await expect(page.getByText('We drew cats together.', { exact: true })).toBeVisible();
 });
 test('what was chosen is still there after Edit, and nothing was sent (V6-R-24)', async ({ page }) => {
-  await open(page); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).fill('Circles'); await expect(page.getByLabel('Next step', { exact: true })).toHaveValue('Practise circles');
+  await open(page); await button(page, 'Confidence').click(); await page.getByLabel('Topic covered', { exact: true }).fill('Circles'); await expect(page.getByLabel('Next step', { exact: true })).toHaveAttribute('placeholder', 'Practise circles');
   await button(page, 'Preview message').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await button(page, 'Edit').click();
   await expect(button(page, 'Confidence')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByLabel('Topic covered', { exact: true })).toHaveValue('Circles'); expect(await sent(page)).toEqual([]);
 });
@@ -78,17 +78,24 @@ test('for one child, what was noted lately comes last and what was said lately i
     observations: [note(900, 'student', 'Aarav worked on lines. Milestone: Chooses colours with a reason. Next: Try a light and a dark shade.')], observation_recipients: [{ observation_id: uuid(900), student_id: KID(0) }] }) });
   expect(await chipsShown(page, DR.skills)).toEqual(DR.skills); await button(page, 'Aarav').click(); expect(await chipsShown(page, DR.skills)).toEqual(['Confidence', 'Composition', 'Line control', 'Imagination', 'Colour use']);
   const next = page.getByLabel('Next step', { exact: true }), mile = page.getByLabel('Milestone (optional)', { exact: true });
-  await button(page, 'Colour use').click(); await expect(mile).toHaveAttribute('placeholder', 'Colours evenly'); await expect(next).toHaveValue('Practise confidence and colour use');
-  await button(page, 'Mira S').click(); await expect(mile).toHaveAttribute('placeholder', 'Chooses colours with a reason'); await expect(next).toHaveValue('Try a light and a dark shade'); await expect(page.getByText('worked on lines', { exact: false })).toHaveCount(0);
+  await button(page, 'Colour use').click(); await expect(mile).toHaveAttribute('placeholder', 'Colours evenly'); await expect(next).toHaveAttribute('placeholder', 'Practise confidence and colour use');
+  await button(page, 'Mira S').click(); await expect(mile).toHaveAttribute('placeholder', 'Chooses colours with a reason'); await expect(next).toHaveAttribute('placeholder', 'Try a light and a dark shade'); await expect(page.getByText('worked on lines', { exact: false })).toHaveCount(0);
 });
-test('the example of a milestone is not in the message; the preview says exactly what the form showed (V6-R-24, V6-R-27)', async ({ page }) => {
-  await open(page); await button(page, 'Aarav').click(); await button(page, 'Colour use').click(); await expect(page.getByLabel('Milestone (optional)', { exact: true })).toHaveValue('');
+test('nothing in grey goes out: an untouched topic, next step and milestone are not in the message (V6-R-24, V6-R-27, V6.6-CHG-52)', async ({ page }) => {
+  await open(page); await button(page, 'Aarav').click(); await button(page, 'Colour use').click(); for (const f of ['Topic covered', 'Milestone (optional)', 'Next step']) await expect(page.getByLabel(f, { exact: true })).toHaveValue('');
+  const home = await page.getByLabel('Try at home', { exact: true }).inputValue(); await button(page, 'Preview message').click();
+  await expect(page.getByText(`Skills we saw: colour use.${home && ` Try at home: ${home}`}`, { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
+});
+for (const how of ['a tap', 'Enter']) test(`${how} takes the grey topic and next step, and then they are in the message`, async ({ page }) => {
+  await open(page); await button(page, 'Aarav').click(); await button(page, 'Colour use').click();
+  for (const f of ['Next step', 'Topic covered']) { const field = page.getByLabel(f, { exact: true }), offer = (await field.getAttribute('placeholder'))!; if (how === 'Enter') { await field.focus(); await expect(field).toHaveValue(''); await field.press('Enter'); } else await field.click(); await expect(field).toHaveValue(offer); }
   const next = await page.getByLabel('Next step', { exact: true }).inputValue(), home = await page.getByLabel('Try at home', { exact: true }).inputValue(); await button(page, 'Preview message').click();
   await expect(page.getByText(`Aarav worked on confidence and colour use. Skills we saw: colour use. Next: ${next}.${home && ` Try at home: ${home}`}`, { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
 });
+test('a taken topic that is cleared stays empty', async ({ page }) => { await open(page); const topic = page.getByLabel('Topic covered', { exact: true }); await topic.click(); await topic.fill(''); await topic.blur(); await topic.click(); await expect(topic).toHaveValue(''); });
 for (const [name, id, skill] of [['Cricket', 'cricket', 'Moving to the ball'], ['Maths', 'maths', 'Number sense'], ['Singing', 'singing', 'Tune'], ['Chess', 'chess', 'Focus']]) test(`a ${name} class gets the words of its own course`, async ({ page }) => {
   const own = people(DR); await open(page, { ...DR, id } as unknown as Who, { data: { ...own, batches: [{ ...(own.batches![0] as object), name: `${name} beginners` }] } });
-  await expect(button(page, skill)).toBeVisible(); await expect(page.getByLabel('Topic covered', { exact: true })).not.toHaveValue(''); for (const s of ['Line control', 'Colour use', 'Ball control', 'Blending']) await expect(button(page, s)).toHaveCount(0);
+  await expect(button(page, skill)).toBeVisible(); await expect(page.getByLabel('Topic covered', { exact: true })).toHaveAttribute('placeholder', /\S/); for (const s of ['Line control', 'Colour use', 'Ball control', 'Blending']) await expect(button(page, s)).toHaveCount(0);
 });
 test('past messages that cannot be read do not keep Feedback closed', async ({ page }) => { await open(page, DR, { fail: ['observations', 'feedback_facts'] }); await expect(button(page, 'Line control')).toBeVisible(); });
 test('no class, and a class with nobody in it, each say what to do', async ({ page }) => {

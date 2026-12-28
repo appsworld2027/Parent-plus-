@@ -29,6 +29,10 @@ begin
     union all select distinct null::uuid, n.session_id, n.batch_id, n.coach_id from public.class_notes n where n.academy_id = p_academy and n.review_id is null and (classes is null or n.batch_id = any(classes)) and (every or n.coach_id = me)
     union all select distinct null::uuid, m.session_id, s.batch_id, me from public.coach_reflections m join public.class_sessions s on s.id = m.session_id where m.academy_id = p_academy and m.coach_id = me and m.review_id is null and (classes is null or s.batch_id = any(classes))
       and not exists (select 1 from public.class_notes n where n.session_id = m.session_id and n.coach_id = me and n.review_id is null)
+    -- Activities ticked and nothing else yet: a row of its own only where the coach has none above.
+    union all select distinct null::uuid, t.session_id, t.batch_id, t.coach_id from public.class_activity_ticks t where t.academy_id = p_academy and (classes is null or t.batch_id = any(classes)) and (every or t.coach_id = me)
+      and not exists (select 1 from public.class_reviews r where r.session_id = t.session_id and r.coach_id = t.coach_id) and not exists (select 1 from public.class_notes n where n.session_id = t.session_id and n.coach_id = t.coach_id and n.review_id is null)
+      and not (t.coach_id = me and exists (select 1 from public.coach_reflections m where m.session_id = t.session_id and m.coach_id = me and m.review_id is null))
   ), page as (
     select k.*, s.starts_at, s.ends_at, s.status from kept k join public.class_sessions s on s.id = k.session_id where p_before is null or s.starts_at < p_before order by s.starts_at desc fetch first (size) rows with ties
   )
@@ -65,12 +69,12 @@ begin
     where m.coach_id = auth.uid() and m.academy_id = p_academy and (p_before is null or coalesce(s.starts_at, m.created_at) < p_before) order by coalesce(s.starts_at, m.created_at) desc fetch first (size) rows with ties;
 end $$;
 create or replace function public.my_captures(p_academy uuid, p_before timestamptz, p_limit integer)
-returns table(id uuid, revision integer, session_id uuid, batch_id uuid, class_name text, starts_at timestamptz, students jsonb, mode text, purpose text, title text, words text, points jsonb, seconds integer, activity_key text, activity_name text, has_sound boolean, from_file boolean, share uuid, created_at timestamptz)
+returns table(id uuid, revision integer, session_id uuid, batch_id uuid, class_name text, starts_at timestamptz, students jsonb, mode text, purpose text, title text, words text, points jsonb, seconds integer, activity_key text, activity_name text, has_sound boolean, from_file boolean, with_ai boolean, share uuid, created_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 declare size integer := coach_private.v66_page(p_academy, p_limit);
 begin
   return query select c.id, c.revision, c.session_id, c.batch_id, b.name, s.starts_at, (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', k.id, 'name', k.name) order by k.name, k.id), '[]'::jsonb) from public.capture_students x join public.students k on k.id = x.student_id where x.capture_id = c.id),
-      c.mode, c.purpose, c.title, c.words, c.points, c.seconds, c.activity_key, c.activity_name, c.has_sound, c.from_file, (select m.id from public.moment_shares m where m.capture_id = c.id and m.withdrawn_at is null), c.created_at
+      c.mode, c.purpose, c.title, c.words, c.points, c.seconds, c.activity_key, c.activity_name, c.has_sound, c.from_file, c.with_ai, (select m.id from public.moment_shares m where m.capture_id = c.id and m.withdrawn_at is null), c.created_at
     from public.captures c left join public.class_sessions s on s.id = c.session_id left join public.batches b on b.id = c.batch_id
     where c.coach_id = auth.uid() and c.academy_id = p_academy and (p_before is null or c.created_at < p_before) order by c.created_at desc fetch first (size) rows with ties;
 end $$;

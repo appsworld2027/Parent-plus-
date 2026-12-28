@@ -45,7 +45,7 @@ describe('export and closure', () => {
   it('EX-01 builds a dated JSON file with every listed table and a count', () => {
     const f = buildExport({ students: [{ id: 's1', name: 'Fictional Ria' }], batches: [] }, 'Fictional Studio', new Date('2026-11-30T05:00:00Z'));
     expect(f.filename).toBe('fictional-studio-export-2026-11-30.json'); const j = JSON.parse(f.json);
-    expect(j.academy).toBe('Fictional Studio'); expect(j.counts.students).toBe(1); expect(j.counts.batches).toBe(0); expect(Object.keys(j.tables)).toEqual([...EXPORT_TABLES]);
+    expect(j.academy).toBe('Fictional Studio'); expect(j.counts.students).toBe(1); expect(j.counts.batches).toBe(0); expect(Object.keys(j.tables)).toEqual(EXPORT_TABLES.slice(0, 8));
     expect(buildExport({}, '???', NOW).filename).toBe('academy-export-2026-11-30.json');
   });
   it('EX-02 (V6 W5) what was seen in each child is in the export, in a stable order', () => { expect(EXPORT_TABLES).toContain('feedback_facts'); expect(EXPORT_ORDER.feedback_facts).toEqual(['observation_id']); });

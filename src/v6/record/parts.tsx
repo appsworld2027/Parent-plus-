@@ -12,13 +12,14 @@
 //   <SwitchRow title sub on onChange />   a line with a switch.
 //   useAway()                             true while the coach looks away from the app.
 //   clock(75) is "1:15".
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, Modal, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { usePrototypeModalStyle } from '../../ui/PrototypeFrame';
 import { SHEET, useBack } from '../../ui/v6/back';
 import { T, Tap, useBottomSpace, useReducedMotion, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
 import { RoundRing } from '../../ui/v6/ring';
+import { SECOND_TAP_MS } from '../../ui/v6/Sheet';
 import type { AppTextKey } from '../../library';
 
 const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {}) as unknown as ViewStyle;
@@ -37,6 +38,8 @@ export type CaptureSheetProps = React.PropsWithChildren<{
 export function CaptureSheet({ size, title: given, step, foot, controls = false, message, testID = 'v6-capture-sheet', onClose, onBack = onClose, at = '', children }: CaptureSheetProps) {
   const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0);
   useBack(SHEET, onBack);
+  // The second of two quick taps on Record must not press what has just come up under the finger, as in Sheet.tsx (QA-DEF-14201).
+  const [settled, setSettled] = useState(false); useEffect(() => { const timer = setTimeout(() => setSettled(true), SECOND_TAP_MS); return () => clearTimeout(timer); }, []);
   useEffect(() => { if (WEB) (head.current as unknown as HTMLElement | null)?.focus(); else AccessibilityInfo.announceForAccessibility(title); }, [at, title]);
   const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
   return <Modal visible transparent animationType={still || !half ? 'none' : 'slide'} aria-label={title} onRequestClose={onBack}>
@@ -52,17 +55,18 @@ export function CaptureSheet({ size, title: given, step, foot, controls = false,
         {!!message && <View role="status" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginHorizontal: 16, marginBottom: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.toastBack }}>{typeof message === 'string' ? <T size={13} weight={600} color={c.toastInk} style={{ flex: 1 }}>{message}</T> : message}</View>}
         {!!foot && <View style={{ gap: 8, paddingTop: half && controls ? 18 : 12, paddingHorizontal: 16, paddingBottom: (half ? (controls ? 20 : 14) : 20) + bottom, borderTopWidth: 1, borderTopColor: c.line }}><Half.Provider value={half}>{foot}</Half.Provider></View>}
       </View>
+      {!settled && <View aria-hidden testID="v6-sheet-settling" onStartShouldSetResponder={() => true} style={FILL} />}
     </View>
   </Modal>;
 }
 export function Middle({ children }: React.PropsWithChildren) { const half = React.useContext(Half); return <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: half ? 8 : 12, paddingVertical: half ? 4 : 10 }}>{children}</View>; }
 export function Head({ children }: React.PropsWithChildren) { const half = React.useContext(Half); return <T accessibilityRole="header" aria-level={3} size={half ? 18 : 21} weight={700} line={1.2} track={-0.01} style={{ textAlign: 'center' }}>{children}</T>; }
 
-/** record: blue with a microphone. stop: red with a square. photo: the white shutter. */
-export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow' }: { kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'off' }) {
-  const { c } = useLook(), half = React.useContext(Half), size = given ?? (kind === 'photo' ? (half ? 54 : 68) : half ? 62 : 78), photo = kind === 'photo';
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1, backgroundColor: photo ? c.white : kind === 'stop' ? c.bad : c.main, ...(photo && { borderWidth: 5, borderColor: c.glow, boxShadow: `0 0 0 3px ${c.white}` }) }}>
-    <RoundRing size={size} out={photo ? 14 : 8} turning={turning} />{kind === 'stop' ? <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
+/** record: blue with a microphone. stop: red with a square. photo: the white shutter. `film`: as they lie on the camera's picture. */
+export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow', film = false }: { film?: boolean; kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'off' }) {
+  const { c } = useLook(), half = React.useContext(Half), size = given ?? (film ? (kind === 'photo' ? 46 : 52) : kind === 'photo' ? (half ? 54 : 68) : half ? 62 : 78), photo = kind === 'photo', stop = kind === 'stop';
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1, backgroundColor: photo || (film && stop) ? c.white : film ? c.filmRecord : stop ? c.bad : c.main, ...(photo && { borderWidth: 5, borderColor: c.glow, boxShadow: `0 0 0 3px ${c.white}` }) }}>
+    <RoundRing size={photo ? size - 10 /* it is measured from inside the shutter's own line */ : size} out={photo ? (film ? 12 : 14) : 8} turning={turning} />{stop ? <View style={film ? { width: 22, height: 22, borderRadius: 6, backgroundColor: c.filmRecord } : { width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : film && !photo ? <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c.white }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
 }
 
 /** The app went to the background, or the window lost the coach's attention: a picture of a child is covered then. */
@@ -136,8 +140,8 @@ export function SkillLabel({ skill, value }: { skill: string; value: 'up' | 'wor
   return <View accessible accessibilityLabel={t(up ? 'rec.skill-up' : 'rec.skill-work', { skill })} {...(WEB ? { role: 'img' as const } : {})} style={{ borderRadius: 8, alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: 8, backgroundColor: up ? c.goodSoft : c.warnSoft }}><T size={11.5} weight={600} line={1.2} color={up ? c.good : c.warn}>{`${up ? '▲' : '○'} ${skill}`}</T></View>;
 }
 export function SwitchRow({ title, sub, on, onChange }: { title: string; sub: string; on: boolean; onChange: (on: boolean) => void }) {
-  const { c } = useLook(), id = useMemo(() => title, [title]);
-  return <Tap role="switch" aria-checked={on} accessibilityLabel={id} accessibilityHint={sub} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', minHeight: 44 }}>
+  const { c } = useLook(); // its name is both lines, as in V6: a warning in `sub` is read aloud too
+  return <Tap role="switch" aria-checked={on} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', minHeight: 44 }}>
     <View style={{ flex: 1 }}><T weight={700}>{title}</T><T size={12} line={1.35} color={c.muted} style={{ marginTop: 2 }}>{sub}</T></View>
     <View aria-hidden style={{ width: 46, height: 28, borderRadius: 28, backgroundColor: on ? c.main : c.switchOff }}><View style={{ position: 'absolute', left: on ? 21 : 3, top: 3, width: 22, height: 22, borderRadius: 11, backgroundColor: c.white }} /></View></Tap>;
 }

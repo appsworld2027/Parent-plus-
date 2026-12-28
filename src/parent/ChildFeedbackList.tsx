@@ -7,7 +7,7 @@ import { feedbackForChild, type ParentFeedback } from './model';
 import { timelineCount, timelineGroups } from './timeline';
 
 // Reviewed coach updates for ONE child, grouped by month. Reused by the Parent home (extras = reactions and media).
-export function ChildFeedbackList({ feedback, childId, timezone, focusedId, failed = false, renderExtra }: { failed?: boolean; feedback: ParentFeedback[]; childId: string | undefined; timezone?: string | null; focusedId?: string | null; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
+export function ChildFeedbackList({ feedback, childId, timezone, focusedId, failed = false, renderPicture, renderExtra }: { failed?: boolean; feedback: ParentFeedback[]; childId: string | undefined; timezone?: string | null; focusedId?: string | null; /** The card of a picture the coach shared; it says coach, class and caption itself. */ renderPicture?: (item: ParentFeedback) => React.ReactNode; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
   const rows = feedbackForChild(feedback, childId);
   if (!childId) return null;
   if (!rows.length && failed) return <Text style={s.muted}>Updates could not be loaded just now. Try again in a moment.</Text>;
@@ -18,9 +18,11 @@ export function ChildFeedbackList({ feedback, childId, timezone, focusedId, fail
       <Text accessibilityRole="header" style={s.overline}>{g.label}</Text>
       {g.items.map(item => <View key={item.id} style={[s.card, item.id === focusedId && { borderColor: c.mint, borderWidth: 2 }]}>
         {item.id === focusedId && <Text accessibilityRole="header" style={s.cardTitle}>Your shared class update</Text>}
-        <Text style={s.overline}>{item.snapshot.academy_name} · COACH FEEDBACK</Text>
-        <Text style={s.cardTitle}>{item.snapshot.student_name}</Text>
-        <Text style={s.text}>{item.snapshot.note}</Text>
+        {item.snapshot.moment && renderPicture ? renderPicture(item) : <>
+          <Text style={s.overline}>{item.snapshot.academy_name} · COACH FEEDBACK</Text>
+          <Text style={s.cardTitle}>{item.snapshot.student_name}</Text>
+          <Text style={s.text}>{item.snapshot.note}</Text>
+        </>}
         <Text style={s.muted}>Reviewed {localParts(item.reviewed_at, timezone ?? 'Asia/Kolkata').date}</Text>
         {renderExtra?.(item)}
       </View>)}

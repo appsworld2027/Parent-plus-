@@ -114,13 +114,13 @@ export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 
 // ---------- bands ----------
 /** The accent band with the running clock. The whole band is one button (V6-R-17). `timer`: "in 2 h 09 m 58 s", already worded. */
 /** `opens`: what a tap does, said after the words that stand on the band (QA-DEF-504). */
-export function NextClassBand({ title, timer, time, sub, onPress, opens, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; opens: string; top?: number }) {
+export function NextClassBand({ title, timer, time, theme, sub, onPress, opens, top = 8 }: { title: string; timer?: string; time: string; /** What the class is about (V6.6-CHG-45). */ theme?: string; sub?: string; onPress: () => void; opens: string; top?: number }) {
   const tight = useTight(), { c } = useLook(), ink = c.onAccent;
-  return <Tappable press="card" onPress={onPress} label={[title, timer, time, sub, opens].filter(Boolean).join(', ')} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
-    <View style={{ flexShrink: 1 }}><View style={[row, { gap: 10, flexWrap: 'wrap' }]}><T size={10} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
-      {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 9 }}><T size={12.5} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
-      <T size={19} weight={700} track={-0.02} color={ink} style={{ marginVertical: 2 }}>{time}</T>{!!sub && <Quiet color={ink}>{sub}</Quiet>}</View>
-    <T size={22} weight={800} color={ink}>→</T></Between></Tappable>;
+  return <Tappable press="card" onPress={onPress} label={[title, timer, time, theme, sub, opens].filter(Boolean).join(', ')} style={{ marginTop: tight && top === 11 ? 8 : top, /* 8 is its own; the card above has only 7 */ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
+    <View style={{ flex: 1, minWidth: 0 }}><View style={[row, { gap: 8, flexWrap: 'wrap' }]}><T size={10} line={1.4} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
+      {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingHorizontal: 8 }}><T size={11} line={16 / 11} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
+      <T size={19} weight={700} line={1.2} track={-0.02} color={ink} style={{ marginVertical: 1 }}>{time}</T>{!!theme && <T size={12.5} weight={600} line={1.28} color={ink}>{theme}</T>}{!!sub && <T size={12.5} line={1.28} color={ink}>{sub}</T>}</View>
+    <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.dot, alignItems: 'center', justifyContent: 'center' }}><T size={18} weight={800} line={1} color={ink}>→</T></View></Between></Tappable>;
 }
 /** The subject's band with the four week pictures. */
 export function RoadmapBand({ course, title, sub, action, onPress, top = 8 }: { /** Whose pictures stand beside the words. */ course: string; title: string; sub: string; action: string; onPress: () => void; top?: number }) {

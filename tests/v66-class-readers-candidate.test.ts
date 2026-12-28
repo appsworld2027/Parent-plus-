@@ -58,13 +58,24 @@ describe('the tables, read directly', () => {
 describe('the functions', () => {
   it('each is a definer with an empty search path, closed to visitors; the server ones closed to the signed-in too', async () => {
     const all = await w.rows<{ name: string; def: boolean; path: string | null; anon: boolean; auth: boolean; srv: boolean }>(`select p.pronamespace::regnamespace || '.' || p.proname name, p.prosecdef def, p.proconfig::text path, has_function_privilege('anon', p.oid, 'execute') anon, has_function_privilege('authenticated', p.oid, 'execute') auth, has_function_privilege('service_role', p.oid, 'execute') srv
-      from pg_proc p where p.proname in ('save_class_review','save_capture','change_capture','delete_class_review','delete_capture','set_activity_done','class_memory','student_memory','my_teaching','my_captures','class_media_agreements','parent_media_choices','get_parent_media_choices','prepare_moment_picture','share_moment_picture','withdraw_moment_picture','reserve_ai_use','moment_pictures_to_delete','moment_picture_deleted') or p.proname like 'v66\\_%'`);
-    const pub = all.filter(f => f.name.startsWith('public.')), server = ['public.reserve_ai_use', 'public.moment_pictures_to_delete', 'public.moment_picture_deleted']; expect(pub).toHaveLength(19);
+      from pg_proc p where p.proname in ('save_class_review','save_capture','change_capture','delete_class_review','delete_capture','set_activity_done','class_memory','student_memory','my_teaching','my_captures','ai_child_names','class_media_agreements','parent_media_choices','get_parent_media_choices','prepare_moment_picture','share_moment_picture','withdraw_moment_picture','reserve_ai_use','moment_pictures_to_delete','moment_picture_deleted') or p.proname like 'v66\\_%'`);
+    const pub = all.filter(f => f.name.startsWith('public.')), server = ['public.reserve_ai_use', 'public.ai_child_names', 'public.moment_pictures_to_delete', 'public.moment_picture_deleted']; expect(pub).toHaveLength(20);
     for (const f of all) expect(f).toMatchObject({ path: '{"search_path=\\"\\""}', anon: false }); for (const f of pub) expect(f).toMatchObject({ def: true, auth: !server.includes(f.name) }); for (const f of pub.filter(x => server.includes(x.name))) expect(f.srv).toBe(true);
     const open = all.filter(f => !f.name.startsWith('public.') && f.auth).map(f => f.name); expect(open).toEqual(['coach_private.v66_my_academy_ids']); // the row rules need it; it answers only about the caller
   });
   it.each([['a parent', parent], ['the owner of another academy', rival], ['a coach who left', gone]])('%s is refused by every read', async (_, u) => { await w.as(u); for (const f of [klass, child, teaching, recordings]) expect(await f()).toBe('42501:access'); });
   it('a visitor is refused by every read', async () => { await w.as(null); for (const f of [klass, child, teaching, recordings]) expect(await f()).toMatch(/^42501:/); });
+});
+
+describe('deleting by someone who is no staff', () => {
+  it.each([['a parent', parent], ['a coach who left', gone]])('%s gets one answer, whether the number exists or not, and leaves nothing behind', async (_, u) => {
+    const kept = async () => { await w.root(); return Number((await w.rows('select count(*) n from coach_private.kept_requests'))[0].n); }, before = await kept(); await w.as(u);
+    for (const n of [201, 401, 9901]) { expect(await w.fn('delete_class_review', { p_review: id(n) })).toBe('42501:access'); expect(await w.fn('delete_capture', { p_capture: id(n) })).toBe('42501:access'); }
+    expect(await kept()).toBe(before);
+  });
+  it('also a coach whose access ends today cannot delete their own any more', async () => {
+    await w.root(); await w.db.exec(`update public.academy_staff set revoked_at=now() where user_id='${coach}'`); await w.as(coach); expect(await w.fn('delete_class_review', { p_review: id(201) })).toBe('42501:access'); expect(await w.fn('delete_capture', { p_capture: id(9901) })).toBe('42501:access');
+  });
 });
 
 describe('class_memory', () => {
@@ -77,6 +88,19 @@ describe('class_memory', () => {
   it('the owner sees the staff\u2019s reviews beside their own, and none of their My teaching lines', async () => {
     await w.as(owner); const r = await klass() as ClassMemoryRow[]; expect(r).toHaveLength(4); expect(r.filter(x => x.mine)).toHaveLength(1); for (const x of r) expect(x.reflections.length).toBe(x.mine ? 1 : 0); expect(JSON.stringify(r)).not.toMatch(/my own 20[12]|Slow down/);
     expect((await klass(null) as ClassMemoryRow[]).map(x => x.batch_id).filter(b => b === clay)).toHaveLength(1);
+  });
+  it('a line of My teaching that waits beside the owner\u2019s own moment of the same class stays the coach\u2019s (R-85)', async () => {
+    await w.as(admin); expect(await w.fn('save_capture', { p_capture: { id: id(601), academy, session: s2, mode: 'text', purpose: 'me', title: 'T' }, p_lines: [], p_skills: [], p_reflections: [{ id: id(602), body: 'PRIVATE', source: 'wrote' }] })).toMatchObject({ state: 'waiting' });
+    await w.as(owner); await w.fn('save_capture', { p_capture: { id: id(603), academy, session: s2, mode: 'text', purpose: 'class', title: 'T' }, p_lines: [L(604)], p_skills: [], p_reflections: [] }); const r = await klass() as ClassMemoryRow[]; expect(r.some(x => x.mine && x.session_id === s2)).toBe(true); expect(JSON.stringify(r)).not.toContain('PRIVATE'); await w.as(admin); expect(JSON.stringify(await klass())).toContain('PRIVATE');
+  });
+  it('a class date with a tick alone has a row, for its coach and the owner only, and never a second one', async () => {
+    const tick = (p_session: string, p_done = true) => w.fn('set_activity_done', { p_session, p_activity: 'own:beam walk', p_name: 'Beam walk', p_done }), at = async (s = s2) => (await klass() as ClassMemoryRow[]).filter(x => x.session_id === s), done = [{ key: 'own:beam walk', name: 'Beam walk' }];
+    await w.as(admin); expect(await tick(s2)).toBe(true); expect(await klass()).toEqual([expect.objectContaining({ session_id: s2, batch_id: art, coach_id: admin, mine: true, review: null, notes: [], reflections: [], done })]); expect(await klass(clay)).toEqual([]);
+    await w.as(owner); expect((await at()).map(x => [x.coach_id, x.mine, x.done]).sort()).toEqual([[admin, false, done], [coach, false, []]].sort()); await w.as(coach); expect((await at()).map(x => x.coach_id)).toEqual([coach]);
+    await tick(s2); await tick(s16); expect((await klass() as ClassMemoryRow[]).map(x => x.done)).toEqual([done, done, done]); // beside a waiting moment and beside a review: still one row each
+    await w.as(admin); await w.fn('save_capture', { p_capture: { id: id(611), academy, session: s2, mode: 'text', purpose: 'me', title: 'T' }, p_lines: [], p_skills: [], p_reflections: [{ id: id(612), body: 'PRIVATE', source: 'wrote' }] }); expect((await at()).map(x => [x.reflections.length, x.done])).toEqual([[1, done]]);
+    await w.as(owner); expect((await at()).filter(x => x.coach_id === admin).map(x => [x.reflections, x.done])).toEqual([[[], done]]); expect(JSON.stringify(await klass())).not.toContain('PRIVATE');
+    await w.as(other); expect(await tick(c3)).toBe(true); expect(await klass(null)).toHaveLength(1); await w.as(admin); await tick(s2, false); expect((await at()).map(x => x.done)).toEqual([[]]); await w.as(owner); expect((await at()).map(x => x.coach_id)).toEqual([coach]);
   });
   it('an admin sees their own only, and a coach asks in vain for another class', async () => { await w.as(admin); expect(await klass()).toEqual([]); await w.as(coach); expect(await klass(clay)).toEqual([]); expect(await klass(art, null, 20, elsewhere)).toBe('42501:access'); });
   it('a class another one was joined into also shows the dates of the old one', async () => { await w.root(); await w.db.exec(`update public.batches set merged_into='${clay}', archived_at=now() where id='${art}'`); await w.as(owner); expect((await klass(clay) as ClassMemoryRow[]).map(x => x.batch_id)).toEqual([art, clay, art, art, art]); await w.as(coach); expect(await klass(art)).toHaveLength(3); });
@@ -104,7 +128,7 @@ describe('my_teaching', () => {
 
 describe('my_captures', () => {
   it('only the caller\u2019s own recordings, with class and children', async () => {
-    await w.as(coach); const r = await recordings() as CaptureOut[]; expect(r).toHaveLength(2); expect(r.find(x => x.id === id(401))).toMatchObject({ revision: 1, session_id: s2, class_name: 'Little Artists', starts_at: expect.any(String), students: [{ id: kabir, name: 'Kabir Sen' }], title: 'Green', words: 'Mixed green', points: [], share: null }); expect(r.find(x => x.id === id(402))).toMatchObject({ session_id: null, students: [], purpose: 'me' });
+    await w.as(coach); const r = await recordings() as CaptureOut[]; expect(r).toHaveLength(2); expect(r.find(x => x.id === id(401))).toMatchObject({ revision: 1, session_id: s2, class_name: 'Little Artists', starts_at: expect.any(String), students: [{ id: kabir, name: 'Kabir Sen' }], title: 'Green', words: 'Mixed green', points: [], with_ai: false, share: null }); expect(r.find(x => x.id === id(402))).toMatchObject({ session_id: null, students: [], purpose: 'me' });
     expect(JSON.stringify(r)).not.toMatch(/path|http/); for (const u of [owner, admin, other]) { await w.as(u); expect(await recordings()).toEqual([]); }
   });
 });

@@ -50,7 +50,7 @@ export type Form = { get(name: string): unknown; getAll(name: string): unknown[]
 export async function readForm(r: Request, max: number): Promise<Form> { need(Number(r.headers.get('Content-Length') ?? 0) <= max, 'TOO_LARGE'); const f = await r.formData().catch(() => null); need(f); return f as unknown as Form; }
 
 export type Asked = {
-  signal: AbortSignal; /** Milliseconds left for the services. */ left(): number; services: readonly Service[];
+  signal: AbortSignal; /** Milliseconds left for the services. */ left(): number; /** This request may take so long from its beginning. */ within(ms: number): void; services: readonly Service[];
   /** Stops here unless the person coaches in this academy, and the parent of everyone who can be seen said yes. */ mayUse(academy: string, visible?: readonly string[]): Promise<void>;
   /** The request with the academy's own names added. */ hideAll<T extends { academy: string; children: AiChild[]; others?: string[] }>(r: T): Promise<T>;
   /** Counts one use. The last thing before a service is asked. */ count(academy: string): Promise<void>;
@@ -59,12 +59,13 @@ export function createHandler(job: Job, deps: Deps, work: (request: Request, a: 
   return async (request: Request): Promise<Response> => {
     const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,apikey,content-type,x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
     if (request.method === 'OPTIONS') return reply(200, {}); if (request.method !== 'POST') return reply(ERRORS.METHOD, { code: 'METHOD' });
-    const stop = new AbortController(), end = Date.now() + SERVER_MS[job], timer = setTimeout(() => stop.abort(), SERVER_MS[job]), { signal } = stop; let sent = false;
+    const stop = new AbortController(), began = Date.now(), { signal } = stop; let sent = false, end = began + SERVER_MS[job], timer = setTimeout(() => stop.abort(), SERVER_MS[job]);
     const late = new Promise<never>((_ok, no) => signal.addEventListener('abort', () => no(new Error('late')), { once: true })); late.catch(() => undefined);
     const inTime = async (): Promise<unknown> => {
       const token = /^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1], user = token ? await deps.verifyUser(token, signal) : null; if (!token || !user || !isId(user.id)) throw new Refusal('SIGN_IN');
       const { state, services } = readServices(deps.env, job); if (state !== 'ON') throw new Refusal(state);
       return work(request, { signal, services, left: () => Math.max(0, end - Date.now() - 300),
+        within(ms) { clearTimeout(timer); end = began + ms; timer = setTimeout(() => stop.abort(), end - Date.now()); },
         async mayUse(academy, visible = []) { const yes = await deps.coach(academy, token, signal); if (!yes) throw new Refusal('NOT_YOURS'); need(visible.every(id => yes.has(id)), 'NO_AGREEMENT'); },
         async hideAll(r) { return withAcademy(r, await deps.names(r.academy, signal)); },
         async count(academy) { const said = await deps.reserve(academy, user.id, job, signal); if (said !== 'ok') throw new Refusal(said === 'limit' ? 'LIMIT' : 'NOT_YOURS'); if (signal.aborted) throw new Error('late'); sent = true; } });

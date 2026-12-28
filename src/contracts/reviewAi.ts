@@ -11,14 +11,16 @@ export const LIMITS = {
   /** Stills of a video: at most three (early, middle, late), JPEG, longest side 1080. */
   pictures: 3, pictureBytes: 1024 * 1024, pictureSide: 1080,
   /** Characters of the coach's words in one question. */
-  words: 6000, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
+  words: 6000, /** Over so many letters a note is long: another service is asked first, and it may take longer. */ longWords: 300, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
   /** Characters of what comes back, as the database keeps them. */
   line: 300, quote: 500, title: 60, lines: 40, ideas: 4, skillsOfLine: 8, story: 5, points: 5, momentIdeas: 2,
 } as const;
 
 /** The server has answered before this, whatever happens. The app gives up a second later (src/auth/requestBudget.ts needs these). */
-export const SERVER_MS = { words: 40_000, sort: 14_000, moment: 40_000 } as const;
-export const APP_WAITS_MS = { words: 45_000, sort: 15_000, moment: 45_000 } as const;
+export const SERVER_MS = { words: 40_000, sort: 14_000, sortLong: 58_000, moment: 40_000 } as const;
+export const APP_WAITS_MS = { words: 45_000, sort: 15_000, sortLong: 60_000, moment: 45_000 } as const;
+/** How long the app waits for review-sort with these words. Decided by P314 on 28 Dec 2026 after the measurement; the fixed rules can be offered before. */
+export const sortWaitMs = (words: string): number => (words.length > LIMITS.longWords ? APP_WAITS_MS.sortLong : APP_WAITS_MS.sort);
 
 export const ERRORS = {
   METHOD: 405,
@@ -50,10 +52,10 @@ export type AiActivity = { key: string; name: string };
 export type AiSkill = { skill: string; value: 'up' | 'work' };
 
 /* ---------- review-words: sound to words ---------- */
-/** Form fields: `academy`; `audio` (the file); `language` if known ("en", "hi"); for the sound of a video also `moment`, JSON of MomentWho: the same agreement counts as for its pictures. */
+/** Form fields: `academy`; `audio` (the file); for the sound of a video also `moment`, JSON of MomentWho: the same agreement counts as for its pictures. */
 export type MomentWho = { visible: string[]; none: boolean };
 export type WordsPart = { /** Second in the recording. */ at: number; text: string };
-/** `text` is the parts joined with one space. */
+/** `text` is the parts joined with one space. A service may leave words out without a sign, above all in long recordings: never show it as complete. The coach reads and corrects it before notes are made. */
 export type WordsAnswer = { text: string; parts: WordsPart[] };
 
 /* ---------- review-sort: words to lines ---------- */
@@ -76,7 +78,7 @@ export type SortLine = {
   /** "l0", "l1": only to find the line an idea came from. */ id: string;
   section: Section;
   /** What the screen shows. On a child's line no other child is named: "a classmate". */ text: string;
-  /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). */ quote: string; from: number; to: number;
+  /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). Show it beside every line made from sound (`way` said): the machine may have heard another word. */ quote: string; from: number; to: number;
   /** One child, only on section student. */ student: string | null;
   /** Section student without `student`: ask who it is and offer these ids: two Miras. With `unknown`, the word as said ("Who is Arav?"), nobody on the list is spelled so: `ask` holds whom it sounds like, also one child alone, or nobody, and then all are offered. A child of another class comes back as unknown too. */ ask: string[]; unknown: string | null;
   /** "He" or "she" right after a child's sentence: say that it is a guess. */ guess: boolean;

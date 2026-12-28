@@ -33,6 +33,6 @@ describe('the activities of a class', () => {
   it('without the course the names of a saved plan still count, as typed ones', () => expect(activitiesOf(lesson('drawing'), null).every(a => a.key.startsWith('own:'))).toBe(true));
   it('"Builds" is what the whole lesson looks for, at most three words; no stage gets a skill of its own', () => {
     for (const code of CODES) for (let n = 0; n < packs[code].sessionTemplates.length; n++) { const plan = lesson(code, n), b = buildsOf(plan); expect(b.length).toBeLessThanOrEqual(3); expect(b.map(s => s.toLowerCase())).toEqual(plan.observe.map(s => s.toLowerCase())); }
-    expect(buildsOf(null)).toEqual([]); expect(activitiesOf(lesson('drawing'), packs.drawing)[0]).toEqual({ key: expect.any(String), name: expect.any(String), minutes: expect.any(Number) });
+    expect(buildsOf(null)).toEqual([]); expect(activitiesOf(lesson('drawing'), packs.drawing)[0]).toEqual({ key: expect.any(String), name: expect.any(String), kind: 'warmup', minutes: expect.any(Number) });
   });
 });

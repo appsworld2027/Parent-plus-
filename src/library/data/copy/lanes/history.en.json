@@ -13,5 +13,8 @@
  "crec.moments-by": "Moments of {coach}",
  "actm.their-learned": "What has been learned about it",
  "memory.kept-not-a-test": "From notes kept in two classes. Not a test.",
- "crec.the-coach": "The coach of this class"
+ "crec.the-coach": "The coach of this class",
+ "crec.on-this-phone": "On this phone only, until {date}.",
+ "crec.delete-originals": "Delete originals now",
+ "crec.originals-deleted": "Originals deleted. Your notes stay"
 }
