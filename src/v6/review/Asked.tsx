@@ -7,7 +7,7 @@ import { CaptureSheet, Head, Middle } from '../record/parts';
 import type { ReviewDraft } from './draft';
 import type { Work } from './work';
 
-export type PageProps = { work: Work; d: ReviewDraft; sheet: { testID: string; onClose: () => void; at: string; message?: string } };
+export type PageProps = { work: Work; d: ReviewDraft; sheet: { testID: string; onClose: () => void; at: string; enters: boolean; message?: string } };
 /** A main button that stands where the sheet puts it. */
 export const WIDE = { stays: true, wide: true } as const;
 

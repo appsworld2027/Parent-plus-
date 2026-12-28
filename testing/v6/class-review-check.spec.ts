@@ -33,7 +33,7 @@ const moveTo = () => { const done = document.querySelector('#p1 [data-a=rvdone]'
 for (const who of [SUBJECTS[0], SUBJECTS[2]]) test.describe(() => { test.describe.configure({ timeout: LONG });
   test(`V6-SHT-34, check the lines, ${who.id}`, async ({ page, browser }, info) => { await talked(page, who); await beside(page, browser, who, info, '34', REVIEW); });
   test(`V6-SHT-35, the exact words behind a line, ${who.id}`, async ({ page, browser }, info) => { await talked(page, who); await button(page, /^You said/).first().click(); await beside(page, browser, who, info, '35', `${REVIEW};act('rvsr:'${FIRST}`); });
-  test(`V6-SHT-36, a line being changed, ${who.id}`, async ({ page, browser }, info) => { await talked(page, who); await button(page, /^Edit: /).first().click(); await page.getByLabel('Edit this line').blur() /* the field has the keyboard only in the app; V6 is drawn without */; await beside(page, browser, who, info, '36', `${REVIEW};act('rved:'${FIRST}`, moveTo); });
+  test(`V6-SHT-36, a line being changed, ${who.id}`, async ({ page, browser }, info) => { await talked(page, who); await button(page, /^Edit: /).first().click(); await page.getByLabel('Edit this line').blur() /* V6 marks a field in use with a ring around it, every field of the app with the colour of its border: compared at rest */; await beside(page, browser, who, info, '36', `${REVIEW};act('rved:'${FIRST}`, moveTo); });
   test(`V6-SHT-37, only taps, ${who.id}`, async ({ page, browser }, info) => { await openReview(page, who, about(who)); await button(page, 'Taps').click(); await beside(page, browser, who, info, '37', "act('rvdemo:start',1);act('rvtaps',1)"); });
 });
 
@@ -129,7 +129,6 @@ for (const width of [320, 430]) for (const large of [false, true]) test(`${width
   await look('lines');
   // Everything scrolls clear of the foot, which stays on the phone.
   for (const b of await sheet(page).locator('[role=button],[role=checkbox]').all()) { await b.scrollIntoViewIfNeeded(); expect(await b.evaluate(e => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && (e.contains(at) || !!at?.contains(e)); }), await b.getAttribute('aria-label') ?? await b.innerText()).toBe(true); }
-  await page.reload(); // the doubled words belong to the page that was drawn
 });
 for (const width of [320, 430]) test(`${width} wide, 200 percent text: a line being changed, with the places it can move to`, async ({ page }, info) => {
   test.setTimeout(60_000); await page.setViewportSize({ width, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await wrote(page, SAY.drawing); await edits(page, 'Gallery walk worked really well').click(); await button(page, 'Move to').click(); await twice(page); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath('edit.png') }); expect(await faults(page)).toEqual([]);

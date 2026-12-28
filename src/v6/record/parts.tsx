@@ -33,13 +33,14 @@ const Half = React.createContext(false);
 export type CaptureSheetProps = React.PropsWithChildren<{
   size: 'half' | 'full'; /** Left out: Record anything. */ title?: string; step?: 0 | 1 | 2; foot?: React.ReactNode; controls?: boolean; /** The short white message over the foot. */ message?: React.ReactNode; testID?: string;
   /** Close, Back, Escape and a tap beside the sheet. The sheet that uses it asks first where work would be lost. */ onClose: () => void; /** The same, when Back means one step back inside the sheet. */ onBack?: () => void; at?: string;
+  /** False: it takes the place of a sheet that is already up, so it does not slide in again. */ enters?: boolean;
 }>;
-export function CaptureSheet({ size, title: given, step, foot, controls = false, message, testID = 'v6-capture-sheet', onClose, onBack = onClose, at = '', children }: CaptureSheetProps) {
-  const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0);
+export function CaptureSheet({ size, title: given, step, foot, controls = false, message, testID = 'v6-capture-sheet', onClose, onBack = onClose, at = '', enters = true, children }: CaptureSheetProps) {
+  const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0), [slides] = useState(enters);
   useBack(SHEET, onBack);
   useEffect(() => { if (WEB) (head.current as unknown as HTMLElement | null)?.focus(); else AccessibilityInfo.announceForAccessibility(title); }, [at, title]);
   const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
-  return <Modal visible transparent animationType={still || !half ? 'none' : 'slide'} aria-label={title} onRequestClose={onBack}>
+  return <Modal visible transparent animationType={still || !half || !slides ? 'none' : 'slide'} aria-label={title} onRequestClose={onBack}>
     <View testID={testID} onLayout={e => setHigh(e.nativeEvent.layout.height)} style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: half ? c.halfWindow : c.window }, frame]}>
       <View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={FILL} />
       <View {...(WEB ? {} : { role: 'dialog' as const, accessibilityViewIsModal: true, accessibilityLabel: title })} style={[{ borderColor: c.line, backgroundColor: c.glow, overflow: 'hidden' }, card]}>
