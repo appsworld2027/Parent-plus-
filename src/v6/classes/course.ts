@@ -83,6 +83,8 @@ export function wayOf(rows: FactRows, batch: string): Way {
   const blocks = new Map<number, Given>(); if (origin !== null) for (const m of months) if (m.weeks.length) { const block = Math.max(0, Math.floor((dayOf(m.at, tz) - origin) / 28)); blocks.set(block, { block, weeks: m.weeks }); }
   const way = { stops, given: [...blocks.values()], origin, perWeek }; known.set(batch, way); return way;
 }
+/** Whether a class at this time belongs to the course that was confirmed: not before its first day, and never while no course was. */
+export const inCourse = (rows: FactRows, batch: string, at: string): boolean => { const { origin } = wayOf(rows, batch); return origin !== null && dayOf(at, rows.timezone) >= origin; };
 /** Week 1 to 4 of the month a class is in, and whether the coach approved that month; `block` counts the months from 0. null: no course was ever confirmed for it. */
 export function courseOf(rows: FactRows, batch: string, now: Date): { week: number; block: number; confirmed: boolean } | null {
   const { origin } = wayOf(rows, batch); if (origin === null) return null;
