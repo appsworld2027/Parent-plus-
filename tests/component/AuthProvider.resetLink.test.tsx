@@ -18,6 +18,7 @@ vi.mock('../../src/auth/client', () => ({ supabase: sb.client, authRedirect: () 
 vi.mock('../../src/config', async load => ({ ...await load<object>(), appConfig: { configured: true, environment: 'test', url: 'https://login.example.test', publishableKey: 'sb_publishable_fictional' } }));
 vi.mock('../../src/auth/membership', () => ({ loadStaffAcademy: async () => null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async (k: string) => { const v = sb.state.kept.get(k) ?? null; await sb.state.slow?.(k); return v; }, setItem: async (k: string, v: string) => { sb.state.kept.set(k, v); }, removeItem: async (k: string) => { sb.state.kept.delete(k); } } }));
+const page = vi.hoisted(() => ({ reopen: vi.fn() })); vi.mock('../../src/auth/reopen', () => page);
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 import { AuthProvider, LINK_UNUSABLE, useAuth } from '../../src/auth/AuthProvider';
 import { ActionFeedback, FeedbackProvider } from '../../src/ui/ActionFeedback';
@@ -51,6 +52,10 @@ describe('the password of the account of the link (QA-DEF-14970)', () => {
     link(); good(RAVI); await mount(); await otherTab(ASHA, heard); expect(seen).toEqual(['ravi@example.test']); expect(auth.recovery).toBe(true);
     expect(await save()).toEqual({ othersEnded: true, otherAccount: true }); expect(puts().map(c => c.key)).toEqual([`Bearer ${RAVI.access_token}`]);
     expect(sent.map(c => c.key)).not.toContain(`Bearer ${ASHA.access_token}`); expect(sb.auth.signOut).not.toHaveBeenCalled();
+  });
+  it('stays open when this tab looks for itself before it hears who signed in: it does not open again as the other coach', async () => {
+    link(); good(RAVI); await mount(); await otherTab(ASHA, false); page.reopen.mockClear(); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); await act(() => new Promise(r => setTimeout(r, 5)));
+    expect(page.reopen).not.toHaveBeenCalled(); expect(auth.recovery).toBe(true); expect(auth.session?.user.id).toBe('ravi'); expect(await save()).toEqual({ othersEnded: true, otherAccount: true }); expect(puts().map(c => c.key)).toEqual([`Bearer ${RAVI.access_token}`]);
   });
   it('a renewed key of the same account is used', async () => {
     link(); good(RAVI); await mount(); const fresh = of('ravi', 'ravi-2'); await act(async () => { sb.state.store = fresh; sb.state.cb?.('TOKEN_REFRESHED', fresh); }); await save(); expect(puts().map(c => c.key)).toEqual([`Bearer ${fresh.access_token}`]);

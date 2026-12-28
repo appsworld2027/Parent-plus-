@@ -176,7 +176,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       try {
         const { data, error: failure } = await supabase!.auth.getSession(); if (!live || failure || lastUser.current !== me) return;
         if (data.session?.user.id === me) onThisPhone.arrive(me); // signed in here on its own: what it records may stay on the phone
-        else if (data.session) { setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
+        else if (data.session) { if (heldNow.current) return; setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so; the page of a reset link stays with its link (QA-DEF-14970): opened again, it would be gone
         else await supabase!.auth.signOut({ scope: 'local' });
       } catch { /* not known: as without a connection, the session stays */ } finally { looking = false; }
     };
