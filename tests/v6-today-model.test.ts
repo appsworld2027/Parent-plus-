@@ -34,6 +34,11 @@ describe('a class just ended, with its review (V6.6-CHG-44)', () => {
     expect(on(over, '17:10', []).stage).toBe(9); expect(on(over, '17:10', ['s']).stage).toBe(9); expect(on(told, '17:10', []).stage).toBe(9); expect(on(told, '17:10', ['other']).stage).toBe(9);
     expect(on(told, '17:10', ['s']).stage).not.toBe(9); expect(on(over, '19:10', []).stage).not.toBe(9);
   });
+  test('told and only not reviewed, it gives way to messages that wait for approval, and comes back after them (P355)', () => {
+    const waits = { drafts: [{ draftId: 'd', batchId: 'b1', items: [{ id: 'i', studentId: null, name: null, text: 'Mira was brave.', scope: 'student' as const, sendable: false }] }] };
+    expect(on({ ...told, ...waits }, '17:20', []).stage).toBe(10); expect(on(told, '17:20', []).stage).toBe(9);
+    expect(on({ ...over, ...waits }, '17:20', []).stage).toBe(9); // nobody was told yet: the class itself comes first, as before
+  });
   test('a message to another class does not count as telling the parents of this one', () => {
     const two = { batches: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], batchStudents: { b1: 2, b2: 2 }, sessions: [session('a', '2026-12-23'), session('b', '2026-12-23', '17:00', '18:00', { batch_id: 'b2' })], lastFeedbackAt: at('2026-12-23', '18:05'), feedbackBy: { b1: at('2026-12-23', '18:05') } };
     expect(on(two, '18:10', ['a', 'b'])).toMatchObject({ stage: 9, ended: { id: 'b' } }); expect(on({ ...two, feedbackBy: { b2: at('2026-12-23', '18:05') } }, '18:10', ['a', 'b']).stage).not.toBe(9);

@@ -77,7 +77,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByTestId('v6-today')).toBeVisible();
   await expect(page.getByTestId('v6-loading')).toHaveCount(0);
-  if (stage !== 8 && stage !== 10) await expect(page.getByText(name).first()).toBeVisible(); // those two stages name no one
+  if (stage !== 8 && stage !== 10 && !more.voice_drafts) await expect(page.getByText(name).first()).toBeVisible(); // those two stages name no one, and waiting messages are the second
   await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); // the sign-in message has gone
   await page.mouse.move(0, 0);
 }
@@ -179,6 +179,18 @@ test('the parents were told and the class is not reviewed: the review is still o
   await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': [klass(WED, { reviewed: false, notes: [line({ section: 'class', body: 'One', capture: 'c1' }), line({ section: 'student', student: 'k0', student_name: 'Aarav', body: 'Two', capture: 'c1' }), line({ section: 'class', body: 'Three', capture: 'c2' })] })] });
   await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible(); await expect(page.getByText('2 moments kept from class.', { exact: true })).toBeVisible(); await expect(page.getByText('Tell the parents', { exact: true })).toHaveCount(0);
   await button(page, 'Start talking now').click(); await expect(page.getByTestId('v6-review-sheet')).toBeVisible();
+});
+test('the parents were told, the class is not reviewed and messages wait: Home leads to the messages (P355)', async ({ page }) => {
+  const voice_drafts = [{ id: 'd1', created_at: at('2026-12-23', '16:30'), academy_id: 'academy-test', voice_note_id: 'n1', voice_notes: { batch_id: 'b1' }, voice_draft_items: [{ id: 'i1', student_id: null, name_unclear: true, text: 'Mira was brave.', status: 'pending', scope: 'student', flag_category: null }] }];
+  await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': [], voice_drafts }); await expect(button(page, 'Review one by one')).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
+});
+test('an unfinished review: Home offers to go on with it or to discard it, as V6 draws it', async ({ page, browser }) => {
+  await open(page, 9, 'drawing', 'Ananya', 'F'); const sheet = page.getByTestId('v6-review-sheet'); await button(page, /Review Beginners/).click(); await sheet.getByRole('button', { name: /^(✎ ?)?Write/ }).first().click(); await sheet.getByRole('textbox').first().fill('The group worked well together.');
+  await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(page.getByText('Unfinished review', { exact: true })).toBeVisible(); await expect(button(page, /Review Beginners/)).toHaveCount(0);
+  const v6 = await v6At(browser, 9, 'drawing', 'drawing', `S.rvd={ctx:ctxToday(),step:'write',items:[],parts:[],idst:{}};`);
+  expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-today]'), PHONE_OWN)).toEqual([]);
+  await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(sheet).toHaveCount(0); // its own Discard goes with it
+  await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review', { exact: true })).toHaveCount(0); await expect(button(page, /Review Beginners/)).toBeVisible();
 });
 test('reviewed and told: Home goes on to the next class', async ({ page }) => { await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': reviewed }); await expect(button(page, /^Next class, /)).toBeVisible(); await expect(page.getByText('Class reviewed', { exact: false })).toHaveCount(0); });
 test('a server without the tables of V6.6: a finished class is offered for review, and goes with the first feedback as before', async ({ page }) => {

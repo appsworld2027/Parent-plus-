@@ -25,6 +25,11 @@ describe('the activities of a class', () => {
     const plan = lesson('drawing'), all = activitiesOf(editStage(plan, 1, { title: ' Beam  walk. ' }), packs.drawing), before = activitiesOf(plan, packs.drawing);
     expect(all[1].key).toBe('own:beam walk'); expect([all[0], all[2]]).toEqual([before[0], before[2]]);
   });
+  it('a title corrected in a newer edition of the course keeps the key of a plan saved before (P358)', () => {
+    const plan = lesson('drawing'), pack = packs.drawing, newer = { ...pack, version: pack.version + 1, sessionTemplates: pack.sessionTemplates.map(x => ({ ...x, stages: x.stages.map(s => ({ ...s, title: `${s.title} again` })) })) };
+    expect(activitiesOf(plan, newer).map(a => a.key)).toEqual(activitiesOf(plan, pack).map(a => a.key));
+  });
+  it('a name longer than the database takes is cut', () => expect(activitiesOf(editStage(lesson('drawing'), 0, { title: 'a'.repeat(300) }), packs.drawing)[0].name).toHaveLength(CLASS_REVIEW_LIMITS.activityName));
   it('twice the same name is one activity; a stage without a letter in its name has none', () => {
     const plan = lesson('drawing'), twice = editStage(editStage(plan, 1, { title: 'Beam walk' }), 2, { title: 'beam walk' }); expect(activitiesOf(twice, packs.drawing).filter(a => a.key === 'own:beam walk')).toHaveLength(1);
     expect(activitiesOf({ ...plan, stages: plan.stages.map((s, i) => (i ? s : { ...s, title: '…' })) }, packs.drawing)).toHaveLength(plan.stages.length - 1);
