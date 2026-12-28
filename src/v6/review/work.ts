@@ -18,7 +18,7 @@ import { unfinished } from '../record/capture/unfinished';
 import { canWriteAlong, recordPrefs, setRecordPrefs, tryWriteAlong, useRecordPrefs } from '../record/prefs';
 import type { ReviewSheetProps } from '../shell/sheets';
 import { newId } from '../students/newId';
-import { countKept, newDraft, onDeleted, onNewer, onSaved, plainLine, questions, secondsOf, standing, toSave, waitingLines, withHanded, withMoments, withRefused, worthKeeping, type ReviewClass, type ReviewDraft } from './draft';
+import { countKept, newDraft, onDeleted, onNewer, onSaved, plainLine, questions, rootOf, secondsOf, standing, toSave, waitingLines, withHanded, withMoments, withRefused, worthKeeping, type ReviewClass, type ReviewDraft } from './draft';
 import { drafts } from './drafts';
 import { keepSoundRows } from './keepSounds';
 import { prepare, sorted, type Problem } from './prepare';
@@ -56,7 +56,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   // Opened once its class is known: an unfinished review first, then what the outbox gave back, else a new one.
   useEffect(() => {
     if (d || !about || (!memory.days && !memory.failed) /* what was kept could not be read: the review goes on without it, and the server says if there is one */ || !world.ready) return; let mine = true;
-    void Promise.all([queuedReview(owner, academy, about.session), inTwoSeconds(drafts.load(owner, academy), late => { if (late && mine && live.current && latest.current?.class.session === about.session && !worthKeeping(latest.current) && !engine.current) setD(null); /* it came after all, and nothing was begun: offered now */ })]).then(async ([here, old]) => {
+    void Promise.all([queuedReview(owner, academy, about.session), inTwoSeconds(drafts.load(owner, academy), late => { if (late && live.current && !settled.current && latest.current && !worthKeeping(latest.current) && !engine.current) { setPage('work'); setD(null); } /* it came after all, and nothing was begun: offered now. Else it waits behind this one (drafts.ts) */ })]).then(async ([here, old]) => {
       const back = old && old.draft.class.session !== about.session ? await queuedReview(owner, academy, old.draft.class.session) : here; if (!mine || !live.current) return; const row = ownRow(memory.rows, about.session), refused = back?.state === 'refused' ? back : null; settled.current = false;
       if (old) {
         if (old.draft.class.session !== about.session) setWanted(refTo(old.draft.class)); sounds.current = new Map(old.sounds); let was: ReviewDraft = { ...old.draft, sounds: old.draft.sounds.filter(s => old.sounds.has(s.id)) };
@@ -150,7 +150,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
       try { for (const s of stay) if (!await inTwoSeconds(onThisPhone.keep(owner, s.id, sounds.current.get(s.id)!, s.seconds).then(() => true), undefined, 8000 /* three minutes of sound on a slow phone */)) throw new Error('Not kept'); } catch { await unkeep(); if (live.current) setMessage(t('rev.sound-not-kept')); return; }
       let how: 'saved' | 'kept'; try { how = await keepReview({ owner, academy, took: !!d.took, ...data }); } catch (e) { await unkeep(); throw e; } settled.current = true; holds(true);
       const listed = await keepSoundRows({ owner, academy, about: d.class, mode: d.mode === 'file' ? 'file' : 'audio', title: t('rev.sound-title', { name: d.class.name }), sounds: stay }), lostSound = stay.some(s => !listed.has(s.id)); for (const s of stay) if (!listed.has(s.id)) await inTwoSeconds(onThisPhone.remove(owner, s.id));
-      await inTwoSeconds(drafts.discard(owner, academy)); /* what is slow is still deleted, behind the coach's back */ await dropReview(owner, d.class.session).catch(() => undefined); sounds.current = new Map(); heard.current = new Map(); memoryChanged();
+      await inTwoSeconds(drafts.discard(owner, academy, rootOf(d))); /* what is slow is still deleted, behind the coach's back */ await dropReview(owner, d.class.session).catch(() => undefined); sounds.current = new Map(); heard.current = new Map(); memoryChanged();
       const news = newAcross(was, classDays(withWaiting(memory.rows, [{ ...data, state: 'waiting' }], owner)), t);
       if (!live.current) return; setDone({ data, news, had: d.sounds.length > 0, keep: listed.size > 0, lostSound, sent: how === 'saved', cancelled: false }); setPage('kept');
       // Cancelled on another phone meanwhile: the notes stay with that date, and the coach is told (4.7).
@@ -167,7 +167,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
 
   /* ---------- leaving ---------- */
   /** A refused save goes with it only when its words were on this screen. */
-  const discard = async () => { const session = d?.class.session ?? '', took = !!d?.took; settled.current = true; turn.current++; engine.current?.cancel(); engine.current = null; void along.current?.end(); along.current = null; holds(true); sounds.current = new Map(); heard.current = new Map(); await Promise.all([inTwoSeconds(drafts.discard(owner, academy)), took ? dropReview(owner, session).catch(() => undefined) : undefined]); };
+  const discard = async () => { const session = d?.class.session ?? '', took = !!d?.took; settled.current = true; turn.current++; engine.current?.cancel(); engine.current = null; void along.current?.end(); along.current = null; holds(true); sounds.current = new Map(); heard.current = new Map(); await Promise.all([inTwoSeconds(drafts.discard(owner, academy, d ? rootOf(d) : undefined)), took ? dropReview(owner, session).catch(() => undefined) : undefined]); };
   const later = async () => { if (!d) return onClose(); const told = message === t('rev.draft-not-kept'), writing = drafts.keep(owner, academy, d, sounds.current); if (told || await inTwoSeconds(writing)) { settled.current = true; onClose(); } else setMessage(t('rev.draft-not-kept')); };
   /** The recording waits while the coach is asked. */
   const paused = page === 'leave' && !!engine.current;
