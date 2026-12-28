@@ -17,3 +17,11 @@ Start with `const days = classDays(rows)`: the rows of `class_memory`, in any or
 | Where a line came from | `sourceOf(note, t)` | "You said · 0:42" |
 
 `children` is everybody the academy has today, also those who left (`left: true`). Never show `quote` or `body` of a child's line on a child's page without `forChildPage`.
+
+Drawn once, in `parts.tsx`, for every screen: `NoteLine`, `SourceTag`, `SkillTag`, `Quote`, `Dots`, `ThenNowCard`, `MomentList` (with `momentsOf(days)`), `ReviewRow`, `ReviewCard`, `DraftCard`, `TalkButton`; `dayName` and `dayShort` for a date.
+
+`useMemory(batch)` reads: one class, `null` for all, `undefined` while it is not known. What waits on the phone without a connection is in it. After saving a moment, a tick or a deletion call `memoryChanged()`. A server without the functions of V6.6 answers with nothing kept.
+
+Decided here, provisional: "worked" said twice on one date counts once; one date reviewed by two coaches is one class; a line with a safety word is not shown under Then and now, Remember for this class or Last time; "Your last classes" of My teaching are the classes the coach reviewed or recorded in.
+
+Known limit: an invited coach's phone knows only the children of their own classes, so the name of a child of another class in the exact words is not replaced on their screen.

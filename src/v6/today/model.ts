@@ -47,7 +47,7 @@ export type LiveView = { sessionId: string; batchId: string; batchName: string; 
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
   stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; courseUnknown: boolean; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
-  ended: TodaySession | null; attendanceSaved: boolean;
+  ended: TodaySession | null; /** It ended in the last two hours. */ lately: boolean; attendanceSaved: boolean;
   /** A class of theirs has taken place since this coach joined. */ hasTaught: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
@@ -113,7 +113,8 @@ function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, seen: (s: To
 
 /** How many children came: with the marks that wait on this phone, for the coach has dealt with those (QA-DEF-14005). */
 const here = (rows: TodayRows, id: string) => (rows.waiting?.[id] ? Object.values({ ...rows.saved?.[id], ...rows.waiting[id] }).filter(m => m === 'present' || m === 'late').length : rows.present[id] ?? 0);
-export function buildToday(rows: TodayRows, at: Date): TodayView {
+/** `reviewed`: the class dates this coach has reviewed. Left out: not known, then a finished class goes with the first feedback, as before V6.6. */
+export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<string>): TodayView {
   const now = at.getTime(), tz = rows.timezone;
   const names = new Map(rows.batches.map(b => [b.id, b.name]));
   const sessions = rows.sessions.filter(s => names.has(s.batch_id));
@@ -146,12 +147,14 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   const seen = (s: TodaySession) => runs.has(s.id) || (s.attendance_revision ?? 0) > 0 || (rows.marks[s.id] ?? 0) > 0, daysAway = awayDays(rows.lastSeenAt, at, tz);
   // It stood in the timetable while the coach was away, now or the last time.
   const missed = (s: TodaySession) => { const end = Date.parse(s.ends_at); return ((daysAway ?? 0) >= SHORT_AWAY_DAYS && end > Date.parse(rows.lastSeenAt!)) || (!!rows.away && end > Date.parse(rows.away.from) && end <= Date.parse(rows.away.until)); };
+  // Someone who was away is welcomed back first, unless something says this class took place (V6-R-19, QA-DEF-13618).
+  const lately = now - lastEnded < ENDED_FOR_MS && !!ended && (seen(ended) || !missed(ended)), told = feedback >= lastEnded;
   const facts: StageFacts = {
     signedIn: true,
     setupFinished: rows.batches.length > 0 || rows.studentCount > 0,
     classRunning: !!running,
-    // Someone who was away is welcomed back first, unless something says this class took place (V6-R-19, QA-DEF-13618).
-    classEnded: now - lastEnded < ENDED_FOR_MS && feedback < lastEnded && !!ended && (seen(ended) || !missed(ended)),
+    // It stays until it is reviewed and the parents were told (V6.6-CHG-44).
+    classEnded: lately && !(told && (!reviewed || reviewed.has(ended!.id))),
     daysAway,
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
@@ -174,7 +177,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   // Without a class to come, the class whose course was confirmed last speaks for the academy.
   const about = running?.batch_id ?? soon?.batch_id ?? Object.entries(rows.teach.started ?? {}).sort((a, b) => b[1].localeCompare(a[1]))[0]?.[0], course = about ? courseOf(rows.teach, about, at) : null;
   return {
-    stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
+    stage: stageOf(facts), facts, live, updates, ended, lately, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(own, taught, seen, missed, today, now, tz),

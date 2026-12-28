@@ -6,7 +6,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
 import { shownIn } from './picks';
-import { peek } from '../../src/v6/today/teach';
+import { activitiesOf } from '../../src/v6/classes/activities';
+import { themeOf } from '../../src/v6/classes/picked';
+import { createLibrary } from '../../src/library';
 import { differences, measure, prototype } from './compare';
 import { test as published } from './productionSite'; // where a course or its words are a file of their own
 
@@ -74,22 +76,20 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
   await page.mouse.move(0, 0);
 }
 
+const PART = (kind: string) => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text(`today.part-${kind}` as never);
 /** The prototype at `stage`, with only its sample words replaced by what this data makes true. */
 async function v6At(browser: Browser, stage: number, subject: string, key: string) {
   await loadPack(subject as never); // so the expected words are the subject's own course, never the general one
-  const v6 = await prototype(browser, 'today', { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(${stage})` });
-  const swap: [string, string][] = [['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026'], ['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM']];
   // What the app teaches in that class, from the rows it reads.
   const D = dataFor(stage, subject) as Record<string, any[]>, shown = (id: string) => shownIn({ timezone: 'Asia/Kolkata', batches: D.batches, students: D.students, enrolments: D.enrolments, sessions: D.class_sessions, started: Object.fromEntries(D.batch_teaching_paths.map(p => [p.batch_id, p.created_at])) } as never, subject, D.class_sessions.find(s => s.id === id), '00000000-0000-0000-0000-000000000001', new Date(at('2026-12-23', NOW[stage] ?? '13:50')));
+  const live = stage === 8 ? await shown('wed') : null, next = [2, 4].includes(stage) ? null : await shown(stage < 8 || stage > 9 ? 'wed' : 'fri'), theme = next?.facts.way && themeOf(next.pack, next.facts); // V6's four activities and its theme are samples: here stand those of this class
+  const v6 = await prototype(browser, 'today', { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(${stage});S.hist=false;S.att={${stage === 9 ? "k:'p'" : ''}};${live ? `AC[S.exp]=${JSON.stringify(activitiesOf(live.plan, live.pack).map(a => [a.name, PART(a.kind), a.minutes, []]))};` : ''}${theme ? `EXP[S.exp].theme=${JSON.stringify(theme)};` : ''}` });
+  const swap: [string, string][] = [['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026'], ['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM']];
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); // One run of words each, as the app draws them.
     document.querySelectorAll('#p1 .cdn').forEach(e => e.textContent = 'in 2 h 10 m 00 s');
     document.querySelectorAll<HTMLElement>('#p1 .c.road h3').forEach(e => { if (e.querySelector('br')) { e.textContent = 'Week 1 of 4\nis ready'; e.style.setProperty('white-space', 'pre-line', 'important'); } }); });
   if (stage === 6) swap.push(['0 students · choose a course', '0 students · course confirmed']); // V6-FIX-03
   if (subject === 'phonetics') swap.push(['Sound adventures awaits', 'Sound adventures await']); // the library's correction (06-CONTENT-LIBRARY section 5)
-  if (stage === 8) {
-    const plan = (await shown('wed')).plan!;
-    await v6.evaluate(words => { const h = [...document.querySelectorAll('#p1 h3')].pop()!; h.textContent = words; }, `${plan.title} · ${peek(plan)}`);
-  }
   if (stage === 9) {
     const plan = (await shown('fri')).plan!; // next class is Friday
     await v6.evaluate(words => { const c = [...document.querySelectorAll('#p1 button.c')].find(x => x.textContent!.includes('Plan is ready'))!; c.querySelector('.eb')!.textContent = 'Next class'; c.querySelector('h3')!.textContent = words; }, `Fri, 4 – 5 PM · ${plan.title}`);

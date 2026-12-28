@@ -28,6 +28,15 @@ describe('timer words', () => {
   test.each([[(2 * 3600 + 9 * 60 + 59) * 1000, '2 h 09 m 59 s'], [59_000, '0 h 00 m 59 s'], [50 * 3600_000, '50 h 00 m 00 s'], [-5000, '0 h 00 m 00 s'], [999, '0 h 00 m 01 s']] as const)('%s ms', (ms, words) => expect(countdown(ms)).toBe(words));
 });
 
+describe('a class just ended, with its review (V6.6-CHG-44)', () => {
+  const over = { sessions: [session('s', '2026-12-23')] }, told = { ...over, lastFeedbackAt: at('2026-12-23', '17:05') }, on = (r: Partial<TodayRows>, time: string, reviewed?: string[]) => buildToday(rows(r), new Date(at('2026-12-23', time)), reviewed && new Set(reviewed));
+  test('stays for two hours, until it is reviewed and the parents were told', () => {
+    expect(on(over, '17:10', []).stage).toBe(9); expect(on(over, '17:10', ['s']).stage).toBe(9); expect(on(told, '17:10', []).stage).toBe(9); expect(on(told, '17:10', ['other']).stage).toBe(9);
+    expect(on(told, '17:10', ['s']).stage).not.toBe(9); expect(on(over, '19:10', []).stage).not.toBe(9);
+  });
+  test('where nothing is known about reviews it ends with the first feedback, as before', () => { expect(on(over, '17:10').stage).toBe(9); expect(on(told, '17:10').stage).not.toBe(9); });
+  test('says whether a class ended lately, so that its review is asked about, and not on any other day', () => { expect(on(told, '17:10').lately).toBe(true); expect(on(over, '16:30').lately).toBe(false); expect(on(over, '19:10').lately).toBe(false); });
+});
 describe('a running class and one just ended', () => {
   test('inside its hours it is running, with the minutes left and marks', () => {
     const v = build({ sessions: [session('s', '2026-12-23')] }, '2026-12-23', '16:20');
