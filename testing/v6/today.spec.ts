@@ -185,7 +185,7 @@ test('an unfinished review: Home offers to go on with it or to discard it, as V6
   await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(page.getByText('Unfinished review', { exact: true })).toBeVisible(); await expect(button(page, /Review Beginners/)).toHaveCount(0);
   const v6 = await v6At(browser, 9, 'drawing', 'drawing', `S.rvd={ctx:ctxToday(),step:'write',items:[],parts:[],idst:{}};`);
   expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-today]'), PHONE_OWN)).toEqual([]);
-  await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click();
+  await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(sheet).toHaveCount(0); // its own Discard goes with it
   await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review', { exact: true })).toHaveCount(0); await expect(button(page, /Review Beginners/)).toBeVisible();
 });
 test('reviewed and told: Home goes on to the next class', async ({ page }) => { await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': reviewed }); await expect(button(page, /^Next class, /)).toBeVisible(); await expect(page.getByText('Class reviewed', { exact: false })).toHaveCount(0); });
