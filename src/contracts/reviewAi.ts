@@ -11,7 +11,7 @@ export const LIMITS = {
   /** Stills of a video: at most three (early, middle, late), JPEG, longest side 1080. */
   pictures: 3, pictureBytes: 1024 * 1024, pictureSide: 1080,
   /** Characters of the coach's words in one question. */
-  words: 6000, name: 80, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
+  words: 6000, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
   /** Characters of what comes back, as the database keeps them. */
   line: 300, quote: 500, title: 60, lines: 40, ideas: 4, skillsOfLine: 8, story: 5, points: 5, momentIdeas: 2,
 } as const;
