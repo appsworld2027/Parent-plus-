@@ -30,13 +30,17 @@ for (const [name, words] of [['NotAllowedError', 'If you were asked, allow it an
   await refuse(page, null); await button(page, 'Try again').click(); await expect(page.getByText('● Recording on this device')).toBeVisible(); await button(page, 'Close').click(); await button(page, 'Discard').click(); await allOff(page);
 });
 test('Write instead leads to the check without a recording', async ({ page }) => { await open(page); await refuse(page, 'NotAllowedError'); await audio(page); await button(page, 'Start recording').click(); await button(page, 'Write instead').click(); await expect(check(page)).toBeVisible(); });
+test('nothing came from the microphone: the words of V6, and Try again', async ({ page, browser }, info) => {
+  await page.addInitScript(() => { Object.defineProperty(MediaRecorder.prototype, 'ondataavailable', { set() { /* no sound ever comes */ } }); }); await open(page); await audio(page); await record(page); await button(page, 'Stop and review').click();
+  await expect(page.getByText('Nothing was recorded')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:off',1);crO.fail='empty';render()`); await allOff(page);
+});
 test('a browser that cannot record says so and does not offer to try again', async ({ page }) => { await page.addInitScript(() => { delete (window as any).MediaRecorder; }); await open(page); await audio(page); await button(page, 'Start recording').click(); await expect(page.getByText('This browser can’t record sound. Choose a file, or write instead.')).toBeVisible(); await expect(button(page, 'Try again')).toHaveCount(0); await expect(button(page, 'Choose a file')).toBeVisible(); });
 test('the microphone is pulled out in the middle: what was said is kept and goes to the check', async ({ page }) => {
   await open(page); await audio(page); await record(page); await page.waitForTimeout(500); await later(page, 8); await page.evaluate(() => ((window as any).__tracks as MediaStreamTrack[]).forEach(t => { t.stop(); t.dispatchEvent(new Event('ended')); })); await expect(check(page).getByText('0:00 / 0:08')).toBeVisible();
 });
 test('the app goes to the background: the microphone goes off and what was said is there', async ({ page }) => {
   await open(page); await audio(page); await record(page); await page.waitForTimeout(500); await later(page, 5); await away(page, true); await allOff(page); await away(page, false); await expect(check(page).getByText('0:00 / 0:05')).toBeVisible();
-  expect((await kept(page)).map(r => [r.kind, r.sounds?.length])).toEqual([['draft', 1]]); // the phone may close the page: the sound waits
+  expect((await kept(page)).map(r => [r.kind, r.types.length, r.bytes > 0])).toEqual([['draft', 1, true]]); // the phone may close the page: the sound waits
 });
 test('left while the browser still asks: nothing records afterwards', async ({ page }) => {
   await open(page); await page.evaluate(() => { const md = navigator.mediaDevices, ask = md.getUserMedia.bind(md); md.getUserMedia = async w => { await new Promise(r => { (window as any).__yes = r; }); return ask(w); }; });
@@ -50,7 +54,7 @@ test('Finish later: the sound waits on this phone, also after the page was loade
   await open(page); await audio(page); await record(page); await later(page, 9); await page.waitForTimeout(500); await button(page, 'Stop and review').click(); await expect(check(page).getByText('0:00 / 0:09')).toBeVisible();
   await button(page, 'Close').click(); await expect(page.getByText('Nothing is saved yet')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:photo',1);act('crclose',1)`, { edit: () => { const m = document.querySelector('#p1 .cr .cmid .m')!; m.textContent = 'Find it again with the Record button for 24 hours. It is only on this device.'; } });
   await button(page, 'Keep reviewing').click(); await expect(check(page)).toBeVisible(); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0);
-  const rows = await kept(page); expect(rows).toHaveLength(1); expect(rows[0].sounds![0].type).toMatch(/^audio\//); expect(JSON.stringify(rows[0].data)).not.toMatch(/blob:/);
-  await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible(); await button(page, 'Continue my draft').click(); await expect(check(page).getByText('0:00 / 0:09')).toBeVisible();
+  const rows = await kept(page); expect(rows).toHaveLength(1); expect(rows[0].types[0]).toMatch(/^audio\//); expect(rows[0].words).not.toMatch(/blob:/);
+  await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:audio',1);S.cr.sim=false;S.cr.step='review';S.cr.ctx=null;crO.ask='draft';render()`); await button(page, 'Continue my draft').click(); await expect(check(page).getByText('0:00 / 0:09')).toBeVisible();
   await button(page, 'Close').click(); await button(page, 'Discard').click(); await expect.poll(() => kept(page)).toEqual([]); await openRecord(page); await expect(button(page, /^Record audio/)).toBeVisible();
 });

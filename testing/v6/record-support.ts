@@ -21,10 +21,11 @@ export const urls = (page: Page) => page.evaluate(() => (window as any).__urls.s
 export const refuse = (page: Page, name: string | null) => page.evaluate(n => { (window as any).__refuse = n; }, name);
 /** As when the coach goes to another app and comes back. */
 export const away = (page: Page, on: boolean) => page.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); }, on);
-/** What this phone's store holds. */
-export const kept = (page: Page): Promise<{ key: string; kind: string; data?: any; sounds?: { id: string; type: string; size: number }[]; type?: string }[]> => page.evaluate(async () => {
-  if (!(await indexedDB.databases()).some(d => d.name === 'coachplus-on-this-phone')) return []; const db = await new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open('coachplus-on-this-phone'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-  try { const rows = await new Promise<any[]>((ok, no) => { const q = db.transaction('rows').objectStore('rows').getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); return rows.map(r => ({ key: r.key, kind: r.kind, data: r.data, type: r.blob?.type, sounds: r.sounds?.map((s: any) => ({ id: s.id, type: s.blob.type, size: s.blob.size })) })); } finally { db.close(); }
+/** What this phone's store holds: each row with the kinds of its sounds, and how many sounds lie beside them. */
+export const kept = (page: Page): Promise<{ kind: string; words: string; types: string[]; bytes: number }[]> => page.evaluate(async () => {
+  const name = (await indexedDB.databases()).find(d => d.name?.startsWith('coachplus-on-this-phone'))?.name; if (!name) return []; const db = await new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  try { const all = await Promise.all([...db.objectStoreNames].map(n => new Promise<any[]>((ok, no) => { const q = db.transaction(n).objectStore(n).getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })));
+    return all.flat().filter(r => r?.kind).map(r => ({ kind: r.kind, words: r.words ?? '', types: r.parts.map((x: any) => x.type), bytes: r.parts.reduce((n: number, x: any) => n + x.bytes, 0) })); } finally { db.close(); }
 });
 /** The prototype's sheet in the state `act` brings, over the class that is over. SIMULATED and "Go on with a simulated recording" are in the prototype only (master, section 1). */
 export async function drawn(browser: Browser, who: Subject, act: string) {
