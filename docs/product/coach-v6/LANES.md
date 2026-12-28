@@ -4,7 +4,25 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 
 ## 0. Handover of the orchestrator: P125 to its successor, 25 Dec 2026, 04:30 UTC
 
-**START HERE. V6.5 AND ITS FOLLOW-UP ARE MERGED (P314, the only orchestrator, 26 Dec 2026, 22:49 UTC).** This block is the present; everything below it is the log.
+**START HERE. V6.6 IS THE CURRENT WORK (P314, the only orchestrator, 28 Dec 2026, 01:15 UTC).** Founder, typed in P314 on 28 Dec: "V6.6 is the founder-approved final prototype (28 Dec 2026). The app's own avatars stay. Proceed with development now." The master is [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md): section 0 the order, section 12 when it is done.
+
+- **Branch:** parent `v6.6/development`, start 58df3d296 (from `main` 8713d7467, which it holds). Purpose: all of V6.6. Destination: `main`, **only on the founder's word**. When `main` changes, `main` is merged into it, never the other way.
+- **Way of work:** one owner for each file; a lane opens a draft pull request into `v6.6/development`, marks it ready when finished; P314 alone merges, one at a time, on a green `ready-to-merge` of that commit and the reviewer's yes. Hosted database and functions: P314 alone. Sessions hand over at 400,000 tokens of context.
+- **Never:** video or sound saved in the cloud; a video or photo kept after Save, except a picture shared with a parent (4.6); download or full screen; anything leaving the phone before the coach's tap; a paid service; real children's data; a key in the chat or the repository. The open points of section 9 keep their defaults. Nothing redesigned, renamed or added; the avatars are not touched. No new courses or lessons, no vernacular work.
+- **AI:** Cloudflare first, Groq as backup, off until the secrets exist and the measurement is written down. Groq for V6.6 only after the founder writes in P314 "Groq ZDR is on" (not written yet).
+- **Order:** the check of the master against code and database; documents and database design; lock on V6.6; then database, functions, recorder and logic; then screens; independent test of section 12; founder's links.
+
+| Session | Lane | Branch (parent `v6.6/development`) | Owns | Status |
+|---|---|---|---|---|
+| P314 | Orchestrator, hosted steps | `v6.6/records` | LANES.md, SESSION_STATE.md | Active |
+| P340 (`session_01GSzEdgRiWbQCivVhUALzNj`) | Fresh check of the master against code and database; what the app already has | `v6.6/check` | 10-V6.6-CHANGES.md, 05-DECISIONS.md | Active |
+| P341 (`session_01GSzEddywf5ucgXng2mcMZb`) | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | Active |
+| P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | Active |
+| P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Active |
+
+  Next free index P344; next free defect 15025. Lanes D (recorder, phone store), E (review and memory logic), F (changed screens), G (picture for parents), Q (tester) and R (reviewer) open as section 13 says.
+
+**Below: V6.5 and before, history.** **V6.5 AND ITS FOLLOW-UP ARE MERGED (P314, the only orchestrator, 26 Dec 2026, 22:49 UTC).** This block is the present; everything below it is the log.
 
 - **NOW, 27 Dec 2026, evening: V6 IS IN `main` AND LIVE (#922, a7fb278de; the founder's yes), and so is the avatar round (#923, cb9c5d171, all checks green on 31649f415).** Founder: "Plese create all the Avatars Nicely. There should be multiple Avatars for All the Options that are there. Please Make them more like indian as we have in the Same Caricature. Make them in the Background and integrate in the App." Branch `v6/avatars` (parent `main`, start a7fb278de, P314), #923 into `main`: 18 painted avatars and a woman and a man for every subject (05-DECISIONS section 25, 02-DESIGN-SPEC section 6). Two independent reviews: what they asked for is repaired (the last three pictures were looked at by P314 only). SQL 202612271000 is live. Left, small: rackets of the tennis coaches look like badminton rackets, thin edges on a few avatars. NOT RUN: a real phone, the phone's app, a save by a signed-in coach. `v6/avatars`: MERGED. Branches: the founder said "Leave the branches", so none is deleted.
 - **State:** `v6/integration` = 6ddee8d25: V6.5 (#907, 3e3057af8), the faster checks (#908) and the follow-up (#909), their records (#910). `ready-to-merge` green on it; P316: yes for this commit (`testing/v6/p316/909-verdict.md`); P326: 74 of 83 rows of section 10 pass, 15012 (the one that failed), 15013, 15014, 15015 gone since, "Keep link working" 21 of 21, 1 row not applicable, 7 need a phone. `main` 27403d96e and `MM/development` untouched; `v6/development` does not hold V6.5 yet.
