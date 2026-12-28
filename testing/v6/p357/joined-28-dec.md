@@ -28,3 +28,17 @@
 
 ## NOT RUN
 A real phone, Safari, a real screen reader, a real AI service, the hosted database and storage, two academies with two drafts in the browser.
+
+# `v6.6/join-next` ccd90c83b (#945), read after the above
+
+**Verdict for the lanes read here (record, check, share, phone store): CHANGES NEEDED**, one repair on a screen and two tests to put right. #943 is in. No fault of privacy or of what is kept was found.
+
+- **The three places joined by hand are right:** `record/parts.tsx` (`rises` asks `enters` and the time of opening; nothing slides twice), `check/parts.tsx` (ring and spacing), `recordings/views.tsx` (`RecordingRow` in the list, with "the rest could not be loaded").
+- Run here: check-step, record-ways, record-bar, phone-store, menu: 88 of 93. Typecheck and `check:v6` pass. GitHub's quick checks were red too: `looks.spec.ts` (at least eight), `crec.spec.ts:97`, `menu.spec.ts:39`; the first two are not of these lanes and were not looked into.
+
+| Red | What it is |
+|---|---|
+| `record-ways.spec.ts:22`, 320 wide, 200 percent text | **A real fault, MEDIUM:** the half sheet is 2 points narrower, see above. Repair on the screen |
+| `menu.spec.ts:39` | The test: a page stands on its error card, without Back, because the pretend server lacks an answer that My teaching or Recordings now asks |
+| `phone-store.spec.ts:86`, three times | The test: Home now looks for an unfinished review as it opens, so the store is asked at the same moment as Home shows (0 ms) and not after it. Opening does not wait: Home stands 214 to 270 ms after Sign in, also with a store that never answers. Ask for that instead of "asked after" |
+| `contract-lock` | `testing/v6/not-yet-v66.spec.ts` is deleted. That is right: its list is empty, all screens are compared with V6.6, and 04-BUILD-PLAN says that it goes then. This is the independent look at it that the check asks for |
