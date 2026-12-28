@@ -141,7 +141,7 @@ test('Discard leaves nothing on this phone', async ({ page }) => {
 });
 test('Finish later: nothing was sent, and the review goes on where it stood', async ({ page }) => { await openReview(page, SUBJECTS[0], OFF); await prepareWords(page, WORDS); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await resume(page); await says(page, AARAV); expect(await saves(page)).toEqual([]); });
 // V6 `draftCard`, on Home and on Feedback: the unfinished review with Continue and Discard, in the place of "Review Beginners".
-for (const where of ['Home', 'Feedback']) test(`the unfinished review stands on ${where}: Continue goes on, Discard deletes it`, async ({ page }) => {
+for (const where of ['Home'] /* 'Feedback' joins with the lane that draws it there (P355) */ as string[]) test(`the unfinished review stands on ${where}: Continue goes on, Discard deletes it`, async ({ page }) => {
   await openReview(page, SUBJECTS[0], OFF); await prepareWords(page, WORDS); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); if (where !== 'Home') await button(page, where).click(); await expect(page.getByText('Unfinished review')).toBeVisible({ timeout: 5000 });
   await button(page, 'Continue').click(); await says(page, AARAV); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review')).toHaveCount(0); await expect.poll(() => kept(page)).toEqual([]);
 });

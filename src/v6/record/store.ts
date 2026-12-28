@@ -6,7 +6,8 @@ export type PhoneSound = { id: string; blob: Blob; seconds: number };
 /** `at`: when it was kept, or the draft was begun. */
 export type PhoneRow = { key: string; owner: string; kind: 'sound' | 'draft'; at: number; blob?: Blob; seconds?: number; data?: unknown; sounds?: PhoneSound[] };
 export type Rows = { get(key: string): Promise<PhoneRow | undefined>; put(row: PhoneRow): Promise<void>; drop(keys: string[]): Promise<void>; list(): Promise<PhoneRow[]> };
-export type DraftSheet = 'record' | 'review';
+/** The review has one for each academy, so that beginning one never deletes the other's. */
+export type DraftSheet = 'record' | 'review' | `review ${string}`;
 
 /** Sound and PDF only (V6-GAP-27). */
 export const mayStay = (blob: Blob) => /^audio\/|^application\/pdf$/.test(blob.type);

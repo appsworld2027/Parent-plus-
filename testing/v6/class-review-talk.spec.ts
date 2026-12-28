@@ -72,7 +72,7 @@ test('V6-SHT-44, left while checking', async ({ page, browser }, info) => { awai
 test('V6-SHT-42, an unfinished review found: go on, or start again', async ({ page, browser }, info) => {
   // Home has "Continue" for it; the question stands where a review is asked for elsewhere, as on the page of the class.
   const again = () => button(page, 'Review this class').click(); await openReview(page); await press(page, 'Write'); await page.getByLabel('Your words about the class').fill('Diya was proud.'); await press(page, 'Close'); await press(page, 'Finish later'); await expect(sheet(page)).toHaveCount(0);
-  await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Classes', exact: true }).click(); await button(page, /, Beginners, /).click(); await again(); await shows(page, 'You have an unfinished review'); await same(page, browser, info, '42', D, "act('rvdemo:review',1);act('rvclose',1);act('rvlater',1);act('rvrev:any',1)");
+  await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Classes', exact: true }).click(); await button(page, 'Open Beginners').click(); await again(); await shows(page, 'You have an unfinished review'); await same(page, browser, info, '42', D, "act('rvdemo:review',1);act('rvclose',1);act('rvlater',1);act('rvrev:any',1)");
   await press(page, 'Continue my draft'); await expect(page.getByLabel('Your words about the class')).toHaveValue('Diya was proud.'); await press(page, 'Close'); await press(page, 'Finish later'); await expect(sheet(page)).toHaveCount(0); await again(); await press(page, 'Discard it and start again'); await shows(page, 'Tap and talk');
 });
 

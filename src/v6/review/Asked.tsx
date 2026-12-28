@@ -12,8 +12,8 @@ export type PageProps = { work: Work; d: ReviewDraft; sheet: { testID: string; o
 export const WIDE = { stays: true, wide: true } as const;
 
 export function FoundDraft({ work: w, d, sheet }: PageProps) {
-  const { t } = w; return <CaptureSheet {...sheet} size="half" title={t('rev.unfinished')} foot={<><Btn {...WIDE} kind="main" title={t('rev.continue-draft')} onPress={() => w.setPage('work')} /><Btn wide kind="ghost" title={t('rev.discard-start-again')} onPress={w.anew} /></>}>
-    <Middle><T aria-hidden size={28} line={1.2}>📝</T><Head>{`${d.class.name}, ${dayName(d.class.startsAt, w.world.timeZone)}`}</Head><Quiet center>{t('rev.draft-line')}</Quiet></Middle></CaptureSheet>;
+  const { t } = w, gone = w.world.about === null; /* deleted, or no longer this coach's: it can only go */ return <CaptureSheet {...sheet} size="half" title={t('rev.unfinished')} foot={<>{!gone && <Btn {...WIDE} kind="main" title={t('rev.continue-draft')} onPress={w.goOn} />}<Btn wide kind="ghost" title={t('rev.discard-start-again')} onPress={w.anew} /></>}>
+    <Middle><T aria-hidden size={28} line={1.2}>📝</T><Head>{`${d.class.name}, ${dayName(d.class.startsAt, w.world.timeZone)}`}</Head><Quiet center>{t(gone ? 'rev.class-gone' : 'rev.draft-line')}</Quiet></Middle></CaptureSheet>;
 }
 export function Leaving({ work: w, sheet }: PageProps) {
   const { t, paused } = w;
