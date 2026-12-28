@@ -180,6 +180,14 @@ test('the parents were told and the class is not reviewed: the review is still o
   await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible(); await expect(page.getByText('2 moments kept from class.', { exact: true })).toBeVisible(); await expect(page.getByText('Tell the parents', { exact: true })).toHaveCount(0);
   await button(page, 'Start talking now').click(); await expect(page.getByTestId('v6-review-sheet')).toBeVisible();
 });
+test('an unfinished review: Home offers to go on with it or to discard it, as V6 draws it', async ({ page, browser }) => {
+  await open(page, 9, 'drawing', 'Ananya', 'F'); const sheet = page.getByTestId('v6-review-sheet'); await button(page, /Review Beginners/).click(); await sheet.getByRole('button', { name: /^(✎ ?)?Write/ }).first().click(); await sheet.getByRole('textbox').first().fill('The group worked well together.');
+  await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(page.getByText('Unfinished review', { exact: true })).toBeVisible(); await expect(button(page, /Review Beginners/)).toHaveCount(0);
+  const v6 = await v6At(browser, 9, 'drawing', 'drawing', `S.rvd={ctx:ctxToday(),step:'write',items:[],parts:[],idst:{}};`);
+  expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-today]'), PHONE_OWN)).toEqual([]);
+  await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(sheet).toHaveCount(0); // its own Discard goes with it
+  await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review', { exact: true })).toHaveCount(0); await expect(button(page, /Review Beginners/)).toBeVisible();
+});
 test('reviewed and told: Home goes on to the next class', async ({ page }) => { await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': reviewed }); await expect(button(page, /^Next class, /)).toBeVisible(); await expect(page.getByText('Class reviewed', { exact: false })).toHaveCount(0); });
 test('a server without the tables of V6.6: a finished class is offered for review, and goes with the first feedback as before', async ({ page }) => {
   const old = { 'rpc class_memory': 'missing', class_activity_ticks: 'missing' }; await open(page, 9, 'drawing', 'Ananya', 'F', 'M', old); await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible();
