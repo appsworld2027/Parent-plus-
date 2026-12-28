@@ -32,7 +32,7 @@ afterAll(async () => { await db?.close(); });
 describe('a newer app reaches the database', () => {
   it('a line of placeholders and signs only is a frame, not wording: it is not offered, and the lines beside it keep their place', () => {
     const app = SEED.lines.filter((l) => l.id.startsWith('app|')), bare = (t: string) => t.replace(/\{[^{}]*\}/g, '');
-    expect(app.filter((l) => l.options.some((o) => !/[\p{L}\p{N}]/u.test(bare(o)))).map((l) => l.id)).toEqual([]);
+    expect(app.filter((l) => l.options.some((o: string) => !/[\p{L}\p{N}]/u.test(bare(o)))).map((l) => l.id)).toEqual([]);
     expect(app.some((l) => l.id === 'app|chist.title')).toBe(true); expect(new Set(SEED.lines.map((l) => l.sort)).size).toBe(SEED.lines.length);
   });
   it('a line nobody touched takes the new words, and the next Publish sends them', async () => {
