@@ -12,9 +12,9 @@ for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser
   const v6 = await v6On(browser, who, 'sent', 'S.nsent=1'); await v6.evaluate(() => { document.querySelector('#p1 .chip')!.textContent = '2 of 3 this week'; [...document.querySelectorAll('#p1 .week i')].forEach((e, i) => { e.className = [0, 2].includes(i) ? 'd' : i === 4 ? 't' : ''; }); });
   await landed(page); expect(await same(page, v6, 'sent', n => info.outputPath(n))).toEqual([]);
 });
-test('Back to Today, and the way to what the parent sees', async ({ page }) => {
+test('Back to Home, and the way to what the parent sees', async ({ page }) => {
   await sendOne(page); await page.getByText('Parent Plus view', { exact: true }).click(); await expect(page.getByTestId('v6-par_update')).toBeVisible();
-  await button(page, 'Back').click(); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await button(page, 'Back').click(); await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 test('families that are not connected yet are told truthfully; a first week shows no rhythm (V6-R-18)', async ({ page }) => {
   const data = people(SUBJECTS[0], { class_sessions: SESSIONS.slice(3) }); (data.families as any[]).slice(1).forEach(f => { f.status = 'connected'; });
