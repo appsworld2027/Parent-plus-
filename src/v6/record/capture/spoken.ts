@@ -4,7 +4,7 @@ const make = (): (new () => Service) | null => { const g = globalThis as unknown
 const sentence = (s: string) => { const t = s.trim(); return t && t[0].toUpperCase() + t.slice(1) + (/[.!?।]$/.test(t) ? '' : '.'); };
 export const joinWords = (a: string, b: string) => [a.trim(), sentence(b)].filter(Boolean).join(' ');
 const LAST_MS = 800;
-export type Listening = { pause(): void; resume(): void; /** What was heard; the last words come a moment after it was told to stop. */ end(): Promise<string> };
+export type Listening = { pause(): void; resume(): void; /** Heard up to now. */ words(): string; /** What was heard; the last words come a moment after it was told to stop. */ end(): Promise<string> };
 /** `refused`: the browser will not do it; recording goes on without. */
 export function writeDownNow(refused: () => void): Listening | null {
   const Made = make(); if (!Made) return null;
@@ -13,7 +13,7 @@ export function writeDownNow(refused: () => void): Listening | null {
   const go = () => { try { const s = now = new Made(); s.lang = 'en-IN'; s.continuous = true; s.interimResults = false;
     s.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) words = joinWords(words, e.results[i][0].transcript); };
     s.onerror = e => { if (/not-allowed/.test(e.error)) { on = false; stop(); refused(); } }; s.onend = () => { if (on && now === s) go(); /* it stops by itself after a silence */ }; s.start(); } catch { now = null; } };
-  go(); return { pause() { on = false; stop(); }, resume() { if (!on) { on = true; go(); } }, end() {
+  go(); return { words: () => words, pause() { on = false; stop(); }, resume() { if (!on) { on = true; go(); } }, end() {
     on = false; const s = now; now = null; if (!s) return Promise.resolve(words);
     return new Promise(done => { const late = setTimeout(() => done(words), LAST_MS); s.onend = () => { clearTimeout(late); done(words); }; try { s.stop(); } catch { clearTimeout(late); done(words); } });
   } };

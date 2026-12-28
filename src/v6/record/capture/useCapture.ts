@@ -14,7 +14,7 @@ import { joinWords, writeDownNow, type Listening } from './spoken';
 import { unfinished, type Unfinished } from './unfinished';
 
 export const LIMIT_S = { audio: 180, video: 120 } as const, UNDO_MS = 6000, SAY_MS = 3500;
-const PHOTO_SIDE = 1280, KEEP_MS = 800, WEB = Platform.OS === 'web';
+const PHOTO_SIDE = 1280, KEEP_MS = 800, /** As often a recording under way is written on this phone, as the class review does it. */ PIECE_MS = 5000, WEB = Platform.OS === 'web';
 export type Way = 'audio' | 'video' | 'photo';
 export type Fail = 'off' | 'none' | 'empty' | 'cannot';
 export type CaptureState = {
@@ -31,7 +31,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
   const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', whose = useMemo(() => ({ owner, academy }), [owner, academy]);
   const [state, setState] = useState<CaptureState>(() => ({ ...START, ask })), now = useRef(state), [seconds, setSeconds] = useState(0), pref = useRecordPrefs(owner);
   const engine = useRef<CaptureEngine | null>(null), turn = useRef(0), live = useRef(true), facing = useRef<Facing>('environment'), listening = useRef<Listening | null>(null), film = useRef<HTMLVideoElement | null>(null), undo = useRef<ReturnType<typeof setTimeout>>(undefined), told = useRef<ReturnType<typeof setTimeout>>(undefined), unpick = useRef<(() => void) | null>(null);
-  /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }); const className = useRef<string | undefined>(undefined), closed = useRef(false), saved = useRef(false), leaving = useRef(false), warned = useRef(false);
+  /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }); const className = useRef<string | undefined>(undefined), closed = useRef(false), saved = useRef(false), leaving = useRef(false), /** The recording under way: its pieces and the whole of it are one, the later in the place of the earlier. */ recordingId = useRef(''), warned = useRef(false);
 
   const do_ = useMemo(() => {
     const set = (more: Partial<CaptureState>) => { now.current = { ...now.current, ...more }; if (live.current) setState(now.current); };
@@ -54,7 +54,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       try { const stream = await e.open(facing.current, () => { if (mine === turn.current) fail('off'); }); if (mine !== turn.current) return; if (background()) { off(); set({ step: 'away' }); return; } set({ stream, step: 'live' }); } catch (x) { if (mine === turn.current) fail(whyNot(x)); }
     }
     async function go() {
-      const { way, step } = now.current; if (way === 'photo' || step === 'wait' || step === 'rec' || step === 'hold') return; if (way === 'video' && step !== 'live') { void camera(); return; }
+      const { way, step } = now.current; if (way === 'photo' || step === 'wait' || step === 'rec' || step === 'hold') return; if (way === 'video' && step !== 'live') { void camera(); return; } recordingId.current = newId();
       if (way === 'audio') { off(); engine.current = createWebEngine(); if (!engine.current) { fail('cannot'); return; } } set({ step: 'wait', fail: null }); setSeconds(0); const e = engine.current!, mine = turn.current;
       try { await e.start(() => { if (mine === turn.current) void stop(false, true); }); } catch (x) { if (mine === turn.current) fail(whyNot(x)); return; }
       if (mine !== turn.current) return; if (background()) { off(); set({ step: way === 'audio' ? 'ready' : 'away' }); return; }
@@ -65,11 +65,17 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       const e = engine.current, { way, step } = now.current; if (!e || way === 'photo' || (step !== 'rec' && step !== 'hold')) return; const mine = turn.current; set({ step: 'end', asking: false }); const hears = listening.current?.end(); listening.current = null;
       try {
         const got = await e.stop(), heard = (await hears)?.trim() ?? ''; if (mine !== turn.current) return; engine.current = null; turn.current++;
-        const taken: Taken = { id: newId(), mode: way, blob: got.blob, uri: way === 'video' ? URL.createObjectURL(got.blob) : null, sound: way === 'video' ? got.sound ?? null : got.blob, seconds: Math.max(1, Math.round(Math.min(got.seconds, LIMIT_S[way]))), fromFile: false, ...(heard && (way === 'video' ? { said: heard } : { words: heard })) };
+        const taken: Taken = { id: recordingId.current, mode: way, blob: got.blob, uri: way === 'video' ? URL.createObjectURL(got.blob) : null, sound: way === 'video' ? got.sound ?? null : got.blob, seconds: Math.max(1, Math.round(Math.min(got.seconds, LIMIT_S[way]))), fromFile: false, ...(heard && (way === 'video' ? { said: heard } : { words: heard })) };
         set({ stream: null }); if (discarding) { leaving.current = false; discard(taken, null); } else check(taken, early);
-      } catch { if (mine === turn.current) fail('empty'); }
+      } catch { if (mine === turn.current) { void unfinished.drop(whose, recordingId.current); fail('empty'); } }
     }
-    const hold = () => { if (now.current.step !== 'rec') return; engine.current?.pause(); listening.current?.pause(); setSeconds(engine.current?.seconds() ?? 0); set({ step: 'hold' }); };
+    /** What was said up to now goes on this phone, so that a page that is lost loses seconds and not everything (QA-DEF-15101). Of a video nothing does: neither it nor, before Save, its sound. */
+    async function piece() {
+      const e = engine.current, mine = turn.current, id = recordingId.current, { way, step, ask: a } = now.current; if (way !== 'audio' || !e || (step !== 'rec' && step !== 'hold')) return;
+      const s = await e.soFar().catch(() => null); if (!s || mine !== turn.current || id !== recordingId.current) return; const words = joinWords(carried.current.words, listening.current?.words() ?? '');
+      await unfinished.write(whose, { taken: { id, mode: 'audio', blob: s.blob, uri: null, sound: s.blob, seconds: Math.max(1, Math.round(Math.min(s.seconds, LIMIT_S.audio))), fromFile: false, ...(words && { words }) }, values: null, ask: about(a) });
+    }
+    const hold = () => { if (now.current.step !== 'rec') return; engine.current?.pause(); listening.current?.pause(); void piece(); setSeconds(engine.current?.seconds() ?? 0); set({ step: 'hold' }); };
     const go_on = () => { if (now.current.step !== 'hold') return; engine.current?.resume(); listening.current?.resume(); set({ step: 'rec', asking: false }); };
     /** A video or photo can be brought back for 6 seconds. A sound is gone. */
     function discard(taken: Taken, values: CheckValues | null) {
@@ -107,7 +113,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
     function left(): Unfinished | null { const { page, taken, values, ask: a } = now.current; if (page !== 'check' || !taken || saved.current || (taken.mode === 'text' && !values?.words.trim())) return null; return { taken, values, ask: about(a), className: className.current }; }
     function write() { const l = left(); if (l) void unfinished.write(whose, l); }
     return {
-      set, off, camera, go, stop, hold, resume: go_on, shoot, pick, choose, start, change, again, finish, left, write, goneNow,
+      set, off, camera, go, stop, piece, hold, resume: go_on, shoot, pick, choose, start, change, again, finish, left, write, goneNow,
       tryAgain() { const { way } = now.current; set({ fail: null }); if (way === 'audio') void go(); else void camera(); },
       flip() { facing.current = facing.current === 'user' ? 'environment' : 'user'; void camera(); },
       begin(draft: Unfinished | null) { if (draft) { set({ page: 'draft', draft }); return; } const p = recordPrefs(owner), want = ask.way ?? p.mode; if (want) choose(want, want === 'audio' && p.mode === 'audio'); else set({ page: 'choose' }); },
@@ -147,10 +153,14 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
   // The clock, and the end of the 3 or 2 minutes. The engine counts, so a pause or a slow phone changes nothing.
   useEffect(() => { if (state.step !== 'rec' || state.way === 'photo') return; const max = LIMIT_S[state.way], timer = setInterval(() => { const s = engine.current?.seconds() ?? 0; setSeconds(Math.min(s, max)); if (s >= max) void do_.stop(); }, 250); return () => clearInterval(timer); }, [state.step, state.way, do_]);
   // Work under way is written on the phone, words and sound only, so a page that is closed loses as little as possible.
-  useEffect(() => { if (state.page !== 'check') return; const timer = setTimeout(do_.write, KEEP_MS); return () => clearTimeout(timer); }, [state.page, state.taken, state.values, do_]);
+  // The wait begins with the first change and is not begun again by the next one: a coach who types without a pause is kept too (QA-DEF-15102).
+  const waits = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => { if (state.page !== 'check' || waits.current) return; waits.current = setTimeout(() => { waits.current = undefined; do_.write(); }, KEEP_MS); }, [state.page, state.taken, state.values, do_]);
+  useEffect(() => () => { clearTimeout(waits.current); waits.current = undefined; }, [do_]);
+  useEffect(() => { if (state.step !== 'rec' || state.way !== 'audio') return; const timer = setInterval(() => { void do_.piece(); }, PIECE_MS); return () => clearInterval(timer); }, [state.step, state.way, do_]);
   useEffect(() => {
     if (!WEB || typeof document === 'undefined') return;
-    const hidden = () => { const { page, step, way } = now.current; do_.write(); if (page !== 'shoot') return; if (step === 'rec' || step === 'hold') void do_.stop(false, true); else if (step === 'live' && way !== 'audio') { do_.off(); do_.set({ step: 'away' }); } };
+    const hidden = () => { const { page, step, way } = now.current; do_.write(); if (page !== 'shoot') return; if (step === 'rec' || step === 'hold') { void do_.piece(); void do_.stop(false, true); } else if (step === 'live' && way !== 'audio') { do_.off(); do_.set({ step: 'away' }); } };
     const look = () => { if (document.hidden) hidden(); else if (now.current.page === 'shoot' && now.current.step === 'away' && !now.current.fail) void do_.camera(); };
     document.addEventListener('visibilitychange', look); window.addEventListener('pagehide', hidden); return () => { document.removeEventListener('visibilitychange', look); window.removeEventListener('pagehide', hidden); };
   }, [do_]);
