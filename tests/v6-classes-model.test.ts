@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { cancelWords, moveWords, restoreWords } from '../src/v6/classes/service';
-import { actionsFor, namesForGroup, clashAt, classFor, classesOf, weekOf, type ClassRows } from '../src/v6/classes/model';
+import { actionsFor, reviewedBy, namesForGroup, clashAt, classFor, classesOf, weekOf, type ClassRows } from '../src/v6/classes/model';
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const s = (id: string, date: string, from = '16:00', to = '17:00', more = {}) => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), room: 'Hall, Indiranagar', status: 'scheduled' as const, attendance_revision: 0, ...more });
@@ -77,4 +77,12 @@ it('a class asked for by id that is not here is null, never another class (revie
   const at = (h: number) => new Date(Date.parse('2026-12-21T10:30:00Z') + h * 3_600_000).toISOString(), row = (id: string, h: number) => ({ id, batch_id: 'b1', starts_at: at(h), ends_at: at(h + 1), room: '', status: 'scheduled' as const, attendance_revision: 0 });
   const rows = { timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Beginners', room: '', archived_at: null }], sessions: [row('s1', 0), row('s2', 48)], students: [], enrolments: [], pauses: [], runs: [], courses: [], style: 'playful' } as unknown as Parameters<typeof classFor>[0], now = new Date(at(-1));
   expect(classFor(rows, now, 's2')?.id).toBe('s2'); expect(classFor(rows, now)?.id).toBe('s1'); expect(classFor(rows, now, 'gone')).toBeNull();
+});
+
+describe('whose review Provide feedback opens (V6.6-CHG-51)', () => {
+  const of = (id: string, more: Partial<ClassRows> = {}) => { const all = classesOf(rows([s('w1', '2026-12-14'), s('off', '2026-12-21', '16:00', '17:00', { status: 'cancelled' }), s('now', '2026-12-23', '13:00', '14:00'), s('fri', '2026-12-25')], more), wed); return reviewedBy(all, all.find(c => c.id === id)!)?.id ?? null; };
+  it('a class that has begun: its own', () => { expect(of('w1')).toBe('w1'); expect(of('now')).toBe('now'); });
+  it('one that has not: the last one that is over, never a cancelled one, never one that still runs', () => { expect(of('fri')).toBe('w1'); expect(of('fri', { runs: [{ session_id: 'now', started_at: at('2026-12-23', '13:00'), ended_at: at('2026-12-23', '13:40') }] as never })).toBe('now'); });
+  it('one the coach started before its time: its own', () => { expect(of('fri', { runs: [{ session_id: 'fri', started_at: at('2026-12-23', '13:45'), ended_at: null }] as never })).toBe('fri'); });
+  it('none yet: null', () => { const all = classesOf(rows([s('fri', '2026-12-25')]), wed); expect(reviewedBy(all, all[0])).toBeNull(); });
 });
