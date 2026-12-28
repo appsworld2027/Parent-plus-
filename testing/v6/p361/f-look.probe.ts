@@ -1,8 +1,10 @@
-import { test, type Page } from '@playwright/test'; import { b, PASS, phone, tab } from '../accept3/kit'; import { dump } from '../w7/real'; import { byHand } from '../week-support';
-test('look', async ({ browser }) => { const p = await phone(browser); const mail = `q361-look-${Date.now()}@example.test`; const d = (n: string, w = 1500, q: Page = p) => dump(q, n, w);
-  await p.goto('/'); await b(p, /Get started/).click(); await p.getByLabel('Email', { exact: true }).fill(mail); await p.getByLabel('Password', { exact: true }).fill(PASS); await p.getByLabel('Confirm password', { exact: true }).fill(PASS); await b(p, 'Create account').click();
-  await p.getByTestId('v6-profile').waitFor(); await p.getByLabel('Name', { exact: true }).fill('Ananya Rao'); await p.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click(); await p.getByRole('radio', { name: 'Female', exact: true }).or(b(p, 'Female')).first().click(); await b(p, 'Continue').click();
-  await p.getByTestId('v6-academy').waitFor(); await b(p, 'Continue').click(); await p.getByTestId('v6-b_schedule').waitFor(); await b(p, '✋ Manual').click(); await byHand(p, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], '4pm', 'Beginners'); await b(p, 'Preview my week').click(); await d('week'); await b(p, 'Confirm my week').click(); await d('confirmed', 4000);
-  await b(p, /(page|profile) is ready/).click({ timeout: 15000 }); await d('ready', 2500); await b(p, /Looks good/).click({ timeout: 4000 }).catch(() => undefined); await d('next'); await b(p, 'Continue to Today').click({ timeout: 4000 }).catch(() => undefined); await d('today');
-  for (const t of ['Students', 'Feedback', 'Classes']) { await tab(p, t).catch(() => undefined); await d(t); } await b(p, 'Menu').first().click(); await d('menu');
-  const q = await phone(browser); await q.goto('/parent/signup'); await d('parent', 1500, q); });
+import { test, type Page } from '@playwright/test'; import { b, into, make, menu, PASS, phone, tab } from '../accept3/a-kit'; import { dump } from '../w7/real';
+test('look', async ({ browser }) => { const p = await phone(browser); const d = (n: string, w = 1500, q: Page = p) => dump(q, n, w); const st = async (f: () => Promise<unknown>) => { try { await f(); } catch (e) { console.log('!!', String(e).slice(0, 200)); } };
+  const s: any = make('look', "o=coach('look','Ananya Rao'); a=batch(o,'Beginners'); one(o,a,'-10 minutes'); weekly(o,a,[1,2,3,4,5,6,7],'23:30',25); kid(o,'Mira Shah',[a]); kid(o,'Om Patel',[a]); out(OUT,o=o)");
+  await into(p, s.o.email); await st(async () => { await b(p, /Mark attendance/).first().click(); await d('attendance'); });
+  await st(async () => { await p.goto('/'); await p.waitForTimeout(3500); await tab(p, 'Feedback'); await d('feedback'); });
+  await st(async () => { await p.goto('/'); await p.waitForTimeout(3500); await tab(p, 'Students'); await d('students'); await b(p, /Mira/).first().click(); await d('child'); });
+  await st(async () => { await p.goto('/'); await p.waitForTimeout(3500); await menu(p, 'Settings'); await d('settings'); });
+  await st(async () => { await p.goto('/'); await p.waitForTimeout(3500); await menu(p, 'Your page'); await d('page'); });
+  const q = await phone(browser); await q.goto('http://127.0.0.1:18093/'); await q.locator('input:visible').first().fill(s.o.email); await q.locator('input[type=password]').first().fill(PASS); await b(q, 'Sign in').last().click(); await d('off', 4000, q);
+  await st(async () => { await q.getByRole('tab', { name: 'Schedule', exact: true }).click(); await d('off-schedule', 1500, q); await b(q, /^Attendance for/).first().click(); await d('off-class', 2000, q); }); });
