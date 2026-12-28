@@ -29,6 +29,10 @@ begin
     union all select distinct null::uuid, n.session_id, n.batch_id, n.coach_id from public.class_notes n where n.academy_id = p_academy and n.review_id is null and (classes is null or n.batch_id = any(classes)) and (every or n.coach_id = me)
     union all select distinct null::uuid, m.session_id, s.batch_id, me from public.coach_reflections m join public.class_sessions s on s.id = m.session_id where m.academy_id = p_academy and m.coach_id = me and m.review_id is null and (classes is null or s.batch_id = any(classes))
       and not exists (select 1 from public.class_notes n where n.session_id = m.session_id and n.coach_id = me and n.review_id is null)
+    -- Activities ticked and nothing else yet: a row of its own only where the coach has none above.
+    union all select distinct null::uuid, t.session_id, t.batch_id, t.coach_id from public.class_activity_ticks t where t.academy_id = p_academy and (classes is null or t.batch_id = any(classes)) and (every or t.coach_id = me)
+      and not exists (select 1 from public.class_reviews r where r.session_id = t.session_id and r.coach_id = t.coach_id) and not exists (select 1 from public.class_notes n where n.session_id = t.session_id and n.coach_id = t.coach_id and n.review_id is null)
+      and not (t.coach_id = me and exists (select 1 from public.coach_reflections m where m.session_id = t.session_id and m.coach_id = me and m.review_id is null))
   ), page as (
     select k.*, s.starts_at, s.ends_at, s.status from kept k join public.class_sessions s on s.id = k.session_id where p_before is null or s.starts_at < p_before order by s.starts_at desc fetch first (size) rows with ties
   )
