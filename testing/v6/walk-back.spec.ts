@@ -37,7 +37,8 @@ test('Home of another day does not begin with yesterday', async ({ page }) => {
 test('messages another phone has sent are not sent from the Home of before', async ({ page }) => {
   const draft = { id: 'd1', academy_id: 'academy-test', voice_note_id: 'n1', voice_notes: { batch_id: (people(SUBJECTS[0]).batches as Any[])[0].id }, voice_draft_items: [{ id: 'i1', student_id: null, text: 'The group worked well.', status: 'pending', scope: 'batch', name_unclear: false, flag_category: null }] };
   await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { class_sessions: SESSIONS.slice(0, 4), voice_drafts: [draft] }) }); await expect(button(page, 'Approve and send all')).toBeVisible(); await go(page, 'Students'); await expect(page.getByTestId('v6-students')).toBeVisible();
-  await change(page, d => { d.voice_drafts = []; }); await slow(page); await go(page, 'Home'); await button(page, 'Approve and send all').click(AT_ONCE); await expect(button(page, 'Approve and send all')).toHaveCount(0, { timeout: 8000 });
+  await change(page, d => { d.voice_drafts = []; }); await slow(page); await go(page, 'Home'); const box = await button(page, 'Approve and send all').boundingBox(AT_ONCE); await button(page, 'Approve and send all').click(AT_ONCE);
+  const works = button(page, 'Please wait…'); await expect(works).toBeVisible({ timeout: 300 }); await expect(works).toBeDisabled(); expect((await works.boundingBox())!.y).toBe(box!.y); expect((await works.boundingBox())!.height).toBe(box!.height); await expect(works).toHaveCount(0, { timeout: 8000 }); await expect(button(page, 'Approve and send all')).toHaveCount(0, { timeout: 8000 });
   await page.waitForTimeout(1500); expect((await sent(page)).filter(x => /queue_parent_feedback|save_observation|finish_voice_draft/.test(x[0]))).toEqual([]);
 });
 test('Feedback comes back at once, and a review saved meanwhile on another phone appears', async ({ page }) => {
