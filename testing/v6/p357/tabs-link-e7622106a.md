@@ -17,3 +17,11 @@ Note: the message stays 2.3 seconds, as every V6 toast does.
 ## Ran
 Typecheck clean; 183 component tests (`AuthProvider`, `AuthGate`); 19 browser tests (`password.spec.ts`, sign-in per tab); my two-tab test, 4 cases (temporary, not kept). All pass.
 NOT RUN: Safari, a real phone, the hosted sign-in service, the full suites, `password.spec.ts` with the shared sign-in, the parent's app.
+
+---
+
+# Second reading, a299e0f78: MERGE, no findings
+
+Both LOW points are repaired. One `emptyTab()` now serves a sign-out and `letGo`, so the pending location, the child and the journey go, and the typed week too, which I had not named. Before letting go, the sign-in is read once more: whoever signed in meanwhile gets the tab.
+The two new tests fail with the provider of e7622106a and pass here. Typecheck clean; 185 component tests (`AuthProvider`, `AuthGate`) and the browser tests of `password.spec.ts` and `look-signout.spec.ts` pass. It joins with check-step-2 fa3b3e421 without a conflict.
+NOT RUN by me: the shared sign-in and the locked specs on this commit (P353 reports them passed), Safari, a real phone, the hosted sign-in service.
