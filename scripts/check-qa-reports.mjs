@@ -45,11 +45,11 @@ if (laneFiles.length) {
   const ok = reports.some((d) => fs.existsSync(path.join(T, 'reports', d, 'QA_Report.xlsx')) && fs.existsSync(path.join(T, 'reports', d, 'QA_Report.html')));
   if (!ok) problems.push(`no testing/results/reports/<date>/QA_Report.xlsx and QA_Report.html on or after ${newest}. Run: python3 scripts/qa_report.py --date <date>`);
 }
-// Every rule V6-R-* has a row that was run, a named test, or a plain word why not (scripts/rules-proved.mjs). From rule 75 on; 01 to 74 come with P360's half.
-const V6 = path.join(root, 'docs/product/coach-v6'), FROM = 75;
+// Every rule V6-R-* has a row that was run, a named test, or a plain word why not (scripts/rules-proved.mjs).
+const V6 = path.join(root, 'docs/product/coach-v6');
 if (fs.existsSync(path.join(V6, 'TRACE.csv'))) {
   const columns = (file, a, b) => { const x = parseCsvIds(file, a, true), y = parseCsvIds(file, b, true); return x.map((id, i) => [id, y[i]]); };
-  const rules = [...fs.readFileSync(path.join(V6, '01-PRODUCT-SPEC.md'), 'utf8').matchAll(/^\| (V6-R-(\d+)) \|/gm)].filter((m) => Number(m[2]) >= FROM).map((m) => m[1]);
+  const rules = [...fs.readFileSync(path.join(V6, '01-PRODUCT-SPEC.md'), 'utf8').matchAll(/^\| (V6-R-(\d+)) \|/gm)].map((m) => m[1]);
   const status = new Map(columns(path.join(root, 'testing/test-pack/scenarios.csv'), 'test_id', 'tester_status'));
   problems.push(...unproved(columns(path.join(V6, 'TRACE.csv'), 'id', 'evidence').map(([id, evidence]) => ({ id, evidence })), rules, (id) => status.get(id), (f) => { const p = path.join(root, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : undefined; }));
 }
