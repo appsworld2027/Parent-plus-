@@ -4,21 +4,25 @@
 -- A share closes by itself as soon as no handoff of it is alive, whoever ended them: withdraw_moment_picture, the agreement, the connection, a child who left. Then the media row is "removed" and the file is on a list that only the server reads.
 -- moment_pictures_to_delete / moment_picture_deleted: for the Edge Function that deletes files through the Storage API (202612281060). A file nobody shared within an hour goes the same way.
 -- WHAT OF TODAY'S APP CHANGES. class_media: no_child and moment (default false), the state "removed", an empty list of children only with no_child. Four functions get the same text with one condition more, which is true only for the new rows
---   (the file stops when one of them is not the text it was written for): class_media_path_allowed, finish_class_media, queue_parent_feedback, parent_can_read_handoff. Two new triggers act on shared pictures only. No signature, right or policy changes.
+--   (the file stops when one of them is not the text it was written for): class_media_path_allowed, finish_class_media, queue_parent_feedback, parent_can_read_handoff. Three new triggers act on shared pictures only. No signature, right or policy changes.
 -- Additive, safe to run twice. After 202612281000 to 202612281020, 202611160012, 202612051200, 202612171200, 202612231960.
 -- ROLLBACK, only when no class_media row has no_child, moment or the state "removed" (else check first what it would strand): supabase/candidates/202612281050_v66_moment_pictures.down.txt
 do $$ declare f record; begin
   if to_regclass('public.moment_shares') is null or to_regprocedure('coach_private.v66_refuse(text,text)') is null or to_regprocedure('coach_private.v66_agreed(uuid,uuid,boolean,boolean,boolean)') is null or to_regprocedure('coach_private.class_name_for_families(uuid,text)') is null
-    or to_regprocedure('coach_private.child_names(uuid,uuid[])') is null or to_regprocedure('coach_private.child_own_name(uuid)') is null then raise exception '202612281050: apply the files before it first; nothing applied'; end if;
+    or to_regprocedure('coach_private.child_names(uuid,uuid[])') is null or to_regprocedure('coach_private.child_own_name(uuid)') is null or to_regprocedure('coach_private.student_has_left(uuid,uuid)') is null then raise exception '202612281050: apply the files before it first; nothing applied'; end if;
   for f in select * from (values
       ('coach_private.class_media_path_allowed(text,boolean)', '57f13127e6a27bf2d0eb9169bbc34c61', '367d17ccee10c394fc2f2db50eebb1ff'),
       ('public.finish_class_media(uuid,uuid)', '785fdde9bf5d5a34cc0c14b39b591562', 'ea93c732d81d80e6050a43db51bad925'),
       ('public.queue_parent_feedback(uuid,uuid,integer,uuid,uuid[],uuid[])', '9b333a90704a852abcc6fc24125e4ad7', '7e765a141f97008da0745d6212e100f6'),
-      ('coach_private.parent_can_read_handoff(uuid)', '97bc4243807c794a566b8766a52a4a55', 'ff6901772acb3870a43e05765acef48b')) v(sig, before, after) loop
+      ('coach_private.parent_can_read_handoff(uuid)', '97bc4243807c794a566b8766a52a4a55', 'fe12b0d6b93e070e2837675109f35e9e')) v(sig, before, after) loop
     if (select md5(p.prosrc) from pg_catalog.pg_proc p where p.oid = to_regprocedure(f.sig)) is distinct from f.before and (select md5(p.prosrc) from pg_catalog.pg_proc p where p.oid = to_regprocedure(f.sig)) is distinct from f.after then
       raise exception '202612281050: % is not the text this file was written for; nothing applied', f.sig; end if;
   end loop;
 end $$;
+
+-- main is live: rather give way after half a second than hold it up, or stop a parent's answer in a deadlock (that is noticed after one second). Apply as ONE transaction; at 55P03 nothing is done, run it again.
+-- The tables in the order in which parent_media_permission and record_coach_media_consent take them.
+do $$ begin perform pg_catalog.set_config('lock_timeout', '500ms', true); lock table public.coach_media_consent_events, public.parent_feedback_handoffs, public.class_media in access exclusive mode; end $$;
 
 -- ---- The picture itself ----
 alter table public.class_media add column if not exists no_child boolean not null default false, add column if not exists moment boolean not null default false;
@@ -107,7 +111,7 @@ create or replace function coach_private.parent_can_read_handoff(handoff uuid) r
     join public.family_children child on child.id=l.child_id and child.family_id=l.family_id
     where h.id=handoff and h.state='available_to_parent' and l.active and l.parent_user_id=auth.uid() and child.archived_at is null and coach_private.owns_family(l.family_id)
       and not coach_private.student_has_left(h.academy_id,h.student_id)
-      and not exists(select 1 from unnest(h.media_ids) media_id where not exists(select 1 from public.class_media m where m.id=media_id and m.academy_id=h.academy_id and m.state='ready' and (m.no_child or coach_private.current_media_permission(m.academy_id,m.subject_ids,m.kind)))))
+      and not exists(select 1 from unnest(h.media_ids) media_id where not exists(select 1 from public.class_media m where m.id=media_id and m.academy_id=h.academy_id and m.state='ready' and ((m.no_child and exists(select 1 from public.students k where k.id=h.student_id and k.archived_at is null)) or coach_private.current_media_permission(m.academy_id,m.subject_ids,m.kind)))))
 $function$;
 
 -- ---- Ending a share ----
@@ -117,12 +121,17 @@ begin
   update public.class_media m set state = 'removed', object_id = null where m.id = target_media and m.moment and m.state <> 'removed' returning m.object_path into at;
   if at is not null then insert into coach_private.picture_deletions(path) values (at) on conflict do nothing; end if;
 end $$;
+-- Is there a family that can still see this picture? Not one whose child is archived or has left (also when a planned last day passed and nobody opened a screen since), and not one that has only a later copy of the words without it.
+create or replace function coach_private.v66_still_seen(target_observation uuid, target_media uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.parent_feedback_handoffs h join public.students k on k.id = h.student_id where h.observation_id = target_observation and target_media = any(h.media_ids) and k.archived_at is null and not coach_private.student_has_left(h.academy_id, h.student_id)
+    and (h.state = 'available_to_parent' or (h.state = 'awaiting_parent_link' and h.reviewed_at + interval '30 days' > clock_timestamp())))
+$$;
 -- Closes those of these shares that no parent can see any more. The row is locked first, so that two families that leave at one moment cannot each take the other for the last one.
 create or replace function coach_private.v66_close_shares(shares uuid[]) returns void language plpgsql security definer set search_path = '' as $$
 declare s record;
 begin
   for s in select x.id, x.media_id, x.observation_id from public.moment_shares x where x.id = any(shares) and x.withdrawn_at is null order by x.id for update loop
-    if exists (select 1 from public.parent_feedback_handoffs h where h.observation_id = s.observation_id and (h.state = 'available_to_parent' or (h.state = 'awaiting_parent_link' and h.reviewed_at + interval '30 days' > clock_timestamp()))) then continue; end if;
+    if coach_private.v66_still_seen(s.observation_id, s.media_id) then continue; end if;
     update public.moment_shares x set withdrawn_at = now() where x.id = s.id; perform coach_private.v66_drop_picture(s.media_id);
   end loop;
 end $$;
@@ -145,7 +154,12 @@ create or replace function coach_private.v66_share_deleted() returns trigger lan
 begin if old.media_id is not null and old.file_deleted_at is null then perform coach_private.v66_drop_picture(old.media_id); end if; return null; end $$;
 drop trigger if exists v66_share_deleted on public.moment_shares;
 create trigger v66_share_deleted after delete on public.moment_shares for each row execute function coach_private.v66_share_deleted();
-revoke all on function coach_private.v66_drop_picture(uuid), coach_private.v66_close_shares(uuid[]), coach_private.v66_handoffs_ended(), coach_private.v66_agreement_changed(), coach_private.v66_share_deleted() from public, anon, authenticated;
+-- An academy that is closed by hand: whatever is deleted first, the file is on the list. The row that the job removes itself is already marked "removed".
+create or replace function coach_private.v66_picture_row_deleted() returns trigger language plpgsql security definer set search_path = '' as $$
+begin insert into coach_private.picture_deletions(path) values (old.object_path) on conflict do nothing; return null; end $$;
+drop trigger if exists v66_picture_row_deleted on public.class_media;
+create trigger v66_picture_row_deleted after delete on public.class_media for each row when (old.moment and old.state <> 'removed') execute function coach_private.v66_picture_row_deleted();
+revoke all on function coach_private.v66_still_seen(uuid,uuid), coach_private.v66_picture_row_deleted(), coach_private.v66_drop_picture(uuid), coach_private.v66_close_shares(uuid[]), coach_private.v66_handoffs_ended(), coach_private.v66_agreement_changed(), coach_private.v66_share_deleted() from public, anon, authenticated;
 
 -- ---- Sharing ----
 -- The children whose parents would get it now. Refuses what may not be shared: asked before the upload and again before it is sent.
@@ -153,8 +167,9 @@ create or replace function coach_private.v66_receivers(cap public.captures, c pu
 declare kids uuid[]; got uuid[]; today date;
 begin
   if cap.mode not in ('photo', 'video') or c.id is null then perform coach_private.v66_refuse('form'); end if;
+  if c.status = 'cancelled' then perform coach_private.v66_refuse('cancelled'); end if;
   -- Exactly the one child the coach said can be seen, or nobody (V6-R-87, OPEN-1).
-  if array(select x.student_id from public.capture_students x where x.capture_id = cap.id) <> array_remove(array[child], null) then perform coach_private.v66_refuse('child', child::text); end if;
+  if array(select x.student_id from public.capture_students x where x.capture_id = cap.id) <> array_remove(array[child], null) then perform coach_private.v66_refuse('one_child', child::text); end if;
   kids := coach_private.v66_children(c);
   if child is not null then
     if child <> all(kids) then perform coach_private.v66_refuse('child', child::text); end if;
@@ -205,7 +220,9 @@ begin
   select * into had from coach_private.kept_requests k where k.id = p_request;
   if had.id is not null then
     if had.coach_id <> me or had.kind <> 'share' then perform coach_private.v66_refuse('access'); end if;
-    if had.fingerprint <> print then perform coach_private.v66_refuse('different'); end if; return had.answer;
+    if had.fingerprint <> print then perform coach_private.v66_refuse('different'); end if;
+    if not exists (select 1 from public.moment_shares s where s.id = p_request and s.withdrawn_at is null) then perform coach_private.v66_refuse('deleted'); end if; -- taken back since
+    return had.answer;
   end if;
   if exists (select 1 from public.moment_shares s where s.capture_id = p_capture or s.id = p_request) then perform coach_private.v66_refuse('different'); end if;
   select * into c from public.class_sessions s where s.id = cap.session_id; kids := coach_private.v66_receivers(cap, c, p_student);
@@ -242,9 +259,11 @@ end $$;
 create or replace function public.moment_pictures_to_delete(p_max integer default 200) returns setof text language plpgsql security definer set search_path = '' as $$
 declare one uuid;
 begin
-  for one in select m.id from public.class_media m where m.moment and m.state <> 'removed' and m.created_at < now() - interval '1 hour' and not exists (select 1 from public.moment_shares s where s.media_id = m.id) for update skip locked loop perform coach_private.v66_drop_picture(one); end loop;
-  perform coach_private.v66_close_shares(array(select s.id from public.moment_shares s where s.withdrawn_at is null and not exists (select 1 from public.parent_feedback_handoffs h where h.observation_id = s.observation_id
-    and (h.state = 'available_to_parent' or (h.state = 'awaiting_parent_link' and h.reviewed_at + interval '30 days' > clock_timestamp())))));
+  for one in select m.id from public.class_media m where m.moment and m.state <> 'removed' and m.created_at < now() - interval '1 hour' and not exists (select 1 from public.moment_shares s where s.media_id = m.id) for update skip locked loop
+    if exists (select 1 from public.moment_shares s where s.media_id = one) then continue; end if; -- shared while this run was at work
+    perform coach_private.v66_drop_picture(one);
+  end loop;
+  perform coach_private.v66_close_shares(array(select s.id from public.moment_shares s where s.withdrawn_at is null and not coach_private.v66_still_seen(s.observation_id, s.media_id)));
   return query select d.path from coach_private.picture_deletions d order by d.asked_at, d.path limit greatest(1, least(coalesce(p_max, 200), 1000));
 end $$;
 create or replace function public.moment_picture_deleted(p_path text) returns void language plpgsql security definer set search_path = '' as $$

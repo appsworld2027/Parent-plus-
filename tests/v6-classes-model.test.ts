@@ -83,5 +83,6 @@ describe('whose review Provide feedback opens (V6.6-CHG-51)', () => {
   const of = (id: string, more: Partial<ClassRows> = {}) => { const all = classesOf(rows([s('w1', '2026-12-14'), s('off', '2026-12-21', '16:00', '17:00', { status: 'cancelled' }), s('now', '2026-12-23', '13:00', '14:00'), s('fri', '2026-12-25')], more), wed); return reviewedBy(all, all.find(c => c.id === id)!)?.id ?? null; };
   it('a class that has begun: its own', () => { expect(of('w1')).toBe('w1'); expect(of('now')).toBe('now'); });
   it('one that has not: the last one that is over, never a cancelled one, never one that still runs', () => { expect(of('fri')).toBe('w1'); expect(of('fri', { runs: [{ session_id: 'now', started_at: at('2026-12-23', '13:00'), ended_at: at('2026-12-23', '13:40') }] as never })).toBe('now'); });
+  it('one the coach started before its time: its own', () => { expect(of('fri', { runs: [{ session_id: 'fri', started_at: at('2026-12-23', '13:45'), ended_at: null }] as never })).toBe('fri'); });
   it('none yet: null', () => { const all = classesOf(rows([s('fri', '2026-12-25')]), wed); expect(reviewedBy(all, all[0])).toBeNull(); });
 });

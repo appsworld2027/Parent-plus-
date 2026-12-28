@@ -1,6 +1,6 @@
 [
-{"trace": "V6-SCR-27", "route": "student", "not_yet": "CHG-49: Overview, Moments, Next steps"},
-{"trace": "V6-SCR-28", "route": "feedback", "not_yet": "CHG-50: After class and To parents"},
-{"trace": "V6-SCR-46", "route": "menu", "not_yet": "CHG-53: My teaching and Recordings"},
-{"trace": "V6-SCR-49", "route": "settings", "not_yet": "CHG-53: what Record starts with"}
+{"trace": "V6-SCR-27", "route": "student", "changes": ["V6.6-CHG-49"], "not_yet": "Overview, Moments, Next steps"},
+{"trace": "V6-SCR-28", "route": "feedback", "changes": ["V6.6-CHG-50"], "not_yet": "After class and To parents"},
+{"trace": "V6-SCR-46", "route": "menu", "changes": ["V6.6-CHG-53"], "not_yet": "My teaching and Recordings"},
+{"trace": "V6-SCR-49", "route": "settings", "changes": ["V6.6-CHG-53"], "not_yet": "What Record starts with"}
 ]

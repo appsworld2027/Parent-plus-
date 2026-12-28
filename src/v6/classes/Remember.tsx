@@ -6,21 +6,27 @@ import { useLook } from '../../ui/v6/look';
 import { Card, Initial, Label, ListRow } from '../../ui/v6/parts';
 import { rememberFor, useMemory, type ClassDay, type Memory } from '../memory';
 import { SourceTag, dayShort } from '../memory/parts';
+import { useAuth } from '../../auth/AuthProvider';
+import { seen } from '../shell/seen';
 import { useShell } from '../shell/context';
 import type { OneClass } from './model';
 
-/** No screen waits longer than this for the memory: it opens without it, as V6.5, and what was kept comes by itself. Home waits as long. */
-const WAIT_MS = 2500;
-export type Kept = Memory & { /** The screen may open: the memory is known, cannot be read, or is late. */ ready: boolean };
+/** No screen waits longer than this for the memory: it opens without it, as V6.5, and what was kept comes by itself. */
+const WAIT_MS = 1500;
+/** What was read a moment ago stands there at once on the next screen, and is read again behind it. It goes with the sign-out. */
+const last = new Map<string, ClassDay[]>();
+seen.onForget(() => last.clear());
+export type Kept = Pick<Memory, 'days' | 'failed'> & { /** The screen may open: the memory is known, cannot be read, or is late. */ ready: boolean };
 export function useKeptOf(batch: string | null | undefined): Kept {
-  const memory = useMemory(batch), known = memory.days !== null || memory.failed, [late, setLate] = useState<string | null | undefined>(undefined);
+  const auth = useAuth(), { days: read, failed } = useMemory(batch), key = `${auth.session?.user.id} ${auth.academy?.id} ${batch}`, days = read ?? (failed ? null : last.get(key) ?? null), known = days !== null || failed, [late, setLate] = useState<string | null | undefined>(undefined);
   useEffect(() => { if (batch === undefined || known) return; const timer = setTimeout(setLate, WAIT_MS, batch); return () => clearTimeout(timer); }, [batch, known]);
-  return { ...memory, ready: known || (batch !== undefined && late === batch) };
+  useEffect(() => { if (read) last.set(key, read); }, [key, read]);
+  return { days, failed, ready: known || (batch !== undefined && late === batch) };
 }
-/** What was kept before this class, about the children who are in it now. */
+/** What was kept before this class, about the children who are in it now. A line with a safety word is not brought up here. */
 export function before(days: readonly ClassDay[], c: Pick<OneClass, 'session' | 'students'>): ClassDay[] {
   const start = Date.parse(c.session.starts_at), here = new Set(c.students.map(s => s.id));
-  return days.filter(d => Date.parse(d.startsAt) < start).map(d => ({ ...d, notes: d.notes.filter(n => n.section !== 'student' || (!!n.student && here.has(n.student))) }));
+  return days.filter(d => Date.parse(d.startsAt) < start).map(d => ({ ...d, notes: d.notes.filter(n => !n.safety && (n.section !== 'student' || (!!n.student && here.has(n.student)))) }));
 }
 /** `under`: room below it, where rows without a margin of their own follow. */
 export function Remember({ days, c, timeZone, top, under = 0 }: { days: readonly ClassDay[] | null; c: OneClass; timeZone: string; top?: number; under?: number }) {

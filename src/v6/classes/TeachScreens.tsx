@@ -21,7 +21,7 @@ import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { type Month } from './month';
-import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit, whyNoIdea } from './picked';
+import { batchFacts, courseOf, inCourse, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit, whyNoIdea } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
 import { Remember, useKeptOf } from './Remember';
@@ -145,11 +145,14 @@ export const RoadmapScreen: V6Screen = () => {
   for (const b of waiting) { const month = monthOf(b.id), from = packs[factsOf(b.id).course], same = month && offers.find(o => o.pack === from && weeksOf(o.month) === weeksOf(month)); if (same) { same.classes.push(b); same.months.push(month!); } else if (month) offers.push({ pack: from, month, classes: [b], months: [month] }); else none.push(b); }
   const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : monthOffered(pack, about);
   // Once every class has its course, what parents were given is shown, not what would be chosen today; classes with different weeks each under their names (QA-DEF-13503).
+  /** The weeks a class has: those its parents were given, else those it is offered. */
+  const weeksFor = (b: (typeof live)[number]) => (!waiting.includes(b) && rows.agreed?.[b.id]?.length ? rows.agreed[b.id] : monthOf(b.id)?.weeks.map(w => w.theme) ?? []);
   const months: { names: string[]; weeks: string[]; classes: typeof live }[] = [];
-  if (confirmed) for (const b of live) { const weeks = rows.agreed?.[b.id]?.length ? rows.agreed[b.id] : monthOf(b.id)?.weeks.map(w => w.theme) ?? []; if (!weeks.length) continue; const same = months.find(m => JSON.stringify(m.weeks) === JSON.stringify(weeks)); if (same) { same.names.push(b.name); same.classes.push(b); } else months.push({ names: [b.name], weeks, classes: [b] }); }
-  else if (shown) months.push({ names: [], weeks: shown.weeks.map(w => w.theme), classes: offers.find(o => o.month === shown)?.classes ?? [] });
-  /** Classes held in this week of the month these weeks stand for, whose coach said that the aim was reached or partly reached: nothing else counts (V6.6-CHG-48, V6-R-88). */
-  const done = (classes: typeof live, week: number) => classes.reduce((n, b) => { const f = factsOf(b.id); return n + covered((kept.days ?? []).filter(d => d.batch === b.id), { course: f.course, month: (f.block ?? 0) + 1, week }); }, 0);
+  if (confirmed) for (const b of live) { const weeks = weeksFor(b); if (!weeks.length) continue; const same = months.find(m => JSON.stringify(m.weeks) === JSON.stringify(weeks)); if (same) { same.names.push(b.name); same.classes.push(b); } else months.push({ names: [b.name], weeks, classes: [b] }); }
+  else if (shown) months.push({ names: [], weeks: shown.weeks.map(w => w.theme), classes: live.filter(b => JSON.stringify(weeksFor(b)) === weeksOf(shown)) });
+  /** Classes held in this week of the month these weeks stand for, whose coach said that the aim was reached or partly reached: nothing else counts (V6.6-CHG-48, V6-R-88).
+   *  What was taught before a course was confirmed belongs to none of its weeks. Dates of a class that was joined into this one belong to the course of that class. */
+  const done = (classes: typeof live, week: number) => classes.reduce((n, b) => { const f = factsOf(b.id); return n + covered((kept.days ?? []).filter(d => d.batch === b.id && !!teach && inCourse(teach, b.id, d.startsAt)), { course: f.course, month: (f.block ?? 0) + 1, week }); }, 0);
   const names: Record<CourseStyle, string> = { playful: t('common.playful'), structured: t('roadmap.structured'), exam: t('roadmap.exam-focused') };
   const pick = (s: CourseStyle) => { const before = chosen; setStyle(s); void saveStyle(s).then(() => data.reload(), () => { setStyle(before); shell.toast(t('prep.not-saved')); }); };
   const use = async () => {
@@ -167,7 +170,7 @@ export const RoadmapScreen: V6Screen = () => {
     {outdated.length > 0 && <Banner>{t('roadmap.weeks-no-longer-fit', { classes: outdated.map(b => b.name).join(', ') })}</Banner>}
     {none.length > 0 && <Banner>{t('roadmap.none-fits', { classes: none.map(b => b.name).join(', ') })}</Banner>}
     {confirmed ? <Banner tone="good" top={isDraftSport(sport) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
-      : data.manages ? (!live.length || offers.length > 0) && <View style={{ marginTop: isDraftSport(sport) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>
+      : data.manages ? (!live.length || offers.length > 0) && <Btn kind="main" style={{ marginTop: isDraftSport(sport) ? 0 : 11 }} title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} />
       : <Quiet style={{ marginTop: 11 }}>{t('a_assigned.owner-confirms')}</Quiet>}
     <Sheet visible={asking} onClose={() => setAsking(false)} title={t('roadmap.use-this-course')}>
       {offers.map((o, n) => <React.Fragment key={o.classes[0].id}><Quiet style={{ marginTop: 6 }}>{t('roadmap.parents-will-see', { classes: o.classes.map(b => b.name).join(', ') })}</Quiet>

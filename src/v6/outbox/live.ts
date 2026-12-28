@@ -51,8 +51,11 @@ const reviews: ReviewIO = {
     const now = r.data as { id: string; revision: number; class_notes: { id: string }[] } | null; return now && { id: now.id, revision: now.revision, lines: now.class_notes.map(n => n.id) };
   },
 };
+/** Told of every tick the server did not take, also one that had waited. */
+const hearLost = new Set<(d: TickData) => void>();
+export const onLostTick = (h: (d: TickData) => void) => { hearLost.add(h); return () => { hearLost.delete(h); }; };
 const lostTicks = new Map<string, unknown>(), tickOf = (d: TickData) => `${d.session} ${d.activity.key}`;
-const ticks = createTickSender(async d => { const r = await client().rpc('set_activity_done', { p_session: d.session, p_activity: d.activity.key, p_name: d.activity.name, p_done: d.done }); if (r.error) throw r.error; }, (d, error) => { lostTicks.set(tickOf(d), error); });
+const ticks = createTickSender(async d => { const r = await client().rpc('set_activity_done', { p_session: d.session, p_activity: d.activity.key, p_name: d.activity.name, p_done: d.done }); if (r.error) throw r.error; }, (d, error) => { lostTicks.set(tickOf(d), error); hearLost.forEach(h => h(d)); });
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
   senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender, review: createReviewSender(reviews) as Sender, tick: ticks as Sender },
@@ -114,5 +117,9 @@ export async function dropReview(owner: string, session: string) { const i = awa
 /** "We did it" beside an activity. 'kept': it goes by itself later. false: the server did not take it, and nothing is kept. */
 export async function keepTick(a: { owner: string; academy: string } & TickData): Promise<'saved' | 'kept' | false> {
   lostTicks.delete(tickOf(a)); const end = await outbox.keep(tickItem(a)); return lostTicks.delete(tickOf(a)) ? false : end;
+}
+/** This coach's own ticks of one class date. null: this server does not know them yet. */
+export async function savedTicks(owner: string, session: string): Promise<string[] | null> {
+  const r = await client().from('class_activity_ticks').select('activity_key').eq('session_id', session).eq('coach_id', owner); if (r.error) { if (['42P01', 'PGRST205'].includes(String(r.error.code))) return null; throw r.error; } return ((r.data ?? []) as { activity_key: string }[]).map(x => x.activity_key);
 }
 export const queuedTicks = async (owner: string): Promise<Item<TickData>[]> => await outbox.all('tick', owner) as Item<TickData>[];

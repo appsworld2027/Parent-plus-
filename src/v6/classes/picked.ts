@@ -6,7 +6,7 @@ import { buildPlan, type SessionPlan } from '../../teaching';
 import { about as aboutClass, courseOf, lessonOf, offeredTo, wayOf, what, type ClassFacts, type FactRows } from './course';
 import { bandOfBatch } from './month';
 
-export { courseOf, themeOf, monthOffered, about, offeredTo, weeksFit, what, type Approved, type ClassFacts, type FactRows } from './course';
+export { courseOf, inCourse, themeOf, monthOffered, about, offeredTo, weeksFit, what, type Approved, type ClassFacts, type FactRows } from './course';
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
 
 /** `subjects`: the viewer's own, the main one first; used only while the class's coach is not known. */
