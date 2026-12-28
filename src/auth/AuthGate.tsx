@@ -182,7 +182,8 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         if (outcome.ok) { setMessage(outcome.message); setRecoverSent(true); recoverUntil.current = Date.now() + recoveryResendWaitMs(appConfig.environment); } else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
       } else {
         // For the account of the link only, with the link's own key (QA-DEF-14970). Every other session ends; best effort.
-        const who = auth.resetOf?.email ?? '', { othersEnded, otherAccount } = await auth.saveNewPassword(password);
+        const who = auth.resetOf?.email ?? '', { othersEnded, otherAccount, signedOut } = await auth.saveNewPassword(password);
+        if (signedOut) onMode('login'); // Welcome says nothing; the sign-in form tells that it was saved, and the coach needs it next (QA-DEF-15035)
         setPassword(''); setConfirm('');
         feedback.show({ kind: 'success', title: 'Password updated', message: otherAccount && who ? shipped('auth.password-saved-other', { email: who }) : shipped(othersEnded ? 'auth.password-saved-everywhere' : 'auth.password-saved'), source: 'auth-password' });
         auth.finishRecovery();
@@ -330,7 +331,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   useEffect(() => { const done = !!auth.session && !!auth.academy; noteSetupFinished(done); if (done) void wipeForFinishedUser(deviceStorage).catch(() => undefined); }, [auth.session, auth.academy]);
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
   // Before loading: a sign-in in another tab makes the workspace load again, and must not take away what was typed here.
-  if (auth.recovery && auth.session) return <AuthForm key="reset" forceRecovery onPreview={() => {}} />;
+  if (auth.recovery && auth.session) return <AuthForm key="reset" forceRecovery onPreview={() => {}} onMode={setSavedMode} />;
   if ((auth.loading || auth.academyLoading) && coachV6() && !parent) return <Opening />;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (!auth.session && !entered && !parent && !savedMode && !auth.error && (!invite || coachV6())) return <Welcome invited={!!invite} onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
