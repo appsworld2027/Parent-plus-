@@ -40,7 +40,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
     {plan && <><Hero minHeight={150} top={4} maxWidth={300}><HeroWords label={t('common.theme')} title={plan.title} sub={agesOf(pack!, plan) ? t('plan.minutes-minutes-ages-ages', { minutes: plan.minutes, ages: agesOf(pack!, plan) }) : t('try.minutes-minutes', { minutes: plan.minutes })} /></Hero><View style={{ height: 12 }} /></>}
     {plan && madeForYounger(pack!, lesson.facts) && <Banner>{t('plan.none-for-ages')}</Banner>}
     {lesson.stale && <Banner>{t('plan.saved-no-longer-fits')}</Banner>}
-    <Remember days={kept.days} c={c} timeZone={data.timezone} top={plan ? 0 : 6} under={11} />{/* the plan opens with it (V6.6-CHG-47) */}
+    <Remember kept={kept} c={c} timeZone={data.timezone} top={plan ? 0 : 6} under={11} />{/* the plan opens with it (V6.6-CHG-47) */}
     {!!own && <Card top={plan ? 0 : 6}><Label>{t('plan.your-own-plan')}</Label><T style={{ marginTop: 4 }}>{own}</T></Card>}
     {plan ? <>{plan.stages.map((s, i) => <ListRow key={i} lead={<Mark tone="number" size={12}>{`${s.minutes}′`}</Mark>} title={s.title} sub={s.steps.join(' ')} />)}
       <Card><Label>{t('plan.you-ll-need')}</Label><Chips>{plan.materials.map(m => <Chip key={m} title={m} />)}</Chips></Card><DraftNotice pack={pack} /></>
