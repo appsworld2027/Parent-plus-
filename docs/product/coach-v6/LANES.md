@@ -15,10 +15,10 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | Session | Lane | Branch (parent `v6.6/development`) | Owns | Status |
 |---|---|---|---|---|
 | P314 | Orchestrator, hosted steps | `v6.6/records` | LANES.md, SESSION_STATE.md | Active |
-| P340 | Fresh check of the master against code and database; what the app already has | `v6.6/check` | 10-V6.6-CHANGES.md, 05-DECISIONS.md | opening |
-| P341 | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | opening |
-| P342 | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | opening |
-| P343 | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | opening |
+| P340 (`session_01GSzEdgRiWbQCivVhUALzNj`) | Fresh check of the master against code and database; what the app already has | `v6.6/check` | 10-V6.6-CHANGES.md, 05-DECISIONS.md | Active |
+| P341 (`session_01GSzEddywf5ucgXng2mcMZb`) | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | Active |
+| P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | Active |
+| P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Active |
 
   Next free index P344; next free defect 15025. Lanes D (recorder, phone store), E (review and memory logic), F (changed screens), G (picture for parents), Q (tester) and R (reviewer) open as section 13 says.
 
