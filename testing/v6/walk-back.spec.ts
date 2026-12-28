@@ -68,7 +68,7 @@ for (const [what, held] of [['every family connected', 0], ['one family not conn
 });
 test('after another coach signs in on this phone, nothing of the first is on Home or in Feedback', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: running() }); await go(page, 'Feedback'); await expect(page.getByTestId('v6-feedback')).toBeVisible(); await page.evaluate(() => { (window as Any).__data.batches[0].name = 'Second academy'; });
-  await button(page, 'Menu').click(); await button(page, /Settings/).click(); await button(page, 'Sign out').first().click(); const sure = page.getByRole('button', { name: /^Sign out/ }); if (await sure.count()) await sure.last().click().catch(() => undefined);
+  await button(page, 'Menu').click(); await button(page, /Settings/).click(); await button(page, 'Sign out').first().click(); const sure = page.getByRole('button', { name: /^Sign out/ }); if (await sure.count()) await sure.last().click({ timeout: 2000 }).catch(() => undefined); // no question comes when nothing waits: the button may just be going
   await button(page, 'I already have an account').click(); await slow(page); await watch(page); await page.evaluate(() => { const w = window as Any; w.__old = 0; const look = () => { if (document.body.innerText.includes('Beginners')) w.__old++; requestAnimationFrame(look); }; look(); });
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByText('Second academy').first()).toBeVisible({ timeout: 25_000 }); expect(await page.evaluate(() => (window as Any).__old)).toBe(0);
 });
