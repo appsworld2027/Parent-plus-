@@ -4,7 +4,7 @@
 //        `step` left out: no line (a question such as "Keep this draft?"). `controls`: the foot holds record controls and gets their space. `at`: change it to send the focus back to the title (a new page of the sheet).
 //   <Steps at={1} />                     Capture · Review · Keep on its own.
 //   <Middle> <Head>                      what stands in the middle of the sheet, 8 (half) or 12 (full) between its parts.
-//   <RoundControl kind="record" | "stop" | "photo" size label onPress disabled turning />   the round buttons with the ring that turns: slowly, 'fast' while recording, 'no' on pause.
+//   <RoundControl kind="record" | "stop" | "photo" size label onPress disabled turning />   the round buttons with the ring that turns: slowly, 'fast' while recording, 'off' on pause.
 //   <FilmBox kind="video" | "photo" uri seconds onDiscard again onAgain onEnded seek>    a video or photo in memory with Discard, time and the second button over it. Play in the middle; no browser controls, no full screen,
 //        no download, no share, no casting, no picture-in-picture, no long-press menu; covered while the app is in the background. `children`: a button over it (Fill in the notes). `onEnded`: it has played to its end.
 //   <SoundBar sound={blob | null} seconds={12} />    play and pause for a sound in memory. One sound plays at a time. null: the button is off.
@@ -59,7 +59,7 @@ export function Middle({ children }: React.PropsWithChildren) { const half = Rea
 export function Head({ children }: React.PropsWithChildren) { const half = React.useContext(Half); return <T accessibilityRole="header" aria-level={3} size={half ? 18 : 21} weight={700} line={1.2} track={-0.01} style={{ textAlign: 'center' }}>{children}</T>; }
 
 /** record: blue with a microphone. stop: red with a square. photo: the white shutter. */
-export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow' }: { kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'no' }) {
+export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow' }: { kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'off' }) {
   const { c } = useLook(), half = React.useContext(Half), size = given ?? (kind === 'photo' ? (half ? 54 : 68) : half ? 62 : 78), photo = kind === 'photo';
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1, backgroundColor: photo ? c.white : kind === 'stop' ? c.bad : c.main, ...(photo && { borderWidth: 5, borderColor: c.glow, boxShadow: `0 0 0 3px ${c.white}` }) }}>
     <RoundRing size={size} out={photo ? 14 : 8} turning={turning} />{kind === 'stop' ? <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;

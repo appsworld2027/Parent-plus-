@@ -31,5 +31,5 @@ for (const [size, width] of [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as 
 for (const role of ['admin', 'coach'] as const) test(`nothing planned, ${role}: no "Add my schedule", which the database would refuse`, async ({ page }) => {
   // Straight from Today: Growth itself is the owner’s.
   await openToday(page, SUBJECTS[0], { role, tables: { class_sessions: [] } }); await button(page, /schedule observations/i).click(); await expect(page.getByTestId('v6-observe')).toBeVisible(); await expect(page.getByText('When the owner adds classes, we can observe your rhythm.', { exact: true })).toBeVisible();
-  await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });

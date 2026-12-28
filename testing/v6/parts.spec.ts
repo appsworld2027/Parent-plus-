@@ -8,7 +8,7 @@ type Where = { route: string; state: string; sel: string; /** A change to the pr
 const at = (route: string, stage: number, sel: string, more: Partial<Where> = {}): Where => ({ route, state: `setStage(${stage})`, sel, ...more });
 const CLOCK = `document.querySelectorAll('#p1 .cdn').forEach(e=>e.textContent='in 2 h 10 m 00 s')`;
 const PARTS: Record<string, Where> = {
-  topbar: at('today', 10, '.top'), bottombar: at('today', 7, '.nav', { also: ['38,63 34×3'] }), title: at('class', 7, '.pt'),
+  topbar: at('today', 10, '.top'), bottombar: at('today', 7, '.nav', { also: ['28,68 34×3', '156,-9 78×54'] }), title: at('class', 7, '.pt'),
   hero: at('today', 7, '.hero'), heroTitle: at('today', 11, '.hero'), band: at('today', 7, '.nxc', { tidy: CLOCK }), roadmap: at('today', 3, '.c.road'), add: at('today', 7, '.adb'), doors: at('today', 7, '.tiles.tl'), rail: at('today', 7, '.rail'),
   next: at('today', 4, '.c.pri'), rhythm: at('today', 7, '.c:has(.week)'), classCard: at('classes', 7, 'button.c'), linkCard: at('menu', 7, 'button.c:last-of-type'),
   empty: at('notif', 7, '.c'), error: { route: 'plan', state: `setStage(7);S.sim='error'`, sel: '.c' }, offline: { route: 'plan', state: `setStage(7);S.sim='offline'`, sel: '.banner' }, confirmed: at('roadmap', 7, '.banner'),

@@ -29,7 +29,7 @@ test('during a class started early, Quick note is about that class', async ({ pa
   await open(page, SUBJECTS[0], { data: { ...own, batches: [...own.batches!, { ...(own.batches![0] as object), id: uuid(32), name: 'Advanced' }], class_sessions: [...SESSIONS, early], class_runs: [{ session_id: early.id, started_at: at('2026-12-23', '17:19'), ended_at: null }],
     enrolments: [...own.enrolments!, { id: uuid(300), student_id: KID(5), batch_id: uuid(32), starts_on: '2026-01-01', ends_on: null }] } });
   await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible(); await expect(button(page, 'Aarav')).toHaveCount(0);
-  await tab(page, 'Today' as 'Feedback'); await button(page, '✎ Quick note').click(); await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible();
+  await tab(page, 'Home' as 'Feedback'); await button(page, '✎ Quick note').click(); await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible();
 });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';

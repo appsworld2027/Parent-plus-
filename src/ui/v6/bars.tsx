@@ -3,9 +3,10 @@ import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, u
 import { Platform, Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { Logo, T, Tap, useBottomSpace, useRoom, useTopSpace } from './kit';
 import { v6Date } from './dates';
-import { Icon, TabIcon } from './icons';
+import { Icon, type IconName } from './icons';
 import { useLook } from './look';
 import { RingFace, RingGlow } from './ring';
+import { TabIcon } from './tabPictures';
 
 /** Today's date, still right when the app stays open past midnight. */
 function useNow(): Date { const [now, setNow] = useState(() => new Date()); useEffect(() => { const t = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(t); }, []); return now; }
@@ -39,7 +40,7 @@ export type BarTab = typeof TAB_ITEMS[number][0];
 /** What Record does here (V6-R-75). The shell says it once, so every screen that draws the bar has the same button. */
 export const RecordHere = createContext<() => void>(() => undefined);
 /** Higher than this and the tabs stand on two lines (very large text): then Record stays inside the bar instead of standing over the line above it. */
-const TWO_LINES = 120;
+const TWO_LINES = 120, CAMERA: IconName = 'camera', MICROPHONE: IconName = 'microphone';
 export function BottomBar({ tab, onTab }: { tab: BarTab | null; onTab: (tab: BarTab) => void }) {
   const { c, t } = useLook(), bottom = useBottomSpace(), room = useRoom(), record = useContext(RecordHere), [high, setHigh] = useState(0), tall = high > TWO_LINES;
   return <View testID="v6-bottombar" role="navigation" accessibilityLabel={t('common.main')} onLayout={e => setHigh(e.nativeEvent.layout.height)} style={[{ zIndex: 2, flexDirection: 'row', flexWrap: 'wrap', paddingTop: 6, paddingHorizontal: 8, paddingBottom: Math.max(12, bottom), borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.nav }, Platform.OS === 'web' && { backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as ViewStyle]}>
@@ -54,6 +55,6 @@ function RecordButton({ tall, onPress }: { tall: boolean; onPress: () => void })
   const { c, t } = useLook();
   return <Pressable testID="v6-record" accessibilityRole="button" accessibilityLabel={t('rec.button-label')} aria-haspopup="dialog" onPress={onPress} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 78, alignItems: 'center', justifyContent: 'flex-end', gap: 5, paddingBottom: 6, marginTop: tall ? 6 : -20, zIndex: 0, ...(Platform.OS === 'web' && { isolation: 'isolate' }) as object }}>
     <RingGlow style={{ left: 0, right: 0, bottom: 24 }} />
-    <RingFace style={{ height: 50, gap: 4, paddingHorizontal: 7 }}><Icon name="camera" size={22} color={c.recordInk} stroke={2} /><View style={{ width: 1, height: 20, backgroundColor: c.recordInk, opacity: 0.27 }} /><Icon name="microphone" size={20} color={c.recordInk} stroke={2} /></RingFace>
+    <RingFace style={{ height: 50, gap: 4, paddingHorizontal: 7 }}><Icon name={CAMERA} size={22} color={c.recordInk} stroke={2} /><View style={{ width: 1, height: 20, backgroundColor: c.recordInk, opacity: 0.27 }} /><Icon name={MICROPHONE} size={20} color={c.recordInk} stroke={2} /></RingFace>
     <T aria-hidden size={11} weight={800} color={c.accent}>{t('rec.record')}</T></Pressable>;
 }

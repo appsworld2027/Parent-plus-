@@ -1,0 +1,22 @@
+// V6.6 (10-V6.6-CHANGES 4.6, 6.4; DATABASE_CHANGES.md 28 Dec 2026, section 6): the files of pictures that were taken back are really deleted, by a job every ten minutes. Database and storage are answers written here.
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createPictureCleanup, deletePicture, type CleanupDeps } from '../supabase/functions/picture-cleanup/handler';
+
+const A = 'a1/s1/one.jpg', B = 'a1/s1/two.jpg';
+const deps = (over: Partial<CleanupDeps> = {}): CleanupDeps => ({ authorised: async () => true, pending: vi.fn(async () => [A, B]), remove: vi.fn(async () => true), clear: vi.fn(async () => undefined), ...over });
+const run = async (d: CleanupDeps, method = 'POST') => { const r = await createPictureCleanup(d)(new Request('https://f.test', { method })); return { status: r.status, body: await r.json() }; };
+let spies: ReturnType<typeof vi.spyOn>[] = [];
+beforeEach(() => { spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map(k => vi.spyOn(console, k)); });
+afterEach(() => { for (const s of spies) expect(s).not.toHaveBeenCalled(); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+test('every listed file is deleted, then taken off the list; the answer holds numbers only', async () => { const d = deps(); expect(await run(d)).toEqual({ status: 200, body: { deleted: 2, failed: 0 } }); expect(d.clear).toHaveBeenCalledTimes(2); expect(d.pending).toHaveBeenCalledWith(200); });
+test('a file that could not be deleted stays on the list for the next run', async () => { const d = deps({ remove: async p => { if (p === A) throw new Error(p); return true; } }); expect((await run(d)).body).toEqual({ deleted: 1, failed: 1 }); expect(d.clear).toHaveBeenCalledExactlyOnceWith(B); expect((await run(deps({ remove: async () => false }))).body).toEqual({ deleted: 0, failed: 2 }); });
+test('deleted, but not taken off the list: counted as not done, tried again', async () => { expect((await run(deps({ clear: async () => { throw new Error('x'); } }))).body).toEqual({ deleted: 0, failed: 2 }); });
+test('without the secret nothing happens, also when the check itself fails', async () => { for (const authorised of [async () => false, async () => { throw new Error('x'); }]) { const d = deps({ authorised }); expect(await run(d)).toEqual({ status: 401, body: { code: 'NOT_ALLOWED' } }); expect(d.pending).not.toHaveBeenCalled(); } expect((await run(deps(), 'GET')).status).toBe(405); });
+test('the list cannot be read: a code, no reason', async () => { expect(await run(deps({ pending: async () => { throw new Error(A); } }))).toEqual({ status: 500, body: { code: 'UNAVAILABLE' } }); });
+test('a slow storage does not outlive the run: the rest waits for the next one', async () => { vi.useFakeTimers(); let at = 0; const d = deps({ pending: async () => Array.from({ length: 50 }, (_, i) => `p${i}`), remove: vi.fn(() => new Promise<boolean>(ok => setTimeout(() => ok(true), 15_000))) }); let r: Awaited<ReturnType<typeof run>> | null = null; void run(d).then(x => { r = x; }); while (!r && at < 200_000) { await vi.advanceTimersByTimeAsync(5000); at += 5000; } expect(at).toBeLessThanOrEqual(120_000); expect(r!.body.deleted + r!.body.failed).toBe(50); expect(r!.body.failed).toBeGreaterThan(0); });
+test('storage is asked for exactly this file in exactly this bucket; gone already is gone', async () => {
+  const f = vi.fn(async (_u: string | URL | Request, _i?: RequestInit) => new Response('{}')); expect(await deletePicture('https://s.test', 'key', f)('a 1/x#y.jpg')).toBe(true); expect(f.mock.calls[0][0]).toBe('https://s.test/storage/v1/object/parentplus-class-media/a%201/x%23y.jpg'); expect(f.mock.calls[0][1]).toMatchObject({ method: 'DELETE' }); expect(f.mock.calls[0][1]!.headers).not.toHaveProperty('Content-Type');
+  const says = (status: number, body = '') => deletePicture('https://s.test', 'key', async () => new Response(body, { status }))(A); expect(await Promise.all([says(404), says(400, '{"statusCode":"404","error":"not_found"}'), says(400, '{"error":"other"}'), says(500), says(403)])).toEqual([true, true, false, false, false]);
+});
+test.each(['', '../x.jpg', 'a/../../voice-notes/x', '/a.jpg', 'a//b.jpg'])('a path that is no path of ours is never sent to storage: "%s"', async path => { const f = vi.fn(async () => new Response('{}')); expect(await deletePicture('https://s.test', 'key', f)(path)).toBe(false); expect(f).not.toHaveBeenCalled(); });

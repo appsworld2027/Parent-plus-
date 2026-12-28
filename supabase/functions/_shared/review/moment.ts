@@ -1,8 +1,8 @@
 // moment-notes: up to three stills of a short video, and the words heard and typed, become a draft of the notes (10-V6.6-CHANGES CHG-35, 6.4). The rules are the prototype's (aiAsk, aiFill, AIBAD).
 import { LIMITS, type MomentAnswer, type MomentPoint, type MomentRequest } from './contract.ts';
-import { disguise, labelOf } from './names.ts';
+import { disguise, labelOf, unreadable } from './names.ts';
 import { readMaterial } from './material.ts';
-import { capital, cleanLine, safetyOf, list, numbersSaid } from './safe.ts';
+import { capital, cleanLine, harmless, safetyOf, list, numbersSaid } from './safe.ts';
 import { forChild, skillBook, type Prepared, type Question } from './sort.ts';
 
 const maybe = (type: string) => ({ type: [type, 'null'] });
@@ -26,10 +26,10 @@ Rules
 title: at most 6 words. story: 2 to 5 items, what happens at a second, at most 16 words each. points: 0 to 5 key points for this class, at most 16 words each; from "picture" with its second in "at", or from "words" with the exact words copied in "quote"; child only if you were told who it is; skill one of the list or null; going "well", "practice" or null. next: 0 to 2 small ideas for the next class, each follows from the point at that place, from 0; at most 14 words.`;
 
 export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { question: Question } {
-  const names = disguise(r.children, r.others ?? [], [r.subject, r.theme, ...(r.activity ? [r.activity.name] : []), ...r.skills]), skills = skillBook(r.skills), hide = (t: string) => names.hide(t).text;
+  const names = disguise(r.children, r.others ?? [], [r.subject, r.theme, ...(r.activity ? [r.activity.name] : []), ...r.skills]), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
   const heard = readMaterial(r.said, names), typed = readMaterial(r.wrote, names);
   const seen = r.children.flatMap((c, i) => (r.visible.includes(c.id) ? [labelOf(i)] : [])), one = !r.none && seen.length === 1 ? seen[0] : null;
-  const user = { subject: hide(r.subject), theme: hide(r.theme), activity: r.activity ? hide(r.activity.name) : null, skills: skills.all.map(hide), pictures_at: r.at, seconds: r.seconds, seen: r.none ? 'no child' : one ? `only ${one}` : 'several children; you cannot know who is who, so always write "a child"', heard: heard.sent, typed: typed.sent };
+  const user = { subject: hide(r.subject), theme: hide(r.theme), activity: (r.activity && hide(r.activity.name)) || null, skills: skills.all.map(hide).filter(Boolean), pictures_at: r.at, seconds: r.seconds, seen: r.none ? 'no child' : one ? `only ${one}` : 'several children; you cannot know who is who, so always write "a child"', heard: heard.sent, typed: typed.sent };
   const middle = r.at[Math.floor(r.at.length / 2)] ?? 0;
   const question: Question = { name: 'moment_notes', system: MOMENT_SYSTEM, user: JSON.stringify(user), schema: MOMENT_SCHEMA, tokens: 1500, sample: { title: 'Sample notes from the stand-in', story: [{ at: middle, text: 'Sample line, nobody looked at the picture' }], points: [], next: [] } };
   const second = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(Math.floor(r.seconds), Math.round(v))) : 0), someone = (t: string) => names.show(t, l => (l === one ? names.name(l) : 'a child'));

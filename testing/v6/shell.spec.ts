@@ -8,7 +8,7 @@ const bar = (page: Page) => page.getByTestId('v6-bottombar'), today = (page: Pag
 const STANDS_IN: Record<string, string> = { Classes: 'Schedule', Students: 'Students', Feedback: 'Collect Feedback' };
 async function home(page: Page) {
   if (await earlier(page).isVisible()) await page.getByRole('tab', { name: 'Today', exact: true }).click();
-  else if (await bar(page).isVisible()) await bar(page).getByRole('button', { name: 'Today', exact: true }).click();
+  else if (await bar(page).isVisible()) await bar(page).getByRole('button', { name: 'Home', exact: true }).click();
   else await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(today(page)).toBeVisible();
 }
@@ -19,7 +19,7 @@ test('signed in with V6 on: every tab and the menu open from Today and lead back
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(today(page)).toBeVisible();
-  expect((await bar(page).getByRole('button').allInnerTexts()).map(t => t.trim().split('\n').pop())).toEqual(['Today', 'Classes', 'Students', 'Feedback']);
+  expect((await bar(page).getByRole('button').allInnerTexts()).map(t => t.trim().split('\n').pop())).toEqual(['Home', 'Classes', 'Record', 'Students', 'Feedback']);
   for (const [tab, old] of Object.entries(STANDS_IN)) {
     await bar(page).getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByTestId(`v6-${tab.toLowerCase()}`).or(earlier(page))).toBeVisible();
