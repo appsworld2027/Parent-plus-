@@ -1,7 +1,7 @@
 // What a child's page takes from the memory (V6.6-CHG-49): the classes that are this child's, the class a moment belongs to, and the lesson a skill comes up in.
 import { describe, expect, it } from 'vitest';
 import type { ClassDay } from '../src/v6/memory';
-import { comesUpIn, daysOf, everyoneIn, lastBegun, nextClass } from '../src/v6/students/childPage';
+import { withoutNote, comesUpIn, daysOf, everyoneIn, lastBegun, nextClass } from '../src/v6/students/childPage';
 
 const day = (session: string, batch: string, about: string[] = []) => ({ session, batch, className: batch, startsAt: '', endsAt: '', reviewed: true, reviews: [], mine: true, notes: about.map(student => ({ section: 'student', student })) }) as unknown as ClassDay;
 const s = (id: string, batch_id: string, starts_at: string, status = 'scheduled') => ({ id, batch_id, starts_at, ends_at: starts_at.replace('T10', 'T11'), status });
@@ -19,4 +19,8 @@ it('a skill comes up in the next lesson only where the course says that lesson l
 it('a child who is no longer on an invited coach’s list is still known by the lines kept about them, so another child’s page does not name them', () => {
   const rows = [{ notes: [{ student: 'k9', student_name: 'Rohan' }, { student: 'k1', student_name: 'Old name' }, { student: null, student_name: null }] }] as unknown as Parameters<typeof everyoneIn>[1], all = everyoneIn([{ id: 'k1', name: 'Aarav' }], rows);
   expect(all).toEqual([{ id: 'k1', name: 'Aarav' }, { id: 'k9', name: 'Rohan', left: true }]);
+});
+it('a recording with this child that has no line on the page is kept without a note; another child in its title is not named', () => {
+  const all = [{ id: 'c1', title: 'Circle', students: [{ id: 'k1' }] }, { id: 'c2', title: 'With Kabir', students: [{ id: 'k1' }, { id: 'k2' }] }, { id: 'c3', title: 'Other', students: [{ id: 'k2' }] }];
+  expect(withoutNote(all, 'k1', new Set(['c1', null]), s => s.replace('Kabir', 'a classmate')).map(r => r.title)).toEqual(['With a classmate']);
 });
