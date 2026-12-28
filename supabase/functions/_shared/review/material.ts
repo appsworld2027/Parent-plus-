@@ -1,9 +1,9 @@
 // The coach's words, sentence by sentence: what may be sent, and where in them a quote of the AI stands.
-import type { Disguise } from './names.ts';
+import { unreadable, type Disguise } from './names.ts';
 import type { SafetyKind } from './contract.ts';
 import { safetyOf, ORDER } from './safe.ts';
 
-export type Sentence = { text: string; from: number; to: number; /** As it goes out. */ sent: string; labels: string[]; safety: SafetyKind | null; order: boolean; /** The one child it is about, by name or by "he" and "she" right after the name. */ about: string | null; guess: boolean };
+export type Sentence = { text: string; from: number; to: number; /** As it goes out. */ sent: string; labels: string[]; safety: SafetyKind | null; /** An order to an AI, or letters nobody here can read: not sent. */ order: boolean; /** The one child it is about, by name or by "he" and "she" right after the name. */ about: string | null; guess: boolean };
 export type Material = { sentences: Sentence[]; /** The sentences that may be sent, one a line. */ sent: string; /** The sentences a quote stands in; null when it is not in what was sent. */ find(quote: unknown): Sentence[] | null };
 const SOMEBODY = /^(?:(?:and|but|then|so|also|now|later|today|aur|phir|और|फिर|लेकिन)[\s,]+)*(?:he|she|his|her|him|usne|uska|uski|usko|use|woh|wo|vo|उसने|उसका|उसकी|उसको|उसे|वह|वो)(?![\p{L}\p{M}])/iu;
 const LONG = 240;
@@ -26,7 +26,7 @@ export function readMaterial(text: string, names: Disguise): Material {
   const sentences = cutUp(text).map(({ from, to }): Sentence => {
     const own = text.slice(from, to), h = names.hide(own), who = h.labels.length === 1 ? names.who(h.labels[0]) : null, guess = !h.labels.length && !!before.about && SOMEBODY.test(own);
     const s: Sentence = { text: own, from, to, sent: h.text.replace(/\s+/g, ' '), labels: h.labels, // The app's words know "hit him", not "hit Aarav".
-      safety: safetyOf(own) ?? safetyOf(names.show(h.text, () => 'him')), order: ORDER.test(own), about: who?.sure ? h.labels[0] : guess ? before.about : null, guess }; before = s; return s;
+      safety: safetyOf(own) ?? safetyOf(names.show(h.text, () => 'him')), order: ORDER.test(own) || unreadable(own), about: who?.sure ? h.labels[0] : guess ? before.about : null, guess }; before = s; return s;
   });
   const open = sentences.filter(s => !s.safety && !s.order), sent = open.map(s => s.sent).join('\n'), hay = plain(sent); let start = 0; const spans = open.map(s => { const at = { s, from: start, to: start + s.sent.length }; start += s.sent.length + 1; return at; });
   return { sentences, sent, find(quote) {

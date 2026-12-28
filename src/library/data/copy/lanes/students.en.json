@@ -127,7 +127,6 @@
  "feedback.say-group-topic": "Today the group worked on {topic}.",
  "feedback.say-child-topic": "{student} worked on {topic}.",
  "feedback.say-skills": "Skills we saw: {skills}.",
- "feedback.say-confidence-effort": "Confidence: {confidence}, effort: {effort}.",
  "feedback.say-confidence": "Confidence: {confidence}.",
  "feedback.say-effort": "Effort: {effort}.",
  "feedback.say-milestone": "Milestone: {milestone}.",
