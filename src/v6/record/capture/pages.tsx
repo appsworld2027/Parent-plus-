@@ -88,7 +88,7 @@ export function Failed({ of: { do: d, way, fail, opening, say } }: Page) {
 }
 /** V6-SHT-23. */
 export function Draft({ of: { do: d, draft } }: Page) {
-  const { t } = useLook(), { taken, values, className } = draft!, own = values?.purpose !== 'keep' && values?.purpose !== 'me', name = values?.title.trim() || (own && values?.activity?.name) || (own && className ? t('check.name-class', { kind: kindName(taken.mode, t), className }) : kindName(taken.mode, t));
+  const { t } = useLook(), { taken, values, className } = draft!, own = values?.purpose !== 'keep' && values?.purpose !== 'me', name = values?.title.trim() || (own && values?.activity?.name) || (own && className ? `${kindName(taken.mode, t)}, ${className}` : kindName(taken.mode, t));
   return <CaptureSheet size="half" title={t('rec.unfinished')} onClose={() => d.finish()} testID="v6-record-sheet" at="draft" foot={<><Btn stays kind="main" title={t('rec.continue')} onPress={d.takeUp} /><Btn kind="ghost" title={t('rec.discard-new')} onPress={d.dropDraft} /></>}>
     <Middle><Sign>{ICON[taken.mode]}</Sign><Head>{name}</Head><Quiet center>{t('rec.private-draft')}</Quiet></Middle></CaptureSheet>;
 }

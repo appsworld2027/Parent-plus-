@@ -38,7 +38,7 @@ export const Settings: V6Screen = ({ params }) => {
     <Found />
     <RecordPrefsCard />
     {failed && <Banner>{t('settings.signed-out-failed')}</Banner>}
-    <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { const here = still(), ask = isPractice(session) || await hasUnsentDrafts(session?.user.id), as = ask ? await askedAs(session?.user.id) : 'drafts'; if (!here()) return; setWhat(as); if (ask) setAsking(true); else await leave(); })} />
+    <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { const here = still(), [unsent, as] = await Promise.all([hasUnsentDrafts(session?.user.id), askedAs(session?.user.id)]), ask = isPractice(session) || unsent; if (!here()) return; setWhat(as); if (ask) setAsking(true); else await leave(); })} />
     <Ask visible={asking} title={t(isPractice(session) ? 'auth.practice-title' : `settings.${what}-title`)} message={t(isPractice(session) ? 'auth.practice-message' : `settings.${what}-message`)} yes={t(isPractice(session) ? 'settings.sign-out' : `settings.${what}-yes`)} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />
   </Page>;
 };

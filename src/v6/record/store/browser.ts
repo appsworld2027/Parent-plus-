@@ -3,7 +3,7 @@
 import { PhoneError, type PhoneRow, type Shelf } from './store';
 
 export const NAME = 'coachplus-on-this-phone';
-const ROWS = 'rows', SOUNDS = 'sounds', PATIENCE = 8_000;
+const ROWS = 'rows', SOUNDS = 'sounds', PATIENCE = 8_000, /** A long sound on a slow phone. */ WRITING = 20_000;
 const reason = (e: unknown): PhoneError => {
   if (e instanceof PhoneError) return e; const name = (e as { name?: string } | null)?.name ?? '', text = String((e as { message?: string } | null)?.message ?? name);
   return new PhoneError(name === 'QuotaExceededError' ? 'full' : 'failed', text);
@@ -19,15 +19,17 @@ const open = () => new Promise<IDBDatabase>((ok, no) => {
 });
 /** One step over both tables. It counts as done only when the browser says that all of it is written. */
 async function step<T>(mode: IDBTransactionMode, work: (rows: IDBObjectStore, sounds: IDBObjectStore, done: (value: T) => void, fail: (e: unknown) => void) => void): Promise<T> {
-  const db = await open();
+  const db = await open(); let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await new Promise<T>((ok, no) => {
       const t = db.transaction([ROWS, SOUNDS], mode, { durability: 'strict' }); let value: T, why: unknown;
       t.oncomplete = () => ok(value); t.onabort = () => no(reason(why ?? t.error));
-      const fail = (e: unknown) => { why ??= e; try { t.abort(); } catch { no(reason(why)); } };
+      const fail = (e: unknown) => { why ??= e; try { t.abort(); } catch { /* it is over already: it says itself how it ended */ return; } no(reason(why)); };
+      // A page the phone had put to sleep may never hear the end. What is given up is undone, so "not kept" stays true.
+      timer = setTimeout(() => fail(new PhoneError('failed', 'no end')), mode === 'readonly' ? PATIENCE : WRITING);
       try { work(t.objectStore(ROWS), t.objectStore(SOUNDS), v => { value = v; }, fail); } catch (e) { fail(e); }
     });
-  } catch (e) { throw reason(e); } finally { db.close(); }
+  } catch (e) { throw reason(e); } finally { clearTimeout(timer); db.close(); }
 }
 export const browserShelf = (): Shelf => ({
   rows: () => step<PhoneRow[]>('readonly', (rows, _, done) => { const q = rows.getAll(); q.onsuccess = () => done(q.result as PhoneRow[]); }),
