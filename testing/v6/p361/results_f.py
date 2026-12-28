@@ -25,3 +25,9 @@ R['D01']=(P,'For all four buttons: from opening to the tap no request carries wo
 R['A09']=(P,'Kept sound: there after 29 days, gone when the app opens after 30. An unfinished class review, written to the phone every five seconds: found again after the page died, gone when the app opens after 24 hours.'+LIM,'',q+'; '+un,'',UI+'; kept sound '+J)
 R['A10']=(P,'The coach is asked first; after sign-out neither a kept sound nor an unfinished recording nor an address is left. In a second tab it is different: row A12.'+LIM,'',q+'; '+un,'',UI+'; kept sound '+J)
 R['A07']=(P,R['A07'][1]+' The pieces of a class review that is still being recorded are gone after Discard and after Save too.','',R['A07'][4]+'; '+un if False else q+'; '+v+'; '+un,'',J+'; pieces '+UI)
+# One small picture for each browser row, taken on v6.6/join-next 6aac27212, where the recording, child's page and parent probes ran once more with the same results.
+import glob
+for _p in sorted(glob.glob(E+'Q361-*--*.jpg')):
+    _k=_p.split('Q361-')[-1].split('--')[0]; _r=list(R[_k]); _r[3]=_r[3]+'; '+_p; R[_k]=tuple(_r)
+J2='; again on 6aac27212 (v6.6/join-next)'
+for _k in ('A06','A07','A08','A09','A10','A11','A12','A13','C14','C17','D01','E07'): _r=list(R[_k]); _r[5]=_r[5]+J2; R[_k]=tuple(_r)

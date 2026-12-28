@@ -37,3 +37,5 @@ export async function ways(page: Page) {
     out.push(await e.evaluate((x, h) => ({ tag: x.tagName, hit: h, controls: x.hasAttribute('controls'), list: x.getAttribute('controlslist'), pip: (x as any).disablePictureInPicture, remote: (x as any).disableRemotePlayback, menu: (window as any).__menus.every((m: boolean) => m) && (window as any).__menus.length ? 'stopped' : 'OPENS', drag: (x as any).draggable, download: x.hasAttribute('download') }), hit)); }
   return out as { tag: string; hit: boolean; controls: boolean; list: string | null; pip: boolean; remote: boolean; menu: string; drag: boolean; download: boolean }[];
 }
+/** One small picture for a row of the QA report: evidence/<row>--<name>.jpg. Drawn camera picture, invented people. */
+export const shot = (page: Page, row: string, name: string) => page.screenshot({ path: `testing/results/2026-12-28/Q361-v66-privacy/evidence/Q361-${row}--${name}.jpg`, type: 'jpeg', quality: 55, scale: 'css' });
