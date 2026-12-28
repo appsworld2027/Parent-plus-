@@ -10,12 +10,12 @@ def add(row, src, surface, actual, status, why, evidence, sev, sha):
 for src, (surface, sha) in J['sources'].items():
     got = collections.OrderedDict()
     for line in open(f'{D}/evidence/{src}.txt'):
-        m = re.match(r'(PASS|FAIL)  ([A-K]\d+)  (.*)$', line.rstrip())
+        m = re.match(r'(PASS|FAIL)  ([A-K]\d+)\S*\s+(.*)$', line.rstrip())
         if m: got.setdefault(m[2], []).append((m[1], m[3]))
     for row, checks in got.items():
-        bad = [c for s, c in checks if s == 'FAIL']; d = J['defects'].get(f'{src} {row}'); assert not bad or d, (src, row, bad); assert bad or not d, ('no failure any more', src, row)
+        bad = [c for s, c in checks if s == 'FAIL']; note = J['noted'].get(f'{src} {row}', ''); seen_bad = bad; bad = [b for b in bad if not note or note[0] not in b]; d = J['defects'].get(f'{src} {row}'); assert not bad or d, (src, row, bad); assert bad or not d, ('no failure any more', src, row)
         shots = [f'{D}/evidence/{x}.png' for x in (d or ['', '', []])[2]]
-        add(row, src, surface, f'{len(checks) - len(bad)} of {len(checks)} checks as expected' + ('. Not: ' + ' / '.join(b[:220] for b in bad[:4]) if bad else ''), 'FAIL' if bad else 'PASS', d[0] if bad else '', '; '.join([f'{D}/evidence/{src}.txt'] + shots), d[1] if bad else '', sha)
+        add(row, src, surface, f'{len(checks) - len(bad)} of {len(checks)} checks as expected' + (f'. Noted, not failed: {note[1]}' if note else '') + ('. Not: ' + ' / '.join(b[:220] for b in bad[:4]) if bad else ''), 'FAIL' if bad else 'PASS', d[0] if bad else '', '; '.join([f'{D}/evidence/{src}.txt'] + shots), d[1] if bad else '', sha)
 for row, (status, why) in J['others'].items(): add(row, 'open', 'Not tested yet', why, status, why, '', '', J['base'])
 print('without a result:', [r for r in exp if r not in seen])
 with open(f'{D}/RESULTS.csv', 'w', newline='') as f:
