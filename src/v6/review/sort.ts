@@ -66,6 +66,8 @@ export const safetyOfText = (text: string): SafetyKind | null => safetyIn({ text
 const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])(?!\s+(?:\p{L}+\s+)?(?:at|into|onto|in|on)\s+(?:him|her|them|me|his|their|another|someone|somebody|a (?:child|boy|girl|kid|classmate)|the (?:others?|children|kids|coach))(?![\p{L}]))/giu;
 const safetyIn = (s: { text: string; safety: SafetyKind | null }, shownAsHim: string): SafetyKind | null => (s.safety && BALL.test(s.text) ? (BALL.lastIndex = 0, safetyOf(s.text.replace(BALL, 'played')) ?? safetyOf(shownAsHim.replace(BALL, 'played'))) : s.safety);
 
+/** The safety kind of words the coach typed. */
+export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) \p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
 /* ---------- the sorting ---------- */
 const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i;
 const WORKED = /^(?:the |our )?(.+?)\s+(worked|went|did not work|didn[’']t work|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;
@@ -74,8 +76,7 @@ const actIn = (text: string, ctx: SortContext): Act | null => { const words = ` 
 
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
-  for (const read of readMaterial(words, names).sentences) {
-    BALL.lastIndex = 0; const s = { ...read, safety: safetyIn(read, names.show(read.sent, () => 'him')) };
+  for (const s of readMaterial(words, names).sentences) {
     const refs = refsIn(s.text, names, ctx), bare = s.sent.replace(/[.।\s]+$/, ''), called = (l: string) => refs.find(r => r.label === l)?.said ?? names.who(l)?.said ?? null, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
     const forOne = (text: string, own: string) => { const mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), ''); return capital(names.show(mine, l => (l === own ? called(l) : mate)).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(shown(text)); };

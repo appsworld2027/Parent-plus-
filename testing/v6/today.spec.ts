@@ -52,12 +52,14 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
       const reply = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
       if (url.hostname.endsWith('.supabase.co')) {
         const fn = path.split('/rpc/')[1], answer = fn && (data as Record<string, any>)[`rpc ${fn}`];
-        if (answer !== undefined && fn) { (window as any).__asked.push([fn, typeof init?.body === 'string' ? JSON.parse(init.body) : {}]); if (answer?.refuse) return new Response(JSON.stringify({ code: answer.refuse, message: 'Fictional refusal' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); return answer === 'missing' ? new Response(JSON.stringify({ code: 'PGRST202', message: 'no function' }), { status: 404, headers: { 'Content-Type': 'application/json' } }) : reply(answer); }
+        if (answer !== undefined && fn) { const said = typeof init?.body === 'string' ? JSON.parse(init.body) : {}; (window as any).__asked.push([fn, said]);
+          if (fn === 'set_activity_done' && answer === true) (data as any).class_activity_ticks = [...(data as any).class_activity_ticks.filter((x: any) => x.activity_key !== said.p_activity), ...(said.p_done ? [{ activity_key: said.p_activity }] : [])]; if (answer?.refuse) return new Response(JSON.stringify({ code: answer.refuse, message: 'Fictional refusal' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); return answer === 'missing' ? new Response(JSON.stringify({ code: 'PGRST202', message: 'no function' }), { status: 404, headers: { 'Content-Type': 'application/json' } }) : reply(answer); }
         if (/\/rpc\/(end_class|coach_persona_save)$/.test(path)) { (window as any).__rpc.push(path.split('/').pop()); if (path.endsWith('end_class')) (data as any).class_runs.push({ session_id: 'wed', started_at: new Date().toISOString(), ended_at: new Date().toISOString() }); return reply({}); }
         if (path.endsWith('/rpc/class_teaching') && (window as any).__failTeaching) return new Response(JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
         if (path.endsWith('/rpc/get_my_coach_page')) return reply({ eligible: true, status: 'off', token: null, values: {}, removed: [] });
         if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]); // nobody asks or wrote: the bell follows only what this stage holds
         const table = path.split('/rest/v1/')[1];
+        if (table && (data as any)[table] === 'missing') return new Response(JSON.stringify({ code: 'PGRST205', message: 'no table' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
         if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
         if (table === 'profiles') return reply({ display_name: coach.name });
         if (table === 'coach_look') return reply({ size_id: `size:${textSize}` });
@@ -68,7 +70,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
       }
       return inner(input, init);
     };
-  }, [{ 'rpc class_memory': [], 'rpc set_activity_done': true, ...dataFor(stage, subject), ...more } as Record<string, unknown>, { name, gender, subject }, size] as const);
+  }, [{ 'rpc class_memory': [], 'rpc set_activity_done': true, class_activity_ticks: [], ...dataFor(stage, subject), ...more } as Record<string, unknown>, { name, gender, subject }, size] as const);
   await page.goto('/');
   await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
@@ -127,9 +129,9 @@ for (const [subject, key, name, gender] of SUBJECTS) for (const stage of [2, 3, 
 const asked = (page: Page, fn: string): Promise<[string, any][]> => page.evaluate(f => (window as any).__asked.filter((x: [string, unknown]) => x[0] === f), fn);
 const taughtIn = async (subject: string) => { const D = dataFor(8, subject) as Record<string, any[]>, got = await shownIn({ timezone: 'Asia/Kolkata', batches: D.batches, students: D.students, enrolments: D.enrolments, sessions: D.class_sessions, started: Object.fromEntries(D.batch_teaching_paths.map(p => [p.batch_id, p.created_at])) } as never, subject, D.class_sessions.find(s => s.id === 'wed'), 'x', new Date(at('2026-12-23', '16:20'))); return activitiesOf(got.plan, got.pack); };
 const MON = SESSIONS[3], WED = SESSIONS[5];
-const noted = (acts: { key: string; name: string }[]) => [klass(MON, { notes: [line({ section: 'student', student: 'k0', student_name: 'Aarav', body: 'Unsure at first', activity_key: acts[0].key, activity_name: acts[0].name }), line({ section: 'class', body: `${acts[1].name} worked well`, worked: true, activity_key: acts[1].key, activity_name: acts[1].name })] }), klass(WED, { reviewed: false, done: [{ key: acts[2].key, name: acts[2].name }] })];
+const noted = (acts: { key: string; name: string }[]) => [klass(MON, { notes: [line({ section: 'student', student: 'k0', student_name: 'Aarav', body: 'Unsure at first', activity_key: acts[0].key, activity_name: acts[0].name }), line({ section: 'class', body: `${acts[1].name} worked well`, worked: true, activity_key: acts[1].key, activity_name: acts[1].name })] })];
 for (const [subject, key, name, gender] of SUBJECTS) test(`in class: a tick and what was said last time stand beside each activity, as V6 draws them, ${subject}`, async ({ page, browser }) => {
-  const acts = await taughtIn(subject); await open(page, 8, subject, name, gender, 'M', { 'rpc class_memory': noted(acts) }); await expect(page.getByText('Last time: Aarav, unsure at first', { exact: true })).toBeVisible();
+  const acts = await taughtIn(subject); await open(page, 8, subject, name, gender, 'M', { 'rpc class_memory': noted(acts), class_activity_ticks: [{ activity_key: acts[2].key }] }); await expect(page.getByText('Last time: Aarav, unsure at first', { exact: true })).toBeVisible();
   const v6 = await v6At(browser, 8, subject, key, `S.actDone[ctxToday().id]=[acts()[2][0]];S.recs=[{id:'x|14',n:14,cls:ctxToday().cls,wk:0,here:[],away:[],aim:'yes',notes:[{sec:'stu',k:'Aarav',t:'Unsure at first',src:'said',an:acts()[0][0]},{sec:'class',t:acts()[1][0]+' worked well',src:'said',act:{name:acts()[1][0],ok:true}}]}];`);
   expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-today]'), PHONE_OWN)).toEqual([]);
 });
@@ -140,10 +142,19 @@ test('"We did it" is saved for this class and this activity, and a second tap ta
 });
 test('without a connection the tick stays, and goes when the connection is back', async ({ page, context }) => {
   const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F'); const box = page.getByRole('checkbox', { name: `We did ${a.name}`, exact: true });
-  await context.setOffline(true); await box.click(); await expect(box).toBeChecked(); expect(await asked(page, 'set_activity_done')).toEqual([]); await context.setOffline(false); await expect.poll(async () => (await asked(page, 'set_activity_done')).length).toBe(1); await expect(box).toBeChecked();
+  await context.setOffline(true); await box.click(); await expect(box).toBeChecked(); expect(await asked(page, 'set_activity_done')).toEqual([]); await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Students' }).click(); await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Home' }).click(); await expect(box).toBeChecked(); await context.setOffline(false);
+  await expect.poll(async () => (await asked(page, 'set_activity_done')).length).toBe(1); await expect(box).toBeChecked(); await expect(page.getByText(/students? added/)).toHaveCount(0);
+});
+test('a tick that waited and is then refused goes away, and the coach is told', async ({ page, context }) => {
+  const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F', 'M', { 'rpc set_activity_done': { refuse: '42501' } }); const box = page.getByRole('checkbox', { name: `We did ${a.name}`, exact: true });
+  await context.setOffline(true); await box.click(); await expect(box).toBeChecked(); await context.setOffline(false); await expect(page.getByText('Not saved. Tap it again in a moment.', { exact: true })).toBeVisible(); await expect(box).not.toBeChecked();
+});
+test('the ticks are still there when Home is opened again', async ({ page }) => {
+  const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F'); const box = page.getByRole('checkbox', { name: `We did ${a.name}`, exact: true }); await box.click(); await expect.poll(async () => (await asked(page, 'set_activity_done')).length).toBe(1);
+  await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Students' }).click(); await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Home' }).click(); await expect(box).toBeChecked();
 });
 for (const [why, answer] of [['refused', { refuse: '42501' }], ['a server that does not know ticks', 'missing']] as const) test(`${why}: the tick goes away and the coach is told; nothing else breaks`, async ({ page }) => {
-  const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F', 'M', { 'rpc set_activity_done': answer, 'rpc class_memory': 'missing' }); const box = page.getByRole('checkbox', { name: `We did ${a.name}`, exact: true });
+  const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F', 'M', { 'rpc set_activity_done': answer, ...(answer === 'missing' ? { class_activity_ticks: 'missing', 'rpc class_memory': 'missing' } : {}) }); const box = page.getByRole('checkbox', { name: `We did ${a.name}`, exact: true });
   await box.click(); await expect(page.getByText('Not saved. Tap it again in a moment.', { exact: true })).toBeVisible(); await expect(box).not.toBeChecked(); await expect(button(page, 'End class')).toBeVisible(); await expect(page.getByTestId('v6-refused')).toHaveCount(0);
 });
 test('Moment, Quick note and the button of an activity open Record over the class; the activity itself opens what it remembers', async ({ page }) => {
@@ -169,9 +180,20 @@ test('the parents were told and the class is not reviewed: the review is still o
   await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible(); await expect(page.getByText('2 moments kept from class.', { exact: true })).toBeVisible(); await expect(page.getByText('Tell the parents', { exact: true })).toHaveCount(0);
   await button(page, 'Start talking now').click(); await expect(page.getByTestId('v6-review-sheet')).toBeVisible();
 });
+test('an unfinished review: Home offers to go on with it or to discard it, as V6 draws it', async ({ page, browser }) => {
+  await open(page, 9, 'drawing', 'Ananya', 'F'); const sheet = page.getByTestId('v6-review-sheet'); await button(page, /Review Beginners/).click(); await sheet.getByRole('button', { name: /^(✎ ?)?Write/ }).first().click(); await sheet.getByRole('textbox').first().fill('The group worked well together.');
+  await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(page.getByText('Unfinished review', { exact: true })).toBeVisible(); await expect(button(page, /Review Beginners/)).toHaveCount(0);
+  const v6 = await v6At(browser, 9, 'drawing', 'drawing', `S.rvd={ctx:ctxToday(),step:'write',items:[],parts:[],idst:{}};`);
+  expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-today]'), PHONE_OWN)).toEqual([]);
+  await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await page.getByRole('button', { name: 'Finish later' }).click(); await expect(sheet).toHaveCount(0); // its own Discard goes with it
+  await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review', { exact: true })).toHaveCount(0); await expect(button(page, /Review Beginners/)).toBeVisible();
+});
 test('reviewed and told: Home goes on to the next class', async ({ page }) => { await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': reviewed }); await expect(button(page, /^Next class, /)).toBeVisible(); await expect(page.getByText('Class reviewed', { exact: false })).toHaveCount(0); });
 test('a server without the tables of V6.6: a finished class is offered for review, and goes with the first feedback as before', async ({ page }) => {
-  await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { 'rpc class_memory': 'missing' }); await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible();
+  const old = { 'rpc class_memory': 'missing', class_activity_ticks: 'missing' }; await open(page, 9, 'drawing', 'Ananya', 'F', 'M', old); await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible();
+});
+test('and there the first feedback ends it', async ({ page }) => {
+  await open(page, 9, 'drawing', 'Ananya', 'F', 'M', { ...TOLD, 'rpc class_memory': 'missing', class_activity_ticks: 'missing' }); await expect(button(page, /^Next class, /)).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
 });
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
 test('unfinished setup says to tell us when you teach, with one next step', async ({ page }) => {

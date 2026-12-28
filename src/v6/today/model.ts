@@ -27,7 +27,7 @@ export type TodayRows = {
   draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
   everyone: { id: string; name: string; left?: boolean }[];
-  lastFeedbackAt: string | null;
+  lastFeedbackAt: string | null; /** The same for each class. Left out: not known by class. */ feedbackBy?: Record<string, string>;
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
   present: Record<string, number>;
@@ -54,8 +54,6 @@ export type TodayView = {
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 export const ENDED_FOR_MS = 2 * HOUR;
-/** A class started and never ended stops counting as running this long after its planned end. */
-const LEFT_OPEN_MS = 4 * HOUR;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
@@ -128,8 +126,8 @@ export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<str
     if (s.status === 'cancelled') return false;
     const run = runs.get(s.id);
     if (run?.ended_at) return false;
-    if (run) return now < Date.parse(s.ends_at) + LEFT_OPEN_MS;
-    return Date.parse(s.starts_at) <= now && now < Date.parse(s.ends_at);
+    // Over at its planned end, also when nobody tapped End class: as Classes says it (V6-GAP-24).
+    return (!!run || Date.parse(s.starts_at) <= now) && now < Date.parse(s.ends_at);
   });
   const endOf = (s: TodaySession) => {
     const run = runs.get(s.id);
@@ -138,7 +136,7 @@ export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<str
   const taught = new Set(own.filter(s => s.status !== 'cancelled' && s !== running && endOf(s) <= now).map(s => s.id));
   const lastEnded = own.filter(s => taught.has(s.id)).reduce((latest, s) => Math.max(latest, endOf(s)), -Infinity);
   const ended = own.find(s => taught.has(s.id) && endOf(s) === lastEnded) ?? null;
-  const feedback = rows.lastFeedbackAt ? Date.parse(rows.lastFeedbackAt) : -Infinity;
+  const sent = rows.feedbackBy && ended ? rows.feedbackBy[ended.batch_id] : rows.lastFeedbackAt, feedback = sent ? Date.parse(sent) : -Infinity;
 
   const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
   const child = (id?: string) => (id && rows.everyone.find(k => k.id === id && !k.left)?.name) || null;

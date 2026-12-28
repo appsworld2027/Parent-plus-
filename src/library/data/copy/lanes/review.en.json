@@ -321,5 +321,17 @@
  "rev.draft-line": "Private draft on this phone. Nothing was saved to the class.",
  "rev.continue-draft": "Continue my draft",
  "rev.discard-start-again": "Discard it and start again",
- "rev.no-class": "Add a class first"
+ "rev.no-class": "Add a class first",
+ "rev.not-a-sound": "This is not a sound we can use. Choose a sound file.",
+ "rev.sound-not-kept": "This phone can’t keep the sound. Choose Delete on save to save your notes.",
+ "rev.sound-title": "Class review, {name}",
+ "rev.was-deleted": "This review was deleted on another phone. Your lines are still here: Save makes a new one.",
+ "rev.not-saved-child": "Not saved: a child you chose was not in this class on that day. Your lines are still here.",
+ "rev.draft-not-kept": "This phone can’t keep the draft. It is lost when you close the app. Tap Finish later again to close.",
+ "rev.waits": "It waits on this phone and is sent by itself when you’re online.",
+ "rev.waits-open": "Not sent yet. Keep this page open: it is sent by itself when you’re online.",
+ "rev.class-cancelled": "This class was cancelled meanwhile. Your notes stay with that day.",
+ "rev.sound-lost": "The recording could not be kept and is deleted.",
+ "rev.move-to": "Move to",
+ "rev.delete-moment": "Take this moment out: {moment}"
 }

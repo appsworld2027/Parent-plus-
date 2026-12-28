@@ -3,7 +3,7 @@ import type { Aim, ClassMemoryRow, NoteLineIn, Pace, ReviewMode, SkillValue } fr
 import type { Words } from '../../library';
 import type { ReviewData } from '../outbox/review';
 import { newId } from '../students/newId';
-import { ideasFor, kindOf, safetyOfText, type Act, type Child, type DraftLine, type Idea } from './sort';
+import { ideasFor, kindOf, safetyOfText, themeOf, type Act, type Child, type DraftLine, type Idea } from './sort';
 
 export type ReviewClass = { session: string; batch: string; name: string; startsAt: string; endsAt: string };
 export type DraftSound = { id: string; seconds: number; fromFile: boolean };
@@ -20,12 +20,24 @@ export const newDraft = (about: ReviewClass): ReviewDraft => ({ id: newId(), cla
 export const onSaved = (d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft => (row?.review ? { ...d, id: row.review.id, base: row.review.revision, before: { aim: row.review.aim, pace: row.review.pace } } : d);
 export const secondsOf = (d: ReviewDraft): number => Math.round(d.sounds.reduce((n, s) => n + s.seconds, 0));
 
-const plainLine = (o: Partial<DraftLine> & Pick<DraftLine, 'section' | 'source'>): DraftLine => ({ id: newId(), student: null, text: '', quote: null, from: null, at: null, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: null, ...o });
+export const plainLine = (o: Partial<DraftLine> & Pick<DraftLine, 'section' | 'source'>): DraftLine => ({ id: newId(), student: null, text: '', quote: null, from: null, at: null, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: null, ...o });
 /** Moments recorded in this class that wait for the review. */
 export const waitingLines = (row: ClassMemoryRow | null): DraftLine[] => (!row || row.review ? [] : [
   ...row.notes.map(n => plainLine({ id: n.id, section: n.section, student: n.student, text: n.body, quote: n.quote, at: n.at_seconds, source: n.source, edited: n.edited, activity: n.activity_key ? { key: n.activity_key, name: n.activity_name ?? '' } : null, worked: n.worked, skills: n.skills.map(({ skill, value }) => ({ skill, value })), safety: n.safety, waiting: true, capture: n.capture })),
   ...row.reflections.map(n => plainLine({ id: n.id, section: 'you', text: n.body, quote: n.quote, at: n.at_seconds, source: n.source, theme: n.theme, waiting: true, capture: n.capture })),
 ]);
+
+/** An unfinished review opened again: moments kept since join it, those deleted meanwhile leave it. */
+export function withMoments(d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft {
+  if (d.step === 'choose' && !d.lines.length) return { ...d, lines: waitingLines(row) };
+  const now = waitingLines(row), there = new Set(now.map(l => l.id)), have = new Set([...d.lines.map(l => l.id), ...d.gone]);
+  return { ...d, lines: [...d.lines.filter(l => !l.waiting || there.has(l.id)), ...now.filter(l => !have.has(l.id))] };
+}
+/** The moments as the first page shows them: one for each recording. */
+export type WaitingMoment = { key: string; text: string; ids: string[]; spoken: boolean };
+export function momentsIn(lines: readonly DraftLine[]): WaitingMoment[] {
+  const by = new Map<string, WaitingMoment>(); for (const l of lines) if (l.waiting) { const key = l.capture ?? l.id, m = by.get(key); if (m) m.ids.push(l.id); else by.set(key, { key, text: l.text, ids: [l.id], spoken: l.source === 'said' || l.source === 'ai_heard' }); } return [...by.values()];
+}
 
 /* ---------- what the coach does with the lines ---------- */
 const change = (lines: readonly DraftLine[], id: string, f: (l: DraftLine) => DraftLine | null): DraftLine[] => lines.flatMap(l => { if (l.id !== id) return [l]; const next = f(l); return next ? [next] : []; });
@@ -33,6 +45,12 @@ export const tick = (lines: readonly DraftLine[], id: string): DraftLine[] => ch
 export const addLine = (lines: readonly DraftLine[], section: DraftLine['section'], student: string | null): DraftLine[] => [...lines, plainLine({ section, student, source: 'added' })];
 /** Done with a line that was being changed. Left empty it goes. */
 export const editLine = (lines: readonly DraftLine[], id: string, text: string): DraftLine[] => change(lines, id, l => { const s = text.replace(/\s+/g, ' ').trim(); return !s ? null : s === l.text ? l : { ...l, text: s, touched: true, edited: l.edited || l.source !== 'added', safety: safetyOfText(s) ?? l.safety }; });
+/** To another part of the review; to a child only with the child. My teaching has a table of its own: a moment that goes there or comes from there is taken out and put in anew. */
+export function moveLine(d: ReviewDraft, id: string, section: DraftLine['section'], student: string | null = null): ReviewDraft {
+  const l = d.lines.find(x => x.id === id); if (!l || (section === 'student') !== !!student || (l.section === section && l.student === student)) return d;
+  const anew = !!l.waiting && (section === 'you') !== (l.section === 'you'), next: DraftLine = { ...l, ...(anew && { id: newId(), waiting: false, capture: null }), touched: true, section, student, guess: false, skills: section === 'student' ? l.skills : [], worked: section === 'class' ? l.worked : null, theme: section === 'you' ? l.theme ?? themeOf(l.quote ?? l.text) : null };
+  return { ...d, lines: d.lines.map(x => (x.id === id ? next : x)), ...(anew && { gone: [...d.gone, id] }) };
+}
 /** ▲, then ○, then gone. */
 export const nextSkill = (lines: readonly DraftLine[], id: string, skill: string): DraftLine[] => change(lines, id, l => ({ ...l, touched: true, skills: l.skills.flatMap(s => (s.skill !== skill ? [s] : s.value === 'up' ? [{ skill, value: 'work' as SkillValue }] : [])) }));
 const UP: SkillValue = 'up';

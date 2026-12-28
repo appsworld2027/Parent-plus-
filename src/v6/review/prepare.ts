@@ -2,14 +2,15 @@
 import { APP_WAITS_MS, LIMITS, type SortAnswer, type SortRequest, type WordsAnswer, type WordsPart } from '../../contracts/reviewAi';
 import { childNamesOf } from '../../shared/childNames';
 import type { DraftFacts } from './draft';
+import { partsOf } from './sound';
 import { fromAnswer, sortWords, type Child, type DraftLine, type Idea, type SortContext } from './sort';
 
 export type Heard = { id: string; seconds: number; sound: Blob; fromFile: boolean };
 /** Both throw with `code` of src/contracts/reviewAi.ts, or without one when nothing answered. */
 export type Services = { words: (academy: string, sound: Blob) => Promise<WordsAnswer>; sort: (request: SortRequest) => Promise<SortAnswer>; online: () => boolean };
 export type Problem = 'offline' | 'empty' | 'busy' | 'long' | 'error';
-export type Prepared = { words: string; lines: DraftLine[]; offered: Idea[] | null };
-type Ask = { academy: string; sounds: readonly Heard[]; typed: string; way: 'said' | 'wrote'; facts: DraftFacts; coach: string };
+export type Prepared = { words: string; lines: DraftLine[]; offered: Idea[] | null; /** The words as they were heard, for the second of each line. */ parts: WordsPart[] };
+type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, WordsAnswer>; typed: string; way: 'said' | 'wrote'; facts: DraftFacts; coach: string };
 
 const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '');
 const PROBLEM: Record<string, Problem> = { NO_WORDS: 'empty', LIMIT: 'busy', BUSY: 'busy', TOO_LONG: 'long', TOO_LARGE: 'long' };
@@ -22,17 +23,22 @@ export async function prepare(ask: Ask, services: Services): Promise<Prepared | 
     if (!services.online()) return { problem: 'offline' };
     let before = 0; const texts: string[] = []; parts = [];
     for (const s of ask.sounds) {
-      try { const a = await services.words(ask.academy, s.sound); texts.push(a.text); parts.push(...a.parts.map(p => ({ ...p, at: p.at + before }))); }
-      catch (e) { if (codeOf(e) !== 'NO_WORDS') return { problem: services.online() ? PROBLEM[codeOf(e)] ?? 'error' : 'offline' }; }
+      try {
+        const cut = await partsOf(s.sound);
+        for (const [n, p] of cut.entries()) {
+          const key = `${s.id} ${n}`; let a = ask.heard?.get(key); if (!a) { try { a = await services.words(ask.academy, p.sound); } catch (e) { if (codeOf(e) !== 'NO_WORDS') throw e; a = { text: '', parts: [] }; } ask.heard?.set(key, a); }
+          if (a.text.trim()) { texts.push(a.text); parts.push(...a.parts.map(x => ({ ...x, at: x.at + before + p.at }))); }
+        }
+      } catch (e) { return { problem: services.online() ? PROBLEM[codeOf(e)] ?? 'error' : 'offline' }; }
       before += s.seconds;
     }
     words = texts.join(' ').trim(); if (!words) return { problem: 'empty' };
   }
   if (!words) return { problem: 'empty' };
-  return { words, ...(await sorted(ask, words, parts, services)) };
+  return { words, parts, ...(await sorted(ask, words, parts, services)) };
 }
 /** The words sorted, again too when the coach has changed them. `parts`: as long as the words are the ones that were heard. */
-export async function sorted(ask: Omit<Ask, 'sounds' | 'typed'>, words: string, parts: readonly WordsPart[], services: Services): Promise<Pick<Prepared, 'lines' | 'offered'>> {
+export async function sorted(ask: Omit<Ask, 'sounds' | 'typed' | 'heard'>, words: string, parts: readonly WordsPart[], services: Services): Promise<Pick<Prepared, 'lines' | 'offered'>> {
   const f = ask.facts, whole = parts.map(p => p.text).join(' ') === words;
   const second = (from: number) => { if (!whole) return null; let end = 0, at: number | null = null; for (const p of parts) { if (from >= end) at = p.at; end += p.text.length + 1; } return at; };
   const ctx: SortContext = { children: f.children, everyone: f.everyone, activities: f.activities, skills: f.skills, way: ask.way, second };

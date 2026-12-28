@@ -45,7 +45,7 @@ export function SignOutButton({ disabled = false, loadVoiceDrafts }: Props) {
   return <>
     <Pressable accessibilityRole="button" disabled={disabled || busy} style={[s.button, (disabled || busy) && { opacity: 0.5 }]} onPress={() => { void check(); }}><Text style={s.label}>{busy ? 'Signing out…' : 'Sign out'}</Text></Pressable>
     <ConfirmDialog visible={confirm} title="Remove unsent device drafts and sign out?"
-      message={`${items.length ? `Unsent on this device: ${items.join(', ')}. ` : ''}Device-only attendance and observation drafts are removed on sign-out. Keep editing to save them to your workspace first. Records already saved in your workspace are kept.`}
+      message={`${items.length ? `Unsent on this device: ${items.join(', ')}. ` : ''}What is only on this phone is removed on sign-out: unfinished attendance, feedback and recordings, and sound you kept. Keep editing to save your work to your workspace first. Records already saved in your workspace are kept.`}
       confirmLabel="Remove drafts and sign out" cancelLabel="Keep editing" onConfirm={() => { void finish(); }} onCancel={() => setConfirm(false)} />
   </>;
 }

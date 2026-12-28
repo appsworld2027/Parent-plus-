@@ -108,6 +108,7 @@ describe('the message', () => {
     const offered = { topic: 'Vegetables', home: '', next: 'Say it in Hindi to a friend' }, took = compose({ ...emptyForm(), next: offered.next }, offered, null, t)!; expect(took).toMatchObject({ text: 'Next: Say it in Hindi to a friend.', own: ['Next: Say it in Hindi to a friend.'] });
     expect(compose({ ...emptyForm(), next: 'Say it in Hindi to Zubin' }, offered, null, t)!.own).toEqual([]);
   });
+  it('taking the grey topic leaves the course’s own next step in its place (P358, M1)', () => expect(offersOf({ ...emptyForm(), topic: 'Vegetables' }, { topic: 'Vegetables', home: '', next: 'Say it in Hindi to a friend' }, t).next).toBe('Say it in Hindi to a friend'));
   it('the next step that is offered follows the topic the coach wrote', () => { expect(offersOf({ ...emptyForm(), topic: 'Lines' }, idea, t).next).toBe('Practise lines'); expect(fieldsOf({ ...emptyForm(), topic: 'Lines' }, idea).next).toBe(''); });
 });
 describe('an unclear name is asked, not guessed', () => {
