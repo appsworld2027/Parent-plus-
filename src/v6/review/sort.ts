@@ -20,7 +20,7 @@ export type SortContext = {
 export type DraftLine = {
   id: string; section: 'class' | 'student' | 'you' | 'next'; student: string | null; text: string; quote: string | null; from: number | null; at: number | null; source: NoteSource; on: boolean; edited: boolean; /** The only child who fits, but not without doubt: `said` is the name or the "he" it was taken from. The coach sees the mark and the words, and takes it off with one tap. */ guess: boolean;
   /** A question: these children it may be; none with `unknown`: a name that is not on the list. `key`: lines that one answer settles. */ ask: string[]; unknown: boolean; said: string | null; key: string | null;
-  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Not made from the words on this screen (a moment that was moved, a line of an earlier save): sorting or recording again leaves it. */ own?: boolean; /** Changed since it was saved. */ touched?: boolean; /** A guess the coach has had in sight, with its mark and words. */ seen?: boolean; capture?: string | null;
+  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Not made from the words on this screen (a moment that was moved, a line of an earlier save): sorting or recording again leaves it. */ own?: boolean; /** Changed since it was saved. */ touched?: boolean; /** A guess the coach has had in sight, with its mark and words. */ seen?: boolean; /** A question about several children: the words as they stand on the page of each. */ whose?: Record<string, string>; capture?: string | null;
 };
 export const kindOf = (l: DraftLine): 'ask' | 'line' => (l.ask.length || l.unknown ? 'ask' : 'line');
 export const ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
@@ -35,7 +35,7 @@ const writtenAs = (said: string, c: Child): boolean => { const own = new Set(nam
 export const callOf = (c: Child, children: readonly Child[]): string => (children.filter(x => clean(first(x.name)) === clean(first(c.name))).length > 1 ? c.name : first(c.name));
 
 /* ---------- who is meant ---------- */
-type Ref = { label: string; said: string; child: Child | null; guess: boolean; ask: string[]; unknown: boolean; key: string };
+type Ref = { label: string; said: string; /** On another child's page. */ mate: string; child: Child | null; guess: boolean; ask: string[]; unknown: boolean; key: string };
 const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({ id: c.id, names: namesOf(c) })), ctx.everyone.map(c => c.name), ctx.activities.map(a => a.name), ctx.way === 'wrote');
 /** Whoever stands in these words, each spelling for itself, and the words with "Child A" in the place of each. Two children whose names sound alike are two questions, each as it was said. */
 function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[]; sent: string } {
@@ -47,7 +47,7 @@ function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[];
     // "Rehan Shah", where Rehan is a Khan: somebody else, or a slip. One question.
     const more = who.ids.length ? /^ (\p{Lu}[\p{L}\p{M}]+)/u.exec(text.slice(to)) : null, stranger = !!more && !firsts.has(clean(more[1])) && !who.ids.some(i => { const c = all.find(x => x.id === i); return !!c && writtenAs(more[1], c); }); if (stranger) { to += more![0].length; said = text.slice(from, to); }
     const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), likely = !!one && !stranger && (who.guess || who.sure), id = `${m[0]} ${clean(said)}${who.ids.length > 1 ? ` ${from}` : ''}`; // of two Miras each may be the other
-    const ref = out.get(id) ?? { label: labelOf(out.size), said, child: sure || likely ? one : null, guess: !sure, ask: sure || likely ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
+    const ref = out.get(id) ?? { label: labelOf(out.size), said, mate: names.mate(m[0]), child: sure || likely ? one : null, guess: !sure, ask: sure || likely ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
     sent += text.slice(at, from) + ref.label; at = to;
   }
   return { refs: [...out.values()], sent: (sent + text.slice(at)).replace(/\s+/g, ' ') };
@@ -120,17 +120,25 @@ function inPieces<S extends { text: string; from: number; to: number }>(s: S): S
   for (let at = 0; at < s.text.length;) { let end = Math.min(s.text.length, at + PIECE); if (end < s.text.length) { const space = s.text.lastIndexOf(' ', end); if (space > at) end = space; } const text = s.text.slice(at, end).trim(); if (text) { const from = s.from + s.text.indexOf(text, at); out.push({ ...s, text, from, to: from + text.length }); } at = end; if (s.text[at] === ' ') at++; }
   return out;
 }
+/** Words as they stand on the page of one child: the own label goes from the front, every other listed child is "a classmate", and everybody else ("uncle", "driver") stays as the coach said it (P314). */
+function onPage(text: string, own: string, refs: readonly Ref[], names: Disguise): string {
+  const of = (l: string) => refs.find(r => r.label === l), mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), '');
+  return capital(names.show(mine, l => (l === own ? of(l)?.said : of(l)?.mate) ?? shipped('memory.a-classmate')).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(names.show(text, l => of(l)?.said ?? null));
+}
+/** For a question about several children: the words on the page of each, and under '' on that of anybody else. */
+const whoseOf = (bare: string, refs: readonly Ref[], names: Disguise): Record<string, string> => Object.fromEntries([['', onPage(bare, '-', refs, names)], ...refs.flatMap(r => (r.child ? [[r.child.id, onPage(bare, r.label, refs, names)]] : []))]);
+const bareOf = (sent: string) => sent.replace(/[.।\s]+$/, '').replace(/^(?:and|but)\s+(?=\S)/i, '');
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
   for (const s of readMaterial(words, names).sentences.flatMap(inPieces)) {
-    const { refs, sent } = refsIn(s.text, names, ctx), bare = sent.replace(/[.।\s]+$/, '').replace(/^(?:and|but)\s+(?=\S)/i, ''), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, shown = (text: string) => names.show(text, called);
+    const { refs, sent } = refsIn(s.text, names, ctx), bare = bareOf(sent), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, other = (l: string) => refs.find(r => r.label === l)?.mate ?? mate, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
-    const forOne = (text: string, own: string) => { const mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), ''); return capital(names.show(mine, l => (l === own ? called(l) : mate)).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(shown(text)); };
+    const forOne = (text: string, own: string) => onPage(text, own, refs, names);
     const guess: boolean = !refs.length && !!before && (s.guess || HE.test(s.text));
     if (s.safety) {
       const one: Ref | null = refs.length === 1 ? refs[0] : guess ? before : null; before = one && standingOf(bare, refs.length ? one.label : null) !== 'ask' ? one : null;
       const several = s.open && refs.length > 1 ? [...new Set(refs.flatMap(r => (r.child ? [r.child.id] : r.ask)))] : []; // nobody can say whose it is: all of them are asked about
-      out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : several.length ? { ...base, section: 'student', text: capital(names.show(bare, () => mate)), ask: several, key: `one:${newId()}`, on: false } : base); continue;
+      out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : several.length ? { ...base, section: 'student', text: capital(names.show(bare, other)), whose: whoseOf(bare, refs, names), ask: several, key: `one:${newId()}`, on: false } : base); continue;
     }
     if (refs.length) {
       const plain = refs.length > 1 && refs.every(r => r.child && !r.guess) ? closed(bare) : null, parts = refs.length > 1 ? plain ? new Map([...plain].map(([l, text]) => [l, { text, about: text }])) : partsIn(bare, refs) : null;
@@ -157,7 +165,7 @@ export const notThem = (lines: readonly DraftLine[], id: string): DraftLine[] =>
 /** The coach says who is meant: a child, or null: "Not a child", and of two children of one name "Leave it out". One answer settles every line with that spelling; two children of one name are asked each time. */
 export function answerAsk(lines: readonly DraftLine[], at: number, student: string | null): DraftLine[] {
   const key = lines[at]?.key;
-  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, guess: false /* the coach has said it */, ...(l.student && l.student !== student && { touched: true /* an idea about the other child goes */ }), ...(student ? { section: 'student' as const } : { section: 'class' as const, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
+  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, guess: false /* the coach has said it */, ...(l.student && l.student !== student && { touched: true /* an idea about the other child goes */ }), whose: undefined, ...(student ? { section: 'student' as const, text: l.whose?.[student] ?? l.whose?.[''] ?? l.text } : { section: 'class' as const, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
 }
 
 /* ---------- what review-sort answered ---------- */
@@ -165,7 +173,7 @@ export type Idea = { key: string; text: string; /** The line it follows from. */
 export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext): { lines: DraftLine[]; ideas: Idea[] } {
   const names = bookOf(ctx), book = new Map(ctx.skills.concat(ALWAYS).map(s => [s.toLowerCase(), s])), ids = new Map<string, string>(), out: DraftLine[] = [];
   for (const l of [...answer.lines].sort((a, b) => a.from - b.from)) {
-    const { refs } = refsIn(l.quote, names, ctx), child = l.student && ctx.children.some(c => c.id === l.student) ? l.student : null, meant = child ? [child] : l.ask.filter(a => ctx.children.some(c => c.id === a)); let who = asked(null);
+    const { refs, sent } = refsIn(l.quote, names, ctx), child = l.student && ctx.children.some(c => c.id === l.student) ? l.student : null, meant = child ? [child] : l.ask.filter(a => ctx.children.some(c => c.id === a)); let who = asked(null);
     if (l.section === 'student') {
       const before = [...out].reverse().find(x => x.said && x.key?.startsWith('said:') && meant.length === 1 && (x.student === meant[0] || x.ask.join() === meant[0])), he = refs.length ? '' : pronounIn(l.quote), named = refs.find(r => r.child && r.child.id === meant[0]);
       if (child && !l.safety) { const guess = l.guess || !named || named.guess, said = named?.said ?? l.unknown ?? (he || refs[0]?.said || null); who = { ask: [], unknown: false, student: child, on: true, guess, said: guess ? said : null, key: !guess ? null : named?.guess ? named.key : before?.key ?? `one:${l.id}` }; }
@@ -176,7 +184,7 @@ export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext):
       }
     }
     const id = newId(); ids.set(l.id, id); const activity = ctx.activities.find(a => a.key === l.activity) ?? null;
-    out.push({ id, section: l.section, text: l.text, quote: l.quote, from: l.from, at: ctx.second?.(l.from) ?? null, source: ctx.way, edited: false, ...who, activity, worked: l.section === 'class' && activity ? l.worked : null, skills: l.section === 'student' ? l.skills.flatMap(s => { const skill = book.get(s.skill.toLowerCase()); return skill ? [{ skill, value: s.value }] : []; }) : [], theme: l.section === 'you' ? l.theme : null, safety: l.safety });
+    out.push({ id, section: l.section, text: l.text, quote: l.quote, from: l.from, at: ctx.second?.(l.from) ?? null, source: ctx.way, edited: false, ...who, activity, worked: l.section === 'class' && activity ? l.worked : null, skills: l.section === 'student' ? l.skills.flatMap(s => { const skill = book.get(s.skill.toLowerCase()); return skill ? [{ skill, value: s.value }] : []; }) : [], theme: l.section === 'you' ? l.theme : null, safety: l.safety, ...(!child && meant.length > 1 && refs.filter(r => r.child).length > 1 && { whose: whoseOf(bareOf(sent), refs, names) }) });
   }
   // Sentences that stand side by side are read together, so that "he" finds the child before it, also when a whole part of a long note comes back.
   const left = [...answer.rest].sort((a, b) => a.from - b.from).reduce<{ from: number; to: number }[]>((l, r) => { const was = l[l.length - 1]; if (was && !words.slice(was.to, r.from).trim()) was.to = r.to; else l.push({ from: r.from, to: r.to }); return l; }, []);
