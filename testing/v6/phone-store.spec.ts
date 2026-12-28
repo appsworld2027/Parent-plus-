@@ -17,7 +17,7 @@ const fresh = async (page: Page, ahead = 0) => { await page.route(EMPTY, r => r.
 /** Everything the browser holds, read without the store's own rules. */
 const inside = (page: Page) => page.evaluate(async () => { const db = await new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open('coachplus-on-this-phone', 1); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onupgradeneeded = () => { r.result.createObjectStore('rows', { keyPath: 'key' }); r.result.createObjectStore('sounds'); }; });
   const t = db.transaction(['rows', 'sounds']), get = <T,>(q: IDBRequest<T>) => new Promise<T>(ok => { q.onsuccess = () => ok(q.result); }), [rows, keys, all] = await Promise.all([get(t.objectStore('rows').getAll()), get(t.objectStore('sounds').getAllKeys()), get(t.objectStore('sounds').getAll())]); db.close();
-  return { rows: rows.map((r: any) => ({ key: r.key, parts: r.parts.map((p: any) => [`${r.key}|${p.id}`, p.bytes]) })), sounds: keys.map((k, i) => [k, (all[i] as ArrayBuffer).byteLength]) }; });
+  return { rows: rows.filter((r: any) => r.kind !== 'left').map((r: any) => ({ key: r.key, parts: r.parts.map((p: any) => [`${r.key}|${p.id}`, p.bytes]) })), sounds: keys.map((k, i) => [k, (all[i] as ArrayBuffer).byteLength]) }; });
 const whole = (x: Awaited<ReturnType<typeof inside>>) => expect(x.rows.flatMap(r => r.parts).sort()).toEqual([...x.sounds].sort());
 
 test.describe('the browser’s own store', () => {
@@ -44,7 +44,11 @@ test.describe('the browser’s own store', () => {
   });
   for (const [name, how] of [['has no store', 'none'], ['forbids it, as some private windows do', 'forbids'], ['refuses to open it', 'refuses']] as const) test(`a browser that ${name}: nothing breaks, nothing is claimed`, async ({ page }) => {
     await page.addInitScript(h => { const open = h === 'forbids' ? () => { throw new DOMException('no', 'SecurityError'); } : () => { const r: any = { error: new DOMException('A mutation operation was attempted on a database that did not allow mutations.', 'InvalidStateError') }; setTimeout(() => r.onerror?.()); return r; }; Object.defineProperty(window, 'indexedDB', { value: h === 'none' ? undefined : { open } }); }, how); await fresh(page);
-    expect(await page.evaluate(async () => { const w = window as any, s = w.store; await s.sweep(); await s.wipe('ana'); await s.only('ana'); await s.remove('ana', 'x'); await s.dropDraft('ana', 'record'); return [await w.why(s.keep('ana', 'x', w.sound(3), 1)), await w.why(s.saveDraft('ana', 'record', {}, [])), await s.any('ana'), await s.sound('ana', 'x'), await s.kept('ana'), await s.draft('ana', 'record')]; })).toEqual(['blocked', 'blocked', false, null, [], null]);
+    expect(await page.evaluate(async () => { const w = window as any, s = w.store; await s.sweep(); await s.wipe('ana'); await s.only('ana'); await s.remove('ana', 'x'); await s.dropDraft('ana', 'record'); s.arrive('ana'); return [await w.why(s.keep('ana', 'x', w.sound(3), 1)), await w.why(s.saveDraft('ana', 'record', {}, [])), await s.any('ana'), await s.sound('ana', 'x'), await s.kept('ana'), await s.draft('ana', 'record')]; })).toEqual(['blocked', 'blocked', false, null, [], null]);
+  });
+  test('a store that opens and never ends a step: it is given up, and what was asked after it goes on', async ({ page }) => {
+    await page.clock.install(); await page.addInitScript(() => { const q = () => ({}), table = () => ({ getAll: q, get: q, put: q, delete: q }), db = { transaction: () => ({ objectStore: table, abort: () => undefined }), close: () => undefined }; Object.defineProperty(window, 'indexedDB', { value: { open: () => { const r: any = { result: db }; Promise.resolve().then(() => r.onsuccess()); return r; } } }); }); await fresh(page);
+    await page.evaluate(() => { const w = window as any, s = w.store; w.out = []; for (const p of [w.why(s.any('ana')), w.why(s.wipe('ana')), w.why(s.dropDraft('ben', 'record')), w.why(s.dropDraft('ben', 'record'))]) p.then((x: string) => w.out.push(x)); }); await page.clock.runFor(41_000); await expect.poll(() => page.evaluate(() => (window as any).out)).toEqual(['failed', 'failed', 'failed', 'failed']);
   });
   test('the browser cleared it: the sound is simply not here, and the next one is kept', async ({ page }) => {
     await fresh(page); expect(await page.evaluate(async () => { const w = window as any; await w.store.keep('ana', 'r1', w.sound(5), 1); await new Promise(ok => { indexedDB.deleteDatabase(Phone.NAME).onsuccess = ok; }); return [await w.store.sound('ana', 'r1'), await w.store.any('ana'), await w.why(w.store.keep('ana', 'r2', w.sound(5), 1)), (await w.store.kept('ana')).length]; })).toEqual([null, false, 'kept', 1]);
@@ -61,8 +65,15 @@ test.describe('in the app', () => {
   test('another coach signs in on the same phone: what the last one left is gone, and the own things stay', async ({ page }) => {
     await page.goto('/'); await put(page, 'coach-before'); expect(await keys(page)).toHaveLength(2); await openToday(page); await put(page, await me(page)); await expect.poll(() => keys(page), { timeout: 10_000 }).toEqual([`draft|${await me(page)}|review`, `sound|${await me(page)}|r1`]);
   });
-  test('a new tab where nobody is signed in leaves the first tab’s sound alone', async ({ page, context }) => {
-    test.skip(process.env.V6_SHARED_SIGN_IN === '1', 'the sign-in is shared, so a new tab is signed in'); await openToday(page); await put(page, await me(page)); const other = await context.newPage(); await other.goto('/'); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(page)).toHaveLength(2);
+  test('a second tab where nobody is signed in, and the first one closed and opened again, leave the sound alone; the same coach finds it after signing in', async ({ page, context }) => {
+    await openToday(page); const id = await me(page); await put(page, id); const none = (p: Page) => p.evaluate(() => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-/.test(k)) area.removeItem(k); });
+    const other = await context.newPage(); await other.goto('/'); await none(other); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
+    await page.close(); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
+    await openToday(other); await other.waitForTimeout(2_500); expect(await keys(other)).toEqual([`draft|${id}|review`, `sound|${id}|r1`]);
+  });;
+  test('signed out: a sheet that saves late, or another window, puts nothing back', async ({ page }) => {
+    await openToday(page); const id = await me(page); await put(page, id); await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await button(page, 'Remove and sign out').click(); await expect(button(page, 'I already have an account')).toBeVisible();
+    expect(await page.evaluate(o => { const w = window as any; return w.why(w.store.keep(o, 'late', w.sound(9), 1)); }, id)).toBe('signed-out'); expect(await inside(page)).toEqual({ rows: [], sounds: [] });
   });
   /** From the tap on Sign in to Today, and when the store was first asked after it. */
   const opening = async (page: Page, kind: 'none' | 'full' | 'silent') => {

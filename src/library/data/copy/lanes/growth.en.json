@@ -66,6 +66,7 @@
  "settings.phone-title": "Remove what is only on this phone and sign out?",
  "settings.phone-message": "Sound you kept, unfinished recordings and drafts are only on this phone. They are removed when you sign out. Everything already saved is kept.",
  "settings.phone-yes": "Remove and sign out",
+ "settings.phone-everywhere": "Unfinished recordings and sound you kept are only on this device. They are removed too.",
  "settings.drafts-title": "Remove unsent drafts and sign out?",
  "settings.drafts-message": "Drafts kept only on this phone are removed when you sign out. Send them first to keep them. Everything already saved is kept.",
  "settings.drafts-yes": "Remove drafts and sign out",

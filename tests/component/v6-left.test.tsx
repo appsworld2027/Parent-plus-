@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({ drafts: (() => undefined) as (v: boolean) => void,
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ logout: h.logout, session: { user: { id: 'u1' } }, academy: { id: 'a1', role: 'owner', timezone: 'Asia/Kolkata' } }) }));
-vi.mock('../../src/v6/growth/settingsSignOut', () => ({ hasUnsentDrafts: () => new Promise<boolean>(done => { h.drafts = done; }) }));
+vi.mock('../../src/v6/growth/settingsSignOut', () => ({ askedAs: async () => 'drafts', hasUnsentDrafts: () => new Promise<boolean>(done => { h.drafts = done; }) }));
 vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: () => new Promise(done => { h.pick = done; }) }));
 vi.mock('../../src/v6/week/service', async real => ({ ...await real<object>(), seePhoto: h.read }));
 vi.mock('../../src/v6/students/service', async real => ({ ...await real<object>(), namesInPhoto: h.photo }));
