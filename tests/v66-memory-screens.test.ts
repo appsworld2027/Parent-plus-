@@ -45,7 +45,7 @@ describe('my teaching is the coach’s own', () => {
 describe('names of classes', () => {
   it('two with the same name are told apart by day and time; the others keep their name', () => {
     const s = (id: string, batch_id: string, starts_at: string) => ({ id, batch_id, starts_at });
-    const got = classLabels([{ id: 'a', name: 'Beginners' }, { id: 'b', name: 'beginners ' }, { id: 'c', name: 'Advanced' }], [s('1', 'a', '2026-12-21T10:30:00Z'), s('2', 'b', '2026-12-22T11:30:00Z')], 'Asia/Kolkata', (name, day, time) => `${name} · ${day}, ${time}`);
+    const got = classLabels([{ id: 'a', name: 'Beginners' }, { id: 'b', name: 'beginners ' }, { id: 'c', name: 'Advanced' }], [s('1', 'a', '2026-12-21T10:30:00Z'), s('2', 'b', '2026-12-22T11:30:00Z')], 'Asia/Kolkata');
     expect(got).toEqual({ a: 'Beginners · Mon, 16:00', b: 'beginners · Tue, 17:00', c: 'Advanced' });
   });
 });

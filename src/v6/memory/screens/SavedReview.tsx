@@ -48,7 +48,7 @@ export const SavedReview: V6Screen = ({ params }) => {
 };
 const Lines = ({ notes, within = false }: { notes: ClassDay['notes']; /** More children follow in the same card. */ within?: boolean }) => <>{notes.map((n, i) => <NoteLine key={n.id} note={n} last={!within && i === notes.length - 1} />)}</>;
 function Child({ name, onPress }: { name: string; onPress?: () => void }) {
-  const row = { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 12 } as const, inside = <><Initial name={name} size={28} text={13} /><T weight={700} style={{ flex: 1 }}>{name}</T>{!!onPress && <T>›</T>}</>;
+  const row = { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 12, zIndex: 1 /* its reach lies over the space of the line under it */ } as const, inside = <><Initial name={name} size={28} text={13} /><T weight={700} style={{ flex: 1 }}>{name}</T>{!!onPress && <T>›</T>}</>;
   return onPress ? <Tap reach={{ top: 8, right: 0, bottom: 8, left: 0 }} onPress={onPress} style={row}>{inside}</Tap> : <View style={row}>{inside}</View>;
 }
 /** Where the review came from, and who was there. The review of another coach says whose it is: an owner reads it (V6-R-85 keeps "You" out of it). */

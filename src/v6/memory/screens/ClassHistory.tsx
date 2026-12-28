@@ -32,7 +32,7 @@ export const ClassHistory: V6Screen = ({ params }) => {
   const facts = useGroupFacts(rows?.teach, batch ?? ''), course = useCourse(facts.course);
   if (data.failed || memory.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); memory.again(); }} /></Page>;
   if (!rows || !memory.days) return <Page title={title}><Loading /></Page>;
-  const { days } = memory, name = live.find(b => b.id === batch)?.name ?? days.at(-1)?.className, labels = classLabels(live, rows.sessions, data.timezone, (name, day, time) => t('chist.first-class-line', { name, day, time }));
+  const { days } = memory, name = live.find(b => b.id === batch)?.name ?? days.at(-1)?.className, labels = classLabels(live, rows.sessions, data.timezone);
   const now = batch ? courseOf(rows.teach, batch, data.now) : null, plan = courseNow(now, (batch && rows.agreed?.[batch]) || [], course.pack ? monthOffered(course.pack, facts)?.weeks.map(w => w.theme) ?? [] : []);
   return <Page title={title} sub={name}>
     {live.length > 1 && <View role="group" accessibilityLabel={t('chist.which-class')}><Chips>{live.map(b => <Chip key={b.id} title={labels[b.id]} on={b.id === batch} onPress={() => look({ picked: b.id })} />)}</Chips></View>}

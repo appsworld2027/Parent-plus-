@@ -37,12 +37,12 @@ export function namedIn(days: readonly ClassDay[], children: readonly KnownChild
 
 /* ---------- classes, course and activity ---------- */
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-/** By class: its name; two with the same name also get day and time (V6-GAP-25). `line` puts the three together. */
-export function classLabels(batches: readonly { id: string; name: string }[], sessions: readonly { batch_id: string; starts_at: string }[], timeZone: string, line: (name: string, day: string, time: string) => string): Record<string, string> {
+/** By class: its name; two with the same name also get day and time (V6-GAP-25). */
+export function classLabels(batches: readonly { id: string; name: string }[], sessions: readonly { batch_id: string; starts_at: string }[], timeZone: string): Record<string, string> {
   const plain = (name: string) => name.trim().toLocaleLowerCase();
   return Object.fromEntries(batches.map(b => {
     const name = b.name.trim(), twin = batches.some(x => x.id !== b.id && plain(x.name) === plain(b.name)), first = twin && sessions.find(s => s.batch_id === b.id); if (!first) return [b.id, name];
-    const { date, time } = localParts(first.starts_at, timeZone); return [b.id, line(name, WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()], time)];
+    const { date, time } = localParts(first.starts_at, timeZone); return [b.id, `${name} · ${WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()]}, ${time}`];
   }));
 }
 /** The four weeks a class is in, and which month that is, as a review is saved with it. `now`: courseOf(...), null while no course was approved. */
