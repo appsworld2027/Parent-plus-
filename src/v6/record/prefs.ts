@@ -27,5 +27,5 @@ export const canWriteAlong = () => !!speech();
 /** Asked once, when the coach switches it on: the browser then asks for the microphone. It hears nothing: it is stopped as soon as it begins. False: refused, or not there after all. */
 export const tryWriteAlong = () => new Promise<boolean>(answer => {
   const S = speech(); if (!S) return answer(false);
-  try { const s = new S(); s.onstart = () => { answer(true); s.abort(); }; s.onerror = e => answer(e.error !== 'not-allowed' && e.error !== 'service-not-allowed'); s.start(); } catch { answer(false); }
+  try { const s = new S(); s.onstart = () => { answer(true); s.abort(); }; s.onerror = e => answer(e.error === 'aborted' || e.error === 'no-speech'); s.start(); } catch { answer(false); }
 });
