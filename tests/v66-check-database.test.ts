@@ -5,7 +5,7 @@ import { shipped } from '../src/library';
 import { saveRequest, startValues } from '../src/v6/record/check/model';
 import type { Around, CheckValues, Point, Taken } from '../src/v6/record/check/types';
 import { newId } from '../src/v6/students/newId';
-import { academy, admin, art, coach, id, kabir, mira, other, owner, s2, tara, v66World, type World } from './v66-database';
+import { academy, admin, art, coach, dev, id, kabir, mira, other, owner, s2, tara, v66World, type World } from './v66-database';
 
 let w: World;
 beforeAll(async () => { w = await v66World(); }, 120_000); beforeEach(async () => { await w.db.exec('begin'); await w.as(coach); }); afterEach(async () => { await w.db.exec('rollback; reset role'); }); afterAll(async () => { await w?.db.close(); });
@@ -37,7 +37,10 @@ it('the database itself refuses a photo or video with a child whose parent has n
   await yes(mira, true, false); expect(await w.fn('save_capture', request({ who: [kabir], words: 'x' }, taken('photo')))).toBe('42501:agreement'); expect(await w.fn('save_capture', request({ who: [mira], words: 'x' }, taken('video')))).toBe('42501:agreement'); expect(await w.fn('save_capture', request({ who: [mira], words: 'x' }, taken('photo')))).toMatchObject({ state: 'waiting' });
   expect(await w.fn('save_capture', request({ purpose: 'student', who: [kabir], words: 'x' }, taken('text', { id: id(950) })))).toMatchObject({ state: 'waiting' });
 });
-it('a child who was not in the class that day is refused with the reason the screen knows', async () => { expect(await w.fn('save_capture', request({ purpose: 'student', who: [tara], words: 'x' }, taken('text'), around({ kids: [{ id: tara, name: 'Tara Bose', shown: 'Tara Bose' }] })))).toBe('22023:child'); });
+it('a child who joined after that day is refused with the reason the screen knows; one whose last day was put back may be named in words, never in a photo (QA-DEF-15108, SQL 1070)', async () => {
+  const about = (who: string, name: string, t: Taken) => w.fn('save_capture', request({ purpose: 'student', who: [who], words: 'x' }, t, around({ kids: [{ id: who, name, shown: name }] })));
+  expect(await about(dev, 'Dev Nair', taken('text'))).toBe('22023:child'); expect(await about(tara, 'Tara Bose', taken('photo'))).toBe('22023:child'); expect(await about(tara, 'Tara Bose', taken('text'))).toMatchObject({ state: 'waiting' });
+});
 it('the same request twice is one recording; another one under its id is refused', async () => { const r = request({ words: 'once' }, taken('text')); const a = await w.fn('save_capture', r); expect(await w.fn('save_capture', r)).toEqual(a); expect(await w.rows('select id from public.captures')).toHaveLength(1); expect(await w.fn('save_capture', request({ words: 'other' }, taken('text')))).toBe('P0409:different'); });
 it('Recordings: remove the sound, delete, and nobody else reads them', async () => {
   await w.fn('save_capture', request({ purpose: 'keep', agreed: true, words: 'mine' }, taken('audio'))); expect(await w.fn('change_capture', { p_capture: id(900), p_title: null, p_words: null, p_has_sound: false, p_expected_revision: null })).toMatchObject({ id: id(900) });

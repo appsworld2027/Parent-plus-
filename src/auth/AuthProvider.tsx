@@ -111,7 +111,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       // Do not await SDK calls inside this callback: the SDK holds its auth lock.
       if (!active) return;
       if (next) setHeld(was => event === 'PASSWORD_RECOVERY' || was?.user.id === next.user.id ? next : was);
-      if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames({ owner: lastUser.current, keep: keepDraftsSignOut.current }).catch(() => undefined);
+      const names = event === 'SIGNED_OUT' && !chosenSignOut.current ? removeNames({ owner: lastUser.current, keep: keepDraftsSignOut.current }).catch(() => undefined) : null;
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         tabs.current?.postMessage('left');
@@ -129,6 +129,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
           if (active) setError(message);
           return message;
         });
+        // Told at once, so that a camera stops; and again when the phone is emptied, so that a tab with its own sign-in has come after that and may keep sounds (store.ts, `came`).
+        void Promise.all([names, draftCleanup.current]).then(() => tabs.current?.postMessage('left'));
       }
       if (next) lastUser.current = next.user.id;
       setSession(next); setLoading(false);

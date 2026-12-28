@@ -8,13 +8,13 @@ const fake = vi.hoisted(() => {
   const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
   const state = { cb: null as null | ((e: string, s: unknown) => void), answer: { data: { session: session as unknown }, error: null as unknown } };
   const auth = { onAuthStateChange: (cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; }, getSession: async () => state.answer, getUser: async () => ({ data: { user: session.user }, error: null }), signOut: vi.fn(async () => { state.cb?.('SIGNED_OUT', null); return { error: null }; }), startAutoRefresh: () => {}, stopAutoRefresh: () => {} };
-  return { session, state, auth, arrive: vi.fn(), reopen: vi.fn(), client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
+  return { session, state, auth, arrive: vi.fn(), emptied: null as null | Promise<unknown>, reopen: vi.fn(), client: { auth, from: () => chain, rpc: async () => ({ data: null, error: null }) } };
 });
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: fake.client, authRedirect: () => 'https://example.test/' }));
 vi.mock('../../src/auth/membership', () => ({ loadStaffAcademy: async () => null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
-vi.mock('../../src/v6/outbox/signOut', () => ({ removeNames: async () => [], removeUnsentWork: async () => [], hasUnsentWork: async () => false }));
+vi.mock('../../src/v6/outbox/signOut', () => ({ removeNames: async () => fake.emptied, removeUnsentWork: async () => [], hasUnsentWork: async () => false }));
 vi.mock('../../src/v6/week/kept', () => ({ forgetKeptWeek: async () => undefined }));
 vi.mock('../../src/v6/record/store/here', () => ({ onThisPhone: { sweep: async () => null, arrive: fake.arrive } }));
 vi.mock('../../src/auth/reopen', () => ({ reopen: fake.reopen }));
@@ -32,4 +32,7 @@ it('this tab has its own sign-in of the same coach: it goes on, and may keep sou
 it('another coach has signed in meanwhile: this tab lets go at once and opens again, and their sign-in is not touched', async () => { stored({ ...fake.session, user: { ...fake.session.user, id: 'ben' } }); await told(); expect(text()).toContain('nobody'); await new Promise(r => setTimeout(r, 5)); expect(fake.reopen).toHaveBeenCalledTimes(1); expect(fake.auth.signOut).not.toHaveBeenCalled(); });
 it('the sign-in cannot be read, for example without a connection: nothing changes', async () => { stored(null, { name: 'AuthRetryableFetchError' }); await told(); expect(fake.auth.signOut).not.toHaveBeenCalled(); expect(text()).toContain('ana'); });
 it('coming back to a tab that heard nothing finds it out', async () => { stored(null); await act(async () => { document.dispatchEvent(new Event('visibilitychange')); }); await flush(); expect(text()).toContain('nobody'); });
-it('however the session ends here, the other tabs are told, and nothing about the coach is in it', async () => { await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); expect(Channel.sent).toEqual(['left']); });
+it('however the session ends here, the other tabs are told at once, and again when the phone is emptied: a tab that goes on then counts as come after that; nothing about the coach is in it', async () => {
+  let done = () => {}; fake.emptied = new Promise<void>(ok => { done = ok; }); await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); await flush(); expect(Channel.sent).toEqual(['left']); done(); await flush(); expect(Channel.sent).toEqual(['left', 'left']); fake.emptied = null;
+});
+it('a phone that could not be emptied: they are told again all the same', async () => { fake.emptied = Promise.reject(new Error('busy')); fake.emptied.catch(() => undefined); await act(async () => { fake.state.cb!('SIGNED_OUT', null); }); await flush(); expect(Channel.sent).toEqual(['left', 'left']); fake.emptied = null; });

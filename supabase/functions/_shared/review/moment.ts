@@ -45,15 +45,16 @@ export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { ques
     const story = list(a.happened).flatMap(s => { const text = visible(cleanLine(s.text, 160)); return text ? [{ at: second(s.at), text }] : []; }).slice(0, LIMITS.story).sort((x, y) => x.at - y.at);
     const points: { point: MomentPoint; raw: number }[] = [];
     list(a.points).forEach((p, i) => {
-      const text = cleanLine(p.text, 160); if (!text || points.length === LIMITS.points) return; const child = typeof p.child === 'string' && /^Child [A-Z]+$/.test(p.child.trim()) ? p.child.trim() : null; if (child && !seen.includes(child)) return;
+      const text = cleanLine(p.text, 160); if (!text || points.length === LIMITS.points) return; const child = typeof p.child === 'string' && /^Child [A-Z]+$/.test(p.child.trim()) ? p.child.trim() : null; if (child && !isSeen(child)) return;
       let student: string | null = null, shown: string | null, quote = '';
       if (p.from === 'words') {
         const inHeard = heard.find(p.quote), at = inHeard ?? typed.find(p.quote); if (!at) return; quote = (inHeard ? r.said : r.wrote).slice(at[0].from, at[at.length - 1].to); const said = at.flatMap(s => s.people), owners = at.flatMap(s => s.owners);
         // Words about somebody who cannot be seen, by name or by "she", never become a note here.
         if (owners.some(l => !isSeen(l)) || names.labelsIn(text).some(l => names.who(l)?.verb) || names.strays(text, given)) return; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
         if (names.labelsIn(text).some(l => !isSeen(l) || (!said.includes(l) && l !== one))) return;
-        if (child && !said.includes(child) && (child !== one || said.length)) return; const inQuote = heard.named(p.quote); if (child && !one && !(inQuote.length === 1 && inQuote[0] === child)) return; student = child; shown = child ? forChild(text, child, seen, names) : capital(names.show(text, l => (names.who(l)?.sure || names.who(l)?.word ? names.name(l) : 'a child')));
-      } else if (p.from === 'picture') { student = child && one ? child : null; shown = visible(text); if (shown && student) shown = forChild(text, student, [], names); } else return;
+// The words belong to a child only when they say so for certain; else the point stays, and is nobody's.
+        const sure = child && (inHeard ? heard : typed).certain(at, child) && heard.named(p.quote).includes(child) ? child : null; student = sure; shown = sure ? forChild(text, sure, seen, names) : capital(names.show(text, l => (names.who(l)?.word || (names.who(l)?.sure && said.includes(l)) ? names.name(l) : 'a child')));
+      } else if (p.from === 'picture') { student = child && child === one ? child : null; if (child && !student && !seen.includes(child)) return; shown = visible(text); if (shown && student) shown = forChild(text, student, [], names); } else return;
       if (!shown) return; const skill = skills.find(p.skill), value = p.going === 'well' ? 'up' as const : p.going === 'practice' ? 'work' as const : null;
       points.push({ raw: i, point: { text: shown, source: quote ? 'ai_heard' : 'ai_saw', at: quote ? null : second(p.at), quote, student: student ? names.who(student)?.ids[0] ?? null : null, skills: student && skill && value ? [{ skill, value }] : [], safety: safetyOf(text) } });
     });
