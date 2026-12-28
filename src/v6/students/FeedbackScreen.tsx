@@ -18,6 +18,7 @@ import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { AfterClass, useSoon } from './AfterClass';
 import { choosePane, paneOf, type Pane } from './feedbackPane';
+import { everyoneIn } from './childPage';
 import { begun, startFrom, wordsFrom } from './fromReview';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
@@ -40,10 +41,10 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params.review && !params.session ? { ...params, session: params.review } : params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
   const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // From a class review the message starts with that child's kept lines (V6.6-CHG-52): asked for a moment, never waited for longer.
-  const aboutChild = params.student ?? '', review = params.review && aboutChild ? params.review : null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
+  const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student, review, aboutChild]);
-  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass ? wordsFrom(memory.rows, review, aboutChild, memory.children, t) : ''), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
+  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : ''), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
   const [begins, setBegins] = useState('');
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;

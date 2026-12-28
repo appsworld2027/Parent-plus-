@@ -45,7 +45,7 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
   const groups = rows?.batches.filter(b => !b.archived_at) ?? [], none = !groups.length, empty = !rows?.students.some(s => !(s as { archived_at?: string | null }).archived_at);
   const other = none ? t(appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet') : t('addstudents.owner-adds-message');
   const at = (c: { id: string; batchId: string }) => ({ class: { sessionId: c.id, batchId: c.batchId } }), last = reviews[0], count = reviews.length;
-  const card = draft ? <DraftCard top={TOP} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch } })} onDiscard={() => drafts.discard()} />
+  const card = draft ? <DraftCard top={TOP} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch }, start: 'resume' })} onDiscard={() => { void drafts.discard(userId); }} />
     : none || empty ? <EmptyCard icon="🎙" title={t('feedback.first-review')} message={owner ? t('feedback.first-review-message') : other} action={owner ? t(none ? 'feedback.add-my-schedule' : 'addstudents.add-students') : undefined} onPress={() => shell.go(none ? 'b_schedule' : 'addstudents')} />
     // Not known which classes are reviewed: none is offered as if it were not.
     : !known ? <ErrorCard part onRetry={again} />
