@@ -27,7 +27,7 @@ const audienceOf = (v: CheckValues, a: Around) => `${v.who.join()} ${v.none} ${v
 /** "Others" is linked to no class, so it has nobody to go to. */
 function momentOf(id: string, mode: Taken['mode'], academy: string, v: CheckValues, a: Around): MomentForShare | null {
   if (mode !== 'photo' && mode !== 'video') return null; const who = v.who.flatMap(k => a.kids.filter(x => x.id === k).map(x => ({ id: x.id, name: x.name })));
-  return who.length !== v.who.length ? null : { id, mode, academy, session: v.purpose === 'keep' ? null : a.class?.sessionId ?? null, className: a.class?.name ?? '', activity: v.activity?.name ?? null, who, nobody: v.none, words: v.words, points: v.points.filter(p => p.on).map(p => ({ body: p.body, student: p.student, work: p.skills.some(s => s.value === 'work'), idea: p.source === 'ai_idea', safety: !!p.safety })) };
+  return who.length !== v.who.length ? null : { id, mode, academy, session: v.purpose === 'keep' ? null : a.class?.sessionId ?? null, className: a.class?.name ?? '', activity: v.activity?.name ?? null, who, nobody: v.none, words: v.words, good: v.skills.some(s => s.value === 'up') && !v.skills.some(s => s.value === 'work'), points: v.points.filter(p => p.on).map(p => ({ body: p.body, student: p.student, work: p.skills.some(s => s.value === 'work'), idea: p.source === 'ai_idea', safety: !!p.safety })) };
 }
 async function grab(taken: Taken, film: () => HTMLVideoElement | null): Promise<Grabbed | null> {
   if (taken.mode === 'photo') { if (!taken.blob || typeof createImageBitmap !== 'function') return null; const image = await createImageBitmap(taken.blob, { imageOrientation: 'from-image' }); return { image, width: image.width, height: image.height }; }
@@ -41,9 +41,9 @@ const Box: SharePart['Box'] = ({ taken, values, around, film, onChange }) => {
   const share = values.share as Share | null, m = momentOf(id, taken.mode, academy, values, around), session = m?.session, key = owner && session ? `${academy} ${session}` : '', [read, setRead] = useState<Read | null>(null), [problem, setProblem] = useState<AppTextKey | null>(null), kept = useRef('');
   const now = useRef({ share, onChange }); now.current = { share, onChange };
   useEffect(() => {
-    if (!key || !session) return; let here = true;
+    if (!key || !session || !online) return; let here = true; // without a connection the last answer for this class stays: Save waits, and the server asks again
     // Not known is not agreed: then the switch is not offered.
-    void Promise.all([loadAgreements(academy, session).catch(() => null), familiesOf(academy)]).then(([agreements, families]) => { if (here) setRead({ key, agreements, connected: families && families.filter(f => f.status === 'connected').map(f => f.student_id) }); });
+    void Promise.all([loadAgreements(academy, session).catch(() => null), familiesOf(academy)]).then(([agreements, families]) => { if (here) setRead(was => { const old = was?.key === key ? was : null; return { key, agreements: agreements ?? old?.agreements ?? null, connected: families ? families.filter(f => f.status === 'connected').map(f => f.student_id) : old?.connected ?? null }; }); });
     return () => { here = false; };
   }, [key, academy, session, online]);
   const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; dropUnsent(id); }; }, [id]);
@@ -98,7 +98,9 @@ const Line: SharePart['Line'] = ({ share, values, around }) => {
   const { t } = useLook(), { id } = share as Share, result = useHeld(id)?.result; useEffect(() => () => drop(id), [id]); if (!result) return null;
   const row = (title: string, sub?: string) => <ListRow lead={<Mark>📤</Mark>} title={title} sub={sub} />;
   if (result === 'sending') return row(t('picture.sharing')); if (result.state === 'shared') return row(t('picture.shared-with', { who: to(values, around, t) }), t('picture.you-can-take-it-back'));
-  return <>{row(t('picture.not-shared-title'), t(result.why))}{result.again && <Btn small title={t('shell.try-again')} onPress={() => sendAgain(id)} />}</>;
+  const again = <Btn small title={t('shell.try-again')} onPress={() => sendAgain(id)} />;
+  if (result.state === 'unknown') return <>{row(t('picture.not-known-title'), t('picture.not-known'))}{again}</>;
+  return <>{row(t('picture.not-shared-title'), t(result.why))}{result.again && again}</>;
 };
 /** "Aarav’s parent", "all Beginners parents". Give it the screen's own `t` for wording the founders published. */
 const to = (v: CheckValues, a: Around, t: Words = shipped): string => { const kid = a.kids.find(k => k.id === v.who[0]); return kid ? t('picture.to-one', { name: kid.shown }) : t('picture.to-class', { className: a.class?.name ?? '' }); };
