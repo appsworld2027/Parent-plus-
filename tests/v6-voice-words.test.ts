@@ -70,6 +70,15 @@ describe('words that wait on this phone count as waiting, as a draft of the serv
     const got = await createForms(p as never).waiting('u', 'a1'); expect(got.map(x => x.draftId)).toEqual([d.draftId]); expect(got[0].items.find(i => i.id === unclear.id)).toMatchObject({ studentId: 'k1', nameUnclear: false });
     expect(await createForms(phone() as never).waiting('u', 'a1')).toEqual([]); expect(await createForms(p as never).waiting('u', 'a2')).toEqual([]);
   });
+  it('a second academy never costs the words of the first: each has its own place, on the phone and in memory (P358)', async () => {
+    const p = phone(), a = createForms(p as never), d = made(), other = made('Mira K sang.'), voice = { draft: d, transcript: TEXT, settled: {} };
+    a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed' }, openedFor: '', voice }); await a.settled(); expect(await a.waiting('u', 'a2')).toEqual([]); a.keep('u', 'a2', 'b9', { form, openedFor: '', voice: { draft: other, transcript: 'x', settled: {} } }); await a.settled();
+    for (const s of [a, createForms(p as never)]) { await s.restore('u', 'a2'); expect((await s.waiting('u', 'a1')).map(x => x.draftId)).toEqual([d.draftId]); expect((await s.waiting('u', 'a2')).map(x => x.draftId)).toEqual([other.draftId]); expect(s.written('u', 'a1', 'b1').form.text).toBe('typed'); }
+    // Written in the second academy before anything of the first was read: the first stays too.
+    const early = createForms(p as never); early.keep('u', 'a2', 'b8', { form: { ...form, text: 'new' }, openedFor: '' }); await early.settled(); expect(await createForms(p as never).waiting('u', 'a1')).toHaveLength(1);
+    // A late answer for a coach who has gone changes nothing for the one who is here.
+    a.keep('v', 'a1', 'b1', { form: { ...form, text: 'of v' }, openedFor: '' }); await a.settled(); expect(await a.waiting('u', 'a1')).toEqual([]); expect(a.written('v', 'a1', 'b1').form.text).toBe('of v'); expect([...p.kept.values()].join()).not.toContain('Aarav'); await a.wipe(); expect(p.kept.size).toBe(0);
+  });
   it('sent, they wait no longer, also where they waited beside the words for one child; what the coach typed stays', async () => {
     const p = phone(), a = createForms(p as never), d = made(), voice = { draft: d, transcript: TEXT, settled: {} };
     a.keep('u', 'a1', 'b1', { form, openedFor: '', voice }); a.written('u', 'a1', 'b1', 'k0'); expect(await a.waiting('u', 'a1')).toHaveLength(1); a.gone('u', 'a1', d.draftId); expect(await a.waiting('u', 'a1')).toEqual([]);

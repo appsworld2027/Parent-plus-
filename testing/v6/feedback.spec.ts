@@ -51,7 +51,7 @@ test('Quick with choices made matches V6', async ({ page, browser }, info) => {
 });
 test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible();
-  await withoutIt(page);
+  await expect(page.getByText(GOES, { exact: true })).toHaveCount(0);
   expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.f.fbq=1;S.fb.mode='voice';S.fb.amb=true;S.fb.tr=${JSON.stringify(heard)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
   await nothingKept(page); expect(await sent(page, 'review-words')).toHaveLength(1);
   await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
