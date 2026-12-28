@@ -20,7 +20,7 @@ const ROWS = `SC.student=(f=>()=>f().replace(/<\\/div>$/,${JSON.stringify(['Corr
 const INVITE = /^Parent, Not connected yet, .* Connect .+’s parent$/;
 /** The app folds the exact words away in a button that says so; V6 in a `details`. */
 const tidy = (v6: Page, comes: string | null) => v6.evaluate(at => {
-  document.querySelectorAll('#p1 .sim,#p1 .rvq').forEach(e => e.remove()); document.querySelectorAll('#p1 summary').forEach(e => { const own = e.querySelector('.rvs')!.textContent!.replace(' ⌄', ''); e.setAttribute('aria-label', `${own}. Show the exact words`); });
+  document.querySelectorAll('#p1 .sim,#p1 .rvq').forEach(e => e.remove()); document.querySelectorAll('#p1 summary').forEach(e => { const own = e.querySelector('.rvs')!.textContent!.replace(' ⌄', ''); const skills = [...e.querySelectorAll('.sg')].map(s => `${s.textContent!.replace(/^[▲○]\s*/, '')}, ${s.textContent!.includes('▲') ? 'going well' : 'needs practice'}`); e.setAttribute('aria-label', `${[own, ...skills].join(', ')}. Show the exact words`); });
   for (const e of document.querySelectorAll<HTMLElement>('#p1 .li .m')) if (/Comes up in: /.test(e.textContent!)) { const own = e.textContent!.split('Comes up in: ')[0]; e.textContent = at ? `${own}\nComes up in: ${at}` : own; e.style.whiteSpace = 'pre-line'; } }, comes);
 const openChild = async (page: Page, who: Who, name: string, setup: Setup = {}) => { await signIn(page, who, setup); await tab(page, 'Students'); await page.getByText(name, { exact: true }).click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const memory = (rows: ClassMemoryRow[], more: Data = {}) => ({ data: people(SUBJECTS[0], { 'rpc class_memory': [rows], ...more }) });
@@ -175,4 +175,8 @@ test('families that could not be read: the owner is not told that no parent is c
 test('an invited coach: a child who left their list is not named on another child’s page', async ({ page }) => {
   await openChild(page, SUBJECTS[0], 'Aarav', { role: 'coach', data: people(SUBJECTS[0], { families: null, 'rpc class_memory': [[klass(SESSIONS[0], { notes: [say('Shared with Vikram'), say('Built a tower', { student: uuid(950), student_name: 'Vikram' })] })]] }) });
   await expect(page.getByText('Shared with a classmate', { exact: true })).toBeVisible(); await expect(page.getByText(/Vikram/)).toHaveCount(0);
+});
+test('a recording without a line stands under Moments as "Kept without a note", names no other child, and opens', async ({ page }) => {
+  await openChild(page, SUBJECTS[0], 'Aarav', memory([], { 'rpc my_captures': [[{ id: uuid(960), revision: 1, session_id: null, batch_id: null, class_name: null, starts_at: null, students: [{ id: KID(0), name: 'Aarav' }], mode: 'text', purpose: 'student', title: 'Drew with Kabir', words: 'x', points: [], seconds: null, activity_key: null, activity_name: null, has_sound: false, from_file: false, share: null, created_at: '2026-12-21T12:00:00Z' }]] })); await button(page, 'Moments').click(); await expect(page.getByText('Kept without a note', { exact: true })).toBeVisible();
+  await expect(page.getByText('Drew with a classmate', { exact: true })).toBeVisible(); await expect(page.getByText(/Kabir/)).toHaveCount(0); await page.getByText('Drew with a classmate', { exact: true }).click(); await expect(page.getByTestId('v6-rec1')).toBeVisible();
 });

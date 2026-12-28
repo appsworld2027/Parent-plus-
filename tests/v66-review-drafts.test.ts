@@ -1,12 +1,13 @@
 // The unfinished review on the phone (10-V6.6-CHANGES 5): 24 hours, one coach, one academy; a late write never brings back what was discarded. And a long sound in parts (6.4).
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
-import { memoryShelf, phoneStore } from '../src/v6/record/store';
+import { memoryShelf } from '../src/v6/record/store/memory';
+import { phoneStore } from '../src/v6/record/store/store';
 import { prepare } from '../src/v6/review/prepare';
 
+vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
 const about = { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, HOUR = 3_600_000;
 function phone() { let now = 1_000_000; const shelf = memoryShelf(), rows = shelf.all, store = phoneStore({ ...shelf, change: async w => { await Promise.resolve(); await shelf.change(w); } }, () => now); return { rows, open: () => createDrafts(store, () => now), pass: (ms: number) => { now += ms; } }; }
 const d = { ...newDraft(about), words: 'Good energy', sounds: [{ id: 'x', seconds: 3, fromFile: false }] }, sounds = new Map([['x', new Blob(['s'], { type: 'audio/webm' })]]);
@@ -28,5 +29,9 @@ describe('a long sound', () => {
     let n = 0, broken = true; const heard = new Map(), facts = { children: [], everyone: [], activities: [], done: [], skills: [], pack: 'x', topic: null, course: null, month: null, week: null, lesson: null }, two = [{ id: 'a', seconds: 40, sound: new Blob(['a']), fromFile: false }, { id: 'b', seconds: 9, sound: new Blob(['b']), fromFile: false }];
     const services = { online: () => true, sort: async () => { throw new Error('off'); }, words: async () => { n++; if (n === 2 && broken) { broken = false; throw new Error('x'); } return n === 1 ? { text: 'Good energy.', parts: [{ at: 1, text: 'Good energy.' }] } : { text: 'Loud room.', parts: [{ at: 2, text: 'Loud room.' }] }; } }, ask = { academy: 'a1', way: 'said' as const, typed: '', facts, coach: '', heard, sounds: two };
     expect(await prepare(ask, services)).toEqual({ problem: 'error' }); const r = await prepare(ask, services); expect(n).toBe(3); expect('lines' in r && r.lines.map(l => l.at)).toEqual([1, 42]);
+  });
+  it('no words service, but the browser wrote along: its words are used, also without a connection', async () => {
+    const facts = { children: [], everyone: [], activities: [], done: [], skills: [], pack: 'x', topic: null, course: null, month: null, week: null, lesson: null }, sounds = [{ id: 'a', seconds: 9, sound: new Blob(['a']), fromFile: false, own: 'Good energy.' }]; let asked = 0;
+    for (const online of [true, false]) { const r = await prepare({ academy: 'a1', way: 'said', typed: '', facts, coach: '', sounds }, { online: () => online, sort: async () => { throw new Error('off'); }, words: async () => { asked++; throw Object.assign(new Error('x'), { code: 'OFF' }); } }); expect('lines' in r && r.lines.map(l => l.quote)).toEqual(['Good energy.']); } expect(asked).toBe(1);
   });
 });

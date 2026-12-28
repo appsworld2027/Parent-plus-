@@ -30,7 +30,7 @@ test('during a class started early, Feedback is about that class, and Quick note
   await open(page, SUBJECTS[0], { data: { ...own, batches: [...own.batches!, { ...(own.batches![0] as object), id: uuid(32), name: 'Advanced' }], class_sessions: [...SESSIONS, early], class_runs: [{ session_id: early.id, started_at: at('2026-12-23', '17:19'), ended_at: null }],
     enrolments: [...own.enrolments!, { id: uuid(300), student_id: KID(5), batch_id: uuid(32), starts_on: '2026-01-01', ends_on: null }] } });
   await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible(); await expect(button(page, 'Aarav')).toHaveCount(0);
-  await tab(page, 'Home'); await button(page, '✎ Quick note').click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible();
+  await tab(page, 'Home'); await button(page, '✎ Quick note').click(); await expect(page.getByTestId('v6-check').getByText('Advanced, Wed, 23 Dec', { exact: true })).toBeVisible();
 });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
   const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
@@ -183,4 +183,12 @@ test('an administrator is offered no class to review, and whose classes they are
 test('the staff list could not be read: no class is offered as this owner’s, and To parents works', async ({ page }) => {
   await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], memory(...three)), fail: ['academy_staff'] }); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
   await button(page, 'To parents').click(); await expect(button(page, 'Preview message')).toBeVisible();
+});
+test('two classes of one name on one day are told apart by their time (V6-GAP-25)', async ({ page }) => {
+  const own = people(SUBJECTS[0], memory()), twin = { ...SESSIONS[4], id: uuid(71), batch_id: uuid(33), starts_at: at('2026-12-23', '14:00'), ends_at: at('2026-12-23', '15:00') };
+  await past(page, SUBJECTS[0], { data: { ...own, batches: [...own.batches!, { ...(own.batches![0] as object), id: uuid(33) }], class_sessions: [...SESSIONS, twin] } });
+  await expect(page.getByText('Review Beginners, 4 – 5 PM', { exact: true })).toBeVisible(); await expect(page.getByText('Review Beginners, 2 – 3 PM', { exact: true })).toBeVisible();
+});
+test('Recordings says how many were kept; not read, it says only what is there', async ({ page }) => {
+  await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], { ...memory(...three), 'rpc my_captures': [[{ id: uuid(960), revision: 1, session_id: null, batch_id: null, class_name: null, starts_at: null, students: [{ id: KID(0), name: 'Aarav' }], mode: 'text', purpose: 'student', title: 'Drew with Kabir', words: 'x', points: [], seconds: null, activity_key: null, activity_name: null, has_sound: false, from_file: false, share: null, created_at: '2026-12-21T12:00:00Z' }]] }) }); await expect(page.getByText('1 kept by you', { exact: true })).toBeVisible();
 });

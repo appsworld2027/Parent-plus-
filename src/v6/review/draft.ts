@@ -6,10 +6,10 @@ import { newId } from '../students/newId';
 import { ideasFor, kindOf, safetyOfText, themeOf, type Act, type Child, type DraftLine, type Idea } from './sort';
 
 export type ReviewClass = { session: string; batch: string; name: string; startsAt: string; endsAt: string };
-export type DraftSound = { id: string; seconds: number; fromFile: boolean; /** Its words are among the lines already. */ done?: boolean };
+export type DraftSound = { id: string; seconds: number; fromFile: boolean; /** Its words are among the lines already. */ done?: boolean; /** What the browser wrote along, where the coach switched that on: used when the words service gives none. */ own?: string };
 export type ReviewDraft = {
   /** The id of the review: made once, so the same save twice is one. */ id: string; class: ReviewClass; step: 'choose' | 'hear' | 'write' | 'review'; mode: ReviewMode | null; words: string; sounds: DraftSound[]; lines: DraftLine[];
-  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; aim: Aim | null; pace: Pace | null; keep: boolean; /** The words of a refused save are among these lines: this is all of it. */ took?: boolean;
+  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; /** The words as they stand in "See or edit", until they are sorted or the box is closed. */ box?: string | null; aim: Aim | null; pace: Pace | null; keep: boolean; /** The words of a refused save are among these lines: this is all of it. */ took?: boolean;
   /** The saved revision this stands on, 0: none; and what was answered there. */ base: number; before: { aim: Aim | null; pace: Pace | null } | null; /** When it was last changed, in milliseconds. */ at: number;
 };
 /** What is known about the class while its review is made. */

@@ -7,7 +7,7 @@ import { Light, Wave } from '../../ui/v6/motion';
 import { Label, Quiet } from '../../ui/v6/parts';
 import { MAX_VOICE_SECONDS } from '../../voice/service';
 import { dayName } from '../memory/parts';
-import { CaptureSheet, Head, Middle, RoundControl, SoundBar, clock } from '../record/parts';
+import { CaptureSheet, Head, Middle, RoundControl, SoundBar, SwitchRow, clock } from '../record/parts';
 import { useShell } from '../shell/context';
 import { classTime } from '../today/model';
 import { WIDE, type PageProps } from './Asked';
@@ -35,7 +35,7 @@ export function Recording({ work: w, sheet }: PageProps) {
 export function Preparing({ work: w, d, sheet }: PageProps) {
   const { c, t } = useLook(), still = useReducedMotion(), [lines, setLines] = useState(1);
   useEffect(() => { if (still || lines >= 3) return; const timer = setTimeout(() => setLines(lines + 1), 700); return () => clearTimeout(timer); }, [lines, still]);
-  return <CaptureSheet {...sheet} size="full" title={t('rev.preparing')} step={1}><View role="status" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30} color={c.onMain}>✨</T></View>
+  return <CaptureSheet {...sheet} size="full" title={t('rev.preparing')} step={1} foot={<>{w.sortHere && <Btn {...WIDE} title={t('rev.sort-here')} onPress={() => { void w.sortHere?.(); }} />}{d.mode !== 'write' && <Btn wide kind="ghost" title={t('rev.write-myself')} onPress={w.write} />}</>}><View role="status" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30} color={c.onMain}>✨</T></View>
     <View>{([d.mode === 'write' ? 'rev.step-read' : 'rev.step-hear', 'rev.step-names', 'rev.step-sort'] as const).map((k, i) => <Light key={k} on={still || i < lines} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T weight={800} color={c.onGood}>✓</T></View><T>{t(k)}</T></Light>)}</View></Middle></View></CaptureSheet>;
 }
 export function Writing({ work: w, d, sheet }: PageProps) {
@@ -59,5 +59,5 @@ export function Choose({ work: w, d, sheet }: PageProps) {
     {moments.length > 0 && <View style={{ borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}><Label>{t('rev.kept-during-class')}</Label><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 10, paddingBottom: 2 }}>{moments.map(m => <View key={m.key} style={{ width: 104 }}>
       <View aria-hidden style={{ height: 72, borderRadius: 12, backgroundColor: c.aim, alignItems: 'center', justifyContent: 'center' }}><T size={12} line={1.3}>{m.spoken ? '🎙' : '✎'}</T></View><T numberOfLines={1} size={12} line={1.3} style={{ marginTop: 4 }}>{m.text}</T>
       <Tap reach={{ top: 7, bottom: 7, left: 7, right: 7 }} accessibilityLabel={t('rev.delete-moment', { moment: m.text })} onPress={() => out(m.ids)} style={{ position: 'absolute', top: 2, right: 2, width: 30, height: 30, borderRadius: 15, backgroundColor: c.overTile, alignItems: 'center', justifyContent: 'center' }}><T size={12} line={1.3} color={c.white}>✕</T></Tap></View>)}</ScrollView></View>}
-    <View style={{ flexDirection: 'row', gap: 7 }}>{ways.map(([icon, name, onPress]) => <Tap key={name} reach={NO_REACH} accessibilityLabel={t(name)} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 11, paddingHorizontal: 3, borderRadius: 16, backgroundColor: c.field }}><T aria-hidden size={20} weight={600} line={1.2}>{icon}</T><T size={12} weight={600} line={1.2}>{t(name)}</T></Tap>)}</View></CaptureSheet>;
+    <View style={{ flexDirection: 'row', gap: 7 }}>{ways.map(([icon, name, onPress]) => <Tap key={name} reach={NO_REACH} accessibilityLabel={t(name)} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 11, paddingHorizontal: 3, borderRadius: 16, backgroundColor: c.field }}><T aria-hidden size={20} weight={600} line={1.2}>{icon}</T><T size={12} weight={600} line={1.2}>{t(name)}</T></Tap>)}</View>{w.writesAlong !== null && <View style={{ marginTop: 10, borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}><SwitchRow title={t('rec.write-down')} sub={t('rec.write-down-sub')} on={w.writesAlong} onChange={w.writeAlong} /></View>}</CaptureSheet>;
 }

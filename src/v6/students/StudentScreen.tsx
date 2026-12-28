@@ -9,7 +9,7 @@ import { BottomBar } from '../../ui/v6/bars';
 import { Btn, TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { named } from '../../ui/v6/named';
-import { Banner, Card, Label, LinkCard, Quiet, Segments, Space, Title } from '../../ui/v6/parts';
+import { Banner, Card, Label, LinkCard, Quiet, SectionTitle, Segments, Space, Title } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
@@ -22,11 +22,13 @@ import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, type Session } from './model';
 import { useLesson } from '../classes/lesson';
-import { useMemory, type MemoryNote, type Moment } from '../memory';
+import { forChildPage, useMemory, type MemoryNote, type Moment } from '../memory';
+import { RecordingRow } from '../record/recordings/views';
+import { useRecordings } from '../record/recordings/screens';
 import { SharedImage, useShares } from '../picture';
 import { agreedTo, useAgreement } from './agreements';
 import { Moments, NextSteps, Overview, RecordAMoment, useChildMoments } from './ChildMemory';
-import { daysOf, everyoneIn, lastBegun, nextClass } from './childPage';
+import { withoutNote, daysOf, everyoneIn, lastBegun, nextClass } from './childPage';
 import { dayIn, putInClass } from './service';
 import { usePeople } from './usePeople';
 
@@ -55,6 +57,7 @@ export function StudentScreen({ params }: { params: Params }) {
   const kid = people && childrenOf(people.roster, today).find(k => k.id === id), theirs = useMemo(() => kid?.classes.map(c => c.id) ?? [], [kid?.classes.map(c => c.id).join()]); // eslint-disable-line react-hooks/exhaustive-deps -- the list is made anew each time; its classes are what counts
   // Only class dates that count for this child, and every line of them through the rule about names (V6-R-84).
   const child = { id, name: kid?.name ?? '' }, days = useMemo(() => daysOf(memory.days ?? [], id, theirs), [memory.days, id, theirs]), children = useMemo(() => everyoneIn(memory.children, memory.rows), [memory.children, memory.rows]), moments = useChildMoments({ days, child, children, spellings: spelt.s });
+  const recordings = useRecordings(), lone = useMemo(() => (memory.days ? withoutNote(recordings.list ?? [], id, new Set(moments.map(m => m.note.capture)), title => forChildPage({ body: title, quote: null }, children, id, t).body) : []), [recordings.list, memory.days, moments, id, children, t]);
   const plan = people?.teach.sessions as Session[] | undefined, coming = plan ? nextClass(plan, theirs, Date.now()) : null, lesson = useLesson(coming && { id: coming.id, batchId: coming.batch_id, session: coming }, people?.teach);
   // Nothing could be read afresh and nothing is known of the child: V6's own screen for that. Only the notes missing: the rest of the page works.
   if (failed || (missed && memory.failed)) return <Page title={kid?.name ?? t('common.students')}><ErrorCard onRetry={retry} /></Page>;
@@ -90,11 +93,11 @@ export function StudentScreen({ params }: { params: Params }) {
   return <Page title={kid.name} sub={kid.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}>
     <Segments label={t('student.parts', { student: kid.name })} items={[{ id: 'over' as const, name: t('student.overview') }, { id: 'moments' as const, name: moments.length ? t('student.moments-count', { count: moments.length }) : t('student.moments') }, { id: 'next' as const, name: t('student.next-steps') }]} value={part} onChange={setPart} />
     {/* Not read: nothing is claimed about the child, and the rest of the page works as before. */}
-    {!memory.days ? memory.failed ? <ErrorCard part onRetry={memory.again} /> : <Card><Quiet>{t('shell.loading')}</Quiet></Card> : part === 'over' ? <Overview {...all} moments={moments} /> : part === 'moments' ? <Moments moments={moments} name={kid.name} timeZone={timezone} onOpen={open} picture={n => { const s = shareOf(n); return s && <SharedImage small share={s} />; }} /> : <NextSteps {...all} lesson={lesson.plan} />}
+    {!memory.days ? memory.failed ? <ErrorCard part onRetry={memory.again} /> : <Card><Quiet>{t('shell.loading')}</Quiet></Card> : part === 'over' ? <Overview {...all} moments={moments} /> : part === 'moments' ? <Moments moments={moments} name={kid.name} timeZone={timezone} onOpen={open} rest={lone.length > 0 && <><SectionTitle>{t('student.without-a-note')}</SectionTitle><View>{lone.map((r, i) => <RecordingRow key={r.id} r={r} timezone={timezone} last={i === lone.length - 1} onOpen={rec => { left = { at: params, part }; shell.go('rec1', { id: rec }); }} />)}</View></>} picture={n => { const s = shareOf(n); return s && <SharedImage small share={s} />; }} /> : <NextSteps {...all} lesson={lesson.plan} />}
     {/* Only the owner may invite and approve a parent; the server refuses anyone else. */}
     {part === 'next' && (owner && family?.status !== 'connected' ? <Card label={saying(t('student.connect-parent', { student: kid.name }))} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={saying(t('student.messages-with', { student: kid.name }))} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>)}
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? (setNotSaved(false), setPicking(true)) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
-    {kid.classes.length > 0 && <><RecordAMoment name={kid.name} under={!!memory.days && part === 'moments' && moments.length > 0} onPress={record} /><Space /></>}
+    {kid.classes.length > 0 && <><RecordAMoment name={kid.name} under={!!memory.days && part === 'moments' && moments.length > 0 && !lone.length} onPress={record} /><Space /></>}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
     {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <><NameRow child={kid} onChanged={() => { spelt.renamed(kid.id); retry(); }} />{!spelt.late && <SpellingOfChild key={kid.name} child={kid} spelt={spelt} />}</>}
