@@ -1,0 +1,5 @@
+// P360: serves a finished web build (npx expo export --platform web) on this machine: node serve.mjs <dist> <port>. Unknown addresses give the page, as on the host; a missing script gives 404.
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path';
+const [, , dir, port] = process.argv, KIND = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+createServer(async (q, a) => { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)), send = async (f, c = 200) => { const b = await readFile(f); a.writeHead(c, { 'Content-Type': KIND[extname(f)] ?? 'application/octet-stream' }); a.end(b); };
+  try { await send(join(dir, p === '/' ? 'index.html' : p)); } catch { if (extname(p)) { a.writeHead(404); a.end(); } else await send(join(dir, 'index.html')); } }).listen(Number(port), '127.0.0.1');

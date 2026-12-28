@@ -7,19 +7,25 @@ import { emptyForm, type Form, type Suggested } from './model';
 import type { First } from './send';
 
 export const FORMS_KEY = 'parentplus.feedback-forms.v1';
-export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** What was approved last (numberFor in send.ts). */ sendId?: First; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
+export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words (fromReview.ts).  */ from?: { review: string; child: string; text: string }; /** What was approved last (numberFor in send.ts). */ sendId?: First; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
 type Kept = { owner: string; academy: string; forms: Record<string, Written> };
 /** Anything a coach would miss: more than who it is for and how it is written. */
-const worth = ({ form: f }: Written) => !!(f.skills.length || f.conf || f.eff || f.topic !== undefined || f.next !== undefined || f.home !== undefined || f.milestone || f.text);
+export const worth = ({ form: f }: Written) => !!(f.skills.length || f.conf || f.eff || f.topic !== undefined || f.next !== undefined || f.home !== undefined || f.milestone || f.text);
+/** Something of the coach's own: written, chosen or heard. */
+export const busy = (w: Written) => worth(w) || !!w.voice;
+/** Only the words that a review gave, exactly as they came. */
+export const untouched = (w: Written) => !!w.from?.text && w.form.mode === 'type' && w.form.text === w.from.text && !w.voice && !worth({ ...w, form: { ...w.form, text: '' } });
 const isWritten = (v: unknown): v is Written => { const f = (v as Written | null)?.form; return !!f && ['mode', 'who', 'conf', 'eff', 'milestone', 'text'].every(k => typeof f[k as 'text'] === 'string') && Array.isArray(f.skills) && Object.values((v as Written).offered ?? {}).every(x => typeof x === 'string'); };
 
 export function createForms(store: StorageDriver) {
-  let owner = '', academy = '', queue: Promise<unknown> = Promise.resolve(); const forms = new Map<string, Written>();
+  let owner = '', academy = '', queue: Promise<unknown> = Promise.resolve(); const forms = new Map<string, Written>(), sent = new Set<string>();
+  /** Where the words about one child wait while the class's form is about another. */
+  const besides = (batch: string, who: string) => `${batch}|${who}`;
   const next = <T,>(work: () => Promise<T>): Promise<T> => { const run = queue.then(work); queue = run.catch(() => undefined); return run; };
   /** Another account or academy on this phone never sees them. */
-  const mine = (user: string, place: string) => { if (user !== owner || place !== academy) { forms.clear(); owner = user; academy = place; } };
+  const mine = (user: string, place: string) => { if (user !== owner || place !== academy) { forms.clear(); sent.clear(); owner = user; academy = place; } };
   const write = () => void next(async () => {
-    const keep = [...forms].filter(([, w]) => worth(w)).map(([batch, w]) => [batch, { ...w, voice: undefined }] as const);
+    const keep = [...forms].filter(([, w]) => worth(w) || !!w.from).map(([batch, w]) => [batch, { ...w, voice: undefined }] as const);
     if (keep.length) await store.setItem(FORMS_KEY, JSON.stringify({ owner, academy, forms: Object.fromEntries(keep) } satisfies Kept)); else await store.removeItem(FORMS_KEY);
   }).catch(() => undefined); // no room on the phone: it is still in memory
   return {
@@ -29,15 +35,26 @@ export function createForms(store: StorageDriver) {
       if (kept?.owner !== user || kept.academy !== place) { await store.removeItem(FORMS_KEY); return; }
       if (user === owner && place === academy) for (const [batch, w] of Object.entries(kept.forms ?? {})) if (isWritten(w) && !forms.has(batch)) forms.set(batch, w);
     }).catch(() => undefined); },
-    written(user: string, place: string, batch: string, openFor = ''): Written {
+    written(user: string, place: string, batch: string, openFor = '', /** Feedback itself: with an empty form, words that waited come back. Never where a message is approved. */ back = false): Written {
       mine(user, place); const now = forms.get(batch);
+      if (back && !openFor && !(now && (busy(now) || now.from))) { const key = [besides(batch, ''), ...forms.keys()].find(k => k.startsWith(`${batch}|`) && forms.has(k)); if (key) { const w = forms.get(key)!; forms.delete(key); forms.set(batch, w); return w; } }
       if (now && (!openFor || now.openedFor === openFor)) return now;
-      const fresh = { form: emptyForm(openFor), openedFor: openFor }; forms.set(batch, fresh); return fresh;
+      if (now && busy(now) && !untouched(now)) forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
+      const key = besides(batch, openFor), waits = openFor ? forms.get(key) : undefined, fresh: Written = waits ?? { form: emptyForm(openFor), openedFor: openFor }; if (waits) forms.delete(key); forms.set(batch, fresh); return fresh;
+    },
+    /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child; other words go along, as before V6.6. */
+    turnTo(user: string, place: string, batch: string, who: string): Written {
+      mine(user, place); const now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who, key = besides(batch, who); if (own === who) return now;
+      const theirs = !!now.from && now.from.child === own && !!now.form.text, waits = forms.get(key), back = !!waits && (theirs || !!waits.from); let next: Written = { ...now, form: { ...now.form, who } };
+      if (theirs || back) { if (busy(now)) forms.set(besides(batch, own), { ...now, openedFor: own }); next = waits ?? { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; forms.delete(key); }
+      forms.set(batch, next); write(); return next;
     },
     keep(user: string, place: string, batch: string, w: Written) { mine(user, place); forms.set(batch, w); write(); },
-    forget(user: string, place: string, batch: string) { mine(user, place); forms.delete(batch); write(); },
-    any: () => next(async () => (await store.getItem(FORMS_KEY)) !== null),
-    wipe: () => { forms.clear(); owner = ''; academy = ''; return next(() => store.removeItem(FORMS_KEY)); },
+    forget(user: string, place: string, batch: string) { mine(user, place); const from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); forms.delete(batch); write(); },
+    /** The words of this review were sent, or given to the owner, already: they are not filled in a second time. */
+    used(user: string, place: string, review: string, child: string) { mine(user, place); return sent.has(`${review} ${child}`); },
+    any: () => next(async () => { const raw = await store.getItem(FORMS_KEY); if (!raw) return false; try { return Object.values((JSON.parse(raw) as Partial<Kept>).forms ?? {}).some(w => isWritten(w) && worth(w)); } catch { return true; } }),
+    wipe: () => { forms.clear(); sent.clear(); owner = ''; academy = ''; return next(() => store.removeItem(FORMS_KEY)); },
     settled: () => next(async () => undefined),
   };
 }

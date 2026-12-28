@@ -1,5 +1,6 @@
 // One page with every shared V6 part, for people and for testing/v6/parts.spec.ts. Open the app with ?v6parts (never in a production build, see App.tsx).
 // The people, classes and numbers are the prototype's own fictional ones. ?only=<part> shows one part; subject, theme, palette, size, font, gender and avatar choose the look.
+import '../../library/late'; // its words, before anything that shows them
 import React, { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { LOOK, PICTURES, type CoachLook } from '../../library';
@@ -35,7 +36,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   title: () => <View style={{ marginTop: -STATUS_BAR }}><TitleBar title="Beginners" sub="Mon · 4 – 5 PM" onBack={none} /></View>,
   hero: HeroToday,
   heroTitle: () => <P.Hero minHeight={190} top={0} over={<T size={14} weight={600}>Welcome back, Ananya 👋</T>} title={'Good to\n'} accentTitle="see you again." />,
-  band: () => <P.NextClassBand top={0} title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" sub="6 students · course confirmed" opens="open plan" onPress={none} />,
+  band: () => <P.NextClassBand top={0} title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" theme="Theme: Shapes to characters" sub="6 students · course confirmed" opens="open plan" onPress={none} />,
   roadmap: () => <Road />,
   add: () => <P.AddButtons top={0} items={[{ icon: 'addStudent', title: 'Add Students', onPress: none }, { icon: 'group', title: 'Add a Batch', onPress: none }]} />,
   doors: () => <P.Doors top={0} items={[{ icon: 'week', title: 'Schedule', sub: 'Your class calendar', onPress: none }, { icon: 'bulb', title: 'Ideas', sub: 'Activities & inspiration', onPress: none }, { icon: 'growth', title: 'Growth', sub: 'Expand your classes', onPress: none }]} />,
@@ -43,7 +44,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   rhythm: () => <P.RhythmCard top={0} weeks={4} done={2} planned={5} days={['done', 'done', 'planned', 'free', 'planned', 'free', 'free']} />,
   classCard: () => <P.Card top={0} onPress={none} aria-pressed={false}><P.Between><View style={{ flexShrink: 1 }}><P.Label>4 – 5 PM</P.Label><P.Title style={{ marginTop: 3 }}>Beginners</P.Title><P.Quiet>Indiranagar · 6 students</P.Quiet></View><T size={22}>›</T></P.Between></P.Card>,
   linkCard: () => <P.LinkCard top={0} title="⚙️ Settings" onPress={none} />,
-  empty: () => <P.MessageCard top={0} icon="🔔" title="All caught up" message="Nothing needs you right now." action="Back to Today" onPress={none} />,
+  empty: () => <P.MessageCard top={0} icon="🔔" title="All caught up" message="Nothing needs you right now." action="Back to Home" onPress={none} />,
   error: () => <View style={{ marginTop: -11 }}><ErrorCard onRetry={none} /></View>,
   offline: () => <View style={{ marginTop: -8, marginBottom: -8 }}><OfflineBanner /></View>,
   loading: Loading, toast: () => <ToastCard><T size={13} weight={700}>Saved</T></ToastCard>, confetti: () => <View style={{ height: 200 }}><Confetti /></View>,
@@ -58,7 +59,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   statsWide: () => <P.Stats top={0} items={[{ value: '36', name: 'Potential students' }, { value: '₹54,000', name: 'Illustrative monthly revenue', span: 2 }]} />,
   tiles: () => <P.Tiles top={0} items={[['🌐', 'Web page', 'Your full coaching profile'], ['🪪', 'Digital card', 'Quick, shareable identity'], ['▦', 'QR code', 'For venue, flyers, events'], ['💬', 'WhatsApp kit', 'Profile, group banner'], ['📄', 'Brochure', 'PDF to pin in a group'], ['🖼', 'Poster', 'Join our classes']].map(([icon, title, sub]) => ({ icon, title, sub, onPress: none }))} />,
   rail: () => <View style={{ paddingHorizontal: 16 }}><P.Rail items={[['📊', 'Your coaching business at a glance'], ['🗓', 'Smart schedule observations'], ['🚀', 'Business growth simulator'], ['🪪', 'Marketing kit: poster, brochure, card'], ['💡', 'Try this out'], ['🎯', 'Your 4-week roadmap']].map(([icon, title]) => ({ icon, title, onPress: none }))} /></View>,
-  buttons: () => <P.Together style={{ width: 324 }}><Btn small rows kind="main" title="✓ Mark attendance" onPress={none} /><Btn small rows title="✎ Quick note" onPress={none} /><Btn small rows title="End class" onPress={none} /></P.Together>,
+  buttons: () => <P.Together style={{ width: 324 }}><Btn small rows kind="main" title="✓ Mark attendance" onPress={none} /><Btn small rows title="📷 Moment" onPress={none} /><Btn small rows title="✎ Quick note" onPress={none} /><Btn small rows title="End class" onPress={none} /></P.Together>,
   mainButton: () => <Btn kind="main" title="▶ Start class" onPress={none} />,
   plainButton: () => <Btn title="Sign out" onPress={none} />,
   later: () => <View style={{ marginTop: -34, alignSelf: 'flex-start' }}><P.LaterLink title="Reset to the original look" onPress={none} /></View>,

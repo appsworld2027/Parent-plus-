@@ -58,7 +58,7 @@ test('“Remind me later” is kept: not again now, again at the next opening', 
   await expect(page.getByTestId('v6-notif')).toBeVisible();
   const saved = (await calls(page)).filter(([n]) => n === 'coach_persona_save').map(([, b]) => b.patch.lastSeenAt).filter(Boolean);
   expect(saved).toEqual([]); // the last visit stays the old one without any request, so it holds without a connection too (QA-DEF-13579)
-  await page.getByRole('button', { name: 'Today', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Home', exact: true }).first().click();
   await expect(page.getByTestId('v6-today')).toBeVisible();
   await expect(page.getByText('Next class', { exact: true })).toBeVisible();
   await expect(page.getByText('We kept it all safe.', { exact: false })).toHaveCount(0);

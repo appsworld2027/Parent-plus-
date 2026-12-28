@@ -1,4 +1,5 @@
 // The page behind /c/<ref> (V6-R-32): no account, no app around it. Unknown, switched off and never published look the same.
+import '../../library/guest'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -34,7 +35,7 @@ function useGuestShell(): Shell {
   useBack(SCREEN, back, behind);
   return useMemo(() => {
     const go = (route: RouteName, params: Params = {}) => step({ go: { route, params } });
-    return { route: at.route, params: at.params, guest: true, go, to: go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing, leave: then => then() };
+    return { route: at.route, params: at.params, guest: true, go, to: go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, record: nothing, review: nothing, waiting: false, setWaiting: nothing, hold: nothing, leave: then => then() };
   }, [at, back, behind]);
 }
 function Themed({ children }: React.PropsWithChildren) { const { c } = useLook(), { route } = React.useContext(ShellContext)!; return <Stage glow={c.glow} base={c.base} testID={`v6-${route}`} ownTitle>{children}</Stage>; }

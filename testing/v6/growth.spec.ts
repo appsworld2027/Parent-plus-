@@ -45,5 +45,5 @@ for (const [name, route] of [['growth', 'growth'], ['glance', 'glance'], ['sim',
   await page.evaluate(n => { const w = window as any, screens = w.__r(w.__ids['src/v6/growth/index.ts']).lane.screens; screens.settings = screens[n]; }, name);
   await openMenu(page); await expect(button(page, /^Growth/)).toHaveCount(0); await button(page, /Settings/).click(); const here = page.getByTestId(`v6-${route}`).or(page.getByTestId('v6-settings'));
   await expect(here.getByText('Only the academy owner sees growth', { exact: true })).toBeVisible(); await expect(here.getByText(/Sessions \/ month|Hours \/ year|Your coaching business|Potential students/)).toHaveCount(0); await expect(here.getByRole('button', { name: /simulator|Marketing kit/ })).toHaveCount(0);
-  await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });

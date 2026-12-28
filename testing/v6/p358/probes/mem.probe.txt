@@ -1,0 +1,24 @@
+import { it } from 'vitest';
+import { shipped as t } from '../src/library';
+import { classDays, needsAttention, rememberFor, newAcross, lastTime, neededPracticeAt, actsOf, skillsOf, childNotes, forChildPage, dotsOf, nextFor, thenAndNow, covered, waitingReviews } from '../src/v6/memory/rules';
+let n=0;
+const note=(o:any={})=>({id:`n${++n}`,section:'student',student:'ria',student_name:'Ria',activity_key:null,activity_name:null,worked:null,body:'x',source:'said',quote:null,at_seconds:null,edited:false,safety:null,capture:null,created_at:`2026-12-01T10:00:${String(n%60).padStart(2,'0')}Z`,skills:[],...o});
+const row=(d:number,o:any={})=>({session_id:`s${d}`,batch_id:'b1',class_name:'S',starts_at:`2026-12-${String(d).padStart(2,'0')}T10:30:00Z`,ends_at:`2026-12-${String(d).padStart(2,'0')}T11:30:00Z`,cancelled:false,coach_id:'c1',coach_name:'A',mine:true,review:null,notes:[],reflections:[],done:[],...o}) as any;
+const w=(who='ria',name='Ria',v='work')=>note({student:who,student_name:name,skills:[{pack:'g',skill:'Balance',value:v}],body:'Unsure'});
+it('probe',()=>{
+  const days=classDays([1,2,3].map(d=>row(d,{notes:[w('left','Zoya Gone')]})));
+  console.log('child who left, remember:',rememberFor(days,t).children.map(c=>c.name),'attention:',needsAttention(days,t).map(c=>c.name));
+  const act=(o:any)=>note({section:'class',student:null,activity_key:'k',activity_name:'Beam walk',...o});
+  for(const b of ['Aarav and Rehan fought over the mat','The beam walk was too long','Beam walks were fun','Beam walk'] ) console.log('last time:',lastTime(classDays([row(1,{notes:[act({body:b})]})]),'k',t));
+  // absent / two classes in different batches
+  const two=classDays([1,2,3,4,5,6].map(d=>row(d,{batch_id:d%2?'b1':'b2',notes:d%2?[w()]:[w('dev','Dev')]})));
+  console.log('dots all:',dotsOf(skillsOf(childNotes(two,'ria'),t)[0],two));
+  console.log('child page of quote', forChildPage(note({body:'Helped Dev’s sister',quote:'Ria and dev helped. DEV was happy, D ev too'}),[{id:'ria',name:'Ria Rao'},{id:'dev',name:'Dev Shah'}],'ria',t));
+  const upd=(v:string)=>classDays([...v].map((x,i)=>row(i+1,{notes:[w('ria','Ria',x==='u'?'up':'work')]})));
+  console.log('news up again', newAcross(upd('uuu'),upd('uuuu'),t), newAcross(upd('www'),upd('wwww'),t), newAcross(upd('wwu'),upd('wwuu'),t));
+  // same day both values; two coaches opposite
+  const opp=classDays([row(1,{notes:[w('ria','Ria','up')]}),row(1,{coach_id:'c2',mine:false,notes:[w('ria','Ria','work')]})]); console.log('two coaches',skillsOf(childNotes(opp,'ria'),t)[0].seen);
+  const cc=classDays([row(1,{cancelled:true,notes:[w()]}),row(2,{notes:[w()]}),row(3,{notes:[w()]})]); console.log('cancelled counted', skillsOf(childNotes(cc,'ria'),t)[0].sentence);
+  console.log('next', nextFor(classDays([row(1,{notes:[note({section:'next',student:null,body:'Give Ria and Dev more time'}),note({section:'next',student:null,body:'रिया को और समय दें'}),note({section:'next',student:null,body:"Ria’s turn first"})]})]),{id:'ria',name:'Ria Rao'},[{id:'ria',name:'Ria Rao'},{id:'dev',name:'Dev'}]).map(x=>x.body));
+  const safe=classDays([1,2,3].map(d=>row(d,{notes:[note({safety:'injury',body:'Hurt again',skills:[{pack:'g',skill:'Balance',value:'work'}]})]}))); console.log('safety', needsAttention(safe,t).map(x=>x.sentence), skillsOf(childNotes(safe,'ria'),t)[0].sentence);
+});

@@ -5,7 +5,7 @@ import { BATCHES, button, openToday, SUBJECTS } from './w6-support';
 const refused = { fail: 403, code: '42501', message: 'Academy unavailable' };
 test('a coach with no class yet can open every tab', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { role: 'coach', tables: { batches: [], class_sessions: [], students: [], enrolments: [], academy_staff: [{ id: 'g1' }] }, rpcs: { staff_role: 'coach', staff_batch_list: refused } });
-  for (const tab of ['Today', 'Classes', 'Students', 'Feedback']) {
+  for (const tab of ['Home', 'Classes', 'Students', 'Feedback']) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab, exact: true }).click();
     await page.waitForTimeout(700);
     if (tab !== 'Students') await expect(page.getByText('No class is assigned to you yet. Your academy can add one.', { exact: true })).toBeVisible();
@@ -28,7 +28,7 @@ test('an invited coach is not sent to pick a course they cannot confirm', async 
 // Review P267 on #804: an Admin is never "assigned" a class, so the sentence for them names who adds classes.
 test('an admin of an academy with no class is told the owner adds them', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { role: 'admin', tables: { batches: [], class_sessions: [], students: [], enrolments: [] }, rpcs: { staff_role: 'admin' } });
-  for (const tab of ['Today', 'Classes', 'Feedback']) {
+  for (const tab of ['Home', 'Classes', 'Feedback']) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByText('The academy’s owner adds the classes.', { exact: true })).toBeVisible();
     await expect(page.getByText('assigned to you', { exact: false })).toHaveCount(0);

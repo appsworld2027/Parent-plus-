@@ -1,0 +1,70 @@
+import { appendFileSync } from 'node:fs'; const out = (...a: unknown[]) => appendFileSync('/tmp/claude-0/s/708294412607/scratchpad/p358.log', a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n');
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+vi.mock('../src/roster/service', () => ({ saveStudent: vi.fn() }));
+import { shipped, createLibrary } from '../src/library';
+import { ALL_PACK_CODES, loadPack } from '../src/curriculum';
+import { buildPlan } from '../src/teaching';
+import { batchFacts, planOf } from '../src/v6/classes/picked';
+import { compose, emptyForm, offersOf, fieldsOf, type Form, type Suggested } from '../src/v6/students/model';
+import { suggestedFor, skillsFor, areasOf } from '../src/v6/students/taught';
+import { namesInNote } from '../src/voice/service';
+import { activitiesOf } from '../src/v6/classes/activities';
+import { ACTIVITY_KEY } from '../src/contracts/classReview';
+import { createOutbox, type Sender } from '../src/v6/outbox/outbox';
+import { createTickSender, tickItem } from '../src/v6/outbox/ticks';
+const ask = (m: any) => namesInNote({ studentId: null, scope: 'batch', text: m.text } as any, [], m.starts, m.own).ask;
+describe('message', () => {
+  const s: Suggested = { topic: 'Vegetables', home: '', next: 'Say it in Hindi to a friend' };
+  it('order of taking', () => {
+    const o1 = offersOf(emptyForm(), s, shipped); let f: Form = { ...emptyForm(), next: o1.next };
+    out('next only ask', ask(compose(f, s, null, shipped)));
+    f = { ...f, topic: offersOf(f, s, shipped).topic }; const m = compose(f, s, null, shipped)!; out('next then topic', m.text, m.own, ask(m));
+    const g = { ...emptyForm(), topic: s.topic }; out('topic first: next offered now', offersOf(g, s, shipped).next, '| before', o1.next);
+  });
+  it('all courses', async () => {
+    let n = 0, lost = 0, changed = 0; const asks: string[] = [];
+    for (const code of ALL_PACK_CODES) { const pack = await loadPack(code) as any; const lib = createLibrary({ subject: 'drawing', subjectName: code } as any);
+      for (const x of pack.sessionTemplates) { const plan = buildPlan({ pack: { ...pack, physical: false }, templateId: x.id, minutes: 60 }); const facts: any = { course: code, ageBand: x.ageBands[0], equipment: x.equipment, week: 0, slot: 0 };
+        for (const sk of plan.observe) { const sg = suggestedFor({ pack, facts, plan, lib, tapped: [sk[0].toUpperCase() + sk.slice(1)], said: [], child: false }); if (!sg.next || !sg.topic) continue; n++;
+          const next = offersOf(emptyForm(), sg, lib.text).next, m = compose({ ...emptyForm(), next, topic: sg.topic, skills: [sk] }, sg, null, lib.text)!; if (!m.own.some(o => o.includes(next))) lost++;
+          if (offersOf({ ...emptyForm(), topic: sg.topic }, sg, lib.text).next !== next) changed++; const a = ask(m); if (a.length) asks.push(`${code}:${a} <- ${next}`); } } }
+    out({ n, lost, changed }, asks.length, [...new Set(asks)].slice(0, 12));
+  });
+  it('taken next, then another skill tapped', () => { const m = compose({ ...emptyForm(), next: s.next }, { ...s, next: 'Hold the pencil lightly' }, null, shipped)!; out('skill changed', ask(m)); });
+  it('old V6.5 stored, cleared, voice', () => {
+    const old = { ...emptyForm(), skills: ['Focus'] }; expect(compose(old, s, 'Aarav', shipped)!.text).toBe('Skills we saw: focus.');
+    for (const v of ['', '  ', '...', '\u200b']) expect(compose({ ...emptyForm(), topic: v, next: v }, s, null, shipped)).toBeNull();
+    out('untouched w home:', compose(emptyForm(), { ...s, home: 'Draw a circle.' }, 'Aarav', shipped)!.text);
+  });
+});
+describe('activities', () => {
+  it('repeat title, long title, library title changed', async () => {
+    const pack = await loadPack('drawing') as any, plan = buildPlan({ pack, templateId: pack.sessionTemplates[0].id, minutes: 60 });
+    const t0 = pack.sessionTemplates[0]; const p2 = { ...pack, sessionTemplates: [{ ...t0, stages: t0.stages.map((s: any) => ({ ...s, title: 'Warm up' })) }] }; const pl2 = buildPlan({ pack: p2, templateId: t0.id, minutes: 60 });
+    out('repeats', activitiesOf(pl2, p2).map(a => a.key));
+    const newer = { ...pack, version: pack.version + 1, sessionTemplates: [{ ...t0, stages: t0.stages.map((s: any, i: number) => i ? s : { ...s, title: s.title + ' game' }) }] };
+    out('library title changed', activitiesOf(plan, pack)[0].key, '->', activitiesOf(plan, newer)[0].key);
+    const long = 'Long name '.repeat(40); const a = activitiesOf({ ...plan, stages: [{ ...plan.stages[0], title: long }] }, pack)[0]; out('long', a.key.length, ACTIVITY_KEY.test(a.key), a.name.length);
+    for (const title of ['बीम पर चलना', 'பீம் நடை', '平衡木', 'مشي', 'Ünïté']) { const k = activitiesOf({ ...plan, stages: [{ ...plan.stages[0], title }] }, pack)[0]; expect(k.key).toMatch(ACTIVITY_KEY); }
+  });
+  it('real plans of every course and style have library keys', async () => { let n = 0, bad = 0;
+    for (const code of ALL_PACK_CODES) { const pack = await loadPack(code) as any; for (const style of [undefined, 'structured', 'exam']) for (const ageBand of ['3-5', '6-8', '9-12', '13+']) { const p = planOf(pack, { course: code, style, ageBand, equipment: ['mats', 'open floor space', 'balls', 'cones'], week: 0, slot: 0 } as any, { id: 's', batch_id: 'b', starts_at: '2026-12-28T10:00:00Z', ends_at: '2026-12-28T11:00:00Z' }); if (!p) continue; const a = activitiesOf(p, pack); n++; if (a.length !== p.stages.length || a.some(x => !x.key.startsWith('lib:'))) bad++; } }
+    out('plans', n, 'bad', bad); expect(bad).toBe(0); });
+});
+describe('tick', () => {
+  it('host toast and lost', async () => {
+    let raw: string | null = null, on = false; const lost = vi.fn(), sent: any[] = [], order: any[] = [];
+    const box = createOutbox({ store: { read: async () => raw, write: async v => { raw = v; }, remove: async () => { raw = null; } }, lock: (_, w) => w(), user: async () => 'u1', online: () => on, senders: { tick: createTickSender(async () => { throw Object.assign(new Error('x'), { code: 'PGRST202' }); }, lost) as Sender, attendance: async () => { order.push('attendance'); } } });
+    box.onSent(i => sent.push(i.kind)); await box.keep(tickItem({ owner: 'u1', academy: 'a', session: 's', activity: { key: 'own:a', name: 'a' }, done: true })); await box.keep({ kind: 'attendance', key: 's', owner: 'u1', academy: 'a', data: {} });
+    on = true; await box.flush(); out({ sent, order, lost: lost.mock.calls.length, left: raw }, 'toast:', shipped('addstudents.count-students-added' as any, { count: 0 } as any));
+    out('online lost ->', await box.keep(tickItem({ owner: 'u1', academy: 'a', session: 's', activity: { key: 'own:a', name: 'a' }, done: true })));
+    // wedge: 57014
+  });
+  it('quick tick/untick in flight ends on last tap; other user keeps', async () => {
+    let raw: string | null = null, who = 'u1'; const server = new Set<string>(), gate: (() => void)[] = [];
+    const save = async (d: any) => { await new Promise<void>(r => gate.push(r)); d.done ? server.add(d.activity.key) : server.delete(d.activity.key); };
+    let q: Promise<any> = Promise.resolve(); const box = createOutbox({ store: { read: async () => raw, write: async v => { raw = v; }, remove: async () => { raw = null; } }, lock: (_, w) => w(), user: async () => who, online: () => true, senders: { tick: createTickSender(save, vi.fn()) as Sender } });
+    const k = (done: boolean) => box.keep(tickItem({ owner: 'u1', academy: 'a', session: 's', activity: { key: 'own:a', name: 'a' }, done })); const iv = setInterval(() => gate.shift()?.(), 5);
+    await Promise.all([k(true), k(false), k(true), k(false)]); clearInterval(iv); expect([...server]).toEqual([]); expect(raw).toBeNull(); });
+});

@@ -632,3 +632,89 @@ Rules: V6-R-67 and V6-R-69 hold today (nothing is posted; the preview cannot sen
 | The two sentences on the Library's avatar page changed with it: "Pick the one you like." and "The big picture on Today follows your subject." | The old ones promised outfits and props |
 | Turban, hijab and white cap are ordinary choices among the others, named by what is seen, never by religion | Coaches should find somebody like themselves; the app says nothing about who chooses what (V6-R-40) |
 | The comparisons with V6 show V6 with the new faces, so place, size, ground and name of every avatar are still compared (`testing/v6/compare.ts`) | The prototype file is locked |
+
+## 26. V6.6: what the app already has, and the rulings (P340 for P314, 28 Dec 2026; provisional and not separately approved unless a row says founder)
+Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row is complete. The database part was read from, and tried on, a local PostgreSQL 16 built from every live SQL file; nothing hosted was touched. The corrections themselves stand in [10-V6.6-CHANGES.md](10-V6.6-CHANGES.md), each marked "Corrected 28 Dec 2026 (P340)".
+
+| Change | State | The app has | Missing | Reuse |
+|---|---|---|---|---|
+| CHG-32 Record button | Missing | The bar with four tabs, the first called Today (`src/ui/v6/bars.tsx`:35) | The button and its ring; "Home" in the bar and in three texts of the library | `BottomBar`; the list of screens with the bar (`src/v6/shell/routes.ts`:16) |
+| CHG-33 Record anything | Missing | Sound recording in the browser, 3 minutes (`src/voice/Recorder.tsx`:13, `src/voice/service.ts`:12); a camera for still pictures (`src/v6/week/Camera.tsx`:11) | Video, pause, files up to 50 MB, PDF, the draft, the three steps | `createWebEngine`, not `<Recorder>` (it uploads at once); `useCamera`; `Sheet` and `Ask` (`src/ui/v6/Sheet.tsx`:15, :32) |
+| CHG-34 Check and choose | Missing | Chips for child and skill in Feedback (`src/v6/students/FeedbackScreen.tsx`:64, :68) | The screen | `Chip`; `useLesson` for the activities (`src/v6/classes/lesson.ts`:90) |
+| CHG-35 Fill in the notes | Missing | Nothing | All: the still pictures, the function, the agreement `allow_ai_notes` | The shape of `supabase/functions/week-read` (names hidden, answer checked) |
+| CHG-36 Class review | Missing | The voice sheet records and asks which child is meant (`src/v6/students/VoicePanel.tsx`:16, :20) | Four groups, ticks, aim, taps, one review for each class date, saving | `WhoIsIt`; `flagsOf` and `SAFETY_FLAGS` (`supabase/functions/voice-draft/splitByChild.ts`); `src/v6/week/ClassSheet.tsx` as the pattern of a sheet that records |
+| CHG-37 Class history | Missing | Nothing. Messages of today carry no class date: they are saved without one | The screen, all data | `Page`, `Segments` (`src/ui/v6/parts.tsx`:183), `ListRow` |
+| CHG-38 Saved review | Missing | Nothing | All | `EmptyCard` (`src/ui/v6/states.tsx`:38), `Ask` |
+| CHG-39 Activity memory | Missing | The stages of the plan as rows (`src/v6/classes/TeachScreens.tsx`:41) | The screen and a key: a stage has no id (`src/curriculum/types.ts`:38) | `useLesson().plan.stages` |
+| CHG-40 My teaching | Missing | Nothing | All. An invited coach sees only Academy and Settings in the menu (`src/v6/growth/Menu.tsx`:24) | `LinkCard` |
+| CHG-41 Recordings | Missing | Nothing. No IndexedDB anywhere in the app | Both screens, the store on the phone | `Page`, `ListRow`; sign-out hooks (`src/v6/outbox/signOut.ts`:8) |
+| CHG-42 Share a picture | Partly, server and parent | Agreement, upload, sending, taking back for the owner (`src/class-media/service.ts`:19 to 40); the parent opens it privately (`src/parent/ClassMedia.tsx`:41, `PrivateMedia.tsx`) | The coach's screens; a picture without a child; deleting the file; coach, class and activity on the parent's card; the picture shown without a button before it | The existing path (section 6.4 of 10); `namesIn` (`src/shared/childNames.ts`:419); `reencodeJpeg` (`src/creative/reencode.ts`:9) |
+| CHG-43 Home, class running | Partly | Class card with Attendance, Quick note and End class (`src/v6/today/TodayBody.tsx`:73 to 88), plan card (:89) | Today's activities with ticks and last time's words, "Moment" | `useLesson`, read there already (:34) |
+| CHG-44 Home, class finished | Partly | "Share how it went" (`TodayBody.tsx`:99) for two hours, until the first feedback (`src/v6/today/model.ts`:56, :154) | The review card and its states. The title can also come from the kind of coach (`src/library/data/coach-types/`) | `view.ended` |
+| CHG-45 Theme line | Missing | The next class with its time (`TodayBody.tsx`:173) | The line | The weeks of the course (`src/v6/classes/course.ts`:60, :87), for the date of that class |
+| CHG-46 Class | Partly | Plan, prepare, attendance, start (`src/v6/classes/ClassScreen.tsx`:47 to 53); nothing takes the place of Start once it is over | Remember, history, review | `c.over` (`src/v6/classes/model.ts`:45) |
+| CHG-47 Plan | Missing | The plan (`src/v6/classes/TeachScreens.tsx`:30) | "Remember for this class" | - |
+| CHG-48 Roadmap | Missing | The weeks as rows (`TeachScreens.tsx`:157) | The count; no answer about the aim exists | The second line of `ListRow` |
+| CHG-49 Student | Partly | One page (`src/v6/students/StudentScreen.tsx`:71 to 90); Share feedback (:76). **It shows a bar and "3 of 5 skills growing"** (:62, :72), which section 4.5 forbids | Three tabs, then and now, last five classes, Record a moment; the bar goes | `Segments`; `factsOf` (`src/v6/students/service.ts`:62) for messages sent before |
+| CHG-50 Feedback | Partly | The screen that becomes "To parents" (`FeedbackScreen.tsx`:60 to 78). **Its voice tab uploads the sound** (`src/voice/service.ts`:43) | The two tabs, "After class", "Pictures you shared", the voice tab on `review-words` | `Segments` |
+| CHG-51 Classes | Partly | "Provide feedback" opens Feedback with the class (`src/v6/classes/DayActions.tsx`:35); also for a class that has not begun (`model.ts`:69) | It opens the review | The same line |
+| CHG-52 Message to parents | Partly | No claim about confidence or effort (`src/v6/students/model.ts`:93, :114) | Today's topic and a next step made from it still go out untouched (:95 to 110); starting from a child's kept notes | `compose` |
+| CHG-53 Menu, Settings | Missing | Seven rows (`Menu.tsx`:23), settings rows (`src/v6/growth/Settings.tsx`:31) | Two rows in each | `LinkCard`, `ListRow` |
+
+### Rulings on section 8 of 10-V6.6-CHANGES.md
+
+| ID | Ruling | Why |
+|---|---|---|
+| V6-GAP-21 | Notes in the database, sound on the phone | V6-R-77 |
+| V6-GAP-22 | On a child's page other names become "a classmate" when it is shown, with today's list; the review keeps the words as said | A child who joins later is covered too; nothing in the app replaces names yet, `childNames.ts` only finds them |
+| V6-GAP-23 | Activities are the stages of the class's saved plan. Skills are the words of that lesson (`plan.observe`), not `skillsFor` | `skillsFor` adds general areas of the course to fill five places |
+| V6-GAP-24 | A class is over as Classes says it (`src/v6/classes/model.ts`:45) | Three places in the app decide it, each a little differently |
+| V6-GAP-25 | "The last class without a review" stands on Feedback, not on Home; within 7 days, at most two cards | So does the prototype |
+| V6-GAP-26 | Only the owner sees the switch for sharing, not an invited coach and not an Admin | The database lets only the owner upload and send; `feedback_for_owner` carries no picture |
+| V6-GAP-27 | A chosen PDF is kept on the phone like sound, in the same store | - |
+| V6-GAP-28 | As in V6.6: off, with its warning | OPEN-6 |
+| V6-GAP-29 | First those marked present or late, then the others; all when attendance was not taken | The app counts late as present |
+| V6-GAP-30 | The 24 hours and the 30 days are really done | - |
+
+### Decisions of the check
+
+| Decision | Why |
+|---|---|
+| Deleting a recording leaves its lines in a saved review; lines still waiting go with it | The prototype says "Lines already saved in a class review stay there"; the master said the opposite |
+| What was said in a video is not stored, only the short quote behind a point | Section 12, line 3 of the master; the prototype shows it later from the browser's memory |
+| A still from a video needs the agreement to photos, to videos and to sharing | It is uploaded as a photo and was taken as a video: the stricter reading |
+| An owner reads a staff coach's class and student lines, also those with a safety word; never titles or words of recordings, never My teaching | Founder, 28 Dec 2026: "class and student notes, never My teaching or Recordings". A safety word is not named there |
+| `class_reviews` keeps the course and its month beside the week (P342) | A class goes on from month to month; "week 2" alone would count for every month |
+| Notes of a class that was made one with another stay with the old class; the history of the kept class shows both (P342) | No note is moved, and nothing the coach kept is lost from sight |
+| A coach who left the academy reads nothing of it any more; nothing is deleted | Fail closed (A8) |
+| Only the parent gives the agreement to AI, in their own account; a later change through the earlier app sets it back to no | The earlier functions cannot carry the answer; no is the safe side. A coach's own entry neither gives nor takes it (P342) |
+| A picture nobody can see any more is deleted: taken back, agreement ended, family disconnected, or uploaded and never sent. With no parent connected it is refused from the start (P342) | Section 4.6; without triggers and a job the file would stay. A message may wait 30 days for a parent, a picture may not |
+
+### Decisions of the lanes, train 1 (P359 keeps this list; 28 Dec 2026)
+
+| Decision | Why |
+|---|---|
+| "Use as my notes" in the check step of a video stays, as in the prototype. What it takes over is saved as notes and marked "said", not as the coach's own words (P314, defect 15161) | The coach decides; the source stays true |
+| The AI services for hearing, sorting and pictures, and what is not used: section 6.5a of 10-V6.6-CHANGES.md (P314) | Measured; free; nothing kept |
+| "Kicked the ball" is no safety word, a ball kicked at somebody is. One list for phone and server: `tests/support/reviewSafetyWords.ts` (P314, P343, P346) | Football is not harm; in doubt the sentence stays with the coach |
+| A name in another spelling is hidden and asked, never given to a child by itself. A classmate's name is hidden in Indian letters too (P343, P346, P358) | No child's page and no other parent may show another child's name |
+| A next step made from the app's own topic is the course's own line; only the coach's own topic makes a new one (P347, P358) | CHG-52: nothing nobody chose |
+| Lines without a word of their own ("{one} · {two}") are written in the code, not in the wording list; the Admin page never offers one (P346, P359) | The database refuses them, and there is nothing to word |
+| Record keeps V6's place and size, but its empty top lets taps through (P359) | At 430 wide it lay over "Preview message" |
+
+### Decisions of the lanes, train 2 (28 Dec 2026)
+
+| Decision | Why |
+|---|---|
+| What stays on the phone, for how long, and when it goes: section 5 of 10-V6.6-CHANGES.md, "As built" (P353) | V6-R-77; a late save must not bring back what was deleted |
+| A recording that ends by itself goes to the check and says so; a browser that cannot record offers a file or writing (P352) | Nothing the coach recorded is lost without a word |
+| A class is over at its planned end on Home too (V6-GAP-24); the four hours for a class left open are gone (P347) | One rule in the whole app |
+| Home keeps a finished class for two hours until it is reviewed and its parents were told; without the tables of V6.6 the first feedback ends it, as before (P347) | The app of `main` and V6.6 use one database |
+| Every coach who teaches gets the review card after a class in place of the line of their coach type; an Admin keeps their own line (P347) | CHG-44 |
+| "Theme" is the name of the week of that class's own date. Plan calls the lesson "Theme" too, and in most courses the two differ (P347) | CHG-45, as the prototype has it |
+| A topic and a next step stand in grey until a tap or Enter takes them; "Try at home" stays filled in (P347) | CHG-52 |
+| An activity's key is course, lesson and place; a title corrected in a newer edition of the course keeps the key (P347) | A tick must not get lost |
+| The picture card says "The original never does", not V6.6's "never do"; the phone's own app has no switch yet, because no picture can be drawn there (P348) | Grammar; nothing is promised that does not work |
+| The wait for sorting stays 15 seconds (6.4); long notes are cut into parts (P314, 28 Dec 2026; replaces P343's 60 seconds for long notes) | The coach does not stand waiting; the fixed rules take over |
+| "What we heard. Check it", heard words standing open and two buttons while preparing are taken back; the sheet is V6.6's: "What you said", "See or edit" (P314, 28 Dec 2026) | V6.6 decides |
+| When a recording that waited is sent later, nothing is announced; it stands in Recordings. Signing out asks as long as a refused recording's words are only on this phone (P358, P359) | "0 students added" was wrong; no word may be lost without a question |

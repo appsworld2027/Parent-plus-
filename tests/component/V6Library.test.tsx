@@ -15,7 +15,7 @@ mount();
 describe('Library', () => {
   it('opens on the avatars of the subject taught', async () => {
     await show(<Library />);
-    for (const words of ['Library', 'Avatars', 'Themes', 'Colours', 'Fonts & tone', 'Illustrated, generic and never a likeness. Pick the one you like.', 'Neutral, beanie', 'The big picture on Today follows your subject.', 'Woman, hijab', 'Man, turban']) expect(text()).toContain(words);
+    for (const words of ['Library', 'Avatars', 'Themes', 'Colours', 'Fonts & tone', 'Illustrated, generic and never a likeness. Pick the one you like.', 'Neutral, beanie', 'The big picture on Home follows your subject.', 'Woman, hijab', 'Man, turban']) expect(text()).toContain(words);
     await press('Man, beard'); expect([on('Man, beard'), saved.at(-1)]).toEqual([true, { avatar: 'm2' }]);
   });
   it('says under the title whose set this is', async () => { await show(<Library />); expect(text()).toContain('Drawing · same set every time'); });
@@ -42,6 +42,6 @@ describe('Library', () => {
     expect(text()).toContain(`The quick brown fox teaches ${said}.`); expect(text()).toContain(`Your ${said} classes, organised.`);
   });
   it('Back goes back', async () => { await show(<Library />); await press('Back'); expect(shell.back).toHaveBeenCalled(); });
-  it('Profile goes to the coach’s page and Skip to Today (CHG-07, V6-R-65)', async () => { await show(<Library />); await press('Back to your profile'); await press('Skip to Today'); expect([shell.to.mock.calls, shell.tab.mock.calls]).toEqual([[['profprev']], [['today']]]); });
+  it('Profile goes to the coach’s page and Skip to Home (CHG-07, V6-R-65)', async () => { await show(<Library />); await press('Back to your profile'); await press('Skip to Home'); expect([shell.to.mock.calls, shell.tab.mock.calls]).toEqual([[['profprev']], [['today']]]); });
   it('a tap keeps the place on the screen (CHG-10)', async () => { await show(<Library />); await press('Themes'); const body = document.querySelector<HTMLElement>('[data-testid="v6-body"]')!; body.scrollTop = 120; await press('Ink Night'); expect(document.querySelector('[data-testid="v6-body"]')).toBe(body); expect(body.scrollTop).toBe(120); });
 });

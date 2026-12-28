@@ -16,7 +16,7 @@ import { agesOf } from '../../../src/v6/classes/lesson';
 import { roadLine, roadTitle } from '../../../src/v6/classes/picked';
 import { drawnSubject } from '../../../src/onboarding/v6Subjects';
 import { fourWeeks, ideaFor, ideaOf, planFor, skillsFor, suggestedFor, suggestedPlan } from '../picks';
-import { emptyForm, fieldsOf } from '../../../src/v6/students/model';
+import { emptyForm, fieldsOf, offersOf } from '../../../src/v6/students/model';
 import { ShellContext } from '../../../src/v6/shell/context';
 import { coachFrom } from '../../../src/v6/shell/coachFrom';
 import { LookPreview } from '../../../src/ui/v6/look';
@@ -72,7 +72,7 @@ describe('content of every subject', () => {
       const plan = suggestedPlan(pack, one(0)), today = planFor(code, ses(0)), tpl = plan && pack.sessionTemplates.find(x => x.id === plan.templateId)!, idea = ideaOf(pack, 'coach-1', day, none);
       const weeks = fourWeeks(pack)?.weeks ?? [], byId = new Map(pack.sessionTemplates.map(x => [x.id, x]));
       const roadName = t(roadTitle(code)), roadSub = t(roadLine(code));
-      const skills = skillsFor(coach, lib), offered = fieldsOf(emptyForm(), suggestedFor(coach, lib, ses(0)), t), warm = pack.sessionTemplates[0]?.stages.find(x => x.kind === 'warmup')?.title ?? '';
+      const skills = skillsFor(coach, lib), offered = { ...fieldsOf(emptyForm(), suggestedFor(coach, lib, ses(0))), ...offersOf(emptyForm(), suggestedFor(coach, lib, ses(0)), t) }, warm = pack.sessionTemplates[0]?.stages.find(x => x.kind === 'warmup')?.title ?? '';
       const wrap = (el: React.ReactElement) => h(ShellContext.Provider, { value: shell }, h(LookPreview, { coach, saved: {} } as never, el));
       const snap = show(wrap(h(PageReadyScreen, { coachName: 'Ananya', week: [], facts: {}, onContinue: () => 0, onSkip: () => 0, onCard: () => 0, onWhatsApp: () => 0, onLibrary: () => 0 } as never)));
       const page = assemble(draftPage({ activity: coach.subjectName, about: '', age_group: '', area: '', price_note: '' }, {}, 'Ananya'), { name: 'Ananya', subject: code, gender: 'F', look: {}, classes: [] }, { ref: null, address: 'x', answers: null });
