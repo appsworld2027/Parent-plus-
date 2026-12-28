@@ -7,7 +7,7 @@ import { emptyForm, type Form, type Suggested } from './model';
 import type { First } from './send';
 
 export const FORMS_KEY = 'parentplus.feedback-forms.v1';
-export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words (fromReview.ts). `aside`: another child is chosen, so they are not shown. */ from?: { review: string; child: string; text: string; aside?: boolean }; /** What was approved last (numberFor in send.ts). */ sendId?: First; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
+export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** The class date whose review gave the first words, the child they are about, and those words (fromReview.ts).  */ from?: { review: string; child: string; text: string }; /** What was approved last (numberFor in send.ts). */ sendId?: First; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
 type Kept = { owner: string; academy: string; forms: Record<string, Written> };
 /** Anything a coach would miss: more than who it is for and how it is written. */
 export const worth = ({ form: f }: Written) => !!(f.skills.length || f.conf || f.eff || f.topic !== undefined || f.next !== undefined || f.home !== undefined || f.milestone || f.text);
@@ -41,6 +41,13 @@ export function createForms(store: StorageDriver) {
       if (now && (!openFor || now.openedFor === openFor)) return now;
       if (now && busy(now) && !untouched(now)) forms.set(besides(batch, now.form.who), { ...now, openedFor: now.form.who });
       const key = besides(batch, openFor), waits = openFor ? forms.get(key) : undefined, fresh: Written = waits ?? { form: emptyForm(openFor), openedFor: openFor }; if (waits) forms.delete(key); forms.set(batch, fresh); return fresh;
+    },
+    /** Another child, or the whole group, is chosen for the message. Words a review gave about one child, changed or not, stay with that child; other words go along, as before V6.6. */
+    turnTo(user: string, place: string, batch: string, who: string): Written {
+      mine(user, place); const now = forms.get(batch) ?? { form: emptyForm(who), openedFor: who }, own = now.form.who, key = besides(batch, who); if (own === who) return now;
+      const theirs = !!now.from && now.from.child === own && !!now.form.text, waits = forms.get(key), back = !!waits && (theirs || !!waits.from); let next: Written = { ...now, form: { ...now.form, who } };
+      if (theirs || back) { if (busy(now)) forms.set(besides(batch, own), { ...now, openedFor: own }); next = waits ?? { form: { ...emptyForm(who), mode: 'type' }, openedFor: who }; forms.delete(key); }
+      forms.set(batch, next); write(); return next;
     },
     keep(user: string, place: string, batch: string, w: Written) { mine(user, place); forms.set(batch, w); write(); },
     forget(user: string, place: string, batch: string) { mine(user, place); const from = forms.get(batch)?.from; if (from) sent.add(`${from.review} ${from.child}`); forms.delete(batch); write(); },

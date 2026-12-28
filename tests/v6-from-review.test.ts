@@ -4,7 +4,7 @@ import type { ClassMemoryRow, NoteLineOut } from '../src/contracts/classReview';
 import { shipped as t } from '../src/library';
 import { createForms, type Written } from '../src/v6/students/formStore';
 import { emptyForm } from '../src/v6/students/model';
-import { afterClass, begun, chooseChild, startFrom, wordsFrom } from '../src/v6/students/fromReview';
+import { afterClass, begun, startFrom, wordsFrom } from '../src/v6/students/fromReview';
 import { choosePane, forgetPane, paneOf } from '../src/v6/students/feedbackPane';
 
 let n = 0;
@@ -57,10 +57,14 @@ describe('what a fresh reader broke (P355, 28 Dec 2026)', () => {
   const memory = () => { let kept: string | null = null; return { getItem: async () => kept, setItem: async (_: string, v: string) => { kept = v; }, removeItem: async () => { kept = null; } }; };
   const typed = (who: string, text: string): Written => ({ form: { ...emptyForm(who), mode: 'type', text }, openedFor: who });
   const fromS1 = (text = 'Mira: cried less.') => startFrom({ form: emptyForm('m1'), openedFor: 'm1' }, 'm1', 's1', text);
-  it('untouched words of one child never stand under another child’s chip, and are there again on the way back', () => {
-    const there = chooseChild(fromS1(), 'm2'); expect(there.form).toMatchObject({ who: 'm2', mode: 'type', text: '' }); expect(chooseChild(there, 'm1').form.text).toBe('Mira: cried less.');
-    const mine = typed('m1', 'My own words'); expect(chooseChild(mine, 'm2').form).toMatchObject({ who: 'm2', text: 'My own words' });
+  it('a review’s words, changed or not, stay with their child when another chip is chosen, and are there on the way back', () => {
+    for (const text of ['Mira: cried less.', 'Mira: cried at first, then tried again.']) {
+      const store = createForms(memory()), first = fromS1(); store.keep('u', 'a', 'b', { ...first, form: { ...first.form, text } });
+      expect(store.turnTo('u', 'a', 'b', 'm2').form).toMatchObject({ who: 'm2', mode: 'type', text: '' }); store.keep('u', 'a', 'b', typed('m2', 'For her')); expect(store.turnTo('u', 'a', 'b', 'm1').form).toMatchObject({ who: 'm1', text }); expect(store.turnTo('u', 'a', 'b', 'm2').form.text).toBe('For her');
+      expect(store.turnTo('u', 'a', 'b', 'm1').form.text).toBe(text); expect(store.turnTo('u', 'a', 'b', '').form).toMatchObject({ who: '', text: '' });
+    }
   });
+  it('words that did not come from a review go along, as before', () => { const store = createForms(memory()); store.keep('u', 'a', 'b', typed('m1', 'My own words')); expect(store.turnTo('u', 'a', 'b', 'm2').form).toMatchObject({ who: 'm2', text: 'My own words' }); });
   it('the same review, opened for another child, gives that child’s words', () => expect(startFrom({ ...fromS1(), form: { ...fromS1().form, who: 'm2' } }, 'm2', 's1', 'Mira: brave.').form).toMatchObject({ who: 'm2', text: 'Mira: brave.' }));
   it('untouched words follow the review; not known, they stay', () => { expect(startFrom(fromS1(), 'm1', 's1', 'Mira: calm.').form.text).toBe('Mira: calm.'); expect(startFrom(fromS1(), 'm1', 's1', '').form.text).toBe(''); expect(startFrom(fromS1(), 'm1', 's1', null).form.text).toBe('Mira: cried less.'); });
   it('what was written for another child, or the whole group, comes back', async () => {
@@ -82,4 +86,8 @@ describe('what a fresh reader broke (P355, 28 Dec 2026)', () => {
 it('an invited coach is not offered classes from before they joined; whose classes they are not known, none', () => {
   const c = (id: string, at: string) => ({ id, batchId: 'b1', name: 'B', startsAt: at, endsAt: at, over: true, cancelled: false }), all = [c('old', '2026-12-20T11:00:00Z'), c('new', '2026-12-22T11:00:00Z')], now = new Date('2026-12-23T12:00:00Z');
   expect(afterClass(all, [], { theirs: [], joinedAt: '2026-12-21T00:00:00Z' }, now).waiting.map(x => x.id)).toEqual(['new']); expect(afterClass(all, [], null, now).waiting).toEqual([]);
+});
+it.each(['Helped नील today', 'Helped सैम today', 'Shared with Niel'])('a classmate in Hindi letters or another spelling is left out: "%s"', body => {
+  const all = [{ id: 'arv', name: 'Aarav' }, { id: 'neil', name: 'Neil' }, { id: 'sam', name: 'Sam' }], mine = (b: string) => line(b, { student: 'arv', student_name: 'Aarav' });
+  expect(wordsFrom([row([mine(body), mine('Balanced well')])], 's1', 'arv', all, t)).toBe('Aarav: balanced well.');
 });

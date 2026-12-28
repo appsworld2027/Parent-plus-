@@ -221,11 +221,14 @@
  "feedback.to-parents": "To parents",
  "feedback.first-review": "Your first review starts here",
  "feedback.first-review-message": "After a class, talk for a minute. You need a class and its students first.",
+ "feedback.coaches-review": "The coaches review their own classes.",
  "feedback.first-review-waits": "After your next class, talk for a minute. It waits for you here.",
  "feedback.add-my-schedule": "Add my schedule",
  "feedback.add-to-review": "Add more to this review",
  "feedback.count-reviews": "{count} reviews",
  "feedback.one-review": "1 review",
+ "student.without-a-note": "Kept without a note",
+ "feedback.recordings-count": "{count} kept by you",
  "feedback.recordings-line": "Everything you record and keep",
  "feedback.earlier-reviews": "Earlier reviews"
 }
