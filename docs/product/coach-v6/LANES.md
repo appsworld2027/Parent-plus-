@@ -21,8 +21,9 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P341 (`session_01GSzEddywf5ucgXng2mcMZb`) | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | Active |
 | P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | Active |
 | P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Active |
+| P344 (`session_01GSzEdh6pF6DWmmyCWjYTSK`) | R: independent reviewer | `review/v66` | `testing/v6/p344/` | Active |
 
-  Next free index P344; next free defect 15025. Lanes D (recorder, phone store), E (review and memory logic), F (changed screens), G (picture for parents), Q (tester) and R (reviewer) open as section 13 says.
+  Next free index P345; next free defect 15025. Lanes D (recorder, phone store), E (review and memory logic), F (changed screens), G (picture for parents), Q (tester) and R (reviewer) open as section 13 says.
 
 **Below: V6.5 and before, history.** **V6.5 AND ITS FOLLOW-UP ARE MERGED (P314, the only orchestrator, 26 Dec 2026, 22:49 UTC).** This block is the present; everything below it is the log.
 
