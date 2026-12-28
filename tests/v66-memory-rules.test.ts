@@ -114,6 +114,10 @@ describe('before the next class', () => {
     const d = classDays([child('a', 'work', 1), child('b', 'work', 2), child('c', 'work', 3), child('d', 'work', 4), child('e', 'up', 5), child('f', 'work', 6, 'Engagement'), child('g', 'work', 7, 'Balance', { safety: 'injury' })]);
     expect(rememberFor(d, t).children.map(c => c.student)).toEqual(['d', 'c', 'b']);
   });
+  it('M7 (P358) a child who left the class takes no place', () => {
+    const d = classDays([1, 2, 3].map(i => row(i, { notes: [skill('work'), skill('work', 'Balance', { student: DEV, student_name: 'Dev' })] }))), here = new Set([DEV]);
+    expect(rememberFor(d, t, here).children.map(c => c.student)).toEqual([DEV]); expect(needsAttention(d, t, here).map(c => c.student)).toEqual([DEV]);
+  });
   it('last time at an activity: the newest line there of an earlier class', () => {
     const at = (body: string, o = {}) => note({ section: 'class', student: null, activity_key: 'own:beam walk', activity_name: 'Beam walk', body, ...o });
     const d = classDays([row(1, { notes: [at('Beam walk worked well')] }), row(2, { notes: [at('Unsure at first', { section: 'student', student: RIA, student_name: 'Ria Rao' })] }), row(3, { notes: [at('Today')] })]);
@@ -142,6 +146,10 @@ describe('words on the right page', () => {
   it('for a parent: no safety line, nothing that names another child', () => {
     const list = [note({ body: 'Kept her balance' }), note({ body: 'Fell and cried', safety: 'injury' }), note({ body: 'Held hands with Dev' })];
     expect(toParent(list, kids, RIA).map(x => x.body)).toEqual(['Kept her balance']);
+  });
+  it('H5 (P358) for a parent: no classmate in another spelling, script, or who has left', () => {
+    const list = [{ id: RIA, name: 'Ria Rao' }, { id: 'a', name: 'Aarav' }, { id: 'me', name: 'Meera' }, { id: 'z', name: 'Zoya', left: true }];
+    expect(toParent(['Helped Arav', 'Helped आरव', 'Helped Mira', 'Helped Zoya', 'Helped zoya up', 'Kept her balance'].map(body => note({ body })), list, RIA).map(n => n.body)).toEqual(['Kept her balance']);
   });
   it('says where a line came from', () => {
     expect(sourceOf(note({ source: 'said', at_seconds: 65 }), t)).toBe('You said · 1:05'); expect(sourceOf(note({ source: 'wrote' }), t)).toBe('You wrote'); expect(sourceOf(note({ source: 'added' }), t)).toBe('You added');

@@ -4,7 +4,8 @@ export type Item<D = unknown> = {
   id: string; kind: string; /** What it is about, for example the class. A newer version of the same thing takes its place. */ key: string; owner: string; academy: string; at: number; data: D;
   /** It was on its way before, so it may have arrived without us hearing. */ tried: boolean;
   /** Earlier versions that may have arrived. */ before: D[];
-  /** The database's own code for no. Never sent again; the coach is told. */ refused?: string; told?: boolean;
+  /** The database's own code for no. Never sent again; the coach is told. */ refused?: string; told?: boolean; /** The database's hint beside the code. */ why?: string;
+  /** Holds words of an earlier save as well, which no screen has any more: a refusal keeps it here even while a screen waits. */ joined?: boolean;
 };
 export type NewItem<D = unknown> = Pick<Item<D>, 'kind' | 'key' | 'owner' | 'academy' | 'data'>;
 /** Resolves when the server has it. Throws the server's refusal, or whatever a lost connection throws. `left` on a refusal: the part that was not saved, when the rest was. */
@@ -51,7 +52,8 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
         const code = refusalOf(error);
         if (!code) { stuck = true; await change(all => all); return; } // no answer: everything after it waits as well
         const here = asked.has(item.id); if (here) asked.set(item.id, { error });
-        await change(all => here ? all.filter(i => i.id !== item.id) : all.map(i => i.id === item.id ? { ...i, refused: code, data: (error as { left?: unknown }).left ?? i.data } : i)); continue;
+        const hint = (error as { hint?: unknown }).hint, why = typeof hint === 'string' ? { why: hint } : {};
+        await change(all => here && !item.joined ? all.filter(i => i.id !== item.id) : all.map(i => i.id === item.id ? { ...i, refused: code, ...why, data: (error as { left?: unknown }).left ?? i.data } : i)); continue;
       }
       stuck = false; if (asked.has(item.id)) asked.set(item.id, { sent: true }); else arrivals.forEach(f => f(item));
       await change(all => all.filter(i => i.id !== item.id)); // by id: a newer version saved meanwhile stays
@@ -65,12 +67,12 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     onSent: (f: (i: Item) => void) => { arrivals.add(f); return () => { arrivals.delete(f); }; },
     flush,
     /** On the phone first, then on its way. 'kept': it goes by itself later. Throws a refusal, which is then not kept. */
-    async keep(item: NewItem): Promise<'saved' | 'kept'> {
-      const id = `${now().toString(36)}-${(made++).toString(36)}-${Math.random().toString(36).slice(2, 8)}`, fresh = (before: unknown[]): Item => ({ ...item, id, at: now(), tried: false, before });
+    async keep<D>(item: NewItem<D>, /** What is kept about the same thing is not replaced but joined, in one step. */ join?: (old: D, more: D, refused: boolean) => D): Promise<'saved' | 'kept'> {
+      const id = `${now().toString(36)}-${(made++).toString(36)}-${Math.random().toString(36).slice(2, 8)}`, fresh = (before: unknown[], old?: Item): Item => ({ ...item, data: old && join ? join(old.data as D, item.data, !!old.refused) : item.data, ...(old && join && { joined: true }), id, at: now(), tried: false, before });
       who = item.owner; if (online()) asked.set(id, null);
       try {
         try {
-          await change(all => { const old = all.find(i => i.kind === item.kind && i.key === item.key && i.owner === item.owner); return [...all.filter(i => i !== old), fresh(old && !old.refused ? [...old.before, ...(old.tried ? [old.data] : [])] : [])]; });
+          await change(all => { const old = all.find(i => i.kind === item.kind && i.key === item.key && i.owner === item.owner); return [...all.filter(i => i !== old), fresh(old && !old.refused ? [...old.before, ...(old.tried ? [old.data] : [])] : [], old && old.academy === item.academy ? old : undefined)]; });
         } catch (full) { if (!online()) throw full; await senders[item.kind](fresh([])); return 'saved'; } // no room on the phone: straight to the server, or say so
         if (!online()) return 'kept';
         await flush(); const end = asked.get(id); if (end && 'error' in end) throw end.error; return end ? 'saved' : 'kept';
@@ -85,7 +87,7 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     /** At the start of the app and when another tab changed the store. */
     async refresh(owner?: string) { who = owner ?? await user(); await change(all => all.filter(i => i.owner === who || now() - i.at < KEEP_FOR_ABSENT_MS)); },
     /** Would signing out lose something? A store that cannot be read counts as yes. */
-    async unsent(owner?: string) { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => !i.told && (!owner || i.owner === owner)); } catch { return true; } },
+    async unsent(owner?: string, /** Kinds whose words count until they are saved, also when the refusal was told. */ holds: readonly string[] = ['review']) { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => (!i.told || holds.includes(i.kind)) && (!owner || i.owner === owner)); } catch { return true; } },
     /** Signing out (SO-01): this coach's own work. What another coach left waiting here is theirs (S-46). Nobody known, or a store that cannot be read: everything. */
     async wipe(owner?: string) {
       const all = () => lock('write', async () => { await store.remove(); show([]); });
