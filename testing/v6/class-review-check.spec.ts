@@ -21,7 +21,7 @@ const BODY = '[data-testid=v6-review-sheet] > div:last-child';
 const roll = (page: Page, root: string, to: number) => page.evaluate(([sel, n]) => { const e = [...document.querySelectorAll<HTMLElement>(`${sel}, ${sel} *`)].find(x => x.tagName !== 'TEXTAREA' && /auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 20); if (!e) return 0; const way = e.scrollHeight - e.clientHeight; e.scrollTop = Math.round(way * Number(n)); return way; }, [root, to] as const);
 async function beside(page: Page, browser: Browser, who: Subject, info: Info, name: string, script: string, edit?: () => void) {
   for (const [where, to] of [['top', 0], ['middle', 0.5], ['end', 1]] as const) {
-    const v6 = await v6Review(browser, who, script, { edit }), theirs = await roll(v6, '#p1 .hov .hsh', to);
+    const v6 = await v6Review(browser, who, script, { edit }); await v6.evaluate(() => { document.querySelectorAll('#p1 .rvs.idea').forEach(e => { e.textContent = 'Idea'; }); }) /* only what the AI service gave is called AI (15039); these are the fixed rules */; const theirs = await roll(v6, '#p1 .hov .hsh', to);
     await expect.poll(async () => Math.abs(theirs - await roll(page, BODY, to)), { message: `the length of the page is V6's ${theirs}` }).toBeLessThanOrEqual(2); await sameSheet(page, v6, info, `${name}-${who.id}-${where}`);
   }
 }
@@ -59,9 +59,14 @@ test('a name that is not on the list is asked; "Not a child" makes it a line of 
   // One answer settles every line with that name.
   await ask.first().getByRole('button', { name: 'Not a child' }).click(); await expect(ask).toHaveCount(0); expect(await part(page, 'The class', 'Students')).toMatch(/Zoya was shy[\s\S]*Zoya helped at the end/); await expect(button(page, 'Save 2 notes')).toBeVisible();
 });
-test('a name in another spelling is asked, never guessed', async ({ page }) => {
-  await wrote(page, 'Arav was brave.'); const ask = page.getByTestId('v6-review-ask'); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
+test('a name in another spelling is marked as a guess, with the words; one tap takes it off the child and asks', async ({ page }) => {
+  await wrote(page, 'Arav was brave.'); const ask = page.getByTestId('v6-review-ask'); await expect(ask).toHaveCount(0); await expect(line(page, 'Brave')).toBeChecked(); await expect(sheet(page).getByText('You said “Arav”. We took it as Aarav.')).toBeVisible(); await expect(sheet(page).getByText('“Arav was brave.”')).toBeVisible(); await expect(button(page, 'Save 1 note')).toBeVisible();
+  await button(page, 'Not Aarav').click(); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
   await ask.getByRole('button', { name: 'Aarav' }).click(); expect((await save(page, 'Save 1 note')).p_lines).toEqual([expect.objectContaining({ student: 'k0', body: 'Brave', quote: 'Arav was brave.' })]);
+});
+test('Save goes first to a guess that is below the screen, then saves; one that was in sight is saved at once', async ({ page }) => {
+  await wrote(page, `${['The room was loud', 'The mats were wet', 'We sang a song', 'The warm up was long', 'We used the big hall', 'The paint was dry', 'The game was quick', 'We cleaned the floor'].join('. ')}. Arav was brave.`); const mark = page.getByTestId('v6-guess'); await expect(mark).not.toBeInViewport(); const go = button(page, /^Save 9 notes$/); await go.dblclick();
+  await expect(mark).toBeInViewport({ ratio: 1 }); expect(await saves(page)).toHaveLength(0); await page.waitForTimeout(800); await go.click(); await expect(sheet(page).getByText('Saved', { exact: true })).toBeVisible(); expect(await saves(page)).toHaveLength(1);
 });
 test('a line is ticked off, changed, moved, removed and added: only what is ticked is saved, as it stands', async ({ page }) => {
   await wrote(page, 'The room was loud. Aarav was brave. The gallery walk worked well. We ran out of paper.');
@@ -91,11 +96,12 @@ test('every line shows its source, and one tap opens its exact words', async ({ 
 test('ideas: at most four, never on in advance, saved only when added, gone with their line', async ({ page }) => {
   await wrote(page, 'Aarav needs practice with colour mixing. Kabir needs practice with focus. Diya needs practice with following steps. I spent too much time explaining. The gallery walk worked well.'); const adds = button(page, /^Add: /); await expect(adds).toHaveCount(4); await expect(button(page, '✓ Added')).toHaveCount(0); await expect(button(page, 'Save 5 notes')).toBeVisible();
   await button(page, 'Add: Give Aarav more time on colour mixing').click(); await expect(button(page, 'Save 6 notes')).toBeVisible(); await line(page, 'Needs practice with colour mixing').click(); await expect(sheet(page).getByText('Give Aarav more time on colour mixing')).toHaveCount(0); await expect(button(page, 'Save 4 notes')).toBeVisible(); await expect(button(page, 'Add: Bring in the gallery walk earlier')).toBeVisible();
-  await button(page, 'AI idea').first().click(); await expect(sheet(page).getByText('Because you said “Kabir needs practice with focus.”')).toBeVisible(); await button(page, 'No thanks: Start with a shorter explanation').click(); await expect(sheet(page).getByText('Start with a shorter explanation')).toHaveCount(0); await button(page, 'Add: Give Kabir more time on focus').click();
-  expect((await save(page, 'Save 5 notes')).p_lines.filter((l: any) => l.section === 'next')).toEqual([expect.objectContaining({ source: 'ai_idea', body: 'Give Kabir more time on focus' })]);
+  await button(page, 'Idea').first().click(); await expect(sheet(page).getByText('Because you said “Kabir needs practice with focus.”')).toBeVisible(); await button(page, 'No thanks: Start with a shorter explanation').click(); await expect(sheet(page).getByText('Start with a shorter explanation')).toHaveCount(0); await button(page, 'Add: Give Kabir more time on focus').click();
+  expect((await save(page, 'Save 5 notes')).p_lines.filter((l: any) => l.section === 'next')).toEqual([expect.objectContaining({ source: 'added', body: 'Give Kabir more time on focus' })]);
 });
 test('a sentence with a safety word is marked and makes no idea', async ({ page }) => {
   await wrote(page, 'Aarav needs practice with focus and hurt his knee. Diya was brave.'); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); await expect(button(page, 'AI idea')).toHaveCount(0);
+  await page.getByTestId('v6-review-ask').getByRole('button', { name: 'Aarav', exact: true }).click(); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); // a safety line is always asked
   await edits(page, 'Brave').click(); await field(page).fill('Diya was crying'); await button(page, 'Done').click(); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(2); expect((await save(page, 'Save 2 notes')).p_lines.map((l: any) => !!l.safety)).toEqual([true, true]);
 });
 test('taps: the aim, activities, the length and a child nobody mentioned; the same tap again takes it back', async ({ page }) => {
@@ -133,10 +139,10 @@ for (const width of [320, 430]) for (const large of [false, true]) test(`${width
 for (const width of [320, 430]) test(`${width} wide, 200 percent text: a line being changed, with the places it can move to`, async ({ page }, info) => {
   test.setTimeout(60_000); await page.setViewportSize({ width, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await wrote(page, SAY.drawing); await edits(page, 'Gallery walk worked really well').click(); await button(page, 'Move to').click(); await twice(page); await page.waitForTimeout(300); await page.screenshot({ path: info.outputPath('edit.png') }); expect(await faults(page)).toEqual([]);
 });
-// V6 draws the words of a line and its source 4 apart, about 72 points for both, and the rows of activities 41.5 apart: a source, a skill and an activity answer in 41, the words over their whole width in what is left.
+// V6 draws the words of a line and its source 4 apart, about 72 points for both, and the rows of activities 41.5 apart: a source, a skill and an activity answer in 41. The words of a line answer in 44 points and more, because the free room beside its source and skills is theirs.
 test('every button of the page answers in 44 points, or in all the room V6 gives it', async ({ page }) => {
   test.setTimeout(60_000); await talked(page, DRAW); await button(page, 'Kabir').click(); const small: string[] = [];
-  for (const b of await sheet(page).locator('[role=button],[role=checkbox]').all()) { const r = await reach(b); const name = (await b.getAttribute('aria-label') ?? await b.innerText()).trim(), high = /^Edit: /.test(name) ? 31 : /^(Worked|Didn’t|AI idea)$|^You said|Tap to change$/.test(name) ? 41 : 43 /* measured in half points */; if (r.w < 43 || r.h < high) small.push(`${name} ${r.w}x${r.h}`); } expect(small).toEqual([]);
+  for (const b of await sheet(page).locator('[role=button],[role=checkbox]').all()) { const r = await reach(b); const name = (await b.getAttribute('aria-label') ?? await b.innerText()).trim(), high = /^(Worked|Didn’t|(AI i|I)dea)$|^You said|Tap to change$/.test(name) ? 41 : 43 /* measured in half points */; if (r.w < 43 || r.h < high) small.push(`${name} ${r.w}x${r.h}`); } expect(small).toEqual([]);
 });
 test('keyboard only: a line is ticked off, another changed, and the review saved', async ({ page }) => {
   await wrote(page, 'The room was loud. Aarav was brave.'); const to = async (name: string | RegExp) => { for (let i = 0; i < 60; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(n => { const e = document.activeElement as HTMLElement, own = e.getAttribute('aria-label') ?? e.innerText; return own === n; }, String(name))) return; } throw new Error(`Tab does not reach ${name}`); };

@@ -26,7 +26,7 @@ import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { compose, inClassToday, tellApart } from './model';
 import { numberFor, saveForOwner, sendApproved } from './send';
-import { dayIn } from './service';
+import { dayIn, foresee } from './service';
 import { choosePane } from './feedbackPane';
 import { SavedNotes } from './SavedNotes';
 import { askOwner, giveBackSeen } from './ownerReview';
@@ -37,6 +37,7 @@ type Kid = { id: string; name: string; left?: boolean };
 const Perhaps = createContext<(on: boolean) => void>(() => undefined);
 export function ReviewScreen({ params }: { params: Params }) {
   const { t } = useLook(), here = usePeople(params.from === 'form'), spelt = useSpellings(here.academy), [perhaps, setPerhaps] = useState(false); // settled before a button is drawn
+  const owns = appRole(here.role) === 'Owner'; useEffect(() => { if (owns && here.academy) foresee(here.academy); }, [owns, here.academy]);
   return <Perhaps.Provider value={setPerhaps}><Page title={t('review.review-and-approve')} sub={t(perhaps ? 'review.read-below' : 'review.nothing-is-sent-yet')}>
     {here.failed ? <ErrorCard onRetry={here.reload} /> : !here.people || !spelt.settled ? <Loading /> : params.from === 'form' ? <FromForm params={params} here={here} spelt={spelt} /> : params.saved || params.returned ? <Saved here={here} spelt={spelt} id={params.saved ?? params.returned} /> : <Waiting params={params} here={here} spelt={spelt} />}
   </Page></Perhaps.Provider>;

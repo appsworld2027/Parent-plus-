@@ -12,6 +12,8 @@ export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
+/** Under this name the last rows are kept in shell/seen.ts. The check step of Record reads them there without a connection. */
+export const todayKey = (academy: string, timezone: string) => `today ${academy} ${timezone}`;
 export type TodayRows = {
   timezone: string;
   batches: { id: string; name: string }[];
@@ -112,6 +114,8 @@ function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, seen: (s: To
 
 /** How many children came: with the marks that wait on this phone, for the coach has dealt with those (QA-DEF-14005). */
 const here = (rows: TodayRows, id: string) => (rows.waiting?.[id] ? Object.values({ ...rows.saved?.[id], ...rows.waiting[id] }).filter(m => m === 'present' || m === 'late').length : rows.present[id] ?? 0);
+/** The same facts once this class was ended at `at`. */
+export const ended = (rows: TodayRows, id: string, at: Date): TodayRows => { const run = rows.runs.find(r => r.session_id === id), start = rows.sessions.find(s => s.id === id)?.starts_at ?? at.toISOString(); return { ...rows, runs: [{ session_id: id, started_at: run?.started_at ?? start, ended_at: run?.ended_at ?? at.toISOString() }, ...rows.runs.filter(r => r !== run)] }; };
 /** `reviewed`: the class dates this coach has reviewed. Left out: not known, then a finished class goes with the first feedback, as before V6.6. */
 export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<string>): TodayView {
   const now = at.getTime(), tz = rows.timezone;

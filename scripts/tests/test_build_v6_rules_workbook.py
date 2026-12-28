@@ -6,7 +6,7 @@ from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[2]
 TRACE = {r["id"]: r for r in csv.DictReader(open(ROOT / "docs/product/coach-v6/TRACE.csv"))}
-NEW = ["V6-R-01"] + [f"V6-R-{n}" for n in range(75, 90)] + [f"V6-GAP-{n}" for n in range(21, 31)]
+NEW = ["V6-R-01"] + [f"V6-R-{n}" for n in range(75, 90)] + [f"V6-GAP-{n}" for n in range(21, 32)]
 
 
 @pytest.fixture(scope="module")

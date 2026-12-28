@@ -16,7 +16,7 @@ export type Skill = { skill: string; value: SkillValue };
 /** A key point, or an idea for the next class, that AI wrote and the coach checks. */
 export type Point = {
   id: string; body: string; source: 'ai_saw' | 'ai_heard' | 'ai_idea'; /** Second of the video. */ at: number | null; /** The words heard, or the point an idea follows from. */ quote: string;
-  student: string | null; skills: Skill[]; on: boolean; edited: boolean; safety: SafetyKind | null;
+  student: string | null; /** The child is taken from the words, not without doubt: marked, and taken off with one tap. */ guess?: boolean; /** The mark was on the screen. */ seen?: boolean; skills: Skill[]; on: boolean; edited: boolean; safety: SafetyKind | null;
 };
 export type Purpose = 'class' | 'student' | 'me' | 'keep' | 'review';
 /** Everything the coach chose and wrote. Plain data without the picture or the sound, so an unfinished draft may hold it. */
@@ -32,7 +32,7 @@ export type Kid = { id: string; name: string; /** As the screen says it, where t
 export type Around = {
   /** null: no class to link it to. */ class: { sessionId: string; batchId: string; name: string; startsAt: string; /** This coach has saved its review. */ reviewed: boolean } | null;
   /** Of the class, those who were there first; without a class all the coach teaches. */ kids: Kid[]; activities: Act[]; skills: string[]; /** The course those skills belong to. */ pack: string | null;
-  /** The class review opened it: the answer goes back there. */ fromReview: boolean;
+  /** The class review opened it: the answer goes back there. */ fromReview: boolean; /** Neither the server nor Home could say anything about the classes. */ unread?: boolean;
 };
-/** What a parent said. `unknown`: it could not be asked, which counts as no. */
-export type Agreement = 'yes' | 'no' | 'unknown';
+/** What a parent said. `unknown`: it could not be asked, which counts as no. `asking`: the answer is on its way, and nothing is saved before it. */
+export type Agreement = 'yes' | 'no' | 'unknown' | 'asking';

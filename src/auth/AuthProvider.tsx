@@ -50,7 +50,7 @@ type AuthState = {
   reload: () => void; logout: (options?: { keepDrafts?: boolean; everywhere?: boolean }) => Promise<string | null>; dismissError: () => void;
   /** The account of the reset link while a new password is due: never the one that signed in meanwhile in another tab. */
   resetOf: { id: string; email?: string } | null;
-  saveNewPassword: (password: string) => Promise<{ othersEnded: boolean; otherAccount: boolean }>;
+  saveNewPassword: (password: string) => Promise<{ othersEnded: boolean; otherAccount: boolean; /** Nobody is signed in here any more: the sign-in comes next. */ signedOut?: boolean }>;
   finishRecovery: () => void; refreshAcademy: () => void;
   // FB16 S4a-UI: the spaces this account can open (own first; empty until known or when none) and a way to open another one.
   spaces: Space[]; selectSpace: (id: string) => void;
@@ -104,21 +104,26 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     try { if ((await deviceStorage.getItem(RECOVERY_KEY))?.startsWith('pending') && !linkBusy.current && !heldNow.current) await deviceStorage.removeItem(RECOVERY_KEY); } catch { /* No saved reset. */ }
   };
 
+  /** What this tab knew of the person who left. One place for every way out: a sign-out, and a link whose sign-in was ended elsewhere. */
+  const emptyTab = () => {
+    if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
+    diagnostics.clear(); setAcademy(null); setSpaces([]); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
+    void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
+    void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
+  };
+
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     let active = true;
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      // Do not await SDK calls inside this callback: the SDK holds its auth lock.
+      // Do not await SDK calls inside this callback: the SDK waits for it, and a refresh would wait for itself.
       if (!active) return;
       if (next) setHeld(was => event === 'PASSWORD_RECOVERY' || was?.user.id === next.user.id ? next : was);
       const names = event === 'SIGNED_OUT' && !chosenSignOut.current ? removeNames({ owner: lastUser.current, keep: keepDraftsSignOut.current }).catch(() => undefined) : null;
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         tabs.current?.postMessage('left');
-        if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
-        diagnostics.clear(); setAcademy(null); setSpaces([]); setHeld(null); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); void deviceStorage.removeItem(SPACE_KEY).catch(() => undefined);
-        void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
-        void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
+        emptyTab(); setHeld(null);
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
@@ -341,7 +346,11 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   }, []);
 
   // After a reset link this tab belongs to whoever is signed in here: what the screens of the link's account had read is not theirs, as when the sign-in library tells of a change.
-  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) seen.forget(); lastUser.current = here.user.id; setSession(here); };
+  /** The sign-in this browser holds now. `gone`: there is none, and that is known; not when it only cannot be read (no connection). */
+  const stored = () => supabase!.auth.getSession().then(r => ({ here: r.data.session, gone: !r.error && !r.data.session }), () => ({ here: null, gone: false }));
+  /** Nobody is signed in here any more: this tab lets go of the person of its link, as after any sign-out (QA-DEF-15035). */
+  const letGo = () => { emptyTab(); void removeNames({ closed: true }).catch(() => undefined); seen.forget(); lastUser.current = undefined; setSession(null); setError(''); };
+  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) { seen.forget(); void clearPendingLocation(deviceStorage); } lastUser.current = here.user.id; setSession(here); };
 
   const logout = useCallback(async (options?: { keepDrafts?: boolean; everywhere?: boolean }) => {
     if (!supabase) return null;
@@ -349,7 +358,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     const link = heldNow.current;
     if (link) {
       // Cancelling a reset while another account signed in in another tab: only the link's sign-in ends.
-      const here = await supabase.auth.getSession().then(r => r.data.session, () => null);
+      const { here } = await stored();
       if (here && here.user.id !== link.user.id) {
         await endSessionsWithKey(link.access_token, 'local');
         setHeld(null); takeOver(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
@@ -375,13 +384,16 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     const link = heldNow.current;
     if (!supabase || !link) throw Object.assign(new Error('No reset link'), { status: 401, code: '' });
     // The browser's sign-in is asked only for a renewed key of the same account; no other key is ever used.
-    const here = await supabase.auth.getSession().then(r => r.data.session, () => null), same = here?.user.id === link.user.id;
+    const { here, gone } = await stored(), same = here?.user.id === link.user.id;
     const token = same ? here!.access_token : link.access_token;
     await setPasswordWithKey(token, password);
     // Nobody else holds the link's own sign-in when another account is signed in here, so it ends too.
     const othersEnded = await endSessionsWithKey(token, same ? 'others' : 'global');
     if (here && !same) takeOver(here);
-    return { othersEnded, otherAccount: !!here && !same };
+    // The two requests take their time: somebody may have signed in meanwhile, and then this tab is theirs.
+    const then = gone ? await stored() : null; if (then?.here) takeOver(then.here); else if (then?.gone) letGo(); // the page itself closes with finishRecovery, after it has said that the password was saved
+    const whose = then?.here ?? here;
+    return { othersEnded, otherAccount: !!whose && whose.user.id !== link.user.id, ...(then?.gone && { signedOut: true }) };
   }, []);
 
   return <Context.Provider value={{ module, session, loading, academy,

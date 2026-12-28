@@ -1,6 +1,6 @@
 // V6-SCR-15: everything Today says is computed from the coach's own rows (V6-FIX-11: nothing is a sample value).
 import { describe, expect, test } from 'vitest';
-import { buildToday, classTime, countdown, secondLine, type TodayRows } from '../src/v6/today/model';
+import { buildToday, classTime, countdown, ended, secondLine, type TodayRows } from '../src/v6/today/model';
 
 const IN = 'Asia/Kolkata';
 /** An instant from India wall time. */
@@ -153,4 +153,10 @@ describe('QA-DEF-14005: marks that wait on the phone', () => {
 describe('QA-DEF-14009: a running class with nobody to mark', () => {
   const live = (batchStudents: Record<string, number>) => build({ sessions: [session('s', '2026-12-23')], batchStudents }, '2026-12-23', '16:20').live;
   test('no child in it, or everyone paused: the two are told apart', () => { expect(live({})).toMatchObject({ students: 0, allPaused: false }); expect(live({ b1: 0 })).toMatchObject({ students: 0, allPaused: true }); expect(live({ b1: 2 })).toMatchObject({ students: 2, allPaused: false }); });
+});
+
+test('a class that was ended just now is over in the facts Home has, whether it was started by hand or ran by its timetable', () => {
+  const now = new Date(at('2026-12-23', '16:20')), byHand = rows({ sessions: [session('s', '2026-12-23')], runs: [{ session_id: 's', started_at: at('2026-12-23', '16:02'), ended_at: null }] }), byTime = { ...byHand, runs: [] };
+  for (const r of [byHand, byTime]) { expect(buildToday(r, now).live?.sessionId).toBe('s'); const v = buildToday(ended(r, 's', now), now); expect(v.live).toBeNull(); expect(v.ended?.id).toBe('s'); expect(v.stage).toBe(9); }
+  expect(ended(byHand, 's', now).runs).toEqual([{ session_id: 's', started_at: at('2026-12-23', '16:02'), ended_at: now.toISOString() }]);
 });

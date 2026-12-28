@@ -19,7 +19,7 @@ function scrollBox(e: Element): Element | null { for (let up = e.parentElement; 
 const WEB = Platform.OS === 'web', eyes = () => WEB && typeof IntersectionObserver !== 'undefined';
 /** The card is set in V6's letters. The parent's app has its own, so they are fetched with the first card, once; without them the card is still readable. */
 let letters: Promise<void> | null = null;
-const cardLetters = () => (letters ??= (async () => { await loadAsync([v6Fonts()] as never); })().catch(() => { letters = null; }));
+const cardLetters = () => (letters ??= (async () => { await loadAsync([v6Fonts()]); })().catch(() => { letters = null; }));
 const ASK_AGAIN_MS = 30_000, BUCKET = 'parentplus-class-media';
 /** `turn`: goes up with every new try, so that the picture is asked for afresh. */
 type State = 'opening' | 'failed' | 'gone' | { path: string; turn: number };
@@ -29,7 +29,7 @@ export function SharedPicture({ item, client, onGone }: { item: ParentFeedback; 
     if (!eyes()) return; const card = here.current as unknown as Element;
     const eye = new IntersectionObserver(all => setNear(all[all.length - 1].isIntersecting), { root: scrollBox(card), rootMargin: '200px' }); eye.observe(card); return () => eye.disconnect();
   }, []);
-  const [, drawAgain] = useState(false); useEffect(() => { if (!near) return; let on = true; void cardLetters().then(() => { if (on) drawAgain(true); }); return () => { on = false; }; }, [near]);
+  const settled = loaded || trouble, [, drawAgain] = useState(false); /* after the picture: its link lives ten seconds, and on a slow line they would share it */ useEffect(() => { if (!settled) return; let on = true; void cardLetters().then(() => { if (on) drawAgain(true); }); return () => { on = false; }; }, [settled]);
   const gone = state === 'gone', shown = useRef(false);
   useEffect(() => {
     if (!near || gone) return; let on = true;
