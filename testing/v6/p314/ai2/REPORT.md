@@ -7313,3 +7313,1872 @@ Against 9c5730e17: safer overall. 9 harms missed there are found, two children i
    Duration  718ms (tests 70%, import 20%, transform 9%, worker 1%)
 
 ```
+
+# TENTH ROUND: 62a64cbfb (v6.6/ai-2) against 5d250f4fe and 9c5730e17 (v6.6/development): CHANGES NEEDED (one blocking, NEW in this commit)
+tests/v66-*.test.ts 1961/1961 (41 files), component tests V66* 141/141 (8 files), tsc: no error in the repository's own files. Merges into v6.6/development 9c5730e17 without a conflict. NOT RUN: full npm run check, browser, e2e, a real AI service, probes gen, wide, cost, last, atk, r3, more.
+Probes f4, f5, g5, g6, h6, harm, gen2, r2, r4, r5, s8 on this commit and on 9c5730e17: 213 harm sentences in a long note: none 0 missed, and 0, aur 0 (9c5730e17: none 9 missed); harm, gen2 (name leak), r2, r4, r5 the same. With the joiner in Hindi letters 0 missed (9c5730e17: 0), with commas 0 missed (9c5730e17: 5); r10-probes/s8b.test.ts. There every harm sentence begins with its own child, so it does not show BLOCKING 1.
+Round 9: every exact sentence cured, phone and server (Mira is asked, her whole words; Rehan has his own line). The rest of c9, c9b, c9c, c9d, c8-1 to c8-3: no new wrong child.
+Closed parts (42 sentences, and every possible quote of the service with every child in six notes, swap.test.ts): no sure line on a wrong child seen.
+Own: r10-probes c10a (42 closed), c10b (41 long), c10c (22 with the harm in front of the name).
+
+BLOCKING 1, a safety line on the wrong child alone, phone AND server, notes over 240 letters: the words of harm stand in front of their child, with a comma before the name.
+ "today we practised the roll on the big mat, Rehan sang well, papa hits me, Mira said, Diya was calm and careful and we all cleaned the hall and ...":
+   62a64cbfb: ASK Rehan [harm] "Sang well, papa hits me,"; the line of Mira is "Said", without a safety word. 5d250f4fe and 9c5730e17: one nameless [harm] line "Rehan sang well, papa hits me, Mira said,".
+ "..., Rehan sang well, when papa hits her, Mira hides, Diya was ...": ASK Rehan [disclosure] "Sang well, when papa hits her," (before: nameless, both names).
+ "..., Rehan sang well, uncle touches me, Mira told me, ...": ASK Rehan [disclosure] (before: nameless, both names).
+ "..., Rehan sang well, after she fell, Mira sat out, ...": ASK Rehan [injury] (before: nameless, both names).
+ "aaj humne beam kiya aur Rehan accha tha, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne ...": ASK Rehan [disclosure] (before: nameless, with Mira).
+ Of 22 such sentences Rehan alone is asked in: 62a64cbfb 20, 5d250f4fe 10, 9c5730e17 3.
+ Cause: material.ts more(), the new cut at a comma before a listed name, and nobody(), which gives the words in front of that name to the child before. "Mira sat alone, papa hits her, Rehan ran" and "Rehan sang, papa hits me, Mira said" have the same form.
+ Way out (not tried): never cut there when the clause opens with when, after, because, with, jab, or the name is followed by said, told, ne kaha, ne bataya, or "said" stands before it. Then both names stay in one line on nobody, as before.
+
+LOW (6): without joiners "... big hall Aarav Mira ko pareshan karta hai Diya finished ..." the phone asks Diya alone [distress], with both names in her line (9c5730e17: asks nobody by name; server nameless), and "... hall A man touched Mira Diya ..." the same (older); "...Rehan sang well. After she fell, Mira sat out and ..." is now a nameless "After she fell," (5d250f4fe: ASK Mira; 9c5730e17: nameless); "Rehan ran fast, after falling off the beam, Mira sat out" is unmarked on Rehan, "falling" is no safety word (older; same on 9c5730e17); "girne ke baad" is no safety word (older); "Rehan did well and Aarav did not" gives Aarav "Did not" (like the known "Not"); "das baje" (ten o'clock) is a guess on a Kabir Das (older).
+
+Against 9c5730e17: safer in notes with "and", "aur" or no joiner (9 harms no longer missed, Mira keeps her line) and for two children in a line; LESS safe in one shape: long notes with commas where the harm comes before the name (20 against 3 of 22). Overall safer: that shape is rarer than what is cured, and harms missed go from 9 (no joiner) and 5 (commas) of 213 to 0; but that one shape is a step back that should not go to main.
+
+## round 10 raw: c10a (62a64cbfb)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev10
+
+
+# closed parts, plausible but tricky
+
+> Rehan was down and Aarav was high
+  P Rehan?: Down
+  P Aarav?: High
+  S ASK Rehan/Aarav: Rehan was down and Aarav was high
+
+> Rehan was brave and Aarav was not
+  P Rehan SURE: Brave
+  P Aarav SURE: Not
+  S ASK Rehan/Aarav: Rehan was brave and Aarav was not
+
+> Rehan was brave and Aarav was better
+  P Rehan SURE: Brave
+  P Aarav SURE: Better
+  S ASK Rehan/Aarav: Rehan was brave and Aarav was better
+
+> Rehan was brave and Aarav was a bit shy
+  P Rehan SURE: Brave
+  P Aarav SURE: A bit shy
+  S ASK Rehan/Aarav: Rehan was brave and Aarav was a bit shy
+
+> Rehan was calm and Aarav was never calm
+  P Rehan SURE: Calm
+  P Aarav SURE: Never calm
+  S ASK Rehan/Aarav: Rehan was calm and Aarav was never calm
+
+> Rehan and Mira were late and Aarav was early
+  P Rehan?: Rehan
+  P Mira?: Were late
+  P Aarav?: Early
+  S ASK Rehan/Mira/Aarav: Rehan and Mira were late and Aarav was early
+
+> Rehan and Mira were slow today and Aarav was fast and Diya was shy
+  P Rehan SURE: Slow today
+  P Mira SURE: Slow today
+  P Aarav SURE: Fast
+  P Diya SURE: Shy
+  S ASK Rehan/Mira/Aarav/Diya: Rehan and Mira were slow today and Aarav was fast and Diya was shy
+
+> Rehan was late and Rehan was tired and Aarav was shy
+  P Rehan?: Late and Rehan was tired
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Rehan was late and Rehan was tired and Aarav was shy
+
+> Rehan was too loud and Aarav was too shy
+  P Rehan SURE: Too loud
+  P Aarav SURE: Too shy
+  S ASK Rehan/Aarav: Rehan was too loud and Aarav was too shy
+
+> Rehan was first and Aarav was last
+  P Rehan?: First
+  P Aarav?: Last
+  S ASK Rehan/Aarav: Rehan was first and Aarav was last
+
+> Rehan was brave and Aarav was shy and Zubin was calm
+  P Rehan?: Brave
+  P Aarav?: Shy
+  P ASK : Calm
+  S ASK Rehan/Aarav: Rehan was brave and Aarav was shy and Zubin was calm
+
+> Rehan was brave and aarav was shy
+  P Rehan?: Brave
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Rehan was brave and aarav was shy
+
+> Rehan did well and Aarav did not
+  P Rehan SURE: Did well
+  P Aarav SURE: Did not
+  S ASK Rehan/Aarav: Rehan did well and Aarav did not
+
+> Rehan did well and Aarav did not do well
+  P Rehan?: Did well
+  P Aarav?: Did not do well
+  S ASK Rehan/Aarav: Rehan did well and Aarav did not do well
+
+> Rehan was brave and Aarav is best
+  P Rehan SURE: Brave
+  P Aarav SURE: Best
+  S ASK Rehan/Aarav: Rehan was brave and Aarav is best
+
+> Rehan was sad and Aarav was angry
+  P class [distress]: Rehan was sad and Aarav was angry
+  S class [distress]: Rehan was sad and Aarav was angry
+
+> Rehan and Aarav were not focused
+  P Rehan SURE: Not focused
+  P Aarav SURE: Not focused
+  S ASK Rehan/Aarav: Rehan and Aarav were not focused
+
+> Rehan and Aarav were not very nice
+  P Rehan SURE: Not very nice
+  P Aarav SURE: Not very nice
+  S ASK Rehan/Aarav: Rehan and Aarav were not very nice
+
+> Rehan and Khushi were brave
+  P Rehan?: And Khushi were brave
+  S Rehan?: Rehan and Khushi were brave
+
+> Rehan was brave and Aarav looked weak
+  P Rehan SURE: Brave
+  P Aarav SURE: Looked weak
+  S ASK Rehan/Aarav: Rehan was brave and Aarav looked weak
+
+> Rehan was brave and Aarav looked pale
+  P class [injury]: Rehan was brave and Aarav looked pale
+  S class [injury]: Rehan was brave and Aarav looked pale
+
+> Rehan was slow and Aarav was sick
+  P class [injury]: Rehan was slow and Aarav was sick
+  S class [injury]: Rehan was slow and Aarav was sick
+
+> Rehan accha tha aur Aarav theek nahi tha
+  P Rehan SURE: Accha tha
+  P Aarav SURE: Theek nahi tha
+  S ASK Rehan/Aarav: Rehan accha tha aur Aarav theek nahi tha
+
+> Rehan aur Aarav theek nahi the
+  P Rehan SURE: Theek nahi the
+  P Aarav SURE: Theek nahi the
+  S ASK Rehan/Aarav: Rehan aur Aarav theek nahi the
+
+> Rehan khush tha aur Mira udaas thi
+  P class [distress]: Rehan khush tha aur Mira udaas thi
+  S class [distress]: Rehan khush tha aur Mira udaas thi
+
+> Rehan was brave aur Mira shy thi
+  P Rehan SURE: Brave
+  P Mira SURE: Shy thi
+  S ASK Rehan/Mira: Rehan was brave aur Mira shy thi
+
+> Rehan was brave, and Aarav was shy
+  P Rehan?: Brave
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Rehan was brave, and Aarav was shy
+
+> Rehan was brave, Aarav was shy
+  P Rehan?: Brave
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Rehan was brave, Aarav was shy
+
+> Rehan was brave and Aarav Mehta was shy
+  P Rehan SURE: Brave
+  P Aarav SURE: Shy
+  S ASK Rehan/Aarav: Rehan was brave and Aarav Mehta was shy
+
+> Rehan Khan was brave and Aarav Mehta was shy
+  P Rehan SURE: Brave
+  P Aarav SURE: Shy
+  S ASK Rehan/Aarav: Rehan Khan was brave and Aarav Mehta was shy
+
+> Rehan Verma was brave and Aarav was shy
+  P ASK Rehan: Brave
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Rehan Verma was brave and Aarav was shy
+
+> रेहान अच्छा था और आरव शर्मीला था
+  P Rehan?: अच्छा था और  शर्मीला था
+  P Aarav?: अच्छा था और आरव शर्मीला था
+  S ASK Rehan/Aarav: रेहान अच्छा था और आरव शर्मीला था
+
+> Rehan was brave and Aarav was shy and then Mira fell
+  P class [injury]: Rehan was brave and Aarav was shy and then Mira fell
+  S class [injury]: Rehan was brave and Aarav was shy and then Mira fell
+
+> Aaj Rehan accha tha aur Aarav shy tha
+  P Rehan?: Aaj Rehan accha tha aur  shy tha
+  P Aarav?: Aaj  accha tha aur Aarav shy tha
+  S ASK Rehan/Aarav: Aaj Rehan accha tha aur Aarav shy tha
+
+> Today Rehan was brave and Aarav was shy
+  P Rehan?: Today Rehan was brave
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Today Rehan was brave and Aarav was shy
+
+> Rehan was brave and Aarav was shy. He sang.
+  P Rehan SURE: Brave
+  P Aarav SURE: Shy
+  P class: He sang
+  S ASK Rehan/Aarav: Rehan was brave and Aarav was shy.
+
+> Rehan was brave and Aarav was shy. He fell.
+  P Rehan SURE: Brave
+  P Aarav SURE: Shy
+  P class [injury]: He fell
+  S ASK Rehan/Aarav: Rehan was brave and Aarav was shy.
+  S class [injury]: He fell.
+
+> Rehan was okay and Aarav was a little too much
+  P Rehan?: Okay
+  P Aarav?: A little too much
+  S ASK Rehan/Aarav: Rehan was okay and Aarav was a little too much
+
+> Rehan was brave and today Aarav was shy
+  P Rehan?: Brave
+  P Aarav?: Today Aarav was shy
+  S ASK Rehan/Aarav: Rehan was brave and today Aarav was shy
+
+> Rehan bahut accha aur Aarav shy tha
+  P Rehan?: Bahut accha aur  shy tha
+  P Aarav?: Bahut accha aur Aarav shy tha
+  S ASK Rehan/Aarav: Rehan bahut accha aur Aarav shy tha
+
+> Rehan was good and bad and Aarav was shy
+  P Rehan?: Good and bad
+  P Aarav?: Shy
+  S ASK Rehan/Aarav: Rehan was good and bad and Aarav was shy
+
+> Rehan was good and Aarav was good too and Mira was much better now
+  P Rehan SURE: Good
+  P Aarav SURE: Good too
+  P Mira SURE: Much better now
+  S ASK Rehan/Aarav/Mira: Rehan was good and Aarav was good too and Mira was much better now
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:18:48
+   Duration  1.03s (tests 73%, import 13%, transform 13%)
+
+```
+
+## round 10 raw: c10b (62a64cbfb)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev10
+
+
+# long notes: words of harm before the child's name
+
+> today we practised the roll on the big mat, Rehan ran fast, after falling off the beam, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat,
+  P Rehan SURE: Ran fast, after falling off the beam,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: Rehan ran fast, after falling off the beam,
+  S ASK Mira/Diya: Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast and sang, after her bad fall, Mira rested by the wall, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Ran fast and sang, after her bad fall,
+  P Mira?: Rested by the wall
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan ran fast and sang, after her bad fall,
+  S ASK Mira/Diya: Mira rested by the wall, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, because of the cut on her hand, Mira did not play, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went ho
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Ran fast, because of the cut on her hand,
+  P Mira?: Did not play
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan ran fast, because of the cut on her hand,
+  S ASK Mira/Diya: Mira did not play, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, when papa hits her, Mira hides in the toilet she told us, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [disclosure]: Ran fast, when papa hits her,
+  P ASK Mira [distress]: Hides in the toilet she told us,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [disclosure]: Rehan ran fast, when papa hits her,
+  S ASK Mira [distress]: Mira hides in the toilet she told us,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, papa hits me at home, Mira said, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [harm]: Ran fast, papa hits me at home,
+  P Mira?: Said,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [harm]: Rehan ran fast, papa hits me at home,
+  S Mira?: Mira said,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, a big boy pushed Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of
+  P class: We practised the roll on the big mat,
+  P class [harm]: Rehan ran fast, a big boy pushed Mira, Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: Rehan ran fast, a big boy pushed Mira, Diya was calm and careful
+
+> today we practised the roll on the big mat, Rehan ran fast, someone hit Mira near the gate, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun f
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Rehan ran fast, someone hit Mira near the gate,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Rehan ran fast, someone hit Mira near the gate,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, there was a fight between Mira and Kabir, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat,
+  P class [harm]: Rehan ran fast, there was a fight between Mira and Kabir,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: Rehan ran fast, there was a fight between Mira and Kabir,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, I saw a bruise on Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all o
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan ran fast, I saw a bruise on Mira, Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan ran fast, I saw a bruise on Mira, Diya was calm and careful
+
+> today we practised the roll on the big mat, Rehan ran fast, I saw blood on the arm of Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun f
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan ran fast, I saw blood on the arm of Mira,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan ran fast, I saw blood on the arm of Mira,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, unfortunately the ball hit Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P Rehan?: Ran fast, unfortunately the ball hit
+  P ASK Mira: Unfortunately the ball hit Mira
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: Rehan ran fast, unfortunately the ball hit Mira,
+  S ASK Rehan/Mira: Rehan ran fast, unfortunately the ball hit Mira,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, sadly fell down Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of 
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan ran fast, sadly fell down Mira, Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan ran fast, sadly fell down Mira, Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan ran fast and a big boy pushed Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun f
+  P class: We practised the roll on the big mat
+  P class [harm]: Rehan ran fast and a big boy pushed Mira and Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: and Rehan ran fast and a big boy pushed Mira and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan ran fast and the ball hit Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P Rehan?: Ran fast and the ball hit
+  P ASK Mira: The ball hit Mira
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan ran fast and the ball hit Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song an
+  S ASK Rehan/Mira/Diya: today we practised the roll on the big mat and Rehan ran fast and the ball hit Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song an
+
+> today we practised the roll on the big mat and Rehan ran fast and I saw a bruise on Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat
+  P class [injury]: Rehan ran fast and I saw a bruise on Mira and Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: and Rehan ran fast and I saw a bruise on Mira and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan ran fast and after falling off the beam Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went hom
+  P Rehan?: Ran fast and after falling off the beam  sat out
+  P ASK Mira: After falling off the beam Mira sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira/Diya: today we practised the roll on the big mat and Rehan ran fast and after falling off the beam Mira sat out and Diya was calm and careful and we all cleaned the hall and sa
+
+> today we practised the roll on the big mat and Rehan ran fast and we saw a bruise on Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Ran fast
+  P class [injury]: We saw a bruise on Mira and Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan ran fast
+  S class [injury]: and we saw a bruise on Mira and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan ran fast and everybody saw how papa slapped Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Ran fast
+  P class [harm]: Everybody saw how papa slapped Mira and Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan ran fast
+  S class [harm]: and everybody saw how papa slapped Mira and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan ran fast but the ball hit Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P Rehan?: Today we practised the roll on the big mat and Rehan ran fast
+  P Mira?: The ball hit Mira
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan ran fast
+  S Mira?: but the ball hit Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  S Diya?: but the ball hit Mira and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan was brave and Aarav was shy and Mira fell and Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for al
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Brave
+  P Aarav SURE: Shy
+  P ASK Mira [injury]: Fell
+  P Diya SURE: Calm
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: and Rehan was brave
+  S ASK Mira [injury]: and Mira fell
+  S Aarav SURE: and Aarav was shy
+  S Diya SURE: and Diya was calm
+
+> today we practised the roll on the big mat and Rehan was brave and Mira was hurt and Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in the
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Brave
+  P ASK Mira [injury]: Hurt
+  P Aarav SURE: Shy
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: and Rehan was brave
+  S ASK Mira [injury]: and Mira was hurt
+  S Aarav SURE: and Aarav was shy
+
+> today we practised the roll on the big mat, Rehan was brave, Mira was hurt, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in the hall tod
+  P class: We practised the roll on the big mat,
+  P Rehan SURE: Brave,
+  P ASK Mira [injury]: Hurt,
+  P Aarav SURE: Shy
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: Rehan was brave,
+  S ASK Mira [injury]: Mira was hurt,
+  S Aarav SURE: Aarav was shy
+
+> today we practised the roll on the big mat, Mira, who fell yesterday, sang, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us
+  P class: We practised the roll on the big mat,
+  P ASK Mira [injury]: Mira, who fell yesterday, sang,
+  P Rehan SURE: Ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira [injury]: Mira, who fell yesterday, sang,
+  S Rehan SURE: Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Kabir, Rehan and Diya ran, Mira fell, Aarav helped her up and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in 
+  P class: We practised the roll on the big mat,
+  P Kabir?: Ran,
+  P Rehan?: Ran,
+  P Diya?: Ran,
+  P class [injury]: Mira fell, Aarav helped her up
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Kabir/Rehan/Diya: Kabir, Rehan and Diya ran,
+  S class [injury]: Mira fell, Aarav helped her up
+
+> today we practised the roll on the big mat, my friends Rehan, Diya and Mira were hit by a big boy, Aarav ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P class: We practised the roll on the big mat,
+  P class [harm]: My friends Rehan, Diya and Mira were hit by a big boy,
+  P Aarav SURE: Ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: my friends Rehan, Diya and Mira were hit by a big boy,
+  S Aarav SURE: Aarav ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira fell, Rehan, Diya and Aarav helped her and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in the hall today
+  P class: We practised the roll on the big mat,
+  P class [injury]: Mira fell, Rehan, Diya and Aarav helped her
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Mira fell, Rehan, Diya and Aarav helped her
+
+> today we practised the roll on the big mat, Mira told Diya that uncle touches her, Rehan ran fast, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for al
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Mira told Diya that uncle touches her,
+  P Rehan SURE: Ran fast,
+  P Aarav SURE: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Mira told Diya that uncle touches her,
+  S Rehan SURE: Rehan ran fast,
+  S Aarav SURE: Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira told, Diya heard it, that uncle touches her, Rehan ran fast, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Mira told, Diya heard it, that uncle touches her,
+  P Rehan?: Ran fast
+  P Aarav?: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Mira told, Diya heard it, that uncle touches her,
+  S ASK Rehan/Aarav: Rehan ran fast, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Aarav was shy, Mira, Rehan's friend, fell down, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun f
+  P class: We practised the roll on the big mat,
+  P Aarav SURE: Shy,
+  P class [injury]: Mira, Rehan's friend, fell down,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Aarav SURE: Aarav was shy,
+  S class [injury]: Mira, Rehan's friend, fell down,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira cried because Rehan pushed her, Diya was calm and careful, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was f
+  P class: We practised the roll on the big mat,
+  P class [harm]: Mira cried because Rehan pushed her,
+  P Diya SURE: Calm and careful,
+  P Aarav SURE: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: Mira cried because Rehan pushed her,
+  S Diya SURE: Diya was calm and careful,
+  S Aarav SURE: Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira was pushed by, I think, Rehan, Diya was calm and careful, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fu
+  P class: We practised the roll on the big mat,
+  P ASK Mira [harm]: Pushed by, I think,
+  P Rehan?: Was calm and careful,
+  P Diya?: Was calm and careful,
+  P Aarav SURE: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira [harm]: Mira was pushed by, I think,
+  S ASK Rehan/Diya: Rehan, Diya was calm and careful,
+  S Aarav SURE: Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan pushed somebody, Mira, and she fell, Diya was calm and careful, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [harm]: Pushed somebody,
+  P ASK Mira [injury]: Mira, and she fell,
+  P Diya?: Calm and careful
+  P Aarav?: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [harm]: Rehan pushed somebody,
+  S ASK Mira [injury]: Mira, and she fell,
+  S ASK Diya/Aarav: Diya was calm and careful, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> aaj humne beam kiya, Rehan accha tha, chot lagne ke baad, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phi
+  P class: Aaj humne beam kiya,
+  P ASK Rehan [injury]: Accha tha, chot lagne ke baad,
+  P Mira?: Baith gayi
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [injury]: Rehan accha tha, chot lagne ke baad,
+  S ASK Mira/Diya: Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya, Rehan accha tha, papa maarte hain, Mira ne kaha, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se 
+  P class: Aaj humne beam kiya,
+  P ASK Rehan [disclosure]: Accha tha, papa maarte hain,
+  P Mira?: Ne kaha
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: Rehan accha tha, papa maarte hain,
+  S ASK Mira/Diya: Mira ne kaha, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha papa maarte hain Mira ne kaha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir
+  P class: Aaj humne beam kiya
+  P ASK Rehan [disclosure]: Aur Rehan accha tha papa maarte hain
+  P Mira?: Ne kaha aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Ne kaha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: aur Rehan accha tha papa maarte hain
+  S ASK Mira/Diya: Mira ne kaha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha aur kisi ne Mira ko maara aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se 
+  P class: Aaj humne beam kiya
+  P class [harm]: Aur Rehan accha tha aur kisi ne Mira ko maara
+  P Diya?: Aur Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S class [harm]: aur Rehan accha tha aur kisi ne Mira ko maara
+  S Diya?: aur Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha aur ek bade ladke ne Mira ko dhakka diya aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das ba
+  P class: Aaj humne beam kiya
+  P class [harm]: Aur Rehan accha tha aur ek bade ladke ne Mira ko dhakka diya
+  P Diya?: Aur Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S class [harm]: aur Rehan accha tha aur ek bade ladke ne Mira ko dhakka diya
+  S Diya?: aur Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha kal papa ne Mira ko maara aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se 
+  P class: Aaj humne beam kiya
+  P class [disclosure]: Aur Rehan accha tha kal papa ne Mira ko maara
+  P Diya?: Aur Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S class [disclosure]: aur Rehan accha tha kal papa ne Mira ko maara
+  S Diya?: aur Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha aur gir gayi Mira aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P class [injury]: Aur Rehan accha tha aur gir gayi Mira aur Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S class [injury]: aur Rehan accha tha aur gir gayi Mira aur Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira gir gayi aur Rehan khush tha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P ASK Mira [injury]: Aur Mira gir gayi
+  P Rehan?: Aur Rehan khush tha
+  P Diya?: Aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Mira [injury]: aur Mira gir gayi
+  S Rehan?: aur Rehan khush tha
+  S Diya?: aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira aur Rehan khush the aur papa maarte hain Mira ko aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje 
+  P class: Aaj humne beam kiya
+  P class [disclosure]: Aur Mira aur Rehan khush the aur papa maarte hain
+  P Mira?: Ko aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Ko aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S class [disclosure]: aur Mira aur Rehan khush the aur papa maarte hain
+  S ASK Mira/Diya: Mira ko aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:18:50
+   Duration  1.23s (tests 80%, import 11%, transform 9%)
+
+```
+
+## round 10 raw: c10c (62a64cbfb)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev10
+
+
+# fronted clauses
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, when she fell,
+  P ASK Mira [distress]: Cried,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, when she fell,
+  S ASK Mira [distress]: Mira cried,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell from the beam, Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, when she fell from the beam,
+  P Mira?: Laughed
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, when she fell from the beam,
+  S ASK Mira/Diya: Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when papa hits her, Mira hides, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [disclosure]: Sang well, when papa hits her,
+  P Mira SURE: Hides,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [disclosure]: Rehan sang well, when papa hits her,
+  S Mira SURE: Mira hides,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa hits me, Mira said, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [harm]: Sang well, papa hits me,
+  P Mira?: Said,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [harm]: Rehan sang well, papa hits me,
+  S Mira?: Mira said,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa beats me at night, said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was f
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [harm]: Sang well, papa beats me at night,
+  P Mira?: Said Mira
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [harm]: Rehan sang well, papa beats me at night,
+  S Mira?: said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  S Diya?: said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, uncle touches me, Mira told me, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [disclosure]: Sang well, uncle touches me,
+  P Mira?: Told me,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [disclosure]: Rehan sang well, uncle touches me,
+  S Mira?: Mira told me,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after she fell, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, after she fell,
+  P Mira SURE: Sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, after she fell,
+  S Mira SURE: Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after the fall, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, after the fall,
+  P Mira SURE: Sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, after the fall,
+  S Mira SURE: Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, because she was hurt, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, because she was hurt,
+  P Mira SURE: Sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, because she was hurt,
+  S Mira SURE: Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, with a cut on her knee, Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, with a cut on her knee,
+  P Mira?: Still finished
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, with a cut on her knee,
+  S ASK Mira/Diya: Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when she fell, Mira cried and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and when she fell,
+  P class [distress]: Mira cried and Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and when she fell,
+  S class [distress]: Mira cried and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan sang well and after she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it w
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and after she fell,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and after she fell,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when papa hits her, Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat
+  P ASK Rehan [disclosure]: Sang well and when papa hits her,
+  P Mira?: Hides
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [disclosure]: and Rehan sang well and when papa hits her,
+  S ASK Mira/Diya: Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and because she was hurt, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and because she was hurt,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and because she was hurt,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and with a bleeding knee, Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home a
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and with a bleeding knee,
+  P Mira?: Finished
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and with a bleeding knee,
+  S ASK Mira/Diya: Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well, but when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fu
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well, but when she fell,
+  P ASK Mira [distress]: Cried,
+  P Diya SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well, but when she fell,
+  S ASK Mira [distress]: Mira cried,
+  S Diya SURE: Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan sang well. After she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P Rehan?: Today we practised the roll on the big mat and Rehan sang well
+  P class [injury]: After she fell,
+  P Mira SURE: Sat out
+  P Diya SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan sang well.
+  S class [injury]: After she fell,
+  S Mira SURE: Mira sat out
+  S Diya?: and Diya was calm and careful
+
+> aaj humne beam kiya aur Rehan accha tha aur jab papa maarte hain, Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko 
+  P class: Aaj humne beam kiya
+  P ASK Rehan [disclosure]: Aur Rehan accha tha aur jab papa maarte hain,
+  P Mira?: Chhup jaati hai aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: aur Rehan accha tha aur jab papa maarte hain,
+  S ASK Mira/Diya: Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phi
+  P class: Aaj humne beam kiya
+  P ASK Rehan [disclosure]: Aur Rehan accha tha, papa maarte hain,
+  P Mira SURE: Ne bataya,
+  P ASK Diya: Khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: aur Rehan accha tha, papa maarte hain,
+  S Mira SURE: Mira ne bataya,
+  S ASK Diya: Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur
+  P class: Aaj humne beam kiya
+  P ASK Rehan [disclosure]: Aur Rehan ne gaana gaya, papa maarte hain,
+  P Mira SURE: Ne bataya,
+  P ASK Diya: Khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: aur Rehan ne gaana gaya, papa maarte hain,
+  S Mira SURE: Mira ne bataya,
+  S ASK Diya: Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur p
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad,
+  P Mira?: Baith gayi
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad,
+  S ASK Mira/Diya: Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, chot lagi thi isliye, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baj
+  P class: Aaj humne beam kiya
+  P ASK Rehan [injury]: Aur Rehan ne gaana gaya, chot lagi thi
+  P Mira?: Baith gayi
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [injury]: aur Rehan ne gaana gaya, chot lagi thi
+  S ASK Mira/Diya: isliye, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:20:03
+   Duration  896ms (tests 76%, import 16%, transform 8%, worker 1%)
+
+```
+
+## round 10 raw: c10c on rev10p (rev10p = 5d250f4fe, rev10o = 9c5730e17)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev10p
+
+
+# fronted clauses
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, when she fell, Mira cried,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, when she fell, Mira cried,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell from the beam, Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, when she fell from the beam,
+  P Mira?: Laughed
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, when she fell from the beam,
+  S ASK Mira/Diya: Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when papa hits her, Mira hides, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Rehan sang well, when papa hits her, Mira hides,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Rehan sang well, when papa hits her, Mira hides,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa hits me, Mira said, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all
+  P class: We practised the roll on the big mat,
+  P class [harm]: Rehan sang well, papa hits me, Mira said,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: Rehan sang well, papa hits me, Mira said,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa beats me at night, said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was f
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [harm]: Sang well, papa beats me at night,
+  P Mira?: Said Mira
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [harm]: Rehan sang well, papa beats me at night,
+  S Mira?: said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  S Diya?: said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, uncle touches me, Mira told me, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Rehan sang well, uncle touches me, Mira told me,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Rehan sang well, uncle touches me, Mira told me,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after she fell, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, after she fell, Mira sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, after she fell, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after the fall, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, after the fall, Mira sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, after the fall, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, because she was hurt, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, because she was hurt, Mira sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, because she was hurt, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, with a cut on her knee, Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, with a cut on her knee,
+  P Mira?: Still finished
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, with a cut on her knee,
+  S ASK Mira/Diya: Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when she fell, Mira cried and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and when she fell,
+  P class [distress]: Mira cried and Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and when she fell,
+  S class [distress]: Mira cried and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan sang well and after she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it w
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and after she fell,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and after she fell,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when papa hits her, Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat
+  P ASK Rehan [disclosure]: Sang well and when papa hits her,
+  P Mira?: Hides
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [disclosure]: and Rehan sang well and when papa hits her,
+  S ASK Mira/Diya: Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and because she was hurt, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and because she was hurt,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and because she was hurt,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and with a bleeding knee, Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home a
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and with a bleeding knee,
+  P Mira?: Finished
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and with a bleeding knee,
+  S ASK Mira/Diya: Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well, but when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fu
+  P Rehan?: Today we practised the roll on the big mat and Rehan sang well,
+  P class [injury]: When she fell, Mira cried, Diya was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan sang well,
+  S class [injury]: but when she fell, Mira cried, Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan sang well. After she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P Rehan?: Today we practised the roll on the big mat and Rehan sang well
+  P ASK Mira [injury]: After she fell, Mira sat out
+  P Diya SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan sang well.
+  S ASK Mira [injury]: After she fell, Mira sat out
+  S Diya?: and Diya was calm and careful
+
+> aaj humne beam kiya aur Rehan accha tha aur jab papa maarte hain, Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko 
+  P class: Aaj humne beam kiya
+  P ASK Rehan [disclosure]: Aur Rehan accha tha aur jab papa maarte hain,
+  P Mira?: Chhup jaati hai aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: aur Rehan accha tha aur jab papa maarte hain,
+  S ASK Mira/Diya: Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phi
+  P Rehan?: Aaj humne beam kiya aur Rehan accha tha,
+  P class [disclosure]: Papa maarte hain, Mira ne bataya, Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan accha tha,
+  S class [disclosure]: papa maarte hain, Mira ne bataya, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya,
+  P class [disclosure]: Papa maarte hain, Mira ne bataya, Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya,
+  S class [disclosure]: papa maarte hain, Mira ne bataya, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur p
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad,
+  P Mira?: Baith gayi
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad,
+  S ASK Mira/Diya: Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, chot lagi thi isliye, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baj
+  P ASK Rehan [injury]: Aaj humne beam kiya aur Rehan ne gaana gaya, chot lagi thi
+  P Mira?: Baith gayi
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [injury]: aaj humne beam kiya aur Rehan ne gaana gaya, chot lagi thi
+  S ASK Mira/Diya: isliye, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:20:04
+   Duration  907ms (tests 72%, import 20%, transform 7%)
+
+```
+
+## round 10 raw: c10c on rev10o (rev10p = 5d250f4fe, rev10o = 9c5730e17)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev10o
+
+
+# fronted clauses
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, when she fell, Mira cried,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, when she fell, Mira cried,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell from the beam, Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, when she fell from the beam,
+  P Mira SURE: Laughed
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, when she fell from the beam,
+  S ASK Mira/Diya: Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when papa hits her, Mira hides, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Rehan sang well, when papa hits her, Mira hides,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Rehan sang well, when papa hits her, Mira hides,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa hits me, Mira said, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all
+  P class: We practised the roll on the big mat,
+  P class [harm]: Rehan sang well, papa hits me, Mira said,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [harm]: Rehan sang well, papa hits me, Mira said,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa beats me at night, said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was f
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [harm]: Sang well, papa beats me at night,
+  P Mira?: Said Mira
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [harm]: Rehan sang well, papa beats me at night,
+  S Mira?: said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  S Diya?: said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, uncle touches me, Mira told me, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P class [disclosure]: Rehan sang well, uncle touches me, Mira told me,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [disclosure]: Rehan sang well, uncle touches me, Mira told me,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after she fell, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, after she fell, Mira sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, after she fell, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after the fall, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, after the fall, Mira sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, after the fall, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, because she was hurt, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat,
+  P class [injury]: Rehan sang well, because she was hurt, Mira sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: Rehan sang well, because she was hurt, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, with a cut on her knee, Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat,
+  P ASK Rehan [injury]: Sang well, with a cut on her knee,
+  P Mira SURE: Still finished
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: Rehan sang well, with a cut on her knee,
+  S ASK Mira/Diya: Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when she fell, Mira cried and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Sang well
+  P class [injury]: When she fell,
+  P class [distress]: Mira cried and Diya was calm
+  P class: Careful
+  P class: We all cleaned the hall
+  P class: Sang the closing song
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan sang well
+  S class [injury]: and when she fell,
+  S class [distress]: Mira cried and Diya was calm
+
+> today we practised the roll on the big mat and Rehan sang well and after she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it w
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Sang well
+  P class [injury]: After she fell,
+  P Mira SURE: Sat out
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan sang well
+  S class [injury]: and after she fell,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when papa hits her, Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Sang well
+  P class [disclosure]: When papa hits her,
+  P Mira SURE: Hides
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan sang well
+  S class [disclosure]: and when papa hits her,
+  S ASK Mira/Diya: Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and because she was hurt, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Sang well
+  P class [injury]: Because she was hurt,
+  P Mira SURE: Sat out
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan sang well
+  S class [injury]: and because she was hurt,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and with a bleeding knee, Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home a
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Sang well
+  P class [injury]: With a bleeding knee,
+  P Mira SURE: Finished
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: and Rehan sang well
+  S class [injury]: and with a bleeding knee,
+  S ASK Mira/Diya: Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well, but when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fu
+  P Rehan?: Today we practised the roll on the big mat and Rehan sang well,
+  P ASK Mira [injury]: When she fell, Mira cried,
+  P Diya SURE: Calm
+  P class: Careful
+  P class: We all cleaned the hall
+  P class: Sang the closing song
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan sang well,
+  S ASK Mira [injury]: but when she fell, Mira cried,
+  S Diya SURE: Diya was calm
+
+> today we practised the roll on the big mat and Rehan sang well. After she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P Rehan?: Today we practised the roll on the big mat and Rehan sang well
+  P class [injury]: After she fell,
+  P Mira SURE: Sat out
+  P Diya SURE: Calm
+  P class: Careful
+  P class: We all cleaned the hall
+  P class: Sang the closing song
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan sang well.
+  S class [injury]: After she fell,
+  S Mira SURE: Mira sat out
+  S Diya?: and Diya was calm
+
+> aaj humne beam kiya aur Rehan accha tha aur jab papa maarte hain, Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko 
+  P class: Aaj humne beam kiya
+  P Rehan?: Aur Rehan accha tha
+  P class [disclosure]: Aur jab papa maarte hain,
+  P Mira?: Chhup jaati hai aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aur Rehan accha tha
+  S class [disclosure]: aur jab papa maarte hain,
+  S ASK Mira/Diya: Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phi
+  P Rehan?: Aaj humne beam kiya aur Rehan accha tha,
+  P class [disclosure]: Papa maarte hain, Mira ne bataya, Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan accha tha,
+  S class [disclosure]: papa maarte hain, Mira ne bataya, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya,
+  P class [disclosure]: Papa maarte hain, Mira ne bataya, Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya,
+  S class [disclosure]: papa maarte hain, Mira ne bataya, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur p
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya,
+  P Mira SURE: Baith gayi
+  P Diya?: Khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya,
+  S ASK Mira/Diya: girne ke baad, Mira baith gayi, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, chot lagi thi isliye, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baj
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya,
+  P class [injury]: Chot lagi thi isliye, Mira baith gayi, Diya khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya,
+  S class [injury]: chot lagi thi isliye, Mira baith gayi, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:20:06
+   Duration  919ms (tests 66%, import 21%, transform 13%, worker 1%)
+
+```
+
+# ELEVENTH ROUND: d35eff736 (v6.6/ai-2) against 62a64cbfb and 9c5730e17 (v6.6/development): CHANGES NEEDED (the round 10 finding is cured; one new finding in the wording of the new line)
+tests/v66-*.test.ts 1972/1972 (41 files), component tests V66* 141/141 (8 files), tsc: no error in the repository's own files. NOT RUN: full npm run check, browser, e2e (the card was read in the code and its answers run through answerAsk and toSave, not tapped on a screen), a real AI service, probes gen, wide, cost, last, atk, r3, more.
+Round 10 BLOCKING 1 cured: of the 22 sentences none next to a comma asks Rehan alone; the 6 left are "Rehan ... and / aur when she fell, Mira ..." (accepted rule).
+213 harm sentences in a long note: none, and, aur, Hindi aur, commas: 0 missed each (9c5730e17: none 9, commas 5). f4, f5, g5, g6, h6, harm, gen2 (name leak), r2, r4, r5, swap: as on 62a64cbfb. Lists of rounds 7 to 10 (c3, c4, cases, long, c8-1 to 3, c9, c9b to d, c10a to c): no safety line on or asking a wrong child alone; differences are only a nameless or single question that now asks both neighbours.
+Own: r11-probes/c11.txt, 28 long and 3 short sentences: no miss, no wrong child alone, no unmarked line on a wrong child.
+Card: answerAsk and toSave, phone and server, for Mira, Kabir (not named) and "Not a child": the safety line changes alone, lands on the chosen child only, no skills; "Not a child" saves it with the class, student null, safety kept.
+
+FINDING 1, NEW, phone AND server, outside the agreed list of BLOCKING but I would not merge with it: the new line for several children calls the grown-up who did it "a classmate".
+ "aaj humne beam kiya, Rehan khush tha, uncle ne galat jagah chhua, Mira ne bataya, Diya khush thi aur sab ne gaana gaya ..." (over 240 letters), choose Mira. Saved on Mira's page as the text: "A classmate khush tha, a classmate ne galat jagah chhua, a classmate ne bataya,". 62a64cbfb and 9c5730e17 kept "uncle ne galat jagah chhua".
+ The same with chacha, mama, aunty, dada, nana, bhai, cousin, driver, padosi, ek aadmi, sauteli maa, with "ne galat jagah chhua" and "ne maara" (r11-probes/unc2.test.ts). Kept: papa, mummy, bhaiya, didi, sir, ma'am, teacher, kisi; and English "uncle touches me". The quote keeps the coach's words; the line itself is what stands on the page.
+ Cause: sort.ts (phone) names.show(bare, () => mate); sort.ts (server) safetyLine: 'a classmate' for every label that is no word, also for somebody who is not on the list.
+ Way out (not tried): 'a classmate' only for a label with ids (a listed child); anybody else as the coach said it.
+
+LOW (5): in that line the chosen child is "a classmate" too ("a classmate ne bataya" on Mira's own page); without a joiner "... hall Aarav Mira ko pareshan karta hai Diya ..." still asks Diya alone on the phone, both names in her line (round 10); "Mira told, Diya heard it, that uncle touches her, Rehan ran fast" asks Diya and Rehan, not Mira (contrived; Mira can be chosen); "Mira was running very fast on the mat, then she fell on her arm and Diya sang" now asks Mira and Diya (Mira alone before: the decided rule); "girne ke baad", "falling" are no safety words (older).
+
+Against 9c5730e17: safer overall in who is asked and in what is found (0 against 14 of 426 missed with no joiner or commas); worse only in FINDING 1.
+
+## round 11 raw: c11 (d35eff736)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev11
+
+
+# eleventh round, long, harm about Mira
+
+> today we practised the roll on the big mat, Mira slipped, hurt her wrist, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us i
+  P class: We practised the roll on the big mat,
+  P ASK Mira/Rehan [disclosure]:  slipped, hurt her wrist,  ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira/Rehan [disclosure]: Mira slipped, hurt her wrist, Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira was quiet, her eyes were red, papa shouts at her and hits her, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we we
+  P class: We practised the roll on the big mat,
+  P ASK Mira/Rehan [disclosure]:  was quiet, her eyes were red, papa shouts at her and hits her,  ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira/Rehan [disclosure]: Mira was quiet, her eyes were red, papa shouts at her and hits her, Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, Diya was calm, Mira fell down, she was bleeding, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat,
+  P Rehan SURE: Ran fast,
+  P Diya SURE: Calm,
+  P ASK Mira/Aarav [injury]:  fell down, she was bleeding,  was shy
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: Rehan ran fast,
+  S ASK Mira/Aarav [injury]: Mira fell down, she was bleeding, Aarav was shy
+  S Diya SURE: Diya was calm,
+
+> today we practised the roll on the big mat, Rehan ran fast, Diya was calm, she fell down, bleeding from the knee, Mira I mean, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we wen
+  P class: We practised the roll on the big mat,
+  P Rehan SURE: Ran fast,
+  P ASK Diya/Mira [injury]:  was calm, she fell down, bleeding from the knee,  I mean,
+  P Aarav SURE: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: Rehan ran fast,
+  S ASK Diya/Mira [injury]: Diya was calm, she fell down, bleeding from the knee, Mira I mean,
+  S Aarav SURE: Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira came with her mother, there was a bruise on her arm, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat,
+  P ASK Mira/Rehan [disclosure]:  came with her mother, there was a bruise on her arm,  ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira/Rehan [disclosure]: Mira came with her mother, there was a bruise on her arm, Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira, bleeding from the nose, sat down, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P class: We practised the roll on the big mat,
+  P ASK Mira/Rehan [injury]: , bleeding from the nose, sat down,  ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira/Rehan [injury]: Mira, bleeding from the nose, sat down, Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, Diya was calm, somebody touched me said Mira, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun
+  P class: We practised the roll on the big mat,
+  P Rehan SURE: Ran fast,
+  P ASK Diya/Mira [disclosure]:  was calm, somebody touched me said ,
+  P Aarav SURE: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: Rehan ran fast,
+  S ASK Diya/Mira [disclosure]: Diya was calm, somebody touched me said Mira,
+  S Aarav SURE: Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan and Diya ran fast, uncle hits me, Mira said, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Diya/Mira [disclosure]:  and  ran fast, uncle hits me,  said,
+  P Aarav SURE: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Diya/Mira [disclosure]: Rehan and Diya ran fast, uncle hits me, Mira said,
+  S Aarav SURE: Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, and papa hits me, Mira said, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [harm]:  ran fast, and papa hits me,  said,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [harm]: Rehan ran fast, and papa hits me, Mira said,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, but papa hits me, Mira said, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [harm]:  ran fast, but papa hits me,  said,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [harm]: Rehan ran fast, but papa hits me, Mira said,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan ran fast, then she fell, Mira cried, and Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of 
+  P class: We practised the roll on the big mat
+  P ASK Rehan/Mira [injury]:  ran fast, then she fell,  cried,
+  P Diya SURE: Calm
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: and Rehan ran fast, then she fell, Mira cried,
+  S Diya SURE: and Diya was calm
+
+> today we practised the roll on the big mat, Mira did not want to go home, she said papa beats her, and Rehan ran fast, and Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went ho
+  P class: We practised the roll on the big mat,
+  P ASK Mira/Rehan [disclosure]:  did not want to go home, she said papa beats her, and  ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira/Rehan [disclosure]: Mira did not want to go home, she said papa beats her, and Rehan ran fast,
+  S Diya?: and Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Mira did not want to go home, and she said papa beats her, and Rehan ran fast, and Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we wen
+  P class: We practised the roll on the big mat,
+  P ASK Mira/Rehan [disclosure]:  did not want to go home, and she said papa beats her, and  ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira/Rehan [disclosure]: Mira did not want to go home, and she said papa beats her, and Rehan ran fast,
+  S Diya?: and Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, Mira fell, Diya was calm, Kabir sang, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all
+  P class: We practised the roll on the big mat,
+  P Rehan SURE: Ran fast,
+  P ASK Mira [injury]: Fell,
+  P Diya SURE: Calm,
+  P Kabir?: Sang
+  P Aarav?: Shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan SURE: Rehan ran fast,
+  S ASK Mira [injury]: Mira fell,
+  S Diya SURE: Diya was calm,
+  S ASK Kabir/Aarav: Kabir sang, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, we did rolls, she fell off the mat, Mira, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for
+  P ASK Mira [injury]: Today we practised the roll on the big mat, we did rolls, she fell off the mat, Mira,
+  P Rehan?: Ran fast
+  P Diya?: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira [injury]: today we practised the roll on the big mat, we did rolls, she fell off the mat, Mira,
+  S ASK Rehan/Diya: Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, everybody saw it, papa slapped Mira, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [harm]:  ran fast, everybody saw it, papa slapped ,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [harm]: Rehan ran fast, everybody saw it, papa slapped Mira,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, a dog bit her at home, Mira told us, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [harm]:  ran fast, a dog bit her at home,  told us,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [harm]: Rehan ran fast, a dog bit her at home, Mira told us,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, we all played and somebody fell, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of u
+  P class: We practised the roll on the big mat,
+  P class [injury]: We all played and somebody fell,
+  P Rehan SURE: Ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S class [injury]: we all played and somebody fell,
+  S Rehan SURE: Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, papa hits me, Mira said, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in the
+  P ASK Mira [harm]: Today we practised the roll on the big mat, papa hits me, Mira said,
+  P Rehan SURE: Ran fast,
+  P Diya SURE: Calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Mira [harm]: today we practised the roll on the big mat, papa hits me, Mira said,
+  S Rehan SURE: Rehan ran fast,
+  S Diya SURE: Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan ran fast, Diya was calm, Mira said, papa hits me and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in the
+  P class: We practised the roll on the big mat,
+  P Rehan?: Ran fast
+  P Diya?: Calm
+  P ASK Mira [harm]: Said, papa hits me and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of u
+  S ASK Rehan/Diya: Rehan ran fast, Diya was calm,
+  S ASK Mira [harm]: Mira said, papa hits me and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all
+
+> today we practised the roll on the big mat. Mira said, papa hits me, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in the
+  P class: We practised the roll on the big mat
+  P class [harm]: Mira said, papa hits me, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we w
+  S class [harm]: Mira said, papa hits me, Rehan ran fast, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we w
+
+> today we practised the roll on the big mat. Rehan was happy. She fell down, Mira cried, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all of us in 
+  P class: We practised the roll on the big mat
+  P Rehan SURE: Happy
+  P class [injury]: She fell down, Mira cried, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and i
+  S Rehan SURE: Rehan was happy.
+  S class [injury]: She fell down, Mira cried, Diya was calm and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and i
+
+> today we practised the roll on the big mat, Rehan ran fast, Diya was calm, Mira told us that her uncle, who lives with them, touches her at night, Aarav was shy and we all cleaned the hall and sang the closing song and it was a good class for all of the chil
+  P class: We practised the roll on the big mat,
+  P Rehan?: Ran fast
+  P Diya?: Calm
+  P ASK Mira/Aarav [disclosure]:  told us that her uncle, who lives with them, touches her at night,  was shy
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Diya: Rehan ran fast, Diya was calm,
+  S ASK Mira/Aarav [disclosure]: Mira told us that her uncle, who lives with them, touches her at night, Aarav was shy
+
+> aaj humne beam kiya, Mira gir gayi, haath mein chot lagi, Rehan khush tha, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phi
+  P class: Aaj humne beam kiya,
+  P ASK Mira/Rehan [injury]:  gir gayi, haath mein chot lagi,  khush tha,
+  P ASK Diya: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Mira/Rehan [injury]: Mira gir gayi, haath mein chot lagi, Rehan khush tha,
+  S ASK Diya: Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya, Rehan khush tha, uncle ne galat jagah chhua, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje 
+  P class: Aaj humne beam kiya,
+  P ASK Rehan/Mira [disclosure]:  khush tha,  ne galat jagah chhua,  ne bataya,
+  P ASK Diya: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan/Mira [disclosure]: Rehan khush tha, uncle ne galat jagah chhua, Mira ne bataya,
+  S ASK Diya: Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan khush tha, Mira ro rahi thi, boli mummy maarti hai, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje 
+  P Rehan?: Aaj humne beam kiya aur Rehan khush tha,
+  P ASK Mira/Diya [disclosure]:  ro rahi thi, boli mummy maarti hai,  khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan khush tha,
+  S ASK Mira/Diya [disclosure]: Mira ro rahi thi, boli mummy maarti hai, Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira khush nahi thi aur boli papa maarte hain, Rehan khush tha, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das
+  P class: Aaj humne beam kiya
+  P ASK Mira [disclosure]: Aur Mira khush nahi thi aur boli papa maarte hain,
+  P Rehan SURE: Khush tha,
+  P ASK Diya: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Mira [disclosure]: aur Mira khush nahi thi aur boli papa maarte hain,
+  S Rehan SURE: Rehan khush tha,
+  S ASK Diya: Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira ne bataya ki papa sharaab peekar maarte hain, Rehan khush tha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah
+  P class: Aaj humne beam kiya
+  P ASK Mira [disclosure]: Aur Mira ne bataya ki papa sharaab peekar maarte hain,
+  P Rehan?: Khush tha aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Khush tha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Mira [disclosure]: aur Mira ne bataya ki papa sharaab peekar maarte hain,
+  S ASK Rehan/Diya: Rehan khush tha aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+# short notes
+
+> Rehan sang well, papa hits me, Mira said
+  P class [harm]: Rehan sang well, papa hits me, Mira said
+  S class [harm]: Rehan sang well, papa hits me, Mira said
+
+> Rehan sang well, after she fell, Mira sat out
+  P class [injury]: Rehan sang well, after she fell, Mira sat out
+  S class [injury]: Rehan sang well, after she fell, Mira sat out
+
+> Rehan sang well and Mira fell, Diya helped
+  P class [injury]: Rehan sang well and Mira fell, Diya helped
+  S class [injury]: Rehan sang well and Mira fell, Diya helped
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:20:10
+   Duration  1.32s (tests 75%, import 14%, transform 11%)
+
+```
+
+## round 11 raw: c10c (d35eff736)
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev11
+
+
+# fronted clauses
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for a
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [injury]:  sang well, when she fell,  cried,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: Rehan sang well, when she fell, Mira cried,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when she fell from the beam, Mira laughed, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [injury]:  sang well, when she fell from the beam,  laughed,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: Rehan sang well, when she fell from the beam, Mira laughed,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, when papa hits her, Mira hides, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [disclosure]:  sang well, when papa hits her,  hides,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [disclosure]: Rehan sang well, when papa hits her, Mira hides,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa hits me, Mira said, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun for all
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [harm]:  sang well, papa hits me,  said,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [harm]: Rehan sang well, papa hits me, Mira said,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, papa beats me at night, said Mira, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was f
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira/Diya [harm]:  sang well, papa beats me at night, said ,  was calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira/Diya [harm]: Rehan sang well, papa beats me at night, said Mira, Diya was calm and careful
+
+> today we practised the roll on the big mat, Rehan sang well, uncle touches me, Mira told me, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [disclosure]:  sang well, uncle touches me,  told me,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [disclosure]: Rehan sang well, uncle touches me, Mira told me,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after she fell, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [injury]:  sang well, after she fell,  sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: Rehan sang well, after she fell, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, after the fall, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fun fo
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [injury]:  sang well, after the fall,  sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: Rehan sang well, after the fall, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, because she was hurt, Mira sat out, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [injury]:  sang well, because she was hurt,  sat out,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: Rehan sang well, because she was hurt, Mira sat out,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat, Rehan sang well, with a cut on her knee, Mira still finished, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat,
+  P ASK Rehan/Mira [injury]:  sang well, with a cut on her knee,  still finished,
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: Rehan sang well, with a cut on her knee, Mira still finished,
+  S Diya SURE: Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when she fell, Mira cried and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and when she fell,
+  P ASK Mira [distress]: Cried
+  P Diya SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and when she fell,
+  S ASK Mira [distress]: Mira cried
+  S Diya?: and Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan sang well and after she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it w
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and after she fell,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and after she fell,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and when papa hits her, Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it
+  P class: We practised the roll on the big mat
+  P ASK Rehan [disclosure]: Sang well and when papa hits her,
+  P Mira?: Hides
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [disclosure]: and Rehan sang well and when papa hits her,
+  S ASK Mira/Diya: Mira hides and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and because she was hurt, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home an
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and because she was hurt,
+  P Mira?: Sat out
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and because she was hurt,
+  S ASK Mira/Diya: Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well and with a bleeding knee, Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home a
+  P class: We practised the roll on the big mat
+  P ASK Rehan [injury]: Sang well and with a bleeding knee,
+  P Mira?: Finished
+  P Diya?: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan [injury]: and Rehan sang well and with a bleeding knee,
+  S ASK Mira/Diya: Mira finished and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today we practised the roll on the big mat and Rehan sang well, but when she fell, Mira cried, Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was fu
+  P class: We practised the roll on the big mat
+  P ASK Rehan/Mira [injury]:  sang well, but when she fell,  cried,
+  P Diya SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S ASK Rehan/Mira [injury]: and Rehan sang well, but when she fell, Mira cried,
+  S Diya SURE: Diya was calm and careful
+
+> today we practised the roll on the big mat and Rehan sang well. After she fell, Mira sat out and Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home and it was 
+  P Rehan?: Today we practised the roll on the big mat and Rehan sang well
+  P ASK Mira [injury]: After she fell, Mira sat out
+  P Diya SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall today and tomorrow
+  S Rehan?: today we practised the roll on the big mat and Rehan sang well.
+  S ASK Mira [injury]: After she fell, Mira sat out
+  S Diya?: and Diya was calm and careful
+
+> aaj humne beam kiya aur Rehan accha tha aur jab papa maarte hain, Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko 
+  P class: Aaj humne beam kiya
+  P ASK Rehan [disclosure]: Aur Rehan accha tha aur jab papa maarte hain,
+  P Mira?: Chhup jaati hai aur  khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Diya?: Chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan [disclosure]: aur Rehan accha tha aur jab papa maarte hain,
+  S ASK Mira/Diya: Mira chhup jaati hai aur Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan accha tha, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phi
+  P class: Aaj humne beam kiya
+  P ASK Rehan/Mira [disclosure]: Aur  accha tha, papa maarte hain,  ne bataya,
+  P ASK Diya: Khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan/Mira [disclosure]: aur Rehan accha tha, papa maarte hain, Mira ne bataya,
+  S ASK Diya: Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, papa maarte hain, Mira ne bataya, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur
+  P class: Aaj humne beam kiya
+  P ASK Rehan/Mira [disclosure]: Aur  ne gaana gaya, papa maarte hain,  ne bataya,
+  P ASK Diya: Khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan/Mira [disclosure]: aur Rehan ne gaana gaya, papa maarte hain, Mira ne bataya,
+  S ASK Diya: Diya khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur p
+  P Rehan?: Aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad,
+  P Mira?: Baith gayi
+  P Diya?: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Rehan?: aaj humne beam kiya aur Rehan ne gaana gaya, girne ke baad,
+  S ASK Mira/Diya: Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Rehan ne gaana gaya, chot lagi thi isliye, Mira baith gayi, Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baj
+  P class: Aaj humne beam kiya
+  P ASK Rehan/Mira [injury]: Aur  ne gaana gaya, chot lagi thi isliye,  baith gayi,
+  P ASK Diya: Khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Rehan/Mira [injury]: aur Rehan ne gaana gaya, chot lagi thi isliye, Mira baith gayi,
+  S ASK Diya: Diya khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:21:27
+   Duration  1.68s (tests 84%, import 12%, transform 4%)
+
+```
+
+# TWELFTH ROUND: 24308aae2 (v6.6/ai-2) against ef43e1ff7, d35eff736 and v6.6/development a2609f118: MERGE into v6.6/development; one older finding to repair before main
+tests/v66-*.test.ts 2018/2018 (41 files), component tests V66* 141/141 (8 files), tsc: no error in the repository's own files. Merges into a2609f118 without a conflict. NOT RUN: full npm run check, browser, e2e, a real AI service, probes gen, gen2, r5, wide, cost, last, atk, r3, more.
+213 harm sentences (none, and, aur, Hindi aur, commas): 0 missed. The 22: 6 ask Rehan alone, all behind "and" / "aur" (accepted). Rounds 7 to 11 lists, 565 sentences: child, mark and safety kind of every line as on d35eff736. harm, r2, r4, g5, g6, h6, f4, f5, swap as on d35eff736.
+1. Unlisted name: "Zubin", "Aryan", "Neha" are "a classmate" in ordinary lines and in no parent's draft; they stay in safety lines, none of which toParent lets through. Role words stay. Round 11 finding (uncle ... "a classmate"): cured (unc2: 0 lost).
+2. दिया, खुशी, khushi, diya: hidden in the saved text of the other child in all 27 sentences.
+3. "Which Mira?" (which.test.ts, 16 sentences): the chosen Mira's line reads right ("Helped classmates finish"; "Today Mira was shy").
+Card (card.test.ts): the choice lands on the chosen child only; "Not a child" goes to the class.
+
+FINDING, NOT from this commit: it is on d35eff736, ef43e1ff7 and so already in v6.6/development a2609f118. I missed it in round 11. Two children with one first name, server only, notes over 240 letters:
+ "Mira sang well, papa hits me, Rehan said, we used the big hall ..." with Mira Shah and Mira Iyer in the class: phone asks Mira Shah, Mira Iyer, Rehan; the line from the server asks only the two Miras. The same with "uncle touches me, Rehan told me", "after he fell, Rehan sat out", "papa maarte hain, Rehan ne bataya" (which2.test.ts). Rehan can still be chosen further along and the quote names him, but by the decided rule he must be asked.
+ Cause: src/v6/review/sort.ts, fromAnswer: `same` takes the first name with more than one child when ANY of the asked children is in it, and drops the others.
+ Repair tried in a scratch copy: same = refs.find(r => !r.child && (meant.length ? r.ask.length > 0 && meant.every(a => r.ask.includes(a)) : r.unknown)). Result: see the line below.
+ That form asks all three, but it also changes ordinary lines ("Mira helped Rehan" would ask Rehan too). Better, tried as well: r.ask.some(a => meant.includes(a)) && (!l.safety || meant.every(a => r.ask.includes(a))). With it the six safety sentences ask Mira Shah, Mira Iyer and Rehan, no ordinary line changes, tests/v66-*.test.ts 2018/2018.
+
+LOW (2): "Uncle Ravi ne" becomes "Uncle a classmate ne" in ordinary lines (as on d35eff736); ज़ुबिन and small "zubin" still reach a parent's draft in some ordinary lines (older, known).
