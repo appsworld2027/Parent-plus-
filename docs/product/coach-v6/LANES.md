@@ -29,7 +29,7 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | CLOSED, nothing unpushed; picture sharing goes to P350 |
 | P349 (`session_01GSzEdh2PaZtMcLCEoSyuPa`) | E2: Class history, Saved class review, Activity memory, My teaching | `v6.6/history` (from `v6.6/review`) | `src/v6/memory/screens/` | Active |
 | P350 (`session_01GSzEdegpJbyfBQb7QwijHL`) | D2: check step, Fill in the notes, Keep, Recordings | `v6.6/check-step` (from `v6.6/record`) | `src/v6/record/check/`, `src/v6/record/recordings/` | Active |
-| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | CLOSED, followed by P636 |
+| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | CLOSED, followed by P363 |
 | P363 (`session_01GSzEddLRfwdg7SgLLaxT5e`) | Q: acceptance tester after P351, section 12, QA report | `qa/v66` | `testing/results/`, `scripts/qa_import_lanes.py` | Active |
 | P352 (`session_01GSzEdgVSVb99oPyRbxWGfy`) | D3: capture audio, video, photo, file, write | `v6.6/capture` | `src/v6/record/capture/`, `RecordSheet.tsx`, `src/voice/Recorder.tsx` | Active |
 | P353 (`session_01GSzEdgpDqgc69aDWhLU6g9`) | D4: store on the phone, settings, menu | `v6.6/phone-store` | `src/v6/record/store/`, menu and settings screens | Active; also the size of the first download (`v6.6/size`) |
