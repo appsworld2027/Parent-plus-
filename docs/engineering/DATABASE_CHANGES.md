@@ -817,7 +817,7 @@ Arguments and answers: contract. All answer 42501 (hint `access`) with the same 
 | `save_class_review(p_review, p_lines, p_skills, p_reflections, p_expected_revision)` | Lock class and coach. Same request as the last: the same answer. Compare the revision. Every named child was enrolled on the date of the class, in the academy's time (a child who left since counts, one who joined later does not). Write the review, put the lines in (new ones added, known ones changed, others left alone), take out `removed`, take over what waits, count up the revision |
 | `save_capture(p_capture, p_lines, p_skills, p_reflections)` | The same lock. Photo or video: every child in `students` and in the lines has a parent's yes. Joins the review of that class when there is one and counts its revision up, else waits |
 | `change_capture(p_capture, p_title, p_words, p_has_sound, p_expected_revision)` | "Change" and "Remove the sound" of CHG-41 |
-| `delete_class_review(p_review)` | The review with all its lines and My teaching lines, also those of moments that had joined. The recordings stay in Recordings, ticks stay. Says how many pictures of this class are still with parents |
+| `delete_class_review(p_review)` | The review with all its lines and My teaching lines, also those of moments that had joined. The recordings stay in Recordings, ticks stay. Says how many pictures of this class are still with parents. Someone who is staff of no academy is refused (`access`) for every number, and nothing is written (P361, 28 Dec); the same for `delete_capture` |
 | `delete_capture(p_capture)` | The recording and its lines that still wait. **Lines already saved in a review stay there**, as the prototype tells the coach ("Lines already saved in a class review stay there"). Refused (`shared`) while its picture is with a parent |
 | `set_activity_done(p_session, p_activity, p_name, p_done)` | The tick, on or off; at most 60 for a class |
 | `class_memory`, `student_memory`, `my_teaching`, `my_captures` | Pages of at most 200, newest first, by the start of the class; rows with the same start always come together, so no page loses one. A class into which others were joined (`batches.merged_into`) also gives their dates. `class_memory`: one row for a class date and coach also when only activities were ticked (found by P358 and P347, 28 Dec) |
@@ -889,7 +889,7 @@ Indexes: every foreign key; (academy, batch, session) and (academy, student, ses
 First `202612281050_v66_moment_pictures.down.txt`, then `202612281000_v66_class_notes.down.txt` for the five files before it. Tried by a test: afterwards every function, right, table, check and policy is as before. The first also stops the job of 1060. What coaches wrote in V6.6 is then lost, so after the first real use the way back is the app, not the database. It stops while a shared picture is still there.
 
 ### 11. Tested
-- **New tests,** `tests/v66-*.test.ts` of this lane: 173, 162 of them on a database with every live SQL file (`tests/v66-database.ts`). Written before the SQL and seen failing. Owner, admin, coach, another coach, a coach who left, another academy's owner, parent and visitor on every table and function.
+- **New tests,** `tests/v66-*.test.ts` of this lane: 176, 165 of them on a database with every live SQL file (`tests/v66-database.ts`). Written before the SQL and seen failing. Owner, admin, coach, another coach, a coach who left, another academy's owner, parent and visitor on every table and function.
 - **Mutations:** 40 faults put into the SQL one at a time (My teaching open to the owner, no revision asked, a late retry, no agreement, and so on): 39 noticed, two of them only after a new test. The one left over is harmless: `v66_drop_picture` asks a second time whether it is a shared picture.
 - **Main's app, line 13 of section 12:** `tests/v66-existing-objects-candidate.test.ts` writes down every function, right, table, column, check, index, policy, trigger and bucket before and after: only what section 7 names differs, and applying twice changes nothing.
 - **The older tests on the changed functions,** unchanged, with V6.6 inside: 255 of the 256 test files that open a database, 3,284 tests, 3,282 passed and 2 marked in their own files as expected to fail, none failed. 253 files by `testing/v6/p342/with-v66.sh`; `ParentClassMediaServer` and `persona-db` the same way under their own configurations. NOT RUN: `testing/v4/launch/S-45-launch.test.ts`, a launch-day test the normal suite leaves out too. Honest limit: these tests build only a part of the schema, so 245 of their databases got the changed objects of today (columns, checks, triggers, the four functions), not the new tables; 11 had no pictures table yet.
@@ -903,7 +903,7 @@ Files, in the order to apply:
 |---|---|
 | 6c9379cb6 | `202612281000_v66_agreements.sql` |
 | b9b119755 | `202612281010_v66_class_notes_tables.sql` |
-| 42e2df227 | `202612281020_v66_class_notes_writes.sql` |
+| bb93c1c3e | `202612281020_v66_class_notes_writes.sql` |
 | 9475b177d | `202612281030_v66_class_notes_reads.sql` |
 | 739beb896 | `202612281040_v66_ai_uses.sql` |
 | dfd257517 | `202612281050_v66_moment_pictures.sql` |
