@@ -1,4 +1,4 @@
-// @ts-nocheck -- P360, rules V6-R-01 to 37: the claims no named test proves, on the app's own code and on a disposable database with every live SQL file. Fictional data only.
+// @ts-nocheck -- reads the checkout through the alias @tree
 import { createHash } from 'node:crypto'; import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@tree/src/auth/client', () => ({ supabase: null })); vi.mock('@tree/src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
