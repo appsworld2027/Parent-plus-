@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useAuth } from '../../../auth/AuthProvider';
 import type { AppTextKey } from '../../../library';
-import type { ClassMemoryRow } from '../../../contracts/classReview';
+import type { ClassMemoryRow, Pace } from '../../../contracts/classReview';
 import { Btn, Tap, T } from '../../../ui/v6/kit';
 import { useLook } from '../../../ui/v6/look';
 import { Card, Initial, Label, Quiet, Space, Together } from '../../../ui/v6/parts';
@@ -18,7 +18,7 @@ import { byChild } from './model';
 import { NothingYet, useDay } from './parts';
 import { useThere, type There } from './service';
 
-const PACE = { short: 'crec.short', right: 'crec.right', long: 'crec.long' } as const satisfies Record<string, AppTextKey>;
+const paceKey = (p: Pace): AppTextKey => (p === 'short' ? 'crec.short' : p === 'long' ? 'crec.long' : 'crec.right');
 export const SavedReview: V6Screen = ({ params }) => {
   const { t } = useLook(), shell = useShell(), academy = useAuth().academy?.id ?? '', { days, rows, children, failed, again } = useMemory(params.batch ?? null), date = useDay(), there = useThere(academy, params.session), waits = useKept('review', params.session ?? '');
   const [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), lock = useRef(false), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null), empty = t('crec.class-review');
@@ -37,7 +37,7 @@ export const SavedReview: V6Screen = ({ params }) => {
     <From row={own?.review ? own : rows.find(r => r.session_id === day.session && r.review) ?? null} waiting={!review} there={there} />
     {(!!review?.aim || !!review?.pace || forClass.length > 0) && <Card><Label>{t('memory.the-class')}</Label>
       {review?.aim && <><T weight={700} style={{ marginTop: 8 }}>{`${AIM[review.aim]} ${aimWords(review.aim, t)}`}</T>{!!review.topic && <Quiet>{review.topic}</Quiet>}</>}
-      {review?.pace && <Quiet>{t(PACE[review.pace])}</Quiet>}<Lines notes={forClass} /></Card>}
+      {review?.pace && <Quiet>{t(paceKey(review.pace))}</Quiet>}<Lines notes={forClass} /></Card>}
     {kids.length > 0 && <Card><Label>{t('crec.students')}</Label>{kids.map((k, i) => <React.Fragment key={k.id}><Child name={k.name} onPress={children.some(c => c.id === k.id && !c.left) ? () => shell.go('student', { student: k.id }) : undefined} /><Lines notes={k.notes} within={i < kids.length - 1} /></React.Fragment>)}</Card>}
     {you.length > 0 && <Card><Label>{t('crec.only-you')}</Label><Lines notes={you} /></Card>}
     {next.length > 0 && <Card><Label>{t('crec.next-class')}</Label><Lines notes={next} /></Card>}

@@ -74,5 +74,5 @@ function Worked({ days }: { days: readonly ClassDay[] }) {
 }
 function Attention({ days }: { days: readonly ClassDay[] }) {
   const { t } = useLook(), shell = useShell(), all = needsAttention(days, t); if (!all.length) return null;
-  return <Card><Label>{t('chist.needs-attention')}</Label>{all.map((x, i) => <ListRow key={`${x.student} ${x.skill}`} title={t('chist.child-skill', { name: x.name, skill: x.skill.toLocaleLowerCase() })} sub={x.sentence} right="›" last={i === all.length - 1} onPress={() => shell.go('student', { student: x.student })} />)}</Card>;
+  return <Card><Label>{t('chist.needs-attention')}</Label>{all.map((x, i) => <ListRow key={`${x.student} ${x.skill}`} title={`${x.name}, ${x.skill.toLocaleLowerCase()}`} sub={x.sentence} right="›" last={i === all.length - 1} onPress={() => shell.go('student', { student: x.student })} />)}</Card>;
 }

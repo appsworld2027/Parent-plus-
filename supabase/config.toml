@@ -10,3 +10,7 @@ verify_jwt = false
 # QA-DEF-6324: voice-retention is called by pg_cron with x-retention-secret (or the service-role key); the function checks it itself.
 [functions.voice-retention]
 verify_jwt = false
+
+# V6.6: picture-cleanup is called by pg_cron with the same x-retention-secret (202612281060); the function checks it itself.
+[functions.picture-cleanup]
+verify_jwt = false

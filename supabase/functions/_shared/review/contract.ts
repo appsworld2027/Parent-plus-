@@ -11,7 +11,7 @@ export const LIMITS = {
   /** Stills of a video: at most three (early, middle, late), JPEG, longest side 1080. */
   pictures: 3, pictureBytes: 1024 * 1024, pictureSide: 1080,
   /** Characters of the coach's words in one question. */
-  words: 6000, name: 80, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
+  words: 6000, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
   /** Characters of what comes back, as the database keeps them. */
   line: 300, quote: 500, title: 60, lines: 40, ideas: 4, skillsOfLine: 8, story: 5, points: 5, momentIdeas: 2,
 } as const;
@@ -60,7 +60,7 @@ export type WordsAnswer = { text: string; parts: WordsPart[] };
 export type SortRequest = {
   academy: string; words: string; way: 'said' | 'wrote';
   children: AiChild[];
-  /** Other people whose names must not go out: children of other classes, the coach, helpers. */
+  /** Other people whose names must not go out: the coach, helpers. The server adds every child of the academy by itself. */
   others?: string[];
   activities: AiActivity[];
   /** The words the class tracks. An answer uses only these, "Confidence", "Focus" and "Engagement". */
@@ -78,7 +78,7 @@ export type SortLine = {
   /** What the screen shows. On a child's line no other child is named: "a classmate". */ text: string;
   /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). */ quote: string; from: number; to: number;
   /** One child, only on section student. */ student: string | null;
-  /** Section student without `student`: ask "Which one?" with these ids. With `unknown` the name is not on the list, and all are offered. */ ask: string[]; unknown: string | null;
+  /** Section student without `student`: ask who it is and offer these ids: two Miras. With `unknown`, the word as said ("Who is Arav?"), nobody on the list is spelled so: `ask` holds whom it sounds like, also one child alone, or nobody, and then all are offered. A child of another class comes back as unknown too. */ ask: string[]; unknown: string | null;
   /** "He" or "she" right after a child's sentence: say that it is a guess. */ guess: boolean;
   activity: string | null; worked: boolean | null; skills: AiSkill[]; theme: Theme | null;
   /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: SafetyKind | null;

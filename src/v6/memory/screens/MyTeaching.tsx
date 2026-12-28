@@ -21,7 +21,7 @@ export const MyTeaching: V6Screen = () => {
   const days = taughtBy(memory.days), told = reflectionsOf(days, all.rows), again = keepsComingUp(days, t), works = whatWorks(days), named = mentions(days, namedIn(days, memory.children, data.rows.enrolments, data.today));
   if (!days.length && !told.length) return <Page title={title} sub={sub}><NothingYet title={t('teach.start-here')} message={t('teach.start-message')} /></Page>;
   return <Page title={title} sub={sub}>
-    {again.length ? again.map(x => <Card key={x.theme} next><Label>{t('teach.keeps-coming-up')}</Label><Title style={{ marginVertical: 4 }}>{x.theme}</Title><Quiet>{t('teach.with-dates', { sentence: x.sentence, dates: x.days.map(d => date.short(d.startsAt)).join(', ') })}</Quiet></Card>)
+    {again.length ? again.map(x => <Card key={x.theme} next><Label>{t('teach.keeps-coming-up')}</Label><Title style={{ marginVertical: 4 }}>{x.theme}</Title><Quiet>{`${x.sentence}: ${x.days.map(d => date.short(d.startsAt)).join(', ')}.`}</Quiet></Card>)
       : <Card><Title>{t('teach.nothing-repeats')}</Title><Quiet>{t('teach.nothing-repeats-message', { count: 3 })}</Quiet></Card>}
     {works.length > 0 && <Card><Label>{t('teach.what-works')}</Label>{works.map((a, i) => <ListRow key={a.key} title={a.name.charAt(0).toLocaleUpperCase() + a.name.slice(1)} sub={t('memory.worked-times', { count: a.worked })} last={i === works.length - 1} />)}</Card>}
     {named.classes > 0 && named.children.length > 0 && <Card><Label>{t('teach.who-mention')}</Label><Quiet style={{ marginTop: 4, marginBottom: 8 }}>{t('teach.quiet-day', { classes: named.classes === 1 ? t('chist.last-class') : t('chist.last-classes', { count: named.classes }) })}</Quiet>
