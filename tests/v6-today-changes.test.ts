@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { onWrite, tellingWrites, writeOf } from '../src/auth/writes';
 import { createSeen } from '../src/v6/shell/seenStore';
 import { changesHome } from '../src/v6/today/changes';
+import { attendanceItem, createAttendanceSender } from '../src/v6/outbox/attendance';
 import { marked } from '../src/v6/today/marked';
 import type { TodayRows } from '../src/v6/today/model';
 
@@ -22,4 +23,9 @@ it('out of date: no screen begins with it, a read that began before is not kept,
 it('the marks of a class join those that were saved', () => {
   const r = marked({ saved: { s: { a: 'absent', b: 'present' } }, marks: { s: 2, t: 1 }, present: { s: 1 } } as unknown as TodayRows, 's', { a: 'late', c: 'absent' });
   expect(r.saved).toEqual({ s: { a: 'late', b: 'present', c: 'absent' } }); expect(r.marks).toEqual({ s: 3, t: 1 }); expect(r.present).toEqual({ s: 2 });
+});
+it('the Home of before hears of marks only once the server has them', async () => {
+  const saved = vi.fn(), read = async () => { throw { code: '42501' }; }, item = { ...attendanceItem({ owner: 'o', academy: 'a', note: '', want: { k: 'present' }, session: { id: 's', batch_id: 'b', starts_at: '', ends_at: '', room: '', status: 'scheduled', attendance_revision: 0 } }), id: 'i', at: 0, tried: false, before: [] };
+  await createAttendanceSender({ first: async () => 1, correct: async () => 1, read, saved })(item); expect(saved.mock.calls).toEqual([['a', 's', { k: 'present' }]]);
+  await expect(createAttendanceSender({ first: async () => { throw { code: '42501' }; }, correct: async () => 1, read, saved })(item)).rejects.toBeTruthy(); expect(saved).toHaveBeenCalledTimes(1);
 });
