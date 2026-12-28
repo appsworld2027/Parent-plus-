@@ -46,3 +46,11 @@ NOT RUN: the full suites, the hosted services, Safari, a real phone.
 
 `EARLIER` is fetched ahead without its letters; they are asked for when an earlier screen is opened, and nothing waits. On a coach's way the old font was not asked for in 12 seconds after Today. Ran: typecheck clean, 9 unit tests (fonts, quiet), `console.spec.ts` 21 of 21 (three times each), "Try again after a failure" passes unchanged.
 NOT RUN by me: the full suites (P365 runs them; they must be green before the join), hosted services, Safari, a real phone.
+
+---
+
+# Fourth reading, d4d263557: MERGE, no findings
+
+7035934ba joined with v6.6/last aa443602f. Compared with the automatic join, only the import lines of `CheckView.tsx` (both sides kept, the call in `fill()` is there) and the backlog row differ. It joins cleanly with walk-check 13506fbe1 and capture 81be9d7ce now.
+Ran on d4d263557: typecheck clean; 336 component tests (`V66*`, `Auth*`); 12 browser tests (console, Try again, the guess, the unread class), all pass.
+NOT RUN: the whole unit suite on this commit (P365 says so too: GitHub must be green), hosted services, Safari, a real phone.

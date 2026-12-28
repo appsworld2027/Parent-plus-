@@ -18,3 +18,12 @@ P357, 28 Dec 2026. An unfinished recording belongs to the tab that has it open. 
 Typecheck clean; 77 unit tests (`v66-record*`), 150 component tests (`V66*`). Browser with the shared sign-in: 48 pass, the 2 of LOW 3 fail (`two-tabs.offline`, `record-ways`, `record-audio`). Browser per tab: 6 pass (`record-ways`: two tabs, lost page, Prepare my review). My own two-tab and hidden-page cases on both commits (temporary, not kept).
 It joins with v6.6/console 7035934ba without a conflict.
 NOT RUN: Safari, a real phone, the full suites (P352 reports them green).
+
+---
+
+# Second reading, 81be9d7ce: MERGE, no new findings
+
+LOW 2 and LOW 3 are repaired. A recording is its tab's from the moment it begins, so the first write is the write alone; the "Prepare my review" test looks once again, as before. The two-tab tests run with the shared sign-in too. LOW 1 (offered again in the first tab after it was saved in the second) stays, older.
+Ran on 81be9d7ce: typecheck clean; 78 unit and 150 component tests; browser: 32 (`record-ways`, per tab), 4 (two tabs, shared sign-in); all pass. My hidden-page cases: kept 9 of 9 from 150 ms on; at 60 ms lost, as on 9c5730e17.
+It joins cleanly with console d4d263557 and with walk-check 13506fbe1.
+NOT RUN: Safari, a real phone, the full suites.
