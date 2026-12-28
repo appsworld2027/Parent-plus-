@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { LIMITS, SERVER_MS, sortWaitMs, type SortLine } from '../src/contracts/reviewAi';
 import { shipped as t } from '../src/library';
 import { newDraft, toSave, type DraftFacts } from '../src/v6/review/draft';
-import { answerAsk, fromAnswer, kindOf, notThem, sortWords, type SortContext } from '../src/v6/review/sort';
+import { answerAsk, fromAnswer, kindOf, notThem, oneOfTwo, sortWords, type SortContext } from '../src/v6/review/sort';
 import type { Deps } from '../supabase/functions/_shared/review/http';
 import { prepareMoment } from '../supabase/functions/_shared/review/moment';
 import { safetyOf } from '../supabase/functions/_shared/review/safe';
@@ -93,20 +93,36 @@ describe('server and phone: the same three answers', () => {
       for (const [who, l] of [['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const) { const safe = l.filter(x => x.safety); expect(safe.length, `${who} ${w}`).toBeGreaterThan(0); for (const x of safe) { expect(x.quote, who).toContain('Mira'); expect(x.ask, `${who}: ${x.quote}`).toEqual(['Mira Shah']); expect(x.student).toBeNull(); } } }
   });
   // P314, round 9: a short sentence about the next child behind it does not take the safety line over.
-  const HALL = 'we used the big hall for the first time this week and the kids liked the music a lot';
+  const HALL = 'on monday and also on friday morning we used the big hall for the first time this week and the kids liked the music a lot';
   test.each([
     ['aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan shaant tha aur sab ne bahut accha khela aur humne ek naya gaana seekha aur phir sab bacche apne ghar gaye aur Diya ne accha gaya aur Kabir ne poora round khatam kiya bina kisi madad ke', 'chhoote'],
     [`${HALL} aur Mira bahut tez bhaag rahi thi aur achanak gir gayi aur Rehan khush tha aur sab ne gaana gaya aur Diya ne accha gaya aur Kabir ne poora round khatam kiya bina kisi madad ke`, 'gir gayi'],
     [`${HALL} and Mira told us about her weekend but said papa hits her and Rehan sang well but he was tired at the end and Diya finished the whole round without any help`, 'papa hits her'],
-    [`${HALL}, Mira came late to the class and sat alone, says papa hits her, Rehan ran fast, Diya was calm and finished the whole round without any help from the others in the class`, 'papa hits her'],
-    [`${HALL}, Kabir sang, Mira came late to the class and sat alone, papa hits her, Rehan ran fast, Diya was calm and finished the whole round without any help from the others in the class`, 'papa hits her'],
-    [`${HALL}, Mira sat alone at the wall the whole time today, papa hits her Rehan ran fast, Diya was calm and finished the whole round without any help from the others in the class`, 'papa hits her'],
   ])('the safety line is Mira’s, with her whole words, and nobody else’s: %s', (w, harm) => {
     expect(w.length).toBeGreaterThan(240);
     for (const [who, l] of [['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const) {
       const safe = l.filter(x => x.safety), with_ = safe.filter(x => x.quote!.includes(harm)); expect(with_.length, `${who}: ${safe.map(x => x.quote).join(' | ')}`).toBe(1); expect(with_[0].quote, who).toContain('Mira'); expect(safe.flatMap(x => [x.student, ...x.ask]).filter(x => x && x !== 'Mira Shah'), who).toEqual([]);
-      if (!/hits her Rehan/.test(w)) expect(with_[0].ask, `${who}: ${with_[0].quote}`).toEqual(['Mira Shah']);
+      expect(with_[0].ask, `${who}: ${with_[0].quote}`).toEqual(['Mira Shah']);
     }
+  });
+  // Round 10: between commas, or without a joining word, harm that names nobody is nobody's: one line with its neighbours, all of them asked about.
+  const END = 'Diya was calm and finished the whole round without any help from the others in the class', both = (w: string, harm: string) => ([['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const).map(([who, l]) => { const hit = l.filter(x => x.safety && x.quote!.includes(harm)); expect(hit.length, `${who}: ${w}`).toBe(1); expect(hit[0].student, who).toBeNull(); return hit[0]; });
+  test.each([
+    [`${HALL}, Rehan sang well, papa hits me, Mira said, ${END}`, 'papa hits me'], [`${HALL}, Rehan sang well, when papa hits her, Mira hides, ${END}`, 'papa hits her'], [`${HALL}, Rehan sang well, after she fell, Mira sat out, ${END}`, 'after she fell'],
+    [`${HALL} aur Rehan accha tha, papa maarte hain, Mira ne bataya, ${END}`, 'papa maarte hain'], [`${HALL}, Rehan sang well, papa hits me, she said, Mira was crying, ${END}`, 'papa hits me'],
+    [`${HALL}, Mira came late to the class and sat alone, says papa hits her, Rehan ran fast, ${END}`, 'papa hits her'], [`${HALL}, Kabir sang, Mira came late to the class and sat alone, papa hits her, Rehan ran fast, ${END}`, 'papa hits her'], [`${HALL}, Mira sat alone at the wall the whole time today, papa hits her Rehan ran fast, ${END}`, 'papa hits her'],
+  ])('harm next to a comma: Mira and Rehan are both asked about, nobody first: %s', (w, harm) => { expect(w.length).toBeGreaterThan(240); for (const x of both(w, harm)) { expect(x.section).toBe('student'); expect([...x.ask].sort(), x.quote!).toEqual(['Mira Shah', 'Rehan Khan']); expect(x.quote).toMatch(/Mira.*Rehan|Rehan.*Mira/); expect(x.text).not.toMatch(/Mira|Rehan/); } });
+  test('harm with a listed name of its own stays with that child, also between commas', () => { for (const x of both(`${HALL}, Rehan sang well, Mira fell and hurt her knee, Kabir ran fast, ${END}`, 'Mira fell and hurt her knee')) expect(x.ask).toEqual(['Mira Shah']); });
+  test.each(['Aarav ne Rehan ko, chaanta mara', 'Someone followed Mira, to the toilet', 'Rehan ne Aarav ko, pit diya'])('harm that only the two sides of a comma make together stays whole, and no half of it goes out: %s', harm => { const w = `${HALL}, ${harm}, ${END} and Kabir put the cones away`; expect(w.length).toBeGreaterThan(240); both(w, harm); expect(ask(K, w).question?.user ?? '').not.toMatch(/chaanta|toilet|pit diya| ko,/); });
+  test('such a question offers everybody, and "Not a child" keeps the harm', () => { const l = sortWords(`${HALL}, Rehan sang well, papa hits me, Mira said, ${END}`, ctx(K)), at = l.findIndex(x => x.ask.length > 1); expect(oneOfTwo(l[at])).toBe(false); expect(answerAsk(l, at, null)[at]).toMatchObject({ section: 'class', safety: l[at].safety }); expect(answerAsk(l, at, 'Mira Shah')[at]).toMatchObject({ student: 'Mira Shah', safety: l[at].safety }); });
+  test('generated long notes, the harm behind and in front of its child: none missed, none on or asking only about another child, server and phone', () => {
+    const missed: string[] = [], wrong: string[] = []; let n = 0; const see = (w: string, harm: string) => { if (w.length <= 240) return; n++; const at = w.lastIndexOf(harm);
+      for (const [who, all] of [['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const) { const hit = all.filter(x => x.safety && x.from! <= at && x.from! + x.quote!.length >= at + harm.length); if (!hit.length) missed.push(`${who} ${w}`); for (const x of all) if (x.safety && (x.student || (x.ask.length && !x.ask.includes('Mira Shah')))) wrong.push(`${who} ${x.ask} | ${x.quote}`); } };
+    for (const harm of ['papa hits her', 'galat jagah chhoote hain', 'after she fell', 'papa maarte hain']) for (const next of ['Rehan ran', 'Rehan khush tha', 'Rehan sang well and laughed']) for (const j2 of [', ', ' and ', ' aur ', ' but ', ' phir ', ' ']) {
+      for (const j1 of [', ', ' and ', ' aur ', ' but ', ' phir ', ' and then ']) for (const mira of ['Mira told us about her weekend', 'Mira ran']) see(`${HALL}${j2 === ', ' ? ', ' : ' and '}${mira}${j1}${harm}${j2}${next} and ${END}`, harm);
+      for (const told of ['Mira said', 'Mira ne bataya', 'Mira hides', 'Mira sat out the whole second game']) see(`${HALL}${j2 === ' ' ? ', ' : j2}${next}, ${harm}, ${told}, ${END}`, harm);
+    }
+    expect(n).toBeGreaterThan(1000); expect(missed).toEqual([]); expect(wrong).toEqual([]);
   });
   test('no line of a note without stops or joining words stands unmarked on another child', () => { const w = 'We used the big hall for the first time this week and the kids liked the music a lot today Mira fell down near the mat Aarav finished the whole round without any help Diya helped to put the cones away Rehan was kind to the little ones all the time we were there'; for (const x of [...ask(K, w).check({ lines: [], ideas: [] })!.lines, ...sortWords(w, ctx(K))]) expect(x.student).toBeNull(); });
   test('every sentence of harm in our own lists, inside a long note without stops: none is missed, none stands on a child', () => {
