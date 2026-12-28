@@ -76,3 +76,17 @@ test('QA-DEF-14422: the answer is lost but the coach type was saved: the sheet c
   await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/coach_persona_save')) { w.__data.tables.coach_persona = [{ prefs: { coachType: JSON.parse(o.body).patch.declaredCoachType } }]; throw new TypeError('Failed to fetch'); } return inner(i, o); }; });
   await page.getByRole('radio', { name: 'Part-time coach', exact: true }).click(); await expect(button(page, 'Coach type: Part-time coach')).toBeVisible(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await expect(page.getByText('This was not saved. Please try again.', { exact: true })).toHaveCount(0);
 });
+// V6.6-CHG-53: what Record starts with, and the browser's speech service, off and with its warning (OPEN-6).
+const way = (page: Page, name: string) => page.getByTestId('v6-settings').getByRole('group', { name: 'The Record button starts with' }).getByRole('button', { name, exact: true });
+const ALONG = /^Write down my words as I talk.*Your voice may leave this device\.$/, speech = (page: Page, how: 'yes' | 'refused' | 'none') => page.addInitScript(h => { const w = window as any; delete w.SpeechRecognition; w.__heard = [];
+  w.webkitSpeechRecognition = h === 'none' ? undefined : class { onstart: any; onerror: any; start() { w.__heard.push('start'); setTimeout(() => (h === 'yes' ? this.onstart?.() : this.onerror?.({ error: 'not-allowed' })), 20); } abort() { w.__heard.push('abort'); } }; }, how);
+test('what Record starts with: Ask me at first; the choice stays after a reload', async ({ page }) => {
+  await open(page); await expect(way(page, 'Ask me')).toHaveAttribute('aria-pressed', 'true'); await way(page, 'Video').click(); await expect(way(page, 'Video')).toHaveAttribute('aria-pressed', 'true'); await expect(way(page, 'Ask me')).toHaveAttribute('aria-pressed', 'false');
+  await page.reload(); await expect(page.getByTestId('v6-today')).toBeVisible(); await openMenu(page); await button(page, /Settings/).click(); await expect(way(page, 'Video')).toHaveAttribute('aria-pressed', 'true');
+});
+test('writing along: off, warned, and only the coach switches it on; it is stopped as soon as it begins', async ({ page }) => {
+  await speech(page, 'yes'); await open(page); const row = page.getByRole('switch', { name: ALONG }); await expect(row).toHaveAttribute('aria-checked', 'false'); await expect(page.getByText('Your voice may leave this device.', { exact: false })).toBeVisible(); expect(await page.evaluate(() => (window as any).__heard)).toEqual([]);
+  await row.click(); await expect(row).toHaveAttribute('aria-checked', 'true'); await expect.poll(() => page.evaluate(() => (window as any).__heard)).toEqual(['start', 'abort']); await row.click(); await expect(row).toHaveAttribute('aria-checked', 'false');
+});
+test('writing along: the microphone is refused, so it goes off again and says so', async ({ page }) => { await speech(page, 'refused'); await open(page); const row = page.getByRole('switch', { name: ALONG }); await row.click(); await expect(page.getByText('Speech isn’t available here')).toBeVisible(); await expect(row).toHaveAttribute('aria-checked', 'false'); });
+test('writing along is not shown where the browser has none', async ({ page }) => { await speech(page, 'none'); await open(page); await expect(way(page, 'Ask me')).toBeVisible(); await expect(page.getByRole('switch', { name: ALONG })).toHaveCount(0); });
