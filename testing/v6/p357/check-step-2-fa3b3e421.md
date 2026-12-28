@@ -23,3 +23,14 @@ P357, 28 Dec 2026. Three commits: QA-DEF-15037, 15038, 15039. Both findings were
 ## Ran on fa3b3e421
 Typecheck clean; 319 unit tests (`v66-check*`, `v66-review*`); 139 component tests (`V66*`); 58 browser tests (`check-step`, `class-review-check`): all pass. My own: 4 browser cases and 1 unit test (temporary, not kept).
 NOT RUN: Safari, a real phone, a real lost line, the hosted database, the real AI service, the full suites. The review's look is P358's.
+
+---
+
+# Second reading, 9d9e328b4: MERGE, no findings
+
+Both MEDIUM are repaired, so QA-DEF-15039 can close.
+1. `withHanded` and `toSave` take an idea's source and words from one place, `ideaFrom`: a fixed rule's idea is `added`, the AI service's is `ai_idea`. The new unit test covers both.
+2. The draft is told its class only when it is known, and again when it becomes known. The new browser test walks my steps: "Class" is still there after Finish later and Continue my draft.
+
+Ran on 9d9e328b4: typecheck clean; 320 unit tests (`v66-check*`, `v66-review*`), 139 component tests (`V66*`), 31 browser tests (`check-step`), all pass. It joins with tabs-link a299e0f78 without a conflict.
+Not repeated by me: seeing the new tests fail on the old code (I had shown both faults on it myself). NOT RUN: Safari, a real phone, the hosted database, the real AI service, the full suites (P350 reports them green).
