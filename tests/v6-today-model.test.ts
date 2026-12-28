@@ -34,6 +34,14 @@ describe('a class just ended, with its review (V6.6-CHG-44)', () => {
     expect(on(over, '17:10', []).stage).toBe(9); expect(on(over, '17:10', ['s']).stage).toBe(9); expect(on(told, '17:10', []).stage).toBe(9); expect(on(told, '17:10', ['other']).stage).toBe(9);
     expect(on(told, '17:10', ['s']).stage).not.toBe(9); expect(on(over, '19:10', []).stage).not.toBe(9);
   });
+  test('a message to another class does not count as telling the parents of this one', () => {
+    const two = { batches: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], batchStudents: { b1: 2, b2: 2 }, sessions: [session('a', '2026-12-23'), session('b', '2026-12-23', '17:00', '18:00', { batch_id: 'b2' })], lastFeedbackAt: at('2026-12-23', '18:05'), feedbackBy: { b1: at('2026-12-23', '18:05') } };
+    expect(on(two, '18:10', ['a', 'b'])).toMatchObject({ stage: 9, ended: { id: 'b' } }); expect(on({ ...two, feedbackBy: { b2: at('2026-12-23', '18:05') } }, '18:10', ['a', 'b']).stage).not.toBe(9);
+  });
+  test('a class that was started and never ended is over at its end, as Classes says it (V6-GAP-24): it is offered for review and does not hide the next one', () => {
+    const open = { runs: [{ session_id: 's', started_at: at('2026-12-23', '16:00'), ended_at: null }], ...over }; expect(on(open, '16:59', [])).toMatchObject({ stage: 8 }); expect(on(open, '17:05', [])).toMatchObject({ stage: 9, live: null });
+    expect(on({ ...open, sessions: [...over.sessions, session('t', '2026-12-23', '17:00', '18:00')] }, '17:05').live?.sessionId).toBe('t');
+  });
   test('where nothing is known about reviews it ends with the first feedback, as before', () => { expect(on(over, '17:10').stage).toBe(9); expect(on(told, '17:10').stage).not.toBe(9); });
   test('says whether a class ended lately, so that its review is asked about, and not on any other day', () => { expect(on(told, '17:10').lately).toBe(true); expect(on(over, '16:30').lately).toBe(false); expect(on(over, '19:10').lately).toBe(false); });
 });
