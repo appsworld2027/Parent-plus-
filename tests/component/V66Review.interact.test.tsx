@@ -57,3 +57,34 @@ it('closing asks; finished later it is offered again', async () => {
   await open(); expect(text()).toContain('You have an unfinished review'); await press('Continue my draft'); expect(text()).toContain('Quiet today');
 });
 it('the exact words stand behind a line, and a safety word is never an idea', async () => { await open({ start: 'write' }); await type('Rehan needs practice with balance and hurt his knee.'); await press('Prepare my review'); expect(text()).toContain('never offered for a parent'); expect(named('AI idea')).toEqual([]); await press('You wrote'); expect(text()).toContain('“Rehan needs practice with balance and hurt his knee.”'); });
+
+/* ---------- on this phone, and what can go wrong (P356) ---------- */
+const mic = () => ({ start: async () => undefined, stop: async () => ({ blob: new Blob(['s'], { type: 'audio/webm' }), seconds: 1, mime: 'audio/webm' }), cancel: () => undefined, pause: () => undefined, resume: () => undefined, seconds: () => 1 });
+const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)); });
+const kinds = () => [...box.phone.rows.values()].map((r: any) => r.kind);
+it('a page that is closed without a word loses nothing: the draft and its sound come from the phone', async () => {
+  box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); await wait(750); expect(kinds()).toEqual(['draft']);
+  await act(async () => { root.render(<LookPreview><React.Fragment /></LookPreview>); }); drafts.forget(); await open(); expect(text()).toContain('You have an unfinished review'); await press('Continue my draft'); expect(text()).toContain('0:01 recorded'); expect(named('Play')[0].getAttribute('aria-disabled')).not.toBe('true');
+});
+it('"Continue" on Home goes on without asking twice', async () => { await open({ start: 'taps' }); await press('Rehan Khan'); await press('Quiet today'); await press('Close'); await press('Finish later'); await open({ start: 'resume' }); expect(text()).toContain('Quiet today'); });
+it('discarded and saved drafts leave the phone', async () => {
+  await open({ start: 'taps' }); await press('Yes'); await wait(750); expect(kinds()).toEqual(['draft']); await press('Close'); await press('Discard'); expect(closed).toBe(1); expect(kinds()).toEqual([]);
+  await open({ start: 'taps' }); await press('Yes'); await wait(750); await press('Save 1 note'); await wait(750); expect(kinds()).toEqual([]);
+});
+it('the sound is deleted on save, unless the coach keeps it: then it is on this phone only, and Recordings has a row without it', async () => {
+  for (const keep of [false, true]) {
+    box.engine = mic(); box.captures = []; await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review'); expect(named('Delete on save')[0].getAttribute('aria-pressed')).toBe('true'); if (keep) await press('Keep on phone'); await press('Save 1 note');
+    expect(text()).toContain(keep ? 'stays on this phone only' : 'The recording is deleted'); expect(kinds()).toEqual(keep ? ['sound'] : []); expect(box.captures.map(c => c.capture)).toEqual(keep ? [expect.objectContaining({ purpose: 'review', session: 's1', has_sound: true, title: 'Class review, Saplings' })] : []); expect(JSON.stringify([box.saves, box.captures])).not.toMatch(/blob|webm/); await press('Done');
+  }
+});
+it('a phone that cannot keep the sound says so and saves nothing yet', async () => { box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review'); box.phone.full = true; await press('Keep on phone'); await press('Save 1 note'); expect(text()).toContain('This phone can’t keep the sound'); expect(box.saves).toEqual([]); await press('Delete on save'); await press('Save 1 note'); expect(box.saves).toHaveLength(1); });
+it('deleted on another phone: said so, and Save makes a new one', async () => { await open({ start: 'taps' }); await press('Yes'); box.fail = [Object.assign(new Error('x'), { code: '40001', hint: 'deleted' })]; await press('Save 1 note'); expect(text()).toContain('deleted on another phone'); await press('Save 1 note'); expect(box.saves[1].review.id).not.toBe(box.saves[0].review.id); expect(box.saves[1].base).toBe(0); });
+it('a class cancelled meanwhile keeps its notes, and the coach is told', async () => { await open({ start: 'taps' }); await press('Yes'); box.rows = [{ session_id: 's1', mine: true, cancelled: true, review: { id: 'r', revision: 1 }, notes: [], reflections: [], done: [] }]; await press('Save 1 note'); await settle(); expect(text()).toContain('cancelled meanwhile'); });
+it('writing to a parent is offered to the owner only, and never for a line with a safety word', async () => {
+  for (const [role, words, offered] of [['owner', 'Rehan was brave.', 1], ['coach', 'Rehan was brave.', 0], ['admin', 'Rehan was brave.', 0], ['owner', 'Rehan hurt his knee.', 0]] as const) { box.role = role; await open({ start: 'write' }); await type(words); await press('Prepare my review'); await press('Save 1 note'); expect(named('Write to a parent')).toHaveLength(offered); await press('Done'); }
+});
+it('a line is moved to another place, to a child only by name', async () => {
+  await open({ start: 'write' }); await type('The room was loud.'); await press('Prepare my review'); await press('Edit: The room was loud'); await press('Move to'); await press('You'); await press('Save 1 note'); expect(box.saves[0]).toMatchObject({ lines: [], reflections: [{ body: 'The room was loud' }] }); await press('Done');
+  await open({ start: 'write' }); await type('The room was loud.'); await press('Prepare my review'); await press('Edit: The room was loud'); await press('Move to'); await press('Students'); await press('Rehan Khan'); await press('Save 1 note'); expect(box.saves[1].lines).toEqual([expect.objectContaining({ section: 'student', student: 'rehan' })]);
+});
+it('a microphone that is refused when recording again takes nothing away', async () => { box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); box.engine = null; await press('Record again'); expect(text()).toContain('We can’t use the microphone here'); await press('Close'); await press('Keep reviewing'); expect(text()).toContain('0:01 recorded'); });
