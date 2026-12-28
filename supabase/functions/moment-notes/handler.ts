@@ -12,6 +12,6 @@ export const createMomentNotes = (deps: Deps) => createHandler('moment', deps, a
     && isList(r.skills, LIMITS.skills, isLabel(LIMITS.skill)) && isList(r.children, LIMITS.children, isChild) && once(r.children.map(c => c.id)) && isList(r.others ?? [], LIMITS.others, isLabel(LIMITS.name)));
   const visible = seen(r); need(visible.every(id => r.children.some(c => c.id === id)));
   const clean = await Promise.all(pictures.map(async p => cleanPicture(new Uint8Array(await p.arrayBuffer())))); need(clean.every(Boolean), 'NOT_PICTURE');
-  await a.mayUse(r.academy, visible); const p = prepareMoment(r); await a.count(r.academy);
+  await a.mayUse(r.academy, visible); const p = prepareMoment(await a.hideAll(r)); await a.count(r.academy);
   const answer = p.check(await think(deps.env, a.services, p.question, clean as Uint8Array[], a.signal, a.left(), deps.fetch)); if (!answer) throw new Refusal('PROVIDER'); return answer;
 });

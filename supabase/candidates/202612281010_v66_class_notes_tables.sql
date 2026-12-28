@@ -8,6 +8,8 @@ do $$ begin
   if to_regprocedure('coach_private.v66_my_academy_ids()') is null then raise exception '202612281010: apply 202612281000 first; nothing applied'; end if;
 end $$;
 
+-- main is live: rather give way after half a second than hold it up, or stop a parent's answer in a deadlock (that is noticed after one second). Apply as ONE transaction; at 55P03 nothing is done, run it again.
+do $$ begin perform pg_catalog.set_config('lock_timeout', '500ms', true); end $$;
 create table if not exists public.class_reviews (
   id uuid primary key,
   academy_id uuid not null references public.academies(id) on delete cascade,
@@ -51,6 +53,7 @@ create table if not exists public.captures (
   activity_name text check (char_length(activity_name) between 1 and 160),
   has_sound boolean not null default false, -- the sound is on the phone it was recorded with, never here
   from_file boolean not null default false,
+  with_ai boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (id, academy_id),

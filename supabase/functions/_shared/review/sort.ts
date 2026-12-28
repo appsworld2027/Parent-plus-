@@ -1,8 +1,8 @@
 // review-sort: the coach's words become lines for the class, a child, the coach and the next class, and up to four ideas (10-V6.6-CHANGES 4.3, 4.4). The question, its fixed answer form, and the check of the answer.
 import { LIMITS, SKILLS_ALWAYS, THEMES, type AiSkill, type SortAnswer, type SortLine, type SortRequest, type Theme } from './contract.ts';
-import { disguise, type Disguise } from './names.ts';
+import { disguise, unreadable, type Disguise } from './names.ts';
 import { readMaterial, type Sentence } from './material.ts';
-import { capital, cleanLine, list, numbersSaid } from './safe.ts';
+import { capital, cleanLine, harmless, list, numbersSaid, safetyOf } from './safe.ts';
 
 export type Question = { /** For the services that want a name for the form. */ name: string; system: string; user: string; schema: object; tokens: number; /** What the stand-in answers: made from the question itself, by nobody. */ sample: unknown };
 export type Prepared<T> = { /** Null: nothing may or need be sent. */ question: Question | null; /** Null: this is no answer. */ check(raw: unknown): T | null };
@@ -51,8 +51,8 @@ const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|fo
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
 
 export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
-  const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills]), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => names.hide(t).text;
-  const user = { words: said.sent, activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name)}`), skills: skills.all.map(hide) }, open = said.sentences.filter(s => !s.safety && !s.order);
+  const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills]), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
+  const user = { words: said.sent, activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) }, open = said.sentences.filter(s => !s.safety && !s.order);
   const question: Question | null = said.sent ? { name: 'class_notes', system: SORT_SYSTEM, user: JSON.stringify(user), schema: SORT_SCHEMA, tokens: 4000,
     sample: { lines: open.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } } : null;
   return { question, check(raw) {
@@ -61,7 +61,7 @@ export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
     if (question) list(answer!.lines).slice(0, LIMITS.lines).forEach((l, i) => {
       const at = said.find(l.quote), text = cleanLine(l.text, LIMITS.line); if (!at || !text) return;
       const from = at[0].from, to = at[at.length - 1].to, quote = r.words.slice(from, to), labels = [...new Set(at.flatMap(s => s.labels))]; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
-      const base = { quote, from, to, student: null, ask: [], unknown: null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: null }; let line: Omit<SortLine, 'id'> | null = null;
+      const base = { quote, from, to, student: null, ask: [], unknown: null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: safetyOf(text) }; let line: Omit<SortLine, 'id'> | null = null;
       if (l.section === 'student') {
         const label = typeof l.child === 'string' ? l.child.trim() : '', who = names.who(label); if (!who) return;
         const named = labels.includes(label), guess = !named && at.length === 1 && at[0].guess && at[0].about === label; if (!named && !guess) return;
@@ -78,7 +78,7 @@ export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
     const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names), raw: -1 }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
     const ideas: SortAnswer['ideas'] = [];
     if (question) for (const d of list(answer!.ideas)) {
-      const of = all.find(k => k.raw >= 0 && k.raw === d.line)?.line, text = cleanLine(d.text, 140); if (!of || !text || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
+      const of = all.find(k => k.raw >= 0 && k.raw === d.line)?.line, text = cleanLine(d.text, 140); if (!of || of.safety || !text || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
       const allowed = said.sentences.filter(s => s.from < of.to && of.from < s.to).flatMap(s => [...s.labels, ...(s.about ? [s.about] : [])]).filter(l => names.who(l)?.sure); if (names.labelsIn(text).some(l => !allowed.includes(l)) || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), of.quote)) continue;
       ideas.push({ text: capital(names.show(text, l => names.name(l))), line: of.id });
     }
