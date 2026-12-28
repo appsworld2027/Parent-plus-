@@ -715,4 +715,6 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | A topic and a next step stand in grey until a tap or Enter takes them; "Try at home" stays filled in (P347) | CHG-52 |
 | An activity's key is course, lesson and place; a title corrected in a newer edition of the course keeps the key (P347) | A tick must not get lost |
 | The picture card says "The original never does", not V6.6's "never do"; the phone's own app has no switch yet, because no picture can be drawn there (P348) | Grammar; nothing is promised that does not work |
-| Sorting may take 60 seconds for notes over 300 letters, 15 otherwise (P343) | Measured |
+| The wait for sorting stays 15 seconds (6.4); long notes are cut into parts (P314, 28 Dec 2026; replaces P343's 60 seconds for long notes) | The coach does not stand waiting; the fixed rules take over |
+| "What we heard. Check it", heard words standing open and two buttons while preparing are taken back; the sheet is V6.6's: "What you said", "See or edit" (P314, 28 Dec 2026) | V6.6 decides |
+| When a recording that waited is sent later, nothing is announced; it stands in Recordings. Signing out asks as long as a refused recording's words are only on this phone (P358, P359) | "0 students added" was wrong; no word may be lost without a question |

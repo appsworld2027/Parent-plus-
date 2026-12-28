@@ -24,9 +24,6 @@ const bare: ViewStyle = { marginTop: -3, marginRight: -4 };
 const lineId = (l: DraftLine) => `v6-line-${l.id}`;
 const PLACES = [['class', 'rev.the-class'], ['student', 'rev.students'], ['you', 'rev.you'], ['next', 'rev.next-class']] as const;
 
-const plainWords = (s: string) => s.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
-/** From a sound, and not simply the words that were heard: they stand beside it without a tap, because the service may have heard another word (P343, P314). */
-const toldApart = (l: DraftLine) => l.source === 'said' && !!l.quote && !plainWords(l.quote).includes(plainWords(l.text));
 export function CheckLines({ draft: d, facts, away, editing, onEditing, onChange, onSortAgain, look = 0 }: Props) {
   const words = d.box ?? null, setWords = (box: string | null) => onChange({ ...d, box });
   const { c, t, scale } = useLook(), [open, setOpen] = useState(''), [kid, setKid] = useState(''), [moving, setMoving] = useState<'' | 'where' | 'who'>(''), question = useRef<React.ComponentRef<typeof View>>(null), /** The line as it was before the coach began to change it. */ was = useRef<DraftLine | null>(null), [goTo, setGoTo] = useState<{ at: string } | null>(null);
@@ -59,7 +56,6 @@ export function CheckLines({ draft: d, facts, away, editing, onEditing, onChange
         {!!l.student && away.has(l.student) && <Quiet style={{ marginTop: 4 }} color={c.warn}>{t('rev.marked-away', { name: called(l.student) })}</Quiet>}
         {!!l.student && l.on && /\bmaster/i.test(l.text) && <Quiet style={{ marginTop: 4 }} color={c.warn}>{t('rev.no-mastered')}</Quiet>}
         {!!l.safety && l.on && <Quiet style={{ marginTop: 4 }} color={c.warn}>{t('rev.stays-with-you')}</Quiet>}
-        {!shown && l.on && toldApart(l) && <Quote>{`“${l.quote}”`}</Quote>}
         {shown && <Quote>{l.source === 'tapped' ? t('rev.one-tap') : l.quote ? `“${l.quote}”` : t('rev.written-here')}</Quote>}
       </View></View>;
   };
@@ -75,7 +71,7 @@ export function CheckLines({ draft: d, facts, away, editing, onEditing, onChange
   const strangers = students.filter(l => kindOf(l) === 'line' && !named.some(k => k.id === l.student));
   const gone = facts.children.filter(k => away.has(k.id) && !named.includes(k)), rest = facts.children.filter(k => !named.includes(k) && !gone.includes(k)), acts = activitiesToAsk(d, facts), ideas = nextIdeas(d, facts, t);
   return <>
-    {d.words ? <View style={{ borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={10.5} weight={700} track={0.13} color={c.muted} style={{ flex: 1, textTransform: 'uppercase' }}>{t(d.mode === 'write' ? 'rev.what-you-wrote' : 'rev.what-we-heard')}</T><Btn small kind="ghost" title={t(words === null ? 'rev.see-or-edit' : 'rev.close-words')} onPress={() => setWords(words === null ? d.words : null)} /></View>
+    {d.words ? <View style={{ borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T size={10.5} weight={700} track={0.13} color={c.muted} style={{ flex: 1, textTransform: 'uppercase' }}>{t(d.mode === 'write' ? 'rev.what-you-wrote' : 'rev.what-you-said')}</T><Btn small kind="ghost" title={t(words === null ? 'rev.see-or-edit' : 'rev.close-words')} onPress={() => setWords(words === null ? d.words : null)} /></View>
       {words === null ? <T size={14.5} line={1.5} numberOfLines={2} style={{ marginTop: 4 }}>{d.words}</T> : <View style={{ marginTop: 8, gap: 8 }}><FieldBox multiline label={t('rev.your-words-label')} value={words} maxLength={3000} onChangeText={setWords} /><Btn small kind="accent" title={t('rev.sort-again')} disabled={!words.trim()} onPress={() => { onSortAgain(words); }} /><Quiet size={12}>{t('rev.sort-again-line')}</Quiet></View>}</View>
       : <Quiet>{t('rev.no-recording')}</Quiet>}
     <Heading>{t('rev.the-class')}</Heading>{list(l => l.section === 'class' && !(l.source === 'tapped' && l.worked !== null))}
@@ -84,7 +80,7 @@ export function CheckLines({ draft: d, facts, away, editing, onEditing, onChange
     {choice<Pace>(t('rev.class-length'), d.pace ?? d.before?.pace ?? null, [['short', t('rev.too-short')], ['right', t('rev.about-right')], ['long', t('rev.too-long')]], pace => onChange({ ...d, pace }))}{addTo('class')}
     <Heading>{t('rev.students')}</Heading>
     {asks.map(({ l, i }, n) => { const two = oneOfTwo(l), only = facts.children.filter(k => l.ask.includes(k.id)), offered = two ? only : [...only, ...facts.children.filter(k => !l.ask.includes(k.id))];
-      return <View key={l.id} ref={n ? undefined : question} testID="v6-review-ask" style={{ borderWidth: 1, borderColor: c.warn, borderRadius: 16, padding: 12, marginVertical: 8 }}><T weight={700}>{t(two ? 'rev.which' : l.unknown ? 'rev.who-is-it' : 'rev.who-is-meant', { name: l.said ?? '' })}</T><Quiet>{`“${l.quote ?? l.text}”`}</Quiet><Chips>{offered.map(k => <Chip key={k.id} title={k.name} onPress={() => answer(i, k.id)} />)}<Chip title={t(two ? 'rev.leave-it-out' : 'rev.not-a-child')} onPress={() => answer(i, null)} /></Chips></View>; })}
+      return <View key={l.id} ref={n ? undefined : question} testID="v6-review-ask" style={{ borderWidth: 1, borderColor: c.warn, borderRadius: 16, padding: 12, marginVertical: 8 }}><T weight={700}>{t(two ? (new Set(only.map(k => k.name.split(' ')[0])).size > 1 ? 'rev.who-is-this' : 'rev.which') : l.unknown ? 'rev.who-is-it' : 'rev.who-is-meant', { name: l.said ?? '' })}</T><Quiet>{`“${l.quote ?? l.text}”`}</Quiet><Chips>{offered.map(k => <Chip key={k.id} title={k.name} onPress={() => answer(i, k.id)} />)}<Chip title={t(two ? 'rev.leave-it-out' : 'rev.not-a-child')} onPress={() => answer(i, null)} /></Chips></View>; })}
     {named.map(k => <View key={k.id} style={{ paddingTop: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><View aria-hidden style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={13} weight={800} color={c.onAccent}>{[...k.name.trim()][0]?.toLocaleUpperCase() ?? ''}</T></View><T weight={700}>{k.name}</T></View><View style={{ marginLeft: 4 }}>{list(l => l.student === k.id)}</View></View>)}
     {strangers.length > 0 && <View style={{ paddingTop: 10 }}><T weight={700}>{t('rev.unknown-child')}</T><View style={{ marginLeft: 4 }}>{list(l => strangers.includes(l))}</View></View>}
     {rest.length > 0 && <View style={{ marginTop: 12 }}><Quiet>{t('rev.not-mentioned')}</Quiet><Chips>{rest.map(k => <Chip key={k.id} title={k.name} on={kid === k.id} onPress={() => setKid(kid === k.id ? '' : k.id)} />)}</Chips>

@@ -1,8 +1,9 @@
 // Every word of a page twice as big, as a phone's own text size at 200 percent makes it, and what then lies over something else.
 import type { Page } from '@playwright/test';
 
-export const twice = (page: Page) => page.evaluate(() => { const all = [...document.querySelectorAll<HTMLElement>('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) || /INPUT|TEXTAREA/.test(e.tagName)).map(e => { const s = getComputedStyle(e); return [e, parseFloat(s.fontSize), parseFloat(s.lineHeight)] as const; });
-  for (const [e, f, l] of all) { e.style.setProperty('font-size', `${f * 2}px`, 'important'); if (l) e.style.setProperty('line-height', `${l * 2}px`, 'important'); } });
+export const twice = (page: Page) => bigger(page, 2);
+export const bigger = (page: Page, by: number) => page.evaluate(by => { const all = [...document.querySelectorAll<HTMLElement>('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) || /INPUT|TEXTAREA/.test(e.tagName)).map(e => { const s = getComputedStyle(e); return [e, parseFloat(s.fontSize), parseFloat(s.lineHeight)] as const; });
+  for (const [e, f, l] of all) { e.style.setProperty('font-size', `${f * by}px`, 'important'); if (l) e.style.setProperty('line-height', `${l * by}px`, 'important'); } }, by);
 export const over = (page: Page) => page.evaluate(() => {
   const words: { t: string; lines: DOMRect[]; host: Element | null }[] = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) { const e = n.parentElement!, t = n.textContent!.trim(); if (!t || e.closest('[aria-hidden=true],script,style,noscript') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;

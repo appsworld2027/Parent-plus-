@@ -95,5 +95,20 @@ test('matches V6, the sound kept on this phone; Delete originals now removes it 
   expect(await asked(page, 'delete_capture')).toEqual([{ p_capture: 'snd1' }]); expect(await soundsHere(page)).toBe(0); await expect(page.getByRole('button', { name: 'Delete this review' })).toBeVisible();
 });
 test('the sound is on another phone: it says so, and never "Not kept"', async ({ page, browser }) => {
-  await withSound(page, browser); await goTo(page, 'crec', at(21)); await expect(page.getByText('The sound is on the phone you recorded with, or its 30 days are over.')).toBeVisible(); await expect(page.getByText('Not kept.', { exact: false })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Delete originals now' })).toHaveCount(0);
+  await withSound(page, browser); await goTo(page, 'crec', at(21)); await expect(page.getByText('The sound is not on this phone. It stays only on the phone you recorded with, for up to 30 days, and its browser may clear it sooner.')).toBeVisible(); await expect(page.getByText('Not kept.', { exact: false })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Delete originals now' })).toHaveCount(0);
+});
+/** This phone's store from now on refuses to delete, or to be read. */
+const phoneRefuses = (page: Page, what: 'delete' | 'read') => page.evaluate(what => { const P = IDBObjectStore.prototype as any; for (const m of what === 'delete' ? ['delete'] : ['get', 'getAll', 'getAllKeys', 'openCursor']) { const was = P[m]; P[m] = function (...a: unknown[]) { if (this.transaction.db.name === 'coachplus-on-this-phone') throw new DOMException('refused', 'UnknownError'); return was.apply(this, a); }; } }, what);
+test('the phone refuses to delete the sound: it says so, the sound still stands there and nothing was deleted (P358)', async ({ page, browser }) => {
+  await withSound(page, browser); await keepHere(page); await goTo(page, 'crec', at(21)); await expect(page.getByText(/^On this phone only, until/)).toBeVisible(); await phoneRefuses(page, 'delete');
+  await page.getByRole('button', { name: 'Delete originals now' }).click(); await expect(page.getByText('That did not work. Please try again')).toBeVisible(); await expect(page.getByRole('button', { name: 'Delete originals now' })).toBeEnabled(); await expect(page.getByText('Not kept.', { exact: false })).toHaveCount(0);
+  expect(await asked(page, 'delete_capture')).toEqual([]); expect(await soundsHere(page)).toBe(1);
+});
+test('the phone’s store cannot be read: nothing is said about the sound (P358)', async ({ page, browser }) => {
+  await withSound(page, browser); await keepHere(page); await phoneRefuses(page, 'read'); await goTo(page, 'crec', at(21)); await expect(page.getByRole('button', { name: 'Delete this review' })).toBeVisible(); await page.waitForTimeout(500);
+  await expect(page.getByText(/The sound is not on this phone|Not kept\./)).toHaveCount(0);
+});
+test('two sounds, one of them on another phone: both are spoken of (P358)', async ({ page, browser }) => {
+  await withSound(page, browser); await keepHere(page); await page.evaluate(() => { const m = (window as any).__memory; m.captures.push({ ...m.captures[0], id: 'snd2' }); }); await goTo(page, 'crec', at(21));
+  await expect(page.getByText(/^On this phone only, until/)).toBeVisible(); await expect(page.getByText(/^The sound is not on this phone/)).toBeVisible();
 });
