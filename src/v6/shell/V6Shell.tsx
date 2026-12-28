@@ -1,4 +1,5 @@
 // Opens V6 screens by route, draws the background and the bars around them, and shows the earlier app for a screen V6 has not replaced yet.
+import '../../library/late'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';

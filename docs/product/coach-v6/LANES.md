@@ -20,16 +20,17 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P314 | Orchestrator, hosted steps | `v6.6/records` | LANES.md, SESSION_STATE.md | Active |
 | P340 (`session_01GSzEdgRiWbQCivVhUALzNj`) | Fresh check of the master against code and database; what the app already has | `v6.6/check` | 10-V6.6-CHANGES.md, 05-DECISIONS.md | CLOSED, #931 waits for its run |
 | P341 (`session_01GSzEddywf5ucgXng2mcMZb`) | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | CLOSED, #933 waits for its run |
-| P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | Active |
+| P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | CLOSED, the files are applyed |
 | P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Active |
 | P344 (`session_01GSzEdh6pF6DWmmyCWjYTSK`) | R: independent reviewer | `review/v66` | `testing/v6/p344/` | CLOSED: MERGE for #928 (10ab148e7), #929, #930 (801204c91), #931, #933 |
-| P345 (`session_01GSzEdhp2xTWXLwvEbBuSVE`) | D: Record button and sheet, phone store, Recordings, shared pieces | `v6.6/record` | bottom bar, `src/v6/record/`, `src/voice/Recorder.tsx`, `src/auth/requestBudget.ts` | Finishing: check for work not pushed, then closed; bar, parts and Recorder go to P352 |
+| P345 (`session_01GSzEdhp2xTWXLwvEbBuSVE`) | D: Record button and sheet, phone store, Recordings, shared pieces | `v6.6/record` | bottom bar, `src/v6/record/`, `src/voice/Recorder.tsx`, `src/auth/requestBudget.ts` | CLOSED, nothing unpushed; bar, parts and Recorder go to P352 |
 | P346 (`session_01GSzEddSczh46cpEhgN37E3`) | E: class review, memory rules, class history, activity memory, my teaching | `v6.6/review` | `src/v6/review/`, `src/v6/memory/` | Active |
 | P347 (`session_01GSzEdi3suFdgbADcNKDSTQ`) | F: changed screens | `v6.6/screens` | existing screens of `src/v6/today`, `classes`, `students` | CLOSED: Home 4558a5f62, Home goes to P354 |
-| P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | Finishing: check for work not pushed, then closed; picture sharing goes to P350 |
+| P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | CLOSED, nothing unpushed; picture sharing goes to P350 |
 | P349 (`session_01GSzEdh2PaZtMcLCEoSyuPa`) | E2: Class history, Saved class review, Activity memory, My teaching | `v6.6/history` (from `v6.6/review`) | `src/v6/memory/screens/` | Active |
 | P350 (`session_01GSzEdegpJbyfBQb7QwijHL`) | D2: check step, Fill in the notes, Keep, Recordings | `v6.6/check-step` (from `v6.6/record`) | `src/v6/record/check/`, `src/v6/record/recordings/` | Active |
-| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | Active |
+| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | CLOSED, followed by P363 |
+| P363 (`session_01GSzEddLRfwdg7SgLLaxT5e`) | Q: acceptance tester after P351, section 12, QA report | `qa/v66` | `testing/results/`, `scripts/qa_import_lanes.py` | Active |
 | P352 (`session_01GSzEdgVSVb99oPyRbxWGfy`) | D3: capture audio, video, photo, file, write | `v6.6/capture` | `src/v6/record/capture/`, `RecordSheet.tsx`, `src/voice/Recorder.tsx` | Active |
 | P353 (`session_01GSzEdgpDqgc69aDWhLU6g9`) | D4: store on the phone, settings, menu | `v6.6/phone-store` | `src/v6/record/store/`, menu and settings screens | Active; also the size of the first download (`v6.6/size`) |
 | P354 (`session_01GSzEde9yA5dWns4p3gjLwh`) | F2: Class, Plan, Roadmap, Classes | `v6.6/screens-class` | `src/v6/classes/` | Active |
@@ -42,7 +43,9 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P361 (`session_01GSzEddpKxSSWSUjudssQ92`) | Q3: privacy and rights | `qa/v66-privacy` | `testing/v6/p361/` | Active |
 | P314's agent (P362 is closed unused) | Founder's pages, rules book, phone test | `v6.6/founder-pack` | the scripts of those | Active |
 
-  Next free index P363; next free defect 15030 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+  Next free index P364; next free defect 15033 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+
+**State 28 Dec 2026, 09:05 UTC.** #944 (train 1) is not merged alone, all of it is in #945 (`v6.6/join-next`, train 2). #945 gets one last push: size (coach 442 to 392 KB), check-step-2, screens-class 82fd6850a, history e8c8b8c78, capture 6ec7ba8d2, review-ui (15100 S1 gone). Train 3: 15101 S2 (P352; stops `main`), 15164 (P353), the AI's last commit (P343), `v6.6/database-2` (15108). Taken back by P314 because the founder said to add and rename nothing: "What we heard. Check it", open heard words, extra buttons and a 60-second wait; V6.6 and the master's 15 seconds stand. Usage limit: short outputs, changes in batches, single lanes in draft without a full GitHub run.
 
 **Closing a session (rule after a mistake of P314, 05:08 UTC: P348 and P345 were closed while working, and opened again):** read `get_session` for each one first; close only when it is IDLE and `unpushed_work` is false, one after the other, never several at once on their word alone.
 

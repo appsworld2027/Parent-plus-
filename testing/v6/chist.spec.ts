@@ -77,3 +77,7 @@ test('a class taught before the course was confirmed does not count as covered',
   const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); data.batch_teaching_paths = data.batch_teaching_paths.map(p => ({ ...p, created_at: '2026-12-20T03:30:00.000Z' })); await openMemory(page, 'chist', B1, { kept, data }); await ready(page);
   await expect(page.getByText('Curriculum covered')).toBeVisible(); await expect(page.getByText('Not yet', { exact: true })).toHaveCount(4);
 });
+test('a course that nobody confirmed: no week is called "Not yet", the card is not there (P358)', async ({ page, browser }) => {
+  const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); data.batch_teaching_paths = []; await openMemory(page, 'chist', B1, { kept, data }); await ready(page);
+  await expect(page.getByText('All classes', { exact: true })).toBeVisible(); await expect(page.getByText('Curriculum covered')).toHaveCount(0); await expect(page.getByText('Not yet', { exact: true })).toHaveCount(0);
+});

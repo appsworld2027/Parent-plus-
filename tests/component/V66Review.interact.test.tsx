@@ -103,15 +103,26 @@ it('a line about a child nobody can read any more is shown, and can be removed',
 it('two phones: what the other one saved is shown beside these lines', async () => {
   await open({ start: 'taps' }); await press('Rehan Khan'); await press('Quiet today'); box.fail = [Object.assign(new Error('x'), { code: '40001', hint: 'changed' })]; box.rows = [{ session_id: 's1', mine: true, review: { id: 'r2', revision: 1, aim: 'yes', pace: null }, notes: [{ id: 'z1', student_name: 'Mira Shah', body: 'Balanced alone' }], reflections: [{ id: 'z2', body: 'Shorter start' }], done: [] }];
   await press('Save 1 note'); expect(text()).toContain('Saved on your other phone'); expect(text()).toContain('Mira Shah: Balanced alone'); expect(text()).toContain('Shorter start'); expect(text()).toContain('Quiet today');
+  await press('Close'); await press('Finish later'); await open({ start: 'resume' }); expect(text()).toContain('Saved on your other phone'); expect(text()).toContain('Mira Shah: Balanced alone');
 });
 it('the words changed under "See or edit" are not lost by the cross, nor while they are sorted', async () => {
   await open({ start: 'write' }); await type('Rehan was brave.'); await press('Prepare my review'); await press('See or edit'); await type('Rehan was calm.'); await press('Close'); await press('Keep reviewing'); expect(document.querySelector('textarea')!.value).toBe('Rehan was calm.');
   await press('Sort my words again'); expect(named('Edit: Calm')).toHaveLength(1); expect(document.querySelector('textarea')).toBeNull();
 });
-it('while the service sorts, the coach need not wait: sorted here at once, or written by hand with the words that were heard; the late answer changes nothing', async () => {
-  for (const way of ['here', 'write'] as const) { let answer = () => {}; box.late = new Promise<void>(r => { answer = r; }); box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review');
-    if (way === 'here') { await press('Don’t wait, sort it on this phone'); expect(named('Edit: Brave')).toHaveLength(1); expect(text()).toContain('What we heard. Check it'); } else { await press('Write it myself instead'); expect(document.querySelector('textarea')!.value).toBe('Rehan was brave.'); }
-    const before = text(); answer(); await settle(); expect(text()).toBe(before); box.late = null; await press('Close'); await press('Discard'); }
+it('while it is prepared there is nothing to press but the cross, and the words that were heard stand as in V6: closed, under "What you said"', async () => {
+  let answer = () => {}; box.late = new Promise<void>(r => { answer = r; }); box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review');
+  expect(all().map(b => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Close']); answer(); await settle(); box.late = null; expect(text()).toContain('What you said'); expect(text()).not.toContain('What we heard'); expect(named('See or edit')).toHaveLength(1); expect(text()).not.toContain('“Rehan was brave.”');
+});
+it('words changed under "See or edit" are never left out in silence by Save, and nothing is sent by it', async () => {
+  await open({ start: 'write' }); await type('Rehan was brave.'); await press('Prepare my review'); await press('See or edit'); await type('Rehan was calm.'); const sent = box.sort.length; await press('Save 1 note'); expect(box.saves).toEqual([]); expect(box.sort).toHaveLength(sent); expect(text()).toContain('You changed your words');
+  await press('Sort my words again'); await press('Save 1 note'); expect(box.saves[0].lines.map((l: any) => l.body)).toEqual(['Calm']);
+});
+it('words opened and not changed, or closed again, do not hold Save back', async () => { await open({ start: 'write' }); await type('Rehan was brave.'); await press('Prepare my review'); await press('See or edit'); await press('Save 1 note'); expect(box.saves).toHaveLength(1); });
+for (const how of ['Save', 'Finish later'] as const) it(`a store that never answers does not hold ${how} back`, async () => {
+  const never = () => new Promise<never>(() => undefined), stuck = [vi.spyOn(drafts, 'keep').mockImplementation(never), vi.spyOn(drafts, 'discard').mockImplementation(never)];
+  await open({ start: 'taps' }); await press('Yes'); if (how === 'Save') { await press('Save 1 note'); await wait(2100); expect(box.saves).toHaveLength(1); expect(text()).toContain('Done, Coach'); }
+  else { await press('Close'); await press('Finish later'); await wait(2100); expect(text()).toContain('This phone can’t keep the draft'); await press('Finish later'); expect(closed).toBe(1); }
+  stuck.forEach(x => x.mockRestore());
 });
 it('Record lets go of a recording only when the review holds it on this phone', async () => {
   const ask = { start: 'prepare', from: 'h1', sounds: [{ id: 'h1', sound: new Blob(['s'], { type: 'audio/webm' }), seconds: 30, fromFile: false }] }; const drop = vi.spyOn(unfinished, 'drop').mockResolvedValue(undefined as never);
