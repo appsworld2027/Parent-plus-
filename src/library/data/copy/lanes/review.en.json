@@ -210,7 +210,6 @@
  "rev.write-instead": "Write it instead",
  "rev.use-taps": "Use a few taps",
  "rev.back-to-words": "Back to my words",
- "rev.what-you-said": "What you said",
  "rev.what-you-wrote": "What you wrote",
  "rev.see-or-edit": "See or edit",
  "rev.close-words": "Close",
@@ -318,14 +317,17 @@
  "rev.sound-lost": "The recording could not be kept and is deleted. Parents have not been told anything.",
  "rev.move-to": "Move to",
  "rev.delete-moment": "Take this moment out: {moment}",
- "memory.coach-covered-one": "In {count} class where the coach said the aim was reached or partly reached",
- "memory.coach-covered": "In {count} classes where the coach said the aim was reached or partly reached",
  "review.saved-later": "Class review saved",
  "review.refused-other": "It could not be saved. Your words are still on this phone.",
+ "memory.coach-covered-one": "In {count} class where the coach said the aim was reached or partly reached",
+ "memory.coach-covered": "In {count} classes where the coach said the aim was reached or partly reached",
  "review.open-review": "Open my review",
  "review.refused-deleted": "This review was deleted on another phone meanwhile. Your words are still on this phone.",
  "review.refused-child": "A child in it was not in this class on that day. Your words are still on this phone.",
  "rev.not-saved-name": "Not saved: {name} was not in this class on that day. Move or remove the line about them.",
  "rev.unknown-child": "A child who is not on your list any more",
- "rev.class-gone": "This class can’t be opened any more, so its draft can’t be finished."
+ "rev.class-gone": "This class can’t be opened any more, so its draft can’t be finished.",
+ "rev.saved-there": "Saved on your other phone",
+ "rev.what-we-heard": "What we heard. Check it",
+ "rev.sort-here": "Don’t wait, sort it on this phone"
 }

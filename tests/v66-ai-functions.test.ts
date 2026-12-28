@@ -77,7 +77,7 @@ describe('review-sort', () => {
   test('generated: the body that leaves holds no listed name, by spelling, sound, script, place or ending', async () => {
     const list = [['Asha Pillai', 'asha', 'aasha', 'आशा'], ['Deeya Rao', 'diya', 'deeya', 'दिया'], ['Will Roy', 'will', 'roy'], ['May Shah', 'may', 'shah', 'शाह'], ['आशा नायर', 'asha', 'nayar'], ['Khushee Verma', 'khushi', 'खुशी', 'वर्मा']];
     for (const [name, ...forms] of list) for (const form of forms) for (const end of /[a-z]/.test(form) ? ['', 'ko', 'ne', '’s'] : ['', 'ने', 'को']) for (const place of ['@ bravely climbed', 'well done @', 'Everyone clapped for one @.', 'usne ball @']) {
-      const d = good('review-sort', { names: async () => [{ id: uuid(50), names: [name] }] }), word = form + end; await send(createReviewSort(d), sortBody({ words: `Good class. ${place.replace('@', word)}`, children: [], activities: [{ key: 'a', name: `${word} relay` }], skills: [`${word} jump`] }));
+      const d = good('review-sort', { names: async () => [{ id: uuid(50), names: [name] }] }), word = form + end; await send(createReviewSort(d), sortBody({ words: `Good class. ${place.replace('@', word)}`, children: [{ id: uuid(50), names: [name] }], activities: [{ key: 'a', name: `${word} relay` }], skills: [`${word} jump`] }));
       const user = JSON.parse(String(vi.mocked(d.fetch!).mock.calls[0][1]!.body)).messages[1].content as string; expect(new RegExp(`(?<![\\p{L}\\p{M}])${form}`, 'iu').test(user.replace(/Child [A-Z]+/g, '·')), `${name}: ${place} ${word}: ${user}`).toBe(false);
     }
   });

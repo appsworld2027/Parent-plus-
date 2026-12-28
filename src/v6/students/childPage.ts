@@ -13,6 +13,8 @@ export const lastBegun = <S extends Dated>(sessions: readonly S[], stays: readon
 export const nextClass = <S extends Dated>(sessions: readonly S[], batches: readonly string[], now: number): S | null => held(sessions, batches).filter(s => Date.parse(s.starts_at) > now).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0] ?? null;
 /** The lesson a skill comes up in: the course says it for a whole lesson, never for one activity (V6-GAP-23). */
 export const comesUpIn = (skill: string, plan: { title: string; observe: readonly string[] } | null | undefined): string | null => (plan?.observe.some(o => o.trim().toLowerCase() === skill.trim().toLowerCase()) ? plan.title : null);
+/** What was recorded with this child and has no line on their page yet ("Kept without a note"). Its title is shown as a line is: no other child is named. */
+export const withoutNote = <R extends { id: string; title: string; students: readonly { id: string }[] }>(all: readonly R[], child: string, captures: ReadonlySet<string | null>, shown: (title: string) => string): R[] => all.filter(r => r.students.some(s => s.id === child) && !captures.has(r.id)).map(r => ({ ...r, title: shown(r.title) }));
 /** Everybody whose name may stand in a kept line: the list of today, and whoever a line was kept about before. An invited coach's list no longer has a child who left. */
 export function everyoneIn(children: readonly KnownChild[], rows: readonly ClassMemoryRow[]): KnownChild[] {
   const all = new Map(children.map(c => [c.id, c]));
