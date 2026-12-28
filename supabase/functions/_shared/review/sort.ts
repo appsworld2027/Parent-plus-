@@ -2,7 +2,7 @@
 import { LIMITS, SKILLS_ALWAYS, THEMES, type AiSkill, type SortAnswer, type SortLine, type SortRequest, type Theme } from './contract.ts';
 import { disguise, unreadable, type Disguise } from './names.ts';
 import { readMaterial, type Sentence } from './material.ts';
-import { leads } from './doer.ts';
+import { leads, onlyWith } from './doer.ts';
 import { capital, cleanLine, harmless, list, numbersSaid, safetyOf } from './safe.ts';
 
 export type Question = { /** For the services that want a name for the form. */ name: string; system: string; user: string; schema: object; tokens: number; /** What the stand-in answers: made from the question itself, by nobody. */ sample: unknown };
@@ -94,7 +94,7 @@ export function prepareSort(r: SortRequest): PreparedSort {
         const shown = forChild(text, label, labels, names); if (!shown || !/\p{L}{2}/u.test(shown)) return;
         const own: AiSkill[] = []; for (const k of list(l.skills)) { const skill = skills.find(k.skill), value = k.going === 'well' ? 'up' : k.going === 'practice' ? 'work' : null; if (skill && value && own.length < LIMITS.skillsOfLine && !own.some(o => o.skill === skill)) own.push({ skill, value }); }
         // Sure, a guess with its mark, or a question; a safety line is always a question. One picked out of several who each do something: which one?
-        const several = named && inQuote.length > 1 && inQuote.some(x => x !== label && !picked.get(`${from}`)?.has(x) && leads(place.scope, x)), state = base.safety || several ? 'ask' : said.standing(place, label);
+        if (named && onlyWith(place.scope, label)) return; const several = named && inQuote.length > 1 && inQuote.some(x => x !== label && !picked.get(`${from}`)?.has(x) && leads(place.scope, x)), state = base.safety || several ? 'ask' : said.standing(place, label);
         line = { ...base, section: 'student', text: shown, student: state === 'ask' ? null : who.ids[0], ask: state !== 'ask' ? [] : several ? [...new Set(inQuote.flatMap(x => names.who(x)?.ids ?? []))] : who.ids, unknown: who.unknown, guess: state === 'guess', skills: own };
       } else if (l.section === 'class' || l.section === 'you' || l.section === 'next') {
         // It may name a child only when the words it comes from name that one, or all of them.

@@ -18,15 +18,15 @@ export function useSeen(open: readonly Guess[], tell: (ids: ReadonlySet<string>)
     const soon = setTimeout(mark, 300); document.addEventListener('scroll', mark, true); window.addEventListener('resize', mark); return () => { clearTimeout(soon); document.removeEventListener('scroll', mark, true); window.removeEventListener('resize', mark); };
   }, [open.length]);
 }
-/** So long after the jump Save does nothing: the second half of a double tap has read nothing (P358). */
+/** So long after the jump, by a clock nobody can set back, Save does nothing: the second half of a double tap has read nothing (P358). */
 const LOOK_MS = 700;
 /** Asked by Save. True: it may save. False: the first guess that never was in sight has been brought there (`go`), or that was only just now. In the phone's app nothing can be measured: there Save is as before. */
 export function useLookFirst(): (open: readonly Guess[], go: (id: string) => void) => boolean {
   const until = useRef(0);
   return (open, go) => {
-    if (Platform.OS !== 'web') return true; if (Date.now() < until.current) return false;
+    if (Platform.OS !== 'web') return true; if (performance.now() < until.current) return false;
     const order = [...document.querySelectorAll('[data-testid=v6-guess]')].map(e => e.id), first = open.filter(g => !g.seen && !inSight(guessId(g))).sort((a, b) => order.indexOf(guessId(a)) - order.indexOf(guessId(b)))[0]; if (!first) return true;
-    until.current = Date.now() + LOOK_MS; go(first.id); return false;
+    until.current = performance.now() + LOOK_MS; go(first.id); return false;
   };
 }
 /** Brings it into the middle; the keyboard goes on at its line. */

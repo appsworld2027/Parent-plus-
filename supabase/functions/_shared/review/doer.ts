@@ -56,8 +56,13 @@ function subjectOf(text: string, first: boolean): Subject {
 const SPEAKER = new RegExp(`^(?:i|we|let|give|next|keep|try|ask|please|need|should|must|will|well done|main|maine|hum|humne|mujhe|humein|agli|मैं|मैंने|हम|हमने|मुझे|हमें|अगली)${END}`, 'iu');
 /** Children who do something in these words. */
 export const leads = (text: string, label: string): boolean => clausesOf(text).some((c, i) => subjectOf(text.slice(c.from, c.to), !i).labels.includes(label));
+/** "Child A shared her crayons with Child B and Child C": B and C were only there, and need no line of their own (P314). Not when more is said of them: "with Child B, who was shy". */
+export function onlyWith(text: string, label: string): boolean {
+  const all = clausesOf(text).map((c, i) => subjectOf(text.slice(c.from, c.to), !i).labels).flat(); if (!all.length || all.includes(label)) return false;
+  const x = `${label}(?![A-Za-z])`, bare = text.replace(new RegExp(`${START}with (?:${LABEL}${AND})*${x}(?:${AND}${LABEL})*(?!\\s*,?\\s*(?:who|that|he|she|${DOES}))`, 'giu'), ''); return !new RegExp(x, 'u').test(bare);
+}
 /** "kunal aur Mira": whoever is joined to the name is a second person, also one nobody knows. */
-const JOINED = new RegExp(`${START}(?:and|or|with|aur|ya|और|या) ${LABEL}|${LABEL} (?:and|or|aur|ya|और|या)${END}`, 'iu');
+const JOINED = new RegExp(`${START}(?:and|or|aur|ya|और|या) ${LABEL}|${LABEL} (?:and|or|aur|ya|और|या)${END}`, 'iu');
 /** "Child A said the tall boy climbed", "for Child A the new boy climbed": another one does it. */
 const SAYS = new RegExp(`(?<=${L}[^,.;!?।\\n]*\\s)(?:(?:the|a|an|another|this|that|one|naya|nayi|नया|नयी|नई)\\s+)(?:${L}+\\s+){0,2}?(?:${ONE_OTHER})\\s+(?:${DOES}|chadh[aei]|ruk[aei]|gir[aei]|bhag[aei]|khel[aei]|चढ़[ाीे]|रुक[ाीे]|भाग[ाीे]|खेल[ाीे])|(?:naya|nayi|नया|नयी|नई)\\s+(?:${ONE_OTHER})\\s+(?!(?:ko|को|ki|की|ke|के|ka|का)${END})`, 'iu');
 /** "Child A saw the tall boy climb", "told us kunal climbed": who climbed is not certain. */
