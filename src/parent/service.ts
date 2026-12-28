@@ -1,6 +1,21 @@
 import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
-import type { Family, ParentData } from './model';
+import type { Family, ParentData, ParentPermission } from './model';
+/** A database without V6.6 does not know the function; nothing else counts as that. */
+const unknown=(error:{code?:string}|null)=>['PGRST202','42883'].includes(error?.code??'');
+async function loadChoices():Promise<{rows:ParentPermission[];ai:boolean}> {
+  const next=await supabase!.rpc('get_parent_media_choices');
+  if(!next.error)return {rows:next.data??[],ai:true};
+  if(!unknown(next.error))throw next.error;
+  const earlier=await supabase!.rpc('get_parent_media_permissions');if(earlier.error)throw earlier.error;return {rows:earlier.data??[],ai:false};
+}
+export type MediaChoices={photos:boolean;videos:boolean;sharing:boolean;ai:boolean};
+/** `aiChoice`: from ParentData. The earlier function cannot carry the answer about AI. */
+export async function saveMediaChoices(link:string,answers:MediaChoices,aiChoice:boolean) {
+  if(!supabase)throw new Error('Unavailable');
+  const {photos,videos,sharing,ai}=answers,result=aiChoice?await supabase.rpc('parent_media_choices',{p_link:link,p_photos:photos,p_videos:videos,p_sharing:sharing,p_ai_notes:ai}):await supabase.rpc('parent_media_permission',{target_link:link,photos,videos,sharing});
+  if(result.error)throw result.error;
+}
 export async function loadFamily(owner:string):Promise<Family|null> {
   if(!supabase)throw new Error('Unavailable');
   const result=await supabase.from('parent_families').select('id,owner_id,parent_name,name,timezone').eq('owner_id',owner).maybeSingle();
@@ -26,13 +41,12 @@ export async function loadParentData(family:string):Promise<ParentData> {
     rows('family_children','id,family_id,name,born_on,color,archived_at'),rows('family_moments','id,family_id,child_id,note,minutes,kind,occurred_on'),
     rows('family_todos','id,family_id,child_id,title,done'),rows('family_events','id,family_id,child_id,title,starts_at,ends_at,location'),
     supabase.rpc('get_parent_coach_connections'),rows('parent_feedback_feed','id,child_id,snapshot,reviewed_at',false).then(value=>({value,failed:false}),()=>({value:[] as unknown[],failed:true})),
-    supabase.rpc('get_parent_media_permissions'),supabase.rpc('get_parent_connection_requests'),
+    loadChoices(),supabase.rpc('get_parent_connection_requests'),
   ]);
-  if(permissions.error)throw permissions.error;
   if(links.error)throw links.error;
   const identityReady=!requests.error;
   if(requests.error&&!['PGRST202','PGRST205','42P01'].includes(requests.error.code))throw requests.error;
-  return {children,moments,todos,events,identityReady,connectionRequests:requests.data??[],links:identityReady?links.data??[]:[],feedback:identityReady?feedback.value:[],feedbackFailed:identityReady&&feedback.failed,permissions:identityReady?permissions.data??[]:[]} as ParentData;
+  return {children,moments,todos,events,identityReady,connectionRequests:requests.data??[],links:identityReady?links.data??[]:[],feedback:identityReady?feedback.value:[],feedbackFailed:identityReady&&feedback.failed,permissions:identityReady?permissions.rows:[],aiChoice:permissions.ai} as ParentData;
 }
 export async function saveFamilyRecord(table:'family_children'|'family_moments'|'family_todos'|'family_events',value:object) {
   if(!supabase)throw new Error('Unavailable');const result=await supabase.from(table).upsert(value,{onConflict:'id'});if(result.error)throw result.error;

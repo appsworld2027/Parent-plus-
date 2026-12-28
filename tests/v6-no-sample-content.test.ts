@@ -77,6 +77,7 @@ const KNOWN_EARLIER: Record<string, string[]> = {
   'src/onboarding/Launchpad.tsx': ['Aarav\nBela'], 'src/quickstart/QuickStart.tsx': ['Aarav\nBela'], // how to write one name per line
   'src/classes/MakeupCard.tsx': ['Make-up day and time, e.g. Saturday 4 pm'], 'src/trials/TrialRequestsCard.tsx': ['Proposed day and time, e.g. Saturday 4 pm'],
   'src/classes/ClassesScreen.tsx': ["Based on each child's last 5 classes."], 'src/space/mount/RemindersMount.tsx': ['After 6 pm: classes still to mark'], 'src/roster/model.ts': ['Choose no more than 50 batches.'], // the app's own rules
+  'supabase/functions/voice-draft/splitByChild.ts': ['(?:was |got |been |gets? |being )hit'], // "diya" is "gave" in the rule for words about somebody who got hurt
   'src/curriculum/packs/painting.ts': ['Choose one symbol: a diya, a kite'], // the lamp, not the child
   // V6.6 sorts the coach's words on the phone with the server's own two lists of words: "diya" is Hindi for "gave" there, no child.
   'supabase/functions/_shared/review/names.ts': ['diya kiya liya jaya'], 'supabase/functions/voice-draft/splitByChild.ts': ['(?:was |got |been |gets? |being )hit'],

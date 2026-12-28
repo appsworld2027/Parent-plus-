@@ -68,6 +68,8 @@ export async function parentBackend(page:Page){
       }
       if(endpoint==='get_parent_coach_connections')return reply(state.links.filter(value=>value.active));
       if(endpoint==='get_parent_media_permissions')return reply(state.permissions);
+      if(endpoint==='get_parent_media_choices')return reply(state.permissions.map(row=>({allow_ai_notes:false,...row})));
+      if(endpoint==='parent_media_choices'){const p=JSON.parse(String(init?.body));window.__coachFixture.calls.push(url.pathname);Object.assign(state.permissions.find(value=>value.link_id===p.p_link)!,{allow_photos:p.p_photos,allow_videos:p.p_videos,allow_parent_sharing:p.p_sharing,allow_ai_notes:p.p_ai_notes});persist();return reply(null);}
       if(endpoint==='parent_coach_links'){state.connectionReads=(state.connectionReads??0)+1;while(state.holdConnections)await new Promise(resolve=>setTimeout(resolve,20));return reply(state.links.filter(link=>link.active&&(!url.searchParams.has('student_id')||link.student_id===url.searchParams.get('student_id')?.slice(3))&&(!url.searchParams.has('academy_id')||link.academy_id===url.searchParams.get('academy_id')?.slice(3))));}
       if(endpoint==='parent_feedback_feed'){
         window.__coachFixture.calls.push(url.pathname);
