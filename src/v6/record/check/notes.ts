@@ -21,7 +21,10 @@ export type NotesEnd = { answer: MomentAnswer; said: string | null } | { problem
 export const stillTimes = (seconds: number): number[] => { const s = Math.max(0, Math.floor(seconds)), n = Math.min(LIMITS.pictures, Math.max(1, s)); return [...new Set(Array.from({ length: n }, (_, i) => Math.floor(s * (i + 0.5) / n)))]; };
 const PROBLEMS: Partial<Record<ReviewAiError, Problem>> = { OFF: 'none', SETUP: 'none', LIMIT: 'busy', BUSY: 'busy', UNAVAILABLE: 'busy', NO_AGREEMENT: 'agree', WHO: 'who', NOT_YOURS: 'none' };
 const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '') as ReviewAiError, problemOf = (e: unknown): Problem => PROBLEMS[codeOf(e)] ?? 'bad';
-const usable = (a: MomentAnswer | null | undefined) => !!a && ((a.story?.length ?? 0) > 0 || (a.points?.length ?? 0) > 0);
+const texts = (list: unknown, more: (x: Record<string, unknown>) => boolean = () => true) => list === undefined || list === null || (Array.isArray(list) && list.every(x => !!x && typeof x === 'object' && typeof (x as { text?: unknown }).text === 'string' && more(x as Record<string, unknown>)));
+const skillList = (list: unknown) => list === undefined || list === null || (Array.isArray(list) && list.every(s => !!s && typeof s === 'object' && typeof (s as { skill?: unknown }).skill === 'string'));
+/** An answer of another shape is no answer (15103). */
+const usable = (a: MomentAnswer | null | undefined) => !!a && typeof a === 'object' && texts(a.story) && texts(a.points, p => skillList(p.skills)) && texts(a.ideas) && ((a.story?.length ?? 0) > 0 || (a.points?.length ?? 0) > 0);
 
 /** null: stopped. `step` 0: stills and sound; 1: the notes. */
 export async function writeNotes(a: NotesAsk, io: NotesIO, signal: AbortSignal, step: (n: 0 | 1) => void): Promise<NotesEnd | null> {
