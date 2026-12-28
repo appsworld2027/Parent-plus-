@@ -5,9 +5,11 @@ import { BATCH, KID, afterClass, at, SESSIONS, SIZES, SUBJECTS, button, cutOff, 
 
 test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'], executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } });
 const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { await signIn(page, who, setup); await tab(page, 'Feedback'); };
-const NOTE = '00000000-0000-4000-8000-000000000901', item = (id: number, student_id: string | null, text: string, more = {}) => ({ id: uuid(id), student_id, name_unclear: !student_id, text, status: 'pending', scope: 'student', flag_category: null, ...more });
 const heard = 'Mira did really well today. Aarav needs to keep going with focus.';
-const spoken = (who: Who) => ({ data: people(who, { voice_drafts: [{ id: uuid(800), created_at: '2026-12-23T11:50:00Z', academy_id: 'academy-test', voice_note_id: NOTE, voice_notes: { batch_id: BATCH }, voice_draft_items: [item(801, null, 'Mira did really well today.'), item(802, KID(0), 'Aarav needs to keep going with focus.')] }] }), voice: { draftId: uuid(800), transcript: heard, items: [], unassigned: '' } });
+/** The words service answers with these words. */
+const spoken = (who: Who, more: object = {}) => ({ data: people(who, { 'fn review-words': [{ text: heard, parts: [{ at: 0, text: heard }], ...more }] }) });
+/** Nothing of a voice note reaches the server: no sound in the store, no note, no draft (V6-R-77, QA-DEF-15048). */
+const nothingKept = async (page: Page) => expect((await sent(page)).map(x => x[0]).filter(n => /upload|voice/.test(n))).toEqual([]);
 const record = async (page: Page) => { await button(page, 'Record feedback').click(); await expect(button(page, 'Stop recording')).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Stop recording').click(); };
 
 for (const who of SUBJECTS) {
@@ -46,22 +48,40 @@ test('Quick with choices made matches V6', async ({ page, browser }, info) => {
 test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible();
   expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.f.fbq=1;S.fb.mode='voice';S.fb.amb=true;S.fb.tr=${JSON.stringify(heard)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
-  expect(await sent(page, 'assign_voice_draft_item')).toEqual([]);
+  await nothingKept(page); expect(await sent(page, 'review-words')).toHaveLength(1);
   await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
   await button(page, 'Preview message').click(); await expect(page.getByText('Private to Mira K’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText('Private to Aarav’s parent.', { exact: false })).toBeVisible();
   expect(await sent(page, 'save_observation')).toEqual([]);
+  await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'save_observation')).map(x => [x[1].recipient_ids, x[1].note_text])).toEqual([[[KID(0)], 'Aarav needs to keep going with focus.'], [[KID(2)], 'Mira did really well today.']]); await nothingKept(page);
+});
+test('Voice: what was heard is still there after a reload, with the name that was settled, and gone once it is sent', async ({ page }) => {
+  await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
+  await page.reload(); await tab(page, 'Feedback'); await toParents(page); await expect(page.getByText(`“${heard}”`, { exact: true })).toBeVisible(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
+  await button(page, 'Preview message').click(); await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('Mira did really well');
+});
+test('Voice: words that wait on this phone wait on Home and in Notifications too, also after a reload, and go from there', async ({ page }) => {
+  const setup = spoken(SUBJECTS[0]); Object.assign(setup.data, { ...Object.fromEntries(['list_message_inbox', 'list_academy_link_requests', 'get_coach_parent_requests', 'v6_role_requests', 'v6_waiting_for_owner', 'list_owner_notices', 'get_my_coach_page'].map(n => [`rpc ${n}`, [[]]])), visitor_requests: [], owner_notices: [], observations: [{ id: uuid(901), batch_id: BATCH, audience: 'batch', note: 'We drew.', status: 'recorded', recorded_at: at('2026-12-23', '17:20') }] }); // the class was told already, so Home asks for no review first
+  await open(page, SUBJECTS[0], setup); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible();
+  await page.reload(); await tab(page, 'Home'); await expect(button(page, 'Review one by one')).toBeVisible(); await page.getByRole('button', { name: /^Notifications/ }).first().click(); await expect(button(page, '2 updates need approval')).toBeVisible();
+  await tab(page, 'Home'); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await button(page, 'Back').first().click();
+  await tab(page, 'Feedback'); await toParents(page); await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
+  await tab(page, 'Home'); await button(page, /^Approve .*all/).first().click(); await expect.poll(async () => (await sent(page, 'save_observation')).map(x => [x[1].recipient_ids, x[1].note_text])).toEqual([[[KID(0)], 'Aarav needs to keep going with focus.'], [[KID(2)], 'Mira did really well today.']]);
+  await nothingKept(page); await page.reload(); await tab(page, 'Home'); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(button(page, 'Review one by one')).toHaveCount(0);
 });
 test('Voice of an invited coach: the words wait for the owner, one message for each child, and nothing goes to a family (QA-DEF-14206)', async ({ page }) => {
   await open(page, SUBJECTS[0], { ...spoken(SUBJECTS[0]), role: 'coach' }); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible(); await button(page, 'Mira K').last().click(); await button(page, 'Preview message').click();
   await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send')).toHaveCount(0); await button(page, 'Approve and save for the owner').click();
   await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
-  const all = await sent(page), names = all.map(x => x[0]); expect(names).not.toContain('queue_parent_feedback'); expect(all.filter(x => x[0] === 'save_observation').map(x => [x[1].audience_kind, x[1].recipient_ids, x[1].target_batch])).toEqual([['student', [KID(2)], BATCH], ['student', [KID(0)], BATCH]]);
-  expect(all.filter(x => x[0] === 'v6_ask_owner').map(x => x[1].target_observation)).toEqual([uuid(801), uuid(802)]); expect(names.lastIndexOf('v6_ask_owner')).toBeLessThan(names.indexOf('finish_voice_draft')); // closed only when the owner can see them
+  const all = await sent(page), names = all.map(x => x[0]); expect(names).not.toContain('queue_parent_feedback'); const saved = all.filter(x => x[0] === 'save_observation').map(x => x[1]); expect(saved.map(x => [x.audience_kind, x.recipient_ids, x.target_batch])).toEqual([['student', [KID(0)], BATCH], ['student', [KID(2)], BATCH]]);
+  expect(all.filter(x => x[0] === 'v6_ask_owner').map(x => x[1].target_observation)).toEqual(saved.map(x => x.target_observation)); await nothingKept(page);
 });
-test('Voice that is away says so, and the recording is read again, not lost', async ({ page }) => {
-  await open(page); await button(page, '🎙 Voice').click(); await button(page, 'Preview message').click(); await expect(page.getByText('Record what you saw first', { exact: true })).toBeVisible();
+test('Voice that is switched off says so, the recording is read again, not lost, and writing works', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { 'fn review-words': [{ status: 503, body: { code: 'OFF' } }] }) }); await button(page, '🎙 Voice').click(); await button(page, 'Preview message').click(); await expect(page.getByText('Record what you saw first', { exact: true })).toBeVisible();
   await record(page); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible();
-  await button(page, 'Record feedback').click(); await expect.poll(async () => (await sent(page, 'voice-draft')).length).toBe(2); expect((await sent(page, 'create_voice_note')).length).toBe(1);
+  await button(page, 'Record feedback').click(); await expect.poll(async () => (await sent(page, 'review-words')).length).toBe(2); await expect(button(page, 'Stop recording')).toHaveCount(0); await nothingKept(page);
+  // Opened again: it is known to be off, so it is said before the coach talks.
+  await button(page, '⌨ Type').click(); await button(page, '🎙 Voice').click(); await button(page, 'Record feedback').click(); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible(); await expect(button(page, 'Stop recording')).toHaveCount(0); expect((await sent(page, 'review-words')).length).toBe(2);
+  await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('we drew cats'); await button(page, 'Preview message').click(); await expect(page.getByText('We drew cats.', { exact: true })).toBeVisible();
 });
 test('Type: nothing written opens no preview; the words are tidied and nothing is added (V6-R-27)', async ({ page }) => {
   await open(page); await button(page, '⌨ Type').click(); await button(page, 'Preview message').click(); await expect(page.getByText('Write or pick something first', { exact: true })).toBeVisible();

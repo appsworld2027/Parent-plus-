@@ -42,6 +42,11 @@ describe('Approve and send all', () => {
     expect(queued).toEqual([['k1'], ['k1', 'k2']]);
     expect(s.calls.filter(c => c[0] === 'save_observation').map(c => c[1].note_text)).toEqual(['Aarav mixed two colours well.', 'We practised shading today.']);
   });
+  test('words of Voice on this phone go the same way: no draft is closed on the server, and they are told to wait no longer (QA-DEF-15048)', async () => {
+    const s = server(), gone = vi.fn(); expect(await sendAll({ academyId: 'a1', ...who, drafts: [{ ...good, here: true }], kids, client: s.client, gone })).toEqual({ ok: true, sent: 2, children: ['k1', 'k2'] });
+    expect(s.calls.map(c => c[0]).filter(n => /voice/.test(n))).toEqual([]); expect(gone.mock.calls).toEqual([['d1']]);
+    const f = server(['save_observation']), kept = vi.fn(); expect((await sendAll({ academyId: 'a1', ...who, drafts: [{ ...good, here: true }], kids, client: f.client, gone: kept })).ok).toBe(false); expect(kept).not.toHaveBeenCalled();
+  });
   test('a whole-class note is not sent to, or counted for, a child who is paused; a note about them is', async () => {
     const { client, calls } = server(), kids = { b1: [{ id: 'k1', name: 'Aarav' }, { id: 'k2', name: 'Mira', paused: true }] }, everyone = kids.b1;
     const draft = (id: string, scope: 'batch' | 'student', studentId: string | null) => ({ draftId: id, batchId: 'b1', items: [{ id: `i-${id}`, studentId, name: null, text: 'Kind work today.', scope, sendable: true }] });

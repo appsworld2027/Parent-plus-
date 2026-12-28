@@ -1,0 +1,74 @@
+// QA-DEF-15048 (V6-R-77, 10-V6.6-CHANGES 6.7): Voice under Feedback, To parents. The sound goes to review-words in the request and is kept nowhere; the words are split by child on the phone, by the rules the server used. Fictional names only.
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+import '../src/library/late';
+import { draftRows } from '../supabase/functions/voice-draft/draftRows';
+import { splitByChild } from '../supabase/functions/voice-draft/splitByChild';
+import { heardWords, spokenDraft } from '../src/v6/students/spoken';
+import { FORMS_KEY, createForms } from '../src/v6/students/formStore';
+import { emptyForm } from '../src/v6/students/model';
+import { approveVoiceDraft, type ReviewClient } from '../src/voice/service';
+
+const KIDS = [{ id: 'k0', name: 'Aarav' }, { id: 'k1', name: 'Mira S' }, { id: 'k2', name: 'Mira K' }], TEXT = 'Mira did really well today. Aarav needs to keep going with focus. The whole class sang. Aarav fell and hurt his knee.';
+let n = 0; const id = () => `i${++n}`, made = (text = TEXT) => spokenDraft({ academy: 'a1', batch: 'b1', kids: KIDS, text }, id);
+const sound = new Blob(['sound'], { type: 'audio/webm' }), answers = (over: object = {}) => ({ online: () => true, words: vi.fn(async () => ({ text: TEXT, parts: [] })), ...over });
+
+describe('the words', () => {
+  it('are split as the server split them: one note for each child, one for the class, harm apart and only for the coach, the unclear name asked', () => {
+    const s = splitByChild(TEXT, KIDS), { rows } = draftRows(s), d = made();
+    expect(d.items.map(i => [i.studentId, i.text, i.flag, i.scope])).toEqual(rows.map(r => [r.studentId, r.text, r.flag ?? null, r.scope ?? 'student']));
+    expect(d.items.map(i => [i.studentId, i.scope, i.flag, i.nameUnclear])).toEqual([['k0', 'student', null, false], ['k0', 'student', 'injury', false], [null, 'batch', null, false], [null, 'student', null, true]]);
+    expect(d).toMatchObject({ here: true, academyId: 'a1', batchId: 'b1' }); expect(new Set(d.items.map(i => i.id)).size).toBe(4);
+  });
+  it('come from the words service alone; nothing said is not a failure of the service', async () => {
+    const ok = answers(); expect(await heardWords('a1', sound, ok)).toBe(TEXT); expect(ok.words).toHaveBeenCalledWith('a1', sound);
+    const none = answers({ words: vi.fn(async () => { throw Object.assign(new Error('x'), { code: 'NO_WORDS' }); }) }); expect(await heardWords('a1', sound, none)).toBe('');
+    await expect(heardWords('a1', sound, answers({ words: vi.fn(async () => { throw Object.assign(new Error('x'), { code: 'OFF' }); }) }))).rejects.toThrow();
+    const away = answers({ online: () => false }); await expect(heardWords('a1', sound, away)).rejects.toThrow(); expect(away.words).not.toHaveBeenCalled();
+  });
+});
+it('approved, each child gets their own note, harm goes to nobody, and no voice note or draft is touched on the server', async () => {
+  const calls: [string, any][] = [], rc: ReviewClient = { pending: async () => [], rpc: async (name, args) => { calls.push([name, args]); return { error: null, data: name === 'save_observation' ? { id: args.target_observation, revision: 1, status: 'recorded' } : name === 'queue_parent_feedback' ? (args.selected_students as string[]).map(x => ({ x })) : null }; } };
+  const d = made('Aarav drew circles. Aarav fell and hurt his knee. The whole class sang.');
+  await approveVoiceDraft({ academy: 'a1', batch: 'b1', draftId: null, items: d.items.map(i => ({ ...i, decision: i.flag ? 'skip' as const : 'approve' as const })), batchStudents: KIDS, everyone: KIDS, ordinary: {} }, rc);
+  expect(calls.filter(c => c[0] === 'save_observation').map(c => [c[1].target_observation, c[1].recipient_ids, c[1].note_text])).toEqual([[d.items[0].id, ['k0'], 'Aarav drew circles.'], [d.items[2].id, ['k0', 'k1', 'k2'], 'The whole class sang.']]);
+  expect(calls.map(c => c[0]).filter(x => /voice/.test(x))).toEqual([]);
+});
+describe('what was heard is the coach\'s own writing now: it stays on this phone until it is sent', () => {
+  const phone = () => { const kept = new Map<string, string>(); return { kept, getItem: async (k: string) => kept.get(k) ?? null, setItem: async (k: string, v: string) => { kept.set(k, v); }, removeItem: async (k: string) => { kept.delete(k); } }; };
+  const voice = () => ({ draft: made(), transcript: TEXT, settled: { i4: 'k1' } }), form = { ...emptyForm(''), mode: 'voice' as const };
+  it('after a reload it is there, with the settled name; a sign-out asks about it and removes it', async () => {
+    const p = phone(), v = voice(), a = createForms(p as never); a.keep('u', 'a1', 'b1', { form, openedFor: '', voice: v }); await a.settled(); expect(await a.any()).toBe(true);
+    const b = createForms(p as never); await b.restore('u', 'a1'); expect(b.written('u', 'a1', 'b1').voice).toEqual(v); await b.wipe(); expect(p.kept.size).toBe(0);
+  });
+  it('a note of the server is still never kept here, and a damaged one is dropped without the rest', async () => {
+    const p = phone(), a = createForms(p as never), { here: _, ...old } = made(); a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed' }, openedFor: '', voice: { ...voice(), draft: old } }); await a.settled(); expect(p.kept.get(FORMS_KEY)).not.toContain('Aarav');
+    a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed' }, openedFor: '', voice: voice() }); await a.settled(); p.kept.set(FORMS_KEY, p.kept.get(FORMS_KEY)!.replace('"items":[', '"items":[7,')); const b = createForms(p as never); await b.restore('u', 'a1'); expect(b.written('u', 'a1', 'b1')).toMatchObject({ form: { text: 'typed' } }); expect(b.written('u', 'a1', 'b1').voice).toBeUndefined();
+  });
+  it('words that come when the coach has left the screen are kept for them, but never after a sign-out or for somebody else', async () => {
+    const p = phone(), a = createForms(p as never), v = voice(); a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed' }, openedFor: '' }); a.late('u', 'a1', 'b1', v); await a.settled(); expect(a.written('u', 'a1', 'b1')).toMatchObject({ voice: v, form: { mode: 'voice', text: 'typed' } });
+    await a.wipe(); a.late('u', 'a1', 'b1', v); await a.settled(); expect(p.kept.size).toBe(0); a.keep('other', 'a1', 'b1', { form, openedFor: '' }); a.late('u', 'a1', 'b1', v); expect(a.written('other', 'a1', 'b1').voice).toBeUndefined();
+  });
+});
+describe('words that wait on this phone count as waiting, as a draft of the server did', () => {
+  const phone = () => { const kept = new Map<string, string>(); return { kept, getItem: async (k: string) => kept.get(k) ?? null, setItem: async (k: string, v: string) => { kept.set(k, v); }, removeItem: async (k: string) => { kept.delete(k); } }; };
+  const form = { ...emptyForm(''), mode: 'voice' as const };
+  it('after a reload they are listed with the settled name, for this coach in this academy only', async () => {
+    const p = phone(), a = createForms(p as never), d = made(), unclear = d.items.find(i => i.nameUnclear)!; a.keep('u', 'a1', 'b1', { form, openedFor: '', voice: { draft: d, transcript: TEXT, settled: { [unclear.id]: 'k1' } } }); await a.settled();
+    const got = await createForms(p as never).waiting('u', 'a1'); expect(got.map(x => x.draftId)).toEqual([d.draftId]); expect(got[0].items.find(i => i.id === unclear.id)).toMatchObject({ studentId: 'k1', nameUnclear: false });
+    expect(await createForms(phone() as never).waiting('u', 'a1')).toEqual([]); expect(await createForms(p as never).waiting('u', 'a2')).toEqual([]);
+  });
+  it('sent, they wait no longer, also where they waited beside the words for one child; what the coach typed stays', async () => {
+    const p = phone(), a = createForms(p as never), d = made(), voice = { draft: d, transcript: TEXT, settled: {} };
+    a.keep('u', 'a1', 'b1', { form, openedFor: '', voice }); a.written('u', 'a1', 'b1', 'k0'); expect(await a.waiting('u', 'a1')).toHaveLength(1); a.gone('u', 'a1', d.draftId); expect(await a.waiting('u', 'a1')).toEqual([]);
+    a.keep('u', 'a1', 'b1', { form: { ...form, text: 'typed' }, openedFor: '', voice }); a.gone('u', 'a1', 'another'); expect(await a.waiting('u', 'a1')).toHaveLength(1); a.gone('u', 'a1', d.draftId); await a.settled(); expect(await a.waiting('u', 'a1')).toEqual([]); expect(a.written('u', 'a1', 'b1').form.text).toBe('typed'); expect(p.kept.get(FORMS_KEY)).not.toContain('Aarav');
+  });
+});
+describe('no screen of V6 puts sound or video into the store (V6-R-77)', () => {
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? files(join(dir, f.name)) : /\.tsx?$/.test(f.name) ? [join(dir, f.name)] : [])), all = files('src/v6').map(f => [f, readFileSync(f, 'utf8')] as const);
+  it('none uses the old way of voice notes', () => { expect(all.length).toBeGreaterThan(100); expect(all.filter(([, s]) => /createAndUploadVoiceNote|createTypedVoiceNote|requestVoiceDraft|requestTypedDraft|create_voice_note|['"`]voice-notes?['"`/]|['"`]voice-draft['"`]/.test(s)).map(([f]) => f)).toEqual([]); });
+  it('what V6 itself puts there is a picture, and nothing else', () => { const puts = all.flatMap(([f, s]) => [...s.matchAll(/\.upload\([^;]*/g)].map(m => [f, m[0]] as const)); expect(puts.length).toBeGreaterThan(0); for (const [f, put] of puts) expect(put, f).toMatch(/contentType: 'image\/(jpeg|png)'/); });
+  it('and it borrows no other part that puts something there but the coach\'s own photo', () => { const borrowed = all.flatMap(([f, s]) => [...s.matchAll(/from '((?:\.\.\/)+(?:class-media|photos|coachpage|provider)\/[^']+)'/g)].map(m => `${f} ${m[1].replace(/^(\.\.\/)+/, '')}`)); expect(borrowed.filter(x => !/coachpage\//.test(x))).toEqual([]); });
+});
