@@ -9,6 +9,6 @@ export function PrototypeIcon({name,source='coach',size=22,color='#ffffff',strok
 }) {
   const geometry=(paths[source] as Record<string,string>)[name];
   if(!geometry)return null;
-  return <SvgXml accessible={false} aria-hidden width={size} height={size} color={color}
+  return <SvgXml aria-hidden width={size} height={size} color={color}
     xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${geometry}</svg>`} />;
 }
