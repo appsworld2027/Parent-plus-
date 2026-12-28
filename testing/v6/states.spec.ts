@@ -37,5 +37,5 @@ for (const [subject, key] of C.SUBJECTS) test(`the short message matches V6, ${s
   const card = page.getByRole('button', { name: /^Your saved ideas/ }); await expect(card).toHaveCount(1); await card.evaluate(e => e.remove());
   // Its place in the document may differ: a live region is read out when it arrives, wherever it stands.
   const all = differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-ideas]'), C.PHONE_OWN);
-  expect(all.filter(d => d !== '"Today" reading order: V6 has it after "Saved to your ideas", the app before')).toEqual([]);
+  expect(all.filter(d => d !== '"Home" reading order: V6 has it after "Saved to your ideas", the app before')).toEqual([]);
 });
