@@ -129,6 +129,15 @@ describe('words on the right page', () => {
   });
   it('a name in another spelling or script is not shown either', () => { const c = forChildPage(note({ body: 'Fine', quote: 'Ria played with Meera and देव' }), kids, RIA, t); expect(c.quote ?? '').not.toMatch(/Meera|देव/); });
   it('a first name two children share stays on the page of either', () => expect(forChildPage(note({ student: 'm1', body: 'Brave', quote: 'Mira was brave' }), kids, 'm1', t).quote).toBe('Mira was brave'));
+  it('two children of one first name: the initial goes with the name (P350)', () => {
+    const list = [{ id: 'aarav', name: 'Aarav' }, { id: 'm1', name: 'Mira S' }, { id: 'm2', name: 'Mira K' }], say = (quote: string, own = 'aarav') => forChildPage(note({ body: 'x', quote }), list, own, t).quote;
+    expect(say('Aarav helped Mira S up')).toBe('Aarav helped a classmate up'); expect(say('Mira K. and Aarav ran')).toBe('A classmate and Aarav ran'); expect(say('Mira S was brave', 'm1')).toBe('Mira S was brave'); expect(say('Mira K was brave', 'm1')).toBe('A classmate was brave');
+  });
+  it('an ordinary word that is also a name stays (15029)', () => {
+    const list = [{ id: 'mira', name: 'Mira Shah' }, { id: 'rose', name: 'Rose Dias' }, { id: 'joy', name: 'Joy Sen' }], say = (quote: string) => forChildPage(note({ body: 'x', quote }), list, 'mira', t).quote;
+    expect(say('Mira drew a rose and will try again')).toBe('Mira drew a rose and will try again'); expect(say('A joy to teach')).toBe('A joy to teach');
+    expect(say('Mira played with Rose')).toBe('Mira played with a classmate'); expect(say('Rose helped Mira')).toBe('A classmate helped Mira');
+  });
   it('a child who joined later is covered by today\'s list', () => expect(forChildPage(note({ body: 'x', quote: 'Zoya helped Ria' }), [...kids, { id: 'z', name: 'Zoya' }], RIA, t).quote).toBe('A classmate helped Ria'));
   it('for a parent: no safety line, nothing that names another child', () => {
     const list = [note({ body: 'Kept her balance' }), note({ body: 'Fell and cried', safety: 'injury' }), note({ body: 'Held hands with Dev' })];
@@ -136,7 +145,7 @@ describe('words on the right page', () => {
   });
   it('says where a line came from', () => {
     expect(sourceOf(note({ source: 'said', at_seconds: 65 }), t)).toBe('You said · 1:05'); expect(sourceOf(note({ source: 'wrote' }), t)).toBe('You wrote'); expect(sourceOf(note({ source: 'added' }), t)).toBe('You added');
-    expect(sourceOf(note({ source: 'ai_idea' }), t)).toBe('Idea you added'); expect(sourceOf(note({ source: 'said', edited: true }), t)).toBe('You said, then edited');
+    expect(sourceOf(note({ source: 'ai_idea' }), t)).toBe('Idea you added'); expect(sourceOf(note({ source: 'said', edited: true }), t)).toBe('You said, then edited'); expect(sourceOf({ source: 'said', edited: false, at: null, mine: false }, t)).toBe('The coach said');
   });
 });
 

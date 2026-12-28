@@ -1,11 +1,12 @@
 // The coach's words become lines for the class, a child, the coach and the next class (10-V6.6-CHANGES 4.4). Fixed rules, the prototype's own: they work without any service, and take what the service left over.
 // Names, sentences and safety words are read by the files the server uses too, so phone and server give one answer. A name that is not exactly one child's own is asked, never guessed. Pure.
 import { ownActivityKey, type NoteSource, type SafetyKind, type SkillValue } from '../../contracts/classReview';
-import type { SortAnswer } from '../../contracts/reviewAi';
+import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
+import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
 import { newId } from '../students/newId';
 
 export type Child = { id: string; name: string };
@@ -57,7 +58,11 @@ export function skillsIn(text: string, skills: readonly string[]): DraftLine['sk
   for (const clause of text.split(/\bbut\b|[,;]|\band\b/i)) { const value = UNN.test(clause) ? 'up' : NEG.test(clause) ? 'work' : POS.test(clause) ? 'up' : null; if (value) for (const s of all) if (speaksOf(s, clause)) { found.delete(s); found.set(s, value); } }
   return [...found].map(([skill, value]) => ({ skill, value })).slice(0, 8);
 }
-export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) ? 'Explaining for too long' : /every (child|one)|quiet|attention|turns/i.test(text) ? 'Turns for every child' : /rush|ran out|late|too (short|fast)|time/i.test(text) ? 'Timing' : /well|better|good|happy|proud/i.test(text) ? 'What went well' : null);
+export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
+
+/** "Kicked the ball" is football, not harm (P314, 28 Dec 2026). Asked again without it, so "kicked the ball at Aarav and hurt him" stays. The same rule belongs in the server's safe.ts; when it stands there this one changes nothing. */
+const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])/giu;
+const safetyIn = (s: { text: string; safety: SafetyKind | null }, shownAsHim: string): SafetyKind | null => (s.safety && BALL.test(s.text) ? (BALL.lastIndex = 0, safetyOf(s.text.replace(BALL, 'played')) ?? safetyOf(shownAsHim.replace(BALL, 'played'))) : s.safety);
 
 /* ---------- the sorting ---------- */
 const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i;
@@ -67,7 +72,8 @@ const actIn = (text: string, ctx: SortContext): Act | null => { const words = ` 
 
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
-  for (const s of readMaterial(words, names).sentences) {
+  for (const read of readMaterial(words, names).sentences) {
+    BALL.lastIndex = 0; const s = { ...read, safety: safetyIn(read, names.show(read.sent, () => 'him')) };
     const refs = refsIn(s.text, names, ctx), bare = s.sent.replace(/[.।\s]+$/, ''), called = (l: string) => refs.find(r => r.label === l)?.said ?? names.who(l)?.said ?? null, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
     const forOne = (text: string, own: string) => { const mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), ''); return capital(names.show(mine, l => (l === own ? called(l) : mate)).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(shown(text)); };
@@ -127,7 +133,7 @@ export function ideasFor(lines: readonly DraftLine[], ctx: Pick<SortContext, 'ch
   if (given?.length) return given.filter(i => on.some(l => l.id === i.line)).slice(0, 4);
   const name = (id: string | null) => { const c = ctx.children.find(x => x.id === id); return c ? callOf(c, ctx.children) : null; };
   for (const l of on) if (l.section === 'student') { const who = name(l.student); if (who) for (const s of l.skills) if (s.value === 'work' && s.skill !== 'Engagement') add(`w${l.student}${s.skill}`, t('review.idea-more-time', { name: who, skill: s.skill.toLowerCase() }), l.id); }
-  for (const l of on) if (l.section === 'you' && l.theme === 'Explaining for too long') add('ex', t('review.idea-shorter'), l.id);
+  for (const l of on) if (l.section === 'you' && l.theme === THEMES[0]) add('ex', t('review.idea-shorter'), l.id);
   for (const l of on) if (l.section === 'class' && l.activity && l.worked !== null) add(`a${l.activity.key}`, t(l.worked ? 'review.idea-earlier' : 'review.idea-change', { activity: l.activity.name }), l.id);
   for (const l of on) if (l.section === 'student' && /unsure|hesitan|\bshy\b|nervous/i.test(l.quote ?? l.text) && l.skills.some(s => s.skill === 'Confidence' && s.value === 'up')) { const who = name(l.student); if (who) add(`c${l.student}`, t('review.idea-early-win', { name: who }), l.id); }
   return out;

@@ -15,16 +15,16 @@ import { NothingYet, useDay } from './parts';
 import { useTeaching } from './service';
 
 export const MyTeaching: V6Screen = () => {
-  const { t, c } = useLook(), shell = useShell(), data = useClasses(), memory = useMemory(null), all = useTeaching(data.userId, data.academyId, memory.days), date = useDay(), title = t('teach.my-teaching'), sub = t('teach.only-you-see-this');
+  const { t, c } = useLook(), shell = useShell(), data = useClasses(), memory = useMemory(null), all = useTeaching(data.userId, data.academyId, memory.days), date = useDay(), title = t('teach.my-teaching'), sub = t('teach.only-you');
   if (data.failed || memory.failed || all.failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); memory.again(); }} /></Page>;
   if (!data.rows || !memory.days || !all.rows) return <Page title={title} sub={sub}><Loading /></Page>;
   const days = taughtBy(memory.days), told = reflectionsOf(days, all.rows), again = keepsComingUp(days, t), works = whatWorks(days), named = mentions(days, namedIn(days, memory.children, data.rows.enrolments, data.today));
-  if (!days.length && !told.length) return <Page title={title} sub={sub}><NothingYet title="teach.start-here" message="teach.say-one-thing" /></Page>;
+  if (!days.length && !told.length) return <Page title={title} sub={sub}><NothingYet title={t('teach.start-here')} message={t('teach.start-message')} /></Page>;
   return <Page title={title} sub={sub}>
-    {again.length ? again.map(x => <Card key={x.theme} next><Label>{t('teach.keeps-coming-up')}</Label><Title style={{ marginVertical: 4 }}>{x.theme}</Title><Quiet>{t('teach.sentence-and-dates', { sentence: x.sentence, dates: x.days.map(d => date.short(d.startsAt)).join(', ') })}</Quiet></Card>)
-      : <Card><Title>{t('teach.nothing-repeats-yet')}</Title><Quiet>{t('teach.after-three')}</Quiet></Card>}
+    {again.length ? again.map(x => <Card key={x.theme} next><Label>{t('teach.keeps-coming-up')}</Label><Title style={{ marginVertical: 4 }}>{x.theme}</Title><Quiet>{t('teach.with-dates', { sentence: x.sentence, dates: x.days.map(d => date.short(d.startsAt)).join(', ') })}</Quiet></Card>)
+      : <Card><Title>{t('teach.nothing-repeats')}</Title><Quiet>{t('teach.nothing-repeats-message', { count: 3 })}</Quiet></Card>}
     {works.length > 0 && <Card><Label>{t('teach.what-works')}</Label>{works.map((a, i) => <ListRow key={a.key} title={a.name.charAt(0).toLocaleUpperCase() + a.name.slice(1)} sub={t('memory.worked-times', { count: a.worked })} last={i === works.length - 1} />)}</Card>}
-    {named.classes > 0 && named.children.length > 0 && <Card><Label>{t('teach.who-notes-mention')}</Label><Quiet style={{ marginTop: 4, marginBottom: 8 }}>{t(named.classes === 1 ? 'teach.last-class-gap' : 'teach.last-classes-gap', { count: named.classes })}</Quiet>
+    {named.classes > 0 && named.children.length > 0 && <Card><Label>{t('teach.who-mention')}</Label><Quiet style={{ marginTop: 4, marginBottom: 8 }}>{t('teach.quiet-day', { classes: named.classes === 1 ? t('chist.last-class') : t('chist.last-classes', { count: named.classes }) })}</Quiet>
       {named.children.map(k => <View key={k.id} accessible accessibilityLabel={`${k.name}: ${k.count || t('teach.none')}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <T size={13} style={{ width: 74 }}>{k.name}</T><View style={{ flex: 1, height: 6, marginVertical: 8, borderRadius: 6, overflow: 'hidden', backgroundColor: c.bar }}><View style={{ width: `${(k.count / named.classes) * 100}%`, height: '100%', borderRadius: 6, backgroundColor: c.main }} /></View>
         <T size={12.5} weight={700} style={{ minWidth: 40, textAlign: 'right' }}>{k.count ? String(k.count) : t('teach.none')}</T></View>)}</Card>}

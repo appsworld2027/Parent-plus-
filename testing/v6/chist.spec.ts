@@ -37,6 +37,11 @@ test('another class: its own history, asked by its id; a class date opens the sa
   await page.getByRole('button', { name: 'Advanced', exact: true }).click(); await expect(page.getByText('No reviews yet')).toBeVisible(); expect((await asked(page, 'class_memory')).at(-1).p_batch).toBe('b3');
   await page.getByRole('button', { name: 'Beginners', exact: true }).click(); await page.getByRole('button', { name: /^Wed, 16 Dec/ }).click(); await expect(page.getByTestId('v6-crec')).toBeVisible();
 });
+test('Back returns to the tab and the class the coach was looking at', async ({ page, browser }) => {
+  const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); await openMemory(page, 'chist', { batch: 'b2' }, { kept, data }); await ready(page);
+  await page.getByRole('button', { name: 'Beginners', exact: true }).click(); await page.getByRole('button', { name: 'Moments', exact: true }).click(); await page.getByRole('button', { name: /Good energy/ }).click(); await expect(page.getByTestId('v6-crec')).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click(); await expect(page.getByRole('button', { name: 'Moments', exact: true })).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByRole('button', { name: 'Beginners', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
 test('two classes with one name are told apart by day and time', async ({ page, browser }) => {
   const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); data.batches[2].name = 'Intermediate'; await openMemory(page, 'chist', B1, { kept, data }); await ready(page);
   await expect(page.getByRole('button', { name: 'Intermediate · Mon, 17:00', exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Intermediate · Mon, 18:00', exact: true })).toBeVisible();

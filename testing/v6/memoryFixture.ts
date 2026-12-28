@@ -1,10 +1,10 @@
 // Lane E2: the memory of a fictional coach. The rows are the prototype's own history (HIST() in its script), so both sides show the same classes; a stand-in service answers as src/contracts/classReview.ts says.
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { libraryActivityKey, ownActivityKey, type ClassMemoryRow, type MyTeachingRow, type NoteSource } from '../../src/contracts/classReview';
-import { COACH, KIDS, at, open, week, type Data, type Open } from './classesFixture';
+import { COACH, KIDS, at, open, same as sameAs, week, type Data, type Open } from './classesFixture';
 import { prototype } from './compare';
 
-export { SUBJECTS, SIZES, fits, press, rewrite, same, at, week } from './classesFixture';
+export { SUBJECTS, SIZES, fits, press, rewrite, at, week } from './classesFixture';
 const SOURCES: Record<string, NoteSource> = { said: 'said', wrote0: 'wrote', wrote: 'added', tap: 'tapped', moment: 'moment', idea: 'ai_idea', seen: 'ai_saw', heard: 'ai_heard' };
 export const NOW = at('2026-12-21', '17:05'), AFTER = 'setStage(9);';
 /** V6 on `route` with a class that is over. `state`: 03-SCREENS, "V6.6 for the builders". */
@@ -65,3 +65,14 @@ export async function goTo(page: Page, route: string, params: Record<string, str
 export const ready = async (page: Page) => { await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 export const asked = (page: Page, name: string): Promise<any[]> => page.evaluate(n => (window as any).__asked.filter((c: any) => c.name === n).map((c: any) => c.args), name);
 export const libKey = libraryActivityKey;
+/** Beside V6. Two kinds of button say more to a screen reader than their signs do, on every screen that has them: a line's source says what a tap shows and how its skills went; a class date is read as a sentence. V6 gets those names; place, size and look stay its own.
+ *  V6's sample mark splits a line in two, and the words under a closed source are not on the screen yet: both go. */
+export async function same(page: Page, v6: Page, route: string, info: TestInfo) {
+  await v6.evaluate(() => {
+    document.querySelectorAll('#p1 .sim,#p1 details:not([open]) .rvq').forEach(e => e.remove()); document.querySelectorAll('#p1 .scr>p.m').forEach(e => { e.textContent = e.textContent!.replace(/\s+/g, ' '); });
+    const words = (e: Element) => e.textContent!.replace(' ⌄', '').trim();
+    document.querySelectorAll('#p1 .rvl2 summary').forEach(e => e.setAttribute('aria-label', `${[words(e.querySelector('.rvs')!), ...[...e.querySelectorAll('.sg')].map(s => `${words(s).slice(2)}, ${s.classList.contains('up') ? 'going well' : 'needs practice'}`)].join(', ')}. Show the exact words`));
+    document.querySelectorAll('#p1 [data-a^="rvgo:crec"].rvli').forEach(e => { const b = e.querySelector('b'); if (b) e.setAttribute('aria-label', `${words(b)}. ${words(e.querySelector('.m')!)}`); });
+  });
+  await sameAs(page, v6, route, info);
+}

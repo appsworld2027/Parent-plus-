@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow, MyTeachingRow, NoteLineOut, ReflectionOut } from '../src/contracts/classReview';
 import { classDays } from '../src/v6/memory/rules';
-import { activitiesIn, byChild, classLabels, courseNow, fromLibrary, momentsOf, namedIn, reflectionsOf, taughtBy } from '../src/v6/memory/screens/model';
+import { activitiesIn, byChild, classLabels, courseNow, fromLibrary, namedIn, reflectionsOf, taughtBy } from '../src/v6/memory/screens/model';
 
 let n = 0;
 const note = (o: Partial<NoteLineOut> = {}): NoteLineOut => ({ id: `n${++n}`, section: 'student', student: 'ria', student_name: 'Ria', activity_key: null, activity_name: null, worked: null, body: 'Tried again', source: 'said', quote: null, at_seconds: null, edited: false, safety: null, capture: null, created_at: `2026-12-01T10:00:${String(n % 60).padStart(2, '0')}Z`, skills: [], ...o });
@@ -11,21 +11,12 @@ const at = (d: number) => `2026-12-${String(d).padStart(2, '0')}T10:30:00Z`;
 const row = (day: number, o: Partial<ClassMemoryRow> = {}): ClassMemoryRow => ({ session_id: `s${day}`, batch_id: 'b1', class_name: 'Saplings', starts_at: at(day), ends_at: at(day), cancelled: false, coach_id: 'c1', coach_name: 'Asha', mine: true, review: null, notes: [], reflections: [], done: [], ...o });
 const beam = { activity_key: 'own:beam walk', activity_name: 'Beam walk' }, jog = { activity_key: 'own:jog', activity_name: 'Jog' };
 
-describe('moments', () => {
-  it('newest class first, class and child lines only, never a line about the coach or the next class', () => {
-    const days = classDays([row(1, { notes: [note({ body: 'old' })] }), row(3, { notes: [note({ body: 'group', section: 'class', student: null }), note({ body: 'idea', section: 'next', student: null }), note({ body: 'new' })], reflections: [you('I talked too long')] })]);
-    expect(momentsOf(days).map(m => [m.day.session, m.notes.map(x => x.body)])).toEqual([['s3', ['group', 'new']], ['s1', ['old']]]);
-  });
-  it('of one activity only, and a class without one is left out', () => {
-    const days = classDays([row(1, { notes: [note(jog)] }), row(2, { notes: [note(beam), note(jog)] })]);
-    expect(momentsOf(days, beam.activity_key).map(m => [m.day.session, m.notes.length])).toEqual([['s2', 1]]);
-  });
-});
 describe('activities of a class', () => {
   it('the ones with most classes first, then those of the lesson that have nothing yet, each once', () => {
     const days = classDays([row(1, { notes: [note(jog)] }), row(2, { notes: [note(beam), note(beam)] }), row(3, { notes: [note(beam)] })]);
     expect(activitiesIn(days, [{ key: 'own:beam walk', name: 'Beam walk' }, { key: 'own:stretch', name: 'Stretch' }]).map(a => [a.name, a.classes, a.moments])).toEqual([['Beam walk', 2, 3], ['Jog', 1, 1], ['Stretch', 0, 0]]);
   });
+  it('of two alike the one taught last comes first', () => expect(activitiesIn(classDays([row(1, { notes: [note(jog)] }), row(2, { notes: [note(beam)] })]), []).map(a => a.name)).toEqual(['Beam walk', 'Jog']));
   it('a line for the next class makes no moment', () => { const days = classDays([row(1, { notes: [note({ ...beam, section: 'next', student: null })] })]); expect(activitiesIn(days, [])[0]).toMatchObject({ name: 'Beam walk', moments: 0 }); });
 });
 describe('one saved review', () => {

@@ -4,16 +4,11 @@ import type { ExpertisePack } from '../../../curriculum/lessons';
 import { localParts } from '../../../classes/model';
 import { actsOf, lastFive, type ActivityMemory, type ClassDay, type KnownChild, type MemoryNote } from '../rules';
 
-export type DayMoments = { day: ClassDay; notes: MemoryNote[] };
 const isMoment = (n: MemoryNote) => n.section === 'class' || n.section === 'student';
-/** What was kept about the class and its children, newest class first. `activity`: only inside that one. */
-export const momentsOf = (days: readonly ClassDay[], activity?: string): DayMoments[] =>
-  [...days].reverse().map(day => ({ day, notes: day.notes.filter(n => isMoment(n) && (activity === undefined || n.activity?.key === activity)) })).filter(m => m.notes.length);
-
 export type ActivityRow = Pick<ActivityMemory, 'key' | 'name' | 'classes' | 'worked' | 'not'> & { moments: number };
 /** Every activity with something kept, most classes first and of two alike the one taught last, then those of the lesson that wait for their first moment. */
 export function activitiesIn(days: readonly ClassDay[], lesson: readonly { key: string; name: string }[]): ActivityRow[] {
-  const all = actsOf(days), order = [...new Set(momentsOf(days).flatMap(m => m.notes.flatMap(n => (n.activity ? [n.activity.key] : []))))], place = (key: string) => (order.indexOf(key) + 1 || order.length + 1), kept = all.sort((a, b) => place(a.key) - place(b.key)), known = new Set(kept.map(a => a.key));
+  const all = actsOf(days), order = [...new Set([...days].reverse().flatMap(d => d.notes.flatMap(n => (n.activity && isMoment(n) ? [n.activity.key] : []))))], place = (key: string) => (order.indexOf(key) + 1 || order.length + 1), kept = all.sort((a, b) => place(a.key) - place(b.key)), known = new Set(kept.map(a => a.key));
   return [...kept.map(a => ({ key: a.key, name: a.name, classes: a.classes, worked: a.worked, not: a.not, moments: a.notes.filter(isMoment).length })),
     ...lesson.filter(a => !known.has(a.key)).map(({ key, name }) => ({ key, name, classes: 0, worked: 0, not: 0, moments: 0 }))].sort((a, b) => b.classes - a.classes);
 }

@@ -9,9 +9,9 @@ beforeEach(async () => { await w.db.exec('begin'); await w.as(coach); }); afterE
 const line = (n: number, body = `Line ${n}`) => ({ id: id(700 + n), section: 'student' as const, student: mira, body, source: 'said' as const, quote: 'Mira was brave' });
 const data = (o: Partial<ReviewData> = {}): ReviewData => ({ review: { id: id(601), session: s2, mode: 'voice', aim: 'yes' }, lines: [line(1)], skills: [{ note: id(701), pack: 'drawing', skill: 'Confidence', value: 'up' }], reflections: [], base: 0, shown: { batch: art, className: 'Little Artists', startsAt: '2026-12-26T06:00:00Z', endsAt: '2026-12-26T07:00:00Z', children: { [mira]: 'Mira Shah' } }, ...o });
 /** `lose`: how many answers do not reach the phone although the server has done the work. */
-function phone(lose = 0) {
+function phone(lose = 0, asBefore = false) {
   let raw: string | null = null, on = true, left = lose, saves = 0; const store: Store = { read: async () => raw, write: async v => { raw = v; }, remove: async () => { raw = null; } };
-  const answer = <T,>(v: unknown): T => { if (typeof v === 'string' && /^[0-9A-Z]{5}:/.test(v)) { const [code, hint] = v.split(':'); throw Object.assign(new Error('no'), { code, hint }); } return v as T; };
+  const answer = <T,>(v: unknown): T => { if (typeof v === 'string' && /^[0-9A-Z]{5}:/.test(v)) { const [real, hint] = v.split(':'), code = real === 'P0409' && !asBefore ? '40001' : real /* the app's own fetch hands it on so (src/auth/requestBudget.ts) */; throw Object.assign(new Error('no'), { code, hint }); } return v as T; };
   const io: ReviewIO = {
     save: async (d, revision) => { saves++; const out = answer<{ id: string; revision: number }>(await w.fn('save_class_review', { p_review: d.review, p_lines: d.lines, p_skills: d.skills, p_reflections: d.reflections, p_expected_revision: revision })); if (left-- > 0) throw new TypeError('Failed to fetch'); return out; },
     read: async session => { const r = (await w.rows<{ id: string; revision: number }>('select id, revision from public.class_reviews where session_id = $1 and coach_id = $2', [session, coach]))[0]; return r ? { ...r, lines: (await w.rows<{ id: string }>('select id from public.class_notes where review_id = $1', [r.id])).map(x => x.id) } : null; },
@@ -42,12 +42,12 @@ describe('one review', () => {
 describe('two phones', () => {
   it('the second is told, and what the first saved stays', async () => {
     await phone().keep(data()); const second = phone();
-    await expect(second.keep(data({ review: { id: id(603), session: s2, mode: 'write', aim: 'no' }, lines: [line(3)], skills: [] }))).rejects.toMatchObject({ code: 'P0409', hint: 'changed' });
+    await expect(second.keep(data({ review: { id: id(603), session: s2, mode: 'write', aim: 'no' }, lines: [line(3)], skills: [] }))).rejects.toMatchObject({ code: '40001', hint: 'changed' });
     expect(await reviews()).toEqual([{ id: id(601), revision: 1, aim: 'yes' }]); expect(await lines()).toEqual(['Line 1']); expect(second.raw()).toBeNull();
   });
   it('both added to the same saved review: the second is told', async () => {
     await phone().keep(data()); await phone().keep(data({ lines: [line(2)], skills: [], base: 1 }));
-    await expect(phone().keep(data({ lines: [line(3)], skills: [], base: 1 }))).rejects.toMatchObject({ code: 'P0409' }); expect(await lines()).toEqual(['Line 1', 'Line 2']);
+    await expect(phone().keep(data({ lines: [line(3)], skills: [], base: 1 }))).rejects.toMatchObject({ code: '40001' }); expect(await lines()).toEqual(['Line 1', 'Line 2']);
   });
   it('kept offline and refused later: it stays on the phone, for the coach to put on the newer one', async () => {
     const second = phone(); second.wire(false); await second.keep(data({ review: { id: id(603), session: s2, mode: 'write' }, lines: [line(3)], skills: [] })); await phone().keep(data());
@@ -55,7 +55,7 @@ describe('two phones', () => {
   });
   it('only taps on both: the newer answer is not written over unseen', async () => {
     const taps = (aim: 'yes' | 'no', base: number) => data({ review: { id: id(601), session: s2, mode: 'taps', aim }, lines: [], skills: [], base });
-    await phone().keep(taps('yes', 0)); await phone().keep(taps('no', 1)); await expect(phone().keep(taps('yes', 1))).rejects.toMatchObject({ code: 'P0409' }); expect((await reviews())[0]).toMatchObject({ revision: 2, aim: 'no' });
+    await phone().keep(taps('yes', 0)); await phone().keep(taps('no', 1)); await expect(phone().keep(taps('yes', 1))).rejects.toMatchObject({ code: '40001' }); expect((await reviews())[0]).toMatchObject({ revision: 2, aim: 'no' });
   });
 });
 it('joined: the first review stays, its answers unless there is a new one, and a line taken out goes', () => {
