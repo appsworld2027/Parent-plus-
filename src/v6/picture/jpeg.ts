@@ -10,8 +10,9 @@ export async function drawPicture({ image, width, height }: Grabbed): Promise<Pi
   if (typeof document === 'undefined' || !(width > 0 && height > 0)) return null;
   const canvas = document.createElement('canvas'), pen = canvas.getContext?.('2d'); if (!pen) return null; Object.assign(canvas, smallSize(width, height));
   pen.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', 0.84)), bytes = blob && new Uint8Array(await blob.arrayBuffer());
+  // Written at once: toBlob waits for a quiet moment of the phone, for seconds on a busy one.
+  const [kind, text] = canvas.toDataURL('image/jpeg', 0.84).split(','), bytes = kind === 'data:image/jpeg;base64' && text ? Uint8Array.from(atob(text), c => c.charCodeAt(0)) : null;
   // A browser that cannot write a JPEG gives another kind without saying so.
-  if (!blob || !bytes || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.length > CLASS_REVIEW_LIMITS.pictureBytes) return null;
-  return { bytes, url: URL.createObjectURL(blob) };
+  if (!bytes || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.length > CLASS_REVIEW_LIMITS.pictureBytes) return null;
+  return { bytes, url: URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })) };
 }
