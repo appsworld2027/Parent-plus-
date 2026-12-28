@@ -60,7 +60,7 @@ export type WordsAnswer = { text: string; parts: WordsPart[] };
 export type SortRequest = {
   academy: string; words: string; way: 'said' | 'wrote';
   children: AiChild[];
-  /** Other people whose names must not go out: children of other classes, the coach, helpers. */
+  /** Other people whose names must not go out: the coach, helpers. The server adds every child of the academy by itself. */
   others?: string[];
   activities: AiActivity[];
   /** The words the class tracks. An answer uses only these, "Confidence", "Focus" and "Engagement". */
@@ -78,7 +78,7 @@ export type SortLine = {
   /** What the screen shows. On a child's line no other child is named: "a classmate". */ text: string;
   /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). */ quote: string; from: number; to: number;
   /** One child, only on section student. */ student: string | null;
-  /** Section student without `student`: ask "Which one?" with these ids. With `unknown` the name is not on the list, and all are offered. */ ask: string[]; unknown: string | null;
+  /** Section student without `student`: ask who it is and offer these ids. One id alone: heard in another spelling ("Arav" for Aarav), so it is asked as well. With `unknown` (the word as said) the name is not on the list, also when it is a child of another class, and all are offered. */ ask: string[]; unknown: string | null;
   /** "He" or "she" right after a child's sentence: say that it is a guess. */ guess: boolean;
   activity: string | null; worked: boolean | null; skills: AiSkill[]; theme: Theme | null;
   /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: SafetyKind | null;
