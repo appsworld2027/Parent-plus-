@@ -43,6 +43,13 @@ describe('a store that could not be read is not an empty one (QA-DEF-15112)', ()
   it('saved while it is still silent: nothing is deleted, and the older one is offered by itself once it answers', async () => {
     vi.useFakeTimers(); try { const { p, one, neu } = await quiet(); await one.keep('u1', 'a1', neu, new Map()); await one.discard('u1', 'a1', neu.id); expect(words(p)).toEqual(['Good energy']); let told = 0; one.subscribe(() => { told++; }); await vi.advanceTimersByTimeAsync(40_000); expect(one.of('u1', 'a1')).toBeNull(); p.silent(false); await vi.advanceTimersByTimeAsync(40_000); expect(one.of('u1', 'a1')?.draft.words).toBe('Good energy'); expect(told).toBeGreaterThan(0); } finally { vi.useRealTimers(); }
   });
+  it('silent only when a review is saved, after it was read: it is deleted once the store answers, and not offered again after a reload (P358)', async () => {
+    vi.useFakeTimers(); try { const p = phone(), one = p.open(); expect(await one.keep('u1', 'a1', d, sounds)).toBe(true); p.silent(true); await one.discard('u1', 'a1', d.id); expect(words(p)).toHaveLength(1); p.silent(false); await vi.advanceTimersByTimeAsync(40_000); expect(words(p)).toEqual([]); } finally { vi.useRealTimers(); }
+  });
+  it('a write that failed is tried again by itself, and a browser that keeps nothing is not asked for ever', async () => {
+    vi.useFakeTimers(); try { const p = phone(), one = p.open(); await one.load('u1', 'a1'); p.silent(true); expect(await one.keep('u1', 'a1', d, sounds)).toBe(false); p.silent(false); await vi.advanceTimersByTimeAsync(40_000); expect(words(p)).toEqual(['Good energy']); expect(vi.getTimerCount()).toBe(0);
+      const none = createDrafts({ saveDraft: async () => { throw new PhoneError('blocked'); }, dropDraft: async () => undefined, draft: async () => null }); await none.keep('u1', 'a1', d, sounds); expect(vi.getTimerCount()).toBe(0); } finally { vi.useRealTimers(); }
+  });
   it('signed out meanwhile: it is not asked again', async () => { vi.useFakeTimers(); try { const { p, one } = await quiet(); one.forget(); p.silent(false); await vi.advanceTimersByTimeAsync(80_000); expect(one.of('u1', 'a1')).toBeNull(); } finally { vi.useRealTimers(); } });
   it('no store at all, or words nobody can read any more: nothing to wait for, the new one is kept as before', async () => {
     const p = phone(); await p.open().keep('u1', 'a1', d, sounds); [...p.rows.values()][0].words = '{broken'; const one = p.open(); expect(await one.load('u1', 'a1')).toBeNull(); expect(await one.keep('u1', 'a1', newDraft(about), new Map())).toBe(true);
