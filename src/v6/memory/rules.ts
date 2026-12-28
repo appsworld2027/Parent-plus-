@@ -144,7 +144,7 @@ export function forChildPage<N extends Pick<MemoryNote, 'body' | 'quote'>>(note:
   return { ...note, body: classmates(note.body, children, own, t) ?? t('memory.line-names-another'), quote: note.quote === null ? null : classmates(note.quote, children, own, t) };
 }
 /** Kept lines a message to this child's parent may start from: no safety word, no other child. */
-export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own) && classmates(n.body, children, own, shipped) === n.body);
+export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own) && classmates(n.body, children, own, shipped, true) === n.body);
 const SOURCE = { said: 'memory.you-said', wrote: 'memory.you-wrote', added: 'memory.you-added', tapped: 'memory.you-tapped', moment: 'memory.from-record', ai_saw: 'memory.ai-saw', ai_heard: 'memory.heard', ai_idea: 'memory.idea-you-added' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;
 /** The same for an owner who reads the line of a staff coach. */
 const THEIRS = { ...SOURCE, said: 'memory.coach-said', wrote: 'memory.coach-wrote', added: 'memory.coach-added', tapped: 'memory.coach-tapped', ai_saw: 'memory.coach-ai-saw', ai_idea: 'memory.coach-idea' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;

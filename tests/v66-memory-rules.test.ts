@@ -207,3 +207,11 @@ describe('names in Hindi letters, and children this phone does not list (P358)',
   });
   it('an owner reads what the coach said', () => { expect(coveredLine(2, t)).toContain('you said'); expect(coveredLine(2, t, false)).toBe('In 2 classes where the coach said the aim was reached or partly reached'); });
 });
+
+describe('Hindi, Marathi and mixed speech on a child’s page (P358, second reading)', () => {
+  const kids = ['Rehan Khan', 'Neil Shah', 'Myra Sen', 'Diya Patel', 'Mira Das', 'Kabir Sen', 'Tara Bose', 'Dev Nair', 'Sam Roy', 'Jia Mehta', 'Advik More'].map((name, i) => ({ id: `k${i}`, name })), page = (body: string, list = kids) => forChildPage(note({ body, quote: body }), list, 'k0', t).body, sent = (body: string, list = kids) => toParent([note({ body })], list, 'k0').length;
+  const heard = ['नील', 'मायरा', 'दिया', 'मीरा', 'कबीर', 'तारा', 'देव', 'सैम'], says = (h: string) => [`Helped ${h} today`, `${h} ने रेहान को मारा`, `रेहान ने ${h} की मदद की`, `आज रेहान ${h} के साथ खेला`, `रेहान और ${h} खुश थे`, `रेहान ${h}ला मदत केली`, `आज ${h} बहुत खुश था`];
+  it.each(heard)('%s in no sentence', h => { for (const s of says(h)) { expect(page(s), s).not.toContain(h); expect(sent(s), s).toBe(0); } });
+  it.each(['रेहान ने बहुत अच्छा किया', 'रेहान ने balance अच्छा किया', 'Rehan ने अच्छा किया', 'आज रेहान ने नई चीज़ सीखी', 'रेहान ने ध्यान दिया', 'Practised थोड़ा more', 'रेहान ने मेरी मदद की', 'रेहानला मदत केली', 'Asked for more paint'])('an ordinary word stays: %s', s => { expect(page(s)).toBe(s); expect(sent(s)).toBe(1); });
+  it('a child of another class at the start of the line, whom this phone does not know', () => { for (const s of ['Zoya pushed him', 'Zoya helped her up']) { expect(page(s)).toMatch(/^A classmate/); expect(sent(s)).toBe(0); } expect(page('Golu was brave')).toBe('Golu was brave'); expect(sent('Golu was brave')).toBe(0); expect(sent('Shared the paint')).toBe(1); });
+});
