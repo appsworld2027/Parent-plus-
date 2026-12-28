@@ -25,3 +25,5 @@ Drawn once, in `parts.tsx`, for every screen: `NoteLine`, `SourceTag`, `SkillTag
 Decided here, provisional: "worked" said twice on one date counts once; one date reviewed by two coaches is one class; a line with a safety word is not shown under Then and now, Remember for this class or Last time; "Your last classes" of My teaching are the classes the coach reviewed or recorded in.
 
 Known limit: an invited coach's phone knows only the children of their own classes, so the name of a child of another class in the exact words is not replaced on their screen.
+
+A review is saved with the month and week of `courseOf` for that class's own start: `course_month` is `block` + 1, `course_week` is `week` (1 to 4); a course nobody approved is month 1 and the week its lessons stand in.

@@ -46,7 +46,7 @@ function patternOf(values: readonly SkillValue[], t: Words): { kind: SkillKind; 
   const all = values.length, hard = values.filter(v => v === 'work').length;
   if (all < 3) return { kind: 'early', sentence: times(t, all, 'memory.too-early-one', 'memory.too-early') };
   if (values.slice(-3).every(v => v === 'work')) return { kind: 'work', sentence: t('memory.needed-practice', { count: String(hard) }) };
-  if (hard && values.slice(-2).every(v => v === 'up')) return { kind: 'up', sentence: t('memory.hard-at-first') };
+  if (hard && values.slice(-2).every(v => v === 'up')) return { kind: 'up', sentence: t('memory.hard-at-first', { count: '2' }) };
   if (!hard) return { kind: 'up', sentence: t('memory.going-well', { count: String(all) }) };
   return { kind: 'mixed', sentence: t('memory.up-and-down') };
 }
@@ -140,10 +140,12 @@ export function forChildPage<N extends Pick<MemoryNote, 'body' | 'quote'>>(note:
 /** Kept lines a message to this child's parent may start from: no safety word, no other child. */
 export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own));
 const SOURCE = { said: 'memory.you-said', wrote: 'memory.you-wrote', added: 'memory.you-added', tapped: 'memory.you-tapped', moment: 'memory.from-record', ai_saw: 'memory.ai-saw', ai_heard: 'memory.heard', ai_idea: 'memory.idea-you-added' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;
+/** The same for an owner who reads the line of a staff coach. */
+const THEIRS = { ...SOURCE, said: 'memory.coach-said', wrote: 'memory.coach-wrote', added: 'memory.coach-added', tapped: 'memory.coach-tapped', ai_saw: 'memory.coach-ai-saw', ai_idea: 'memory.coach-idea' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 /** Where a line came from (V6-R-80): "You said · 0:42", "You wrote, then edited". */
-export function sourceOf(note: Pick<MemoryNote, 'source' | 'edited'> & ({ at: number | null } | { at_seconds: number | null }), t: Words): string {
-  const at = 'at' in note ? note.at : note.at_seconds; return `${t(SOURCE[note.source])}${note.edited ? t('memory.then-edited') : ''}${at !== null && note.source === 'said' ? ` · ${clock(at)}` : ''}`;
+export function sourceOf(note: Pick<MemoryNote, 'source' | 'edited'> & { mine?: boolean } & ({ at: number | null } | { at_seconds: number | null }), t: Words): string {
+  const at = 'at' in note ? note.at : note.at_seconds; return `${t((note.mine === false ? THEIRS : SOURCE)[note.source])}${note.edited ? t('memory.then-edited') : ''}${at !== null && note.source === 'said' ? ` · ${clock(at)}` : ''}`;
 }
 
 /* ---------- "New across your classes", after Save ---------- */
