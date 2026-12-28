@@ -28,6 +28,7 @@ import { dayIn } from './service';
 import { notedOf, saidTo, usePast } from './past';
 import { forChild, skillsFor, suggestedFor } from './taught';
 import { usePeople } from './usePeople';
+import { seen } from '../shell/seen';
 import { useCourse, useGroupFacts, useLesson } from '../classes/lesson';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -94,7 +95,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
       <Chips>{([t('feedback.growing'), t('feedback.steady'), t('feedback.strong')]).map(v => one(v, 'conf'))}<View pointerEvents="none" style={{ width: '100%', height: 0 }} />{one(t('feedback.low'), 'eff', t('feedback.effort-low'))}{one(t('feedback.good'), 'eff', t('feedback.effort-good'))}{one(t('feedback.great'), 'eff', t('feedback.effort-great'))}</Chips>
       {field('topic', t('feedback.topic-covered'))}{field('milestone', t('feedback.milestone-optional'))}{field('next', t('common.next-step'))}{field('home', t('feedback.try-at-home'))}
     </>}
-    {form.mode === 'voice' && <VoicePanel key={batch} batch={batch} kids={kids} shown={shown} chosen={child?.id ?? ''} voice={now.voice} onVoice={voice => put({ ...now, voice })} />}
+    {form.mode === 'voice' && <VoicePanel key={batch} academy={academy} batch={batch} kids={kids} shown={shown} chosen={child?.id ?? ''} voice={now.voice} onVoice={voice => { put({ ...now, voice }); shell.setWaiting(true); /* as Home would light the bell */ seen.outdate('today '); }} onLate={voice => feedbackForms.late(userId, academy, batch, voice)} />}
     {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={NOTE_BOX} style={{ height: 141.6 }} />
       <TooLong text={form.text} />
       <Quiet style={{ marginTop: 10.5 }}>{t('feedback.the-assistant-only-tidies')}</Quiet></>}

@@ -10,6 +10,8 @@ let rests: Record<string, Rest> = {};
 export const wakeServices = () => { rests = {}; };
 if (typeof window !== 'undefined') window.addEventListener?.('online', wakeServices);
 
+/** It said lately that it is off, or could not be reached. */
+export const resting = (name: string) => { const rest = rests[name]; return !!rest && Date.now() < rest.until; };
 type Answer = { data: unknown; error: unknown };
 const fails = (code: string) => Object.assign(new Error('No answer'), { code });
 /** Answers, or throws with the server's `code`; '' when nothing answered. */

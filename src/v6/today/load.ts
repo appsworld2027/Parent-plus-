@@ -1,5 +1,6 @@
 // The facts behind Today, read in one round of requests whose number does not grow with the academy.
 // Row level security scopes every table; the academy filter keeps one space's rows out of another.
+import type { SpokenDraft } from '../students/onPhone';
 import { supabase } from '../../auth/client';
 import { assertWithinPages } from '../../shared/paging';
 import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
@@ -25,6 +26,8 @@ export type LoadInput = {
   /** Messages that coaches saved for the owner to send. Asked for the owner only. */
   forOwner?: () => Promise<SavedNote[]>;
   team?: () => Promise<Team>;
+  /** Words of Voice that wait on this phone. */
+  spoken?: () => Promise<SpokenDraft[]>;
 };
 
 const DAY = 86_400_000, PAGE = 1000;
@@ -91,7 +94,9 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
   const inClass = new Map<string, Set<string>>(), paused = new Set(joined.filter(e => isPausedOn(away, e.id, today)).map(e => `${e.batch_id} ${e.student_id}`)), isPaused = (batch: string, child: string) => paused.has(`${batch} ${child}`);
   for (const e of joined) if ((!e.ends_on || e.ends_on >= today) && names.has(e.student_id)) inClass.set(e.batch_id, (inClass.get(e.batch_id) ?? new Set()).add(e.student_id));
-  const draftRows: DraftRows[] = waiting.map(d => ({
+  const onPhone = input.spoken ? await soft(input.spoken, []) : [];
+  const draftRows: DraftRows[] = [...waiting, ...onPhone.map(d => ({ id: d.draftId, here: true as const, voice_notes: { batch_id: d.batchId }, voice_draft_items: d.items.map(i => ({ id: i.id, student_id: i.studentId, name_unclear: i.nameUnclear, text: i.text, status: 'pending', scope: i.scope ?? 'student', flag_category: i.flag ?? null })) }))].map(d => ({
+    ...('here' in d && { here: true as const }),
     draftId: d.id, batchId: (Array.isArray(d.voice_notes) ? d.voice_notes[0] : d.voice_notes)?.batch_id ?? '',
     items: (d.voice_draft_items ?? []).filter(i => i.status === 'pending').map(i => {
       const scope = i.scope === 'batch' ? 'batch' as const : 'student' as const;

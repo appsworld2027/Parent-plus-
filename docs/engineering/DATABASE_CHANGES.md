@@ -931,7 +931,7 @@ Files, in the order to apply:
 
 ### 12. Section 6.7, the old ways: `202612281900_v66_close_old_ways`, NOT APPLIED
 Nobody can make a voice note or upload to `voice-notes`; `prepare_class_media` refuses a video; the bucket takes pictures only. Nothing is deleted, the sweep runs on. Way back: `202612281900_v66_close_old_ways.down.txt`. Tests: `tests/v66-close-old-ways-candidate.test.ts`.
-**Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too.
+**Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too. **Done in the code, 28 Dec 2026 (P359, QA-DEF-15048):** no V6 screen calls it any more, for Voice or for typed words. Two screens from before V6 still do (`ObservationsScreen`, `SpeakLauncher`); a coach sees them only with `EXPO_PUBLIC_COACH_V6` off, and then Voice and "Type instead" there stop once this is applied: use the way back first.
 
 ### 13. A last day that was put back: `202612281070_v66_child_left_early`, APPLIED to parentplus-dev 28 Dec 2026
 QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; meanwhile the owner set the last day of a child in it to before that class (`end_enrolment` allows it when no attendance is recorded after that day). `v66_children` then no longer holds the child, and the **whole** request was refused with `child`, on every retry.

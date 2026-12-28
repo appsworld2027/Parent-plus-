@@ -1,15 +1,21 @@
-// Feedback by voice (V6-SCR-28, Voice): record, read what was heard, settle an unclear name. The recording, its words and the split by child are the existing voice service's.
+// Feedback by voice (V6-SCR-28, Voice): record, read what was heard, settle an unclear name. The sound goes to the words service and is kept nowhere (spoken.ts, V6-R-77).
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, RoundButton } from '../../ui/v6/parts';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
-import { MAX_VOICE_SECONDS, awaitLateDraft, createAndUploadVoiceNote, draftForNote, isSafetyFlag, requestVoiceDraft, type PendingDraft, type RecordedAudio } from '../../voice/service';
+import { MAX_VOICE_SECONDS, isSafetyFlag, type PendingDraft } from '../../voice/service';
+import { REVIEW_FUNCTIONS } from '../../contracts/reviewAi';
+import { resting, wakeServices } from '../review/quiet';
+import { reviewServices } from '../review/services';
+import type { Services } from '../review/prepare';
 import { useShell } from '../shell/context';
 import { useTight } from '../../ui/v6/dock';
 import type { Written } from './forms';
 import { whichOf } from './model';
+import { newId } from './newId';
+import { heardWords, spokenDraft } from './spoken';
 import { WhoIsIt } from './WhoIsIt';
 
 /** The child a sentence is about: settled by the server or the coach, or the child chosen under "For" when the sentence names nobody. undefined: still to ask. */
@@ -17,30 +23,28 @@ export function childOf(item: PendingDraft['items'][number], settled: Record<str
   if (item.scope === 'batch') return null;
   return settled[item.id] ?? item.studentId ?? (chosen && kids.some(k => k.id === chosen) && !item.nameUnclear && whichOf(item.text, kids).name === null ? chosen : undefined);
 }
-export function VoicePanel({ batch, kids, shown, chosen, voice, onVoice, engine: given }: { batch: string; kids: { id: string; name: string }[]; shown: (id: string) => string; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; engine?: RecorderEngine | null }) {
+export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice, onLate, engine: given, services = reviewServices }: { academy: string; batch: string; kids: { id: string; name: string }[]; shown: (id: string) => string; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; /** The words came when the coach had left. */ onLate: (v: NonNullable<Written['voice']>) => void; engine?: RecorderEngine | null; services?: Pick<Services, 'words' | 'online'> }) {
   const { t } = useLook(), tight = useTight(), { toast } = useShell(), [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), /** The browser is asking for the microphone. */ asking = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // A recording that was saved but not read yet is read again instead of recorded again.
-  const saved = useRef<string | null>(null);
+  // A recording that could not be read is read again instead of recorded again: in memory only, gone when the coach leaves.
+  const sound = useRef<Blob | null>(null);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
-  async function read(audio: RecordedAudio | null) {
-    setBusy(true);
+  async function read(said: Blob) {
+    sound.current = said; setBusy(true);
     try {
-      if (audio) saved.current = (await createAndUploadVoiceNote(batch, { ...audio, seconds: Math.min(audio.seconds, MAX_VOICE_SECONDS) })).voiceNoteId;
-      const note = saved.current!; let transcript = '', draft: PendingDraft | null = audio ? null : await draftForNote(note);
-      if (!draft) try { transcript = (await requestVoiceDraft(note)).transcript ?? ''; draft = await draftForNote(note); } catch (e) { draft = (e as { late?: boolean }).late ? await awaitLateDraft(note) : null; }
-      if (!draft) throw new Error('No draft');
-      saved.current = null; if (live.current) onVoice({ draft, transcript: transcript || draft.items.map(i => i.text).join(' '), settled: {} });
+      const text = await heardWords(academy, said, services); sound.current = null;
+      if (!text) { if (live.current) toast(t('feedback.say-something-first')); return; }
+      const next = { draft: spokenDraft({ academy, batch, kids, text }, newId), transcript: text, settled: {} }; if (live.current) onVoice(next); else onLate(next);
     } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) setBusy(false); }
   }
   async function stop() {
     if (stopping.current) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
     let audio; try { audio = await engine!.stop(); } catch { toast(t('feedback.no-microphone')); return; }
-    await read(audio);
+    await read(audio.blob);
   }
   async function tap() {
-    if (busy || asking.current) return; if (listening) return stop(); if (saved.current) return read(null);
-    if (!engine) { toast(t('feedback.voice-unavailable')); return; }
+    if (busy || asking.current) return; if (listening) return stop(); if (sound.current) { wakeServices(); /* their own tap: asked again */ return read(sound.current); }
+    if (!engine || resting(REVIEW_FUNCTIONS.words) /* said before they talk, not after */) { toast(t('feedback.voice-unavailable')); return; }
     asking.current = true;
     try { await engine.start(); } catch { if (live.current) toast(t('feedback.no-microphone')); return; } finally { asking.current = false; }
     stopping.current = false; setListening(true); cap.current = setTimeout(() => { void stop(); }, MAX_VOICE_SECONDS * 1000);
@@ -49,6 +53,8 @@ export function VoicePanel({ batch, kids, shown, chosen, voice, onVoice, engine:
   return <Card top={10}>
     <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
     <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : 'feedback.tap-and-talk')}</Quiet>
+    {/* Stop sends the sound, so it is said before the first tap (V6-R-79, QA-DEF-15048); V6 does not draw it. */}
+    <Quiet center>{t('feedback.sound-goes')}</Quiet>
     <Quiet center>{t('feedback.names-are-matched')}</Quiet>
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
