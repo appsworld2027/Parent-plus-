@@ -3,7 +3,7 @@ import collections, csv, glob, json, os, re, sys
 R = sys.argv[1]; N = 'testing/results/2026-12-28/Q360g-v66-rules-01-74'; E = N + '/evidence'; SHA = '20822620'
 rows = [r for n in 'AB' for r in csv.DictReader(open(f'{R}/result-{n}.csv'))]; assert len({r['rule'] for r in rows}) == 74
 ok = lambda s: s.replace('|', '/').replace('\n', ' ').strip()
-DEF = {'V6-R-73': ('QA-DEF-15050', 'rule-73'), 'V6-R-49': ('QA-DEF-15051', 'rule-49'), 'V6-R-46': ('QA-DEF-15052', ''), 'V6-R-41': ('QA-DEF-15053', '')}
+DEF = {'V6-R-73': ('QA-DEF-15050', 'rule-73'), 'V6-R-49': ('QA-DEF-15051', 'rule-49'), 'V6-R-46': ('QA-DEF-15052', ''), 'V6-R-41': ('QA-DEF-15053', ''), 'V6-R-06': ('QA-DEF-15053', '')}
 cited = sorted({m for r in rows for m in re.findall(r'(?:tests|testing/v6)/[\w./+-]+\.(?:spec|test)\.tsx?', r['proof'])}); res = collections.defaultdict(lambda: [0, 0, ''])
 for l in open(f'{R}/browser-github.txt'):
     s, x = l.rstrip('\n').split('  ', 1); f = x.split(' › ')[0]; res[f][0] += 1; res[f][1] += s != 'PASS'; res[f][2] = 'GitHub run 52390683885, the same tree 00dd23f85'

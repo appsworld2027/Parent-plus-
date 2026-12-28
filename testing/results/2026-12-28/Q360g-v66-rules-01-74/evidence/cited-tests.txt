@@ -2,6 +2,7 @@ PASS  testing/v6/access.big-text.spec.ts  129 tests, 0 failed  (GitHub run 52390
 PASS  testing/v6/access.calm-and-offline.spec.ts  15 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
 PASS  testing/v6/addstudents.spec.ts  20 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
 PASS  testing/v6/cancel.spec.ts  13 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
+PASS  testing/v6/check-step.spec.ts  36 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
 PASS  testing/v6/classes.spec.ts  134 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
 PASS  testing/v6/creative.spec.ts  9 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
 PASS  testing/v6/feedback.spec.ts  62 tests, 0 failed  (GitHub run 52390683885, the same tree 00dd23f85)
