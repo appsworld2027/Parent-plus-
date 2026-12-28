@@ -171,10 +171,12 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   useEffect(() => {
     if (!supabase || Platform.OS !== 'web') return;
     let live = true, looking = false; const own = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('coachplus-sign-in'); tabs.current = own;
+    // A link from an e-mail has a sign-in of its own: its page and what is typed there stay, whoever signs in or out elsewhere (QA-DEF-15034). Saving or leaving it looks at the browser's sign-in by itself.
+    const link = () => linkBusy.current || !!heldNow.current;
     const look = async () => {
-      const me = lastUser.current; if (!someone || !me || looking) return; looking = true;
+      const me = lastUser.current; if (!someone || !me || looking || link()) return; looking = true;
       try {
-        const { data, error: failure } = await supabase!.auth.getSession(); if (!live || failure || lastUser.current !== me) return;
+        const { data, error: failure } = await supabase!.auth.getSession(); if (!live || failure || lastUser.current !== me || link()) return;
         if (data.session?.user.id === me) onThisPhone.arrive(me); // signed in here on its own: what it records may stay on the phone
         else if (data.session) { setSession(null); setTimeout(reopen, 0); } // somebody else is signed in now, and stays so
         else await supabase!.auth.signOut({ scope: 'local' });
@@ -338,6 +340,9 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     return () => { active = false; subscription.remove(); };
   }, []);
 
+  // After a reset link this tab belongs to whoever is signed in here: what the screens of the link's account had read is not theirs, as when the sign-in library tells of a change.
+  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) seen.forget(); lastUser.current = here.user.id; setSession(here); };
+
   const logout = useCallback(async (options?: { keepDrafts?: boolean; everywhere?: boolean }) => {
     if (!supabase) return null;
     dismiss();
@@ -347,7 +352,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       const here = await supabase.auth.getSession().then(r => r.data.session, () => null);
       if (here && here.user.id !== link.user.id) {
         await endSessionsWithKey(link.access_token, 'local');
-        setHeld(null); setSession(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        setHeld(null); takeOver(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
         return null;
       }
     }
@@ -375,7 +380,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     await setPasswordWithKey(token, password);
     // Nobody else holds the link's own sign-in when another account is signed in here, so it ends too.
     const othersEnded = await endSessionsWithKey(token, same ? 'others' : 'global');
-    if (here && !same) setSession(here);
+    if (here && !same) takeOver(here);
     return { othersEnded, otherAccount: !!here && !same };
   }, []);
 

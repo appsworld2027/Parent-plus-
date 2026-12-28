@@ -18,3 +18,10 @@ test('drawn again: small, and without place, time or phone', async ({ page }) =>
   const wide = await run(3000, 2000); expect(wide).toMatchObject({ before: ['Exif', 'GPS', '2026:12', 'FICTIONAL'], after: [], size: [1080, 720], start: [255, 216], url: true }); expect(wide.middle[0]).toBeGreaterThan(200); expect(wide.middle[2]).toBeLessThan(110);
   expect((await run(1500, 3000)).size).toEqual([540, 1080]); expect((await run(400, 300)).size).toEqual([400, 300]);
 });
+test('it does not wait for a quiet moment of the phone: canvas.toBlob does, and then the tap seems to do nothing', async ({ page }) => {
+  await page.goto('about:blank'); const ran = await page.evaluate(async ([code, limits]) => {
+    const { drawPicture } = new Function('CLASS_REVIEW_LIMITS', `const exports = {}; ${code}; return { drawPicture };`)(limits) as { drawPicture: (g: object) => Promise<{ bytes: Uint8Array } | null> };
+    let quiet = 0; HTMLCanvasElement.prototype.toBlob = function () { quiet++; }; const c = document.createElement('canvas'); c.width = 800; c.height = 600; c.getContext('2d')!.fillRect(0, 0, 400, 300); // a phone that is never quiet
+    const out = await Promise.race([drawPicture({ image: c, width: 800, height: 600 }), new Promise<'nothing'>(r => setTimeout(() => r('nothing'), 1500))]); return { quiet, start: out && out !== 'nothing' ? [...out.bytes.slice(0, 2)] : out };
+  }, [code, CLASS_REVIEW_LIMITS] as const); expect(ran).toEqual({ quiet: 0, start: [255, 216] });
+});
