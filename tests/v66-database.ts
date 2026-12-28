@@ -51,12 +51,10 @@ export type World = {
   /** The same for one function with named arguments, objects sent as json. */ fn: <T = any>(name: string, args: Record<string, unknown>) => Promise<T>;
   /** All rows, as the owner of the database. */ rows: <T = Record<string, any>>(sql: string, params?: unknown[]) => Promise<T[]>;
 };
-export async function v66World(files: string[] = V66_FILES): Promise<World> {
-  const db = await liveDatabase(); for (const f of files) try { await db.exec(`reset role; ${sqlOf(f)}`); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); }
-  const who = (u: string | null) => (u ? `reset role; set request.jwt.claim.sub='${u}'; set role authenticated;` : `reset role; set request.jwt.claim.sub=''; set role anon;`);
-  await db.exec(`reset role; set session_replication_role = replica;`);
-  for (const u of [owner, admin, coach, other, gone, rival, parent, parent2]) { await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `u${u.slice(-1)}@example.test`]); await db.query('insert into public.profiles(id,display_name) values ($1,$2)', [u, `Fictional Person ${u.slice(-1)}`]); }
-  await db.exec(`insert into public.academies(id,owner_id,name) values ('${academy}','${owner}','Fictional Art House'),('${elsewhere}','${rival}','Fictional Far House');
+/** The academy as SQL, also for a real PostgreSQL (testing/v6/p342/race.mts). */
+export const worldSql = () => `reset role; set session_replication_role = replica;
+  ${[owner, admin, coach, other, gone, rival, parent, parent2].map(u => `insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ('${u}','u${u.slice(-1)}@example.test',now(),false); insert into public.profiles(id,display_name) values ('${u}','Fictional Person ${u.slice(-1)}');`).join('\n')}
+    insert into public.academies(id,owner_id,name) values ('${academy}','${owner}','Fictional Art House'),('${elsewhere}','${rival}','Fictional Far House');
     insert into public.batches(id,academy_id,name) values ('${art}','${academy}','Little Artists'),('${clay}','${academy}','Clay'),('${far}','${elsewhere}','Far');
     insert into public.students(id,academy_id,name) values ('${mira}','${academy}','Mira Shah'),('${mira2}','${academy}','Mira Rao'),('${kabir}','${academy}','Kabir Sen'),('${tara}','${academy}','Tara Bose'),('${dev}','${academy}','Dev Nair'),('${zoya}','${academy}','Zoya Khan'),('${omar}','${elsewhere}','Omar Ali');
     insert into public.enrolments(academy_id,student_id,batch_id,starts_on,ends_on) values ('${academy}','${mira}','${art}',current_date-60,null),('${academy}','${mira2}','${art}',current_date-60,null),('${academy}','${kabir}','${art}',current_date-60,null),
@@ -68,7 +66,11 @@ export async function v66World(files: string[] = V66_FILES): Promise<World> {
     insert into public.family_children(id,family_id,name) values ('${id(63)}','${id(61)}','Mira'),('${id(64)}','${id(62)}','Kabir');
     insert into public.parent_connection_requests(id,academy_id,student_id,family_id,child_id,parent_user_id,guardian_email,status,link_id,invite_id,parent_name,child_name) values ('${id(65)}','${academy}','${mira}','${id(61)}','${id(63)}','${parent}','u7@example.test','approved','${miraLink}','${id(67)}','P','Mira'),('${id(66)}','${academy}','${kabir}','${id(62)}','${id(64)}','${parent2}','u8@example.test','approved','${kabirLink}','${id(68)}','P','Kabir');
     insert into public.parent_coach_links(id,academy_id,student_id,family_id,child_id,parent_user_id,guardian_email,coach_approved_at,coach_approved_by,approval_request_id) values ('${miraLink}','${academy}','${mira}','${id(61)}','${id(63)}','${parent}','u7@example.test',now(),'${owner}','${id(65)}'),('${kabirLink}','${academy}','${kabir}','${id(62)}','${id(64)}','${parent2}','u8@example.test',now(),'${owner}','${id(66)}');
-    set session_replication_role = origin;`);
+    set session_replication_role = origin;`;
+export async function v66World(files: string[] = V66_FILES): Promise<World> {
+  const db = await liveDatabase(); for (const f of files) try { await db.exec(`reset role; ${sqlOf(f)}`); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); }
+  const who = (u: string | null) => (u ? `reset role; set request.jwt.claim.sub='${u}'; set role authenticated;` : `reset role; set request.jwt.claim.sub=''; set role anon;`);
+  await db.exec(worldSql());
   const call = async (sql: string, params: unknown[] = []) => {
     await db.exec('savepoint c');
     try { const r = (await db.query<Record<string, unknown>>(sql, params)).rows[0]; await db.exec('release savepoint c'); return (r ? Object.values(r)[0] : undefined) as never; } catch (e) { await db.exec('rollback to savepoint c; release savepoint c'); const x = e as { code: string; hint?: string }; return `${x.code}:${x.hint ?? ''}` as never; }
