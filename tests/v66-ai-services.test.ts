@@ -62,7 +62,7 @@ describe('Hindi written in Urdu letters', () => {
   test('the second question is not allowed, or fails: the first answer stays', async () => { const f = fake(says('آج')); expect(await run(f, async () => false)).toBe('آج'); expect(f).toHaveBeenCalledTimes(1); expect(await run(fake(says('آج'), () => json({}, 500)))).toBe('آج'); });
 });
 describe('a long note', () => {
-  test('goes to Groq first, a short one to Cloudflare; of three parts the last begins at Cloudflare, for Groq gives 8,000 tokens a minute', () => { expect(sortOrder(['cloudflare', 'groq'], 300)).toEqual(['cloudflare', 'groq']); expect(sortOrder(['cloudflare', 'groq'], 301)).toEqual(['groq', 'cloudflare']); expect(sortOrder(['cloudflare', 'groq'], 1700, 1)).toEqual(['groq', 'cloudflare']); expect(sortOrder(['groq', 'cloudflare'], 1700, 2)).toEqual(['cloudflare', 'groq']); expect(sortOrder(['cloudflare'], 900)).toEqual(['cloudflare']); expect(sortOrder(['groq'], 1700, 2)).toEqual(['groq']); });
+  test('goes to Groq first and leaves Cloudflare its time; a short one the other way', () => { expect(sortOrder(['cloudflare', 'groq'], 300)).toEqual(['cloudflare', 'groq']); expect(sortOrder(['cloudflare', 'groq'], 301)).toEqual(['groq', 'cloudflare']); expect(sortOrder(['cloudflare'], 900)).toEqual(['cloudflare']); });
 });
 describe('when one is full, slow or wrong', () => {
   const both = ['cloudflare', 'groq'] as const;

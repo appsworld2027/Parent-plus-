@@ -11,7 +11,7 @@ export const createReviewSort = (deps: Deps) => createHandler('sort', deps, asyn
   if (p.questions.length) {
     await a.count(r.academy); const left = a.left(), faults: unknown[] = []; let timer: ReturnType<typeof setTimeout> | undefined; const over = new Promise<never>((_ok, no) => { timer = setTimeout(() => no(new ServiceFault('full')), left); }); over.catch(() => undefined);
     // The parts of a long note side by side. One that fails or is late is missing: its sentences come back as they were said.
-    try { raws = await Promise.all(p.questions.map((q, i) => Promise.race([think(deps.env, sortOrder(a.services, r.words.length, i), q, [], a.signal, left, deps.fetch), over]).catch(e => { faults.push(e); return null; }))); } finally { clearTimeout(timer); }
+    try { raws = await Promise.all(p.questions.map(q => Promise.race([think(deps.env, sortOrder(a.services, r.words.length), q, [], a.signal, left, deps.fetch), over]).catch(e => { faults.push(e); return null; }))); } finally { clearTimeout(timer); }
     if (faults.length === raws.length) throw faults.find(e => !(e instanceof ServiceFault && e.kind === 'full')) ?? faults[0];
   }
   const answer = p.checkAll(raws); if (!answer) throw new Refusal('PROVIDER'); return answer;

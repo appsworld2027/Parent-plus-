@@ -19,9 +19,9 @@ import { kindOf } from './sort';
 export function Saved({ work: w, d, sheet }: PageProps) {
   const { c, t, coach } = useLook(), shell = useShell(), { academy } = useAuth(), classes = useClasses(), done = w.done!, { data } = done, zone = w.world.timeZone;
   // Every line that was kept: a moment nobody changed is not sent again, it joins on the server, and counts here like the others. Then the ideas the coach added.
-  const lines = [...d.lines.filter(l => l.on && kindOf(l) === 'line' && !!l.text.trim()), ...data.lines.filter(l => !d.lines.some(x => x.id === l.id))].map(l => ({ section: l.section, student: l.student ?? null, safety: l.safety ?? null })), of = (section: string) => lines.filter(l => l.section === section).length, kids = [...new Set(lines.flatMap(l => (l.student ? [l.student] : [])))], cls = of('class'), nx = of('next'), y = of('you'), aim = data.review.aim;
+  const lines = [...d.lines.filter(l => l.on && kindOf(l) === 'line' && !!l.text.trim()), ...data.lines.filter(l => !d.lines.some(x => x.id === l.id))].map(l => ({ section: l.section, student: l.student ?? null, safety: l.safety ?? null, /** A guess nobody had in sight is never offered for a parent. */ unseen: 'guess' in l && !!l.guess && !l.seen })), of = (section: string) => lines.filter(l => l.section === section).length, kids = [...new Set(lines.flatMap(l => (l.student ? [l.student] : [])))], cls = of('class'), nx = of('next'), y = of('you'), aim = data.review.aim;
   // Only the owner's words reach a parent (V6-R-24); a line with a safety word is never offered for one.
-  const first = appRole(academy) === 'Owner' ? kids.find(id => lines.some(l => l.student === id && !l.safety)) : undefined;
+  const first = appRole(academy) === 'Owner' ? kids.find(id => lines.some(l => l.student === id && !l.safety && !l.unseen)) : undefined;
   /** The next date of this very class: another class may come first today. */
   const next = classes.rows && classesOf(classes.rows, classes.now).filter(x => x.batchId === d.class.batch && !x.cancelled && Date.parse(x.session.starts_at) > Date.parse(d.class.startsAt)).sort((a, b) => Date.parse(a.session.starts_at) - Date.parse(b.session.starts_at))[0];
   const goTo = (route: 'chist' | 'student' | 'teach' | 'plan' | 'feedback', params: Record<string, string> = {}) => { w.onClose(); shell.go(route, params); };

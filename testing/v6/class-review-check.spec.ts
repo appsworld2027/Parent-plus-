@@ -64,6 +64,10 @@ test('a name in another spelling is marked as a guess, with the words; one tap t
   await button(page, 'Not Aarav').click(); await expect(ask).toContainText('You said Arav. Who is it?'); await expect(ask.getByRole('button').first()).toHaveText('Aarav'); await expect(line(page, 'Brave')).toHaveCount(0); await expect(button(page, 'Answer 1 question to save')).toBeVisible();
   await ask.getByRole('button', { name: 'Aarav' }).click(); expect((await save(page, 'Save 1 note')).p_lines).toEqual([expect.objectContaining({ student: 'k0', body: 'Brave', quote: 'Arav was brave.' })]);
 });
+test('Save goes first to a guess that is below the screen, then saves; one that was in sight is saved at once', async ({ page }) => {
+  await wrote(page, `${['The room was loud', 'The mats were wet', 'We sang a song', 'The warm up was long', 'We used the big hall', 'The paint was dry', 'The game was quick', 'We cleaned the floor'].join('. ')}. Arav was brave.`); const mark = page.getByTestId('v6-guess'); await expect(mark).not.toBeInViewport(); const go = button(page, /^Save 9 notes$/); await go.click();
+  await expect(mark).toBeInViewport({ ratio: 1 }); expect(await saves(page)).toHaveLength(0); await expect(go).toBeVisible(); await go.click(); await expect(sheet(page).getByText('Saved', { exact: true })).toBeVisible(); expect(await saves(page)).toHaveLength(1);
+});
 test('a line is ticked off, changed, moved, removed and added: only what is ticked is saved, as it stands', async ({ page }) => {
   await wrote(page, 'The room was loud. Aarav was brave. The gallery walk worked well. We ran out of paper.');
   await line(page, 'Gallery walk worked well').click(); await expect(line(page, 'Gallery walk worked well')).not.toBeChecked();

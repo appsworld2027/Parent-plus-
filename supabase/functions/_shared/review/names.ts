@@ -96,6 +96,8 @@ const IS_DOING = new Set([...PEOPLE_DO].filter(w => !/^(?:ka|ki|ke|se|का|क
 /** Also names, and nothing one says of a class: typed in small letters they are the child. */
 const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman');
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
+/** "Taught", "climbed", "was": behind a name it says what somebody does. */
+export const doesIt = (raw: string): boolean => { const k = norm(raw); return IS_DOING.has(k) || DID.has(k) || /^[a-z]{2,}ed$/.test(k); };
 /** Letters this rule cannot read (Urdu, Cyrillic and others): a name in them would not be found, so the sentence is not sent. */
 export const unreadable = (text: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}\u0900-\u0D7F]/u.test(text.replace(UNSEEN, ''));
 const apartByOne = (a: string, b: string) => { if (a === b || Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1); };

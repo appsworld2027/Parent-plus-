@@ -26,10 +26,8 @@ export function mayAsk(env: Env, service: Service): boolean {
   if (service === 'cloudflare') return env.CLOUDFLARE_ZDR_CONFIRMED === 'yes' && !!env.CLOUDFLARE_API_TOKEN && /^[0-9a-z]{8,64}$/i.test(env.CLOUDFLARE_ACCOUNT_ID ?? '');
   return service === 'groq' && env.GROQ_ZDR_CONFIRMED === 'yes' && !!env.GROQ_API_KEY;
 }
-/** A long note is slow at Cloudflare's model, so Groq is asked first (measured 28 Dec 2026: testing/v6/p314/v66-ai-measurement-2.md). Groq gives 8,000 tokens a minute, enough for two parts: the third begins at Cloudflare. */
-export function sortOrder(services: readonly Service[], letters: number, part = 0): Service[] {
-  if (letters <= LIMITS.longWords) return [...services]; const first: Service = part > 1 ? 'cloudflare' : 'groq'; return services.includes(first) ? [first, ...services.filter(s => s !== first)] : [...services];
-}
+/** A long note is slow at Cloudflare's model, so Groq is asked first (measured 28 Dec 2026: testing/v6/p314/v66-ai-measurement-2.md). */
+export const sortOrder = (services: readonly Service[], letters: number): Service[] => (letters > LIMITS.longWords && services.includes('groq') ? ['groq', ...services.filter(s => s !== 'groq')] : [...services]);
 export function readServices(env: Env, job: Job): { state: 'OFF' | 'SETUP' | 'ON'; services: Service[] } {
   const own = SETTINGS[job]; if (env[own.on] !== 'on') return { state: 'OFF', services: [] };
   const asked = (env[own.services]?.trim() ? env[own.services]!.split(',').map(s => s.trim()) : [...own.usual]) as Service[];

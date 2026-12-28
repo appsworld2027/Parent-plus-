@@ -51,14 +51,15 @@ function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
 
-/** Letters of one part: usually this many, at most the second number, and at most three parts. Groq needs its own thinking inside the tokens, and Cloudflare about ten seconds for 600 letters. */
-const PART = { usual: 600, most: 1200, parts: 3 };
-/** A long note cut at the ends of sentences into parts of about the same length. What does not fit is not sent. */
+/** Letters of one part: usually this many, at most the second number (a note of 1,800 letters in one question used up all its tokens), and at most two parts: Groq gives 8,000 tokens a minute, and two parts use 4,200 to 5,900 (measured 28 Dec 2026, testing/v6/p314/v66-ai-measurement-2.md). */
+const PART = { usual: 600, most: 1200, parts: 2 };
+/** A long note cut in the middle, at the end of a sentence; where the coach made no stop at all, between two words. What does not fit is not sent. */
 function inParts(open: readonly Sentence[]): Sentence[][] {
-  const all = open.reduce((n, s) => n + s.sent.length + 1, 0), count = Math.min(PART.parts, Math.ceil(all / PART.usual)), size = Math.min(PART.most, all / count), out: Sentence[][] = []; let now = 0;
-  for (const s of open) {
-    const n = s.sent.length + 1, last = out[out.length - 1], full = now + n > (out.length < count ? size : PART.most) + 1;
-    if (!last || full) { if (out.length === PART.parts) break; out.push([s]); now = n; } else { last.push(s); now += n; }
+  const long = (l: readonly Sentence[]) => l.reduce((n, s) => n + s.sent.length + 1, 0), all = long(open), count = Math.min(PART.parts, Math.ceil(all / PART.usual)), size = Math.min(PART.most, all / Math.max(1, count));
+  const whole = open.reduce<Sentence[][]>((l, s) => { const last = l[l.length - 1]; if (s.torn && last && long(last) + s.sent.length < PART.most) last.push(s); else l.push([s]); return l; }, []), out: Sentence[][] = []; let now = 0;
+  for (const g of whole) {
+    const n = long(g), last = out[out.length - 1], full = now + n / 2 > size || now + n > PART.most + 1;
+    if (!last || (full && !(out.length === count && now + n <= PART.most + 1))) { if (out.length === PART.parts) break; out.push([...g]); now = n; } else { last.push(...g); now += n; }
   }
   return out;
 }

@@ -10,7 +10,7 @@ import { aimWords } from '../memory/parts';
 import { CaptureSheet, Head, Middle, Opened, useOpened } from '../record/parts';
 import type { ReviewSheetProps } from '../shell/sheets';
 import { FoundDraft, Leaving, WIDE, type PageProps } from './Asked';
-import { CheckLines } from './CheckLines';
+import { CheckLines, unseenGuess } from './CheckLines';
 import { countKept, questions } from './draft';
 import { Saved } from './Saved';
 import { Choose, Listening, Preparing, Recording, Trouble, Writing } from './Talk';
@@ -30,12 +30,14 @@ function Pages(props: ReviewSheetProps) {
 /** Delete or keep the recording: V6's chips of the foot, a little smaller than the others. */
 function Keep({ title, on, onPress }: { title: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tap reach={{ top: 7, bottom: 7, left: 2, right: 2 }} aria-pressed={on} onPress={onPress} style={{ paddingVertical: 7, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip }}><T size={12} weight={600} color={on ? c.onAccent : c.ink}>{title}</T></Tap>; }
 function Check({ work: w, d, sheet }: PageProps) {
-  const { t, world: { facts, away } } = w, q = questions(d), n = countKept(d, facts, t), [look, setLook] = useState(0);
+  const { t, world: { facts, away } } = w, q = questions(d), n = countKept(d, facts, t), [look, setLook] = useState(0), [show, setShow] = useState<{ id: string } | null>(null);
+  /** A guess is saved only when the coach has had it in sight: the first press goes there, as it does to a question. */
+  const save = () => { const l = unseenGuess(d.lines); if (!l) { void w.save(); return; } setShow({ id: l.id }); w.setD({ ...d, lines: d.lines.map(x => (x.id === l.id ? { ...x, seen: true } : x)) }); };
   return <CaptureSheet {...sheet} size="full" title={t('rev.check')} step={1} foot={<>
     {d.sounds.length > 0 && <View role="group" accessibilityLabel={t('rev.recording')} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}><Quiet size={12.5} style={{ flexGrow: 1 }}>{t('rev.recording')}</Quiet><Keep title={t('rev.delete-on-save')} on={!d.keep} onPress={() => w.setD({ ...d, keep: false })} /><Keep title={t('rev.keep-on-phone')} on={d.keep} onPress={() => w.setD({ ...d, keep: true })} /></View>}
-    {w.editing ? <Quiet center>{t('rev.tap-done')}</Quiet> : <><Btn {...WIDE} kind="main" disabled={w.saving || (!q && !n)} title={q ? (q === 1 ? t('rev.answer-one') : t('rev.answer-many', { count: q })) : !n ? t('rev.nothing-yet') : n === 1 ? t('rev.save-one') : t('rev.save-many', { count: n })} onPress={() => { if (q) setLook(look + 1); else void w.save(); }} /><Quiet center>{t('rev.only-ticked')}</Quiet></>}</>}>
+    {w.editing ? <Quiet center>{t('rev.tap-done')}</Quiet> : <><Btn {...WIDE} kind="main" disabled={w.saving || (!q && !n)} title={q ? (q === 1 ? t('rev.answer-one') : t('rev.answer-many', { count: q })) : !n ? t('rev.nothing-yet') : n === 1 ? t('rev.save-one') : t('rev.save-many', { count: n })} onPress={() => { if (q) setLook(look + 1); else save(); }} /><Quiet center>{t('rev.only-ticked')}</Quiet></>}</>}>
     {w.newer && <Newer row={w.newer} />}
-    <CheckLines draft={d} facts={facts} away={away} editing={w.editing} onEditing={w.setEditing} onChange={w.setD} onSortAgain={words => { void w.again(words); }} look={look} /></CaptureSheet>;
+    <CheckLines draft={d} facts={facts} away={away} editing={w.editing} onEditing={w.setEditing} onChange={w.setD} onSortAgain={words => { void w.again(words); }} look={look} show={show} /></CaptureSheet>;
 }
 /** What another phone saved for this class meanwhile, to read beside these lines (4.7). It is changed on its own page. */
 function Newer({ row }: { row: ClassMemoryRow }) {
