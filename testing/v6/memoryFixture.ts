@@ -15,6 +15,7 @@ export const sessionOf = (n: number) => (n === 21 ? 'mon1' : `past${n}`), dateOf
 /** The prototype's history as the database would answer it. */
 export async function keptIn(v6: Page, subject: string): Promise<{ kept: Kept; data: Data }> {
   const all: Rec[] = JSON.parse(await v6.evaluate('JSON.stringify(HIST())') as string), names: Record<string, string> = JSON.parse(await v6.evaluate('JSON.stringify(Object.fromEntries(acts().map(a => [a[0].toLowerCase(), a[0]])))') as string), data = week(subject), kids = KIDS[subject]; let id = 0;
+  data.batch_teaching_paths = data.batch_teaching_paths.map(p => ({ ...p, created_at: at('2026-12-08', '09:00') })); // the course was confirmed before the first of these classes
   const title = (name: string) => names[name.toLowerCase()] ?? names[name.toLowerCase().replace(/ game$/, '')] ?? name.charAt(0).toUpperCase() + name.slice(1);
   const rows = all.map((r): ClassMemoryRow => ({
     session_id: sessionOf(r.n), batch_id: 'b1', class_name: r.cls, starts_at: at(dateOf(r.n), '16:00'), ends_at: at(dateOf(r.n), '17:00'), cancelled: false, coach_id: COACH, coach_name: null, mine: true, done: [],

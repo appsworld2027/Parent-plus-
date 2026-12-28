@@ -73,3 +73,7 @@ test('a line about a child’s safety is marked among the moments', async ({ pag
   const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); await openMemory(page, 'chist', B1, { kept: { ...kept, rows: kept.rows.slice(-1).map(r => ({ ...r, notes: [{ ...r.notes[0], body: 'Aarav was hit and cried', safety: 'harm' as const }] })) }, data }); await ready(page);
   await page.getByRole('button', { name: 'Moments', exact: true }).click(); await expect(page.getByText('About a child’s safety. Never sent to parents.')).toBeVisible();
 });
+test('a class taught before the course was confirmed does not count as covered', async ({ page, browser }) => {
+  const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); data.batch_teaching_paths = data.batch_teaching_paths.map(p => ({ ...p, created_at: '2026-12-20T03:30:00.000Z' })); await openMemory(page, 'chist', B1, { kept, data }); await ready(page);
+  await expect(page.getByText('Curriculum covered')).toBeVisible(); await expect(page.getByText('Not yet', { exact: true })).toHaveCount(4);
+});

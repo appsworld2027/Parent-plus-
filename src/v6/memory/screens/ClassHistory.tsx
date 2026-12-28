@@ -9,7 +9,7 @@ import { ErrorCard, Loading } from '../../../ui/v6/states';
 import { activitiesOf } from '../../classes/activities';
 import { useCourse, useGroupFacts, useLesson } from '../../classes/lesson';
 import { classFor, classesOf } from '../../classes/model';
-import { courseOf, monthOffered } from '../../classes/picked';
+import { courseOf, inCourse, monthOffered } from '../../classes/picked';
 import { useClasses } from '../../classes/useClasses';
 import { useShell } from '../../shell/context';
 import { Page } from '../../shell/Frame';
@@ -35,6 +35,8 @@ export const ClassHistory: V6Screen = ({ params }) => {
   // No class exists any more and none was asked for: the one taught last.
   const all = memory.days, days = batch ? all : all.filter(d => d.batch === all.at(-1)?.batch), name = live.find(b => b.id === batch)?.name ?? days.at(-1)?.className, labels = classLabels(live, rows.sessions, data.timezone);
   const now = batch ? courseOf(rows.teach, batch, data.now) : null, plan = courseNow(now, (batch && rows.agreed?.[batch]) || [], course.pack ? monthOffered(course.pack, facts)?.weeks.map(w => w.theme) ?? [] : []);
+  // A review from before the course was confirmed says nothing about its weeks; the Roadmap counts the same way.
+  const taught = (at: string) => !!batch && inCourse(rows.teach, batch, at), courseDays = days.filter(d => taught(d.startsAt)), courseRows = memory.rows.filter(r => taught(r.starts_at));
   return <Page title={title} sub={name}>
     {live.length > 1 && <View role="group" accessibilityLabel={t('chist.which-class')}><Chips>{live.map(b => <Chip key={b.id} title={labels[b.id]} on={b.id === batch} onPress={() => look({ picked: b.id })} />)}</Chips></View>}
     {!days.length ? <NothingYet title={t('chist.no-reviews-yet')} message={t('chist.no-reviews-message')} /> : <>
@@ -45,7 +47,7 @@ export const ClassHistory: V6Screen = ({ params }) => {
           <LastFive days={days} />
           <Worked days={days} />
           {!!batch && !!everywhere.days && <Attention days={everywhere.days} here={inClass(batch, rows.enrolments, data.today)} />}
-          {plan.weeks.length > 0 && <Card><Label>{t('chist.curriculum-covered')}</Label>{plan.weeks.map((w, i) => { const at = { course: facts.course, month: plan.month, week: i + 1 }, count = covered(days, at), theirs = count > 0 && !answeredByReader(memory.rows, at, count);
+          {plan.weeks.length > 0 && <Card><Label>{t('chist.curriculum-covered')}</Label>{plan.weeks.map((w, i) => { const at = { course: facts.course, month: plan.month, week: i + 1 }, count = covered(courseDays, at), theirs = count > 0 && !answeredByReader(courseRows, at, count);
             return <ListRow key={i} lead={<Mark tone={count ? 'done' : 'waits'}>{i + 1}</Mark>} title={w} sub={theirs ? t(count === 1 ? 'chist.their-covered-one' : 'chist.their-covered', { count }) : coveredLine(count, t)} last={i === plan.weeks.length - 1} />; })}</Card>}
           <SectionTitle>{t('chist.all-classes')}</SectionTitle>{[...days].reverse().map((d, i) => <ReviewRow key={d.session} day={d} timeZone={data.timezone} last={i === days.length - 1} onPress={() => shell.go('crec', { session: d.session, batch: d.batch })} />)}
         </>}
