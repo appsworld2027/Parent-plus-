@@ -13,6 +13,7 @@ import { classTime } from '../today/model';
 import { WIDE, type PageProps } from './Asked';
 import { momentsIn, secondsOf } from './draft';
 import type { Problem } from './prepare';
+import { wakeServices } from './quiet';
 
 const TROUBLE = { blocked: ['🔒', 'rev.blocked', 'rev.blocked-message'], offline: ['📡', 'rev.offline', 'rev.offline-message'], error: ['⚠️', 'rev.error', 'rev.error-message'], empty: ['🔎', 'rev.empty', 'rev.empty-message'], busy: ['⚠️', 'rev.busy', 'rev.error-message'], long: ['⚠️', 'rev.long', 'rev.long-message'] } as const satisfies Record<Problem | 'blocked', readonly [string, string, string]>;
 /** What happens with it, said before the tap (V6-R-79). */
@@ -20,7 +21,7 @@ function Told({ words }: { words: string }) { const { c, t } = useLook(); return
 
 export function Trouble({ work: w, d, sheet }: PageProps) {
   const { t } = w, [icon, head, words] = TROUBLE[w.trouble], mic = w.trouble === 'blocked', nothing = !d.sounds.length && d.mode !== 'write', half = mic || d.step === 'choose'; // nothing to check yet: the class stays in sight
-  return <CaptureSheet {...sheet} size={half ? 'half' : 'full'} title={t('rev.review-class')} step={0} foot={<><Btn {...WIDE} kind="main" title={t(mic ? 'rev.try-microphone' : 'rev.try-again')} onPress={() => { if (w.trouble === 'long' && nothing) w.pick(); else void (mic ? w.retry() : nothing ? w.record(d) : w.ready(d)); }} /><Btn wide title={t('rev.write-instead')} onPress={w.write} />{mic || nothing ? <Btn wide title={t('rev.use-taps')} onPress={w.taps} /> : <Btn wide kind="ghost" title={t('rev.back-to-words')} onPress={() => w.setPage('work')} />}</>}>
+  return <CaptureSheet {...sheet} size={half ? 'half' : 'full'} title={t('rev.review-class')} step={0} foot={<><Btn {...WIDE} kind="main" title={t(mic ? 'rev.try-microphone' : 'rev.try-again')} onPress={() => { wakeServices(); if (w.trouble === 'long' && nothing) w.pick(); else void (mic ? w.retry() : nothing ? w.record(d) : w.ready(d)); }} /><Btn wide title={t('rev.write-instead')} onPress={w.write} />{mic || nothing ? <Btn wide title={t('rev.use-taps')} onPress={w.taps} /> : <Btn wide kind="ghost" title={t('rev.back-to-words')} onPress={() => w.setPage('work')} />}</>}>
     <View role="alert" style={{ flexGrow: 1 }}><Middle><T aria-hidden size={half ? 28 : 44} line={half ? 1.2 : 1.45}>{icon}</T><Head>{t(head)}</Head><Quiet center>{t(words)}</Quiet></Middle></View></CaptureSheet>;
 }
 export function Recording({ work: w, sheet }: PageProps) {

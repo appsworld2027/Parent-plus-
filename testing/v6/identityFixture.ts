@@ -68,7 +68,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       }
       if (path.endsWith('/rpc/v6_page_extra')) return reply({ name: who.coach, called: false, subject: who.id, gender: fake.noGender ? null : who.gender, look: {}, classes: [] }); // whose page it is, as the server says it
       const table = path.split('/rest/v1/')[1];
-      if (table === 'batches' && fake.noLeftOffColumn && url.searchParams.get('select')?.includes('page_left_off')) return reply({ code: '42703', message: 'column does not exist' }, 400);
+      if (table === 'batches' && fake.noLeftOffColumn && url.searchParams.get('select')?.includes('page_left_off')) { (window as any).__rpc.push({ name: 'refused', body: url.search }); return reply({ code: '42703', message: 'column does not exist' }, 400); }
       if (table === 'coach_profile') return reply({ gender: fake.noGender ? null : who.gender, expertise: [who.id], call_name: fake.callName ?? (fake.accountName ?? who.coach).split(' ')[0] });
       if (table === 'profiles') return reply({ display_name: fake.accountName ?? who.coach });
       if (table === 'coach_look') return reply({ size_id: `size:${fake.size ?? 'M'}` });

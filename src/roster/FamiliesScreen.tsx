@@ -45,7 +45,7 @@ const R = 35, LEN = 2 * Math.PI * R;
 function FamiliesRingArc({ connected, total }: { connected: number; total: number }) {
   const part = total ? Math.min(1, connected / total) * LEN : 0;
   return <View accessibilityLabel={`${connected} of ${total}`} style={s.ring}>
-    <Svg width={78} height={78} viewBox="0 0 78 78" style={StyleSheet.absoluteFill} accessible={false}>
+    <Svg width={78} height={78} viewBox="0 0 78 78" style={StyleSheet.absoluteFill}>
       <Circle cx={39} cy={39} r={R} fill="none" stroke={c.raised} strokeWidth={8} />
       {part > 0 && <Circle testID="families-ring-arc" data-testid="families-ring-arc" cx={39} cy={39} r={R} fill="none" stroke={c.mint} strokeWidth={8} strokeDasharray={`${part.toFixed(2)} ${(LEN - part).toFixed(2)}`} transform="rotate(-90 39 39)" />}
     </Svg>
