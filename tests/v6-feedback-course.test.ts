@@ -5,7 +5,7 @@ import { createLibrary } from '../src/library';
 import type { SessionPlan } from '../src/teaching';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../src/onboarding/v6Subjects';
 import { planOf, type ClassFacts } from '../src/v6/classes/picked';
-import { compose, emptyForm, fieldsOf } from '../src/v6/students/model';
+import { compose, emptyForm, fieldsOf, offersOf } from '../src/v6/students/model';
 import { areasOf, forChild, knownSkills, skillsFor, suggestedFor } from '../src/v6/students/taught';
 import { SUBJECTS } from '../testing/v6/studentsBackend';
 import { COURSE_FILES } from './support/courses';
@@ -94,22 +94,22 @@ describe('the suggested sentences', () => {
     expect(at({ tapped: ['Catching', 'Throwing'] })).toBe('Throw a sock into a box.'); expect(at({ tapped: ['Teamwork'] })).toBe(''); expect(at({})).toBe('Catch a sock ten times.');
     expect(at({ tapped: ['Catching'], said: ['Try at home: Catch a sock ten times.'] })).toBe('Catch with eyes on the sock.'); expect(at({ tapped: ['Throwing'], facts: facts('cricket') })).toBe('Roll a sock ball to a wall. Do this with an adult.'); expect(at({ tapped: ['Catching'], facts: facts('cricket') })).toBe('');
   });
-  it('nothing tapped: V6’s own next step', () => expect(fieldsOf(emptyForm(), ask(), t).next).toBe('Practise catching and throwing'));
+  it('nothing tapped: V6’s own next step', () => expect(offersOf(emptyForm(), ask(), t).next).toBe('Practise catching and throwing'));
   it('the skill tapped last gives the next step', () => {
     expect(ask({ tapped: ['Catching'] }).next).toBe('Call "mine" before the catch'); expect(ask({ tapped: ['Catching', 'Throwing'] }).next).toBe('Point the free hand at the target');
   });
   it('a milestone is only a hint, for one child, and never in the message until the coach writes it (V6-R-27)', () => {
     expect(ask({ tapped: ['Catching'] }).milestone).toBe(''); const s = ask({ tapped: ['Catching'], child: true }); expect(s.milestone).toBe('Watches the ball into the hands');
-    const form = { ...emptyForm('k'), skills: ['Catching'] }; expect(fieldsOf(form, s, t).milestone).toBe(''); expect(compose(form, s, 'Aarav', t)!.text).not.toContain('Watches the ball');
+    const form = { ...emptyForm('k'), skills: ['Catching'] }; expect(fieldsOf(form, s).milestone).toBe(''); expect(compose(form, s, 'Aarav', t)!.text).not.toContain('Watches the ball');
   });
   it('what was said lately is not suggested again at once', () => {
     const said = ['Aarav worked on catching. Milestone: watches the ball into the hands. Next: Call "mine"  before the catch. Try at home: x'];
     const s = ask({ tapped: ['Catching'], said, child: true }); expect(s.next).not.toBe('Call "mine" before the catch'); expect(s.milestone).toBe('Uses both hands');
   });
   it('"Practise …" said last week gives way to a next step of today’s lesson', () => {
-    const s = ask({ said: ['The group worked on catching and throwing. Next: Practise catching and throwing.'] }); expect(fieldsOf(emptyForm(), s, t).next).toBe('Call "mine" before the catch');
+    const s = ask({ said: ['The group worked on catching and throwing. Next: Practise catching and throwing.'] }); expect(offersOf(emptyForm(), s, t).next).toBe('Call "mine" before the catch');
   });
   it('the coach’s own topic and words win', () => {
-    const s = ask({ tapped: ['Catching'] }); expect(fieldsOf({ ...emptyForm(), skills: ['Catching'], topic: 'Fielding' }, s, t).next).toBe('Practise fielding'); expect(fieldsOf({ ...emptyForm(), next: 'Rest' }, s, t).next).toBe('Rest');
+    const s = ask({ tapped: ['Catching'] }); expect(offersOf({ ...emptyForm(), skills: ['Catching'], topic: 'Fielding' }, s, t).next).toBe('Practise fielding'); expect(fieldsOf({ ...emptyForm(), next: 'Rest' }, s).next).toBe('Rest');
   });
 });

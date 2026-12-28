@@ -13,7 +13,7 @@ export type PlanInput = {
   batchId?: string; sessionId?: string;
 };
 
-const STAGE_ORDER: StageKind[] = ['warmup', 'main', 'explore', 'close'];
+export const STAGE_ORDER: StageKind[] = ['warmup', 'main', 'explore', 'close'];
 const MIN_MINUTES = 10, MAX_MINUTES = 240;
 
 // Keep a filter only when it leaves something to choose from (a refinement never empties the list).
