@@ -42,7 +42,10 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P361 (`session_01GSzEddpKxSSWSUjudssQ92`) | Q3: privacy and rights | `qa/v66-privacy` | `testing/v6/p361/` | Active |
 | P314's agent (P362 is closed unused) | Founder's pages, rules book, phone test | `v6.6/founder-pack` | the scripts of those | Active |
 
-  Next free index P363; next free defect 15025. **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+  Next free index P363; next free defect 15030 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+
+**P314 checkpoint before the hosted V6.6 step (28 Dec 2026, 03:40 UTC).** NOT applied yet. Waits for: the proof that `main` works on a database with these files (agent of P314, on 6e97f31b6) and an independent look at the last changes of 1020 and 1030.
+Order on `parentplus-dev`, one file at a time, read back after each (blobs at `v6.6/database` 6e97f31b6): 202612281000 6c9379cb6; 1010 b9b119755; 1020 bb93c1c3e; 1030 9475b177d; 1040 739beb896; 1050 dfd257517. Right before: the md5 of the four live functions that 1050 replaces is read again and must equal class_media_path_allowed 57f13127, parent_can_read_handoff 97bc4243, finish_class_media 785fdde9, queue_parent_feedback 9b333a90. A file that gives up on a lock is run again. 202612281060 only after `picture-cleanup` is deployed. 202612281900 NOT before V6.6 is in `main`. The switches of the three AI functions stay off.
 
 ### Rules for every V6.6 session (P314, 28 Dec 2026, 02:55 UTC; founder: "I meant more sessions and agents to move super fast")
 
