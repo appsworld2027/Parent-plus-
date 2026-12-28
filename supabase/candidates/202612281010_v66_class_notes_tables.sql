@@ -8,6 +8,8 @@ do $$ begin
   if to_regprocedure('coach_private.v66_my_academy_ids()') is null then raise exception '202612281010: apply 202612281000 first; nothing applied'; end if;
 end $$;
 
+-- main is live: rather give way after half a second than hold it up, or stop a parent's answer in a deadlock (that is noticed after one second). Apply as ONE transaction; at 55P03 nothing is done, run it again.
+do $$ begin perform pg_catalog.set_config('lock_timeout', '500ms', true); end $$;
 create table if not exists public.class_reviews (
   id uuid primary key,
   academy_id uuid not null references public.academies(id) on delete cascade,

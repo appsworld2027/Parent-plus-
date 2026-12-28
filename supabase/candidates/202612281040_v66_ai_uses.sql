@@ -4,6 +4,7 @@
 -- Additive: one table, two functions. Safe to run twice. After 202612281020 (it uses its refusal).
 -- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin if to_regprocedure('coach_private.v66_refuse(text,text)') is null or to_regclass('coach_private.child_spellings') is null then raise exception '202612281040: apply 202612281020 and the names files first; nothing applied'; end if; end $$;
+do $$ begin perform pg_catalog.set_config('lock_timeout', '500ms', true); end $$;
 create table if not exists public.ai_uses (
   id bigint generated always as identity primary key,
   academy_id uuid not null references public.academies(id) on delete cascade,

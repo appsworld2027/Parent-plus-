@@ -24,7 +24,7 @@ export type AiKind = 'words' | 'sort' | 'moment';
 /** What the database refuses beyond. Lengths are in characters. */
 export const CLASS_REVIEW_LIMITS = {
   body: 500, quote: 500, title: 80, words: 3000, points: 7, students: 30, caption: 140, theme: 60, topic: 200, lesson: 120, activityName: 160, activityKey: 160, skill: 60,
-  skillsPerLine: 8, linesPerRequest: 200, reflectionsPerRequest: 30, linesPerReview: 400, removedPerRequest: 400, seconds: 36_000, courseWeek: 60, courseMonth: 60,
+  skillsPerLine: 8, linesPerRequest: 200, reflectionsPerRequest: 30, linesPerReview: 400, removedPerRequest: 400, /** Kept in whole seconds: parts are cut off, 12.9 is 12. */ seconds: 36_000, courseWeek: 60, courseMonth: 60,
   /** Rows of one read. */ page: 200, defaultPage: 20,
   /** The shared picture, a JPEG drawn again on the phone. */ pictureBytes: 5_242_880, pictureLongestSide: 1080,
 } as const;
@@ -50,7 +50,7 @@ export type ClassReviewIn = {
 /** A key point of a recording, for its own page. Points of a class or child also go along as lines; those of Others are only here. What was said in a video as a whole is never sent, only the short words behind a point. */
 export type CapturePoint = { body: string; source: NoteSource; quote?: string | null; at_seconds?: number | null };
 /** `session` empty: linked to no class; then no lines, but My teaching lines may go along. purpose me: reflections, and with a class lines for the next class. purpose keep: no session, no student, no lines. purpose review: a session and nothing else.
- *  `students`: the children it is about and, for a photo or video, every child who can be seen in it. Each of those needs a parent's yes. */
+ *  `students`: needed for purpose student. The children it is about and, for a photo or video, every child who can be seen in it. Each of those needs a parent's yes. */
 export type CaptureIn = {
   id: string; academy: string; session?: string | null; students?: string[]; mode: CaptureMode; purpose: CapturePurpose; title: string; words?: string | null; points?: CapturePoint[]; seconds?: number | null;
   activity_key?: string | null; activity_name?: string | null; has_sound?: boolean; from_file?: boolean; /** The words were written with AI and checked by the coach. */ with_ai?: boolean;
@@ -63,7 +63,7 @@ export type ClassReviewFunctions = {
   save_capture: { in: { p_capture: CaptureIn; p_lines: NoteLineIn[]; p_skills: NoteSkillIn[]; p_reflections: ReflectionIn[] }; out: { id: string; state: 'joined' | 'waiting' | 'alone'; review: string | null; revision: number | null } };
   /** Title, words and "the sound is still on my phone". null leaves a field as it is. The lines are changed in the review. p_expected_revision: the one the phone last read; null does not ask, for "Remove the sound". */
   change_capture: { in: { p_capture: string; p_title: string | null; p_words: string | null; p_has_sound: boolean | null; p_expected_revision: number | null }; out: { id: string; revision: number } };
-  /** `pictures`: shared pictures of moments of this class. They stay with the parent until they are taken back. */
+  /** Deleting an id the server does not know is not an error, and a save of that id that arrives later is refused with `deleted`. `pictures`: shared pictures of moments of this class. They stay with the parent until they are taken back. */
   delete_class_review: { in: { p_review: string }; out: { id: string; pictures: number } };
   delete_capture: { in: { p_capture: string }; out: { id: string } };
   /** p_name: the title as it is on that day. */

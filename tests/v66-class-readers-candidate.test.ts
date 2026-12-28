@@ -78,6 +78,10 @@ describe('class_memory', () => {
     await w.as(owner); const r = await klass() as ClassMemoryRow[]; expect(r).toHaveLength(4); expect(r.filter(x => x.mine)).toHaveLength(1); for (const x of r) expect(x.reflections.length).toBe(x.mine ? 1 : 0); expect(JSON.stringify(r)).not.toMatch(/my own 20[12]|Slow down/);
     expect((await klass(null) as ClassMemoryRow[]).map(x => x.batch_id).filter(b => b === clay)).toHaveLength(1);
   });
+  it('a line of My teaching that waits beside the owner\u2019s own moment of the same class stays the coach\u2019s (R-85)', async () => {
+    await w.as(admin); expect(await w.fn('save_capture', { p_capture: { id: id(601), academy, session: s2, mode: 'text', purpose: 'me', title: 'T' }, p_lines: [], p_skills: [], p_reflections: [{ id: id(602), body: 'PRIVATE', source: 'wrote' }] })).toMatchObject({ state: 'waiting' });
+    await w.as(owner); await w.fn('save_capture', { p_capture: { id: id(603), academy, session: s2, mode: 'text', purpose: 'class', title: 'T' }, p_lines: [L(604)], p_skills: [], p_reflections: [] }); const r = await klass() as ClassMemoryRow[]; expect(r.some(x => x.mine && x.session_id === s2)).toBe(true); expect(JSON.stringify(r)).not.toContain('PRIVATE'); await w.as(admin); expect(JSON.stringify(await klass())).toContain('PRIVATE');
+  });
   it('an admin sees their own only, and a coach asks in vain for another class', async () => { await w.as(admin); expect(await klass()).toEqual([]); await w.as(coach); expect(await klass(clay)).toEqual([]); expect(await klass(art, null, 20, elsewhere)).toBe('42501:access'); });
   it('a class another one was joined into also shows the dates of the old one', async () => { await w.root(); await w.db.exec(`update public.batches set merged_into='${clay}', archived_at=now() where id='${art}'`); await w.as(owner); expect((await klass(clay) as ClassMemoryRow[]).map(x => x.batch_id)).toEqual([art, clay, art, art, art]); await w.as(coach); expect(await klass(art)).toHaveLength(3); });
   it('pages follow each other without a gap, and rows of one moment come together', async () => {

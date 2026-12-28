@@ -87,6 +87,23 @@ describe('the right child', () => {
     await save({}, { lines: [about(kabir)] }); await keep({ id: m2, students: [kabir] }); await w.fn('set_activity_done', { p_session: s2, p_activity: 'own:beam', p_name: 'Beam', p_done: true }); await w.root(); expect(await w.call(`update public.class_sessions set batch_id = $1 where id = $2`, [clay, s2])).toBeUndefined(); // what save_class_session does
     for (const t of ['class_reviews', 'class_notes', 'captures', 'class_activity_ticks']) expect([t, await w.rows(`select batch_id from public.${t}`)]).toEqual([t, [{ batch_id: clay }]]);
   });
+  it('one who left and came back was not in the class while they were away', async () => {
+    await w.as(owner); expect(await w.call(`select public.add_batch_students($1,$2,$3)`, [academy, art, [tara]])).toBe(1); expect(await w.rows(`select away from public.enrolment_pauses`)).toEqual([{ away: true }]); await w.as(coach);
+    expect(await save({}, { lines: [about(tara)] })).toBe('22023:child'); expect(await save({ session: s9 }, { lines: [about(tara)] })).toMatchObject({ revision: 1 });
+  });
+  it('a line that is there can be corrected although the child\u2019s last day was put back or the class moved since; a new line for that child cannot be made', async () => {
+    await save({ session: s9 }, { lines: [about(kabir), about(mira, { id: n3 })] }); await w.root(); await w.db.exec(`set session_replication_role = replica; update public.enrolments set ends_on = current_date - 12 where student_id = '${kabir}'; set session_replication_role = origin`); await w.as(coach);
+    expect(await save({ session: s9 }, { lines: [about(kabir, { body: 'Again' }), about(mira, { id: n3, body: 'Better' })], at: 1 })).toMatchObject({ revision: 2 }); expect(await save({ session: s9 }, { lines: [about(kabir, { id: n1 })], at: 2 })).toBe('22023:child'); expect(await save({ session: s9 }, { lines: [about(kabir, { id: n3 })], at: 2 })).toBe('22023:child');
+  });
+  it('after two classes were made one the coach goes on writing for the dates of the old one; one whose access ended does not', async () => {
+    await save({ session: s9 }); await w.root(); await w.db.exec(`update public.batches set merged_into='${clay}', archived_at=now() where id='${art}'; set session_replication_role = replica; update public.academy_staff set batch_ids='{${clay}}' where user_id in ('${coach}','${gone}'); set session_replication_role = origin`); await w.as(coach);
+    expect(await save({ session: s9, aim: 'no' }, { at: 1 })).toMatchObject({ revision: 2 }); expect(await keep()).toMatchObject({ state: 'alone' }); expect(await w.fn('set_activity_done', { p_session: s2, p_activity: 'own:x', p_name: 'X', p_done: true })).toBe(true); await w.as(gone); expect(await keep({ id: m2 })).toBe('42501:access');
+  });
+  it('\u201cWhich Mira?\u201d: a recording follows its line to the other child; a photo does not, there the list says who can be seen', async () => {
+    await keep({ purpose: 'student', students: [mira] }, { lines: [about(mira)] }); await w.as(owner); await w.fn('record_coach_media_consent', { target_academy: academy, target_student: mira, guardian_name: 'P', evidence_note: 'On paper', allow_photos: true, allow_videos: true, allow_parent_sharing: true }); await w.as(coach); await keep({ id: m2, mode: 'photo', students: [mira] }, { lines: [about(mira, { id: n3 })] });
+    await save({}, { lines: [about(mira2), about(mira2, { id: n3 })] }); expect(await w.rows('select capture_id, student_id from public.capture_students order by capture_id')).toEqual([{ capture_id: m1, student_id: mira2 }, { capture_id: m2, student_id: mira }]); expect(await count('public.captures')).toBe(2);
+    expect((await notes()).map(n => [n.id, n.student_id, n.capture_id])).toEqual([[n2, mira2, m1], [n3, mira2, null]]); // Mira Rao's parent agreed to no photo: the line is kept, its link to the photo is not
+  });
   it('a class that was cancelled or an archived child does not lose the note that was still on the phone', async () => {
     await w.root(); await w.db.exec(`set session_replication_role = replica; update public.class_sessions set status='cancelled' where id='${s2}'; update public.students set archived_at=now() where id='${kabir}'; set session_replication_role = origin`); await w.as(coach);
     expect(await save({}, { lines: [about(kabir)] })).toMatchObject({ revision: 1 });
@@ -117,9 +134,14 @@ describe('limits and form', () => {
       ['source', [{}, { lines: [line({ source: 'ai' as never })] }]], ['section', [{}, { lines: [line({ section: 'you' as never })] }]], ['safety', [{}, { lines: [line({ safety: 'x' as never })] }]], ['worked without activity', [{}, { lines: [line({ worked: true })] }]],
       ['key without name', [{}, { lines: [line({ activity_key: 'own:beam' })] }]], ['bad key', [{}, { lines: [line({ activity_key: 'beam', activity_name: 'Beam' })] }]], ['a picture', [{}, { lines: [{ ...line(), url: 'https://example.test/a.jpg' } as never] }]], ['line is a word', [{}, { lines: ['x'] }]],
       ['id is no id', [{}, { lines: [line({ id: 'n1' })] }]], ['seconds', [{ seconds: -1 }]], ['mode', [{ mode: 'video' as never }]], ['aim', [{ aim: '60%' as never }]], ['week', [{ course_week: 61 }]], ['course', [{ course: 'Bad Course!' }]], ['more in the review', [{ path: '/a' } as never]], ['revision', [{}, { at: -1 }]], ['no revision', [{}, { at: null }]],
-      ['lines no list', [{}, { lines: {} }]], ['no lines', [{}, { lines: null }]], ['31 reflections', [{}, { mine: Array.from({ length: 31 }, (_, i) => ({ id: id(3000 + i), body: 'x', source: 'said' })) }]], ['theme', [{}, { mine: [{ id: q1, body: 'x', source: 'said', theme: x(61) }] }]], ['a control letter', [{}, { lines: [line({ body: 'a\u0007b' })] }]]];
+      ['lines no list', [{}, { lines: {} }]], ['no lines', [{}, { lines: null }]], ['31 reflections', [{}, { mine: Array.from({ length: 31 }, (_, i) => ({ id: id(3000 + i), body: 'x', source: 'said' })) }]], ['a file name with a My teaching line', [{}, { mine: [{ id: q1, body: 'x', source: 'said', path: '/a' }] }]], ['theme', [{}, { mine: [{ id: q1, body: 'x', source: 'said', theme: x(61) }] }]], ['a control letter', [{}, { lines: [line({ body: 'a\u0007b' })] }]]];
     for (const [name, args] of wrong) expect([name, await save(...args)]).toEqual([name, expect.stringMatching(/^22023:(form|limit)$/)]);
     expect(await count('public.class_reviews')).toBe(0); expect(await count('public.class_notes')).toBe(0);
+  });
+  it('a part of a second is rounded down: a time from a recording never blocks a save', async () => {
+    await save({ seconds: 41.7 }, { lines: [line({ at_seconds: 12.4 })], mine: [{ id: q1, body: 'x', source: 'said', at_seconds: 0.9 }] }); await keep({ seconds: 9.99, points: [{ body: 'p', source: 'said', at_seconds: 3.5 }] });
+    expect(await w.rows(`select r.seconds, n.at_seconds, m.at_seconds mine, c.seconds sound, c.points->0->>'at_seconds' point from public.class_reviews r, public.class_notes n, public.coach_reflections m, public.captures c`)).toEqual([{ seconds: 41, at_seconds: 12, mine: 0, sound: 9, point: '3' }]);
+    for (const at_seconds of [-0.5, 36001, '12']) expect(await save({ id: r2, session: s9 }, { lines: [line({ id: n3, at_seconds: at_seconds as number })] })).toBe('22023:form');
   });
   it('a review holds at most 400 lines', async () => {
     await save({}, { lines: many(200) }); await save({}, { lines: many(200, i => ({ id: id(4000 + i) })), at: 1 }); expect(await save({}, { lines: [line()], at: 2 })).toBe('22023:limit'); expect(await count('public.class_notes')).toBe(400);
@@ -165,6 +187,7 @@ describe('save_capture', () => {
     expect(await keep({ purpose: 'keep', session: null })).toMatchObject({ state: 'alone' });
     for (const more of [{ session: s2 }, { session: null, students: [kabir] }]) expect(await keep({ id: m2, purpose: 'keep', ...more })).toBe('22023:form'); expect(await keep({ id: m2, purpose: 'keep', session: null }, { lines: [line()] })).toBe('22023:form'); expect(await keep({ id: m2, purpose: 'keep', session: null }, { mine: [{ id: q1, body: 'x', source: 'said' }] })).toBe('22023:form');
   });
+  it('a recording about a child names the child', async () => { expect(await keep({ purpose: 'student' })).toBe('22023:form'); expect(await keep({ purpose: 'student' }, { lines: [about(kabir)] })).toBe('22023:form'); });
   it('about a child without a class: a child the coach teaches, and no lines', async () => {
     expect(await keep({ purpose: 'student', session: null, students: [kabir, mira] })).toMatchObject({ state: 'alone' }); expect(await w.rows('select student_id from public.capture_students order by 1')).toEqual([{ student_id: mira }, { student_id: kabir }]); expect(await keep({ id: m2, purpose: 'student', session: null, students: [kabir, zoya] })).toBe('22023:child'); expect(await keep({ id: m2, purpose: 'student', session: null, students: [kabir] }, { lines: [about(kabir)] })).toBe('22023:form');
     expect(await keep({ id: m2, purpose: 'student', session: s2, students: [dev] })).toBe('22023:child');
@@ -176,6 +199,7 @@ describe('save_capture', () => {
     expect(await change(null, null, false)).toEqual({ id: m1, revision: 2 }); expect(await change('New name', null, null, 2)).toEqual({ id: m1, revision: 3 }); expect(await change(null, 'Other words', null, 3)).toEqual({ id: m1, revision: 4 }); expect(await w.rows('select title, words, has_sound from public.captures')).toEqual([{ title: 'New name', words: 'Other words', has_sound: false }]);
     expect(await change(null, 'Older words', null, 3)).toBe('P0409:changed'); expect(await change(null, 'Other words', null, 3)).toEqual({ id: m1, revision: 4 }); // the same change again, after a lost answer
     expect(await change('x'.repeat(81), null, null)).toBe('22023:form'); expect(await change(null, 'x'.repeat(3001), null)).toBe('22023:form'); expect(await change(' ', null, null)).toBe('22023:form'); expect(await change(null, null, true)).toBe('22023:form');
+    await keep({ id: m2, purpose: 'review', mode: 'audio', has_sound: true, words: null }); const mark = (p_title: string | null, p_words: string | null) => w.fn('change_capture', { p_capture: m2, p_title, p_words, p_has_sound: null, p_expected_revision: null }); expect(await mark(null, 'the whole talk')).toBe('22023:form'); expect(await mark('Monday', ' ')).toMatchObject({ revision: 2 });
   });
 });
 
@@ -189,6 +213,10 @@ describe('deleting', () => {
     await save(); await keep({ id: m2, session: s9 }, { lines: [line({ id: n3 })] }); await w.fn('delete_class_review', { p_review: r1 }); await w.fn('delete_capture', { p_capture: m2 });
     expect(await save()).toBe('P0409:deleted'); expect(await keep({ id: m2, session: s9 }, { lines: [line({ id: n3 })] })).toBe('P0409:deleted'); expect(await count('public.class_notes')).toBe(0); expect(await save({ id: r2 })).toMatchObject({ revision: 1 });
     expect(JSON.stringify(await w.rows('select * from coach_private.kept_requests'))).not.toMatch(/shapes|moment/i);
+  });
+  it('deleted before the save arrived: the late save is refused and leaves nothing', async () => {
+    expect(await w.fn('delete_class_review', { p_review: r1 })).toEqual({ id: r1, pictures: 0 }); expect(await w.fn('delete_capture', { p_capture: m1 })).toEqual({ id: m1 }); expect(await save({}, { lines: [about(kabir)] })).toBe('P0409:deleted'); expect(await keep({}, { lines: [about(kabir)] })).toBe('P0409:deleted');
+    for (const t of ['class_reviews', 'captures', 'class_notes']) expect([t, await count(`public.${t}`)]).toEqual([t, 0]); expect(await w.fn('delete_class_review', { p_review: r1 })).toEqual({ id: r1, pictures: 0 }); await w.as(owner); expect(await w.fn('delete_capture', { p_capture: m1 })).toBe('42501:access');
   });
   it('a recording takes along the lines that still wait, not those of a saved review', async () => {
     await keep({}, { lines: [about(kabir)] }); await keep({ id: m2, session: s9 }, { lines: [about(kabir, { id: n3 })] }); await save({}, { lines: [] });
