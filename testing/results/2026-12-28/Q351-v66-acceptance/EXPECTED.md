@@ -184,6 +184,12 @@ Screen rows are for four subjects (drawing, phonetics, gymnastics, football), wi
 | R86 | V6-R-86 | Coach | See 42-13 | The class is known before anything is written | M |
 | R88 | V6-R-88 | Coach | Roadmap, classes over without an answer | Not covered | M |
 | R89 | V6-R-89 | Server | A service without ZDR_CONFIRMED, without key, job off; Groq for pictures; stand-in | Never asked | M |
+| 36-1 | 8, 15036 | Coach | A parent asked to connect: open the notice, then say yes | The request itself is in front, with the parent's name; yes connects them | M |
+| 36-2 | 8, 15036 | Coach | Student, Families, Invite, for the same child and for another | The invitation of that child is in front | M |
+| 37-1 | 4.7, 15037 | Coach | No connection during a class, Home was open: Record at an activity, a student's note, Save; then the connection comes back | Class, activity and children are offered; "Not saved yet"; the note arrives once, at its class, activity and child | M |
+| 38-1 | 4.6, 15038 | Coach | Share a picture, open the recording | A way to take it back | M |
+| 39-1 | 6.4, 15039 | Coach | AI off, class review with ideas | The ideas are not called AI | M |
+| 40-1 | 4.2, 15040 | Coach | A photo with one child marked, purpose Class | The line is on the child's page, or the app says where it stands | M |
 
 ## Section 3, the screens
 

@@ -25,12 +25,13 @@ if ROUND in 'ghi':  # P363: the finished commit, four subjects and everything el
     SRC = {f'{sub}-{k}': (f'{sub}: the built app in Chromium on real local sign-in, API and database; stand-ins for speech, AI and the file store', SHA) for sub in SUBS for k in ('accept', 'voice', 'walk2', 'walk3')}
     SRC |= {'kept': ('The built app in Chromium on real local sign-in, API and database; what stays of a video', SHA), 'bar': ('The built app in Chromium, answers from fixtures', SHA)}; UI = tuple(SRC)
     SRC |= {'db': ('Database files, disposable database in memory', SHA), 'race': ('Database files, a real PostgreSQL 16', SHA), 'back': ('Way-back files, disposable database in memory', SHA), 'memory': ('Rules (src/v6/memory)', SHA), 'sorting': ('Rules, no service asked', SHA), 'safety': ('Safety words', SHA)}
+    if ROUND == 'i': SRC['hosted'] = ('The built app in Chromium on real local sign-in, API and database; the faults of the hosted walk asked again', SHA); UI += ('hosted',)
     DEF = {('safety', '44-4'): ('QA-DEF-15033', 'S2')}
 SHOTS = {'accept': ('a1-last-time', 'video-check', 'b1-share', 'b1-rehans-parent', 'b1-shared', 'c1-rehan', 'c1-history', 'c1-teaching'), 'voice': ('v1-check', 'v1-saved', 'v1-plan', 'v6-class', 'v6-road'), 'walk2': ('w2-ready', 'w2-saved', 'w2-rehan'), 'walk3': ('w4-home',), 'kept': ('k1-saved',), 'bar': ('bar-320', 'bar-320-large')} if ROUND == 'e' else {f'{x}-accept': (f'{x}-video-check', f'{x}-b1-rehans-parent', f'{x}-c1-history') for x in ('drawing', 'phonetics', 'football')} | {f'{x}-voice': (f'{x}-v1-check', f'{x}-v6-class') for x in ('drawing', 'phonetics', 'football')} | {f'{x}-walk2': (f'{x}-w2-saved',) for x in ('drawing', 'phonetics', 'football')} | {f'{x}-walk3': (f'{x}-w4-home',) for x in ('drawing', 'phonetics', 'football')} if ROUND == 'f' else {}
 EXT, MORE, PRE = 'png', [], {'h': 'Q363B', 'i': 'Q363C'}.get(ROUND, 'Q363')
 if ROUND in 'ghi':
     EXT, PIC = 'jpg', {'accept': ('video-check', 'b1-rehans-parent', 'c1-history'), 'voice': ('v1-check', 'v6-class'), 'walk2': ('w2-saved',), 'walk3': ('w4-home',)}
-    SHOTS = {f'{x}-{k}': tuple(f'{x}-{n}' for n in v) for x in SUBS for k, v in PIC.items()} | {'kept': ('k1-saved',), 'bar': ('bar-320', 'bar-320-large', 'bar-430-large')}
+    SHOTS = {f'{x}-{k}': tuple(f'{x}-{n}' for n in v) for x in SUBS for k, v in PIC.items()} | {'kept': ('k1-saved',), 'bar': ('bar-320', 'bar-320-large', 'bar-430-large'), 'hosted': ('h1-request', 'h2-offline', 'h6-recording')}
     PHONE = 'Needs a person with a real phone'
     MORE = [('1', '12.1', 'Coach', 'A real phone', 'Talk after class, prepare, check, save; the lines stand on the class, the child, My teaching and the next plan', PHONE + ', its microphone and the real speech service'),
             ('5', '12.5', 'Coach', 'Safari and an Android phone', 'No download, full screen, casting or long-press menu for a video or photo', PHONE + '; WebKit is not on this machine. In Chromium it passed'),
