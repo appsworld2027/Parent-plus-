@@ -37,7 +37,7 @@ Kept: attendance, new students, the coach's own plan for a class. Feedback being
 | An old sign-in that cannot be renewed without a connection is not a sign-out: everything stays | After an hour offline the sign-in library first says "nobody" while the sign-in is still stored (P267's review of #780) |
 | A change to marks that had already arrived without the coach hearing carries the reason "Changed on the phone before it was saved" | The coach saw nothing saved, so there was nothing to give a reason for; the history still says what happened |
 | Half-marked taps never go over a mark saved since | Another coach's correction is newer |
-| Feedback being written is on the phone now, not in memory only | Decided by the orchestrator, 23 Dec 2026 (QA-DEF-13304): a reload lost it. For one coach in one academy; no voice note and no transcript; removed when sent |
+| Feedback being written is on the phone now, not in memory only | Decided by the orchestrator, 23 Dec 2026 (QA-DEF-13304): a reload lost it. For one coach in one academy; no sound; since QA-DEF-15048 (V6.6) also the words heard under Voice, which are nowhere else; removed when sent and at sign-out |
 | A child who arrived once is never written again by a later try | They may have been renamed or given a parent since |
 | A class nobody has marked can be marked without a connection | The server checks the revision when the marks arrive |
 
