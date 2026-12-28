@@ -46,7 +46,7 @@ const set = (page: Page, key: string, value: unknown) => page.evaluate(([k, v]) 
 /** What this phone keeps: rows of IndexedDB, with the bytes of their sounds. */
 const kept = (page: Page): Promise<{ key: string; kind: string; sounds: number[]; words: string }[]> => page.evaluate(() => new Promise(done => {
   const r = indexedDB.open('coachplus-on-this-phone', 1); r.onupgradeneeded = () => r.result.createObjectStore('rows', { keyPath: 'key' });
-  r.onsuccess = () => { const q = r.result.transaction('rows').objectStore('rows').getAll(); q.onsuccess = () => { r.result.close(); done(q.result.map((x: any) => ({ key: x.key, kind: x.kind, sounds: x.blob ? [x.blob.size] : (x.sounds ?? []).map((s: any) => s.blob.size), words: JSON.stringify(x.data ?? '') }))); }; };
+  r.onsuccess = () => { const q = r.result.transaction('rows').objectStore('rows').getAll(); q.onsuccess = () => { r.result.close(); done(q.result.map((x: any) => ({ key: x.key, kind: x.kind, sounds: x.parts?.length ? [x.parts.reduce((n: number, p: any) => n + p.bytes, 0)] : (x.sounds ?? []).map((s: any) => s.parts.reduce((n: number, p: any) => n + p.bytes, 0)), words: JSON.stringify(x.data ?? '') }))); }; };
 }));
 const waiting = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => k.startsWith('parentplus.outbox')).map(([, v]) => String(v)).join());
 const talk = async (page: Page) => { await button(page, 'Start recording').click(); await button(page, 'Stop and listen').click(); await says(page, 'Listen back'); };

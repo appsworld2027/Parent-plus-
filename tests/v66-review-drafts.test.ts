@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
-import { memoryShelf, phoneStore } from '../src/v6/record/store';
+import { memoryShelf } from '../src/v6/record/store/memory';
+import { phoneStore } from '../src/v6/record/store/store';
 import { prepare } from '../src/v6/review/prepare';
 
 const about = { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, HOUR = 3_600_000;
