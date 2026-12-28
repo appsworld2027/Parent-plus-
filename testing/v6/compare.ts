@@ -4,17 +4,19 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, type Browser, type Page } from '@playwright/test';
 import { GALLERY, hang, portrait, remember, type Portrait } from './gallery';
+import { hint, html, versions } from './notYet';
 import { NO_CASE, isScreen, photoDifferences, photograph, type Photo } from './pixels';
 
 export const LIMIT = 2;
-const PHOTO = Symbol('photo'), PORTRAIT = Symbol('portrait');
+const PHOTO = Symbol('photo'), PORTRAIT = Symbol('portrait'), SCREEN = Symbol('screen');
 export type Item = { kind: 'text' | 'button' | 'field' | 'picture'; text: string; x: number; y: number; w: number; h: number; color: string; size: number; weight: number; bg?: string; radius?: number; border?: string;
   /** Position in the document: the order a screen reader meets it. */ order?: number; /** How solid it is once every parent's opacity is applied. */ opacity?: number;
   /** A word of it is under something else or cut off. */ hidden?: boolean; italic?: boolean; underline?: boolean; hint?: { color: string; size: number };
   /** A picture: a small thumbnail of what it shows ('' when it did not load). The same picture at any resolution gives nearly the same one. */ look?: number[];
   /** The shadow under words ('none' without one). */ shadow?: string;
-  /** The photograph of the whole screen it was measured on; travels with each item through a spec's own filter or map. */ [PHOTO]?: Photo; [PORTRAIT]?: Portrait };
-const PROTO = resolve('docs/product/coach-v6/prototype/coach-plus-v6.html');
+  /** The photograph of the whole screen it was measured on; travels with each item through a spec's own filter or map. */ [PHOTO]?: Photo; [PORTRAIT]?: Portrait; /** The prototype's screen it was measured on. */ [SCREEN]?: string };
+/** The prototype has an address of its own: which file and which bottom bar it is, notYet.ts says for each screen. */
+const PROTO = 'http://v6.prototype/', screenOf = new WeakMap<Page, string>();
 const face = (w: number, f: string) => `@font-face{font-family:'Plus Jakarta Sans';font-weight:${w};src:url(data:font/ttf;base64,${readFileSync(resolve('assets/fonts', f)).toString('base64')})}`;
 const FONTS = [[400, '400Regular'], [500, '500Medium'], [600, '600SemiBold'], [700, '700Bold'], [800, '800ExtraBold']].map(([w, n]) => face(w as number, `PlusJakartaSans_${n}.ttf`)).join('');
 
@@ -39,7 +41,8 @@ async function avatars(page: Page) {
 export async function prototype(browser: Browser, route: string, { state = '', ms }: { state?: string; ms?: number } = {}): Promise<Page> {
   const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, ...(GALLERY ? { deviceScaleFactor: 2 } : {}) }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
-  await page.goto(`file://${PROTO}`);
+  await page.route(PROTO, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html(versions(route)) }));
+  await page.goto(PROTO); screenOf.set(page, route);
   await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important} /* drawn after the glass cards, or their blur takes some of the button's blue into the photograph; V6's own reference picture shows none */ #p1 .dock{will-change:transform} /* and, as in the app (88eda63d5), no card blurs while the main button stands in the bar: on GitHub the haze still came into one photograph of V6 (#908) */ #p1 .scr:has(~.dock) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` });
   await avatars(page);
   // V6-FIX-14, approved 23 Dec 2026: Football's Purple is a little lighter, so the words on its buttons can be read.
@@ -130,8 +133,8 @@ export async function measure(page: Page, root: string): Promise<Item[]> {
     return out;
   }, root);
   if (GALLERY) { const seen = isScreen(root) ? await portrait(page, root) : undefined; return seen ? items.map(i => ({ ...i, [PORTRAIT]: seen })) : items; }
-  const photo = isScreen(root) ? await photograph(page, root) : undefined;
-  return photo ? items.map(i => ({ ...i, [PHOTO]: photo })) : items;
+  const photo = isScreen(root) ? await photograph(page, root) : undefined, screen = screenOf.get(page);
+  return photo || screen ? items.map(i => ({ ...i, ...(photo && { [PHOTO]: photo }), ...(screen && { [SCREEN]: screen }) })) : items;
 }
 const rgba = (c = '') => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return n.length < 4 ? [...n, 1] : n; };
 const sameColour = (a?: string, b?: string) => { const [p, q] = [rgba(a), rgba(b)]; return (p[3] === 0 && q[3] === 0) || p.every((v, i) => Math.abs(v - q[i]) <= (i === 3 ? 0.02 : 3)); };
@@ -173,5 +176,7 @@ export function differences(want: Item[], all: Item[], skip: string[] = [], adde
   }
   for (const g of left) out.push(`not in V6: ${g.kind} "${g.text}"`);
   hang(want[0]?.[PORTRAIT], all[0]?.[PORTRAIT]);
-  return [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO], extra)];
+  const every = [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO], extra)], why = every.length ? hint(want[0]?.[SCREEN] ?? '') : undefined;
+  if (why) console.log(why);
+  return every;
 }

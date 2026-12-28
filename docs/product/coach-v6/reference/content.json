@@ -475,7 +475,7 @@
    "n": "Invited coach",
    "exp": "phonetics",
    "obj": "Join my academy and start teaching fast",
-   "first": "Assigned classes already on Today",
+   "first": "Assigned classes already on Home",
    "home": "No setup. Assigned batches"
   },
   {
@@ -906,22 +906,22 @@
  "NAV": [
   [
    "today",
-   "🏠",
-   "Today"
+   "<svg viewBox=\"0 0 28 28\" width=\"28\" height=\"28\" aria-hidden=\"true\"><rect x=\"19\" y=\"4\" width=\"3.6\" height=\"8\" rx=\"1\" fill=\"#c4476b\"/><path d=\"M5.500 12h17v10.500a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3z\" fill=\"#ffe3c4\"/><path d=\"M5.500 14h17v2h-17z\" fill=\"#f0bf93\"/><path d=\"M14 3.800 24.800 13H3.200z\" fill=\"#ff8a5c\" stroke=\"#ff8a5c\" stroke-width=\"2.200\" stroke-linejoin=\"round\"/><path d=\"M11 25.500V20a3 3 0 0 1 6 0v5.500z\" fill=\"#c4476b\"/><circle cx=\"15.500\" cy=\"22\" r=\".7\" fill=\"#ffd9b8\"/><circle cx=\"14\" cy=\"9.800\" r=\"1.800\" fill=\"#fff3d6\"/></svg>",
+   "Home"
   ],
   [
    "classes",
-   "📅",
+   "<svg viewBox=\"0 0 28 28\" width=\"28\" height=\"28\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"22\" height=\"20.500\" rx=\"5\" fill=\"#f4f8ff\"/><path d=\"M3 12v-2a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v2z\" fill=\"#8b6cf0\"/><path d=\"M9 3v4.500M19 3v4.500\" stroke=\"#d9ceff\" stroke-width=\"2.400\" stroke-linecap=\"round\"/><g fill=\"#b5bfe0\"><rect x=\"6\" y=\"14.500\" width=\"3.600\" height=\"3.200\" rx=\"1\"/><rect x=\"11\" y=\"14.500\" width=\"3.600\" height=\"3.200\" rx=\"1\"/><rect x=\"6\" y=\"19.800\" width=\"3.600\" height=\"3.200\" rx=\"1\"/></g><circle cx=\"19\" cy=\"19.500\" r=\"5\" fill=\"#2fd2a0\"/><path d=\"m16.700 19.600 1.700 1.700 3-3.400\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.700\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
    "Classes"
   ],
   [
    "students",
-   "👥",
+   "<svg viewBox=\"0 0 28 28\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path d=\"M12.500 25v-1.500a6.500 6.500 0 0 1 13 0V25z\" fill=\"#2fb8a0\"/><circle cx=\"19\" cy=\"11.500\" r=\"4.600\" fill=\"#c98f68\"/><path d=\"M14.200 11.500a4.800 4.800 0 0 1 9.600 0c-2-.3-3.300-1.200-4.200-2.600-1.200 1.500-3 2.400-5.400 2.600z\" fill=\"#3a2418\"/><path d=\"M2 25.500V24a7.300 7.300 0 0 1 14.600 0v1.500z\" fill=\"#f2c14e\"/><path d=\"M6.800 17.500a2.600 2.600 0 0 0 5 0z\" fill=\"#fff3d6\"/><circle cx=\"9.300\" cy=\"11\" r=\"5.300\" fill=\"#f2c5a0\"/><path d=\"M3.800 11.200a5.500 5.500 0 0 1 11 0c-3 0-5-1-6-2.900-1 1.700-2.700 2.700-5 2.900z\" fill=\"#a8492f\"/><path d=\"M7.500 13.300a2.200 2.200 0 0 0 3.600 0\" fill=\"none\" stroke=\"#7a3a22\" stroke-width=\"1\" stroke-linecap=\"round\"/></svg>",
    "Students"
   ],
   [
    "feedback",
-   "💬",
+   "<svg viewBox=\"0 0 28 28\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path d=\"M14 10h7a4.500 4.500 0 0 1 4.500 4.500v4A4.500 4.500 0 0 1 23 22.500V26l-4-3h-5a4.500 4.500 0 0 1-4.500-4.500v-4A4.500 4.500 0 0 1 14 10z\" fill=\"#7fd3f5\"/><path d=\"M7.500 3h9A5 5 0 0 1 21.500 8v5a5 5 0 0 1-5 5H11l-5 4v-4.300A5 5 0 0 1 2.500 13V8a5 5 0 0 1 5-5z\" fill=\"#f0628f\"/><path d=\"m12 5.800 1.500 3 3.300.5-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.5z\" fill=\"#ffe08a\"/></svg>",
    "Feedback"
   ]
  ],
@@ -939,11 +939,25 @@
   "students": "students",
   "addstudents": "students",
   "student": "students",
+  "recs": "feedback",
+  "rec1": "feedback",
+  "actm": "classes",
+  "shr1": "feedback",
+  "chist": "classes",
+  "crec": "classes",
+  "teach": "feedback",
   "feedback": "feedback",
   "review": "feedback",
   "par_update": "feedback"
  },
  "RN": {
+  "actm": "Activity memory",
+  "shr1": "Shared picture",
+  "recs": "Recordings",
+  "rec1": "One recording",
+  "chist": "Class history",
+  "crec": "Saved class review",
+  "teach": "My teaching",
   "profprev": "Your parent page",
   "b_academy": "Your academy",
   "personalise": "Make it yours",
@@ -959,7 +973,7 @@
   "b_review": "Review your week",
   "a_assigned": "Assigned classes",
   "build": "Building your space",
-  "today": "Today",
+  "today": "Home",
   "classes": "Classes",
   "class": "Class detail",
   "attendance": "Attendance",
@@ -989,6 +1003,8 @@
   "creative": "Poster",
   "share": "Create & share",
   "page": "Your page",
+  "published": "Page published",
+  "pubshare": "Share your page",
   "par_open": "Parent: coach page",
   "par_faq": "Parent: ask & learn",
   "par_enq": "Parent: express interest",
@@ -1005,13 +1021,14 @@
   "prof": "Name, the name kids and parents know you by, subject and gender. Gender picks the coach character and starting avatar (no photo); the avatar can be changed later. The subject is matched to a ready course and theme by fixed rules, so Other choices still get the right business profile.",
   "acad": "Own academy plus optional link to others (Addendum 1). Discoverable academies only, 3 characters minimum, name and area only. Private academies never appear.",
   "rev": "Coaches think in classes, not sessions. One row per class: name, days, time.",
-  "pers": "Before Today, the coach sees and tunes how the whole space will look: avatar, theme, colours, text size and tone. All from deterministic sets; nothing is generated.",
+  "pers": "Before Home, the coach sees and tunes how the whole space will look: avatar, theme, colours, fonts and tone. All from deterministic sets; nothing is generated.",
   "lib": "Deterministic library, organised by what the coach teaches (expertise and curriculum). The same choices every time.",
   "hero": "Personal hero: ownership at first glance, like a streaming billboard. Expertise headline and art; neutral if unknown. Never guesses gender.",
   "next": "One next action with a countdown (Zomato, Zepto): fewer decisions, no hunting.",
   "try": "A 5 to 10 minute idea, new for the next class. Helpful, never forced.",
   "road": "A month roadmap makes progress visible (Duolingo path). Optional; the coach confirms.",
   "page": "Your own page: pride and discovery. Facts come from the coach. No ratings, no public directory.",
+  "pub": "Publishing is a proud moment, so it is celebrated, then the coach goes straight to sharing while the feeling is fresh. Nothing is sent or posted until the coach chooses where.",
   "tiles": "Three doors only. Everything else lives inside them.",
   "rhythm": "Teaching rhythm celebrates consistency and never shames a missed week.",
   "rail": "A personalised rail (Netflix). Optional and never blocks the primary action.",
@@ -1020,7 +1037,7 @@
   "approve": "Human in the loop: nothing reaches a parent until the coach approves.",
   "glance": "Business at a glance: numbers computed from the real schedule.",
   "sim": "Hypothetical and labelled. Uses only numbers the coach sets.",
-  "sched": "Value before effort: schedule first, four ways to give it, one review step.",
+  "sched": "Value before effort: schedule first. Voice, Photo and Text open the same layer with the same three steps: tell us, AI reads, you check. AI runs only after the coach has finished. Nothing is saved until the coach confirms. The recording, photo or note is then deleted; only the classes stay, with a background record of the date, time and way used.",
   "build": "One moment of delight after effort: show what was built (Apple).",
   "invite": "Invited path: join the academy workspace, confirm role, classes already assigned.",
   "live": "Class mode: one screen for attendance, a quick note and end class.",
@@ -1029,9 +1046,20 @@
   "kit": "One identity, many formats: page, card, QR, WhatsApp, brochure, poster. Look like a professional, never exaggerate.",
   "parent": "Parent lane: from link or QR to an enquiry, with no account needed.",
   "faq": "Deterministic FAQ from the coach’s own facts. It never invents; it routes to the coach.",
+  "mact": "Record inside the activity, as in the parent app. The moment then knows its class and activity by itself, and last time’s note shows up at the right minute.",
+  "mactm": "Each activity remembers how it went and who needed practice.",
+  "mshr": "The only thing that ever leaves the phone, and only after the coach taps. One child or no child in the picture, so no family sees another child.",
+  "ainote": "After a video has played, the coach can ask AI to write what happened and the key points. Nothing is sent before that tap. Each point shows the second it came from, and ideas stay out until the coach adds them.",
+  "rec": "The Record button sits in the middle of the bar on every screen, exactly where Parent Plus has it. It records anything: audio, video, a photo, a file or words. The coach says what it is for afterwards, so nothing has to be decided before the moment is gone.",
+  "rv": "A coach should finish a class, talk for 30 to 60 seconds, and have the notes ready to check. Same three stages as the parent app: Capture, Review, Keep. Every line shows where it came from. AI ideas stay out until the coach adds them.",
+  "rvnext": "What the coach kept comes back when they prepare, so a review pays off at the very next class.",
+  "rvkid": "Built only from notes the coach approved. No score and no percentage. A pattern needs at least 3 classes; before that we say it is too early.",
+  "rvhist": "Whether the aim was reached comes only from the coach’s own tap. If it was not answered, it says so.",
+  "rvme": "A private mirror, not a rating. Something is pointed out only after the coach has said it in 3 classes. Nobody else, including the academy, sees it.",
   "prep": "The coach stays the author: write your plan, or take help if you like."
  },
  "NOTAB": [
+  "published",
   "profprev",
   "b_academy",
   "personalise",
@@ -1221,11 +1249,11 @@
     ],
     [
      "Can I change it later?",
-     "Yes. On Today, tap Personalize under your picture and change anything you like."
+     "Yes. On Home, tap Personalize under your picture and change anything you like."
     ],
     [
      "Where do enquiries from parents go?",
-     "Open the menu on Today and choose Enquiries."
+     "Open the menu on Home and choose Enquiries."
     ]
    ]
   ]
@@ -1325,6 +1353,326 @@
     "We couldn’t find a class",
     "Mention a day and a time, like “Monday at 4 pm, Beginners”."
    ]
+  }
+ },
+ "CRM": {
+  "audio": [
+   "Audio",
+   "🎙"
+  ],
+  "video": [
+   "Video",
+   "🎥"
+  ],
+  "photo": [
+   "Photo",
+   "📷"
+  ],
+  "file": [
+   "File",
+   "📄"
+  ],
+  "text": [
+   "Note",
+   "✎"
+  ]
+ },
+ "CRMAX": {
+  "audio": 180,
+  "video": 120
+ },
+ "RVMAX": 180,
+ "RVF": {
+  "blocked": [
+   "🔒",
+   "We can’t use the microphone here",
+   "If you were asked, allow it and try again. Some apps don’t give this page a microphone; a browser tab does."
+  ],
+  "offline": [
+   "📡",
+   "You’re offline",
+   "Your words are safe on this phone. Connect, then try again."
+  ],
+  "error": [
+   "⚠️",
+   "We couldn’t prepare that just now",
+   "Nothing is lost. Try again in a moment, or write it yourself."
+  ],
+  "empty": [
+   "🔎",
+   "We couldn’t hear any words",
+   "Listen back, record again, or write a few words instead."
+  ]
+ },
+ "AIF": {
+  "who": [
+   "Say who can be seen first",
+   "Then tap Fill in the notes again."
+  ],
+  "none": [
+   "AI isn’t available in this app",
+   "Open this page in a browser tab on claude.ai, or write the notes yourself."
+  ],
+  "off": [
+   "AI wasn’t allowed",
+   "You can write the notes yourself. To allow it, reload the page and try again."
+  ],
+  "busy": [
+   "AI is busy or your limit is reached",
+   "Your video is still here. Try again in a while, or write it yourself."
+  ],
+  "pic": [
+   "We couldn’t read this video",
+   "Write what happened in your own words."
+  ],
+  "bad": [
+   "The notes didn’t come through",
+   "Your video is still here. Try again, or write it yourself."
+  ]
+ },
+ "SRC": {
+  "said": [
+   "You said",
+   "said"
+  ],
+  "wrote0": [
+   "You wrote",
+   "said"
+  ],
+  "wrote": [
+   "You added",
+   "said"
+  ],
+  "tap": [
+   "You tapped",
+   "said"
+  ],
+  "moment": [
+   "From Record",
+   "reg"
+  ],
+  "plan": [
+   "Your plan",
+   "reg"
+  ],
+  "idea": [
+   "AI idea",
+   "idea"
+  ],
+  "seen": [
+   "AI saw, you checked",
+   "reg"
+  ],
+  "heard": [
+   "Heard in the video",
+   "said"
+  ]
+ },
+ "MN": {
+  "photo": "Photo",
+  "video": "Video",
+  "note": "Note",
+  "audio": "Audio",
+  "file": "File"
+ },
+ "aimT": {
+  "yes": [
+   "✓",
+   "Aim reached"
+  ],
+  "part": [
+   "◐",
+   "Aim partly reached"
+  ],
+  "no": [
+   "○",
+   "Aim not reached yet"
+  ]
+ },
+ "AC": {
+  "drawing": [
+   [
+    "One circle, five creations",
+    "Warm-up",
+    8,
+    [
+     "Focus"
+    ]
+   ],
+   [
+    "Shapes to characters",
+    "Explore",
+    15,
+    [
+     "Following steps",
+     "Focus"
+    ]
+   ],
+   [
+    "Draw your own character",
+    "Make",
+    25,
+    [
+     "Fine motor",
+     "Colour mixing"
+    ]
+   ],
+   [
+    "Gallery walk",
+    "Share",
+    12,
+    [
+     "Confidence"
+    ]
+   ]
+  ],
+  "phonetics": [
+   [
+    "First sounds",
+    "Sound warm-up",
+    8,
+    [
+     "Listening"
+    ]
+   ],
+   [
+    "A, B, C with actions",
+    "Letter sounds",
+    15,
+    [
+     "Letter sounds"
+    ]
+   ],
+   [
+    "Blending words",
+    "Blend and read",
+    25,
+    [
+     "Blending"
+    ]
+   ],
+   [
+    "Sound detective",
+    "Play and review",
+    12,
+    [
+     "Listening",
+     "Confidence"
+    ]
+   ]
+  ],
+  "gym": [
+   [
+    "Joint circles and jog",
+    "Warm-up",
+    8,
+    [
+     "Strength"
+    ]
+   ],
+   [
+    "Balance and body control",
+    "Skill",
+    15,
+    [
+     "Balance",
+     "Confidence"
+    ]
+   ],
+   [
+    "Beam walk",
+    "Practice",
+    25,
+    [
+     "Balance",
+     "Confidence"
+    ]
+   ],
+   [
+    "Stretch and reflect",
+    "Cool-down",
+    12,
+    [
+     "Focus"
+    ]
+   ]
+  ],
+  "football": [
+   [
+    "Light ball work",
+    "Warm-up",
+    8,
+    [
+     "Fitness"
+    ]
+   ],
+   [
+    "Three-cone challenge",
+    "Skill",
+    15,
+    [
+     "First touch"
+    ]
+   ],
+   [
+    "Small-sided game",
+    "Game",
+    25,
+    [
+     "Teamwork",
+     "Confidence"
+    ]
+   ],
+   [
+    "Stretch and feedback",
+    "Cool-down",
+    12,
+    [
+     "Discipline"
+    ]
+   ]
+  ]
+ },
+ "RX": {
+  "drawing": {
+   "ok": "gallery walk",
+   "no": "shading exercise",
+   "sk": "Colour mixing",
+   "a": 0,
+   "b": 4,
+   "c": 3,
+   "o": 5,
+   "say": "Today we worked on turning shapes into characters. Aarav was unsure at first but became more confident after the second activity. Diya was very engaged but needs more practice with colour mixing. The gallery walk worked really well. Mira helped a friend finish. I think I spent too much time explaining the first activity."
+  },
+  "phonetics": {
+   "ok": "sound detective game",
+   "no": "blending race",
+   "sk": "Blending",
+   "a": 0,
+   "b": 1,
+   "c": 3,
+   "o": 5,
+   "say": "Today we worked on the letter sounds A, B and C. Ishaan was shy at first but became more confident in the second game. Tara was very engaged but needs more practice with blending. The sound detective game worked really well. I think I talked too long at the start."
+  },
+  "gym": {
+   "ok": "beam walk",
+   "no": "roll practice",
+   "sk": "Balance",
+   "a": 0,
+   "b": 1,
+   "c": 3,
+   "o": 5,
+   "say": "Today we worked on balancing and walking the beam. Rehan was hesitant at first but became more confident after the second activity. Anika was very engaged but needs more practice with balancing. The beam walk worked really well. I think I spent too much time explaining the first activity."
+  },
+  "football": {
+   "ok": "three-cone challenge",
+   "no": "passing drill",
+   "sk": "First touch",
+   "a": 0,
+   "b": 1,
+   "c": 3,
+   "o": 5,
+   "say": "Today we worked on ball control and dribbling. Veer was hesitant at first but became more confident after the second drill. Arnav was very engaged but needs more practice with his first touch. The three-cone challenge worked really well. I think I spent too much time explaining the first drill."
   }
  }
 }
