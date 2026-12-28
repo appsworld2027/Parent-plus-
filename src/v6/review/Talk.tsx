@@ -1,9 +1,9 @@
 // Capture (V6-SHT-28 to 33, 38 to 41): talk, listen back, write, or taps; the wait while it is prepared; and what the coach reads when a way is closed. Writing always works.
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import { Btn, FieldBox, NO_REACH, T, Tap, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Light, Wave } from '../../ui/v6/motion';
+import { Light, Wave, move } from '../../ui/v6/motion';
 import { Label, Quiet } from '../../ui/v6/parts';
 import { MAX_VOICE_SECONDS } from '../../voice/service';
 import { dayName } from '../memory/parts';
@@ -31,12 +31,11 @@ export function Recording({ work: w, sheet }: PageProps) {
       {/* Three minutes; the part from 30 to 60 seconds is marked. */}<View aria-hidden style={{ width: '100%', maxWidth: 260, height: 6, borderRadius: 6, backgroundColor: c.source }}><View style={{ width: `${Math.min(100, elapsed / MAX_VOICE_SECONDS * 100)}%`, height: '100%', borderRadius: 6, backgroundColor: c.main }} /><View style={{ position: 'absolute', left: '16.6%', width: '16.7%', top: -3, bottom: -3, borderWidth: 1.5, borderColor: c.accent, borderRadius: 6 }} /></View><Quiet center>{t('rev.stops-at')}</Quiet>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{(['rev.hint-class', 'rev.hint-child', 'rev.hint-you'] as const).map(k => <View key={k} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 99, paddingVertical: 3, paddingHorizontal: 9 }}><T size={12} color={c.muted}>{t(k)}</T></View>)}</View></Middle></CaptureSheet>;
 }
-/** One step after the other, 0.7 seconds apart; with reduced motion all three stand there at once. */
-export function Preparing({ d, sheet }: PageProps) {
-  const { c, t } = useLook(), still = useReducedMotion(), [lines, setLines] = useState(1);
-  useEffect(() => { if (still || lines >= 3) return; const timer = setTimeout(() => setLines(lines + 1), 700); return () => clearTimeout(timer); }, [lines, still]);
+/** A step is ticked when it is done, never by a clock; the ring of the one that is worked on goes on until the review opens (P314, 28 Dec 2026). */
+export function Preparing({ work: w, d, sheet }: PageProps) {
+  const { c, t } = useLook(), still = useReducedMotion();
   return <CaptureSheet {...sheet} size="full" title={t('rev.preparing')} step={1}><View role="status" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30} color={c.onMain}>✨</T></View>
-    <View>{([d.mode === 'write' ? 'rev.step-read' : 'rev.step-hear', 'rev.step-names', 'rev.step-sort'] as const).map((k, i) => <Light key={k} on={still || i < lines} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T weight={800} color={c.onGood}>✓</T></View><T>{t(k)}</T></Light>)}</View></Middle></View></CaptureSheet>;
+    <View>{([d.mode === 'write' ? 'rev.step-read' : 'rev.step-hear', 'rev.step-names', 'rev.step-sort'] as const).map((k, i) => <Light key={k} on={i <= w.steps} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, ...(i < w.steps ? { backgroundColor: c.good } : { borderWidth: 2, borderColor: c.good, ...(i === w.steps && !still && Platform.OS === 'web' && move('light', 1200, { loop: true })) }), alignItems: 'center', justifyContent: 'center' }}>{i < w.steps && <T weight={800} color={c.onGood}>✓</T>}</View><T>{t(k)}</T></Light>)}</View></Middle></View></CaptureSheet>;
 }
 export function Writing({ work: w, d, sheet }: PageProps) {
   const { t, scale } = useLook(), some = !!d.words.trim();

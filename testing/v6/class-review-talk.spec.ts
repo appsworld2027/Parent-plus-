@@ -28,6 +28,8 @@ const protoOnly = () => {
   for (let i = 1; i < 9999; i++) { clearTimeout(i); clearInterval(i); } const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 .hov ${s}`)];
   q('[data-a=rvsim],[data-a=rvex]').forEach(e => e.remove()); q('.cmid>p.m').forEach(e => { if (e.textContent!.startsWith('No sound')) e.remove(); }); q('.sim').forEach(e => { e.previousSibling!.nodeValue = e.previousSibling!.nodeValue!.trimEnd(); e.remove(); });
   q('.rvg button').forEach(e => e.setAttribute('aria-label', e.lastChild!.textContent!)); q('.mth .rvno').forEach(e => e.setAttribute('aria-label', `Take this moment out: ${e.parentElement!.lastChild!.textContent}`));
+  // V6 ticks all three steps by a clock; the app ticks what is done, and sorting is not (P314, 28 Dec 2026).
+  q('.hsh').forEach(e => { if (e.querySelector('h2')?.textContent !== 'Preparing your review') return; const last = [...e.querySelectorAll<HTMLElement>('.step i')].pop()!; last.textContent = ''; Object.assign(last.style, { background: 'transparent', border: '2px solid var(--ok)', boxSizing: 'border-box' }); });
   // V6's hint in the box names a sample child; the app holds no sample content (tests/v6-no-sample-content.test.ts).
   q('#rvw').forEach(e => { (e as HTMLTextAreaElement).placeholder = 'What worked, a child who stood out, what you would change…'; });
 };
@@ -58,7 +60,7 @@ test('V6-SHT-30, paused', async ({ page, browser }, info) => { await openReview(
 test('V6-SHT-32, words written: the button wakes', async ({ page, browser }, info) => { await openReview(page); await press(page, 'Write'); await page.getByLabel('Your words about the class').fill(SAY.drawing); await sheet(page).getByText('If you tap Prepare my review').click(); await page.evaluate(() => (document.activeElement as HTMLElement).blur()); await same(page, browser, info, '32-words', D, "act('rvdemo:start',1);act('rvwrite',1);act('rvex',1);document.activeElement.blur()"); });
 for (const [way, script] of [['a recording', `${HEAR};act('rvprep',1)`], ['written words', "act('rvdemo:start',1);act('rvwrite',1);act('rvex',1);act('rvprep',1)"]] as const) test(`V6-SHT-33, preparing ${way}`, async ({ page, browser }, info) => {
   await openReview(page, D, FNS({ text: 'x', parts: [] })); if (way === 'a recording') await listen(page); else { await press(page, 'Write'); await page.getByLabel('Your words about the class').fill(SAY.drawing); }
-  await page.evaluate(() => { Response.prototype.json = Response.prototype.text = () => new Promise(() => undefined); }); // the service never answers
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.evaluate(() => { const ask = window.fetch; window.fetch = (i, o) => (String((i as Request)?.url ?? i).includes('review-sort') ? new Promise(() => undefined) : ask(i, o)); }); // the words are there, the sorting never ends
   await press(page, 'Prepare my review'); await shows(page, 'Preparing your review'); await page.waitForTimeout(2200); await same(page, browser, info, `33-${way.split(' ')[1]}`, D, script);
 });
 test('V6-SHT-38, no microphone', async ({ page, browser }, info) => { await openReview(page, D, { mic: 'none' }); await press(page, 'Start recording'); await shows(page, 'We can’t use the microphone here'); await same(page, browser, info, '38', D, "act('rvdemo:blocked',1)"); });
@@ -105,8 +107,9 @@ test('a screen reader hears that it records, that it is paused, and what went wr
   await openReview(page, D, FNS({ fail: 500 })); await record(page); await expect(sheet(page).getByRole('status')).toHaveText('● Recording on this phone'); await press(page, 'Pause'); await expect(sheet(page).getByRole('status')).toHaveText('❚❚ Paused'); await expect(sheet(page).getByRole('timer')).toHaveText('0:00');
   await press(page, 'Resume'); await press(page, 'Stop and listen'); await press(page, 'Prepare my review'); await expect(sheet(page).getByRole('alert')).toContainText('We couldn’t prepare that just now');
 });
-test('with reduced motion the wave and the ring stand still and the three steps are there at once', async ({ page }) => {
+test('with reduced motion the wave, the ring and the step that is worked on stand still, and nothing is ticked before it is done', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await openReview(page, D, FNS({ text: 'x', parts: [] })); await record(page); await expect(sheet(page).getByTestId('v6-wave').locator('> *')).toHaveCount(19); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
   await press(page, 'Stop and listen'); await page.evaluate(() => { Response.prototype.json = Response.prototype.text = () => new Promise(() => undefined); }); await press(page, 'Prepare my review'); await shows(page, 'Sorting class, children and you');
-  expect(await sheet(page).getByText('Sorting class, children and you').evaluate(e => { let o = 1; for (let x: Element | null = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o; })).toBe(1);
+  const lit = (words: string) => sheet(page).getByText(words, { exact: true }).evaluate(e => { let o = 1; for (let x: Element | null = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o; });
+  await page.waitForTimeout(1600); expect([await lit('Turning your recording into words'), await lit('Sorting class, children and you')]).toEqual([1, 0.25]); await expect(sheet(page).getByRole('status').getByText('✓')).toHaveCount(0); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
 });

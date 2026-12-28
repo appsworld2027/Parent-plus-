@@ -146,3 +146,9 @@ for (const begun of [false, true]) it(`the store answers after three seconds, ${
   if (begun) { expect(document.querySelector('textarea')!.value).toBe('Mira Iyer sang.'); await press('Prepare my review'); await press('Save 1 note'); expect(box.saves[0].lines.map((l: any) => l.body)).toEqual(['Sang']); await press('Done'); expect(drafts.of('u1', 'a1')?.draft.lines.map(l => l.text)).toEqual(['Quiet today']); await open(); }
   expect(text()).toContain('You have an unfinished review'); await press('Continue my draft'); expect(text()).toContain('Quiet today');
 }, 15000);
+it('preparing: a step is ticked only when it is done, and the last one works until the review opens', async () => {
+  const ticks = () => (document.querySelector('[role=status]')?.textContent ?? '').split('✓').length - 1; let words = () => {}, sort = () => {}; box.hold = new Promise<void>(r => { words = r; }); box.late = new Promise<void>(r => { sort = r; }); box.engine = mic();
+  await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review'); await wait(1600); expect(text()).toContain('Turning your recording into words'); expect(ticks()).toBe(0);
+  words(); await settle(); expect(ticks()).toBe(2); await wait(1600); expect(ticks()).toBe(2); expect(text()).toContain('Preparing your review'); sort(); await settle(); expect(text()).toContain('Check your review');
+  let again = () => {}; box.late = new Promise<void>(r => { again = r; }); await press('See or edit'); await type('Rehan was calm.'); await press('Sort my words again'); expect(ticks()).toBe(2); again(); await settle(); box.late = null; expect(named('Edit: Calm')).toHaveLength(1);
+});
