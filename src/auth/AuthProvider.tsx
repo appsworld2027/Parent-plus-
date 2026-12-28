@@ -349,7 +349,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       const here = await supabase.auth.getSession().then(r => r.data.session, () => null);
       if (here && here.user.id !== link.user.id) {
         await endSessionsWithKey(link.access_token, 'local');
-        setHeld(null); setSession(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        setHeld(null); lastUser.current = here.user.id; /* from here on this tab is theirs */ setSession(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
         return null;
       }
     }
@@ -377,7 +377,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     await setPasswordWithKey(token, password);
     // Nobody else holds the link's own sign-in when another account is signed in here, so it ends too.
     const othersEnded = await endSessionsWithKey(token, same ? 'others' : 'global');
-    if (here && !same) setSession(here);
+    if (here && !same) { lastUser.current = here.user.id; setSession(here); }
     return { othersEnded, otherAccount: !!here && !same };
   }, []);
 
