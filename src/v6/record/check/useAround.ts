@@ -30,7 +30,7 @@ export type AroundRead = {
 };
 /** `held`: what the coach has done meanwhile. */
 export function useAround(ask: Pick<RecordAsk, 'back'> & { class?: RecordAsk['class'] | null }, held: () => Held = () => ({ touched: false })): AroundRead {
-  const { t, coach } = useLook(), auth = useAuth(), read = useClasses(), memory = useMemory(null), returned = useReturned(), online = useOnline(), { now, timezone, academyId: academy, userId: owner } = read;
+  const { t, coach } = useLook(), auth = useAuth(), read = useClasses(), memory = useMemory(null, true), returned = useReturned(), online = useOnline(), { now, timezone, academyId: academy, userId: owner } = read;
   // Home may know the classes, in memory: the page opens with that at once, on a slow phone and without a connection, and the server's answer takes over behind it.
   const missing = !read.rows && (read.failed || !online), renewing = !read.rows && !missing, asked = useRef(held); asked.current = held;
   const home = useMemo(() => { const kept = academy ? seen.peek<TodayRows>(todayKey(academy, timezone)) : undefined; try { return kept ? { rows: fromToday(kept), marks: kept.saved } : null; } catch { return null; } }, [academy, timezone, read.key, missing, renewing]), rows = read.rows ?? home?.rows ?? null; // eslint-disable-line react-hooks/exhaustive-deps -- looked at again when that changes
