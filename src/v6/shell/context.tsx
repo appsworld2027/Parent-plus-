@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect } from 'react';
 import type { Params } from './nav';
 import type { EarlierScreen, RouteName, Tab } from './routes';
+import type { RecordAsk, ReviewAsk } from './sheets';
 
 export type Shell = {
   route: RouteName | null; params: Params;
@@ -23,6 +24,10 @@ export type Shell = {
   /** The short V6 confirmation at the bottom, gone after 2.3 seconds. */
   /** `ms`: longer than V6's 2.3 seconds, for words that ask the coach to do something. */
   toast: (message: string, ms?: number) => void;
+  /** Opens Record anything over this screen (V6.6, sheets.ts). The coach's place and unsaved work under it stay. */
+  record: (ask?: RecordAsk) => void;
+  /** Opens the class review over this screen. */
+  review: (ask?: ReviewAsk) => void;
   /** The red dot on the bell (V6-R-02). The lane that knows what waits sets it. */
   waiting: boolean; setWaiting: (on: boolean) => void;
   /** Unsaved work on this screen: leaving asks first. Use useUnsaved. */

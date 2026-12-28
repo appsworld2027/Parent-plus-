@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } 
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { useFeedback } from '../../ui/ActionFeedback';
+import { RecordHere } from '../../ui/v6/bars';
 import { SCREEN, useBack } from '../../ui/v6/back';
 import { coachV6 } from '../../ui/v6/flag';
 import { Stage } from '../../ui/v6/kit';
@@ -16,8 +17,9 @@ import './courses';
 import { Opening } from '../more/Opening';
 import { START, step, type Move } from './nav';
 import { seen } from './seen';
-import { START_ORDER, lanes, more, screenFor } from './registry';
+import { RecordSheet, ReviewSheet, START_ORDER, lanes, more, screenFor } from './registry';
 import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
+import type { SheetAsk } from './sheets';
 
 /** How the earlier app talks to the shell. null while V6 is switched off. */
 export type EarlierBridge = {
@@ -36,7 +38,7 @@ export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shel
 
 function Shelled({ earlier }: Props) {
   const auth = useAuth(), { show } = useFeedback(), look = useLook();
-  const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<(() => void) | null>(null);
+  const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<(() => void) | null>(null), [sheet, setSheet] = useState<(SheetAsk & { n: number }) | null>(null);
   const held = useRef(false), hold = useCallback((on: boolean) => { held.current = on; }, []);
   const now = useRef(state); now.current = state;
   const leave = useCallback((then: () => void) => { if (held.current) { questionAsked(); setAsking(() => then); } else then(); }, []), attempt = useCallback((next: Move) => leave(() => move(next)), [leave]);
@@ -55,6 +57,10 @@ function Shelled({ earlier }: Props) {
   useEffect(() => seen.reached(), [state.at]); // the next screen says itself whether it could be read
   useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : more[at.earlier] ?? null;
+  // Each opening is a new sheet, also when one opens the other. A sheet that has gone closes nothing that came after it.
+  const opened = useRef(0), openSheet = useCallback((next: SheetAsk) => setSheet({ ...next, n: ++opened.current }), []), record = useCallback(() => openSheet({ sheet: 'record', ask: {} }), [openSheet]);
+  const closeSheet = (n: number) => setSheet(now => (now?.n === n ? null : now));
+  useEffect(() => setSheet(null), [userId]);
   // The phone's and the browser's Back: every screen behind, then Today. On Today with nothing behind they leave the app, as on any phone.
   const behind = state.behind.length;
   // Work that ends on a screen the coach has left moves nothing: only the screen that is shown may go anywhere.
@@ -65,8 +71,9 @@ function Shelled({ earlier }: Props) {
   const shell = useMemo<Shell>(() => { const mine = <A extends unknown[]>(go: (...a: A) => void) => (...a: A) => { if (visit.current.n === n) go(...a); }; return {
     route: at.route, params: at.params, waiting, setWaiting, hold, leave, go: mine((route, params) => attempt({ type: 'go', route, params })), to: mine(route => attempt({ type: 'to', route })), replace: mine((route, params) => { held.current = false; move({ type: 'replace', route, params }); }),
     back, behind: behind > 0, tab: mine(route => attempt({ type: 'tab', route })), earlier: mine((screen, params) => attempt({ type: 'earlier', screen, params })),
+    record: (ask = {}) => openSheet({ sheet: 'record', ask }), review: (ask = {}) => openSheet({ sheet: 'review', ask }),
     toast: (message, ms = 2300) => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: ms }),
-  }; }, [at, n, behind, back, waiting, attempt, hold, leave, show]);
+  }; }, [at, n, behind, back, waiting, attempt, hold, leave, show, openSheet]);
   if (!ready) return <Opening inside timeZone={auth.academy?.timezone} />;
   if (!Screen) {
     const screen = at.route ? ROUTES[at.route].earlier : at.earlier;
@@ -76,12 +83,14 @@ function Shelled({ earlier }: Props) {
       back: () => { if (!now.current.behind.length) return false; move({ type: 'back' }); return true; },
     })}</React.Fragment></ShellContext.Provider>;
   }
-  return <ShellContext.Provider value={shell}>
+  return <ShellContext.Provider value={shell}><RecordHere.Provider value={record}>
     <Stage glow={look.c.glow} base={look.c.base} testID={at.route ? `v6-${at.route}` : `v6-more-${at.earlier.toLowerCase()}`}>
       <View style={{ flex: 1 }}><Screen key={at.route ?? at.earlier} params={at.params} /></View>
       <Toast overBar={!at.route || ROUTES[at.route].bottomBar} />
     </Stage>
     <TextSize><Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
       onNo={() => setAsking(null)} onYes={() => { held.current = false; asking?.(); setAsking(null); }} /></TextSize>
-  </ShellContext.Provider>;
+    {sheet?.sheet === 'record' && <RecordSheet key={sheet.n} ask={sheet.ask} onClose={() => closeSheet(sheet.n)} />}
+    {sheet?.sheet === 'review' && <ReviewSheet key={sheet.n} ask={sheet.ask} onClose={() => closeSheet(sheet.n)} />}
+  </RecordHere.Provider></ShellContext.Provider>;
 }
