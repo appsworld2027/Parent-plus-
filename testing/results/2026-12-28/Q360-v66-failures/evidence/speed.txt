@@ -1,0 +1,2 @@
+PASS  K2  main 8713d7467  ->  {"firstPage":1254,"signInToHome":2214,"scripts":110,"all":[[1336,1254,1240,1956,1194],[2309,2214,2713,2109,2136]]}
+PASS  K2  join-next ccd90c83: Home at most a fifth slower than main  ->  {"firstPage":1254,"signInToHome":2160,"scripts":119,"all":[[1433,1261,1254,1134,1209],[2365,2311,2160,2094,2160]]}
