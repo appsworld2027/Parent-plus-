@@ -14,12 +14,12 @@ async function as(who: string, sql: string, params: unknown[] = []): Promise<any
 const fn = (who: string, name: string, args: unknown[]) => as(who, `select public.${name}(${args.map((_, i) => `$${i + 1}`).join(',')}) r`, args.map(a => (a && typeof a === 'object' ? JSON.stringify(a) : a)));
 let n = 1000, bad = 0; const next = () => id(n++), tally = (r: unknown[]) => JSON.stringify(r.reduce<Record<string, number>>((m, x) => { const k = typeof x === 'string' ? x : 'ok'; m[k] = (m[k] ?? 0) + 1; return m; }, {}));
 const check = (what: string, ok: boolean, more = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${more ? `  ${more}` : ''}`); };
-const times = <T>(k: number, f: (i: number) => Promise<T>) => Promise.all(Array.from({ length: k }, (_, i) => f(i)));
+const times = <T,>(k: number, f: (i: number) => Promise<T>) => Promise.all(Array.from({ length: k }, (_, i) => f(i)));
 const count = async (t: string, where = 'true') => Number((await root(`select count(*) n from ${t} where ${where}`))[0].n);
 
 if (!(await count('public.academies', `id='${academy}'`))) await root(worldSql());
 const review = (r: string, session: string, line = next()) => [{ id: r, session, mode: 'voice', aim: 'yes' }, [{ id: line, section: 'student', student: kabir, body: 'Ran', source: 'said' }], [{ note: line, pack: 'drawing', skill: 'Focus', value: 'up' }], [], 0];
-const capture = (c: string, session: string, mode = 'text', seen: string[] = []) => [{ id: c, academy, session, mode, purpose: 'class', title: 'M', words: 'w', seen }, mode === 'text' ? [{ id: next(), section: 'class', body: 'A moment', source: 'moment' }] : [], [], []];
+const capture = (c: string, session: string, mode = 'text', seen: string[] = []) => [{ id: c, academy, session, mode, purpose: 'class', title: 'M', words: 'w', students: seen }, mode === 'text' ? [{ id: next(), section: 'class', body: 'A moment', source: 'moment' }] : [], [], []];
 const clean = () => root(`truncate public.class_reviews, public.captures, public.class_notes, public.coach_reflections, public.class_activity_ticks, public.moment_shares, coach_private.kept_requests, public.ai_uses cascade; delete from public.parent_feedback_handoffs; delete from coach_private.feedback_review_requests; delete from public.observation_recipients; alter table public.observation_versions disable trigger all; delete from public.observation_versions; delete from public.observations; delete from public.class_media; delete from coach_private.picture_deletions; delete from storage.objects where bucket_id='parentplus-class-media'; delete from public.coach_media_consent_events`);
 
 await clean();

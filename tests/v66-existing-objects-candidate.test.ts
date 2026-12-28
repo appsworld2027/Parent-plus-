@@ -16,7 +16,7 @@ const CATALOG = `select k, v from (
   union all select 'policy ' || schemaname || '.' || tablename || ' ' || policyname, concat_ws(' | ', permissive, roles::text, cmd, qual, with_check) from pg_policies
   union all select 'trigger ' || tgrelid::regclass || ' ' || tgname, pg_get_triggerdef(oid) || tgenabled::text from pg_trigger where not tgisinternal
   union all select 'bucket ' || id, to_jsonb(b)::text from storage.buckets b) x`;
-const NEW = /^(function|rights|relation|column|constraint|index|policy|trigger) (public\.|coach_private\.)?(class_reviews|captures|class_notes|class_note_skills|coach_reflections|class_activity_ticks|moment_shares|ai_uses|kept_requests|picture_deletions|save_class_review|save_capture|change_capture|delete_class_review|delete_capture|set_activity_done|class_memory|student_memory|my_teaching|class_media_agreements|parent_media_choices|get_parent_media_choices|prepare_moment_picture|share_moment_picture|withdraw_moment_picture|reserve_ai_use|moment_pictures_to_delete|moment_picture_deleted|v66_)/;
+const NEW = /^(function|rights|relation|column|constraint|index|policy|trigger) (public\.|coach_private\.)?(class_reviews|captures|capture_students|class_notes|class_note_skills|coach_reflections|class_activity_ticks|moment_shares|ai_uses|kept_requests|picture_deletions|save_class_review|save_capture|change_capture|delete_class_review|delete_capture|set_activity_done|class_memory|student_memory|my_teaching|my_captures|class_media_agreements|parent_media_choices|get_parent_media_choices|prepare_moment_picture|share_moment_picture|withdraw_moment_picture|reserve_ai_use|moment_pictures_to_delete|moment_picture_deleted|v66_)/;
 let db: PGlite, before: Map<string, string>, after: Map<string, string>;
 const look = async () => new Map((await db.query<{ k: string; v: string }>(CATALOG)).rows.map(r => [r.k, r.v]));
 const apply = async () => { for (const f of V66_FILES) await db.exec(`reset role; ${sqlOf(f)}`); };
@@ -35,7 +35,7 @@ describe('what the files of V6.6 do to what is live', () => {
     expect(after.get('column class_media.moment')).toBe('boolean true false'); expect(after.get('column class_media.no_child')).toBe('boolean true false'); expect(after.get('column coach_media_consent_events.allow_ai_notes')).toBe('boolean true false');
   });
   it('every new foreign key has an index that starts with its columns, so that removing a class or child stays quick', async () => {
-    const bare = await db.query(`select c.conrelid::regclass::text t, c.conname from pg_constraint c where c.contype = 'f' and c.conrelid::regclass::text ~ '^(coach_private.)?(class_reviews|captures|class_notes|class_note_skills|coach_reflections|class_activity_ticks|moment_shares|ai_uses|kept_requests)$'
+    const bare = await db.query(`select c.conrelid::regclass::text t, c.conname from pg_constraint c where c.contype = 'f' and c.conrelid::regclass::text ~ '^(coach_private.)?(class_reviews|captures|capture_students|class_notes|class_note_skills|coach_reflections|class_activity_ticks|moment_shares|ai_uses|kept_requests)$'
       and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and (i.indkey::int2[])[0:0] <@ c.conkey and c.conkey[1] = i.indkey[0]) order by 1, 2`); expect(bare.rows).toEqual([]);
   });
   it('applied a second time they change nothing', async () => { await apply(); expect(await look()).toEqual(after); }, 60_000);

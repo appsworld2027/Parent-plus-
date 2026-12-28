@@ -15,7 +15,7 @@ const prepare = (student: string | null = mira, c = cap, m = media, bytes: numbe
 const upload = async (path: string, { size = BYTES, type = 'image/jpeg' } = {}) => (await w.call<string | undefined>(`insert into storage.objects(bucket_id, name, metadata) values ($1, $2, $3::jsonb)`, [BUCKET, path, JSON.stringify({ mimetype: type, size })])) ?? path;
 const send = (student: string | null = mira, caption = 'Mixed green all alone', { c = cap, m = media, s = share } = {}) => w.fn('share_moment_picture', { p_request: s, p_capture: c, p_media: m, p_student: student, p_caption: caption });
 const take = (s = share) => w.fn('withdraw_moment_picture', { p_share: s });
-const shared = async (student: string | null = mira, caption?: string) => { await agree(); await keep(cap, student ? { seen: [student] } : {}); await upload(await prepare(student)); const r = await send(student, caption); expect(r).toMatchObject({ id: share }); return r; };
+const shared = async (student: string | null = mira, caption?: string) => { await agree(); await keep(cap, student ? { students: [student] } : {}); await upload(await prepare(student)); const r = await send(student, caption); expect(r).toMatchObject({ id: share }); return r; };
 type Feed = { id: string; snapshot: { note: string; media_ids: string[]; moment?: SharedPictureCard } };
 const feed = async (who: string) => { await w.as(who); const r = await w.call<Feed[]>(`select coalesce(jsonb_agg(to_jsonb(f)), '[]') from public.parent_feedback_feed f`); return r; };
 /** The picture as a parent's app asks for it: the row, then a link, which storage gives only for a file the caller may read. */
@@ -35,7 +35,7 @@ describe('a picture for one parent', () => {
   });
   it('needs the parent\u2019s yes to photos and to sharing, and for a still of a video also to videos, at both steps', async () => {
     await keep(); expect(await prepare()).toBe('42501:agreement'); await agree(true, true, false); expect(await prepare()).toBe('42501:agreement'); await agree(false, true, true); expect(await prepare()).toBe('42501:agreement'); await agree(true, false, true); expect(await prepare()).toMatch(/\.jpg$/);
-    await agree(true, true, true); await keep(cap2, { mode: 'video', seen: [mira] }); await agree(true, false, true); expect(await prepare(mira, cap2, media2)).toBe('42501:agreement');
+    await agree(true, true, true); await keep(cap2, { mode: 'video', students: [mira] }); await agree(true, false, true); expect(await prepare(mira, cap2, media2)).toBe('42501:agreement');
     await upload(`${academy}/${s2}/${media}.jpg`); await agree(true, true, false); expect(await send()).toBe('42501:agreement'); expect(await feed(parent)).toEqual([]);
   });
   it('a child of another class date, two children or a caption that names another child do not go', async () => {
@@ -50,7 +50,7 @@ describe('a picture for one parent', () => {
   });
   it('a name of an activity that names another child stays away from the card', async () => { await agree(); await keep(cap, { activity_name: 'Kabir\u2019s game', activity_key: 'own:kabir s game' }); await upload(await prepare()); await send(); expect((await feed(parent))[0].snapshot.moment).toMatchObject({ activity: null }); });
   it('only the owner shares, for now (V6-GAP-26)', async () => {
-    await agree(); for (const u of [coach, admin]) { await w.as(u); const c = id(u === coach ? 91 : 92); await keep(c, { seen: [mira] }); expect(await prepare(mira, c)).toBe('42501:owner'); } await w.as(owner); await keep(); await upload(await prepare()); for (const u of [coach, other, rival, parent]) { await w.as(u); expect(await send()).toBe('42501:access'); expect(await take()).toBe('42501:access'); expect(await prepare()).toBe('42501:access'); } await w.as(null); expect(await send()).toBe('42501:');
+    await agree(); for (const u of [coach, admin]) { await w.as(u); const c = id(u === coach ? 91 : 92); await keep(c, { students: [mira] }); expect(await prepare(mira, c)).toBe('42501:owner'); } await w.as(owner); await keep(); await upload(await prepare()); for (const u of [coach, other, rival, parent]) { await w.as(u); expect(await send()).toBe('42501:access'); expect(await take()).toBe('42501:access'); expect(await prepare()).toBe('42501:access'); } await w.as(null); expect(await send()).toBe('42501:');
   });
 });
 
@@ -73,7 +73,7 @@ describe('gone again', () => {
   });
   it.each([['photos', [false, true, true]], ['sharing', [true, true, false]]] as const)('the yes to %s withdrawn', async (_, a) => { await shared(); await agree(...a); await closed(); });
   it('the yes to videos withdrawn: only a still of a video goes', async () => {
-    await agree(); await keep(); await upload(await prepare()); await send(); await keep(cap2, { mode: 'video', seen: [mira] }); await upload(await prepare(mira, cap2, media2)); await send(mira, 'From the film', { c: cap2, m: media2, s: share2 }); await agree(true, false, true);
+    await agree(); await keep(); await upload(await prepare()); await send(); await keep(cap2, { mode: 'video', students: [mira] }); await upload(await prepare(mira, cap2, media2)); await send(mira, 'From the film', { c: cap2, m: media2, s: share2 }); await agree(true, false, true);
     expect((await feed(parent)).map(f => f.snapshot.note)).toEqual(['Mixed green all alone']); expect(await due()).toEqual([`${academy}/${s2}/${media2}.jpg`]);
   });
   it('withdrawn through the older screen of parent or coach', async () => { await shared(); await w.as(parent); await w.call('select public.parent_media_permission($1, true, true, false)', [miraLink]); await closed(); });
