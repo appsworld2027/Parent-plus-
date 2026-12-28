@@ -22,25 +22,5 @@
     "fix": 7,
     "sheet state": 45,
     "gap": 10
-  },
-  "before": {
-    "version": "V6.5",
-    "file": "coach-plus-v6.5.html",
-    "bytes": 1035674,
-    "sha256": "8d615b6620e70040d035446c00ed59354ebff296ada7b7be558dce15d6b3ce67",
-    "why": "Not a second authority: V6.6 decides. Kept only so that screens not built yet stay as they were: testing/v6/not-yet-v66.json lists what is still compared with it. That list can only get shorter than listAtTheLock. When it is empty, this part and the file go.",
-    "listAtTheLock": [
-      "bar",
-      "today",
-      "class",
-      "plan",
-      "roadmap",
-      "student",
-      "feedback",
-      "review",
-      "par_update",
-      "menu",
-      "settings"
-    ]
   }
 }

@@ -57,7 +57,7 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
   if ((none || empty) && !draft && !count) return frame(card);
   const batch = waiting[0]?.batchId ?? last?.batch ?? groups[0]?.id;
   return frame(<>{card}
-    <SmallTiles items={[{ title: t('chist.title'), sub: !known ? '' : count === 1 ? t('feedback.one-review') : t('feedback.count-reviews', { count }), onPress: () => shell.go('chist', batch ? { batch } : {}) }, { title: t('teach.my-teaching'), sub: t('teach.only-you'), onPress: () => shell.go('teach') }]} />
+    <SmallTiles items={[{ title: t('chist.class-history'), sub: !known ? '' : count === 1 ? t('feedback.one-review') : t('feedback.count-reviews', { count }), onPress: () => shell.go('chist', batch ? { batch } : {}) }, { title: t('teach.my-teaching'), sub: t('teach.only-you'), onPress: () => shell.go('teach') }]} />
     {/* V6.6 counts them here ("4 kept by you"): that comes with the list of src/v6/record/recordings. */}
     <ListRow lead={<Mark tone="number" weight={700}>🎙</Mark>} title={t('recs.recordings')} sub={t('feedback.recordings-line')} right="›" last={!count} onPress={() => shell.go('recs')} />
     {count > 0 && <><SectionTitle>{t('feedback.earlier-reviews')}</SectionTitle><View>{reviews.slice(0, 4).map((d, i, l) => <ReviewRow key={d.session} last={i === l.length - 1} day={d} timeZone={timezone} onPress={() => shell.go('crec', { session: d.session })} />)}</View></>}</>);
