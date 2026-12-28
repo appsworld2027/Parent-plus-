@@ -8,7 +8,7 @@ export type RecordWay = 'audio' | 'video' | 'photo' | 'file' | 'text';
 /** Everything is optional: left out, the sheet fills in the class running now, else the class just finished, else the last one without a review (10-V6.6-CHANGES 4.1). */
 export type RecordAsk = {
   /** Opens this way at once: "Moment" the camera ('photo'), "Quick note" writing ('text'). Left out: how the coach likes to start, or the choice. */ way?: RecordWay;
-  class?: ClassRef;
+  /** null: no class, and none is looked for. */ class?: ClassRef | null;
   /** `key` as in src/contracts/classReview.ts (`activity_key`); `name` the title as it is today. */ activity?: { key: string; name: string };
   /** The children it is about, filled in. */ studentIds?: string[];
   /** "What is it for", filled in. */ purpose?: 'class' | 'student' | 'me' | 'keep';

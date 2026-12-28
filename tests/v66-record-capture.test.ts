@@ -35,3 +35,4 @@ describe('the unfinished recording', () => {
   });
   it('the sound of a chosen video that is ready after Finish later is there when the coach goes on', async () => { const s = fresh(); await s.first.hold('ana', { ...what('video'), taken: { ...taken('video'), sound: null } }); s.first.addSound('r1', sound); expect((await s.first.read('ana'))?.taken.sound).toBe(sound); });
 });
+it('a draft made without a class says so when it comes back, so that none is looked for', async () => { const phone = phoneStore(memoryShelf()), t: Taken = { id: 'n', mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false }; await unfinishedStore(phone).write('ana', { taken: t, values: null, ask: { class: null } }); expect((await unfinishedStore(phone).read('ana'))?.ask).toEqual({ class: null }); });
