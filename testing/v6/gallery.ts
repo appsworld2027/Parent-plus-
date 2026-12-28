@@ -3,13 +3,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { test, type Page } from '@playwright/test';
+import { versions } from './notYet';
 
 export const GALLERY = process.env.V6_GALLERY ?? '';
 type Drawn = { route: string; subject: string; words: string[] };
-export type Portrait = { side: 'v6' | 'app'; jpeg: Buffer; route?: string; subject?: string; /** Sample words of the prototype the test replaced: [what V6 says, what this data makes true]. */ changed?: [string[], string[]] };
+export type Portrait = { side: 'v6' | 'app'; jpeg: Buffer; route?: string; subject?: string; /** Sample words of the prototype the test replaced: [what V6 says, what this data makes true]. */ changed?: [string[], string[]]; /** V6's words now, and those of the recorder's or review's sheet when one is open. */ words?: string[]; sheet?: string[] };
 const drawn = new WeakMap<Page, Drawn>();
-const words = (page: Page): Promise<string[]> => page.evaluate(() => { const out: string[] = [], walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) { const t = (n.textContent ?? '').replace(/\s+/g, ' ').trim(); if (t && !n.parentElement!.closest('svg,.sb,.sim,.frb,.frn')) out.push(t); } return out; });
+const words = (page: Page, root = '#p1'): Promise<string[]> => page.evaluate(sel => { const out: string[] = [], box = document.querySelector(sel); if (!box) return out; const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) { const t = (n.textContent ?? '').replace(/\s+/g, ' ').trim(); if (t && !n.parentElement!.closest('svg,.sb,.sim,.frb,.frn')) out.push(t); } return out; }, root);
 /** Remembers what the prototype said before a test touched it. */
 export async function remember(page: Page, route: string) { if (GALLERY) drawn.set(page, { route, subject: await page.evaluate(() => (0, eval)('S.exp')), words: await words(page) }); }
 
@@ -30,12 +31,17 @@ export async function portrait(page: Page, root: string): Promise<Portrait | und
   await style.evaluate(e => (e as Element).remove()); await long?.evaluate(e => (e as Element).remove()); if (ours) await page.evaluate(() => (window as unknown as { refit?: () => void }).refit?.()); if (!ours && size) await page.setViewportSize(size);
   if (!ours) return { side: 'app', jpeg };
   const was = drawn.get(page), now = await words(page), left = [...now], gone = (was?.words ?? now).filter(w => { const i = left.indexOf(w); if (i >= 0) left.splice(i, 1); return i < 0; });
-  return { side: 'v6', jpeg, route: was?.route, subject: was?.subject, changed: [gone, left] };
+  return { side: 'v6', jpeg, route: was?.route, subject: was?.subject, changed: [gone, left], words: now, sheet: await words(page, '#p1 .hov.rv') };
 }
-export function hang(want: Portrait | undefined, got: Portrait | undefined) {
+export function hang(want: Portrait | undefined, got: Portrait | undefined, differences: string[] = []) {
   if (!GALLERY || !want?.route || !got) return;
   mkdirSync(GALLERY, { recursive: true });
   const { file, title } = test.info(), [v6, app] = [want, got].map(p => createHash('sha1').update(p.jpeg).digest('hex').slice(0, 16)), name = `${want.route}-${want.subject}-${createHash('sha1').update(`${file}${title}${v6}${app}`).digest('hex').slice(0, 10)}`;
   writeFileSync(`${GALLERY}/${v6}.jpg`, want.jpeg); writeFileSync(`${GALLERY}/${app}.jpg`, got.jpeg);
-  writeFileSync(`${GALLERY}/${name}.json`, JSON.stringify({ route: want.route, subject: want.subject, title, spec: file.split('/').pop(), v6: `${v6}.jpg`, app: `${app}.jpg`, changed: want.changed, taken: Date.now() }));
+  writeFileSync(`${GALLERY}/${name}.json`, JSON.stringify({ route: want.route, subject: want.subject, title, spec: file.split('/').pop(), v6: `${v6}.jpg`, app: `${app}.jpg`, changed: want.changed, words: want.words, sheet: want.sheet, version: versions(want.route).screen, differences, retry: test.info().retry, taken: Date.now() }));
+}
+/** One state of the prototype by itself, for the left side of the founder's page (gallery.states.ts). */
+export async function keep(page: Page, id: string, subject: string) {
+  const p = (await portrait(page, '#p1'))!, file = `state-${createHash('sha1').update(`${subject} ${id}`).digest('hex').slice(0, 16)}`;
+  mkdirSync(GALLERY, { recursive: true }); writeFileSync(`${GALLERY}/${file}.jpg`, p.jpeg); writeFileSync(`${GALLERY}/${file}.json`, JSON.stringify({ state: id, subject, v6: `${file}.jpg`, words: p.words, sheet: p.sheet }));
 }
