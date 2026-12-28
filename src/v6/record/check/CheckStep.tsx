@@ -5,6 +5,7 @@ import { useLook } from '../../../ui/v6/look';
 import { childNotes, forChildPage, memoryChanged, thenAndNow } from '../../memory';
 import { ThenNowCard } from '../../memory/parts';
 import { keepCapture } from '../../outbox';
+import { useHeld } from '../../picture/held';
 import { sharePart } from '../../picture/sharePart';
 import { recordingsChanged } from '../recordings/changed';
 import type { RecordAsk } from '../../shell/sheets';
@@ -22,7 +23,7 @@ export type CheckStepProps = Pick<CheckViewProps, 'onForget' | 'onDiscard' | 'on
 };
 /** Give it `key={taken.id}`: another recording is another check. */
 export function CheckStep({ taken, ask, values, onValues, store, share = sharePart, onClass, ...on }: CheckStepProps) {
-  const { t } = useLook(), read = useAround(ask), { around } = read, owns = useOwns(), own = useSounds(), sounds = store ?? own;
+  const { t } = useLook(), read = useAround(ask), { around } = read, owns = useOwns(), own = useSounds(), sounds = store ?? own, sent = useHeld(taken.id)?.result;
   useEffect(() => { if (around && !values) onValues(startValues(taken, around, ask)); }, [around, !values]); // eslint-disable-line react-hooks/exhaustive-deps -- filled in once, when the class is known
   useEffect(() => { if (around) onClass?.(around.class && { sessionId: around.class.sessionId, batchId: around.class.batchId, name: around.class.name }); }, [!around]); // eslint-disable-line react-hooks/exhaustive-deps -- once
   if (!around || !values) return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={on.onClose}><Quiet center style={{ marginTop: 40 }}>{t('check.finding-class')}</Quiet></CaptureSheet>;
@@ -31,5 +32,5 @@ export function CheckStep({ taken, ask, values, onValues, store, share = sharePa
     if (!('problem' in end)) { recordingsChanged(); memoryChanged(); } return end;
   };
   const progress: CheckViewProps['progress'] = (child, skills) => { const pair = read.days && thenAndNow(childNotes(read.days, child), skills), on = (n: NonNullable<typeof pair>['then']) => forChildPage(n, read.everyone, child, t); return pair ? <ThenNowCard pair={{ ...pair, then: on(pair.then), now: on(pair.now) }} timeZone={read.timezone} /> : null; };
-  return <CheckView progress={progress} taken={taken} around={around} values={values} onValues={onValues} agreement={read.agreement(taken.mode === 'photo' ? 'photo' : 'video')} aiAgreed={read.aiAgreed} everyone={read.everyone} academy={read.academy} timezone={read.timezone} course={read.course} save={save} notes={notesIO} share={owns ? share : null} {...on} />;
+  return <CheckView progress={progress} taken={taken} around={around} values={values} onValues={onValues} agreement={read.agreement(taken.mode === 'photo' ? 'photo' : 'video')} aiAgreed={read.aiAgreed} everyone={read.everyone} academy={read.academy} timezone={read.timezone} course={read.course} save={save} notes={notesIO} share={owns ? share : null} pictureShared={typeof sent === 'object' && sent.state === 'shared'} {...on} />;
 }
