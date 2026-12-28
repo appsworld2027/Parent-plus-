@@ -97,7 +97,7 @@ export const fieldsOf = (form: Form, suggested: Pick<Suggested, 'home'>) => ({ t
 /** The topic and the next step that stand in grey in their empty fields. A tap takes them. */
 export function offersOf(form: Form, suggested: Suggested, t: Say): { topic: string; next: string } {
   const topic = (form.topic ?? suggested.topic).trim();
-  return { topic: suggested.topic, next: (form.topic === undefined && suggested.next) || (topic ? t('feedback.practise-topic', { topic: topic.toLowerCase() }) : '') };
+  return { topic: suggested.topic, next: ((form.topic === undefined || topic === suggested.topic.trim()) && suggested.next) || (topic ? t('feedback.practise-topic', { topic: topic.toLowerCase() }) : '') };
 }
 const bare = (s: string) => s.replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
 const wordy = (s: string) => /[\p{L}\p{N}]/u.test(s.replace(/\p{Default_Ignorable_Code_Point}/gu, ''));

@@ -74,6 +74,40 @@ export function lookAtSound(b: Uint8Array): Sound | null {
   return mp3(b);
 }
 
+/** What a file says about itself (title, artist, place, device, cover) is cut off or overwritten: it may hold a name or an address. The sound stays as it is. */
+export function withoutTags(sound: Uint8Array, kind: Kind): Uint8Array {
+  let b = sound; const own = () => { if (b === sound) b = sound.slice(); return b; };
+  if (kind === 'mp3') {
+    let from = 0, to = b.length; while (latin(b, from, 3) === 'ID3') from += 10 + ((b[from + 6] & 127) << 21 | (b[from + 7] & 127) << 14 | (b[from + 8] & 127) << 7 | (b[from + 9] & 127)) + (b[from + 5] & 16 ? 10 : 0);
+    if (latin(b, to - 128, 3) === 'TAG') to -= 128; if (latin(b, to - 32, 8) === 'APETAGEX') to -= Math.min(to, 32 + b[to - 20] + b[to - 19] * 256 + b[to - 18] * 65536); return from || to < b.length ? b.slice(Math.min(from, to), to) : b;
+  }
+  if (kind === 'wav') { const p = pcm(b); if (!p) return b; const fmt = b.findIndex((_x, i) => i > 11 && latin(b, i, 4) === 'fmt '), size = b[fmt + 4] + b[fmt + 5] * 256, body = b.subarray(p.from, p.to), out = new Uint8Array(12 + 8 + size + 8 + body.length), v = new DataView(out.buffer); out.set(b.subarray(0, 12)); out.set(b.subarray(fmt, fmt + 8 + size), 12); out.set(new TextEncoder().encode('data'), 20 + size); v.setUint32(24 + size, body.length, true); out.set(body, 28 + size); v.setUint32(4, out.length - 8, true); return out; }
+  if (kind === 'flac') { for (let at = 4, last = false; !last && at + 4 <= b.length;) { const type = b[at] & 127, size = num(b, at + 1, 3); last = b[at] > 127; if (type !== 0 && type !== 3) { own()[at] = (last ? 128 : 0) | 1; b.fill(0, at + 4, at + 4 + size); } at += 4 + size; } return b; }
+  if (kind === 'mp4') {
+    const walk = (from: number, to: number, deep: number) => { for (let at = from; at + 8 <= to && deep < 6;) { const type = latin(b, at + 4, 4); let size = num(b, at, 4), head = 8; if (size === 1) { size = num(b, at + 8, 8); head = 16; } if (size === 0) size = to - at; if (size < head) return; const end = Math.min(to, at + size);
+      if (['udta', 'meta', 'uuid', 'free', 'skip'].includes(type)) { own().set(new TextEncoder().encode('free'), at + 4); b.fill(0, at + head, end); } else if (type === 'moov' || type === 'trak' || type === 'mdia') walk(at + head, end, deep + 1); at += size; } };
+    walk(0, b.length, 0); return b;
+  }
+  if (kind === 'webm') {
+    const INTO = new Set([0x18538067, 0x1654ae6b, 0xae, 0x1549a966, 0x1f43b675]), CUT = new Set([0x1254c367, 0x1941a469, 0x1043a770, 0x7ba9, 0x4d80, 0x5741, 0x536e, 0x4461, 0x73a4]);
+    for (let at = 0; at < b.length;) {
+      const from = at, lead = b[at], idSize = lead >= 0x80 ? 1 : lead >= 0x40 ? 2 : lead >= 0x20 ? 3 : lead >= 0x10 ? 4 : 0; if (!idSize) break; const id = num(b, at, idSize); at += idSize; const first = b[at]; if (!first) break;
+      const n = Math.clz32(first) - 23; let size = first & (0xff >> n), open = size === (0xff >> n); for (let i = 1; i < n; i++) { size = size * 256 + (b[at + i] ?? 0); open &&= b[at + i] === 0xff; } at += n; if (INTO.has(id)) continue; if (open) break;
+      const end = Math.min(b.length, at + size); if (CUT.has(id)) { if (idSize === 4 && size > 8) { own(); b[from] = 0xec; b[from + 1] = 0x01; let left = end - from - 9; for (let i = 8; i > 1; i--) { b[from + i] = left % 256; left = Math.floor(left / 256); } b.fill(0, from + 9, end); } else own().fill(id === 0x7ba9 || id === 0x4d80 || id === 0x5741 || id === 0x536e ? 0x20 : 0, at, end); } at = end;
+    }
+    return b;
+  }
+  // Ogg: the second packet holds the comments. Their text becomes spaces; every page that changes gets its check number anew.
+  let packet = 0; for (let at = 0; at + 27 <= b.length && packet < 2 && latin(b, at, 4) === 'OggS';) {
+    const n = b[at + 26]; let body = at + 27 + n, touched = false; const start = body;
+    for (let i = 0; i < n && packet < 2; i++) { const size = b[at + 27 + i]; if (packet === 1 && size) { own(); for (let k = body; k < body + size; k++) if (!(k - start < 8 && body === start) && b[k] >= 0x20) b[k] = b[k] > 0x20 && isText(sound, k) ? 0x20 : b[k]; touched = true; } body += size; if (size < 255) packet++; }
+    const end = at + 27 + n + b.subarray(at + 27, at + 27 + n).reduce((s, x) => s + x, 0); if (touched) { b.fill(0, at + 22, at + 26); let c = 0; for (let k = at; k < end; k++) { c ^= b[k] << 24; for (let i = 0; i < 8; i++) c = c & 0x80000000 ? (c << 1) ^ 0x04c11db7 : c << 1; } new DataView(b.buffer, b.byteOffset).setUint32(at + 22, c >>> 0, true); } at = end;
+  }
+  return b;
+}
+/** Part of a text and not of a length in front of one: a letter beside other letters. The lengths are three zeros behind one number. */
+const isText = (b: Uint8Array, k: number) => !(b[k + 1] === 0 && b[k + 2] === 0 && b[k + 3] === 0);
+
 /** Quieter than this is nobody speaking, also not far away (about -50 dB). A noisy room is louder: there the service's own ear for speech decides. */
 const QUIET = 0.003, STEP = 0.03, KEEP = 0.25;
 /** Whisper writes sentences into silence. Where the sound can be read without a decoder (WAV), silences over a second are left out before anything is sent. `at`: the second in the recording for a second in what is sent. */

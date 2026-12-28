@@ -49,7 +49,7 @@ export function PageInApp({ page, children, onNeeds }: React.PropsWithChildren<{
   return <><View style={{ flex: 1, minHeight: 0, marginTop: GAP, borderRadius: 20, overflow: 'hidden' }}><CoachPage page={page} scrolls="all" foot={<EnquireCard />} /></View>{!!children && <View onLayout={e => onNeeds?.(Math.ceil(GAP + WINDOW + e.nativeEvent.layout.height))}>{children}</View>}</>;
 }
 /** Fills the screen exactly, so that the page scrolls inside and the rest stays in sight. On a very low window the screen scrolls instead. */
-export const IN_APP: ViewStyle = { flexGrow: 1, paddingBottom: 10 }, FILLS: ViewStyle = { flexGrow: 1, flexBasis: 0, minHeight: 420 };
+export const IN_APP: ViewStyle = { flexGrow: 1, paddingBottom: 24 /* Record stands over the end of the page (V6.6) */ }, FILLS: ViewStyle = { flexGrow: 1, flexBasis: 0, minHeight: 420 };
 export function OwnPreview({ page }: { page: ParentPage }) { const { t } = useLook(); return <Page title={t('par_open.parent-view')} sub={t('par_open.parent-view-sub')} contentStyle={IN_APP}><View style={FILLS}><PageInApp page={page} /></View></Page>; }
 
 const READY = ['par_faq.what-are-the-timings', 'par_faq.where-are-the-classes', 'par_faq.what-are-the-fees', 'par_faq.what-age-is-it-for', 'par_faq.can-we-try-a-class', 'par_faq.is-it-safe'] as const;

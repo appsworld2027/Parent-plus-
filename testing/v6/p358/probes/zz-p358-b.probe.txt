@@ -1,0 +1,13 @@
+import { appendFileSync } from 'node:fs';
+import { it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+vi.mock('../src/roster/service', () => ({ saveStudent: vi.fn() }));
+import { shipped } from '../src/library';
+import { ALL_PACK_CODES, loadPack } from '../src/curriculum';
+import { compose, emptyForm, fieldsOf, offersOf } from '../src/v6/students/model';
+import { namesInNote } from '../src/voice/service';
+it('nexts with capitals; topics as Practise', async () => { const hit = new Set<string>(), top = new Set<string>();
+  for (const code of ALL_PACK_CODES) { const pack = await loadPack(code) as any;
+    for (const w of (pack.feedbackWords ?? []).flatMap((w: any) => w.words.map((x: string) => ({ d: w.dimension, x }))).filter((w: any) => /^next:/i.test(w.x))) { const next = w.x.replace(/^next:\s*/i, ''), n = next[0].toUpperCase() + next.slice(1), s = { topic: 'Reading', home: '', next: n };
+      const m = compose({ ...emptyForm(), topic: 'Reading', next: n }, s, null, shipped)!, a = namesInNote({ studentId: null, scope: 'batch', text: m.text } as any, [], m.starts, m.own).ask; if (a.length) hit.add(`${code}/${w.d}: ${a} <- ${n}`); } }
+  appendFileSync('/tmp/claude-0/s/708294412607/scratchpad/p358.log', '\nREAL ' + JSON.stringify([...hit], null, 1)); });

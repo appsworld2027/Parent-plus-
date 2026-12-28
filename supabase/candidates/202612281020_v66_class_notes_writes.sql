@@ -155,7 +155,7 @@ end $$;
 create or replace function public.delete_class_review(p_review uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); had coach_private.kept_requests; r public.class_reviews; said jsonb;
 begin
-  if me is null then perform coach_private.v66_refuse('access'); end if;
+  if me is null or not exists (select 1 from coach_private.v66_my_academy_ids()) then perform coach_private.v66_refuse('access'); end if; -- no staff anywhere: one answer for every number, and nothing is written
   select * into had from coach_private.kept_requests k where k.id = p_review;
   if had.id is null then
     -- Not here yet: the save may still be on its way. The mark waits for one that is just being written, and stops one that comes later.
@@ -250,7 +250,7 @@ end $$;
 create or replace function public.delete_capture(p_capture uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); had coach_private.kept_requests; cap public.captures; answer jsonb := pg_catalog.jsonb_build_object('id', p_capture);
 begin
-  if me is null then perform coach_private.v66_refuse('access'); end if;
+  if me is null or not exists (select 1 from coach_private.v66_my_academy_ids()) then perform coach_private.v66_refuse('access'); end if;
   select * into had from coach_private.kept_requests k where k.id = p_capture;
   if had.id is null then
     if p_capture is null then perform coach_private.v66_refuse('form'); end if;

@@ -67,6 +67,17 @@ describe('the functions', () => {
   it('a visitor is refused by every read', async () => { await w.as(null); for (const f of [klass, child, teaching, recordings]) expect(await f()).toMatch(/^42501:/); });
 });
 
+describe('deleting by someone who is no staff', () => {
+  it.each([['a parent', parent], ['a coach who left', gone]])('%s gets one answer, whether the number exists or not, and leaves nothing behind', async (_, u) => {
+    const kept = async () => { await w.root(); return Number((await w.rows('select count(*) n from coach_private.kept_requests'))[0].n); }, before = await kept(); await w.as(u);
+    for (const n of [201, 401, 9901]) { expect(await w.fn('delete_class_review', { p_review: id(n) })).toBe('42501:access'); expect(await w.fn('delete_capture', { p_capture: id(n) })).toBe('42501:access'); }
+    expect(await kept()).toBe(before);
+  });
+  it('also a coach whose access ends today cannot delete their own any more', async () => {
+    await w.root(); await w.db.exec(`update public.academy_staff set revoked_at=now() where user_id='${coach}'`); await w.as(coach); expect(await w.fn('delete_class_review', { p_review: id(201) })).toBe('42501:access'); expect(await w.fn('delete_capture', { p_capture: id(9901) })).toBe('42501:access');
+  });
+});
+
 describe('class_memory', () => {
   it('one row for a class date and coach, newest first, with waiting moments, skills, ticks and the coach\u2019s own lines', async () => {
     await w.as(coach); const r = await klass() as ClassMemoryRow[]; expect(r.map(x => [Number(x.session_id.slice(-2)), x.review?.id ? Number(x.review.id.slice(-3)) : null, x.mine])).toEqual([[41, null, true], [42, 202, true], [43, 201, true]]);
@@ -81,6 +92,15 @@ describe('class_memory', () => {
   it('a line of My teaching that waits beside the owner\u2019s own moment of the same class stays the coach\u2019s (R-85)', async () => {
     await w.as(admin); expect(await w.fn('save_capture', { p_capture: { id: id(601), academy, session: s2, mode: 'text', purpose: 'me', title: 'T' }, p_lines: [], p_skills: [], p_reflections: [{ id: id(602), body: 'PRIVATE', source: 'wrote' }] })).toMatchObject({ state: 'waiting' });
     await w.as(owner); await w.fn('save_capture', { p_capture: { id: id(603), academy, session: s2, mode: 'text', purpose: 'class', title: 'T' }, p_lines: [L(604)], p_skills: [], p_reflections: [] }); const r = await klass() as ClassMemoryRow[]; expect(r.some(x => x.mine && x.session_id === s2)).toBe(true); expect(JSON.stringify(r)).not.toContain('PRIVATE'); await w.as(admin); expect(JSON.stringify(await klass())).toContain('PRIVATE');
+  });
+  it('a class date with a tick alone has a row, for its coach and the owner only, and never a second one', async () => {
+    const tick = (p_session: string, p_done = true) => w.fn('set_activity_done', { p_session, p_activity: 'own:beam walk', p_name: 'Beam walk', p_done }), at = async (s = s2) => (await klass() as ClassMemoryRow[]).filter(x => x.session_id === s), done = [{ key: 'own:beam walk', name: 'Beam walk' }];
+    await w.as(admin); expect(await tick(s2)).toBe(true); expect(await klass()).toEqual([expect.objectContaining({ session_id: s2, batch_id: art, coach_id: admin, mine: true, review: null, notes: [], reflections: [], done })]); expect(await klass(clay)).toEqual([]);
+    await w.as(owner); expect((await at()).map(x => [x.coach_id, x.mine, x.done]).sort()).toEqual([[admin, false, done], [coach, false, []]].sort()); await w.as(coach); expect((await at()).map(x => x.coach_id)).toEqual([coach]);
+    await tick(s2); await tick(s16); expect((await klass() as ClassMemoryRow[]).map(x => x.done)).toEqual([done, done, done]); // beside a waiting moment and beside a review: still one row each
+    await w.as(admin); await w.fn('save_capture', { p_capture: { id: id(611), academy, session: s2, mode: 'text', purpose: 'me', title: 'T' }, p_lines: [], p_skills: [], p_reflections: [{ id: id(612), body: 'PRIVATE', source: 'wrote' }] }); expect((await at()).map(x => [x.reflections.length, x.done])).toEqual([[1, done]]);
+    await w.as(owner); expect((await at()).filter(x => x.coach_id === admin).map(x => [x.reflections, x.done])).toEqual([[[], done]]); expect(JSON.stringify(await klass())).not.toContain('PRIVATE');
+    await w.as(other); expect(await tick(c3)).toBe(true); expect(await klass(null)).toHaveLength(1); await w.as(admin); await tick(s2, false); expect((await at()).map(x => x.done)).toEqual([[]]); await w.as(owner); expect((await at()).map(x => x.coach_id)).toEqual([coach]);
   });
   it('an admin sees their own only, and a coach asks in vain for another class', async () => { await w.as(admin); expect(await klass()).toEqual([]); await w.as(coach); expect(await klass(clay)).toEqual([]); expect(await klass(art, null, 20, elsewhere)).toBe('42501:access'); });
   it('a class another one was joined into also shows the dates of the old one', async () => { await w.root(); await w.db.exec(`update public.batches set merged_into='${clay}', archived_at=now() where id='${art}'`); await w.as(owner); expect((await klass(clay) as ClassMemoryRow[]).map(x => x.batch_id)).toEqual([art, clay, art, art, art]); await w.as(coach); expect(await klass(art)).toHaveLength(3); });
