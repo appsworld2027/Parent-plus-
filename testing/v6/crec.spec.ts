@@ -1,0 +1,69 @@
+// V6-SCR-61, route `crec` (V6.6-CHG-38): Saved class review beside the locked prototype, four subjects, and its states.
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { SIZES, SUBJECTS, asked, fits, goTo, keptIn, openMemory, ready, rewrite, same, sessionOf, v6With, type Kept } from './memoryFixture';
+
+const at = (n: number) => ({ session: sessionOf(n), batch: 'b1' }), KEPT = `act('rvdemo:kept',1);act('rvgo:crec:'+S.recs[0].id,1);`;
+const sample = async (browser: Browser, subject = 'drawing', key = 'drawing') => keptIn(await v6With(browser, 'crec', key), subject);
+/** V6 without its sample mark, which splits a line in two, and without the words a closed line only shows after a tap (below in a test of their own). */
+const plain = (v6: Page) => v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 details:not([open]) .rvq').forEach(e => e.remove()); document.querySelectorAll('#p1 .scr>p.m').forEach(e => { e.textContent = e.textContent!.replace(/\s+/g, ' '); }); });
+/** Lets go of what the last class holds: these states are about other lines. */
+const only = (kept: Kept, notes: Partial<Kept['rows'][number]['notes'][number]>[]): Kept => ({ ...kept, rows: kept.rows.slice(-1).map(r => ({ ...r, notes: notes.map((n, i) => ({ ...r.notes[0], id: `x${i}`, activity_key: null, activity_name: null, worked: null, quote: null, ...n })) })) });
+const open = async (page: Page, browser: Browser, change: (k: Kept) => Kept = k => k, more = {}) => { const { kept, data } = await sample(browser); await openMemory(page, 'crec', at(16), { kept: change(kept), data, ...more }); };
+
+for (const [subject, key] of SUBJECTS) for (const [name, state, n] of [['an earlier class', 'S.recid=HIST().at(-1).id;', 16], ['the class just reviewed', KEPT, 21]] as const) test(`matches V6, ${subject}, ${name}`, async ({ page, browser }, info) => {
+  const v6 = await v6With(browser, 'crec', key, state), { kept, data } = await keptIn(v6, subject); await openMemory(page, 'crec', at(n), { subject, kept, data }); await ready(page); await expect(page.getByText(/\d here/)).toBeVisible();
+  if (n === 16) await page.getByText('Delete this review', { exact: true }).evaluate(e => { const b = e.closest('button') ?? e.parentElement as HTMLElement; b.replaceChildren(); b.style.cssText = 'height:7px;margin:0;padding:0;border:0;visibility:hidden'; }); // V6 gives its own sample classes no Delete; the class just reviewed has it, compared beside this
+  await plain(v6); await same(page, v6, 'crec', info);
+});
+test('matches V6, not reviewed yet; Review this class opens the class review', async ({ page, browser }, info) => {
+  const v6 = await v6With(browser, 'crec', 'drawing'); await v6.evaluate(`act('crdemo:photo',1);act('crsave',1)`); await v6.waitForTimeout(3200); await v6.evaluate(`act('crfin',1);act('rvgo:crec:'+HIST().at(-1).id,1)`);
+  const { kept, data } = await keptIn(v6, 'drawing'); await openMemory(page, 'crec', at(21), { kept, data }); await ready(page); const here = await page.getByText(/^\d here$/).innerText();
+  await rewrite(v6, [['.scr>p.m', 0, here]]); // V6 calls every waiting moment "From your taps"; the app does not say what is not so
+  await plain(v6); await same(page, v6, 'crec', info); await page.getByRole('button', { name: 'Review this class', exact: true }).click(); await expect(page.getByRole('dialog')).toBeVisible();
+});
+test('matches V6, before deleting; Keep it keeps it', async ({ page, browser }, info) => {
+  const v6 = await v6With(browser, 'crec', 'drawing', `${KEPT}S.recask=true;`), { kept, data } = await keptIn(v6, 'drawing'); await openMemory(page, 'crec', at(21), { kept, data }); await ready(page);
+  await page.getByRole('button', { name: 'Delete this review' }).click(); await expect(page.getByText('Delete this review?')).toBeInViewport(); await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = 0; }); await plain(v6); await same(page, v6, 'crec', info);
+  await page.getByRole('button', { name: 'Keep it', exact: true }).click(); await expect(page.getByRole('button', { name: 'Delete this review' })).toBeVisible(); expect(await asked(page, 'delete_class_review')).toEqual([]);
+});
+test('matches V6, nothing yet', async ({ page, browser }, info) => { const v6 = await v6With(browser, 'crec', 'drawing', 'S.hist=false;'); await openMemory(page, 'crec', {}, { kept: { rows: [], teaching: [] } }); await ready(page); await plain(v6); await same(page, v6, 'crec', info); });
+
+test('Delete asks once, deletes that review, says so, and the class has left the history behind it', async ({ page, browser }) => {
+  const { kept, data } = await sample(browser); await openMemory(page, 'chist', { batch: 'b1' }, { kept: { ...kept, pictures: 2 }, data }); await page.getByRole('button', { name: /^Wed, 16 Dec/ }).click();
+  await page.getByRole('button', { name: 'Delete this review' }).click(); await page.getByRole('button', { name: 'Delete review', exact: true }).dblclick();
+  await expect(page.getByTestId('v6-chist')).toBeVisible(); await expect(page.getByText('2 pictures of this class are still with parents', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon, 14 Dec/ })).toBeVisible(); await expect(page.getByRole('button', { name: /^Wed, 16 Dec/ })).toHaveCount(0); expect(await asked(page, 'delete_class_review')).toEqual([{ p_review: 'rev16' }]);
+});
+test('Delete that is refused leaves everything and says so; one deleted on another phone counts as deleted', async ({ page, browser }) => {
+  await open(page, browser, k => ({ ...k, refuse: '42501' } as Kept)); const press = async () => { await page.getByRole('button', { name: 'Delete this review' }).click(); await page.getByRole('button', { name: 'Delete review', exact: true }).click(); };
+  await press(); await expect(page.getByText('Could not delete the review. Try again.')).toBeVisible(); await expect(page.getByText('Good energy from the whole group')).toBeVisible();
+  await page.evaluate(() => { Object.assign((window as any).__memory, { refuse: 'P0409', hint: 'deleted' }); }); await page.getByRole('button', { name: 'Delete review', exact: true }).click(); await expect(page.getByText('Review deleted', { exact: true })).toBeVisible();
+});
+test('every line shows its source, and one tap the exact words behind it', async ({ page, browser }) => {
+  await open(page, browser, k => only(k, [{ body: 'Kabir led the group', source: 'said', quote: 'Kabir led the whole group today' }, { body: 'By hand', source: 'added' }, { body: 'Three shapes', source: 'ai_saw' }, { body: 'Short cues', source: 'ai_heard', quote: 'one, two, stretch', edited: true }, { body: 'Tapped', source: 'tapped', quote: 'never shown' }]));
+  const said = page.getByRole('button', { name: /^You said/ }); await expect(said).toHaveAttribute('aria-expanded', 'false'); await said.click(); await expect(page.getByText('“Kabir led the whole group today”')).toBeVisible(); await said.click(); await expect(page.getByText('“Kabir led the whole group today”')).toHaveCount(0);
+  for (const s of ['You added', 'AI saw, you checked', 'You tapped']) { await expect(page.getByText(s, { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: s })).toHaveCount(0); }
+  await expect(page.getByText('Heard in the video, then edited ⌄')).toBeVisible();
+});
+test('a line about a child’s safety is marked', async ({ page, browser }) => { await open(page, browser, k => only(k, [{ body: 'Aarav hurt his knee', section: 'student', student: 'k0', student_name: 'Aarav', safety: 'injury' }])); await expect(page.getByText('About a child’s safety. Never sent to parents.')).toBeVisible(); });
+test('a child of the list opens their page; one who left has no way there', async ({ page, browser }) => {
+  const { kept, data } = await sample(browser); data.students[4].archived_at = '2026-12-18T00:00:00Z'; const two = only(kept, [{ section: 'student', student: 'k0', student_name: 'Aarav' }, { section: 'student', student: 'k4', student_name: 'Diya' }]);
+  await openMemory(page, 'crec', at(16), { kept: two, data }); await expect(page.getByText('Diya', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: /^Diya/ })).toHaveCount(0); await page.getByRole('button', { name: /^Aarav/ }).click(); await expect(page.getByTestId('v6-student')).toBeVisible();
+});
+test('an owner reads a staff coach’s review: whose it is, no reflections, no Delete, no Review this class', async ({ page, browser }) => {
+  await open(page, browser, k => ({ ...k, rows: k.rows.map(r => ({ ...r, mine: false, coach_id: 'c2', coach_name: 'Meera Iyer', reflections: [] })) }));
+  await expect(page.getByText('Reviewed by Meera Iyer · 6 here')).toBeVisible(); for (const s of ['Delete this review', 'Review this class', 'You · only you see this', 'Originals']) await expect(page.getByText(s)).toHaveCount(0);
+});
+test('without attendance the line only says where the review came from; how long the class felt is said', async ({ page, browser }) => {
+  const { kept, data } = await sample(browser); data.attendance = []; await openMemory(page, 'crec', at(16), { kept: { ...kept, rows: kept.rows.map(r => ({ ...r, review: { ...r.review!, mode: 'taps' as const, pace: 'long' as const } })) }, data });
+  await expect(page.getByText('From your taps', { exact: true })).toBeVisible(); await expect(page.getByText('Class felt too long')).toBeVisible();
+});
+test('loading, then an error with a way to try again', async ({ page, browser }) => {
+  await open(page, browser, k => ({ ...k, slow: true } as Kept)); await expect(page.getByTestId('v6-loading')).toBeVisible(); await page.evaluate(() => { const w = window as any; w.__memory.slow = false; w.__memory.fails = true; w.__answer(); }); await expect(page.getByTestId('v6-error')).toBeVisible();
+  await page.evaluate(() => { (window as any).__memory.fails = false; }); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Good energy from the whole group')).toBeVisible();
+});
+test('without a connection what was read stays readable', async ({ page, browser, context }) => {
+  await open(page, browser); await expect(page.getByText('Good energy from the whole group')).toBeVisible(); await context.setOffline(true); await page.getByRole('button', { name: 'Back' }).click(); await goTo(page, 'crec', at(16));
+  await expect(page.getByText('Good energy from the whole group')).toBeVisible();
+});
+for (const [size, width] of SIZES) test(`no word is cut or covered, ${width}`, async ({ page, browser }) => { await page.setViewportSize({ width, height: 812 }); await open(page, browser, undefined, { size }); await ready(page); await fits(page, 'crec', width); });

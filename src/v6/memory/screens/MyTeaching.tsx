@@ -1,0 +1,34 @@
+// V6-SCR-62, route `teach` (V6.6-CHG-40): the coach's own page. Only their own lines, whoever they are in the academy (V6-R-85). No score: a count of mentions says only that.
+import React from 'react';
+import { View } from 'react-native';
+import { T } from '../../../ui/v6/kit';
+import { useLook } from '../../../ui/v6/look';
+import { Card, Label, ListRow, Quiet, SectionTitle, Title } from '../../../ui/v6/parts';
+import { ErrorCard, Loading } from '../../../ui/v6/states';
+import { useClasses } from '../../classes/useClasses';
+import { useShell } from '../../shell/context';
+import { Page } from '../../shell/Frame';
+import type { V6Screen } from '../../shell/lane';
+import { keepsComingUp, mentions, useMemory, whatWorks } from '..';
+import { namedIn, reflectionsOf, taughtBy } from './model';
+import { NothingYet, useDay } from './parts';
+import { useTeaching } from './service';
+
+export const MyTeaching: V6Screen = () => {
+  const { t, c } = useLook(), shell = useShell(), data = useClasses(), memory = useMemory(null), all = useTeaching(data.userId, data.academyId, memory.days), date = useDay(), title = t('teach.my-teaching'), sub = t('teach.only-you-see-this');
+  if (data.failed || memory.failed || all.failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); memory.again(); }} /></Page>;
+  if (!data.rows || !memory.days || !all.rows) return <Page title={title} sub={sub}><Loading /></Page>;
+  const days = taughtBy(memory.days), told = reflectionsOf(days, all.rows), again = keepsComingUp(days, t), works = whatWorks(days), named = mentions(days, namedIn(days, memory.children, data.rows.enrolments, data.today));
+  if (!days.length && !told.length) return <Page title={title} sub={sub}><NothingYet title="teach.start-here" message="teach.say-one-thing" /></Page>;
+  return <Page title={title} sub={sub}>
+    {again.length ? again.map(x => <Card key={x.theme} next><Label>{t('teach.keeps-coming-up')}</Label><Title style={{ marginVertical: 4 }}>{x.theme}</Title><Quiet>{t('teach.sentence-and-dates', { sentence: x.sentence, dates: x.days.map(d => date.short(d.startsAt)).join(', ') })}</Quiet></Card>)
+      : <Card><Title>{t('teach.nothing-repeats-yet')}</Title><Quiet>{t('teach.after-three')}</Quiet></Card>}
+    {works.length > 0 && <Card><Label>{t('teach.what-works')}</Label>{works.map((a, i) => <ListRow key={a.key} title={a.name.charAt(0).toLocaleUpperCase() + a.name.slice(1)} sub={t('memory.worked-times', { count: a.worked })} last={i === works.length - 1} />)}</Card>}
+    {named.classes > 0 && named.children.length > 0 && <Card><Label>{t('teach.who-notes-mention')}</Label><Quiet style={{ marginTop: 4, marginBottom: 8 }}>{t(named.classes === 1 ? 'teach.last-class-gap' : 'teach.last-classes-gap', { count: named.classes })}</Quiet>
+      {named.children.map(k => <View key={k.id} accessible accessibilityLabel={`${k.name}: ${k.count || t('teach.none')}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <T size={13} style={{ width: 74 }}>{k.name}</T><View style={{ flex: 1, height: 6, marginVertical: 8, borderRadius: 6, overflow: 'hidden', backgroundColor: c.bar }}><View style={{ width: `${(k.count / named.classes) * 100}%`, height: '100%', borderRadius: 6, backgroundColor: c.main }} /></View>
+        <T size={12.5} weight={700} style={{ minWidth: 40, textAlign: 'right' }}>{k.count ? String(k.count) : t('teach.none')}</T></View>)}</Card>}
+    {told.length > 0 && <><SectionTitle>{t('teach.your-reflections')}</SectionTitle>{told.map((r, i) => { const open = r.session ? () => shell.go('crec', { session: r.session!, batch: r.batch! }) : r.capture ? () => shell.go('rec1', { capture: r.capture! }) : undefined;
+      return <ListRow key={r.id} plain={r.body} sub={date.long(r.at)} right={open ? '›' : undefined} last={i === told.length - 1} onPress={open} />; })}</>}
+  </Page>;
+};
