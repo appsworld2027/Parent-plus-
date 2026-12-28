@@ -26,6 +26,16 @@ describe('sound', () => {
   it('stopped while paused gives what was said before the pause', async () => { const e = createWebEngine()!; await e.start(); at(4000); e.pause(); at(60_000); const got = await e.stop(); expect(got.seconds).toBe(4); expect(got.blob.size).toBeGreaterThan(0); });
   it('pause and resume twice, or before anything began, change nothing', async () => { const e = createWebEngine()!; e.pause(); e.resume(); expect(e.seconds()).toBe(0); await e.start(); at(2000); e.resume(); e.pause(); e.pause(); at(5000); e.resume(); e.resume(); at(6000); expect(e.seconds()).toBe(3); });
 });
+describe('what was recorded so far, for the draft on the phone', () => {
+  // A real recorder hands over what is new since it was last asked.
+  class Live extends Rec { n = 0; requestData() { const d = new Blob([`p${++this.n}`], { type: this.mimeType }); queueMicrotask(() => { this.ondataavailable?.({ data: d }); this.told?.(); }); } told?: () => void; addEventListener(_: string, f: () => void) { this.told = f; } }
+  it('everything since the start, without ending it, and Stop still gives the whole', async () => {
+    vi.stubGlobal('MediaRecorder', Live); const e = createWebEngine()!; expect(await e.soFar()).toBeNull(); await e.start(); at(5000); const a = (await e.soFar())!; expect([await a.blob.text(), a.seconds, a.mime]).toEqual(['p1', 5, 'audio/webm']); expect(made[0].state).toBe('recording');
+    at(10_000); e.pause(); at(50_000); const b = (await e.soFar())!; expect([await b.blob.text(), b.seconds]).toEqual(['p1p2', 10]); expect(await (await e.stop()).blob.text()).toBe('p1p2audio/webm');
+  });
+  it('of a video only its sound', async () => { vi.stubGlobal('MediaRecorder', Live); const e = createWebEngine('video')!; await e.open('environment'); await e.start(); at(5000); expect((await e.soFar())!.mime).toBe('audio/webm'); expect((made[0] as Live).n).toBe(0); });
+  it('left meanwhile: nothing', async () => { vi.stubGlobal('MediaRecorder', Live); const e = createWebEngine()!; await e.start(); at(5000); const wait = e.soFar(); e.cancel(); expect(await wait).toBeNull(); });
+});
 describe('video', () => {
   it('shows the camera first, records only when asked, and brings the sound beside the video', async () => {
     const e = createWebEngine('video')!; const s = await e.open('environment'); expect(s).toBe(given[0]); expect(asked).toEqual([{ video: BACK, audio: true }]); expect(made).toHaveLength(0);

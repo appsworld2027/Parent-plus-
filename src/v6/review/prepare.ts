@@ -10,7 +10,7 @@ export type Heard = { id: string; seconds: number; sound: Blob; fromFile: boolea
 export type Services = { words: (academy: string, sound: Blob) => Promise<WordsAnswer>; sort: (request: SortRequest) => Promise<SortAnswer>; online: () => boolean };
 export type Problem = 'offline' | 'empty' | 'busy' | 'long' | 'error';
 export type Prepared = { words: string; lines: DraftLine[]; offered: Idea[] | null; /** The words as they were heard, for the second of each line. */ parts: WordsPart[] };
-type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, WordsAnswer>; typed: string; /** The coach left meanwhile: nothing more is sent. */ stopped?: () => boolean; /** The words are there; sorting them may take a while. */ onWords?: (words: string, parts: WordsPart[]) => void; way: 'said' | 'wrote'; facts: DraftFacts; coach: string };
+type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, Promise<WordsAnswer>>; typed: string; /** The coach left meanwhile: nothing more is sent. */ stopped?: () => boolean; /** The words are there; sorting them may take a while. */ onWords?: (words: string, parts: WordsPart[]) => void; way: 'said' | 'wrote'; facts: DraftFacts; coach: string };
 
 const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '');
 const PROBLEM: Record<string, Problem> = { NO_WORDS: 'empty', LIMIT: 'busy', BUSY: 'busy', TOO_LONG: 'long', TOO_LARGE: 'long' };
@@ -27,7 +27,8 @@ export async function prepare(ask: Ask, services: Services): Promise<Prepared | 
       if (!services.online()) along(); else try {
         const cut = await partsOf(s.sound);
         for (const [n, p] of cut.entries()) {
-          const key = `${s.id} ${n}`; let a = ask.heard?.get(key); if (!a) { if (stopped()) return { problem: 'error' }; try { a = await services.words(ask.academy, p.sound); } catch (e) { if (codeOf(e) !== 'NO_WORDS') throw e; a = { text: '', parts: [] }; } ask.heard?.set(key, a); }
+          const key = `${s.id} ${n}`; let asked = ask.heard?.get(key); if (!asked) { if (stopped()) return { problem: 'error' }; asked = services.words(ask.academy, p.sound).catch(e => { if (codeOf(e) !== 'NO_WORDS') { ask.heard?.delete(key); throw e; } return { text: '', parts: [] }; }); ask.heard?.set(key, asked); /* also while it is on its way: left and prepared again, one sound is asked for once */ }
+          const a = await asked;
           if (a.text.trim()) { texts.push(a.text); parts.push(...a.parts.map(x => ({ ...x, at: x.at + before + p.at }))); }
         }
         if (texts.length === from && s.own) along();

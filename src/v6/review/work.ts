@@ -30,6 +30,10 @@ export type Page = 'work' | 'record' | 'read' | 'leave' | 'draft' | 'kept' | 'tr
 /** After Save. `sent` false: it waits on this phone. */
 export type Done = { data: ReviewData; news: News[]; had: boolean; keep: boolean; /** The sound stays, but Recordings could not be told. */ lostSound: boolean; sent: boolean; cancelled: boolean };
 export type Work = ReturnType<typeof useWork>;
+/** A store that does not answer never holds the review back. */
+const inTwoSeconds = <T,>(work: Promise<T>, late: (x: T) => void): Promise<T | null> => new Promise(done => { let over = false; const timer = setTimeout(() => { over = true; done(null); }, 2000); void work.then(x => { clearTimeout(timer); if (over) late(x); else done(x); }, () => { clearTimeout(timer); done(null); }); });
+/** How much a page that is dropped may lose. */
+const PIECE_MS = 5000;
 const refTo = (c: ReviewClass) => ({ sessionId: c.session, batchId: c.batch });
 const soundType = (f: File): string | null => (/^audio\//.test(f.type) ? f.type : !f.type && /\.(mp3|m4a|aac|wav|ogg|oga|opus|webm|flac)$/i.test(f.name) ? 'audio/mpeg' : null);
 
@@ -37,7 +41,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   const { t, coach } = useLook(), [started] = useState(() => ask.class ?? (ask.start === 'resume' ? drafts.known()?.draft.class : undefined)), first = started && 'session' in started ? refTo(started) : started, [wanted, setWanted] = useState(first), world = useReview(wanted), { about, facts, memory, academy, owner } = world;
   const [d, setD] = useState<ReviewDraft | null>(null), [page, setPage] = useState<Page>('work'), [trouble, setTrouble] = useState<Problem | 'blocked'>('error'), [editing, setEditing] = useState(''), [saving, setSaving] = useState(false), [message, setMessage] = useState(''), [asking, setAsking] = useState(false), [allowed, setAllowed] = useState(false), [begun, setBegun] = useState(0);
   const [running, setRunning] = useState(false), [elapsed, setElapsed] = useState(0), [done, setDone] = useState<Done | null>(null);
-  const sounds = useRef(new Map<string, Blob>()), heard = useRef(new Map<string, WordsAnswer>()), parts = useRef<WordsPart[]>([]), engine = useRef<CaptureEngine | null>(null), turn = useRef(0), lock = useRef(false), busy = useRef(0), adding = useRef(false), begunWith = useRef<string[]>([]), halting = useRef<Promise<ReviewDraft | null> | null>(null), handed = useRef(ask.start === 'prepare'), settled = useRef(false), kept = useRef<(d: ReviewDraft) => void>(() => undefined), along = useRef<Listening | null>(null), from = useRef(ask.from ?? ask.sounds?.[0]?.id), live = useRef(true), before = useRef(0), latest = useRef(d), ended = useRef(false); latest.current = d;
+  const sounds = useRef(new Map<string, Blob>()), heard = useRef(new Map<string, Promise<WordsAnswer>>()), parts = useRef<WordsPart[]>([]), engine = useRef<CaptureEngine | null>(null), turn = useRef(0), lock = useRef(false), busy = useRef(0), adding = useRef(false), begunWith = useRef<string[]>([]), halting = useRef<Promise<ReviewDraft | null> | null>(null), handed = useRef(ask.start === 'prepare'), settled = useRef(false), kept = useRef<(d: ReviewDraft) => void>(() => undefined), along = useRef<Listening | null>(null), from = useRef(ask.from ?? ask.sounds?.[0]?.id), live = useRef(true), before = useRef(0), latest = useRef(d), ended = useRef(false); latest.current = d;
   /** The newer review of another phone, shown beside these lines (4.7). */ const [newer, setNewer] = useState<ClassMemoryRow | null>(null);
   /** Kept here: only now Record lets go of the recording it handed over. */
   const holds = (ok: boolean) => { const id = from.current; if (ok && id && !handed.current) { from.current = undefined; void unfinished.drop({ owner, academy }, id); } return ok; };
@@ -52,7 +56,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   // Opened once its class is known: an unfinished review first, then what the outbox gave back, else a new one.
   useEffect(() => {
     if (d || !about || (!memory.days && !memory.failed) /* what was kept could not be read: the review goes on without it, and the server says if there is one */ || !world.ready) return; let mine = true;
-    void Promise.all([queuedReview(owner, academy, about.session), drafts.load(owner, academy)]).then(async ([here, old]) => {
+    void Promise.all([queuedReview(owner, academy, about.session), inTwoSeconds(drafts.load(owner, academy), late => { if (late && mine && live.current && latest.current?.class.session === about.session && !worthKeeping(latest.current) && !engine.current) setD(null); /* it came after all, and nothing was begun: offered now */ })]).then(async ([here, old]) => {
       const back = old && old.draft.class.session !== about.session ? await queuedReview(owner, academy, old.draft.class.session) : here; if (!mine || !live.current) return; const row = ownRow(memory.rows, about.session), refused = back?.state === 'refused' ? back : null; settled.current = false;
       if (old) {
         if (old.draft.class.session !== about.session) setWanted(refTo(old.draft.class)); sounds.current = new Map(old.sounds); let was: ReviewDraft = { ...old.draft, sounds: old.draft.sounds.filter(s => old.sounds.has(s.id)) };
@@ -68,15 +72,17 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   }, [d, about?.session, memory.days, memory.failed, world.ready]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the class is known
 
   const worth = !!d && worthKeeping(d);
-  // Kept on this phone as it grows, so that a closed page loses nothing.
-  useEffect(() => { if (!d || !worth || !owner || page === 'draft' || page === 'kept' || saving || settled.current) return; const timer = setTimeout(() => { if (!lock.current) void drafts.keep(owner, academy, d, sounds.current).then(holds); }, 600); return () => clearTimeout(timer); }, [d, worth, page, saving, owner, academy]);
+  // Kept on this phone as it grows, at the latest two seconds after a change however steadily the coach types, and at once when the page is hidden. While recording, the pieces below do it.
+  const waits = useRef<number | null>(null), store = useRef<() => void>(() => undefined), keeps = !!d && worth && !!owner && page !== 'draft' && page !== 'kept' && page !== 'record' && !saving;
+  store.current = () => { waits.current = null; const now = latest.current; if (keeps && now && !lock.current && !settled.current && !engine.current) void drafts.keep(owner, academy, now, sounds.current).then(holds); };
+  useEffect(() => { if (!keeps) return; waits.current ??= performance.now(); const timer = setTimeout(() => store.current(), Math.max(0, Math.min(600, waits.current + 2000 - performance.now()))); return () => clearTimeout(timer); }, [d, keeps]);
 
   const go = (next: ReviewDraft, to: Page = 'work') => { setD(next); setPage(to); setMessage(''); }, fail = (why: Problem | 'blocked') => { setTrouble(why); setPage('trouble'); };
   /* ---------- the microphone ---------- */
   const time = () => before.current + (engine.current?.seconds() ?? 0);
   async function record(from: ReviewDraft, more = false, goesOn = false) {
     if (asking) return; const mine = ++turn.current; adding.current = more; if (!goesOn) begunWith.current = more ? from.sounds.map(s => s.id) : []; engine.current?.cancel(); const e = engine.current = createWebEngine(); if (!e) return fail('blocked');
-    setAsking(true); ended.current = false;
+    setAsking(true); ended.current = false; piece.current = newId();
     try { await e.start(() => { ended.current = true; void halt(); }); } catch { if (live.current && mine === turn.current) { engine.current = null; setAsking(false); setD(from); fail('blocked'); } return; }
     if (!live.current || mine !== turn.current) { e.cancel(); return; }
     // Only now the earlier recording goes: a microphone that is refused takes nothing away.
@@ -85,7 +91,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   }
   // A page that is closed now would lose what is being said: the browser asks first.
   useEffect(() => { if (page !== 'record' && !(page === 'leave' && engine.current)) return; if (typeof window === 'undefined' || !window.addEventListener) return; const ask = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', ask); return () => window.removeEventListener('beforeunload', ask); }, [page]);
-  const pause = () => { engine.current?.pause(); along.current?.pause(); setRunning(false); setElapsed(time()); };
+  const pause = () => { engine.current?.pause(); along.current?.pause(); setRunning(false); void pieces.current(); setElapsed(time()); };
   /** After a call the recording has ended: the rest becomes a second sound. */
   const resume = () => { if (engine.current && !ended.current) { engine.current.resume(); along.current?.resume(); setRunning(true); setPage('record'); } else void (halting.current ?? Promise.resolve(latest.current)).then(() => { if (live.current && latest.current) void record(latest.current, latest.current.sounds.length > 0, true); }); };
   /** "Start again": this recording only; what was there before "Add more" stays. */
@@ -96,11 +102,20 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
   function halt(): Promise<ReviewDraft | null> { return halting.current ??= end().finally(() => { halting.current = null; }); }
   async function end(): Promise<ReviewDraft | null> {
     const e = engine.current, now = latest.current; if (!e || !now) return now; const length = Math.max(1, e.seconds()); engine.current = null; setRunning(false); const hears = along.current?.end(); along.current = null;
-    try { const a = await e.stop(), own = (await hears)?.trim(), id = newId(), next: ReviewDraft = { ...(latest.current ?? now), mode: 'voice', step: 'hear', sounds: [...now.sounds, { id, seconds: Math.min(length, MAX_VOICE_SECONDS), fromFile: false, ...(own && { own }) }] }; sounds.current.set(id, a.blob); before.current = secondsOf(next); latest.current = next; if (live.current) { setD(next); setElapsed(before.current); } return next; } catch { return now; }
+    try { const a = await e.stop(), own = (await hears)?.trim(), id = piece.current || newId(), next: ReviewDraft = { ...(latest.current ?? now), mode: 'voice', step: 'hear', sounds: [...now.sounds, { id, seconds: Math.min(length, MAX_VOICE_SECONDS), fromFile: false, ...(own && { own }) }] }; sounds.current.set(id, a.blob); before.current = secondsOf(next); latest.current = next; if (live.current) { setD(next); setElapsed(before.current); } return next; } catch { return now; }
   }
   const stop = async () => { const mine = turn.current, next = await halt(); if (!live.current || !next || mine !== turn.current) return; if (!next.sounds.length) { setD({ ...next, step: 'choose' }); fail('empty'); } else go(next); };
   useEffect(() => { if (!running) return; const timer = setInterval(() => { const s = time(); setElapsed(s); if (s >= MAX_VOICE_SECONDS) void stop(); }, 250); return () => clearInterval(timer); }, [running]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock of one recording
 
+  /** The recording under way, always under one id: written into the draft every few seconds, replaced by the whole one at Stop. */
+  const piece = useRef(''), pieces = useRef<() => Promise<void>>(async () => undefined);
+  pieces.current = async () => { const e = engine.current, mine = turn.current, id = piece.current, s = await e?.soFar().catch(() => null), now = latest.current; if (!s || !now || !owner || e !== engine.current || mine !== turn.current || settled.current) return; await drafts.keep(owner, academy, { ...now, mode: 'voice', step: 'hear', sounds: [...now.sounds, { id, seconds: Math.min(s.seconds, MAX_VOICE_SECONDS), fromFile: false }] }, new Map([...sounds.current, [id, s.blob]])).then(holds); };
+  useEffect(() => { if (!running) return; const timer = setInterval(() => void pieces.current(), PIECE_MS); return () => clearInterval(timer); }, [running]);
+  // Another app, or the phone locked: the phone may drop this page without a word. What was said becomes a sound and is written at once; the coach comes back to "Paused".
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.addEventListener) return; const hidden = () => { if (engine.current) { ended.current = true; void pieces.current(); void halt().then(next => { if (next && owner && !settled.current) void drafts.keep(owner, academy, next, sounds.current).then(holds); }); } else store.current(); }, look = () => { if (document.hidden) hidden(); };
+    document.addEventListener('visibilitychange', look); window.addEventListener('pagehide', hidden); return () => { document.removeEventListener('visibilitychange', look); window.removeEventListener('pagehide', hidden); };
+  }, [owner, academy]); // eslint-disable-line react-hooks/exhaustive-deps -- it reads what is newest through refs
   const pick = () => {
     if (!d || typeof document === 'undefined') return; const mine = ++turn.current, box = document.createElement('input'); box.type = 'file'; box.accept = 'audio/*';
     box.onchange = () => {
