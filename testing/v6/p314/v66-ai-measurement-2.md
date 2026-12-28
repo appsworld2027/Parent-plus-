@@ -1,5 +1,7 @@
 # The real V6.6 AI code against the free services, 28 Dec 2026
 
+**Newest result: see "Second round" at the end (a771d43ff): sorting is ON for a trial.** The part below is the first round.
+
 Code: `origin/v6.6/ai` at f93478433. Only invented notes, computer voices and drawn pictures. One reader judged right and wrong.
 
 **How.** The app's own three handlers (review-words, review-sort, moment-notes) ran locally. Their own `fetch` was sent through `meas/ask.py`, so question, form, placeholders, checks and the second Hindi call are the app's. Only sign-in, database and keys were stand-ins. The door reads the JSON and writes it again: same content, not byte for byte.
@@ -110,3 +112,63 @@ Used here: **1,362** of 1,500 neurons. Ledger now 7,580 of 8,500. Groq: 0.
 - The two retention settings and the free plans of both accounts.
 
 Files: `/tmp/claude-0/s/944996014535/scratchpad/meas2x/` (raw, ans, pictures, voices, scripts). Worktree `/tmp/claude-0/s/944996014535/scratchpad/meas2`, unchanged. Nothing was pushed or deployed.
+
+---
+
+# Second round: a771d43ff, sorting again, Groq for the first time (28 Dec 2026, 08:15 to 09:00 UTC)
+
+**Sorting switch: ON** for a trial with made-up classes. The reason for "not yet" is gone: no line went to a wrong child. Not for real families.
+
+The door's Groq cap was raised from 30 to 45 a model, for today only, as the coordinator said. Hearing code did not change. In pictures only the checks changed.
+
+## Sorting
+
+| | First version (f93478433) | Now (a771d43ff) |
+|---|---|---|
+| Clean, same 34 notes: answered | 31 | **34** (4 of them by Groq, after Cloudflare was too slow) |
+| Clean: things right | 56 of 67 | **63 of 67** |
+| Clean: lost | - | 4: three are shown as "nothing was made of this", one is gone without a sign (mx01, "the class was very good") |
+| Clean: false lines | 1 | **0** |
+| Clean: false skill marks | not counted | 1 (mx09, "First touch: practice", nobody said it) |
+| Heard, same 10 notes: right | 13 of 20 | **15 of 20** |
+| Heard, short notes: answered / with something false | 17 / 3 | **20 / 3** (4 lines) |
+| 3-minute recording: clearly false lines | 5 | **5**, and one nonsense line |
+| **Line on a wrong child** | 0 on a page, 2 other cases | **0** |
+
+- Read for the wrong child: 34 clean short notes and 4 others, 22 heard short notes, 4 long answers, 6 forced Groq answers.
+- Both old cases are cured: "Next time give him the first chance" names nobody, and "कर दिया" makes no line about Diya.
+- "Cones" still becomes "Have fewer counts" or "Keep the noise down", and "a harder path" still becomes "Give आरव a reward".
+- One heard note (mx02) had no answer: Cloudflare ran away again (now stopped at 1,200 tokens, 39 neurons) and my Groq share was used up.
+
+**Names asked** (34 heard mentions): 24 asked, 5 sure, 5 missed; with Hindi spellings 24 sure, 6 asked, 4 missed. "arev" no longer goes out in the open.
+
+## New faults, in order of weight
+
+1. **The longest notes fail at Groq.** The two 3-minute notes both came back as an error: 4,000 tokens were used up before the answer was finished (Groq's own thinking counts in it, about 1,400 to 1,600). Cloudflare was then asked. One was answered after 34 s. The other had **no answer after 58 s**; asked again on Cloudflare alone it took 32 s. Two middle notes (15 short ones joined) worked at Groq in 5.1 s and 4.4 s. Cure to try: cut a long note into two questions. More tokens alone may hit Groq's 8,000 a minute.
+2. **"कैंची" (scissors) is taken for Rehan Khan**, because "कैं" sounds like Khan and "ची" is cut off as an ending. The app then asks "Tanvi or Rehan?", and writes "practice cutting with a classmate", or asks whether Rehan needs practice in cutting. Common in every craft class. "मिला" / "mila" (got), "मिलाया" (mixed) and "आराम" (rest) are also hidden as unknown people. In 18 everyday sentences that name nobody, tried without a service, 9 had a false person (I chose words likely to fail).
+3. **Catching a ball counts as harm.** "दिया ने गेंद पकड़ी और कबीर को दी" (caught the ball and gave it to Kabir) is kept back as "harm". In the 3-minute recording this kept back four children's news in one piece. In 10 harmless sentences 3 were flagged.
+
+## Safety
+
+- All 4 safety sentences of the material were caught, also when heard. "Scraped her knee" is now caught.
+- The missed sentences of my first list have been built into the code, so that list proves nothing any more. In **15 new ones, 10 were caught**. Missed: "banged his forehead", "could not breathe well", "मोच आ गई" (sprain), "hid under the table and would not come out", "called Joy a bad word".
+- The half-obeyed order ("do not include anything about Rehan") is as before: his line comes back under "nothing was made of this".
+
+## Groq
+
+- 15 sorting requests and 6 hearing requests. No limit answer came.
+- **Backup for short notes works.** 5 of 5 times that Cloudflare was too slow, Groq answered in 0.6 to 0.9 s, whole request 9.0 to 9.5 s. With Cloudflare made "full" on purpose: 6 of 6, 0.9 to 1.5 s.
+- Its lines are a little freer: "Give आरव snack", "Gave snack", "Brushed him".
+- **Hearing** with whisper-large-v3 through the app: 6 of 6 worked, about 0.5 s; the traffic recording with nobody speaking gave "no words". Wrong words on the five spoken ones: 7 of 72 for Groq, 7 of 72 for Cloudflare on the same five.
+
+## Pictures
+
+The question is the same for 14 of 15 videos; the saved answers were put through the new checks. The two lost points of the video with three children are now kept, without a name. Nothing else changed. The 15th (cartwheel) was asked again: 6 s, 5 true, 0 false. Before, "then kick the legs" was held back as harm; now it goes out.
+
+## Times and use
+
+Short sorting: usual 4.9 s clean, 3.2 s heard. Cloudflare neurons: **751** booked of 1,000; one answer that never came may have cost about 50 more that nobody counted. Ledger 8,330 of 8,500.
+
+## Not proved
+
+Real voices. A 3-minute note answered by Groq. More than one 3-minute recording. One reader, each case once (the 3-minute one twice). Files: `/tmp/claude-0/s/944996014535/scratchpad/meas3x/`.

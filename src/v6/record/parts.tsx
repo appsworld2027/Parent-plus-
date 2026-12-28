@@ -13,7 +13,7 @@
 //   useAway()                             true while the coach looks away from the app.
 //   clock(75) is "1:15".
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Image, Modal, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Image, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { usePrototypeModalStyle } from '../../ui/PrototypeFrame';
 import { SHEET, useBack } from '../../ui/v6/back';
 import { T, Tap, useBottomSpace, useReducedMotion, useTopSpace } from '../../ui/v6/kit';
@@ -29,7 +29,7 @@ export const clock = (seconds: number) => { const s = Math.max(0, Math.floor(sec
 
 export function Steps({ at, half = false }: { at: 0 | 1 | 2; half?: boolean }) {
   const { t, c } = useLook();
-  return <View role="list" style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: half ? 6 : 10 }}>{(['rec.step-capture', 'rec.step-review', 'rec.step-keep'] as const).map((name, i) => <View key={name} role="listitem" {...(i === at ? { 'aria-current': 'step' } as object : {})} style={{ flex: 1, borderTopWidth: 3, borderColor: i === at ? c.main : i < at ? c.accent : c.line, paddingTop: 6 }}><T size={11.5} weight={700} color={i === at ? c.ink : c.muted}>{t(name)}</T></View>)}</View>;
+  return <View role="list" style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: half ? 6 : 10 }}>{(['rec.step-capture', 'rec.step-review', 'rec.step-keep'] as const).map((name, i) => <View key={name} role="listitem" {...(i === at ? { 'aria-current': 'step' } as object : {})} style={{ flex: 1, ...(WEB && { minWidth: 'min-content' as unknown as number }) /* no word is broken */, borderTopWidth: 3, borderColor: i === at ? c.main : i < at ? c.accent : c.line, paddingTop: 6 }}><T size={11.5} weight={700} color={i === at ? c.ink : c.muted}>{t(name)}</T></View>)}</View>;
 }
 const Half = React.createContext(false);
 /** When a sheet of several pages was opened. It comes up once: the pages after the first stand still, and a page that takes the place of another while the sheet still rises goes on from there. */
@@ -57,7 +57,7 @@ export function CaptureSheet({ size, title: given, step, foot, controls = false,
           <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={t('rec.close')} onPress={onClose} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={c.main}>×</T></Tap>
         </View>
         {step !== undefined && <Steps at={step} half={half} />}
-        <ScrollView key={at} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 4, paddingHorizontal: 16, paddingBottom: half ? 10 : 14 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}><Half.Provider value={half}><TextSize>{children}</TextSize></Half.Provider></ScrollView>
+        <ScrollView key={at} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 4, paddingHorizontal: 16, paddingBottom: (half ? 10 : 14) + (foot ? 0 : bottom) /* the phone's own bar */ }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}><Half.Provider value={half}><TextSize>{children}</TextSize></Half.Provider></ScrollView>
         {!!message && <View role="status" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginHorizontal: 16, marginBottom: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.toastBack }}>{typeof message === 'string' ? <T size={13} weight={600} color={c.toastInk} style={{ flex: 1 }}>{message}</T> : message}</View>}
         {!!foot && <View style={{ gap: 8, paddingTop: half && controls ? 18 : 12, paddingHorizontal: 16, paddingBottom: (half ? (controls ? 20 : 14) : 20) + bottom, borderTopWidth: 1, borderTopColor: c.line }}><Half.Provider value={half}>{foot}</Half.Provider></View>}
       </View>
@@ -92,41 +92,41 @@ export const NO_SAVE = { WebkitTouchCallout: 'none', WebkitUserSelect: 'none', u
 const FILM = { position: 'absolute', width: '100%', height: '100%', objectFit: 'contain', ...NO_SAVE } as const;
 export type FilmBoxProps = React.PropsWithChildren<{ kind: 'video' | 'photo'; /** The address of the video or photo in memory. */ uri: string; seconds?: number; onDiscard: () => void; /** The words of the second button: Record again, Take again, Choose another. */ again: string; onAgain: () => void; onEnded?: () => void; /** Goes to this second and stands still there; a new object each time. */ seek?: { at: number } | null }>;
 export function FilmBox({ kind, uri, seconds = 0, onDiscard, again, onAgain, onEnded, seek, children }: FilmBoxProps) {
-  const { t, c } = useLook(), film = useRef<HTMLVideoElement | null>(null), away = useAway(), video = kind === 'video', [playing, setPlaying] = useState(false), [at, setAt] = useState(0), [bar, setBar] = useState(0);
+  const { t, c } = useLook(), film = useRef<HTMLVideoElement | null>(null), away = useAway(), narrow = useWindowDimensions().width <= 350, video = kind === 'video', [playing, setPlaying] = useState(false), [at, setAt] = useState(0), [bar, setBar] = useState(0);
   useEffect(() => { if (away) film.current?.pause(); }, [away]);
   useEffect(() => { const v = film.current; if (v && seek) { v.pause(); v.currentTime = seek.at; } }, [seek]);
   useEffect(() => { const v = film.current; if (!v) return; try { v.disablePictureInPicture = true; (v as { disableRemotePlayback?: boolean }).disableRemotePlayback = true; } catch { /* a browser without them has no such button */ } }, [uri]);
   const toggle = () => { const v = film.current; if (!v) return; if (v.paused) void v.play().catch(() => undefined); else v.pause(); };
-  const press = (title: string, onPress: () => void, colour: string) => <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: pressed ? c.filmPressed : c.filmButton })}><T size={14} weight={700} color={colour} style={{ textShadow: c.filmShade } as object}>{title}</T></Pressable>;
+  const press = (title: string, onPress: () => void, colour: string) => <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: narrow ? 11 : 16, borderRadius: 22, backgroundColor: pressed ? c.filmPressed : c.filmButton })}><T size={narrow ? 13 : 14} weight={700} color={colour} style={{ textShadow: c.filmShade } as object}>{title}</T></Pressable>;
   return <View testID="v6-film" {...KEEP_OUT} style={{ height: Math.max(236, 2 * bar + 68) /* very large words: Play stays clear of the bar */, borderRadius: 22, overflow: 'hidden', backgroundColor: c.film }}>
     <View aria-hidden={away} style={[FILL, away && { opacity: 0 }]}>{video && WEB ? <video ref={film} src={uri} aria-label={t('rec.your-video')} playsInline preload="auto" controls={false} controlsList="nodownload nofullscreen noremoteplayback" disablePictureInPicture draggable={false} style={FILM}
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={e => setAt(e.currentTarget.currentTime)} onEnded={() => { setPlaying(false); onEnded?.(); }} />
+      onPlay={() => { quiet?.(); quiet = null; setPlaying(true); }} onPause={() => setPlaying(false)} onTimeUpdate={e => setAt(e.currentTarget.currentTime)} onEnded={() => { setPlaying(false); onEnded?.(); }} />
       : WEB ? <img src={uri} alt={t('rec.your-photo')} draggable={false} style={FILM} /> : <Image source={{ uri }} accessibilityLabel={t(video ? 'rec.your-video' : 'rec.your-photo')} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />}</View>
     {/* Over the picture, so a finger or a mouse never reaches it. */}<View aria-hidden style={FILL} />
     {video && <Pressable accessibilityRole="button" accessibilityLabel={t(playing ? 'rec.pause-video' : 'rec.play-video')} onPress={toggle} style={({ pressed }) => ({ position: 'absolute', left: '50%', top: '50%', width: 60, height: 60, marginTop: -32, marginLeft: -30, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.filmPressed : c.filmButton })}>
       {playing ? <View style={{ width: 20, height: 22, borderLeftWidth: 6, borderRightWidth: 6, borderColor: c.white }} /> : <View style={{ width: 0, height: 0, marginLeft: 5, borderTopWidth: 12, borderBottomWidth: 12, borderLeftWidth: 20, borderColor: 'transparent', borderLeftColor: c.white }} />}</Pressable>}
     {children}
     <View pointerEvents="box-none" onLayout={e => setBar(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 10, paddingHorizontal: 10, paddingBottom: 12 }}>
-      {press(t('rec.discard'), onDiscard, c.filmBad)}<T size={12.5} weight={700} color={c.white} style={{ flexGrow: 1, flexShrink: 0, textAlign: 'center', ...(WEB && { whiteSpace: 'nowrap' } as object), fontVariant: ['tabular-nums'], textShadow: c.filmShade } as object}>{video ? `${clock(Math.min(at, seconds))} / ${clock(seconds)}` : ''}</T>{press(again, onAgain, c.white)}</View>
+      {press(t('rec.discard'), onDiscard, c.filmBad)}<T size={narrow ? 11.5 : 12.5} weight={700} color={c.white} style={{ flexGrow: 1, flexShrink: 0, textAlign: 'center', ...(WEB && { whiteSpace: 'nowrap' } as object), fontVariant: ['tabular-nums'], textShadow: c.filmShade } as object}>{video ? `${clock(Math.min(at, seconds))} / ${clock(seconds)}` : ''}</T>{press(again, onAgain, c.white)}</View>
     {video && <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: c.filmTrack }}><View style={{ height: '100%', width: `${Math.min(100, at / (seconds || 1) * 100)}%`, backgroundColor: c.white }} /></View>}
     {away && <View testID="v6-film-cover" style={[FILL, { backgroundColor: c.cover, alignItems: 'center', justifyContent: 'center', padding: 30 }]}><T weight={600} color={c.white} style={{ textAlign: 'center' }}>{t('rec.hidden')}</T></View>}
   </View>;
 }
 
-/** Whoever plays now. Starting another sound stops it. */
+/** Whoever plays now. Starting another sound, or a video, stops it; a sound stops a video. */
 let quiet: (() => void) | null = null;
 export function SoundBar({ sound, seconds }: { sound: Blob | null; seconds: number }) {
   const { t, c } = useLook(), [playing, setPlaying] = useState(false), [at, setAt] = useState(0), audio = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     setAt(0); setPlaying(false); if (!sound || !WEB || typeof Audio === 'undefined') return;
     const uri = URL.createObjectURL(sound), a = audio.current = new Audio(uri), stop = () => { a.pause(); setPlaying(false); };
-    a.ontimeupdate = () => setAt(a.currentTime); a.onended = () => { setPlaying(false); setAt(0); a.currentTime = 0; }; a.onpause = () => setPlaying(false); a.onplay = () => { if (quiet !== stop) quiet?.(); quiet = stop; setPlaying(true); };
+    a.ontimeupdate = () => setAt(a.currentTime); a.onended = () => { setPlaying(false); setAt(0); a.currentTime = 0; }; a.onpause = () => setPlaying(false); a.onplay = () => { if (quiet !== stop) quiet?.(); quiet = stop; document.querySelectorAll<HTMLVideoElement>('[data-testid=v6-film] video').forEach(v => v.pause()); setPlaying(true); };
     return () => { stop(); if (quiet === stop) quiet = null; a.removeAttribute('src'); audio.current = null; URL.revokeObjectURL(uri); };
   }, [sound]);
   const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) void a.play().catch(() => setPlaying(false)); else a.pause(); };
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%' }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t(playing ? 'rec.pause' : 'rec.play')} accessibilityState={{ disabled: !sound }} disabled={!sound} onPress={toggle} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center', opacity: sound ? 1 : 0.4 }}><T aria-hidden size={15} color={c.onMain}>{playing ? '❚❚' : '▶'}</T></Pressable>
-    <View aria-hidden style={{ flex: 1, height: 8, borderRadius: 8, overflow: 'hidden', backgroundColor: c.bar }}><View style={{ height: '100%', width: `${Math.min(100, at / (seconds || 1) * 100)}%`, borderRadius: 8, backgroundColor: c.main }} /></View>
+    <View aria-hidden style={{ flex: 1, height: 6, borderRadius: 8, overflow: 'hidden', backgroundColor: c.bar }}><View style={{ height: '100%', width: `${Math.min(100, at / (seconds || 1) * 100)}%`, borderRadius: 8, backgroundColor: c.main }} /></View>
     <T size={13} color={c.muted} style={{ fontVariant: ['tabular-nums'] }}>{`${clock(Math.min(at, seconds))} / ${clock(seconds)}`}</T></View>;
 }
 

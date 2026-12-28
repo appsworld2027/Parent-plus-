@@ -10,6 +10,7 @@ export type DraftSound = { id: string; seconds: number; fromFile: boolean; /** I
 export type ReviewDraft = {
   /** The id of the review: made once, so the same save twice is one. */ id: string; class: ReviewClass; step: 'choose' | 'hear' | 'write' | 'review'; mode: ReviewMode | null; words: string; sounds: DraftSound[]; lines: DraftLine[];
   /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; /** The words as they stand in "See or edit", until they are sorted or the box is closed. */ box?: string | null; aim: Aim | null; pace: Pace | null; keep: boolean; /** The words of a refused save are among these lines: this is all of it. */ took?: boolean;
+  /** Another phone saved first: its review is shown beside these lines, also when the coach comes back to them (4.7). */ beside?: boolean;
   /** The saved revision this stands on, 0: none; and what was answered there. */ base: number; before: { aim: Aim | null; pace: Pace | null } | null; /** When it was last changed, in milliseconds. */ at: number;
 };
 /** What is known about the class while its review is made. */
@@ -48,7 +49,7 @@ export function withRefused(d: ReviewDraft, back: ReviewData): ReviewDraft {
 }
 /** Another phone saved first: its review is the one this stands on now. Moments nobody touched are in it already; what the coach took out or changed here still counts. */
 export function onNewer(d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft {
-  return onSaved({ ...d, gone: [...new Set([...d.gone, ...d.lines.filter(l => l.waiting && !l.on).map(l => l.id)])], lines: d.lines.flatMap(l => (!l.waiting ? [l] : l.on && l.touched ? [{ ...l, waiting: false, own: true }] : [])) }, row);
+  return onSaved({ ...d, beside: !!row?.review, gone: [...new Set([...d.gone, ...d.lines.filter(l => l.waiting && !l.on).map(l => l.id)])], lines: d.lines.flatMap(l => (!l.waiting ? [l] : l.on && l.touched ? [{ ...l, waiting: false, own: true }] : [])) }, row);
 }
 /** The review was deleted, and the moments in it with it: a new one, with everything the coach said or changed here. */
 export const onDeleted = (d: ReviewDraft): ReviewDraft => ({ ...onNewer(d, null), id: newId(), base: 0, before: null });
