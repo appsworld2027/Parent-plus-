@@ -88,4 +88,4 @@ if (!list.length && lock.before) problems.push(`the list is empty: take ${lock.b
 const tally = STATUSES.map((s) => `${s} ${rows.filter((r) => r.status === s).length}`).join(' · ');
 console.log(`V6 ${lock.version}: ${rows.length} rows · ${tally} · ${list.length ? `${list.length} still compared with ${lock.before?.version} · ` : ''}${problems.length} problems`);
 for (const p of problems) console.error(`- ${p}`);
-process.exit(problems.length ? 1 : 0);
+process.exitCode = problems.length ? 1 : 0; // not process.exit: it cuts a long list off while it is still being written
