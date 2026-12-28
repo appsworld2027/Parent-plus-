@@ -56,7 +56,7 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
   test('a video: to check, AI writes, the notes', async ({ page, browser }, info) => {
     test.setTimeout(120_000); const answer = await v6On(browser, who, 'recs').then(async v => { await v.evaluate(`setStage(9);act('crdemo:ai',1)`); return notesOf(v); });
     await start(page, who, { data: { 'fn review-words': [{ text: answer.said, parts: [] }], 'fn moment-notes': [answer] } }); await take(page, 'video'); await toTheEnd(page); const done = `document.querySelector('.vrev').classList.add('done')`;
-    expect.soft(await same(page, await drawn(page, browser, who, `act('crdemo:video',1);${done}`, [SENT]), n => info.outputPath(`check-${n}`)), 'to check').toEqual([]);
+    expect.soft(await same(page, await drawn(page, browser, who, `act('crdemo:video',1);${done}`, [SENT]), n => info.outputPath(`check-${n}`), i => /^\d:\d\d \/ /.test(i.text) /* how long the short clip really ran */), 'to check').toEqual([]);
     await button(page, 'No child').click(); await page.getByTestId('v6-ai-card').getByRole('button').click(); await expect(page.getByText('Notes filled in', { exact: true })).toBeVisible();
     expect.soft(await same(page, await drawn(page, browser, who, `act('crdemo:ai',1)`), n => info.outputPath(`notes-${n}`), i => /^\d:\d\d \/ /.test(i.text)), 'the notes').toEqual([]);
   });
@@ -122,9 +122,9 @@ test('the server says no to a photo at Save: the way out it advises is there, an
   await expect(check(page).getByRole('alert').filter({ hasText: 'hasn’t agreed' })).toBeVisible(); await expect(button(page, 'Discard it, or keep only your words')).toBeDisabled(); await page.evaluate(() => { (window as any).__data['rpc save_capture'] = [{ id: 'c', state: 'waiting' }]; });
   await button(page, 'Keep only my words').click(); await button(page, 'Save').click(); await expect(saved(page)).toBeVisible(); const all = await sent(page, 'save_capture'); expect(all[all.length - 1][1].p_capture).toMatchObject({ mode: 'text', words: 'Mine', has_sound: false });
 });
-test('no connection: Saved, then See in Recordings shows what waits, and that the rest is missing', async ({ page }) => {
+test('no connection: Saved, then See in Recordings shows what waits, and that the rest is missing', async ({ page }, info) => {
   await start(page, SUBJECTS[0]); await take(page, 'text'); await button(page, 'Others').click(); await page.getByLabel('What happened?').fill('Only here for now'); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (/my_captures|save_capture/.test(String(i?.url ?? i)) ? Promise.reject(new TypeError('Failed to fetch')) : inner(i, o)); });
-  await button(page, 'Save').click(); await expect(saved(page)).toBeVisible(); await button(page, 'See in Recordings').click(); await expect(page.getByTestId('v6-rec1')).toBeVisible(); await expect(page.getByText('Only here for now', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  await button(page, 'Save').click(); await expect(saved(page)).toBeVisible(); await expect(page.getByRole('heading', { name: 'Not saved yet', exact: true })).toBeVisible(); await expect(page.getByText('✓', { exact: true })).toHaveCount(0); await page.screenshot({ path: info.outputPath('waits-app.png') }); await button(page, 'See in Recordings').click(); await expect(page.getByTestId('v6-rec1')).toBeVisible(); await expect(page.getByText('Only here for now', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
   await tab(page, 'Home'); await button(page, 'Menu').click(); await button(page, /^🎙? ?Recordings/).click(); await expect(page.getByText(/waits on this phone$/)).toBeVisible(); await expect(page.getByText('Only what waits on this phone. The rest could not be loaded.', { exact: true })).toBeVisible();
 });
 test('the AI card has its coloured ring', async ({ page }) => {

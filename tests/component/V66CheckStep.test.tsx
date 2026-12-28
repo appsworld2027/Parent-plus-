@@ -57,7 +57,11 @@ describe('nothing is saved before Save, and Save says what is missing', () => {
     await act(async () => { end({ problem: 'check.not-saved' }); }); expect(field('What happened?').closest('[inert]')).toBeNull(); await type('What happened?', 'changed'); expect(last.words).toBe('changed'); await tap('Close'); expect(p.onClose).toHaveBeenCalledTimes(1);
   });
   it('the way back from the words of a voice recording is off too while it saves', async () => { const p = await show(taken('audio'), { save: vi.fn(() => new Promise<never>(() => undefined)), start: { words: 'x', agreed: true, purpose: 'class' } }); await tap('Save'); await tap('Record again'); expect(p.onChangeWay).not.toHaveBeenCalled(); });
-  it('without a connection it says that it is kept and goes later', async () => { await show(taken('photo'), { save: vi.fn(async () => ({ how: 'kept' as const })), start: { none: true, words: 'x' } }); await tap('Save'); expect(said()).toMatch(/Saved/); expect(said()).toMatch(/keep this page open|on this phone|tried again/i); });
+  it('without a connection it says no more than is true: not saved yet, and where it will go (15104)', async () => {
+    await show(taken('photo'), { save: vi.fn(async () => ({ how: 'kept' as const })), start: { purpose: 'student', who: ['k1'], words: 'x' } }); await tap('Save'); expect(document.querySelector('[role=heading]')!.textContent).toBe('Not saved yet'); expect(said()).toContain('For Aarav’s page'); expect(said()).toMatch(/keep this page open|on this phone|tried again/i);
+    expect(said()).not.toMatch(/✓|are saved|were saved|On Aarav|Waits there/); await tap('Done');
+  });
+  it('what is still missing is said aloud when it changes (15106)', async () => { await show(taken('photo'), { start: { none: true } }); const live = () => [...document.querySelectorAll('[aria-live=polite]')].find(e => e.textContent === 'Add a few words first' || e.textContent === 'Save'); expect(live()!.textContent).toBe('Add a few words first'); const at = live(); await type('What happened?', 'x'); expect(live()).toBe(at); expect(live()!.textContent).toBe('Save'); });
 });
 describe('a child whose parent has not agreed', () => {
   it('cannot be saved with a photo; "Keep only my words" lets the photo go and the coach writes', async () => {
@@ -102,6 +106,11 @@ describe('a video', () => {
       const p = await show(taken('video'), { start: { none: true, words: 'Mine', agreed: true }, notes: services({ notes: async () => { throw Object.assign(new Error('no'), { code }); } }) }); await end(); await tap('✨ Fill in the notes'); expect(said(), code).toContain(title); expect(document.querySelector('[data-testid=v6-film]'), code).not.toBeNull(); expect(field('What happened?').value).toBe('Mine'); expect(off('Save')).toBe(false); expect(p.onForget).not.toHaveBeenCalled(); await act(async () => { root.render(null); });
     }
   });
+  it('an answer of another shape is no answer: the coach goes on by hand (15103)', async () => {
+    for (const wrong of [{ story: 'abc', points: 5 }, { ...ANSWER, story: [null] }, { ...ANSWER, points: [null] }, { ...ANSWER, ideas: [null] }, { ...ANSWER, points: [{ ...ANSWER.points[0], skills: [null] }] }, 'text', null]) {
+      await show(taken('video'), { start: { none: true, words: 'Mine', agreed: true }, notes: services({ notes: vi.fn(async () => wrong as never) }) }); await end(); await tap('✨ Fill in the notes'); expect(said()).toContain('The notes didn’t come through'); expect(field('What happened?').value).toBe('Mine'); expect(off('Save')).toBe(false); act(() => root.unmount()); root = createRoot(host);
+    }
+  });
   it('while AI writes Save waits; Stop ends it and a late answer changes nothing', async () => {
     let late!: (a: MomentAnswer) => void; await show(taken('video'), { start: { none: true, words: 'Mine' }, notes: services({ notes: () => new Promise(ok => { late = ok; }) }) }); await end(); await tap('✨ Fill in the notes'); expect(said()).toContain('Writing the notes'); expect(off('AI is still writing')).toBe(true); await tap('Stop'); expect(said()).not.toContain('Writing the notes'); await act(async () => { late(ANSWER); }); expect(last.points).toEqual([]); expect(field('What happened?').value).toBe('Mine');
   });
@@ -118,8 +127,9 @@ it('"Use as my notes" takes the words over, and they are saved as said', async (
 it('Saved says that the shared picture stays only when it was shared', async () => {
   const share = { Box: () => null, missing: () => null, send: async () => undefined, Line: () => null, to: () => 'Aarav’s parent' }, start = { none: true, words: 'x', share: {} };
   await show(taken('photo'), { share, start }); await tap('Save and share the picture'); expect(said()).toContain('Photo deleted'); expect(said()).toContain('Only the notes were saved.'); expect(said()).not.toContain('the shared picture stay'); act(() => root.unmount()); root = createRoot(host);
-  await show(taken('photo'), { share, start, pictureShared: true } as Given); await tap('Save and share the picture'); expect(said()).toContain('Your notes and the shared picture stay');
+  await show(taken('photo'), { share, start, pictureShared: 'shared' } as Given); await tap('Save and share the picture'); expect(said()).toContain('Your notes and the shared picture stay');
 });
+it('nobody knows whether the picture went: Saved does not say that only the notes were saved', async () => { const share = { Box: () => null, missing: () => null, send: async () => undefined, Line: () => null, to: () => 'x' }; await show(taken('photo'), { share, start: { none: true, words: 'x', share: {} }, pictureShared: 'unknown' } as Given); await tap('Save and share the picture'); expect(said()).toContain('Your notes stay.'); expect(said()).not.toMatch(/Only the notes|shared picture stay/); });
 it('the share that was sent is the one Saved speaks of, also when the box lets go of it meanwhile; and nothing closes while it goes', async () => {
   let change!: (s: unknown) => void, gone!: () => void; const send = vi.fn((_: string, __: unknown) => new Promise<void>(ok => { gone = ok; })), Line = ({ share: s }: { share: unknown }) => <>{`LINE ${(s as { n: number }).n}`}</>;
   const share = { Box: ({ onChange }: { onChange: (s: unknown) => void }) => { change = onChange; return null; }, missing: () => null, send, Line, to: () => 'Aarav’s parent' }, p = await show(taken('photo'), { share, start: { none: true, words: 'x', share: { n: 1 } } });
