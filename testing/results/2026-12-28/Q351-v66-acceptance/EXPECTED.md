@@ -199,6 +199,7 @@ Screen rows are for four subjects (drawing, phonetics, gymnastics, football), wi
 | 51-1 | 4.7, 12.12 | Coach | Home open on two phones; the second reviews the class; the first, not reloaded, records and reviews it too | One review; the lines of the other phone stay; no words are lost | M |
 | 52-1 | the slow-phone walk of P314 | Coach | Processor six times slower: Feedback, Home, which were open before | Back within 1.5 seconds | M |
 | 52-2 | the slow-phone walk of P314 | Coach | The same: End class | The tap is answered within a second | M |
+| 53-1 | 4.7, 87f1f9d60 | Coach | A class is running: add a student to it, lose the connection at once, Record in writing | Record finds the class, its activities and its children | M |
 | 07-12 | 4.4 as changed 28 Dec 2026 | Coach | A long note without stops in which one child falls | The fall is asked, it stands on no other child; the other children keep their lines | M |
 
 ## Section 3, the screens

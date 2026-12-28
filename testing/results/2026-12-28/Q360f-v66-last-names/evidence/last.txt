@@ -1,0 +1,105 @@
+PASS  D5  the first tab has its sound on the phone while it records  ->  [{"kind":"draft","words":"{\"taken\":{\"id\":\"edc2bb43-b0d8-4462-9f8c-c14679258265\",\"mode\":\"audio\",\"blob\":null,\"uri\":null,\"sound\":null,\"seconds\":5,\"fromFile\":false},\"values\":null,\"ask\":{}}","types":["audio/webm"],"bytes":80456}]
+PASS  D5  put aside in one tab: offered in the other  ->  You have an unfinished recording
+×
+🎙
+Audio, Beginners
+Private draft. Nothing was saved.
+Continue my draft
+Discard it and record new
+PASS  D5  with its words  ->  Put aside in tab one
+PASS  B9  reviewed elsewhere, memory at once: Save can be pressed within 16 s  ->  {"seconds":0,"label":"Save 3 notes"}
+PASS  B9  reviewed elsewhere, memory at once: Save comes to an end within 20 s  ->  {"seconds":4,"t":"Saved"}
+PASS  C5  reviewed elsewhere, memory at once: one review, the first one kept  ->  {"r":[{"id":"other","revision":2,"aim":"yes","lines":["From the other phone","Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]}],"ids":["other"],"told":false,"e":[]}
+PASS  C5  reviewed elsewhere, memory at once: own words joined it, or are still in sight and not called saved  ->  Saved
+×
+Capture
+Review
+Keep
+✓
+Done, Coach Ananya
+Beginners · Mon, 21 Dec
+📅
+Class history
+1 note · aim reached
+›
+A
+Aarav
+1 added to Aarav’s page
+›
+R
+Rohan
+1 added to Rohan’s page
+›
+Nothing else was kept. Parents have not been told anything.
+Done
+Write to a par
+PASS  D5  both tabs record; the second one is told that this phone cannot keep its draft, or it is kept: never silent loss  ->  {"t":"Keep this draft?\n×\n📝\nNothing is saved yet\nFind it again with the Record button for 24 hours. It is only on this device.\nThis phone can’t keep it. If you leave now, it is gone when this page closes\nFinish later\nKeep reviewing\nDiscard","kept":[{"kind":"draft","words":"{\"taken\":{\"id\":\"edc2bb43-b0d8-4462-9f8c-c14679258265\",\"mode\":\"audio\",\"blob\":null,\"uri\":null,\"sound\":null,\"seconds\":15,\"fromFile\":false},\"values\":null,\"ask\":{}}","types":["audio/webm"],"bytes":240812}]}
+PASS  D5  the second tab still offers its own draft while it is open  ->  You have an unfinished recording
+×
+🎙
+Audio, Beginners
+Private draft. Nothing was saved.
+Continue my draft
+Discard it and record new
+PASS  D5  the first tab has its own recording untouched, also on the phone  ->  {"f":"Check and choose\n×\nCapture\nReview\nKeep\n▶\n0:00 / 0:21\nWhat is it for?\nClass\nMy teaching\nA student\nOthers\nBeginners, Mon, 21 Dec\nMake it a class review\nAI sorts y","end":[{"kind":"draft","words":"{\"taken\":{\"id\":\"edc2bb43-b0d8-4462-9f8c-c14679258265\",\"mode\":\"audio\",\"blob\":null,\"uri\":null,\"sound\":null,\"seconds\":20,\"fromFile\":false},\"values\":null,\"ask\":{}}","types":["audio/webm"],"bytes":321956}],"e":[]}
+PASS  B9  reviewed elsewhere, memory refused: Save can be pressed within 16 s  ->  {"seconds":0,"label":"Save 3 notes"}
+PASS  B9  reviewed elsewhere, memory after 3 s: Save can be pressed within 16 s  ->  {"seconds":0,"label":"Save 3 notes"}
+PASS  B9  reviewed elsewhere, memory refused: Save comes to an end within 20 s  ->  {"seconds":4,"t":"Not saved. Your lines are still here. Try again."}
+PASS  B9  reviewed elsewhere, memory after 3 s: Save comes to an end within 20 s  ->  {"seconds":4,"t":"Saved"}
+PASS  C5  reviewed elsewhere, memory after 3 s: one review, the first one kept  ->  {"r":[{"id":"other","revision":2,"aim":"yes","lines":["From the other phone","Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]}],"ids":["other"],"told":false,"e":[]}
+PASS  C5  reviewed elsewhere, memory after 3 s: own words joined it, or are still in sight and not called saved  ->  Saved
+×
+Capture
+Review
+Keep
+✓
+Done, Coach Ananya
+Beginners · Mon, 21 Dec
+📅
+Class history
+1 note · aim reached
+›
+A
+Aarav
+1 added to Aarav’s page
+›
+R
+Rohan
+1 added to Rohan’s page
+›
+Nothing else was kept. Parents have not been told anything.
+Done
+Write to a par
+PASS  C5  reviewed elsewhere, memory refused: one review, the first one kept  ->  {"r":[{"id":"other","revision":1,"aim":"yes","lines":["From the other phone"]}],"ids":["8a2c26d8-29b7-46c2-974f-4b75ded3203b"],"told":false,"e":[]}
+PASS  C5  reviewed elsewhere, memory refused: own words joined it, or are still in sight and not called saved  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.
+The class
+✓
+Gallery walk worked really well
+You wrote
+Aim: Lines that dan
+PASS  E5  marks refused by the server (P0409): Home does not say that they are there  ->  {"said":"‹\nAttendance\nBeginners\nA\nAarav\nPresent\nAbsent\nM\nMira S\nPresent\nAbsent\nM\nMira K\nPresent\nAbsent\nK\nKabir\nPresent\nAbsent\nD\nDiya\nPresent\nAbsent\nR\nRohan\nPresent\nAbsent\nDone\nHome\nClasses\nRecord\nStudents\nFeedback\nThis class changed meanwhile. Open it again and check.","home":"0 of 6 marked present","e":[]}
+PASS  E5  marks refused by the server (42501): Home does not say that they are there  ->  {"said":"‹\nAttendance\nBeginners\nA\nAarav\nPresent\nAbsent\nM\nMira S\nPresent\nAbsent\nM\nMira K\nPresent\nAbsent\nK\nKabir\nPresent\nAbsent\nD\nDiya\nPresent\nAbsent\nR\nRohan\nPresent\nAbsent\nDone\nHome\nClasses\nRecord\nStudents\nFeedback\nOnly the academy can change this. Ask the owner.","home":"0 of 6 marked present","e":[]}
+PASS  B9  reviewed elsewhere, memory never: Save can be pressed within 16 s  ->  {"seconds":0,"label":"Save 3 notes"}
+PASS  B9  marks saved, the answer lost: Home ends at 6 of 6, no error  ->  {"at":"6 of 6 marked present","end":"6 of 6 marked present","e":[]}
+PASS  B9  reviewed elsewhere, memory never: Save comes to an end within 20 s  ->  {"seconds":15,"t":"Not saved. Your lines are still here. Try again."}
+PASS  C5  reviewed elsewhere, memory never: one review, the first one kept  ->  {"r":[{"id":"other","revision":1,"aim":"yes","lines":["From the other phone"]}],"ids":["99066b3a-33ab-4ada-947b-519254402e31"],"told":false,"e":[]}
+PASS  C5  reviewed elsewhere, memory never: own words joined it, or are still in sight and not called saved  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.
+The class
+✓
+Gallery walk worked really well
+You wrote
+Aim: Lines that dan
