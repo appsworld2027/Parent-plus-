@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
  "memory.too-early-one": "Noted in {count} class. Too early to see a pattern",
  "memory.too-early": "Noted in {count} classes. Too early to see a pattern",
  "memory.needed-practice": "Needed practice in {count} classes",
@@ -150,12 +149,10 @@
  "memory.coach-ai-saw": "AI saw, the coach checked",
  "review.refused": "Your class review was not saved",
  "review.refused-message": "This class was reviewed on another phone meanwhile. Your words are still on this phone.",
- "review.open-feedback": "Open Feedback"
-=======
+ "review.open-feedback": "Open Feedback",
  "rev.review-class": "Review class",
  "chist.class-history": "Class history",
  "crec.class-review": "Class review",
  "actm.activity": "Activity",
  "teach.my-teaching": "My teaching"
->>>>>>> origin/v6.6/record
 }
