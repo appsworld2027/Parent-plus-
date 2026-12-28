@@ -27,3 +27,9 @@ LOW 2 and LOW 3 are repaired. A recording is its tab's from the moment it begins
 Ran on 81be9d7ce: typecheck clean; 78 unit and 150 component tests; browser: 32 (`record-ways`, per tab), 4 (two tabs, shared sign-in); all pass. My hidden-page cases: kept 9 of 9 from 150 ms on; at 60 ms lost, as on 9c5730e17.
 It joins cleanly with console d4d263557 and with walk-check 13506fbe1.
 NOT RUN: Safari, a real phone, the full suites.
+
+---
+
+# Third reading, 010b230a2: MERGE, no findings
+
+Tests only: the two two-tab recording tests moved, word for word, to `record-tabs.offline.spec.ts`, so GitHub runs them with the shared sign-in too. No app file differs from 81be9d7ce. Ran: typecheck clean; 4 browser tests (`record-tabs.offline`, `two-tabs.offline`, shared sign-in) pass. NOT RUN by me: the unit suite on this commit.
