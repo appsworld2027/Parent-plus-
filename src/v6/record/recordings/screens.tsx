@@ -22,7 +22,7 @@ import { deleteRecording, loadRecordings, soundRemoved } from './service';
 import { ListView, OneView } from './views';
 
 type Queued = CaptureData & { state: 'waiting' | 'refused' };
-function useRecordings() {
+export function useRecordings() {
   const auth = useAuth(), academy = auth.academy?.id ?? '', owner = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${owner} ${academy}`, changed = useRecordingsChanged(), kept = useKept('capture'), returned = useReturned(), [turn, setTurn] = useState(0);
   const [read, setRead] = useState<{ key: string; list: Recording[]; part: boolean; queued: Queued[] } | null>(null), known = useRef<{ key: string; rows: readonly CaptureOut[] | null }>({ key: '', rows: null }), [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -34,6 +34,10 @@ function useRecordings() {
     return () => { live = false; };
   }, [academy, owner, key, changed, kept, returned, turn]);
   const mine = read?.key === key ? read : null; return { list: mine?.list ?? null, queued: mine?.queued ?? [], part: !!mine?.part, failed: failed && !mine, again: useCallback(() => setTurn(n => n + 1), []), timezone, owner, academy };
+}
+/** Takes a recording away everywhere: the server's row, what still waits here, and the sound on this phone. */
+export async function removeRecording(r: Pick<Recording, 'id' | 'state'>, { owner, online, sounds }: { owner: string; online: boolean; sounds: Pick<ReturnType<typeof useSounds>, 'removeSound'> }): Promise<void> {
+  if (r.state === 'saved') await deleteRecording(r.id); else { await dropCapture(owner, r.id); if (online) await deleteRecording(r.id).catch(() => undefined); /* it may have arrived without us hearing */ } await sounds.removeSound(r.id);
 }
 export function Recordings() {
   const { t } = useLook(), shell = useShell(), { list, part, failed, again, timezone } = useRecordings();
@@ -51,7 +55,7 @@ export function OneRecording({ params }: { params: Params }) {
     if (busy) return; setBusy(true);
     try { await work(); recordingsChanged(); memoryChanged(); then(); } catch (e) { shell.toast(t(!online || lostConnection(e) ? 'rec1.offline' : (e as { hint?: string }).hint === 'shared' ? 'rec1.take-back-first' : 'rec1.not-done')); } finally { setBusy(false); }
   };
-  const remove = async () => { if (r.state === 'saved') await deleteRecording(r.id); else { await dropCapture(owner, r.id); if (online) await deleteRecording(r.id).catch(() => undefined); /* it may have arrived without us hearing */ } await sounds.removeSound(r.id); };
+  const remove = () => removeRecording(r, { owner, online, sounds });
   return <Page title={r.title} sub={v6Date(r.at, { timeZone: timezone, year: false })}><OneView r={r} sound={sound} timezone={timezone} busy={busy} onDownload={() => { if (sound && r.mode !== 'video') download(sound, r.title); }}
     onRemoveSound={() => { void change(async () => { await soundRemoved(r.id); await sounds.removeSound(r.id); }, () => shell.toast(t('rec1.removed'))); }} onDelete={() => { void change(remove, () => { shell.toast(t('rec1.deleted')); shell.back(); }); }}
     onOnlyWords={words && (words.capture.words || words.lines.length || words.reflections.length) ? () => { void change(async () => { await resendCapture(owner, r.id, words); await sounds.removeSound(r.id); }, shell.back); } : undefined}
