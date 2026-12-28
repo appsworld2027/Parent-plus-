@@ -108,7 +108,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     if (!supabase) { setLoading(false); return; }
     let active = true;
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      // Do not await SDK calls inside this callback: the SDK holds its auth lock.
+      // Do not await SDK calls inside this callback: the SDK waits for it, and a refresh would wait for itself.
       if (!active) return;
       if (next) setHeld(was => event === 'PASSWORD_RECOVERY' || was?.user.id === next.user.id ? next : was);
       const names = event === 'SIGNED_OUT' && !chosenSignOut.current ? removeNames({ owner: lastUser.current, keep: keepDraftsSignOut.current }).catch(() => undefined) : null;

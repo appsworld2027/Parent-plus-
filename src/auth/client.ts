@@ -1,6 +1,6 @@
 import '../start/polyfills';
 import { boundedFetch, requestBudgetMs } from './requestBudget';
-import { createClient, processLock } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { appConfig } from '../config';
@@ -32,10 +32,11 @@ const storage = Platform.OS === 'web' ? createWebAuthStorage({
   removeItem: key => SecureStore.deleteItemAsync(key),
 });
 
-// All feature services share this client and auth lock. Public config grants no
+// All feature services share this client. No `lock`: the SDK itself lets all who ask share one refresh and drops one that a sign-out
+// overtook (since 2.107; QA-DEF-15045, tests/auth-lockless.test.ts). Public config grants no
 // owner privileges: Supabase verifies the session and database access policies.
 export const supabase = appConfig.configured ? createClient(appConfig.url!, appConfig.publishableKey!, {
-  auth: { storage, storageKey:clientStorageKey, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce', lock: processLock,
+  auth: { storage, storageKey:clientStorageKey, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce',
     // An e-mail link opens in a new tab, which finds its proof only by the id in the link; the SDK leaves the id out unless asked.
     // Web only: the phone app keeps one proof per device, and its exact addresses on Supabase's list refuse anything extra.
     experimental: { appendPkceFlowIdToRedirects: Platform.OS === 'web' } },

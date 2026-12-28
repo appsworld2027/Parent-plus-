@@ -42,6 +42,16 @@ describe.each(all)('%s', (name, create, body) => {
   test('a coach of another academy, or over the day’s limit: nothing is sent', async () => { for (const [said, code] of [['not-yours', 'NOT_YOURS'], ['limit', 'LIMIT']] as const) { const d = good(name, { reserve: async () => said }); expect((await send(create(d), body())).body).toEqual({ code }); expect(d.fetch).not.toHaveBeenCalled(); } });
   test('when our own check fails, nothing is sent', async () => { const d = good(name, { reserve: async () => { throw new Error('gone'); } }); expect(await send(create(d), body())).toMatchObject({ status: 502, body: { code: 'UNAVAILABLE' } }); expect(d.fetch).not.toHaveBeenCalled(); });
   test('full is BUSY, a fault is PROVIDER, and neither repeats a word', async () => { for (const [status, code] of [[429, 'BUSY'], [500, 'PROVIDER']] as const) { const r = await send(create(good(name, { fetch: (async () => new Response(`error about ${WORDS}`, { status })) as typeof fetch })), body()); expect(r.body).toEqual({ code }); expect(r.status).toBe(ERRORS[code]); } });
+  test('the browser’s question before the call is answered, also switched off, for the preview and the live address (QA-DEF-15046)', async () => {
+    const d = deps({ env: {}, fetch: vi.fn() as unknown as typeof fetch }), handler = create(d);
+    for (const Origin of ['https://parent-plus-varcel-git-v66-development-appsworld2027.vercel.app', 'https://parent-plus-varcel.vercel.app']) {
+      const ask = await handler(new Request('https://f.test/x', { method: 'OPTIONS', headers: { Origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'apikey,authorization,content-type,x-client-info' } }));
+      expect(ask.status).toBe(200); expect(ask.headers.get('Access-Control-Allow-Origin')).toBe('*'); expect(ask.headers.get('Access-Control-Allow-Methods')).toContain('POST');
+      expect(ask.headers.get('Access-Control-Allow-Headers')!.split(',').sort()).toEqual(['apikey', 'authorization', 'content-type', 'x-client-info']);
+      const off = await handler(new Request('https://f.test/x', { method: 'POST', headers: { Origin, Authorization: 'Bearer good' }, body: 'x' })); expect([off.status, await off.json(), off.headers.get('Access-Control-Allow-Origin')]).toEqual([503, { code: 'OFF' }, '*']);
+    }
+    untouched(d); expect(d.coach).not.toHaveBeenCalled();
+  });
   test('another method, another kind of body', async () => { expect((await send(create(good(name)), null, { method: 'GET' })).body).toEqual({ code: 'METHOD' }); expect((await send(create(good(name)), null, { method: 'OPTIONS' })).status).toBe(200); for (const b of ['words', '[]', 'null', '{}']) { const d = good(name); expect((await send(create(d), b)).body).toEqual({ code: 'INVALID' }); untouched(d); } });
   test('an academy that is no id', async () => { const d = good(name), b = name === 'review-words' ? wordsForm({ academy: 'x' }) : name === 'review-sort' ? sortBody({ academy: 'x' }) : momentForm({ academy: 'x' }); expect((await send(create(d), b)).body).toEqual({ code: 'INVALID' }); untouched(d); });
   test('it answers in time, whoever is slow', async () => {
