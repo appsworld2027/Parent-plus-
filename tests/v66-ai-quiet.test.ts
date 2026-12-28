@@ -18,11 +18,11 @@ const moment = () => notesIO.notes({ request: {} as never, pictures: [] }, new A
 beforeEach(() => { vi.useFakeTimers(); invoke.mockReset(); wakeServices(); }); afterEach(() => { vi.useRealTimers(); });
 
 describe('a service that is off or away', () => {
-  it.each([['review-words', words], ['review-sort', sort], ['moment-notes', moment]] as const)('%s said OFF or SETUP: one question a visit, and the same answer each time', async (_name, ask) => {
-    for (const c of ['OFF', 'SETUP']) { wakeServices(); invoke.mockReset(); invoke.mockResolvedValue(code(c)); expect([await ask(), await ask(), await ask()]).toEqual([c, c, c]); expect(invoke).toHaveBeenCalledTimes(1); }
+  it.each([['review-words', words], ['review-sort', sort], ['moment-notes', moment]] as const)('%s said OFF or SETUP: "Try again" asks once more, then no more, and the same answer each time', async (_name, ask) => {
+    for (const c of ['OFF', 'SETUP']) { wakeServices(); invoke.mockReset(); invoke.mockImplementation(async () => code(c)); expect([await ask(), await ask(), await ask(), await ask()]).toEqual([c, c, c, c]); expect(invoke).toHaveBeenCalledTimes(2); }
   });
   it('the review and a short video share the words service: off for one is off for the other, and the other services are still asked', async () => {
-    invoke.mockResolvedValue(code('OFF')); await words(); expect(await said()).toBe('OFF'); expect(invoke).toHaveBeenCalledTimes(1); await sort(); expect(invoke).toHaveBeenCalledTimes(2);
+    invoke.mockImplementation(async () => code('OFF')); await words(); await words(); expect(await said()).toBe('OFF'); expect(invoke).toHaveBeenCalledTimes(2); await sort(); expect(invoke).toHaveBeenCalledTimes(3);
   });
   it('no way to it: one more try, then no more; the coach hears the same as before', async () => {
     invoke.mockResolvedValue(blocked()); expect([await sort(), await sort(), await sort(), await sort()]).toEqual(['', '', '', '']); expect(invoke).toHaveBeenCalledTimes(2);
@@ -31,9 +31,9 @@ describe('a service that is off or away', () => {
   it('it is asked again later, and at once when it answers in between', async () => {
     invoke.mockResolvedValue(blocked()); await sort(); await sort(); vi.advanceTimersByTime(UNREACHED_MS + 1); await sort(); expect(invoke).toHaveBeenCalledTimes(3);
     wakeServices(); invoke.mockReset(); invoke.mockResolvedValueOnce(blocked()).mockResolvedValueOnce({ data: {}, error: null }).mockResolvedValueOnce(blocked()).mockResolvedValue({ data: {}, error: null }); await sort(); await sort(); await sort(); expect(await sort()).toBe('answer');
-    wakeServices(); invoke.mockReset(); invoke.mockResolvedValue(code('OFF')); await sort(); vi.advanceTimersByTime(OFF_MS + 1); await sort(); expect(invoke).toHaveBeenCalledTimes(2);
+    wakeServices(); invoke.mockReset(); invoke.mockImplementation(async () => code('OFF')); await sort(); await sort(); await sort(); vi.advanceTimersByTime(OFF_MS + 1); await sort(); expect(invoke).toHaveBeenCalledTimes(3);
   });
   it('full, slow, refused or left by the coach: the next tap asks', async () => {
-    for (const answer of [code('BUSY'), code('LIMIT', 429), code('NO_AGREEMENT', 403), code('PROVIDER', 502), stopped()]) { wakeServices(); invoke.mockReset(); invoke.mockResolvedValue(answer); await moment(); await moment(); await moment(); expect(invoke).toHaveBeenCalledTimes(3); }
+    for (const answer of [() => code('BUSY'), () => code('LIMIT', 429), () => code('NO_AGREEMENT', 403), () => code('PROVIDER', 502), stopped]) { wakeServices(); invoke.mockReset(); invoke.mockImplementation(async () => answer()); await moment(); await moment(); await moment(); expect(invoke).toHaveBeenCalledTimes(3); }
   });
 });
