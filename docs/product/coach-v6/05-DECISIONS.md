@@ -685,7 +685,7 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | A still from a video needs the agreement to photos, to videos and to sharing | It is uploaded as a photo and was taken as a video: the stricter reading |
 | An owner reads a staff coach's class and student lines, also those with a safety word; never titles or words of recordings, never My teaching | Founder, 28 Dec 2026: "class and student notes, never My teaching or Recordings". A safety word is not named there |
 | `class_reviews` keeps the course and its month beside the week (P342) | A class goes on from month to month; "week 2" alone would count for every month |
-| Notes of a class that was made one with another stay with the old class | As messages do today; a known limit |
+| Notes of a class that was made one with another stay with the old class; the history of the kept class shows both (P342) | No note is moved, and nothing the coach kept is lost from sight |
 | A coach who left the academy reads nothing of it any more; nothing is deleted | Fail closed (A8) |
 | Only the parent gives the agreement to AI, in their own account; a later change through the earlier app sets it back to no | The earlier functions cannot carry the answer; no is the safe side. A coach's own entry neither gives nor takes it (P342) |
 | A picture nobody can see any more is deleted: taken back, agreement ended, family disconnected, or uploaded and never sent. With no parent connected it is refused from the start (P342) | Section 4.6; without triggers and a job the file would stay. A message may wait 30 days for a parent, a picture may not |
