@@ -57,7 +57,7 @@ const shown = (a: Around, id: string) => a.kids.find(k => k.id === id)?.shown ??
 /** What it is called when the coach gives no title. */
 export function nameOf(v: CheckValues, t: Taken, a: Around, say: Words): string {
   const own = v.purpose !== 'keep' && v.purpose !== 'me', kind = kindName(t.lost ? 'text' : t.mode, say), about = v.who.length ? shown(a, v.who[0]) : '';
-  return letters(text(v.title) || (own && v.activity ? (v.who.length === 1 ? say('check.name-with', { activity: v.activity.name, name: about }) : v.activity.name) : v.purpose === 'student' && about ? say('check.name-about', { kind, name: about }) : own && a.class ? say('check.name-class', { kind, className: a.class.name }) : kind), CLASS_REVIEW_LIMITS.title);
+  return letters(text(v.title) || (own && v.activity ? (v.who.length === 1 ? say('check.name-with', { activity: v.activity.name, name: about }) : v.activity.name) : v.purpose === 'student' && about ? say('check.name-about', { kind, name: about }) : own && a.class ? `${kind}, ${a.class.name}` : kind), CLASS_REVIEW_LIMITS.title);
 }
 
 /** Cut between sentences, so that the pieces with a space between them are the words again. */
