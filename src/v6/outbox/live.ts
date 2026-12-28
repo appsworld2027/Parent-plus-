@@ -10,6 +10,7 @@ import { createOutbox, type Item, type Sender, type Store } from './outbox';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
 import { createReviewSender, joinReviews, reviewItem, type ReviewData, type ReviewIO } from './review';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
+import { createTickSender, tickItem, type TickData } from './ticks';
 
 export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
 const WEB = Platform.OS === 'web';
@@ -50,9 +51,11 @@ const reviews: ReviewIO = {
     const now = r.data as { id: string; revision: number; class_notes: { id: string }[] } | null; return now && { id: now.id, revision: now.revision, lines: now.class_notes.map(n => n.id) };
   },
 };
+const lostTicks = new Map<string, unknown>(), tickOf = (d: TickData) => `${d.session} ${d.activity.key}`;
+const ticks = createTickSender(async d => { const r = await client().rpc('set_activity_done', { p_session: d.session, p_activity: d.activity.key, p_name: d.activity.name, p_done: d.done }); if (r.error) throw r.error; }, (d, error) => { lostTicks.set(tickOf(d), error); });
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
-  senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender, review: createReviewSender(reviews) as Sender },
+  senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender, review: createReviewSender(reviews) as Sender, tick: ticks as Sender },
 });
 
 const WAITS = [5_000, 15_000, 30_000, 60_000];
@@ -107,3 +110,9 @@ export async function keepReview({ owner, academy, ...data }: { owner: string; a
 export async function queuedReview(owner: string, academy: string, session: string): Promise<(ReviewData & { state: 'waiting' | 'refused' }) | null> { return (await queuedReviews(owner, academy)).find(r => r.review.session === session) ?? null; }
 export async function queuedReviews(owner: string, academy: string): Promise<(ReviewData & { state: 'waiting' | 'refused' })[]> { return (await outbox.all('review', owner) as Item<ReviewData>[]).filter(i => i.academy === academy).map(i => ({ ...i.data, state: i.refused ? 'refused' as const : 'waiting' as const })); }
 export async function dropReview(owner: string, session: string) { const i = await outbox.find('review', session, owner); if (i?.refused) await outbox.drop(i.id); }
+
+/** "We did it" beside an activity. 'kept': it goes by itself later. false: the server did not take it, and nothing is kept. */
+export async function keepTick(a: { owner: string; academy: string } & TickData): Promise<'saved' | 'kept' | false> {
+  lostTicks.delete(tickOf(a)); const end = await outbox.keep(tickItem(a)); return lostTicks.delete(tickOf(a)) ? false : end;
+}
+export const queuedTicks = async (owner: string): Promise<Item<TickData>[]> => await outbox.all('tick', owner) as Item<TickData>[];
