@@ -103,6 +103,6 @@ test('nothing of it is on the device, and after signing out nothing is left', as
 });
 test('QA-DEF-14006: a child not opened before: without a connection the error card stands there at once, and the page comes by itself when it returns', async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await button(page, /Students$/).last().click(); await expect(page.getByText(KIDS.drawing[1], { exact: true })).toBeVisible(); await context.setOffline(true); await page.getByText(KIDS.drawing[1], { exact: true }).click();
-  const body = page.getByTestId('v6-student'); await expect(body.getByTestId('v6-error')).toBeVisible({ timeout: 1500 }); await expect(page.getByRole('heading', { level: 1, name: KIDS.drawing[1] }), 'only the notes are missing: the rest of the page stands').toBeVisible();
+  const body = page.getByTestId('v6-student'); await expect(body.getByTestId('v6-error')).toBeVisible({ timeout: 1500 }); await expect(page.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeVisible();
   await context.setOffline(false); await expect(body.getByText(/Joined in well/)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
 });

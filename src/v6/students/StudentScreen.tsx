@@ -39,7 +39,7 @@ seen.onForget(() => { left = null; });
 /** The page does not wait longer than this for the notes: everything else on it works without them. */
 const WAIT_MS = 2500;
 export function StudentScreen({ params }: { params: Params }) {
-  const { t } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(true, true), owner = appRole(role) === 'Owner';
+  const { t } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, missed, reload } = usePeople(true, true), owner = appRole(role) === 'Owner';
   const spelt = useSpellings(academy), today = dayIn(timezone), id = params.student ?? '';
   const memory = useMemory(null), agreement = useAgreement(academy, id), { shares } = useShares({ student: id }), [part, setPart] = useState<Part>(() => { const was = left; left = null; return was?.child === id ? was.part : 'over'; }), [late, setLate] = useState(false);
   const [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [familyFailed, setFamilyFailed] = useState(false), [again, setAgain] = useState(0);
@@ -56,7 +56,8 @@ export function StudentScreen({ params }: { params: Params }) {
   // Only class dates that count for this child, and every line of them through the rule about names (V6-R-84).
   const child = { id, name: kid?.name ?? '' }, days = useMemo(() => daysOf(memory.days ?? [], id, theirs), [memory.days, id, theirs]), children = useMemo(() => everyoneIn(memory.children, memory.rows), [memory.children, memory.rows]), moments = useChildMoments({ days, child, children, spellings: spelt.s });
   const plan = people?.teach.sessions as Session[] | undefined, coming = plan ? nextClass(plan, theirs, Date.now()) : null, lesson = useLesson(coming && { id: coming.id, batchId: coming.batch_id, session: coming }, people?.teach);
-  if (failed) return <Page title={kid?.name ?? t('common.students')}><ErrorCard onRetry={retry} /></Page>;
+  // Nothing could be read afresh and nothing is known of the child: V6's own screen for that. Only the notes missing: the rest of the page works.
+  if (failed || (missed && memory.failed)) return <Page title={kid?.name ?? t('common.students')}><ErrorCard onRetry={retry} /></Page>;
   if (!people || !spelt.settled || (kid && !memory.days && !memory.failed && !late)) return <Page title={kid?.name ?? t('common.students')}><Loading /></Page>;
   if (!kid) return <Page title={t('common.students')}><EmptyCard icon="🙂" title={t('student.not-found')} message={t('student.not-found-message')} action={t('common.students')} onPress={() => shell.tab('students')} /></Page>;
 

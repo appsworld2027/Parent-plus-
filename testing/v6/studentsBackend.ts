@@ -25,7 +25,7 @@ export function people(who: Who, extra: Data = {}): Data {
   const kids = who.kids.map((name, i) => ({ id: KID(i), name, age_years: null, archived_at: null, proficiency_level: 'unassessed' }));
   return { students: kids, batches: [{ id: BATCH, academy_id: 'academy-test', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], student_contacts: [], enrolment_pauses: [],
     enrolments: kids.map((k, i) => ({ id: uuid(200 + i), student_id: k.id, batch_id: BATCH, starts_on: '2026-01-01', ends_on: null })), class_sessions: SESSIONS, batch_teaching_paths: [], voice_drafts: [], class_runs: [], attendance: [], coach_persona: [{ prefs: {} }],
-    feedback_facts: [], observations: [], parent_feedback_handoffs: [], families: kids.map(k => ({ student_id: k.id, student_name: k.name, status: 'not_invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null })), ...extra };
+    feedback_facts: [], observations: [], academy_staff: [], parent_feedback_handoffs: [], families: kids.map(k => ({ student_id: k.id, student_name: k.name, status: 'not_invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null })), ...extra };
 }
 /** Signs in and opens Today. Every write is recorded in window.__sent as [name, body]. */
 export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 'M', fail = [], voice, role }: Setup = {}) {

@@ -19,7 +19,7 @@ import type { Params } from '../shell/nav';
 import { AfterClass, useSoon } from './AfterClass';
 import { choosePane, paneOf, type Pane } from './feedbackPane';
 import { everyoneIn } from './childPage';
-import { begun, startFrom, wordsFrom } from './fromReview';
+import { begun, chooseChild, startFrom, wordsFrom } from './fromReview';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
@@ -34,7 +34,7 @@ const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
   const { t } = useLook(), [, draw] = useState(0), pane = paneOf(params), change = (to: Pane) => { choosePane(to, params); draw(n => n + 1); };
   const tabs = <Segments label={t('common.feedback')} items={[{ id: 'rev' as const, name: t('feedback.after-class') }, { id: 'msg' as const, name: t('feedback.to-parents') }]} value={pane} onChange={change} />;
-  return pane === 'rev' ? <AfterClass tabs={tabs} /> : <ToParents params={params} tabs={tabs} />;
+  return pane === 'rev' ? <AfterClass tabs={tabs} /> : <ToParents key={`${params.batch} ${params.session} ${params.review} ${params.student}`} params={params} tabs={tabs} />;
 }
 function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) {
   const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes is the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
@@ -43,8 +43,8 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
   // From a class review the message starts with that child's kept lines (V6.6-CHG-52): asked for a moment, never waited for longer.
   const aboutChild = params.student ?? '', /** `Saved.tsx` names the class date and the child; the child's own page says `pane`, and starts empty. */ review = (aboutChild && (params.review ?? (params.pane ? null : params.session))) || null, memory = useMemory(review ? null : undefined), kept = useSoon(!review || memory.days !== null || memory.failed, `${review} ${aboutChild}`);
   // What was being written comes back after a reload.
-  useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student, review, aboutChild]);
-  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : ''), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
+  useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(review ? begun(written, userId, academy, batch, aboutChild) : written(userId, academy, batch, params.student, true)); }); return () => { live = false; }; }, [academy, userId, batch, params.student, review, aboutChild]);
+  const inClass = !!people && !!batch && inClassToday(people.roster, batch, today).some(k => k.id === aboutChild), words = useMemo(() => (review && memory.days && inClass && !feedbackForms.used(userId, academy ?? '', review, aboutChild) ? wordsFrom(memory.rows, review, aboutChild, everyoneIn(memory.children, memory.rows), t) : null), [review, aboutChild, memory.days, memory.rows, memory.children, inClass, t]);
   const [begins, setBegins] = useState('');
   useEffect(() => {
     const ask = `${batch} ${review} ${aboutChild}`; if (!review || !now || !kept || !academy || begins === ask) return;
@@ -84,7 +84,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     <Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}<SharedPictures />
     <Segments label={t('feedback.to-parents')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
-    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
+    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => put(chooseChild(now, ''))} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => put(chooseChild(now, k.id))} />)}</Chips>
     <Space high={12.4} />
     {form.mode === 'quick' && <>
       <Quiet style={{ pointerEvents: 'none' } /* the last row of names above answers in 44 */}>{t('feedback.skills-i-saw')}</Quiet>

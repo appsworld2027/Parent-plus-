@@ -15,18 +15,18 @@ import { drafts, useDraftReview } from '../review/drafts';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
-import { loadTeam } from '../today/team';
+import { loadTeam, type Team } from '../today/team';
 import { Heading } from './Heading';
 import { afterClass } from './fromReview';
 import { SmallTiles } from './SmallTiles';
 
 /** Under the two tabs, whose own 10 points stay when cards stand closer (V6 takes the larger of two neighbours). */
-const TOP = 10.5, WAIT_MS = 2500, NOBODY: readonly string[] = [];
-/** The groups other coaches of the academy teach: an owner does not review those. null while it is asked; not known: none. */
-function useTheirs(academy: string, user: string): readonly string[] | null {
-  const key = `${academy} ${user}`, returned = useReturned(), [read, setRead] = useState<{ key: string; theirs: readonly string[] } | null>(null);
-  useEffect(() => { if (!academy) return; let live = true; void seen.read(`team ${key}`, () => loadTeam(supabase, academy, user)).then(x => { if (live) setRead({ key, theirs: x.theirs }); }, () => { if (live) setRead({ key, theirs: NOBODY }); }); return () => { live = false; }; }, [academy, user, key, returned]);
-  return read?.key === key ? read.theirs : null;
+const TOP = 10.5, WAIT_MS = 2500;
+/** Who else teaches here (an owner does not review those groups), and since when this coach does. null while it is asked. */
+function useTeam(academy: string, user: string, turn: number): { team: Team | null; failed: boolean } {
+  const key = `${academy} ${user}`, returned = useReturned(), [read, setRead] = useState<{ key: string; team: Team | null } | null>(null);
+  useEffect(() => { if (!academy) return; let live = true; void seen.read(`team ${key}`, () => loadTeam(supabase, academy, user)).then(x => { if (live) setRead({ key, team: x }); }, () => { if (live) setRead(was => (was?.key === key && was.team ? was : { key, team: null })); }); return () => { live = false; }; }, [academy, user, key, returned, turn]);
+  const mine = read?.key === key ? read : null; return { team: mine?.team ?? null, failed: !!mine && !mine.team };
 }
 /** True once `ready`, or when that takes too long. */
 export function useSoon(ready: boolean, ask = ''): boolean {
@@ -35,10 +35,11 @@ export function useSoon(ready: boolean, ask = ''): boolean {
   return ready || late === ask;
 }
 export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
-  const { t } = useLook(), shell = useShell(), role = useAuth().academy, data = useClasses(), { rows, now, userId, academyId, timezone } = data, memory = useMemory(academyId ? null : undefined), theirs = useTheirs(academyId, userId), draft = useDraftReview(userId, academyId);
+  const { t } = useLook(), shell = useShell(), role = useAuth().academy, data = useClasses(), { rows, now, userId, academyId, timezone } = data, memory = useMemory(academyId ? null : undefined), [turn, setTurn] = useState(0), { team, failed: teamFailed } = useTeam(academyId, userId, turn), draft = useDraftReview(userId, academyId);
+  const admin = appRole(role) === 'Admin'; // the owner and the coaches review their classes (V6-GAP-26)
   const all = useMemo(() => (rows ? classesOf(rows, now).map(c => ({ id: c.id, batchId: c.batchId, name: c.name, startsAt: c.session.starts_at, endsAt: c.session.ends_at, over: c.over, cancelled: c.cancelled })) : []), [rows, now]);
-  const { waiting, reviews } = useMemo(() => afterClass(all, memory.rows, theirs ?? NOBODY, now), [all, memory.rows, theirs, now]);
-  const known = memory.days !== null, soon = useSoon((known || memory.failed) && theirs !== null, academyId), again = () => { data.reload(); memory.again(); }, owner = appRole(role) === 'Owner';
+  const { waiting, reviews } = useMemo(() => afterClass(admin ? [] : all, memory.rows, team, now), [admin, all, memory.rows, team, now]);
+  const known = memory.days !== null, soon = useSoon((known || memory.failed) && (!!team || teamFailed), academyId), again = () => { data.reload(); memory.again(); setTurn(n => n + 1); }, owner = appRole(role) === 'Owner';
   const frame = (body: React.ReactNode) => <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}{body}</TabScreen>;
   // As every whole screen that loads or failed, V6 draws nothing beside it.
   if (data.failed || (academyId && (!rows || !soon))) return <TabScreen><Heading>{t('common.feedback')}</Heading>{data.failed ? <ErrorCard onRetry={again} /> : <Loading />}</TabScreen>;
@@ -47,8 +48,8 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
   const at = (c: { id: string; batchId: string }) => ({ class: { sessionId: c.id, batchId: c.batchId } }), last = reviews[0], count = reviews.length;
   const card = draft ? <DraftCard top={TOP} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch }, start: 'resume' })} onDiscard={() => { void drafts.discard(userId); }} />
     : none || empty ? <EmptyCard icon="🎙" title={t('feedback.first-review')} message={owner ? t('feedback.first-review-message') : other} action={owner ? t(none ? 'feedback.add-my-schedule' : 'addstudents.add-students') : undefined} onPress={() => shell.go(none ? 'b_schedule' : 'addstudents')} />
-    // Not known which classes are reviewed: none is offered as if it were not.
-    : !known ? <ErrorCard part onRetry={again} />
+    // Not known which classes are reviewed, or whose they are: none is offered.
+    : !known || (!team && !admin) ? <ErrorCard part onRetry={again} />
     : waiting.length ? waiting.map((c, i) => { const row = ownRow(memory.rows, c.id); return <ReviewCard key={c.id} top={i ? undefined : TOP} name={c.name} startsAt={c.startsAt} timeZone={timezone} notes={null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size} onReview={() => shell.review(at(c))} onTalk={() => shell.review({ ...at(c), start: 'talk' })} onOpen={() => undefined} />; })
     : last ? <><ReviewCard top={TOP} name={last.className} startsAt={last.startsAt} timeZone={timezone} notes={last.notes.length} moments={0} onReview={() => undefined} onTalk={() => undefined} onOpen={() => shell.go('crec', { session: last.session })} />
       <Btn title={t('feedback.add-to-review')} onPress={() => shell.review({ class: { sessionId: last.session, batchId: last.batch }, start: 'add' })} style={{ marginTop: 11 }} /></>

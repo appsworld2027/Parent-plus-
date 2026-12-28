@@ -174,6 +174,13 @@ test('when what was kept cannot be read, the plain form of V6.5 opens for that c
 });
 test('an unfinished review is offered first: Continue opens it, Discard takes it away', async ({ page }) => {
   await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], memory(...three)) }); await page.getByText('Review Beginners', { exact: true }).click(); const sheet = page.getByTestId('v6-review-sheet'); await sheet.getByRole('button', { name: 'Write', exact: true }).click(); await sheet.getByRole('textbox').fill('Aarav was calm.'); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await button(page, 'Finish later').click();
-  await expect(page.getByText('Unfinished review', { exact: true })).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0); await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); if (await button(page, 'Finish later').count()) await button(page, 'Finish later').click();
+  await expect(page.getByText('Unfinished review', { exact: true })).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0); await button(page, 'Continue').click(); await expect(sheet).toBeVisible(); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await button(page, 'Finish later').click(); await expect(sheet).toHaveCount(0);
   await button(page, 'Discard').click(); await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible();
+});
+test('an administrator is offered no class to review, and whose classes they are not known offers none', async ({ page }) => {
+  await past(page, SUBJECTS[0], { role: 'admin', data: people(SUBJECTS[0], memory(...three)) }); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0); await expect(button(page, /^Class history/)).toBeVisible();
+});
+test('the staff list could not be read: no class is offered as this owner’s, and To parents works', async ({ page }) => {
+  await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], memory(...three)), fail: ['academy_staff'] }); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
+  await button(page, 'To parents').click(); await expect(button(page, 'Preview message')).toBeVisible();
 });

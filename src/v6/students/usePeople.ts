@@ -24,5 +24,5 @@ export function usePeople(withSessions = false, orList = false) {
     return () => { live = false; };
   }, [academy, key, withSessions, timezone, again, added, returned]);
   const people = read?.key === key ? read.people : last.lists.get(key) ?? (failed && orList ? last.lists.get(`${academy} ${!withSessions}`) : null) ?? null;
-  return { academy, userId, timezone, role: auth.academy, people, failed: failed && !people, reload: useCallback(() => setAgain(n => n + 1), []) };
+  return { academy, userId, timezone, role: auth.academy, people, failed: failed && !people, /** The last read failed, also where an earlier list is shown. */ missed: failed, reload: useCallback(() => setAgain(n => n + 1), []) };
 }
