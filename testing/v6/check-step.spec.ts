@@ -114,7 +114,7 @@ test('a picture out of a video: taken where it is paused, and only that goes to 
   await button(page, 'Done').click(); await expect.poll(() => urls(page)).toBe(before);
 });
 test('on to the class review: its sheet opens with these words, and nothing was saved as a recording', async ({ page }, info) => {
-  await start(page, SUBJECTS[0]); await take(page, 'text'); await button(page, 'Class').click(); await page.getByRole('switch', { name: /^Make it a class review/ }).click(); await page.getByLabel('Your words').fill('We balanced on one leg. The walk worked well.'); await button(page, 'Prepare my review').click();
+  await start(page, SUBJECTS[0]); await take(page, 'text'); await button(page, 'Class').click(); await page.getByRole('switch', { name: /^Make it a class review/ }).click(); await check(page).getByRole('textbox', { name: 'Your words' }).fill('We balanced on one leg. The walk worked well.'); await button(page, 'Prepare my review').click();
   await expect(page.getByTestId('v6-review-sheet')).toBeVisible(); await expect(check(page)).toHaveCount(0); await expect(page.getByTestId('v6-review-sheet').getByText(/walk worked well/).first()).toBeVisible(); await page.screenshot({ path: info.outputPath('review-app.png') }); expect(await sent(page, 'save_capture')).toEqual([]);
 });
 test('the server says no to a photo at Save: the way out it advises is there, and works', async ({ page }) => {
