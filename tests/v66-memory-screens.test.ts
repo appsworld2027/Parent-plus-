@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow, MyTeachingRow, NoteLineOut, ReflectionOut } from '../src/contracts/classReview';
 import { classDays } from '../src/v6/memory/rules';
-import { activitiesIn, byChild, classLabels, courseNow, fromLibrary, namedIn, reflectionsOf, taughtBy } from '../src/v6/memory/screens/model';
+import { activitiesIn, answeredByReader, byChild, classLabels, courseNow, fromLibrary, namedIn, reflectionsOf, reviewsOf, taughtBy } from '../src/v6/memory/screens/model';
 
 let n = 0;
 const note = (o: Partial<NoteLineOut> = {}): NoteLineOut => ({ id: `n${++n}`, section: 'student', student: 'ria', student_name: 'Ria', activity_key: null, activity_name: null, worked: null, body: 'Tried again', source: 'said', quote: null, at_seconds: null, edited: false, safety: null, capture: null, created_at: `2026-12-01T10:00:${String(n % 60).padStart(2, '0')}Z`, skills: [], ...o });
@@ -17,7 +17,7 @@ describe('activities of a class', () => {
     expect(activitiesIn(days, [{ key: 'own:beam walk', name: 'Beam walk' }, { key: 'own:stretch', name: 'Stretch' }]).map(a => [a.name, a.classes, a.moments])).toEqual([['Beam walk', 2, 3], ['Jog', 1, 1], ['Stretch', 0, 0]]);
   });
   it('of two alike the one taught last comes first', () => expect(activitiesIn(classDays([row(1, { notes: [note(jog)] }), row(2, { notes: [note(beam)] })]), []).map(a => a.name)).toEqual(['Beam walk', 'Jog']));
-  it('a line for the next class makes no moment', () => { const days = classDays([row(1, { notes: [note({ ...beam, section: 'next', student: null })] })]); expect(activitiesIn(days, [])[0]).toMatchObject({ name: 'Beam walk', moments: 0 }); });
+  it('one named only in a line for the next class is not listed', () => { const days = classDays([row(1, { notes: [note({ ...beam, section: 'next', student: null })] })]); expect(activitiesIn(days, [])).toEqual([]); });
 });
 describe('one saved review', () => {
   it('lines stand under their child, in the order they came', () => {
@@ -39,7 +39,21 @@ describe('my teaching is the coach’s own', () => {
   it('the children counted are those of the coach’s last classes today, not those who left', () => {
     const days = classDays([row(1, { notes: [note()] })]), kids = [{ id: 'ria', name: 'Ria' }, { id: 'dev', name: 'Dev' }, { id: 'zoe', name: 'Zoe' }, { id: 'old', name: 'Old', left: true }];
     const e = (student_id: string, batch_id: string, ends_on: string | null = null) => ({ student_id, batch_id, starts_on: '2026-01-01', ends_on });
-    expect(namedIn(days, kids, [e('ria', 'b1'), e('dev', 'b1', '2026-11-30'), e('zoe', 'b2'), e('old', 'b1')], '2026-12-02').map(k => k.id)).toEqual(['ria']);
+    expect(namedIn(days, kids, [e('ria', 'b1'), e('dev', 'b1', '2026-11-30'), e('zoe', 'b2'), e('old', 'b1')], new Set(['b1', 'b2']), '2026-12-02').map(k => k.id)).toEqual(['ria']);
+  });
+});
+describe('a class that was joined into another', () => {
+  it('its children are still counted while they are in a class today', () => {
+    const days = classDays([row(1, { batch_id: 'gone', notes: [note()] })]), e = (student_id: string, batch_id: string, ends_on: string | null = null) => ({ student_id, batch_id, starts_on: '2026-01-01', ends_on });
+    expect(namedIn(days, [{ id: 'ria', name: 'Ria' }, { id: 'dev', name: 'Dev' }], [e('ria', 'gone', '2026-12-01'), e('ria', 'b2'), e('dev', 'gone', '2026-12-01')], new Set(['b2']), '2026-12-02').map(k => k.id)).toEqual(['ria']);
+  });
+});
+describe('two coaches and one class', () => {
+  const review = (id: string, aim: 'yes' | 'no' | null) => ({ id, revision: 1, mode: 'taps' as const, seconds: null, aim, pace: null, topic: null, course: 'drawing', course_month: 1, course_week: 2, lesson: null, saved_at: at(1) }), week = { course: 'drawing', month: 1, week: 2 };
+  it('the reader’s own review comes first, each with its coach', () => expect(reviewsOf([row(1, { coach_id: 'c2', coach_name: 'Ravi', mine: false, review: review('r2', 'no') }), row(1, { review: review('r1', null) }), row(2, { review: review('r3', 'yes') })], 's1').map(r => [r.review.id, r.coach])).toEqual([['r1', 'Asha'], ['r2', 'Ravi']]));
+  it('"you said" only when every counted answer is the reader’s', () => {
+    const mine = row(1, { review: review('r1', 'yes') }), theirs = row(2, { coach_id: 'c2', mine: false, review: review('r2', 'yes') });
+    expect(answeredByReader([mine], week, 1)).toBe(true); expect(answeredByReader([mine, theirs], week, 2)).toBe(false); expect(answeredByReader([theirs], week, 1)).toBe(false);
   });
 });
 describe('names of classes', () => {

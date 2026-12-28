@@ -73,3 +73,13 @@ test('without a connection what was read stays readable', async ({ page, browser
   await expect(page.getByText('Good energy from the whole group')).toBeVisible();
 });
 for (const [size, width] of SIZES) test(`no word is cut or covered, ${width}`, async ({ page, browser }) => { await page.setViewportSize({ width, height: 812 }); await open(page, browser, undefined, { size }); await ready(page); await fits(page, 'crec', width); });
+test('two coaches reviewed one class: each aim and each line has its coach', async ({ page, browser }) => {
+  await open(page, browser, k => { const r = k.rows.at(-1)!; return { ...k, rows: [{ ...r, mine: false, coach_id: 'c2', coach_name: 'Meera Iyer', reflections: [], review: { ...r.review!, id: 'm', aim: 'yes' as const }, notes: [{ ...r.notes[0], id: 'm1', body: 'Calm start' }] }, { ...r, mine: false, coach_id: 'c3', coach_name: 'Ravi Rao', reflections: [], review: { ...r.review!, id: 'v', aim: 'no' as const }, notes: [{ ...r.notes[0], id: 'v1', body: 'Too loud' }] }] }; });
+  await expect(page.getByText('Reviewed by Meera Iyer · Reviewed by Ravi Rao · 6 here')).toBeVisible(); await expect(page.getByText('✓ Aim reached')).toBeVisible(); await expect(page.getByText('○ Aim not reached yet')).toBeVisible();
+  await expect(page.getByText('Meera Iyer', { exact: true })).toHaveCount(2); await expect(page.getByText('Ravi Rao', { exact: true })).toHaveCount(2); // the aim and the line
+});
+test('an owner opens a staff coach’s class with moments only: it says so, and whose they are', async ({ page, browser }) => {
+  await open(page, browser, k => ({ ...k, rows: k.rows.map(r => ({ ...r, mine: false, coach_id: 'c2', coach_name: 'Meera Iyer', review: null, reflections: [] })) }));
+  await expect(page.getByText('Not reviewed yet · Moments of Meera Iyer · 6 here')).toBeVisible(); await expect(page.getByRole('button', { name: 'Review this class' })).toHaveCount(0);
+});
+test('a review that was deleted meanwhile says so', async ({ page, browser }) => { await open(page, browser, k => ({ ...k, rows: k.rows.slice(0, 2) })); await expect(page.getByText('This review is no longer here')).toBeVisible(); });

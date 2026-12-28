@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { fourWeeks } from '../../src/v6/classes/month';
 import { loadPack } from '../../src/curriculum';
-import { SIZES, SUBJECTS, asked, fits, keptIn, lessonOf, openMemory, ready, rewrite, same, v6With } from './memoryFixture';
+import { SIZES, SUBJECTS, asked, fits, goTo, keptIn, lessonOf, openMemory, ready, rewrite, same, v6With } from './memoryFixture';
 
 const B1 = { batch: 'b1' };
 for (const [subject, key] of SUBJECTS) for (const [tab, name] of [['o', 'Overview'], ['m', 'Moments'], ['a', 'Activities']] as const) test(`matches V6, ${subject}, ${name}`, async ({ page, browser }, info) => {
@@ -57,4 +57,19 @@ test('no score, percentage or rank stands anywhere on it', async ({ page, browse
 for (const [size, width] of SIZES) test(`no word is cut or covered, ${width}`, async ({ page, browser }) => {
   const { kept, data } = await keptIn(await v6With(browser, 'chist', 'gym'), 'gymnastics'); await page.setViewportSize({ width, height: 812 }); await openMemory(page, 'chist', B1, { subject: 'gymnastics', size, kept, data }); await ready(page);
   for (const name of ['Overview', 'Moments', 'Activities']) { await page.getByRole('button', { name, exact: true }).click(); await fits(page, 'chist', width); }
+});
+test('an owner reads a staff coach’s answers: never "you said"', async ({ page, browser }) => {
+  const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); await openMemory(page, 'chist', B1, { kept: { ...kept, rows: kept.rows.map(r => ({ ...r, mine: false, coach_id: 'c2', coach_name: 'Meera Iyer', reflections: [] })) }, data }); await ready(page);
+  await expect(page.getByText('In 4 classes where the coach said the aim was reached or partly reached')).toBeVisible(); await expect(page.getByText(/you said/i)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Moments', exact: true }).click(); await expect(page.getByText('The coach said', { exact: true }).first()).toBeVisible();
+});
+test('needs attention judges a child from all their classes, and lists only children of this one', async ({ page, browser }) => {
+  const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'), line = (r: (typeof kept.rows)[number], id: string, student: string, value: 'up' | 'work') => ({ ...r.notes[0], id, section: 'student' as const, student, student_name: student === 'k4' ? 'Diya' : 'Zoya', activity_key: null, activity_name: null, worked: null, skills: [{ pack: 'drawing', skill: 'Colour mixing', value }] });
+  const rows = kept.rows.slice(-3).map((r, i) => ({ ...r, notes: [line(r, `d${i}`, 'k4', 'work'), line(r, `z${i}`, 'gone', 'work')] })), other = [18, 19].map(n => ({ ...rows[2], session_id: `o${n}`, batch_id: 'b3', starts_at: `2026-12-${n}T10:30:00.000Z`, notes: [line(rows[2], `o${n}`, 'k4', 'up')] }));
+  await openMemory(page, 'chist', B1, { kept: { ...kept, rows }, data }); await expect(page.getByText('Diya, colour mixing')).toBeVisible(); await expect(page.getByText('Zoya, colour mixing')).toHaveCount(0); await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.evaluate(more => { (window as any).__memory.rows.push(...more); }, other); await goTo(page, 'chist', B1); await ready(page); await expect(page.getByText('Curriculum covered')).toBeVisible(); await expect(page.getByText('Needs attention')).toHaveCount(0);
+});
+test('a line about a child’s safety is marked among the moments', async ({ page, browser }) => {
+  const { kept, data } = await keptIn(await v6With(browser, 'chist', 'drawing'), 'drawing'); await openMemory(page, 'chist', B1, { kept: { ...kept, rows: kept.rows.slice(-1).map(r => ({ ...r, notes: [{ ...r.notes[0], body: 'Aarav was hit and cried', safety: 'harm' as const }] })) }, data }); await ready(page);
+  await page.getByRole('button', { name: 'Moments', exact: true }).click(); await expect(page.getByText('About a child’s safety. Never sent to parents.')).toBeVisible();
 });

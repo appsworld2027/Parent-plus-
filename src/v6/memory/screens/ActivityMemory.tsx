@@ -22,11 +22,11 @@ export const ActivityMemory: V6Screen = ({ params }) => {
   const name = params.name || inLesson?.name || kept?.name || t('actm.activity'), title = name.charAt(0).toLocaleUpperCase() + name.slice(1);
   if (data.failed || memory.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); memory.again(); }} /></Page>;
   if (!data.rows || !memory.days || (at && !lesson.ready && !lesson.failed)) return <Page title={title}><Loading /></Page>;
-  const builds = inLesson ? buildsOf(lesson.plan) : fromLibrary(key, course.pack), moments = momentsOf(memory.days, n => n.activity?.key === key), hard = kept ? neededPracticeAt(kept) : [], may = data.rows.batches.some(b => !b.archived_at) && data.rows.students.some(s => !s.archived_at);
+  const builds = inLesson ? buildsOf(lesson.plan) : fromLibrary(key, course.pack), moments = momentsOf(memory.days, n => n.activity?.key === key), hard = kept ? neededPracticeAt(kept, new Set(memory.children.filter(c => !c.left).map(c => c.id))) : [], may = data.rows.batches.some(b => !b.archived_at) && data.rows.students.some(s => !s.archived_at);
   return <Page title={title} sub={inLesson ? t('actm.minutes', { minutes: inLesson.minutes }) : t('actm.earlier-activity')}>
     {builds.length > 0 && <Card><Label>{t('actm.builds')}</Label><Chips>{builds.map(b => <Chip key={b} title={b} />)}</Chips></Card>}
     {kept && moments.length > 0 ? <>
-      <Card><Label>{t('actm.learned')}</Label><T style={{ marginTop: 6 }}>{activityLine(kept, t)}</T>{hard.length > 0 && <Quiet style={{ marginTop: 6 }}>{t('actm.needed-practice', { names: hard.join(', ') })}</Quiet>}</Card>
+      <Card><Label>{t(moments.every(m => m.note.mine) ? 'actm.learned' : 'actm.their-learned')}</Label><T style={{ marginTop: 6 }}>{activityLine(kept, t)}</T>{hard.length > 0 && <Quiet style={{ marginTop: 6 }}>{t('actm.needed-practice', { names: hard.join(', ') })}</Quiet>}</Card>
       <Kept list={moments} /></>
       : <Card><Title>{t('chist.no-moments-yet')}</Title><Quiet>{t('actm.no-moments-message')}</Quiet></Card>}
     {may && <Btn kind="main" title={t('actm.record-here')} onPress={() => shell.record({ activity: { key, name: title }, ...(at && params.session && { class: { sessionId: at.id, batchId: at.batchId } }) })} style={{ marginTop: moments.length ? 0 : 11 }} />}

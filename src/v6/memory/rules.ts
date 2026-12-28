@@ -2,7 +2,7 @@
 // "Class" is a class date with a saved review or a kept moment. No percentage, score, rank, comparison of children or "mastered" (V6-R-83); a pattern needs three classes (V6-R-82).
 import { CLASS_REVIEW_LIMITS, type ClassMemoryRow, type ClassReviewOut, type NoteSection, type NoteSource, type SafetyKind, type SkillOut, type SkillValue } from '../../contracts/classReview';
 import { shipped, type Words } from '../../library';
-import { classmates, firstName, namesAnother, type KnownChild } from './names';
+import { classmates, firstName, mentionsIn, namesAnother, type KnownChild } from './names';
 
 export type { KnownChild } from './names';
 /** One kept line. section "you" is a line of My teaching, there only for the coach who wrote it. */
@@ -37,6 +37,9 @@ export const lastFive = (days: readonly ClassDay[]): ClassDay[] => days.slice(-5
 /** Everything kept about one child, oldest class first. */
 export const childNotes = (days: readonly ClassDay[], student: string): ChildNote[] => days.flatMap(d => d.notes.filter(n => n.section === 'student' && n.student === student).map(n => ({ ...n, session: d.session, batch: d.batch, className: d.className, startsAt: d.startsAt, reviewed: d.reviewed })));
 export const childClasses = (notes: readonly ChildNote[]): number => new Set(notes.map(n => n.session)).size;
+
+/** The children the academy lists for this coach, and everybody a line was kept about: an invited coach's list has no child who left their classes. */
+export function everyone(children: readonly KnownChild[], days: readonly ClassDay[]): KnownChild[] { const known = new Set(children.map(c => c.id)); return [...children, ...childrenIn(days).filter(c => c.name && !known.has(c.id)).map(c => ({ ...c, left: true }))]; }
 
 /* ---------- a skill of a child ---------- */
 export type SkillKind = 'early' | 'work' | 'up' | 'mixed';
@@ -101,7 +104,8 @@ export const activityLine = (a: ActivityMemory, t: Words): string => [times(t, a
 export const neededPracticeAt = (a: ActivityMemory, here?: Here): string[] => { const newest = new Map<string, MemoryNote>(); a.notes.forEach(n => { if (n.student && n.skills.length && (!here || here.has(n.student))) newest.set(n.student, n); }); return [...newest.values()].filter(n => n.skills.some(s => s.value === 'work')).map(n => n.studentName ?? '').filter(Boolean); };
 /** Classes of one week of a course with the aim reached or partly reached, in the coach's own answer (V6-R-88). `month`: 1 is the first month of the class. */
 export const covered = (days: readonly ClassDay[], at: { course: string; month: number; week: number }): number => days.filter(d => d.reviews.some(r => r.course === at.course && (r.course_month ?? 1) === at.month && r.course_week === at.week && (r.aim === 'yes' || r.aim === 'part'))).length;
-export const coveredLine = (count: number, t: Words): string => (count ? times(t, count, 'memory.covered-one', 'memory.covered') : t('memory.not-covered'));
+/** `mine` false: the answers of a staff coach, read by the owner. */
+export const coveredLine = (count: number, t: Words, mine = true): string => (count ? times(t, count, mine ? 'memory.covered-one' : 'memory.coach-covered-one', mine ? 'memory.covered' : 'memory.coach-covered') : t('memory.not-covered'));
 
 /* ---------- my teaching: only the caller's own lines ---------- */
 export type ComingUp = { theme: string; sentence: string; days: ClassDay[] };
@@ -175,8 +179,6 @@ const WEEK_MS = 7 * 86_400_000;
 /** "The last class without a review" (V6-GAP-25): classes that are over, ended in the last 7 days, not cancelled, not reviewed by this coach; the newest two. The caller gives only the coach's own classes. */
 export const waitingReviews = <C extends { id: string; endsAt: string; over: boolean; cancelled: boolean }>(classes: readonly C[], rows: readonly ClassMemoryRow[], now: Date): C[] =>
   classes.filter(c => c.over && !c.cancelled && now.getTime() - Date.parse(c.endsAt) <= WEEK_MS && !ownRow(rows, c.id)?.review).sort((a, b) => Date.parse(b.endsAt) - Date.parse(a.endsAt)).slice(0, 2);
-/** What was kept for the next class and names this child, newest first, at most three. A first name that two children share counts only with the whole name. */
-export function nextFor(days: readonly ClassDay[], child: KnownChild, children: readonly KnownChild[]): (MemoryNote & { startsAt: string })[] {
-  const first = firstName(child.name), alone = children.filter(c => small(firstName(c.name)) === small(first)).length <= 1, said = new RegExp(`(?<![\\p{L}\\p{M}])(?:${[child.name, ...(alone ? [first] : [])].map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{M}])`, 'iu');
-  return newestFirst(days).flatMap(d => d.notes.filter(n => n.section === 'next' && !!first && said.test(n.body)).map(n => ({ ...n, startsAt: d.startsAt }))).slice(0, 3);
-}
+/** What was kept for the next class and means this child and nobody else, newest first, at most three. A name two children share claims nothing. */
+export const nextFor = (days: readonly ClassDay[], child: KnownChild, children: readonly KnownChild[]): (MemoryNote & { startsAt: string })[] =>
+  newestFirst(days).flatMap(d => d.notes.filter(n => n.section === 'next' && mentionsIn(n.body, children).some(m => m.ids.length === 1 && m.ids[0] === child.id)).map(n => ({ ...n, startsAt: d.startsAt }))).slice(0, 3);

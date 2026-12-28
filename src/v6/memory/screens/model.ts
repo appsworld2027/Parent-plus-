@@ -1,5 +1,5 @@
 // What the four memory screens put side by side (V6.6-CHG-37 to 40). Pure. No sentence of 10-V6.6-CHANGES 4.5 is made here: those come from ../rules.
-import type { MyTeachingRow } from '../../../contracts/classReview';
+import type { ClassMemoryRow, ClassReviewOut, MyTeachingRow } from '../../../contracts/classReview';
 import type { ExpertisePack } from '../../../curriculum/lessons';
 import { localParts } from '../../../classes/model';
 import { actsOf, lastFive, type ActivityMemory, type ClassDay, type KnownChild, type MemoryNote } from '../rules';
@@ -9,7 +9,7 @@ export type ActivityRow = Pick<ActivityMemory, 'key' | 'name' | 'classes' | 'wor
 /** Every activity with something kept, most classes first and of two alike the one taught last, then those of the lesson that wait for their first moment. */
 export function activitiesIn(days: readonly ClassDay[], lesson: readonly { key: string; name: string }[]): ActivityRow[] {
   const all = actsOf(days), order = [...new Set([...days].reverse().flatMap(d => d.notes.flatMap(n => (n.activity && isMoment(n) ? [n.activity.key] : []))))], place = (key: string) => (order.indexOf(key) + 1 || order.length + 1), kept = all.sort((a, b) => place(a.key) - place(b.key)), known = new Set(kept.map(a => a.key));
-  return [...kept.map(a => ({ key: a.key, name: a.name, classes: a.classes, worked: a.worked, not: a.not, moments: a.notes.filter(isMoment).length })),
+  return [...kept.map(a => ({ key: a.key, name: a.name, classes: a.classes, worked: a.worked, not: a.not, moments: a.notes.filter(isMoment).length })).filter(a => a.moments),
     ...lesson.filter(a => !known.has(a.key)).map(({ key, name }) => ({ key, name, classes: 0, worked: 0, not: 0, moments: 0 }))].sort((a, b) => b.classes - a.classes);
 }
 /** The lines about children, each child once. */
@@ -29,11 +29,23 @@ export function reflectionsOf(days: readonly ClassDay[], all: readonly MyTeachin
   return [...ofClasses, ...all.filter(r => !r.session_id).map((r): Reflection => ({ id: r.id, body: r.body, at: r.at, session: null, batch: null, capture: r.capture }))].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 type Enrolled = { student_id: string; batch_id: string; starts_on: string; ends_on: string | null };
-/** The children who are today in one of the coach's last five classes. `today`: "2026-12-21", the academy's day. */
-export function namedIn(days: readonly ClassDay[], children: readonly KnownChild[], enrolments: readonly Enrolled[], today: string): KnownChild[] {
-  const batches = new Set(lastFive(days.filter(d => d.mine)).map(d => d.batch)), here = new Set(enrolments.filter(e => batches.has(e.batch_id) && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => e.student_id));
+const isIn = (e: Enrolled, day: string) => e.starts_on <= day && (!e.ends_on || e.ends_on >= day);
+/** The children who are in this class today. */
+export const inClass = (batch: string, enrolments: readonly Enrolled[], today: string): ReadonlySet<string> => new Set(enrolments.filter(e => e.batch_id === batch && isIn(e, today)).map(e => e.student_id));
+/** The children who are today in one of the coach's last five classes. `live`: the classes that exist now. One that was joined into another is not among them: there, everybody who was in it and is in a class today. */
+export function namedIn(days: readonly ClassDay[], children: readonly KnownChild[], enrolments: readonly Enrolled[], live: ReadonlySet<string>, today: string): KnownChild[] {
+  const batches = new Set(lastFive(days.filter(d => d.mine)).map(d => d.batch)), now = enrolments.filter(e => live.has(e.batch_id) && isIn(e, today)), here = new Set(now.filter(e => batches.has(e.batch_id)).map(e => e.student_id)), still = new Set(now.map(e => e.student_id));
+  for (const e of enrolments) if (batches.has(e.batch_id) && !live.has(e.batch_id) && still.has(e.student_id)) here.add(e.student_id);
   return children.filter(c => !c.left && here.has(c.id));
 }
+
+/* ---------- more than one coach ---------- */
+export type Reviewed = { coach: string | null; mine: boolean; review: ClassReviewOut };
+/** Every review of one class date, the reader's own first. */
+export const reviewsOf = (rows: readonly ClassMemoryRow[], session: string): Reviewed[] => rows.filter(r => r.session_id === session && r.review).map(r => ({ coach: r.coach_name, mine: r.mine, review: r.review! })).sort((a, b) => Number(b.mine) - Number(a.mine));
+/** The curriculum counts by the reader's own answers alone, or also by those of another coach (an owner reads them): then the words are not "you said" (V6-R-88). `count`: as `covered` gives it. */
+export const answeredByReader = (rows: readonly ClassMemoryRow[], at: { course: string; month: number; week: number }, count: number): boolean =>
+  new Set(rows.filter(({ mine, review: r }) => mine && r && r.course === at.course && (r.course_month ?? 1) === at.month && r.course_week === at.week && (r.aim === 'yes' || r.aim === 'part')).map(r => r.session_id)).size === count;
 
 /* ---------- classes, course and activity ---------- */
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

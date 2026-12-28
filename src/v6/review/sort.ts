@@ -6,6 +6,7 @@ import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
+import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
 
 export type Child = { id: string; name: string };
@@ -38,12 +39,12 @@ const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({
 function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[]; sent: string } {
   const hidden = names.hide(text), out = new Map<string, Ref>(), all = [...ctx.children, ...ctx.everyone], firsts = new Set(all.map(c => clean(first(c.name)))); let sent = '', at = 0;
   for (const m of hidden.text.matchAll(LABEL)) {
-    const who = names.who(m[0]); if (!who) continue; const [from, end] = hidden.back(m.index, m.index + m[0].length); if (from < at) continue; let to = end, said = text.slice(from, to);
+    const who = names.who(m[0]); if (!who) continue; const [from, end] = hidden.back(m.index, m.index + m[0].length); if (from < at || onlyAWord(text, from, end)) continue; let to = end, said = text.slice(from, to);
     // "The Sock Race worked": a thing with a capital, no child.
     if (!who.ids.length && /(?<!\p{L})(?:the|our|an?)\s+(?:\p{Lu}\p{L}*\s+)*$/iu.test(text.slice(0, from))) continue;
     // "Rehan Shah", where Rehan is a Khan: somebody else, or a slip. One question.
     const more = who.ids.length ? /^ (\p{Lu}[\p{L}\p{M}]+)/u.exec(text.slice(to)) : null, stranger = !!more && !firsts.has(clean(more[1])) && !who.ids.some(i => { const c = all.find(x => x.id === i); return !!c && writtenAs(more[1], c); }); if (stranger) { to += more![0].length; said = text.slice(from, to); }
-    const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), id = `${m[0]} ${clean(said)}`;
+    const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), id = `${m[0]} ${clean(said)}${who.ids.length > 1 ? ` ${from}` : ''}`; // of two Miras each may be the other
     const ref = out.get(id) ?? { label: labelOf(out.size), said, child: sure ? one : null, ask: sure ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
     sent += text.slice(at, from) + ref.label; at = to;
   }
