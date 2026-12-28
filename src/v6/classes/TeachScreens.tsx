@@ -4,7 +4,7 @@ import { Image, View } from 'react-native';
 import { PICTURES, type AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
+import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Space, Title } from '../../ui/v6/parts';
 import { drawnSubject } from '../../onboarding/v6Subjects';
 import { Gradient, underLine } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';
@@ -21,22 +21,26 @@ import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { type Month } from './month';
-import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit, whyNoIdea } from './picked';
+import { batchFacts, courseOf, inCourse, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit, whyNoIdea } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
+import { Remember, useKeptOf } from './Remember';
+import { covered } from '../memory';
+import { useTight } from '../../ui/v6/dock';
 import { useClasses, type Classes } from './useClasses';
 
 const today = () => new Date().toISOString().slice(0, 10); // the same day Today uses for its idea
 export const PlanScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), lesson = useLesson(c, data.rows?.teach), { idea } = useIdea(data.userId, data.rows?.teach, c?.session), title = t('common.your-plan');
+  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), lesson = useLesson(c, data.rows?.teach), { idea } = useIdea(data.userId, data.rows?.teach, c?.session), kept = useKeptOf(c?.batchId), title = t('common.your-plan');
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
   if (data.rows && !c) return <NoClass title={title} asked={params.session} />;
-  if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
+  if (!c || !lesson.ready || !kept.ready) return <Page title={title}><Loading /></Page>;
   const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, draft = isDraftSport(pack);
   return <Page title={title} sub={sub}>
     {plan && <><Hero minHeight={150} top={4} maxWidth={300}><HeroWords label={t('common.theme')} title={plan.title} sub={agesOf(pack!, plan) ? t('plan.minutes-minutes-ages-ages', { minutes: plan.minutes, ages: agesOf(pack!, plan) }) : t('try.minutes-minutes', { minutes: plan.minutes })} /></Hero><View style={{ height: 12 }} /></>}
     {plan && madeForYounger(pack!, lesson.facts) && <Banner>{t('plan.none-for-ages')}</Banner>}
     {lesson.stale && <Banner>{t('plan.saved-no-longer-fits')}</Banner>}
+    <Remember kept={kept} c={c} timeZone={data.timezone} top={plan ? 0 : 6} under={11} />{/* the plan opens with it (V6.6-CHG-47) */}
     {!!own && <Card top={plan ? 0 : 6}><Label>{t('plan.your-own-plan')}</Label><T style={{ marginTop: 4 }}>{own}</T></Card>}
     {plan ? <>{plan.stages.map((s, i) => <ListRow key={i} lead={<Mark tone="number" size={12}>{`${s.minutes}′`}</Mark>} title={s.title} sub={s.steps.join(' ')} />)}
       <Card><Label>{t('plan.you-ll-need')}</Label><Chips>{plan.materials.map(m => <Chip key={m} title={m} />)}</Chips></Card><DraftNotice pack={pack} /></>
@@ -123,7 +127,7 @@ export const IdeasScreen: V6Screen = () => {
 };
 
 export const RoadmapScreen: V6Screen = () => {
-  const data = useClasses(), { t, coach } = useLook(), shell = useShell(), subjects = coach.subjects ?? [coach.subject], own = noClass(subjects);
+  const data = useClasses(), kept = useKeptOf(null), { t, coach } = useLook(), shell = useShell(), subjects = coach.subjects ?? [coach.subject], own = noClass(subjects);
   const teach = data.rows?.teach, live = data.rows?.batches.filter(b => !b.archived_at) ?? [], factsOf = (id: string) => (teach ? batchFacts(teach, subjects, id, data.now) : own), all = live.map(b => factsOf(b.id).course);
   const { packs, ready, failed, retry } = useCourses([own.course, ...all]), monthOf = (id: string) => { const f = factsOf(id); return monthOffered(packs[f.course], f); };
   // A class whose four weeks are over gets the next month to look at, if the course has other weeks for it.
@@ -133,7 +137,7 @@ export const RoadmapScreen: V6Screen = () => {
   const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = t(roadTitle(about.course)), sub = t(roadLine(about.course));
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
   if (data.failed || failed || teach?.unread) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
-  if (!data.rows || !ready) return <Page title={title} sub={sub}><Loading /></Page>;
+  if (!data.rows || !ready || !kept.ready) return <Page title={title} sub={sub}><Loading /></Page>;
   const rows = data.rows, pack = packs[about.course], sport = [pack, ...live.map(b => packs[factsOf(b.id).course])].find(isDraftSport) ?? pack;
   const confirmed = live.length > 0 && !waiting.length, chosen = style ?? rows.style;
   // Classes of different subjects, ages or kit can get different months; a class no month fits gets none.
@@ -141,9 +145,14 @@ export const RoadmapScreen: V6Screen = () => {
   for (const b of waiting) { const month = monthOf(b.id), from = packs[factsOf(b.id).course], same = month && offers.find(o => o.pack === from && weeksOf(o.month) === weeksOf(month)); if (same) { same.classes.push(b); same.months.push(month!); } else if (month) offers.push({ pack: from, month, classes: [b], months: [month] }); else none.push(b); }
   const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : monthOffered(pack, about);
   // Once every class has its course, what parents were given is shown, not what would be chosen today; classes with different weeks each under their names (QA-DEF-13503).
-  const months: { names: string[]; weeks: string[] }[] = [];
-  if (confirmed) for (const b of live) { const weeks = rows.agreed?.[b.id]?.length ? rows.agreed[b.id] : monthOf(b.id)?.weeks.map(w => w.theme) ?? []; if (!weeks.length) continue; const same = months.find(m => JSON.stringify(m.weeks) === JSON.stringify(weeks)); if (same) same.names.push(b.name); else months.push({ names: [b.name], weeks }); }
-  else if (shown) months.push({ names: [], weeks: shown.weeks.map(w => w.theme) });
+  /** The weeks a class has: those its parents were given, else those it is offered. */
+  const weeksFor = (b: (typeof live)[number]) => (!waiting.includes(b) && rows.agreed?.[b.id]?.length ? rows.agreed[b.id] : monthOf(b.id)?.weeks.map(w => w.theme) ?? []);
+  const months: { names: string[]; weeks: string[]; classes: typeof live }[] = [];
+  if (confirmed) for (const b of live) { const weeks = weeksFor(b); if (!weeks.length) continue; const same = months.find(m => JSON.stringify(m.weeks) === JSON.stringify(weeks)); if (same) { same.names.push(b.name); same.classes.push(b); } else months.push({ names: [b.name], weeks, classes: [b] }); }
+  else if (shown) months.push({ names: [], weeks: shown.weeks.map(w => w.theme), classes: live.filter(b => JSON.stringify(weeksFor(b)) === weeksOf(shown)) });
+  /** Classes held in this week of the month these weeks stand for, whose coach said that the aim was reached or partly reached: nothing else counts (V6.6-CHG-48, V6-R-88).
+   *  What was taught before a course was confirmed belongs to none of its weeks. Dates of a class that was joined into this one belong to the course of that class. */
+  const done = (classes: typeof live, week: number) => classes.reduce((n, b) => { const f = factsOf(b.id); return n + covered((kept.days ?? []).filter(d => d.batch === b.id && !!teach && inCourse(teach, b.id, d.startsAt)), { course: f.course, month: (f.block ?? 0) + 1, week }); }, 0);
   const names: Record<CourseStyle, string> = { playful: t('common.playful'), structured: t('roadmap.structured'), exam: t('roadmap.exam-focused') };
   const pick = (s: CourseStyle) => { const before = chosen; setStyle(s); void saveStyle(s).then(() => data.reload(), () => { setStyle(before); shell.toast(t('prep.not-saved')); }); };
   const use = async () => {
@@ -155,13 +164,13 @@ export const RoadmapScreen: V6Screen = () => {
   return <Page title={title} sub={sub}>
     <RoadPanel course={about.course} title={t('roadmap.your-4-week-plan')} sub={t('roadmap.a-ready-plan-you-can-make-your-own')} />
     {months.map((m, n) => <React.Fragment key={n}>{months.length > 1 && <Label>{m.names.join(', ')}</Label>}
-      {m.weeks.map((theme, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={theme} />)}</React.Fragment>)}
+      {m.weeks.map((theme, i) => <WeekRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} theme={theme} covered={done(m.classes, i + 1)} />)}</React.Fragment>)}
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
     <DraftNotice pack={sport} /><CourseHeld course={about.course} />
     {outdated.length > 0 && <Banner>{t('roadmap.weeks-no-longer-fit', { classes: outdated.map(b => b.name).join(', ') })}</Banner>}
     {none.length > 0 && <Banner>{t('roadmap.none-fits', { classes: none.map(b => b.name).join(', ') })}</Banner>}
     {confirmed ? <Banner tone="good" top={isDraftSport(sport) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
-      : data.manages ? (!live.length || offers.length > 0) && <View style={{ marginTop: isDraftSport(sport) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>
+      : data.manages ? (!live.length || offers.length > 0) && <Btn kind="main" style={{ marginTop: isDraftSport(sport) ? 0 : 11 }} title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} />
       : <Quiet style={{ marginTop: 11 }}>{t('a_assigned.owner-confirms')}</Quiet>}
     <Sheet visible={asking} onClose={() => setAsking(false)} title={t('roadmap.use-this-course')}>
       {offers.map((o, n) => <React.Fragment key={o.classes[0].id}><Quiet style={{ marginTop: 6 }}>{t('roadmap.parents-will-see', { classes: o.classes.map(b => b.name).join(', ') })}</Quiet>
@@ -171,6 +180,11 @@ export const RoadmapScreen: V6Screen = () => {
     </Sheet>
   </Page>;
 };
+/** A week, and under it in how many classes it was covered. */
+function WeekRow({ lead, title, theme, covered: n }: { lead: React.ReactNode; title: string; theme: string; covered: number }) {
+  const { t, c } = useLook(), tight = useTight(); if (!n) return <ListRow lead={lead} title={title} sub={theme} />;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: tight ? 8 : 12, borderBottomWidth: 1, borderBottomColor: c.line }}>{lead}<View style={{ flex: 1 }}><T weight={700}>{title}</T><Quiet>{theme}</Quiet><Quiet color={c.good}>{n === 1 ? t('roadmap.covered-one') : t('roadmap.covered', { count: n })}</Quiet></View></View>;
+}
 /** The course's picture over its name, on the subject's band colours. */
 function RoadPanel({ course, title, sub }: { course: string; title: string; sub: string }) {
   const { c, lib } = useLook(), drawn = drawnSubject(course), id = `road/${course}`, uri = lib.picture(id, 122, 2), size = PICTURES.find(p => p.id === id)?.files[0], stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;

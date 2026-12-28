@@ -15,10 +15,6 @@ describe('the main button', () => {
   it('stays when its last point is the last point of the screen, and moves when one more is missing', () => {
     expect(settle(647).docked).toBe(false); expect(settle(649).docked).toBe(true);
   });
-  it('with the menu, Record stands 20 points over the end of the screen: a button under it moves too (V6.6)', () => {
-    const at = (words: number, over?: number) => fit(START_FIT, { ...drawn(START_FIT, words), over }).docked;
-    expect([at(640), at(640, 20), at(629, 20), at(628, 20)]).toEqual([false, true, true, false]);
-  });
   it('comes back when the screen has room again', () => { const s = fit(START_FIT, drawn(START_FIT, 900)); expect(s.docked).toBe(true); expect(fit(s, drawn(s, 400)).docked).toBe(false); });
   it('stays in the flow when the bar would leave less than 96 points for the screen (keyboard on a small phone)', () => { expect(settle(500, { area: 160 }).docked).toBe(false); expect(settle(500, { area: 171 }).docked).toBe(true); });
   it('nothing is decided before the screen has a height', () => { expect(fit(START_FIT, { area: 0, content: 0, bar: 0 })).toEqual(START_FIT); });

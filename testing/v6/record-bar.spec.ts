@@ -34,3 +34,6 @@ for (const reduced of [true, false]) test(`the ring ${reduced ? 'stands still wi
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' }); await openToday(page, SUBJECTS[0]);
   expect(await record(page).locator('[data-v6ring=face]').evaluate(e => { const s = getComputedStyle(e); return [s.animationName, s.animationDuration]; })).toEqual(reduced ? ['none', '0s'] : ['v6-ring', '5s']);
 });
+test('a double click on Record opens the sheet and leaves it open', async ({ page }) => {
+  await openToday(page, SUBJECTS[0]); await record(page).dblclick(); await page.waitForTimeout(700); await expect(sheet(page)).toBeVisible(); await button(page, 'Close').click(); await expect(sheet(page)).toHaveCount(0);
+});

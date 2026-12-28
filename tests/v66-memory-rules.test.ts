@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow, NoteLineOut, ReflectionOut, SkillValue } from '../src/contracts/classReview';
 import { shipped as t } from '../src/library';
-import { actsOf, childClasses, childNotes, classDays, covered, dotsOf, forChildPage, keepsComingUp, lastTime, mentions, needsAttention, newAcross, nextFor, ownRow, rememberFor, skillsOf, sourceOf, thenAndNow, toParent, waitingReviews, whatWorks, type ClassDay } from '../src/v6/memory/rules';
+import { actsOf, childClasses, childNotes, classDays, covered, coveredLine, dotsOf, everyone, forChildPage, keepsComingUp, lastTime, mentions, needsAttention, newAcross, nextFor, ownRow, rememberFor, skillsOf, sourceOf, thenAndNow, toParent, waitingReviews, whatWorks, type ClassDay } from '../src/v6/memory/rules';
 
 const RIA = 'ria', DEV = 'dev';
 let n = 0;
@@ -109,6 +109,7 @@ describe('before the next class', () => {
     const d = classDays([row(1, { notes: [next('Old')] }), row(2, { notes: ['a', 'b', 'c', 'd', 'e'].map(x => next(x)) }), row(3, { notes: [note()] })]);
     expect(rememberFor(d, t).ideas.map(i => i.body)).toEqual(['a', 'b', 'c', 'd']);
   });
+  it('an idea with a safety word does not come back here (P354)', () => { const d = classDays([row(1, { notes: [next('Keep the hall door shut')] }), row(2, { notes: [next('He was hurt, watch him', { safety: 'injury' }), next('Start with music')] }), row(3, { notes: [next('She was crying', { safety: 'distress' })] })]); expect(rememberFor(d, t).ideas.map(i => i.body)).toEqual(['Start with music']); });
   it('up to three children whose newest note on a skill was "needs practice", never Engagement, never a safety line', () => {
     const child = (id: string, v: SkillValue, day: number, name = 'Balance', o = {}) => row(day, { notes: [skill(v, name, { student: id, student_name: id, ...o })] });
     const d = classDays([child('a', 'work', 1), child('b', 'work', 2), child('c', 'work', 3), child('d', 'work', 4), child('e', 'up', 5), child('f', 'work', 6, 'Engagement'), child('g', 'work', 7, 'Balance', { safety: 'injury' })]);
@@ -193,4 +194,26 @@ describe('names found on a child’s page by a fresh reader (P355)', () => {
     expect([says('Give Aarav Shah more paper', a, [a, b]), says('Give Aarav Shah more paper', b, [a, b]), says('Give Aarav more paper', a, [a, b])]).toEqual([0, 1, 0]); expect([says('Give Mira more paper', m, [m, n]), says('Give Mira more paper', n, [m, n])]).toEqual([0, 0]);
     expect([says('We will draw', w, [w, j]), says('More joy', j, [w, j]), says('Give Will a turn', w, [w, j])]).toEqual([0, 0, 1]); expect([says('Give Arav a turn', a, [a, m]), says('आरव को और समय दो', a, [a, m])]).toEqual([1, 1]);
   });
+});
+
+describe('names in Hindi letters, and children this phone does not list (P358)', () => {
+  const kids = [{ id: 'rehan', name: 'Rehan' }, { id: 'neil', name: 'Neil' }, { id: 'myra', name: 'Myra' }], lines = ['Helped नील today', 'मायरा ने रेहान को मारा', 'Joined in with Zoya', 'Helped Neil', 'नील के साथ खेला', 'Played with zoya'];
+  it.each(lines)('never to another parent: %s', body => expect(toParent([note({ body })], everyone(kids, classDays([row(1, { notes: [note({ student: 'zoya', student_name: 'Zoya' })] })])), 'rehan')).toEqual([]));
+  it.each(lines)('nor on the child’s page: %s', quote => { const shown = forChildPage(note({ body: 'x', quote }), everyone(kids, classDays([row(1, { notes: [note({ student: 'zoya', student_name: 'Zoya' })] })])), 'rehan', t).quote ?? ''; expect(shown).not.toMatch(/नील|मायरा|Zoya|Neil/i); });
+  it('the child’s own name in Hindi stays', () => { expect(forChildPage(note({ body: 'x', quote: 'रेहान ने अच्छा खेला' }), kids, 'rehan', t).quote).toBe('रेहान ने अच्छा खेला'); expect(toParent([note({ body: 'आज अच्छा खेला' }), note({ body: 'Kept his balance' })], kids, 'rehan')).toHaveLength(2); });
+  it('everybody a line was kept about is known, once, as one who may have left', () => expect(everyone(kids, classDays([row(1, { notes: [note({ student: 'zoya', student_name: 'Zoya' }), note({ student: 'neil', student_name: 'Neil' })] })])).map(k => [k.id, !!k.left])).toEqual([['rehan', false], ['neil', false], ['myra', false], ['zoya', true]]));
+  it('next class: "I will" is nobody; "Dev S" is "Dev S."', () => {
+    const d = (body: string) => classDays([row(1, { notes: [note({ section: 'next', student: null, body })] })]), list = [{ id: 'will', name: 'Will' }, { id: 'd1', name: 'Dev S.' }, { id: 'd2', name: 'Dev K.' }];
+    expect(nextFor(d('Next time I will start with music'), list[0], list)).toEqual([]); expect(nextFor(d('Give Dev S more time'), list[1], list)).toHaveLength(1); expect(nextFor(d('Give Dev S more time'), list[2], list)).toEqual([]);
+  });
+  it('an owner reads what the coach said', () => { expect(coveredLine(2, t)).toContain('you said'); expect(coveredLine(2, t, false)).toBe('In 2 classes where the coach said the aim was reached or partly reached'); });
+});
+
+describe('Hindi, Marathi and mixed speech on a child’s page (P358, second reading)', () => {
+  const kids = ['Rehan Khan', 'Neil Shah', 'Myra Sen', 'Diya Patel', 'Mira Das', 'Kabir Sen', 'Tara Bose', 'Dev Nair', 'Sam Roy', 'Jia Mehta', 'Advik More'].map((name, i) => ({ id: `k${i}`, name })), page = (body: string, list = kids) => forChildPage(note({ body, quote: body }), list, 'k0', t).body, sent = (body: string, list = kids) => toParent([note({ body })], list, 'k0').length;
+  const heard = ['नील', 'मायरा', 'दिया', 'मीरा', 'कबीर', 'तारा', 'देव', 'सैम'], says = (h: string) => [`Helped ${h} today`, `${h} ने रेहान को मारा`, `रेहान ने ${h} की मदद की`, `आज रेहान ${h} के साथ खेला`, `रेहान और ${h} खुश थे`, `रेहान ${h}ला मदत केली`, `आज ${h} बहुत खुश था`];
+  it.each(heard)('%s in no sentence', h => { for (const s of says(h)) { expect(page(s), s).not.toContain(h); expect(sent(s), s).toBe(0); } });
+  it.each(['रेहान ने बहुत अच्छा किया', 'रेहान ने balance अच्छा किया', 'Rehan ने अच्छा किया', 'आज रेहान ने नई चीज़ सीखी', 'रेहान ने ध्यान दिया', 'रेहान ने मेरी मदद की', 'रेहानला मदत केली'])('an ordinary word stays: %s', s => { expect(page(s)).toBe(s); expect(sent(s)).toBe(1); });
+  it('"more" beside a child called More: the page keeps the word; to a parent THE rule of the app, which the database shares, stops it as before', () => { for (const s of ['Asked for more paint', 'Practised थोड़ा more']) { expect(page(s)).toBe(s); expect(sent(s)).toBe(0); } });
+  it('a child of another class at the start of the line, whom this phone does not know', () => { for (const s of ['Zoya pushed him', 'Zoya helped her up']) { expect(page(s)).toMatch(/^A classmate/); expect(sent(s)).toBe(0); } expect(page('Golu was brave')).toBe('Golu was brave'); expect(sent('Golu was brave')).toBe(0); expect(sent('Shared the paint')).toBe(1); });
 });

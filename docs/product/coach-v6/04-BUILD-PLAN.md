@@ -112,6 +112,8 @@ Parent branch `v6.6/development` (from `main` 8713d7467); each lane has its own 
 | G | A picture for parents, coach and parent side | B, D | Section 4.6 tested on the database itself |
 | Q, R | Independent test of section 12; independent review | Each merge | A different agent than the builder says so in writing |
 
+**Since train 2 (28 Dec 2026) the list is empty:** every screen is compared with V6.6; `coach-plus-v6.5.html`, `before` in LOCK.json and `not-yet-v66.spec.ts` are gone. The rules below say how it worked and how it works for the next version.
+
 **The list of what is not V6.6 yet** (`testing/v6/not-yet-v66.json`, read by `testing/v6/notYet.ts` and `check:v6`):
 
 1. One line for each earlier screen that looks different in V6.6, and one for the bottom bar with its "Home" words, each with its rows in TRACE.csv. What does not show in a screen's look (CHG-51, the message behind Sent) stands only in TRACE.csv. A new screen needs no line: its row is "To do" until it has a route.

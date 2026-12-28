@@ -48,7 +48,7 @@ describe('names', () => {
     const l = answerAsk(sort('Arav was calm. He tried again. Arav ran fast.'), 0, 'aarav'); expect(l.map(x => [x.student, x.on])).toEqual([['aarav', true], ['aarav', true], ['aarav', true]]);
     const m = answerAsk(sort('Mira was shy. We sang. Mira was brave.'), 0, 'mira1'); expect(m.map(x => x.student)).toEqual(['mira1', null, null]); expect(kindOf(m[2])).toBe('ask');
   });
-  it('not a child: the line is about the class, and stays off until it is ticked', () => expect(answerAsk(sort('Kiyan was fast.'), 0, null)[0]).toMatchObject({ section: 'class', student: null, ask: [], unknown: false, on: false }));
+  it('not a child: the line is about the class; one of two Miras left out: the line goes', () => { expect(answerAsk(sort('Kiyan was fast.'), 0, null)[0]).toMatchObject({ section: 'class', student: null, ask: [], unknown: false, on: true, text: 'Kiyan was fast' }); expect(answerAsk(sort('Mira was shy.'), 0, null)).toEqual([]); });
 });
 
 describe('safety words stay with the coach', () => {
@@ -61,8 +61,8 @@ describe('safety words stay with the coach', () => {
 describe('ideas', () => {
   it('from ticked lines only, at most four, each with its reason', () => {
     const l = sort('Rehan needs practice with balance. I spent too much time explaining. The beam walk worked well. The roll practice did not work. Aarav was unsure but became more confident.');
-    const i = ideasFor(l, ctx, t); expect(i.map(x => x.text)).toEqual(['Give Rehan more time on balance', 'Start with a shorter explanation', 'Bring in the Beam walk earlier', 'Change or swap the Roll practice']); expect(i.map(x => x.line)).toEqual([l[0].id, l[1].id, l[2].id, l[3].id]);
-    l[0].on = false; expect(ideasFor(l, ctx, t).map(x => x.text)).toEqual(['Start with a shorter explanation', 'Bring in the Beam walk earlier', 'Change or swap the Roll practice', 'Give Aarav another early win']);
+    const i = ideasFor(l, ctx, t); expect(i.map(x => x.text)).toEqual(['Give Rehan more time on balance', 'Start with a shorter explanation', 'Bring in the beam walk earlier', 'Change or swap the roll practice']); expect(i.map(x => x.line)).toEqual([l[0].id, l[1].id, l[2].id, l[3].id]);
+    l[0].on = false; expect(ideasFor(l, ctx, t).map(x => x.text)).toEqual(['Start with a shorter explanation', 'Bring in the beam walk earlier', 'Change or swap the roll practice', 'Give Aarav another early win']);
   });
   it('no idea for a line that is still a question', () => expect(ideasFor(sort('Mira needs practice with balance.'), ctx, t)).toEqual([]));
 });
@@ -99,4 +99,5 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
   it('M12 a small i is the coach', () => expect(sort('i spent too much time explaining.')[0].section).toBe('you'));
   it('"I did not talk too long" gives no theme', () => expect(sort('I did not talk too long.')[0].theme).toBeNull());
   it('one of two Miras twice in a sentence: asked each time', () => { const l = sort('Mira was brave and Mira was shy.'); expect(l.map(x => [x.said, x.text])).toEqual([['Mira', 'Brave'], ['Mira', 'Shy']]); expect(answerAsk(l, 0, 'mira1').map(x => x.student)).toEqual(['mira1', null]); });
+  it('an ordinary word asks nothing (P351); where a person stands it does or is the child', () => { const joy = { children: [{ id: 'joy', name: 'Joy' }, { id: 'rose', name: 'Rose' }], everyone: [] }; expect(sort('We had joy today and drew a rose.', joy).map(l => [l.section, l.ask.length, l.unknown])).toEqual([['class', 0, false]]); expect(sort('Joy was brave.', joy)[0].student).toBe('joy'); expect(sort('We sang with rose.', joy)[0].section).toBe('student'); });
 });

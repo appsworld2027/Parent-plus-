@@ -689,3 +689,30 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | A coach who left the academy reads nothing of it any more; nothing is deleted | Fail closed (A8) |
 | Only the parent gives the agreement to AI, in their own account; a later change through the earlier app sets it back to no | The earlier functions cannot carry the answer; no is the safe side. A coach's own entry neither gives nor takes it (P342) |
 | A picture nobody can see any more is deleted: taken back, agreement ended, family disconnected, or uploaded and never sent. With no parent connected it is refused from the start (P342) | Section 4.6; without triggers and a job the file would stay. A message may wait 30 days for a parent, a picture may not |
+
+### Decisions of the lanes, train 1 (P359 keeps this list; 28 Dec 2026)
+
+| Decision | Why |
+|---|---|
+| "Use as my notes" in the check step of a video stays, as in the prototype. What it takes over is saved as notes and marked "said", not as the coach's own words (P314, defect 15161) | The coach decides; the source stays true |
+| The AI services for hearing, sorting and pictures, and what is not used: section 6.5a of 10-V6.6-CHANGES.md (P314) | Measured; free; nothing kept |
+| "Kicked the ball" is no safety word, a ball kicked at somebody is. One list for phone and server: `tests/support/reviewSafetyWords.ts` (P314, P343, P346) | Football is not harm; in doubt the sentence stays with the coach |
+| A name in another spelling is hidden and asked, never given to a child by itself. A classmate's name is hidden in Indian letters too (P343, P346, P358) | No child's page and no other parent may show another child's name |
+| A next step made from the app's own topic is the course's own line; only the coach's own topic makes a new one (P347, P358) | CHG-52: nothing nobody chose |
+| Lines without a word of their own ("{one} · {two}") are written in the code, not in the wording list; the Admin page never offers one (P346, P359) | The database refuses them, and there is nothing to word |
+| Record keeps V6's place and size, but its empty top lets taps through (P359) | At 430 wide it lay over "Preview message" |
+
+### Decisions of the lanes, train 2 (28 Dec 2026)
+
+| Decision | Why |
+|---|---|
+| What stays on the phone, for how long, and when it goes: section 5 of 10-V6.6-CHANGES.md, "As built" (P353) | V6-R-77; a late save must not bring back what was deleted |
+| A recording that ends by itself goes to the check and says so; a browser that cannot record offers a file or writing (P352) | Nothing the coach recorded is lost without a word |
+| A class is over at its planned end on Home too (V6-GAP-24); the four hours for a class left open are gone (P347) | One rule in the whole app |
+| Home keeps a finished class for two hours until it is reviewed and its parents were told; without the tables of V6.6 the first feedback ends it, as before (P347) | The app of `main` and V6.6 use one database |
+| Every coach who teaches gets the review card after a class in place of the line of their coach type; an Admin keeps their own line (P347) | CHG-44 |
+| "Theme" is the name of the week of that class's own date. Plan calls the lesson "Theme" too, and in most courses the two differ (P347) | CHG-45, as the prototype has it |
+| A topic and a next step stand in grey until a tap or Enter takes them; "Try at home" stays filled in (P347) | CHG-52 |
+| An activity's key is course, lesson and place; a title corrected in a newer edition of the course keeps the key (P347) | A tick must not get lost |
+| The picture card says "The original never does", not V6.6's "never do"; the phone's own app has no switch yet, because no picture can be drawn there (P348) | Grammar; nothing is promised that does not work |
+| Sorting may take 60 seconds for notes over 300 letters, 15 otherwise (P343) | Measured |

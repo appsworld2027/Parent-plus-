@@ -22,6 +22,7 @@ import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
 import { attendanceDrafts } from '../classes/localDrafts';
 import { removeNames, removeUnsentWork } from '../v6/outbox/signOut';
+import { onThisPhone } from '../v6/record/store/here';
 import { seen } from '../v6/shell/seen';
 import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
@@ -107,7 +108,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       // Do not await SDK calls inside this callback: the SDK holds its auth lock.
       if (!active) return;
       if (next) setHeld(was => event === 'PASSWORD_RECOVERY' || was?.user.id === next.user.id ? next : was);
-      if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames().catch(() => undefined);
+      if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames({ owner: lastUser.current, keep: keepDraftsSignOut.current }).catch(() => undefined);
       if (event === 'SIGNED_OUT' || (next && lastUser.current && next.user.id !== lastUser.current)) seen.forget(); // what the last coach's screens read is not the next one's
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
@@ -133,8 +134,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (failure) setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.session-not-restored')));
       else {
         // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
-        if (!value.session) { void forgetUnansweredLink(); void removeNames().catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
-        setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); }
+        if (!value.session) { void forgetUnansweredLink(); void removeNames({ closed: true }).catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
+        setError(''); if (value.session) { lastUser.current = value.session.user.id; void onThisPhone.sweep(); /* what ran out goes, whichever screen comes first */ } setSession(value.session); }
       setLoading(false);
     }).catch(() => {
       if (active) { setError(safeAuthFailure('SESSION_FAILURE', shipped('auth.device-not-restored'))); setLoading(false); }

@@ -8,7 +8,7 @@ export type RecordWay = 'audio' | 'video' | 'photo' | 'file' | 'text';
 /** Everything is optional: left out, the sheet fills in the class running now, else the class just finished, else the last one without a review (10-V6.6-CHANGES 4.1). */
 export type RecordAsk = {
   /** Opens this way at once: "Moment" the camera ('photo'), "Quick note" writing ('text'). Left out: how the coach likes to start, or the choice. */ way?: RecordWay;
-  class?: ClassRef;
+  /** null: no class, and none is looked for. */ class?: ClassRef | null;
   /** `key` as in src/contracts/classReview.ts (`activity_key`); `name` the title as it is today. */ activity?: { key: string; name: string };
   /** The children it is about, filled in. */ studentIds?: string[];
   /** "What is it for", filled in. */ purpose?: 'class' | 'student' | 'me' | 'keep';
@@ -18,8 +18,8 @@ export type RecordAsk = {
 export type HandedSound = { id: string; sound: Blob; seconds: number; fromFile: boolean };
 export type ReviewAsk = {
   /** Left out: the class running now, just finished, or the last one without a review. */ class?: ClassRef;
-  /** 'prepare': the words or sounds given here go straight to "Prepare my review". 'add': Add more to this review. */ start?: 'talk' | 'write' | 'taps' | 'prepare' | 'add';
-  words?: string; sounds?: HandedSound[];
+  /** 'prepare': the words or sounds given here go straight to "Prepare my review". 'add': Add more to this review. 'resume': go on with the unfinished review of this phone ("Continue"), without asking again. */ start?: 'talk' | 'write' | 'taps' | 'prepare' | 'add' | 'resume';
+  words?: string; sounds?: HandedSound[]; /** The unfinished recording these came from. It waits on the phone until the review has them: `unfinished.drop({ owner, academy }, from)` of record/capture/unfinished.ts. */ from?: string;
 };
 export type SheetAsk = { sheet: 'record'; ask: RecordAsk } | { sheet: 'review'; ask: ReviewAsk };
 /** What a sheet is drawn with. `onClose` takes it away; it asks nothing, the sheet itself asks before work is lost. */

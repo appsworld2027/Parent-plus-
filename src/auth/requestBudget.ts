@@ -12,7 +12,7 @@ export function requestBudgetMs(url: string): number {
   if (url.endsWith('/functions/v1/scan-roster')) return 65_000;
   if (/\/functions\/v1\/(?:voice-draft|week-voice)$/.test(url)) return 45_000; // both may transcribe for up to 40 s
   const review = /\/functions\/v1\/(review-words|review-sort|moment-notes)$/.exec(url)?.[1]; // V6.6: the screens themselves give up at the time of the contract
-  if (review) return (review === 'review-sort' ? APP_WAITS_MS.sort : review === 'review-words' ? APP_WAITS_MS.words : APP_WAITS_MS.moment) + 1_000;
+  if (review) return (review === 'review-sort' ? APP_WAITS_MS.sortLong /* the screen itself waits sortWaitMs(words): 15 seconds, 60 for long notes */ : review === 'review-words' ? APP_WAITS_MS.words : APP_WAITS_MS.moment) + 1_000;
   if (url.endsWith('/functions/v1/week-read')) return 25_000; // src/v6/week/reading.ts gives up by itself after 20 s
   if (url.includes('/storage/v1/object/parentplus-class-media/')) return 90_000;
   return 15_000;

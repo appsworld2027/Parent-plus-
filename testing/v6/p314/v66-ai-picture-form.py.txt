@@ -1,0 +1,15 @@
+from run import *
+S=json.load(open('q/01-cartwheel.json'))['system']
+i=S.index('title: at most')
+S2=S[:i]+'''happened: one item for each picture, in order, with its second in "at": say exactly what this one picture shows, the position of arms, legs and feet, where the child is and where the ball or tool is, at most 16 words. Do not use the name of the activity instead of what you see. If the words say something that the picture does not show, leave it out here.
+points: 0 to 5 key points, at most 16 words each, the most important first. Always write "text" in your own plain English, also when the words are in Hindi. What the coach said went well, was hard, or is left for next time comes first. from "words": copy the exact words, in their own script, into "quote". from "picture": its second in "at", empty "quote". child only if you were told who it is; skill one of the list or null; going "well" only if the words say so, "practice" if it needs more work, else null. try_next: one small idea for the next class that follows from this point, at most 14 words, or null; at most two in all.
+title: at most 6 words.'''
+o=lambda p:{'type':'object','additionalProperties':False,'required':list(p),'properties':p}
+s={'type':'string'};n=lambda t:{'type':[t,'null']}
+F=o({'happened':{'type':'array','items':o({'at':{'type':'number'},'text':s})},'points':{'type':'array','items':o({'at':n('number'),'child':n('string'),'from':{'type':'string','enum':['picture','words']},'going':{'type':['string','null'],'enum':['well','practice',None]},'quote':s,'skill':n('string'),'text':s,'try_next':n('string')})},'title':s})
+def go2(m,c,tag='.v2'):
+    return go(m,c,tag,extra={'response_format':{'type':'json_schema','json_schema':{'name':'moment_notes','strict':True,'schema':F}}},system=S2)
+if __name__=='__main__':
+    for m in sys.argv[1].split(','):
+        for c in sorted(os.listdir('q')):
+            if len(sys.argv)<3 or c[:2] in sys.argv[2].split(','): r=go2(m,c[:-5]);print(m,c,r['status'],r['ms'],r['neurons'],flush=True)

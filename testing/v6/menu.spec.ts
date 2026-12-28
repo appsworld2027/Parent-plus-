@@ -31,7 +31,11 @@ for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(
   await page.setViewportSize({ width, height: 812 }); await openToday(page, SUBJECTS[1], { size }); await openMenu(page); await fits(page, 'menu');
 });
 // QA-DEF-13435: the page, its enquiries, the kit, growth and fees belong to the academy's owner.
-for (const [role, titles] of [['coach', ['🏫 Academy', '⚙️ Settings']], ['admin', ['🌐 Your page', '💬 Enquiries', '🪪 Marketing kit', '📈 Growth', '₹ Fees', '🏫 Academy', '⚙️ Settings']]] as const) test(`the menu offers ${role} only what they may use`, async ({ page }) => {
+for (const [role, titles] of [['coach', ['🌱 My teaching', '🎙 Recordings', '🏫 Academy', '⚙️ Settings']], ['admin', ['🌐 Your page', '💬 Enquiries', '🪪 Marketing kit', '📈 Growth', '🌱 My teaching', '🎙 Recordings', '₹ Fees', '🏫 Academy', '⚙️ Settings']]] as const) test(`the menu offers ${role} only what they may use`, async ({ page }) => {
   await openToday(page, SUBJECTS[0], { role }); await openMenu(page);
-  for (const t of ['🌐 Your page', '💬 Enquiries', '🪪 Marketing kit', '📈 Growth', '₹ Fees', '🏫 Academy', '⚙️ Settings']) await expect(page.getByTestId('v6-menu').getByText(t, { exact: true })).toHaveCount((titles as readonly string[]).includes(t) ? 1 : 0);
+  for (const t of ['🌐 Your page', '💬 Enquiries', '🪪 Marketing kit', '📈 Growth', '🌱 My teaching', '🎙 Recordings', '₹ Fees', '🏫 Academy', '⚙️ Settings']) await expect(page.getByTestId('v6-menu').getByText(t, { exact: true })).toHaveCount((titles as readonly string[]).includes(t) ? 1 : 0);
+});
+// V6.6-CHG-53
+test('My teaching and Recordings open from the menu, and Back returns to it', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { rpcs: { my_captures: [], my_teaching: [] } }); await openMenu(page); for (const [name, route] of [['🌱 My teaching', 'teach'], ['🎙 Recordings', 'recs']] as const) { await button(page, new RegExp(name)).click(); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); }
 });

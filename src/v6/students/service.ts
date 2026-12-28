@@ -12,7 +12,7 @@ import type { ClassRun } from '../today/model';
 import type { FactRows } from '../classes/picked';
 import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { NewChild } from './send';
-import type { SeenFact, Session } from './model';
+import type { Session } from './model';
 
 const DAY = 86_400_000;
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
@@ -59,11 +59,6 @@ export async function namesInPhoto(academy: string, uri: string): Promise<PhotoN
 /** How each family stands. null when it could not be read: then nothing is said about it. */
 export async function familiesOf(academy: string): Promise<FamilyRow[] | null> { try { return await loadFamilies(academy); } catch { return null; } }
 
-export async function factsOf(academy: string, child: string): Promise<SeenFact[]> {
-  const r = await client().from('feedback_facts').select('skills,milestone,recorded_at').eq('academy_id', academy).eq('student_id', child).order('recorded_at', { ascending: false }).limit(200);
-  if (r.error) { if (['42P01', 'PGRST205'].includes(String(r.error.code))) return []; throw r.error; }
-  return ((r.data ?? []) as { skills: string[] | null; milestone: string | null; recorded_at: string }[]).map(f => ({ skills: f.skills ?? [], milestone: f.milestone ?? '', at: f.recorded_at }));
-}
 export async function feedbackSince(academy: string, from: Date): Promise<{ batch_id: string; recorded_at: string | null }[]> {
   const r = await client().from('observations').select('batch_id,recorded_at').eq('academy_id', academy).eq('status', 'recorded').gte('recorded_at', from.toISOString()).limit(1000);
   if (r.error) throw r.error; return (r.data ?? []) as { batch_id: string; recorded_at: string | null }[];
