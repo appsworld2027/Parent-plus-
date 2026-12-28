@@ -2,7 +2,7 @@
 // Makes the reference pack of the locked V6 prototype: pictures, layout.json, content.json (docs/product/coach-v6/README.md).
 // Usage: node scripts/build-v6-reference.mjs [--only <text,text>] [--proto <file>] [--out <dir>]   makes them again
 //        node scripts/build-v6-reference.mjs --compare [--only ...] [--proto <file>]             changes nothing; says how far a fresh run is from the pack
-// It makes every picture of the pack (since V6.5: the title bar changed on all screens), except the eight Welcome slides, which V6.5 does not change.
+// It makes every picture of the pack (since V6.6: the bottom bar changed on all screens), except the eight Welcome slides, which it does not change.
 // Taken at rest (reduced motion). What only makes sense while it moves (building, AI reads, listening) is held at 3.6 s, the moment testing/v6/compare.ts uses.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -23,8 +23,11 @@ const text = (words) => `${sheet('text')}${type('captxt', words)}`;
 const days = (list) => list.map((d) => `document.querySelector('#p1 [data-a="mday:${d}"]').click();`).join('');
 const manual = (list, time, name) => `${tab('manual')}${days(list)}document.querySelector('#p1 #mtime').value='${time}';${type('mname', name)}`;
 const ROUTES = [...new Set([...readFileSync(proto, 'utf8').matchAll(/\bSC\.(\w+)\s*=/g)].map((m) => m[1]))];
-/** Enquiries is shown with one enquiry in it. */
-const FILLED = { inbox: `S.enq=['Priya (parent)'];render();` };
+/** V6.6: a class that is over, with its sample history; three things kept with Record (words of a video, a photo, a picture for one parent). Each is saved the way the coach does it. */
+const KEEP = (what) => `act('crdemo:${what}',1);act('crsave',1);WAIT;act('crfin',1);WAIT;`, OVER = `setStage(9);render();`, KEPT = `${OVER}${KEEP('ai')}${KEEP('photo')}${KEEP('shr')}`;
+const show = (route, more = '') => `${more}L[1]={route:'${route}',stack:[]};render();`;
+/** Enquiries is shown with one enquiry in it, the screens of V6.6 with something kept. */
+const FILLED = { inbox: `S.enq=['Priya (parent)'];render();`, recs: KEPT + show('recs'), rec1: KEPT + show('rec1', 'S.libid=S.lib.at(-1).id;'), shr1: KEPT + show('shr1'), actm: OVER + show('actm', 'S.actn=acts().map((a)=>a[0]).sort((a,b)=>actSum(b).l.length-actSum(a).l.length)[0];'), ...Object.fromEntries(['chist', 'crec', 'teach'].map((r) => [r, OVER + show(r)])) };
 const MANY = ROUTES.map((name) => ({ name, route: name, all: true, moving: ['build', 'published'].includes(name), run: FILLED[name] }));
 const FULL = ['personalise', 'profprev', 'today', 'plan', 'students', 'feedback', 'page'].map((name) => ({ name: `${name}__full`, route: name, full: true }));
 const ONE = [
@@ -38,11 +41,42 @@ ONE.push(
   { name: 'classes_Mon_selected', route: 'classes', run: `selDay='Mon';selCls='';render();document.querySelector('#p1 [data-sel]').click();L[1]={route:'classes',stack:[]};L[2]={route:null,stack:[]};render();` },
   { name: 'classes_Tue', route: 'classes', run: `selDay='Tue';selCls='';render();` },
   { name: 'classes_Tue_added', route: 'classes', run: `act('addon:Tue',1);document.querySelector('#p1 #mtime').value='4:00 PM';${type('mname', 'Beginners')}act('sim:manual',1);` },
-  ...['quick', 'type', 'voice'].map((m) => ({ name: `feedback_${m}`, route: 'feedback', run: `S.fb.mode='${m}';render();` })),
+  ...['quick', 'type', 'voice'].map((m) => ({ name: `feedback_${m}`, route: 'feedback', run: `S.fbpane='msg';S.fb.mode='${m}';render();` })),
   ...['empty', 'error', 'loading', 'offline'].map((m) => ({ name: `state_${m}`, route: 'today', run: `S.sim='${m}';render();` })),
   // New with V6.5.
   { name: 'page_live', route: 'page', run: `S.f.pub=true;render();` },
+  // New with V6.6: the other tabs and states of its screens.
+  ...['m', 'a'].map((v) => ({ name: `chist_${{ m: 'moments', a: 'activities' }[v]}`, route: 'chist', run: OVER + show('chist', `S.chtab='${v}';`), measured: true })),
+  ...['m', 'n'].map((v) => ({ name: `student_${{ m: 'moments', n: 'next' }[v]}`, route: 'student', run: KEPT + show('student', `S.kid=S.kids[1];S.sttab='${v}';`), measured: true })),
+  { name: 'student_new', route: 'student', run: `S.hist=false;S.kid=S.kids[0];render();`, measured: true },
+  { name: 'class_over', route: 'class', run: OVER + show('class'), measured: true },
+  { name: 'feedback_new', route: 'feedback', run: `setStage(2);${show('feedback')}`, measured: true },
+  { name: 'feedback_to_parents', route: 'feedback', run: KEPT + show('feedback', `S.fbpane='msg';`), measured: true },
+  { name: 'today_reviewed', route: 'today', run: `act('rvdemo:kept',1);act('rvfin',1);`, measured: true },
+  { name: 'today_unfinished', route: 'today', run: `act('rvdemo:review',1);act('rvclose',1);act('rvlater',1);`, measured: true },
+  { name: 'crec_waiting', route: 'crec', run: KEPT + show('crec', `S.recid=HIST().at(-1).id;`), measured: true },
+  { name: 'crec_delete', route: 'crec', run: `act('rvdemo:kept',1);act('rvfin',1);${show('crec', `S.recid=S.recs.at(-1).id;`)}act('recask',1);`, measured: true },
+  { name: 'rec1_delete', route: 'rec1', run: `${KEPT}${show('rec1', 'S.libid=S.lib[0].id;')}act('crask:all',1);`, measured: true },
+  { name: 'shr1_take_back', route: 'shr1', run: `${KEPT}${show('shr1')}S.recask=true;render();`, measured: true },
+  { name: 'actm_empty', route: 'actm', run: OVER + show('actm', `S.actn=acts()[0][0];`), measured: true },
+  ...['recs', 'shr1', 'chist', 'teach', 'crec'].map((r) => ({ name: `${r}_empty`, route: r, run: show(r, 'S.hist=false;'), measured: true })),
 );
+/** The two sheets of V6.6, state by state: Record anything (crBox) and Class review (rvBox). 03-SCREENS.md, "V6.6 for the builders", says the same. */
+const cr = (what, more = '') => `${OVER}act('crdemo:${what}',1);${more}`, rv = (what, more = '') => `act('rvdemo:${what}',1);${more}`;
+const SHEETS = [
+  ['rec_choose', `${OVER}act('cropen',1);`], ['rec_audio_ready', cr('audio', `crO.st='ready';render();`)], ['rec_audio', cr('audio'), true], ['rec_audio_paused', cr('audio', `act('crpause',1);`)],
+  ['rec_video_ready', cr('cam')], ['rec_video', cr('cam', `act('crgo',1);`), true], ['rec_video_paused', cr('cam', `act('crgo',1);act('crpause',1);`)], ['rec_photo_ready', cr('cam', `S.cr.mode='photo';render();`)],
+  ['rec_file', `${OVER}act('cropen',1);act('crmode:file',1);`], ['rec_write', `${OVER}act('cropen',1);act('crmode:text',1);`], ['rec_off', cr('off')], ['rec_nothing', cr('off', `crO.fail='empty';render();`)],
+  ['rec_video_check', cr('video')], ['rec_video_ai_reads', cr('video', `S.cr.none=true;act('crai',1);`), true], ['rec_video_ai_failed', cr('video', `S.cr.ai={st:'fail',c:'busy'};render();`)], ['rec_video_notes', cr('ai')],
+  ['rec_photo_check', cr('photo')], ['rec_photo_not_agreed', cr('photo', `S.cr.who=[S.kids[3]];render();`)], ['rec_photo_two', cr('photo', `S.cr.who=S.kids.slice(0,2);render();`)], ['rec_photo_share', cr('shr')],
+  ['rec_share_other_name', cr('shr', `S.cr.cap=first(S.kids[0])+' helped too';render();`)], ['rec_discarded', cr('photo', `act('crdisc',1);`)],
+  ['rec_draft', cr('photo', `act('crclose',1);act('crlater',1);act('cropen',1);`)], ['rec_leave_recording', cr('audio', `act('crclose',1);`)], ['rec_leave_check', cr('photo', `act('crclose',1);`)],
+  ['rec_kept', cr('ai', `act('crsave',1);WAIT;`)], ['rec_kept_shared', cr('shr', `act('crsave',1);WAIT;`)],
+  ['rev_choose', rv('start')], ['rev_rec', rv('rec'), true], ['rev_paused', rv('rec', `act('rvpause',1);`)], ['rev_hear', rv('hear')], ['rev_write', rv('start', `act('rvwrite',1);`)], ['rev_reads', rv('hear', `act('rvprep',1);`), true],
+  ['rev_check', rv('review')], ['rev_check_words', rv('review', `act('rvsr:'+S.rvd.items.find(i=>i.on).id,1);`)], ['rev_check_edit', rv('review', `act('rved:'+S.rvd.items.find(i=>i.on).id,1);`)], ['rev_taps', rv('start', `act('rvtaps',1);`)],
+  ['rev_blocked', rv('blocked')], ['rev_offline', rv('offline', 'WAIT;')], ['rev_failed', rv('error', 'WAIT;')], ['rev_no_words', rv('empty', 'WAIT;')],
+  ['rev_draft', rv('review', `act('rvclose',1);act('rvlater',1);act('rvrev:any',1);`)], ['rev_leave_recording', rv('rec', `act('rvclose',1);`)], ['rev_leave_check', rv('review', `act('rvclose',1);`)], ['rev_kept', rv('kept')],
+].map(([name, run, moving]) => ({ name, route: 'today', run, moving, measured: true, full: false }));
 /** The 12 stages of each subject, at their full length, and the 13 personas as they open. */
 const STAGE = Array.from({ length: 12 }, (_, i) => ({ name: `stage${i + 1}`, stage: i + 1, all: true, full: true, measured: true, folder: 'journey', file: (s) => `${s}__stage${String(i + 1).padStart(2, '0')}` }));
 const PERSONA = Array.from({ length: 13 }, (_, i) => ({ name: `p${i + 1}`, persona: `p${i + 1}`, folder: 'personas', file: () => `p${i + 1}` }));
@@ -68,7 +102,7 @@ const STATES = [
 ]);
 
 const fileOf = (j) => `${j.folder ?? 'screens'}/${j.file?.(j.subject) ?? `${j.subject}__${j.name}`}.webp`;
-const jobs = [...MANY, ...FULL, ...ONE, ...STATES, ...STAGE, ...PERSONA].flatMap((s) => (s.all ? SUBJECTS : ['drawing']).map((subject) => ({ ...s, subject })));
+const jobs = [...MANY, ...FULL, ...ONE, ...STATES, ...SHEETS, ...STAGE, ...PERSONA].flatMap((s) => (s.all ? SUBJECTS : ['drawing']).map((subject) => ({ ...s, subject })));
 const only = value('--only', '').split(',').filter(Boolean), wanted = jobs.filter((j) => !compare || existsSync(join(pack, fileOf(j)))).filter((j) => !only.length || only.some((o) => o === j.name || `${j.subject}/${j.name}` === o));
 
 // ---- Opening, measuring, photographing ----
@@ -146,12 +180,14 @@ async function one(job, at) {
 const sizes = [], line = [...wanted.entries()];
 await Promise.all(Array.from({ length: 6 }, async () => { for (let next = line.shift(); next; next = line.shift()) await one(next[1], next[0]); }));
 Object.assign(measured, Object.fromEntries(sizes.filter(Boolean)));
-// ---- Words, themes and palettes. Only the parts already in content.json, and the three V6.4 brought. ----
+// ---- Words, themes and palettes: the parts content.json already has, as the prototype has them now, those V6.4 brought, and the fixed wording, activities and samples of V6.6's recorder and review. ----
 if (!compare && !only.length) {
   const page = await open({ subject: 'drawing', route: 'today' }), file = join(pack, 'content.json'), content = JSON.parse(readFileSync(file, 'utf8'));
   // A message is a function of the way it was given; each of its three wordings stands here once.
   const added = await page.evaluate(`({HELP,CAPN,CFAIL:Object.fromEntries(Object.entries(CFAIL).map(([k,f])=>[k,Object.fromEntries(Object.keys(CAPN).filter(m=>k!=='blocked'||m!=='text').map(m=>[m,f({mode:m})]))]))})`);
-  await page.close(); mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'content.json'), `${JSON.stringify({ ...content, ...added }, null, 1)}\n`);
+  const V66 = ['CRM', 'CRMAX', 'RVMAX', 'RVF', 'AIF', 'SRC', 'MN', 'aimT', 'AC', 'RX'], now = {};
+  for (const name of new Set([...Object.keys(content), ...V66])) if (!(name in added)) { const got = await page.evaluate(`typeof ${name}==='undefined'?null:JSON.parse(JSON.stringify(${name}))`); if (got !== null) now[name] = got; } // one the prototype no longer has stays as it was
+  await page.close(); mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'content.json'), `${JSON.stringify({ ...content, ...now, ...added }, null, 1)}\n`);
 }
 await browser.close();
 if (!compare) {

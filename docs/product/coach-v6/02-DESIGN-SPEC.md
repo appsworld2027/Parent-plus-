@@ -80,6 +80,7 @@ Plus Jakarta Sans everywhere by default. The coach can choose Classic serif or C
 | Add Students / Add a Batch | 17 / 200 | | 173 | 54 | 18 |
 | Three doors | 17 / 137 / 257 | | 116 | 111 | no card, no line |
 | Bottom bar | 0 | bottom | full | 76 | |
+| Record button (V6.6) | middle of the bar | 20 above the bar | 78 wide | 50 | 20 |
 
 Side margin 16. Space between cards 11. Card padding 15. Card corner 22. Buttons are pills. Smallest touch area 44 by 44, even where the drawing is smaller.
 
@@ -116,7 +117,7 @@ Avatars (founder, 27 Dec 2026: "multiple avatars for all the options, more India
 - Sixteen week pictures, `assets/week_{subject}_{1-4}.svg`: one per week per subject, used only in the roadmap band.
 - One activity picture per subject, `assets/try_{subject}.jpg`: used only for Try this today.
 - `assets/road_*.jpg` and `assets/lap_*.jpg` are leftovers from an earlier version. `road_*` still shows on the roadmap screen; `lap_*` is not shown. The founder asked for no schedule or class photos, so neither is used elsewhere.
-- Icons: line icons (24 grid, 1.6 to 2 stroke) on Today; emoji on the bottom bar, menu, kit and growth screens, as in V6.
+- Icons: line icons (24 grid, 1.6 to 2 stroke) on Today; emoji on the menu, kit and growth screens, as in V6. Since V6.6 the bottom bar has its own flat pictures in layered colour, drawn on one 28 grid (`NAV` in the prototype).
 
 ## 8. Motion
 
@@ -130,12 +131,14 @@ Avatars (founder, 27 Dec 2026: "multiple avatars for all the options, more India
 | Building | Ticks appear one by one, then the button | 0.7 s apart, button at 3 s |
 | Sent | Falling confetti once | 2.2 s |
 | Message at the bottom | Appears, then goes | 2.3 s |
+| Ring of the Record button and the record controls (V6.6) | Turns; faster while recording, still when paused | 5 s a turn, 1.8 s while recording |
+| Half sheet (V6.6) | Rises from the bottom; grows to the full screen when there is something to check | 0.28 s; 0.3 s |
 
 With reduced motion on, all of it stops and the first picture stays.
 
 ## 9. Words
 
-Tone changes only the greeting and the library examples in V6: Playful "Hi Ananya 👋", Friendly "Hello, Ananya", Professional "Welcome, Coach Ananya". Spelling follows V6 as it stands ("Personalize" on Today, "personalise" on the profile step). Prototype-only words never ship: SIMULATED, SAMPLE, "demo code", "Prototype: nothing is saved or sent", "This demo uses a sample", FR.
+Tone changes only the greeting and the library examples in V6: Playful "Hi Ananya 👋", Friendly "Hello, Ananya", Professional "Welcome, Coach Ananya". Spelling follows V6 as it stands ("Personalize" on Today, "personalise" on the profile step). Prototype-only words never ship: SIMULATED, SAMPLE, SAMPLE WORDS, SAMPLE HISTORY, "Go on with a simulated recording", "demo code", "Prototype: nothing is saved or sent", "This demo uses a sample", FR.
 
 ## 10. Parts that are new in V6.4
 
@@ -172,3 +175,29 @@ Sizes are the prototype's own (`.pt`, `.dock`, `.gl`, `.pfr`, `.pvf`, `.pbar`, `
 | Small texts | The three facts of the parent page 12.5 with the value 14 (were 11.5 and 13); its tabs 12.5 (were 12) | |
 
 **The app keeps its own corrections** where V6.5 still shows the old fault: V6-FIX-03, 07, 08, 09, 11, 12, 14 and 15 (GAP-18). The message at the bottom keeps 14 points free on both sides and wraps.
+
+## 12. Parts that are new in V6.6
+
+Sizes are the prototype's own (`.nrec`, `.half`, `.full`, `.crg`, `.crd`, `.vcam`, `.vrev`, `.vbar`, `.rvi`, `.rvs`, `.sg`, `.aic`, `.tn`, `.dts`, `.aims`, `.mem`, `.alr`, `.pcard`, `.swr`), at 390 points wide. Pictures of every state: `reference/screens/drawing__rec_*` and `drawing__rev_*`; how to reach them: [03-SCREENS.md](03-SCREENS.md), "V6.6 for the builders".
+
+| Part | Look | Rules |
+|---|---|---|
+| Record button | White, 50 high, corners 20, a camera and a microphone with a thin line between; around it a ring of eight soft colours with a glow; "Record" under it in the accent colour, 800 | In the middle of the bar on every screen that has the bar. An action, never marked as the open tab (V6-R-75). Its name for a screen reader: "Record anything: audio, video, photo, file or words" |
+| Bottom bar | Pictures 28, in a pill 48 × 32 that is lit on the open tab. The space above the bar grows (24 under the fixed button, 30 under the content), so nothing hides behind the button | Main button and Record never cover each other from 320 to 430 wide, also at 200 percent text |
+| Half sheet and full sheet | The class sheet of V6.4 in two sizes. Half: 54 percent of the phone, at least 430 high, a light dark layer, so the screen behind stays in sight. Full: the whole screen, no corners | Half while choosing and recording, full while checking and after saving. Everything behind it is out of reach |
+| Three-step line | Capture · Review · Keep, as the three-step bar of V6.4 | The same in both sheets. Left out when the sheet asks a question |
+| Record control | Round, microphone or white square; the coloured ring turns while it listens. Audio: 62 in the half sheet, Pause at its left | The state is in words above it: "Ready when you are", "● Recording on this device", "❚❚ Paused" |
+| Video bar | Over the bottom of the picture on a see-through dark bar: Discard at the left, Record or Stop in the middle, Files or Flip at the right. Play and Pause stand in the centre of the picture, 60 to 70 round, see-through | No full screen, no download, no share, no long press, no picture-in-picture (V6-R-78). The time line under the picture is 4 high. When the app is in the background a plain cover hides it |
+| Line to check | A tick box 26 (44 to touch), the words 14.5, under them the source label and the skill marks. Not kept: crossed out and quiet | A tap on the words changes them. A line that asks who is meant has a yellow border and stands first |
+| Source label | 11.5 / 600, corners 8. Blue: You said, You wrote, You added, You tapped, Heard in the video. Grey: From Record, Your plan, AI saw, you checked. Dashed yellow: AI idea | One tap opens the exact words (V6-R-80) |
+| Skill mark | ▲ green "going well", ○ yellow "needs practice" | Sign and word, never the colour alone |
+| Notes card (AI) | A border of the ring's colours on dark green-blue; the button ✨ Fill in the notes; under it what is sent | Only after the video has played to its end (V6-R-79) |
+| Then and now | Two notes side by side with an arrow between, on a soft blue and green ground, corners 24; date, words, skill mark; "From notes you kept in two classes. Not a test." | Two different classes, the same skill (10-V6.6-CHANGES section 4.5) |
+| Dots | Five squares 24, corners 8: ▲ going well, ○ needs practice, · not noted | The last five classes. The line under it says the same in words, and only that is read aloud |
+| Aim of the last 5 classes | Five rounds of 40 with ✓, ◐, ○ or – and the date under it | A legend stands under them |
+| Moment card | A picture or letter 64 square, activity, words, skill marks, "Shared with parent" or "Not reviewed yet" | Grouped by class day |
+| Activity row (Home, class in progress) | Tick, name and time, what was said last time in blue, a small white record button at the right | The tick is "we did it"; the button records inside this activity |
+| Parent's card | White, corners 20: picture 190 high, coach · class · activity in grey, the caption 15 | The coach sees exactly this before sending (V6-R-87) |
+| Switch row | Words at the left, switch 46 × 28 at the right, at least 44 high | The second line says what the switch does |
+
+**The app keeps its own avatars and characters** (section 6) wherever V6.6 draws one, and its own corrections where V6.6 still shows an old fault (V6-FIX, V6-GAP-01 to 20). V6-GAP-21 to 30 say where the app has to differ from V6.6.

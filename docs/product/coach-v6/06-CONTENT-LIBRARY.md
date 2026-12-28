@@ -60,7 +60,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | Avatars | Pictures since 27 Dec 2026: 18 faces, two sizes each, 128 and 320 wide, about 20 KB together per face; V6's drawing stands in when one cannot be fetched | Founder: painted Indian faces in the style of the characters; the see-through ground keeps the coach's own colour |
 | Logo and icons | Inside the app | Needed before the network answers |
 | A coach's finished poster, card or brochure | Made on the phone when shared; not stored | Nothing to keep, nothing to leak |
-| Private files (children's class photos, voice notes) | Supabase Storage, private, as today | Must stay behind sign-in; never in the library |
+| Private files (children's class photos, voice notes) | Supabase Storage, private, as today | Must stay behind sign-in; never in the library. From V6.6 no sound and no video is stored in the cloud any more (V6-R-77); only a picture the coach shares with a parent is |
 
 **Why not Supabase Storage for app pictures:** the account is on the free plan, with 1 GB of files and 5 GB of traffic a month plus 5 GB cached, shared with class photos and voice notes, and no automatic resizing. Vercel's free plan gives 100 GB a month. Checked 23 Dec 2026.
 
@@ -238,6 +238,27 @@ Founders change all of it in Admin; `node scripts/build-copy-seed.mjs` brings ne
 **Text size is retired (V6.5, V6-R-72).** The app no longer reads or writes `coach_look.size_id`; the column, its library entries and old values stay, so nothing needs a migration. Its wording leaves the Make it yours screen, not the library.
 
 **Pictures for link previews (V6.5).** Ready-made files, 1200 × 630, under 300 KB, one for each subject and gender from the characters of this library, kept with the library pictures and chosen by `api/coach-head.ts`. Unknown subject, closed page or slow database: the present picture `public/og-coach-page.png`. Never made while a parent waits, never from a private photo.
+
+### Wording places that are new in V6.6
+
+| Place | Holds | Owned by lane |
+|---|---|---|
+| `shell.*` | Home, Record and its name for a screen reader | D |
+| `rec.*` | Record anything: every title, button, message and refusal of the sheet, 03-SCREENS rows V6-SHT-01 to 27 | D |
+| `recs.*`, `rec1.*`, `settings.*`, `menu.*` | Recordings, One recording, "The Record button starts with", My teaching | D |
+| `rev.*` | Class review, rows V6-SHT-28 to 45 | E |
+| `memory.*` | The sentences of 10-V6.6-CHANGES section 4.5: one line for each, with {child}, {skill}, {count}; one and many read correctly | E |
+| `chist.*`, `crec.*`, `actm.*`, `teach.*` | Class history, Saved class review, Activity memory, My teaching | E |
+| `today.*`, `class.*`, `plan.*`, `roadmap.*`, `student.*`, `feedback.*`, `review.*` | The changed screens | F |
+| `share1.*` | A picture for a parent: switch, reasons why not, caption, take back, what the parent sees | G |
+
+Rules for this wording:
+- **What leaves the phone is said beside the button** that sends it, and the sentence changes only together with the code (V6-R-79). Founders may change its style in Admin, never its meaning.
+- Never in this wording: a score, a percentage, a rank, "mastered", a promise that a screenshot is impossible, "safe for 30 days" (V6-R-83, 10-V6.6-CHANGES sections 4.2 and 5).
+- Prototype-only words do not go in: SAMPLE, SAMPLE WORDS, SAMPLE HISTORY, SIMULATED, "Go on with a simulated recording", "No speech service is connected to this prototype".
+- Each lane adds its lines to one file of its own in `src/library/data/copy/lanes/`; `node scripts/build-copy-seed.mjs` brings them to Admin.
+
+**How notes name skills and activities.** The course library has no ids for skills or stages, only words. A note keeps the course code and the skill's word as it stood that day, checked against `knownSkills` and compared in small letters. An activity is the course code, the lesson and the place of the stage; one the coach typed is a cleaned form of its name. Its title is kept as it was on the day, so a later change of the course does not rewrite history. When a word in the library changes, older notes keep the older word and count as another skill: change a skill's word only for a real reason. Skills belong to the lesson; none is made up for a stage (V6-GAP-23).
 
 ## Technical appendix
 
