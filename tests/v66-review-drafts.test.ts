@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
-import { memoryShelf, phoneStore } from '../src/v6/record/store';
+import { memoryShelf } from '../src/v6/record/store/memory';
+import { phoneStore } from '../src/v6/record/store/store';
 import { prepare } from '../src/v6/review/prepare';
 
 vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
@@ -28,5 +29,9 @@ describe('a long sound', () => {
     let n = 0, broken = true; const heard = new Map(), facts = { children: [], everyone: [], activities: [], done: [], skills: [], pack: 'x', topic: null, course: null, month: null, week: null, lesson: null }, two = [{ id: 'a', seconds: 40, sound: new Blob(['a']), fromFile: false }, { id: 'b', seconds: 9, sound: new Blob(['b']), fromFile: false }];
     const services = { online: () => true, sort: async () => { throw new Error('off'); }, words: async () => { n++; if (n === 2 && broken) { broken = false; throw new Error('x'); } return n === 1 ? { text: 'Good energy.', parts: [{ at: 1, text: 'Good energy.' }] } : { text: 'Loud room.', parts: [{ at: 2, text: 'Loud room.' }] }; } }, ask = { academy: 'a1', way: 'said' as const, typed: '', facts, coach: '', heard, sounds: two };
     expect(await prepare(ask, services)).toEqual({ problem: 'error' }); const r = await prepare(ask, services); expect(n).toBe(3); expect('lines' in r && r.lines.map(l => l.at)).toEqual([1, 42]);
+  });
+  it('no words service, but the browser wrote along: its words are used, also without a connection', async () => {
+    const facts = { children: [], everyone: [], activities: [], done: [], skills: [], pack: 'x', topic: null, course: null, month: null, week: null, lesson: null }, sounds = [{ id: 'a', seconds: 9, sound: new Blob(['a']), fromFile: false, own: 'Good energy.' }]; let asked = 0;
+    for (const online of [true, false]) { const r = await prepare({ academy: 'a1', way: 'said', typed: '', facts, coach: '', sounds }, { online: () => online, sort: async () => { throw new Error('off'); }, words: async () => { asked++; throw Object.assign(new Error('x'), { code: 'OFF' }); } }); expect('lines' in r && r.lines.map(l => l.quote)).toEqual(['Good energy.']); } expect(asked).toBe(1);
   });
 });

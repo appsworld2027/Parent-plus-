@@ -3,14 +3,14 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, unread: false, phone: { rows: new Map<string, any>(), full: false }, role: 'owner' }));
+const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, unread: false, late: null as null | Promise<void>, phone: { rows: new Map<string, any>(), full: false }, role: 'owner' }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1', role: box.role } }) }));
 vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ go: (...a: unknown[]) => box.go.push(a), record: () => undefined, review: () => undefined }) }));
-vi.mock('../../src/v6/record/store', async real => { const r = await real<typeof import('../../src/v6/record/store')>(); return { ...r, onThisPhone: r.phoneStore((() => { const shelf = r.memoryShelf(); shelf.all = box.phone.rows; // the browser's store is a shelf in memory; `rows` is what a test looks at
+vi.mock('../../src/v6/record/store/here', async () => { const r = { ...await import('../../src/v6/record/store/store'), ...await import('../../src/v6/record/store/memory') }; return { onThisPhone: r.phoneStore((() => { const shelf = r.memoryShelf(); shelf.all = box.phone.rows; // the browser's store is a shelf in memory; `rows` is what a test looks at
   return { ...shelf, rows: async () => [...box.phone.rows.values()], change: async (work: Parameters<typeof shelf.change>[0]) => { const c = work([...box.phone.rows.values()]); if (box.phone.full && c.put?.length) throw new Error('full'); c.drop?.forEach(k => box.phone.rows.delete(k)); c.put?.forEach(x => box.phone.rows.set(x.key, x)); await shelf.change(() => ({ sounds: c.sounds, dropSounds: c.dropSounds })); } }; })()) }; });
 vi.mock('../../src/voice/Recorder', () => ({ createWebEngine: () => box.engine }));
-vi.mock('../../src/v6/review/services', () => ({ reviewServices: { online: () => box.online, words: async (...a: unknown[]) => { box.words.push(a); return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; }, sort: async (r: unknown) => { box.sort.push(r); throw Object.assign(new Error('x'), { code: 'OFF' }); } } }));
+vi.mock('../../src/v6/review/services', () => ({ reviewServices: { online: () => box.online, words: async (...a: unknown[]) => { box.words.push(a); return { text: 'Rehan was brave.', parts: [{ at: 1, text: 'Rehan was brave.' }] }; }, sort: async (r: unknown) => { box.sort.push(r); if (box.late) await box.late; throw Object.assign(new Error('x'), { code: 'OFF' }); } } }));
 vi.mock('../../src/v6/outbox', () => ({ keepReview: async (d: unknown) => { box.saves.push(d); if (box.wait) await box.wait; const e = box.fail.shift(); if (e) throw e; return 'saved'; }, queuedReview: async () => box.back, dropReview: async () => undefined, queuedReviews: async () => [], useKept: () => '', keepCapture: async (d: unknown) => { box.captures.push(d); if (box.noRow) throw new Error('x'); return { how: 'saved', state: 'alone' }; } }));
 vi.mock('../../src/v6/memory/service', async real => ({ ...(await real<object>()), loadClasses: async () => box.rows }));
 vi.mock('../../src/v6/review/useReview', () => {
@@ -19,6 +19,7 @@ vi.mock('../../src/v6/review/useReview', () => {
 });
 import { LookPreview } from '../../src/ui/v6/look';
 import { drafts } from '../../src/v6/review/drafts';
+import { unfinished } from '../../src/v6/record/capture/unfinished';
 import { ReviewSheet } from '../../src/v6/review/ReviewSheet';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLElement, root: Root, closed = 0;
@@ -99,3 +100,20 @@ it('handed over by Record while a review is unfinished: nothing is lost, and not
   for (const [way, words] of [['Continue my draft', 1], ['Discard it and start again', 0]] as const) { box.saves = []; box.words = []; await open({ start: 'taps' }); await press('Rehan Khan'); await press('Quiet today'); await press('Close'); await press('Finish later'); await open(handed); await press(way); expect(text()).toContain('0:30 recorded'); expect(box.words).toEqual([]); await press('Prepare my review'); expect(text().includes('Quiet today✓') || named('Edit: Quiet today').length > 0).toBe(!!words); expect(named('Edit: Brave')).toHaveLength(1); await press('Close'); await press('Discard'); }
 });
 it('a line about a child nobody can read any more is shown, and can be removed', async () => { box.rows = [{ session_id: 's1', mine: true, review: null, reflections: [], done: [], notes: [{ id: 'n1', section: 'student', student: 'left', body: 'Smiled', quote: null, at_seconds: null, source: 'moment', edited: false, activity_key: null, activity_name: null, worked: null, skills: [], safety: null, capture: null }] }]; await open({ start: 'taps' }); expect(text()).toContain('A child who is not on your list any more'); await press('Edit: Smiled'); await press('Remove'); expect(named('Nothing to save yet')).toHaveLength(1); });
+it('two phones: what the other one saved is shown beside these lines', async () => {
+  await open({ start: 'taps' }); await press('Rehan Khan'); await press('Quiet today'); box.fail = [Object.assign(new Error('x'), { code: '40001', hint: 'changed' })]; box.rows = [{ session_id: 's1', mine: true, review: { id: 'r2', revision: 1, aim: 'yes', pace: null }, notes: [{ id: 'z1', student_name: 'Mira Shah', body: 'Balanced alone' }], reflections: [{ id: 'z2', body: 'Shorter start' }], done: [] }];
+  await press('Save 1 note'); expect(text()).toContain('Saved on your other phone'); expect(text()).toContain('Mira Shah: Balanced alone'); expect(text()).toContain('Shorter start'); expect(text()).toContain('Quiet today');
+});
+it('the words changed under "See or edit" are not lost by the cross, nor while they are sorted', async () => {
+  await open({ start: 'write' }); await type('Rehan was brave.'); await press('Prepare my review'); await press('See or edit'); await type('Rehan was calm.'); await press('Close'); await press('Keep reviewing'); expect(document.querySelector('textarea')!.value).toBe('Rehan was calm.');
+  await press('Sort my words again'); expect(named('Edit: Calm')).toHaveLength(1); expect(document.querySelector('textarea')).toBeNull();
+});
+it('while the service sorts, the coach need not wait: sorted here at once, or written by hand with the words that were heard; the late answer changes nothing', async () => {
+  for (const way of ['here', 'write'] as const) { let answer = () => {}; box.late = new Promise<void>(r => { answer = r; }); box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); await press('Prepare my review');
+    if (way === 'here') { await press('Don’t wait, sort it on this phone'); expect(named('Edit: Brave')).toHaveLength(1); expect(text()).toContain('What we heard. Check it'); } else { await press('Write it myself instead'); expect(document.querySelector('textarea')!.value).toBe('Rehan was brave.'); }
+    const before = text(); answer(); await settle(); expect(text()).toBe(before); box.late = null; await press('Close'); await press('Discard'); }
+});
+it('Record lets go of a recording only when the review holds it on this phone', async () => {
+  const ask = { start: 'prepare', from: 'h1', sounds: [{ id: 'h1', sound: new Blob(['s'], { type: 'audio/webm' }), seconds: 30, fromFile: false }] }; const drop = vi.spyOn(unfinished, 'drop').mockResolvedValue(undefined as never);
+  await open(ask); expect(drop).not.toHaveBeenCalled(); await wait(800); expect(kinds()).toContain('draft'); expect(drop).toHaveBeenCalledExactlyOnceWith({ owner: 'u1', academy: 'a1' }, 'h1'); drop.mockRestore();
+});

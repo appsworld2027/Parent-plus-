@@ -31,6 +31,8 @@ export async function v6Review(browser: Browser, who: Subject, script: string, {
   const v6 = await prototype(browser, 'today', { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(9)` });
   await v6.evaluate(s => { (0, eval)(s); }, script); if (wait) await v6.waitForTimeout(wait);
   await v6.evaluate(() => { document.querySelectorAll('#p1 .frb,#p1 .sim').forEach(e => e.remove()); for (let i = 1; i < 90; i++) clearInterval(i); });
+  // The app never shows heard words as sure (P314, 28 Dec 2026): the heading over them says so.
+  await v6.evaluate(() => document.querySelectorAll('#p1 .hov .eb').forEach(e => { const n = e.firstChild; if (n?.nodeValue?.trim() === 'What you said') n.nodeValue = 'What we heard. Check it'; }));
   if (edit) await v6.evaluate(edit, arg); return v6;
 }
 /** Everything the sheet shows, side by side with V6. Both pictures are kept in the test's own folder: v6-<name>.png and app-<name>.png. */
