@@ -1,4 +1,5 @@
 // The app before V6: its Today, the screens V6 has not replaced, and everything while V6 is switched off. A file of its own, fetched when such a screen is opened (QA-DEF-1101).
+import '../words/late'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';

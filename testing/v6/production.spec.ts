@@ -35,7 +35,7 @@ test('QA-DEF-1101: once the app is there, every screen opens without a connectio
   await menu(page); const rows = page.getByTestId('v6-menu'); for (const [name, id] of [['Your page', 'page'], ['Growth', 'growth'], ['Fees', 'fees'], ['Settings', 'settings']]) { await rows.getByText(name).first().click(); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); await page.goBack(); await expect(rows).toBeVisible(); }
 });
 /** The file that holds the lane "growth": Menu, Settings, Growth. The lanes' files are all called index-…; this one names its own screens. */
-const growth = (out: string) => { const js = '_expo/static/js/web', first = readFileSync(join(out, 'index.html'), 'utf8'); return readdirSync(join(out, js)).filter(f => f.endsWith('.js') && !first.includes(f) && readFileSync(join(out, js, f), 'utf8').includes('opps.expansion-opportunities'))[0]; };
+const growth = (out: string) => { const js = '_expo/static/js/web', first = readFileSync(join(out, 'index.html'), 'utf8'); return readdirSync(join(out, js)).filter(f => f.endsWith('.js') && !first.includes(f) && readFileSync(join(out, js, f), 'utf8').includes('opps.expansion-opportunities') && !readFileSync(join(out, js, f), 'utf8').includes('rec.write-short') /* the file with all the words names every screen */)[0]; };
 const tryAgain = (page: Page) => page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true });
 test('QA-DEF-1101: a screen whose part cannot come says so, the rest of the app goes on, and Try again opens it', async ({ page, site }) => {
   let down = true; await page.route(`**/${growth(site.dir)}`, r => (down ? r.abort() : r.fallback()));

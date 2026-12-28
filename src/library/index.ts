@@ -1,40 +1,40 @@
 // Content library: the only door to app words, looks and pictures. Screens call this and hold no copy, colour or picture path of their own.
 // Data ships inside the app (instant, works offline). Founders publish wording from the Admin page (public/admin); it arrives as a release and the shipped lines are the fallback.
-import shared from './data/copy/app.en.json';
-import shellCopy from './data/copy/lanes/shell.en.json';
-import lookCopy from './data/copy/lanes/look.en.json';
-import weekCopy from './data/copy/lanes/week.en.json';
-import invitedCopy from './data/copy/lanes/invited.en.json';
-import todayCopy from './data/copy/lanes/today.en.json';
-import classesCopy from './data/copy/lanes/classes.en.json';
-import studentsCopy from './data/copy/lanes/students.en.json';
-import identityCopy from './data/copy/lanes/identity.en.json';
-import growthCopy from './data/copy/lanes/growth.en.json';
-import parentCopy from './data/copy/lanes/parent.en.json';
-import moreACopy from './data/copy/lanes/more-a.en.json';
-import moreBCopy from './data/copy/lanes/more-b.en.json';
-import outboxCopy from './data/copy/lanes/outbox.en.json';
-import helpCopy from './data/copy/lanes/help.en.json';
-import recordCopy from './data/copy/lanes/record.en.json';
-import checkCopy from './data/copy/lanes/check.en.json';
-import reviewCopy from './data/copy/lanes/review.en.json';
-import pictureCopy from './data/copy/lanes/picture.en.json';
-import historyCopy from './data/copy/lanes/history.en.json';
+import type shared from './data/copy/app.en.json';
+import type shellCopy from './data/copy/lanes/shell.en.json';
+import type lookCopy from './data/copy/lanes/look.en.json';
+import type weekCopy from './data/copy/lanes/week.en.json';
+import type invitedCopy from './data/copy/lanes/invited.en.json';
+import type todayCopy from './data/copy/lanes/today.en.json';
+import type classesCopy from './data/copy/lanes/classes.en.json';
+import type studentsCopy from './data/copy/lanes/students.en.json';
+import type identityCopy from './data/copy/lanes/identity.en.json';
+import type growthCopy from './data/copy/lanes/growth.en.json';
+import type parentCopy from './data/copy/lanes/parent.en.json';
+import type moreACopy from './data/copy/lanes/more-a.en.json';
+import type moreBCopy from './data/copy/lanes/more-b.en.json';
+import type outboxCopy from './data/copy/lanes/outbox.en.json';
+import type helpCopy from './data/copy/lanes/help.en.json';
+import type recordCopy from './data/copy/lanes/record.en.json';
+import type checkCopy from './data/copy/lanes/check.en.json';
+import type reviewCopy from './data/copy/lanes/review.en.json';
+import type pictureCopy from './data/copy/lanes/picture.en.json';
+import type historyCopy from './data/copy/lanes/history.en.json';
 import tones from './data/copy/tones.en.json';
 import anyCopy from './data/copy/themes/any.en.json';
 import courseHeadlines from './data/copy/courses.en.json'; // the courses' own first lines, one for each tone; tests/v6-course-headlines.test.ts keeps them the same
 import look from './data/look.json';
 import media from './data/media.json';
 import specialisations from './data/specialisations.json';
+import { words } from '../words/here';
 import { TONES, appId, fill, live, themeText, toneText } from './copy';
 import { resolveLook } from './look';
 import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
 
-// Shared wording first, then one file per lane so two lanes never edit the same file.
-const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy, ...helpCopy, ...recordCopy, ...checkCopy, ...reviewCopy, ...pictureCopy, ...historyCopy };
 export { linkPicture } from './link';
-export type AppTextKey = keyof typeof app;
+/** Every line of the app. The lines themselves are in src/words: the few of the first screens at once, all of them with the app. */
+export type AppTextKey = keyof typeof shared | keyof typeof shellCopy | keyof typeof lookCopy | keyof typeof weekCopy | keyof typeof invitedCopy | keyof typeof todayCopy | keyof typeof classesCopy | keyof typeof studentsCopy | keyof typeof identityCopy | keyof typeof growthCopy | keyof typeof parentCopy | keyof typeof moreACopy | keyof typeof moreBCopy | keyof typeof outboxCopy | keyof typeof helpCopy | keyof typeof recordCopy | keyof typeof checkCopy | keyof typeof reviewCopy | keyof typeof pictureCopy | keyof typeof historyCopy;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
 /** What a coach specialises in (V6-R-35). The course reads the id (src/curriculum); the look reads only `theme`, a suggestion until the coach chooses one. */
@@ -66,7 +66,7 @@ export function createLibrary(input: { subject: string; subjectName: string; loo
   const base: Vars = { subject: input.subjectName }, own = Object.hasOwn(courseHeadlines, input.subject) ? (courseHeadlines as Record<string, string[]>)[input.subject] : undefined;
   return {
     look: current, release,
-    text: (key: AppTextKey, vars?: Vars) => fill(live(release, appId(key), app[key]), { ...base, ...vars }),
+    text: (key: AppTextKey, vars?: Vars) => fill(live(release, appId(key), words[key]), { ...base, ...vars }),
     toneText: (slot: string, vars?: Vars) => toneText(tones as ToneCopy, slot, current.tone, release, { ...base, ...vars }),
     themeText: (slot: ThemeSlot, vars?: Vars) => (slot === 'page.headline' && !known && own?.[TONES.indexOf(current.tone)]) || themeText(sets, slot, known ? current.theme.id : 'any', current.tone, release, { ...base, ...vars }),
     picture: (id: string, widthOnScreen: number, density?: number) => pictureUrl(PICTURES, id, widthOnScreen, density, input.pictureBase),
