@@ -1,0 +1,5 @@
+# Q363a: section 12 on v6.6/join-3 c78f575a8 (P363, 28 Dec 2026)
+- Services: `testing/v6/w7/stack/up.sh`, 320 SQL files, without 202612281060 (needs the hosted schedule) and 202612281900 (only after V6.6 is in `main`). Images by the two known digests. Stand-ins: speech and AI service, the file store, camera and microphone.
+- Walks: `testing/v6/p351/subject.sh` for four subjects, `kept`, `bar`; probes `run.sh`, `race.sh`; collected with `collect.py`, rows with `rows.py g`.
+- Gymnastics was walked twice. In the first walk 1 of 87 checks failed: the save after a video got no answer from the local services, the app showed "Not saved yet. Keep this page open: it's tried again by itself" (gymnastics-first-run-not-saved-yet.jpg), and the check asked the database at once. The same recording was there afterwards, once. No fault of the app; the second walk had 87 of 87. Its output is the one kept here.
+- Before that the same walks on 3bb87fc7b: 87 of 87 for each subject (one drawing walk was run again after a 502 of the local gateway), bar 66 of 66.
