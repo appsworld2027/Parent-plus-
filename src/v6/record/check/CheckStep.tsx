@@ -2,7 +2,8 @@
 import React, { useEffect } from 'react';
 import { Quiet } from '../../../ui/v6/parts';
 import { useLook } from '../../../ui/v6/look';
-import { memoryChanged } from '../../memory';
+import { childNotes, forChildPage, memoryChanged, thenAndNow } from '../../memory';
+import { ThenNowCard } from '../../memory/parts';
 import { keepCapture } from '../../outbox';
 import { recordingsChanged } from '../recordings/changed';
 import type { RecordAsk } from '../../shell/sheets';
@@ -27,5 +28,6 @@ export function CheckStep({ taken, ask, values, onValues, store = sounds, share 
     const end = await saveCheck(data, sound, { ...store, save: d => keepCapture({ owner: read.owner, academy: read.academy, ...d }) }, name);
     if (!('problem' in end)) { recordingsChanged(); memoryChanged(); } return end;
   };
-  return <CheckView taken={taken} around={around} values={values} onValues={onValues} agreement={read.agreement(taken.mode === 'photo' ? 'photo' : 'video')} aiAgreed={read.aiAgreed} everyone={read.everyone} academy={read.academy} timezone={read.timezone} course={read.course} save={save} notes={notesIO} share={owns ? share : null} {...on} />;
+  const progress: CheckViewProps['progress'] = (child, skills) => { const pair = read.days && thenAndNow(childNotes(read.days, child), skills), on = (n: NonNullable<typeof pair>['then']) => forChildPage(n, read.everyone, child, t); return pair ? <ThenNowCard pair={{ ...pair, then: on(pair.then), now: on(pair.now) }} timeZone={read.timezone} /> : null; };
+  return <CheckView progress={progress} taken={taken} around={around} values={values} onValues={onValues} agreement={read.agreement(taken.mode === 'photo' ? 'photo' : 'video')} aiAgreed={read.aiAgreed} everyone={read.everyone} academy={read.academy} timezone={read.timezone} course={read.course} save={save} notes={notesIO} share={owns ? share : null} {...on} />;
 }

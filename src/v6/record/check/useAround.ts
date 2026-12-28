@@ -13,6 +13,7 @@ import { classesOf } from '../../classes/model';
 import { useClasses } from '../../classes/useClasses';
 import { ownRow, useMemory } from '../../memory';
 import type { KnownChild } from '../../memory/names';
+import type { ClassDay } from '../../memory/rules';
 import { seen, useReturned } from '../../shell/seen';
 import type { RecordAsk } from '../../shell/sheets';
 import { tellApart } from '../../students/model';
@@ -22,7 +23,7 @@ import type { Agreement, Around } from './types';
 const loadAgreements = async (academy: string, session: string | null): Promise<MediaAgreementRow[]> => { if (!supabase) throw new Error('Client unavailable'); const r = await supabase.rpc('class_media_agreements', { p_academy: academy, p_session: session }); if (r.error) throw r.error; return (r.data ?? []) as MediaAgreementRow[]; };
 export type AroundRead = {
   /** null while the class is read. `failed`: it could not be, and the recording can still be kept under Others. */ around: Around | null; failed: boolean; agreement: (mode: 'photo' | 'video') => (student: string) => Agreement; aiAgreed: (student: string) => boolean;
-  everyone: KnownChild[]; academy: string; owner: string; timezone: string; course: { subject: string; theme: string; coach: string };
+  /** The memory, read again after a save. */ days: ClassDay[] | null; everyone: KnownChild[]; academy: string; owner: string; timezone: string; course: { subject: string; theme: string; coach: string };
 };
 export function useAround(ask: Pick<RecordAsk, 'class' | 'back'>): AroundRead {
   const { t, coach } = useLook(), auth = useAuth(), read = useClasses(), memory = useMemory(null), returned = useReturned(), { rows, now, timezone, academyId: academy, userId: owner } = read;
@@ -43,7 +44,7 @@ export function useAround(ask: Pick<RecordAsk, 'class' | 'back'>): AroundRead {
     return { class: c && { sessionId: c.id, batchId: c.batchId, name: c.name, startsAt: c.session.starts_at, reviewed: !!ownRow(memory.rows, c.id)?.review }, kids: inOrder(all, there ?? {}).map(k => ({ id: k.id, name: k.name, shown: shown(k.id) })), activities: activitiesOf(plan, pack).map(a => ({ key: a.key, name: a.name })), skills: buildsOf(plan), pack: plan?.pack ?? null, fromReview: !!ask.back };
   }, [failed, rows, chosen, c, there, lesson.ready, lesson.failed, read.today, timezone, t, memory.rows, plan, pack, ask.back]);
   return {
-    around, failed, academy, owner, timezone, everyone: useMemo(() => (rows?.students ?? []).map(s => ({ id: s.id, name: s.name, ...(s.archived_at && { left: true }) })), [rows]),
+    around, failed, days: memory.days, academy, owner, timezone, everyone: useMemo(() => (rows?.students ?? []).map(s => ({ id: s.id, name: s.name, ...(s.archived_at && { left: true }) })), [rows]),
     agreement: useCallback(mode => student => agreementOf(said, mode, student), [said]), aiAgreed: useCallback(student => !!said?.find(r => r.student_id === student)?.ai_notes, [said]),
     course: { subject: coach.subjectName, theme: plan?.title ?? '', coach: coach.name },
   };

@@ -29,9 +29,11 @@ export type SharePart = {
 export type CheckViewProps = {
   taken: Taken; around: Around; values: CheckValues; onValues: (v: CheckValues) => void;
   agreement: (student: string) => Agreement; /** The parent agreed to AI notes. */ aiAgreed: (student: string) => boolean; everyone: readonly KnownChild[]; academy: string; timezone: string; course: { subject: string; theme: string; coach: string };
-  save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | { problem: AppTextKey }>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null;
+  save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | { problem: AppTextKey }>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null; /** What the memory says of this child and these skills now, after the save. */ progress?: (child: string, skills: string[]) => React.ReactNode;
   /** Lets go of the video, photo and sound in memory. */ onForget: () => void; onDiscard: () => void; onAgain: () => void; onChangeWay: () => void; onClose: () => void; onReview: (ask: ReviewAsk) => void; onDone: (capture: string) => void; onSee: (capture: string) => void;
 };
+/** Only of one child, and only when a skill was noted with this very recording. */
+const progressOf = (d: CaptureData, show: CheckViewProps['progress']) => { const of = [...new Set(d.lines.filter(l => l.student && d.skills.some(s => s.note === l.id)).map(l => l.student!))]; return show && of.length === 1 && (d.capture.students ?? []).length === 1 ? show(of[0], d.skills.map(s => s.skill)) : undefined; };
 const WEB = Platform.OS === 'web', SAY_MS = 6000;
 export function CheckView(p: CheckViewProps) {
   const { t } = useLook(), { around, values: v, onValues, agreement } = p, [onlyWords, setOnlyWords] = useState(false);
@@ -72,7 +74,7 @@ export function CheckView(p: CheckViewProps) {
     if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!v.aiWords }); }
   }
   const original = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob ? () => download(taken.blob!, taken.fileName ?? nameOf(v, taken, around, t)) : undefined;
-  if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={share && v.share ? <share.Line share={v.share} values={v} around={around} /> : undefined} />; }
+  if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={share && v.share ? <share.Line share={v.share} values={v} around={around} /> : undefined} progress={progressOf(done.data, p.progress)} />; }
 
   const again = t(taken.fromFile ? 'check.choose-another' : taken.mode === 'photo' ? 'check.take-again' : 'check.record-again'), one = v.who.length === 1 ? around.kids.find(k => k.id === v.who[0]) : null, gallery = taken.fromFile ? ` ${t('check.gallery')}` : '';
   const purposes = purposesFor(around).map(id => ({ id, name: t(`check.${id}`) })), chosen = (id: string) => v.purpose === id || (id === 'class' && review);

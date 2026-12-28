@@ -12,7 +12,7 @@ async function ask<T>(name: string, form: FormData, wait: number, signal: AbortS
   return data as T;
 }
 const words: NotesIO['words'] = (a, signal) => { const f = new FormData(); f.append('academy', a.academy); f.append('audio', a.sound, 'sound'); f.append('moment', JSON.stringify(a.moment)); return ask<WordsAnswer>(REVIEW_FUNCTIONS.words, f, APP_WAITS_MS.words, signal); };
-const notes: NotesIO['notes'] = (a, signal) => { const f = new FormData(); f.append('request', JSON.stringify(a.request)); a.pictures.forEach((p, i) => f.append('picture', p, `${i}.jpg`)); return ask<MomentAnswer>(REVIEW_FUNCTIONS.moment, f, APP_WAITS_MS.moment, signal); };
+const notes: NotesIO['notes'] = (a, signal) => { const f = new FormData(); f.append('request', JSON.stringify(a.request)); a.pictures.forEach(p => f.append('picture', p)); return ask<MomentAnswer>(REVIEW_FUNCTIONS.moment, f, APP_WAITS_MS.moment, signal); };
 
 /** Resolves on `name`; a video that does not get there in time cannot be read. */
 const event = (v: HTMLVideoElement, name: string, ms: number) => new Promise<void>((ok, no) => { const end = (done: () => void) => () => { clearTimeout(timer); v.removeEventListener(name, good); v.removeEventListener('error', bad); done(); }, good = end(ok), bad = end(() => no(new Error('video'))), timer = setTimeout(bad, ms); v.addEventListener(name, good); v.addEventListener('error', bad); });

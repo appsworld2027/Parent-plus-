@@ -171,9 +171,6 @@
  "rec1.by-ai": "What happened · written with AI, checked by you",
  "rec1.your-words": "Your words",
  "rec1.key-points": "Key points",
- "rec1.idea-added": "Idea you added",
- "rec1.quote": "“{words}”",
- "rec1.because": "Because of “{words}”",
  "rec1.written": "Written by you",
  "rec1.sound-kept": "Sound kept on this device, video deleted",
  "rec1.video-gone": "Video deleted",
@@ -203,5 +200,6 @@
  "rec1.refused-child": "It was not saved: a child you chose was not in this class. Your words are still here.",
  "rec1.refused-other": "It was not saved. Your words are still here.",
  "rec1.waits": "Waits on this phone until you are online",
- "rec1.again": "Try again"
+ "rec1.again": "Try again",
+ "rec1.open": "See the recording"
 }

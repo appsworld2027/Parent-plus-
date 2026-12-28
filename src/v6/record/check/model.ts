@@ -1,5 +1,5 @@
 // Check and choose (V6.6-CHG-34): where it starts, what Save still asks for, and exactly what is saved. The prototype's crDest, crKeep, crWhat, crSave and momNotes. Pure.
-import { CLASS_REVIEW_LIMITS, type CaptureIn, type NoteLineIn, type NoteSkillIn, type ReflectionIn, type SafetyKind } from '../../../contracts/classReview';
+import { CLASS_REVIEW_LIMITS, type CaptureIn, type NoteLineIn, type NoteSkillIn, type ReflectionIn, type SafetyKind, type SkillValue } from '../../../contracts/classReview';
 import type { AppTextKey, Words } from '../../../library';
 import { classmates, type KnownChild } from '../../memory/names';
 import { skillsIn, themeOf } from '../../review/sort';
@@ -28,7 +28,9 @@ export function choosePurpose(v: CheckValues, to: Exclude<Purpose, 'review'>, t:
 export const toggleWho = (v: CheckValues, id: string): CheckValues => { const who = v.who.includes(id) ? v.who.filter(x => x !== id) : [...v.who, id]; return { ...v, who, none: false, skills: [], share: who.length === 1 ? v.share : null }; };
 export const toggleNone = (v: CheckValues): CheckValues => ({ ...v, none: !v.none, who: [], skills: [], share: v.none ? null : v.share });
 /** Going well, needs practice, nothing. */
-export const tapSkill = (skills: readonly Skill[], skill: string): Skill[] => { const now = skills.find(s => s.skill === skill)?.value; return !now ? [...skills, { skill, value: 'up' }] : now === 'up' ? skills.map(s => (s.skill === skill ? { skill, value: 'work' } : s)) : skills.filter(s => s.skill !== skill); };
+const AFTER: Record<SkillValue, SkillValue | null> = { up: 'work', work: null };
+export const tapSkill = (skills: readonly Skill[], skill: string): Skill[] => { const now = skills.find(s => s.skill === skill), next = now && AFTER[now.value]; if (!now) return skills.concat(newSkill(skill)); return skills.flatMap(s => (s !== now ? [s] : next ? [{ ...s, value: next }] : [])); };
+const newSkill = (skill: string, value: SkillValue = 'up'): Skill => ({ skill, value });
 
 const text = (s: string) => s.trim(), kept = (v: CheckValues): Point[] => v.points.filter(p => p.on && text(p.body));
 /** The sound, or the chosen file, stays on this phone after Save. A video's own answer is yes, a class recording's no. */

@@ -25,4 +25,3 @@ export const place = (r: Recording, t: Words): string => (r.purpose === 'student
 export const original = (r: Recording): AppTextKey => (r.mode === 'text' ? 'rec1.written' : r.mode === 'video' ? (r.hasSound ? 'rec1.sound-kept' : 'rec1.video-gone') : r.mode === 'photo' ? 'rec1.photo-gone' : r.hasSound ? 'rec1.original-kept' : 'rec1.original-gone');
 /** AI wrote what happened: only for a video, and its lines begin with their second (putNotes). The server keeps no mark for it. */
 export const byAi = (r: Recording): boolean => r.mode === 'video' && (/^\d+:\d\d /m.test(r.words) || r.points.some(p => p.source.startsWith('ai_')));
-export const refusal = (hint: string): AppTextKey => (hint === 'agreement' ? 'rec1.refused-agreement' : hint === 'child' ? 'rec1.refused-child' : 'rec1.refused-other');
