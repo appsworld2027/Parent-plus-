@@ -2,7 +2,7 @@
 import { unreadable, type Disguise } from './names.ts';
 import type { SafetyKind } from './contract.ts';
 import { safetyOf, ORDER } from './safe.ts';
-import { around, standing, type Standing } from './doer.ts';
+import { around, closed, standing, type Standing } from './doer.ts';
 
 export type Sentence = { text: string; from: number; to: number; /** As it goes out. */ sent: string; labels: string[]; safety: SafetyKind | null; /** An order to an AI, or letters nobody here can read: not sent. */ order: boolean; /** Labels of people: without the words that only sound like a name. */ people: string[]; /** Whom it speaks of: its own people, or those of the last sentence that had any, when it says "he" or "she". */ owners: string[]; /** The one child it is about, by name or by "he" and "she" right after the name. */ about: string | null; guess: boolean; /** Whom "he" or "she" in the next sentence may mean. */ next: string | null; /** Cut from the one before between two words, for want of any pause. */ torn?: boolean };
 /** Where a quote stands: its sentences, and the whole parts of them that it touches, with labels. */
@@ -67,6 +67,8 @@ export function readMaterial(text: string, names: Disguise): Material {
     const scope = clear(labels);
     const who = names.who(label); if (!who || !(who.sure || who.guess) || names.labelsIn(scope).some(l => l !== label && !names.who(l)?.ids.length)) return 'ask';
     const he = !at.some(s => s.people.includes(label)), does = he ? standing(scope, null) : standing(scope, scope.includes(label) ? label : null); if (does === 'ask') return 'ask';
+    // "Child A was brave and Child B was shy": sure when the quote is that child's own part, or the one part of all of them.
+    const line = at.length === 1 && at[0].people.every(p => names.who(p)?.sure) ? closed(clear(at[0].sent)) : null, part = line && closed(scope), whole = part?.get(label); if (who.sure && !he && whole && [...part!.values()].every(w => w === whole)) return 'sure';
     return who.sure && !he && scope.includes(label) && at.every(s => !s.guess && s.people.every(p => p === label) && standing(clear(s.sent), label) === 'sure') ? 'sure' : 'guess';
   }, named: quote => (typeof quote === 'string' ? names.labelsIn(quote).filter(l => !names.who(l)?.word) : []), find(quote, part = open) {
     if (typeof quote !== 'string') return null; const needle = plain(quote).s, { text: all, hay, spans } = book(part); if (needle.trim().length < 3) return null; const at = hay.s.indexOf(needle); if (at < 0) return null;

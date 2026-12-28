@@ -6,7 +6,7 @@ import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
-import { onlyWith, plainly, standing as standingOf, tangled, type Standing } from '../../../supabase/functions/_shared/review/doer';
+import { closed, onlyWith, plainly, standing as standingOf, tangled, type Standing } from '../../../supabase/functions/_shared/review/doer';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
@@ -132,8 +132,8 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
       out.push(one ? { ...base, ...asked(one, 'ask', true), section: 'student', text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : base); continue;
     }
     if (refs.length) {
-      const parts = refs.length > 1 ? partsIn(bare, refs) : null;
-      for (const r of refs.filter(x => refs.length === 1 || !onlyWith(bare, x.label))) { const { text, about } = parts?.get(r.label) ?? { text: bare, about: bare }, how = standingIn(about, r.label, bare); out.push({ ...base, ...asked(r, how), id: newId(), section: 'student', text: forOne(text, r.label), skills: about ? skillsIn(names.show(about, l => (l === r.label ? called(l) : mate)), ctx.skills) : [], activity: actIn(shown(text), ctx) }); }
+      const plain = refs.length > 1 && refs.every(r => r.child && !r.guess) ? closed(bare) : null, parts = refs.length > 1 ? plain ? new Map([...plain].map(([l, text]) => [l, { text, about: text }])) : partsIn(bare, refs) : null;
+      for (const r of refs.filter(x => refs.length === 1 || !onlyWith(bare, x.label))) { const { text, about } = parts?.get(r.label) ?? { text: bare, about: bare }, how = plain?.has(r.label) ? 'sure' : standingIn(about, r.label, bare); out.push({ ...base, ...asked(r, how), id: newId(), section: 'student', text: forOne(text, r.label), skills: about ? skillsIn(names.show(about, l => (l === r.label ? called(l) : mate)), ctx.skills) : [], activity: actIn(shown(text), ctx) }); }
       before = refs.length === 1 && standingOf(bare, refs[0].label) !== 'ask' ? refs[0] : null; continue;
     }
     if (guess) { const how = standingOf(bare, null); out.push({ ...base, ...later(before!, s.text, how), section: 'student', text: capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')), skills: skillsIn(s.text, ctx.skills), activity: actIn(s.text, ctx) }); if (how === 'ask') before = null; continue; }

@@ -89,6 +89,17 @@ const GROUP = `${LABEL}(?:${AND}${LABEL})*`, SOME = '(?:(?:the|a|an|her|his|thei
 const PLAIN = new RegExp(`^(?:(?:today|aaj|and|but|आज)\\s+)?(${GROUP})\\s+(?:(?:shared|passed|gave|handed|lent|showed)\\s+${SOME}?(?:to|with)\\s+${GROUP}|(?:gave|handed|lent|showed|passed)\\s+${GROUP}\\s+(?:the|a|an|her|his|some|one)\\s+\\p{L}+|helped\\s+${GROUP}|(?:played|worked|sang|danced|practi[sc]ed|shared)\\s+(?:nicely\\s+|well\\s+)?with\\s+${GROUP})${THEN}\\s*[.!।]*\\s*$`, 'iu');
 const PLAIN_HINDI = new RegExp(`^(?:(?:aaj|aur|आज|और)\\s+)?(${GROUP})\\s+(?:(?:ne|ने)\\s+${GROUP}\\s+(?:(?:ki|की)\\s+(?:help|madad|मदद)\\s+(?:ki|की)|(?:ko|को)\\s+(?:${L}+\\s+)(?:di|diya|diye|दी|दिया|दिए)|(?:ke saath|के साथ)\\s+(?:${L}+\\s+)(?:share|शेयर)\\s+(?:ki|kiya|kiye|की|किया|किए))|(?:(?:ne|ने)\\s+)?${GROUP}\\s+(?:ke saath|के साथ)\\s+(?:khel[aei]|naach[aei]|खेल[ाीे]|नाच[ाीे]))\\s*[.!।]*\\s*$`, 'iu');
 export function plainly(text: string): string[] | null { const m = PLAIN.exec(text.trim()) ?? PLAIN_HINDI.exec(text.trim()); return m && m[1].match(new RegExp(LABEL, 'gu')); }
+/** A line made only of closed parts: "A was X", "A and B were X", "A X tha", each wholly of a listed name, one of these verbs and words of HOW, joined by "and" or "aur" (P314, 28 Dec 2026). One word outside, and it is null: the line keeps its marks. Else each child with the own words. */
+const HOWS = `(?:\\s+(?!(?:aur|और)${END})(?:${HOW})${END})+`, PART = `${GROUP}(?:\\s+(?:was|were|is|are|looked|did|worked)${HOWS}|${HOWS}\\s+(?:tha|thi|the|hai|hain|था|थी|थे|है|हैं)${END})`;
+const NEXT_PART = new RegExp(`^(?:\\s+(?:and|aur|और)\\s+)?(${PART})(?=\\s|$)`, 'iu');
+export function closed(text: string): Map<string, string> | null {
+  let left = text.trim().replace(/[\s.!।]+$/, '').replace(/^(?:and|aur|और)\s+/iu, ''); const own = new Map<string, string>();
+  while (left) {
+    const m = NEXT_PART.exec(left); if (!m || (own.size > 0) !== /^\s/.test(m[0])) return null; const part = m[1], group = new RegExp(`^${GROUP}`, 'iu').exec(part)![0], all = group.match(new RegExp(LABEL, 'gu'))!; left = left.slice(m[0].length);
+    for (const l of all) { if (own.has(l)) return null; own.set(l, all.length > 1 ? part.slice(group.length).trim().replace(/^(?:were|are)\s+/iu, '') : part); }
+  }
+  return own.size ? own : null;
+}
 /** Children who do something in these words. */
 export const leads = (text: string, label: string): boolean => clausesOf(text).some((c, i) => subjectOf(text.slice(c.from, c.to), !i).labels.includes(label));
 /** "Child A shared her crayons with Child B and Child C": B and C were only there, and need no line of their own (P314). Not when more is said of them: "with Child B, who was shy". */
