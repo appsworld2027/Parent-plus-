@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite';
 const LEFT_OUT = /202612050041|202612231910|202612251400|202612251700/;
 const V66 = /^20261228/;
 /** In the order to apply. The two that wait for something else are not in it. */
-export const V66_FILES = ['202612281000_v66_agreements', '202612281010_v66_class_notes_tables', '202612281020_v66_class_notes_writes', '202612281030_v66_class_notes_reads', '202612281040_v66_ai_uses', '202612281050_v66_moment_pictures'];
+export const V66_FILES = ['202612281000_v66_agreements', '202612281010_v66_class_notes_tables', '202612281020_v66_class_notes_writes', '202612281030_v66_class_notes_reads', '202612281040_v66_ai_uses', '202612281050_v66_moment_pictures', '202612281070_v66_child_left_early'];
 export const sqlOf = (file: string) => readFileSync(`supabase/candidates/${file}.sql`, 'utf8');
 
 function liveFiles(): string[] {

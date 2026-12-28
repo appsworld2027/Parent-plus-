@@ -11,4 +11,4 @@ mkdir "$AT" && chown postgres "$AT" || exit 1
 . <(sed -n '/^\$Q -q -f/,/^SQL$/p' "$APP/testing/v6/p318/pg.sh")
 load() { local e; e=$($Q -q -v ON_ERROR_STOP=1 -f "$1" 2>&1 | grep -E 'ERROR|FATAL' | head -1); [ -z "$e" ] || echo "NOT APPLIED $(basename "$1"): $e"; n=$((n+1)); }
 n=0; for f in $(ls "$APP"/supabase/migrations/*.sql "$APP"/supabase/candidates/*.sql | awk -F/ '{k=$NF; if (k ~ /^20261223199[178]_/) k="202612249999" k; print k" "$0}' | sort | cut -d' ' -f2); do basename "$f" | grep -qE "202612050041|202612231910|202612251400|202612251700|^20261228" || load "$f"; done; echo "$n live SQL files on port $PORT"
-if [ "${V66:-yes}" = yes ]; then n=0; for f in "$APP"/supabase/candidates/2026122810[0-5]*.sql; do load "$f"; done; echo "$n files of V6.6"; fi
+if [ "${V66:-yes}" = yes ]; then n=0; for f in "$APP"/supabase/candidates/2026122810[0-57]*.sql; do load "$f"; done; echo "$n files of V6.6"; fi
