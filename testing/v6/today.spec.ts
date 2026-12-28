@@ -159,7 +159,7 @@ for (const [why, answer] of [['refused', { refuse: '42501' }], ['a server that d
 });
 test('Moment, Quick note and the button of an activity open Record over the class; the activity itself opens what it remembers', async ({ page }) => {
   const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F');
-  const sheet = page.getByRole('dialog'), close = async () => { await sheet.getByRole('button', { name: /^Close/ }).first().click(); await expect(sheet).toHaveCount(0); };
+  const sheet = page.getByRole('dialog'), close = async () => { await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await expect(sheet).toHaveCount(0); };
   await button(page, '📷 Moment').click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); await close();
   await button(page, '✎ Quick note').click(); await expect(sheet.getByRole('heading', { name: 'Check and choose', exact: true })).toBeVisible(); await expect(sheet.getByRole('textbox').first()).toBeVisible(); await close(); // straight to writing
   await button(page, `Record a moment in ${a.name}`).click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); await close();
