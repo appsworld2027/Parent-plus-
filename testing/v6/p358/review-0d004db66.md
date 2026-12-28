@@ -2,9 +2,9 @@
 
 P358, 28 Dec 2026. Only what changed since ca668b7a5 was read again. My own probes were run again on this commit: 17 sentences and the outbox (28 cases on the real SQL in a disposable database). The probe of the outbox was corrected first: its stand-in for the server did not give back the fields the repair reads.
 
-**Gone:** H1, H2, H3, H5, H6 (one child named once each), H7, H8; M1 to M7, M9, M10, M12; M8 except below. In no case of the outbox is a word lost now: refused saves stay on the phone, joined with what comes after.
+**Gone:** H1, H2, H3, H5, H6 (one child named once each), H7, H8; M1 to M12. In no case of the outbox is a word lost now: refused saves stay on the phone, joined with what comes after.
 **With lane C (P343):** H4, "bit", "scratched", "were fighting" still have no safety mark; the words belong in the shared list. Open until then.
-**M11** (a line over 500 letters) was not shown by my shortened printout and is NOT checked again.
+Dictation without a full stop (2,600 letters) becomes six lines of at most 479 letters, all on the right child.
 
 ## Left, none stops the merge
 - **MEDIUM** `src/v6/review/sort.ts`: two Miras in one sentence ("Mira was brave and Mira was shy") is still one line with one question; the answer gives one child both halves.
