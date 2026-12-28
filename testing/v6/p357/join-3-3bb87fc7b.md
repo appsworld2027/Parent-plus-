@@ -37,3 +37,12 @@ Safari (it records in another format), a real phone, a real call.
 - Not read here: the rules about names and the AI in it (other reviewers).
 
 **NOT RUN:** Safari, a real phone, a real call.
+
+# #945 `v6.6/join-next` b0fc7a2e0, and #943 3f46e7024
+
+| Commit | Verdict |
+|---|---|
+| #945 b0fc7a2e0, for record, capture, check, share, phone store and tabs | **MERGE** on a green `ready-to-merge`. The app is that of c78f575a8: under `src` one comment differs. The rest is the AI lane's server code (two readers of its own) and records |
+| #943 3f46e7024 | **MERGE.** Not in #945 |
+
+**#943:** the picture for a parent is written with `toDataURL` instead of `toBlob`. It is still drawn from the points alone: at most 1080, JPEG only, no place, time or phone name (looked for in the bytes), the size limit as before; the text of the picture lives in one local variable and goes nowhere else. A video without a frame gives no picture instead of a black one. Run here: 25 component tests of the share box, 9 browser tests of picture, photo and JPEG, typecheck.
