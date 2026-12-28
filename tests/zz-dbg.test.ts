@@ -1,0 +1,2 @@
+import { test } from 'vitest'; import { appendFileSync } from 'node:fs'; import { disguise } from '../supabase/functions/_shared/review/names.ts';
+test('x',()=>{ for (const kids of [['Mira Shah','Rehan','Aarav'],['Rehan','Aarav']]) { const d=disguise(kids.map((n,i)=>({id:String(i),names:[n]})) as any); for (const s of ['Rehan ne ball ko kick maara.','Mira ko kick maara','ne kick maara', 'ball ko kick maari'])  appendFileSync('/tmp/claude-0/s/946813619423/scratchpad/d.log', JSON.stringify([s,d.hide(s).text, d.hide(s).labels.map(l=>d.who(l))])+'\n'); } });

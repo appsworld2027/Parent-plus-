@@ -96,3 +96,16 @@ describe('and names again', () => {
     expect(d.show('Give Child C a turn', l => d.name(l))).toBe('Give Rehan a turn'); expect(d.name('Child A')).toBe('Mira Shah'); expect(d.name('Child ZZ')).toBeNull(); expect(d.labelsIn('Child C and Child Q')).toEqual(['Child C', 'Child Q']);
   });
 });
+
+describe('the last round of P314, 28 Dec 2026', () => {
+  const one = (name: string, said: string, others: string[] = []) => { const d = disguise([kid('x', name)], others), h = d.hide(said); return { text: h.text, who: h.labels.map(l => d.who(l)!) }; };
+  test.each([['ओम राव', 'Om was great today', /\bOm\b/], ['Om Rao', 'ओम अच्छा था', /ओम/], ['आदित्य', 'Aditya ran', /Aditya/], ['Aditya', 'आदित्य दौड़ा', /आदित्य/], ['Shaurya', 'शौर्य दौड़ा', /शौर्य/], ['शौर्य', 'Shaurya ran', /Shaurya/], ['Myra', 'मायरा आई', /मायरा/], ['मायरा', 'Myra came', /Myra/], ['Rose', 'रोज़ ने गाया', /रोज़/], ['Lakshmi', 'Laxmi sang', /Laxmi/], ['Laxmi', 'Lakshmi sang', /Lakshmi/], ['Laxmi', 'लक्ष्मी ने गाया', /लक्ष्मी/],
+    ['Aarav', 'arev was calm', /arev/i], ['Asha', 'ashajiko ball do', /asha/i], ['Asha', 'ashamein himmat hai', /asha/i], ['Asha', 'ashakoo ball do', /asha/i], ['आशा', 'आशाजीको गेंद दो', /आशा/], ['Asha', 'आशाजीको गेंद दो', /आशा/]])('%s is listed: "%s" does not go out with the name', (name, said, gone) => { expect(one(name, said).text).not.toMatch(gone); });
+  test.each([['Verma', 'वार्म अप किया'], ['Mira', 'Rehan ne ball ko kick maara']])('%s is listed: "%s" stays readable', (name, said) => { expect(one(name, said).text).toMatch(/वार्म|maara/); });
+  test.each([['Diya Rao', 'उसने पूरा कर दिया'], ['Diya Rao', 'usne pura kar diya'], ['Joy', 'they jumped with joy'], ['Hope', 'I hope it rains']])('%s: "%s" is never taken for the child', (name, said) => { expect(one(name, said).who.filter(w => w.sure)).toEqual([]); });
+  test('the rest of the academy is hidden by its spelling, in both scripts and with endings, not by sound', () => {
+    for (const said of ['Kunal came', 'kunalko ball do', 'कुणाल आया', 'कुनाल को दो']) expect(one('Rehan', said, ['Kunal']).text, said).not.toMatch(/kunal|कु/i);
+    expect(one('Rehan', 'Ten more rolls and a base', ['Mira', 'Basu', 'Raul']).text).toBe('Ten more rolls and a base');
+  });
+  test('an answer may say "joy"', () => { const d = disguise([kid('j', 'Joy')]); expect(d.strays('Jumped with joy')).toBe(false); expect(d.strays('Joy jumped')).toBe(true); });
+});

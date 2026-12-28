@@ -35,6 +35,8 @@ export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { ques
   const middle = r.at[Math.floor(r.at.length / 2)] ?? 0;
   const question: Question = { name: 'moment_notes', system: MOMENT_SYSTEM, user: JSON.stringify(user), schema: MOMENT_SCHEMA, tokens: 1500, sample: { title: 'Sample notes from the stand-in', happened: [{ at: middle, text: 'Sample line, nobody looked at the picture' }], points: [] } };
   const second = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(Math.floor(r.seconds), Math.round(v))) : 0), someone = (t: string) => names.show(t, l => (l === one ? names.name(l) : 'a child'));
+  /** A child who can be seen, also when the name was heard in another spelling, or fits two who both can be seen. */
+  const isSeen = (l: string) => seen.includes(l) || (names.who(l)?.ids.length ? names.who(l)!.ids.every(id => r.visible.includes(id)) : false);
   const given = [r.said, r.wrote, r.subject, r.theme, r.activity?.name ?? '', ...r.skills].join(' ');
   /** Seen in a picture: only the child the coach named may stand in it. With several, a label says nothing, so it becomes "a child". */
   const visible = (t: string | null, title = false) => (t && names.labelsIn(t).every(l => seen.includes(l)) && !names.strays(t, title ? undefined : given) ? capital(someone(t)) : null);
@@ -43,14 +45,14 @@ export function prepareMoment(r: MomentRequest): Prepared<MomentAnswer> & { ques
     const story = list(a.happened).flatMap(s => { const text = visible(cleanLine(s.text, 160)); return text ? [{ at: second(s.at), text }] : []; }).slice(0, LIMITS.story).sort((x, y) => x.at - y.at);
     const points: { point: MomentPoint; raw: number }[] = [];
     list(a.points).forEach((p, i) => {
-      const text = cleanLine(p.text, 160); if (!text || points.length === LIMITS.points) return; const child = typeof p.child === 'string' && p.child.trim() ? p.child.trim() : null; if (child && !seen.includes(child)) return;
+      const text = cleanLine(p.text, 160); if (!text || points.length === LIMITS.points) return; const child = typeof p.child === 'string' && /^Child [A-Z]+$/.test(p.child.trim()) ? p.child.trim() : null; if (child && !seen.includes(child)) return;
       let student: string | null = null, shown: string | null, quote = '';
       if (p.from === 'words') {
         const inHeard = heard.find(p.quote), at = inHeard ?? typed.find(p.quote); if (!at) return; quote = (inHeard ? r.said : r.wrote).slice(at[0].from, at[at.length - 1].to); const said = at.flatMap(s => s.people), owners = at.flatMap(s => s.owners);
         // Words about somebody who cannot be seen, by name or by "she", never become a note here.
-        if (owners.some(l => !seen.includes(l)) || names.strays(text, given)) return; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
-        if (names.labelsIn(text).some(l => !seen.includes(l) || (!said.includes(l) && l !== one))) return;
-        if (child && !said.includes(child) && (child !== one || said.length)) return; student = child; shown = child ? forChild(text, child, seen, names) : capital(names.show(text, l => names.name(l)));
+        if (owners.some(l => !isSeen(l)) || names.labelsIn(text).some(l => names.who(l)?.verb) || names.strays(text, given)) return; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
+        if (names.labelsIn(text).some(l => !isSeen(l) || (!said.includes(l) && l !== one))) return;
+        if (child && !said.includes(child) && (child !== one || said.length)) return; const inQuote = heard.named(p.quote); if (child && !one && !(inQuote.length === 1 && inQuote[0] === child)) return; student = child; shown = child ? forChild(text, child, seen, names) : capital(names.show(text, l => (names.who(l)?.sure || names.who(l)?.word ? names.name(l) : 'a child')));
       } else if (p.from === 'picture') { student = child && one ? child : null; shown = visible(text); if (shown && student) shown = forChild(text, student, [], names); } else return;
       if (!shown) return; const skill = skills.find(p.skill), value = p.going === 'well' ? 'up' as const : p.going === 'practice' ? 'work' as const : null;
       points.push({ raw: i, point: { text: shown, source: quote ? 'ai_heard' : 'ai_saw', at: quote ? null : second(p.at), quote, student: student ? names.who(student)?.ids[0] ?? null : null, skills: student && skill && value ? [{ skill, value }] : [], safety: safetyOf(text) } });
