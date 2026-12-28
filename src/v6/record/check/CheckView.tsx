@@ -71,7 +71,7 @@ export function CheckView(p: CheckViewProps) {
     const end = await p.save(data, stays ? taken.sound : null, taken.fileName).catch(() => ({ problem: 'check.not-saved' as const })); saving.current = false;
     if ('problem' in end) { if (live.current) { setBusy(false); setProblem(end.problem); } return; }
     if (share && v.share) await share.send(taken.id, v.share, v, around).catch(() => undefined); // its own line under Saved says what became of it
-    if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!v.aiWords }); }
+    if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!data.capture.with_ai }); }
   }
   const original = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob ? () => download(taken.blob!, taken.fileName ?? nameOf(v, taken, around, t)) : undefined;
   if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={share && v.share ? <share.Line share={v.share} values={v} around={around} /> : undefined} progress={progressOf(done.data, p.progress)} />; }

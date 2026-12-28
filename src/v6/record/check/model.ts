@@ -82,7 +82,7 @@ export function saveRequest(v: CheckValues, t: Taken, a: Around, { academy, t: s
   const capture: CaptureIn = {
     id: t.id, academy, session, students: me || keep ? [] : v.who, mode, purpose: (v.purpose || 'keep') as CaptureIn['purpose'], title: nameOf(v, t, a, say), words: text(v.words),
     points: points.map(p => ({ body: letters(p.body, CLASS_REVIEW_LIMITS.body), source: p.source, quote: letters(p.quote, CLASS_REVIEW_LIMITS.quote) || null, at_seconds: p.at === null ? null : Math.floor(p.at) })),
-    seconds: mode === 'text' || mode === 'photo' || t.seconds === null ? null : Math.floor(t.seconds), activity_key: act?.key ?? null, activity_name: act ? letters(act.name, CLASS_REVIEW_LIMITS.activityName) : null, has_sound: keepsSound(v, t), from_file: t.fromFile,
+    seconds: mode === 'text' || mode === 'photo' || t.seconds === null ? null : Math.floor(t.seconds), activity_key: act?.key ?? null, activity_name: act ? letters(act.name, CLASS_REVIEW_LIMITS.activityName) : null, has_sound: keepsSound(v, t), from_file: t.fromFile, /** The coach may have changed it since: it is still said (V6-R-80). */ with_ai: !!v.aiWords || points.some(p => p.source !== 'ai_idea' && p.source.startsWith('ai_')),
   };
   const lines: NoteLineIn[] = [], skills: NoteSkillIn[] = [], reflections: ReflectionIn[] = []; if (keep) return { capture, lines, skills, reflections };
   // On a child's line every other child is "a classmate". A name that cannot be taken out stays: the child's page never shows such a line (src/v6/memory).

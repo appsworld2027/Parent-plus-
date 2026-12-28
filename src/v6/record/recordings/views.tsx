@@ -11,7 +11,7 @@ import { kindName } from '../check/model';
 import { NoteLine } from '../../memory/parts';
 import type { MemoryNote } from '../../memory/rules';
 import { SoundBar } from '../parts';
-import { ICONS, byAi, kindsIn, lineOf, original, place, shownKind, type Recording } from './model';
+import { ICONS, kindsIn, lineOf, original, place, shownKind, type Recording } from './model';
 import { refusal } from './refusal';
 
 export function ListView({ list, timezone, onOpen, onRecord }: { list: Recording[]; timezone: string; onOpen: (id: string) => void; onRecord: () => void }) {
@@ -30,7 +30,7 @@ export function OneView({ r, sound, timezone, busy, onDownload, onRemoveSound, o
     {r.state === 'refused' && <Card><View role="alert"><T weight={700}>{t('rec1.refused')}</T><Quiet style={{ marginTop: 2 }}>{t(refusal(r.hint))}</Quiet></View><Together style={{ marginTop: 10 }}>{r.hint === 'agreement' ? <Btn small kind="main" title={t('check.only-my-words')} disabled={busy} onPress={onOnlyWords} /> : <Btn small kind="main" title={t('rec1.again')} disabled={busy} onPress={onAgain} />}</Together></Card>}
     {r.hasSound && <Card>{here ? pdf ? <T style={{ textAlign: 'center' }}>{`📄 ${r.title}`}</T> : <SoundBar sound={sound} seconds={r.seconds ?? 0} /> : <Quiet>{t('rec1.other-phone')}</Quiet>}</Card>}
     {r.points.length > 0 && <Card><Label>{t('rec1.key-points')}</Label>{r.points.map((p, i) => <NoteLine key={i} note={asNote(p, String(i))} last={i === r.points.length - 1} />)}</Card>}
-    {!!r.words && <Card><Label>{t(byAi(r) ? 'rec1.by-ai' : 'rec1.your-words')}</Label><T style={{ marginTop: 6 }}>{r.words}</T></Card>}
+    {!!r.words && <Card><Label>{t(r.withAi ? 'rec1.by-ai' : 'rec1.your-words')}</Label><T style={{ marginTop: 6 }}>{r.words}</T></Card>}
     <Card><ListRow title={place(r, t)} sub={r.className && date ? `${r.className}, ${date}` : t('rec1.for')} /><ListRow last title={t(original(r))} sub={r.state === 'waiting' ? t('rec1.waits') : t(r.share ? 'rec1.shared' : 'rec1.not-shared')} /></Card>
     {asking ? <Card><T weight={700}>{t(asking === 'sound' ? 'rec1.ask-original' : 'rec1.ask-delete')}</T><Quiet color={c.muted}>{t(asking === 'sound' ? 'rec1.ask-original-message' : 'rec1.ask-delete-message')}</Quiet><Together style={{ marginTop: 10 }}><Btn small disabled={busy} title={t(asking === 'sound' ? 'rec1.yes-original' : 'rec1.delete')} onPress={() => { const then = asking === 'sound' ? onRemoveSound : onDelete; setAsking(null); then(); }} /><Btn small kind="main" title={t('rec1.cancel')} onPress={() => setAsking(null)} /></Together></Card>
       : <Together style={{ marginTop: 11 }}>{here && !video && <Btn small title={t('check.download')} onPress={onDownload} />}{here && r.state === 'saved' && <Btn small kind="ghost" title={t(video ? 'rec1.remove-sound' : 'rec1.remove-original')} disabled={busy} onPress={() => setAsking('sound')} />}<Btn small kind="ghost" title={t('rec1.delete')} disabled={busy} onPress={() => setAsking('all')} /></Together>}
