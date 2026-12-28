@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Writes public/admin/copy-seed.json: every line of app wording with where it appears, its limit and its placeholders. The Admin page adds
-// new and changed lines from it to the database and never overwrites a founder's wording. Run after changing src/library/data.
+// new and changed lines from it to the database and never overwrites a founder's wording. Run after changing src/library/data; it writes the words of the first download too (first-words.mjs).
 // `version` goes up by one whenever a line differs from the file as it was, so an older page never brings old words back.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFirstWords } from './first-words.mjs';
 
 // How many characters fit the screen: the one set used by the Admin page, the database and scripts/check-library.mjs.
 export const LIMITS = { 'page.headline': 50, 'page.about': 120, 'roadmap.title': 30, 'poster.headline': 44, tone: 80 };
@@ -12,7 +13,7 @@ const SLOT = { 'page.headline': 'Page headline', 'page.about': 'About the classe
 const TONE_LABEL = { 'today.greeting': 'Greeting on Today', 'today.status.classes': 'When classes are ready', 'today.status.students': 'When only students are added', 'today.status.course': 'When a course is chosen',
   'today.status.setup': 'Before anything is set up', 'roadmap.ready': 'When week 1 is ready', 'rhythm.title': 'Teaching rhythm', 'day.empty': 'A day with no class', 'build.title': 'While the space is being built',
   'class.done.greeting': 'After a class: greeting', 'class.done.title': 'After a class: headline', 'feedback.nudge': 'Asking for feedback', 'feedback.sent': 'After feedback is sent', 'back.recent.title': 'Back after a short break', 'back.long.title': 'Back after a long break' };
-export const LANE_FILES = ['shell', 'look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent', 'more-a', 'more-b', 'outbox', 'help', 'record', 'review', 'picture'];
+export const LANE_FILES = ['shell', 'look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent', 'more-a', 'more-b', 'outbox', 'help', 'record', 'check', 'review', 'picture', 'history'];
 const varsOf = (list) => [...new Set(list.flatMap((t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))];
 
 /** @param {string} dir @param {string} before the file as it is now, or '' */
@@ -36,5 +37,5 @@ export function buildSeed(dir, before = '') {
   return `${JSON.stringify({ version, preview, lines: rows }).replace(/\},\{"id":"(app|tone|theme)\|/g, '},\n{"id":"$1|')}\n`;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const file = 'public/admin/copy-seed.json', out = buildSeed('src/library/data', existsSync(file) ? readFileSync(file, 'utf8') : ''); writeFileSync(file, out); console.log(`${JSON.parse(out).lines.length} lines`);
+  const file = 'public/admin/copy-seed.json', out = buildSeed('src/library/data', existsSync(file) ? readFileSync(file, 'utf8') : ''); writeFileSync(file, out); console.log(`${JSON.parse(out).lines.length} lines`); writeFirstWords('.');
 }

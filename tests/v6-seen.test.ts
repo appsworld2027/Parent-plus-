@@ -8,6 +8,7 @@ beforeEach(() => { online = true; seen = createSeen({ online: () => online }); }
 
 it('with a connection every opening reads again', async () => { expect(await seen.read('a', read(1))).toBe(1); expect(await seen.read('a', read(2))).toBe(2); expect(seen.stale()).toBe(false); });
 it('without one, what was read is there at once, and nothing is asked', async () => { await seen.read('a', read(1)); online = false; const ask = read(2); expect(await seen.read('a', ask)).toBe(1); expect(ask).not.toHaveBeenCalled(); expect(seen.stale()).toBe(true); });
+it('what is known can be looked at without asking, and it says nothing about the connection', async () => { expect(seen.peek('a')).toBeUndefined(); await seen.read('a', read(1)); expect(seen.peek('a')).toBe(1); expect(seen.stale()).toBe(false); seen.drop('a'); expect(seen.peek('a')).toBeUndefined(); });
 it('never read: the failure is said', async () => { online = false; await expect(seen.read('a', fail(lost()))).rejects.toThrow('Failed to fetch'); });
 it('never read, and the screen asks for its answer at once: no waiting for a request that cannot arrive (QA-DEF-14006)', async () => { online = false; const ask = read(2); const e = await seen.read('a', ask, { atOnce: true }).catch(x => x); expect(lostConnection(e)).toBe(true); expect(ask).not.toHaveBeenCalled(); online = true; expect(await seen.read('a', ask, { atOnce: true })).toBe(2); });
 it('a phone that cannot say it is offline: a lost request shows what was read, and the screens know', async () => { await seen.read('a', read(1)); for (const e of [lost(), new Error('Network request failed'), { message: 'TypeError: Failed to fetch', code: '' }, Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })]) expect(await seen.read('a', fail(e))).toBe(1); expect(seen.stale()).toBe(true); await seen.read('a', read(3)); expect(seen.stale()).toBe(false); });
@@ -24,3 +25,7 @@ it('signing out empties it, also for a read that was still on its way', async ()
   await expect(seen.read('a', fail(lost()))).rejects.toThrow(); await expect(seen.read('b', fail(lost()))).rejects.toThrow(); expect(seen.stale()).toBe(false);
 });
 it('nothing is written to the device', async () => { const { readFileSync } = await import('node:fs'); for (const f of ['seenStore.ts', 'seen.ts']) expect(readFileSync(`src/v6/shell/${f}`, 'utf8')).not.toMatch(/deviceStorage|localStorage|sessionStorage|SecureStore/); });
+it('a screen that opens again may show at once what was read; nothing after a change, for another key, or once signed out', async () => {
+  await seen.read('today a', read(1)); expect(seen.peek('today a')).toBe(1); expect(seen.peek('today b')).toBeUndefined(); seen.change<number>('today ', n => n + 1); expect(seen.peek('today a')).toBe(2);
+  seen.dropAll('today '); expect(seen.peek('today a')).toBeUndefined(); await seen.read('today a', read(3)); seen.forget(); expect(seen.peek('today a')).toBeUndefined();
+});

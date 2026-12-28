@@ -1,7 +1,7 @@
 // Other children's names on a child's page: "a classmate" when it is shown, with the children the academy has today (V6-R-84, V6-GAP-22). The review itself keeps the words as said.
 // Two readers, one after the other: the one that finds spellings and other scripts (P343's, used by the server too), then THE rule of the app (src/shared/childNames.ts). What still names a child is not shown.
 import type { Words } from '../../library';
-import { ENDINGS, PLAIN_ENGLISH, childNamesOf, namesIn } from '../../shared/childNames';
+import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { disguise, soundsLike } from '../../../supabase/functions/_shared/review/names';
 
 export type KnownChild = { id: string; name: string; /** Left the academy: their name still does not belong on another child's page. */ left?: boolean };
@@ -10,10 +10,13 @@ const others = (children: readonly KnownChild[], own: string) => childNamesOf(ch
 export const namesAnother = (text: string, children: readonly KnownChild[], own: string): boolean => namesIn(text, others(children, own), nameOf(children, own)).certain;
 /** Behind these a person stands, also one whose name is a word ("with joy", "pushed iris"). Hiding a word too much costs little on a child's page. */
 const TO_A_PERSON = '(?:with|to|by|near|beside|behind|against|from|and|helped|helping|asked|told|pushed|pulled|hit|kicked|hugged|followed|chased|taught|joined|partnered|copied|watched|teased|bit)';
-const PLAIN: ReadonlySet<string> = new Set([...PLAIN_ENGLISH, 'more', 'joy', 'hope', 'faith', 'grace', 'dawn', 'summer', 'winter', 'honey', 'pearl', 'ruby', 'lily', 'daisy', 'iris']);
+const PLAIN: ReadonlySet<string> = new Set([...PLAIN_ENGLISH, ...SMALL_WORDS, 'more', 'joy', 'hope', 'faith', 'grace', 'dawn', 'summer', 'winter', 'honey', 'pearl', 'ruby', 'lily', 'daisy', 'iris']);
 const BEHIND_A_NAME = new RegExp(`(?<![\\p{L}])${TO_A_PERSON}\\s+$`, 'iu'), DOES = /^\s+(?:was|is|did|didn|does|has|had|needs|needed|got|seemed|found|loved|enjoyed|helped|tried|struggled|made|kept|felt|looked|became|played|jumped|ran|walked|worked|asked|came|sat|stood|could|wants)(?!\p{L})/iu;
-/** "Had joy today, drew a rose": a word in small letters that is also a name, where no person stands. */
-export const onlyAWord = (text: string, from: number, to: number): boolean => PLAIN.has(text.slice(from, to)) && !BEHIND_A_NAME.test(text.slice(0, from)) && !DOES.test(text.slice(to));
+/** "Had joy today, drew a rose", "ध्यान दिया": a word that is also a name, where no person stands. The reader hides these too, as it must for what goes out to a service; what the coach reads on the phone keeps its words. */
+export function onlyAWord(text: string, from: number, to: number): boolean {
+  const w = text.slice(from, to).normalize('NFC'), before = text.slice(0, from); if (BEHIND_A_NAME.test(before)) return false;
+  return INDIAN.test(w) ? EVERYDAY.has(w) || (VERBS.has(w) && !POINTS.test(text.slice(to)) && !BEFORE_ONE.test(before)) : PLAIN.has(w) && !DOES.test(text.slice(to));
+}
 type Mention = { from: number; to: number; /** Whom it may be. Empty: a name nobody on the list has. */ ids: string[] };
 /** Where somebody stands in the words, in any spelling or script the reader of names knows. */
 export function mentionsIn(text: string, children: readonly KnownChild[]): Mention[] {

@@ -752,7 +752,25 @@ Checkpoint before it: LANES.md in 9d3492917. Read back at once: the fingerprints
 ## 27 Dec 2026 (Coach Plus V6, avatars): `202612271000_v6_avatars`, LIVE on `parentplus-dev` as 20261227205557
 [202612271000_v6_avatars.sql](../../supabase/candidates/202612271000_v6_avatars.sql). Additive: twelve avatar ids a coach may save, one more picture kind, the register of 78 pictures. No function, right or policy. Read back: 18 avatars to choose, 18 avatar, 50 character and 50 scene pictures, the 78 rows the same as `media.json` (md5 01dfa85b), the check with `avatar`, rights unchanged (read only). Test: `tests/library-candidate.test.ts`, applied twice. Way back in the file.
 
-## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): CANDIDATES, NOT APPLIED
+## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): 1000 to 1050 LIVE on `parentplus-dev`, 1060, 1070 and 1900 NOT APPLIED
+**Applied by P314, 28 Dec 2026, last one 05:05 UTC,** from `v6.6/database` 6e97f31b6, without the comment at the head of each file (the files themselves still say CANDIDATE):
+
+| Version | Name | File, blob |
+|---|---|---|
+| 20261228041830 | v66_agreements | 202612281000, 6c9379cb6 |
+| 20261228045936 | v66_class_notes_tables | 202612281010, b9b119755 |
+| 20261228050147 | v66_class_notes_writes | 202612281020, bb93c1c3e |
+| 20261228050226 | v66_class_notes_reads | 202612281030, 9475b177d |
+| 20261228050345 | v66_ai_uses | 202612281040, 739beb896 |
+| 20261228050526 | v66_moment_pictures | 202612281050, dfd257517 |
+| 20261228143047 | v66_moment_pictures_schedule | 202612281060, 76dc421f9 |
+| 20261228145915 | v66_child_left_early | 202612281070, 26a931561 |
+
+- **Read back (P314, from LANES.md on `v6.6/records` 5a3cd6337):** 52 of 52 functions have the text of the repository (one fingerprint, 043af86c5689); 11 new tables with row security; nothing for `anon`, no direct writing for signed-in people; 5 triggers; no picture row of before is marked; 55 of 55 messages that parents could read are still readable. Proof before it, on a local PostgreSQL 17.11: `testing/v6/p314/v66-database-live-proof.md` on the same branch.
+- **The last two, 28 Dec 2026 (applied and read back by P314):** the Edge Function `picture-cleanup` is deployed (version 1, `verify_jwt` false; it answers 401 without the secret), then 1060; its first run at 14:40 UTC deleted 1 file, failed 0, the list is empty, the other 27 files untouched. 1070 read back by md5: `v66_put_lines` 8d271394041f6ba7362d20db1bc5dd5f, `save_capture` f1722bb69a0498e157ff6fab8a509607, `v66_children` unchanged.
+- **NOT applied:** only `202612281900` (not before V6.6 is in `main`, section 12). The switches of the three AI functions are off.
+- **Known and accepted, LOW:** `delete_class_review` and `delete_capture` (1020) let staff of any academy find out whether a number exists: an unknown one is answered and leaves a mark, one of somebody else is refused. The numbers are random, nothing else is told. The mark is needed: it stops a save that arrives after the delete.
+
 By P342 (lane B). Requirement: [10-V6.6-CHANGES.md](../product/coach-v6/10-V6.6-CHANGES.md) sections 4, 6, 7, 8, 9. The shapes of every request, answer and row, with the limits: [src/contracts/classReview.ts](../../src/contracts/classReview.ts). P314 alone applies, on `parentplus-dev` only, after the independent review and a checkpoint. `main` is live on the same database.
 
 ### 1. Files, in the order to apply
@@ -764,7 +782,7 @@ By P342 (lane B). Requirement: [10-V6.6-CHANGES.md](../product/coach-v6/10-V6.6-
 | `202612281030_v66_class_notes_reads` | `class_memory`, `student_memory`, `my_teaching`, `my_captures` | Nothing |
 | `202612281040_v66_ai_uses` | `ai_uses`, `reserve_ai_use`, `ai_child_names` | Nothing |
 | `202612281050_v66_moment_pictures` | `prepare_`, `share_`, `withdraw_moment_picture`; taking back by itself; the list of files to delete | `class_media` (two columns, two looser checks), four functions, two new triggers: section 7 |
-| `202612281060_v66_moment_pictures_schedule` | The job that calls the Edge Function `picture-cleanup` | Nothing. **Only after that function is deployed** |
+| `202612281060_v66_moment_pictures_schedule` | The job that calls the Edge Function `picture-cleanup` | Nothing. Applied after that function was deployed |
 | `202612281900_v66_close_old_ways` | Section 6.7 of the master | **NOT APPLIED until V6.6 is in `main`**; own checkpoint |
 
 **Apply each file as one transaction.** 1000, 1010, 1040 and 1050 wait at most half a second for a table of `main` and then give way (55P03, nothing done): run that file again. 1050 takes its three tables first, in the order in which `parent_media_permission` and `record_coach_media_consent` take them, so a parent's answer never ends in a deadlock.
@@ -814,7 +832,7 @@ Arguments and answers: contract. All answer 42501 (hint `access`) with the same 
 
 | Function | In one transaction |
 |---|---|
-| `save_class_review(p_review, p_lines, p_skills, p_reflections, p_expected_revision)` | Lock class and coach. Same request as the last: the same answer. Compare the revision. Every named child was enrolled on the date of the class, in the academy's time (a child who left since counts, one who joined later does not). Write the review, put the lines in (new ones added, known ones changed, others left alone), take out `removed`, take over what waits, count up the revision |
+| `save_class_review(p_review, p_lines, p_skills, p_reflections, p_expected_revision)` | Lock class and coach. Same request as the last: the same answer. Compare the revision. Every named child was enrolled on the date of the class, in the academy's time (a child who left since counts, one who joined later does not; with 1070 the last day is not asked, section 13). Write the review, put the lines in (new ones added, known ones changed, others left alone), take out `removed`, take over what waits, count up the revision |
 | `save_capture(p_capture, p_lines, p_skills, p_reflections)` | The same lock. Photo or video: every child in `students` and in the lines has a parent's yes. Joins the review of that class when there is one and counts its revision up, else waits |
 | `change_capture(p_capture, p_title, p_words, p_has_sound, p_expected_revision)` | "Change" and "Remove the sound" of CHG-41 |
 | `delete_class_review(p_review)` | The review with all its lines and My teaching lines, also those of moments that had joined. The recordings stay in Recordings, ticks stay. Says how many pictures of this class are still with parents. Someone who is staff of no academy is refused (`access`) for every number, and nothing is written (P361, 28 Dec); the same for `delete_capture` |
@@ -836,7 +854,7 @@ Arguments and answers: contract. All answer 42501 (hint `access`) with the same 
 - **Deleted meanwhile:** a deleted id stays known as deleted (no words are kept). A late retry is refused (`deleted`) and cannot bring a child's note back. The same for an id that is deleted before its first save has arrived, or while that save is being written.
 - **Seconds** are kept whole; a part of one is cut off, so a time from a player or a speech service never blocks a save.
 - **"Which Mira?":** when a line goes to another child, a recording about one child goes along. The list of a photo or video says who can be seen, so it stays; the line loses its link to that picture when the new child's parent has not agreed to one.
-- **Class cancelled, child left, class moved:** the note is kept with that class date, and can be corrected there without asking the enrolment again. A child who left and came back was not in the classes between. For the same reason the database takes a review of a class whose time is still to come: it may have been moved after it was held. Whether a class is over is decided by the app (V6-GAP-24).
+- **Class cancelled, child left, class moved:** the note is kept with that class date, and can be corrected there without asking the enrolment again. A child who left and came back was not in the classes between (with 1070 that holds for pictures only, section 13). For the same reason the database takes a review of a class whose time is still to come: it may have been moved after it was held. Whether a class is over is decided by the app (V6-GAP-24).
 - **The highest revision counts:** a repeat of a save answers with the revision of then. A phone keeps the highest one it was told by any answer, or its next save is told `changed`.
 - **A line another coach wrote, or of another class,** can not be changed by naming its id: 42501.
 
@@ -895,7 +913,7 @@ First `202612281050_v66_moment_pictures.down.txt`, then `202612281000_v66_class_
 - **The older tests on the changed functions,** unchanged, with V6.6 inside: 255 of the 256 test files that open a database, 3,284 tests, 3,282 passed and 2 marked in their own files as expected to fail, none failed. 253 files by `testing/v6/p342/with-v66.sh`; `ParentClassMediaServer` and `persona-db` the same way under their own configurations. NOT RUN: `testing/v4/launch/S-45-launch.test.ts`, a launch-day test the normal suite leaves out too. Honest limit: these tests build only a part of the schema, so 245 of their databases got the changed objects of today (columns, checks, triggers, the four functions), not the new tables; 11 had no pictures table yet.
 - **Reviews:** P344 (independent) and P314's second audit (`testing/v6/p314/v66-database-audit.md`, 25 findings, none high, six medium). All are repaired, each with a test that failed before; P344's point 4, a class that has not begun, stays by design (section 5).
 - **Real connections,** `testing/v6/p342/race.mts`, PostgreSQL 17.11 and 16: 30 times the same review, 30 phones at once, moments while the review is saved, 12 taps on "share", families leaving, taking back, the parent's no and the server's run at one moment, 25 rounds each; then the lined-up cases of the audit, and the file 1050 applied 15 times while agreements are saved without a pause: 16 of 16, no deadlock. With two locks taken out on purpose 4 of the first 12 fail; on the SQL before the audit three of the lined-up cases fail (deleting while the first save is being written, moving the class to another group: PostgreSQL deadlock, a picture shared while the clean-up runs), and the last case never ends there, because the old 1050 refuses a second run.
-- **NOT RUN:** anything hosted; real storage (here only its table); the Edge Function `picture-cleanup` (P343's); a real phone.
+- **NOT RUN by this lane:** anything hosted (P314's read-back is at the top); real storage (here only its table); the Edge Function `picture-cleanup` (P343's); a real phone.
 
 Files, in the order to apply:
 
@@ -907,9 +925,29 @@ Files, in the order to apply:
 | 9475b177d | `202612281030_v66_class_notes_reads.sql` |
 | 739beb896 | `202612281040_v66_ai_uses.sql` |
 | dfd257517 | `202612281050_v66_moment_pictures.sql` |
-| 76dc421f9 | `202612281060_v66_moment_pictures_schedule.sql` (after picture-cleanup is deployed) |
+| 76dc421f9 | `202612281060_v66_moment_pictures_schedule.sql` (applied after picture-cleanup was deployed) |
+| 26a931561 | `202612281070_v66_child_left_early.sql` (after 1050; does not need 1060; section 13) |
 | 0a972af72 | `202612281900_v66_close_old_ways.sql` (NOT before V6.6 is in main) |
 
 ### 12. Section 6.7, the old ways: `202612281900_v66_close_old_ways`, NOT APPLIED
 Nobody can make a voice note or upload to `voice-notes`; `prepare_class_media` refuses a video; the bucket takes pictures only. Nothing is deleted, the sweep runs on. Way back: `202612281900_v66_close_old_ways.down.txt`. Tests: `tests/v66-close-old-ways-candidate.test.ts`.
 **Before it is applied, besides V6.6 in `main`:** "To parents" uses `create_voice_note` for Voice **and for "Type instead"** (`src/voice/service.ts`). Both must be moved first, or typed messages stop too.
+
+### 13. A last day that was put back: `202612281070_v66_child_left_early`, APPLIED to parentplus-dev 28 Dec 2026
+QA-DEF-15108 (S3, P360, 28 Dec 2026). A coach saves a class review or a moment; meanwhile the owner set the last day of a child in it to before that class (`end_enrolment` allows it when no attendance is recorded after that day). `v66_children` then no longer holds the child, and the **whole** request was refused with `child`, on every retry.
+
+**Rule (not separately approved):** in **words** about a class a child may be named who had **joined that class by its date**; the last day and the days away are not asked. The caller must be allowed to write for the class, as before.
+
+| Option | Decision |
+|---|---|
+| Joined by the date of the class | **Taken.** The start of an enrolment is never moved by the app, a last day is. The smallest change that loses nothing |
+| Enrolled at any time | Not taken: it would also let in a child who joined after that class |
+| Leave the line out and save the rest | Not taken: something the coach said would be gone |
+
+- **Still refused, whole:** a child who joined later, of another class only, of another academy; an assistant, another coach, a coach who left, a parent.
+- **As strict as before:** `v66_children` is not touched, so `class_media_agreements` and `v66_receivers` are not either. A photo or video still takes only children who were in the class on that date, also in its lines. A line that goes over from a photo to a child who left early keeps its words and loses its link to the photo. Consequence: a photo or video recording that names such a child is still refused; its picture stays on the phone.
+- **Accepted:** the database cannot tell a last day set today from one set before the class, so a coach may also write words about a child who had really left. Only that coach and the owner read them, on that child's own page.
+- **Who reads what** is the same: no table, row rule or reading function changes.
+- **What it replaces:** the texts of `coach_private.v66_put_lines` and `public.save_capture` (same signatures and rights, checked by md5 first, `v66_children` too); new `coach_private.v66_joined`, which nobody can call from outside. Whoever runs 1020 again must run 1070 after it. Way back: `202612281070_v66_child_left_early.down.txt` gives back the two texts of 1020.
+- **Not repaired here:** a class date that the owner moves into **another group** before the coach saves. Its children never belonged to that group, so the review is still refused.
+- **Tested:** `tests/v66-child-left-early-candidate.test.ts`, 31 tests, seen failing first (the refused request goes through unchanged after the file; two phones; retry; child back in class, archived; who stays refused; pictures; readers; twice, guard, way back). Three older expectations in `tests/v66-class-review-candidate.test.ts` follow the new rule; all V6.6 database tests: 207 of 207. PostgreSQL 17.11: `testing/v6/p342/race-1070.mts` passes and fails with the way back in; `race.mts` 16 of 16. P360's own probe of changing classes: every line passes, the three that failed before too (a class moved past a last day; two classes joined into one). The 253 older test files with a database, with this file among those of V6.6: 3,260 passed, 2 expected to fail, none failed (most build only a part of the schema and do not get these functions, section 11). NOT RUN: anything hosted.

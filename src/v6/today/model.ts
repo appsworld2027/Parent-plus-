@@ -12,6 +12,8 @@ export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
+/** Under this name the last rows are kept in shell/seen.ts. The check step of Record reads them there without a connection. */
+export const todayKey = (academy: string, timezone: string) => `today ${academy} ${timezone}`;
 export type TodayRows = {
   timezone: string;
   batches: { id: string; name: string }[];
@@ -27,7 +29,7 @@ export type TodayRows = {
   draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
   everyone: { id: string; name: string; left?: boolean }[];
-  lastFeedbackAt: string | null;
+  lastFeedbackAt: string | null; /** The same for each class. Left out: not known by class. */ feedbackBy?: Record<string, string>;
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
   present: Record<string, number>;
@@ -35,6 +37,7 @@ export type TodayRows = {
   saved?: Record<string, Marks>;
   waiting?: Record<string, Marks>;
   lastSeenAt: string | null; /** The last absence of a week or longer that is over (absence.ts). */ away?: { from: string; until: string } | null;
+  /** Questions about timings on the public page since that visit (asked.ts); read for a welcome back only. */ asked?: number;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
   /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
   /** Messages that coaches saved, for the owner to send (V6-R-24). */ forOwner?: SavedNote[];
@@ -47,15 +50,13 @@ export type LiveView = { sessionId: string; batchId: string; batchName: string; 
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
   stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; courseUnknown: boolean; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
-  ended: TodaySession | null; attendanceSaved: boolean;
+  ended: TodaySession | null; /** It ended in the last two hours. */ lately: boolean; attendanceSaved: boolean;
   /** A class of theirs has taken place since this coach joined. */ hasTaught: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 export const ENDED_FOR_MS = 2 * HOUR;
-/** A class started and never ended stops counting as running this long after its planned end. */
-const LEFT_OPEN_MS = 4 * HOUR;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
@@ -113,7 +114,10 @@ function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, seen: (s: To
 
 /** How many children came: with the marks that wait on this phone, for the coach has dealt with those (QA-DEF-14005). */
 const here = (rows: TodayRows, id: string) => (rows.waiting?.[id] ? Object.values({ ...rows.saved?.[id], ...rows.waiting[id] }).filter(m => m === 'present' || m === 'late').length : rows.present[id] ?? 0);
-export function buildToday(rows: TodayRows, at: Date): TodayView {
+/** The same facts once this class was ended at `at`. */
+export const ended = (rows: TodayRows, id: string, at: Date): TodayRows => { const run = rows.runs.find(r => r.session_id === id), start = rows.sessions.find(s => s.id === id)?.starts_at ?? at.toISOString(); return { ...rows, runs: [{ session_id: id, started_at: run?.started_at ?? start, ended_at: run?.ended_at ?? at.toISOString() }, ...rows.runs.filter(r => r !== run)] }; };
+/** `reviewed`: the class dates this coach has reviewed. Left out: not known, then a finished class goes with the first feedback, as before V6.6. */
+export function buildToday(rows: TodayRows, at: Date, reviewed?: ReadonlySet<string>): TodayView {
   const now = at.getTime(), tz = rows.timezone;
   const names = new Map(rows.batches.map(b => [b.id, b.name]));
   const sessions = rows.sessions.filter(s => names.has(s.batch_id));
@@ -127,8 +131,8 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     if (s.status === 'cancelled') return false;
     const run = runs.get(s.id);
     if (run?.ended_at) return false;
-    if (run) return now < Date.parse(s.ends_at) + LEFT_OPEN_MS;
-    return Date.parse(s.starts_at) <= now && now < Date.parse(s.ends_at);
+    // Over at its planned end, also when nobody tapped End class: as Classes says it (V6-GAP-24).
+    return (!!run || Date.parse(s.starts_at) <= now) && now < Date.parse(s.ends_at);
   });
   const endOf = (s: TodaySession) => {
     const run = runs.get(s.id);
@@ -137,7 +141,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   const taught = new Set(own.filter(s => s.status !== 'cancelled' && s !== running && endOf(s) <= now).map(s => s.id));
   const lastEnded = own.filter(s => taught.has(s.id)).reduce((latest, s) => Math.max(latest, endOf(s)), -Infinity);
   const ended = own.find(s => taught.has(s.id) && endOf(s) === lastEnded) ?? null;
-  const feedback = rows.lastFeedbackAt ? Date.parse(rows.lastFeedbackAt) : -Infinity;
+  const sent = rows.feedbackBy && ended ? rows.feedbackBy[ended.batch_id] : rows.lastFeedbackAt, feedback = sent ? Date.parse(sent) : -Infinity;
 
   const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
   const child = (id?: string) => (id && rows.everyone.find(k => k.id === id && !k.left)?.name) || null;
@@ -146,12 +150,14 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   const seen = (s: TodaySession) => runs.has(s.id) || (s.attendance_revision ?? 0) > 0 || (rows.marks[s.id] ?? 0) > 0, daysAway = awayDays(rows.lastSeenAt, at, tz);
   // It stood in the timetable while the coach was away, now or the last time.
   const missed = (s: TodaySession) => { const end = Date.parse(s.ends_at); return ((daysAway ?? 0) >= SHORT_AWAY_DAYS && end > Date.parse(rows.lastSeenAt!)) || (!!rows.away && end > Date.parse(rows.away.from) && end <= Date.parse(rows.away.until)); };
+  // Someone who was away is welcomed back first, unless something says this class took place (V6-R-19, QA-DEF-13618).
+  const lately = now - lastEnded < ENDED_FOR_MS && !!ended && (seen(ended) || !missed(ended)), told = feedback >= lastEnded;
   const facts: StageFacts = {
     signedIn: true,
     setupFinished: rows.batches.length > 0 || rows.studentCount > 0,
     classRunning: !!running,
-    // Someone who was away is welcomed back first, unless something says this class took place (V6-R-19, QA-DEF-13618).
-    classEnded: now - lastEnded < ENDED_FOR_MS && feedback < lastEnded && !!ended && (seen(ended) || !missed(ended)),
+    // It stays until it is reviewed and the parents were told (V6.6-CHG-44). Told and only not reviewed, it lets messages that wait for approval go first.
+    classEnded: lately && (!told || (!!reviewed && !reviewed.has(ended!.id) && updates.length === 0)),
     daysAway,
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
@@ -174,7 +180,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   // Without a class to come, the class whose course was confirmed last speaks for the academy.
   const about = running?.batch_id ?? soon?.batch_id ?? Object.entries(rows.teach.started ?? {}).sort((a, b) => b[1].localeCompare(a[1]))[0]?.[0], course = about ? courseOf(rows.teach, about, at) : null;
   return {
-    stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
+    stage: stageOf(facts), facts, live, updates, ended, lately, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(own, taught, seen, missed, today, now, tz),

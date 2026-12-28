@@ -1,0 +1,5 @@
+# Q363d: the last train, v6.6/last-ai 758ad5055, #948 (P363, 28 Dec 2026)
+- `testing/v6/p351/last.sh`, begun 23:53 in India. Walks with a class "20 minutes ago" or "in 50 minutes" cannot prove anything around midnight: gymnastics lost one check that way ("before class": the class was tomorrow's) and the run was stopped. All walks were then run on the same build with an academy in the time zone Europe/Berlin (`TZONE`, testing/v6/p351/real.ts); the app takes day and time from the academy.
+- New, `train`: a clean console (15043 to 15046), a class reviewed on another phone meanwhile, a processor six times slower. Two steps of the first try were wrong (a review while a class runs; a question that was not answered) and were mended; the output kept is the last one.
+- 07-12: the first sentence of the first try was no long note. A short run-on sentence with three children and a fall stays whole: a marked line of the class, on no child's page and never for a parent, but it is not asked whose fall it was. Written down as an observation for after main, no row.
+- Not tried: a review refused by the server later (P356 tested it against the pretend server).

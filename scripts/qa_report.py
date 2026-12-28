@@ -5,7 +5,7 @@ Usage: python3 scripts/qa_report.py [--date YYYY-MM-DD] [--base-url URL]
 Output: testing/results/reports/<date>/QA_Report.html and QA_Report.xlsx
 
 Inputs: testing/test-pack/scenarios.csv; run result CSVs (testing/**/*results*.csv);
-REMARKS.csv files; screenshots testing/**/<test_id>--<step>.png or .webp; defect tables in
+REMARKS.csv files; screenshots testing/**/<test_id>--<step>.png, .webp or .jpg; defect tables in
 testing/QA_SESSION_STATE.md; testing/PROTOTYPE_PARITY.md.
 --base-url (e.g. https://raw.githubusercontent.com/<owner>/<repo>/<branch>/) makes
 image links absolute, for a copy published outside the repository.
@@ -21,7 +21,7 @@ NONUI_TYPES = {"unit", "database", "database/integration", "security", "authoriz
                "performance", "concurrency", "integration", "load", "component", "data integrity", "reliability"}
 IMPACT_ORDER = {"high": 0, "h": 0, "medium": 1, "m": 1, "low": 2, "l": 2}
 EFFORT_ORDER = {"small": 0, "s": 0, "medium": 1, "m": 1, "large": 2, "l": 2}
-PICTURES = (".png", ".webp")
+PICTURES = (".png", ".webp", ".jpg", ".jpeg")
 DEF_RE = re.compile(r"QA-DEF-\d+(?:/\d+)*")
 CAT_ALIAS = {"wording": "Content and wording", "usability": "Usability and flow", "a11y": "Accessibility",
              "visual": "Visual and prototype parity", "performance": "Performance and reliability"}

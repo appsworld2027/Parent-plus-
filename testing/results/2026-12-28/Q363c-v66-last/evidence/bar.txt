@@ -1,0 +1,66 @@
+PASS  R75  320 x 640: Home, Classes, Record, Students, Feedback  ->  ["Home","Classes","Record anything: audio, video, photo, file or words","Students","Feedback"]
+PASS  R75  320 x 640: in the middle, not a tab  ->  {"mid":0,"current":["page",null,null,null,null]}
+PASS  14-3  320 x 640: Record says that a sheet opens  ->  Record anything: audio, video, photo, file or words
+PASS  14-1  320 x 640: each button at least 44 x 44  ->  0
+PASS  14-1  320 x 640: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":320,"bar":[558.59375,640],"rec":[545.59375,628]}
+PASS  R75  360 x 640: Home, Classes, Record, Students, Feedback  ->  ["Home","Classes","Record anything: audio, video, photo, file or words","Students","Feedback"]
+PASS  R75  360 x 640: in the middle, not a tab  ->  {"mid":0,"current":["page",null,null,null,null]}
+PASS  14-3  360 x 640: Record says that a sheet opens  ->  Record anything: audio, video, photo, file or words
+PASS  14-1  360 x 640: each button at least 44 x 44  ->  0
+PASS  14-1  360 x 640: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":360,"bar":[558.59375,640],"rec":[545.59375,628]}
+PASS  R75  320 x 640, text twice as large: Record in the middle  ->  {"away":0,"barHeight":91}
+PASS  14-1  320 x 640, text twice as large: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":320,"bar":[549.203125,640],"rec":[536.203125,628]}
+PASS  14-1  320 x 640, Home: the last button can be reached above bar and Record  ->  {"ok":true,"name":"GrowthExpand your classes","bottom":515.015625,"bar":558.59375,"record":545.59375}
+PASS  R75  320 x 640, Home: Record there, Home marked  ->  ["page",null,null,null,null]
+PASS  14-1  360 x 640, Home: the last button can be reached above bar and Record  ->  {"ok":true,"name":"GrowthExpand your classes","bottom":514.609375,"bar":558.59375,"record":545.59375}
+PASS  R75  360 x 640, Home: Record there, Home marked  ->  ["page",null,null,null,null]
+PASS  14-1  320 x 640, Classes: the last button can be reached above bar and Record  ->  {"ok":true,"name":"Open Fictional Clay Class","bottom":320.3125,"bar":558.59375,"record":545.59375}
+PASS  R75  320 x 640, Classes: Record there, Classes marked  ->  [null,"page",null,null,null]
+PASS  14-1  360 x 640, Classes: the last button can be reached above bar and Record  ->  {"ok":true,"name":"Open Fictional Clay Class","bottom":320.3125,"bar":558.59375,"record":545.59375}
+PASS  R75  360 x 640, Classes: Record there, Classes marked  ->  [null,"page",null,null,null]
+PASS  14-1  320 x 640, Students: the last button can be reached above bar and Record  ->  {"ok":true,"name":"+ Add students","bottom":299.5,"bar":558.59375,"record":545.59375}
+PASS  R75  320 x 640, Students: Record there, Students marked  ->  [null,null,null,"page",null]
+PASS  14-1  360 x 640, Students: the last button can be reached above bar and Record  ->  {"ok":true,"name":"+ Add students","bottom":299.5,"bar":558.59375,"record":545.59375}
+PASS  R75  360 x 640, Students: Record there, Students marked  ->  [null,null,null,"page",null]
+PASS  14-1  320 x 640, Feedback: the last button can be reached above bar and Record  ->  {"ok":true,"name":"🎙RecordingsEverything you record and ke","bottom":529,"bar":558.59375,"record":545.59375}
+PASS  R75  320 x 640, Feedback: Record there, Feedback marked  ->  [null,null,null,null,"page"]
+PASS  14-1  360 x 640, Feedback: the last button can be reached above bar and Record  ->  {"ok":true,"name":"🎙RecordingsEverything you record and ke","bottom":529,"bar":558.59375,"record":545.59375}
+PASS  R75  360 x 640, Feedback: Record there, Feedback marked  ->  [null,null,null,null,"page"]
+PASS  R75  360 x 640, text twice as large: Record in the middle  ->  {"away":0,"barHeight":91}
+PASS  14-1  360 x 640, text twice as large: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":360,"bar":[549.203125,640],"rec":[536.203125,628]}
+PASS  R75  390 x 640: Home, Classes, Record, Students, Feedback  ->  ["Home","Classes","Record anything: audio, video, photo, file or words","Students","Feedback"]
+PASS  R75  390 x 640: in the middle, not a tab  ->  {"mid":0,"current":["page",null,null,null,null]}
+PASS  14-3  390 x 640: Record says that a sheet opens  ->  Record anything: audio, video, photo, file or words
+PASS  14-1  390 x 640: each button at least 44 x 44  ->  0
+PASS  14-1  390 x 640: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":390,"bar":[558.59375,640],"rec":[545.59375,628]}
+PASS  R75  390 x 640, text twice as large: Record in the middle  ->  {"away":0,"barHeight":91}
+PASS  14-1  390 x 640, text twice as large: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":390,"bar":[549.203125,640],"rec":[536.203125,628]}
+PASS  14-1  390 x 640, Home: the last button can be reached above bar and Record  ->  {"ok":true,"name":"GrowthExpand your classes","bottom":514.609375,"bar":558.59375,"record":545.59375}
+PASS  R75  390 x 640, Home: Record there, Home marked  ->  ["page",null,null,null,null]
+PASS  14-1  390 x 640, Classes: the last button can be reached above bar and Record  ->  {"ok":true,"name":"Open Fictional Clay Class","bottom":320.3125,"bar":558.59375,"record":545.59375}
+PASS  R75  390 x 640, Classes: Record there, Classes marked  ->  [null,"page",null,null,null]
+PASS  14-1  390 x 640, Students: the last button can be reached above bar and Record  ->  {"ok":true,"name":"+ Add students","bottom":299.5,"bar":558.59375,"record":545.59375}
+PASS  R75  390 x 640, Students: Record there, Students marked  ->  [null,null,null,"page",null]
+PASS  R75  430 x 640: Home, Classes, Record, Students, Feedback  ->  ["Home","Classes","Record anything: audio, video, photo, file or words","Students","Feedback"]
+PASS  R75  430 x 640: in the middle, not a tab  ->  {"mid":0,"current":["page",null,null,null,null]}
+PASS  14-3  430 x 640: Record says that a sheet opens  ->  Record anything: audio, video, photo, file or words
+PASS  14-1  430 x 640: each button at least 44 x 44  ->  0
+PASS  14-1  430 x 640: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":430,"bar":[558.59375,640],"rec":[545.59375,628]}
+PASS  14-1  390 x 640, Feedback: the last button can be reached above bar and Record  ->  {"ok":true,"name":"🎙RecordingsEverything you record and ke","bottom":528.796875,"bar":558.59375,"record":545.59375}
+PASS  R75  390 x 640, Feedback: Record there, Feedback marked  ->  [null,null,null,null,"page"]
+PASS  14-1  430 x 640, Home: the last button can be reached above bar and Record  ->  {"ok":true,"name":"GrowthExpand your classes","bottom":514.671875,"bar":558.59375,"record":545.59375}
+PASS  R75  430 x 640, Home: Record there, Home marked  ->  ["page",null,null,null,null]
+PASS  R75  430 x 640, text twice as large: Record in the middle  ->  {"away":0,"barHeight":91}
+PASS  14-1  430 x 640, text twice as large: buttons of the bar do not cover each other, nothing sideways, bar at the bottom  ->  {"over":[],"wide":430,"bar":[549.203125,640],"rec":[536.203125,628]}
+PASS  14-2  Tab goes through the bar in the order one sees  ->  ["Home","Classes","Record anything: audio, video, photo, file or words","Students","Feedback"]
+PASS  14-2  each shows where one is  ->  [true,true,true,true,true]
+PASS  14-1  430 x 640, Classes: the last button can be reached above bar and Record  ->  {"ok":true,"name":"Open Fictional Clay Class","bottom":320.3125,"bar":558.59375,"record":545.59375}
+PASS  R75  430 x 640, Classes: Record there, Classes marked  ->  [null,"page",null,null,null]
+PASS  14-2  Enter on Record opens a sheet with a name  ->  {"name":"Record anything","inside":true,"words":"Record anything\n×\nCapture\nReview\nKeep\nVoices, photos, files or words. Kept only if you say so.\n🔒 Sound and video are never saved in the cloud. Photos and video"}
+PASS  14-1  430 x 640, Students: the last button can be reached above bar and Record  ->  {"ok":true,"name":"+ Add students","bottom":299.5,"bar":558.59375,"record":545.59375}
+PASS  R75  430 x 640, Students: Record there, Students marked  ->  [null,null,null,"page",null]
+PASS  14-2  Esc closes it and the focus is on Record again  ->  v6-record
+PASS  14-1  430 x 640, Feedback: the last button can be reached above bar and Record  ->  {"ok":true,"name":"🎙RecordingsEverything you record and ke","bottom":528.796875,"bar":558.59375,"record":545.59375}
+PASS  R75  430 x 640, Feedback: Record there, Feedback marked  ->  [null,null,null,null,"page"]
+PASS  14-4  control: otherwise it turns  ->  {"changed":true,"running":2}
+PASS  14-4  reduced motion: the ring stands still  ->  {"changed":false,"running":0}

@@ -106,7 +106,7 @@ describe('Families', () => {
     await tap('Back'); expect(back).toHaveBeenCalledTimes(1);
   });
   it('a family to invite opens that student in V6, after it was read afresh', async () => {
-    await show(); await tap('Invite Fictional Tara\'s family'); expect(fam.loadFamilies).toHaveBeenCalledTimes(2); expect(shell.go).toHaveBeenCalledWith('student', { student: 's2' });
+    await show(); await tap('Invite Fictional Tara\'s family'); expect(fam.loadFamilies).toHaveBeenCalledTimes(2); expect(shell.go).toHaveBeenCalledWith('student', { student: 's2', to: 'parent' });
   });
   it('a child that left meanwhile is said so, and nothing opens', async () => { await show(); fam.loadFamilies.mockResolvedValue([ROWS[0]]); await tap('Invite Fictional Tara\'s family'); expect(alerts()).toContain('That child is no longer on your list.'); expect(shell.go).not.toHaveBeenCalled(); });
   it('an answer that comes after the coach left opens nothing', async () => {

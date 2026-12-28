@@ -1,6 +1,7 @@
 // Who is asked, and how (10-V6.6-CHANGES 6.5). Free services only, Cloudflare first and Groq behind it, and only one that keeps nothing of what it is given.
 // A key alone never switches anything on: GROQ_API_KEY belongs to the live app as well. Three things must be there: the job's own switch "on", the service's key, and the service's own "zero data retention confirmed".
 // Read from the makers' own pages on 28 Dec 2026: 10-V6.6-CHANGES 6.5.
+import { LIMITS } from './contract.ts';
 import type { Kind, Piece } from './sound.ts';
 import { MIME } from './sound.ts';
 import type { Question } from './sort.ts';
@@ -14,7 +15,7 @@ export const SETTINGS = {
   sort: { on: 'REVIEW_SORT_AI', services: 'REVIEW_SORT_SERVICES', usual: ['cloudflare', 'groq'] },
   moment: { on: 'MOMENT_NOTES_AI', services: 'MOMENT_NOTES_SERVICES', usual: ['cloudflare'] },
 } as const satisfies Record<Job, { on: string; services: string; usual: Service[] }>;
-export const MODELS = { cloudflare: { hear: '@cf/openai/whisper-large-v3-turbo', think: '@cf/google/gemma-4-26b-a4b-it' }, groq: { hear: 'whisper-large-v3-turbo', think: 'openai/gpt-oss-120b' } } as const;
+export const MODELS = { cloudflare: { hear: '@cf/openai/whisper-large-v3-turbo', think: '@cf/google/gemma-4-26b-a4b-it' }, groq: { hear: 'whisper-large-v3', think: 'openai/gpt-oss-120b' } } as const;
 
 /** Nothing of the service's own text is in it: that text may repeat the coach's words. */
 export class ServiceFault extends Error { kind: 'full' | 'fault'; constructor(kind: 'full' | 'fault') { super(kind); this.kind = kind; } }
@@ -25,6 +26,8 @@ export function mayAsk(env: Env, service: Service): boolean {
   if (service === 'cloudflare') return env.CLOUDFLARE_ZDR_CONFIRMED === 'yes' && !!env.CLOUDFLARE_API_TOKEN && /^[0-9a-z]{8,64}$/i.test(env.CLOUDFLARE_ACCOUNT_ID ?? '');
   return service === 'groq' && env.GROQ_ZDR_CONFIRMED === 'yes' && !!env.GROQ_API_KEY;
 }
+/** A long note is slow at Cloudflare's model, so Groq is asked first (measured 28 Dec 2026: testing/v6/p314/v66-ai-measurement-2.md). */
+export const sortOrder = (services: readonly Service[], letters: number): Service[] => (letters > LIMITS.longWords && services.includes('groq') ? ['groq', ...services.filter(s => s !== 'groq')] : [...services]);
 export function readServices(env: Env, job: Job): { state: 'OFF' | 'SETUP' | 'ON'; services: Service[] } {
   const own = SETTINGS[job]; if (env[own.on] !== 'on') return { state: 'OFF', services: [] };
   const asked = (env[own.services]?.trim() ? env[own.services]!.split(',').map(s => s.trim()) : [...own.usual]) as Service[];
@@ -67,8 +70,8 @@ export function think(env: Env, services: readonly Service[], q: Question, pictu
 const number = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NAMES: Record<Kind, string> = { webm: 'webm', mp4: 'm4a', ogg: 'ogg', mp3: 'mp3', wav: 'wav', flac: 'flac' };
 /** Sound to pieces of words. No name and no word of the class is given as a hint. The sound itself holds the names that were spoken: that cannot be helped, and is why only a service that keeps nothing is asked. */
-export function hear(env: Env, services: readonly Service[], sound: Uint8Array, kind: Kind, language: string | undefined, signal: AbortSignal, ms: number, ask: Fetch = fetch): Promise<Piece[]> {
-  return inOrder(env, services, signal, ms, async (service, stop) => {
+export function hear(env: Env, services: readonly Service[], sound: Uint8Array, kind: Kind, language: string | undefined, signal: AbortSignal, ms: number, ask: Fetch = fetch): Promise<{ service: Service; pieces: Piece[] }> {
+  return inOrder(env, services, signal, ms, async (service, stop) => ({ service, pieces: await (async (): Promise<Piece[]> => {
     if (service === 'stand-in') return [{ start: 0, text: 'Sample words from the stand-in, nobody listened to the recording.', noSpeech: 0, sure: 0, repeats: 1 }];
     let b: Record<string, unknown>;
     if (service === 'cloudflare') b = await body(await ask(cloudflare(env, `run/${MODELS.cloudflare.hear}`), { method: 'POST', signal: stop, headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: base64(sound), task: 'transcribe', vad_filter: true, condition_on_previous_text: false, ...(language ? { language } : {}) }) })).then(x => (x.result ?? {}) as Record<string, unknown>);
@@ -78,5 +81,11 @@ export function hear(env: Env, services: readonly Service[], sound: Uint8Array, 
     }
     if (Array.isArray(b.segments) && b.segments.length) return (b.segments as Record<string, unknown>[]).flatMap(s => (s && typeof s.text === 'string' ? [{ start: number(s.start) ?? 0, text: s.text, noSpeech: number(s.no_speech_prob), sure: number(s.avg_logprob), repeats: number(s.compression_ratio) }] : []));
     if (typeof b.text !== 'string') throw new ServiceFault('fault'); return b.text.trim() ? [{ start: 0, text: b.text, noSpeech: null, sure: null, repeats: null }] : [];
-  });
+  })() }));
+}
+const URDU = /[\u0600-\u06FF]/;
+/** Without a language, because "hi" for every recording spoils the English words. Whisper sometimes writes Hindi in Urdu letters: then the same service is asked once more, in Hindi. `again` counts that second use; when it says no, or the second answer fails, the first stays. */
+export async function hearHindi(env: Env, services: readonly Service[], sound: Uint8Array, kind: Kind, signal: AbortSignal, ms: number, again: () => Promise<boolean>, ask: Fetch = fetch): Promise<Piece[]> {
+  const end = Date.now() + ms, { service, pieces } = await hear(env, services, sound, kind, undefined, signal, ms, ask); if (!pieces.some(p => URDU.test(p.text)) || !await again().catch(() => false)) return pieces;
+  try { const second = await hear(env, [service], sound, kind, 'hi', signal, end - Date.now(), ask); return second.pieces.length ? second.pieces : pieces; } catch { return pieces; }
 }

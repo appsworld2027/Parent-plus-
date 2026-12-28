@@ -1,6 +1,6 @@
 // V6.6 (10-V6.6-CHANGES 6.5): which service may be asked, in which order, and how. No service is asked here: every answer is written in this file.
 import { describe, expect, test, vi } from 'vitest';
-import { hear, readServices, ServiceFault, think, type Env } from '../supabase/functions/_shared/review/services';
+import { hear, hearHindi, readServices, ServiceFault, sortOrder, think, type Env } from '../supabase/functions/_shared/review/services';
 
 const FULL: Env = { REVIEW_WORDS_AI: 'on', REVIEW_SORT_AI: 'on', MOMENT_NOTES_AI: 'on', CLOUDFLARE_ACCOUNT_ID: 'acc0000000000000000000000000000f', CLOUDFLARE_API_TOKEN: 'cf-token', CLOUDFLARE_ZDR_CONFIRMED: 'yes', GROQ_API_KEY: 'groq-key', GROQ_ZDR_CONFIRMED: 'yes' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -43,18 +43,27 @@ describe('how they are asked', () => {
     expect(JSON.parse(String(init!.body))).toMatchObject({ model: 'openai/gpt-oss-120b', reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 4000, response_format: { type: 'json_schema', json_schema: { strict: true } } });
   });
   test('Cloudflare, sound: base64, silence filtered, no loops, no names given as a hint', async () => {
-    const f = fake(() => heardCf.clone()); expect(await hear(FULL, ['cloudflare'], Uint8Array.from([1, 2, 3]), 'webm', 'hi', never(), 5000, f)).toEqual([{ start: 0.2, text: 'Good class.', noSpeech: 0.01, sure: -0.2, repeats: 1 }]);
+    const f = fake(() => heardCf.clone()); expect((await hear(FULL, ['cloudflare'], Uint8Array.from([1, 2, 3]), 'webm', 'hi', never(), 5000, f)).pieces).toEqual([{ start: 0.2, text: 'Good class.', noSpeech: 0.01, sure: -0.2, repeats: 1 }]);
     expect(f.mock.calls[0][0]).toBe(`https://api.cloudflare.com/client/v4/accounts/${FULL.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/openai/whisper-large-v3-turbo`); expect(JSON.parse(String(f.mock.calls[0][1]!.body))).toEqual({ audio: 'AQID', task: 'transcribe', vad_filter: true, condition_on_previous_text: false, language: 'hi' });
   });
   test('Groq, sound: a file of the right kind, with its parts', async () => {
-    const f = fake(() => json({ text: 'Hello all.', segments: [{ start: 1, text: ' Hello all.', no_speech_prob: 0, avg_logprob: -0.1, compression_ratio: 1 }] })); expect(await hear(FULL, ['groq'], new Uint8Array(3), 'mp4', undefined, never(), 5000, f)).toHaveLength(1);
-    const form = f.mock.calls[0][1]!.body as FormData; expect(f.mock.calls[0][0]).toBe('https://api.groq.com/openai/v1/audio/transcriptions'); expect([form.get('model'), form.get('response_format'), form.get('temperature'), form.get('language'), form.get('prompt')]).toEqual(['whisper-large-v3-turbo', 'verbose_json', '0', null, null]); expect((form.get('file') as File).name).toBe('sound.m4a'); expect((form.get('file') as File).type).toBe('audio/mp4');
+    const f = fake(() => json({ text: 'Hello all.', segments: [{ start: 1, text: ' Hello all.', no_speech_prob: 0, avg_logprob: -0.1, compression_ratio: 1 }] })); expect((await hear(FULL, ['groq'], new Uint8Array(3), 'mp4', undefined, never(), 5000, f)).pieces).toHaveLength(1);
+    const form = f.mock.calls[0][1]!.body as FormData; expect(f.mock.calls[0][0]).toBe('https://api.groq.com/openai/v1/audio/transcriptions'); expect([form.get('model'), form.get('response_format'), form.get('temperature'), form.get('language'), form.get('prompt')]).toEqual(['whisper-large-v3', 'verbose_json', '0', null, null]); expect((form.get('file') as File).name).toBe('sound.m4a'); expect((form.get('file') as File).type).toBe('audio/mp4');
   });
-  test('a service that gives only the words', async () => { expect(await hear(FULL, ['cloudflare'], new Uint8Array(3), 'ogg', undefined, never(), 5000, fake(() => json({ result: { text: 'Good class.' }, success: true })))).toEqual([{ start: 0, text: 'Good class.', noSpeech: null, sure: null, repeats: null }]); });
+  test('a service that gives only the words', async () => { expect((await hear(FULL, ['cloudflare'], new Uint8Array(3), 'ogg', undefined, never(), 5000, fake(() => json({ result: { text: 'Good class.' }, success: true })))).pieces).toEqual([{ start: 0, text: 'Good class.', noSpeech: null, sure: null, repeats: null }]); });
   test('an answer in a fence, or in Cloudflare’s own envelope, is read', async () => { expect(await think(FULL, ['cloudflare'], question, [], never(), 5000, fake(() => chat('```json\n{"lines":[]}\n```')))).toEqual({ lines: [] }); expect(await think(FULL, ['cloudflare'], question, [], never(), 5000, fake(() => json({ result: { response: { lines: [] } }, success: true })))).toEqual({ lines: [] }); });
-  test('the stand-in asks nobody', async () => { const f = fake(() => chat({})); expect(await think({}, ['stand-in'], question, [], never(), 5000, f)).toEqual({ sample: true }); expect((await hear({}, ['stand-in'], new Uint8Array(3), 'webm', undefined, never(), 5000, f))[0].text).toMatch(/stand-in/); expect(f).not.toHaveBeenCalled(); });
+  test('the stand-in asks nobody', async () => { const f = fake(() => chat({})); expect(await think({}, ['stand-in'], question, [], never(), 5000, f)).toEqual({ sample: true }); expect((await hear({}, ['stand-in'], new Uint8Array(3), 'webm', undefined, never(), 5000, f)).pieces[0].text).toMatch(/stand-in/); expect(f).not.toHaveBeenCalled(); });
 });
 
+describe('Hindi written in Urdu letters', () => {
+  const says = (text: string) => () => json({ success: true, result: { text, segments: [{ start: 0, text }] } }), run = (f: ReturnType<typeof fake>, again: () => Promise<boolean> = async () => true) => hearHindi(FULL, ['cloudflare', 'groq'], new Uint8Array(3), 'webm', never(), 9000, again, f).then(p => p.map(x => x.text).join(' '));
+  test('the first question has no language; Urdu letters: the same service is asked once more, in Hindi', async () => { const f = fake(says('آج کلاس اچھی تھی'), says('आज क्लास अच्छी थी')), again = vi.fn(async () => true); expect(await run(f, again)).toBe('आज क्लास अच्छी थी'); expect(again).toHaveBeenCalledTimes(1); expect(f.mock.calls.map(c => [new URL(String(c[0])).host, JSON.parse(String(c[1]!.body)).language])).toEqual([['api.cloudflare.com', undefined], ['api.cloudflare.com', 'hi']]); });
+  test('no Urdu letters: asked once', async () => { const f = fake(says('आज class अच्छी थी')); await run(f); expect(f).toHaveBeenCalledTimes(1); });
+  test('the second question is not allowed, or fails: the first answer stays', async () => { const f = fake(says('آج')); expect(await run(f, async () => false)).toBe('آج'); expect(f).toHaveBeenCalledTimes(1); expect(await run(fake(says('آج'), () => json({}, 500)))).toBe('آج'); });
+});
+describe('a long note', () => {
+  test('goes to Groq first and leaves Cloudflare its time; a short one the other way', () => { expect(sortOrder(['cloudflare', 'groq'], 300)).toEqual(['cloudflare', 'groq']); expect(sortOrder(['cloudflare', 'groq'], 301)).toEqual(['groq', 'cloudflare']); expect(sortOrder(['cloudflare'], 900)).toEqual(['cloudflare']); });
+});
 describe('when one is full, slow or wrong', () => {
   const both = ['cloudflare', 'groq'] as const;
   test.each([['full', () => json({ errors: [{ code: 3036 }] }, 429)], ['at fault', () => json({}, 500)], ['refusing', () => json({}, 403)], ['not reachable', () => { throw new TypeError('network'); }], ['without words', () => chat('sorry')], ['cut off', () => chat({ lines: [1] }, 'length')], ['unsuccessful', () => json({ success: false, errors: [{ message: 'JSON Mode couldn’t be met' }] })]])('the first is %s: the second is asked, once', async (_w, first) => {

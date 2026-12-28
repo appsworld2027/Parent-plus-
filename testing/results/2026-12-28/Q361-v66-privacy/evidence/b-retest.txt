@@ -1,0 +1,18 @@
+P361 b-retest.txt, V6.6 files on a disposable database, fictional data
+ok  B06 parent, delete_capture: known, unknown, empty id -> ["42501:access","42501:access","42501:access"]
+ok  B06 parent, delete_class_review: known, unknown, empty id -> ["42501:access","42501:access","42501:access"]
+ok  B06 other parent, delete_capture: known, unknown, empty id -> ["42501:access","42501:access","42501:access"]
+ok  B06 other parent, delete_class_review: known, unknown, empty id -> ["42501:access","42501:access","42501:access"]
+ok  B06 removed coach, delete_capture: known, unknown, empty id -> ["42501:access","42501:access","42501:access"]
+ok  B06 removed coach, delete_class_review: known, unknown, empty id -> ["42501:access","42501:access","42501:access"]
+ok  B06 nobody, delete_capture: known, unknown, empty id -> ["42501:","42501:","42501:"]
+ok  B06 nobody, delete_class_review: known, unknown, empty id -> ["42501:","42501:","42501:"]
+ok  B06 no row was left -> 1
+ok  B06 the coach may delete ahead of a late save
+ok  B06 and the late save is refused
+ok  B06 own recording deleted
+ok  B06 1 on the coach’s id
+ok  B06 2 on the coach’s id
+ok  B06 4 on the coach’s id
+ok  B06 6 on the coach’s id
+0 BAD

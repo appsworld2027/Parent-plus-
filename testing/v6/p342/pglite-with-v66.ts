@@ -4,7 +4,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { PGlite as Real } from '../../../node_modules/@electric-sql/pglite/dist/index.js';
 export * from '../../../node_modules/@electric-sql/pglite/dist/index.js';
 
-const FILES = ['1000_v66_agreements', '1010_v66_class_notes_tables', '1020_v66_class_notes_writes', '1030_v66_class_notes_reads', '1040_v66_ai_uses', '1050_v66_moment_pictures'].map(f => readFileSync(`supabase/candidates/20261228${f}.sql`, 'utf8'));
+const FILES = ['1000_v66_agreements', '1010_v66_class_notes_tables', '1020_v66_class_notes_writes', '1030_v66_class_notes_reads', '1040_v66_ai_uses', '1050_v66_moment_pictures', '1070_v66_child_left_early'].map(f => readFileSync(`supabase/candidates/20261228${f}.sql`, 'utf8'));
 const pictures = FILES[5], cut = (from: string, to: string) => pictures.slice(pictures.indexOf(from), pictures.indexOf(to));
 const LOG = process.env.V66_LOG ?? '', DATA = /insert\s+into\s+(auth\.users|public\.\w+)/i;
 const REPLACED: [string, [string, string][]][] = [

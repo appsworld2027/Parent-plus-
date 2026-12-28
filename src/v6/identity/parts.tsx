@@ -17,9 +17,9 @@ import { useStill } from '../../ui/v6/still';
 import { useIdentity, type Identity } from './useIdentity';
 
 type Draw = (data: Identity, facts: Facts, reload: () => Promise<void>) => React.ReactNode;
-export function IdentityPage({ title, sub, contentStyle, scrollRef, children }: { title: string; sub: string | ((live: boolean) => string); children: Draw } & Pick<React.ComponentProps<typeof Page>, 'contentStyle' | 'scrollRef'>) {
+export function IdentityPage({ title, sub, contentStyle, scrollRef, onRoom, children }: { title: string; sub: string | ((live: boolean) => string); children: Draw } & Pick<React.ComponentProps<typeof Page>, 'contentStyle' | 'scrollRef' | 'onRoom'>) {
   const role = useAuth().academy?.role as ShareRole | undefined, { t } = useLook();
-  const may = sharingEntitlements(role).identityAssets, page = (data?: Identity) => ({ title, sub: typeof sub === 'string' ? sub : data && sub(data.live), contentStyle, scrollRef });
+  const may = sharingEntitlements(role).identityAssets, page = (data?: Identity) => ({ title, sub: typeof sub === 'string' ? sub : data && sub(data.live), contentStyle, scrollRef, onRoom });
   return may ? <Loaded page={page}>{children}</Loaded> : <Page {...page()}><EmptyCard icon="🏫" title={t('share.staff-title')} message={t('share.staff-message')} /></Page>;
 }
 function Loaded({ page, children }: { page: (data?: Identity) => React.ComponentProps<typeof Page>; children: Draw }) {

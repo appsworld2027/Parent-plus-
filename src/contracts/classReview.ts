@@ -145,7 +145,7 @@ export const CLASS_REVIEW_EXPORT = {
 // ---- Refusals -------------------------------------------------------------------------------------------------------------------------------------
 /** `code` and `hint` of the error. The texts are for logs; the screens use their own words.
  *  changed: another phone saved first, read again and show the newer one. deleted: it was deleted meanwhile. different: this id was used for something else. shared: take the picture back first.
- *  child: a child who was not in the class on that date (`details` holds the id). agreement: a parent has not agreed (`details` holds the id, where the caller may know it). form, limit: the request itself is wrong.
+ *  child: a child who had not joined the class by that date, or in a photo or video was not in it on that date (202612281070) (`details` holds the id). agreement: a parent has not agreed (`details` holds the id, where the caller may know it). form, limit: the request itself is wrong.
  *  one_child: in a photo or video only the one child who can be seen may be shared, or nobody; more than one, or another one than the recording names, is refused. cancelled: no picture of a cancelled class.
  *  not_connected: no parent of this child, or of this class, is connected; nothing was uploaded or sent. For the coach: "No parent of (child) is connected to Parent Plus yet. Connect them first, then share." For a class: "No parent of this class is connected yet." upload: the picture did not arrive. owner: only the academy's owner shares pictures. empty: nothing to keep.
  *  A caption that names a child is refused by the older name check, without a hint: 22023, or P0409 when it asks whether a word is a name, as for every message to a parent. */

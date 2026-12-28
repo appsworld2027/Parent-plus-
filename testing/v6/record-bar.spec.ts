@@ -15,7 +15,7 @@ for (const width of [320, 360, 390, 430]) for (const big of [false, true]) test(
   for (const to of ['today', 'classes', 'students', 'feedback'] as const) {
     if (to !== 'today') await page.getByTestId('v6-bottombar').getByRole('button', { name: new RegExp(`^${to}$`, 'i') }).click(); await expect(page.getByTestId(`v6-${to}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
     if (big) { await twice(page); await page.waitForTimeout(300); }
-    const mine = await box(record(page)), bar = await box(page.getByTestId('v6-bottombar')); if (!big) expect(Math.abs(mine.x + mine.width / 2 - width / 2)).toBeLessThan(1.5); expect(mine.y + mine.height).toBeLessThanOrEqual(bar.y + bar.height);
+    const mine = await box(record(page)), bar = await box(page.getByTestId('v6-bottombar')); expect(Math.abs(mine.x + mine.width / 2 - width / 2)).toBeLessThan(1.5); expect(mine.y + mine.height).toBeLessThanOrEqual(bar.y + bar.height);
     for (const t of await page.getByTestId('v6-bottombar').getByRole('button').all()) if (await t.getAttribute('data-testid') !== 'v6-record') expect(cross(mine, (await t.boundingBox())!), `${to}: ${await t.innerText()}`).toBe(false);
     const dock = page.getByTestId('v6-dock').getByRole('button'); for (const b of await dock.all()) expect(cross(mine, (await b.boundingBox())!), `${to}: the main button`).toBe(false);
     // What stands last on the page can be scrolled clear of the button.
@@ -36,4 +36,10 @@ for (const reduced of [true, false]) test(`the ring ${reduced ? 'stands still wi
 });
 test('a double click on Record opens the sheet and leaves it open', async ({ page }) => {
   await openToday(page, SUBJECTS[0]); await record(page).dblclick(); await page.waitForTimeout(700); await expect(sheet(page)).toBeVisible(); await button(page, 'Close').click(); await expect(sheet(page)).toHaveCount(0);
+});
+
+test('the words get large and small again: the bar goes to two lines and back to one, in the same order', async ({ page }) => {
+  await openToday(page, SUBJECTS[0]); const high = async () => (await box(page.getByTestId('v6-bottombar'))).height, order = () => page.getByTestId('v6-bottombar').getByRole('button').allInnerTexts(), one = await high(), names = await order();
+  const large = await page.addStyleTag({ content: '[data-testid=v6-bottombar] div[dir=auto]{font-size:22px!important;line-height:31px!important}' }); await expect.poll(high).toBeGreaterThan(one + 40); expect(await order()).toEqual(names);
+  const mine = await box(record(page)); expect(Math.abs(mine.x + mine.width / 2 - 195)).toBeLessThan(1.5); await large.evaluate(e => (e as Element).remove()); await expect.poll(high).toBeCloseTo(one, 0);
 });

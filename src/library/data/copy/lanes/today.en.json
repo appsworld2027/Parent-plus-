@@ -67,5 +67,21 @@
  "today.partly-sent": "Some updates were sent to parents. The rest are still waiting.",
  "today.one-student-course-confirmed": "1 student · course confirmed",
  "today.one-student-choose-a-course": "1 student · choose a course",
- "today.will-ask-again": "Okay. We’ll ask again next time"
+ "today.will-ask-again": "Okay. We’ll ask again next time",
+ "today.theme": "Theme: {theme}",
+ "today.moment": "📷 Moment",
+ "today.activities": "Today’s activities",
+ "today.we-did": "We did {activity}",
+ "today.record-in": "Record a moment in {activity}",
+ "today.activity-line": "{part} · {minutes} min",
+ "today.part-warmup": "Warm-up",
+ "today.part-main": "Main part",
+ "today.part-explore": "Explore",
+ "today.part-close": "Close",
+ "today.tell-the-parents": "Tell the parents",
+ "today.you-approve-every-message": "You approve every message.",
+ "today.asked-timings-once": "A parent asked about timings",
+ "today.asked-timings": "Parents asked about timings {count} times",
+ "today.asked-on-your-page": "On your page",
+ "today.tick-not-saved": "Not saved. Tap it again in a moment."
 }

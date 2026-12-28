@@ -1,0 +1,149 @@
+PASS  03-3  no column for a file, address or transcript  ->  97 columns of 8 tables
+PASS  03-3  a recording with "path"  ->  22023:form
+PASS  03-3  a review with "path"
+PASS  03-3  a recording with "url"  ->  22023:form
+PASS  03-3  a review with "url"
+PASS  03-3  a recording with "transcript"  ->  22023:form
+PASS  03-3  a review with "transcript"
+PASS  03-3  a recording with "audio"  ->  22023:form
+PASS  03-3  a review with "audio"
+PASS  03-3  a recording with "file_name"  ->  22023:form
+PASS  03-3  a review with "file_name"
+PASS  03-3  control: without it both are taken
+PASS  03-3  bucket voice-notes: nothing was put there
+PASS  03-3  bucket parentplus-class-media: nothing was put there
+PASS  08-1  control: saved
+PASS  08-1  control: the coach reads all of it  ->  {"r":1,"c":1}
+PASS  08-1  owner: no word of My teaching or Recordings  ->  0 | 0 | 0 |  | 
+PASS  08-2  owner: class and child lines and the review, reflections empty  ->  {"notes":2,"reflections":[]}
+PASS  08-2  owner: nothing tells that there is a hidden recording or reflection  ->  [null,null]
+PASS  08-1  admin: no word of My teaching or Recordings  ->  0 | 0 | 0 |  | 
+PASS  08-3  admin: nothing of that coach  ->  [0,0]
+PASS  08-1  another coach: no word of My teaching or Recordings  ->  0 | 0 | 0 |  | 
+PASS  08-3  another coach: nothing of that coach  ->  [0,0]
+PASS  08-1  coach who left: no word of My teaching or Recordings  ->  0 | 0 | 0 | 42501:access | 42501:access
+PASS  08-3  coach who left: nothing of that coach  ->  [0,0]
+PASS  08-1  owner elsewhere: no word of My teaching or Recordings  ->  0 | 0 | 0 | 42501:access | 42501:access
+PASS  08-3  owner elsewhere: nothing of that coach  ->  [0,0]
+PASS  08-1  parent: no word of My teaching or Recordings  ->  0 | 0 | 0 | 42501:access | 42501:access
+PASS  08-3  parent: nothing of that coach  ->  [0,0]
+PASS  08-1  other parent: no word of My teaching or Recordings  ->  0 | 0 | 0 | 42501:access | 42501:access
+PASS  08-3  other parent: nothing of that coach  ->  [0,0]
+PASS  08-1  signed out: no word of My teaching or Recordings  ->  42501: | 42501: | 42501: | 42501: | 42501:
+PASS  08-3  signed out: nothing of that coach  ->  ["42501:","42501:"]
+PASS  08-2  the owner sees the line; is the number of the recording there? (only a number, no word)  ->  {"capture":"00000000-0000-4000-8000-000000000905"}
+PASS  08-1  the owner cannot change, delete or probe that recording  ->  ["42501:access"]
+PASS  08-4  a coach who was removed reads nothing  ->  [0,0,0,0,0,0,0,0]
+PASS  08-4  and writes and deletes nothing  ->  ["42501:access","42501:access","42501:access","42501:access"]
+PASS  08-4  nothing was deleted
+PASS  08-5  no direct write by anybody  ->  []
+PASS  08-6  no new function for the signed out  ->  44 new functions
+PASS  08-6  the service’s own functions are not open to people (one helper of the row rules may be)  ->  ["coach_private.v66_my_academy_ids()"]
+PASS  08-6  every definer function has a fixed search path  ->  []
+FAIL  10-2 (contract)  every function the app and the Edge Functions ask for is in the SQL  ->  ["ai_child_names"]
+PASS  07-7  a child who left after the class is kept
+PASS  07-7  joined later: refused  ->  22023:child
+PASS  07-7  another class: refused  ->  22023:child
+PASS  07-7  another academy: refused  ->  22023:child
+PASS  47-3  a cancelled class: the review is kept
+PASS  47-3  and is there with its date  ->  2
+PASS  43-10  500 letters  ->  kept
+PASS  43-10  501 letters  ->  P0409:deleted
+PASS  43-9  only taps, no line
+PASS  42-6  nothing at all  ->  class of another coach
+PASS  42-6  nothing at all, own class  ->  22023:empty
+PASS  12-2  the same save again: same answer, one review  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":0,"revision":1,"saved_at":"2026-12-28T02:38:40.798+00:00"}
+PASS  12-4  a second phone with its own id: told, not written over  ->  P0409:changed
+PASS  12-4  an old revision: told  ->  P0409:changed
+PASS  12-4  the newest one: taken
+PASS  43-8  deleted: the lines are gone
+PASS  43-8  the phone sends the old save once more: it stays deleted  ->  P0409:deleted
+PASS  43-8  a new review of the same class is possible
+PASS  12-4  the owner reviews the same class: a review of their own, the coach’s stays
+PASS  43-1  a moment waits  ->  {"id":"00000000-0000-4000-8000-000000000901","state":"waiting","review":null,"revision":null}
+PASS  43-1  and joins the review  ->  {"id":"00000000-0000-4000-8000-000000000900","joined":1,"revision":1,"saved_at":"2026-12-28T02:38:40.817+00:00"}
+PASS  43-8  a moment after saving joins  ->  {"id":"00000000-0000-4000-8000-000000000930","state":"joined","review":"00000000-0000-4000-8000-000000000900","revision":2}
+PASS  43-8  deleting a recording leaves the line of the saved review
+PASS  43-8  deleting the review leaves the recordings
+PASS  09-1  control: it goes out  ->  00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000961.jpg
+PASS  09-1  Mira’s parent sees row and file  ->  [1,1,1]
+PASS  09-1  other parent: sees nothing  ->  [0,0,0]
+PASS  09-1  coach: sees nothing  ->  [0,0,1]
+PASS  09-1  other: sees nothing  ->  [0,0,0]
+PASS  09-1  admin: sees nothing  ->  [0,0,0]
+PASS  09-1  rival: sees nothing  ->  [0,0,0]
+PASS  09-1  signed out: sees nothing  ->  ["42501:",0,0]
+PASS  09-2  no photos  ->  42501:access
+PASS  09-2  no sharing  ->  42501:agreement
+PASS  09-2  a still from a video, no yes to videos  ->  42501:access
+PASS  09-2  control: a photo, no yes to videos
+PASS  66-3  nobody ever answered: a photo with that child is not even kept  ->  42501:access
+PASS  09-3  two children, sent as one of them  ->  22023:child
+PASS  09-3  two children, sent as one of them  ->  22023:child
+PASS  09-3  two children, sent as none  ->  22023:child
+PASS  09-3  caption "Rehan and Kabir mixed green"  ->  22023:
+PASS  09-3  caption "with KABIR"  ->  22023:
+PASS  09-3  caption "Kabir’s green"  ->  22023:
+PASS  09-3  caption "next to Kabir Sen"  ->  22023:
+PASS  09-3  caption "Mira Rao helped"  ->  22023:
+PASS  09-3  caption "कबीर के साथ"  ->  P0409:
+PASS  09-3  caption "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  ->  22023:form
+PASS  09-3  caption ""  ->  22023:form
+PASS  09-3  caption "   "  ->  22023:form
+PASS  09-3  control: the child’s own name, 140 letters
+PASS  09-3  whole class with any child’s name  ->  22023:
+PASS  09-4  taken back: gone for the parent, file on the list  ->  {"did":{"id":"00000000-0000-4000-8000-000000000963","withdrawn_at":"2026-12-28T02:38:42.098+00:00"},"sees":[0,0,0],"listed":1}
+PASS  09-4  no more sharing: gone for the parent, file on the list  ->  {"did":"","sees":[0,0,0],"listed":1}
+PASS  09-4  no more photos: gone for the parent, file on the list  ->  {"did":"","sees":[0,0,0],"listed":1}
+PASS  09-4  the old function says no: gone for the parent, file on the list  ->  {"did":"","sees":[0,0,0],"listed":1}
+PASS  09-4  the connection ends: gone for the parent, file on the list  ->  {"did":"","sees":[0,0,0],"listed":1}
+PASS  09-4  the child leaves: gone for the parent, file on the list  ->  {"did":"ok","sees":[0,0,0],"listed":1}
+PASS  09-4 (6.8)  the child is archived: gone for the parent (6.8: the file stays until it is taken back)  ->  {"did":true,"sees":[0,0,0],"listed":0}
+PASS  09-4  the share itself is deleted: gone for the parent, file on the list  ->  {"did":"00000000-0000-4000-8000-000000000963","sees":[0,0,0],"listed":1}
+PASS  09-4  only the yes to videos goes: a still of a video goes too  ->  [0,0,0]
+PASS  09-5  whole class: both parents  ->  00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000961.jpg
+PASS  09-5  one family leaves, the other keeps it  ->  [[0,0,0],[1,1,1]]
+PASS  66-4  picture without a child: rival sees nothing  ->  [0,0,0]
+PASS  66-4  picture without a child: coach sees nothing  ->  [0,0,2]
+PASS  66-4  picture without a child: other sees nothing  ->  [0,0,0]
+PASS  66-4  picture without a child: admin sees nothing  ->  [0,0,0]
+PASS  66-4  picture without a child: signed out sees nothing  ->  ["42501:",0,0]
+PASS  66-4  picture without a child: rival cannot upload  ->  42501:
+PASS  66-4  picture without a child: coach cannot upload  ->  42501:
+PASS  66-4  picture without a child: parent cannot upload  ->  42501:
+PASS  66-4  picture without a child: signed out cannot upload  ->  42501:
+PASS  09-8  the same request again: same answer  ->  {"id":"00000000-0000-4000-8000-000000000963","parents":1,"shared_at":"2026-12-28T02:38:42.684+00:00","observation":"d9ba7d39-1eb8-488a-883d-bd7b0eb468c1"}
+PASS  09-8  another request for the same recording: refused  ->  P0409:different
+PASS  09-8  one message
+PASS  09-6  the server gets the path until it says that it is gone  ->  ["00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000961.jpg"]
+PASS  09-6  the storage row can be deleted now
+PASS  09-6  then the list is empty
+PASS  09-7  coach cannot share  ->  42501:owner
+PASS  09-7  admin cannot share  ->  42501:owner
+PASS  46-7  whole class and nobody who said yes: not asked, connected is enough (no child in it)  ->  00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000961.jpg
+PASS  09-4 (6.8)  deleting the child with a shared picture: refused by rows older than V6.6, or the file is on the list; never stranded  ->  {"r":"refused by enrolments enrolments_student_id_academy_id_fkey","listed":0}
+PASS  09-4 (6.8)  deleting the class date with a shared picture: refused by rows older than V6.6, or the file is on the list; never stranded  ->  {"r":"refused by observations observations_session_id_academy_id_batch_id_fkey","listed":0}
+PASS  66-1  control: the parent’s yes
+PASS  66-2  the old function sets AI back to no  ->  false
+PASS  66-2  a coach’s own entry neither gives nor takes the yes to AI  ->  {"answer":44,"ai":true}
+PASS  66-2  a coach’s entry alone: AI is no
+PASS  66-5  invited coach, own class  ->  [{"student_id":"00000000-0000-4000-8000-000000000031","photos":true,"videos":true,"sharing":true,"ai_notes":false},{"student_id":"00000000-0000-4000-8000-000000000032","photos":false,"videos":false,"sharing":false,"ai_notes":false},{"student_id":"00000000-0000-4000-8000-000000000033","photos":false,"videos":false,"sharing":false,"ai_notes":false}]
+PASS  66-5  coach of another class  ->  42501:access
+PASS  66-5  Admin  ->  [{"student_id":"00000000-0000-4000-8000-000000000031","photos":true,"videos":true,"sharing":true,"ai_notes":false},{"student_id":"00000000-0000-4000-8000-000000000032","photos":false,"videos":false,"sharing":false,"ai_notes":false},{"student_id":"00000000-0000-4000-8000-000000000033","photos":false,"videos":false,"sharing":false,"ai_notes":false}]
+PASS  66-5  parent  ->  42501:access
+PASS  66-5  elsewhere  ->  42501:access
+PASS  66-5  without a class: only children the coach teaches  ->  [{"student_id":"00000000-0000-4000-8000-000000000036","photos":false,"videos":false,"sharing":false,"ai_notes":false}]
+PASS  66-6  another parent cannot answer for Mira  ->  42501:
+PASS  13-1  none of 634 functions gone  ->  []
+PASS  13-1  no answer type and no right changed  ->  []
+PASS  13-1  new body only for the four of 6.6  ->  ["coach_private.class_media_path_allowed","coach_private.parent_can_read_handoff","public.finish_class_media","public.queue_parent_feedback"]
+PASS  13-1  none of 167 row rules changed  ->  []
+PASS  13-2  a photo with a child as main sends it: prepared  ->  00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000041/00000000-0000-4000-8000-000000000980.jpg
+PASS  13-2  a class moves to another group although it has a review  ->  00000000-0000-4000-8000-000000000041
+PASS  13-2  its lines go along
+PASS  13-3  202612281000_v66_agreements a second time  ->  ok
+PASS  13-3  202612281010_v66_class_notes_tables a second time  ->  ok
+PASS  13-3  202612281020_v66_class_notes_writes a second time  ->  ok
+PASS  13-3  202612281030_v66_class_notes_reads a second time  ->  ok
+PASS  13-3  202612281040_v66_ai_uses a second time  ->  ok
+PASS  13-3  202612281050_v66_moment_pictures a second time  ->  ok

@@ -11,7 +11,7 @@ export const LIMITS = {
   /** Stills of a video: at most three (early, middle, late), JPEG, longest side 1080. */
   pictures: 3, pictureBytes: 1024 * 1024, pictureSide: 1080,
   /** Characters of the coach's words in one question. */
-  words: 6000, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
+  words: 6000, /** Over so many letters a note is long: another service is asked first, and it goes out in two parts, side by side. What is not back in time stands in `rest`. */ longWords: 300, name: 100, names: 6, children: 80, others: 300, activities: 40, skills: 60, label: 160, skill: 80,
   /** Characters of what comes back, as the database keeps them. */
   line: 300, quote: 500, title: 60, lines: 40, ideas: 4, skillsOfLine: 8, story: 5, points: 5, momentIdeas: 2,
 } as const;
@@ -19,6 +19,8 @@ export const LIMITS = {
 /** The server has answered before this, whatever happens. The app gives up a second later (src/auth/requestBudget.ts needs these). */
 export const SERVER_MS = { words: 40_000, sort: 14_000, moment: 40_000 } as const;
 export const APP_WAITS_MS = { words: 45_000, sort: 15_000, moment: 45_000 } as const;
+/** How long the app waits for review-sort: 15 seconds for every length (6.4). A long note is asked in parts, side by side; what is late comes back in `rest`. */
+export const sortWaitMs = (_words: string): number => APP_WAITS_MS.sort;
 
 export const ERRORS = {
   METHOD: 405,
@@ -50,10 +52,10 @@ export type AiActivity = { key: string; name: string };
 export type AiSkill = { skill: string; value: 'up' | 'work' };
 
 /* ---------- review-words: sound to words ---------- */
-/** Form fields: `academy`; `audio` (the file); `language` if known ("en", "hi"); for the sound of a video also `moment`, JSON of MomentWho: the same agreement counts as for its pictures. */
+/** Form fields: `academy`; `audio` (the file); for the sound of a video also `moment`, JSON of MomentWho: the same agreement counts as for its pictures. */
 export type MomentWho = { visible: string[]; none: boolean };
 export type WordsPart = { /** Second in the recording. */ at: number; text: string };
-/** `text` is the parts joined with one space. */
+/** `text` is the parts joined with one space. A service may leave words out without a sign, above all in long recordings: never show it as complete. The coach reads and corrects it before notes are made. */
 export type WordsAnswer = { text: string; parts: WordsPart[] };
 
 /* ---------- review-sort: words to lines ---------- */
@@ -76,10 +78,10 @@ export type SortLine = {
   /** "l0", "l1": only to find the line an idea came from. */ id: string;
   section: Section;
   /** What the screen shows. On a child's line no other child is named: "a classmate". */ text: string;
-  /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). */ quote: string; from: number; to: number;
-  /** One child, only on section student. */ student: string | null;
-  /** Section student without `student`: ask who it is and offer these ids: two Miras. With `unknown`, the word as said ("Who is Arav?"), nobody on the list is spelled so: `ask` holds whom it sounds like, also one child alone, or nobody, and then all are offered. A child of another class comes back as unknown too. */ ask: string[]; unknown: string | null;
-  /** "He" or "she" right after a child's sentence: say that it is a guess. */ guess: boolean;
+  /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). Show it beside every line made from sound (`way` said): the machine may have heard another word. */ quote: string; from: number; to: number;
+  /** One child, only on section student. Without `guess` there is no doubt: the listed name stands in the words letter for letter, with a capital (typed words: also without), at most with ko, ne, ka, ki, ke, se or 's; a name that is also a word (Khushi, Diya, Joy) only with a capital where a person stands; no other child of this class has a name that sounds the same; that child does it, and the words speak of nobody else, also not as "he" or "she". */ student: string | null;
+  /** The child in `student` is the only one of the class who fits, but not without doubt: a name that is also a word in small or Hindi letters, another spelling (`unknown` holds it as said), "he" or "she" right after the name, or other people in the same words. The line stands on that child with V6's mark; the coach sees the exact words and changes it with one tap. */ guess: boolean;
+  /** Section student without `student`: ask who it is and offer these ids first. Two or more children fit; somebody is named who is not in the class (`unknown`, then often nobody here); the named child is not the one who does it ("The child behind Rehan", "Rehan's mother"); or it is a safety line, which never goes to a child by itself. */ ask: string[]; /** The word as said, when nobody on the list is spelled so. */ unknown: string | null;
   activity: string | null; worked: boolean | null; skills: AiSkill[]; theme: Theme | null;
   /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: SafetyKind | null;
 };
@@ -102,7 +104,7 @@ export type MomentPoint = {
   text: string; source: 'ai_saw' | 'ai_heard';
   /** Second in the video, for what was seen. */ at: number | null;
   /** The exact words, for what was heard. */ quote: string;
-  student: string | null; skills: AiSkill[]; safety: SafetyKind | null;
+  /** The child in the words, as `student` of a SortLine; also the only child who can be seen, when the words name nobody. */ student: string | null; /** As in a SortLine: show the mark and the words. Null `student`: nobody, or not certain enough even for a guess. */ guess?: boolean; skills: AiSkill[]; safety: SafetyKind | null;
 };
 /** `point` is the place in `points`. Never ticked in advance. */
 export type MomentAnswer = { title: string; story: { at: number; text: string }[]; points: MomentPoint[]; ideas: { text: string; point: number }[] };

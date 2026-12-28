@@ -38,6 +38,7 @@ const swipe = async (page: Page, at: ReturnType<Page['locator']>) => {
 const scrolled = (page: Page) => page.getByTestId('v6-page-panel').evaluate(e => { let sum = 0; for (let h: Element | null = e; h; h = h.parentElement) sum += h.scrollTop; return sum; });
 for (const big of [false, true]) test(`a finger scrolls Your page, ${big ? 'very large' : 'normal'} text: over the page and over the enquiry card`, async ({ browser }) => {
   const page = await (await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: big ? 812 : 560 } })).newPage(); await open(page, SUBJECTS[0]); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  await expect(page.getByTestId('v6-correct-row')).toBeVisible(); // the screen has measured itself: words that grow in that very moment leave the page a lower window, and 'About' lies under its edge
   if (big) { await twice(page); await page.waitForTimeout(400); }
   await swipe(page, button(page, 'About')); const one = await scrolled(page); expect(one).toBeGreaterThan(20); await page.getByTestId('v6-enquire-card').scrollIntoViewIfNeeded();
   await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = 0; }); const two = await scrolled(page); for (let i = 0; i < 2; i++) await swipe(page, page.getByTestId('v6-enquire-card')); /* a browser keeps one gesture on the part it began with, even for a last point */ expect(await scrolled(page), 'the screen goes on under a finger on the card').toBeGreaterThan(two + 20); await page.context().close();
@@ -67,4 +68,13 @@ test('under Safari’s rule: Copy page link, the Instagram story and Web page li
   await page.getByRole('button', { name: /^Copy page link/ }).click(); await expect(page.getByText('Link copied', { exact: true })).toBeVisible(); expect(await did()).toEqual([expect.stringMatching(LINK)]);
   await button(page, 'Share on Instagram').click(); await expect.poll(did).toEqual([expect.stringMatching(LINK), 'share coach-plus-story.png']);
   await page.getByRole('button', { name: /^More ways to share/ }).click(); await page.getByRole('button', { name: /Web page link/ }).click(); await expect.poll(did).toHaveLength(3); expect((await did())[2]).toMatch(LINK);
+});
+// The title takes more or less room after the page was measured, as when very large letters settle (QA-DEF-15035, reported by P314): the page fills the screen again, and "Correct what parents read" stays under it.
+test('Your page fills the screen again when its title grows or shrinks', async ({ page }) => {
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  const left = async () => { const body = (await page.getByTestId('v6-body').last().boundingBox())!, bar = (await page.getByTestId('v6-publish-bar').boundingBox())!; return { under: Math.round(body.y + body.height - bar.y - bar.height), room: Math.round(body.height) }; }, first = await left();
+  /** So many points more for the title bar, as a title in larger letters takes them. */
+  const title = (more: number) => page.getByTestId('v6-body').last().evaluate((e, n) => { let at: Element = e; while (!at.previousElementSibling) at = at.parentElement!; (at.previousElementSibling as HTMLElement).style.marginBottom = `${n}px`; }, more);
+  const fills = async (room: number) => { await expect.poll(async () => (await left()).room).toBe(room); await expect.poll(async () => Math.abs((await left()).under - first.under)).toBeLessThanOrEqual(1); };
+  await title(130); await fills(first.room - 130); await title(0); await fills(first.room); await expect(page.getByTestId('v6-correct-row')).toBeVisible();
 });

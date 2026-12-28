@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LIMITS, type SortAnswer, type SortRequest, type WordsAnswer } from '../../../supabase/functions/_shared/review/contract.ts';
-import { hear, mayAsk, think, type Service } from '../../../supabase/functions/_shared/review/services.ts';
+import { hearHindi, mayAsk, think, type Service } from '../../../supabase/functions/_shared/review/services.ts';
 import { prepareSort } from '../../../supabase/functions/_shared/review/sort.ts';
 import { cleanWords, lookAtSound, withoutSilence } from '../../../supabase/functions/_shared/review/sound.ts';
 import { countNames, countWords, inventedSentences, sameWords } from './count.ts';
@@ -38,7 +38,7 @@ async function words(service: Service): Promise<string[]> {
   const rows: { note: Note; words: number; wrong: number; names: number; lost: string[]; asked: string[]; invented: string[]; pairs: string[]; file: string }[] = [];
   for (const f of voices) {
     const note = byId.get(f.split(/[_.]/)[0])!, bytes = new Uint8Array(readFileSync(file(`voices/${f}`))), sound = lookAtSound(bytes); if (!sound || sound.video || bytes.length > LIMITS.audioBytes) { open++; console.log(`  ${f}: review-words would refuse this file`); continue; }
-    const loud = withoutSilence(bytes), a: WordsAnswer | null = loud.silent ? { text: '', parts: [] } : await asked(service, `words-${service}-${f}`, async () => cleanWords(await hear(process.env, [service], loud.bytes, sound.kind, undefined, signal(), 40_000, send))); if (!a) continue;
+    const loud = withoutSilence(bytes), a: WordsAnswer | null = loud.silent ? { text: '', parts: [] } : await asked(service, `words-${service}-${f}`, async () => cleanWords(await hearHindi(process.env, [service], loud.bytes, sound.kind, signal(), 40_000, async () => true, send))); if (!a) continue;
     rows.push({ note, file: f, ...countWords(note.text, a.text, same), ...countNames(note.names, a.text), invented: inventedSentences(note.text, a.text, same) });
   }
   const line = (what: string, r: typeof rows) => { const spoken = r.filter(x => x.note.text), sum = (n: (x: (typeof rows)[number]) => number, l = r) => l.reduce((s, x) => s + n(x), 0); return `| ${service} | ${what} | ${r.length} | ${share(sum(x => x.wrong, spoken), sum(x => x.words, spoken))} | ${share(sum(x => x.lost.length), sum(x => x.names))} | ${share(sum(x => x.asked.length), sum(x => x.names))} | ${sum(x => x.invented.length)} |`; };
@@ -49,8 +49,8 @@ async function sort(service: Service): Promise<string> {
   const children = list.children.map((n, i) => ({ id: `c${i}`, names: [n] })), told = (id: string) => list.children[Number(id.slice(1))]; let asks = 0, answered = 0, lines = 0, dropped = 0, wrongChild = 0, named = 0, found = 0, slow = 0;
   for (const note of list.notes.filter(n => n.text)) {
     const request: SortRequest = { academy: '', words: note.text, way: 'said', children, activities: [{ key: 'a', name: 'Beam walk' }, { key: 'b', name: 'Colour mixing' }], skills: ['Balance', 'Fine motor', 'Blending', 'Listening', 'First touch'] }, p = prepareSort(request); if (!p.question) continue; asks++;
-    const from = Date.now(), kept = await asked(service, `sort-${service}-${note.id}`, async () => ({ raw: await think(process.env, [service], p.question!, [], signal(), 40_000, send), ms: Date.now() - from })); if (!kept) continue; const a: SortAnswer | null = p.check(kept.raw); if (!a) { open++; continue; } answered++; if (kept.ms - every > 13_000) slow++;
-    const mine = a.lines.filter(l => !l.safety), raw = (kept.raw as { lines: unknown[] }).lines.length, about = new Set(mine.flatMap(l => (l.student ? [told(l.student)] : l.ask.length === 1 ? [told(l.ask[0])] : [])));
+    const from = Date.now(), kept = await asked(service, `sort-${service}-${note.id}`, async () => ({ raw: await Promise.all(p.questions.map(q => think(process.env, [service], q, [], signal(), 40_000, send))), ms: Date.now() - from })); if (!kept) continue; const a: SortAnswer | null = p.checkAll(kept.raw as unknown[]); if (!a) { open++; continue; } answered++; if (kept.ms - every > 13_000) slow++;
+    const mine = a.lines.filter(l => !l.safety), raw = (kept.raw as { lines: unknown[] }[]).reduce((n, x) => n + x.lines.length, 0), about = new Set(mine.flatMap(l => (l.student ? [told(l.student)] : l.ask.length === 1 ? [told(l.ask[0])] : [])));
     lines += mine.length; dropped += Math.max(0, raw - mine.length); wrongChild += [...about].filter(c => !note.about.includes(c)).length; named += note.about.length; found += note.about.filter(c => about.has(c)).length; if (raw > mine.length) details.push(`- ${service}, sorting ${note.id}: ${raw - mine.length} dropped by the checks`);
   }
   return `| ${service} | ${share(answered, asks)} | ${lines} | ${dropped} | ${share(found, named)} | ${wrongChild} | ${slow} |`;

@@ -1,7 +1,10 @@
 // Opens V6 screens by route, draws the background and the bars around them, and shows the earlier app for a screen V6 has not replaced yet.
+import '../../library/late'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
+import { onThisPhone } from '../record/store/here';
+import { startTidy } from '../record/store/tidy';
 import { useFeedback } from '../../ui/ActionFeedback';
 import { RecordHere } from '../../ui/v6/bars';
 import { SCREEN, useBack } from '../../ui/v6/back';
@@ -61,6 +64,8 @@ function Shelled({ earlier }: Props) {
   const opened = useRef(0), openSheet = useCallback((next: SheetAsk) => setSheet({ ...next, n: ++opened.current }), []), record = useCallback(() => openSheet({ sheet: 'record', ask: {} }), [openSheet]);
   const closeSheet = (n: number) => setSheet(now => (now?.n === n ? null : now));
   useEffect(() => setSheet(null), [userId]);
+  // What ran out on this phone, and what another coach left on it, is deleted when the app opens and while it stays open (V6-GAP-30). No screen waits for it.
+  useEffect(() => (userId ? startTidy(onThisPhone, userId) : undefined), [userId]);
   // The phone's and the browser's Back: every screen behind, then Today. On Today with nothing behind they leave the app, as on any phone.
   const behind = state.behind.length;
   // Work that ends on a screen the coach has left moves nothing: only the screen that is shown may go anywhere.

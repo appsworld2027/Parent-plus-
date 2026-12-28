@@ -3,7 +3,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; academy: string; refused: string; data?: unknown }[], kept: {} }, told: [] as string[], perTab: false, online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
+const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; academy: string; refused: string; why?: string; data?: unknown }[], kept: {} }, told: [] as string[], perTab: false, online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
 vi.mock('../../src/v6/outbox/live', () => ({ get perTab() { return box.perTab; }, outbox: { drop: async (id: string) => { box.told.push(`drop ${id}`); }, told: async (id: string) => { box.told.push(id); }, subscribe: () => () => {}, state: () => box.now } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1' } }) }));
 vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online, isOnline: () => box.online }));
@@ -28,7 +28,7 @@ it('QA-DEF-13506: a try got no answer while the phone does not say it is offline
 it('a read got no answer while the phone does not say it is offline: says so, never "offline"', async () => { const { seen } = await import('../../src/v6/shell/seen'); await seen.read('k', async () => 1); await seen.read('k', async () => { throw new TypeError('Failed to fetch'); }); expect(await shown()).toBe('📡 No answer right now. This is what was there before.');
   act(() => root.unmount()); root = createRoot(host); await act(async () => { root.render(<LookPreview><ScreenFailed.Provider value={{ state: 'failed', tell: () => undefined }}><OutboxNotice /></ScreenFailed.Provider></LookPreview>); }); expect(host.textContent, 'a screen that could not load shows nothing from before').toBe(''); act(() => seen.forget()); });
 it('a refusal says why and opens that class; it is not said on the class’s own attendance screen', async () => {
-  box.now.refused = [{ id: 'r1', kind: 'review', key: 's1', academy: 'a1', refused: '40001' }]; const review = await shown(); expect(review).toContain('Your class review was not saved'); expect(review).not.toContain('Attendance');
+  box.now.refused = [{ id: 'r1', kind: 'review', key: 's1', academy: 'a1', refused: '40001', why: 'changed', data: { review: { session: 's1' }, shown: { batch: 'b1' } } }]; const review = await shown(); expect(review).toContain('Your class review was not saved'); expect(review).not.toContain('Attendance');
   box.now.refused = [{ id: 'i1', kind: 'attendance', key: 's1', academy: 'a1', refused: '42501' }]; const words = await shown(); expect(words).toContain('Attendance was not saved');
   await act(async () => { ([...host.querySelectorAll('[role=button]')].find(b => b.textContent === 'Open attendance') as HTMLElement).click(); }); expect(box.go).toEqual([['attendance', { session: 's1' }]]);
   act(() => root.unmount()); root = createRoot(host); box.shell = { route: 'attendance', params: { session: 's1' } }; expect(await shown()).toBe('');

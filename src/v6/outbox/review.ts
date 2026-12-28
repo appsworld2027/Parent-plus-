@@ -8,6 +8,8 @@ export type ReviewData = {
   review: ClassReviewIn; lines: NoteLineIn[]; skills: NoteSkillIn[]; reflections: ReflectionIn[]; /** The saved revision the coach was looking at; 0: none yet. */ base: number;
   /** For the screens while it waits: the class, and the names of the children in it. */ shown: { batch: string; className: string; startsAt: string; endsAt: string; children: Record<string, string> };
 };
+/** Why it was refused, in the app's words: the hint of the refusal. */
+export const refusedReview = (why?: string | null) => (why === 'changed' ? 'review.refused-message' : why === 'deleted' ? 'review.refused-deleted' : why === 'child' ? 'review.refused-child' : 'review.refused-other') as 'review.refused-message';
 /** `save` throws the server's refusal with its code and hint. `read`: this coach's own review of that class as it is now. */
 export type SavedNow = { id: string; revision: number; aim: Aim | null; pace: Pace | null; /** Ids of its lines, those of My teaching too. */ lines: string[] };
 export type ReviewIO = { save: (data: ReviewData, revision: number) => Promise<{ id: string; revision: number }>; read: (session: string) => Promise<SavedNow | null> };

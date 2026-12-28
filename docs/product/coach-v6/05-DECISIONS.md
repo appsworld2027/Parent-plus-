@@ -675,6 +675,7 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | V6-GAP-28 | As in V6.6: off, with its warning | OPEN-6 |
 | V6-GAP-29 | First those marked present or late, then the others; all when attendance was not taken | The app counts late as present |
 | V6-GAP-30 | The 24 hours and the 30 days are really done | - |
+| V6-GAP-31 | Home after a break, "2 parents asked about timings. Your page answered them": the page counts questions, not parents, and not whether it had the answer. The app shows "Parents asked about timings 3 times. On your page", counted from the day after the last visit; nobody asked or not known: no line. PROVISIONAL (P354, 28 Dec 2026) | - |
 
 ### Decisions of the check
 
@@ -701,3 +702,20 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | A next step made from the app's own topic is the course's own line; only the coach's own topic makes a new one (P347, P358) | CHG-52: nothing nobody chose |
 | Lines without a word of their own ("{one} · {two}") are written in the code, not in the wording list; the Admin page never offers one (P346, P359) | The database refuses them, and there is nothing to word |
 | Record keeps V6's place and size, but its empty top lets taps through (P359) | At 430 wide it lay over "Preview message" |
+
+### Decisions of the lanes, train 2 (28 Dec 2026)
+
+| Decision | Why |
+|---|---|
+| What stays on the phone, for how long, and when it goes: section 5 of 10-V6.6-CHANGES.md, "As built" (P353) | V6-R-77; a late save must not bring back what was deleted |
+| A recording that ends by itself goes to the check and says so; a browser that cannot record offers a file or writing (P352) | Nothing the coach recorded is lost without a word |
+| A class is over at its planned end on Home too (V6-GAP-24); the four hours for a class left open are gone (P347) | One rule in the whole app |
+| Home keeps a finished class for two hours until it is reviewed and its parents were told; without the tables of V6.6 the first feedback ends it, as before (P347) | The app of `main` and V6.6 use one database |
+| Every coach who teaches gets the review card after a class in place of the line of their coach type; an Admin keeps their own line (P347) | CHG-44 |
+| "Theme" is the name of the week of that class's own date. Plan calls the lesson "Theme" too, and in most courses the two differ (P347) | CHG-45, as the prototype has it |
+| A topic and a next step stand in grey until a tap or Enter takes them; "Try at home" stays filled in (P347) | CHG-52 |
+| An activity's key is course, lesson and place; a title corrected in a newer edition of the course keeps the key (P347) | A tick must not get lost |
+| The picture card says "The original never does", not V6.6's "never do"; the phone's own app has no switch yet, because no picture can be drawn there (P348) | Grammar; nothing is promised that does not work |
+| The wait for sorting stays 15 seconds (6.4); long notes are cut into parts (P314, 28 Dec 2026; replaces P343's 60 seconds for long notes) | The coach does not stand waiting; the fixed rules take over |
+| "What we heard. Check it", heard words standing open and two buttons while preparing are taken back; the sheet is V6.6's: "What you said", "See or edit" (P314, 28 Dec 2026) | V6.6 decides |
+| When a recording that waited is sent later, nothing is announced; it stands in Recordings. Signing out asks as long as a refused recording's words are only on this phone (P358, P359) | "0 students added" was wrong; no word may be lost without a question |

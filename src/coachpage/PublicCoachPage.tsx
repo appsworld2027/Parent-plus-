@@ -1,3 +1,4 @@
+import '../library/guest'; // its words, before anything that shows them
 import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';

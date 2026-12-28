@@ -20,32 +20,39 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P314 | Orchestrator, hosted steps | `v6.6/records` | LANES.md, SESSION_STATE.md | Active |
 | P340 (`session_01GSzEdgRiWbQCivVhUALzNj`) | Fresh check of the master against code and database; what the app already has | `v6.6/check` | 10-V6.6-CHANGES.md, 05-DECISIONS.md | CLOSED, #931 waits for its run |
 | P341 (`session_01GSzEddywf5ucgXng2mcMZb`) | A: product documents, `check-v6`, lock, reference pictures | `v6.6/lock` | the other documents of section 10, `scripts/check-v6.mjs`, TRACE.csv, `prototype/`, `reference/` | CLOSED, #933 waits for its run |
-| P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | Active |
-| P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Active |
+| P342 (`session_01GSzEdffgchaktegEKydXWB`) | B: database design, then SQL and its tests | `v6.6/database` | DATABASE_CHANGES.md, `supabase/candidates/20261228*`, their tests, `src/contracts/classReview.ts` | CLOSED, the files are applyed |
+| P343 (`session_01GSzEdeB491BwXoPxdcFnvP`) | C: AI and speech functions, measurement | `v6.6/ai` | `supabase/functions/review-words`, `review-sort`, `moment-notes`, their shared files and tests, `src/contracts/reviewAi.ts` | Finishing, followed by P364 |
+| P364 (`session_01GSzEdeaJNq8UeDyh7qfP2Y`) | C: AI after P343: sure, guess, ask; long notes in parts | `v6.6/ai-2` (from `v6.6/join-3`) | as P343 | Active |
 | P344 (`session_01GSzEdh6pF6DWmmyCWjYTSK`) | R: independent reviewer | `review/v66` | `testing/v6/p344/` | CLOSED: MERGE for #928 (10ab148e7), #929, #930 (801204c91), #931, #933 |
-| P345 (`session_01GSzEdhp2xTWXLwvEbBuSVE`) | D: Record button and sheet, phone store, Recordings, shared pieces | `v6.6/record` | bottom bar, `src/v6/record/`, `src/voice/Recorder.tsx`, `src/auth/requestBudget.ts` | Active |
+| P345 (`session_01GSzEdhp2xTWXLwvEbBuSVE`) | D: Record button and sheet, phone store, Recordings, shared pieces | `v6.6/record` | bottom bar, `src/v6/record/`, `src/voice/Recorder.tsx`, `src/auth/requestBudget.ts` | CLOSED, nothing unpushed; bar, parts and Recorder go to P352 |
 | P346 (`session_01GSzEddSczh46cpEhgN37E3`) | E: class review, memory rules, class history, activity memory, my teaching | `v6.6/review` | `src/v6/review/`, `src/v6/memory/` | Active |
-| P347 (`session_01GSzEdi3suFdgbADcNKDSTQ`) | F: changed screens | `v6.6/screens` | existing screens of `src/v6/today`, `classes`, `students` | Active |
-| P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | Active |
+| P347 (`session_01GSzEdi3suFdgbADcNKDSTQ`) | F: changed screens | `v6.6/screens` | existing screens of `src/v6/today`, `classes`, `students` | CLOSED: Home 4558a5f62, Home goes to P354 |
+| P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | CLOSED, nothing unpushed; picture sharing goes to P350 |
 | P349 (`session_01GSzEdh2PaZtMcLCEoSyuPa`) | E2: Class history, Saved class review, Activity memory, My teaching | `v6.6/history` (from `v6.6/review`) | `src/v6/memory/screens/` | Active |
 | P350 (`session_01GSzEdegpJbyfBQb7QwijHL`) | D2: check step, Fill in the notes, Keep, Recordings | `v6.6/check-step` (from `v6.6/record`) | `src/v6/record/check/`, `src/v6/record/recordings/` | Active |
-| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | Active |
+| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | CLOSED, followed by P363 |
+| P363 (`session_01GSzEddLRfwdg7SgLLaxT5e`) | Q: acceptance tester after P351, section 12, QA report | `qa/v66` | `testing/results/`, `scripts/qa_import_lanes.py` | Active |
 | P352 (`session_01GSzEdgVSVb99oPyRbxWGfy`) | D3: capture audio, video, photo, file, write | `v6.6/capture` | `src/v6/record/capture/`, `RecordSheet.tsx`, `src/voice/Recorder.tsx` | Active |
-| P353 (`session_01GSzEdgpDqgc69aDWhLU6g9`) | D4: store on the phone, settings, menu | `v6.6/phone-store` | `src/v6/record/store/`, menu and settings screens | Active |
+| P353 (`session_01GSzEdgpDqgc69aDWhLU6g9`) | D4: store on the phone, settings, menu | `v6.6/phone-store` | `src/v6/record/store/`, menu and settings screens | Active; also the size of the first download (`v6.6/size`) |
 | P354 (`session_01GSzEde9yA5dWns4p3gjLwh`) | F2: Class, Plan, Roadmap, Classes | `v6.6/screens-class` | `src/v6/classes/` | Active |
 | P355 (`session_01GSzEdg4bWonbAiQqPj4AA7`) | F3: Student, Feedback, message | `v6.6/screens-student` | `src/v6/students/` | Active |
 | P356 (`session_01GSzEdgahFxNMYm2dw8wuQT`) | E3: class review sheet | `v6.6/review-ui` | `src/v6/review/` | Active |
 | P357 (`session_01GSzEdhYQNNkap4eSQRtRAW`) | R: reviewer, recording and pictures | `review/v66-record` | `testing/v6/p357/` | Active |
 | P358 (`session_01GSzEdf6S7gNFhe5qdj8nkC`) | R: reviewer, review, memory, screens | `review/v66-screens` | `testing/v6/p358/` | Active |
 | P359 (`session_01GSzEddLhHxgUKiAobicSVp`) | Train: joins all lanes; keeps 10 and 05 | `v6.6/join` | the joining | Active |
-| P360 (`session_01GSzEdgdRDjDb9WoUKe7V7v`) | Q2: failures, sizes, access | `qa/v66-failures` | `testing/v6/p360/` | WAITING for a place (18 sessions run, the limit) |
+| P360 (`session_01GSzEdgdRDjDb9WoUKe7V7v`) | Q2: failures, sizes, access | `qa/v66-failures` | `testing/v6/p360/` | Active |
 | P361 (`session_01GSzEddpKxSSWSUjudssQ92`) | Q3: privacy and rights | `qa/v66-privacy` | `testing/v6/p361/` | Active |
 | P314's agent (P362 is closed unused) | Founder's pages, rules book, phone test | `v6.6/founder-pack` | the scripts of those | Active |
 
-  Next free index P363; next free defect 15030 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+  Next free index P365; next free defect 15033 (P361 uses 15150 to 15199). **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
 
-**P314 checkpoint before the hosted V6.6 step (28 Dec 2026, 03:40 UTC).** NOT applied yet. Waits for: the proof that `main` works on a database with these files (agent of P314, on 6e97f31b6) and an independent look at the last changes of 1020 and 1030.
-Order on `parentplus-dev`, one file at a time, read back after each (blobs at `v6.6/database` 6e97f31b6): 202612281000 6c9379cb6; 1010 b9b119755; 1020 bb93c1c3e; 1030 9475b177d; 1040 739beb896; 1050 dfd257517. Right before: the md5 of the four live functions that 1050 replaces is read again and must equal class_media_path_allowed 57f13127, parent_can_read_handoff 97bc4243, finish_class_media 785fdde9, queue_parent_feedback 9b333a90. A file that gives up on a lock is run again. 202612281060 only after `picture-cleanup` is deployed. 202612281900 NOT before V6.6 is in `main`. The switches of the three AI functions stay off.
+**State 28 Dec 2026, 10:06 UTC.** #945 (`v6.6/join-next`) is not merged at ac0d49b28 (8 out-of-date tests, one HIGH since repaired); P359 moves it forward ONCE to `v6.6/join-3`, which holds every repair (15100, 15101 to 15106, 15164, slow store, database-2, ai 7363d85e6). After its green run and the yes of P357 and P358, P314 merges it into `v6.6/development`. Then: P364's `v6.6/ai-2` as a small pull request (condition for `main`: the AI asks too often now, 27 of 36 clear lines; master 4.4 wants a marked guess; safety lines always ask). 202612281070 is reviewed (APPLY) and waits for the founder's confirmation in the connector. The AI switches stay off. Taken back by P314: "What we heard. Check it", open heard words, extra buttons, a 60-second wait. Usage limit: short outputs, batches, single lanes in draft.
+
+**Closing a session (rule after a mistake of P314, 05:08 UTC: P348 and P345 were closed while working, and opened again):** read `get_session` for each one first; close only when it is IDLE and `unpushed_work` is false, one after the other, never several at once on their word alone.
+
+**HOSTED, 28 Dec 2026, 05:06 UTC: the six V6.6 database files are LIVE on `parentplus-dev`** (founder confirmed each one in the connector): 202612281000 = 20261228041830 v66_agreements; 1010 = 20261228045936 v66_class_notes_tables; 1020 = 20261228050147 v66_class_notes_writes; 1030 = 20261228050226 v66_class_notes_reads; 1040 = 20261228050345 v66_ai_uses; 1050 = 20261228050526 v66_moment_pictures (text of `v6.6/database` 6e97f31b6 without the header comment).
+Read back: 52 of 52 functions have the text of the repo (one fingerprint 043af86c5689), 11 new tables with row security, nothing for anon, no writing for signed-in people, 5 triggers, no existing picture row marked, 55 of 55 messages that parents could read are still readable. Proof before: `testing/v6/p314/v66-database-live-proof.md`.
+NOT yet: 202612281060 (after `picture-cleanup` is deployed) and 202612281900 (only when V6.6 is in `main`). The switches of the three AI functions stay off. Known and accepted, LOW: staff of any academy can tell whether a random id exists (1020).
 
 ### Rules for every V6.6 session (P314, 28 Dec 2026, 02:55 UTC; founder: "I meant more sessions and agents to move super fast")
 
