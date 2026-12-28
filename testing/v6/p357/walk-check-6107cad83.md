@@ -25,3 +25,16 @@ P357, 28 Dec 2026. "Check and choose" opens at once with what Home knows, on a s
 ## Ran on 6107cad83
 Typecheck clean; 83 unit tests (`v66-check*`), 167 component tests (`V66*`), 47 browser tests (`check-step`, `record-video`), all pass. My three component tests are red (temporary, not kept).
 NOT RUN: a real slow phone, Safari, the hosted services, the full suites.
+
+---
+
+# Second reading, 13506fbe1: MERGE, no findings
+
+- **HIGH repaired.** The class is chosen by the clock of the moment the page opened, kept once; only another list of classes can change it. The class shown is still read with the running clock.
+- **MEDIUM repaired.** For a voice recording or words, Save also waits until the memory has answered or cannot. A "review" that began only because nobody knew yet becomes "class"; one switched on later stays. P350's limit (off and on again in those first seconds also becomes "class") is acceptable: the switch shows it before Save.
+- The four new component tests fail with the old `useAround.ts` and pass here.
+
+**For the join:** it conflicts with v6.6/console 7035934ba in one place, `src/v6/record/check/CheckView.tsx` (the imports). Both sides are needed: console's `wakeServices` import, with its call at the start of `fill()`, and walk-check's changes. With v6.6/capture d3729dc84 and v6.6/development it joins cleanly.
+
+Ran on 13506fbe1: typecheck clean; 84 unit tests (`v66-check*`), 171 component tests (`V66*`), 36 browser tests (`check-step`), all pass.
+NOT RUN: a real slow phone, Safari, the hosted services, the full suites (P350 reports them green), the branches together.
