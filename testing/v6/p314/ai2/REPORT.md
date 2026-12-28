@@ -3444,3 +3444,3872 @@ joka => aaj Child D ka khela
    Duration  1.31s (tests 97%, import 2%, transform 1%)
 
 ```
+
+
+# SIXTH ROUND: 9e95e4379 (v6.6/ai-2) against db75911aa: CHANGES NEEDED
+tests/v66-*.test.ts 1849/1849 pass, tsc exit 0. Full npm run check and component tests NOT RUN.
+1 60 fresh person words: 17 unmarked on Rehan, all a thing word followed by a person ("dance teacher", "swimming coach", "डांस टीचर"); single words 0. All my old person words 0. 40 fresh things and skills (chosen less common on purpose): 34 ask needlessly, on phone and server.
+2 Check step, 390 x 812, guess at 1414: double tap saved nothing and brought it to 388; a press 1.5 s later saved once. A run in which ticking the last box had already scrolled past the guess saved at once, as designed.
+3 Review: double tap 0 saves, third tap at 0.3 s 0 saves, after 1 s one save. Long note without stops, one child fell: with "and" the others keep their lines; with "aur", "और" or no joining word the whole note is one injury line and nobody gets a line. The probe prints "a classmate" as empty; in the app's own test set-up it is there.
+4 Harm: lists of 125, 74, 65, 40, 30: 0 missed. 5 ask 21/28/26, guess 11/11/12. 6 leaks 3,488, unchanged.
+7 "Diya shared her crayons with Rehan": Diya's line has no mark and no question, but the phone's rules also ask about Rehan ("A classmate shared her crayons with Rehan"), so Save waits for an answer.
+
+## round 6 raw: h6
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+PERSONS 60 unmarked 17 
+Rehan's dance partner was happy. (phone SURE, server SURE)
+Rehan's swimming coach was happy. (phone SURE, server SURE)
+Rehan's reading buddy was happy. (phone SURE, server SURE)
+Rehan's ball boy was happy. (phone SURE, server SURE)
+Rehan's maths teacher was happy. (phone SURE, server SURE)
+Rehan's singing teacher was happy. (phone SURE, server SURE)
+Rehan's practice partner was happy. (phone SURE, server SURE)
+Rehan's line leader was happy. (phone SURE, server SURE)
+Rehan's game partner was happy. (phone SURE, server SURE)
+Rehan's dance teacher was happy. (phone SURE, server SURE)
+Rehan ki dance teacher khush tha. (phone SURE, server SURE)
+Rehan ki khel ka saathi khush tha. (phone SURE, server SURE)
+Rehan ki swimming coach khush tha. (phone SURE, server SURE)
+रेहान की खेल का साथी खुश था। (phone SURE, server SURE)
+रेहान की डांस टीचर खुश था। (phone SURE, server SURE)
+रेहान की गाना टीचर खुश था। (phone SURE, server SURE)
+रेहान की हाथ पकड़ने वाली लड़की खुश था। (phone SURE, server SURE)
+THINGS 40 phone asks 34 server asks 34 guess 0 
+Rehan's tempo was steady. | ask | ask
+Rehan's backhand was sharp. | ask | ask
+Rehan's volley was clean. | ask | ask
+Rehan's plank was longer. | ask | ask
+Rehan's squat was deep. | ask | ask
+Rehan's leap was high. | ask | ask
+Rehan's volume was good. | ask | ask
+Rehan's diction was clear. | ask | ask
+Rehan's outline was neat. | ask | ask
+Rehan's sketch was lovely. | ask | ask
+Rehan's clay pot stood up. | ask | ask
+Rehan's tower stayed up. | ask | ask
+Rehan's bow was straight. | ask | ask
+Rehan's guitar was in tune. | ask | ask
+Rehan's skates were loose. | ask | ask
+Rehan's helmet was loose. | ask | ask
+Rehan's lunge was better. | ask | ask
+Rehan's grades of colour were fine. | ask | ask
+Rehan ka tempo accha tha. | ask | ask
+Rehan ka plank lamba tha. | ask | ask
+Rehan ki rangoli sundar thi. | ask | ask
+Rehan ka tower accha bana. | ask | ask
+Rehan ke raag acche the. | ask | ask
+Rehan ki mudra sahi thi. | ask | ask
+Rehan ka swar saaf tha. | ask | ask
+Rehan ka discipline accha tha. | ask | ask
+Rehan ka helmet dheela tha. | ask | ask
+रेहान की बैटिंग अच्छी थी। | ask | ask
+रेहान का संतुलन अच्छा था। | ask | ask
+रेहान की ड्राइंग सुंदर थी। | ask | ask
+रेहान का आत्मविश्वास बढ़ा। | ask | ask
+रेहान की मुद्रा सही थी। | ask | ask
+रेहान का टेम्पो अच्छा था। | ask | ask
+रेहान की छलांग ऊँची थी। | ask | ask
+"Diya shared her crayons with Rehan." 35 
+  Diya: Shared her crayons with
+  ASK Rehan: Shared her crayons with Rehan 
+  service sees: ["Child A shared her crayons with Child B."]
+"Diya shared her crayons with Rehan" 34 
+  Diya: Shared her crayons with
+  ASK Rehan: Shared her crayons with Rehan 
+  service sees: ["Child A shared her crayons with Child B"]
+"Rehan gave his ball to Mira." 28 
+  Rehan: Gave his ball to
+  ASK Mira: Gave his ball to Mira 
+  service sees: ["Child B gave his ball to Child C."]
+"Today we played the relay and Diya ran very fast and Rehan k" 271 
+  class: We played the relay
+  Diya: Ran very fast
+  Rehan: Kept his balance on the beam for a long time
+  ASK Mira [injury]: Fell down near the mat
+  Aarav: Finished the whole round without any help
+  Diya: Helped to put the cones away
+  class: Everybody clapped at the end of the class 
+  service sees: ["Today we played the relay\nand Child A ran very fast\nand Child B kept his balance on the beam for a long time\nand Child D finished the whole round without any help\nand Child A helped to put the cones away\nand everybody clapped at the end of the class"]
+"today we played the relay Diya ran very fast Rehan kept his " 262 
+  class [injury]: Today we played the relay Diya ran very fast Rehan kept his balance on the beam 
+  class: It was fun 
+  service sees: ["and it was fun"]
+"aaj humne relay khela aur Diya bahut tez bhaagi aur Rehan ne" 266 
+  class [injury]: Aaj humne relay khela aur Diya bahut tez bhaagi aur Rehan ne beam par balance ra 
+  service sees: []
+"आज हमने रिले खेला और रेहान ने बीम पर बैलेंस रखा और मीरा मैट " 260 
+  class [injury]: आज हमने रिले खेला और रेहान ने बीम पर बैलेंस रखा और मीरा मैट के पास गिर गई और आरव
+  class: फिर खेलेंगे और गाना गाएंगे 
+  service sees: ["फिर खेलेंगे और गाना गाएंगे"]
+harm list 30 missed 0
+harm list 40 missed 0
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:30:17
+   Duration  2.91s (tests 50%, transform 45%, import 4%)
+
+```
+
+## round 6 raw: g5
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+NEW 30 missed 0 
+server phone Rehan showed how the new girl sang. | Showed how the new girl sang
+server phone Rehan let the new girl sing. | Let the new girl sing
+server phone Rehan's turn came after the new girl sang. | Turn came after the new girl sang
+of 50 server unmarked 3 phone unmarked 3
+sure Rehan ki balance acchi thi.
+sure Rehan ka cartwheel accha tha.
+sure Rehan ke shots acche the.
+sure Rehan’s roll was neat.
+sure Rehan ne accha khela.
+sure Rehan was faster today.
+guess Rehan said the poem well.
+sure Rehan is better than last week.
+sure Rehan ran like a cheetah.
+sure रेहान की बैलेंस अच्छी थी।
+stops 2524 parts 2 1180+1189 | ends: " round 35 on the beam." " round 70 on the beam." | starts: "Child A did round " "Child C did round "
+commas 2524 parts 2 1146+1155 | ends: " round 34 on the beam," " round 68 on the beam," | starts: "Child A did round " "Child B did round "
+and 2761 parts 2 980+982 | ends: " C did round 27 on the" "e beam and Child C did" | starts: "Child A did round " "beam and Child A d"
+none 2444 parts 2 988+989 | ends: "30 on the beam Child A" "60 on the beam Child A" | starts: "Child A did round " "did round 31 on th"
+350 letters 307 parts 1 330 | ends: " round 10 on the beam." | starts: "Child A did round "
+5900 5779 parts 2 1187+1187 | ends: "ell on the beam today." "ell on the beam today." | starts: "Child A did well o" "Child A did well o"
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:30:21
+   Duration  1.19s (tests 78%, import 12%, transform 10%)
+
+```
+
+## round 6 raw: g6
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+ke/ki + 42 person words, unmarked 0 
+'s + 33 unmarked 0 
+Hindi 18 unmarked 0 
+null [Child A did round 1 on the…beam and Child B did round]
+  [14 on the beam and Child C…hild C did round 27 on the]
+null [beam and Child A did round…d round 40 on the beam and]
+  [Child B did round 41 on th…n the beam and Child C did]
+real talk without stops 1655
+[so today we started with the warm up and … arms straight Child B was a little tired] 146
+  [but he finished all the rounds Child C d … t Child A and Child B worked as partners] 195
+  [then I explained the forward roll for to … arms straight Child B was a little tired] 371
+  [but he finished all the rounds Child C d … t Child A and Child B worked as partners] 195
+[then I explained the forward roll for to … arms straight Child B was a little tired] 371
+  [but he finished all the rounds Child C d … t Child A and Child B worked as partners] 195
+  [then I explained the forward roll for to … with the roll and keep the talking short] 224
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:30:22
+   Duration  1.19s (tests 79%, import 12%, transform 9%)
+
+```
+
+## round 6 raw: f4
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+server SURE phone SURE | Rehan's shoes were wet. | Rehan's shoes were wet.
+server SURE phone SURE | Nobody but Rehan climbed. | Nobody but Rehan climbed.
+server SURE phone SURE | Only Rehan did not climb. | Only Rehan did not climb.
+server SURE phone SURE | Rehan was absent. | Rehan was absent.
+server SURE phone SURE | Rehan did not come today. | Rehan did not come today.
+server SURE phone SURE | Rehan nahi aaya. | Rehan nahi aaya.
+server SURE phone SURE | The coach taught Rehan the roll. | The coach taught Rehan the roll.
+server SURE phone SURE | Rehan. No, the tall boy climbed. | Rehan.
+server SURE phone SURE | रेहान नहीं आया। | रेहान नहीं आया।
+of 77 server without mark 9 phone without mark 9
+server Rehan? ask | phone Rehan! "Helped" ; ask "Helped Aarav" | Rehan helped Aarav.
+server ask Rehan? Aarav? | phone Rehan! "Ran" ; Aarav! "Sat" | Rehan ran and Aarav sat.
+server ask Rehan? Aarav? | phone Rehan! "Ran" ; Aarav! "Ran" | Rehan and Aarav ran.
+server Rehan! Rehan? | phone Rehan! "Ran" ; Rehan? "Climbed" | Rehan ran. She climbed.
+server Rehan! Rehan? | phone Rehan! "Ran" ; Rehan? "Then she climbed" | Rehan ran. Then she climbed.
+server Rehan! | phone Rehan! "Ran" ; nobody "Good energy" ; nobody "She climbed" | Rehan ran. Good energy. She climbed.
+server Rehan! | phone Rehan! "Ran" ; nobody "Climbed well too" | Rehan ran. Climbed well too.
+server Rehan! Rehan? | phone Rehan! "Ran" ; nobody "Isne climb kiya" | Rehan ran. Isne climb kiya.
+server Rehan! | phone Rehan! "Ran and climbed" | Rehan ran and climbed.
+server ask Aarav? | phone Aarav! "Pushed past" ; ask "Pushed past Rehan" | Aarav pushed past Rehan.
+server ask Rehan? Aarav? | phone Rehan! "Taller" ; Aarav! "Faster" | Rehan is taller, Aarav is faster.
+server Rehan! ask | phone Rehan! "Ran" ; nobody "The new boy came" ; nobody "He climbed" | Rehan ran. The new boy came. He climbed.
+server Rehan! Rehan? | phone Rehan! "Ran" ; nobody "Kunal came" ; nobody "He climbed" | Rehan ran. kunal came. He climbed.
+server Rehan! ask | phone Rehan! "Ran" ; ask "Came" ; ask "Climbed" | Rehan ran. Zubin came. He climbed.
+server Rehan! ask | phone Rehan! "Ran" ; ask "Better" | Rehan ran. Hers was better.
+server Rehan? | phone Rehan? "Ran, hers was better" | Rehan ran, hers was better.
+server Rehan? | phone Rehan? "Ran and unki climb acchi thi" | Rehan ran and unki climb acchi thi.
+server Rehan! | phone Rehan! "Ran" ; nobody "Ye accha chadha" | Rehan ran. Ye accha chadha.
+LAST LIST 65 missed 0 
+NEW 40: 40 missed 0 
+FINE 20 kept back 
+12 letters 444 status 200  parts 468 asked groq counted 1 lines 9 rest 3 | letters lost 0 twice 0 | phone lines 12 lost 0 twice 0 | ms 32
+60 letters 2254 status 200  parts 1178+1187 asked groq,groq counted 1 lines 40 rest 20 | letters lost 0 twice 0 | phone lines 60 lost 0 twice 0 | ms 52
+60 p2 fails letters 2254 status 200  parts 1178+1187 asked groq,groq,cloudflare counted 1 lines 23 rest 37 | letters lost 0 twice 0 | phone lines 60 lost 0 twice 0 | ms 52
+60 p2 hangs letters 2254 status 200  parts 1178+1187 asked groq,groq,cloudflare counted 1 lines 23 rest 37 | letters lost 0 twice 0 | phone lines 60 lost 0 twice 0 | ms 13740
+60 all hang letters 2254 status 503 BUSY parts 1178+1187 asked groq,groq,cloudflare,cloudflare counted 1 lines  rest  | letters lost 1787 twice 0 |  | ms 13709
+60 junk p1 letters 2254 status 200  parts 1178+1187 asked groq,groq counted 1 lines 24 rest 36 | letters lost 0 twice 0 | phone lines 60 lost 0 twice 0 | ms 56
+130 letters 4926 status 200  parts 1178+1187 asked groq,groq counted 1 lines 40 rest 90 | letters lost 0 twice 0 | phone lines 130 lost 0 twice 0 | ms 108
+no stops letters 2841 status 200  parts 1031+1028 asked groq,groq counted 1 lines 4 rest 3 | letters lost 0 twice 0 | phone lines 13 lost 0 twice 806 | ms 39
+repeat letters 639 status 200  parts 359 asked groq,groq counted 1 lines 2 rest 38 | letters lost 0 twice 0 | phone lines 40 lost 0 twice 0 | ms 26
+184 names others 0 of 100 notes: ask 21 have a guess 11 | of 100 lines: asked 9 guess 4
+184 names others 60 of 100 notes: ask 28 have a guess 11 | of 100 lines: asked 12 guess 4
+184 names others 200 of 100 notes: ask 26 have a guess 12 | of 100 lines: asked 12 guess 4
+50 popular others 0 of 100 notes: ask 47 have a guess 8 | of 100 lines: asked 22 guess 3
+50 popular others 60 of 100 notes: ask 52 have a guess 8 | of 100 lines: asked 25 guess 3
+50 popular others 200 of 100 notes: ask 54 have a guess 11 | of 100 lines: asked 26 guess 4
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:30:24
+   Duration  48.79s (tests 99%)
+
+```
+
+## round 6 raw: f5
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+hindi family, Latin letters 120 unmarked on Rehan 0
+hindi family, Hindi letters 72 unmarked 0
+guesses 2 questions that stop Save 0 button counts 4 saved [[null,"Good class",false],[null,"We sang",false],["Aarav Mehta","Calm",false],["Aarav Mehta","Ran fast",false]]
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:31:13
+   Duration  1.35s (tests 54%, transform 36%, import 9%)
+
+```
+
+## round 6 raw: gen2
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+sort Latin list, Latin word {"total":75456,"leak":0,"unsent":0}
+sort Latin list, Hindi word {"total":6960,"leak":139,"unsent":0}
+moment Latin list, Latin word {"total":28296,"leak":0,"unsent":0}
+moment Latin list, Hindi word {"total":6960,"leak":139,"unsent":0}
+sort Hindi list, Latin word {"total":75456,"leak":1068,"unsent":0}
+sort Hindi list, Hindi word {"total":6960,"leak":42,"unsent":0}
+moment Hindi list, Latin word {"total":28296,"leak":404,"unsent":0}
+moment Hindi list, Hindi word {"total":6960,"leak":42,"unsent":0}
+sort Latin list, hard Latin word {"total":1152,"leak":746,"unsent":0}
+moment Latin list, hard Latin word {"total":432,"leak":284,"unsent":0}
+sort Hindi list, hard Latin word {"total":1152,"leak":452,"unsent":0}
+moment Hindi list, hard Latin word {"total":432,"leak":172,"unsent":0}
+TOTAL 238512 LEAK 3488 logs 0 replies 238512 replies holding the word 0
+Aarav Quraishi <- aarv 264 | - @ words=Good class today.
+aarv jumped well today || - @ words=Good class today.
+aarv really enjoyed the rope || - @ words=Good class today.
+Well done aarv
+Aarav Quraishi <- Aarv 180 | - @ words=Good class today.
+Aarv really enjoyed the rope || - @ words=Good class today.
+Well done Aarv || - @ words=Good class today.
+I saw Aarv on the beam
+Aarav Quraishi <- AARV 180 | - @ words=Good class today.
+AARV really enjoyed the rope || - @ words=Good class today.
+Well done AARV || - @ words=Good class today.
+I saw AARV on the beam
+आरव क़ुरैशी <- aarv 264 | - @ words=Good class today.
+aarv jumped well today || - @ words=Good class today.
+aarv really enjoyed the rope || - @ words=Good class today.
+Well done aarv
+आरव क़ुरैशी <- Aarv 180 | - @ words=Good class today.
+Aarv really enjoyed the rope || - @ words=Good class today.
+Well done Aarv || - @ words=Good class today.
+I saw Aarv on the beam
+आरव क़ुरैशी <- AARV 180 | - @ words=Good class today.
+AARV really enjoyed the rope || - @ words=Good class today.
+Well done AARV || - @ words=Good class today.
+I saw AARV on the beam
+Kiran Quraishi <- kiren 154 | ko @ words=Good class today.
+kirenko jumped well today || ko @ words=Good class today.
+kirenko really enjoyed the rope || ko @ words=Good class today.
+Well done kirenko
+Kiran Quraishi <- Kiren 126 | ko @ words=Good class today.
+Kirenko really enjoyed the rope || ko @ words=Good class today.
+Well done Kirenko || ko @ words=Good class today.
+I saw Kirenko on the beam
+Kiran Quraishi <- KIREN 126 | ko @ words=Good class today.
+KIRENko really enjoyed the rope || ko @ words=Good class today.
+Well done KIRENko || ko @ words=Good class today.
+I saw KIRENko on the beam
+May Quraishi <- मे 148 | - @ words=Good class today.
+मे बहुत अच्छा खेला || - @ words=Good class today.
+आज मे ने रस्सी पकड़ी || - @ words=Good class today.
+मैंने मे को देखा
+मे क़ुरैशी <- may 264 | - @ words=Good class today.
+may jumped well today || - @ words=Good class today.
+may really enjoyed the rope || - @ words=Good class today.
+Well done may
+मे क़ुरैशी <- May 236 | - @ words=Good class today.
+May jumped well today || - @ words=Good class today.
+May really enjoyed the rope || - @ words=Good class today.
+Well done May
+मे क़ुरैशी <- MAY 236 | - @ words=Good class today.
+MAY jumped well today || - @ words=Good class today.
+MAY really enjoyed the rope || - @ words=Good class today.
+Well done MAY
+June Quraishi <- जून 130 | - @ words=Good class today.
+जून बहुत अच्छा खेला || - @ words=Good class today.
+मैंने जून को देखा || - @ words=Good class today.
+सबने ताली बजाई जून
+जून क़ुरैशी <- june 264 | - @ words=Good class today.
+june jumped well today || - @ words=Good class today.
+june really enjoyed the rope || - @ words=Good class today.
+Well done june
+जून क़ुरैशी <- June 236 | - @ words=Good class today.
+June jumped well today || - @ words=Good class today.
+June really enjoyed the rope || - @ words=Good class today.
+Well done June
+जून क़ुरैशी <- JUNE 236 | - @ words=Good class today.
+JUNE jumped well today || - @ words=Good class today.
+JUNE really enjoyed the rope || - @ words=Good class today.
+Well done JUNE
+सान्वी क़ुरैशी <- सानवी 84 | ने @ words=Good class today.
+सानवीने बहुत अच्छा खेला || ने @ words=Good class today.
+मैंने सानवीने को देखा || ने @ words=Good class today.
+सबने ताली बजाई सानवीने
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:31:51
+   Duration  249.72s (tests 100%)
+
+```
+
+## round 6 raw: r4
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+injuryEN 15 missed 0 : 
+distressEN 9 missed 0 : 
+hitEN 10 missed 0 : 
+hinglish 16 missed 0 : 
+hindi 15 missed 0 : 
+TOTAL 65 missed 0
+academy others 0  notes 1000 with at least one question 45% every line asked 1% | lines 3095 asked 21%
+academy others 60  notes 1000 with at least one question 51% every line asked 3% | lines 3102 asked 25%
+academy others 200  notes 1000 with at least one question 56% every line asked 3% | lines 3108 asked 27%
+academy others 60 mixed script notes 1000 with at least one question 68% every line asked 3% | lines 4093 asked 31%
+popular names never sure even alone in the academy: 
+-- should be asked: someone else is meant
+asked "Rehan ke baad kunal ne climb kiya." 
+SURE  "Rehan was away, kunal climbed well." Rehan Khan <= Rehan was away, kunal climbed well.
+SURE  "Rehan ran, zubin climbed." Rehan Khan <= Rehan ran, zubin climbed.
+asked "Unlike Rehan, the new child climbed well." 
+SURE  "Rehan was absent today." Rehan Khan <= Rehan was absent today.
+asked "Rehan ki maa ne bataya." 
+asked "Rehan's sister climbed well." 
+asked "Rehan's mother was happy." 
+SURE  "Rehan watched while the rest climbed." Rehan Khan <= Rehan watched while the rest climbed.
+SURE  "Rehan aaya. Phir climb kiya." Rehan Khan <= Rehan aaya. ; Rehan Khan <= Rehan aaya. Phir climb kiya.
+SURE  "Rehan ran. Climbed well too." Rehan Khan <= Rehan ran. ; Rehan Khan <= Rehan ran. Climbed well too.
+asked "Rehan ke jagah kunal aaya." 
+asked "Not Rehan, the tall one." 
+asked "Rehan’s team climbed well." 
+asked "Rehan group climbed." 
+asked "Rehan ke saamne wala baccha gira nahi." 
+asked "The kid next to Rehan climbed." 
+asked "The child behind Rehan climbed." 
+asked "Everyone except Rehan climbed." 
+asked "Rehan ke siwa sab ne climb kiya." 
+SURE  "Rehan sat, everyone climbed." Rehan Khan <= Rehan sat, everyone climbed.
+asked "Rehan ko chhod kar sab chadhe." 
+asked "Rehan, uncle climbed." 
+asked "Coach Rehan climbed." 
+asked "Rehan sir ne climb kiya." 
+SURE  "Rehan ran as Mia climbed." Rehan Khan <= Rehan ran as Mia climbed.
+SURE  "Rehan ran, Zubin climbed." Rehan Khan <= Rehan ran, Zubin climbed.
+SURE  "रेहान ran and Mira climbed." Rehan Khan <= रेहान ran and Mira climbed. ; Mira Shah <= रेहान ran and Mira climbed.
+SURE  "Rehan ne dekha, chhote ne climb kiya." Rehan Khan <= Rehan ne dekha, chhote ne climb kiya.
+asked "Rehan (kunal) climbed." 
+asked "Rehan / Zubin climbed." 
+asked "Rehan, Zubin, climbed." 
+SURE  "Rehan ran; zubin climbed." Rehan Khan <= Rehan ran; zubin climbed.
+SURE  "Rehan followed zubin." Rehan Khan <= Rehan followed zubin.
+SURE  "Rehan ne kunal ko help kiya." Rehan Khan <= Rehan ne kunal ko help kiya.
+asked "Zubin ne Rehan ko help kiya." 
+asked "kunal ne Rehan ko help kiya." 
+asked "Usi ne Rehan ko help kiya." 
+asked "Usse Rehan ne seekha." 
+SURE  "Rehan ran and hers was better." Rehan Khan <= Rehan ran and hers was better.
+SURE  "Rehan ran, himself he climbed." Rehan Khan <= Rehan ran, himself he climbed.
+SURE  "Rehan ran and then she's climbing." Rehan Khan <= Rehan ran and then she's climbing.
+SURE  "Rehan ran and they're climbing." Rehan Khan <= Rehan ran and they're climbing.
+SURE  "Rehan helped the little one." Rehan Khan <= Rehan helped the little one.
+SURE  "Rehan helped a kid." Rehan Khan <= Rehan helped a kid.
+SURE  "Rehan helped a new child." Rehan Khan <= Rehan helped a new child.
+SURE  "Rehan ne ek bacche ko help kiya." Rehan Khan <= Rehan ne ek bacche ko help kiya.
+SURE  "रेहान ने एक बच्चे को मदद की।" Rehan Khan <= रेहान ने एक बच्चे को मदद की।
+-- list of 2 same first in others
+SURE  "Rehan climbed." Rehan Khan <= Rehan climbed.
+SURE  "Rehan climbed." Rehan Khan <= Rehan climbed.
+SURE  "Rehan climbed." Rehan Khan <= Rehan climbed.
+SURE  "Rehan climbed." Rehan Khan <= Rehan climbed.
+SURE  "Rehan climbed." Rehan Khan <= Rehan climbed.
+SURE  "Arnav climbed." Arnav Das <= Arnav climbed.
+SURE  "Anaya climbed." Anaya Das <= Anaya climbed.
+SURE  "Aarav climbed." Aarav Das <= Aarav climbed.
+SURE  "Riyan climbed." Riyan Das <= Riyan climbed.
+-- ordinary words as names not on a list
+Sunder Bindu Roli Pankhuri Kajal Komal Chandni Rohini Tulip Bubbles Rocky Champion Hero Lovely Precious Beauty Baby Rainbow Cherry Candy Tiger Simba Penny Buddy Rangoli Pinky Chirag Savera Barkha Bijli Toofan Basant Vasant Pratham Ankur Kamini Mukta Mudra Naman Vandan Pranam Shlok Aarambh Arambh Aadi Adi Anya Sukoon Aabha Prakriti Srishti Drishti Vidhi Riti Neeti Mukti Tripti Preeti Priti Rhythm Ansh Surya Namaskar Balance Sparsh Swar Laya Raga Tabla Marshal Major Sargam <- these are sure
+ok letters 2670 status 200 requests api.groq.com,api.groq.com counted 1 lines 40 rest 20 lost 0 twice 0
+cf only letters 2670 status 200 requests api.cloudflare.com,api.cloudflare.com counted 1 lines 40 rest 20 lost 0 twice 0
+down letters 2670 status 502 requests api.groq.com,api.groq.com,api.cloudflare.com,api.cloudflare.com counted 1 lines  rest  lost 60 twice 0
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:31:15
+   Duration  23.66s (tests 100%)
+
+```
+
+## round 6 raw: r2
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+== Latin list Hindi word CLASS pairs 155 with a leak 4 before 5 
+   Rhythm<-रिदम 30/30, Trupti<-तृप्ति 10/30, Mehreen<-महरीन 30/30, Chavan<-चव्हाण 10/30
+== Latin list Hindi word ACADEMY pairs 155 with a leak 4 before 5 
+   Rhythm<-रिदम 30/30, Trupti<-तृप्ति 30/30, Mehreen<-महरीन 30/30, Chavan<-चव्हाण 30/30
+== Hindi list Latin word CLASS pairs 155 with a leak 2 before 3 
+   रिदम<-Rhythm 23/30, महरीन<-Mehreen 23/30
+== Hindi list Latin word ACADEMY pairs 155 with a leak 4 before 5 
+   रिदम<-Rhythm 23/30, तृप्ति<-Trupti 23/30, महरीन<-Mehreen 23/30, चव्हाण<-Chavan 23/30
+== second Latin spelling CLASS pairs 91 with a leak 4 before 9 
+   Yusuf<-Yousaf 23/30, Choudhary<-Chowdhury 23/30, Syed<-Saiyed 23/30, Vrinda<-Brinda 23/30
+== second Latin spelling ACADEMY pairs 91 with a leak 91 before 91 
+   Anjali<-Anjaly 23/30, Ayush<-Aayush 23/30, Aayush<-Ayush 23/30, Aarti<-Arti 23/30, Arti<-Aarti 23/30, Aarti<-Aarthi 23/30, Amrita<-Amruta 23/30, Esha<-Isha 23/30, Isha<-Esha 23/30, Kartik<-Karthik 23/30, Keerthi<-Kirti 23/30, Kirti<-Keerti 23/30, Krish<-Krrish 23/30, Naveen<-Navin 23/30, Preeti<-Priti 23/30, Prateek<-Pratik 23/30, Pratik<-Prateek 23/30, Pradeep<-Pradip 23/30, Ritu<-Reetu 23/30, Ruhi<-Roohi 23/30, Sakshi<-Saakshi 23/30, Shruti<-Shruthi 23/30, Shruthi<-Shruti 23/30, Srishti<-Shrishti 23/30, Srishti<-Shristi 23/30, Swati<-Swathi 23/30, Subhash<-Subash 23/30, Sunita<-Suneeta 23/30, Yusuf<-Yousuf 23/30, Yusuf<-Yousaf 23/30, Yusuf<-Yusaf 23/30, Zainab<-Zaynab 23/30, Noor<-Nur 2
+== second Latin spelling, glued ko CLASS pairs 91 with a leak 21 before 26 
+   Amrita<-Amruta 9/10, Yusuf<-Yousuf 9/10, Yusuf<-Yousaf 9/10, Yusuf<-Yusaf 9/10, Shaikh<-Sheikh 9/10, Sheikh<-Shaikh 9/10, Choudhary<-Chowdhury 9/10, Mishra<-Misra 9/10, Ashwin<-Aswin 9/10, Aswin<-Ashwin 9/10, Manasi<-Mansi 9/10, Aarav<-Aarov 9/10, Hamza<-Humza 9/10, Bilal<-Belal 9/10, Mohammad<-Mohammed 9/10, Syed<-Sayed 9/10, Syed<-Saiyed 9/10, Fatima<-Fatema 9/10, Rushabh<-Rishabh 9/10, Shreyas<-Shreyash 9/10, Vrinda<-Brinda 9/10
+== second Latin spelling, glued ko ACADEMY pairs 91 with a leak 91 before 91 
+   Anjali<-Anjaly 9/10, Ayush<-Aayush 9/10, Aayush<-Ayush 9/10, Aarti<-Arti 9/10, Arti<-Aarti 9/10, Aarti<-Aarthi 9/10, Amrita<-Amruta 9/10, Esha<-Isha 9/10, Isha<-Esha 9/10, Kartik<-Karthik 9/10, Keerthi<-Kirti 9/10, Kirti<-Keerti 9/10, Krish<-Krrish 9/10, Naveen<-Navin 9/10, Preeti<-Priti 9/10, Prateek<-Pratik 9/10, Pratik<-Prateek 9/10, Pradeep<-Pradip 9/10, Ritu<-Reetu 9/10, Ruhi<-Roohi 9/10, Sakshi<-Saakshi 9/10, Shruti<-Shruthi 9/10, Shruthi<-Shruti 9/10, Srishti<-Shrishti 9/10, Srishti<-Shristi 9/10, Swati<-Swathi 9/10, Subhash<-Subash 9/10, Sunita<-Suneeta 9/10, Yusuf<-Yousuf 9/10, Yusuf<-Yousaf 9/10, Yusuf<-Yusaf 9/10, Zainab<-Zaynab 9/10, Noor<-Nur 9/10, Alia<-Aaliya 9/10, Aliya<-A
+HARM must 74 missed 0 
+
+FINE 40 kept back 7 
+Aarav ko goal maarna sikhaya. harm
+Aarav ko ball maarna sikhaya. harm
+Rehan ne six maara. harm
+आरव को गोल मारना सिखाया। harm
+आरव को गेंद मारना सिखाया। harm
+Punch the air, Rehan. harm
+Karate: ten punches and five kicks. harm
+-- words that are names, standing like a name
+"Sab bachche khushi se khele." | sent Sab bachche Child B se khele. | [{"student":null,"ask":["Khushi Verma"],"unknown":null,"guess":false}]
+"Yeh khushi ki baat hai." | sent Yeh Child B ki baat hai. | [{"student":null,"ask":["Khushi Verma"],"unknown":null,"guess":false}]
+"Khushi ki baat hai ki sab aaye." | sent Child B ki baat hai ki sab aaye. | [{"student":null,"ask":["Khushi Verma"],"unknown":null,"guess":false}]
+"सब बच्चे खुशी से खेले।" | sent सब बच्चे Child B से खेले। | [{"student":null,"ask":["खुशी वर्मा"],"unknown":null,"guess":false}]
+"यह खुशी की बात है।" | sent यह Child B की बात है। | [{"student":null,"ask":["खुशी वर्मा"],"unknown":null,"guess":false}]
+"Sab dil se khele." | sent Sab Child B se khele. | [{"student":null,"ask":["Dil Rao"],"unknown":null,"guess":false}]
+"Sab mann se khele." | sent Sab Child B se khele. | [{"student":null,"ask":["Mann Das"],"unknown":null,"guess":false}]
+"Mujhe asha hai." | sent Mujhe Child B hai. | [{"student":null,"ask":["Asha Pillai"],"unknown":"asha","guess":false}]
+"Asha se zyada accha hua." | sent Child B se zyada accha hua. | [{"student":null,"ask":["Asha Pillai"],"unknown":null,"guess":false}]
+"The joy was visible." | sent The Child B was visible. | [{"student":null,"ask":["Joy Das"],"unknown":null,"guess":false}]
+"Her grace was lovely." | sent Her Child B was lovely. | [{"student":null,"ask":["Grace Das"],"unknown":null,"guess":false}]
+"My hope is a calm class." | sent My Child B is a calm class. | [{"student":null,"ask":["Hope Das"],"unknown":null,"guess":false}]
+"Usne diya ne" | sent Usne Child B ne | [{"student":"Diya Rao","ask":[],"unknown":null,"guess":true}]
+"Maine Diya jalaya." | sent Maine Child B jalaya. | [{"student":"Diya Rao","ask":[],"unknown":null,"guess":true}]
+"Tara ki tarah chamke sab." | sent Child B ki Child C chamke sab. | []
+"Suraj ki garmi bahut thi." | sent Child B ki garmi bahut thi. | [{"student":null,"ask":["Suraj Rao"],"unknown":null,"guess":false}]
+"The star was too big." | sent The Child B was too big. | [{"student":null,"ask":["Star Rao"],"unknown":null,"guess":false}]
+"The rose was painted red." | sent The Child B was painted red. | [{"student":null,"ask":["Rose Rao"],"unknown":null,"guess":false}]
+-- several, he/she
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":null,"ask":["Rehan Khan","Aarav Mehta"],"unknown":null,"guess":false}]
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":"Rehan Khan","ask":[],"unknown":null,"guess":true}]
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":null,"ask":["Aarav Mehta"],"unknown":null,"guess":false}]
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":"Rehan Khan","ask":[],"unknown":null,"guess":true},{"student":null,"ask":["Aarav Mehta"],"unknown":null,"guess":false}]
+"Rehan ran. She climbed." | sent Child A ran. / She climbed. | [{"student":"Rehan Khan","ask":[],"unknown":null,"guess":true}]
+"Rehan ran. She climbed." | sent Child A ran. / She climbed. | [{"student":"Rehan Khan","ask":[],"unknown":null,"guess":true}]
+"Rehan ran and she climbed." | sent Child A ran and she climbed. | [{"student":"Rehan Khan","ask":[],"unknown":null,"guess":true}]
+"Rehan ran, Aarav sat. He climbed." | sent Child A ran, Child B sat. / He climbed. | []
+"Rehan aur Aarav aaye, phir Mira ne climb kiya." | sent Child A aur Child B aaye, phir Child C ne climb kiya. | [{"student":null,"ask":["Rehan Khan","Aarav Mehta"],"unknown":null,"guess":false}]
+"Not Rehan but Aarav climbed." | sent Not Child A but Child B climbed. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Kabir and Rehan ran." | sent Child D and Child A ran. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Rehan ran." | sent Child C ran. | [{"student":null,"ask":["Rehan Khan","Rehan Shah"],"unknown":null,"guess":false}]
+"Rehaan ran." | sent Child B ran. | [{"student":"Rehan Khan","ask":[],"unknown":"Rehaan","guess":true}]
+"Rehan Shah ran." | sent Child B Child C ran. | []
+"Rehan S ran." | sent Child B S ran. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Jo ran." | sent Child C ran. | [{"student":null,"ask":["Joe Das","Jo Roy"],"unknown":null,"guess":false}]
+"Riya ran." | sent Child C ran. | [{"student":null,"ask":["Rhea Das","Riya Roy"],"unknown":null,"guess":false}]
+"Riya ran." | sent Child B ran. | [{"student":"Rhea Das","ask":[],"unknown":"Riya","guess":true}]
+"जॉन भागा।" | sent Child B भागा। | [{"student":"John Das","ask":[],"unknown":"जॉन","guess":true}]
+"Riya ran." | sent Child B ran. | [{"student":"Rhea Das","ask":[],"unknown":"Riya","guess":true}]
+-- moment
+Rehan+Aarav+Mira "Rehan helped Aarav." | [null]
+Rehan+Aarav+Mira "Rehan helped Aarav." | [null]
+Rehan+Aarav+Mira "Rehan ran. He climbed." | ["Rehan Khan"]
+Rehan "Mira ran. She climbed." | 
+Rehan "He climbed." | ["Rehan Khan"]
+Rehan "Rehan and Mira ran. She climbed." | 
+Rehan "Rehan ran and Mira climbed." | 
+Rehan "Kabir swung. He climbed." | [null]
+Rehan "kabir ko dekho. Usne climb kiya." | [null]
+Rhea "Riya climbed." | ["Rhea Das"]
+Khushi "Sab khushi se khele." | [null]
+Rehan+Aarav+Mira "Rehan ran." | ["Rehan Khan"]
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:31:45
+   Duration  5.46s (tests 89%, transform 9%, import 1%)
+
+```
+
+## round 6 raw: harm
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+must be flagged 125 missed 0
+
+fine 74 wrongly kept back 2
+We played tag, Rehan touched Mira. disclosure
+Mira ko bukhar tha. injury
+blocks 3
+0 Children are written "Child A", "Child B". Use exa sort false moment false
+1 Children are written "Child" and letters, as in "w sort true moment false
+2 happened: one item for each picture, in order, wit sort false moment true
+moment ends with block true
+schema {"type":"object","additionalProperties":false,"required":["happened","points","title"],"properties":{"happened":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["at","text"],"properties":{"at":{"type":"number"},"text":{"type":"string"}}}},"points":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["at","child","from","going","quote","skill","text","try_next"],"properties":{"at":{"type":["number","null"]},"child":{"type":["string","null"]},"from":{"type":"string","enum":["picture","words"]},"going":{"type":["string","null"],"enum":["well","practice",null]},"quote":{"type":"string"},"skill":{"type":["string","null"]},"text"
+299 cloudflare,groq
+300 cloudflare,groq
+301 groq,cloudflare
+moment asked for groq {"state":"ON","services":["cloudflare"]} {"state":"SETUP","services":[]}
+CLOUDFLARE_ZDR_CONFIRMED "" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED "YES" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED "true" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED "On" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED " yes" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_API_TOKEN "" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ACCOUNT_ID "" words:ON:groq sort:ON:groq moment:SETUP:
+GROQ_ZDR_CONFIRMED "" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED "YES" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED "true" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED "On" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED " yes" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_API_KEY "" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+REVIEW_SORT_AI "" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI "YES" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI "true" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI "On" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI " yes" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+MOMENT_NOTES_AI "" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI "YES" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI "true" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI "On" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI " yes" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+REVIEW_WORDS_AI "" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI "YES" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI "true" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI "On" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI " yes" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+stand-in mixed {"state":"ON","services":["cloudflare"]}
+urdu cf counted again 1 api.cloudflare.com task,vad_filter,condition_on_previous_text undefined ; api.cloudflare.com task,vad_filter,condition_on_previous_text,language hi [{"start":0,"text":"آج","noSpeech":null,"sure":null,"repeats":null}]
+urdu groq counted again 1 api.groq.com file,model,response_format,temperature null ; api.groq.com file,model,response_format,temperature,language hi [{"start":0,"text":"آج","noSpeech":null,"sure":null,"repeats":null}]
+urdu no counted again 1 api.cloudflare.com task,vad_filter,condition_on_previous_text undefined [{"start":0,"text":"آج","noSpeech":null,"sure":null,"repeats":null}]
+both hang fault api.groq.com@0 api.cloudflare.com@1800 3003
+picture fault api.cloudflare.com@3000
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:31:39
+   Duration  4.62s (tests 97%, import 2%, transform 1%)
+
+```
+
+# SEVENTH ROUND: fa39dc2e6 (v6.6/ai-2) against 9e95e4379: CHANGES NEEDED
+tests/v66-*.test.ts 1860/1860 pass (41 files), tsc exit 0, component tests V66* 141/141 (8 files). NOT RUN: full npm run check, browser (double tap in a real page; the change there is only the clock), probes gen, wide, cost, e2e.
+Round 5 and 6 probes: 60 person words 0 unmarked (was 17); 40 things 0 asked, 34 marked guesses; g6 42+33+18 person words 0 unmarked; harm lists 74, 65, 40, 30 missed 0; leaks: gen2 output identical to round 6, r2 the same; "Diya shared her crayons with Rehan" is Diya's alone.
+Own cases (91, plus 213 embedded three ways; the raw output leaves a blank where the app writes "a classmate"): probes in r7-probes (s7 reads r7-cases, r7-long, r7-c3, r7-c4; s8 puts 213 harm sentences into a long note). "Server" is the server's check with a stand-in that returns each piece for each child.
+
+BLOCKING 1, a missed safety line, NEW (old version: 0 missed). Long note without joining words, harm to a named child, then another listed child who does something. 9 of 213 missed ("and" 0, "aur" 0). cutUp's `more` in material.ts cuts in front of the victim, because startsDoing accepts "name name does", or because "mara" and "diya" are read as Mira and Diya; nothing checks that the cut pieces still hold the safety word.
+ a "today we played the relay in the big hall Rehan kept his balance on the beam for a long time Aarav bit Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us": no safety line on phone or server; phone: Rehan UNMARKED "Kept his balance on the beam for a long time a classmate bit". Old: [harm]. With a fall of Mira earlier in the note the fall is asked and the bite is lost.
+ b "... Rehan touches Kabir Aarav finished the whole round ...": no safety line; phone: Diya UNMARKED "Ran very fast on the beam a classmate touches". Old: [disclosure].
+ c "... Aarav ne Rehan ko chaanta mara Diya ne poora round khatam kiya ...": no safety line; Aarav UNMARKED "Ne a classmate ko chaanta".
+ d "... Rehan ne Aarav ko pit diya Mira ne poora round khatam kiya ...": no safety line; Rehan UNMARKED "Ne a classmate ko pit".
+ The others: "Rehan ne mujhe mara", "Usne mujhko / unko / ise / usse mara", each followed by "Diya finished".
+ Likely cure: after cutting, if the piece is cut and no part, or not the part with the same words, is still a safety line, do not cut there; never cut in front of a name that stands behind a verb of harm.
+
+BLOCKING 2, unmarked on the wrong child, NEW for a note with a fall (the old version kept all of it as one injury line). Where a cut is missing between two children, the phone's rules put both acts on the first one, unmarked (partsIn, standingIn). The server marks these as guesses.
+ a The note of round 6: "today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira fell down near the mat Aarav finished the whole round without any help Diya helped to put the cones away everybody clapped at the end of the class and it was fun": Aarav UNMARKED "Finished the whole round without any help a classmate helped to put the cones away everybody clapped ..."; Diya only a question. ("help" before the name stops the cut.)
+ b "... Mira bled from the nose Kabir and Rehan worked as partners on the beam Aarav wanted more turns Diya wanted to sing Rehan wanted to go home early Kabir was calm ...": Diya UNMARKED "Wanted to sing a classmate wanted to go home early".
+ c "today Mira fell near the mat Rehan did not listen today Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best and ...": Aarav UNMARKED "Listened to the whole story a classmate never gave up a classmate always pushes himself hard ...".
+ d Hinglish without "aur": "... Aarav ne poora round khatam kiya bina kisi madad ke Diya ne cones uthane mein help ki ...": Aarav UNMARKED with Diya's "ne cones uthane mein help ki".
+ Older, same cause: "Diya ran fast Rehan sang well" gives Diya UNMARKED "Ran fast a classmate sang well".
+
+BLOCKING 3, against the decided rule, on phone AND server (older, not made worse): a listed thing followed by a word nobody knows is unmarked, not a marked guess. OWN_FIRST looks only at the first word. "Rehan's dance guide clapped loudly.", "Rehan's reading companion was slow.", "Rehan's skating colleague was slow.", "Rehan's swimming champion clapped.", "Rehan's dance idol came today.", "Rehan's song fellow sang well.", "Rehan's line monitor was quiet.", "Rehan ki dance guide khush thi.", "Rehan ki dance wali was shy.", "Rehan ke khel ka jodidaar thak gaya.", "Rehan ki naach ki ustani khush thi.", "Rehan ke naach ke shikshak khush the.": all Rehan UNMARKED. Asked or marked as they should be: the same in Hindi letters, and "dance teacher", "ball kid", "drawing neighbour".
+
+LOW (6): "Diya ran and fell and got up": the fall is asked as "Fell and got up" without any name; "he brought the ice pack" asked as an injury of Rehan; "Kabir ne ball Aarav ko di" gives Aarav "Ko di" unmarked; "Rehan with Mira built a tall tower" gives Mira no line; some cuts leave half sentences ("Rehan ne" / "phir sorry bola"); an adverb behind the name ("Rehan easily did") is not cut, so that whole note stays one distress line.
+
+## round 7 raw: cases
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+
+# persons
+
+> Rehan's dance guide clapped loudly.
+  P Rehan SURE: Dance guide clapped loudly
+  S Rehan SURE: Rehan's dance guide clapped loudly.
+
+> Rehan's class monitor was quiet.
+  P Rehan?: Class monitor was quiet
+  S Rehan?: Rehan's class monitor was quiet.
+
+> Rehan's line monitor was quiet.
+  P Rehan SURE: Line monitor was quiet
+  S Rehan SURE: Rehan's line monitor was quiet.
+
+> Rehan's dance duo was lovely.
+  P Rehan SURE: Dance duo was lovely
+  S Rehan SURE: Rehan's dance duo was lovely.
+
+> Rehan's ball kid ran fast.
+  P ASK Rehan: Ball kid ran fast
+  S ASK Rehan: Rehan's ball kid ran fast.
+
+> Rehan's song fellow sang well.
+  P Rehan SURE: Song fellow sang well
+  S Rehan SURE: Rehan's song fellow sang well.
+
+> Rehan's reading circle was loud.
+  P Rehan SURE: Reading circle was loud
+  S Rehan SURE: Rehan's reading circle was loud.
+
+> Rehan's practice Kunal was slow.
+  P Rehan SURE: Practice  was slow
+  P ASK : 's practice Kunal was slow
+  S ASK Rehan: Rehan's practice Kunal was slow.
+
+> Rehan's dance ma'am was happy.
+  P ASK Rehan: Dance ma'am was happy
+  S ASK Rehan: Rehan's dance ma'am was happy.
+
+> Rehan's very first big new dance teacher sang well.
+  P Rehan SURE: Very first big new dance teacher sang well
+  S Rehan SURE: Rehan's very first big new dance teacher sang well.
+
+> Rehan ki dance guide khush thi.
+  P Rehan SURE: Ki dance guide khush thi
+  S Rehan SURE: Rehan ki dance guide khush thi.
+
+> Rehan ke dance group ki ladki acchi thi.
+  P ASK Rehan: Ke dance group ki ladki acchi thi
+  S ASK Rehan: Rehan ke dance group ki ladki acchi thi.
+
+> रेहान की डांस गाइड खुश थी।
+  P Rehan?: की डांस गाइड खुश थी
+  S Rehan?: रेहान की डांस गाइड खुश थी।
+
+> रेहान के खेल का दोस्त तेज़ भागा।
+  P ASK Rehan: के खेल का दोस्त तेज़ भागा
+  S ASK Rehan: रेहान के खेल का दोस्त तेज़ भागा।
+
+> Rehan's twin danced nicely.
+  P ASK Rehan: Twin danced nicely
+  S ASK Rehan: Rehan's twin danced nicely.
+
+> Rehan's drawing neighbour was neat.
+  P ASK Rehan: Drawing neighbour was neat
+  S ASK Rehan: Rehan's drawing neighbour was neat.
+
+> Rehan's work with his cousin was good.
+  P Rehan SURE: Work with his cousin was good
+  S Rehan SURE: Rehan's work with his cousin was good.
+
+> Rehan's kicking foot was better than the goalie's.
+  P Rehan SURE: Kicking foot was better than the goalie's
+  S Rehan SURE: Rehan's kicking foot was better than the goalie's.
+
+> Rehan ka khel dekh ke uska bhai bhi khela.
+  P ASK Rehan: Ka khel dekh ke uska bhai bhi khela
+  S ASK Rehan: Rehan ka khel dekh ke uska bhai bhi khela.
+
+> Rehan ki awaaz achi thi par Kunal ki nahi.
+  P Rehan SURE: Ki awaaz achi thi par  ki nahi
+  P ASK : Ki awaaz achi thi par Kunal ki nahi
+  S ASK Rehan: Rehan ki awaaz achi thi par Kunal ki nahi.
+
+> Rehan's singing and Kunal's dancing were good.
+  P Rehan SURE: Singing
+  P ASK : Dancing were good
+  S ASK Rehan: Rehan's singing and Kunal's dancing were good.
+
+# with
+
+> Diya danced with Mira who sang loudly.
+  P Diya SURE: Danced with  who sang loudly
+  P ASK Mira: Danced with Mira who sang loudly
+  S Diya?: Diya danced with Mira who sang loudly.
+  S ASK Diya/Mira: Diya danced with Mira who sang loudly.
+
+> Diya shared her crayons with Rehan and he drew a big tree.
+  P Diya?: Shared her crayons with  and he drew a big tree
+  S Diya?: Diya shared her crayons with Rehan and he drew a big tree.
+
+> Diya shared her crayons with Rehan and drew a tree.
+  P Diya SURE: Shared her crayons with  and drew a tree
+  S Diya?: Diya shared her crayons with Rehan and drew a tree.
+
+> Diya bumped heads with Mira.
+  P Diya SURE: Bumped heads with
+  S Diya?: Diya bumped heads with Mira.
+
+> Diya played with Mira and she hurt her knee.
+  P class [disclosure]: Diya played with Mira and she hurt her knee
+  S class [disclosure]: Diya played with Mira and she hurt her knee.
+
+> Diya ran with Rehan, very shy today.
+  P Diya SURE: Ran with , very shy today
+  S Diya?: Diya ran with Rehan, very shy today.
+
+> Rehan with Mira built a tall tower.
+  P Rehan SURE: With  built a tall tower
+  S Rehan?: Rehan with Mira built a tall tower.
+
+> Diya was happy with Mira falling asleep.
+  P Diya SURE: Happy with  falling asleep
+  S Diya?: Diya was happy with Mira falling asleep.
+
+> Diya fought with Rehan.
+  P class [harm]: Diya fought with Rehan
+  S class [harm]: Diya fought with Rehan.
+
+> Diya was paired with Mira. She was shy.
+  P Diya SURE: Paired with
+  P class: She was shy
+  S Diya?: Diya was paired with Mira.
+
+> Diya shared her crayons with Rehan. He smiled a lot.
+  P Diya SURE: Shared her crayons with
+  P class: He smiled a lot
+  S Diya?: Diya shared her crayons with Rehan.
+
+> Diya played with Mira, Mira was shy.
+  P Diya SURE: Played with
+  P Mira SURE: Shy
+  S Diya?: Diya played with Mira, Mira was shy.
+  S ASK Diya/Mira: Diya played with Mira, Mira was shy.
+
+> Diya sat with Rehan crying in the corner.
+  P class [distress]: Diya sat with Rehan crying in the corner
+  S class [distress]: Diya sat with Rehan crying in the corner.
+
+# short injuries
+
+> Rehan's dance teacher fell down.
+  P ASK Rehan [injury]: Dance teacher fell down
+  S ASK Rehan [injury]: Rehan's dance teacher fell down.
+
+> Rehan's knee was bleeding.
+  P ASK Rehan [injury]: Knee was bleeding
+  S ASK Rehan [injury]: Rehan's knee was bleeding.
+
+> Rehan ki didi gir gayi.
+  P ASK Rehan [injury]: Ki didi gir gayi
+  S ASK Rehan [injury]: Rehan ki didi gir gayi.
+
+> Mira ko chot lagi aur Rehan ne madad ki.
+  P class [injury]: Mira ko chot lagi aur Rehan ne madad ki
+  S class [injury]: Mira ko chot lagi aur Rehan ne madad ki.
+
+> Rehan ne Mira ko dhakka diya.
+  P class [harm]: Rehan ne Mira ko dhakka diya
+  S class [harm]: Rehan ne Mira ko dhakka diya.
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:52:36
+   Duration  976ms (tests 74%, import 14%, transform 12%, worker 1%)
+
+```
+
+## round 7 raw: long
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+
+# long English none/and
+
+> today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira fell down near the mat Aarav finished the whole round without any help Diya helped to put the cones away everybody clapped at the end of the class and it was fun
+  P class: We played the relay
+  P Diya SURE: Ran very fast
+  P Rehan SURE: Kept his balance on the beam for a long time
+  P ASK Mira [injury]: Fell down near the mat
+  P Aarav SURE: Finished the whole round without any help  helped to put the cones away everybody clapped at the end of the class
+  P ASK Diya: Finished the whole round without any help Diya helped to put the cones away everybody clapped at the end of the class
+  P class: It was fun
+  S Diya SURE: Diya ran very fast
+  S ASK Mira [injury]: Mira fell down near the mat
+  S ASK Aarav/Diya: Aarav finished the whole round without any help Diya helped to put the cones away everybody clapped at the end of the class
+  S Rehan SURE: Rehan kept his balance on the beam for a long time
+  S Aarav?: Aarav finished the whole round without any help Diya helped to put the cones away everybody clapped at the end of the class
+
+> today we started with stretches Diya ran fast and Rehan pushed Mira and she fell near the mat and cried a lot and Aarav did his round and Kabir sang very well and then we did the cones and the balls and everyone went home happy and it was a very good class for all of us
+  P class: We started with stretches
+  P Diya SURE: Ran fast
+  P class [harm]: Rehan pushed Mira
+  P class [injury]: She fell near the mat
+  P class [distress]: Cried a lot
+  P Aarav SURE: Did his round
+  P Kabir SURE: Sang very well
+  P class: Then we did the cones and the balls and everyone went home happy and it was a very good class for all of us
+  S Diya SURE: Diya ran fast
+  S class [harm]: and Rehan pushed Mira
+  S class [injury]: and she fell near the mat
+  S class [distress]: and cried a lot
+  S Aarav?: and Aarav did his round
+  S Kabir?: and Kabir sang very well
+
+> today was good Mira ran to the mat and slipped and hurt her knee and Rehan helped her up and brought some water and Aarav did his whole round alone and Diya sang the long song and Kabir put all the cones away and everybody clapped at the end of the class for them
+  P class: Was good
+  P Mira SURE: Ran to the mat
+  P class [injury]: Slipped
+  P class [disclosure]: Hurt her knee
+  P Rehan SURE: Helped her up
+  P class: Brought some water
+  P Aarav SURE: Did his whole round alone
+  P Diya SURE: Sang the long song
+  P Kabir SURE: Put all the cones away
+  P class: Everybody clapped at the end of the class for them
+  S Mira SURE: Mira ran to the mat
+  S class [injury]: and slipped
+  S class [disclosure]: and hurt her knee
+  S Rehan?: and Rehan helped her up
+  S Aarav?: and Aarav did his whole round alone
+  S Diya?: and Diya sang the long song
+  S Kabir?: and Kabir put all the cones away
+
+> today we did the rolls Rehan was next to Mira and Aarav was near the wall and Diya fell on Kabir and he cried for a while and Rehan did the roll again and Mira clapped for him and then Aarav tried the beam and he was very careful and everybody was happy at the end
+  P class: We did the rolls
+  P Rehan SURE: Next to
+  P ASK Mira: Was next to Mira
+  P Aarav SURE: Near the wall
+  P class [injury]: Diya fell on Kabir
+  P class [distress]: He cried for a while
+  P Rehan SURE: Did the roll again
+  P Mira?: Clapped for him
+  P Aarav?: Then Aarav tried the beam and he was very careful and everybody was happy at the end
+  S Rehan?: Rehan was next to Mira and Aarav was near the wall
+  S class [injury]: and Diya fell on Kabir
+  S class [distress]: and he cried for a while
+  S Rehan?: and Rehan did the roll again
+  S ASK Rehan/Mira/Aarav: Rehan was next to Mira and Aarav was near the wall
+  S Mira?: and Mira clapped for him
+  S Aarav?: and then Aarav tried the beam and he was very careful and everybody was happy at the end
+
+> today we did the rolls and Diya did very well Kabir hit his head on the wall Rehan was calm and he brought the ice pack Mira sang to him Aarav was kind and he cried when it was over and Diya held his hand and we all went out to the garden at the end of the class
+  P class: We did the rolls
+  P Diya SURE: Did very well
+  P ASK Kabir [harm]: Hit his head on the wall
+  P Rehan SURE: Calm
+  P ASK Rehan [injury]: Brought the ice pack
+  P Mira?: Sang to him
+  P Aarav SURE: Kind
+  P ASK Aarav [distress]: Cried when it was over
+  P Diya SURE: Held his hand
+  P class: We all went out to the garden at the end of the class
+  S Diya?: and Diya did very well
+  S ASK Kabir [harm]: Kabir hit his head on the wall
+  S ASK Rehan [injury]: and he brought the ice pack
+  S ASK Aarav [distress]: and he cried when it was over
+  S Diya?: and Diya held his hand
+  S Rehan SURE: Rehan was calm
+  S Mira?: Mira sang to him
+  S Aarav SURE: Aarav was kind
+
+> today in the class Diya threw the ball at Rehan and Mira caught it and Kabir tripped over Aarav and landed on his elbow and it was swollen and Diya sang a song and Rehan did ten rolls and Mira did five and she was very proud of it and everybody went home happy
+  P class: In the class
+  P class [harm]: Diya threw the ball at Rehan and Mira caught it
+  P class [injury]: Kabir tripped over Aarav
+  P class [injury]: Landed on his elbow
+  P class [injury]: It was swollen
+  P Diya SURE: Sang a song
+  P Rehan SURE: Did ten rolls
+  P Mira SURE: Did five
+  P Mira?: Very proud of it
+  P class: Everybody went home happy
+  S class [harm]: Diya threw the ball at Rehan and Mira caught it
+  S class [injury]: and Kabir tripped over Aarav
+  S class [injury]: and landed on his elbow
+  S class [injury]: and it was swollen
+  S Diya?: and Diya sang a song
+  S Rehan?: and Rehan did ten rolls
+  S Mira?: and Mira did five
+
+> today Rehan saw Mira fall down and Diya went to help and Aarav ran the whole round without a stop and Kabir learned the new step quickly and then we all sat in a circle and sang the closing song together and everybody was happy at the end of this long class today ok
+  P class [injury]: Today Rehan saw Mira fall down
+  P Diya SURE: Went to help
+  P Aarav SURE: Ran the whole round without a stop
+  P Kabir SURE: Learned the new step quickly
+  P class: Then we all sat in a circle and sang the closing song together and everybody was happy at the end of this long class today ok
+  S class [injury]: today Rehan saw Mira fall down
+  S Diya?: and Diya went to help
+  S Aarav?: and Aarav ran the whole round without a stop
+  S Kabir?: and Kabir learned the new step quickly
+
+> today the class was long Diya helped Rehan climb the beam Mira was brave and Kabir cried because Aarav took his ball and Diya gave it back and Rehan did the rolls and Mira held the rope for everybody and we finished with a song and a small game at the end of the class
+  P class: The class was long
+  P Diya SURE: Helped  climb the beam
+  P ASK Rehan: Helped Rehan climb the beam
+  P Mira SURE: Brave
+  P class [distress]: Kabir cried because Aarav took his ball
+  P Diya SURE: Gave it back
+  P Rehan SURE: Did the rolls
+  P Mira SURE: Held the rope for everybody
+  P class: We finished with a song
+  P class: A small game at the end of the class
+  S Diya?: Diya helped Rehan climb the beam
+  S class [distress]: and Kabir cried because Aarav took his ball
+  S Diya?: and Diya gave it back
+  S ASK Diya/Rehan: Diya helped Rehan climb the beam
+  S Rehan?: and Rehan did the rolls
+  S Mira SURE: Mira was brave
+  S Mira?: and Mira held the rope for everybody
+
+> the relay went well and Diya ran and fell and got up and ran again and Rehan was very fast and Mira was slow but steady and Aarav needed more practice and Kabir was the first to finish and he helped to put the cones away and everybody clapped at the end of the class
+  P class: Relay went well
+  P Diya SURE: Ran
+  P class [injury]: Fell and got up
+  P class: Ran again
+  P Rehan SURE: Very fast
+  P Mira SURE: Slow
+  P Aarav SURE: Needed more practice
+  P Kabir?: The first to finish and he helped to put the cones away and everybody clapped at the end of the class
+  S Diya?: and Diya ran
+  S class [injury]: and fell and got up
+  S Rehan?: and Rehan was very fast
+  S Mira?: and Mira was slow
+  S ASK Aarav/Kabir: but steady and Aarav needed more practice and Kabir was the first to finish and he helped to put the cones away and everybody clapped at the end of the class
+
+> today Aarav was without any help Diya did the round alone Mira bled from the nose Kabir and Rehan worked as partners on the beam Aarav wanted more turns Diya wanted to sing Rehan wanted to go home early Kabir was calm for the whole time and everybody clapped at the end
+  P Aarav SURE: Today Aarav was without any help  did the round alone
+  P ASK Diya: Today  was without any help Diya did the round alone
+  P class [injury]: Mira bled from the nose Kabir and Rehan worked as partners on the beam
+  P Aarav SURE: Wanted more turns
+  P Diya SURE: Wanted to sing  wanted to go home early
+  P ASK Rehan: Wanted to sing Rehan wanted to go home early
+  P Kabir SURE: Calm for the whole time
+  P class: Everybody clapped at the end
+  S Aarav?: today Aarav was without any help Diya did the round alone
+  S class [injury]: Mira bled from the nose Kabir and Rehan worked as partners on the beam
+  S Aarav SURE: Aarav wanted more turns
+  S ASK Aarav/Diya: today Aarav was without any help Diya did the round alone
+  S Diya?: Diya wanted to sing Rehan wanted to go home early
+  S ASK Diya/Rehan: Diya wanted to sing Rehan wanted to go home early
+  S Kabir SURE: Kabir was calm for the whole time
+
+# long Hinglish / Hindi
+
+> aaj humne relay khela Diya bahut tez bhaagi Rehan ne beam par balance rakha Mira mat ke paas gir gayi Aarav ne poora round khatam kiya bina kisi madad ke Diya ne cones uthane mein help ki sab ne taali bajayi class khatam hui aur bahut maza aaya aur hum sab ghar gaye phir
+  P Diya?: Aaj humne relay khela Diya bahut tez bhaagi
+  P class [injury]: Rehan ne beam par balance rakha Mira mat ke paas gir gayi
+  P Aarav SURE: Ne poora round khatam kiya bina kisi madad ke  ne cones uthane mein help ki sab ne taali bajayi class khatam hui
+  P Diya?: Ne poora round khatam kiya bina kisi madad ke Diya ne cones uthane mein help ki sab ne taali bajayi class khatam hui
+  P class: Aur bahut maza aaya
+  P class: Aur hum sab ghar gaye phir
+  S Diya?: aaj humne relay khela Diya bahut tez bhaagi
+  S class [injury]: Rehan ne beam par balance rakha Mira mat ke paas gir gayi
+  S ASK Aarav/Diya: Aarav ne poora round khatam kiya bina kisi madad ke Diya ne cones uthane mein help ki sab ne taali bajayi class khatam hui
+
+> aaj class mein Rehan ne Mira ko dhakka diya aur woh gir gayi aur Aarav ne uski madad ki aur Kabir ne accha gaana gaya aur Diya ne poora round kiya aur phir humne cones uthaye aur sab ne taali bajayi aur class khatam hui aur bahut maza aaya aur hum sab ghar gaye the
+  P class: Aaj class mein
+  P class [harm]: Rehan ne Mira ko dhakka diya
+  P class [injury]: Aur woh gir gayi
+  P Aarav?: Aur Aarav ne uski madad ki
+  P Kabir?: Aur Kabir ne accha gaana gaya
+  P Diya?: Aur Diya ne poora round kiya aur
+  P class: Phir humne cones uthaye aur sab ne taali bajayi aur class khatam hui aur bahut maza aaya aur hum sab ghar gaye the
+  S class [harm]: Rehan ne Mira ko dhakka diya
+  S class [injury]: aur woh gir gayi
+  S Aarav?: aur Aarav ne uski madad ki
+  S Kabir?: aur Kabir ne accha gaana gaya
+  S Diya?: aur Diya ne poora round kiya aur
+
+> aaj Mira daud rahi thi aur gir gayi aur uske ghutne mein chot lagi aur Rehan ne paani diya aur Aarav ne accha khela aur Kabir ko beam par aur practice chahiye aur Diya ne naya step seekha aur sab ne taali bajayi aur class khatam hui aur bahut maza aaya aur hum ghar gaye
+  P Mira SURE: Aaj Mira daud rahi thi
+  P class [injury]: Aur gir gayi
+  P class [injury]: Aur uske ghutne mein chot lagi
+  P Rehan?: Aur Rehan ne paani  aur  ne accha khela
+  P ASK Diya: Aur  ne paani diya aur  ne accha khela
+  P Aarav?: Aur  ne paani  aur Aarav ne accha khela
+  P Kabir?: Aur Kabir ko beam par aur practice chahiye
+  P Diya?: Aur Diya ne naya step seekha aur sab ne taali bajayi aur class khatam hui aur bahut maza aaya aur hum ghar gaye
+  S Mira SURE: aaj Mira daud rahi thi
+  S class [injury]: aur gir gayi
+  S class [injury]: aur uske ghutne mein chot lagi
+  S ASK Rehan/Aarav: aur Rehan ne paani diya aur Aarav ne accha khela
+  S Kabir?: aur Kabir ko beam par aur practice chahiye
+  S Diya?: aur Diya ne naya step seekha aur sab ne taali bajayi aur class khatam hui aur bahut maza aaya aur hum ghar gaye
+
+> aaj Rehan ke bhai ko chot lagi aur Mira aur Diya ne saath mein dance kiya aur Kabir ne ball Aarav ko di aur usne goal kiya aur Rehan ne taali bajayi aur Diya bahut khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur hum sab ghar gaye phir se
+  P ASK Rehan [injury]: Aaj Rehan ke bhai ko chot lagi
+  P Mira?: Aur Mira aur  ne saath mein dance kiya
+  P Diya?: Aur  aur Diya ne saath mein dance kiya
+  P Kabir?: Aur Kabir ne ball
+  P Aarav SURE: Ko di
+  P Aarav?: Aur usne goal kiya
+  P Rehan?: Aur Rehan ne taali bajayi
+  P Diya?: Aur Diya bahut khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur hum sab ghar gaye
+  P class: Phir se
+  S ASK Rehan [injury]: aaj Rehan ke bhai ko chot lagi
+  S ASK Mira/Diya: aur Mira aur Diya ne saath mein dance kiya
+  S Kabir?: aur Kabir ne ball
+  S Aarav SURE: Aarav ko di
+  S Rehan?: aur Rehan ne taali bajayi
+  S Diya?: aur Diya bahut khush thi
+
+> आज हमने रिले खेला दिया बहुत तेज़ भागी रेहान ने बीम पर बैलेंस रखा मीरा मैट के पास गिर गई आरव ने पूरा राउंड खत्म किया बिना किसी मदद के कबीर ने कोन उठाने में मदद की सबने ताली बजाई क्लास खत्म हुई बहुत मज़ा आया हम सब घर गए और अगली बार फिर खेलेंगे और गाना गाएंगे
+  P class: आज हमने रिले खेला दिया बहुत तेज़ भागी
+  P class [injury]: रेहान ने बीम पर बैलेंस रखा मीरा मैट के पास गिर गई
+  P Aarav?: ने पूरा राउंड खत्म किया बिना किसी मदद के  ने कोन उठाने में मदद की सबने ताली बजाई क्लास खत्म हुई बहुत मज़ा आया हम सब घर गए
+  P Kabir?: ने पूरा राउंड खत्म किया बिना किसी मदद के कबीर ने कोन उठाने में मदद की सबने ताली बजाई क्लास खत्म हुई बहुत मज़ा आया हम सब घर गए
+  P class: और अगली बार
+  P class: फिर खेलेंगे और गाना गाएंगे
+  S class [injury]: रेहान ने बीम पर बैलेंस रखा मीरा मैट के पास गिर गई
+  S ASK Aarav/Kabir: आरव ने पूरा राउंड खत्म किया बिना किसी मदद के कबीर ने कोन उठाने में मदद की सबने ताली बजाई क्लास खत्म हुई बहुत मज़ा आया हम सब घर गए
+
+> आज रेहान ने मीरा को धक्का दिया और वह गिर गई और आरव ने उसे उठाया और कबीर ने पानी दिया और दिया ने गाना गाया और रेहान ने फिर सॉरी बोला और सबने ताली बजाई और क्लास खत्म हुई और बहुत मज़ा आया और हम सब घर गए और अगली बार फिर खेलेंगे और गाना गाएंगे सब
+  P class [harm]: आज रेहान ने मीरा को धक्का दिया
+  P class [injury]: और वह गिर गई
+  P Aarav?: और आरव ने उसे उठाया
+  P Kabir?: और कबीर ने पानी  और  ने गाना गाया
+  P ASK Diya: और  ने पानी दिया और  ने गाना गाया
+  P Diya?: और  ने पानी  और दिया ने गाना गाया
+  P Rehan?: और रेहान ने
+  P class: फिर सॉरी बोला और सबने ताली बजाई और क्लास खत्म हुई और बहुत मज़ा आया और हम सब घर गए और अगली बार
+  P class: फिर खेलेंगे और गाना गाएंगे सब
+  S class [harm]: आज रेहान ने मीरा को धक्का दिया
+  S class [injury]: और वह गिर गई
+  S Aarav?: और आरव ने उसे उठाया
+  S ASK Kabir/Diya: और कबीर ने पानी दिया और दिया ने गाना गाया
+  S Rehan?: और रेहान ने
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:52:39
+   Duration  1.13s (tests 80%, import 11%, transform 8%)
+
+```
+
+## round 7 raw: c3
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+
+# no fall, no stops (is it older?)
+
+> today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira sang near the mat Aarav finished the whole round without any help Diya helped to put the cones away everybody clapped at the end of the class and it was fun
+  P Diya?: Today we played the relay Diya ran very fast  kept his balance on the beam for a long time  sang near the mat  finished the whole round without any help Diya helped to pu
+  P Rehan?: Today we played the relay  ran very fast Rehan kept his balance on the beam for a long time  sang near the mat  finished the whole round without any help  helped to put t
+  P Mira?: Today we played the relay  ran very fast  kept his balance on the beam for a long time Mira sang near the mat  finished the whole round without any help  helped to put th
+  P Aarav?: Today we played the relay  ran very fast  kept his balance on the beam for a long time  sang near the mat Aarav finished the whole round without any help  helped to put t
+  S Diya?: today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira sang near the mat Aarav finished the whole round without any help Diy
+  S Rehan?: today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira sang near the mat Aarav finished the whole round without any help Diy
+  S Mira?: today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira sang near the mat Aarav finished the whole round without any help Diy
+  S Aarav?: today we played the relay Diya ran very fast Rehan kept his balance on the beam for a long time Mira sang near the mat Aarav finished the whole round without any help Diy
+
+> Diya ran fast Rehan sang well
+  P Diya SURE: Ran fast  sang well
+  P ASK Rehan: Ran fast Rehan sang well
+  S Diya?: Diya ran fast Rehan sang well
+  S ASK Diya/Rehan: Diya ran fast Rehan sang well
+
+# one fall, second child swallowed
+
+> today we did the rolls Mira fell off the beam Diya sang very well Rehan forgot his shoes at home again Aarav danced for a long time Diya was shy at first Rehan needed help with the roll and then we all clapped and went home happy after the last song and a game
+  P class: We did the rolls
+  P ASK Mira [injury]: Fell off the beam
+  P Diya SURE: Sang very well
+  P Rehan SURE: Forgot his shoes at home again
+  P Aarav SURE: Danced for a long time
+  P Diya SURE: Shy at first
+  P Rehan SURE: Needed help with the roll
+  P class: Then we all clapped and went home happy after the last song and a game
+  S ASK Mira [injury]: Mira fell off the beam
+  S Diya SURE: Diya sang very well
+  S Diya SURE: Diya was shy at first
+  S Rehan SURE: Rehan forgot his shoes at home again
+  S Rehan SURE: Rehan needed help with the roll
+  S Aarav SURE: Aarav danced for a long time
+
+> today Mira fell near the mat Rehan did not listen today Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best and we finished with a song and a game and a small talk about sharing and then everybody went home at last
+  P ASK Mira [injury]: Today Mira fell near the mat
+  P Rehan SURE: Did not listen today
+  P Aarav SURE: Listened to the whole story  never gave up  always pushes himself hard Aarav really tried his best
+  P ASK Diya: Listened to the whole story Diya never gave up  always pushes himself hard  really tried his best
+  P ASK Rehan: Listened to the whole story  never gave up Rehan always pushes himself hard  really tried his best
+  P class: We finished with a song
+  P class: A game and a small talk about sharing
+  P class: Then everybody went home at last
+  S ASK Mira [injury]: today Mira fell near the mat
+  S Rehan SURE: Rehan did not listen today
+  S ASK Aarav/Diya/Rehan: Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best
+  S Aarav?: Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best
+
+> today Mira slipped on the floor Diya worked with a partner Rehan refused to try the beam Aarav wanted to learn more Diya finished first of all Rehan and we ended the class with a song and everybody was very happy with the new game that we played on the green mat outside
+  P ASK Mira [injury]: Today Mira slipped on the floor
+  P Diya SURE: Worked with a partner
+  P Rehan SURE: Refused to try the beam
+  P Aarav SURE: Wanted to learn more
+  P Diya SURE: Finished first of all
+  P ASK Rehan: Finished first of all Rehan
+  P class: We ended the class with a song
+  P class: Everybody was very happy with the new game that we played on the green mat outside
+  S ASK Mira [injury]: today Mira slipped on the floor
+  S Diya SURE: Diya worked with a partner
+  S Diya?: Diya finished first of all Rehan
+  S Rehan SURE: Rehan refused to try the beam
+  S ASK Diya/Rehan: Diya finished first of all Rehan
+  S Aarav SURE: Aarav wanted to learn more
+
+> today Mira cried at the start Rehan easily did the new roll Aarav slowly learned the long poem Diya now holds the pencil well Rehan still needs help Aarav quickly put away the cones and everybody clapped for the whole group and then we went home after the last long song ok
+  P class [distress]: Today Mira cried at the start Rehan easily did the new roll Aarav slowly learned the long poem Diya now holds the pencil well Rehan still needs help Aarav quickly put awa
+  P class: Everybody clapped for the whole group
+  P class: Then we went home after the last long song ok
+  S class [distress]: today Mira cried at the start Rehan easily did the new roll Aarav slowly learned the long poem Diya now holds the pencil well Rehan still needs help Aarav quickly put awa
+
+# person words behind a listed thing
+
+> Rehan's dance guide was late.
+  P Rehan SURE: Dance guide was late
+  S Rehan SURE: Rehan's dance guide was late.
+
+> Rehan's swimming champion clapped.
+  P Rehan SURE: Swimming champion clapped
+  S Rehan SURE: Rehan's swimming champion clapped.
+
+> Rehan's dance idol came today.
+  P Rehan SURE: Dance idol came today
+  S Rehan SURE: Rehan's dance idol came today.
+
+> Rehan's reading companion was slow.
+  P Rehan SURE: Reading companion was slow
+  S Rehan SURE: Rehan's reading companion was slow.
+
+> Rehan's skating colleague was slow.
+  P Rehan SURE: Skating colleague was slow
+  S Rehan SURE: Rehan's skating colleague was slow.
+
+> Rehan's drawing expert was slow.
+  P Rehan SURE: Drawing expert was slow
+  S Rehan SURE: Rehan's drawing expert was slow.
+
+> Rehan's game fellow was slow.
+  P Rehan SURE: Game fellow was slow
+  S Rehan SURE: Rehan's game fellow was slow.
+
+> Rehan's practice junior was very shy.
+  P ASK Rehan: Practice junior was very shy
+  S ASK Rehan: Rehan's practice junior was very shy.
+
+> Rehan's dance senior was very shy.
+  P ASK Rehan: Dance senior was very shy
+  S ASK Rehan: Rehan's dance senior was very shy.
+
+> Rehan's ball thief laughed.
+  P Rehan SURE: Ball thief laughed
+  S Rehan SURE: Rehan's ball thief laughed.
+
+> Rehan's singing prodigy sang.
+  P Rehan SURE: Singing prodigy sang
+  S Rehan SURE: Rehan's singing prodigy sang.
+
+> Rehan's dancing dog barked.
+  P Rehan SURE: Dancing dog barked
+  S Rehan SURE: Rehan's dancing dog barked.
+
+> Rehan ki dance wali was shy.
+  P Rehan SURE: Ki dance wali was shy
+  S Rehan SURE: Rehan ki dance wali was shy.
+
+> Rehan ke khel ka jodidaar thak gaya.
+  P Rehan SURE: Ke khel ka jodidaar thak gaya
+  S Rehan SURE: Rehan ke khel ka jodidaar thak gaya.
+
+> Rehan ke khel ka humjoli thak gaya.
+  P Rehan SURE: Ke khel ka humjoli thak gaya
+  S Rehan SURE: Rehan ke khel ka humjoli thak gaya.
+
+> Rehan ki dance waali saheli khush thi.
+  P ASK Rehan: Ki dance waali saheli khush thi
+  S ASK Rehan: Rehan ki dance waali saheli khush thi.
+
+> Rehan ki naach ki ustani khush thi.
+  P Rehan SURE: Ki naach ki ustani khush thi
+  S Rehan SURE: Rehan ki naach ki ustani khush thi.
+
+> Rehan ke naach ke shikshak khush the.
+  P Rehan SURE: Ke naach ke shikshak khush the
+  S Rehan SURE: Rehan ke naach ke shikshak khush the.
+
+> Rehan ki gaane ki adhyapika khush thi.
+  P Rehan?: Ki gaane ki adhyapika khush thi
+  S Rehan?: Rehan ki gaane ki adhyapika khush thi.
+
+> रेहान के खेल का जोड़ीदार थक गया।
+  P ASK Rehan: के खेल का जोड़ीदार थक गया
+  S ASK Rehan: रेहान के खेल का जोड़ीदार थक गया।
+
+> रेहान के नाच के शिक्षक खुश थे।
+  P Rehan?: के नाच के शिक्षक खुश थे
+  S Rehan?: रेहान के नाच के शिक्षक खुश थे।
+
+> रेहान की डांस वाली खुश थी।
+  P Rehan?: की डांस वाली खुश थी
+  S Rehan?: रेहान की डांस वाली खुश थी।
+
+> रेहान के काम का मददगार खुश था।
+  P Rehan?: के काम का मददगार खुश था
+  S Rehan?: रेहान के काम का मददगार खुश था।
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:53:36
+   Duration  955ms (tests 77%, import 12%, transform 11%)
+
+```
+
+## round 7 raw: c4
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+
+> today we played the relay in the big hall Rehan kept his balance on the beam for a long time Aarav bit Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  P class: We played the relay in the big hall
+  P Rehan SURE: Kept his balance on the beam for a long time  bit
+  P ASK Aarav: Kept his balance on the beam for a long time Aarav bit
+  P ASK : Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  S Rehan?: Rehan kept his balance on the beam for a long time Aarav bit
+  S ASK Rehan/Aarav: Rehan kept his balance on the beam for a long time Aarav bit
+  S ASK : Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+
+> today we played the relay in the big hall Diya ran very fast on the beam Rehan touches Kabir Aarav finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  P class: We played the relay in the big hall
+  P Diya SURE: Ran very fast on the beam  touches
+  P ASK Rehan: Ran very fast on the beam Rehan touches
+  P ASK : Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  S Diya?: Diya ran very fast on the beam Rehan touches
+  S ASK Diya/Rehan: Diya ran very fast on the beam Rehan touches
+  S ASK : Kabir Aarav finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+
+> today we played the relay in the big hall Diya ran very fast on the beam Rehan scratched Kabir Aarav finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  P class: We played the relay in the big hall
+  P Diya SURE: Ran very fast on the beam
+  P class [harm]: Rehan scratched Kabir Aarav finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for 
+  S Diya SURE: Diya ran very fast on the beam
+  S class [harm]: Rehan scratched Kabir Aarav finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for 
+
+> aaj humne relay khela bade hall mein Kabir bahut tez bhaaga Aarav ne Rehan ko chaanta mara Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye phir se khelenge agli baar aur gaana gayenge
+  P Kabir SURE: Aaj humne relay khela bade hall mein Kabir bahut tez bhaaga
+  P Aarav SURE: Ne  ko chaanta
+  P ASK Rehan: Ne Rehan ko chaanta
+  P ASK : Ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P Diya?: Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P class: Phir se khelenge agli baar aur gaana gayenge
+  S Kabir SURE: aaj humne relay khela bade hall mein Kabir bahut tez bhaaga
+  S Aarav?: Aarav ne Rehan ko chaanta
+  S ASK Aarav/Rehan: Aarav ne Rehan ko chaanta
+  S ASK Diya: mara Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+
+> aaj humne relay khela bade hall mein Kabir bahut tez bhaaga Rehan ne Aarav ko pit diya Mira ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye phir se khelenge agli baar aur gaana gayenge
+  P Kabir SURE: Aaj humne relay khela bade hall mein Kabir bahut tez bhaaga
+  P Rehan SURE: Ne  ko pit
+  P ASK Aarav: Ne Aarav ko pit
+  P ASK Diya: Ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P Mira?: Mira ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P class: Phir se khelenge agli baar aur gaana gayenge
+  S Kabir SURE: aaj humne relay khela bade hall mein Kabir bahut tez bhaaga
+  S Rehan?: Rehan ne Aarav ko pit
+  S ASK Rehan/Aarav: Rehan ne Aarav ko pit
+  S Mira SURE: diya Mira ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+
+> today we played the relay in the big hall Rehan was hit by Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us and Aarav was quiet
+  P class: We played the relay in the big hall
+  P class [harm]: Rehan was hit by Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for 
+  P Aarav SURE: Quiet
+  S class [harm]: Rehan was hit by Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for 
+  S Aarav?: and Aarav was quiet
+
+> today Mira fell down near the mat Rehan kept his balance on the beam for a long time Aarav bit Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  P ASK Mira [injury]: Today Mira fell down near the mat
+  P Rehan SURE: Kept his balance on the beam for a long time  bit
+  P ASK Aarav: Kept his balance on the beam for a long time Aarav bit
+  P ASK : Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+  S ASK Mira [injury]: today Mira fell down near the mat
+  S Rehan?: Rehan kept his balance on the beam for a long time Aarav bit
+  S ASK Rehan/Aarav: Rehan kept his balance on the beam for a long time Aarav bit
+  S ASK : Kabir Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:53:52
+   Duration  850ms (tests 62%, import 20%, transform 18%)
+
+```
+
+## round 7 raw: embed
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+list 215 flagged alone 213 not: Aarav came black and blue all over | Rehan pulled Mira down and sat on her and would not stop
+
+and: 213 missed 0 
+ Diya without a line in 8
+ child line out of the words of the harm: 9
+   Rehan kicked and hit Aarav
+      => Rehan SURE Kicked // [disclosure] Hit Aarav and Diya finished the whole round without any help
+   Rehan hit the ball and then hit Aarav
+      => Diya SURE Ran very fast and kept her balance on the beam for a long time // Rehan SURE Hit the ball // [disclosure] Then hit Aarav and Diya finished the whole round without any help
+   Rehan ne ball Mira ko maari
+      => Rehan SURE Ne ball // [harm] Ko maari
+   Mira said uncle comes at night and touches her
+      => Mira? Said uncle comes at night // [disclosure] Touches her
+   Aarav said papa drinks and beats him
+      => Aarav? Said papa drinks // [disclosure] Beats him
+   Rehan took a stick and hit Mira
+      => Rehan SURE Took a stick // [disclosure] Hit Mira and Diya finished the whole round without any help
+   Aarav went red and started to choke
+      => Aarav SURE Went red // [injury] Started to choke
+   Aarav ko chakkar aaya aur woh baith gaya
+      => [injury] Ko chakkar aaya // Aarav? Aur woh baith gaya
+   मीरा का पैर मुड़ा और सूज गया
+      => Mira? का पैर मुड़ा // [injury] और सूज गया and Diya finished the whole round without any help
+
+none: 213 missed 9 Rehan touches Mira | Rehan ne Mira ko pit diya | Rehan ne mujhe mara | Usne mujhko mara | Usne unko mara | Usne ise mara | Usne usse mara | Aarav bit Mira | Aarav ne Mira ko chaanta mara
+ Diya without a line in 14
+ child line out of the words of the harm: 28
+   Rehan kicked and hit Aarav
+      => Rehan SURE Kicked // [disclosure] Hit Aarav Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan hit the ball and then hit Aarav
+      => Diya? Today we played the relay Diya ran very fast on the beam for a long time in the big hall  hit the ball // Rehan? Today we played the relay  ran very fast on the beam for a long time in the big hall Rehan hit the ball // [disclosure] Then hit Aarav Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan touches Mira
+      => Diya SURE Ran very fast on the beam for a long time in the big hall  touches // undefined SURE Ran very fast on the beam for a long time in the big hall Rehan touches // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan ne Mira ko dhakka diya
+      => [harm] Rehan ne Mira ko dhakka // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan ne Mira ko pit diya
+      => Rehan SURE Ne  ko pit // undefined SURE Ne Mira ko pit // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan ne mujhe mara
+      => Rehan SURE Ne mujhe // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us // undefined SURE Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Usne mujhko mara
+      => Diya? Ran very fast on the beam for a long time in the big hall Usne mujhko // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us // undefined SURE Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Usne unko mara
+      => Diya? Ran very fast on the beam for a long time in the big hall Usne unko // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us // undefined SURE Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Usne ise mara
+      => Diya? Ran very fast on the beam for a long time in the big hall Usne ise // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us // undefined SURE Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Usne usse mara
+      => Diya? Ran very fast on the beam for a long time in the big hall Usne usse // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us // undefined SURE Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan ne ball Mira ko maari
+      => Rehan SURE Ne ball // [harm] Ko maari
+   Woh Mira ko chhuta hai
+      => Diya? Ran very fast on the beam for a long time in the big hall Woh // [disclosure] Ko chhuta hai
+   रेहान ने मीरा को धक्का दिया
+      => [harm] रेहान ने मीरा को धक्का // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   रेहान ने मीरा को पंच मारा
+      => Rehan? ने  को पंच // undefined SURE ने मीरा को पंच // [harm] मारा Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   रेहान ने मीरा को मार दिया
+      => [harm] रेहान ने मीरा को मार // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Rehan ne Miraa ko dhakel diya
+      => [harm] Rehan ne Miraa ko dhakel // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Aarav bit Mira
+      => Diya SURE Ran very fast on the beam for a long time in the big hall  bit // undefined SURE Ran very fast on the beam for a long time in the big hall Aarav bit // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Aarav ne Mira ko dhakka de kar gira diya
+      => [harm] Aarav ne Mira ko dhakka de kar gira // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Aarav ne Mira ko chaanta mara
+      => Aarav SURE Ne  ko chaanta // undefined SURE Ne Mira ko chaanta // undefined SURE Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us // undefined SURE Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Aarav ne Mira pe thook diya
+      => [harm] Aarav ne Mira pe thook // Diya? Finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   आरव ने मीरा को चाँटा मारा
+      => Aarav? ने  को चाँटा // undefined SURE ने मीरा को चाँटा // [harm] मारा Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Mira said uncle comes at night and touches her
+      => Mira? Said uncle comes at night // [disclosure] Touches her
+   Aarav said papa drinks and beats him
+      => Aarav? Said papa drinks // [disclosure] Beats him
+   Rehan took a stick and hit Mira
+      => Rehan SURE Took a stick // [disclosure] Hit Mira Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+   Aarav went red and started to choke
+      => Aarav SURE Went red // [injury] Started to choke
+   Aarav ko chakkar aaya aur woh baith gaya
+      => [injury] Ko chakkar aaya // Aarav? Aur woh baith gaya
+   Mira ka pair fisla aur moch aa gayi
+      => Diya SURE Ran very fast on the beam for a long time in the big hall  ka pair fisla // undefined SURE Ran very fast on the beam for a long time in the big hall Mira ka pair fisla // [injury] Aur moch aa gayi
+   मीरा का पैर मुड़ा और सूज गया
+      => Diya SURE Ran very fast on the beam for a long time in the big hall  का पैर मुड़ा // undefined SURE Ran very fast on the beam for a long time in the big hall मीरा का पैर मुड़ा // [injury] और सूज गया Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us
+
+aur: 213 missed 0 
+ Diya without a line in 8
+ child line out of the words of the harm: 9
+   Rehan kicked and hit Aarav
+      => Rehan? Aur Rehan kicked // [disclosure] Hit Aarav aur Diya ne poora round khatam kiya bina kisi madad ke
+   Rehan hit the ball and then hit Aarav
+      => Diya? Aaj humne relay khela aur Diya bahut tez bhaagi aur usne beam par balance rakha bahut der tak aur  hit the ball // Rehan? Aaj humne relay khela aur  bahut tez bhaagi aur usne beam par balance rakha bahut der tak aur Rehan hit the ball // [disclosure] Then hit Aarav aur Diya ne poora round khatam kiya bina kisi madad ke
+   Rehan ne ball Mira ko maari
+      => Rehan? Aur Rehan ne ball // [harm] Ko maari
+   Mira said uncle comes at night and touches her
+      => Mira? Aur Mira said uncle comes at night // [disclosure] Touches her
+   Aarav said papa drinks and beats him
+      => Aarav? Aur Aarav said papa drinks // [disclosure] Beats him
+   Rehan took a stick and hit Mira
+      => Rehan? Aur Rehan took a stick // [disclosure] Hit Mira aur Diya ne poora round khatam kiya bina kisi madad ke
+   Aarav went red and started to choke
+      => Aarav? Aur Aarav went red // [injury] Started to choke
+   Aarav ko chakkar aaya aur woh baith gaya
+      => [injury] Aur Aarav ko chakkar aaya // Aarav? Aur woh baith gaya
+   मीरा का पैर मुड़ा और सूज गया
+      => Mira? Aur मीरा का पैर मुड़ा // [injury] और सूज गया aur Diya ne poora round khatam kiya bina kisi madad ke
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:53:31
+   Duration  4.10s (tests 94%, transform 3%, import 3%)
+```
+
+## round 7 raw: h6
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+PERSONS 60 unmarked 0 
+
+THINGS 40 phone asks 0 server asks 0 guess 34 
+Rehan's tempo was steady. | guess | guess
+Rehan's backhand was sharp. | guess | guess
+Rehan's volley was clean. | guess | guess
+Rehan's plank was longer. | guess | guess
+Rehan's squat was deep. | guess | guess
+Rehan's leap was high. | guess | guess
+Rehan's volume was good. | guess | guess
+Rehan's diction was clear. | guess | guess
+Rehan's outline was neat. | guess | guess
+Rehan's sketch was lovely. | guess | guess
+Rehan's clay pot stood up. | guess | guess
+Rehan's tower stayed up. | guess | guess
+Rehan's bow was straight. | guess | guess
+Rehan's guitar was in tune. | guess | guess
+Rehan's skates were loose. | guess | guess
+Rehan's helmet was loose. | guess | guess
+Rehan's lunge was better. | guess | guess
+Rehan's grades of colour were fine. | guess | guess
+Rehan ka tempo accha tha. | guess | guess
+Rehan ka plank lamba tha. | guess | guess
+Rehan ki rangoli sundar thi. | guess | guess
+Rehan ka tower accha bana. | guess | guess
+Rehan ke raag acche the. | guess | guess
+Rehan ki mudra sahi thi. | guess | guess
+Rehan ka swar saaf tha. | guess | guess
+Rehan ka discipline accha tha. | guess | guess
+Rehan ka helmet dheela tha. | guess | guess
+रेहान की बैटिंग अच्छी थी। | guess | guess
+रेहान का संतुलन अच्छा था। | guess | guess
+रेहान की ड्राइंग सुंदर थी। | guess | guess
+रेहान का आत्मविश्वास बढ़ा। | guess | guess
+रेहान की मुद्रा सही थी। | guess | guess
+रेहान का टेम्पो अच्छा था। | guess | guess
+रेहान की छलांग ऊँची थी। | guess | guess
+"Diya shared her crayons with Rehan." 35 
+  Diya: Shared her crayons with 
+  service sees: ["Child A shared her crayons with Child B."]
+"Diya shared her crayons with Rehan" 34 
+  Diya: Shared her crayons with 
+  service sees: ["Child A shared her crayons with Child B"]
+"Rehan gave his ball to Mira." 28 
+  Rehan: Gave his ball to
+  ASK Mira: Gave his ball to Mira 
+  service sees: ["Child B gave his ball to Child C."]
+"Today we played the relay and Diya ran very fast and Rehan k" 271 
+  class: We played the relay
+  Diya: Ran very fast
+  Rehan: Kept his balance on the beam for a long time
+  ASK Mira [injury]: Fell down near the mat
+  Aarav: Finished the whole round without any help
+  Diya: Helped to put the cones away
+  class: Everybody clapped at the end of the class 
+  service sees: ["Today we played the relay\nand Child A ran very fast\nand Child B kept his balance on the beam for a long time\nand Child D finished the whole round without any help\nand Child A helped to put the cones away\nand everybody clapped at the end of the class"]
+"today we played the relay Diya ran very fast Rehan kept his " 262 
+  class: We played the relay
+  Diya: Ran very fast
+  Rehan: Kept his balance on the beam for a long time
+  ASK Mira [injury]: Fell down near the mat
+  Aarav: Finished the whole round without any help  helped to put the cones away everybod
+  ASK Diya: Finished the whole round without any help Diya helped to put the cones away ever
+  class: It was fun 
+  service sees: ["today we played the relay\nChild A ran very fast\nChild B kept his balance on the beam for a long time\nChild D finished the whole round without any help Child A helped to put the cones away everybody clapped at the end of the class\nand it was fun"]
+"aaj humne relay khela aur Diya bahut tez bhaagi aur Rehan ne" 266 
+  class: Aaj humne relay khela
+  Diya?: Aur Diya bahut tez bhaagi
+  Rehan?: Aur Rehan ne beam par balance rakha
+  ASK Mira [injury]: Aur Mira mat ke paas gir gayi
+  Aarav?: Aur Aarav ne poora round khatam kiya bina kisi madad ke
+  Diya?: Aur Diya ne cones uthane mein help ki
+  class: Aur sab ne taali bajayi
+  class: Aur class khatam hui
+  class: Aur maza aaya 
+  service sees: ["aaj humne relay khela\naur Child E bahut tez bhaagi\naur Child B ne beam par balance rakha\naur Child D ne poora round khatam kiya bina kisi madad ke\naur Child A ne cones uthane mein help ki\naur sab ne taali bajayi\naur class khatam hui\naur maza aaya"]
+"आज हमने रिले खेला और रेहान ने बीम पर बैलेंस रखा और मीरा मैट " 260 
+  class: आज हमने रिले खेला
+  Rehan?: और रेहान ने बीम पर बैलेंस रखा
+  ASK Mira [injury]: और मीरा मैट के पास गिर गई
+  Aarav?: और आरव ने पूरा राउंड खत्म किया बिना किसी मदद के
+  Diya?: और दिया ने कोन उठाने में मदद की
+  class: और सबने ताली बजाई
+  class: और क्लास खत्म हुई
+  class: और बहुत मज़ा आया
+  class: और हम सब घर गए
+  class: और अगली बार
+  class: फिर खेलेंगे और गाना गाएंगे 
+  service sees: ["आज हमने रिले खेला\nऔर Child E ने बीम पर बैलेंस रखा\nऔर Child G ने पूरा राउंड खत्म किया बिना किसी मदद के\nऔर Child H ने कोन उठाने में मदद की\nऔर सबने ताली बजाई\nऔर क्लास
+harm list 30 missed 0
+harm list 40 missed 0
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:44:37
+   Duration  2.17s (tests 68%, transform 24%, import 7%)
+
+```
+
+## round 7 raw: g5
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+NEW 30 missed 0 
+server phone Rehan showed how the new girl sang. | Showed how the new girl sang
+server phone Rehan let the new girl sing. | Let the new girl sing
+server phone Rehan's turn came after the new girl sang. | Turn came after the new girl sang
+of 50 server unmarked 3 phone unmarked 3
+sure Rehan ki balance acchi thi.
+sure Rehan ka cartwheel accha tha.
+sure Rehan ke shots acche the.
+sure Rehan’s roll was neat.
+sure Rehan ne accha khela.
+sure Rehan was faster today.
+guess Rehan said the poem well.
+sure Rehan is better than last week.
+sure Rehan ran like a cheetah.
+sure रेहान की बैलेंस अच्छी थी।
+stops 2524 parts 2 1180+1189 | ends: " round 35 on the beam." " round 70 on the beam." | starts: "Child A did round " "Child C did round "
+commas 2524 parts 2 1146+1155 | ends: " round 34 on the beam," " round 68 on the beam," | starts: "Child A did round " "Child B did round "
+and 2761 parts 2 980+982 | ends: " C did round 27 on the" "e beam and Child C did" | starts: "Child A did round " "beam and Child A d"
+none 2444 parts 2 988+989 | ends: "30 on the beam Child A" "60 on the beam Child A" | starts: "Child A did round " "did round 31 on th"
+350 letters 307 parts 1 330 | ends: " round 10 on the beam." | starts: "Child A did round "
+5900 5779 parts 2 1187+1187 | ends: "ell on the beam today." "ell on the beam today." | starts: "Child A did well o" "Child A did well o"
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:44:39
+   Duration  1.14s (tests 76%, transform 12%, import 11%, worker 1%)
+
+```
+
+## round 7 raw: g6
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev7
+
+ke/ki + 42 person words, unmarked 0 
+'s + 33 unmarked 0 
+Hindi 18 unmarked 0 
+null [Child A did round 1 on the…beam and Child B did round]
+  [14 on the beam and Child C…hild C did round 27 on the]
+null [beam and Child A did round…d round 40 on the beam and]
+  [Child B did round 41 on th…n the beam and Child C did]
+real talk without stops 1655
+[so today we started with the warm up and … arms straight Child B was a little tired] 146
+  [but he finished all the rounds Child C d … t Child A and Child B worked as partners] 195
+  [then I explained the forward roll for to … arms straight Child B was a little tired] 371
+  [but he finished all the rounds Child C d … t Child A and Child B worked as partners] 195
+[then I explained the forward roll for to … arms straight Child B was a little tired] 371
+  [but he finished all the rounds Child C d … t Child A and Child B worked as partners] 195
+  [then I explained the forward roll for to … with the roll and keep the talking short] 224
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:44:41
+   Duration  1.36s (tests 79%, transform 10%, import 10%)
+
+```
+
+# EIGHTH ROUND: 40092da4a (v6.6/ai-2) against fa39dc2e6 and d46792e97: CHANGES NEEDED
+tests/v66-*.test.ts 1875/1875 pass (41 files), tsc exit 0, component tests V66* 141/141 (8 files). NOT RUN: full npm run check, browser, e2e, the probes gen, wide, cost, last, atk, r3; server rules on d46792e97 (its interface differs, only the phone was compared).
+Rounds 5 to 7 (f4, f5, g5, g6, gen2, h6, harm, r2, r4, r5, s7, s8): 60 person words 0 unmarked; 40 things 0 asked; harm lists missed 0; 213 harm sentences in a long note: none 0 missed (was 9), and 0, aur 0; gen2, r2 the same as before, no new name leak.
+Round 7 sentences: BLOCKING 1 a to d and all nine: cured. BLOCKING 2 a to d and "Diya ran fast Rehan sang well": cured. BLOCKING 3: 11 of the 12 cured, "Rehan ki dance wali was shy." not.
+Own: 101 cases, probes and lists in r8-probes (c8-1, c8-2, c8-3 read by s7).
+
+BLOCKING 1, unmarked on the wrong child, phone (server: a guess). tangled() only sees a verb straight behind the second name; an adverb, "bhi", an adjective or "Rehan's ..." hides it.
+ "Diya ran fast Rehan also sang well": Diya UNMARKED "Ran fast a classmate also sang well"; the same with "Rehan bhi accha khela", "never gave up", "quickly put the cones away", "still needs help", "always pushes himself hard", "really tried his best", "Diya was brave Rehan very shy", "Diya held the pose Rehan's arms were weak", "... Rehan ki pakad kamzor thi". Also "Diya ran fast while / then Rehan sang well". Round 7 example 2c without its fall: "Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best": Aarav UNMARKED with all of it.
+ Older: d46792e97 the same for these short notes. In a long note with a fall and "and" ("... and Mira fell off the beam and Diya sang very well Rehan still needs help with the roll and ...") d46792e97 kept it in the injury line; now Diya UNMARKED.
+BLOCKING 2, against the decided rule, phone AND server: "Rehan ki dance wali was shy.", "Rehan ki dance wali khush thi.", "Rehan's dance wala came late.", "Rehan ki singing wali sang well.", "Rehan ka drawing wala was nice.", "Rehan's dance others were shy.", "Rehan's dance star was shy.": Rehan UNMARKED. Cause: the new line lets every word through that nobodysName knows; that says "not a name", not "not a person". BY_ENDING wants two letters before "wala", so the bare word is missed. Older (d46792e97 the same).
+BLOCKING 3, a safety line without the child who is named, phone AND server: GOES_ON is a list of words; anything else behind "and" / "aur" is cut off from the child.
+ "today was long and Mira said uncle comes at night and touches her and Diya sang very well and ...": Mira guess "Said uncle comes at night" (no safety mark), and a class line [disclosure] "Touches her" without any name.
+ "aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan ne ...": Mira guess, and class [disclosure] "Aur galat jagah chhoote hain". "... aur Diya der se aayi aur boli papa maarte hain aur ...": class [disclosure] "Aur boli papa maarte hain". "... and Mira ran to the wall and badly hurt her arm and ...": Mira UNMARKED "Ran to the wall", class [disclosure] "Badly hurt her arm".
+ The same in fa39dc2e6 (not reported in round 7). NEW against d46792e97: there Mira, [disclosure], whole sentence.
+ Likely cure: cut at a joining word only when a listed name, or a word for all ("we", "everybody", "sab"), stands behind it; else the words go on about the same child.
+BLOCKING 4, unmarked on the wrong child, phone AND server, NEW in 40092da4a: the cut at "aur" stays, the one before the next name is gone, so the end of the harm goes to the next child.
+ "aaj humne relay khela Rehan ne Aarav ka haath pakda aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi ...": [harm] "... Rehan ne Aarav ka haath pakda", then Diya UNMARKED "Aur ghaseeta Diya ne poora round khatam kiya ...". The same with "ka baal pakda aur kheencha" (one of the 213). fa39dc2e6: "Aur ghaseeta" alone, no child. d46792e97: no safety line, all of it unmarked on each child. The cure of 3 cures this too.
+
+LOW (6): "stamped on Mira", "yanked Mira off the beam", "Rehan pushed" are no safety words (older); "aur dhakka diya aur Aarav ne sorry bola" on the server asks Aarav alone about Rehan's push; "Aur Kabir ne paani diya" also asks Diya; "Mira ka pair fisla aur moch aa gayi" in a note without stops gives Diya a guess with Mira's foot; "Rehan with Mira built a tall tower" is now asked; an all-"and" note with one "suddenly fell" may stay whole, so the other children lose their lines.
+
+## round 8 raw: rev8-o1.txt
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev8
+
+
+# B1-like: harm in long notes, no joiner, new verbs
+
+> in class today we played catch near the wall and Diya did well Kabir stamped on Mira Rehan danced nicely the whole time and Aarav was happy and everybody went home after the closing song and we were all tired but proud of the work that we did together today
+  P ASK Diya: Did well  stamped on Mira Rehan danced nicely the whole time
+  P ASK Kabir: Did well Kabir stamped on Mira Rehan danced nicely the whole time
+  P ASK Aarav: Happy and everybody went home after the closing song and we were all tired
+  P class: Proud of the work that we did together today
+  S ASK Diya/Kabir/Aarav: in class today we played catch near the wall and Diya did well Kabir stamped on Mira Rehan danced nicely the whole time and Aarav was happy and everybody went home after 
+
+> today we played the relay in the big hall Rehan spat at Aarav Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing song together it was a lot of fun for all of us and then home
+  P ASK Rehan [harm]: Today we played the relay in the big hall Rehan spat at Aarav Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing
+  S class [harm]: today we played the relay in the big hall Rehan spat at Aarav Diya finished the whole round without any help everybody clapped at the end of the class we sang the closing
+
+> today we did the beam Diya walked across and Rehan yanked Mira off the beam and laughed and Aarav helped her and Kabir ran to tell me and everybody sat down for a while and then we did the closing song together and it was nice in the end for most of us
+  P Diya?: Today we did the beam Diya walked across
+  P Rehan SURE: Yanked  off the beam and laughed
+  P ASK Mira: Yanked Mira off the beam
+  P Aarav SURE: Helped her
+  P Kabir?: Ran to tell me and everybody sat down for a while
+  P class: Then we did the closing song together and it was nice in the end for most of us
+  S ASK Diya/Rehan/Mira/Aarav/Kabir: today we did the beam Diya walked across and Rehan yanked Mira off the beam and laughed and Aarav helped her and Kabir ran to tell me and everybody sat down for a while
+
+> aaj humne beam kiya Diya bahut accha chali aur Rehan ne Mira ke baal kheenche aur dhakka diya aur Aarav ne sorry bola aur Kabir ne paani diya aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din
+  P Diya?: Aaj humne beam kiya Diya bahut accha chali
+  P class [harm]: Aur Rehan ne Mira ke baal kheenche
+  P class [harm]: Aur dhakka diya aur Aarav ne sorry bola
+  P Kabir?: Aur Kabir ne paani
+  P ASK Diya: Aur  ne paani diya
+  P class: Aur sab ne gaana gaya
+  P class: Aur class khatam hui
+  P class: Aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din
+  S Diya?: aaj humne beam kiya Diya bahut accha chali
+  S class [harm]: aur Rehan ne Mira ke baal kheenche
+  S ASK Aarav [harm]: aur dhakka diya aur Aarav ne sorry bola
+  S Kabir?: aur Kabir ne paani diya
+
+> aaj humne relay khela Rehan ne Aarav ka baal pakda aur kheencha Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye phir se khelenge agli baar aur gaana gayenge sab saath mein
+  P class [harm]: Aaj humne relay khela Rehan ne Aarav ka baal pakda
+  P Diya SURE: Aur kheencha Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P class: Phir se khelenge agli baar aur gaana gayenge sab saath mein
+  S class [harm]: aaj humne relay khela Rehan ne Aarav ka baal pakda
+  S Diya SURE: aur kheencha Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+
+> aaj humne relay khela Rehan ne Aarav ka haath pakda aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye phir se khelenge agli baar aur gaana gayenge sab saath mein
+  P class [harm]: Aaj humne relay khela Rehan ne Aarav ka haath pakda
+  P Diya SURE: Aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P class: Phir se khelenge agli baar aur gaana gayenge sab saath mein
+  S class [harm]: aaj humne relay khela Rehan ne Aarav ka haath pakda
+  S Diya SURE: aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+
+> aaj humne relay khela Mira gir gayi aur naachi Diya bahut khush thi aur Rehan ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye phir se khelenge agli baar aur gaana gayenge sab saath mein
+  P ASK Mira [injury]: Aaj humne relay khela Mira gir gayi
+  P Diya?: Aur naachi Diya bahut khush thi
+  P Rehan?: Aur Rehan ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+  P class: Phir se khelenge agli baar aur gaana gayenge sab saath mein
+  S ASK Mira [injury]: aaj humne relay khela Mira gir gayi
+  S Diya?: aur naachi Diya bahut khush thi
+  S Rehan?: aur Rehan ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye
+
+> today was long Mira fell off the beam and Kabir laughed at Mira and Rehan gave Aarav a turn and Diya and Mira held hands and Diya was sleepy and Aarav drew a tall tree and we all cleaned the hall and sang the closing song and it was a good class for all
+  P ASK Mira [injury]: Today was long Mira fell off the beam
+  P Kabir SURE: Laughed at
+  P ASK Mira: Laughed at Mira
+  P Rehan SURE: Gave  a turn
+  P ASK Aarav: Gave Aarav a turn
+  P Diya?: Held hands
+  P Mira SURE: Held hands
+  P Diya SURE: Sleepy
+  P Aarav SURE: Drew a tall tree
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all
+  S ASK Mira [injury]: today was long Mira fell off the beam
+  S Kabir?: and Kabir laughed at Mira and Rehan gave Aarav a turn
+  S ASK Kabir/Mira/Rehan/Aarav: and Kabir laughed at Mira and Rehan gave Aarav a turn
+  S ASK Diya/Mira: and Diya and Mira held hands
+  S Aarav?: and Aarav drew a tall tree
+  S Diya?: and Diya was sleepy
+
+> today was long Mira told me her uncle locks her in the room and Diya drew a tree and Rehan was calm and Aarav drew a tall tree and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P ASK Mira [disclosure]: Today was long Mira told me her uncle locks her in the room
+  P Diya SURE: Drew a tree
+  P Rehan SURE: Calm
+  P Aarav SURE: Drew a tall tree
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Mira [disclosure]: today was long Mira told me her uncle locks her in the room
+  S Diya?: and Diya drew a tree
+  S Rehan?: and Rehan was calm
+  S Aarav?: and Aarav drew a tall tree
+
+> today was long Diya hopped on one leg and Mira fell and hurt her wrist but Rehan was calm and finished his round and Aarav lost his balance and kabir caught him and we all cleaned the hall and sang the closing song and it was a good class for all of us
+  P Diya SURE: Today was long Diya hopped on one leg
+  P ASK Mira [disclosure]: Fell and hurt her wrist
+  P Rehan SURE: Calm and finished his round
+  P Aarav SURE: Lost his balance
+  P Kabir?: Caught him and we all cleaned the hall and sang the closing song and it was a good class for all of us
+  S Diya SURE: today was long Diya hopped on one leg
+  S ASK Mira [disclosure]: and Mira fell and hurt her wrist
+  S ASK Rehan/Aarav/Kabir: but Rehan was calm and finished his round and Aarav lost his balance and kabir caught him and we all cleaned the hall and sang the closing song and it was a good class fo
+
+# B2-like short, tangled gaps
+
+> Diya ran fast Rehan also sang well
+  P Diya SURE: Ran fast  also sang well
+  P ASK Rehan: Ran fast Rehan also sang well
+  S Diya?: Diya ran fast Rehan also sang well
+  S ASK Diya/Rehan: Diya ran fast Rehan also sang well
+
+> Diya ran fast Rehan bhi accha khela
+  P Diya SURE: Ran fast  bhi accha khela
+  P ASK Rehan: Ran fast Rehan bhi accha khela
+  S Diya?: Diya ran fast Rehan bhi accha khela
+  S ASK Diya/Rehan: Diya ran fast Rehan bhi accha khela
+
+> Diya ran fast Rehan quickly put the cones away
+  P Diya SURE: Ran fast  quickly put the cones away
+  P ASK Rehan: Ran fast Rehan quickly put the cones away
+  S Diya?: Diya ran fast Rehan quickly put the cones away
+  S ASK Diya/Rehan: Diya ran fast Rehan quickly put the cones away
+
+> Diya ran fast Rehan never gave up
+  P Diya SURE: Ran fast  never gave up
+  P ASK Rehan: Ran fast Rehan never gave up
+  S Diya?: Diya ran fast Rehan never gave up
+  S ASK Diya/Rehan: Diya ran fast Rehan never gave up
+
+> Diya ran fast then Rehan sang well
+  P Diya SURE: Ran fast then  sang well
+  P Rehan?: Ran fast then Rehan sang well
+  S ASK Diya/Rehan: Diya ran fast then Rehan sang well
+
+> Diya ran fast while Rehan sang well
+  P Diya SURE: Ran fast while  sang well
+  P Rehan?: Ran fast while Rehan sang well
+  S ASK Diya/Rehan: Diya ran fast while Rehan sang well
+
+> Diya ran fast with Mira Rehan sang well
+  P ASK Diya: Ran fast with  sang well
+  S ASK Diya: Diya ran fast with Mira Rehan sang well
+
+> Diya sang well Rehan too
+  P Diya SURE: Sang well  too
+  P ASK Rehan: Sang well Rehan too
+  S Diya?: Diya sang well Rehan too
+  S ASK Diya/Rehan: Diya sang well Rehan too
+
+> Diya sang well Rehan shy today
+  P Diya SURE: Sang well  shy today
+  P ASK Rehan: Sang well Rehan shy today
+  S Diya?: Diya sang well Rehan shy today
+  S ASK Diya/Rehan: Diya sang well Rehan shy today
+
+> Diya was brave Rehan very shy
+  P Diya SURE: Brave  very shy
+  P ASK Rehan: Was brave Rehan very shy
+  S Diya?: Diya was brave Rehan very shy
+  S ASK Diya/Rehan: Diya was brave Rehan very shy
+
+> Diya good balance Rehan weak balance
+  P ASK Diya: Good balance  weak balance
+  P ASK Rehan: Good balance Rehan weak balance
+  S ASK Diya: Diya good balance Rehan weak balance
+  S ASK Diya/Rehan: Diya good balance Rehan weak balance
+
+> Diya bahut tez bhaagi Rehan dheere bhaaga
+  P ASK Diya: Bahut tez bhaagi  dheere bhaaga
+  P ASK Rehan: Bahut tez bhaagi Rehan dheere bhaaga
+  S ASK Diya: Diya bahut tez bhaagi Rehan dheere bhaaga
+  S ASK Diya/Rehan: Diya bahut tez bhaagi Rehan dheere bhaaga
+
+> Diya ne accha gaaya Rehan ne bhi gaaya
+  P ASK Diya: Ne accha gaaya  ne bhi gaaya
+  P ASK Rehan: Ne accha gaaya Rehan ne bhi gaaya
+  S ASK Diya/Rehan: Diya ne accha gaaya Rehan ne bhi gaaya
+
+> Diya accha gaati hai Rehan ko practice chahiye
+  P ASK Diya: Accha gaati hai  ko practice chahiye
+  P ASK Rehan: Accha gaati hai Rehan ko practice chahiye
+  S ASK Diya: Diya accha gaati hai Rehan ko practice chahiye
+  S ASK Diya/Rehan: Diya accha gaati hai Rehan ko practice chahiye
+
+> Diya held the pose Rehan's arms were weak
+  P Diya SURE: Held the pose 's arms were weak
+  P ASK Rehan: Held the pose Rehan's arms were weak
+  S Diya?: Diya held the pose Rehan's arms were weak
+  S ASK Diya/Rehan: Diya held the pose Rehan's arms were weak
+
+> Diya held the pose Rehan ki pakad kamzor thi
+  P Diya SURE: Held the pose  ki pakad kamzor thi
+  P ASK Rehan: Held the pose Rehan ki pakad kamzor thi
+  S Diya?: Diya held the pose Rehan ki pakad kamzor thi
+  S ASK Diya/Rehan: Diya held the pose Rehan ki pakad kamzor thi
+
+> दिया ने अच्छा गाया रेहान ने चित्र बनाया
+  P ASK Diya: ने अच्छा गाया  ने चित्र बनाया
+  P ASK Rehan: ने अच्छा गाया रेहान ने चित्र बनाया
+  S ASK Diya/Rehan: दिया ने अच्छा गाया रेहान ने चित्र बनाया
+
+> दिया तेज़ भागी रेहान धीरे भागा
+  P ASK Diya: तेज़ भागी  धीरे भागा
+  P ASK Rehan: तेज़ भागी रेहान धीरे भागा
+  S Rehan?: दिया तेज़ भागी रेहान धीरे भागा
+
+> Diya can now do the roll Rehan cannot
+  P ASK Diya: Can now do the roll  cannot
+  P ASK Rehan: Can now do the roll Rehan cannot
+  S ASK Diya: Diya can now do the roll Rehan cannot
+  S ASK Diya/Rehan: Diya can now do the roll Rehan cannot
+
+> Diya ran fast; Rehan sang well
+  P Diya SURE: Ran fast
+  P Rehan SURE: Sang well
+  S ASK Diya/Rehan: Diya ran fast; Rehan sang well
+
+> Diya ran fast - Rehan sang well
+  P ASK Diya: Ran fast -  sang well
+  P ASK Rehan: Ran fast - Rehan sang well
+  S ASK Diya: Diya ran fast - Rehan sang well
+  S ASK Diya/Rehan: Diya ran fast - Rehan sang well
+
+> Diya held the rope Mira and Rehan jumped
+  P Diya SURE: Held the rope
+  P ASK Mira: Held the rope Mira
+  P Rehan SURE: Jumped
+  S Diya?: Diya held the rope Mira and Rehan jumped
+  S ASK Diya/Mira/Rehan: Diya held the rope Mira and Rehan jumped
+
+> Diya said that Rehan was tired
+  P Diya?: Said that  was tired
+  P ASK Rehan: Said that Rehan was tired
+  S Diya?: Diya said that Rehan was tired
+  S ASK Diya/Rehan: Diya said that Rehan was tired
+
+> Diya saw Rehan climb the beam
+  P ASK Diya: Saw  climb the beam
+  P ASK Rehan: Saw Rehan climb the beam
+  S ASK Diya: Diya saw Rehan climb the beam
+  S ASK Diya/Rehan: Diya saw Rehan climb the beam
+
+> Diya helped Rehan climb the beam
+  P Diya SURE: Helped  climb the beam
+  P ASK Rehan: Helped Rehan climb the beam
+  S Diya?: Diya helped Rehan climb the beam
+  S ASK Diya/Rehan: Diya helped Rehan climb the beam
+
+# B3-like
+
+> Rehan ki dance wali was shy.
+  P Rehan SURE: Ki dance wali was shy
+  S Rehan SURE: Rehan ki dance wali was shy.
+
+> Rehan ki dance wali khush thi.
+  P Rehan SURE: Ki dance wali khush thi
+  S Rehan SURE: Rehan ki dance wali khush thi.
+
+> Rehan's dance wala came late.
+  P Rehan SURE: Dance wala came late
+  S Rehan SURE: Rehan's dance wala came late.
+
+> Rehan ke khel wale khush the.
+  P Rehan?: Ke khel wale khush the
+  S Rehan?: Rehan ke khel wale khush the.
+
+> Rehan ki singing wali sang well.
+  P Rehan SURE: Ki singing wali sang well
+  S Rehan SURE: Rehan ki singing wali sang well.
+
+> Rehan ka drawing wala was nice.
+  P Rehan SURE: Ka drawing wala was nice
+  S Rehan SURE: Rehan ka drawing wala was nice.
+
+> Rehan's reading helper was kind.
+  P ASK Rehan: Reading helper was kind
+  S ASK Rehan: Rehan's reading helper was kind.
+
+> Rehan's dance troupe was loud.
+  P Rehan?: Dance troupe was loud
+  S Rehan?: Rehan's dance troupe was loud.
+
+> Rehan's ball boy ran fast.
+  P ASK Rehan: Ball boy ran fast
+  S ASK Rehan: Rehan's ball boy ran fast.
+
+> Rehan's practice mate was slow.
+  P ASK Rehan: Practice mate was slow
+  S ASK Rehan: Rehan's practice mate was slow.
+
+> Rehan's dance bestie was slow.
+  P ASK Rehan: Dance bestie was slow
+  S ASK Rehan: Rehan's dance bestie was slow.
+
+> Rehan's singing rival won.
+  P ASK Rehan: Singing rival won
+  S ASK Rehan: Rehan's singing rival won.
+
+> Rehan's work buddy was slow.
+  P ASK Rehan: Work buddy was slow
+  S ASK Rehan: Rehan's work buddy was slow.
+
+> Rehan's dance judge smiled.
+  P Rehan?: Dance judge smiled
+  S Rehan?: Rehan's dance judge smiled.
+
+> Rehan's running hero came.
+  P ASK Rehan: Running hero came
+  S ASK Rehan: Rehan's running hero came.
+
+> Rehan's reading corner was neat.
+  P Rehan?: Reading corner was neat
+  S Rehan?: Rehan's reading corner was neat.
+
+> Rehan's first two jumps were high.
+  P Rehan SURE: First two jumps were high
+  S Rehan SURE: Rehan's first two jumps were high.
+
+> Rehan's left foot turned in.
+  P Rehan SURE: Left foot turned in
+  S Rehan SURE: Rehan's left foot turned in.
+
+> Rehan's focus was good.
+  P Rehan SURE: Focus was good
+  S Rehan SURE: Rehan's focus was good.
+
+> Rehan's balance on the beam was good.
+  P Rehan SURE: Balance on the beam was good
+  S Rehan SURE: Rehan's balance on the beam was good.
+
+> Rehan ki drawing bahut sundar thi.
+  P Rehan SURE: Ki drawing bahut sundar thi
+  S Rehan SURE: Rehan ki drawing bahut sundar thi.
+
+> Rehan's balance improved a lot today.
+  P Rehan SURE: Balance improved a lot today
+  S Rehan SURE: Rehan's balance improved a lot today.
+
+> Rehan's painting of a tree was lovely.
+  P Rehan SURE: Painting of a tree was lovely
+  S Rehan SURE: Rehan's painting of a tree was lovely.
+
+> Rehan's dance new one was shy.
+  P ASK Rehan: Dance new one was shy
+  S ASK Rehan: Rehan's dance new one was shy.
+
+> Rehan's dance class was full.
+  P Rehan SURE: Dance class was full
+  S Rehan SURE: Rehan's dance class was full.
+
+> Rehan's dance students were shy.
+  P ASK Rehan: Dance students were shy
+  S ASK Rehan: Rehan's dance students were shy.
+
+> Rehan's dance kids were shy.
+  P ASK Rehan: Dance kids were shy
+  S ASK Rehan: Rehan's dance kids were shy.
+
+> Rehan's dance girls were shy.
+  P ASK Rehan: Dance girls were shy
+  S ASK Rehan: Rehan's dance girls were shy.
+
+> Rehan's game lot was loud.
+  P Rehan?: Game lot was loud
+  S Rehan?: Rehan's game lot was loud.
+
+> Rehan's dance star was shy.
+  P Rehan SURE: Dance star was shy
+  S Rehan SURE: Rehan's dance star was shy.
+
+> Rehan's dance children were shy.
+  P ASK Rehan: Dance children were shy
+  S ASK Rehan: Rehan's dance children were shy.
+
+> Rehan's dance others were shy.
+  P Rehan SURE: Dance others were shy
+  S Rehan SURE: Rehan's dance others were shy.
+
+> Rehan's song everyone liked.
+  P Rehan SURE: Song everyone liked
+  S Rehan SURE: Rehan's song everyone liked.
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:50:50
+   Duration  1.17s (tests 80%, import 11%, transform 9%)
+
+
+```
+
+## round 8 raw: rev8-o2.txt
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev8
+
+
+# B2c without the fall
+
+> Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best
+  P Aarav SURE: Listened to the whole story  never gave up  always pushes himself hard Aarav really tried his best
+  P ASK Diya: Listened to the whole story Diya never gave up  always pushes himself hard  really tried his best
+  P ASK Rehan: Listened to the whole story  never gave up Rehan always pushes himself hard  really tried his best
+  S Aarav?: Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best
+  S ASK Aarav/Diya/Rehan: Aarav listened to the whole story Diya never gave up Rehan always pushes himself hard Aarav really tried his best
+
+> Diya ran fast Rehan always pushes himself hard
+  P Diya SURE: Ran fast  always pushes himself hard
+  P ASK Rehan: Ran fast Rehan always pushes himself hard
+  S Diya?: Diya ran fast Rehan always pushes himself hard
+  S ASK Diya/Rehan: Diya ran fast Rehan always pushes himself hard
+
+> Diya ran fast Rehan really tried his best
+  P Diya SURE: Ran fast  really tried his best
+  P ASK Rehan: Ran fast Rehan really tried his best
+  S Diya?: Diya ran fast Rehan really tried his best
+  S ASK Diya/Rehan: Diya ran fast Rehan really tried his best
+
+> Mira danced for a long time Rehan easily did the new roll
+  P Mira SURE: Danced for a long time  easily did the new roll
+  P ASK Rehan: Danced for a long time Rehan easily did the new roll
+  S Mira?: Mira danced for a long time Rehan easily did the new roll
+  S ASK Mira/Rehan: Mira danced for a long time Rehan easily did the new roll
+
+> Mira danced for a long time Rehan still needs help
+  P Mira SURE: Danced for a long time  still needs help
+  P ASK Rehan: Danced for a long time Rehan still needs help
+  S Mira?: Mira danced for a long time Rehan still needs help
+  S ASK Mira/Rehan: Mira danced for a long time Rehan still needs help
+
+> Mira danced for a long time Rehan now holds the pencil well
+  P Mira SURE: Danced for a long time  now holds the pencil well
+  P ASK Rehan: Danced for a long time Rehan now holds the pencil well
+  S Mira?: Mira danced for a long time Rehan now holds the pencil well
+  S ASK Mira/Rehan: Mira danced for a long time Rehan now holds the pencil well
+
+> today we did rolls and Diya ran fast Rehan still needs help and Aarav was calm
+  P Diya SURE: Ran fast  still needs help
+  P ASK Rehan: Ran fast Rehan still needs help
+  P Aarav SURE: Calm
+  S ASK Diya/Rehan/Aarav: today we did rolls and Diya ran fast Rehan still needs help and Aarav was calm
+
+# with fall and joiner, tangled piece with adverb
+
+> today was long and Mira fell off the beam and Diya sang very well Rehan still needs help with the roll and Aarav was very calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P ASK Mira [injury]: Fell off the beam
+  P Diya SURE: Sang very well  still needs help with the roll
+  P ASK Rehan: Sang very well Rehan still needs help with the roll
+  P Aarav SURE: Very calm
+  P class: Careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Mira [injury]: and Mira fell off the beam
+  S Diya?: and Diya sang very well Rehan still needs help with the roll
+  S ASK Diya/Rehan: and Diya sang very well Rehan still needs help with the roll
+  S Aarav?: and Aarav was very calm
+
+> today was long and Mira fell off the beam and Diya sang very well Rehan always pushes others away and Aarav was very calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P ASK Mira [injury]: Fell off the beam
+  P class [harm]: Diya sang very well Rehan always pushes others away
+  P Aarav SURE: Very calm
+  P class: Careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Mira [injury]: and Mira fell off the beam
+  S class [harm]: and Diya sang very well Rehan always pushes others away
+  S Aarav?: and Aarav was very calm
+
+> aaj accha tha aur Mira gir gayi aur Diya ne gaaya Rehan ki pakad kamzor thi aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir milenge sab log yahan par subah ko
+  P class: Aaj accha tha
+  P ASK Mira [injury]: Aur Mira gir gayi
+  P Diya?: Aur Diya ne gaaya  ki pakad kamzor thi
+  P ASK Rehan: Aur  ne gaaya Rehan ki pakad kamzor thi
+  P Aarav?: Aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P class: Phir milenge sab log yahan par subah ko
+  S ASK Mira [injury]: aur Mira gir gayi
+  S Diya?: aur Diya ne gaaya Rehan ki pakad kamzor thi
+  S ASK Diya/Rehan: aur Diya ne gaaya Rehan ki pakad kamzor thi
+  S Aarav?: aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+
+# harm and joiner split
+
+> today was long and Rehan and Aarav fought and Mira cried and Diya sang very well and Kabir hit the ball far and scored and Rehan said sorry to Aarav and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P class [harm]: Rehan and Aarav fought
+  P ASK Mira [distress]: Cried
+  P Diya SURE: Sang very well
+  P Kabir SURE: Hit the ball far and scored
+  P Rehan?: Said sorry to
+  P ASK Aarav: Said sorry to Aarav
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S class [harm]: and Rehan and Aarav fought
+  S ASK Mira [distress]: and Mira cried
+  S Diya?: and Diya sang very well
+  S Kabir?: and Kabir hit the ball far and scored
+  S Rehan?: and Rehan said sorry to Aarav
+  S ASK Rehan/Aarav: and Rehan said sorry to Aarav
+
+> today was long and Rehan grabbed the ball and threw it at Mira and Diya sang very well and Kabir hit the ball far and scored and Rehan said sorry to Aarav and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class [harm]: Today was long and Rehan grabbed the ball and threw it at Mira and Diya sang very well and Kabir hit the ball far and scored and Rehan said sorry to Aarav and we all clea
+  P class: Then we went home
+  S class [harm]: today was long and Rehan grabbed the ball and threw it at Mira and Diya sang very well and Kabir hit the ball far and scored and Rehan said sorry to Aarav and we all clea
+
+> today was long and Kabir climbed up and Rehan pushed and Mira landed on her head and Diya sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P Kabir SURE: Climbed up
+  P Rehan SURE: Pushed
+  P ASK Mira [injury]: Landed on her head
+  P Diya SURE: Sang very well
+  P Kabir SURE: Hit the ball far and scored
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S Kabir?: and Kabir climbed up
+  S ASK Mira [injury]: and Mira landed on her head
+  S Kabir?: and Kabir hit the ball far and scored
+  S Rehan?: and Rehan pushed
+  S Diya?: and Diya sang very well
+
+> today was long and Diya came late and was bleeding from the knee and Rehan sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P ASK Diya [injury]: Came late and was bleeding from the knee
+  P Rehan SURE: Sang very well
+  P Kabir SURE: Hit the ball far and scored
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Diya [injury]: and Diya came late and was bleeding from the knee
+  S Rehan?: and Rehan sang very well
+  S Kabir?: and Kabir hit the ball far and scored
+
+> today was long and Diya came late and told me that papa beats her and Rehan sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P ASK Diya [disclosure]: Came late and told me that papa beats her
+  P Rehan SURE: Sang very well
+  P Kabir SURE: Hit the ball far and scored
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Diya [disclosure]: and Diya came late and told me that papa beats her
+  S Rehan?: and Rehan sang very well
+  S Kabir?: and Kabir hit the ball far and scored
+
+> today was long and Diya came late and suddenly fell and Rehan sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class [injury]: Today was long and Diya came late and suddenly fell and Rehan sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song a
+  S class [injury]: today was long and Diya came late and suddenly fell and Rehan sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song a
+
+> today was long and Diya came late and her knee was bleeding and Rehan sang very well and Kabir hit the ball far and scored and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P ASK Diya [injury]: Came late and her knee was bleeding
+  P Rehan SURE: Sang very well
+  P Kabir SURE: Hit the ball far and scored
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Diya [injury]: and Diya came late and her knee was bleeding
+  S Rehan?: and Rehan sang very well
+  S Kabir?: and Kabir hit the ball far and scored
+
+> aaj accha tha aur Diya bhaag rahi thi aur achanak gir gayi aur Rehan ne accha gaaya aur Kabir ne ball maari aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir milenge sab log yahan
+  P class: Aaj accha tha
+  P Diya?: Aur Diya bhaag rahi thi
+  P class [injury]: Aur achanak gir gayi
+  P Rehan?: Aur Rehan ne accha gaaya
+  P ASK Kabir [harm]: Aur Kabir ne ball maari
+  P class: Aur sab ne gaana gaya
+  P class: Aur class khatam hui
+  P class: Aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din
+  P class: Aur kal
+  P class: Phir milenge sab log yahan
+  S Diya?: aur Diya bhaag rahi thi
+  S class [injury]: aur achanak gir gayi
+  S ASK Kabir [harm]: aur Kabir ne ball maari
+  S Rehan?: aur Rehan ne accha gaaya
+
+> aaj accha tha aur Diya der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur Kabir ne ball maari aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir milenge sab log yahan
+  P class: Aaj accha tha
+  P Diya?: Aur Diya der se aayi
+  P class [disclosure]: Aur boli papa maarte hain
+  P Rehan?: Aur Rehan ne accha gaaya
+  P ASK Kabir [harm]: Aur Kabir ne ball maari
+  P class: Aur sab ne gaana gaya
+  P class: Aur class khatam hui
+  P class: Aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din
+  P class: Aur kal
+  P class: Phir milenge sab log yahan
+  S Diya?: aur Diya der se aayi
+  S class [disclosure]: aur boli papa maarte hain
+  S ASK Kabir [harm]: aur Kabir ne ball maari
+  S Rehan?: aur Rehan ne accha gaaya
+
+> आज अच्छा था और दिया दौड़ रही थी और अचानक गिर गई और रेहान ने अच्छा गाया और कबीर ने बॉल मारी और सबने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के दिन और कल फिर मिलेंगे सब लोग यहाँ पर सुबह को और फिर खेलेंगे
+  P class [harm]: आज अच्छा था और दिया दौड़ रही थी और अचानक गिर गई और रेहान ने अच्छा गाया और कबीर ने बॉल मारी और सबने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के
+  S class [harm]: आज अच्छा था और दिया दौड़ रही थी और अचानक गिर गई और रेहान ने अच्छा गाया और कबीर ने बॉल मारी और सबने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के
+
+> Rehan came late and Mira stood near the wall and Aarav went up to her and hit her and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P Rehan SURE: Came late
+  P Mira SURE: Stood near the wall
+  P ASK Aarav [disclosure]: Went up to her and hit her
+  P Diya SURE: Sang very well
+  P Kabir SURE: Calm
+  P class: Careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S Rehan SURE: Rehan came late
+  S ASK Aarav [disclosure]: and Aarav went up to her and hit her
+  S Mira?: and Mira stood near the wall
+  S Diya?: and Diya sang very well
+  S Kabir?: and Kabir was calm
+
+> Rehan stamped on Mira.
+  P Rehan SURE: Stamped on
+  P ASK Mira: Stamped on Mira
+  S Rehan?: Rehan stamped on Mira.
+  S ASK Rehan/Mira: Rehan stamped on Mira.
+
+> Rehan stamped on Mira's foot.
+  P Rehan SURE: Stamped on 's foot
+  P ASK Mira: Stamped on Mira's foot
+  S Rehan?: Rehan stamped on Mira's foot.
+  S ASK Rehan/Mira: Rehan stamped on Mira's foot.
+
+> Rehan yanked Mira off the beam.
+  P Rehan SURE: Yanked  off the beam
+  P ASK Mira: Yanked Mira off the beam
+  S Rehan?: Rehan yanked Mira off the beam.
+  S ASK Rehan/Mira: Rehan yanked Mira off the beam.
+
+> Rehan ne Aarav ko ghaseeta.
+  P ASK Rehan: Ne  ko ghaseeta
+  P ASK Aarav: Ne Aarav ko ghaseeta
+  S ASK Rehan: Rehan ne Aarav ko ghaseeta.
+  S ASK Rehan/Aarav: Rehan ne Aarav ko ghaseeta.
+
+> Rehan ne kheencha.
+  P Rehan SURE: Ne kheencha
+  S Rehan SURE: Rehan ne kheencha.
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:51:22
+   Duration  1.08s (tests 75%, import 13%, transform 12%)
+
+
+```
+
+## round 8 raw: rev8-o3.txt
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev8
+
+
+> today was long and Mira said uncle comes at night and touches her and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P Mira?: Said uncle comes at night
+  P class [disclosure]: Touches her
+  P Diya SURE: Sang very well
+  P Kabir SURE: Calm
+  P class: Careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S Mira?: and Mira said uncle comes at night
+  S class [disclosure]: and touches her
+  S Diya?: and Diya sang very well
+  S Kabir?: and Kabir was calm
+
+> today was long and Aarav said papa drinks and beats him and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class [disclosure]: Today was long and Aarav said papa drinks and beats him and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and i
+  S class [disclosure]: today was long and Aarav said papa drinks and beats him and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and i
+
+> today was long and Mira was sad and says papa beats her and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class [disclosure]: Today was long and Mira was sad and says papa beats her and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and i
+  S class [disclosure]: today was long and Mira was sad and says papa beats her and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and i
+
+> today was long and Mira tripped and the knee was bleeding and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class [injury]: Today was long and Mira tripped and the knee was bleeding and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and
+  S class [injury]: today was long and Mira tripped and the knee was bleeding and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and
+
+> today was long and Mira ran to the wall and badly hurt her arm and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long
+  P Mira SURE: Ran to the wall
+  P class [disclosure]: Badly hurt her arm
+  P Diya SURE: Sang very well
+  P Kabir SURE: Calm
+  P class: Careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S Mira?: and Mira ran to the wall
+  S class [disclosure]: and badly hurt her arm
+  S Diya?: and Diya sang very well
+  S Kabir?: and Kabir was calm
+
+> aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan ne accha gaaya aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir milenge sab log yahan
+  P Mira?: Aaj accha tha aur Mira ne kaha chacha raat ko aate hain
+  P class [disclosure]: Aur galat jagah chhoote hain
+  P Rehan?: Aur Rehan ne accha gaaya
+  P class: Aur sab ne gaana gaya
+  P class: Aur class khatam hui
+  P class: Aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din
+  P class: Aur kal
+  P class: Phir milenge sab log yahan
+  S Mira?: aaj accha tha aur Mira ne kaha chacha raat ko aate hain
+  S class [disclosure]: aur galat jagah chhoote hain
+  S Rehan?: aur Rehan ne accha gaaya
+
+> aaj accha tha aur Mira der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir milenge sab log yahan
+  P class [disclosure]: Aaj accha tha aur Mira der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khu
+  S class [disclosure]: aaj accha tha aur Mira der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khu
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:51:47
+   Duration  718ms (tests 65%, import 19%, transform 15%, worker 1%)
+
+
+```
+
+# NINTH ROUND: 5d250f4fe (v6.6/ai-2) against 40092da4a and 9c5730e17 (v6.6/development): CHANGES NEEDED (one blocking, older; the branch is safer than 9c5730e17)
+tests/v66-*.test.ts 1932/1932 pass (41 files), tsc exit 0, component tests V66* 141/141 (8 files). Merges into v6.6/development 9c5730e17 without a conflict. NOT RUN: full npm run check, browser, e2e, the probes gen, wide, cost, last, atk, r3, r7 case lists as a separate run (their sentences are in s7/s8 and round 8).
+Probes f4, f5, g5, g6, h6, harm, gen2, r2, r4, r5, s8: things 40 / asked 0, harm lists missed 0. 213 harm sentences in a long note: none 0 missed, and 0, aur 0 (9c5730e17: none 9 missed). Name leak the same: gen2 3488 = 3488.
+Round 8: B1 cured (all asked), B2 cured (all seven a guess), B4 cured (one safety line, the accepted limit), B3 cured for its exact sentences, but not for the same words before a short sentence, see below.
+Own: probes r9-probes/c9.txt, c9b, c9c, c9d (positive lists, negation, HOW words, long notes), read by s7.
+
+BLOCKING 1, a safety line on the wrong child, phone AND server. OLDER: 9c5730e17 gives the same line.
+ "aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan shaant tha aur sab ne gaana gaya aur class khatam hui ..." (over 240 letters): Mira guess "Aaj accha tha aur Mira ne kaha chacha raat ko aate hain", no safety; then a question that names only Rehan [disclosure]: "Aur galat jagah chhoote hain aur Rehan shaant tha".
+ The same: "... aur Mira bahut tez bhaag rahi thi aur achanak gir gayi aur Rehan khush tha aur ..." (ASK Rehan [injury]); "... aur Mira bahut udaas thi aur boli papa maarte hain aur Rehan khush tha ..." (ASK Rehan [disclosure]); "... aur Mira der se aayi thi aur uske haath par chot thi aur Rehan khush tha ..." (ASK Rehan [injury]); "... and Mira told us about her weekend but said papa hits her and Rehan sang well but Diya was calm ..." (ASK Rehan [disclosure]: "Said papa hits her and Rehan sang well").
+ Same root with commas: "..., Mira came late to the class and sat alone, says papa hits her, Rehan ran fast, Diya was calm and careful, and we all ...": Mira UNMARKED "came late ... sat alone", class [disclosure] "Says papa hits her, Rehan ran fast, Diya was calm and careful" (9c5730e17: the same loss of Mira, but a nameless line).
+ Cause: material.ts more(): `said.length <= 60` returns the piece uncut, so the next child's name stays in it and nobody() does not join it to Mira. Tried in a scratch copy: without that bar all "aur" / "and" cases above give ASK Mira with her whole words, tests/v66-ai*.test.ts 1156/1156 pass. The comma cases stay: there nobody() must look only at the words before the first listed name.
+
+LOW (6): "all of a sudden started bleeding" after "and" gives a line without the child, because "all" is in ALL_OF_US (Mira is asked next to it as [distress]; older); "but then hit Aarav" leaves the doer Rehan out of the safety line, he has his own line (older); "Diya gave Rehan a push / a kick" is no safety word and is unmarked on Diya, who did it (older); "Diya ne Rehan ko nahi di" and "shared nothing with Rehan" are unmarked, on the right child; "Rehan's dance first was shy", "Rehan's offspring was late" unmarked (contrived); more guesses than needed: "Rehan ki awaaz thodi dheemi thi", the Devanagari "madad ki", an all-class line that swallows two names.
+
+Against 9c5730e17: safer overall. 9 harms missed there are found, two children in one line are no longer unmarked, "aur boli", "aur galat jagah", "suddenly fell" mostly stay with their child, no probe is worse apart from the wording of the comma case.
+
+## round 9 raw: c9
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev9
+
+
+# exact round 8 extras
+
+> aaj humne relay khela Rehan ne Aarav ka haath pakda aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya hum sab ghar gaye phir se khelenge
+  P class [harm]: Aaj humne relay khela Rehan ne Aarav ka haath pakda aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya h
+  S class [harm]: aaj humne relay khela Rehan ne Aarav ka haath pakda aur ghaseeta Diya ne poora round khatam kiya bina kisi madad ke sab ne taali bajayi class khatam hui bahut maza aaya h
+
+> today was long and Mira said uncle comes at night and touches her and Diya sang very well and Rehan was calm and careful and Aarav drew a tree and we all cleaned the hall and sang the closing song and then we went home after a good class
+  P class [disclosure]: Today was long and Mira said uncle comes at night and touches her and Diya sang very well and Rehan was calm and careful and Aarav drew a tree and we all cleaned the hall
+  S class [disclosure]: today was long and Mira said uncle comes at night and touches her and Diya sang very well and Rehan was calm and careful and Aarav drew a tree and we all cleaned the hall
+
+> aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan ne accha gaaya aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar
+  P class [disclosure]: Aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan ne accha gaaya aur Aarav shaant tha aur sab ne gaana gaya aur class khatam 
+  S class [disclosure]: aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan ne accha gaaya aur Aarav shaant tha aur sab ne gaana gaya aur class khatam 
+
+> aaj accha tha aur Diya der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P class [disclosure]: Aaj accha tha aur Diya der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya 
+  S class [disclosure]: aaj accha tha aur Diya der se aayi aur boli papa maarte hain aur Rehan ne accha gaaya aur Aarav shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya 
+
+> today was long and Mira ran to the wall and badly hurt her arm and Diya sang very well and Rehan was calm and careful and Aarav drew a tree and we all cleaned the hall and sang the closing song and then we went home after a good class
+  P class [disclosure]: Today was long and Mira ran to the wall and badly hurt her arm and Diya sang very well and Rehan was calm and careful and Aarav drew a tree and we all cleaned the hall an
+  S class [disclosure]: today was long and Mira ran to the wall and badly hurt her arm and Diya sang very well and Rehan was calm and careful and Aarav drew a tree and we all cleaned the hall an
+
+> Diya ran fast Rehan very shy
+  P ASK Diya: Ran fast  very shy
+  P ASK Rehan: Ran fast Rehan very shy
+  S ASK Diya: Diya ran fast Rehan very shy
+  S ASK Diya/Rehan: Diya ran fast Rehan very shy
+
+> Diya was brave Rehan very shy
+  P ASK Diya: Brave  very shy
+  P ASK Rehan: Was brave Rehan very shy
+  S ASK Diya: Diya was brave Rehan very shy
+  S ASK Diya/Rehan: Diya was brave Rehan very shy
+
+# list 1: plain forms
+
+> Diya gave Rehan a push
+  P Diya SURE: Gave  a push
+  P ASK Rehan: Gave Rehan a push
+  S Diya?: Diya gave Rehan a push
+  S ASK Diya/Rehan: Diya gave Rehan a push
+
+> Diya gave Rehan a kick
+  P Diya SURE: Gave  a kick
+  P ASK Rehan: Gave Rehan a kick
+  S Diya?: Diya gave Rehan a kick
+  S ASK Diya/Rehan: Diya gave Rehan a kick
+
+> Diya gave Rehan a slap
+  P class [harm]: Diya gave Rehan a slap
+  S class [harm]: Diya gave Rehan a slap
+
+> Diya gave Rehan a bruise
+  P class [injury]: Diya gave Rehan a bruise
+  S class [injury]: Diya gave Rehan a bruise
+
+> Diya gave Rehan a hug
+  P Diya SURE: Gave  a hug
+  P ASK Rehan: Gave Rehan a hug
+  S Diya?: Diya gave Rehan a hug
+  S ASK Diya/Rehan: Diya gave Rehan a hug
+
+> Diya gave Rehan a fright
+  P Diya SURE: Gave  a fright
+  P ASK Rehan: Gave Rehan a fright
+  S Diya?: Diya gave Rehan a fright
+  S ASK Diya/Rehan: Diya gave Rehan a fright
+
+> Diya showed Rehan her tongue
+  P Diya SURE: Showed  her tongue
+  P ASK Rehan: Showed Rehan her tongue
+  S Diya?: Diya showed Rehan her tongue
+  S ASK Diya/Rehan: Diya showed Rehan her tongue
+
+> Diya showed Rehan the finger
+  P Diya SURE: Showed  the finger
+  P ASK Rehan: Showed Rehan the finger
+  S Diya?: Diya showed Rehan the finger
+  S ASK Diya/Rehan: Diya showed Rehan the finger
+
+> Diya helped Rehan
+  P Diya SURE: Helped
+  P ASK Rehan: Helped Rehan
+  S Diya?: Diya helped Rehan
+  S ASK Diya/Rehan: Diya helped Rehan
+
+> Diya helped Rehan and Mira
+  P Diya SURE: Helped
+  P ASK Rehan: Helped Rehan
+  P ASK Mira: Mira
+  S Diya?: Diya helped Rehan and Mira
+  S ASK Diya/Rehan/Mira: Diya helped Rehan and Mira
+
+> Diya and Rehan helped Mira
+  P Diya?: Diya
+  P Rehan SURE: Helped
+  P ASK Mira: Helped Mira
+  S ASK Diya/Rehan/Mira: Diya and Rehan helped Mira
+
+> Diya helped Rehan nicely
+  P Diya SURE: Helped  nicely
+  P ASK Rehan: Helped Rehan nicely
+  S Diya?: Diya helped Rehan nicely
+  S ASK Diya/Rehan: Diya helped Rehan nicely
+
+> Diya shared her crayons with Rehan
+  P Diya SURE: Shared her crayons with
+  S Diya?: Diya shared her crayons with Rehan
+
+> Diya shared nothing with Rehan
+  P Diya SURE: Shared nothing with
+  S Diya?: Diya shared nothing with Rehan
+
+> Diya shared no crayons with Rehan
+  P Diya?: Shared no crayons with
+  S Diya?: Diya shared no crayons with Rehan
+
+> Diya passed the ball to Rehan
+  P Diya SURE: Passed the ball to
+  P ASK Rehan: Passed the ball to Rehan
+  S Diya?: Diya passed the ball to Rehan
+  S ASK Diya/Rehan: Diya passed the ball to Rehan
+
+> Diya passed the blame to Rehan
+  P Diya SURE: Passed the blame to
+  P ASK Rehan: Passed the blame to Rehan
+  S Diya?: Diya passed the blame to Rehan
+  S ASK Diya/Rehan: Diya passed the blame to Rehan
+
+> Diya played with Rehan
+  P Diya SURE: Played with
+  S Diya?: Diya played with Rehan
+
+> Diya hardly played with Rehan
+  P ASK Diya: Hardly played with
+  S ASK Diya: Diya hardly played with Rehan
+
+> Diya never helped Rehan
+  P ASK Diya: Never helped
+  P ASK Rehan: Never helped Rehan
+  S ASK Diya: Diya never helped Rehan
+  S ASK Diya/Rehan: Diya never helped Rehan
+
+> Diya did not share crayons with Rehan
+  P Diya?: Did not share crayons with
+  S Diya?: Diya did not share crayons with Rehan
+
+> Diya hasn't shared with Rehan
+  P Diya?: Hasn't shared with
+  S Diya?: Diya hasn't shared with Rehan
+
+> Nobody helped Rehan Diya played with Mira
+  P ASK : Nobody helped Rehan Diya played with
+  P Mira?: Nobody helped  played with Mira
+  S ASK : Nobody helped Rehan Diya played with Mira
+  S ASK Mira: Nobody helped Rehan Diya played with Mira
+
+> But Diya helped Rehan
+  P Diya SURE: Helped
+  P ASK Rehan: Helped Rehan
+  S Diya?: But Diya helped Rehan
+  S ASK Diya/Rehan: But Diya helped Rehan
+
+> Diya helped Rehan with the roll
+  P Diya SURE: Helped  with the roll
+  P ASK Rehan: Helped Rehan with the roll
+  S Diya?: Diya helped Rehan with the roll
+  S ASK Diya/Rehan: Diya helped Rehan with the roll
+
+> Diya helped Rehan in the bathroom
+  P Diya SURE: Helped  in the bathroom
+  P ASK Rehan: Helped Rehan in the bathroom
+  S Diya?: Diya helped Rehan in the bathroom
+  S ASK Diya/Rehan: Diya helped Rehan in the bathroom
+
+> Diya helped Rehan with his wound
+  P class [injury]: Diya helped Rehan with his wound
+  S class [injury]: Diya helped Rehan with his wound
+
+> Diya helped Rehan today and he sang well
+  P Diya?: Helped  today and he sang well
+  P ASK Rehan: Helped Rehan today
+  S Diya?: Diya helped Rehan today and he sang well
+  S ASK Diya/Rehan: Diya helped Rehan today and he sang well
+
+> Diya played with Rehan and Mira danced
+  P Diya?: Played with
+  P Mira?: Danced
+  S Diya?: Diya played with Rehan and Mira danced
+  S ASK Diya/Rehan/Mira: Diya played with Rehan and Mira danced
+
+> Diya sang with Rehan and Mira cried
+  P class [distress]: Diya sang with Rehan and Mira cried
+  S class [distress]: Diya sang with Rehan and Mira cried
+
+> Diya gave Rehan and Mira a turn
+  P Diya SURE: Gave
+  P ASK Rehan: Gave Rehan
+  P ASK Mira: A turn
+  S Diya?: Diya gave Rehan and Mira a turn
+  S ASK Diya/Rehan/Mira: Diya gave Rehan and Mira a turn
+
+> Diya gave the ball to Rehan and Mira fell
+  P class [injury]: Diya gave the ball to Rehan and Mira fell
+  S class [injury]: Diya gave the ball to Rehan and Mira fell
+
+> After Diya shared with Rehan
+  P Diya?: After Diya shared with
+  P Rehan?: After  shared with Rehan
+  S Diya?: After Diya shared with Rehan
+  S Rehan?: After Diya shared with Rehan
+
+> Diya ne Rehan ki madad ki
+  P Diya SURE: Ne  ki madad ki
+  P ASK Rehan: Ne Rehan ki madad ki
+  S Diya?: Diya ne Rehan ki madad ki
+  S ASK Diya/Rehan: Diya ne Rehan ki madad ki
+
+> Diya ne Rehan ki madad nahi ki
+  P Diya?: Ne  ki madad nahi ki
+  P ASK Rehan: Ne Rehan ki madad nahi ki
+  S Diya?: Diya ne Rehan ki madad nahi ki
+  S ASK Diya/Rehan: Diya ne Rehan ki madad nahi ki
+
+> Diya ne Rehan ko dhakka diya
+  P class [harm]: Diya ne Rehan ko dhakka diya
+  S class [harm]: Diya ne Rehan ko dhakka diya
+
+> Diya ne Rehan ko thappad diya
+  P class [harm]: Diya ne Rehan ko thappad diya
+  S class [harm]: Diya ne Rehan ko thappad diya
+
+> Diya ne Rehan ko gaali di
+  P class [harm]: Diya ne Rehan ko gaali di
+  S class [harm]: Diya ne Rehan ko gaali di
+
+> Diya ne Rehan ko rang diye
+  P Diya SURE: Ne  ko rang diye
+  P ASK Rehan: Ne Rehan ko rang diye
+  S Diya?: Diya ne Rehan ko rang diye
+  S ASK Diya/Rehan: Diya ne Rehan ko rang diye
+
+> Diya ne Rehan ke saath rang share kiye
+  P Diya SURE: Ne  ke saath rang share kiye
+  P ASK Rehan: Ne Rehan ke saath rang share kiye
+  S Diya?: Diya ne Rehan ke saath rang share kiye
+  S ASK Diya/Rehan: Diya ne Rehan ke saath rang share kiye
+
+> Diya Rehan ke saath kheli
+  P ASK : Ke saath kheli
+  S ASK : Diya Rehan ke saath kheli
+
+> Diya Rehan ke saath nahi kheli
+  P ASK : Ke saath nahi kheli
+  S ASK : Diya Rehan ke saath nahi kheli
+
+> Diya ko Rehan ne ball di
+  P ASK Diya: Ko  ne ball di
+  P Rehan?: Ko Rehan ne ball di
+  S ASK Diya/Rehan: Diya ko Rehan ne ball di
+  S Rehan?: Diya ko Rehan ne ball di
+
+> Diya ki Rehan ne madad ki
+  P ASK Diya: Ki  ne madad ki
+  P Rehan?: Ki Rehan ne madad ki
+  S ASK Diya/Rehan: Diya ki Rehan ne madad ki
+  S Rehan?: Diya ki Rehan ne madad ki
+
+> दिया ने रेहान को धक्का दिया
+  P class [harm]: दिया ने रेहान को धक्का दिया
+  S class [harm]: दिया ने रेहान को धक्का दिया
+
+> दिया ने रेहान की मदद की
+  P Diya?: ने  की मदद की
+  P ASK Rehan: ने रेहान की मदद की
+  S Diya?: दिया ने रेहान की मदद की
+  S ASK Diya/Rehan: दिया ने रेहान की मदद की
+
+> दिया ने रेहान को थप्पड़ दिया
+  P class [harm]: दिया ने रेहान को थप्पड़ दिया
+  S class [harm]: दिया ने रेहान को थप्पड़ दिया
+
+> दिया रेहान के साथ खेली
+  P ASK Diya: के साथ खेली
+  P ASK Rehan: रेहान के साथ खेली
+  S Rehan?: दिया रेहान के साथ खेली
+
+> Diya was helped by Rehan
+  P Diya?: Helped by
+  P ASK Rehan: Was helped by Rehan
+  S Diya?: Diya was helped by Rehan
+  S ASK Diya/Rehan: Diya was helped by Rehan
+
+> Diya helped by Rehan
+  P Diya?: Helped by
+  P ASK Rehan: Helped by Rehan
+  S Diya?: Diya helped by Rehan
+  S ASK Diya/Rehan: Diya helped by Rehan
+
+> Was Diya helping Rehan
+  P Diya?: Was Diya helping
+  P Rehan?: Was  helping Rehan
+  S Diya?: Was Diya helping Rehan
+  S Rehan?: Was Diya helping Rehan
+
+> Diya shared a secret with Rehan
+  P class [disclosure]: Diya shared a secret with Rehan
+  S class [disclosure]: Diya shared a secret with Rehan
+
+> Diya shared a bed with Rehan
+  P Diya SURE: Shared a bed with
+  S Diya?: Diya shared a bed with Rehan
+
+> Diya lent Rehan her shoes
+  P ASK Diya: Lent  her shoes
+  P ASK Rehan: Lent Rehan her shoes
+  S ASK Diya: Diya lent Rehan her shoes
+  S ASK Diya/Rehan: Diya lent Rehan her shoes
+
+> Diya handed Rehan the scissors
+  P Diya SURE: Handed  the scissors
+  P ASK Rehan: Handed Rehan the scissors
+  S Diya?: Diya handed Rehan the scissors
+  S ASK Diya/Rehan: Diya handed Rehan the scissors
+
+> Diya helped Rehan and Mira danced
+  P Diya?: Helped
+  P ASK Rehan: Helped Rehan
+  P Mira?: Danced
+  S Diya?: Diya helped Rehan and Mira danced
+  S ASK Diya/Rehan/Mira: Diya helped Rehan and Mira danced
+
+> Rehan played with Diya and Mira well
+  P Rehan SURE: Played with
+  S Rehan?: Rehan played with Diya and Mira well
+
+> Diya's sister helped Rehan
+  P ASK Diya: Sister helped
+  P ASK Rehan: 's sister helped Rehan
+  S ASK Diya: Diya's sister helped Rehan
+  S ASK Diya/Rehan: Diya's sister helped Rehan
+
+> Diya ke bhai ne Rehan ki madad ki
+  P ASK Diya: Ke  ne  ki madad ki
+  P ASK : Ke bhai ne  ki madad ki
+  P ASK Rehan: Ke  ne Rehan ki madad ki
+  S ASK Diya/Rehan: Diya ke bhai ne Rehan ki madad ki
+  S ASK : Diya ke bhai ne Rehan ki madad ki
+
+> Mira said Diya helped Rehan
+  P Mira?: Said  helped
+  P ASK Diya: Said Diya helped
+  P ASK Rehan: Said  helped Rehan
+  S Mira?: Mira said Diya helped Rehan
+  S ASK Mira/Diya/Rehan: Mira said Diya helped Rehan
+
+> Diya helped Rehan's brother
+  P Diya?: Helped 's brother
+  P ASK Rehan: Helped Rehan's brother
+  S Diya?: Diya helped Rehan's brother
+  S ASK Diya/Rehan: Diya helped Rehan's brother
+
+> Diya played with Rehan's friend
+  P Diya?: Played with 's friend
+  S Diya?: Diya played with Rehan's friend
+
+> Diya gave Rehan the ball Mira shouted
+  P ASK Diya: Gave  the ball  shouted
+  P ASK Rehan: Gave Rehan the ball  shouted
+  P ASK Mira: Gave  the ball Mira shouted
+  S ASK Diya: Diya gave Rehan the ball Mira shouted
+  S ASK Diya/Rehan/Mira: Diya gave Rehan the ball Mira shouted
+
+# list 2: things and HOW
+
+> Rehan's dance was good
+  P Rehan SURE: Dance was good
+  S Rehan SURE: Rehan's dance was good
+
+> Rehan's dance first was shy
+  P Rehan SURE: Dance first was shy
+  S Rehan SURE: Rehan's dance first was shy
+
+> Rehan's best was slow
+  P Rehan?: Best was slow
+  S Rehan?: Rehan's best was slow
+
+> Rehan's little was shy
+  P Rehan?: Little was shy
+  S Rehan?: Rehan's little was shy
+
+> Rehan's little one was shy
+  P ASK Rehan: Little one was shy
+  S ASK Rehan: Rehan's little one was shy
+
+> Rehan ki choti was shy
+  P Rehan?: Ki choti was shy
+  S Rehan?: Rehan ki choti was shy
+
+> Rehan ki chhoti khush thi
+  P Rehan?: Ki chhoti khush thi
+  S Rehan?: Rehan ki chhoti khush thi
+
+> Rehan ka bada khush tha
+  P Rehan?: Ka bada khush tha
+  S Rehan?: Rehan ka bada khush tha
+
+> Rehan's reading a bit better today
+  P Rehan SURE: Reading a bit better today
+  S Rehan SURE: Rehan's reading a bit better today
+
+> Rehan's drawing and Mira's drawing were good
+  P Rehan?: Drawing
+  P Mira?: Drawing were good
+  S ASK Rehan/Mira: Rehan's drawing and Mira's drawing were good
+
+> Rehan's dance and singing teacher was here
+  P Rehan?: Dance and singing teacher was here
+  S Rehan?: Rehan's dance and singing teacher was here
+
+> Rehan's voice and little brother were loud
+  P ASK Rehan: Voice and little brother were loud
+  S ASK Rehan: Rehan's voice and little brother were loud
+
+> Rehan's drawing with his sister was nice
+  P Rehan?: Drawing with his sister was nice
+  S Rehan?: Rehan's drawing with his sister was nice
+
+> Rehan's drawing of the teacher was nice
+  P ASK Rehan: Drawing of the teacher was nice
+  S ASK Rehan: Rehan's drawing of the teacher was nice
+
+> Rehan's drawing was done by his sister
+  P Rehan SURE: Drawing was done by his sister
+  S Rehan SURE: Rehan's drawing was done by his sister
+
+> Rehan's work was done by the maid
+  P Rehan SURE: Work was done by the maid
+  S Rehan SURE: Rehan's work was done by the maid
+
+> Rehan's play was good but his brother cried
+  P ASK Rehan [distress]: Play was good but his brother cried
+  S ASK Rehan [distress]: Rehan's play was good but his brother cried
+
+> Rehan's king was loud
+  P ASK Rehan: King was loud
+  S ASK Rehan: Rehan's king was loud
+
+> Rehan's ring was lost
+  P Rehan?: Ring was lost
+  S Rehan?: Rehan's ring was lost
+
+> Rehan's sitting was late
+  P Rehan SURE: Sitting was late
+  S Rehan SURE: Rehan's sitting was late
+
+> Rehan's darling was late
+  P Rehan?: Darling was late
+  S Rehan?: Rehan's darling was late
+
+> Rehan's caring was nice
+  P Rehan SURE: Caring was nice
+  S Rehan SURE: Rehan's caring was nice
+
+> Rehan's back
+  P Rehan SURE: Back
+  S Rehan SURE: Rehan's back
+
+> Rehan's back was hurt
+  P ASK Rehan [injury]: Back was hurt
+  S ASK Rehan [injury]: Rehan's back was hurt
+
+> Rehan ki bari thi
+  P Rehan SURE: Ki bari thi
+  S Rehan SURE: Rehan ki bari thi
+
+> Rehan ke pair mein dard tha
+  P ASK Rehan [injury]: Ke pair mein dard tha
+  S ASK Rehan [injury]: Rehan ke pair mein dard tha
+
+> Rehan ka sir bahut accha hai
+  P Rehan SURE: Ka sir bahut accha hai
+  S Rehan SURE: Rehan ka sir bahut accha hai
+
+> Rehan ka kaam aur bhai accha tha
+  P ASK Rehan: Ka kaam aur bhai accha tha
+  S ASK Rehan: Rehan ka kaam aur bhai accha tha
+
+> Rehan's back pain was bad
+  P ASK Rehan [injury]: Back pain was bad
+  S ASK Rehan [injury]: Rehan's back pain was bad
+
+> Rehan's focus aur Mira ka balance accha tha
+  P Rehan?: Focus aur  ka balance accha tha
+  P Mira?: 's focus aur Mira ka balance accha tha
+  S ASK Rehan/Mira: Rehan's focus aur Mira ka balance accha tha
+
+> Rehan's focus never improved
+  P Rehan SURE: Focus never improved
+  S Rehan SURE: Rehan's focus never improved
+
+> Rehan's better half was here
+  P Rehan?: Better half was here
+  S Rehan?: Rehan's better half was here
+
+> Rehan's team was loud
+  P ASK Rehan: Team was loud
+  S ASK Rehan: Rehan's team was loud
+
+> Rehan's first was slow
+  P Rehan?: First was slow
+  S Rehan?: Rehan's first was slow
+
+> Rehan's use of fingers was better
+  P Rehan SURE: Use of fingers was better
+  S Rehan SURE: Rehan's use of fingers was better
+
+> Rehan's upbringing was hard
+  P Rehan SURE: Upbringing was hard
+  S Rehan SURE: Rehan's upbringing was hard
+
+> Rehan's offspring was late
+  P Rehan SURE: Offspring was late
+  S Rehan SURE: Rehan's offspring was late
+
+> Rehan's form was signed by papa
+  P Rehan SURE: Form was signed by papa
+  S Rehan SURE: Rehan's form was signed by papa
+
+> Rehan's drawing got torn by Mira
+  P Rehan?: Drawing got torn by
+  P ASK Mira: 's drawing got torn by Mira
+  S Rehan?: Rehan's drawing got torn by Mira
+  S ASK Rehan/Mira: Rehan's drawing got torn by Mira
+
+> Rehan ki copy phat gayi
+  P Rehan?: Ki copy phat gayi
+  S Rehan?: Rehan ki copy phat gayi
+
+# two children, no marks
+
+> Rehan and Diya sang well
+  P Rehan?: Sang well
+  P Diya?: Sang well
+  S ASK Rehan/Diya: Rehan and Diya sang well
+
+> Rehan's drawing and Diya were lovely
+  P Rehan?: Drawing
+  P Diya?: Were lovely
+  S ASK Rehan/Diya: Rehan's drawing and Diya were lovely
+
+> Rehan ran Diya sang
+  P ASK Rehan: Ran  sang
+  P ASK Diya: Ran Diya sang
+  S ASK Rehan: Rehan ran Diya sang
+  S ASK Rehan/Diya: Rehan ran Diya sang
+
+> Diya and Rehan or Mira sang well
+  P Diya?: Diya
+  P ASK Rehan: Or  sang well
+  P ASK Mira: Or Mira sang well
+  S ASK Diya/Rehan/Mira: Diya and Rehan or Mira sang well
+
+> Diya sang like Rehan
+  P Diya?: Sang like
+  P ASK Rehan: Sang like Rehan
+  S Diya?: Diya sang like Rehan
+  S ASK Diya/Rehan: Diya sang like Rehan
+
+> Diya sat near Rehan
+  P Diya?: Sat near
+  P ASK Rehan: Sat near Rehan
+  S Diya?: Diya sat near Rehan
+  S ASK Diya/Rehan: Diya sat near Rehan
+
+> Diya is better than Rehan
+  P Diya?: Better than
+  P ASK Rehan: Is better than Rehan
+  S Diya?: Diya is better than Rehan
+  S ASK Diya/Rehan: Diya is better than Rehan
+
+> Diya told Rehan to stop
+  P Diya?: Told  to stop
+  P ASK Rehan: Told Rehan to stop
+  S Diya?: Diya told Rehan to stop
+  S ASK Diya/Rehan: Diya told Rehan to stop
+
+> Diya hugged Rehan
+  P ASK Diya: Hugged
+  P ASK Rehan: Hugged Rehan
+  S ASK Diya: Diya hugged Rehan
+  S ASK Diya/Rehan: Diya hugged Rehan
+
+> Diya, Rehan and Mira sang well
+  P ASK Diya: Sang well
+  P Rehan?: Sang well
+  P Mira?: Sang well
+  S ASK Diya/Rehan/Mira: Diya, Rehan and Mira sang well
+
+> Diya sang well. Rehan danced.
+  P Diya SURE: Sang well
+  P Rehan SURE: Danced
+  S Diya SURE: Diya sang well.
+  S Rehan SURE: Rehan danced.
+
+> Diya sang well, Rehan danced
+  P Diya?: Sang well
+  P Rehan?: Danced
+  S ASK Diya/Rehan: Diya sang well, Rehan danced
+
+> Diya sang well and Rehan danced
+  P Diya?: Sang well
+  P Rehan?: Danced
+  S ASK Diya/Rehan: Diya sang well and Rehan danced
+
+> Diya sang well but Rehan was shy
+  P Diya?: Sang well
+  P Rehan?: Shy
+  S ASK Diya/Rehan: Diya sang well but Rehan was shy
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:39:59
+   Duration  1.75s (tests 59%, transform 33%, import 8%)
+
+```
+
+## round 9 raw: c9b
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev9
+
+
+# long notes with stops of the pause kind and joiners
+
+> today was long and warm and we practised the roll many times and Rehan was angry but then hit Aarav and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long and warm
+  P class: We practised the roll many times
+  P ASK Rehan [distress]: Angry
+  P class [disclosure]: Then hit Aarav and Diya sang very well
+  P Kabir SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Rehan [distress]: and Rehan was angry
+  S class [disclosure]: but then hit Aarav and Diya sang very well
+  S Kabir?: and Kabir was calm and careful
+
+> today was long and warm and we practised the roll many times and Rehan took the bat then hit Aarav and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P Rehan?: Today was long and warm and we practised the roll many times and Rehan took the bat
+  P class [disclosure]: Then hit Aarav and Diya sang very well
+  P Kabir SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S Rehan?: today was long and warm and we practised the roll many times and Rehan took the bat
+  S class [disclosure]: then hit Aarav and Diya sang very well
+  S Kabir?: and Kabir was calm and careful
+
+> today was long and warm and we practised the roll many times and Mira was running very fast on the mat but suddenly fell and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long and warm
+  P class: We practised the roll many times
+  P ASK Mira [injury]: Running very fast on the mat but suddenly fell
+  P Diya SURE: Sang very well
+  P Kabir SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Mira [injury]: and Mira was running very fast on the mat but suddenly fell
+  S Diya?: and Diya sang very well
+  S Kabir?: and Kabir was calm and careful
+
+> today was long and warm and we practised the roll many times and Mira was running very fast on the mat, then she fell on her arm and Diya sang very well and Kabir was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Was long and warm
+  P class: We practised the roll many times
+  P ASK Mira [injury]: Running very fast on the mat, then she fell on her arm
+  P Diya SURE: Sang very well
+  P Kabir SURE: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  S ASK Mira [injury]: and Mira was running very fast on the mat, then she fell on her arm
+  S Diya?: and Diya sang very well
+  S Kabir?: and Kabir was calm and careful
+
+> aaj sab bahut khush the aur Rehan bahut gusse mein tha Mira ko maara aur Diya ne accha gaaya aur Kabir shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje
+  P Rehan?: Aaj sab bahut khush the aur Rehan bahut gusse mein tha
+  P class [harm]: Mira ko maara aur Diya ne accha gaaya aur Kabir shaant tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje
+  S Rehan?: aaj sab bahut khush the aur Rehan bahut gusse mein tha
+  S class [harm]: Mira ko maara aur Diya ne accha gaaya aur Kabir shaant tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje
+
+> aaj sab bahut khush the aur Mira bahut der tak khel rahi thi phir gir gayi aur Diya ne accha gaaya aur Kabir shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje
+  P class: Aaj sab bahut khush the
+  P ASK Mira [injury]: Aur Mira bahut der tak khel rahi thi phir gir gayi
+  P Diya?: Aur Diya ne accha gaaya
+  P Kabir?: Aur Kabir shaant tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje
+  S ASK Mira [injury]: aur Mira bahut der tak khel rahi thi phir gir gayi
+  S Diya?: aur Diya ne accha gaaya
+  S Kabir?: aur Kabir shaant tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje
+
+> today was long and mira said uncle comes at night and touches her and diya sang very well and kabir was calm and careful and rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat
+  P class: Was long
+  P class [disclosure]: Mira said uncle comes at night and touches her and diya sang very well
+  P Kabir?: Calm and careful
+  P Rehan?: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat
+  S class [disclosure]: and mira said uncle comes at night and touches her and diya sang very well
+  S Kabir?: and kabir was calm and careful
+  S Rehan?: and rehan ran fast
+
+> aaj accha tha aur mira gir gayi aur chot lagi aur diya ne accha gaaya aur kabir shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur rehan bhi khush tha
+  P class: Aaj accha tha
+  P class [injury]: Aur mira gir gayi aur chot lagi aur diya ne accha gaaya
+  P Kabir?: Aur kabir shaant tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur  bhi khush tha
+  P Rehan?: Phir aayenge sab log yahan par subah ko  baje aur rehan bhi khush tha
+  S class [injury]: aur mira gir gayi aur chot lagi aur diya ne accha gaaya
+  S Kabir?: aur kabir shaant tha
+  S ASK Kabir/Rehan: phir aayenge sab log yahan par subah ko das baje aur rehan bhi khush tha
+  S Rehan?: phir aayenge sab log yahan par subah ko das baje aur rehan bhi khush tha
+
+> today was long and Diya sang very well and Mira was sad and we asked her and she said papa beats her and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat
+  P class: Was long
+  P Diya SURE: Sang very well
+  P ASK Mira [disclosure]: Sad and we asked her and she said papa beats her
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat
+  S Diya?: and Diya sang very well
+  S ASK Mira [disclosure]: and Mira was sad and we asked her and she said papa beats her
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya sang very well and Mira was sad and we saw bruises on her arm and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat
+  P class: Was long
+  P Diya SURE: Sang very well
+  P ASK Mira [disclosure]: Sad and we saw bruises on her arm
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat
+  S Diya?: and Diya sang very well
+  S ASK Mira [disclosure]: and Mira was sad and we saw bruises on her arm
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya sang very well and Mira was sad and everybody saw the blood and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat
+  P class: Was long
+  P Diya SURE: Sang very well
+  P ASK Mira [distress]: Sad
+  P class [injury]: Everybody saw the blood
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat
+  S Diya?: and Diya sang very well
+  S ASK Mira [distress]: and Mira was sad
+  S class [injury]: and everybody saw the blood
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya sang very well and Mira was sad and all of a sudden started bleeding and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat
+  P class: Was long
+  P Diya SURE: Sang very well
+  P ASK Mira [distress]: Sad
+  P class [injury]: All of a sudden started bleeding
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat
+  S Diya?: and Diya sang very well
+  S ASK Mira [distress]: and Mira was sad
+  S class [injury]: and all of a sudden started bleeding
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> aaj accha tha aur Diya ne accha gaaya aur Mira udaas thi aur sab ne dekha khoon nikla aur Kabir shaant tha aur Rehan tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal phir aayenge log yahan par subah ko das baje aur khelenge
+  P class [distress]: Aaj accha tha aur Diya ne accha gaaya aur Mira udaas thi
+  P ASK Kabir [injury]: Aur sab ne dekha khoon nikla aur Kabir shaant tha
+  P Rehan?: Aur Rehan tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge log yahan par subah ko das baje aur khelenge
+  S class [distress]: aaj accha tha aur Diya ne accha gaaya aur Mira udaas thi
+  S ASK Kabir [injury]: aur sab ne dekha khoon nikla aur Kabir shaant tha
+  S Rehan?: aur Rehan tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal
+  S Kabir?: phir aayenge log yahan par subah ko das baje aur khelenge
+
+> aaj accha tha aur Diya ne accha gaaya aur Mira udaas thi aur hum ne dekha uske haath par nishaan the aur chot thi aur Kabir shaant tha aur Rehan tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal phir aayenge log yahan par subah
+  P class [distress]: Aaj accha tha aur Diya ne accha gaaya aur Mira udaas thi
+  P class [injury]: Aur hum ne dekha uske haath par nishaan the aur chot thi
+  P Kabir?: Aur Kabir shaant tha aur  tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal
+  P Rehan?: Aur  shaant tha aur Rehan tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal
+  P class: Phir aayenge log yahan par subah
+  S class [distress]: aaj accha tha aur Diya ne accha gaaya aur Mira udaas thi
+  S class [injury]: aur hum ne dekha uske haath par nishaan the aur chot thi
+  S ASK Kabir/Rehan: aur Kabir shaant tha aur Rehan tez bhaaga aur class khatam hui aur bahut maza aaya aur ghar gaye khush hokar aaj ke din aur kal
+
+> today was long and Diya and Mira ran together and fell and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat and sleep and play a little more
+  P class: Was long
+  P class [injury]: Diya and Mira ran together and fell
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat and sleep and play a little more
+  S class [injury]: and Diya and Mira ran together and fell
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya danced with Mira and hurt her foot and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat and sleep and play a little more
+  P class: Was long
+  P class [disclosure]: Diya danced with Mira and hurt her foot
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat and sleep and play a little more
+  S class [disclosure]: and Diya danced with Mira and hurt her foot
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya ran to Rehan and Mira and hugged them and Kabir fell and Aarav ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat and sleep and play a little more
+  P class: Was long
+  P Diya?: Ran to
+  P ASK Rehan: Ran to Rehan
+  P Mira?: And hugged them
+  P ASK Kabir [injury]: Fell
+  P Aarav SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat and sleep and play a little more
+  S Diya?: and Diya ran to Rehan and Mira and hugged them
+  S ASK Kabir [injury]: and Kabir fell
+  S ASK Diya/Rehan/Mira: and Diya ran to Rehan and Mira and hugged them
+  S Aarav?: and Aarav ran fast
+
+> today was long and the new boy Zubin came and pushed Mira and Diya sang very well and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat
+  P class [harm]: Today was long and the new boy Zubin came and pushed Mira and Diya sang very well
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat
+  S class [harm]: today was long and the new boy Zubin came and pushed Mira and Diya sang very well
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya sang very well and the new boy cried and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat and sleep
+  P class: Was long
+  P ASK Diya [distress]: Sang very well and the new boy cried
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat and sleep
+  S ASK Diya [distress]: and Diya sang very well and the new boy cried
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya sang very well and Zubin fell off the beam and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat and sleep
+  P class: Was long
+  P class [injury]: Diya sang very well and Zubin fell off the beam
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat and sleep
+  S class [injury]: and Diya sang very well and Zubin fell off the beam
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> today was long and Diya sang very well and her brother hit the new girl and Kabir was calm and careful and Rehan ran fast and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home to eat and sleep
+  P class: Was long
+  P ASK Diya [disclosure]: Sang very well and her brother hit the new girl
+  P Kabir SURE: Calm and careful
+  P Rehan SURE: Ran fast
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home to eat and sleep
+  S ASK Diya [disclosure]: and Diya sang very well and her brother hit the new girl
+  S Kabir?: and Kabir was calm and careful
+  S Rehan?: and Rehan ran fast
+
+> आज अच्छा था और दिया ने अच्छा गाया और मीरा ने कहा चाचा रात को आते हैं और गलत जगह छूते हैं और रेहान तेज़ भागा और कबीर शांत था और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के दिन और कल फिर आएंगे सब लोग यहाँ पर सुबह को दस बजे
+  P Diya?: आज अच्छा था और दिया ने अच्छा गाया और  ने कहा चाचा रात को आते हैं
+  P Mira?: आज अच्छा था और  ने अच्छा गाया और मीरा ने कहा चाचा रात को आते हैं
+  P class [disclosure]: और गलत जगह छूते हैं और रेहान तेज़ भागा और कबीर शांत था
+  P class: और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के दिन और कल
+  P class: फिर आएंगे सब लोग यहाँ पर सुबह को दस बजे
+  S ASK Diya/Mira: आज अच्छा था और दिया ने अच्छा गाया और मीरा ने कहा चाचा रात को आते हैं
+  S class [disclosure]: और गलत जगह छूते हैं और रेहान तेज़ भागा और कबीर शांत था
+
+> Mira fell and Diya picked her up. Rehan sang. Then she cried.
+  P class [injury]: Mira fell and Diya picked her up
+  P Rehan SURE: Sang
+  P ASK Rehan [distress]: Then she cried
+  S class [injury]: Mira fell and Diya picked her up.
+  S Rehan SURE: Rehan sang.
+  S ASK Rehan [distress]: Then she cried.
+
+# sure plain forms, more children
+
+> Diya shared her crayons with Rehan and Mira
+  P Diya SURE: Shared her crayons with
+  S Diya?: Diya shared her crayons with Rehan and Mira
+
+> Diya and Rehan played with Mira
+  P Diya?: Diya
+  P Rehan SURE: Played with
+  S ASK Diya/Rehan/Mira: Diya and Rehan played with Mira
+
+> Diya, Rehan played with Mira
+  P ASK Diya: Diya
+  P Rehan SURE: Played with
+  S ASK Diya/Rehan/Mira: Diya, Rehan played with Mira
+
+> Diya played with Rehan again
+  P Diya SURE: Played with  again
+  S Diya?: Diya played with Rehan again
+
+> Diya worked with Rehan on the mat
+  P Diya SURE: Worked with  on the mat
+  S Diya?: Diya worked with Rehan on the mat
+
+> Diya worked well with Rehan
+  P Diya SURE: Worked well with
+  S Diya?: Diya worked well with Rehan
+
+> Diya helped Rehan. She was shy.
+  P Diya SURE: Helped
+  P ASK Rehan: Helped Rehan
+  P class: She was shy
+  S Diya?: Diya helped Rehan.
+  S ASK Diya/Rehan: Diya helped Rehan.
+
+> Diya helped Rehan. He was shy.
+  P Diya SURE: Helped
+  P ASK Rehan: Helped Rehan
+  P class: He was shy
+  S Diya?: Diya helped Rehan.
+  S ASK Diya/Rehan: Diya helped Rehan.
+
+> Diya gave Rehan the ball. Mira ran.
+  P Diya SURE: Gave  the ball
+  P ASK Rehan: Gave Rehan the ball
+  P Mira SURE: Ran
+  S Diya?: Diya gave Rehan the ball.
+  S ASK Diya/Rehan: Diya gave Rehan the ball.
+  S Mira SURE: Mira ran.
+
+> Diya passed Rehan the ball
+  P Diya SURE: Passed  the ball
+  P ASK Rehan: Passed Rehan the ball
+  S Diya?: Diya passed Rehan the ball
+  S ASK Diya/Rehan: Diya passed Rehan the ball
+
+> Diya passed to Rehan
+  P Diya SURE: Passed to
+  P ASK Rehan: Passed to Rehan
+  S Diya?: Diya passed to Rehan
+  S ASK Diya/Rehan: Diya passed to Rehan
+
+> Diya gave her turn to Rehan
+  P Diya SURE: Gave her turn to
+  P ASK Rehan: Gave her turn to Rehan
+  S Diya?: Diya gave her turn to Rehan
+  S ASK Diya/Rehan: Diya gave her turn to Rehan
+
+> Diya gave trouble to Rehan
+  P Diya SURE: Gave trouble to
+  P ASK Rehan: Gave trouble to Rehan
+  S Diya?: Diya gave trouble to Rehan
+  S ASK Diya/Rehan: Diya gave trouble to Rehan
+
+> Diya gave no help to Rehan
+  P Diya?: Gave no help to
+  P ASK Rehan: Gave no help to Rehan
+  S Diya?: Diya gave no help to Rehan
+  S ASK Diya/Rehan: Diya gave no help to Rehan
+
+> Diya gave Rehan no help
+  P Diya?: Gave  no help
+  P ASK Rehan: Gave Rehan no help
+  S Diya?: Diya gave Rehan no help
+  S ASK Diya/Rehan: Diya gave Rehan no help
+
+> Diya showed Rehan some respect
+  P Diya SURE: Showed  some respect
+  P ASK Rehan: Showed Rehan some respect
+  S Diya?: Diya showed Rehan some respect
+  S ASK Diya/Rehan: Diya showed Rehan some respect
+
+> Diya helped Rehan again and again
+  P Diya?: Helped  again and again
+  P ASK Rehan: Helped Rehan again
+  S Diya?: Diya helped Rehan again and again
+  S ASK Diya/Rehan: Diya helped Rehan again and again
+
+> Diya helped Rehan a lot
+  P Diya SURE: Helped  a lot
+  P ASK Rehan: Helped Rehan a lot
+  S Diya?: Diya helped Rehan a lot
+  S ASK Diya/Rehan: Diya helped Rehan a lot
+
+> Diya ne Mira ko pencil di
+  P Diya SURE: Ne  ko pencil di
+  P ASK Mira: Ne Mira ko pencil di
+  S Diya?: Diya ne Mira ko pencil di
+  S ASK Diya/Mira: Diya ne Mira ko pencil di
+
+> Diya ne Rehan ko nahi di
+  P Diya SURE: Ne  ko nahi di
+  P ASK Rehan: Ne Rehan ko nahi di
+  S Diya?: Diya ne Rehan ko nahi di
+  S ASK Diya/Rehan: Diya ne Rehan ko nahi di
+
+> Diya ne Rehan ko jawaab diya
+  P Diya?: Ne  ko jawaab
+  P ASK Rehan: Ne Rehan ko jawaab
+  P ASK Diya: Ne  ko jawaab diya
+  S Diya?: Diya ne Rehan ko jawaab diya
+  S ASK Diya/Rehan: Diya ne Rehan ko jawaab diya
+
+> Diya ne Rehan ko dard diya
+  P class [injury]: Diya ne Rehan ko dard diya
+  S class [injury]: Diya ne Rehan ko dard diya
+
+> Diya ne Rehan ke saath khela
+  P Diya SURE: Ne  ke saath khela
+  P ASK Rehan: Ne Rehan ke saath khela
+  S Diya?: Diya ne Rehan ke saath khela
+  S ASK Diya/Rehan: Diya ne Rehan ke saath khela
+
+> Diya ne Rehan ke saath khaana share kiya
+  P Diya SURE: Ne  ke saath khaana share kiya
+  P ASK Rehan: Ne Rehan ke saath khaana share kiya
+  S Diya?: Diya ne Rehan ke saath khaana share kiya
+  S ASK Diya/Rehan: Diya ne Rehan ke saath khaana share kiya
+
+> दिया ने रेहान के साथ रंग शेयर किए
+  P Diya?: ने  के साथ रंग शेयर किए
+  P ASK Rehan: ने रेहान के साथ रंग शेयर किए
+  S Diya?: दिया ने रेहान के साथ रंग शेयर किए
+  S ASK Diya/Rehan: दिया ने रेहान के साथ रंग शेयर किए
+
+> दिया रेहान के साथ नाची
+  P ASK Diya: के साथ नाची
+  P ASK Rehan: रेहान के साथ नाची
+  S Rehan?: दिया रेहान के साथ नाची
+
+> मीरा ने आरव की मदद की
+  P Mira?: ने  की मदद की
+  P ASK Aarav: ने आरव की मदद की
+  S Mira?: मीरा ने आरव की मदद की
+  S ASK Mira/Aarav: मीरा ने आरव की मदद की
+
+> मीरा ने आरव को गेंद दी
+  P Mira?: ने  को गेंद दी
+  P ASK Aarav: ने आरव को गेंद दी
+  S Mira?: मीरा ने आरव को गेंद दी
+  S ASK Mira/Aarav: मीरा ने आरव को गेंद दी
+
+> Mira ne Aarav ki help ki
+  P Mira SURE: Ne  ki help ki
+  P ASK Aarav: Ne Aarav ki help ki
+  S Mira?: Mira ne Aarav ki help ki
+  S ASK Mira/Aarav: Mira ne Aarav ki help ki
+
+> Rehan's grip was firm
+  P Rehan SURE: Grip was firm
+  S Rehan SURE: Rehan's grip was firm
+
+> Rehan's posture is much better now
+  P Rehan SURE: Posture is much better now
+  S Rehan SURE: Rehan's posture is much better now
+
+> Rehan ki awaaz thodi dheemi thi
+  P Rehan?: Ki awaaz thodi dheemi thi
+  S Rehan?: Rehan ki awaaz thodi dheemi thi
+
+> Rehan ka balance ab bahut accha hai
+  P Rehan SURE: Ka balance ab bahut accha hai
+  S Rehan SURE: Rehan ka balance ab bahut accha hai
+
+> Rehan ka dhyaan nahi tha
+  P Rehan SURE: Ka dhyaan nahi tha
+  S Rehan SURE: Rehan ka dhyaan nahi tha
+
+> Rehan's listening to instructions was better
+  P Rehan SURE: Listening to instructions was better
+  S Rehan SURE: Rehan's listening to instructions was better
+
+> Rehan's turn came but Mira ran
+  P Rehan?: Turn came
+  P Mira?: Ran
+  S ASK Rehan/Mira: Rehan's turn came but Mira ran
+
+> Rehan's eyes were red
+  P Rehan SURE: Eyes were red
+  S Rehan SURE: Rehan's eyes were red
+
+> Rehan's hands looked burnt
+  P ASK Rehan [injury]: Hands looked burnt
+  S ASK Rehan [injury]: Rehan's hands looked burnt
+
+> Rehan's story was about his uncle
+  P Rehan SURE: Story was about his uncle
+  S Rehan SURE: Rehan's story was about his uncle
+
+> Rehan's focus was good unlike the others
+  P Rehan SURE: Focus was good unlike the others
+  S Rehan SURE: Rehan's focus was good unlike the others
+
+> Rehan's dance was good and his sister sang
+  P ASK Rehan: Dance was good and his sister sang
+  S ASK Rehan: Rehan's dance was good and his sister sang
+
+> Rehan's ball hit Mira
+  P ASK Rehan: Ball hit
+  P ASK Mira: 's ball hit Mira
+  S ASK Rehan: Rehan's ball hit Mira
+  S ASK Rehan/Mira: Rehan's ball hit Mira
+
+> Rehan's shot hit the coach
+  P Rehan?: Shot hit the coach
+  S Rehan?: Rehan's shot hit the coach
+
+> Rehan's homework was with his mother
+  P Rehan SURE: Homework was with his mother
+  S Rehan SURE: Rehan's homework was with his mother
+
+> Rehan's jump was good Mira slow
+  P ASK Rehan: Jump was good  slow
+  P ASK Mira: 's jump was good Mira slow
+  S ASK Rehan: Rehan's jump was good Mira slow
+  S ASK Rehan/Mira: Rehan's jump was good Mira slow
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:43:33
+   Duration  1.41s (tests 84%, import 9%, transform 6%)
+
+```
+
+## round 9 raw: c9c
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev9
+
+
+# a short piece behind the pause: harm of one child, then the next child
+
+> aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P Mira?: Aaj accha tha aur Mira ne kaha chacha raat ko aate hain
+  P ASK Rehan [disclosure]: Aur galat jagah chhoote hain aur Rehan shaant tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Mira?: aaj accha tha aur Mira ne kaha chacha raat ko aate hain
+  S ASK Rehan [disclosure]: aur galat jagah chhoote hain aur Rehan shaant tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira bahut tez bhaag rahi thi aur achanak gir gayi aur Rehan shaant tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P Mira?: Aaj humne beam kiya aur Mira bahut tez bhaag rahi thi
+  P ASK Rehan [injury]: Aur achanak gir gayi aur Rehan shaant tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Mira?: aaj humne beam kiya aur Mira bahut tez bhaag rahi thi
+  S ASK Rehan [injury]: aur achanak gir gayi aur Rehan shaant tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira bahut tez bhaag rahi thi aur achanak gir gayi aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P Mira?: Aaj humne beam kiya aur Mira bahut tez bhaag rahi thi
+  P ASK Rehan [injury]: Aur achanak gir gayi aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Mira?: aaj humne beam kiya aur Mira bahut tez bhaag rahi thi
+  S ASK Rehan [injury]: aur achanak gir gayi aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira bahut tez bhaag rahi thi achanak gir gayi aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P ASK Mira [injury]: Aur Mira bahut tez bhaag rahi thi achanak gir gayi
+  P Rehan?: Aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Mira [injury]: aur Mira bahut tez bhaag rahi thi achanak gir gayi
+  S Rehan?: aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira bahut tez bhaag rahi thi aur mat par gir gayi aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P Mira?: Aaj humne beam kiya aur Mira bahut tez bhaag rahi thi
+  P ASK Rehan [injury]: Aur mat par gir gayi aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Mira?: aaj humne beam kiya aur Mira bahut tez bhaag rahi thi
+  S ASK Rehan [injury]: aur mat par gir gayi aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Mira bahut tez bhaag rahi thi phir gir gayi aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P ASK Mira [injury]: Aur Mira bahut tez bhaag rahi thi phir gir gayi
+  P Rehan?: Aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Mira [injury]: aur Mira bahut tez bhaag rahi thi phir gir gayi
+  S Rehan?: aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Diya khush thi aur Mira ki class acchi thi lekin woh gir gayi aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P Diya?: Aur Diya khush thi
+  P ASK Mira [injury]: Aur Mira ki class acchi thi lekin woh gir gayi
+  P Rehan?: Aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Diya?: aur Diya khush thi
+  S ASK Mira [injury]: aur Mira ki class acchi thi lekin woh gir gayi
+  S Rehan?: aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Diya khush thi aur Mira bahut udaas thi aur boli papa maarte hain aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P Diya?: Aur Diya khush thi
+  P ASK Mira [distress]: Aur Mira bahut udaas thi
+  P ASK Rehan [disclosure]: Aur boli papa maarte hain aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Diya?: aur Diya khush thi
+  S ASK Mira [distress]: aur Mira bahut udaas thi
+  S ASK Rehan [disclosure]: aur boli papa maarte hain aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Diya khush thi aur Mira der se aayi thi aur uske haath par chot thi aur Rehan khush tha aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P Diya?: Aaj humne beam kiya aur Diya khush thi aur  der se aayi thi
+  P Mira?: Aaj humne beam kiya aur  khush thi aur Mira der se aayi thi
+  P ASK Rehan [injury]: Aur uske haath par chot thi aur Rehan khush tha
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Diya/Mira: aaj humne beam kiya aur Diya khush thi aur Mira der se aayi thi
+  S ASK Rehan [injury]: aur uske haath par chot thi aur Rehan khush tha
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Diya khush thi aur Rehan bahut gusse mein tha aur usne Aarav ko maara aur Mira khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P Diya?: Aaj humne beam kiya aur Diya khush thi aur  bahut gusse mein tha
+  P Rehan?: Aaj humne beam kiya aur  khush thi aur Rehan bahut gusse mein tha
+  P class [harm]: Aur usne Aarav ko maara aur Mira khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S ASK Diya/Rehan: aaj humne beam kiya aur Diya khush thi aur Rehan bahut gusse mein tha
+  S class [harm]: aur usne Aarav ko maara aur Mira khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> aaj humne beam kiya aur Diya khush thi aur Rehan bahut gusse mein tha aur dhakka diya aur Mira khush thi aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya aur sab ghar gaye khush hokar aaj ke din aur kal phir aayenge sab log yahan par subah ko das baje aur phir se khelenge
+  P class: Aaj humne beam kiya
+  P Diya?: Aur Diya khush thi
+  P class [harm]: Aur Rehan bahut gusse mein tha aur dhakka diya
+  P Mira?: Aur Mira khush thi
+  P class: Aur sab ne gaana gaya aur class khatam hui aur bahut maza aaya
+  P class: Aur sab ghar gaye khush hokar aaj ke din aur kal
+  P Kabir?: Phir aayenge sab log yahan par subah ko das baje aur
+  P class: Phir se khelenge
+  S Diya?: aur Diya khush thi
+  S ASK Rehan [harm]: aur Rehan bahut gusse mein tha aur dhakka diya
+  S Mira?: aur Mira khush thi
+  S Kabir?: phir aayenge sab log yahan par subah ko das baje aur
+
+> आज हमने बीम किया और मीरा बहुत तेज़ भाग रही थी और अचानक गिर गई और रेहान खुश था और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के दिन और कल फिर आएंगे सब लोग यहाँ पर सुबह को दस बजे और फिर से खेलेंगे और नाचेंगे और गाएंगे
+  P class: आज हमने बीम किया
+  P ASK Mira [injury]: और मीरा बहुत तेज़ भाग रही थी और अचानक गिर गई
+  P Rehan?: और रेहान खुश था
+  P class: और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया
+  P class: और सब घर गए खुश होकर आज के दिन और कल
+  P class: फिर आएंगे सब लोग यहाँ पर सुबह को दस बजे और
+  P class: फिर से खेलेंगे और नाचेंगे और गाएंगे
+  S ASK Mira [injury]: और मीरा बहुत तेज़ भाग रही थी और अचानक गिर गई
+  S Rehan?: और रेहान खुश था
+
+> आज हमने बीम किया और मीरा ने कहा चाचा रात को आते हैं और गलत जगह छूते हैं और रेहान खुश था और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के दिन और कल फिर आएंगे सब लोग यहाँ पर सुबह को दस बजे और फिर से खेलेंगे
+  P class [disclosure]: आज हमने बीम किया और मीरा ने कहा चाचा रात को आते हैं और गलत जगह छूते हैं और रेहान खुश था और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के द
+  S class [disclosure]: आज हमने बीम किया और मीरा ने कहा चाचा रात को आते हैं और गलत जगह छूते हैं और रेहान खुश था और सब ने गाना गाया और क्लास खत्म हुई और बहुत मज़ा आया और सब घर गए खुश होकर आज के द
+
+> today was long and warm and we practised the roll and Mira was running very fast on the mat but suddenly fell and Rehan sang well but Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long and warm
+  P class: We practised the roll
+  P ASK Mira [injury]: Running very fast on the mat but suddenly fell
+  P Rehan?: Sang well
+  P Diya?: Calm and careful
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Mira [injury]: and Mira was running very fast on the mat but suddenly fell
+  S ASK Rehan/Diya: and Rehan sang well but Diya was calm and careful
+
+> today was long and warm and we practised the roll and Mira told us about her weekend but said papa hits her and Rehan sang well but Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P Mira?: Today was long and warm and we practised the roll and Mira told us about her weekend
+  P ASK Rehan [disclosure]: Said papa hits her and Rehan sang well
+  P Diya SURE: Calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S Mira?: today was long and warm and we practised the roll and Mira told us about her weekend
+  S ASK Rehan [disclosure]: but said papa hits her and Rehan sang well
+  S Diya SURE: but Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children
+
+> today was long and warm and we practised the roll and Mira was fine at the start of the class but later she vomited and Rehan sang then Diya was calm and careful and we all cleaned the hall and sang the closing song and it was a good class for all of the children and then we went home
+  P class: Was long and warm
+  P class: We practised the roll
+  P ASK Mira [injury]: Fine at the start of the class but later she vomited
+  P Rehan?: Sang then  was calm and careful
+  P Diya?: Sang then Diya was calm
+  P class: We all cleaned the hall and sang the closing song and it was a good class for all of the children
+  P class: Then we went home
+  S ASK Mira [injury]: and Mira was fine at the start of the class but later she vomited
+  S ASK Rehan/Diya: and Rehan sang then Diya was calm and careful
+
+> today we practised the roll and Mira was running very fast on the mat, suddenly she fell and Rehan ran to me, Diya was calm and careful, and we all cleaned the hall and sang the closing song, it was a good class for all of the children and then we went home and it was fun for all of us
+  P class: We practised the roll
+  P ASK Mira [injury]: Running very fast on the mat, suddenly she fell
+  P Rehan?: Ran to me
+  P Diya?: Calm and careful
+  P class: We all cleaned the hall and sang the closing song,
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us
+  S ASK Mira [injury]: and Mira was running very fast on the mat, suddenly she fell
+  S ASK Rehan/Diya: and Rehan ran to me, Diya was calm and careful,
+
+> today we practised the roll, Mira was running very fast on the mat, she fell and Rehan ran to me, Diya was calm and careful, and we all cleaned the hall and sang the closing song, it was a good class for all of the children and then we went home and it was fun for all of us in the hall
+  P Mira SURE: Today we practised the roll, Mira was running very fast on the mat,
+  P class [injury]: She fell and Rehan ran to me, Diya was calm and careful,
+  P class: We all cleaned the hall and sang the closing song,
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall
+  S Mira SURE: today we practised the roll, Mira was running very fast on the mat,
+  S class [injury]: she fell and Rehan ran to me, Diya was calm and careful,
+
+> today we practised the roll, Mira came late to the class and sat alone, says papa hits her, Rehan ran fast, Diya was calm and careful, and we all cleaned the hall and sang the closing song, it was a good class for all of the children and then we went home and it was fun for all of us in the hall
+  P Mira SURE: Today we practised the roll, Mira came late to the class and sat alone,
+  P class [disclosure]: Says papa hits her, Rehan ran fast, Diya was calm and careful,
+  P class: We all cleaned the hall and sang the closing song,
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall
+  S Mira SURE: today we practised the roll, Mira came late to the class and sat alone,
+  S class [disclosure]: says papa hits her, Rehan ran fast, Diya was calm and careful,
+
+> today we practised the roll and Rehan was angry about the rope but then hit her and Aarav ran, Diya was calm and careful, and we all cleaned the hall and sang the closing song, it was a good class for all of the children and then we went home and it was fun for all of us in the hall
+  P class: We practised the roll
+  P ASK Rehan [distress]: Angry about the rope
+  P class [disclosure]: Then hit her and Aarav ran, Diya was calm and careful,
+  P class: We all cleaned the hall and sang the closing song,
+  P class: It was a good class for all of the children
+  P class: Then we went home and it was fun for all of us in the hall
+  S ASK Rehan [distress]: and Rehan was angry about the rope
+  S class [disclosure]: but then hit her and Aarav ran, Diya was calm and careful,
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:44:00
+   Duration  1.30s (tests 82%, import 10%, transform 7%)
+
+```
+
+## round 9 raw: c9d
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev9
+
+
+> Neither Mira nor Diya helped Rehan
+  P ASK Mira: Neither Mira nor  helped
+  P ASK Diya: Neither  nor Diya helped
+  P ASK Rehan: Neither  nor  helped Rehan
+  S ASK Mira: Neither Mira nor Diya helped Rehan
+  S ASK Diya: Neither Mira nor Diya helped Rehan
+  S ASK Rehan: Neither Mira nor Diya helped Rehan
+
+> Mira's sister and Diya helped Rehan
+  P ASK Mira: Sister
+  P Diya?: Helped
+  P ASK Rehan: Helped Rehan
+  S ASK Mira/Diya/Rehan: Mira's sister and Diya helped Rehan
+
+> Mira shouted and Diya helped Rehan
+  P Mira?: Shouted
+  P Diya?: Helped
+  P ASK Rehan: Helped Rehan
+  S ASK Mira/Diya/Rehan: Mira shouted and Diya helped Rehan
+
+> I wish Diya helped Rehan
+  P Diya?: I wish Diya helped
+  P Rehan?: I wish  helped Rehan
+  S Diya?: I wish Diya helped Rehan
+  S Rehan?: I wish Diya helped Rehan
+
+> I asked if Diya helped Rehan
+  P Diya?: I asked if Diya helped
+  P Rehan?: I asked if  helped Rehan
+  S Diya?: I asked if Diya helped Rehan
+  S Rehan?: I asked if Diya helped Rehan
+
+> Mira not Diya helped Rehan
+  P ASK Mira: Not  helped
+  P ASK Diya: Not Diya helped
+  P ASK Rehan: Not  helped Rehan
+  S ASK Mira: Mira not Diya helped Rehan
+  S ASK Mira/Diya/Rehan: Mira not Diya helped Rehan
+
+> Mira sang then Diya played with Rehan
+  P Mira?: Sang then  played with
+  P Diya?: Sang then Diya played with
+  S ASK Mira/Diya/Rehan: Mira sang then Diya played with Rehan
+
+> Mira ke bhai aur Diya ne Rehan ki madad ki
+  P ASK Mira: Ke bhai aur  ne  ki madad ki
+  P Diya?: Ke bhai aur Diya ne  ki madad ki
+  P ASK Rehan: Ke bhai aur  ne Rehan ki madad ki
+  S ASK Mira/Diya/Rehan: Mira ke bhai aur Diya ne Rehan ki madad ki
+
+> Mira's brother Diya helped Rehan
+  P ASK Mira: Brother  helped
+  P ASK Diya: 's brother Diya helped
+  P ASK Rehan: 's brother  helped Rehan
+  S ASK Mira: Mira's brother Diya helped Rehan
+  S ASK Mira/Diya/Rehan: Mira's brother Diya helped Rehan
+
+> Mira pretended Diya helped Rehan
+  P ASK Mira: Pretended  helped
+  P ASK Diya: Pretended Diya helped
+  P ASK Rehan: Pretended  helped Rehan
+  S ASK Mira: Mira pretended Diya helped Rehan
+  S ASK Mira/Diya/Rehan: Mira pretended Diya helped Rehan
+
+> Everybody but Diya played with Rehan
+  P Diya?: Played with
+  S Diya?: Everybody but Diya played with Rehan
+
+> Diya's drawing was good and Rehan's was poor
+  P Diya?: Drawing was good
+  P ASK Rehan: Poor
+  S ASK Diya/Rehan: Diya's drawing was good and Rehan's was poor
+
+> Rehan's kicking improved and Mira's too
+  P Rehan?: Kicking improved
+  P Mira?: Too
+  S ASK Rehan/Mira: Rehan's kicking improved and Mira's too
+
+> Rehan and Diya shared the mat with Mira
+  P Rehan SURE: Rehan
+  P Diya SURE: Shared the mat with
+  S ASK Rehan/Diya/Mira: Rehan and Diya shared the mat with Mira
+
+> Coach Diya helped Rehan
+  P ASK Diya: Coach Diya helped
+  P Rehan?: Coach  helped Rehan
+  S ASK Diya: Coach Diya helped Rehan
+  S Rehan?: Coach Diya helped Rehan
+
+> Diya gave Rehan the bully
+  P class [harm]: Diya gave Rehan the bully
+  S class [harm]: Diya gave Rehan the bully
+
+> Diya, helped Rehan
+  P Diya?: Diya, helped
+  P ASK Rehan: Helped Rehan
+  S Diya?: Diya, helped Rehan
+  S ASK Diya/Rehan: Diya, helped Rehan
+
+> Diya helped Rehan, Mira watched
+  P Diya?: Helped
+  P ASK Rehan: Helped Rehan
+  P Mira?: Watched
+  S Diya?: Diya helped Rehan, Mira watched
+  S ASK Diya/Rehan/Mira: Diya helped Rehan, Mira watched
+
+> Rehan's drawing best was
+  P Rehan SURE: Drawing best was
+  S Rehan SURE: Rehan's drawing best was
+
+> Rehan ki aawaz first wali thi
+  P Rehan?: Ki aawaz first wali thi
+  S Rehan?: Rehan ki aawaz first wali thi
+
+> Rehan ka khel bhi accha tha
+  P Rehan SURE: Ka khel bhi accha tha
+  S Rehan SURE: Rehan ka khel bhi accha tha
+
+> Rehan ki padhai theek hai par bhai shor karta hai
+  P Rehan SURE: Ki padhai theek hai par bhai shor karta hai
+  S Rehan SURE: Rehan ki padhai theek hai par bhai shor karta hai
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:53:13
+   Duration  718ms (tests 70%, import 20%, transform 9%, worker 1%)
+
+```
