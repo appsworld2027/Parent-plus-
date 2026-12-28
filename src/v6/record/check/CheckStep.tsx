@@ -5,7 +5,7 @@ import { useLook } from '../../../ui/v6/look';
 import { childNotes, forChildPage, memoryChanged, thenAndNow } from '../../memory';
 import { ThenNowCard } from '../../memory/parts';
 import { keepCapture } from '../../outbox';
-import { useHeld } from '../../picture/held';
+import { useHeld } from '../../picture/inMemory';
 import { sharePart } from '../../picture/sharePart';
 import { recordingsChanged } from '../recordings/changed';
 import type { RecordAsk } from '../../shell/sheets';

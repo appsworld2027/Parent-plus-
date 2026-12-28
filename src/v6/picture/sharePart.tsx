@@ -1,4 +1,4 @@
-// "Share a picture with parents" in Check and choose (V6.6-CHG-42, section 4.6), in the shape the check step asks for (SharePart in src/v6/record/check/CheckView.tsx). The step keeps `Share` with the coach's other answers; the picture itself is in held.ts.
+// "Share a picture with parents" in Check and choose (V6.6-CHG-42, section 4.6), in the shape the check step asks for (SharePart in src/v6/record/check/CheckView.tsx). The step keeps `Share` with the coach's other answers; the picture itself is in inMemory.ts.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
@@ -16,7 +16,7 @@ import type { Around, CheckValues, Taken } from '../record/check/types';
 import { SwitchRow } from '../record/parts';
 import { familiesOf } from '../students/service';
 import { usePeople } from '../students/usePeople';
-import { drop, dropUnsent, heldOf, sendAgain, sendHeld, setPicture, useHeld } from './held';
+import { drop, dropUnsent, heldOf, sendAgain, sendHeld, setPicture, useHeld } from './inMemory';
 import { drawPicture, type Grabbed } from './jpeg';
 import { captionNames, cutCaption, firstName, preview, standing, suggestCaption, type Facts, type MomentForShare } from './model';
 import { loadAgreements } from './service';
