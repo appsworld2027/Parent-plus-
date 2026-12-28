@@ -19,6 +19,7 @@ import { SHEET, useBack } from '../../ui/v6/back';
 import { T, Tap, useBottomSpace, useReducedMotion, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
 import { RoundRing } from '../../ui/v6/ring';
+import { SECOND_TAP_MS } from '../../ui/v6/Sheet';
 import type { AppTextKey } from '../../library';
 
 const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {}) as unknown as ViewStyle;
@@ -37,6 +38,8 @@ export type CaptureSheetProps = React.PropsWithChildren<{
 export function CaptureSheet({ size, title: given, step, foot, controls = false, message, testID = 'v6-capture-sheet', onClose, onBack = onClose, at = '', children }: CaptureSheetProps) {
   const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0);
   useBack(SHEET, onBack);
+  // The second of two quick taps on Record must not press what has just come up under the finger, as in Sheet.tsx (QA-DEF-14201).
+  const [settled, setSettled] = useState(false); useEffect(() => { const timer = setTimeout(() => setSettled(true), SECOND_TAP_MS); return () => clearTimeout(timer); }, []);
   useEffect(() => { if (WEB) (head.current as unknown as HTMLElement | null)?.focus(); else AccessibilityInfo.announceForAccessibility(title); }, [at, title]);
   const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
   return <Modal visible transparent animationType={still || !half ? 'none' : 'slide'} aria-label={title} onRequestClose={onBack}>
@@ -52,6 +55,7 @@ export function CaptureSheet({ size, title: given, step, foot, controls = false,
         {!!message && <View role="status" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginHorizontal: 16, marginBottom: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.toastBack }}>{typeof message === 'string' ? <T size={13} weight={600} color={c.toastInk} style={{ flex: 1 }}>{message}</T> : message}</View>}
         {!!foot && <View style={{ gap: 8, paddingTop: half && controls ? 18 : 12, paddingHorizontal: 16, paddingBottom: (half ? (controls ? 20 : 14) : 20) + bottom, borderTopWidth: 1, borderTopColor: c.line }}><Half.Provider value={half}>{foot}</Half.Provider></View>}
       </View>
+      {!settled && <View aria-hidden testID="v6-sheet-settling" onStartShouldSetResponder={() => true} style={FILL} />}
     </View>
   </Modal>;
 }
@@ -62,7 +66,7 @@ export function Head({ children }: React.PropsWithChildren) { const half = React
 export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow' }: { kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'off' }) {
   const { c } = useLook(), half = React.useContext(Half), size = given ?? (kind === 'photo' ? (half ? 54 : 68) : half ? 62 : 78), photo = kind === 'photo';
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1, backgroundColor: photo ? c.white : kind === 'stop' ? c.bad : c.main, ...(photo && { borderWidth: 5, borderColor: c.glow, boxShadow: `0 0 0 3px ${c.white}` }) }}>
-    <RoundRing size={size} out={photo ? 14 : 8} turning={turning} />{kind === 'stop' ? <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
+    <RoundRing size={photo ? size - 10 /* it stands inside the 5 points of the line */ : size} out={photo ? 14 : 8} turning={turning} />{kind === 'stop' ? <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
 }
 
 /** The app went to the background, or the window lost the coach's attention: a picture of a child is covered then. */
