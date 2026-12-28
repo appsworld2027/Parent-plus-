@@ -129,9 +129,10 @@ describe('what is saved', () => {
 });
 
 describe('the server’s answer comes after the page was opened with what Home knows', () => {
-  const v0 = startValues(taken('audio'), around(), {}), was = JSON.stringify(v0), again = (v: CheckValues, a: Around, t = taken('audio'), started: string | null = was) => renewed(v, started, t, a, {}, 's1');
+  const v0 = startValues(taken('audio'), around(), {}), was = JSON.stringify(v0), again = (v: CheckValues, a: Around, t = taken('audio'), started: string | null = was, remembered = true) => renewed(v, started, t, a, {}, { session: 's1', remembered });
   it('nothing touched yet: as if it had been known from the start', () => { expect(again(v0, around({ class: { ...around().class!, reviewed: true } })).purpose).toBe('class'); expect(again(v0, around({ class: null })).purpose).toBe('keep'); });
   it('nothing changed for what the coach chose: the very same answers', () => { const v = { ...v0, words: 'Mine', who: ['k1'], activity: ACT }; expect(again(v, around({ activities: [] }))).toBe(v); expect(again(v, around({ class: { ...around().class!, reviewed: true } }))).toBe(v); });
+  it('the memory says only now that the class has its review: a recording that began as one, by itself, is about the class; a review the coach asked for later stays', () => { const v = { ...v0, words: 'Mine' }, done = around({ class: { ...around().class!, reviewed: true } }); expect(v.purpose).toBe('review'); expect(again(v, done, taken('audio'), was, false)).toEqual({ ...v, purpose: 'class' }); expect(again(v, done)).toBe(v); expect(again(v, around(), taken('audio'), was, false)).toBe(v); });
   it('a child on a break is taken off, with what was said of that child alone; the words stay', () => {
     const v = { ...v0, purpose: 'student' as const, words: 'Mine', who: ['k1'], skills: [{ skill: 'Confidence', value: 'up' as const }], share: { on: 1 }, points: [point({ student: 'k1', skills: [{ skill: 'Confidence', value: 'up' }] })] }, next = again(v, around({ kids: KIDS.slice(1) }));
     expect(next).toMatchObject({ purpose: 'student', words: 'Mine', who: [], skills: [], share: null, points: [{ student: null, skills: [] }] }); expect(why(next, taken('text'), around({ kids: KIDS.slice(1) }))).toBe('check.why-student'); expect(again({ ...v, who: ['k1', 'k2'] }, around({ kids: KIDS.slice(1) })).who).toEqual(['k2']);

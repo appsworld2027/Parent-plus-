@@ -25,7 +25,7 @@ import type { Agreement, Around } from './types';
 const CUT_MS = 600;
 const loadAgreements = async (academy: string, session: string | null): Promise<MediaAgreementRow[]> => { if (!supabase) throw new Error('Client unavailable'); const r = await supabase.rpc('class_media_agreements', { p_academy: academy, p_session: session }); if (r.error) throw r.error; return (r.data ?? []) as MediaAgreementRow[]; };
 export type AroundRead = {
-  /** null while the class is read. `failed`: it could not be, and the recording can still be kept under Others. */ around: Around | null; failed: boolean; /** The server has not said yet what is shown, or which class it is: nothing is saved. */ settling: boolean; agreement: (mode: 'photo' | 'video') => (student: string) => Agreement; aiAgreed: (student: string) => boolean;
+  /** null while the class is read. `failed`: it could not be, and the recording can still be kept under Others. */ around: Around | null; failed: boolean; /** The server has not said yet what is shown, or which class it is: nothing is saved. */ settling: boolean; /** The memory has answered (or cannot): it is known whether the class has its review. */ remembered: boolean; agreement: (mode: 'photo' | 'video') => (student: string) => Agreement; aiAgreed: (student: string) => boolean;
   /** The memory, read again after a save. */ days: ClassDay[] | null; everyone: KnownChild[]; academy: string; owner: string; timezone: string; course: { subject: string; theme: string; coach: string };
 };
 /** `held`: what the coach has done meanwhile. */
@@ -40,11 +40,13 @@ export function useAround(ask: Pick<RecordAsk, 'back'> & { class?: RecordAsk['cl
   const classes = useMemo(() => (rows ? classesOf(rows, now) : []), [rows, now]), known = !!memory.days || memory.failed || cut;
   // Chosen once: the minute that ends a class must not move a recording to another one while the coach writes about it. What Home said (not `sure`) is asked again once, of the server's answer.
   const [chosen, setChosen] = useState<{ id: string | null; sure: boolean } | undefined>(() => { const id = askedClass(ask); return id === undefined ? undefined : { id, sure: true }; });
+  // By the clock of the moment the page opened: another list of classes may change the choice, a minute that turns may not (P357).
+  const [opened] = useState(now), then = useMemo(() => (rows ? classesOf(rows, opened) : []), [rows, opened]);
   useEffect(() => {
-    if (chosen?.sure || !rows) return; const next = atOnce(classes, now, timezone) ?? (known && !renewing ? defaultClass(classes, memory.rows, now, timezone) : undefined), was = classes.find(x => x.id === chosen?.id);
+    if (chosen?.sure || !rows) return; const next = atOnce(then, opened, timezone) ?? (known && !renewing ? defaultClass(then, memory.rows, opened, timezone) : undefined), was = then.find(x => x.id === chosen?.id);
     if (renewing) { if (next && next.id !== chosen?.id) setChosen({ id: next.id, sure: false }); return; }
     if (was && was.begun && !was.cancelled && asked.current().touched) setChosen({ id: was.id, sure: true }); else if (next !== undefined) setChosen({ id: next?.id ?? null, sure: true });
-  }, [chosen, rows, renewing, known, classes, memory.rows, now, timezone]);
+  }, [chosen, rows, renewing, known, then, memory.rows, opened, timezone]);
   const c = classes.find(x => x.id === chosen?.id) ?? null, session = c?.id ?? null, lesson = useLesson(c && { id: c.id, batchId: c.batchId, session: c.session }, rows?.teach);
   const [marks, setMarks] = useState<{ id: string; marks: Marks } | null>(null), [answers, setAnswers] = useState<{ id: string | null; rows: MediaAgreementRow[] | null } | null>(null);
   useEffect(() => { if (!session || !academy) return; let live = true; void seen.read(`attendance ${academy} ${session}`, () => loadAttendance(academy, session)).then(a => a.marks, () => ({})).then(m => { if (live) setMarks({ id: session, marks: m }); }); return () => { live = false; }; }, [academy, session]);
@@ -60,7 +62,7 @@ export function useAround(ask: Pick<RecordAsk, 'back'> & { class?: RecordAsk['cl
   // Once known it stays while something is read again: the step, or its page Saved, must never be taken away under the coach.
   const before = useRef<Around | null>(null), shown = useMemo(() => found && steady(before.current, found, asked.current()), [found]); if (shown && !(shown.unread && before.current)) before.current = shown; const around = before.current;
   return {
-    around, failed, settling: !failed && (renewing || !chosen?.sure || (!!c && !lessonIn)), days: memory.days, academy, owner, timezone, everyone: useMemo(() => (rows?.students ?? []).map(s => ({ id: s.id, name: s.name, ...(s.archived_at && { left: true }) })), [rows]),
+    around, failed, settling: !failed && (renewing || !chosen?.sure || (!!c && !lessonIn)), remembered: known, days: memory.days, academy, owner, timezone, everyone: useMemo(() => (rows?.students ?? []).map(s => ({ id: s.id, name: s.name, ...(s.archived_at && { left: true }) })), [rows]),
     agreement: useCallback(mode => student => (answered || cut ? agreementOf(said, mode, student) : 'asking'), [said, answered, cut]), aiAgreed: useCallback(student => !!said?.find(r => r.student_id === student)?.ai_notes, [said]),
     course: { subject: coach.subjectName, theme: plan?.title ?? '', coach: coach.name },
   };

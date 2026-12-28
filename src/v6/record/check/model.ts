@@ -22,11 +22,12 @@ export function startValues(t: Taken, a: Around, ask: Pick<RecordAsk, 'activity'
   const asked = ask.purpose && purposesFor(a).includes(ask.purpose) ? (ask.purpose === 'class' ? classPurpose(t, a) : ask.purpose) : null;
   return { purpose: asked ?? (a.class ? classPurpose(t, a) : a.fromReview ? 'class' : 'keep'), activity: ask.activity ?? null, who: (ask.studentIds ?? []).filter(id => a.kids.some(k => k.id === id)), none: false, words: t.words ?? '', said: t.said ?? '', title: '', aiWords: '', aiTitle: '', points: [], skills: [], progress: false, keep: null, agreed: false, share: null };
 }
-/** The class was read again behind the page. Nothing touched yet (`started`: how it began): as if it had been known from the start. Else what the coach chose and wrote stays, but for what is not there: a child on a break, another class's activity and skills. `was`: the class it began with. */
-export function renewed(v: CheckValues, started: string | null, t: Taken, a: Around, ask: Parameters<typeof startValues>[2], was: string | null): CheckValues {
+/** The class was read again behind the page. Nothing touched yet (`started`: how it began): as if it had been known from the start. Else what the coach chose and wrote stays, but for what is not there: a child on a break, another class's activity and skills. `was`: the class at the last look. */
+export function renewed(v: CheckValues, started: string | null, t: Taken, a: Around, ask: Parameters<typeof startValues>[2], was: { session: string | null; /** The memory had answered. */ remembered: boolean }): CheckValues {
   const first = startValues(t, a, ask); if (JSON.stringify({ ...v, share: null }) === started) return JSON.stringify({ ...first, share: null }) === started ? v : first;
-  const here = (id: string) => a.kids.some(k => k.id === id), moved = (a.class?.sessionId ?? null) !== was, fits = !v.purpose || (v.purpose === 'review' ? canReview(t, a) : purposesFor(a).includes(v.purpose)); let next = v;
+  const here = (id: string) => a.kids.some(k => k.id === id), moved = (a.class?.sessionId ?? null) !== was.session, fits = !v.purpose || (v.purpose === 'review' ? canReview(t, a) : purposesFor(a).includes(v.purpose)); let next = v;
   if (!fits) next = { ...next, purpose: first.purpose };
+  if (next.purpose === 'review' && !was.remembered && a.class?.reviewed) next = { ...next, purpose: 'class' }; // it began as one only because nobody knew yet
   for (const id of v.who) if (!here(id)) next = toggleWho(next, id);
   if (moved && (v.activity || v.skills.length)) next = { ...next, activity: a.activities.find(x => x.key === v.activity?.key) ?? null, skills: next.skills.filter(s => a.skills.includes(s.skill)) };
   return v.points.some(p => p.student && !here(p.student)) ? { ...next, points: next.points.map(p => (p.student && !here(p.student) ? { ...p, student: null, skills: [] } : p)) } : next;
