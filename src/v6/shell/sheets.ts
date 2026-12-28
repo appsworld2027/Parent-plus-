@@ -19,7 +19,7 @@ export type HandedSound = { id: string; sound: Blob; seconds: number; fromFile: 
 export type ReviewAsk = {
   /** Left out: the class running now, just finished, or the last one without a review. */ class?: ClassRef;
   /** 'prepare': the words or sounds given here go straight to "Prepare my review". 'add': Add more to this review. 'resume': go on with the unfinished review of this phone ("Continue"), without asking again. */ start?: 'talk' | 'write' | 'taps' | 'prepare' | 'add' | 'resume';
-  words?: string; sounds?: HandedSound[]; /** The unfinished recording these came from. It waits on the phone until the review has them: `unfinished.drop(owner, from)` of record/capture/unfinished.ts. */ from?: string;
+  words?: string; sounds?: HandedSound[]; /** The unfinished recording these came from. It waits on the phone until the review has them: `unfinished.drop({ owner, academy }, from)` of record/capture/unfinished.ts. */ from?: string;
 };
 export type SheetAsk = { sheet: 'record'; ask: RecordAsk } | { sheet: 'review'; ask: ReviewAsk };
 /** What a sheet is drawn with. `onClose` takes it away; it asks nothing, the sheet itself asks before work is lost. */

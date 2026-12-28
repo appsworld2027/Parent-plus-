@@ -8,9 +8,10 @@ import { useReducedMotion } from './reduced';
 const web = Platform.OS === 'web';
 /** CSS `ease` and `ease-in`. Between two keyframes CSS eases each step on its own; so does `interpolate` with this easing. */
 export const EASE = Easing.bezier(0.25, 0.1, 0.25, 1), EASE_IN = Easing.bezier(0.42, 0, 1, 1);
-export const APPEAR_MS = 250, STEP_MS = 400, FALL_MS = 2200, SHINE_MS = 1200, WEEKS_MS = 12_000, PRESS_MS = 150;
+export const APPEAR_MS = 250, STEP_MS = 400, FALL_MS = 2200, SHINE_MS = 1200, WEEKS_MS = 12_000, PRESS_MS = 150, RISE_MS = 280;
 const CSS = `
 @keyframes v6-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v6-rise{from{transform:translateY(100%)}}
 @keyframes v6-light{to{opacity:1}}
 @keyframes v6-shine{to{background-position:-200% 0}}
 @keyframes v6-wave{to{transform:scaleY(1)}}
@@ -25,9 +26,9 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){[data-v6press]{transition:none!important}}`;
 if (web && typeof document !== 'undefined' && !document.getElementById('v6-motion')) { const style = document.createElement('style'); style.id = 'v6-motion'; style.textContent = CSS; document.head.appendChild(style); }
 
-type Move = 'appear' | 'light' | 'shine' | 'fall' | 'week' | 'fill';
+type Move = 'rise' | 'appear' | 'light' | 'shine' | 'fall' | 'week' | 'fill';
 /** One of V6's movements on an element of a web page. Leave it out with reduced motion. */
-export const move = (name: Move, ms: number, { delay = 0, loop = false, easing = 'ease', fill = 'none' }: { delay?: number; loop?: boolean; easing?: 'ease' | 'ease-in' | 'linear'; fill?: 'none' | 'forwards' | 'backwards' | 'both' } = {}): ViewStyle =>
+export const move = (name: Move, ms: number, { delay = 0, loop = false, easing = 'ease', fill = 'none' }: { delay?: number; loop?: boolean; easing?: 'ease' | 'ease-in' | 'ease-out' | 'linear'; fill?: 'none' | 'forwards' | 'backwards' | 'both' } = {}): ViewStyle =>
   (web ? { animationName: `v6-${name}`, animationDuration: `${ms}ms`, animationDelay: `${delay}ms`, animationTimingFunction: easing, animationIterationCount: loop ? 'infinite' : '1', animationFillMode: fill } as unknown as ViewStyle : {});
 
 /** What a control does under a finger: a card shrinks a little, a button a little more, everything else stays still, as in V6. */
