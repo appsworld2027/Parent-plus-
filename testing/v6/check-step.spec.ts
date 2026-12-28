@@ -3,7 +3,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { differences, measure, type Item } from './compare';
 import { PHONE, kept, urls, watch } from './record-support';
-import { KID, SUBJECTS, at, button, people, same as sameScreen, sent, signIn, tab, v6On, type Data, type Who } from './studentsBackend';
+import { KID, SUBJECTS, at, button, cutOff, people, same as sameScreen, sent, signIn, tab, v6On, type Data, type Who } from './studentsBackend';
 
 test.use(PHONE);
 const WORDS = 'Balanced for ten seconds without help', DAY: [string, string] = ['Mon, 21 Dec', 'Wed, 23 Dec'], check = (page: Page) => page.getByTestId('v6-check'), saved = (page: Page) => page.getByTestId('v6-check-saved');
@@ -96,6 +96,15 @@ test('a picture for one parent: what they see, another child’s name, saved and
   await page.getByLabel('Caption', { exact: true }).fill(said); await button(page, 'Save and share the picture').click(); await expect(saved(page)).toBeVisible(); await expect(page.getByText(new RegExp(`Picture shared with ${kid}`))).toBeVisible();
   expect((await sent(page)).map(c => c[0]).filter(n => /save_capture|prepare|upload|share_moment/.test(n))).toEqual(['save_capture', 'prepare_moment_picture', 'upload', 'share_moment_picture']);
   expect.soft(await same(page, await drawn(page, browser, who, `AC[S.exp]=${JSON.stringify(acts)}.map(n=>[n,'x',5,E().chips]);${v6};act('crsave',1)`), n => info.outputPath(`saved-${n}`)), 'saved and shared').toEqual([]); await button(page, 'Done').click(); await expect.poll(() => urls(page)).toBe(before);
+});
+// The narrowest and the widest phone: the notes to check, from the top of the sheet to its end, and the words on each button of the foot.
+for (const width of [320, 430]) test(`nothing is cut or overlaps at ${width}`, async ({ page }) => {
+  const who = SUBJECTS[2], point = { text: 'Kept both arms straight while walking backwards along the low line', source: 'ai_saw', at: 6, quote: '', student: KID(1), skills: who.skills.slice(0, 2).map((skill, i) => ({ skill, value: i ? 'work' : 'up' })), safety: null }; test.setTimeout(60_000);
+  await page.setViewportSize({ width, height: 812 }); await start(page, who, { data: { 'fn review-words': [{ text: 'Walk back slowly and look at the wall in front of you', parts: [] }], 'fn moment-notes': [{ title: 'A long name for a short moment', story: [{ at: 2, text: 'The low line is laid out.' }], points: [point], ideas: [{ text: 'Use the same line to start the next class', point: 0 }] }] } });
+  await take(page, 'video'); await toTheEnd(page); await button(page, who.kids[1]).click(); await page.getByTestId('v6-ai-card').getByRole('button').click(); await expect(page.getByText('Notes filled in', { exact: true })).toBeVisible();
+  const slides = await page.getByRole('group', { name: /What is it for|In which activity/ }).getByRole('button').allInnerTexts(), bad = new Set<string>(); // these two rows slide sideways; what has scrolled behind the title and its three steps is not over them
+  for (let y = 0; y < 5; y++) { await page.evaluate(y => { for (const e of document.querySelectorAll('[data-testid=v6-check] *')) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { e.scrollTop = y * 450; break; } }, y); await page.waitForTimeout(80); for (const w of await cutOff(page, 'check', width)) if (!slides.some(x => w.includes(x)) && !/^(Capture|Review|Keep) over | over (Capture|Review|Keep)$/.test(w)) bad.add(`${y}: ${w}`); }
+  expect([...bad]).toEqual([]);
 });
 const row = (id: number, words: string, more: object = {}) => ({ id: `00000000-0000-4000-8000-00000000d00${id}`, revision: 1, session_id: null, batch_id: null, class_name: 'Beginners', starts_at: '2026-12-21T10:30:00Z', students: [], mode: 'photo', purpose: 'class', title: 'Photo, Beginners', words, points: [], seconds: null, activity_key: null, activity_name: null, has_sound: false, from_file: false, with_ai: false, share: null, created_at: '2026-12-21T11:40:00Z', ...more });
 const STORY = '0:02 The first thing happened.\n0:06 The second thing happened.', LIST = [row(1, STORY, { mode: 'video', title: 'A short moment', with_ai: true, seconds: 12, points: [{ body: 'Three things were joined', source: 'ai_saw', quote: null, at_seconds: 6 }, { body: 'You gave short, clear cues', source: 'ai_heard', quote: 'One step, then stop', at_seconds: null }] }), row(2, 'Good')];
