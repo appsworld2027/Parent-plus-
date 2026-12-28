@@ -30,13 +30,6 @@ export function startFrom(now: Written, child: string, review: string, text: str
   const old = now.from, same = old?.review === review && old.child === child, plain = untouched(now); if (text === null || (same && (!plain || old.text === text)) || (busy(now) && !plain)) return now;
   return text || plain ? { form: { ...emptyForm(child), ...(text && { mode: 'type' as const, text }) }, openedFor: child, ...(text && { from: { review, child, text } }) } : now;
 }
-/** Another child, or the whole group, is chosen for the message. Words a review gave about one child are not taken along; chosen again, that child has them back. */
-export function chooseChild(now: Written, who: string): Written {
-  if (now.form.who === who) return now; const form = { ...now.form, who };
-  if (now.from?.aside && !busy(now) && who === now.from.child) return { ...now, form: { ...form, mode: 'type', text: now.from.text }, from: { ...now.from, aside: false } };
-  return untouched(now) && now.from!.child !== who ? { ...now, form: { ...form, text: '' }, from: { ...now.from!, aside: true } } : { ...now, form };
-}
-
 type Held = { id: string; batchId: string; name: string; startsAt: string; endsAt: string; over: boolean; cancelled: boolean };
 /** The coach's own classes that wait for a review, and their own reviews, newest first. `team`: groups that another coach of the academy teaches, and since when this one does; null, not known: none waits. */
 export function afterClass<C extends Held>(classes: readonly C[], rows: readonly ClassMemoryRow[], team: Team | null, now: Date): { waiting: C[]; reviews: ClassDay[] } {

@@ -15,8 +15,10 @@ import { drafts, useDraftReview } from '../review/drafts';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
+import { classTime } from '../today/model';
 import { loadTeam, type Team } from '../today/team';
 import { Heading } from './Heading';
+import { dayIn } from './service';
 import { afterClass } from './fromReview';
 import { SmallTiles } from './SmallTiles';
 
@@ -46,14 +48,16 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
   const groups = rows?.batches.filter(b => !b.archived_at) ?? [], none = !groups.length, empty = !rows?.students.some(s => !(s as { archived_at?: string | null }).archived_at);
   const other = none ? t(appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet') : t('addstudents.owner-adds-message');
   const at = (c: { id: string; batchId: string }) => ({ class: { sessionId: c.id, batchId: c.batchId } }), last = reviews[0], count = reviews.length;
+  /** Two groups of one name on one day are told apart by their time (V6-GAP-25). */
+  const day = (iso: string) => dayIn(timezone, new Date(iso)), called = (c: (typeof all)[number]) => (all.some(o => o.id !== c.id && !o.cancelled && o.name === c.name && day(o.startsAt) === day(c.startsAt)) ? `${c.name}, ${classTime(c.startsAt, c.endsAt, timezone)}` : c.name);
   const card = draft ? <DraftCard top={TOP} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch }, start: 'resume' })} onDiscard={() => { void drafts.discard(userId); }} />
     : none || empty ? <EmptyCard icon="🎙" title={t('feedback.first-review')} message={owner ? t('feedback.first-review-message') : other} action={owner ? t(none ? 'feedback.add-my-schedule' : 'addstudents.add-students') : undefined} onPress={() => shell.go(none ? 'b_schedule' : 'addstudents')} />
     // Not known which classes are reviewed, or whose they are: none is offered.
     : !known || (!team && !admin) ? <ErrorCard part onRetry={again} />
-    : waiting.length ? waiting.map((c, i) => { const row = ownRow(memory.rows, c.id); return <ReviewCard key={c.id} top={i ? undefined : TOP} name={c.name} startsAt={c.startsAt} timeZone={timezone} notes={null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size} onReview={() => shell.review(at(c))} onTalk={() => shell.review({ ...at(c), start: 'talk' })} onOpen={() => undefined} />; })
+    : waiting.length ? waiting.map((c, i) => { const row = ownRow(memory.rows, c.id); return <ReviewCard key={c.id} top={i ? undefined : TOP} name={called(c)} startsAt={c.startsAt} timeZone={timezone} notes={null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size} onReview={() => shell.review(at(c))} onTalk={() => shell.review({ ...at(c), start: 'talk' })} onOpen={() => undefined} />; })
     : last ? <><ReviewCard top={TOP} name={last.className} startsAt={last.startsAt} timeZone={timezone} notes={last.notes.length} moments={0} onReview={() => undefined} onTalk={() => undefined} onOpen={() => shell.go('crec', { session: last.session })} />
       <Btn title={t('feedback.add-to-review')} onPress={() => shell.review({ class: { sessionId: last.session, batchId: last.batch }, start: 'add' })} style={{ marginTop: 11 }} /></>
-    : <EmptyCard icon="🎙" title={t('feedback.first-review')} message={t('feedback.first-review-waits')} />;
+    : <EmptyCard icon="🎙" title={t('feedback.first-review')} message={t(admin ? 'feedback.coaches-review' : 'feedback.first-review-waits')} />;
   if ((none || empty) && !draft && !count) return frame(card);
   const batch = waiting[0]?.batchId ?? last?.batch ?? groups[0]?.id;
   return frame(<>{card}
