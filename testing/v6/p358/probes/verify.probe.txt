@@ -1,0 +1,18 @@
+import { it } from 'vitest';
+import { shipped as t } from '../src/library';
+import { sortWords, ideasFor, answerAsk } from '../src/v6/review/sort';
+import { forChildPage, toParent } from '../src/v6/memory/rules';
+import { createOutbox } from '../src/v6/outbox/outbox';
+const L=(...n:string[])=>n.map((name,i)=>({id:'k'+i,name}));
+const go=(words:string,kids=L('Rehan Khan','Aarav Patil','Ria Sen'),acts=['Beam walk'])=>{const ctx={children:kids,everyone:[],activities:acts.map(a=>({key:a,name:a})),skills:['Balance'],way:'said' as const};const l=sortWords(words,ctx);console.log('\n>>',words);for(const x of l)console.log('  ',x.section,'|',kids.find(k=>k.id===x.student)?.name??(x.ask.length?'ASK '+x.ask.length:x.unknown?'UNKNOWN '+x.said:'-'),'|',x.on?'ticked':'off','|',x.text.slice(0,90),'('+x.text.length+')','|',x.safety,'|',x.skills.map(s=>s.skill+':'+s.value).join(),'|',x.activity?.name,x.worked);const i=ideasFor(l,ctx,t);if(i.length)console.log('   ideas:',i.map(z=>z.text));return l;};
+it('v',async()=>{
+ for(const w of ['Rehan kicked Aarav during football.','Rehan kicked him after football.',"Rehan kicked the ball at Aarav's face.",'Rehan bit Aarav.','Rehan and Aarav were fighting.','Rehan scratched Aarav.','Rehan Shah was shy.','Rehan was shy at first but became confident and Aarav was tired.','Rehan was shy with Aarav but confident with Ria.','I think the beam walk did not work.','The beam walk never worked.','The beam walk went on too long.','Rehan was no longer confident.','Rehan has no focus.','Rehan was not shy.','i spent too much time explaining.','I did not talk too long.']) go(w);
+ const mm=L('Mira Shah','Meera Joshi'); const l=go('Meera was shy but Mira was confident.',mm); console.log('  after answer Meera:',answerAsk(l,0,'k1').map(x=>[x.student,x.text])); go('Mira hit Meera.',mm); go('Mira was brave and Mira was shy.',L('Mira Shah','Mira Rao'));
+ go(Array(80).fill('rehan tried again with the brush').join(' '));
+ const kids=[...L('Rehan Khan','Aarav Patil','Meera Joshi','अर्जुन'),{id:'z',name:'Zoya Ali',left:true}];
+ for(const b of ['Helped Arav with paint','Helped आरव with paint','Helped Mira with paint','Helped Arjun with paint','Helped zoya with paint']) console.log('parent gets:',toParent([{body:b,safety:null}],kids,'k0').map(x=>x.body),'page shows:',forChildPage({body:b,quote:null},kids,'k0',t).body);
+ // outbox: joined save refused
+ let v:string|null=null,on=false; const o=createOutbox({store:{read:async()=>v,write:async x=>{v=x},remove:async()=>{v=null}},lock:(_n,w)=>w(),user:async()=>'u',online:()=>on,senders:{review:async()=>{throw {code:'P0409',hint:'changed'}}}});
+ const it=(d:string[])=>({kind:'review',key:'s',owner:'u',academy:'a',data:d}); console.log('\noutbox offline:',await o.keep(it(['L1']))); on=true; await o.keep(it(['L1','L2'])).catch(e=>console.log('refused',e)); console.log('left on phone after joined refusal:',v);
+ on=false; await o.keep(it(['L1'])); on=true; await o.flush(); console.log('refused later:',(await o.all('review','u')).map(i=>[i.refused,i.data])); on=false; await o.keep(it(['L2'])); console.log('after next save:',(await o.all('review','u')).map(i=>[i.refused,i.data]));
+});

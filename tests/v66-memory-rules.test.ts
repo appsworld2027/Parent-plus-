@@ -114,6 +114,10 @@ describe('before the next class', () => {
     const d = classDays([child('a', 'work', 1), child('b', 'work', 2), child('c', 'work', 3), child('d', 'work', 4), child('e', 'up', 5), child('f', 'work', 6, 'Engagement'), child('g', 'work', 7, 'Balance', { safety: 'injury' })]);
     expect(rememberFor(d, t).children.map(c => c.student)).toEqual(['d', 'c', 'b']);
   });
+  it('M7 (P358) a child who left the class takes no place', () => {
+    const d = classDays([1, 2, 3].map(i => row(i, { notes: [skill('work'), skill('work', 'Balance', { student: DEV, student_name: 'Dev' })] }))), here = new Set([DEV]);
+    expect(rememberFor(d, t, here).children.map(c => c.student)).toEqual([DEV]); expect(needsAttention(d, t, here).map(c => c.student)).toEqual([DEV]);
+  });
   it('last time at an activity: the newest line there of an earlier class', () => {
     const at = (body: string, o = {}) => note({ section: 'class', student: null, activity_key: 'own:beam walk', activity_name: 'Beam walk', body, ...o });
     const d = classDays([row(1, { notes: [at('Beam walk worked well')] }), row(2, { notes: [at('Unsure at first', { section: 'student', student: RIA, student_name: 'Ria Rao' })] }), row(3, { notes: [at('Today')] })]);
@@ -143,6 +147,10 @@ describe('words on the right page', () => {
     const list = [note({ body: 'Kept her balance' }), note({ body: 'Fell and cried', safety: 'injury' }), note({ body: 'Held hands with Dev' })];
     expect(toParent(list, kids, RIA).map(x => x.body)).toEqual(['Kept her balance']);
   });
+  it('H5 (P358) for a parent: no classmate in another spelling, script, or who has left', () => {
+    const list = [{ id: RIA, name: 'Ria Rao' }, { id: 'a', name: 'Aarav' }, { id: 'me', name: 'Meera' }, { id: 'z', name: 'Zoya', left: true }];
+    expect(toParent(['Helped Arav', 'Helped आरव', 'Helped Mira', 'Helped Zoya', 'Helped zoya up', 'Kept her balance'].map(body => note({ body })), list, RIA).map(n => n.body)).toEqual(['Kept her balance']);
+  });
   it('says where a line came from', () => {
     expect(sourceOf(note({ source: 'said', at_seconds: 65 }), t)).toBe('You said · 1:05'); expect(sourceOf(note({ source: 'wrote' }), t)).toBe('You wrote'); expect(sourceOf(note({ source: 'added' }), t)).toBe('You added');
     expect(sourceOf(note({ source: 'ai_idea' }), t)).toBe('Idea you added'); expect(sourceOf(note({ source: 'said', edited: true }), t)).toBe('You said, then edited'); expect(sourceOf({ source: 'said', edited: false, at: null, mine: false }, t)).toBe('The coach said');
@@ -171,5 +179,18 @@ describe('which class waits for its review', () => {
   it('kept for next class about one child; a shared first name only with the whole name', () => {
     const next = (body: string) => note({ section: 'next', student: null, body }), d = classDays([row(1, { notes: [next('Give Ria more time'), next('Give Mira a turn'), next('Give Mira S a turn'), next('Give Riana a turn')] })]), kids = [{ id: RIA, name: 'Ria Rao' }, { id: 'm1', name: 'Mira S' }, { id: 'm2', name: 'Mira K' }];
     expect(nextFor(d, kids[0], kids).map(n => n.body)).toEqual(['Give Ria more time']); expect(nextFor(d, kids[1], kids).map(n => n.body)).toEqual(['Give Mira S a turn']);
+  });
+});
+
+describe('names found on a child’s page by a fresh reader (P355)', () => {
+  const kids = [{ id: 'mira', name: 'Mira Shah' }, { id: 'rose', name: 'Rose Dias' }, { id: 'joy', name: 'Joy Sen' }, { id: 'iris', name: 'Iris Rao' }, { id: 'diya', name: 'Diya Nair', left: true }, { id: 'tara', name: 'Tara Bose', left: true }, { id: 'jay', name: 'Jay Kaul', left: true }], on = (quote: string, own = 'mira', list = kids) => forChildPage(note({ body: 'x', quote }), list, own, t).quote;
+  it.each(['Shared paint with diya', 'Painted with tara', 'Was pushed by jay', 'She played with joy', 'Shared with rose', 'She pushed iris', 'Sat near Rose', 'Gave the ball to joy'])('a name that is also a word, where a person stands: %s', w => expect(on(w)).toMatch(/a classmate$/));
+  it.each(['Mira drew a rose', 'It was a joy to teach', 'Jumped for joy', 'Drew the iris and a rose'])('a word stays a word: %s', w => expect(on(w)).toBe(w));
+  it('a name nobody knows is not shown beside the child’s own; alone it is what the coach called this child', () => { expect(on('Mira helped Rehu up')).toBe('Mira helped a classmate up'); expect(on('Golu was brave')).toBe('Golu was brave'); expect(on('She helped Golu')).toBe('She helped a classmate'); expect(on('The Sock Race was fun')).toBe('The Sock Race was fun'); });
+  it('kept for next class: only where this child, and nobody else, is meant', () => {
+    const d = (body: string) => classDays([row(1, { notes: [note({ section: 'next', student: null, body })] })]), says = (body: string, child: { id: string; name: string }, list: { id: string; name: string }[]) => nextFor(d(body), child, list).length;
+    const a = { id: 'a', name: 'Aarav' }, b = { id: 'b', name: 'Aarav Shah' }, m = { id: 'm', name: 'Mira' }, n = { id: 'n', name: 'Mira' }, w = { id: 'w', name: 'Will' }, j = { id: 'j', name: 'Joy' };
+    expect([says('Give Aarav Shah more paper', a, [a, b]), says('Give Aarav Shah more paper', b, [a, b]), says('Give Aarav more paper', a, [a, b])]).toEqual([0, 1, 0]); expect([says('Give Mira more paper', m, [m, n]), says('Give Mira more paper', n, [m, n])]).toEqual([0, 0]);
+    expect([says('We will draw', w, [w, j]), says('More joy', j, [w, j]), says('Give Will a turn', w, [w, j])]).toEqual([0, 0, 1]); expect([says('Give Arav a turn', a, [a, m]), says('आरव को और समय दो', a, [a, m])]).toEqual([1, 1]);
   });
 });
