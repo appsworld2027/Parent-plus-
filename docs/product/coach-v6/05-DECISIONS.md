@@ -689,3 +689,15 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | A coach who left the academy reads nothing of it any more; nothing is deleted | Fail closed (A8) |
 | Only the parent gives the agreement to AI, in their own account; a later change through the earlier app sets it back to no | The earlier functions cannot carry the answer; no is the safe side. A coach's own entry neither gives nor takes it (P342) |
 | A picture nobody can see any more is deleted: taken back, agreement ended, family disconnected, or uploaded and never sent. With no parent connected it is refused from the start (P342) | Section 4.6; without triggers and a job the file would stay. A message may wait 30 days for a parent, a picture may not |
+
+### Decisions of the lanes, train 1 (P359 keeps this list; 28 Dec 2026)
+
+| Decision | Why |
+|---|---|
+| "Use as my notes" in the check step of a video stays, as in the prototype. What it takes over is saved as notes and marked "said", not as the coach's own words (P314, defect 15161) | The coach decides; the source stays true |
+| The AI services for hearing, sorting and pictures, and what is not used: section 6.5a of 10-V6.6-CHANGES.md (P314) | Measured; free; nothing kept |
+| "Kicked the ball" is no safety word, a ball kicked at somebody is. One list for phone and server: `tests/support/reviewSafetyWords.ts` (P314, P343, P346) | Football is not harm; in doubt the sentence stays with the coach |
+| A name in another spelling is hidden and asked, never given to a child by itself. A classmate's name is hidden in Indian letters too (P343, P346, P358) | No child's page and no other parent may show another child's name |
+| A next step made from the app's own topic is the course's own line; only the coach's own topic makes a new one (P347, P358) | CHG-52: nothing nobody chose |
+| Lines without a word of their own ("{one} · {two}") are written in the code, not in the wording list; the Admin page never offers one (P346, P359) | The database refuses them, and there is nothing to word |
+| Record keeps V6's place and size, but its empty top lets taps through (P359) | At 430 wide it lay over "Preview message" |
