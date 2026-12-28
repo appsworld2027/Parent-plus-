@@ -1,3 +1,4 @@
+import '../library/late'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';

@@ -1,5 +1,6 @@
 // One page with every shared V6 part, for people and for testing/v6/parts.spec.ts. Open the app with ?v6parts (never in a production build, see App.tsx).
 // The people, classes and numbers are the prototype's own fictional ones. ?only=<part> shows one part; subject, theme, palette, size, font, gender and avatar choose the look.
+import '../../library/late'; // its words, before anything that shows them
 import React, { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { LOOK, PICTURES, type CoachLook } from '../../library';

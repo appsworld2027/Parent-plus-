@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 // testTimeout: same value and reason as vitest.config.mts (a busy machine); no test is skipped or weakened.
 export default defineConfig({
   resolve: { alias: {
+    './arrived': new URL('./tests/support/allWords.ts', import.meta.url).pathname, // as in vitest.config.mts
     'react-native': 'react-native-web',
     'react-native-svg': new URL('./tests/support/svgStub.tsx', import.meta.url).pathname,
     'react-native-safe-area-context': new URL('./tests/support/safeAreaStub.tsx', import.meta.url).pathname,

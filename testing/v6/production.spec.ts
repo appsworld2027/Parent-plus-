@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
+import { openHome } from './class-review.support';
 import { open } from './classesFixture';
 import { guestAnswers, openGuest } from './parent-support';
 import { test } from './productionSite';
@@ -34,8 +35,20 @@ test('QA-DEF-1101: once the app is there, every screen opens without a connectio
   for (const [name, id] of [['Classes', 'classes'], ['Students', 'students'], ['Feedback', 'feedback'], ['Home', 'today']]) { await tab(page, name); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); }
   await menu(page); const rows = page.getByTestId('v6-menu'); for (const [name, id] of [['Your page', 'page'], ['Growth', 'growth'], ['Fees', 'fees'], ['Settings', 'settings']]) { await rows.getByText(name).first().click(); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); await page.goBack(); await expect(rows).toBeVisible(); }
 });
+test('QA-DEF-1101, V6.6: opened once with a connection, Record and the class review open without one, with all their words', async ({ page, context }) => {
+  await openHome(page); await whole(page); await context.setOffline(true); const record = page.getByTestId('v6-record-sheet'), review = page.getByTestId('v6-review-sheet'), press = (name: string | RegExp) => page.getByRole('button', { name, ...(typeof name === 'string' && { exact: true }) }).first().click();
+  /** Every button that is drawn says something: a word that did not come would leave an empty one. */
+  const told = async () => { for (const b of await page.getByRole('button').all()) expect(((await b.getAttribute('aria-label')) ?? '') + (await b.innerText()), await b.evaluate(e => e.outerHTML.slice(0, 200))).toMatch(/\S/); };
+  await press('Record anything: audio, video, photo, file or words'); await expect(record).toContainText('Kept only if you say so.'); await told(); await press('✎ Write it instead'); await expect(page.getByRole('textbox').first()).toBeVisible(); await told(); await page.keyboard.press('Escape'); await expect(page.getByRole('textbox')).toHaveCount(0);
+  await tab(page, 'Home'); await page.getByText('Review Beginners', { exact: true }).click(); await expect(review).toContainText('How did it go?'); await told(); await press('Write'); await page.getByLabel('Your words about the class').fill('The gallery walk worked really well.'); await press('Prepare my review'); await expect(review).toContainText('Check your review'); await told();
+});
+test('QA-DEF-1101, V6.6: the words of the app wait for the app: the sign-in has its own, and they are not in the first files', async ({ page, site }) => {
+  const js = '_expo/static/js/web', late = readdirSync(join(site.dir, js)).filter(f => f.endsWith('.js') && readFileSync(join(site.dir, js, f), 'utf8').includes('Kept only if you say so.')); expect(late).toHaveLength(1);
+  await page.route(`**/${late[0]}`, () => undefined /* never answers */); await page.goto('/'); await expect(page.getByTestId('v6-welcome')).toBeVisible(); await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
+  await expect(page.getByLabel('Email', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Forgot password?', exact: true })).toBeVisible();
+});
 /** The file that holds the lane "growth": Menu, Settings, Growth. The lanes' files are all called index-…; this one names its own screens. */
-const growth = (out: string) => { const js = '_expo/static/js/web', first = readFileSync(join(out, 'index.html'), 'utf8'); return readdirSync(join(out, js)).filter(f => f.endsWith('.js') && !first.includes(f) && readFileSync(join(out, js, f), 'utf8').includes('opps.expansion-opportunities'))[0]; };
+const growth = (out: string) => { const js = '_expo/static/js/web', first = readFileSync(join(out, 'index.html'), 'utf8'); return readdirSync(join(out, js)).filter(f => f.endsWith('.js') && !first.includes(f) && readFileSync(join(out, js, f), 'utf8').includes('opps.expansion-opportunities') && !readFileSync(join(out, js, f), 'utf8').includes('rec.write-short') /* the file with all the words names every screen */)[0]; };
 const tryAgain = (page: Page) => page.getByTestId('v6-error').getByRole('button', { name: 'Try again', exact: true });
 test('QA-DEF-1101: a screen whose part cannot come says so, the rest of the app goes on, and Try again opens it', async ({ page, site }) => {
   let down = true; await page.route(`**/${growth(site.dir)}`, r => (down ? r.abort() : r.fallback()));
