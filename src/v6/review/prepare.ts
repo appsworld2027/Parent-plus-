@@ -10,7 +10,7 @@ export type Heard = { id: string; seconds: number; sound: Blob; fromFile: boolea
 export type Services = { words: (academy: string, sound: Blob) => Promise<WordsAnswer>; sort: (request: SortRequest) => Promise<SortAnswer>; online: () => boolean };
 export type Problem = 'offline' | 'empty' | 'busy' | 'long' | 'error';
 export type Prepared = { words: string; lines: DraftLine[]; offered: Idea[] | null; /** The words as they were heard, for the second of each line. */ parts: WordsPart[] };
-type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, WordsAnswer>; typed: string; /** The coach left meanwhile: nothing more is sent. */ stopped?: () => boolean; way: 'said' | 'wrote'; facts: DraftFacts; coach: string };
+type Ask = { academy: string; sounds: readonly Heard[]; /** What was heard already, by sound: a second try asks only for the rest. */ heard?: Map<string, WordsAnswer>; typed: string; /** The coach left meanwhile: nothing more is sent. */ stopped?: () => boolean; /** The words are there; sorting them may take a while. */ onWords?: (words: string, parts: WordsPart[]) => void; way: 'said' | 'wrote'; facts: DraftFacts; coach: string };
 
 const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '');
 const PROBLEM: Record<string, Problem> = { NO_WORDS: 'empty', LIMIT: 'busy', BUSY: 'busy', TOO_LONG: 'long', TOO_LARGE: 'long' };
@@ -37,7 +37,7 @@ export async function prepare(ask: Ask, services: Services): Promise<Prepared | 
     words = [words, ...texts].filter(Boolean).join(' ').trim(); if (!words) return { problem: 'empty' };
   }
   if (!words) return { problem: 'empty' }; if (stopped()) return { problem: 'error' };
-  return { words, parts, ...(await sorted(ask, words, parts, services)) };
+  ask.onWords?.(words, parts); return { words, parts, ...(await sorted(ask, words, parts, services)) };
 }
 /** The words sorted, again too when the coach has changed them. `parts`: as long as the words are the ones that were heard. */
 export async function sorted(ask: Omit<Ask, 'sounds' | 'typed' | 'heard'>, words: string, parts: readonly WordsPart[], services: Services): Promise<Pick<Prepared, 'lines' | 'offered'>> {

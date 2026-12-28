@@ -16,6 +16,7 @@ import { AIM, NoteLine, aimWords, clock, memoryChanged, ownRow, useMemory, type 
 import { deleteReview } from '../service';
 import { byChild, reviewsOf, type Reviewed } from './model';
 import { NothingYet, useDay } from './parts';
+import { Originals } from './Originals';
 import { useThere, type There } from './service';
 
 const paceKey = (p: Pace): AppTextKey => (p === 'short' ? 'crec.short' : p === 'long' ? 'crec.long' : 'crec.right');
@@ -42,7 +43,7 @@ export const SavedReview: V6Screen = ({ params }) => {
     {kids.length > 0 && <Card><Label>{t('crec.students')}</Label>{kids.map((k, i) => <React.Fragment key={k.id}><Child name={k.name} onPress={children.some(c => c.id === k.id && !c.left) ? () => shell.go('student', { student: k.id }) : undefined} /><Lines by={by} notes={k.notes} within={i < kids.length - 1} /></React.Fragment>)}</Card>}
     {you.length > 0 && <Card><Label>{t('crec.only-you')}</Label><Lines by={by} notes={you} /></Card>}
     {next.length > 0 && <Card><Label>{t('crec.next-class')}</Label><Lines by={by} notes={next} /></Card>}
-    {own?.review && <Card><Label>{t('crec.originals')}</Label><Quiet style={{ marginTop: 4 }}>{t('crec.not-kept')}</Quiet></Card>}
+    {own?.review && <Originals session={day.session} />}
     {own?.review && (waits ? <Quiet style={{ marginTop: 11 }}>{t('crec.waits')}</Quiet> : asking ? <Card style={{ marginBottom: 11 }}><T weight={700}>{t('crec.delete-title')}</T><Quiet>{t('crec.delete-message')}</Quiet><Together style={{ marginTop: 10 }}><Btn small title={t('crec.delete-review')} disabled={busy} onPress={() => { void remove(); }} /><Btn small kind="main" title={t('crec.keep-it')} disabled={busy} onPress={() => setAsking(false)} /></Together></Card>
       : <Btn kind="ghost" title={t('crec.delete-this-review')} onPress={() => { setAsking(true); setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 50); }} style={{ marginTop: 11 }} />)}
   </Page>;

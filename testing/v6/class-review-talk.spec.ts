@@ -28,6 +28,8 @@ const protoOnly = () => {
   for (let i = 1; i < 9999; i++) { clearTimeout(i); clearInterval(i); } const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 .hov ${s}`)];
   q('[data-a=rvsim],[data-a=rvex]').forEach(e => e.remove()); q('.cmid>p.m').forEach(e => { if (e.textContent!.startsWith('No sound')) e.remove(); }); q('.sim').forEach(e => { e.previousSibling!.nodeValue = e.previousSibling!.nodeValue!.trimEnd(); e.remove(); });
   q('.rvg button').forEach(e => e.setAttribute('aria-label', e.lastChild!.textContent!)); q('.mth .rvno').forEach(e => e.setAttribute('aria-label', `Take this moment out: ${e.parentElement!.lastChild!.textContent}`));
+  // The coach need not wait for the service (P314, 28 Dec 2026: it may take a minute). V6's page has no foot; here it gets V6's own, with the one button of that moment.
+  q('.hsh').forEach(e => { if (e.querySelector('h2')!.textContent !== 'Preparing your review') return; const wrote = e.textContent!.includes('Reading what you wrote'), foot = document.createElement('div'); foot.className = 'cft'; foot.innerHTML = `<button class="btn w${wrote ? '' : ' ghost'}">${wrote ? 'Don’t wait, sort it on this phone' : 'Write it myself instead'}</button>`; e.append(foot); });
   // V6's hint in the box names a sample child; the app holds no sample content (tests/v6-no-sample-content.test.ts).
   q('#rvw').forEach(e => { (e as HTMLTextAreaElement).placeholder = 'What worked, a child who stood out, what you would change…'; });
 };
