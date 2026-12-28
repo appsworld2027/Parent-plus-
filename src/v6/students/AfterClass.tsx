@@ -40,8 +40,8 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
   const { waiting, reviews } = useMemo(() => afterClass(all, memory.rows, theirs ?? NOBODY, now), [all, memory.rows, theirs, now]);
   const known = memory.days !== null, soon = useSoon((known || memory.failed) && theirs !== null, academyId), again = () => { data.reload(); memory.again(); }, owner = appRole(role) === 'Owner';
   const frame = (body: React.ReactNode) => <TabScreen><Heading>{t('common.feedback')}</Heading>{tabs}{body}</TabScreen>;
-  if (data.failed) return frame(<ErrorCard onRetry={again} />);
-  if (academyId && (!rows || !soon)) return frame(<Loading />);
+  // As every whole screen that loads or failed, V6 draws nothing beside it.
+  if (data.failed || (academyId && (!rows || !soon))) return <TabScreen><Heading>{t('common.feedback')}</Heading>{data.failed ? <ErrorCard onRetry={again} /> : <Loading />}</TabScreen>;
   const groups = rows?.batches.filter(b => !b.archived_at) ?? [], none = !groups.length, empty = !rows?.students.some(s => !(s as { archived_at?: string | null }).archived_at);
   const other = none ? t(appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet') : t('addstudents.owner-adds-message');
   const at = (c: { id: string; batchId: string }) => ({ class: { sessionId: c.id, batchId: c.batchId } }), last = reviews[0], count = reviews.length;
