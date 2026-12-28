@@ -8,9 +8,9 @@ import { createWebEngine, whyNot, type CaptureEngine, type Facing } from '../../
 import type { RecordAsk } from '../../shell/sheets';
 import { newId } from '../../students/newId';
 import type { CheckValues, Taken } from '../check/types';
-import { startWith, writeDown, type StartWith } from '../prefs';
+import { canWriteAlong, recordPrefs, setRecordPrefs, tryWriteAlong, useRecordPrefs, type RecordPrefs } from '../prefs';
 import { ACCEPT, chooseFile, openFile, soundOf } from './files';
-import { canWriteDown, joinWords, writeDownNow, type Listening } from './spoken';
+import { joinWords, writeDownNow, type Listening } from './spoken';
 import { unfinished, type Unfinished } from './unfinished';
 
 export const LIMIT_S = { audio: 180, video: 120 } as const, UNDO_MS = 6000, SAY_MS = 3500;
@@ -29,9 +29,9 @@ const about = ({ class: c, activity, studentIds, purpose }: RecordAsk): Unfinish
 
 export function useCapture(ask: RecordAsk, onClose: () => void) {
   const auth = useAuth(), owner = auth.session?.user.id ?? '';
-  const [state, setState] = useState<CaptureState>(() => ({ ...START, ask })), now = useRef(state), [seconds, setSeconds] = useState(0), [pref, setPref] = useState<StartWith>(() => startWith.read(owner)), [words, setWords] = useState(() => writeDown.read(owner));
+  const [state, setState] = useState<CaptureState>(() => ({ ...START, ask })), now = useRef(state), [seconds, setSeconds] = useState(0), pref = useRecordPrefs(owner);
   const engine = useRef<CaptureEngine | null>(null), turn = useRef(0), live = useRef(true), facing = useRef<Facing>('environment'), listening = useRef<Listening | null>(null), film = useRef<HTMLVideoElement | null>(null), undo = useRef<ReturnType<typeof setTimeout>>(undefined), told = useRef<ReturnType<typeof setTimeout>>(undefined), unpick = useRef<(() => void) | null>(null);
-  /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }), forgotten = useRef(false), closed = useRef(false), saved = useRef(false), wanted = useRef(words); wanted.current = words;
+  /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }), forgotten = useRef(false), closed = useRef(false), saved = useRef(false);
 
   const do_ = useMemo(() => {
     const set = (more: Partial<CaptureState>) => { now.current = { ...now.current, ...more }; if (live.current) setState(now.current); };
@@ -58,7 +58,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       if (way === 'audio') { off(); engine.current = createWebEngine(); if (!engine.current) { fail('cannot'); return; } } set({ step: 'wait', fail: null }); setSeconds(0); const e = engine.current!, mine = turn.current;
       try { await e.start(() => { if (mine === turn.current) void stop(false, true); }); } catch (x) { if (mine === turn.current) fail(whyNot(x)); return; }
       if (mine !== turn.current) return; if (background()) { off(); set({ step: way === 'audio' ? 'ready' : 'away' }); return; }
-      if (wanted.current) listening.current = writeDownNow(() => { listening.current = null; if (mine === turn.current) { setWords(false); writeDown.keep(owner, false); say('rec.write-down-off'); } });
+      if (recordPrefs(owner).words) listening.current = writeDownNow(() => { listening.current = null; if (mine === turn.current) { setRecordPrefs(owner, { words: false }); say('rec.write-down-off'); } });
       set({ step: 'rec' });
     }
     async function stop(discarding = false, early = false) {
@@ -98,7 +98,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       set({ page: 'shoot', way }); setSeconds(0); if (way !== 'audio') void camera(); else if (now_) void go();
     }
     /** On the first page: what is chosen here is how Record starts next time, when the coach wants that. */
-    const start = (way: Way | 'file' | 'text', remember: boolean, scope: StartWith['scope']) => { if (way === 'audio' || way === 'video' || way === 'photo') { const p: StartWith = remember ? { mode: way, scope } : { mode: '', scope: 'button' }; startWith.keep(owner, p); setPref(p); } choose(way); };
+    const start = (way: Way | 'file' | 'text', remember: boolean, scope: RecordPrefs['scope']) => { if (way === 'audio' || way === 'video' || way === 'photo') setRecordPrefs(owner, remember ? { mode: way, scope } : { mode: '', scope: 'button' }); choose(way); };
     const change = () => { const { taken, values } = now.current; off(); free(taken); if (taken) void unfinished.drop(owner); carried.current = { words: values?.words ?? carried.current.words, title: values?.title ?? carried.current.title }; set({ page: 'choose', step: 'ready', fail: null, taken: null, values: null, asking: false, early: false, opening: false }); };
     const again = () => { const t = now.current.taken; change(); if (t && t.mode !== 'text') { if (t.fromFile || t.mode === 'file') choose('file'); else choose(t.mode); } };
     /** The sheet goes. `id`: what was kept, for whoever opened it. */
@@ -110,9 +110,9 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       set, off, camera, go, stop, hold, resume: go_on, shoot, pick, choose, start, change, again, finish, left, write, goneNow,
       tryAgain() { const { way } = now.current; set({ fail: null }); if (way === 'audio') void go(); else void camera(); },
       flip() { facing.current = facing.current === 'user' ? 'environment' : 'user'; void camera(); },
-      begin(draft: Unfinished | null) { if (draft) { set({ page: 'draft', draft }); return; } const p = startWith.read(owner), want = ask.way ?? p.mode; if (want) choose(want, want === 'audio' && p.mode === 'audio'); else set({ page: 'choose' }); },
+      begin(draft: Unfinished | null) { if (draft) { set({ page: 'draft', draft }); return; } const p = recordPrefs(owner), want = ask.way ?? p.mode; if (want) choose(want, want === 'audio' && p.mode === 'audio'); else set({ page: 'choose' }); },
       takeUp() { const d = now.current.draft; if (!d) return; unfinished.take(); forgotten.current = saved.current = false; set({ page: 'check', step: 'end', draft: null, taken: d.taken, values: d.values, ask: { ...d.ask, ...(ask.back && { back: ask.back }) } }); },
-      dropDraft() { void unfinished.drop(owner); set({ draft: null }); const want = ask.way ?? startWith.read(owner).mode; if (want) choose(want); else set({ page: 'choose' }); },
+      dropDraft() { void unfinished.drop(owner); set({ draft: null }); const want = ask.way ?? recordPrefs(owner).mode; if (want) choose(want); else set({ page: 'choose' }); },
       discardFilm() { if (now.current.page === 'check' && now.current.taken) discard(now.current.taken, now.current.values); else void stop(true); },
       bringBack() { const g = now.current.gone; if (!g) return; clearTimeout(undo.current); forgotten.current = false; carried.current = { words: '', title: '' }; set({ page: 'check', step: 'end', gone: null, taken: g.taken, values: g.values, fail: null }); },
       /** The first answer of the check brings the title of the discarded one along. */
@@ -129,7 +129,9 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       stay: () => set({ asking: false }), later() { const l = left(); if (l) void unfinished.hold(owner, l); now.current = { ...now.current, taken: null }; finish(); },
       /** Discard under the question: nothing stays. */
       drop() { off(); free(now.current.taken); now.current = { ...now.current, taken: null }; void unfinished.drop(owner); finish(); },
-      writeDown(on: boolean) { setWords(on); writeDown.keep(owner, on); }, startWith(p: StartWith) { startWith.keep(owner, p); setPref(p); },
+      /** The browser asks for the microphone as soon as it is switched on; where it says no, the switch goes back and the coach is told. */
+      writeDown(on: boolean) { setRecordPrefs(owner, { words: on }); if (on) void tryWriteAlong().then(yes => { if (!yes) { setRecordPrefs(owner, { words: false }); say('rec.write-down-off'); } }); },
+      startWith(p: Pick<RecordPrefs, 'mode' | 'scope'>) { setRecordPrefs(owner, p); },
       out() { live.current = false; clearTimeout(undo.current); clearTimeout(told.current); off(); noFile(); free(now.current.gone?.taken); if (!closed.current) free(now.current.taken); },
     };
   }, [owner]); // eslint-disable-line react-hooks/exhaustive-deps -- one opening of the sheet: what it was asked never changes
@@ -146,6 +148,6 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
     document.addEventListener('visibilitychange', look); window.addEventListener('pagehide', hidden); return () => { document.removeEventListener('visibilitychange', look); window.removeEventListener('pagehide', hidden); };
   }, [do_]);
   const attach = useCallback((v: HTMLVideoElement | null) => { film.current = v; if (v && state.stream && v.srcObject !== state.stream) { v.srcObject = state.stream; void v.play?.()?.catch(() => undefined); } }, [state.stream]);
-  return { ...state, seconds, pref, words: canWriteDown() ? words : null, owner, attach, do: do_ };
+  return { ...state, seconds, pref, words: canWriteAlong() ? pref.words : null, owner, attach, do: do_ };
 }
 export type Capture = ReturnType<typeof useCapture>;

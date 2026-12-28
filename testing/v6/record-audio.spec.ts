@@ -1,10 +1,10 @@
 // V6.6-CHG-33, V6-SHT-01 to 04, 11, 12, 23 to 25: Record audio with Chromium's own pretend microphone, beside the locked prototype. Fictional data only.
 import { expect, test, type Page } from '@playwright/test';
-import { SUBJECTS, button, calls, openToday } from './w6-support';
+import { SUBJECTS, button, calls, openToday, type Subject } from './w6-support';
 import { PHONE, allOff, asDrawn, away, kept, later, openRecord, refuse, sheet, watch } from './record-support';
 
 test.use(PHONE);
-const open = async (page: Page, who = SUBJECTS[0]) => { await watch(page); await openToday(page, who); await openRecord(page); await expect(button(page, /^Record audio/)).toBeEnabled(); };
+const open = async (page: Page, who: Subject = SUBJECTS[0]) => { await watch(page); await openToday(page, who); await openRecord(page); await expect(button(page, /^Record audio/)).toBeEnabled(); };
 const audio = (page: Page) => button(page, /^Record audio/).click(), record = async (page: Page) => { await button(page, 'Start recording').click(); await expect(page.getByText('● Recording on this device')).toBeVisible(); };
 const timer = (page: Page) => page.getByRole('timer'), check = (page: Page) => page.getByTestId('v6-check');
 

@@ -1,7 +1,6 @@
 // "Write down my words as I talk" (V6-GAP-28, OPEN-6): the browser's own speech service, only while the coach records and only after they turned it on, because the voice may leave the phone there.
 type Service = { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null };
 const make = (): (new () => Service) | null => { const g = globalThis as unknown as Record<string, (new () => Service) | undefined>; return g.SpeechRecognition ?? g.webkitSpeechRecognition ?? null; };
-export const canWriteDown = () => !!make();
 const sentence = (s: string) => { const t = s.trim(); return t && t[0].toUpperCase() + t.slice(1) + (/[.!?।]$/.test(t) ? '' : '.'); };
 export const joinWords = (a: string, b: string) => [a.trim(), sentence(b)].filter(Boolean).join(' ');
 export type Listening = { pause(): void; resume(): void; /** What was heard. */ end(): string };

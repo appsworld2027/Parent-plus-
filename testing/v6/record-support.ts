@@ -30,8 +30,7 @@ export const kept = (page: Page): Promise<{ key: string; kind: string; data?: an
 export async function drawn(browser: Browser, who: Subject, act: string) {
   const v6 = await prototype(browser, 'recs' /* a screen of V6.6: the one behind the sheet is not compared */, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(9)` });
   await v6.evaluate(`${act};for(let i=1;i<9999;i++)clearInterval(i)`);
-  await v6.evaluate(() => { document.querySelectorAll('#p1 .cr .sim,#p1 .cr .vcam>svg').forEach(e => e.remove()); document.querySelectorAll('#p1 .cr button').forEach(b => { if (/simulated/.test(b.textContent!)) b.remove(); }); document.querySelectorAll('#p1 .cr .cbd .m').forEach(e => { e.innerHTML = e.innerHTML.trim(); });
-    /* a switch is named by its own title; what stands under it is read after it */ document.querySelectorAll('#p1 .cr .swr').forEach(b => b.setAttribute('aria-label', b.querySelector('b')!.textContent!)); });
+  await v6.evaluate(() => { document.querySelectorAll('#p1 .cr .sim,#p1 .cr .vcam>svg').forEach(e => e.remove()); document.querySelectorAll('#p1 .cr button').forEach(b => { if (/simulated/.test(b.textContent!)) b.remove(); }); document.querySelectorAll('#p1 .cr .cbd .m').forEach(e => { e.innerHTML = e.innerHTML.trim(); }); });
   await v6.addStyleTag({ content: '.cr,.cr *{animation:none!important}' });
   return v6;
 }

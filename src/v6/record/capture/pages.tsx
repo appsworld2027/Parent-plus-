@@ -32,7 +32,7 @@ export function Choose({ of: { do: d, gone, pref, say } }: Page) {
       <View aria-hidden style={{ width: 36, height: 36, borderRadius: 13, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={18}>{ICON[way]}</T></View><View style={{ flex: 1, gap: 1, paddingRight: 1 }}><T size={13.5} weight={700}>{t(`rec.${way}`)}</T><T size={11.5} line={1.3} color={c.muted}>{t(`rec.${way}-sub`)}</T></View></Pressable>)}</View>)}</View>
     <Btn title={t('rec.write')} onPress={() => d.start('text', remember, scope)} />
     <Box><SwitchRow title={t('rec.next-time')} sub={t('rec.next-time-sub')} on={remember} onChange={on => { setRemember(on); if (!on) d.startWith({ mode: '', scope: 'button' }); }} />
-      {remember && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(['button', 'all'] as const).map(s => <Chip key={s} title={t(`rec.scope-${s}`)} on={scope === s} onPress={() => { setScope(s); if (pref.mode) d.startWith({ ...pref, scope: s }); }} />)}</View>}
+      {remember && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(['button', 'all'] as const).map(s => <Chip key={s} title={t(`rec.scope-${s}`)} on={scope === s} onPress={() => { setScope(s); if (pref.mode) d.startWith({ mode: pref.mode, scope: s }); }} />)}</View>}
       <T size={12} color={c.muted} style={{ marginTop: 8 }}>{pref.mode ? t(pref.scope === 'all' ? 'rec.now-start-all' : 'rec.now-start', { way: kindName(pref.mode, t) }) : t('rec.now-ask')}</T></Box></CaptureSheet>;
 }
 /** V6-SHT-02 to 04. */
