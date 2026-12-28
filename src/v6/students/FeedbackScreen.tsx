@@ -19,7 +19,7 @@ import type { Params } from '../shell/nav';
 import { AfterClass, useSoon } from './AfterClass';
 import { choosePane, paneOf, type Pane } from './feedbackPane';
 import { everyoneIn } from './childPage';
-import { begun, chooseChild, startFrom, wordsFrom } from './fromReview';
+import { begun, startFrom, wordsFrom } from './fromReview';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
@@ -62,6 +62,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
   const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
+  const turn = (who: string) => { keep(userId, academy, batch, now); setNow(feedbackForms.turnTo(userId, academy, batch, who)); };
   const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
   const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested), offers = { ...offersOf(form, suggested, t), milestone: suggested.milestone ?? '', home: '' }, skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
@@ -84,7 +85,7 @@ function ToParents({ params, tabs }: { params: Params; tabs: React.ReactNode }) 
     <Heading sub={sub}>{t('common.feedback')}</Heading>{tabs}<SharedPictures />
     <Segments label={t('feedback.to-parents')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, { id: 'voice' as const, name: t('common.voice') }, { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
-    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => put(chooseChild(now, ''))} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => put(chooseChild(now, k.id))} />)}</Chips>
+    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => turn('')} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => turn(k.id)} />)}</Chips>
     <Space high={12.4} />
     {form.mode === 'quick' && <>
       <Quiet style={{ pointerEvents: 'none' } /* the last row of names above answers in 44 */}>{t('feedback.skills-i-saw')}</Quiet>

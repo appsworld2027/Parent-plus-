@@ -1,5 +1,5 @@
 // The unfinished review on the phone (10-V6.6-CHANGES 5): 24 hours, one coach, one academy; a late write never brings back what was discarded. And a long sound in parts (6.4).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
@@ -7,6 +7,7 @@ import { memoryShelf } from '../src/v6/record/store/memory';
 import { phoneStore } from '../src/v6/record/store/store';
 import { prepare } from '../src/v6/review/prepare';
 
+vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
 const about = { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, HOUR = 3_600_000;
 function phone() { let now = 1_000_000; const shelf = memoryShelf(), rows = shelf.all, store = phoneStore({ ...shelf, change: async w => { await Promise.resolve(); await shelf.change(w); } }, () => now); return { rows, open: () => createDrafts(store, () => now), pass: (ms: number) => { now += ms; } }; }
 const d = { ...newDraft(about), words: 'Good energy', sounds: [{ id: 'x', seconds: 3, fromFile: false }] }, sounds = new Map([['x', new Blob(['s'], { type: 'audio/webm' })]]);
