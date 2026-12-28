@@ -87,3 +87,13 @@ describe('while the app stays open', () => {
   });
 });
 it('leaves the browser’s small stores and the app’s caches alone', async () => { const { readFileSync, readdirSync } = await import('node:fs'); for (const f of readdirSync('src/v6/record/store')) expect(readFileSync(`src/v6/record/store/${f}`, 'utf8').replace(/\/\/.*|\/\*[^]*?\*\//g, ''), f).not.toMatch(/localStorage|sessionStorage|deviceStorage|\bcaches\b|serviceWorker/); });
+describe('a draft that moves to another place', () => {
+  const HOUR = 3_600_000, sound = { id: 'x', seconds: 3, blob: new Blob(['s'], { type: 'audio/webm' }) }, world = () => { const clock = { now: 100 * HOUR }, shelf = memoryShelf(); return { clock, shelf, store: phoneStore(shelf, () => clock.now) }; };
+  it('after 20 hours: gone 4 hours later, with its bytes', async () => {
+    const { clock, shelf, store } = world(), begun = clock.now; clock.now += 20 * HOUR; await store.of('u1').saveDraft('review b', 'x', [sound], begun); expect((await store.draft('u1', 'review b'))?.at).toBe(begun);
+    clock.now += 4 * HOUR; expect(await store.draft('u1', 'review b')).toBeNull(); await store.sweep(); expect(await shelf.rows()).toEqual([]); expect(await shelf.sounds(['draft|u1|review b|x'])).toEqual([undefined]);
+  });
+  it('a time to come counts as now', async () => { const { clock, store } = world(); await store.saveDraft('u1', 'review b', 'x', [], clock.now + HOUR); expect((await store.draft('u1', 'review b'))?.at).toBe(clock.now); });
+  it('a younger row there takes the older time, an older one keeps its own', async () => { const { clock, store } = world(), begun = clock.now - 20 * HOUR; await store.saveDraft('u1', 'review b', 'x', []); await store.saveDraft('u1', 'review b', 'y', [], begun); expect((await store.draft('u1', 'review b'))?.at).toBe(begun); await store.saveDraft('u1', 'review b', 'z', [], clock.now); await store.saveDraft('u1', 'review b', 'z', []); expect((await store.draft('u1', 'review b'))?.at).toBe(begun); });
+  it('24 hours ago: refused, and nothing is left', async () => { const { clock, shelf, store } = world(); await expect(store.saveDraft('u1', 'review b', 'x', [sound], clock.now - 24 * HOUR)).rejects.toMatchObject({ why: 'failed' }); expect(await shelf.rows()).toEqual([]); expect(await shelf.sounds(['draft|u1|review b|x'])).toEqual([undefined]); });
+});
