@@ -17,7 +17,7 @@ import type { ClassDay } from '../../memory/rules';
 import { seen, useReturned } from '../../shell/seen';
 import type { RecordAsk } from '../../shell/sheets';
 import { tellApart } from '../../students/model';
-import { agreementOf, defaultClass, inOrder } from './around';
+import { agreementOf, askedClass, defaultClass, inOrder } from './around';
 import type { Agreement, Around } from './types';
 
 const loadAgreements = async (academy: string, session: string | null): Promise<MediaAgreementRow[]> => { if (!supabase) throw new Error('Client unavailable'); const r = await supabase.rpc('class_media_agreements', { p_academy: academy, p_session: session }); if (r.error) throw r.error; return (r.data ?? []) as MediaAgreementRow[]; };
@@ -25,11 +25,11 @@ export type AroundRead = {
   /** null while the class is read. `failed`: it could not be, and the recording can still be kept under Others. */ around: Around | null; failed: boolean; agreement: (mode: 'photo' | 'video') => (student: string) => Agreement; aiAgreed: (student: string) => boolean;
   /** The memory, read again after a save. */ days: ClassDay[] | null; everyone: KnownChild[]; academy: string; owner: string; timezone: string; course: { subject: string; theme: string; coach: string };
 };
-export function useAround(ask: Pick<RecordAsk, 'class' | 'back'>): AroundRead {
+export function useAround(ask: Pick<RecordAsk, 'back'> & { class?: RecordAsk['class'] | null }): AroundRead {
   const { t, coach } = useLook(), auth = useAuth(), read = useClasses(), memory = useMemory(null), returned = useReturned(), { rows, now, timezone, academyId: academy, userId: owner } = read;
   const classes = useMemo(() => (rows ? classesOf(rows, now) : []), [rows, now]), known = !!memory.days || memory.failed;
   // Chosen once: the minute that ends a class must not move a recording to another one while the coach writes about it.
-  const [chosen, setChosen] = useState<string | null | undefined>(ask.class?.sessionId);
+  const [chosen, setChosen] = useState<string | null | undefined>(() => askedClass(ask));
   useEffect(() => { if (chosen === undefined && rows && known) setChosen(defaultClass(classes, memory.rows, now, timezone)?.id ?? null); }, [chosen, rows, known, classes, memory.rows, now, timezone]);
   const c = classes.find(x => x.id === chosen) ?? null, session = c?.id ?? null, lesson = useLesson(c && { id: c.id, batchId: c.batchId, session: c.session }, rows?.teach);
   const [marks, setMarks] = useState<{ id: string; marks: Marks } | null>(null), [answers, setAnswers] = useState<{ id: string | null; rows: MediaAgreementRow[] | null } | null>(null);
