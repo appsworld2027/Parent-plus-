@@ -34,6 +34,10 @@ describe('the unfinished draft', () => {
     await store.saveDraft('ana', 'record', words, [{ id: 'r1', blob: sound('hm'), seconds: 3 }]); await store.saveDraft('ana', 'review', { x: 1 }, []); const d = await store.draft<typeof words>('ana', 'record'); expect([d!.data, d!.at, d!.sounds.length, await d!.sounds[0]!.blob.text()]).toEqual([words, T0, 1, 'hm']); expect(await store.draft('ben', 'record')).toBeNull();
     await store.saveDraft('ana', 'record', { ...words, words: 'more' }, []); expect(left()).toEqual([2, 0]); expect((await store.draft<typeof words>('ana', 'record'))!.data.words).toBe('more'); now += UNFINISHED_MS; expect(await store.draft('ana', 'record')).toBeNull(); await store.sweep(); expect(left()).toEqual([0, 0]); expect(UNFINISHED_MS).toBe(DAY_MS);
   });
+  it('a coach with two academies has one for each: beginning one leaves the other with its sound, and signing out takes both', async () => {
+    const s = [{ id: 'x', blob: sound('one'), seconds: 1 }]; for (const sheet of ['record', 'review'] as const) { await store.saveDraft('ana', `${sheet} a1`, 1, s); await store.saveDraft('ana', `${sheet} a2`, 2, []); await store.dropDraft('ana', `${sheet} a2`); expect(await (await store.draft('ana', `${sheet} a1`))!.sounds[0]!.blob.text()).toBe('one'); expect(await store.draft('ana', sheet)).toBeNull(); }
+    expect(left()).toEqual([2, 2]); await store.wipe('ana'); expect(left()).toEqual([0, 0]);
+  });
   it('24 hours count from when it was begun, not from the last word; a new one has its own', async () => {
     await store.saveDraft('ana', 'record', words, []); now += UNFINISHED_MS - 1000; await store.saveDraft('ana', 'record', words, []); now += 1000; expect(await store.draft('ana', 'record')).toBeNull(); await store.saveDraft('ana', 'record', words, [{ id: 'n', blob: sound(), seconds: 1 }]); expect((await store.draft('ana', 'record'))!.at).toBe(now); await store.dropDraft('ana', 'record'); expect(left()).toEqual([0, 0]);
   });

@@ -5,6 +5,7 @@ import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
+import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
@@ -18,7 +19,7 @@ export type SortContext = {
 export type DraftLine = {
   id: string; section: 'class' | 'student' | 'you' | 'next'; student: string | null; text: string; quote: string | null; from: number | null; at: number | null; source: NoteSource; on: boolean; edited: boolean; /** Taken from "he" or "she". */ guess: boolean;
   /** A question: these children it may be; none with `unknown`: a name that is not on the list. `key`: lines that one answer settles. */ ask: string[]; unknown: boolean; said: string | null; key: string | null;
-  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; capture?: string | null;
+  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Not made from the words on this screen (a moment that was moved, a line of an earlier save): sorting or recording again leaves it. */ own?: boolean; /** Changed since it was saved. */ touched?: boolean; capture?: string | null;
 };
 export const kindOf = (l: DraftLine): 'ask' | 'line' => (l.ask.length || l.unknown ? 'ask' : 'line');
 export const ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
@@ -83,6 +84,8 @@ export function skillsIn(text: string, skills: readonly string[]): DraftLine['sk
 }
 export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) && !/\bnot\b|n[’']t\b/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
 
+/** The safety kind of words the coach typed. */
+export const safetyOfText = (text: string): SafetyKind | null => safetyOf(text) ?? safetyOf(text.replace(/\b(at|into|onto|on) \p{Lu}\p{L}+/gu, '$1 him') /* a ball kicked at a child by name */);
 /* ---------- the sorting ---------- */
 const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i, SAYING = /^(?:(?:I (?:think|feel|felt)(?: that)?|maybe|overall|today),?\s+)+/i;
 const WORKED = /^(?:the |our )?(.+?)\s+(worked|works|went|did not work|didn[’']t work|never worked|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;
@@ -123,9 +126,12 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   return out;
 }
 
-/** The coach says who is meant: a child, or nobody (null). One answer settles every line with that spelling; two children of one name are asked each time. */
+/** One of two children with this name: only they can be meant. Any other question may be about anybody, or no child. */
+export const oneOfTwo = (l: DraftLine): boolean => l.ask.length > 1;
+/** The coach says who is meant: a child, or null: "Not a child", and of two children of one name "Leave it out". One answer settles every line with that spelling; two children of one name are asked each time. */
 export function answerAsk(lines: readonly DraftLine[], at: number, student: string | null): DraftLine[] {
-  const key = lines[at]?.key; return lines.map((l, i) => (i !== at && (!key || l.key !== key) ? l : { ...l, ask: [], unknown: false, key: null, student, ...(student ? { section: 'student' as const, on: true } : { section: 'class' as const, on: false, skills: [] }) }));
+  const key = lines[at]?.key;
+  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, ...(student ? { section: 'student' as const } : { section: 'class' as const, guess: false, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
 }
 
 /* ---------- what review-sort answered ---------- */
@@ -154,7 +160,7 @@ export function ideasFor(lines: readonly DraftLine[], ctx: Pick<SortContext, 'ch
   const name = (id: string | null) => { const c = ctx.children.find(x => x.id === id); return c ? callOf(c, ctx.children) : null; };
   for (const l of on) if (l.section === 'student') { const who = name(l.student); if (who) for (const s of l.skills) if (s.value === 'work' && s.skill !== 'Engagement') add(`w${l.student}${s.skill}`, t('review.idea-more-time', { name: who, skill: s.skill.toLowerCase() }), l.id); }
   for (const l of on) if (l.section === 'you' && l.theme === THEMES[0]) add('ex', t('review.idea-shorter'), l.id);
-  for (const l of on) if (l.section === 'class' && l.activity && l.worked !== null) add(`a${l.activity.key}`, t(l.worked ? 'review.idea-earlier' : 'review.idea-change', { activity: l.activity.name }), l.id);
+  for (const l of on) if (l.section === 'class' && l.activity && l.worked !== null) add(`a${l.activity.key}`, t(l.worked ? 'review.idea-earlier' : 'review.idea-change', { activity: l.activity.name.replace(/^\p{Lu}(?=\p{Ll})/u, x => x.toLocaleLowerCase()) }), l.id);
   for (const l of on) if (l.section === 'student' && /unsure|hesitan|\bshy\b|nervous/i.test(l.quote ?? l.text) && l.skills.some(s => s.skill === 'Confidence' && s.value === 'up')) { const who = name(l.student); if (who) add(`c${l.student}`, t('review.idea-early-win', { name: who }), l.id); }
   return out;
 }

@@ -21,7 +21,7 @@ async function usable(page: Page, what: string) {
 }
 for (const width of [320, 360, 390, 430]) for (const big of [false, true]) test(`${width} wide${big ? ', 200 percent text' : ''}: every page of capturing can be used`, async ({ page }, info) => {
   test.setTimeout(90_000); await page.setViewportSize({ width, height: width < 360 ? 640 : 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page);
-  const look = async (what: string) => { if (big) { await twice(page); await page.waitForTimeout(100); } await page.screenshot({ path: info.outputPath(`${what}.png`) }); await usable(page, what); };
+  const look = async (what: string) => { await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); /* a second quick tap presses nothing for a moment (Sheet.tsx) */ if (big) { await twice(page); await page.waitForTimeout(100); } await page.screenshot({ path: info.outputPath(`${what}.png`) }); await usable(page, what); };
   await look('choose'); await button(page, /^Record audio/).click(); await look('audio-ready'); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await look('audio-recording'); await expect(page.getByRole('timer')).toBeInViewport();
   await button(page, 'Close').click(); await look('leave'); await button(page, 'Discard').click(); await openRecord(page); await button(page, /^Record video/).click(); await expect(button(page, 'Flip')).toBeVisible(); await look('video-ready');
   await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await look('video-recording'); await expect(page.getByRole('timer')).toBeInViewport(); await button(page, 'Discard').click(); await expect(page.getByText('Video discarded')).toBeVisible(); await look('discarded');
@@ -69,4 +69,20 @@ test('Prepare my review: the recording waits on the phone until the review has i
   await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:30') }); // the class with children is running
   await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
   await button(page, /^Prepare my review/).click(); await expect(check(page)).toHaveCount(0); expect((await kept(page)).map(r => [r.kind, r.types.length])).toContainEqual(['draft', 1]);
+});
+
+for (const ms of [60, 90, 150, 230, 260, 350]) test(`a second tap on Record ${ms} ms later presses nothing, with the sheet coming up`, async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0]); const b = (await page.getByTestId('v6-record').boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.click(x, y); await page.waitForTimeout(ms); await page.mouse.click(x, y); await page.waitForTimeout(700); await expect(button(page, /^Record audio/)).toBeVisible(); await expect(check(page)).toHaveCount(0);
+});
+test('the sheet comes up once; its next pages stand still', async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0]); await page.evaluate(() => { (window as any).__rises = []; document.addEventListener('animationstart', e => { if (e.animationName === 'v6-rise') (window as any).__rises.push(performance.now()); }, true); }); await openRecord(page); await page.waitForTimeout(500); await page.evaluate(() => { (window as any).__rises = []; });
+  await button(page, /^Record audio/).click(); await expect(page.getByText('Ready when you are')).toBeVisible(); await button(page, 'Change').click(); await expect(button(page, /^Choose a file/)).toBeVisible(); expect(await page.evaluate(() => (window as any).__rises)).toEqual([]);
+});
+for (const width of [320, 390]) test(`${width} wide, 200 percent text: a video in the check can be played to its end`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 640 }); await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /^Record video/).click(); await expect(button(page, 'Flip')).toBeVisible(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.waitForTimeout(1200); await button(page, 'Stop and review').click(); await expect(check(page).locator('video')).toBeVisible();
+  await twice(page); await page.waitForTimeout(300); await button(page, 'Play video').click({ timeout: 4000 }); await expect(button(page, 'Pause video').or(button(page, 'Play video'))).toBeVisible(); await expect.poll(() => check(page).locator('video').evaluate(v => (v as HTMLVideoElement).ended || (v as HTMLVideoElement).currentTime > 0.5)).toBe(true);
+});
+test('Keep only my words, then Close and Keep reviewing: the words are there and no picture', async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:30') }); await openRecord(page); await button(page, /^Take a photo/).click(); await expect(button(page, 'Flip')).toBeVisible(); await expect.poll(() => page.locator('[data-testid=v6-camera] video').evaluate(v => (v as HTMLVideoElement).videoWidth)).toBeGreaterThan(0); await button(page, 'Take photo').click(); await expect(check(page)).toBeVisible();
+  await button(page, 'Aarav').click(); await check(page).getByRole('textbox').first().fill('He drew a tree'); await button(page, 'Keep only my words').click(); await button(page, 'Close').click(); await button(page, 'Keep reviewing').click(); await expect(check(page).getByRole('textbox').first()).toHaveValue('He drew a tree'); await expect(check(page).locator('img')).toHaveCount(0); await expect(button(page, 'Keep only my words')).toHaveCount(0);
 });

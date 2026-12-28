@@ -1,13 +1,14 @@
 // QA-DEF-13390: a screen the coach read a moment ago stays readable without a connection, under V6's offline line. In memory only, nothing after sign-out.
 import { expect, test, type Page } from '@playwright/test';
 import * as identity from './identityFixture';
+import { klass, line } from './memoryRows';
 import { KIDS, at, button, calls, openMenu, openToday, type Data } from './w6-support';
 
 const OFFLINE = '📡 You’re offline.', LOST = { timeout: 15_000 }; // the database library asks four times before it gives up
 const FEE = { id: '00000000-0000-4000-8000-000000000001', academy_id: 'academy-test', enrolment_id: 'e0', billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 0, balance_paise: 200000, excess_paise: 0, test_paise: 0, student_name: KIDS.drawing[0], batch_name: 'Beginners', credit_paise: 0, voided_at: null, voided_by: null, void_reason: null, created_at: '2026-12-01T03:00:00Z', created_by: '00000000-0000-0000-0000-000000000001', supersedes_id: null };
 const DATA: Data = {
   tables: { visitor_requests: [{ id: 'r1', child_name: 'Priya’s child', guardian_phone: '9876543210', note: 'Is there a trial class on Saturday?', status: 'new', created_at: '2026-12-20T10:00:00Z', child_age: 6, parent_first_name: 'Priya' }], fee_invoice_balances: [FEE], feedback_facts: [], enrolment_pauses: [], fee_invoice_disputes: [], fee_payment_claims: [], student_contacts: [] },
-  rpcs: { v6_academy_members: [{ name: 'Meera Rao', role: 'owner', subject: null }, { name: 'Neha', role: 'coach', subject: 'phonetics' }], get_coach_families: KIDS.drawing.map((student_name, i) => ({ student_id: `k${i}`, student_name, status: i ? 'not_invited' : 'connected', link_id: i ? null : 'l0', request_id: null, held_count: 0, oldest_held_expires_at: null })) },
+  rpcs: { class_memory: [0, 1].map(i => klass({ id: `noted-${i}`, batch_id: 'b0', starts_at: `2026-12-1${i}T10:30:00Z`, ends_at: `2026-12-1${i}T11:30:00Z` }, { notes: [line({ section: 'student', student: `k${i}`, student_name: KIDS.drawing[i], body: 'Joined in well' })] })), v6_academy_members: [{ name: 'Meera Rao', role: 'owner', subject: null }, { name: 'Neha', role: 'coach', subject: 'phonetics' }], get_coach_families: KIDS.drawing.map((student_name, i) => ({ student_id: `k${i}`, student_name, status: i ? 'not_invited' : 'connected', link_id: i ? null : 'l0', request_id: null, held_count: 0, oldest_held_expires_at: null })) },
 };
 /** From now on a request really fails while the browser is offline. */
 const real = (page: Page) => page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__asked = 0; window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) { if (!navigator.onLine || w.__cut) throw new TypeError('Failed to fetch'); w.__asked++; } return inner(i, o); }; });
@@ -19,7 +20,7 @@ const SCREENS: [string, string | RegExp, (page: Page) => Promise<unknown>][] = [
   ['academy', 'Meera Rao · Owner', async p => { await openMenu(p); await button(p, /🏫 Academy/).click(); }],
   ['fees', /₹2,000/, async p => { await openMenu(p); await button(p, /₹ Fees/).click(); }],
   ['notif', /enquir/i, async p => { await button(p, 'Notifications').click(); }],
-  ['student', /skills growing/, async p => { await button(p, /Students$/).last().click(); await p.getByText(KIDS.drawing[0], { exact: true }).click(); }],
+  ['student', /Joined in well/, async p => { await button(p, /Students$/).last().click(); await p.getByText(KIDS.drawing[0], { exact: true }).click(); }],
 ];
 for (const [id, words, go] of SCREENS) test(`${id}: read, left, and opened again without a connection`, async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await go(page); await read(page, id, words); await today(page);
@@ -103,5 +104,5 @@ test('nothing of it is on the device, and after signing out nothing is left', as
 test('QA-DEF-14006: a child not opened before: without a connection the error card stands there at once, and the page comes by itself when it returns', async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await button(page, /Students$/).last().click(); await expect(page.getByText(KIDS.drawing[1], { exact: true })).toBeVisible(); await context.setOffline(true); await page.getByText(KIDS.drawing[1], { exact: true }).click();
   const body = page.getByTestId('v6-student'); await expect(body.getByTestId('v6-error')).toBeVisible({ timeout: 1500 }); await expect(page.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeVisible();
-  await context.setOffline(false); await expect(body.getByText(/skills growing/)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  await context.setOffline(false); await expect(body.getByText(/Joined in well/)).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
 });

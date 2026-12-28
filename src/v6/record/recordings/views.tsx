@@ -14,11 +14,16 @@ import { SoundBar } from '../parts';
 import { ICONS, kindsIn, lineOf, original, place, shownKind, type Recording } from './model';
 import { refusal } from './refusal';
 
+/** One recording in a list; My teaching draws it too. */
+export function RecordingRow({ r, timezone, last, onOpen }: { r: Recording; timezone: string; last: boolean; onOpen: (id: string) => void }) {
+  const { t, c } = useLook();
+  return <ListRow item={r.id} lead={<View aria-hidden style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.number, alignItems: 'center', justifyContent: 'center' }}><T weight={700}>{ICONS[shownKind(r)]}</T></View>} title={r.title} sub={lineOf(r, t, timezone)} right="›" last={last} onPress={() => onOpen(r.id)} />;
+}
 export function ListView({ list, timezone, onOpen, onRecord, onRest }: { list: Recording[]; /** Only what waits on this phone is here: asks for the rest again. */ onRest?: () => void; timezone: string; onOpen: (id: string) => void; onRecord: () => void }) {
   const { t, c } = useLook(), [picked, setPicked] = useState<CaptureMode | 'all'>('all'), kinds = kindsIn(list), kind = picked !== 'all' && kinds.includes(picked) ? picked : 'all', shown = kind === 'all' ? list : list.filter(r => shownKind(r) === kind);
   if (!list.length) return <EmptyCard icon="🎙" title={t('recs.empty')} message={t('recs.empty-message')} action={t('recs.empty-action')} onPress={onRecord} />;
   return <><Chips><Chip title={t('recs.all')} on={kind === 'all'} onPress={() => setPicked('all')} />{kinds.map(k => <Chip key={k} title={kindName(k, t)} on={kind === k} onPress={() => setPicked(k)} />)}</Chips>
-    {shown.map((r, i) => <ListRow key={r.id} item={r.id} lead={<View aria-hidden style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.number, alignItems: 'center', justifyContent: 'center' }}><T weight={700}>{ICONS[shownKind(r)]}</T></View>} title={r.title} sub={lineOf(r, t, timezone)} right="›" last={i === shown.length - 1} onPress={() => onOpen(r.id)} />)}{onRest && <Together style={{ marginTop: 12 }}><Quiet>{t('recs.only-waiting')}</Quiet><Btn small title={t('shell.try-again')} onPress={onRest} /></Together>}</>;
+    {shown.map((r, i) => <RecordingRow key={r.id} r={r} timezone={timezone} last={i === shown.length - 1} onOpen={onOpen} />)}{onRest && <Together style={{ marginTop: 12 }}><Quiet>{t('recs.only-waiting')}</Quiet><Btn small title={t('shell.try-again')} onPress={onRest} /></Together>}</>;
 }
 
 /** A key point as a kept line of the memory: the same line with the same source everywhere. */

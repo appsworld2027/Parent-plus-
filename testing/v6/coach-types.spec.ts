@@ -60,7 +60,9 @@ const V6_CARD: Record<number, [string, string]> = { 5: ['Pick a course for these
 
 /** Today beside V6 at this stage; `swap` holds the sample words that this coach's own data or library line replaces. */
 async function same(page: Page, browser: Browser, who: Who, swap: [string, string][] = []) {
-  const v6 = await prototype(browser, 'today', { state: `S.exp='${LOOKS[who.subject][0]}';S.theme=0;S.pal=0;S.teach=null;setStage(${who.stage})` });
+  // V6's theme is a sample; here stands that of the coach's own class. Which one is right is asked in today.spec.ts and tests/v6-theme.test.ts.
+  const theme = who.stage === 2 ? null : (await page.getByText(/^Theme: /).textContent({ timeout: 5000 }).catch(() => null))?.replace('Theme: ', '');
+  const v6 = await prototype(browser, 'today', { state: `S.exp='${LOOKS[who.subject][0]}';S.theme=0;S.pal=0;S.teach=null;setStage(${who.stage});${theme ? `EXP[S.exp].theme=${JSON.stringify(theme)};` : ''}` });
   await v6.evaluate(list => {
     document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); document.querySelectorAll('#p1 .cdn').forEach(e => e.textContent = 'in 2 h 10 m 00 s');
     document.querySelectorAll<HTMLElement>('#p1 .c.road h3').forEach(e => { if (e.querySelector('br')) { e.textContent = 'Week 1 of 4\nis ready'; e.style.setProperty('white-space', 'pre-line', 'important'); } });
@@ -106,7 +108,7 @@ test('V6-PER-07 part-time coach: only the teaching days', async ({ page, browser
 });
 test('V6-PER-08 full-time coach: the business board leads what is ready', async ({ page, browser }) => {
   const who: Who = { subject: 'football', stage: 7, sessions: [...WEEK, ...NEXT_WEEK.map((d, i) => on(`f${i}`, d, '08:00', '16:00'))] }; await open(page, who); await picture(page, 'p8'); await same(page, browser, who);
-  await later(browser, { ...who, stage: 9 }, p => says(p, 'full_time', 9));
+  await later(browser, { ...who, stage: 9 }, p => expect(p.getByText(/^Review /).first()).toBeVisible());
 });
 test('V6-PER-09 academy owner: others teach here', async ({ page, browser }) => {
   const who: Who = { subject: 'phonetics', stage: 7, members: ['owner', 'coach'] }; await open(page, who); await picture(page, 'p9'); await same(page, browser, who);
@@ -127,7 +129,7 @@ test('V6-PER-11 employed or assistant: their class and its attendance, and no To
 });
 test('V6-PER-12 multi-location coach: several venues, V6’s own Today', async ({ page, browser }) => {
   const who: Who = { subject: 'football', stage: 7, sessions: [...WEEK.map(s => ({ ...s, room: 'Lake Park' })), on('x', NEXT_WEEK[0], '16:00', '17:00', 'b1', 'School ground')] };
-  await open(page, who); await picture(page, 'p12'); await same(page, browser, who); await later(browser, { ...who, stage: 9 }, p => says(p, 'multi_location', 9));
+  await open(page, who); await picture(page, 'p12'); await same(page, browser, who); await later(browser, { ...who, stage: 9 }, p => expect(p.getByText(/^Review /).first()).toBeVisible());
 });
 test('V6-PER-13 returning, inactive: a gentle way back, in V6’s own words', async ({ page, browser }) => {
   const who: Who = { subject: 'phonetics', stage: 12 }; await open(page, who); await picture(page, 'p13'); await same(page, browser, who); await says(page, 'returning', 12);

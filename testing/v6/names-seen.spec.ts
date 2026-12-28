@@ -27,7 +27,7 @@ test('a control made wrong on purpose is found', async ({ page }) => {
 });
 test('a child whose family is connected: the card is named by its words and opens the messages', async ({ page }) => {
   const who = ST.SUBJECTS[0], data = ST.people(who, {}); data.families = [{ student_id: ST.KID(0), student_name: who.kids[0], status: 'connected', link_id: 'l1', held_count: 0 }]; await ST.signIn(page, who, { data }); await ST.tab(page, 'Students'); await page.getByText(who.kids[0], { exact: true }).click(); await reached(page, 'student');
-  await expect(page.getByRole('button', { name: /Messages with/ })).toBeVisible(); expect(await lacking(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Next steps', exact: true }).click(); await expect(page.getByRole('button', { name: /Messages with/ })).toBeVisible(); expect(await lacking(page)).toEqual([]);
 });
 test('parent app: Home, Week, Together and Explore', async ({ page }) => {
   await parentBackend(page); await page.goto('/parent'); await page.getByLabel('Email address', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('FictionalParentPassword123'); await page.getByRole('button', { name: 'Sign in', exact: true }).click();

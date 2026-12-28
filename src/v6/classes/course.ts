@@ -83,6 +83,8 @@ export function wayOf(rows: FactRows, batch: string): Way {
   const blocks = new Map<number, Given>(); if (origin !== null) for (const m of months) if (m.weeks.length) { const block = Math.max(0, Math.floor((dayOf(m.at, tz) - origin) / 28)); blocks.set(block, { block, weeks: m.weeks }); }
   const way = { stops, given: [...blocks.values()], origin, perWeek }; known.set(batch, way); return way;
 }
+/** Whether a class at this time belongs to the course that was confirmed: not before its first day, and never while no course was. */
+export const inCourse = (rows: FactRows, batch: string, at: string): boolean => { const { origin } = wayOf(rows, batch); return origin !== null && dayOf(at, rows.timezone) >= origin; };
 /** Week 1 to 4 of the month a class is in, and whether the coach approved that month; `block` counts the months from 0. null: no course was ever confirmed for it. */
 export function courseOf(rows: FactRows, batch: string, now: Date): { week: number; block: number; confirmed: boolean } | null {
   const { origin } = wayOf(rows, batch); if (origin === null) return null;
@@ -233,6 +235,8 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
 export const lessonOf = (pack: ExpertisePack, f: ClassFacts): string | null => (f.way && f.at !== undefined && f.way[f.at] ? walk(pack, f, f.way)[f.at] : firstOf(pack, lessonAt(pack, f, { week: f.week, slot: f.slot, pre: false }), f));
 /** Without its dates nothing is known of what the class had. */
 const firstOf = (pack: ExpertisePack, id: string | null, f: ClassFacts): string | null => { const t = pack.sessionTemplates.find(x => x.id === id); return !t || !waitsFor(pack, t, []) ? id : gridOf(pack, f, NEVER).ids.find(x => !waitsFor(pack, pack.sessionTemplates.find(y => y.id === x)!, [])) ?? null; };
+/** What the week of this class is about, as its four weeks name it (V6.6-CHG-45). It is the week of the class's own date, not of today. null: the course names none. */
+export const themeOf = (pack: ExpertisePack, f: ClassFacts): string | null => { const s = f.way?.[f.at ?? -1], week = s?.week ?? f.week; return blockOf(pack, f, s?.pre ? NEVER : f.given ?? NEVER, Math.floor(week / 4)).names[week % 4] ?? null; };
 /** The month to approve for this class now, with the lessons its classes will get. null: none fits, or it would be the same weeks once more. */
 export function monthOffered(pack: ExpertisePack, f: ClassFacts): Month | null {
   const n = f.block ?? 0, given = f.given ?? NEVER, b = blockOf(pack, f, given, n); if (!b.names.length || new Set(b.weeks.flat()).size < 2 || (n > 0 && nameKey(b.names) === nameKey(blockOf(pack, f, given, n - 1).names))) return null;

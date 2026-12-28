@@ -30,7 +30,7 @@ Status: APPROVED, kept current. Written 25 Dec 2026 by P314 on the founder's wor
 | V6.5: an age group for a class (OPEN-1) | Waits | The founder shows the screen in the prototype first |
 | V6.6: Record button and Record anything; Recordings; what Record starts with | To do | CHG-32, 33, 34, 41, 53 (lane D); a real microphone and camera |
 | V6.6: Fill in the notes for a video | To do | CHG-35 (lanes C, D); off until a free service with zero data retention is measured |
-| V6.6: Class review, by voice, writing or taps | To do | CHG-36 (lanes C, E) |
+| V6.6: Class review, by voice, writing or taps | Built (P356), in review | CHG-36; NOT RUN: a real phone, Safari, a real speech or AI service (off) |
 | V6.6: Class history, Saved class review, Activity memory, My teaching | To do | CHG-37 to 40 (lane E) |
 | V6.6: Home, Class, Plan, Roadmap, Student, Feedback and the message to parents | To do | CHG-43 to 52 (lane F) |
 | V6.6: a picture for a parent | To do | CHG-42 (lane G); agreement text needs a lawyer before real families |
