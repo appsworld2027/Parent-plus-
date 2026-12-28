@@ -21,7 +21,7 @@ async function usable(page: Page, what: string) {
 }
 for (const width of [320, 360, 390, 430]) for (const big of [false, true]) test(`${width} wide${big ? ', 200 percent text' : ''}: every page of capturing can be used`, async ({ page }, info) => {
   test.setTimeout(90_000); await page.setViewportSize({ width, height: width < 360 ? 640 : 812 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page);
-  const look = async (what: string) => { if (big) { await twice(page); await page.waitForTimeout(100); } await page.screenshot({ path: info.outputPath(`${what}.png`) }); await usable(page, what); };
+  const look = async (what: string) => { await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); if (big) { await twice(page); await page.waitForTimeout(100); } await page.screenshot({ path: info.outputPath(`${what}.png`) }); await usable(page, what); };
   await look('choose'); await button(page, /^Record audio/).click(); await look('audio-ready'); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await look('audio-recording'); await expect(page.getByRole('timer')).toBeInViewport();
   await button(page, 'Close').click(); await look('leave'); await button(page, 'Discard').click(); await openRecord(page); await button(page, /^Record video/).click(); await expect(button(page, 'Flip')).toBeVisible(); await look('video-ready');
   await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await look('video-recording'); await expect(page.getByRole('timer')).toBeInViewport(); await button(page, 'Discard').click(); await expect(page.getByText('Video discarded')).toBeVisible(); await look('discarded');
