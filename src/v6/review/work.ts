@@ -38,7 +38,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
 
   // Opened once its class is known: an unfinished review first, then what the outbox gave back, else a new one.
   useEffect(() => {
-    if (d || !about || !memory.days || !world.ready) return; let mine = true;
+    if (d || !about || (!memory.days && !memory.failed) /* what was kept could not be read: the review goes on without it, and the server says if there is one */ || !world.ready) return; let mine = true;
     void Promise.all([queuedReview(owner, academy, about.session), drafts.load(owner, academy)]).then(([back, old]) => {
       if (!mine || !live.current) return; const row = ownRow(memory.rows, about.session);
       if (old) { if (old.draft.class.session !== about.session) setWanted(refTo(old.draft.class)); sounds.current = new Map(old.sounds); setD({ ...withMoments(old.draft, ownRow(memory.rows, old.draft.class.session)), sounds: old.draft.sounds.filter(s => old.sounds.has(s.id)) }); setPage(ask.start === 'resume' && !begun ? 'work' : 'draft'); return; }
@@ -48,10 +48,10 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
         ...back.reflections.map(l => plainLine({ id: l.id, section: 'you', text: l.body, quote: l.quote ?? null, at: l.at_seconds ?? null, source: l.source, theme: l.theme ?? null }))] };
       else if (!begun && ask.start === 'taps') fresh = { ...fresh, step: 'review', mode: 'taps' }; else if (!begun && ask.start === 'write') fresh = { ...fresh, step: 'write', mode: 'write' };
       else if (!begun && ask.start === 'prepare') { ask.sounds?.forEach(s => sounds.current.set(s.id, s.sound)); fresh = { ...fresh, mode: ask.sounds?.length ? (ask.sounds.some(s => s.fromFile) ? 'file' : 'voice') : 'write', step: ask.sounds?.length ? 'hear' : 'write', words: ask.words ?? '', sounds: (ask.sounds ?? []).map(({ id, seconds, fromFile }) => ({ id, seconds, fromFile })) }; }
-      setD(fresh); if (back?.state === 'refused') setMessage(t('rev.changed')); if (!begun && ask.start === 'talk') void record(fresh); if (!begun && ask.start === 'prepare') { setAllowed(true); void ready(fresh); }
+      setD(fresh); if (back?.state === 'refused') setMessage(t(back.hint === 'deleted' ? 'rev.was-deleted' : back.hint === 'child' ? 'rev.not-saved-child' : row?.review ? 'rev.changed' : 'rev.not-saved')); if (!begun && ask.start === 'talk') void record(fresh); if (!begun && ask.start === 'prepare') { setAllowed(true); void ready(fresh); }
     });
     return () => { mine = false; };
-  }, [d, about?.session, memory.days, world.ready]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the class is known
+  }, [d, about?.session, memory.days, memory.failed, world.ready]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the class is known
 
   /** Something was said, written, tapped or moved: worth asking about before it goes. */
   const worth = !!d && (d.sounds.length > 0 || !!d.words.trim() || (d.step === 'review' && (d.lines.some(l => !l.waiting || l.touched || !l.on) || !!d.aim || !!d.pace || d.gone.length > 0 || Object.keys(d.ideas).length > 0)));

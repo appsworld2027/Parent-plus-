@@ -56,9 +56,9 @@ export function Light({ on, style, children, ...rest }: React.PropsWithChildren<
 }
 /** The bars that move while the microphone listens: 19 of them, each at its own pace. They stand still until `on`, and with reduced motion. */
 const BARS = Array.from({ length: 19 }, (_, i) => ({ ms: 600 + (i * 29 % 50) * 10, delay: (i * 37 % 100) * 10 }));
-export function Wave({ on, color }: { on: boolean; color: string }) {
+export function Wave({ on, color, height = 62 }: { on: boolean; color: string; height?: number }) {
   const still = useReducedMotion(), moves = on && !still;
-  return <View aria-hidden testID="v6-wave" style={{ flexDirection: 'row', gap: 4, alignItems: 'center', height: 62 }}>{BARS.map((b, i) => <Bar key={i} {...b} moves={moves} color={color} />)}</View>;
+  return <View aria-hidden testID="v6-wave" style={{ flexDirection: 'row', gap: 4, alignItems: 'center', height }}>{BARS.map((b, i) => <Bar key={i} {...b} moves={moves} color={color} />)}</View>;
 }
 function Bar({ ms, delay, moves, color }: { ms: number; delay: number; moves: boolean; color: string }) {
   const at = useRef(new Animated.Value(0.25)).current;

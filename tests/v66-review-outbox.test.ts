@@ -51,7 +51,7 @@ describe('two phones', () => {
   });
   it('kept offline and refused later: it stays on the phone, for the coach to put on the newer one', async () => {
     const second = phone(); second.wire(false); await second.keep(data({ review: { id: id(603), session: s2, mode: 'write' }, lines: [line(3)], skills: [] })); await phone().keep(data());
-    second.wire(true); await second.box.flush(); expect(second.box.state().refused).toHaveLength(1); expect((await second.box.find('review', s2, coach))?.data).toMatchObject({ lines: [{ body: 'Line 3' }] });
+    second.wire(true); await second.box.flush(); expect(second.box.state().refused).toHaveLength(1); expect((await second.box.find('review', s2, coach))?.data).toMatchObject({ lines: [{ body: 'Line 3' }], hint: 'changed' });
   });
   it('only taps on both: the newer answer is not written over unseen', async () => {
     const taps = (aim: 'yes' | 'no', base: number) => data({ review: { id: id(601), session: s2, mode: 'taps', aim }, lines: [], skills: [], base });

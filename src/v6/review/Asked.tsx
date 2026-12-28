@@ -17,6 +17,6 @@ export function FoundDraft({ work: w, d, sheet }: PageProps) {
 }
 export function Leaving({ work: w, sheet }: PageProps) {
   const { t, paused } = w;
-  return <CaptureSheet {...sheet} size="full" title={t(paused ? 'rev.stop-recording' : 'rev.keep-draft')} foot={<>{paused ? <><Btn {...WIDE} kind="main" title={t('rev.keep-recording')} onPress={w.resume} /><Btn wide title={t('rev.stop-and-listen')} onPress={() => { void w.stop(); }} /></> : <><Btn {...WIDE} kind="main" title={t('rev.finish-later')} onPress={() => { void w.later(); }} /><Btn wide title={t('rev.keep-reviewing')} onPress={w.close} /></>}<Btn wide kind="ghost" title={t('rev.discard')} onPress={w.drop} /></>}>
-    <Middle><T aria-hidden size={40} line={1.45}>{paused ? '⏸' : '📝'}</T><Head>{t(paused ? 'rev.recording-paused' : 'rev.nothing-saved')}</Head><Quiet center>{t(paused ? 'rev.only-on-phone' : 'rev.finish-later-line')}</Quiet></Middle></CaptureSheet>;
+  return <CaptureSheet {...sheet} size={paused ? 'half' : 'full'} title={t(paused ? 'rev.stop-recording' : 'rev.keep-draft')} foot={<>{paused ? <><Btn {...WIDE} kind="main" title={t('rev.keep-recording')} onPress={w.resume} /><Btn wide title={t('rev.stop-and-listen')} onPress={() => { void w.stop(); }} /></> : <><Btn {...WIDE} kind="main" title={t('rev.finish-later')} onPress={() => { void w.later(); }} /><Btn wide title={t('rev.keep-reviewing')} onPress={w.close} /></>}<Btn wide kind="ghost" title={t('rev.discard')} onPress={w.drop} /></>}>
+    <Middle><T aria-hidden size={paused ? 28 : 40} line={paused ? 1.2 : 1.45}>{paused ? '⏸' : '📝'}</T><Head>{t(paused ? 'rev.recording-paused' : 'rev.nothing-saved')}</Head><Quiet center>{t(paused ? 'rev.only-on-phone' : 'rev.finish-later-line')}</Quiet></Middle></CaptureSheet>;
 }

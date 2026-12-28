@@ -61,8 +61,8 @@ describe('safety words stay with the coach', () => {
 describe('ideas', () => {
   it('from ticked lines only, at most four, each with its reason', () => {
     const l = sort('Rehan needs practice with balance. I spent too much time explaining. The beam walk worked well. The roll practice did not work. Aarav was unsure but became more confident.');
-    const i = ideasFor(l, ctx, t); expect(i.map(x => x.text)).toEqual(['Give Rehan more time on balance', 'Start with a shorter explanation', 'Bring in the Beam walk earlier', 'Change or swap the Roll practice']); expect(i.map(x => x.line)).toEqual([l[0].id, l[1].id, l[2].id, l[3].id]);
-    l[0].on = false; expect(ideasFor(l, ctx, t).map(x => x.text)).toEqual(['Start with a shorter explanation', 'Bring in the Beam walk earlier', 'Change or swap the Roll practice', 'Give Aarav another early win']);
+    const i = ideasFor(l, ctx, t); expect(i.map(x => x.text)).toEqual(['Give Rehan more time on balance', 'Start with a shorter explanation', 'Bring in the beam walk earlier', 'Change or swap the roll practice']); expect(i.map(x => x.line)).toEqual([l[0].id, l[1].id, l[2].id, l[3].id]);
+    l[0].on = false; expect(ideasFor(l, ctx, t).map(x => x.text)).toEqual(['Start with a shorter explanation', 'Bring in the beam walk earlier', 'Change or swap the roll practice', 'Give Aarav another early win']);
   });
   it('no idea for a line that is still a question', () => expect(ideasFor(sort('Mira needs practice with balance.'), ctx, t)).toEqual([]));
 });

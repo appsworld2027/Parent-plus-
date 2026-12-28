@@ -2,12 +2,14 @@
 // Words may wait here, a sound never. Nothing of it reaches a parent.
 import type { ClassReviewIn, NoteLineIn, NoteSkillIn, ReflectionIn } from '../../contracts/classReview';
 import { staleCode } from '../../auth/requestBudget';
-import type { Item, NewItem } from './outbox';
+import { refusalOf, type Item, type NewItem } from './outbox';
 
 export type ReviewData = {
-  review: ClassReviewIn; lines: NoteLineIn[]; skills: NoteSkillIn[]; reflections: ReflectionIn[]; /** The saved revision the coach was looking at; 0: none yet. */ base: number;
+  review: ClassReviewIn; lines: NoteLineIn[]; skills: NoteSkillIn[]; reflections: ReflectionIn[]; /** The saved revision the coach was looking at; 0: none yet. */ base: number; /** The server refused it: its own short reason (CLASS_REVIEW_HINTS). */ hint?: string;
   /** For the screens while it waits: the class, and the names of the children in it. */ shown: { batch: string; className: string; startsAt: string; endsAt: string; children: Record<string, string> };
 };
+/** Why it was refused, in the app's words. */
+export const refusedReview = (hint?: string) => (hint === 'changed' || hint === undefined ? 'review.refused-message' : hint === 'deleted' ? 'review.refused-deleted' : hint === 'child' ? 'review.refused-child' : 'review.refused-other') as 'review.refused-message';
 /** `save` throws the server's refusal with its code and hint. `read`: this coach's own review of that class as it is now. */
 export type ReviewIO = { save: (data: ReviewData, revision: number) => Promise<{ id: string; revision: number }>; read: (session: string) => Promise<{ id: string; revision: number; lines: string[] } | null> };
 
@@ -23,7 +25,9 @@ export function joinReviews(first: ReviewData, more: ReviewData): ReviewData {
   };
 }
 const idsOf = (d: ReviewData) => [...d.lines, ...d.reflections].map(l => l.id);
-export const createReviewSender = (io: ReviewIO) => async ({ data, before }: Item<ReviewData>) => {
+/** A refusal keeps the server's reason with the words, so that the coach is told the right one. */
+export const createReviewSender = (io: ReviewIO) => { const send = sendReview(io); return async (item: Item<ReviewData>) => { try { return await send(item); } catch (e) { if (refusalOf(e)) (e as { left?: ReviewData }).left = { ...item.data, hint: String((e as { hint?: unknown }).hint ?? '') }; throw e; } }; };
+const sendReview = (io: ReviewIO) => async ({ data, before }: Item<ReviewData>) => {
   try { return await io.save(data, data.base); } catch (e) {
     const { code, hint } = e as { code?: string; hint?: string }; if (!staleCode(code) || hint !== 'changed' || !before.length) throw e;
     // Changed: by an earlier save of this very phone, whose answer was lost? Then ours goes on from there.

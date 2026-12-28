@@ -38,7 +38,7 @@ export function CaptureSheet({ size, title: given, step, foot, controls = false,
   const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0);
   useBack(SHEET, onBack);
   useEffect(() => { if (WEB) (head.current as unknown as HTMLElement | null)?.focus(); else AccessibilityInfo.announceForAccessibility(title); }, [at, title]);
-  const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
+  const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
   return <Modal visible transparent animationType={still || !half ? 'none' : 'slide'} aria-label={title} onRequestClose={onBack}>
     <View testID={testID} onLayout={e => setHigh(e.nativeEvent.layout.height)} style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: half ? c.halfWindow : c.window }, frame]}>
       <View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={FILL} />
@@ -62,7 +62,7 @@ export function Head({ children }: React.PropsWithChildren) { const half = React
 export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow' }: { kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'off' }) {
   const { c } = useLook(), half = React.useContext(Half), size = given ?? (kind === 'photo' ? (half ? 54 : 68) : half ? 62 : 78), photo = kind === 'photo';
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1, backgroundColor: photo ? c.white : kind === 'stop' ? c.bad : c.main, ...(photo && { borderWidth: 5, borderColor: c.glow, boxShadow: `0 0 0 3px ${c.white}` }) }}>
-    <RoundRing size={size} out={photo ? 14 : 8} turning={turning} />{kind === 'stop' ? <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
+    <RoundRing size={size} out={photo ? 14 : 8} turning={turning} />{kind === 'stop' ? <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : kind === 'record' ? <T aria-hidden size={given === 72 ? 29 /* the review's first page */ : half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
 }
 
 /** The app went to the background, or the window lost the coach's attention: a picture of a child is covered then. */

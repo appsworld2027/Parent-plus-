@@ -3,7 +3,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, phone: { rows: new Map<string, any>(), full: false }, role: 'owner' }));
+const box = vi.hoisted(() => ({ words: [] as unknown[], sort: [] as unknown[], saves: [] as any[], fail: [] as unknown[], back: null as unknown, online: true, engine: null as unknown, rows: [] as any[], wait: null as null | Promise<void>, go: [] as unknown[], captures: [] as any[], noRow: false, unread: false, phone: { rows: new Map<string, any>(), full: false }, role: 'owner' }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1', role: box.role } }) }));
 vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ go: (...a: unknown[]) => box.go.push(a), record: () => undefined, review: () => undefined }) }));
@@ -14,7 +14,7 @@ vi.mock('../../src/v6/outbox', () => ({ keepReview: async (d: unknown) => { box.
 vi.mock('../../src/v6/memory/service', async real => ({ ...(await real<object>()), loadClasses: async () => box.rows }));
 vi.mock('../../src/v6/review/useReview', () => {
   const kids = [{ id: 'mira1', name: 'Mira Shah' }, { id: 'mira2', name: 'Mira Iyer' }, { id: 'rehan', name: 'Rehan Khan' }], world = { about: { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, facts: { children: kids, everyone: [], activities: [{ key: 'own:beam walk', name: 'Beam walk' }], done: [], skills: ['balance'], pack: 'gymnastics', topic: 'Balancing', course: 'gymnastics', month: 1, week: 1, lesson: 'Balancing' }, ready: true, failed: false, again: () => undefined, timeZone: 'Asia/Kolkata', academy: 'a1', owner: 'u1', away: new Set<string>() };
-  return { useReview: () => ({ ...world, memory: { days: [], rows: box.rows, children: kids, failed: false, again: () => undefined } }) };
+  return { useReview: () => ({ ...world, memory: { days: box.unread ? null : [], rows: box.rows, children: kids, failed: box.unread, again: () => undefined } }) };
 });
 import { LookPreview } from '../../src/ui/v6/look';
 import { drafts } from '../../src/v6/review/drafts';
@@ -27,7 +27,7 @@ const all = () => [...document.querySelectorAll<HTMLElement>('[role=button],butt
 const press = async (n: string, at = 0) => { const b = named(n)[at]; if (!b) throw new Error(`no "${n}" in: ${all().map(x => x.getAttribute('aria-label') ?? x.textContent).join(' | ')}`); await act(async () => { b.click(); }); await settle(); };
 const type = async (text: string) => { const f = document.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(f, text); f.dispatchEvent(new Event('input', { bubbles: true })); }); };
 const text = () => document.body.textContent ?? '';
-beforeEach(() => { Object.assign(box, { words: [], sort: [], saves: [], fail: [], back: null, online: true, engine: null, rows: [], wait: null, go: [], captures: [], noRow: false, role: 'owner' }); box.phone.rows.clear(); box.phone.full = false; closed = 0; drafts.forget(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
+beforeEach(() => { Object.assign(box, { words: [], sort: [], saves: [], fail: [], back: null, online: true, engine: null, rows: [], wait: null, go: [], captures: [], noRow: false, unread: false, role: 'owner' }); box.phone.rows.clear(); box.phone.full = false; closed = 0; drafts.forget(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); host.remove(); });
 
 it('write, prepare, answer who is meant, save: only then something is saved, and where it went is said', async () => {
@@ -88,3 +88,4 @@ it('a line is moved to another place, to a child only by name', async () => {
   await open({ start: 'write' }); await type('The room was loud.'); await press('Prepare my review'); await press('Edit: The room was loud'); await press('Move to'); await press('Students'); await press('Rehan Khan'); await press('Save 1 note'); expect(box.saves[1].lines).toEqual([expect.objectContaining({ section: 'student', student: 'rehan' })]);
 });
 it('a microphone that is refused when recording again takes nothing away', async () => { box.engine = mic(); await open(); await press('Start recording'); await press('Stop and listen'); box.engine = null; await press('Record again'); expect(text()).toContain('We can’t use the microphone here'); await press('Close'); await press('Keep reviewing'); expect(text()).toContain('0:01 recorded'); });
+it('what was kept before cannot be read: the coach can still review', async () => { box.unread = true; await open({ start: 'taps' }); await press('Yes'); await press('Save 1 note'); expect(box.saves).toHaveLength(1); });

@@ -20,7 +20,7 @@ export function classToReview(all: readonly OneClass[], rows: Memory['rows'], no
 }
 export function useReview(ask: ClassRef | undefined): ReviewWorld {
   const data = useClasses(), memory = useMemory(null), rows = data.rows, all = useMemo(() => (rows ? classesOf(rows, data.now) : null), [rows, data.now]);
-  const one = useMemo(() => (!all || (!ask && !memory.days) ? undefined : ask ? all.find(c => c.id === ask.sessionId) ?? null : classToReview(all, memory.rows, data.now)), [all, ask, memory.days, memory.rows, data.now]);
+  const one = useMemo(() => (!all || (!ask && !memory.days && !memory.failed) ? undefined : ask ? all.find(c => c.id === ask.sessionId) ?? null : classToReview(all, memory.rows, data.now)), [all, ask, memory.days, memory.failed, memory.rows, data.now]);
   // A class further back than the screens of Classes read: what was kept of it says when it was.
   const old = ask && one === null ? ownRow(memory.rows, ask.sessionId) : null, about = one ? refOf(one) : one === undefined ? undefined : old ? { session: old.session_id, batch: old.batch_id, name: old.class_name, startsAt: old.starts_at, endsAt: old.ends_at } : ask && !memory.days && !memory.failed ? undefined : null;
   const lesson = useLesson(one ?? null, rows?.teach), f = useClassFacts(rows?.teach, one?.session ?? null), own = about ? ownRow(memory.rows, about.session) : null;
@@ -28,7 +28,7 @@ export function useReview(ask: ClassRef | undefined): ReviewWorld {
     const known = rows?.students ?? [], date = about && rows ? localParts(about.startsAt, rows.timezone).date : '';
     const ids = new Set(one ? one.students.map(s => s.id) : about && rows ? rows.enrolments.filter(e => e.batch_id === about.batch && e.starts_on <= date && (!e.ends_on || e.ends_on >= date)).map(e => e.student_id) : []);
     const person = (s: { id: string; name: string }) => ({ id: s.id, name: s.name }), at = about && rows?.teach ? courseOf(rows.teach, about.batch, new Date(about.startsAt)) : null, plan = lesson.plan;
-    return { children: known.filter(s => ids.has(s.id)).map(person), everyone: known.filter(s => !ids.has(s.id)).map(person), activities: one ? activitiesOf(plan, lesson.pack).map(({ key, name }) => ({ key, name })) : [], done: (own?.done ?? []).map(d => d.key), skills: plan?.observe ?? [], pack: lesson.pack?.code ?? plan?.pack ?? 'general', topic: plan?.title || null, course: f.course || null, month: at ? at.block + 1 : 1, week: at ? at.week : (f.week % 4) + 1, lesson: plan?.title || null };
+    return { children: known.filter(s => ids.has(s.id)).map(person), everyone: known.filter(s => !ids.has(s.id)).map(person), activities: one ? activitiesOf(plan, lesson.pack).map(({ key, name }) => ({ key, name })) : [], done: (own?.done ?? []).map(d => d.key), skills: (plan?.observe ?? []).map(s => s.charAt(0).toLocaleUpperCase() + s.slice(1)), pack: lesson.pack?.code ?? plan?.pack ?? 'general', topic: plan?.title || null, course: f.course || null, month: at ? at.block + 1 : 1, week: at ? at.week : (f.week % 4) + 1, lesson: plan?.title || null };
   }, [rows, about?.session, one, lesson.plan, lesson.pack, own, f]); // eslint-disable-line react-hooks/exhaustive-deps -- `about` is made anew each time; its class is what counts
   const session = about?.session ?? '', [away, setAway] = useState<ReadonlySet<string>>(NOBODY), academy = data.academyId;
   useEffect(() => {
