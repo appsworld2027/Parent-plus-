@@ -5,8 +5,8 @@ import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
-import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
+import { readMaterial } from '../../../supabase/functions/_shared/review/material';
 import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
 
@@ -19,7 +19,7 @@ export type SortContext = {
 export type DraftLine = {
   id: string; section: 'class' | 'student' | 'you' | 'next'; student: string | null; text: string; quote: string | null; from: number | null; at: number | null; source: NoteSource; on: boolean; edited: boolean; /** Taken from "he" or "she". */ guess: boolean;
   /** A question: these children it may be; none with `unknown`: a name that is not on the list. `key`: lines that one answer settles. */ ask: string[]; unknown: boolean; said: string | null; key: string | null;
-  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Changed since it was saved. */ touched?: boolean; capture?: string | null;
+  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Not made from the words on this screen (a moment that was moved, a line of an earlier save): sorting or recording again leaves it. */ own?: boolean; /** Changed since it was saved. */ touched?: boolean; capture?: string | null;
 };
 export const kindOf = (l: DraftLine): 'ask' | 'line' => (l.ask.length || l.unknown ? 'ask' : 'line');
 export const ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
@@ -160,7 +160,7 @@ export function ideasFor(lines: readonly DraftLine[], ctx: Pick<SortContext, 'ch
   const name = (id: string | null) => { const c = ctx.children.find(x => x.id === id); return c ? callOf(c, ctx.children) : null; };
   for (const l of on) if (l.section === 'student') { const who = name(l.student); if (who) for (const s of l.skills) if (s.value === 'work' && s.skill !== 'Engagement') add(`w${l.student}${s.skill}`, t('review.idea-more-time', { name: who, skill: s.skill.toLowerCase() }), l.id); }
   for (const l of on) if (l.section === 'you' && l.theme === THEMES[0]) add('ex', t('review.idea-shorter'), l.id);
-  for (const l of on) if (l.section === 'class' && l.activity && l.worked !== null) add(`a${l.activity.key}`, t(l.worked ? 'review.idea-earlier' : 'review.idea-change', { activity: l.activity.name }), l.id);
+  for (const l of on) if (l.section === 'class' && l.activity && l.worked !== null) add(`a${l.activity.key}`, t(l.worked ? 'review.idea-earlier' : 'review.idea-change', { activity: l.activity.name.replace(/^\p{Lu}(?=\p{Ll})/u, x => x.toLocaleLowerCase()) }), l.id);
   for (const l of on) if (l.section === 'student' && /unsure|hesitan|\bshy\b|nervous/i.test(l.quote ?? l.text) && l.skills.some(s => s.skill === 'Confidence' && s.value === 'up')) { const who = name(l.student); if (who) add(`c${l.student}`, t('review.idea-early-win', { name: who }), l.id); }
   return out;
 }

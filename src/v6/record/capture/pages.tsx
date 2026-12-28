@@ -46,7 +46,7 @@ export function Sound({ of: { do: d, step, seconds, words, say } }: Page) {
     <View style={Half}>{busy ? <Btn key="pause" disabled={ends} title={t(on ? 'rec.pause' : 'rec.resume')} onPress={on ? d.hold : d.resume} style={small} /> : <Btn key="change" kind="ghost" title={t('rec.change')} onPress={d.change} style={small} />}</View>
     <RoundControl kind={busy ? 'stop' : 'record'} turning={on ? 'fast' : busy ? 'off' : 'slow'} disabled={step === 'wait' || step === 'end'} label={t(busy ? 'rec.stop' : 'rec.start')} onPress={() => { void (busy ? d.stop() : d.go()); }} />
     <View style={Half}>{!busy && <Btn kind="ghost" title={t('rec.write-short')} onPress={() => d.choose('text')} style={small} />}</View></View>}>
-    <Middle><Pill on={on}>{t(stateOf(step))}</Pill><T role="timer" size={36} weight={800} line={1.1} track={-0.03} style={{ fontVariant: ['tabular-nums'] }}>{clock(busy ? seconds : 0)}</T><Wave on={on} color={c.main} high={30} /><Quiet center>{t(busy ? 'rec.up-to-3' : 'rec.tap-to-record')}</Quiet></Middle>
+    <Middle><Pill on={on}>{t(stateOf(step))}</Pill><T role="timer" size={36} weight={800} line={1.1} track={-0.03} style={{ fontVariant: ['tabular-nums'] }}>{clock(busy ? seconds : 0)}</T><Wave on={on} color={c.main} height={30} /><Quiet center>{t(busy ? 'rec.up-to-3' : 'rec.tap-to-record')}</Quiet></Middle>
     {!busy && words !== null && <Box><SwitchRow title={t('rec.write-down')} sub={t('rec.write-down-sub')} on={words} onChange={d.writeDown} /></Box>}</CaptureSheet>;
 }
 const Over = ({ children, style, onLayout }: React.PropsWithChildren<{ style: ViewStyle; onLayout?: (e: LayoutChangeEvent) => void }>) => <View onLayout={onLayout} pointerEvents="box-none" style={[{ position: 'absolute', zIndex: 3 }, style]}>{children}</View>;

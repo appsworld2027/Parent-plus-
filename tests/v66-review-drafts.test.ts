@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
-import { phoneStore, type PhoneRow } from '../src/v6/record/store';
+import { memoryShelf, phoneStore } from '../src/v6/record/store';
 import { prepare } from '../src/v6/review/prepare';
 
 const about = { session: 's1', batch: 'b1', name: 'Saplings', startsAt: '2026-12-21T10:30:00Z', endsAt: '2026-12-21T11:30:00Z' }, HOUR = 3_600_000;
-function phone() { let now = 1_000_000; const rows = new Map<string, PhoneRow>(), store = phoneStore(() => ({ get: async k => rows.get(k), put: async r => { await Promise.resolve(); rows.set(r.key, r); }, drop: async ks => { ks.forEach(k => rows.delete(k)); }, list: async () => [...rows.values()] }), () => now); return { rows, open: () => createDrafts(store, () => now), pass: (ms: number) => { now += ms; } }; }
+function phone() { let now = 1_000_000; const shelf = memoryShelf(), rows = shelf.all, store = phoneStore({ ...shelf, change: async w => { await Promise.resolve(); await shelf.change(w); } }, () => now); return { rows, open: () => createDrafts(store, () => now), pass: (ms: number) => { now += ms; } }; }
 const d = { ...newDraft(about), words: 'Good energy', sounds: [{ id: 'x', seconds: 3, fromFile: false }] }, sounds = new Map([['x', new Blob(['s'], { type: 'audio/webm' })]]);
 
 describe('the unfinished review', () => {
@@ -15,6 +15,7 @@ describe('the unfinished review', () => {
   it('belongs to one coach and one academy', async () => { const p = phone(); await p.open().keep('u1', 'a1', d, sounds); expect(await p.open().load('u2', 'a1')).toBeNull(); expect(await p.open().load('u1', 'a2')).toBeNull(); });
   it('is gone 24 hours after it was begun, however often it was changed', async () => { const p = phone(), one = p.open(); await one.keep('u1', 'a1', d, sounds); p.pass(23 * HOUR); await one.keep('u1', 'a1', { ...d, words: 'more' }, sounds); expect((await p.open().load('u1', 'a1'))?.draft.words).toBe('more'); p.pass(HOUR); expect(one.of('u1', 'a1')).toBeNull(); expect(await p.open().load('u1', 'a1')).toBeNull(); });
   it('another review has its own 24 hours', async () => { const p = phone(), one = p.open(); await one.keep('u1', 'a1', d, sounds); p.pass(23 * HOUR); await one.keep('u1', 'a1', newDraft(about), new Map()); p.pass(2 * HOUR); expect(await p.open().load('u1', 'a1')).not.toBeNull(); });
+  it('each academy has its own: beginning one leaves the other', async () => { const p = phone(), one = p.open(); await one.keep('u1', 'a1', d, sounds); await one.keep('u1', 'a2', newDraft(about), new Map()); expect((await one.load('u1', 'a1'))?.draft.words).toBe('Good energy'); expect((await p.open().load('u1', 'a1'))?.sounds.size).toBe(1); await one.discard('u1', 'a1'); expect(p.rows.size).toBe(1); });
   it('discarded while it is being written: it stays gone', async () => { const p = phone(), one = p.open(); const writing = one.keep('u1', 'a1', d, sounds); await one.discard('u1'); await writing; expect(p.rows.size).toBe(0); expect(await one.load('u1', 'a1')).toBeNull(); });
   it('a phone that cannot keep it says so, and has it while it is open', async () => { const one = createDrafts({ saveDraft: async () => { throw new Error('full'); }, dropDraft: async () => undefined, draft: async () => null }); expect(await one.keep('u1', 'a1', d, sounds)).toBe(false); expect(one.of('u1', 'a1')?.draft.words).toBe('Good energy'); });
 });
