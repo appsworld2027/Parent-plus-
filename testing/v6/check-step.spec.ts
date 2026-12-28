@@ -56,7 +56,7 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
   test('a video: to check, AI writes, the notes', async ({ page, browser }, info) => {
     test.setTimeout(120_000); const answer = await v6On(browser, who, 'recs').then(async v => { await v.evaluate(`setStage(9);act('crdemo:ai',1)`); return notesOf(v); });
     await start(page, who, { data: { 'fn review-words': [{ text: answer.said, parts: [] }], 'fn moment-notes': [answer] } }); await take(page, 'video'); await toTheEnd(page); const done = `document.querySelector('.vrev').classList.add('done')`;
-    expect.soft(await same(page, await drawn(page, browser, who, `act('crdemo:video',1);${done}`, [SENT]), n => info.outputPath(`check-${n}`)), 'to check').toEqual([]);
+    expect.soft(await same(page, await drawn(page, browser, who, `act('crdemo:video',1);${done}`, [SENT]), n => info.outputPath(`check-${n}`), i => /^\d:\d\d \/ /.test(i.text) /* how long the short clip really ran */), 'to check').toEqual([]);
     await button(page, 'No child').click(); await page.getByTestId('v6-ai-card').getByRole('button').click(); await expect(page.getByText('Notes filled in', { exact: true })).toBeVisible();
     expect.soft(await same(page, await drawn(page, browser, who, `act('crdemo:ai',1)`), n => info.outputPath(`notes-${n}`), i => /^\d:\d\d \/ /.test(i.text)), 'the notes').toEqual([]);
   });
