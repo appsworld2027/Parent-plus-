@@ -120,7 +120,7 @@ export async function same(page: Page, v6: Page, route: string, out: (name: stri
 }
 /** Words that leave the phone on either side, or lie over each other. */
 export async function cutOff(page: Page, route: string, width: number) {
-  const low = Math.min(700, await page.getByTestId('v6-dock').boundingBox({ timeout: 300 }).then(b => b!.y, () => 700)); // what has scrolled behind the fixed bar is not over it
+  const dock = page.getByTestId('v6-dock'), low = await dock.count() ? Math.min(700, (await dock.boundingBox())!.y) : 700; // what has scrolled behind the fixed bar is not over it; a bar that is there is measured however busy the machine is
   const words = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => i.kind === 'text'), bad = words.filter(w => w.x < -1 || w.x + w.w > width + 1).map(w => w.text);
   for (const a of words) for (const b of words) if (a !== b && a.y > 80 && b.y > 80 && a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 4 && b.y < a.y + a.h - 4 && a.y < low && b.y < low) bad.push(`${a.text} over ${b.text}`);
   return bad;
