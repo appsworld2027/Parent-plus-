@@ -55,12 +55,12 @@ V6-SCR-53,screen,par_faq: Parent: ask & learn,W6,Done,src/faq/FaqChips.tsx;src/f
 V6-SCR-54,screen,par_enq: Parent: express interest,W6,Done,src/visitors/VisitorForm.tsx,src/v6/parent/Screens.tsx;src/v6/parent/enquiry.ts,testing/v6/par-enq.spec.ts;tests/v6-parent-page-candidate.test.ts,testing/v6/evidence/par_enq.webp,reference/screens/drawing__par_enq.webp,"Built and compared with the V6.5 prototype by its builder, 26 Dec 2026; the independent review is still to come. Before: Compared again with V6 by P295, 24 Dec 2026, on f0628f406. A phone number and an agreement are asked, without which no reply is possible. SQL 202612232120 applied"
 V6-SCR-55,screen,published: Page published,V6.5,Done,src/v6/identity/PageScreen.tsx,src/v6/identity/Published.tsx,testing/v6/page.spec.ts;tests/component/V6PublishShare.interact.test.tsx,testing/v6/evidence/published.webp,reference/screens/drawing__published.webp,"Built and compared with the V6.5 prototype by its builder, 26 Dec 2026; the independent review is still to come"
 V6-SCR-56,screen,pubshare: Share your page,V6.5,Done,src/v6/identity/ShareScreen.tsx;src/sharing/channels.ts,src/v6/identity/PageShare.tsx;src/v6/identity/channels.ts;src/v6/identity/channelsArt.tsx,testing/v6/page.spec.ts;tests/component/V6PublishShare.interact.test.tsx;testing/v6/share-files.spec.ts;tests/v6-page-share-links.test.ts,testing/v6/evidence/pubshare.webp,reference/screens/drawing__pubshare.webp,"Built and compared with the V6.5 prototype by its builder, 26 Dec 2026; the independent review is still to come"
-V6-SCR-57,screen,actm: Activity memory,V6.6,To do,src/v6/classes/lesson.ts;src/v6/students/taught.ts,,,,reference/screens/drawing__actm.webp,
-V6-SCR-58,screen,recs: Recordings,V6.6,To do,,,,,reference/screens/drawing__recs.webp,
-V6-SCR-59,screen,rec1: One recording,V6.6,To do,src/voice/Recorder.tsx,,,,reference/screens/drawing__rec1.webp,
-V6-SCR-60,screen,chist: Class history,V6.6,To do,,,,,reference/screens/drawing__chist.webp,
-V6-SCR-61,screen,crec: Saved class review,V6.6,To do,,,,,reference/screens/drawing__crec.webp,
-V6-SCR-62,screen,teach: My teaching,V6.6,To do,,,,,reference/screens/drawing__teach.webp,
+V6-SCR-57,screen,actm: Activity memory,V6.6,In progress,src/v6/classes/lesson.ts;src/v6/students/taught.ts,,,,reference/screens/drawing__actm.webp,
+V6-SCR-58,screen,recs: Recordings,V6.6,In progress,,,,,reference/screens/drawing__recs.webp,
+V6-SCR-59,screen,rec1: One recording,V6.6,In progress,src/voice/Recorder.tsx,,,,reference/screens/drawing__rec1.webp,
+V6-SCR-60,screen,chist: Class history,V6.6,In progress,,,,,reference/screens/drawing__chist.webp,
+V6-SCR-61,screen,crec: Saved class review,V6.6,In progress,,,,,reference/screens/drawing__crec.webp,
+V6-SCR-62,screen,teach: My teaching,V6.6,In progress,,,,,reference/screens/drawing__teach.webp,
 V6-SCR-63,screen,shr1: Shared picture: what the parent sees,V6.6,In progress,src/parent/ChildFeedbackList.tsx,src/v6/picture/SharedScreen.tsx;src/v6/picture/shares.tsx;src/ui/v6/PictureCard.tsx;src/parent/SharedPicture.tsx,testing/v6/shr1.spec.ts;testing/v6/parent-shared-picture.spec.ts;tests/v66-moment-picture-service.test.ts,,reference/screens/drawing__shr1.webp,
 V6-SHT-01,sheet state,"Record anything: How to start: audio, video, photo, a file, or write; Start this way next time",V6.6,To do,,,,,reference/screens/drawing__rec_choose.webp,
 V6-SHT-02,sheet state,"Record anything: audio, ready, nothing has started",V6.6,To do,src/voice/Recorder.tsx,,,,reference/screens/drawing__rec_audio_ready.webp,

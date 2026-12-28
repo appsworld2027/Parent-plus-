@@ -1,5 +1,4 @@
 [
-{"trace": "V6.6-CHG-32", "part": "bar", "not_yet": "Record in the bottom bar, the new bar pictures, and Home in place of Today on the tab and on buttons"},
 {"trace": "V6-SCR-15", "route": "today", "not_yet": "CHG-43 to 45: Today's activities, the class review card, the theme on the next class"},
 {"trace": "V6-SCR-22", "route": "class", "not_yet": "CHG-46: Remember for this class, Class history, Review this class"},
 {"trace": "V6-SCR-16", "route": "plan", "not_yet": "CHG-47: Remember for this class"},

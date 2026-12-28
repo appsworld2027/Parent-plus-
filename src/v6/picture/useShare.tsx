@@ -10,6 +10,7 @@ import { useLook } from '../../ui/v6/look';
 import { PictureCard } from '../../ui/v6/PictureCard';
 import { NameQuestion, useNameAnswers } from '../names/NameQuestion';
 import { useSpellings } from '../names/Spelling';
+import { SwitchRow } from '../record/parts';
 import { useShell } from '../shell/context';
 import { newId } from '../students/newId';
 import { familiesOf } from '../students/service';
@@ -18,14 +19,13 @@ import { drawPicture, type Grabbed, type Picture } from './jpeg';
 import { captionNames, cutCaption, firstName, preview, standing, suggestCaption, type Facts, type MomentForShare } from './model';
 import { loadAgreements, sharePicture, type ShareResult } from './service';
 import { sharesChanged } from './shares';
-import { SwitchRow } from './SwitchRow';
 
 export type ShareLine = { icon: string; title: string; sub: string; /** Tries again; only when that may help. */ again?: () => void };
 export type Share = { part: React.ReactElement | null; /** Why Save waits; '' when it does not. */ why: string; /** After save_capture came back. Does nothing with the switch off, never throws, may be repeated. */ send: () => Promise<ShareResult | null>; line: ShareLine | null };
 type Job = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: string[]; ids: { media: string; share: string } };
 type Read = { key: string; agreements: Facts['agreements']; connected: Facts['connected'] };
 
-export function useShare(moment: MomentForShare | null, /** The photo, or the video standing still where the coach stopped it; null when there is no picture yet. */ grab: () => Promise<Grabbed | null>): Share {
+export function useShare(moment: MomentForShare | null, /** The photo, or the video standing still where the coach stopped it; null when there is no picture yet. */ grab: () => Promise<Grabbed | null>, /** Says a short line in the sheet; left out, over the screen. */ say?: (words: string) => void): Share {
   const { t, c, coach } = useLook(), { toast } = useShell(), online = useOnline(), auth = useAuth(), owner = appRole(auth.academy) === 'Owner' && !!auth.academy, { people } = usePeople(), answers = useNameAnswers();
   useSpellings(owner ? moment?.academy ?? null : null); // the name rule then knows how a child is written in other scripts too
   const [on, setOn] = useState(false), [picture, setPicture] = useState<Picture | null>(null), [caption, setCaption] = useState(''), [read, setRead] = useState<Read | null>(null), [result, setResult] = useState<ShareResult | 'sending' | null>(null);
@@ -53,7 +53,7 @@ export function useShare(moment: MomentForShare | null, /** The photo, or the vi
   const take = async (failed: 'picture.cannot-be-shared' | 'picture.pause-first') => {
     const about = audience; let next: Picture | null = null; try { const got = await grab(); next = got && await drawPicture(got); } catch { /* said below */ }
     if (!live.current || was.current !== about) { if (next) URL.revokeObjectURL(next.url); return false; }
-    if (!next) { toast(t(failed)); return false; } put(next); return true;
+    if (!next) { (say ?? toast)(t(failed)); return false; } put(next); return true;
   };
   const turn = (next: boolean) => {
     setOn(next); if (!next || !moment) return; if (!caption.trim()) setCaption(suggestCaption(moment, everyone));
@@ -78,7 +78,7 @@ export function useShare(moment: MomentForShare | null, /** The photo, or the vi
   const box = (inside: React.ReactNode) => <View testID="v6-share" style={{ marginTop: 10, borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}>{inside}</View>;
   const reason = (words: string) => box(<><T weight={700}>{t('picture.share-with-parents')}</T>{small(words)}</>);
   const part = !moment || stands === 'none' ? null : stands === 'two' ? reason(t('picture.only-one-child')) : stands === 'not-agreed' ? reason(t(moment.mode === 'video' ? 'picture.not-agreed-video' : 'picture.not-agreed', { name })) : stands === 'not-connected' ? reason(child ? t('picture.not-connected', { name }) : t('picture.none-connected'))
-    : box(<><SwitchRow on={active} title={t('picture.share-with-parents')} message={child ? t('picture.off-and-on-one', { name: child.name }) : t('picture.off-and-on-class', { className })} onChange={turn} />
+    : box(<><SwitchRow on={active} title={t('picture.share-with-parents')} sub={child ? t('picture.off-and-on-one', { name: child.name }) : t('picture.off-and-on-class', { className })} onChange={turn} />
       {active && <>
         {moment.mode === 'video' && <>{small(t('picture.pause-the-video'), 10)}<Btn small title={t(picture ? 'picture.use-this-instead' : 'picture.use-this')} onPress={() => { void take('picture.pause-first'); }} /></>}
         {small(t('picture.caption'), 10)}

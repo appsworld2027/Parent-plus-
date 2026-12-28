@@ -69,7 +69,7 @@ export const SCREENS: [number, string, Opener][] = [
   [16, 'plan', plan('Plan')], [17, 'prep', plan('Make it your own')], [18, 'try', cls(p => CL.press(p, 'Try this today', 'try'))], [19, 'ideas', cls(p => CL.press(p, 'Explore Class Activities', 'ideas'))],
   [20, 'roadmap', cls(p => p.getByRole('button', { name: /Open →|Explore →/ }).first().click())],
   [21, 'classes', cls(CL.toClasses)], [22, 'class', cls(p => CL.toClass(p))],
-  [23, 'cancel', cls(async p => { await CL.toClasses(p); await CL.press(p, /, Beginners,/); await p.getByRole('button', { name: /^Today/ }).or(p.getByRole('tab', { name: /^Today/ })).last().click(); await p.evaluate(() => history.replaceState(null, '', '?v6change')); await p.getByRole('button', { name: /^Classes/ }).or(p.getByRole('tab', { name: /^Classes/ })).last().click(); })],
+  [23, 'cancel', cls(async p => { await CL.toClasses(p); await CL.press(p, /, Beginners,/); await p.getByRole('button', { name: /^(Today|Home)/ }).or(p.getByRole('tab', { name: /^(Today|Home)/ })).last().click(); await p.evaluate(() => history.replaceState(null, '', '?v6change')); await p.getByRole('button', { name: /^Classes/ }).or(p.getByRole('tab', { name: /^Classes/ })).last().click(); })],
   [24, 'attendance', plan('Attendance')],
   [25, 'students', stu(p => ST.tab(p, 'Students'))], [26, 'addstudents', stu(async p => { await ST.tab(p, 'Students'); await btn(p, /^(\+ )?Add students$/).click(); })],
   [27, 'student', stu(async (p, w) => { await ST.tab(p, 'Students'); await p.getByText(w.kids[0], { exact: true }).click(); })],

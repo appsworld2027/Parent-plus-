@@ -2,7 +2,7 @@
 // lane: whose folder builds it. bottomBar and tab: V6-R-01. top: "bar" logo, date, bell and three bars (V6-R-02); "title" Back and a title; "none" the screen draws its own.
 // earlier: the screen shown until the V6 one ships.
 export type EarlierScreen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps' | 'Support' | 'NeedsFeedback' | 'Speak';
-export const LANES = ['look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent'] as const;
+export const LANES = ['look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent', 'record', 'review', 'picture'] as const;
 export type Lane = typeof LANES[number];
 export const TABS = ['today', 'classes', 'students', 'feedback'] as const;
 export type Tab = typeof TABS[number];
@@ -28,6 +28,10 @@ export const ROUTES = {
   page: r('identity', 'title', null, 'Listing'), kit: r('identity', 'title', null, 'Listing'), card: r('identity', 'title', null, 'Listing'), qr: r('identity', 'title', null, 'Listing'), wa: r('identity', 'title', null, 'Listing'),
   brochure: r('identity', 'title', null, 'Listing'), creative: r('identity', 'title', null, 'Listing'), share: r('identity', 'title', null, 'Listing'),
   published: full('identity', 'none', 'Listing'), pubshare: r('identity', 'title', null, 'Listing'),
+  // V6.6: what was recorded and what the app remembers of a class. One lane for each owner: record (lane D), review (lane E), picture (lane G).
+  recs: r('record', 'title', 'feedback', 'Post'), rec1: r('record', 'title', 'feedback', 'Post'),
+  chist: r('review', 'title', 'classes', 'Schedule'), crec: r('review', 'title', 'classes', 'Schedule'), actm: r('review', 'title', 'classes', 'Schedule'), teach: r('review', 'title', 'feedback', 'Post'),
+  shr1: r('picture', 'title', 'feedback', 'Post'),
   // The coach's own look at them; a parent has the same names and never a menu (`guest` in context.tsx).
   par_open: r('parent', 'none', null, 'Listing'), par_faq: r('parent', 'title', null, 'Listing'), par_enq: r('parent', 'title', null, 'Listing'), inbox: r('parent', 'title', null, 'Support'),
 } as const satisfies Record<string, Route>;

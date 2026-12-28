@@ -17,6 +17,6 @@ test('students, add students, one student, feedback, review and sent', async ({ 
 });
 test('sent, and the question about an unclear name', async ({ page }) => {
   const data = people(SUBJECTS[0], { voice_drafts: [{ id: uuid(701), created_at: '2026-12-23T11:00:00Z', academy_id: 'academy-test', voice_note_id: uuid(751), voice_notes: { batch_id: BATCH }, voice_draft_items: [{ id: uuid(711), student_id: null, name_unclear: true, text: 'Mira was brave.', status: 'pending', scope: 'student', flag_category: null }, { id: uuid(712), student_id: KID(0), name_unclear: false, text: 'Shared.', status: 'pending', scope: 'student', flag_category: null }] }] });
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await sendOne(page, SUBJECTS[0], { data }); await big(page, 'sent'); await button(page, 'Back to Today').click();
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await sendOne(page, SUBJECTS[0], { data }); await big(page, 'sent'); await button(page, 'Back to Home').click();
   await button(page, 'Review one by one').click(); await expect(button(page, 'Mira K')).toBeVisible(); await big(page, 'review');
 });

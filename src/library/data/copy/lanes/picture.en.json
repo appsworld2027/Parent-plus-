@@ -44,7 +44,7 @@
  "picture.not-shared-name": "The caption may name another child. Your recording is saved.",
  "picture.pictures-you-shared": "Pictures you shared",
  "picture.all-parents": "All parents",
- "shr1.title": "Shared picture",
+ "shr1.shared-picture": "Shared picture",
  "shr1.what-one-sees": "What {name}’s parent sees",
  "shr1.what-parents-see": "What parents see",
  "shr1.shared-on": "Shared {date}",

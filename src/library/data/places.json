@@ -37,7 +37,6 @@
  "sent": "Sent to parents",
  "par_update": "Parent Plus: an update",
  "picture": "A picture shared with a parent",
- "shr1": "Shared picture: what the parent sees",
  "growth": "Growth",
  "glance": "At a glance",
  "observe": "Schedule observations",
@@ -70,5 +69,14 @@
  "password": "Settings: password and devices",
  "conversation": "A conversation with a family",
  "staff": "Academy: staff and roles",
- "changes": "Academy: confirm changes"
+ "changes": "Academy: confirm changes",
+ "rec": "Record anything",
+ "recs": "Recordings",
+ "rec1": "One recording",
+ "rev": "Class review: the sheet",
+ "chist": "Class history",
+ "crec": "Saved class review",
+ "actm": "Activity memory",
+ "teach": "My teaching",
+ "shr1": "Shared picture"
 }

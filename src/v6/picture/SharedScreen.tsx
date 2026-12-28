@@ -17,11 +17,11 @@ import { takeBack } from './service';
 import { SharedImage, sharesChanged, useShares } from './shares';
 
 export function SharedScreen({ params }: { params: Params }) {
-  const { t, coach } = useLook(), { back, toast } = useShell(), timeZone = useAuth().academy?.timezone, { shares, failed, again } = useShares(), here = usePeople(), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState(false);
+  const { t, coach } = useLook(), { back, toast, record } = useShell(), timeZone = useAuth().academy?.timezone, { shares, failed, again } = useShares(), here = usePeople(), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState(false);
   const share = params.share ? shares?.find(s => s.id === params.share) : shares?.[0], people = here.people;
-  if (failed || here.failed) return <Page title={t('shr1.title')}><ErrorCard onRetry={() => { again(); here.reload(); }} /></Page>;
-  if (!shares || !people) return <Page title={t('shr1.title')}><Loading /></Page>;
-  if (!share) return <Page title={t('shr1.title')}>{params.share ? <EmptyCard icon="📷" title={t('shr1.gone')} message={t('shr1.gone-message')} /> : <EmptyCard icon="📷" title={t('shr1.nothing-yet')} message={t('shr1.nothing-yet-message')} />}</Page>;
+  if (failed || here.failed) return <Page title={t('shr1.shared-picture')}><ErrorCard onRetry={() => { again(); here.reload(); }} /></Page>;
+  if (!shares || !people) return <Page title={t('shr1.shared-picture')}><Loading /></Page>;
+  if (!share) return <Page title={t('shr1.shared-picture')}>{params.share ? <EmptyCard icon="📷" title={t('shr1.gone')} message={t('shr1.gone-message')} /> : <EmptyCard icon="📷" title={t('shr1.nothing-yet')} message={t('shr1.nothing-yet-message')} action={t('shr1.record-a-moment')} onPress={() => record()} />}</Page>;
   const everyone = people.roster.students, child = everyone.find(k => k.id === share.student_id), className = people.roster.batches.find(b => b.id === share.batch_id)?.name ?? '';
   const take = async () => { if (busy) return; setBusy(true); setProblem(false); try { await takeBack(share.id); back(); toast(t('shr1.taken-back')); sharesChanged(); } catch { setProblem(true); setBusy(false); } };
   return <Page title={share.student_id ? t('shr1.what-one-sees', { name: firstName(child?.name ?? '') }) : t('shr1.what-parents-see')} sub={t('shr1.shared-on', { date: v6Date(share.shared_at, { timeZone, year: false }) })}>
