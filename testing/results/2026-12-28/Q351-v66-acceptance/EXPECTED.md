@@ -194,6 +194,12 @@ Screen rows are for four subjects (drawing, phonetics, gymnastics, football), wi
 | 38-1 | 4.6, 15038 | Coach | Share a picture, open the recording | A way to take it back | M |
 | 39-1 | 6.4, 15039 | Coach | AI off, class review with ideas | The ideas are not called AI | M |
 | 40-1 | 4.2, 15040 | Coach | A photo with one child marked, purpose Class | The line is on the child's page, or the app says where it stands | M |
+| 50-1 | 15043, 15044, 15045 | Coach | Sign in, four tabs, menu; read the browser's console and every answer | No error, no failed request; every font asked for is a font | M |
+| 50-2 | 15046 | Coach | A class review while the AI services are away | They are asked at most twice, then left alone | M |
+| 51-1 | 4.7, 12.12 | Coach | Home open on two phones; the second reviews the class; the first, not reloaded, records and reviews it too | One review; the lines of the other phone stay; no words are lost | M |
+| 52-1 | the slow-phone walk of P314 | Coach | Processor six times slower: Feedback, Home, which were open before | Back within 1.5 seconds | M |
+| 52-2 | the slow-phone walk of P314 | Coach | The same: End class | The tap is answered within a second | M |
+| 07-12 | 4.4 as changed 28 Dec 2026 | Coach | A long note without stops in which one child falls | The fall is asked, it stands on no other child; the other children keep their lines | M |
 
 ## Section 3, the screens
 
