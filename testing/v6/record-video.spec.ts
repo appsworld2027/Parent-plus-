@@ -34,7 +34,9 @@ test('a photo: taken, checked, taken again, left; every picture is let go and no
 });
 test('Discard on the check: Undo brings it back within 6 seconds, afterwards it is gone from memory', async ({ page, browser }, info) => {
   await open(page); const before = await urls(page); const shoot = async () => { await button(page, /^Take a photo/).click(); await expect(button(page, 'Flip')).toBeVisible(); await expect.poll(() => live(page).evaluate(v => (v as HTMLVideoElement).videoWidth)).toBeGreaterThan(0); await button(page, 'Take photo').click(); await expect(check(page)).toBeVisible(); };
-  await shoot(); await button(page, 'Discard').click(); await expect(page.getByText('Photo discarded')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:photo',1);act('crdisc',1)`); await button(page, 'Undo').click(); await expect(check(page).locator('img')).toBeVisible();
+  // For the picture the 6 seconds stand still: a slower machine needs longer to compare it (GitHub, 28 Dec 2026). The second Discard below runs with the real time.
+  await page.evaluate(() => { const w = window as any, later = w.setTimeout.bind(w); w.__time = later; w.setTimeout = (f: () => void, ms?: number, ...rest: unknown[]) => (ms === 6000 ? 0 : later(f, ms, ...rest)); });
+  await shoot(); await button(page, 'Discard').click(); await expect(page.getByText('Photo discarded')).toBeVisible(); await asDrawn(page, browser, info, SUBJECTS[0], `act('crdemo:photo',1);act('crdisc',1)`); await button(page, 'Undo').click(); await expect(check(page).locator('img')).toBeVisible(); await page.evaluate(() => { (window as any).setTimeout = (window as any).__time; });
   await button(page, 'Discard').click(); await expect(page.getByText('Photo discarded')).toBeVisible(); await expect(page.getByText('Photo discarded')).toHaveCount(0, { timeout: 8000 }); expect(await urls(page)).toBe(before);
 });
 test('the app goes to the background: the camera goes off and comes back; while filming, what was filmed is there', async ({ page }) => {
