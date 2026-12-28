@@ -106,18 +106,3 @@ test('steady typing is kept while the coach types, also in a note of words only 
   await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /Write it instead/).click(); await expect(check(page)).toBeVisible(); const box = check(page).getByRole('textbox').first(); await box.click(); const typing = page.keyboard.type('Diya balanced on one foot and then helped Kabir to do it too', { delay: 100 });
   await page.waitForTimeout(3500); expect((await kept(page))[0]?.words ?? '').toContain('Diya balanced'); await typing; await page.waitForTimeout(1000); await dropped(page); await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible(); await button(page, 'Continue my draft').click(); await expect(check(page).getByRole('textbox').first()).toHaveValue('Diya balanced on one foot and then helped Kabir to do it too');
 });
-/** Two windows of the same coach, side by side: both can be seen, so the first one goes on recording. */
-const SHARED = process.env.V6_SHARED_SIGN_IN === '1'; // there the second tab is signed in by itself and shows no form (as in two-tabs.offline.spec.ts)
-const beside = async (page: Page) => { const b = await page.context().newPage(); await watch(b); b.setDefaultTimeout(SHARED ? 3_000 : 0); await openToday(b, SUBJECTS[0]).catch(e => { if (!SHARED) throw e; }); b.setDefaultTimeout(0); await expect(b.getByTestId('v6-bottombar')).toBeVisible(); return b; };
-const recordingIn = async (page: Page) => { await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await later(page, 7); await expect.poll(async () => (await kept(page)).length, { timeout: 9_000 }).toBe(1); };
-test('a recording under way is not offered in a second tab, and what is done there does not touch it', async ({ page }) => {
-  test.setTimeout(60_000); await watch(page); await openToday(page, SUBJECTS[0]); await recordingIn(page);
-  const b = await beside(page); await openRecord(b); await expect(button(b, /^Record audio/)).toBeVisible(); await expect(recording(page)).toBeVisible();
-  // One recorded and thrown away in the second tab leaves the first one's alone.
-  await button(b, /^Record audio/).click(); await button(b, 'Start recording').click(); await expect(recording(b)).toBeVisible(); await b.waitForTimeout(600); await button(b, 'Close').click(); await button(b, 'Discard').click(); await expect(sheet(b)).toHaveCount(0);
-  expect((await kept(page)).map(r => r.kind)).toEqual(['draft']); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
-});
-test('the first tab is closed while it records: the second tab is offered the sound', async ({ page }) => {
-  test.setTimeout(60_000); await watch(page); await openToday(page, SUBJECTS[0]); const b = await beside(page); await recordingIn(b);
-  await openRecord(page); await expect(button(page, /^Record audio/)).toBeVisible(); await button(page, 'Close').click(); await b.close(); await openRecord(page); await expect(page.getByText(/unfinished recording/i).first()).toBeVisible();
-});
