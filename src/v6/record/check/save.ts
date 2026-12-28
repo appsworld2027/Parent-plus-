@@ -15,8 +15,10 @@ export type SaveIO = Pick<SoundStore, 'keepSound' | 'removeSound'> & { /** Throw
 
 /** The words for each refusal of save_capture (CLASS_REVIEW_HINTS). */
 export const refusedAs = (hint: string): AppTextKey => (hint === 'agreement' ? 'check.not-saved-agreement' : hint === 'child' ? 'check.not-saved-child' : 'check.not-saved');
-export async function saveCheck(data: CaptureData, sound: Blob | null, io: SaveIO, name?: string): Promise<Saved | { problem: AppTextKey }> {
+/** `who`: the child whose parent has not agreed, as the server names it. */
+export type Problem = { problem: AppTextKey; who?: string };
+export async function saveCheck(data: CaptureData, sound: Blob | null, io: SaveIO, name?: string): Promise<Saved | Problem> {
   const { id, has_sound, seconds, mode } = data.capture;
   if (has_sound) { if (!sound) return { problem: mode === 'video' ? 'check.not-stored-sound' : 'check.not-stored' }; try { await io.keepSound(id, sound, { seconds: seconds ?? null, ...(name && { name }) }); } catch { return { problem: mode === 'video' ? 'check.not-stored-sound' : 'check.not-stored' }; } }
-  try { return await io.save(data); } catch (e) { if (has_sound) await io.removeSound(id).catch(() => undefined); return { problem: refusedAs(String((e as { hint?: unknown } | null)?.hint ?? '')) }; }
+  try { return await io.save(data); } catch (e) { if (has_sound) await io.removeSound(id).catch(() => undefined); const { hint, details } = (e ?? {}) as { hint?: unknown; details?: unknown }; return { problem: refusedAs(String(hint ?? '')), ...(hint === 'agreement' && !!details && { who: String(details) }) }; }
 }
