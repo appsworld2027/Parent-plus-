@@ -98,4 +98,5 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
   it('M11 dictation without a stop is cut to what the database takes', () => { const w = 'we ran and jumped around the hall '.repeat(60).trim().replaceAll(' and ', ' '), l = sort(w); expect(l.length).toBeGreaterThan(3); for (const x of l) expect(x.quote!.length).toBeLessThanOrEqual(500); expect(l.map(x => x.quote).join(' ')).toBe(w); });
   it('M12 a small i is the coach', () => expect(sort('i spent too much time explaining.')[0].section).toBe('you'));
   it('"I did not talk too long" gives no theme', () => expect(sort('I did not talk too long.')[0].theme).toBeNull());
+  it('one of two Miras twice in a sentence: asked each time', () => { const l = sort('Mira was brave and Mira was shy.'); expect(l.map(x => [x.said, x.text])).toEqual([['Mira', 'Brave'], ['Mira', 'Shy']]); expect(answerAsk(l, 0, 'mira1').map(x => x.student)).toEqual(['mira1', null]); });
 });

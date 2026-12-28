@@ -2,7 +2,7 @@
 // "Class" is a class date with a saved review or a kept moment. No percentage, score, rank, comparison of children or "mastered" (V6-R-83); a pattern needs three classes (V6-R-82).
 import { CLASS_REVIEW_LIMITS, type ClassMemoryRow, type ClassReviewOut, type NoteSection, type NoteSource, type SafetyKind, type SkillOut, type SkillValue } from '../../contracts/classReview';
 import { shipped, type Words } from '../../library';
-import { classmates, firstName, namesAnother, type KnownChild } from './names';
+import { classmates, firstName, mentionsIn, namesAnother, type KnownChild } from './names';
 
 export type { KnownChild } from './names';
 /** One kept line. section "you" is a line of My teaching, there only for the coach who wrote it. */
@@ -175,8 +175,6 @@ const WEEK_MS = 7 * 86_400_000;
 /** "The last class without a review" (V6-GAP-25): classes that are over, ended in the last 7 days, not cancelled, not reviewed by this coach; the newest two. The caller gives only the coach's own classes. */
 export const waitingReviews = <C extends { id: string; endsAt: string; over: boolean; cancelled: boolean }>(classes: readonly C[], rows: readonly ClassMemoryRow[], now: Date): C[] =>
   classes.filter(c => c.over && !c.cancelled && now.getTime() - Date.parse(c.endsAt) <= WEEK_MS && !ownRow(rows, c.id)?.review).sort((a, b) => Date.parse(b.endsAt) - Date.parse(a.endsAt)).slice(0, 2);
-/** What was kept for the next class and names this child, newest first, at most three. A first name that two children share counts only with the whole name. */
-export function nextFor(days: readonly ClassDay[], child: KnownChild, children: readonly KnownChild[]): (MemoryNote & { startsAt: string })[] {
-  const first = firstName(child.name), alone = children.filter(c => small(firstName(c.name)) === small(first)).length <= 1, said = new RegExp(`(?<![\\p{L}\\p{M}])(?:${[child.name, ...(alone ? [first] : [])].map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{M}])`, 'iu');
-  return newestFirst(days).flatMap(d => d.notes.filter(n => n.section === 'next' && !!first && said.test(n.body)).map(n => ({ ...n, startsAt: d.startsAt }))).slice(0, 3);
-}
+/** What was kept for the next class and means this child and nobody else, newest first, at most three. A name two children share claims nothing. */
+export const nextFor = (days: readonly ClassDay[], child: KnownChild, children: readonly KnownChild[]): (MemoryNote & { startsAt: string })[] =>
+  newestFirst(days).flatMap(d => d.notes.filter(n => n.section === 'next' && mentionsIn(n.body, children).some(m => m.ids.length === 1 && m.ids[0] === child.id)).map(n => ({ ...n, startsAt: d.startsAt }))).slice(0, 3);

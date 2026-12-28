@@ -4,7 +4,7 @@ import { SIZES, SUBJECTS, fits, open, press, same, toClasses, v6At } from './cla
 
 /** Opens Classes, does `first` there, then follows the direct link. */
 async function toChange(page: Page, first?: () => Promise<void>) {
-  await toClasses(page); await first?.(); await press(page, /^Today/, 'today').catch(async () => { await page.getByRole('tab', { name: /^Today/ }).click(); });
+  await toClasses(page); await first?.(); await press(page, /^Home/, 'today').catch(async () => { await page.getByRole('tab', { name: /^Today/ }).click(); });
   await page.evaluate(() => history.replaceState(null, '', '?v6change')); await page.getByRole('button', { name: /^Classes/ }).or(page.getByRole('tab', { name: /^Classes/ })).last().click();
   await expect(page.getByTestId('v6-cancel')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0);
 }
