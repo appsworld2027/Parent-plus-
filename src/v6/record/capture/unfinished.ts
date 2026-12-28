@@ -10,9 +10,10 @@ import { alone, openTabs, type Tabs } from './oneTab';
 export type Whose = { owner: string; academy: string };
 export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'>; /** The class as it was called, for the question next time. */ className?: string };
 type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'readDraft' | 'dropDraft'>;
+/** Record opens at once: longer it does not wait for the phone to say what became of a draft it has itself. */ const SOON_MS = 1_500;
 const idIn = (kept: { data: unknown } | null): string | undefined => (kept?.data as Unfinished | null | undefined)?.taken?.id;
 export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs: Tabs = alone) {
-  let here: { whose: Whose; at: number; what: Unfinished } | null = null, queue: Promise<unknown> = Promise.resolve(), left = 0;
+  let here: { whose: Whose; at: number; what: Unfinished; /** The phone has it too. */ kept?: boolean } | null = null, queue: Promise<unknown> = Promise.resolve(), left = 0;
   /** Dropped here, though the phone may not have answered: never offered again. */ const gone = new Set<string>(); let written = '';
   let over: ReturnType<typeof setTimeout> | undefined; const sheet = (w: Whose) => `record ${w.academy}` as const, same = (a: Whose, b: Whose) => a.owner === b.owner && a.academy === b.academy;
   /** What this page has: no other tab offers it, drops it or writes over it until it is let go. */
@@ -27,6 +28,12 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
   /** One after the other, so that an older draft never arrives after it was dropped. */
   const next = (work: () => Promise<unknown>): Promise<boolean> => { const run = queue.then(work).then(() => true, () => false); queue = run; return run; };
   const forget = () => { clearTimeout(over); if (here?.what.taken.uri) URL.revokeObjectURL(here.what.taken.uri); here = null; };
+  /** What was put aside here may have been taken up in another tab since: changed, saved or thrown away. The phone knows. Not asked for a photo or video, which is only here, nor for what the phone did not keep; a phone that does not answer soon changes nothing. */
+  const since = async (was: NonNullable<typeof here>): Promise<'same' | 'gone' | 'changed'> => {
+    const { whose: w, what: { taken } } = was; if (!was.kept || taken.mode === 'photo' || taken.mode === 'video' || (taken.blob && !mayStay(taken.blob))) return 'same'; let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = (async () => { await queue; if (await theirs(w)) return 'gone'; const there = await phone.readDraft(w.owner, sheet(w)); if (idIn(there) !== taken.id) return 'gone'; return JSON.stringify((there!.data as Unfinished).values) === JSON.stringify(was.what.values && { ...was.what.values, share: null }) ? 'same' : 'changed'; })();
+    try { return await Promise.race([look, new Promise<'same'>(done => { timer = setTimeout(() => done('same'), SOON_MS); })]); } catch { return 'same'; } finally { clearTimeout(timer); }
+  };
   const store = {
     /** This page works on it from now on. Said when it begins, so that the first write, perhaps the last thing a page can do, is the write alone. */
     begin(whose: Whose, id: string) { const was = left; return next(() => hold(whose, id, was)); },
@@ -37,9 +44,9 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
       return phone.saveDraft(whose.owner, sheet(whose), { taken: { ...taken, blob: null, uri: null, sound: null }, values: values && { ...values, share: null }, ask, className }, sounds);
     }); },
     /** "Finish later": the original waits in memory too. */
-    hold(whose: Whose, what: Unfinished) { if (here && here.what.taken.uri !== what.taken.uri) forget(); here = { whose, at: now(), what }; clearTimeout(over); over = setTimeout(forget, UNFINISHED_MS); /* also in a page that stays open */ return store.write(whose, what); },
+    hold(whose: Whose, what: Unfinished) { if (here && here.what.taken.uri !== what.taken.uri) forget(); here = { whose, at: now(), what }; clearTimeout(over); over = setTimeout(forget, UNFINISHED_MS); /* also in a page that stays open */ const mine_ = here; return store.write(whose, what).then(kept => { mine_.kept = kept; return kept; }); },
     async read(whose: Whose): Promise<Unfinished | null> {
-      if (here && (!same(here.whose, whose) || now() - here.at >= UNFINISHED_MS)) forget(); if (here) return here.what;
+      if (here && (!same(here.whose, whose) || now() - here.at >= UNFINISHED_MS)) forget(); const was = here; if (was) { const now_ = await since(was); if (here !== was) return here?.what ?? null; /* signed out meanwhile */ if (now_ === 'same') return was.what; forget(); }
       await queue; if (await theirs(whose)) return null; const kept = await phone.draft<Unfinished>(whose.owner, sheet(whose)); if (!kept?.data?.taken) return null;
       const { taken } = kept.data; if (gone.has(taken.id)) { void store.drop(whose, taken.id); return null; } const sound = kept.sounds.find(s => s.id === taken.id)?.blob ?? null;
       return { ...kept.data, taken: taken.mode === 'text' ? taken : sound ? { ...taken, blob: sound, sound } : { ...taken, lost: true } };

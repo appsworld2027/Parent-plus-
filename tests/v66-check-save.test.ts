@@ -18,6 +18,7 @@ describe('one Save', () => {
   it('the server says no: the sound is taken out again and the coach reads why', async () => {
     for (const [e, problem] of [[refusal('22023', 'child'), 'check.not-saved-child'], [refusal('PGRST202'), 'check.not-saved'], [new Error('odd'), 'check.not-saved']] as const) { const i = io({ save: async () => { throw e; } }); expect(await saveCheck(data(), sound, i)).toEqual({ problem }); expect(i.log).toEqual(['sound c1', 'gone c1']); }
   });
+  it('saved already under that number, from another tab: the sound that is kept stays; refused for an agreement it goes', async () => { const after = async (hint: string) => { const i = io({ save: async () => { throw refusal('P0409', hint); } }); expect(await saveCheck(data(), sound, i)).toHaveProperty('problem'); return i.log; }; expect(await after('different')).toEqual(['sound c1']); expect(await after('agreement')).toEqual(['sound c1', 'gone c1']); });
   it('refused for an agreement: it is known for whom', async () => { const e = Object.assign(refusal('42501', 'agreement'), { details: 'k1' }); expect(await saveCheck(data({ has_sound: false }), null, io({ save: async () => { throw e; } }))).toEqual({ problem: 'check.not-saved-agreement', who: 'k1' }); });
 });
 
