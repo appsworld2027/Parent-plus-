@@ -40,13 +40,13 @@ export function skillBook(own: readonly string[]) { const all = new Map([...SKIL
 export function forChild(text: string, own: string, allowed: readonly string[], names: Disguise): string | null {
   if (names.labelsIn(text).some(l => l !== own && !allowed.includes(l))) return null;
   const mine = names.name(own) ?? '', bare = text.replace(new RegExp(`^${own}(?!['’]s (?:\\p{L}+ )?(?:mother|father|mom|mum|mummy|dad|daddy|papa|parents?|sister|brother|friend|partner|cousin|aunt|uncle|grand\\p{L}+|team|group)(?!\\p{L})| ?(?:ki|ka|ke|की|का|के)(?!\\p{L}))(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`, 'u'), '');
-  const out = names.show(bare, l => (l === own ? mine : names.who(l)?.word ? names.name(l) : 'a classmate')).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
+  const out = names.show(bare, l => (l === own ? mine : names.mate(l))).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
 }
 /** The sentence itself as a line, for what is not sent to anybody. Never on a child's page by itself (P314, 28 Dec 2026): the coach says whose it is. */
 function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
   const label = s.about, only = label ? names.who(label) : null, bare = s.sent.replace(/[.\s]+$/, '');
   const text = label ? forChild(bare, label, s.labels, names) : null, all = s.open && s.people.length > 1 ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
-  return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, l => (names.who(l)?.word ? names.name(l) : 'a classmate'))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
+  return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, names.mate)) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
