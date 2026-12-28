@@ -98,7 +98,7 @@ test('an invited coach: the safety card is not asked for and warns, families onl
 test('families: Invite goes to that student in V6, Back returns; a list that fails can be tried again', async ({ page }) => {
   await door(page, 'Families', { rpcs: { get_coach_families: { fail: 500 } } }); await expect(page.getByText('The Families list could not be loaded. Please try again.')).toBeVisible();
   await answer(page, { rpcs: DATA.rpcs }); await button(page, 'Try again').click(); await button(page, 'Invite Mira S\'s family').click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-student').getByRole('heading', { name: 'Mira S' })).toBeVisible();
-  await expect(page.getByRole('dialog').getByText('Connect Mira S’s parent', { exact: true })).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0); // the invitation itself (QA-DEF-15036)
+  await expect(page.getByRole('dialog').getByText('Connect Mira S’s parent', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); /* it listens for Escape a moment after it is drawn */ await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0); // the invitation itself (QA-DEF-15036)
   await button(page, 'Back').click(); await expect(page.getByTestId(ID.Families)).toBeVisible();
 });
 test('families: disconnecting asks first, and a failure keeps the family', async ({ page }) => {
