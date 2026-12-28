@@ -12,6 +12,7 @@ export type Facing = 'environment' | 'user';
 export type CaptureEngine = Omit<RecorderEngine, 'stop'> & {
   /** Shows the camera; nothing is recorded yet. Again with the other side: turns it round. `lost`: another app took it. */ open(facing: Facing, lost?: () => void): Promise<MediaStream>;
   stop(): Promise<RecordedAudio & { sound?: Blob | null }>;
+  /** What was recorded up to now, as one sound (of a video only its sound), without stopping: for the draft on the phone, so that a page the phone drops loses seconds and not everything. null: nothing yet. */ soFar(): Promise<RecordedAudio | null>;
   pause(): void; resume(): void; /** Recorded so far, without the pauses. */ seconds(): number;
 };
 /** off: refused, or in use elsewhere. none: this device has none. */
@@ -65,6 +66,11 @@ export function createWebEngine(kind: 'audio' | 'video' | 'photo' = 'audio'): Ca
     pause() { if (rec?.state !== 'recording' || heldAt) return; heldAt = Date.now(); [rec, beside].forEach(r => { try { r?.pause?.(); } catch { /* it has just ended */ } }); },
     resume() { if (!heldAt || rec?.state !== 'paused') return; held += Date.now() - heldAt; heldAt = 0; [rec, beside].forEach(r => { try { r?.resume?.(); } catch { /* it has just ended */ } }); },
     seconds: now,
+    async soFar() {
+      const from = film ? beside : rec, mine = turn, store = film ? sounds : chunks; if (!from || !startedAt) return null; const long = now();
+      if (from.state !== 'inactive') await new Promise<void>(done => { const late = setTimeout(done, 1000), end = () => { clearTimeout(late); done(); }; from.addEventListener?.('dataavailable', end, { once: true }); try { from.requestData(); } catch { end(); } });
+      if (mine !== turn || !store.length || long < 0.5) return null; const mime = (from.mimeType || 'audio/webm').split(';')[0]; return { blob: new Blob(store, { type: mime }), seconds: long, mime };
+    },
     async stop() {
       if (!rec) throw new Error('Not recording');
       const mine = rec, second = beside; asked = true; let late: ReturnType<typeof setTimeout> | undefined; const long = now();

@@ -183,7 +183,7 @@
  "rev.add-more": "Add more",
  "rev.record-again": "Record again",
  "rev.if-prepare": "If you tap Prepare my review",
- "rev.sound-goes": "Our speech service turns this recording into words, then AI sorts them. It is used for nothing else and the sound is not saved in the cloud. It is deleted when you save, unless you keep it on this phone.",
+ "rev.sound-goes": "The recording is sent once to be turned into words, and is not kept there. AI sorts your words into class, students and you. It is deleted when you save, unless you keep it on this phone.",
  "rev.words-go": "AI sorts your words into class, children and you. It is used for nothing else.",
  "rev.prepare": "Prepare my review",
  "rev.write-myself": "Write it myself instead",
@@ -329,5 +329,6 @@
  "rev.class-gone": "This class can’t be opened any more, so its draft can’t be finished.",
  "rev.saved-there": "Saved on your other phone",
  "rev.what-we-heard": "What we heard. Check it",
- "rev.sort-here": "Don’t wait, sort it on this phone"
+ "rev.sort-here": "Don’t wait, sort it on this phone",
+ "rev.who-is-this": "Who is this about?"
 }

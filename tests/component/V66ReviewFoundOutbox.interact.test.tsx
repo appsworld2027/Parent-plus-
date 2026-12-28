@@ -31,7 +31,7 @@ const text = () => document.body.textContent ?? '';
 beforeEach(() => { Object.assign(box, { words: [], sort: [], saves: [], fail: [], back: null, online: true, engine: null, rows: [], wait: null, go: [], captures: [], noRow: false, unread: false, role: 'owner' }); box.phone.rows.clear(); box.phone.full = false; closed = 0; drafts.forget(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { localStorage.clear(); sessionStorage.clear(); await act(async () => { root.unmount(); }); host.remove(); });
 
-const mic = () => ({ start: async () => undefined, stop: async () => ({ blob: new Blob(['s'], { type: 'audio/webm' }), seconds: 1, mime: 'audio/webm' }), cancel: () => undefined, pause: () => undefined, resume: () => undefined, seconds: () => 1 });
+const mic = () => ({ start: async () => undefined, stop: async () => ({ blob: new Blob(['s'], { type: 'audio/webm' }), seconds: 1, mime: 'audio/webm' }), cancel: () => undefined, pause: () => undefined, resume: () => undefined, seconds: () => 1, soFar: async () => null });
 const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)); });
 const kinds = () => [...box.phone.rows.values()].map((r: any) => r.kind);
 
