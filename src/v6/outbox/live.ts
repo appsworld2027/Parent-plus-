@@ -132,6 +132,10 @@ export const queuedTicks = async (owner: string): Promise<Item<TickData>[]> => a
 export async function keepCapture(a: { owner: string; academy: string } & CaptureData): Promise<{ how: 'saved'; state: CaptureSaved['state'] } | { how: 'kept' }> {
   const id = a.capture.id; try { return (await outbox.keep(captureItem(a))) === 'saved' ? { how: 'saved', state: captured.get(id)?.state ?? 'alone' } : { how: 'kept' }; } finally { captured.delete(id); }
 }
+/** What became of a recording that waited; null: it still waits, or nothing is known of it. */
+export async function captureLater(owner: string, id: string): Promise<{ how: 'saved'; state: CaptureSaved['state'] } | { how: 'refused'; hint: string } | null> {
+  const i = await outbox.find('capture', id, owner); if (i) return i.refused ? { how: 'refused', hint: (i.data as CaptureData).hint ?? '' } : null; const end = captured.get(id); return end ? { how: 'saved', state: end.state } : null;
+}
 /** Recordings that are on this phone and not on the server, oldest first. Refused: the coach is asked what to do with the words. */
 export async function queuedCaptures(owner: string, academy: string): Promise<(CaptureData & { state: 'waiting' | 'refused' })[]> { return (await outbox.all('capture', owner) as Item<CaptureData>[]).filter(i => i.academy === academy).map(i => ({ ...i.data, state: i.refused ? 'refused' as const : 'waiting' as const })); }
 export async function dropCapture(owner: string, id: string) { const i = await outbox.find('capture', id, owner); if (i) await outbox.drop(i.id); }

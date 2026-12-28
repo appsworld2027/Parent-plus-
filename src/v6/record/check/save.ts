@@ -11,6 +11,8 @@ export type SoundStore = {
 export const soundsOf = (phone: Pick<OnePhone, 'keep' | 'sound' | 'remove'>): SoundStore => ({ keepSound: (id, sound, { seconds, name }) => phone.keep(id, sound, seconds ?? 0, name), soundOf: async id => (await phone.sound(id))?.blob ?? null, removeSound: id => phone.remove(id) });
 /** 'kept': no connection, the words go by themselves later. */
 export type Saved = { how: 'saved'; state: CaptureSaved['state'] } | { how: 'kept' };
+/** What became of the words that waited, while the page is still open. */
+export type Later = Extract<Saved, { how: 'saved' }> | { how: 'refused'; hint: string };
 export type SaveIO = Pick<SoundStore, 'keepSound' | 'removeSound'> & { /** Throws the server's refusal. */ save: (data: CaptureData) => Promise<Saved> };
 
 /** The words for each refusal of save_capture (CLASS_REVIEW_HINTS). */
