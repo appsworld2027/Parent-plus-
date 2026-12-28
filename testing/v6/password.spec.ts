@@ -74,6 +74,13 @@ test('somebody else signs in to this browser while the page of the link is open:
   await button(page, 'Save new password').click(); await expect(page.getByTestId('v6-new-password')).toBeHidden(); expect(await seen(page)).toEqual({ keys: ['Bearer link.key.ravi'], named: ['ravi@example.test'] });
   await expect(page.getByText('The new password of ravi@example.test was saved. Another account is signed in here.')).toBeVisible();
 });
+for (const how of ['Save', 'Cancel'] as const) test(`QA-DEF-15035: the sign-in was ended in another tab while the page of the link is open: ${how} ends at the sign-in page, with true words`, async ({ page }) => {
+  await watch(page); await PAGES['new-password'](page); await expect(page.getByTestId('v6-new-password')).toBeVisible(); for (const l of ['New password', 'Confirm password']) await page.getByLabel(l, { exact: true }).fill('eight888');
+  await page.evaluate(() => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-/.test(k) && !/code-verifier/.test(k)) area.removeItem(k); }); // all pieces of it, as a sign-out does
+  await button(page, how === 'Save' ? 'Save new password' : 'Cancel').click(); await expect(page.getByTestId('v6-new-password')).toBeHidden(); await expect(button(page, 'I already have an account').or(button(page, 'Sign in')).first()).toBeVisible();
+  if (how === 'Save') await expect(page.getByText('Your new password was saved. Other devices will need to sign in again.')).toBeVisible(); expect((await seen(page)).keys).toEqual(how === 'Save' ? ['Bearer link.key.ravi'] : []);
+  await page.waitForTimeout(1500); await expect(page.getByText(/could not (be checked|complete)/)).toHaveCount(0); await page.reload(); await expect(button(page, 'I already have an account').or(button(page, 'Sign in')).first()).toBeVisible(); await expect(page.getByTestId('v6-new-password')).toHaveCount(0);
+});
 test('a refused link never asks a signed-in coach for a new password', async ({ page }) => {
   await backend(page, { academy: true }); await page.goto('/'); await button(page, 'I already have an account').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
   await watch(page, true); await page.goto('/auth/recovery?code=used-link'); await expect(page.getByTestId('v6-today')).toBeVisible(); await page.waitForTimeout(1500); expect((await seen(page)).named).toEqual([]); await expect(page.getByTestId('v6-today')).toBeVisible();
