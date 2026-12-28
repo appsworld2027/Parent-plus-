@@ -39,7 +39,7 @@ seen.onForget(() => { left = null; });
 /** The page does not wait longer than this for the notes: everything else on it works without them. */
 const WAIT_MS = 2500;
 export function StudentScreen({ params }: { params: Params }) {
-  const { t } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(true), owner = appRole(role) === 'Owner';
+  const { t } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(true, true), owner = appRole(role) === 'Owner';
   const spelt = useSpellings(academy), today = dayIn(timezone), id = params.student ?? '';
   const memory = useMemory(null), agreement = useAgreement(academy, id), { shares } = useShares({ student: id }), [part, setPart] = useState<Part>(() => { const was = left; left = null; return was?.child === id ? was.part : 'over'; }), [late, setLate] = useState(false);
   const [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [again, setAgain] = useState(0);
