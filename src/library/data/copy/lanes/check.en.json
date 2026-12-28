@@ -179,7 +179,7 @@
  "rec1.original-gone": "Original not kept",
  "rec1.not-shared": "Not shared with parents or your academy",
  "rec1.shared": "Only you see this page; its picture is with a parent",
- "rec1.other-phone": "The sound is on the phone you recorded with, or its 30 days are over.",
+ "rec1.other-phone": "The sound is not on this phone. It stays only on the phone you recorded with, for up to 30 days, and its browser may clear it sooner.",
  "rec1.remove-sound": "Remove only the sound",
  "rec1.remove-original": "Remove only the original",
  "rec1.ask-original": "Remove only the original?",
