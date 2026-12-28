@@ -1,4 +1,4 @@
-# The four memory screens, `v6.6/history`, commit f88a046af: verdict waits for the browser tests
+# The four memory screens, `v6.6/history`, commit f88a046af: MERGE
 
 P358, 28 Dec 2026. Only what changed since c525913a5 was read; the 38 pairs of app and prototype are those of `history-c525913a5.md` and were not looked at again by eye.
 
@@ -6,4 +6,4 @@ P358, 28 Dec 2026. Only what changed since c525913a5 was read; the 38 pairs of a
 
 **Left, LOW:** "Originals: Not kept" is fixed text; it becomes untrue as soon as "Keep on phone" of the review sheet is joined. `names.ts` here is older than 0cd6456d9: join `v6.6/review` with it.
 
-**Ran at f88a046af:** typecheck; two unit test files 94 PASS. **NOT RUN:** the browser tests of the four screens (the port was taken; an earlier version of this file wrongly said they passed), rights on a real database through the app, a real phone, a screen reader.
+**Ran at f88a046af:** typecheck; two unit test files 94 PASS; the browser tests of the four screens (chist, crec, actm, teach) 90 PASS, run on a port of their own after a first try that did not start. **NOT RUN:** rights on a real database through the app, a real phone, a screen reader.
