@@ -11,11 +11,13 @@ import { markReviewTags } from './gallery';
 const REACH = 2;
 /** Of 255. Two gradients drawn by CSS and by SVG differ by 1 or 2 through rounding; an eye does not see 3. */
 const TONE = 3;
+/** Under the glow of Record the same edge 1 point lower also has a slightly other tint (measured: 4 to 6 of 255). Only there, and only for a colour that is looked for beside its place. */
+const TINT = 6, SPREAD = 16;
 /** Fewer different points than this close together are the edge of a curve, not a fault (a 4 by 4 dot is 16). */
 const SPECK = 12;
 const WIDTH = 390, HEIGHT = 812;
 
-export type Shot = { w: number; h: number; rgb: Uint8Array };
+export type Shot = { w: number; h: number; rgb: Uint8Array; /** Where the glow of Record lies (V6.6). */ glow?: { x: number; y: number; w: number; h: number } };
 /** The screen as it opens, and the same screen on a phone tall enough to show all of it (left out when everything already fits). */
 export type Photo = { seen: Shot; whole?: Shot; /** How far it scrolls. */ over?: number };
 
@@ -99,7 +101,9 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   if (ours) await approvedPictures(page);
   // The ring around Record never stops (V6.6): on both sides it stands at its start for the picture. How it turns is asked in record-bar.spec.ts.
   const held = await page.evaluate(() => { const ring = (a: Animation) => /^(aring|v6-ring)$/.test((a as CSSAnimation).animationName ?? ''), all = document.getAnimations(), was = all.some(a => a.playState === 'paused' && !ring(a)); all.filter(ring).forEach(a => { a.pause(); a.currentTime = 0; }); return was; });
-  const take = async () => decode(await page.locator(root).screenshot({ animations: held ? 'allow' : 'disabled' }));
+  const glow = (): Promise<Shot['glow']> => page.evaluate(([sel, more]) => { const box = document.querySelector(sel as string)!, own = box.getBoundingClientRect(), n = more as number, r = [...box.querySelectorAll('[data-v6ring=glow]')].pop()?.getBoundingClientRect();
+    return r && r.width ? { x: r.x - own.x - n, y: r.y - own.y - n, w: r.width + 2 * n, h: r.height + 2 * n } : undefined; }, [root, SPREAD] as const);
+  const take = async (): Promise<Shot> => ({ ...decode(await page.locator(root).screenshot({ animations: held ? 'allow' : 'disabled' })), glow: await glow() });
   const scrolled = await page.evaluate(sel => { const box = document.querySelector(sel)!; return [...box.querySelectorAll('*')].map(e => (/auto|scroll/.test(getComputedStyle(e).overflowY) ? { over: e.scrollHeight - e.clientHeight, top: e.scrollTop, tall: e.clientHeight } : null)).filter(s => s && s.over > 0 && s.tall > 200) as { over: number; top: number }[]; }, root);
   const photo: Photo = { seen: await take() }, over = Math.max(0, ...scrolled.map(s => s.over)); photo.over = over;
   const tall = heightOf(page, HEIGHT + over); // asked also of a screen that does not scroll: it is one half of a comparison too
@@ -116,12 +120,12 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
 
 // ---------- comparing them ----------
 /** Is the colour at point i of `one` found in `other` within REACH of that point? Each of red, green and blue may lie anywhere between the darkest and lightest there. */
-function found(one: Shot, other: Shot, i: number, h: number): boolean {
-  const { w } = one, x = i % w, y = (i / w) | 0;
+function found(one: Shot, other: Shot, i: number, h: number, glow?: Place): boolean {
+  const { w } = one, x = i % w, y = (i / w) | 0, tone = glow && x >= glow.x && x <= glow.x + glow.w && y >= glow.y && y <= glow.y + glow.h ? TINT : TONE;
   for (let k = 0; k < 3; k++) {
     let low = 255, high = 0;
     for (let ny = Math.max(0, y - REACH); ny <= Math.min(h - 1, y + REACH); ny++) for (let nx = Math.max(0, x - REACH); nx <= Math.min(w - 1, x + REACH); nx++) { const v = other.rgb[(ny * w + nx) * 3 + k]; if (v < low) low = v; if (v > high) high = v; }
-    const v = one.rgb[i * 3 + k]; if (v < low - TONE || v > high + TONE) return false;
+    const v = one.rgb[i * 3 + k]; if (v < low - tone || v > high + tone) return false;
   }
   return true;
 }
@@ -129,10 +133,10 @@ export type Region = { x: number; y: number; w: number; h: number; points: numbe
 type Place = { x: number; y: number; w: number; h: number };
 /** Areas that differ, largest first, except in the places `without`. A point is right when the other photograph has that colour within REACH of it, both ways round. */
 export function regions(want: Shot, got: Shot, without: readonly Place[] = []): Region[] {
-  const { w } = want, h = Math.min(want.h, got.h), a = want.rgb, b = got.rgb, bad = new Uint8Array(w * h);
+  const { w } = want, h = Math.min(want.h, got.h), a = want.rgb, b = got.rgb, bad = new Uint8Array(w * h), glow = got.glow ?? want.glow;
   // A point that agrees with the same point of the other photograph needs no search.
   const same = (i: number) => Math.abs(a[i] - b[i]) <= TONE && Math.abs(a[i + 1] - b[i + 1]) <= TONE && Math.abs(a[i + 2] - b[i + 2]) <= TONE;
-  for (let i = 0; i < w * h; i++) if (!same(i * 3) && !(found(want, got, i, h) && found(got, want, i, h))) bad[i] = 1;
+  for (let i = 0; i < w * h; i++) if (!same(i * 3) && !(found(want, got, i, h, glow) && found(got, want, i, h, glow))) bad[i] = 1;
   for (const p of without) for (let y = Math.max(0, Math.floor(p.y) - 1); y <= Math.min(h - 1, p.y + p.h + 1); y++) for (let x = Math.max(0, Math.floor(p.x) - 1); x <= Math.min(w - 1, p.x + p.w + 1); x++) bad[y * w + x] = 0;
   const seen = new Uint8Array(w * h), out: Region[] = [], hex = (sum: number[], n: number) => `#${sum.map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('')}`;
   for (let start = 0; start < w * h; start++) {
