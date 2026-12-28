@@ -11,6 +11,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { classesOf } from '../classes/model';
 import { useClasses } from '../classes/useClasses';
 import { ReviewCard, ReviewRow, DraftCard, ownRow, useMemory } from '../memory';
+import { useRecordings } from '../record/recordings/screens';
 import { drafts, useDraftReview } from '../review/drafts';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
@@ -37,7 +38,7 @@ export function useSoon(ready: boolean, ask = ''): boolean {
   return ready || late === ask;
 }
 export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
-  const { t } = useLook(), shell = useShell(), role = useAuth().academy, data = useClasses(), { rows, now, userId, academyId, timezone } = data, memory = useMemory(academyId ? null : undefined), [turn, setTurn] = useState(0), { team, failed: teamFailed } = useTeam(academyId, userId, turn), draft = useDraftReview(userId, academyId);
+  const { t } = useLook(), shell = useShell(), role = useAuth().academy, data = useClasses(), { rows, now, userId, academyId, timezone } = data, memory = useMemory(academyId ? null : undefined), [turn, setTurn] = useState(0), { team, failed: teamFailed } = useTeam(academyId, userId, turn), draft = useDraftReview(userId, academyId), kept = useRecordings();
   const admin = appRole(role) === 'Admin'; // the owner and the coaches review their classes (V6-GAP-26)
   const all = useMemo(() => (rows ? classesOf(rows, now).map(c => ({ id: c.id, batchId: c.batchId, name: c.name, startsAt: c.session.starts_at, endsAt: c.session.ends_at, over: c.over, cancelled: c.cancelled })) : []), [rows, now]);
   const { waiting, reviews } = useMemo(() => afterClass(admin ? [] : all, memory.rows, team, now), [admin, all, memory.rows, team, now]);
@@ -62,7 +63,7 @@ export function AfterClass({ tabs }: { tabs: React.ReactNode }) {
   const batch = waiting[0]?.batchId ?? last?.batch ?? groups[0]?.id;
   return frame(<>{card}
     <SmallTiles items={[{ title: t('chist.class-history'), sub: !known ? '' : count === 1 ? t('feedback.one-review') : t('feedback.count-reviews', { count }), onPress: () => shell.go('chist', batch ? { batch } : {}) }, { title: t('teach.my-teaching'), sub: t('teach.only-you'), onPress: () => shell.go('teach') }]} />
-    {/* V6.6 counts them here ("4 kept by you"): that comes with the list of src/v6/record/recordings. */}
-    <ListRow lead={<Mark tone="number" weight={700}>🎙</Mark>} title={t('recs.recordings')} sub={t('feedback.recordings-line')} right="›" last={!count} onPress={() => shell.go('recs')} />
+    {/* Counted only when the whole list is known, not from what this phone holds. */}
+    <ListRow lead={<Mark tone="number" weight={700}>🎙</Mark>} title={t('recs.recordings')} sub={kept.list?.length && !kept.part ? t('feedback.recordings-count', { count: kept.list.length }) : t('feedback.recordings-line')} right="›" last={!count} onPress={() => shell.go('recs')} />
     {count > 0 && <><SectionTitle>{t('feedback.earlier-reviews')}</SectionTitle><View>{reviews.slice(0, 4).map((d, i, l) => <ReviewRow key={d.session} last={i === l.length - 1} day={d} timeZone={timezone} onPress={() => shell.go('crec', { session: d.session })} />)}</View></>}</>);
 }
