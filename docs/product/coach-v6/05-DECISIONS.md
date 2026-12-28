@@ -675,6 +675,7 @@ Read in the code at 58df3d296, 28 Dec 2026; the app was not run for it. No row i
 | V6-GAP-28 | As in V6.6: off, with its warning | OPEN-6 |
 | V6-GAP-29 | First those marked present or late, then the others; all when attendance was not taken | The app counts late as present |
 | V6-GAP-30 | The 24 hours and the 30 days are really done | - |
+| V6-GAP-31 | Home after a break, "2 parents asked about timings. Your page answered them": the page counts questions, not parents, and not whether it had the answer. The app shows "Parents asked about timings 3 times. On your page", counted from the day after the last visit; nobody asked or not known: no line. PROVISIONAL (P354, 28 Dec 2026) | - |
 
 ### Decisions of the check
 

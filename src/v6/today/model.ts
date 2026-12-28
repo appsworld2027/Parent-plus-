@@ -35,6 +35,7 @@ export type TodayRows = {
   saved?: Record<string, Marks>;
   waiting?: Record<string, Marks>;
   lastSeenAt: string | null; /** The last absence of a week or longer that is over (absence.ts). */ away?: { from: string; until: string } | null;
+  /** Questions about timings on the public page since that visit (asked.ts); read for a welcome back only. */ asked?: number;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
   /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
   /** Messages that coaches saved, for the owner to send (V6-R-24). */ forOwner?: SavedNote[];
