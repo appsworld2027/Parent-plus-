@@ -45,8 +45,10 @@ const save = (page: Page) => button(page, /^Save \d+ notes?$/), saved = (page: P
 const set = (page: Page, key: string, value: unknown) => page.evaluate(([k, v]) => { (window as any)[k as string] = v; }, [key, value] as const);
 /** What this phone keeps: rows of IndexedDB, with the bytes of their sounds. */
 const kept = (page: Page): Promise<{ key: string; kind: string; sounds: number[]; words: string }[]> => page.evaluate(() => new Promise(done => {
-  const r = indexedDB.open('coachplus-on-this-phone', 1); r.onupgradeneeded = () => r.result.createObjectStore('rows', { keyPath: 'key' });
-  r.onsuccess = () => { const q = r.result.transaction('rows').objectStore('rows').getAll(); q.onsuccess = () => { r.result.close(); done(q.result.map((x: any) => ({ key: x.key, kind: x.kind, sounds: x.blob ? [x.blob.size] : (x.sounds ?? []).map((s: any) => s.blob.size), words: JSON.stringify(x.data ?? '') }))); }; };
+  const r = indexedDB.open('coachplus-on-this-phone', 1); r.onupgradeneeded = () => { r.result.createObjectStore('rows', { keyPath: 'key' }); r.result.createObjectStore('sounds'); };
+  // The sounds lie in a table of their own; one that no row names would be a sound left behind, so it is counted too.
+  r.onsuccess = () => { const db = r.result, t = db.transaction(['rows', 'sounds']), rows = t.objectStore('rows').getAll(), sounds = t.objectStore('sounds').getAll(); t.oncomplete = () => { db.close(); const all = rows.result, named = all.reduce((n: number, x: any) => n + x.parts.length, 0); if (named !== sounds.result.length) throw new Error(`${sounds.result.length} sounds, ${named} named`);
+    done(all.map((x: any) => ({ key: x.key, kind: x.kind, sounds: x.parts.map((p: any) => p.bytes), words: x.words ?? '' }))); }; };
 }));
 const waiting = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => k.startsWith('parentplus.outbox')).map(([, v]) => String(v)).join());
 const talk = async (page: Page) => { await button(page, 'Start recording').click(); await button(page, 'Stop and listen').click(); await says(page, 'Listen back'); };
@@ -141,7 +143,7 @@ test('Discard leaves nothing on this phone', async ({ page }) => {
 });
 test('Finish later: nothing was sent, and the review goes on where it stood', async ({ page }) => { await openReview(page, SUBJECTS[0], OFF); await prepareWords(page, WORDS); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await resume(page); await says(page, AARAV); expect(await saves(page)).toEqual([]); });
 // V6 `draftCard`, on Home and on Feedback: the unfinished review with Continue and Discard, in the place of "Review Beginners".
-for (const where of ['Home'] /* 'Feedback' joins with the lane that draws it there (P355) */ as string[]) test(`the unfinished review stands on ${where}: Continue goes on, Discard deletes it`, async ({ page }) => {
+for (const where of ['Home', 'Feedback']) test(`the unfinished review stands on ${where}: Continue goes on, Discard deletes it`, async ({ page }) => {
   await openReview(page, SUBJECTS[0], OFF); await prepareWords(page, WORDS); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); if (where !== 'Home') await button(page, where).click(); await expect(page.getByText('Unfinished review')).toBeVisible({ timeout: 5000 });
   await button(page, 'Continue').click(); await says(page, AARAV); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review')).toHaveCount(0); await expect.poll(() => kept(page)).toEqual([]);
 });

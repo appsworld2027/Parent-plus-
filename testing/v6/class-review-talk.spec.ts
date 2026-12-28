@@ -13,7 +13,7 @@ const boxes = (page: Page, root: string): Promise<Box[]> => page.evaluate(sel =>
   for (const e of top.querySelectorAll<HTMLElement>('*')) {
     const s = getComputedStyle(e), q = e.getBoundingClientRect(), sides = (['Top', 'Right', 'Bottom', 'Left'] as const).map(k => (parseFloat(s[`border${k}Width`]) && s[`border${k}Style`] !== 'none' && !clear(s[`border${k}Color`]) ? s[`border${k}Color`] : '-')), line = sides.every(x => x === '-') ? '' : sides.join(' '); if (!q.width || !q.height || s.visibility === 'hidden' || e.closest('svg')) continue;
     if (!clear(s.backgroundColor) || line) out.push({ x: one(q.x - ox), y: one(q.y - oy), w: one(q.width), h: one(q.height), bg: clear(s.backgroundColor) ? '' : s.backgroundColor, r: one(Math.min(parseFloat(s.borderTopLeftRadius) * (s.borderTopLeftRadius.endsWith('%') ? q.width / 100 : 1), q.width / 2, q.height / 2)), line });
-    const a = getComputedStyle(e, '::after'), w = parseFloat(a.width); if (a.content !== 'none' && !clear(a.backgroundColor) && w) out.push({ x: one(q.x - ox + (q.width - w) / 2), y: one(q.y - oy + (q.height - parseFloat(a.height)) / 2), w, h: parseFloat(a.height), bg: a.backgroundColor, r: parseFloat(a.borderTopLeftRadius), line: '' });
+    const a = getComputedStyle(e, '::after'), w = parseFloat(a.width); if (a.content !== 'none' && !clear(a.backgroundColor) && w) out.push({ x: one(q.x - ox + (e.closest('.swr') ? parseFloat(a.left) : (q.width - w) / 2)), y: one(q.y - oy + (q.height - parseFloat(a.height)) / 2), w, h: parseFloat(a.height), bg: a.backgroundColor, r: parseFloat(a.borderTopLeftRadius) * (a.borderTopLeftRadius.endsWith('%') ? w / 100 : 1), line: '' });
   } return out;
 }, root);
 const say = (b: Box) => `${b.w} by ${b.h} at ${b.x}, ${b.y}, ground "${b.bg}", corner ${b.r}, line "${b.line}"`;
@@ -22,11 +22,11 @@ async function drawn(page: Page, v6: Page) {
   for (const w of want) { const i = left.findIndex(g => near(g.x, w.x) && near(g.y, w.y) && near(g.w, w.w) && near(g.h, w.h) && near(g.r, w.r) && g.bg === w.bg && g.line === w.line); if (i < 0) missing.push(`V6 draws ${say(w)}`); else left.splice(i, 1); }
   expect.soft([...missing, ...left.map(g => `only the app draws ${say(g)}`)]).toEqual([]);
 }
-/** What only the prototype has: SIMULATED and its sentence "No sound", "Go on with a simulated recording", "Try an example", and the row "Write down my words as I talk" (another lane builds it: take it out of this list when it is there).
+/** What only the prototype has: SIMULATED and its sentence "No sound", "Go on with a simulated recording", "Try an example".
  * The names of the four ways and of the ✕ on a moment: V6 reads the drawing out and says the same words for every moment; the app says "Write", and which moment (V6-R-08). Every timer stands still. */
 const protoOnly = () => {
   for (let i = 1; i < 9999; i++) { clearTimeout(i); clearInterval(i); } const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 .hov ${s}`)];
-  q('[data-a=rvsim],[data-a=rvex],.csr.crs').forEach(e => e.remove()); q('.cmid>p.m').forEach(e => { if (e.textContent!.startsWith('No sound')) e.remove(); }); q('.sim').forEach(e => { e.previousSibling!.nodeValue = e.previousSibling!.nodeValue!.trimEnd(); e.remove(); });
+  q('[data-a=rvsim],[data-a=rvex]').forEach(e => e.remove()); q('.cmid>p.m').forEach(e => { if (e.textContent!.startsWith('No sound')) e.remove(); }); q('.sim').forEach(e => { e.previousSibling!.nodeValue = e.previousSibling!.nodeValue!.trimEnd(); e.remove(); });
   q('.rvg button').forEach(e => e.setAttribute('aria-label', e.lastChild!.textContent!)); q('.mth .rvno').forEach(e => e.setAttribute('aria-label', `Take this moment out: ${e.parentElement!.lastChild!.textContent}`));
   // V6's hint in the box names a sample child; the app holds no sample content (tests/v6-no-sample-content.test.ts).
   q('#rvw').forEach(e => { (e as HTMLTextAreaElement).placeholder = 'What worked, a child who stood out, what you would change…'; });

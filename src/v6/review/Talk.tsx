@@ -7,7 +7,7 @@ import { Light, Wave } from '../../ui/v6/motion';
 import { Label, Quiet } from '../../ui/v6/parts';
 import { MAX_VOICE_SECONDS } from '../../voice/service';
 import { dayName } from '../memory/parts';
-import { CaptureSheet, Head, Middle, RoundControl, SoundBar, clock } from '../record/parts';
+import { CaptureSheet, Head, Middle, RoundControl, SoundBar, SwitchRow, clock } from '../record/parts';
 import { useShell } from '../shell/context';
 import { classTime } from '../today/model';
 import { WIDE, type PageProps } from './Asked';
@@ -59,5 +59,5 @@ export function Choose({ work: w, d, sheet }: PageProps) {
     {moments.length > 0 && <View style={{ borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}><Label>{t('rev.kept-during-class')}</Label><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 10, paddingBottom: 2 }}>{moments.map(m => <View key={m.key} style={{ width: 104 }}>
       <View aria-hidden style={{ height: 72, borderRadius: 12, backgroundColor: c.aim, alignItems: 'center', justifyContent: 'center' }}><T size={12} line={1.3}>{m.spoken ? '🎙' : '✎'}</T></View><T numberOfLines={1} size={12} line={1.3} style={{ marginTop: 4 }}>{m.text}</T>
       <Tap reach={{ top: 7, bottom: 7, left: 7, right: 7 }} accessibilityLabel={t('rev.delete-moment', { moment: m.text })} onPress={() => out(m.ids)} style={{ position: 'absolute', top: 2, right: 2, width: 30, height: 30, borderRadius: 15, backgroundColor: c.overTile, alignItems: 'center', justifyContent: 'center' }}><T size={12} line={1.3} color={c.white}>✕</T></Tap></View>)}</ScrollView></View>}
-    <View style={{ flexDirection: 'row', gap: 7 }}>{ways.map(([icon, name, onPress]) => <Tap key={name} reach={NO_REACH} accessibilityLabel={t(name)} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 11, paddingHorizontal: 3, borderRadius: 16, backgroundColor: c.field }}><T aria-hidden size={20} weight={600} line={1.2}>{icon}</T><T size={12} weight={600} line={1.2}>{t(name)}</T></Tap>)}</View></CaptureSheet>;
+    <View style={{ flexDirection: 'row', gap: 7 }}>{ways.map(([icon, name, onPress]) => <Tap key={name} reach={NO_REACH} accessibilityLabel={t(name)} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 11, paddingHorizontal: 3, borderRadius: 16, backgroundColor: c.field }}><T aria-hidden size={20} weight={600} line={1.2}>{icon}</T><T size={12} weight={600} line={1.2}>{t(name)}</T></Tap>)}</View>{w.writesAlong !== null && <View style={{ marginTop: 10, borderRadius: 18, backgroundColor: c.field, paddingVertical: 12, paddingHorizontal: 14 }}><SwitchRow title={t('rec.write-down')} sub={t('rec.write-down-sub')} on={w.writesAlong} onChange={w.writeAlong} /></View>}</CaptureSheet>;
 }

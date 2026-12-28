@@ -327,5 +327,6 @@
  "review.refused-child": "A child in it was not in this class on that day. Your words are still on this phone.",
  "rev.not-saved-name": "Not saved: {name} was not in this class on that day. Move or remove the line about them.",
  "rev.unknown-child": "A child who is not on your list any more",
- "rev.class-gone": "This class can’t be opened any more, so its draft can’t be finished."
+ "rev.class-gone": "This class can’t be opened any more, so its draft can’t be finished.",
+ "rev.saved-there": "Saved on your other phone"
 }

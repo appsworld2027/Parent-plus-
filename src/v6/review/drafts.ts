@@ -1,7 +1,8 @@
-// The unfinished review of the signed-in coach in each academy, with its sounds: in the phone's own store (src/v6/record/store.ts), 24 hours from when it was begun, never in localStorage and never sent from here (10-V6.6-CHANGES 5).
+// The unfinished review of the signed-in coach in each academy, with its sounds: in the phone's own store (src/v6/record/store), 24 hours from when it was begun, never in localStorage and never sent from here (10-V6.6-CHANGES 5).
 // A copy stays in memory, so that Home and Feedback know it at once and a phone without the store still has it while the page is open.
 import { useSyncExternalStore } from 'react';
-import { onThisPhone, UNFINISHED_MS, type DraftSheet, type PhoneSound } from '../record/store';
+import { onThisPhone } from '../record/store/here';
+import { UNFINISHED_MS, type DraftSheet, type PhoneSound } from '../record/store/store';
 import { seen } from '../shell/seen';
 import type { ReviewDraft } from './draft';
 
