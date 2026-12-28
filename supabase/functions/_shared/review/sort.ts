@@ -54,23 +54,30 @@ const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? []
 export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
   const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills]), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
   const user = { words: said.sent, activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) }, open = said.sentences.filter(s => !s.safety && !s.order), given = [r.words, ...r.activities.map(a => a.name), ...r.skills].join(' ');
-  const question: Question | null = said.sent ? { name: 'class_notes', system: SORT_SYSTEM, user: JSON.stringify(user), schema: sortSchema([...new Set(open.flatMap(s => s.people))]), tokens: 4000,
+  const question: Question | null = said.sent ? { name: 'class_notes', system: SORT_SYSTEM, user: JSON.stringify(user), schema: sortSchema([...new Set(open.flatMap(s => s.people))]), tokens: r.words.length > LIMITS.longWords ? 4000 : 1200,
     sample: { lines: open.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } } : null;
   return { question, check(raw) {
-    const kept: { line: Omit<SortLine, 'id'>; raw: number }[] = [], used = new Set<Sentence>(); const answer = raw as { lines?: unknown; ideas?: unknown } | null;
+    const kept: { line: Omit<SortLine, 'id'>; raw: number }[] = [], picked = new Map<string, Set<string>>(), used = new Set<Sentence>(); const answer = raw as { lines?: unknown; ideas?: unknown } | null;
     if (question && !(answer && typeof answer === 'object' && Array.isArray(answer.lines))) return null;
+    // Who got a note out of which words: when several children are named there and only some got one, the service has picked.
+    if (question) for (const l of list(answer!.lines)) if (l.section === 'student' && typeof l.child === 'string') { const at = said.find(l.quote)?.[0].from; if (at !== undefined) picked.set(`${at}`, (picked.get(`${at}`) ?? new Set()).add(l.child.trim())); }
     if (question) list(answer!.lines).slice(0, LIMITS.lines).forEach((l, i) => {
       const at = said.find(l.quote), text = cleanLine(l.text, LIMITS.line); if (!at || !text || names.strays(text, given)) return;
       const from = at[0].from, to = at[at.length - 1].to, quote = r.words.slice(from, to), labels = [...new Set(at.flatMap(s => s.labels))]; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
+      // A hidden verb is no child: a line that speaks of "to दिया" is nonsense.
+      if (names.labelsIn(text).some(x => names.who(x)?.verb)) return; const inQuote = said.named(l.quote);
       const base = { quote, from, to, student: null, ask: [], unknown: null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: safetyOf(text) }; let line: Omit<SortLine, 'id'> | null = null;
       if (l.section === 'student') {
         const label = typeof l.child === 'string' ? l.child.trim() : '', who = names.who(label); if (!who || who.word) return;
         const named = labels.includes(label), guess = !named && at.length === 1 && at[0].guess && at[0].about === label; if (!named && !guess) return;
         const shown = forChild(text, label, labels, names); if (!shown || !/\p{L}{2}/u.test(shown)) return;
         const own: AiSkill[] = []; for (const k of list(l.skills)) { const skill = skills.find(k.skill), value = k.going === 'well' ? 'up' : k.going === 'practice' ? 'work' : null; if (skill && value && own.length < LIMITS.skillsOfLine && !own.some(o => o.skill === skill)) own.push({ skill, value }); }
-        line = { ...base, section: 'student', text: shown, student: who.sure ? who.ids[0] : null, ask: who.sure ? [] : who.ids, unknown: who.unknown, guess, skills: own };
+        const several = named && inQuote.length > 1 && inQuote.some(x => !picked.get(`${from}`)?.has(x)), sure = who.sure && !guess && !several && inQuote.length > 0;
+        // Never on the wrong page: "he" and "she", and one picked out of several, are asked.
+        line = { ...base, section: 'student', text: shown, student: sure ? who.ids[0] : null, ask: sure ? [] : several ? [...new Set(inQuote.flatMap(x => names.who(x)?.ids ?? []))] : who.ids, unknown: who.unknown, guess, skills: own };
       } else if (l.section === 'class' || l.section === 'you' || l.section === 'next') {
-        if (names.labelsIn(text).some(x => !labels.includes(x))) return; const section = l.section === 'class' && OWN_TEACHING.test(quote) ? 'you' : l.section, shown = capital(names.show(text, x => names.name(x)));
+        // It may name a child only when the words it comes from name that one, or all of them.
+        const told = names.labelsIn(text).filter(x => !names.who(x)?.word); if (names.labelsIn(text).some(x => !labels.includes(x)) || (told.length && !(inQuote.length && inQuote.every(x => told.includes(x)) && told.every(x => inQuote.includes(x))))) return; const section = l.section === 'class' && OWN_TEACHING.test(quote) ? 'you' : l.section, shown = capital(names.show(text, x => names.name(x)));
         const n = typeof l.activity === 'number' ? r.activities[l.activity - 1] : undefined, named = n && section === 'class' && wordsOf(n.name).filter(w => !SMALL.has(w)).some(w => wordsOf(quote).some(q => q === w || q === `${w}s` || `${q}s` === w)) ? n : undefined;
         line = { ...base, section, text: shown, activity: named?.key ?? null, worked: named && typeof l.worked === 'boolean' ? l.worked : null, theme: section === 'you' && (THEMES as readonly unknown[]).includes(l.theme) ? (l.theme as Theme) : null };
       }

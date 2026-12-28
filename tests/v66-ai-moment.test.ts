@@ -32,6 +32,11 @@ test('a name read from a shirt or a board is not shown', () => { const a = ask({
 test('"she" after a child who cannot be seen is that child, also some sentences later', () => {
   for (const said of ['Rehan came late. She skipped the last turn.', 'Rehan came late. Good energy. She skipped the last turn.', 'Kabir swung. She skipped the last turn.']) expect(ask({ said, others: ['Kabir Sethi'] }).check(answer({ points: [point({ from: 'words', text: 'Skipped the last turn', quote: 'She skipped the last turn', child: 'Child A' }), point({ from: 'words', text: 'Child A skipped the last turn', quote: 'She skipped the last turn' })], next: [] }))!.points, said).toEqual([]);
 });
+test('a hidden verb in the words does not cost the point, and "a child" is nobody', () => {
+  const p = ask({ said: 'Good. Usne ball pass kar diya.', children: [...children, { id: 'd', names: ['Diya Rao'] }] }), l = /kar (Child [A-Z]+)/.exec(JSON.parse(p.question.user).heard)![1]; expect(p.check(answer({ points: [point({ from: 'words', text: 'Passed the ball', quote: `Usne ball pass kar ${l}` })], next: [] }))!.points).toMatchObject([{ text: 'Passed the ball', student: null }]);
+  expect(ask({ visible: ['mira', 'rehan'] }).check(answer({ points: [point({ child: 'a child' })], next: [] }))!.points).toMatchObject([{ student: null }]);
+});
+test('a visible child heard in another spelling: the point stays, without a guess', () => { const p = ask({ said: 'Meera, very good.' }), l = /Child [A-Z]+/.exec(JSON.parse(p.question.user).heard)![0]; expect(p.check(answer({ points: [point({ from: 'words', text: 'Very good', quote: `${l}, very good` })], next: [] }))!.points).toMatchObject([{ student: null }]); });
 test('the one child the coach named may stand in a point whose words hold no name', () => { expect(ask({ said: 'Very good, now stop.' }).check(answer({ points: [point({ from: 'words', text: 'Child A stopped well', quote: 'Very good, now stop', child: 'Child A' })], next: [] }))!.points).toMatchObject([{ student: 'mira', text: 'Stopped well' }]); });
 test('no child in the picture: no child in the notes', () => { const a = ask({ visible: [], none: true }).check(answer())!; expect(a.points.every(p => p.student === null)).toBe(true); expect(JSON.stringify(a)).not.toMatch(/mira/i); });
 test('an invented quote, a verdict, looks, health and family are dropped', () => {
