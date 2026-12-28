@@ -328,7 +328,7 @@
  "rev.unknown-child": "A child who is not on your list any more",
  "rev.class-gone": "This class can’t be opened any more, so its draft can’t be finished.",
  "rev.saved-there": "Saved on your other phone",
- "rev.what-we-heard": "What we heard. Check it",
- "rev.sort-here": "Don’t wait, sort it on this phone",
- "rev.who-is-this": "Who is this about?"
+ "rev.what-you-said": "What you said",
+ "rev.who-is-this": "Who is this about?",
+ "rev.words-changed": "You changed your words. Tap Sort my words again to use them, or Close beside them to leave the change out."
 }

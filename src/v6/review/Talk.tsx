@@ -32,10 +32,10 @@ export function Recording({ work: w, sheet }: PageProps) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{(['rev.hint-class', 'rev.hint-child', 'rev.hint-you'] as const).map(k => <View key={k} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 99, paddingVertical: 3, paddingHorizontal: 9 }}><T size={12} color={c.muted}>{t(k)}</T></View>)}</View></Middle></CaptureSheet>;
 }
 /** One step after the other, 0.7 seconds apart; with reduced motion all three stand there at once. */
-export function Preparing({ work: w, d, sheet }: PageProps) {
+export function Preparing({ d, sheet }: PageProps) {
   const { c, t } = useLook(), still = useReducedMotion(), [lines, setLines] = useState(1);
   useEffect(() => { if (still || lines >= 3) return; const timer = setTimeout(() => setLines(lines + 1), 700); return () => clearTimeout(timer); }, [lines, still]);
-  return <CaptureSheet {...sheet} size="full" title={t('rev.preparing')} step={1} foot={<>{w.sortHere && <Btn {...WIDE} title={t('rev.sort-here')} onPress={() => { void w.sortHere?.(); }} />}{d.mode !== 'write' && <Btn wide kind="ghost" title={t('rev.write-myself')} onPress={w.write} />}</>}><View role="status" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30} color={c.onMain}>✨</T></View>
+  return <CaptureSheet {...sheet} size="full" title={t('rev.preparing')} step={1}><View role="status" style={{ flexGrow: 1 }}><Middle><View aria-hidden style={{ width: 78, height: 78, borderRadius: 39, backgroundColor: c.main, alignItems: 'center', justifyContent: 'center' }}><T size={30} color={c.onMain}>✨</T></View>
     <View>{([d.mode === 'write' ? 'rev.step-read' : 'rev.step-hear', 'rev.step-names', 'rev.step-sort'] as const).map((k, i) => <Light key={k} on={still || i < lines} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T weight={800} color={c.onGood}>✓</T></View><T>{t(k)}</T></Light>)}</View></Middle></View></CaptureSheet>;
 }
 export function Writing({ work: w, d, sheet }: PageProps) {
