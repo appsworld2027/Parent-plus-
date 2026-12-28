@@ -113,3 +113,23 @@ describe('what is kept of an answer', () => {
   test.each([['a list', []], ['a word', 'ok'], ['nothing', null], ['no lines', { ideas: [] }], ['lines that are no list', { lines: {} }]])('%s is no answer', (_w, raw) => { expect(ask('Good energy.').check(raw)).toBeNull(); });
   test('strange parts of an answer do no harm', () => { expect(read('Good energy.', [null, 3, 'x', { section: 'class' }, line({ section: 'parent', quote: 'Good energy' }), line({ text: 5, quote: 'Good energy' }), line({ quote: 'Good energy', skills: 'x', theme: 'Doom', activity: '1' })] as Raw[], [null, 4, { text: 'x' }] as unknown as Raw[])).toMatchObject({ lines: [{ text: 'Good energy', theme: null, activity: null }], ideas: [] }); });
 });
+
+describe('a long note in parts', () => {
+  const fill = (n: number, w: string) => Array.from({ length: n }, (_, i) => `We played ${w} round ${i} with the soft ball today.`).join(' ');
+  test('the child spoken of last goes along to the next part, only to be asked', () => {
+    const words = `${fill(9, 'one')} ${fill(1, 'end')} Rehan ran. She climbed well. ${fill(12, 'two')}`, p = ask(words), parts = p.questions.map(q => JSON.parse(q.user) as { words: string; before?: string }), k = parts.findIndex(x => x.words.startsWith('She climbed'));
+    expect(p.questions.length).toBeGreaterThan(1); expect(parts.map(x => x.words).join('\n')).toContain('Child C ran.\nShe climbed well.');
+    if (k > 0) { expect(parts[k].before).toBe('Child C'); expect(JSON.stringify(p.questions[k].schema)).toContain('Child C'); }
+    const at = parts.findIndex(x => x.words.includes('She climbed')), a = p.checkAll(parts.map((_x, i) => ({ lines: i === at ? [line({ section: 'student', child: 'Child C', text: 'Climbed well', quote: 'She climbed well' })] : [], ideas: [] })))!;
+    expect(a.lines).toMatchObject([{ student: null, ask: ['rehan'], guess: true }]);
+  });
+  test('wherever the cut falls, "she" at the start of a part keeps whom she may be', () => {
+    let cuts = 0; for (let n = 4; n < 24; n++) for (let more = 12; more < 30; more += 3) { const p = ask(`${fill(n, 'one')} Rehan ran. She climbed well. ${fill(more, 'two')}`); for (const q of p.questions) { const u = JSON.parse(q.user); if (!u.words.startsWith('She climbed')) { expect(u.before).toBeUndefined(); continue; } cuts++; expect(u.before).toBe('Child C'); expect(q.system).toContain('"before"'); expect(JSON.stringify(q.schema)).toContain('Child C'); } } expect(cuts).toBeGreaterThan(0);
+  });
+  test('the same words in two parts: each line stands where its own part stands, and ideas keep to their part', () => {
+    const words = `Rehan ran fast. ${fill(24, 'one')} Rehan ran fast. We need more mats.`, p = ask(words), n = p.questions.length; expect(n).toBeGreaterThan(1);
+    const a = p.checkAll(p.questions.map((_q, i) => i === 0 ? { lines: [line({ text: 'It was quick', quote: 'Child C ran fast' })], ideas: [{ text: 'Try a longer run', line: 0 }] } : i === n - 1 ? { lines: [line({ text: 'More mats needed', quote: 'We need more mats' }), line({ text: 'Quick again', quote: 'Child C ran fast' })], ideas: [{ text: 'Bring two more mats', line: 0 }] } : null))!;
+    expect(a.lines.map(l => [l.text, l.from])).toEqual([['It was quick', 0], ['Quick again', words.lastIndexOf('Rehan ran fast')], ['More mats needed', words.indexOf('We need')]]); expect(a.ideas).toEqual([{ text: 'Try a longer run', line: 'l0' }, { text: 'Bring two more mats', line: 'l2' }]);
+  });
+  test('a short note is one question, as before', () => { const p = ask('Rehan ran. Good class.'); expect(p.questions).toEqual([p.question]); expect(JSON.parse(p.question!.user)).not.toHaveProperty('before'); expect(p.question!.system).toBe(SORT_SYSTEM); });
+});

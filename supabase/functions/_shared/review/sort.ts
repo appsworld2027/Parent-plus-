@@ -51,18 +51,37 @@ function safetyLine(s: Sentence, names: Disguise, sure: boolean): Omit<SortLine,
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
 
-export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
+/** Letters of one part: usually this many, at most the second number, and at most three parts. Groq needs its own thinking inside the tokens, and Cloudflare about ten seconds for 600 letters. */
+const PART = { usual: 600, most: 1200, parts: 3 };
+/** A long note cut at the ends of sentences into parts of about the same length. What does not fit is not sent. */
+function inParts(open: readonly Sentence[]): Sentence[][] {
+  const all = open.reduce((n, s) => n + s.sent.length + 1, 0), count = Math.min(PART.parts, Math.ceil(all / PART.usual)), size = Math.min(PART.most, all / count), out: Sentence[][] = []; let now = 0;
+  for (const s of open) {
+    const n = s.sent.length + 1, last = out[out.length - 1], full = now + n > (out.length < count ? size : PART.most) + 1;
+    if (!last || full) { if (out.length === PART.parts) break; out.push([s]); now = n; } else { last.push(s); now += n; }
+  }
+  return out;
+}
+const BEFORE = '\n\n"before" is the child the coach spoke of right before these words: "he" or "she" in the first sentence may mean that child.';
+export type PreparedSort = Prepared<SortAnswer> & { /** One for a short note, up to three for a long one. */ questions: Question[]; /** An answer for each question, in order; null for one that never came: its sentences come back in `rest`. */ checkAll(raws: readonly unknown[]): SortAnswer | null };
+export function prepareSort(r: SortRequest): PreparedSort {
   const names = disguise(r.children, r.others ?? [], [...r.activities.map(a => a.name), ...r.skills]), said = readMaterial(r.words, names), skills = skillBook(r.skills), hide = (t: string) => (unreadable(t) ? '' : names.hide(harmless(t)).text);
-  const user = { words: said.sent, activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) }, open = said.sentences.filter(s => !s.safety && !s.order), given = [r.words, ...r.activities.map(a => a.name), ...r.skills].join(' ');
-  const question: Question | null = said.sent ? { name: 'class_notes', system: SORT_SYSTEM, user: JSON.stringify(user), schema: sortSchema([...new Set(open.flatMap(s => s.people))]), tokens: r.words.length > LIMITS.longWords ? 4000 : 1200,
-    sample: { lines: open.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } } : null;
-  return { question, check(raw) {
-    const kept: { line: Omit<SortLine, 'id'>; raw: number }[] = [], picked = new Map<string, Set<string>>(), used = new Set<Sentence>(); const answer = raw as { lines?: unknown; ideas?: unknown } | null;
-    if (question && !(answer && typeof answer === 'object' && Array.isArray(answer.lines))) return null;
+  const same = { activities: r.activities.map((a, i) => `${i + 1} ${hide(a.name) || '(an activity)'}`), skills: skills.all.map(hide).filter(Boolean) }, open = said.sentences.filter(s => !s.safety && !s.order), given = [r.words, ...r.activities.map(a => a.name), ...r.skills].join(' ');
+  const parts = inParts(open), long = r.words.length > LIMITS.longWords, questions = parts.map((part): Question => {
+    // "She" at the beginning of a part: whom she may be goes along. That child is asked, never taken.
+    const before = part !== parts[0] && part[0].guess ? part[0].about : null, words = part.map(s => s.sent).join('\n');
+    return { name: 'class_notes', system: before ? SORT_SYSTEM + BEFORE : SORT_SYSTEM, user: JSON.stringify({ words, ...(before ? { before } : {}), ...same }), schema: sortSchema([...new Set([...(before ? [before] : []), ...part.flatMap(s => s.people)])]), tokens: !long ? 1200 : words.length > PART.usual * 1.1 ? 3600 : 2400,
+      sample: { lines: part.slice(0, LIMITS.lines).map(s => ({ section: s.about ? 'student' : 'class', child: s.about, text: s.sent, quote: s.sent, activity: null, worked: null, skills: [], theme: null })), ideas: [] } };
+  }), question = questions[0] ?? null;
+  const checkAll = (raws: readonly unknown[]): SortAnswer | null => {
+    type Raw = Record<string, unknown> & { part: number; at: number };
+    const kept: { line: Omit<SortLine, 'id'>; raw: string }[] = [], picked = new Map<string, Set<string>>(), used = new Set<Sentence>(), good = raws.map(raw => { const a = raw as { lines?: unknown; ideas?: unknown } | null; return a && typeof a === 'object' && Array.isArray(a.lines) ? a : null; });
+    if (question && !good.some(Boolean)) return null;
+    const each = (what: 'lines' | 'ideas'): Raw[] => (question ? good.flatMap((a, part) => (a && parts[part] ? list(a[what]).slice(0, LIMITS.lines).map((x, at): Raw => ({ ...x, part, at })) : [])) : []);
     // Who got a note out of which words: when several children are named there and only some got one, the service has picked.
-    if (question) for (const l of list(answer!.lines)) if (l.section === 'student' && typeof l.child === 'string') { const at = said.find(l.quote)?.[0].from; if (at !== undefined) picked.set(`${at}`, (picked.get(`${at}`) ?? new Set()).add(l.child.trim())); }
-    if (question) list(answer!.lines).slice(0, LIMITS.lines).forEach((l, i) => {
-      const at = said.find(l.quote), text = cleanLine(l.text, LIMITS.line); if (!at || !text || names.strays(text, given)) return;
+    for (const l of each('lines')) if (l.section === 'student' && typeof l.child === 'string') { const at = said.find(l.quote, parts[l.part])?.[0].from; if (at !== undefined) picked.set(`${at}`, (picked.get(`${at}`) ?? new Set()).add(l.child.trim())); }
+    each('lines').forEach(l => {
+      if (kept.length === LIMITS.lines) return; const at = said.find(l.quote, parts[l.part]), text = cleanLine(l.text, LIMITS.line); if (!at || !text || names.strays(text, given)) return;
       const from = at[0].from, to = at[at.length - 1].to, quote = r.words.slice(from, to), labels = [...new Set(at.flatMap(s => s.labels))]; if (quote.length > LIMITS.quote || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), quote)) return;
       // A hidden verb is no child: a line that speaks of "to दिया" is nonsense.
       if (names.labelsIn(text).some(x => names.who(x)?.verb)) return; const inQuote = said.named(l.quote);
@@ -81,15 +100,16 @@ export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
         const n = typeof l.activity === 'number' ? r.activities[l.activity - 1] : undefined, named = n && section === 'class' && wordsOf(n.name).filter(w => !SMALL.has(w)).some(w => wordsOf(quote).some(q => q === w || q === `${w}s` || `${q}s` === w)) ? n : undefined;
         line = { ...base, section, text: shown, activity: named?.key ?? null, worked: named && typeof l.worked === 'boolean' ? l.worked : null, theme: section === 'you' && (THEMES as readonly unknown[]).includes(l.theme) ? (l.theme as Theme) : null };
       }
-      if (!line) return; at.forEach(s => used.add(s)); if (!kept.some(k => k.line.section === line.section && k.line.student === line.student && k.line.ask.join() === line.ask.join() && k.line.unknown === line.unknown && k.line.text.toLowerCase() === line.text.toLowerCase())) kept.push({ line, raw: i });
+      if (!line) return; at.forEach(s => used.add(s)); if (!kept.some(k => k.line.section === line.section && k.line.student === line.student && k.line.ask.join() === line.ask.join() && k.line.unknown === line.unknown && k.line.text.toLowerCase() === line.text.toLowerCase())) kept.push({ line, raw: `${l.part} ${l.at}` });
     });
-    const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names, !!s.about && said.certain([s], s.about)), raw: -1 }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
+    const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names, !!s.about && said.certain([s], s.about)), raw: '' }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
     const ideas: SortAnswer['ideas'] = [];
-    if (question) for (const d of list(answer!.ideas)) {
-      const of = all.find(k => k.raw >= 0 && k.raw === d.line)?.line, text = cleanLine(d.text, 140); if (!of || of.safety || !text || names.strays(text, given) || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
+    for (const d of each('ideas')) {
+      const of = all.find(k => k.raw === `${d.part} ${d.line}`)?.line, text = cleanLine(d.text, 140); if (!of || of.safety || !text || names.strays(text, given) || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
       const allowed = said.sentences.filter(s => s.from < of.to && of.from < s.to).flatMap(s => [...s.labels, ...(s.about ? [s.about] : [])]).filter(l => names.who(l)?.sure); if (names.labelsIn(text).some(l => !allowed.includes(l)) || !numbersSaid(text.replace(/\bChild [A-Z]+/g, ''), of.quote)) continue;
       ideas.push({ text: capital(names.show(text, l => names.name(l))), line: of.id });
     }
     return { lines: all.map(k => k.line), ideas, rest: said.sentences.filter(s => !s.safety && !used.has(s)).map(s => ({ quote: s.text, from: s.from, to: s.to })) };
-  } };
+  };
+  return { question, questions, check: raw => checkAll([raw]), checkAll };
 }
