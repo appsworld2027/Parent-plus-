@@ -18,6 +18,8 @@ export const INK = {
   pictureInk: '#1d2733', pictureQuiet: '#5b6875', pictureBack: '#0b0c0f',
   // Fill in the notes (V6.6-CHG-35).
   aiCard: '#17404a', aiShade: '0 4px 16px rgba(0,0,0,0.45)', fileBox: 'rgba(255,255,255,0.08)',
+  // Class history (V6.6-CHG-37): a class or week with nothing said yet.
+  weekWaits: 'rgba(255,255,255,0.08)',
   // The three previews on Share your page (V6-SCR-56), each in its own app's colours.
   instagram: '#d62976', facebook: '#1877f2', postInk: '#1c1e21', postQuiet: '#5f6368', postLink: '#eef0f3', chatBack: '#e9dfd3', chatDots: 'radial-gradient(#d8cbbb 1.2px, transparent 1.4px)', chatBubble: '#d9fdd3', chatLink: '#c9f0c2', chatQuiet: '#52705a', chatTick: '#0a7fb8', cardShadow: '0 18px 40px rgba(0,0,0,0.4)', chatShadow: '0 1px 2px rgba(0,0,0,0.2)', storyBar: 'rgba(255,255,255,0.45)',
   storyShade: 'linear-gradient(180deg, rgba(8,12,20,0.6) 0, transparent 34%, transparent 44%, rgba(8,12,20,0.88) 82%)',
