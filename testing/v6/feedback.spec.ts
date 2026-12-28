@@ -184,3 +184,8 @@ test('the staff list could not be read: no class is offered as this owner’s, a
   await past(page, SUBJECTS[0], { data: people(SUBJECTS[0], memory(...three)), fail: ['academy_staff'] }); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('Review Beginners', { exact: true })).toHaveCount(0);
   await button(page, 'To parents').click(); await expect(button(page, 'Preview message')).toBeVisible();
 });
+test('two classes of one name on one day are told apart by their time (V6-GAP-25)', async ({ page }) => {
+  const own = people(SUBJECTS[0], memory()), twin = { ...SESSIONS[4], id: uuid(71), batch_id: uuid(33), starts_at: at('2026-12-23', '14:00'), ends_at: at('2026-12-23', '15:00') };
+  await past(page, SUBJECTS[0], { data: { ...own, batches: [...own.batches!, { ...(own.batches![0] as object), id: uuid(33) }], class_sessions: [...SESSIONS, twin] } });
+  await expect(page.getByText('Review Beginners, 4 – 5 PM', { exact: true })).toBeVisible(); await expect(page.getByText('Review Beginners, 2 – 3 PM', { exact: true })).toBeVisible();
+});

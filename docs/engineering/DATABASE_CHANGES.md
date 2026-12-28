@@ -752,7 +752,22 @@ Checkpoint before it: LANES.md in 9d3492917. Read back at once: the fingerprints
 ## 27 Dec 2026 (Coach Plus V6, avatars): `202612271000_v6_avatars`, LIVE on `parentplus-dev` as 20261227205557
 [202612271000_v6_avatars.sql](../../supabase/candidates/202612271000_v6_avatars.sql). Additive: twelve avatar ids a coach may save, one more picture kind, the register of 78 pictures. No function, right or policy. Read back: 18 avatars to choose, 18 avatar, 50 character and 50 scene pictures, the 78 rows the same as `media.json` (md5 01dfa85b), the check with `avatar`, rights unchanged (read only). Test: `tests/library-candidate.test.ts`, applied twice. Way back in the file.
 
-## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): CANDIDATES, NOT APPLIED
+## 28 Dec 2026 (Coach Plus V6.6: class review, class memory, recordings, a picture for a parent): 1000 to 1050 LIVE on `parentplus-dev`, 1060 and 1900 NOT APPLIED
+**Applied by P314, 28 Dec 2026, last one 05:05 UTC,** from `v6.6/database` 6e97f31b6, without the comment at the head of each file (the files themselves still say CANDIDATE):
+
+| Version | Name | File, blob |
+|---|---|---|
+| 20261228041830 | v66_agreements | 202612281000, 6c9379cb6 |
+| 20261228045936 | v66_class_notes_tables | 202612281010, b9b119755 |
+| 20261228050147 | v66_class_notes_writes | 202612281020, bb93c1c3e |
+| 20261228050226 | v66_class_notes_reads | 202612281030, 9475b177d |
+| 20261228050345 | v66_ai_uses | 202612281040, 739beb896 |
+| 20261228050526 | v66_moment_pictures | 202612281050, dfd257517 |
+
+- **Read back (P314, from LANES.md on `v6.6/records` 5a3cd6337):** 52 of 52 functions have the text of the repository (one fingerprint, 043af86c5689); 11 new tables with row security; nothing for `anon`, no direct writing for signed-in people; 5 triggers; no picture row of before is marked; 55 of 55 messages that parents could read are still readable. Proof before it, on a local PostgreSQL 17.11: `testing/v6/p314/v66-database-live-proof.md` on the same branch.
+- **NOT applied:** `202612281060` (only after the Edge Function `picture-cleanup` is deployed) and `202612281900` (only when V6.6 is in `main`, section 12). The switches of the three AI functions are off.
+- **Known and accepted, LOW:** `delete_class_review` and `delete_capture` (1020) let staff of any academy find out whether a number exists: an unknown one is answered and leaves a mark, one of somebody else is refused. The numbers are random, nothing else is told. The mark is needed: it stops a save that arrives after the delete.
+
 By P342 (lane B). Requirement: [10-V6.6-CHANGES.md](../product/coach-v6/10-V6.6-CHANGES.md) sections 4, 6, 7, 8, 9. The shapes of every request, answer and row, with the limits: [src/contracts/classReview.ts](../../src/contracts/classReview.ts). P314 alone applies, on `parentplus-dev` only, after the independent review and a checkpoint. `main` is live on the same database.
 
 ### 1. Files, in the order to apply
@@ -895,7 +910,7 @@ First `202612281050_v66_moment_pictures.down.txt`, then `202612281000_v66_class_
 - **The older tests on the changed functions,** unchanged, with V6.6 inside: 255 of the 256 test files that open a database, 3,284 tests, 3,282 passed and 2 marked in their own files as expected to fail, none failed. 253 files by `testing/v6/p342/with-v66.sh`; `ParentClassMediaServer` and `persona-db` the same way under their own configurations. NOT RUN: `testing/v4/launch/S-45-launch.test.ts`, a launch-day test the normal suite leaves out too. Honest limit: these tests build only a part of the schema, so 245 of their databases got the changed objects of today (columns, checks, triggers, the four functions), not the new tables; 11 had no pictures table yet.
 - **Reviews:** P344 (independent) and P314's second audit (`testing/v6/p314/v66-database-audit.md`, 25 findings, none high, six medium). All are repaired, each with a test that failed before; P344's point 4, a class that has not begun, stays by design (section 5).
 - **Real connections,** `testing/v6/p342/race.mts`, PostgreSQL 17.11 and 16: 30 times the same review, 30 phones at once, moments while the review is saved, 12 taps on "share", families leaving, taking back, the parent's no and the server's run at one moment, 25 rounds each; then the lined-up cases of the audit, and the file 1050 applied 15 times while agreements are saved without a pause: 16 of 16, no deadlock. With two locks taken out on purpose 4 of the first 12 fail; on the SQL before the audit three of the lined-up cases fail (deleting while the first save is being written, moving the class to another group: PostgreSQL deadlock, a picture shared while the clean-up runs), and the last case never ends there, because the old 1050 refuses a second run.
-- **NOT RUN:** anything hosted; real storage (here only its table); the Edge Function `picture-cleanup` (P343's); a real phone.
+- **NOT RUN by this lane:** anything hosted (P314's read-back is at the top); real storage (here only its table); the Edge Function `picture-cleanup` (P343's); a real phone.
 
 Files, in the order to apply:
 
