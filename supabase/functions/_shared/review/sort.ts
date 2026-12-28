@@ -37,16 +37,16 @@ Never write: a score, number of points, percentage or rank; that a child mastere
 /** The skills as the class writes them, whatever the capitals. */
 export function skillBook(own: readonly string[]) { const all = new Map([...SKILLS_ALWAYS, ...own].map(s => [s.toLowerCase(), s])); return { all: [...new Set([...own, ...SKILLS_ALWAYS].map(s => all.get(s.toLowerCase())!))], find: (s: unknown) => (typeof s === 'string' ? all.get(s.trim().toLowerCase()) : undefined) }; }
 /** A line about one child, for that child's page: the own label goes, every other child is "a classmate". Null when it names somebody the coach did not. */
-export function forChild(text: string, own: string, allowed: readonly string[], names: Disguise): string | null {
+export function forChild(text: string, own: string, allowed: readonly string[], names: Disguise, safety = false): string | null {
   if (names.labelsIn(text).some(l => l !== own && !allowed.includes(l))) return null;
   const mine = names.name(own) ?? '', bare = text.replace(new RegExp(`^${own}(?!['’]s (?:\\p{L}+ )?(?:mother|father|mom|mum|mummy|dad|daddy|papa|parents?|sister|brother|friend|partner|cousin|aunt|uncle|grand\\p{L}+|team|group)(?!\\p{L})| ?(?:ki|ka|ke|की|का|के)(?!\\p{L}))(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`, 'u'), '');
-  const out = names.show(bare, l => (l === own ? mine : names.mate(l))).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
+  const out = names.show(bare, l => (l === own ? mine : names.mate(l, safety))).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
 }
 /** The sentence itself as a line, for what is not sent to anybody. Never on a child's page by itself (P314, 28 Dec 2026): the coach says whose it is. */
 function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
   const label = s.about, only = label ? names.who(label) : null, bare = s.sent.replace(/[.\s]+$/, '');
-  const text = label ? forChild(bare, label, s.labels, names) : null, all = s.open && s.people.length > 1 ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
-  return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, names.mate)) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
+  const text = label ? forChild(bare, label, s.labels, names, true) : null, all = s.open && s.people.length > 1 ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
+  return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, l => names.mate(l, true))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
 const wordsOf = (t: string) => t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? [], SMALL = new Set(['the', 'and', 'with', 'for', 'game', 'time', 'activity', 'class']);
@@ -91,7 +91,7 @@ export function prepareSort(r: SortRequest): PreparedSort {
       if (l.section === 'student') {
         const label = typeof l.child === 'string' ? l.child.trim() : '', who = names.who(label); if (!who || who.word) return;
         const named = labels.includes(label), guess = !named && at.length === 1 && at[0].guess && at[0].about === label; if (!named && !guess) return;
-        const shown = forChild(text, label, labels, names); if (!shown || !/\p{L}{2}/u.test(shown)) return;
+        const shown = forChild(text, label, labels, names, !!base.safety); if (!shown || !/\p{L}{2}/u.test(shown)) return;
         const own: AiSkill[] = []; for (const k of list(l.skills)) { const skill = skills.find(k.skill), value = k.going === 'well' ? 'up' : k.going === 'practice' ? 'work' : null; if (skill && value && own.length < LIMITS.skillsOfLine && !own.some(o => o.skill === skill)) own.push({ skill, value }); }
         // Sure, a guess with its mark, or a question; a safety line is always a question. One picked out of several who each do something: which one?
         if (named && onlyWith(place.scope, label)) return; const several = named && inQuote.length > 1 && inQuote.some(x => x !== label && !picked.get(`${from}`)?.has(x) && leads(place.scope, x)), state = base.safety || several ? 'ask' : said.standing(place, label);

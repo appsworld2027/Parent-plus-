@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { LIMITS, SERVER_MS, sortWaitMs, type SortLine } from '../src/contracts/reviewAi';
 import { shipped as t } from '../src/library';
-import { newDraft, toSave, type DraftFacts } from '../src/v6/review/draft';
+import { editLine, newDraft, toSave, type DraftFacts } from '../src/v6/review/draft';
+import { toParent } from '../src/v6/memory/rules';
 import { answerAsk, fromAnswer, kindOf, notThem, oneOfTwo, sortWords, type SortContext } from '../src/v6/review/sort';
 import type { Deps } from '../supabase/functions/_shared/review/http';
 import { prepareMoment } from '../supabase/functions/_shared/review/moment';
@@ -116,8 +117,8 @@ describe('server and phone: the same three answers', () => {
   test.each(['Aarav ne Rehan ko, chaanta mara', 'Someone followed Mira, to the toilet', 'Rehan ne Aarav ko, pit diya'])('harm that only the two sides of a comma make together stays whole, and no half of it goes out: %s', harm => { const w = `${HALL}, ${harm}, ${END} and Kabir put the cones away`; expect(w.length).toBeGreaterThan(240); both(w, harm); expect(ask(K, w).question?.user ?? '').not.toMatch(/chaanta|toilet|pit diya| ko,/); });
   test('such a question offers everybody, and "Not a child" keeps the harm', () => { const l = sortWords(`${HALL}, Rehan sang well, papa hits me, Mira said, ${END}`, ctx(K)), at = l.findIndex(x => x.ask.length > 1); expect(oneOfTwo(l[at])).toBe(false); expect(answerAsk(l, at, null)[at]).toMatchObject({ section: 'class', safety: l[at].safety }); expect(answerAsk(l, at, 'Mira Shah')[at]).toMatchObject({ student: 'Mira Shah', safety: l[at].safety }); });
   // P314 on d35eff736: "uncle ne" was written down as "a classmate ne". Only a listed child other than the chosen one is a classmate; every other word stays as said.
-  const ADULTS = ['uncle', 'chacha', 'mama', 'aunty', 'dada', 'bhai', 'cousin', 'driver', 'padosi', 'ek aadmi', 'chachu', 'watchman', 'Zubin'];
-  test.each(ADULTS)('a safety line keeps who did it, whoever the coach picks: %s', adult => {
+  const ADULTS = ['uncle', 'chacha', 'mama', 'aunty', 'dada', 'bhai', 'cousin', 'driver', 'padosi', 'ek aadmi', 'chachu', 'watchman', 'Uncle', 'Driver'];
+  test.each([...ADULTS, 'Zubin', 'zubin'])('a safety line keeps who did it, whoever the coach picks: %s', adult => {
     const w = `aaj subah humne beam kiya aur sab bacche time par aaye the aur humne naya gaana bhi seekha, Rehan khush tha, ${adult} ne galat jagah chhua, Mira ne bataya, Diya khush thi aur Kabir ne poora round khatam kiya bina kisi madad ke aur Aarav ne accha gaya`; expect(w.length).toBeGreaterThan(240);
     const srv = ask(K, w).check({ lines: [], ideas: [] })!, sl = srv.lines.find(x => x.ask.length > 1)!; expect(sl.text).toContain(`${adult} ne galat jagah chhua`); expect(sl.text).not.toMatch(/Mira|Rehan/);
     for (const l of [sortWords(w, ctx(K)), fromAnswer(srv, w, ctx(K)).lines]) { const at = l.findIndex(x => x.ask.length > 1), pick = (who: string) => answerAsk(l, at, who)[at].text.replace(/,$/, '');
@@ -129,6 +130,34 @@ describe('server and phone: the same three answers', () => {
       if (ask(K, w).question === null) for (const x of b) { expect(x.text, w).toContain(words); }
       else { const p = ask(K, w), sent = JSON.parse(p.question!.user).words as string, r = p.check({ lines: [raw('Child C', sent, { text: sent.replace(/\.$/, '') }), raw('Child B', sent, { text: sent.replace(/\.$/, '') })], ideas: [] })!.lines; expect(r.length, w).toBeGreaterThan(0); const mine = fromAnswer({ lines: r, ideas: [], rest: [] }, w, ctx(K)).lines; for (const x of mine.flatMap((l, i) => (own(l) ? [l.ask.length ? answerAsk(mine, i, 'Mira Shah')[i] : l] : []))) { expect(x.text, w).toContain(words); expect(x.text).not.toContain('Rehan'); } }
     }
+  });
+  // A name on no list is most likely another child, and an ordinary line can go on to a parent (P314, rule A8).
+  test.each(['Zubin', 'zubin', 'Anna', 'Peter', 'Salman', 'Parker', 'ज़ुबिन'])('a name on no list: "a classmate" in every ordinary line on a child’s page, server and phone: %s', name => {
+    for (const w of [`Mira khush thi jab ${name} ne taali bajayi.`, `Mira ne Rehan ko ball di jab ${name} ne taali bajayi.`]) {
+      const own = (l: { student: string | null; ask: string[] }) => l.student === 'Mira Shah' || l.ask.includes('Mira Shah'), p = ask(K, w), sent = JSON.parse(p.question!.user).words as string, srv = p.check({ lines: ['A', 'B', 'C'].filter(c => sent.includes(`Child ${c}`)).map(c => raw(`Child ${c}`, sent, { text: sent.replace(/\.$/, '') })), ideas: [] })!.lines;
+      const all = [sortWords(w, ctx(K)), fromAnswer({ lines: srv, ideas: [], rest: [] }, w, ctx(K)).lines]; expect(srv.length, w).toBeGreaterThan(0); for (const x of srv) expect(x.text, w).not.toContain(name);
+      for (const ls of all) for (const x of ls.flatMap((l, i) => (own(l) ? [l.ask.length ? answerAsk(ls, i, 'Mira Shah')[i] : l] : []))) { expect(x.text, w).not.toContain(name); expect(x.text, w).toContain('a classmate ne taali bajayi'); }
+    }
+  });
+  test('a safety line with a name on no list never goes to a parent, also after the coach has changed its words', () => {
+    const w = `${HALL}, Rehan khush tha, Zubin ne galat jagah chhua, Mira ne bataya, ${END}`, people = K.map(name => ({ id: name, name }));
+    for (const l of [sortWords(w, ctx(K)), fromAnswer(ask(K, w).check({ lines: [], ideas: [] })!, w, ctx(K)).lines]) {
+      const at = l.findIndex(x => x.ask.length > 1), picked = answerAsk(l, at, 'Mira Shah'), id = picked[at].id; expect(picked[at].text).toContain('Zubin'); expect(picked[at].safety).not.toBeNull();
+      for (const x of [picked[at], editLine(picked, id, 'Mira was calm').find(y => y.id === id)!]) { expect(x.safety).not.toBeNull(); expect(toParent([{ body: x.text, safety: x.safety }], people, 'Mira Shah')).toEqual([]); }
+      expect(toParent([{ body: 'Was calm', safety: null }], people, 'Mira Shah')).toHaveLength(1);
+    }
+  });
+  test('"Which Mira?": after the pick the own name goes from the front, as before (P358)', () => {
+    const two = ['Mira Shah', 'Mira Iyer', 'Rehan Khan', 'Aarav Mehta'], w = 'Mira helped Rehan and Aarav finish.', p = ask(two, w), sent = JSON.parse(p.question!.user).words as string, label = /^Child [A-Z]+/.exec(sent)![0], l = fromAnswer(p.check({ lines: [raw(label, sent, { text: sent.replace(/\.$/, '') })], ideas: [] })!, w, ctx(two)).lines, at = l.findIndex(x => x.ask.length > 1);
+    for (const who of ['Mira Shah', 'Mira Iyer']) expect(answerAsk(l, at, who)[at].text).toBe('Helped classmates finish');
+  });
+  // P314: a listed child whose name is also a word is hidden on another child's page like everybody else.
+  test.each([['दिया रेहान के साथ खेली', 'दिया राव', 'रेहान खान', 'दिया'], ['दिया ने रेहान को गेंद दी', 'दिया राव', 'रेहान खान', 'दिया'], ['Rehan ran when Khushi jumped', 'Khushi Verma', 'Rehan Khan', 'Khushi'], ['Rehan ne khushi ko ball di', 'Khushi Verma', 'Rehan Khan', 'khushi'], ['Rehan played with Diya', 'Diya Rao', 'Rehan Khan', 'Diya']])('a name that is a word, on another child’s page: %s', (w, other, me, word) => {
+    const list = [other, me, 'Mira Shah'], p = ask(list, w), sent = p.question ? JSON.parse(p.question.user).words as string : '', srv = p.check({ lines: (sent.match(/Child [A-Z]+/g) ?? []).map(c => raw(c, sent, { text: sent })), ideas: [] })!, mine = (ls: ReturnType<typeof sortWords>) => ls.flatMap((l, i) => (l.student === me ? [l] : l.ask.includes(me) ? [answerAsk(ls, i, me)[i]] : []));
+    const got = [...mine(sortWords(w, ctx(list))), ...mine(fromAnswer(srv, w, ctx(list)).lines)]; expect(got.length, w).toBeGreaterThan(1); for (const x of got) { expect(x.text, w).not.toContain(word); expect(x.text, w).toMatch(/a classmate/i); }
+  });
+  test('the verb stays: "मार दिया" in a safety line, with a दिया in the class', () => {
+    const h = 'रेहान को अंकल ने मार दिया।', two = ['दिया राव', 'रेहान खान'], s = ask(two, h).check({ lines: [], ideas: [] })!.lines; expect(s.some(x => x.safety)).toBe(true); for (const x of s) expect(x.text).toContain('मार दिया');
   });
   test('a child of another class is still "a classmate"', () => { const l = sortWords('Mira ne Zoya ko ball di.', ctx(K, ['Zoya Sen'])).filter(x => x.ask.includes('Mira Shah') || x.student === 'Mira Shah'); for (const x of l) expect(x.text).not.toContain('Zoya'); });
   test('generated long notes, the harm behind and in front of its child: none missed, none on or asking only about another child, server and phone', () => {
