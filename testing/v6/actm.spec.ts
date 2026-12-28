@@ -2,12 +2,12 @@
 import { expect, test } from '@playwright/test';
 import { ownActivityKey } from '../../src/contracts/classReview';
 import { loadPack } from '../../src/curriculum';
-import { SIZES, SUBJECTS, fits, goTo, keptIn, libKey, lessonOf, openMemory, ready, rewrite, same, v6With } from './memoryFixture';
+import { PARTS, SIZES, SUBJECTS, fits, goTo, keptIn, libKey, lessonOf, openMemory, ready, rewrite, same, v6With } from './memoryFixture';
 
 /** The prototype's activity `i` in both: its name, minutes and words. */
 async function both(browser: Parameters<typeof v6With>[0], subject: string, key: string, i: number) {
   const v6 = await v6With(browser, 'actm', key, `act('actm:${i}',1);`), { kept, data } = await keptIn(v6, subject), [name, , minutes, builds] = JSON.parse(await v6.evaluate(`JSON.stringify(acts()[${i}])`) as string) as [string, string, number, string[]];
-  data.session_plans = [await lessonOf(v6, subject, builds)]; await rewrite(v6, [['.pt small', 0, `${minutes} minutes`]]); // the course has no word for the part of the class an activity belongs to
+  data.session_plans = [await lessonOf(v6, subject, builds)]; await rewrite(v6, [['.pt small', 0, `${PARTS[i][1]} · ${minutes} minutes`]]); // the part is named as on Home, one word for every subject
   return { v6, kept, data, name, params: { activity: ownActivityKey(name)!, name, session: 'mon1' } };
 }
 for (const [subject, key] of SUBJECTS) for (const [i, what] of [[3, 'with moments'], [0, 'none yet']] as const) test(`matches V6, ${subject}, ${what}`, async ({ page, browser }, info) => {
