@@ -14,6 +14,8 @@ export const INK = {
   recordFace: '#f8fafd', recordInk: '#111217', recordShade: 'rgba(0,0,0,0.45)', tabOn: 'rgba(255,255,255,0.12)', ringMask: 'radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))', ring: ['#4285f4', '#7b6cf6', '#c46be0', '#f0627e', '#fbab4a', '#4fcf8f', '#35b8f5', '#4285f4'],
   // The two sheets, Record anything and Class review (V6.6-CHG-33 to 36).
   halfWindow: 'rgba(5,12,19,0.18)', halfShade: 'rgba(0,0,0,0.5)', said: 'rgba(58,190,255,0.16)', film: '#000000', filmButton: 'rgba(0,0,0,0.2)', filmPressed: 'rgba(0,0,0,0.36)', filmShade: '0 0 3px rgba(0,0,0,0.95), 0 1px 6px rgba(0,0,0,0.8)', filmBad: '#ffb3ad', filmTrack: 'rgba(255,255,255,0.35)', cover: '#0b0c0f', switchOff: 'rgba(255,255,255,0.18)',
+  // A picture for a parent, as the parent's card shows it (V6-SCR-63).
+  pictureInk: '#1d2733', pictureQuiet: '#5b6875', pictureBack: '#0b0c0f',
   // The three previews on Share your page (V6-SCR-56), each in its own app's colours.
   instagram: '#d62976', facebook: '#1877f2', postInk: '#1c1e21', postQuiet: '#5f6368', postLink: '#eef0f3', chatBack: '#e9dfd3', chatDots: 'radial-gradient(#d8cbbb 1.2px, transparent 1.4px)', chatBubble: '#d9fdd3', chatLink: '#c9f0c2', chatQuiet: '#52705a', chatTick: '#0a7fb8', cardShadow: '0 18px 40px rgba(0,0,0,0.4)', chatShadow: '0 1px 2px rgba(0,0,0,0.2)', storyBar: 'rgba(255,255,255,0.45)',
   storyShade: 'linear-gradient(180deg, rgba(8,12,20,0.6) 0, transparent 34%, transparent 44%, rgba(8,12,20,0.88) 82%)',

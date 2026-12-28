@@ -2917,4 +2917,9 @@
 {"id":"app|review.refused","place":"Review and approve","label":"","vars":[],"max":50,"options":["Your class review was not saved"],"sort":160153},
 {"id":"app|review.refused-message","place":"Review and approve","label":"","vars":[],"max":130,"options":["This class was reviewed on another phone meanwhile. Your words are still on this phone."],"sort":160154},
 {"id":"app|review.open-feedback","place":"Review and approve","label":"","vars":[],"max":20,"options":["Open Feedback"],"sort":160155},
-{"id":"app|shr1.shared-picture","place":"Shared picture","label":"","vars":[],"max":20,"options":["Shared picture"],"sort":170000}]}
+{"id":"app|shr1.shared-picture","place":"Shared picture","label":"","vars":[],"max":20,"options":["Shared picture"],"sort":170000},
+{"id":"app|picture.opening","place":"A picture shared with a parent","label":"","vars":[],"max":20,"options":["Opening…"],"sort":170001},
+{"id":"app|picture.shared-picture","place":"A picture shared with a parent","label":"","vars":[],"max":20,"options":["Shared picture"],"sort":170002},
+{"id":"app|picture.no-longer-shared","place":"A picture shared with a parent","label":"","vars":[],"max":60,"options":["This picture is no longer shared with you."],"sort":170003},
+{"id":"app|picture.could-not-open","place":"A picture shared with a parent","label":"","vars":[],"max":60,"options":["This picture could not be opened just now."],"sort":170004},
+{"id":"app|picture.agree-to-ai-notes","place":"A picture shared with a parent","label":"","vars":[],"max":170,"options":["Still pictures from class videos may be read by an outside AI service to prepare the coach’s notes. They are not kept."],"sort":170005}]}
