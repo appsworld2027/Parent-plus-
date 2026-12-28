@@ -132,5 +132,5 @@ export const SIZES = [['M', 320], ['M', 360], ['M', 390], ['M', 430]] as const;
 export async function sendOne(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, connected = true) {
   const data = setup.data ?? people(who); if (connected) (data.families as { status: string }[]).forEach(f => { f.status = 'connected'; });
   await signIn(page, who, { ...setup, data }); await tab(page, 'Feedback'); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await button(page, 'Approve and send').click();
-  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText(/^That’s feedback from/)).toBeVisible();
+  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByTestId('v6-sent-room')).toHaveCount(0); await expect(page.getByText(/^That’s feedback from/)).toBeVisible();
 }

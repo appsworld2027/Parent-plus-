@@ -24,3 +24,7 @@ it('signing out empties it, also for a read that was still on its way', async ()
   await expect(seen.read('a', fail(lost()))).rejects.toThrow(); await expect(seen.read('b', fail(lost()))).rejects.toThrow(); expect(seen.stale()).toBe(false);
 });
 it('nothing is written to the device', async () => { const { readFileSync } = await import('node:fs'); for (const f of ['seenStore.ts', 'seen.ts']) expect(readFileSync(`src/v6/shell/${f}`, 'utf8')).not.toMatch(/deviceStorage|localStorage|sessionStorage|SecureStore/); });
+it('a screen that opens again may show at once what was read; nothing after a change, for another key, or once signed out', async () => {
+  await seen.read('today a', read(1)); expect(seen.peek('today a')).toBe(1); expect(seen.peek('today b')).toBeUndefined(); seen.change<number>('today ', n => n + 1); expect(seen.peek('today a')).toBe(2);
+  seen.dropAll('today '); expect(seen.peek('today a')).toBeUndefined(); await seen.read('today a', read(3)); seen.forget(); expect(seen.peek('today a')).toBeUndefined();
+});

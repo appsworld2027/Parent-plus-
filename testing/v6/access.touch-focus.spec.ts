@@ -134,6 +134,7 @@ const holds = (page: Page) => page.evaluate(() => { const w = window as any, inn
 const lets = (page: Page) => page.evaluate(() => { const w = window as any; w.__hold = false; for (const go of w.__go.splice(0)) go(); });
 for (const tab of ['Home', 'Classes', 'Students', 'Feedback']) for (const name of ['Menu', 'Notifications']) test(`${tab}: ${name}, focused while the screen loads, keeps the focus when the rows arrive and answers Enter`, async ({ page }) => {
   await W6.openToday(page); await W6.openMenu(page); await holds(page); // from the menu every tab reads again
+  if (tab === 'Home') await page.clock.setFixedTime(await page.evaluate(() => Date.now() + 86_400_000)); // on the same day Home comes back with what it showed (walk-back.spec.ts)
   await page.getByTestId('v6-bottombar').getByRole('button', { name: tab, exact: true }).click(); await expect(page.getByTestId('v6-loading')).toBeVisible();
   await button(page, name).focus(); await lets(page); await expect(page.getByTestId('v6-loading')).toHaveCount(0); expect(await focused(page)).toBe(name); await page.keyboard.press('Enter'); await expect(page.getByTestId(name === 'Menu' ? 'v6-menu' : 'v6-notif')).toBeVisible();
 });

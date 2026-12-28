@@ -17,7 +17,7 @@ vi.mock('../../src/today/pushNotify', () => ({ notifyFamilies: async () => undef
 vi.mock('../../src/classes/service', async real => ({ ...await real<object>(), cancelClass: async () => { h.calls.push('cancel_class'); if (h.hold.includes('cancel_class')) await new Promise<void>(done => { h.held.cancel_class = done; }); } }));
 const kids = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira Sen' }], enrolments = kids.map(k => ({ id: `e-${k.id}`, student_id: k.id, batch_id: 'b1', starts_on: '2026-01-01', ends_on: null })), roster = { students: kids, batches: [{ id: 'b1', name: 'Clay' }], enrolments, pauses: [], contacts: [] };
 vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people: { roster, sessions: [], runs: [] }, failed: false, reload: () => {}, academy: 'a1', userId: 'u1', role: academy, timezone: 'Asia/Kolkata' }) }));
-vi.mock('../../src/v6/today/useToday', () => ({ useToday: () => ({ view: { facts: { daysAway: 0 }, next: null }, rows: h.today, failed: false, reload: () => {}, later: () => {} }) }));
+vi.mock('../../src/v6/today/useToday', () => ({ useToday: () => ({ view: { facts: { daysAway: 0 }, next: null }, rows: h.today, failed: false, reload: () => {}, later: () => {}, sure: async () => h.today, over: () => {} }) }));
 vi.mock('../../src/v6/today/TodayBody', () => ({ TodayBody: (p: { onApprove: () => void }) => <button onClick={p.onApprove}>send all</button> }));
 vi.mock('../../src/v6/coachType', async real => ({ ...await real<object>(), typeOfRows: () => null, guessOfRows: () => null, keepGuess: () => {}, keepType: () => {} }));
 vi.mock('../../src/v6/growth/notifWaiting', () => ({ anythingWaits: () => false, loadWaiting: async () => ({}) }));
