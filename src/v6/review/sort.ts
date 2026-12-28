@@ -43,7 +43,7 @@ function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[];
     if (!who.ids.length && /(?<!\p{L})(?:the|our|an?)\s+(?:\p{Lu}\p{L}*\s+)*$/iu.test(text.slice(0, from))) continue;
     // "Rehan Shah", where Rehan is a Khan: somebody else, or a slip. One question.
     const more = who.ids.length ? /^ (\p{Lu}[\p{L}\p{M}]+)/u.exec(text.slice(to)) : null, stranger = !!more && !firsts.has(clean(more[1])) && !who.ids.some(i => { const c = all.find(x => x.id === i); return !!c && writtenAs(more[1], c); }); if (stranger) { to += more![0].length; said = text.slice(from, to); }
-    const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), id = `${m[0]} ${clean(said)}`;
+    const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), id = `${m[0]} ${clean(said)}${who.ids.length > 1 ? ` ${from}` : ''}`; // of two Miras each may be the other
     const ref = out.get(id) ?? { label: labelOf(out.size), said, child: sure ? one : null, ask: sure ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
     sent += text.slice(at, from) + ref.label; at = to;
   }

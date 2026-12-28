@@ -181,3 +181,16 @@ describe('which class waits for its review', () => {
     expect(nextFor(d, kids[0], kids).map(n => n.body)).toEqual(['Give Ria more time']); expect(nextFor(d, kids[1], kids).map(n => n.body)).toEqual(['Give Mira S a turn']);
   });
 });
+
+describe('names found on a child’s page by a fresh reader (P355)', () => {
+  const kids = [{ id: 'mira', name: 'Mira Shah' }, { id: 'rose', name: 'Rose Dias' }, { id: 'joy', name: 'Joy Sen' }, { id: 'iris', name: 'Iris Rao' }, { id: 'diya', name: 'Diya Nair', left: true }, { id: 'tara', name: 'Tara Bose', left: true }, { id: 'jay', name: 'Jay Kaul', left: true }], on = (quote: string, own = 'mira', list = kids) => forChildPage(note({ body: 'x', quote }), list, own, t).quote;
+  it.each(['Shared paint with diya', 'Painted with tara', 'Was pushed by jay', 'She played with joy', 'Shared with rose', 'She pushed iris', 'Sat near Rose', 'Gave the ball to joy'])('a name that is also a word, where a person stands: %s', w => expect(on(w)).toMatch(/a classmate$/));
+  it.each(['Mira drew a rose', 'It was a joy to teach', 'Jumped for joy', 'Drew the iris and a rose'])('a word stays a word: %s', w => expect(on(w)).toBe(w));
+  it('a name nobody knows is not shown beside the child’s own; alone it is what the coach called this child', () => { expect(on('Mira helped Rehu up')).toBe('Mira helped a classmate up'); expect(on('Golu was brave')).toBe('Golu was brave'); expect(on('She helped Golu')).toBe('She helped a classmate'); expect(on('The Sock Race was fun')).toBe('The Sock Race was fun'); });
+  it('kept for next class: only where this child, and nobody else, is meant', () => {
+    const d = (body: string) => classDays([row(1, { notes: [note({ section: 'next', student: null, body })] })]), says = (body: string, child: { id: string; name: string }, list: { id: string; name: string }[]) => nextFor(d(body), child, list).length;
+    const a = { id: 'a', name: 'Aarav' }, b = { id: 'b', name: 'Aarav Shah' }, m = { id: 'm', name: 'Mira' }, n = { id: 'n', name: 'Mira' }, w = { id: 'w', name: 'Will' }, j = { id: 'j', name: 'Joy' };
+    expect([says('Give Aarav Shah more paper', a, [a, b]), says('Give Aarav Shah more paper', b, [a, b]), says('Give Aarav more paper', a, [a, b])]).toEqual([0, 1, 0]); expect([says('Give Mira more paper', m, [m, n]), says('Give Mira more paper', n, [m, n])]).toEqual([0, 0]);
+    expect([says('We will draw', w, [w, j]), says('More joy', j, [w, j]), says('Give Will a turn', w, [w, j])]).toEqual([0, 0, 1]); expect([says('Give Arav a turn', a, [a, m]), says('आरव को और समय दो', a, [a, m])]).toEqual([1, 1]);
+  });
+});
