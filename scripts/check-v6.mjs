@@ -2,7 +2,7 @@
 // Keeps the build tied to the authorised Coach Plus V6 prototype (docs/product/coach-v6/04-BUILD-PLAN.md section 2, locks 1 to 3).
 // Usage: node scripts/check-v6.mjs [--root <dir>]   (npm run check:v6, part of npm run check). Exits 1 on any problem.
 // 1. The prototype file is byte-for-byte the locked one. 2. Every screen, action, stage and persona in it has one row in TRACE.csv.
-// 3. A row is Done only when its code, test and evidence paths exist.
+// 3. A row is Done only when its code, test and evidence paths exist. 4. The list of what is still compared with the version before agrees with both.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -37,10 +37,15 @@ if (head.join() !== COLUMNS.join()) problems.push(`TRACE.csv columns must be ${C
 const rows = body.map((r) => Object.fromEntries(head.map((k, i) => [k, (r[i] ?? '').trim()])));
 
 const html = proto.toString('utf8');
+/** An action is handled as `case 'x'`, or as `k==='x'` inside a function named ...Act (V6.6). Such a function goes on until a line that is not indented. */
+const all = (text, re) => [...text.matchAll(re)].map((m) => m[1]);
+const handlers = html.match(/^(?:async )?function \w*[aA]ct\(.*(?:\n[ \t].*)*/gm) ?? [];
 const inPrototype = {
-  screen: new Set([...html.matchAll(/\bSC\.(\w+)\s*=/g)].map((m) => m[1])),
-  action: new Set([...html.matchAll(/case '(\w+)'/g)].map((m) => m[1])),
+  screen: new Set(all(html, /\bSC\.(\w+)\s*=/g)),
+  action: new Set([...all(html, /case '(\w+)'/g), ...handlers.flatMap((h) => all(h, /\bk==='(\w+)'/g))]),
 };
+// What the buttons send: a third way of handling it would otherwise go unseen.
+for (const sent of new Set([...all(html, /data-a="(\w+)/g), ...all(html, /\bbtn\('[^']*','(\w+)[:']/g), ...all(html, /\bact\('(\w+)/g)])) if (!inPrototype.action.has(sent)) problems.push(`button "${sent}" is in the prototype, but the check does not find what handles it`);
 for (const [kind, names] of Object.entries(inPrototype)) {
   const listed = rows.filter((r) => r.kind === kind).map((r) => r.item.split(':')[0]);
   for (const n of names) if (listed.filter((x) => x === n).length !== 1) problems.push(`${kind} "${n}" is in the prototype but has ${listed.filter((x) => x === n).length} rows in TRACE.csv`);
@@ -65,7 +70,22 @@ for (const r of rows) {
     for (const p of paths(r[col])) if (!existsSync(join(root, p))) problems.push(`${r.id}: ${col} ${p} does not exist`);
   }
 }
+// The app moves to a new version screen by screen. What is not built yet stands on one list and is compared with the version before (testing/v6/notYet.ts); the list, TRACE.csv and the lock agree, and nothing of the old version stays when it is empty.
+const LIST = 'testing/v6/not-yet-v66.json', list = existsSync(join(root, LIST)) ? JSON.parse(readFileSync(join(root, LIST), 'utf8')) : [], names = new Set();
+for (const line of list) {
+  const name = line.route ?? line.part, row = rows.find((r) => r.id === line.trace);
+  if (names.has(name)) problems.push(`${LIST}: "${name}" stands on it twice`); names.add(name);
+  if (!name || !line.not_yet) problems.push(`${LIST}: ${JSON.stringify(line)} needs a route or a part, and not_yet`);
+  if (!row) problems.push(`${LIST}: ${line.trace} is not in TRACE.csv`);
+  else if (line.route && !(row.kind === 'screen' && row.item.split(':')[0] === line.route)) problems.push(`${LIST}: ${line.trace} is not the row of the screen "${line.route}"`);
+  else if (row.status === 'Done') problems.push(`${LIST}: ${line.trace} is Done, but "${name}" is still on the list`);
+}
+const before = lock.before ? join(dir, 'prototype', lock.before.file) : '', kept = before && existsSync(before);
+if (list.length && !kept) problems.push(`${lock.before?.file ?? 'the version before'} is missing, and ${list.length} line${list.length > 1 ? 's' : ''} on the list need${list.length > 1 ? '' : 's'} it`);
+if (kept && createHash('sha256').update(readFileSync(before)).digest('hex') !== lock.before.sha256) problems.push(`${lock.before.file} changed: until the last screen is built it stays as it was locked`);
+if (!list.length && lock.before) problems.push(`the list is empty: take ${lock.before.file} and "before" in LOCK.json away`);
+
 const tally = STATUSES.map((s) => `${s} ${rows.filter((r) => r.status === s).length}`).join(' · ');
-console.log(`V6 ${lock.version}: ${rows.length} rows · ${tally} · ${problems.length} problems`);
+console.log(`V6 ${lock.version}: ${rows.length} rows · ${tally} · ${list.length ? `${list.length} still compared with ${lock.before?.version} · ` : ''}${problems.length} problems`);
 for (const p of problems) console.error(`- ${p}`);
 process.exit(problems.length ? 1 : 0);
