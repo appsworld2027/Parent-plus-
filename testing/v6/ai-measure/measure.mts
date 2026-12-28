@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LIMITS, type SortAnswer, type SortRequest, type WordsAnswer } from '../../../supabase/functions/_shared/review/contract.ts';
-import { hear, mayAsk, think, type Service } from '../../../supabase/functions/_shared/review/services.ts';
+import { hearHindi, mayAsk, think, type Service } from '../../../supabase/functions/_shared/review/services.ts';
 import { prepareSort } from '../../../supabase/functions/_shared/review/sort.ts';
 import { cleanWords, lookAtSound, withoutSilence } from '../../../supabase/functions/_shared/review/sound.ts';
 import { countNames, countWords, inventedSentences, sameWords } from './count.ts';
@@ -38,7 +38,7 @@ async function words(service: Service): Promise<string[]> {
   const rows: { note: Note; words: number; wrong: number; names: number; lost: string[]; asked: string[]; invented: string[]; pairs: string[]; file: string }[] = [];
   for (const f of voices) {
     const note = byId.get(f.split(/[_.]/)[0])!, bytes = new Uint8Array(readFileSync(file(`voices/${f}`))), sound = lookAtSound(bytes); if (!sound || sound.video || bytes.length > LIMITS.audioBytes) { open++; console.log(`  ${f}: review-words would refuse this file`); continue; }
-    const loud = withoutSilence(bytes), a: WordsAnswer | null = loud.silent ? { text: '', parts: [] } : await asked(service, `words-${service}-${f}`, async () => cleanWords(await hear(process.env, [service], loud.bytes, sound.kind, undefined, signal(), 40_000, send))); if (!a) continue;
+    const loud = withoutSilence(bytes), a: WordsAnswer | null = loud.silent ? { text: '', parts: [] } : await asked(service, `words-${service}-${f}`, async () => cleanWords(await hearHindi(process.env, [service], loud.bytes, sound.kind, signal(), 40_000, async () => true, send))); if (!a) continue;
     rows.push({ note, file: f, ...countWords(note.text, a.text, same), ...countNames(note.names, a.text), invented: inventedSentences(note.text, a.text, same) });
   }
   const line = (what: string, r: typeof rows) => { const spoken = r.filter(x => x.note.text), sum = (n: (x: (typeof rows)[number]) => number, l = r) => l.reduce((s, x) => s + n(x), 0); return `| ${service} | ${what} | ${r.length} | ${share(sum(x => x.wrong, spoken), sum(x => x.words, spoken))} | ${share(sum(x => x.lost.length), sum(x => x.names))} | ${share(sum(x => x.asked.length), sum(x => x.names))} | ${sum(x => x.invented.length)} |`; };
