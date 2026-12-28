@@ -49,4 +49,8 @@ describe('the database', () => {
     await w.as(owner); const p = await w.call('select public.publish_coach_page()'); console.log('PUBLISHED', JSON.stringify(p).slice(0, 300)); const open = await door('fictional-lotus'); console.log('OPEN', JSON.stringify(open).slice(0, 300)); expect(open.page).toBeTruthy(); expect(open.enquiry).toBe(true);
     await w.as(owner); await w.call('select public.unpublish_coach_page()'); const after = await door('fictional-lotus'); expect([after.page, after.extra, after.enquiry]).toEqual([null, null, false]);
   });
+  it('R36 the corrected coach type is kept on the account, readable by nobody else', async () => {
+    const { OWNER_KINDS } = await import('@tree/src/v6/growth/kind'), mine = `select prefs->>'coachType' from public.coach_persona where user_id='${owner}'`; expect(OWNER_KINDS).toHaveLength(4);
+    for (const k of OWNER_KINDS) { await w.as(owner); expect(String(await w.call('select public.coach_persona_save($1::jsonb)', [JSON.stringify({ declaredCoachType: k })]))).not.toMatch(/^[0-9A-Z]{5}:/); expect(await w.call(mine)).toBe(k); await w.as(rival); expect(await w.call(mine)).toBeUndefined(); }
+  });
 });
