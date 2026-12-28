@@ -15,6 +15,7 @@ import { CaptureSheet, FilmBox, SoundBar, SwitchRow } from '../parts';
 import { SavedView } from './SavedView';
 import { download } from './download';
 import { asksHeard, canReview, choosePurpose, keepsSound, missing, nameOf, purposesFor, refusedFor, saveRequest, showsSkills, tapSkill, toggleNone, toggleWho, useSaid, visible, wordsAlone } from './model';
+import { wakeServices } from '../../review/quiet';
 import { changePoint, cyclePointSkill, putNotes, writeNotes, type NotesIO } from './notes';
 import { AiButton, AiCard, Box, ChoiceRow, Confirm, Heading, LinkProgress, Points, SkillChips, Warn, Words, type AiState } from './parts';
 import type { Later, Problem, Saved } from './save';
@@ -55,7 +56,7 @@ export function CheckView(p: CheckViewProps) {
   const share = p.share && sees && !refused.length ? p.share : null, why = missing(v, taken, around, { writing: ai.at === 'run', changing: !!changing && v.points.some(x => x.id === changing), agreement, share: share && v.share ? share.missing(v.share, v, around) : null });
 
   async function fill() {
-    if (!p.notes || !taken.uri || asking.current) return; const stop = asking.current = new AbortController(), a = around, at = now.current; film()?.pause(); setEnded(false); setAi({ at: 'run', step: 0 });
+    if (!p.notes || !taken.uri || asking.current) return; if (ai.at === 'fail') wakeServices(); /* the coach tries again */ const stop = asking.current = new AbortController(), a = around, at = now.current; film()?.pause(); setEnded(false); setAi({ at: 'run', step: 0 });
     const end = await writeNotes({ video: taken.uri, sound: taken.sound, seconds: taken.seconds ?? 0, academy: p.academy, who: at.who.map(id => ({ id, agreed: p.aiAgreed(id) })), none: at.none, said: at.said, wrote: at.words, subject: p.course.subject, theme: p.course.theme, activity: at.activity, skills: a.skills, children: a.kids.map(k => ({ id: k.id, names: [k.name] })), others: p.course.coach ? [p.course.coach] : [] },
       p.notes, stop.signal, step => { if (live.current && asking.current === stop) setAi({ at: 'run', step }); });
     if (!live.current || asking.current !== stop) return; asking.current = null; if (!end) { setAi({ at: 'ask' }); return; }

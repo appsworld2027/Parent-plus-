@@ -24,7 +24,7 @@ test('a coach: signed out, signed in, every tab and the menu', async ({ page }) 
   await expect(page.getByTestId('v6-today')).toBeVisible(); const bar = page.getByTestId('v6-bottombar');
   for (const tab of ['Classes', 'Students', 'Feedback', 'Home']) { await bar.getByRole('button', { name: tab, exact: true }).click(); await expect(page.getByTestId(`v6-${tab === 'Home' ? 'today' : tab.toLowerCase()}`)).toBeVisible(); }
   await tap(page, 'Menu'); await expect(page.getByTestId('v6-menu')).toBeVisible();
-  await expect.poll(() => [...heard.families].sort(), 'the letters of V6, and those of the screens before it').toEqual(['BricolageGrotesque', 'PlusJakartaSans']); await heard.clean();
+  expect([...heard.families], 'only the letters of V6 (P314: no V6 screen asks for the earlier ones)').toEqual(['PlusJakartaSans']); await heard.clean();
 });
 for (const noLeftOffColumn of [true, false]) test(`the coach's own page, ${noLeftOffColumn ? 'before' : 'after'} candidate 202612232000: no request is refused`, async ({ page }) => {
   const heard = listen(page); await open(page, undefined, { live: true, noLeftOffColumn }); await tap(page, 'View Your Profile'); await expect(page.getByTestId('v6-page')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);

@@ -12,6 +12,7 @@ import { startValues } from '../../src/v6/record/check/model';
 import type { CaptureData } from '../../src/v6/outbox/capture';
 import type { NotesIO } from '../../src/v6/record/check/notes';
 import { CheckView, type CheckViewProps } from '../../src/v6/record/check/CheckView';
+import { askService } from '../../src/v6/review/quiet';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -113,6 +114,11 @@ describe('a video', () => {
   });
   it('while AI writes Save waits; Stop ends it and a late answer changes nothing', async () => {
     let late!: (a: MomentAnswer) => void; await show(taken('video'), { start: { none: true, words: 'Mine' }, notes: services({ notes: () => new Promise(ok => { late = ok; }) }) }); await end(); await tap('✨ Fill in the notes'); expect(said()).toContain('Writing the notes'); expect(off('AI is still writing')).toBe(true); await tap('Stop'); expect(said()).not.toContain('Writing the notes'); await act(async () => { late(ANSWER); }); expect(last.points).toEqual([]); expect(field('What happened?').value).toBe('Mine');
+  });
+  it('no way to the service twice, then the coach fills in again: it is really asked (QA-DEF-15046)', async () => {
+    const blocked = async () => ({ data: null, error: { context: new TypeError('Failed to fetch') } }), there = vi.fn(async () => ({ data: 'answer', error: null })), busy = async () => { throw Object.assign(new Error('no'), { code: 'BUSY' }); };
+    await show(taken('video'), { start: { none: true, words: 'Mine', agreed: true }, notes: services({ notes: busy }) }); await end(); await tap('✨ Fill in the notes'); for (const _ of [1, 2]) await askService('moment-notes', blocked).catch(() => undefined);
+    await expect(askService('moment-notes', there)).rejects.toThrow(); expect(there).not.toHaveBeenCalled(); await tap('✨ Fill in the notes'); expect(await askService('moment-notes', there)).toBe('answer');
   });
   it('a parent’s no to AI: nothing is sent', async () => { const p = await show(taken('video'), { start: { who: ['k2'], words: 'x' }, aiAgreed: () => false }); await end(); await tap('✨ Fill in the notes'); expect(said()).toContain('Diya’s parent hasn’t agreed to AI notes'); expect(p.notes!.stills).not.toHaveBeenCalled(); });
   it('no way to save the video: no controls, download, full screen, casting or picture-in-picture', async () => { await show(taken('video')); const v = document.querySelector('video')!; expect(v.hasAttribute('controls')).toBe(false); expect(v.getAttribute('controlslist')).toBe('nodownload nofullscreen noremoteplayback'); expect(v.hasAttribute('disablepictureinpicture')).toBe(true); expect(all('a[download]')).toEqual([]); expect(said()).not.toMatch(/download/i); });

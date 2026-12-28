@@ -9,7 +9,7 @@ export function part<M>(name: string, get: () => Promise<M>) { return made(name,
 const LETTERS_MS = 10_000;
 /** Without them the part is still readable, so it does not wait for them for ever. */
 const letters = () => Promise.race([(async () => { await loadAsync([earlierFont()]); })(), new Promise<void>(r => { setTimeout(r, LETTERS_MS); })]);
-/** A part that may still show a piece of the app before V6 comes with that piece's letters. */
+/** Only the app before V6 comes with its letters. No V6 screen asks for them: it would wait for 400 KB (P314, 28 Dec 2026). */
 export function withLetters<M>(get: () => Promise<M>) { return async (): Promise<M> => (await Promise.all([get(), letters().catch(() => undefined)]))[0]; }
 
 /** A coach's way in: Welcome, account, sign-in. */
