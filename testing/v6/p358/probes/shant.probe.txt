@@ -1,0 +1,5 @@
+import { it } from 'vitest'; import { writeFileSync } from 'node:fs'; import { sortWords } from '../src/v6/review/sort';
+const mk=(a:string[])=>a.map(name=>({id:name,name})); const f=(l:any)=>`${l.student??(l.ask?.length?'ASK '+l.ask:l.section)}${l.student&&l.guess?'~':''} "${l.text}"`;
+const A=['Aarav Patil','Rehan Khan','Mira Shah','Diya Nair'],B=['Aarav Patil','Rehan Khan','Mira Iyer'];
+const C:[string[],string[],string][]=[[A,[],'आरव शांत था।'],[B,[],'आरव शांत था।'],[A,[],'आज आरव बहुत शांत था और खुश था।'],[A,[],'आरव ने शाम को अच्छा किया।'],[A,[],'आरव ने शाबाश कहा।'],[A,[],'रेहान अच्छा था और आरव शांत था।'],[B,[],'रेहान अच्छा था और आरव शांत था।'],[A,['Mira Shah'],'Aarav shant tha.'],[['Aarav Patil'],['Mira Shah'],'आरव शांत था।'],[['Rehan Khan','Aarav Patil'],['Aarav Joshi'],'Aarav was shy.'],[['Rehan Khan','Aarav Patil'],['Aarav Joshi'],'Rehan was brave and Aarav was shy.']];
+it('t',()=>{writeFileSync(process.env.OUT!,C.map(([k,e,w])=>`${k.length}/${e.length} ${k.includes('Mira Shah')||e.includes('Mira Shah')?'Shah':'-'} ${w} => `+sortWords(w,{children:mk(k),everyone:mk(e),activities:[],skills:[],way:'said'} as any).map(f).join(' / ')).join('\n')+'\n');});

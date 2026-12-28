@@ -1,0 +1,141 @@
+{
+ "dir": "testing/results/2026-12-28/Q360e-v66-last-ai",
+ "id": "Q360E",
+ "phase": "last train before main, v6.6/last-ai (#948)",
+ "base": "758ad505",
+ "sources": {
+  "review-ai": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "758ad505"
+  ],
+  "review-offline": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "758ad505"
+  ],
+  "review-access": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "758ad505"
+  ],
+  "review-names": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "758ad505"
+  ],
+  "review-contrast": [
+   "Bar and class review sheet, 60 pairs of theme and palette",
+   "758ad505"
+  ],
+  "record-ai": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-offline": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-stops": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-store": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-media": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-sizes": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-access": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "record-contrast": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "758ad505"
+  ],
+  "bars": [
+   "Six screens in Chromium, 320 to 430 wide",
+   "758ad505"
+  ],
+  "share-ticks": [
+   "Record sheet and Home in Chromium, answers from fixtures",
+   "758ad505"
+  ],
+  "class-changes": [
+   "The V6.6 SQL with 202612281070, disposable database in memory",
+   "758ad505"
+  ],
+  "class-race": [
+   "The V6.6 SQL with 202612281070, a real PostgreSQL 16, two phones at once",
+   "758ad505"
+  ],
+  "first-load": [
+   "The finished web build",
+   "758ad505"
+  ],
+  "avatars": [
+   "Git comparison with main 8713d7467",
+   "758ad505"
+  ],
+  "speed": [
+   "Home in Chromium, a processor four times slower, beside main",
+   "758ad505"
+  ],
+  "v65": [
+   "V6.5 tests in Chromium, development server",
+   "758ad505"
+  ],
+  "last": [
+   "Two tabs, a class reviewed elsewhere, marks and Home, in Chromium",
+   "758ad505"
+  ],
+  "silent": [
+   "Class review sheet in Chromium, nothing answers after Save",
+   "758ad505"
+  ],
+  "long-notes": [
+   "The fixed rules on 784 long notes, asked directly",
+   "758ad505"
+  ]
+ },
+ "defects": {
+  "review-offline D9": [
+   "QA-DEF-15112, not from this train",
+   "S4",
+   [
+    "pictures/review-offline-D9"
+   ]
+  ]
+ },
+ "noted": {
+  "review-contrast J2": [
+   "+ Add a line",
+   "the link \"+ Add a line\" in the palette Purple is below 4.5 to 1, as in the prototype"
+  ]
+ },
+ "others": {
+  "D10": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "G3": [
+   "NOT RUN",
+   "WebKit is not on this machine"
+  ],
+  "G4": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "I7": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "K5": [
+   "NOT RUN",
+   "the train runs check, check:v6 and check:docs on GitHub"
+  ]
+ }
+}

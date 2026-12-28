@@ -46,3 +46,7 @@ Safari (it records in another format), a real phone, a real call.
 | #943 3f46e7024 | **MERGE.** Not in #945 |
 
 **#943:** the picture for a parent is written with `toDataURL` instead of `toBlob`. It is still drawn from the points alone: at most 1080, JPEG only, no place, time or phone name (looked for in the bytes), the size limit as before; the text of the picture lives in one local variable and goes nowhere else. A video without a frame gives no picture instead of a black one. Run here: 25 component tests of the share box, 9 browser tests of picture, photo and JPEG, typecheck.
+
+# `v6.6/review-late` 3db174f23: only the phone's store (`src/v6/record/store`)
+
+**Verdict for that part: MERGE.** `saveDraft` takes the time a draft was begun; it can make its 24 hours shorter and never longer (the oldest of the row, that time and now). One that is over is refused before anything is written. Record's own drafts are kept as before. 72 unit tests of store, capture, sign-out and review drafts, and the typecheck, pass here. The change in `review/drafts.ts` is P358's. No browser test was run for it.
