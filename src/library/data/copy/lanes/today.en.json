@@ -71,7 +71,6 @@
  "today.theme": "Theme: {theme}",
  "today.moment": "📷 Moment",
  "today.activities": "Today’s activities",
- "today.activities-open-plan": "Today’s activities, open the plan",
  "today.we-did": "We did {activity}",
  "today.record-in": "Record a moment in {activity}",
  "today.activity-line": "{part} · {minutes} min",
