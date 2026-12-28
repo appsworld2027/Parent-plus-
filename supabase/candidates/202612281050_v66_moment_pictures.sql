@@ -145,6 +145,7 @@ create or replace function coach_private.v66_share_deleted() returns trigger lan
 begin if old.media_id is not null and old.file_deleted_at is null then perform coach_private.v66_drop_picture(old.media_id); end if; return null; end $$;
 drop trigger if exists v66_share_deleted on public.moment_shares;
 create trigger v66_share_deleted after delete on public.moment_shares for each row execute function coach_private.v66_share_deleted();
+revoke all on function coach_private.v66_drop_picture(uuid), coach_private.v66_close_shares(uuid[]), coach_private.v66_handoffs_ended(), coach_private.v66_agreement_changed(), coach_private.v66_share_deleted() from public, anon, authenticated;
 
 -- ---- Sharing ----
 -- The children whose parents would get it now. Refuses what may not be shared: asked before the upload and again before it is sent.
@@ -254,7 +255,7 @@ begin
 end $$;
 
 do $$ declare f text; begin
-  foreach f in array array['v66_drop_picture(uuid)', 'v66_close_shares(uuid[])', 'v66_handoffs_ended()', 'v66_agreement_changed()', 'v66_share_deleted()', 'v66_receivers(public.captures,public.class_sessions,uuid)', 'v66_own_moment(uuid)'] loop execute format('revoke all on function coach_private.%s from public, anon, authenticated', f); end loop;
+  foreach f in array array['v66_receivers(public.captures,public.class_sessions,uuid)', 'v66_own_moment(uuid)'] loop execute format('revoke all on function coach_private.%s from public, anon, authenticated', f); end loop;
   foreach f in array array['prepare_moment_picture(uuid,uuid,uuid,bigint)', 'share_moment_picture(uuid,uuid,uuid,uuid,text)', 'withdraw_moment_picture(uuid)'] loop execute format('revoke all on function public.%s from public, anon, service_role', f); execute format('grant execute on function public.%s to authenticated', f); end loop;
   foreach f in array array['moment_pictures_to_delete(integer)', 'moment_picture_deleted(text)'] loop execute format('revoke all on function public.%s from public, anon, authenticated', f); execute format('grant execute on function public.%s to service_role', f); end loop;
 end $$;

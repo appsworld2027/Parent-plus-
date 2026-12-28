@@ -2,7 +2,7 @@
 // Disposable in-memory database with every live file, fictional data. Storage is only its table here: deleting the file itself is the Edge Function's.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SharedPictureCard } from '../src/contracts/classReview';
-import { academy, admin, art, coach, dev, id, kabir, kabirLink, mira, mira2, miraLink, other, owner, parent, parent2, rival, s2, tara, v66World, type World } from './v66-database';
+import { academy, admin, art, clay, coach, dev, id, kabir, kabirLink, mira, mira2, miraLink, other, owner, parent, parent2, rival, s2, tara, v66World, type World } from './v66-database';
 
 let w: World;
 const [cap, media, share, cap2, media2, share2] = [1, 2, 3, 4, 5, 6].map(id), BUCKET = 'parentplus-class-media', BYTES = 1234;
@@ -61,6 +61,10 @@ describe('a picture for one parent', () => {
 describe('a picture with no child in it', () => {
   it('goes to every connected parent of the children who were in the class and still are', async () => {
     await shared(null, 'The colour table'); for (const p of [parent, parent2]) { expect((await feed(p)).map(f => f.snapshot.note)).toEqual(['The colour table']); expect(await sees(p)).toEqual([1, 1]); } expect(await w.rows('select student_id from public.moment_shares')).toEqual([{ student_id: null }]); expect(await w.rows('select subject_ids, no_child from public.class_media')).toEqual([{ subject_ids: [], no_child: true }]);
+  });
+  it('not to a family whose connection ended, nor to a child who was there that day and is in another class now', async () => {
+    await w.as(owner); await w.call('select public.disconnect_parent_link($1)', [miraLink]); await keep(); await upload(await prepare(null)); expect(await send(null, 'The colour table')).toMatchObject({ parents: 1 }); expect(await w.rows('select student_id, state from public.parent_feedback_handoffs')).toEqual([{ student_id: kabir, state: 'available_to_parent' }]);
+    await w.root(); await w.db.exec(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('${academy}','${kabir}','${clay}',current_date-9); update public.enrolments set ends_on=current_date-1 where student_id='${kabir}' and batch_id='${art}'`); await w.as(owner); await keep(cap2); expect(await prepare(null, cap2, media2)).toBe('P0409:not_connected');
   });
   it('names no child at all', async () => { await agree(); await keep(); await upload(await prepare(null)); expect(await send(null, 'Mira at the colour table')).toMatch(/^(22023|P0409):/); });
   it('stays for the others when one family leaves, and closes with the last one', async () => {
