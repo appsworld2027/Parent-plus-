@@ -7,7 +7,7 @@ const sample = async (browser: Browser, subject = 'drawing', key = 'drawing') =>
 /** V6 without its sample mark, which splits a line in two, and without the words a closed line only shows after a tap (below in a test of their own). */
 const plain = (v6: Page) => v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 details:not([open]) .rvq').forEach(e => e.remove()); document.querySelectorAll('#p1 .scr>p.m').forEach(e => { e.textContent = e.textContent!.replace(/\s+/g, ' '); }); });
 /** Lets go of what the last class holds: these states are about other lines. */
-const only = (kept: Kept, notes: Partial<Kept['rows'][number]['notes'][number]>[]): Kept => ({ ...kept, rows: kept.rows.slice(-1).map(r => ({ ...r, notes: notes.map((n, i) => ({ ...r.notes[0], id: `x${i}`, activity_key: null, activity_name: null, worked: null, quote: null, ...n })) })) });
+const only = (kept: Kept, notes: Partial<Kept['rows'][number]['notes'][number]>[]): Kept => ({ ...kept, rows: kept.rows.slice(-1).map(r => ({ ...r, reflections: [], notes: notes.map((n, i) => ({ ...r.notes[0], id: `x${i}`, activity_key: null, activity_name: null, worked: null, quote: null, ...n })) })) });
 const open = async (page: Page, browser: Browser, change: (k: Kept) => Kept = k => k, more = {}) => { const { kept, data } = await sample(browser); await openMemory(page, 'crec', at(16), { kept: change(kept), data, ...more }); };
 
 for (const [subject, key] of SUBJECTS) for (const [name, state, n] of [['an earlier class', 'S.recid=HIST().at(-1).id;', 16], ['the class just reviewed', KEPT, 21]] as const) test(`matches V6, ${subject}, ${name}`, async ({ page, browser }, info) => {
@@ -63,7 +63,7 @@ test('loading, then an error with a way to try again', async ({ page, browser })
   await page.evaluate(() => { (window as any).__memory.fails = false; }); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Good energy from the whole group')).toBeVisible();
 });
 test('without a connection what was read stays readable', async ({ page, browser, context }) => {
-  await open(page, browser); await expect(page.getByText('Good energy from the whole group')).toBeVisible(); await context.setOffline(true); await page.getByRole('button', { name: 'Back' }).click(); await goTo(page, 'crec', at(16));
+  await open(page, browser); await expect(page.getByText('Good energy from the whole group')).toBeVisible(); await context.setOffline(true); await page.getByRole('button', { name: 'Back', exact: true }).click(); await goTo(page, 'crec', at(16));
   await expect(page.getByText('Good energy from the whole group')).toBeVisible();
 });
 for (const [size, width] of SIZES) test(`no word is cut or covered, ${width}`, async ({ page, browser }) => { await page.setViewportSize({ width, height: 812 }); await open(page, browser, undefined, { size }); await ready(page); await fits(page, 'crec', width); });

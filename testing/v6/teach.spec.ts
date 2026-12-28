@@ -1,6 +1,6 @@
 // V6-SCR-62, route `teach` (V6.6-CHG-40): My teaching beside the locked prototype, four subjects, and its states. Only the coach's own lines (V6-R-85).
 import { expect, test } from '@playwright/test';
-import { SIZES, SUBJECTS, at, fits, keptIn, openMemory, ready, same, v6With, week } from './memoryFixture';
+import { SIZES, SUBJECTS, at, fits, goTo, keptIn, openMemory, ready, same, v6With, week } from './memoryFixture';
 
 for (const [subject, key] of SUBJECTS) for (const [name, state] of [['nothing repeats yet', ''], ['something keeps coming up', `act('rvdemo:kept',1);`]] as const) test(`matches V6, ${subject}, ${name}`, async ({ page, browser }, info) => {
   const v6 = await v6With(browser, 'teach', key, state), { kept, data } = await keptIn(v6, subject); await openMemory(page, 'teach', {}, { subject, kept, data }); await ready(page); await same(page, v6, 'teach', info);
@@ -20,7 +20,7 @@ test('one class: the words speak of one; the counts are counts, no score or perc
   await expect(page.getByLabel('Aarav: 1')).toBeVisible(); await expect(page.getByLabel('Rohan: None')).toBeVisible(); expect(await page.getByTestId('v6-teach').innerText()).not.toMatch(/%|\bscore|\brank|master/i);
 });
 test('a database without the new tables shows the empty page; a failed read the error card', async ({ page }) => {
-  await openMemory(page, 'teach', {}, { data: week(), kept: { rows: [], teaching: [], missing: true } }); await expect(page.getByText('Your reflections start here')).toBeVisible(); await page.getByRole('button', { name: 'Back' }).click();
-  await page.evaluate(() => { const m = (window as any).__memory; m.missing = false; m.fails = true; }); const { goTo } = await import('./memoryFixture'); await goTo(page, 'teach'); await expect(page.getByTestId('v6-error')).toBeVisible();
+  await openMemory(page, 'teach', {}, { data: week(), kept: { rows: [], teaching: [], missing: true } }); await expect(page.getByText('Your reflections start here')).toBeVisible(); await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.evaluate(() => { const m = (window as any).__memory; m.missing = false; m.fails = true; }); await goTo(page, 'teach'); await expect(page.getByTestId('v6-error')).toBeVisible();
 });
 for (const [size, width] of SIZES) test(`no word is cut or covered, ${width}`, async ({ page, browser }) => { const { kept, data } = await keptIn(await v6With(browser, 'teach', 'drawing', `act('rvdemo:kept',1);`), 'drawing'); await page.setViewportSize({ width, height: 812 }); await openMemory(page, 'teach', {}, { size, kept, data }); await ready(page); await fits(page, 'teach', width); });

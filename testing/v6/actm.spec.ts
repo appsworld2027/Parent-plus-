@@ -1,7 +1,8 @@
 // V6-SCR-57, route `actm` (V6.6-CHG-39): Activity memory beside the locked prototype, four subjects, and its states.
 import { expect, test } from '@playwright/test';
 import { ownActivityKey } from '../../src/contracts/classReview';
-import { SIZES, SUBJECTS, fits, keptIn, libKey, lessonOf, openMemory, ready, rewrite, same, v6With } from './memoryFixture';
+import { loadPack } from '../../src/curriculum';
+import { SIZES, SUBJECTS, fits, goTo, keptIn, libKey, lessonOf, openMemory, ready, rewrite, same, v6With } from './memoryFixture';
 
 /** The prototype's activity `i` in both: its name, minutes and words. */
 async function both(browser: Parameters<typeof v6With>[0], subject: string, key: string, i: number) {
@@ -14,13 +15,13 @@ for (const [subject, key] of SUBJECTS) for (const [i, what] of [[3, 'with moment
 });
 test('Record a moment here opens Record; a moment opens its class review', async ({ page, browser }) => {
   const { kept, data, params } = await both(browser, 'drawing', 'drawing', 3); await openMemory(page, 'actm', params, { kept, data }); await ready(page);
-  await page.getByRole('button', { name: /Diya/ }).first().click(); await expect(page.getByTestId('v6-crec')).toBeVisible(); await page.getByRole('button', { name: 'Back' }).click(); await expect(page.getByTestId('v6-actm')).toBeVisible();
+  await page.getByRole('button', { name: /Diya/ }).first().click(); await expect(page.getByTestId('v6-crec')).toBeVisible(); await page.getByRole('button', { name: 'Back', exact: true }).click(); await expect(page.getByTestId('v6-actm')).toBeVisible();
   await page.getByRole('button', { name: 'Record a moment here', exact: true }).click(); await expect(page.getByRole('dialog')).toBeVisible();
 });
 test('an activity that is not in the lesson any more says so; a stage of the library still says what its lesson builds', async ({ page, browser }) => {
   const { kept, data } = await both(browser, 'drawing', 'drawing', 3); data.session_plans = [];
   await openMemory(page, 'actm', { activity: ownActivityKey('Gallery walk')! }, { kept, data }); await expect(page.getByText('An earlier activity')).toBeVisible(); await expect(page.getByText('Gallery walk', { exact: true }).first()).toBeVisible(); await expect(page.getByText('Builds')).toHaveCount(0);
-  const { loadPack } = await import('../../src/curriculum'), pack = await loadPack('drawing'), lesson = pack.sessionTemplates[0]; await page.getByRole('button', { name: 'Back' }).click(); const { goTo } = await import('./memoryFixture');
+  const pack = await loadPack('drawing'), lesson = pack.sessionTemplates[0]; await page.getByRole('button', { name: 'Back', exact: true }).click(); 
   await goTo(page, 'actm', { activity: libKey('drawing', lesson.id, 9), name: 'Old stage' }); const word = lesson.observe[0]; await expect(page.getByText(word.charAt(0).toUpperCase() + word.slice(1), { exact: true })).toBeVisible();
 });
 test('a database without the new tables shows no moments, never an error', async ({ page, browser }) => {
