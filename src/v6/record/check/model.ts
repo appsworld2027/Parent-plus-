@@ -4,7 +4,7 @@ import type { AppTextKey, Words } from '../../../library';
 import { classmates, type KnownChild } from '../../memory/names';
 import { skillsIn, themeOf } from '../../review/sort';
 import type { RecordAsk } from '../../shell/sheets';
-import { SAFETY_FLAGS, flagsOf } from '../../../../supabase/functions/voice-draft/splitByChild';
+import { safetyOf } from '../../../../supabase/functions/_shared/review/safe';
 import type { Agreement, Around, CheckValues, Point, Purpose, Skill, Taken } from './types';
 
 const MODES = { audio: 'check.kind-audio', video: 'check.kind-video', photo: 'check.kind-photo', file: 'check.kind-file', text: 'check.kind-text' } as const satisfies Record<Taken['mode'], AppTextKey>;
@@ -57,7 +57,7 @@ const shown = (a: Around, id: string) => a.kids.find(k => k.id === id)?.shown ??
 /** What it is called when the coach gives no title. */
 export function nameOf(v: CheckValues, t: Taken, a: Around, say: Words): string {
   const own = v.purpose !== 'keep' && v.purpose !== 'me', kind = kindName(t.lost ? 'text' : t.mode, say), about = v.who.length ? shown(a, v.who[0]) : '';
-  return letters(text(v.title) || (own && v.activity ? (v.who.length === 1 ? say('check.name-with', { activity: v.activity.name, name: about }) : v.activity.name) : v.purpose === 'student' && about ? say('check.name-about', { kind, name: about }) : own && a.class ? say('check.name-class', { kind, className: a.class.name }) : kind), CLASS_REVIEW_LIMITS.title);
+  return letters(text(v.title) || (own && v.activity ? (v.who.length === 1 ? say('check.name-with', { activity: v.activity.name, name: about }) : v.activity.name) : v.purpose === 'student' && about ? say('check.name-about', { kind, name: about }) : own && a.class ? `${kind}, ${a.class.name}` : kind), CLASS_REVIEW_LIMITS.title);
 }
 
 /** Cut between sentences, so that the pieces with a space between them are the words again. */
@@ -67,7 +67,7 @@ export function pieces(words: string, most: number = CLASS_REVIEW_LIMITS.body): 
   for (const sentence of text(words).split(/(?<=[.!?।])\s+/)) { if (size(sentence) <= most) { add(sentence); continue; } for (const word of sentence.split(/\s+/)) { let rest = word; while (size(rest) > most) { add([...rest].slice(0, most).join('')); rest = [...rest].slice(most).join(''); } if (rest) add(rest); } }
   if (now) out.push(now); return out;
 }
-const STAMP = /(^|\n)\d+:\d\d /g, SAFETY = new Set<string>(SAFETY_FLAGS), safetyIn = (s: string): SafetyKind | null => (flagsOf(s).find(f => SAFETY.has(f)) as SafetyKind | undefined) ?? null;
+const STAMP = /(^|\n)\d+:\d\d /g, /** The server's rule, so phone and server say the same of a sentence. */ safetyIn = (s: string): SafetyKind | null => safetyOf(s);
 type Said = { body: string; quote: string | null; source: 'moment' | 'ai_saw'; edited: boolean };
 /** The words of the field: the coach's own, and what AI wrote into it, each under its own name (V6-R-80). */
 function saidIn(v: CheckValues): Said[] {
@@ -82,7 +82,7 @@ export function saveRequest(v: CheckValues, t: Taken, a: Around, { academy, t: s
   const capture: CaptureIn = {
     id: t.id, academy, session, students: me || keep ? [] : v.who, mode, purpose: (v.purpose || 'keep') as CaptureIn['purpose'], title: nameOf(v, t, a, say), words: text(v.words),
     points: points.map(p => ({ body: letters(p.body, CLASS_REVIEW_LIMITS.body), source: p.source, quote: letters(p.quote, CLASS_REVIEW_LIMITS.quote) || null, at_seconds: p.at === null ? null : Math.floor(p.at) })),
-    seconds: mode === 'text' || mode === 'photo' || t.seconds === null ? null : Math.floor(t.seconds), activity_key: act?.key ?? null, activity_name: act ? letters(act.name, CLASS_REVIEW_LIMITS.activityName) : null, has_sound: keepsSound(v, t), from_file: t.fromFile,
+    seconds: mode === 'text' || mode === 'photo' || t.seconds === null ? null : Math.floor(t.seconds), activity_key: act?.key ?? null, activity_name: act ? letters(act.name, CLASS_REVIEW_LIMITS.activityName) : null, has_sound: keepsSound(v, t), from_file: t.fromFile, /** The coach may have changed it since: it is still said (V6-R-80). */ with_ai: !!v.aiWords || points.some(p => p.source !== 'ai_idea' && p.source.startsWith('ai_')),
   };
   const lines: NoteLineIn[] = [], skills: NoteSkillIn[] = [], reflections: ReflectionIn[] = []; if (keep) return { capture, lines, skills, reflections };
   // On a child's line every other child is "a classmate". A name that cannot be taken out stays: the child's page never shows such a line (src/v6/memory).

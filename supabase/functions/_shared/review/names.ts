@@ -66,7 +66,7 @@ const letter = (i: number): string => (i < 26 ? '' : String.fromCharCode(64 + Ma
 export const labelOf = (i: number) => `Child ${letter(i)}`;
 const LABEL = /\bChild ([A-Z]{1,2})(?![A-Za-z])/g;
 
-export type Who = { /** Children it may be. */ ids: string[]; /** Said, and not on the list. */ unknown: string | null; /** Exactly one child, without doubt. */ sure: boolean; /** As the coach said it. */ said: string };
+export type Who = { /** Children it may be. */ ids: string[]; /** The word as said, when nobody on the list is spelled like it; `ids` then holds whom it sounds like. */ unknown: string | null; /** Exactly one child, without doubt. */ sure: boolean; /** As the coach said it. */ said: string };
 export type Hidden = { text: string; /** Every label in the text once, in order. */ labels: string[]; /** From a place in the hidden text to the same place in the coach's words. */ back(from: number, to: number): [number, number] };
 export type Disguise = { hide(text: string): Hidden; who(label: string): Who | null; /** What stands on the screen for a label. */ name(label: string): string | null; labelsIn(text: string): string[]; show(text: string, as: (label: string) => string | null): string };
 
@@ -85,9 +85,9 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
   const known = new Map<string, { label: string; who: Who }>(), byLabel = new Map<string, Who>(); let next = children.length;
   children.forEach((c, i) => byLabel.set(labelOf(i), { ids: [c.id], unknown: null, sure: true, said: c.names[0] ?? '' }));
   /** `kids`: whom it may be. Exactly one, spelled as on the list, is that child; everything else is asked. */
-  const labelFor = (kids: number[], sure: boolean, said: string): string => {
+  const labelFor = (kids: number[], sure: boolean, said: string, spelled = false): string => {
     if (sure && kids.length === 1) return labelOf(kids[0]); const key = `${kids.join()} ${norm(said)}`, had = known.get(key); if (had) return had.label;
-    const label = labelOf(next++), who: Who = { ids: kids.map(k => children[k].id), unknown: kids.length ? null : said, sure: false, said }; known.set(key, { label, who }); byLabel.set(label, who); return label;
+    const label = labelOf(next++), who: Who = { ids: kids.map(k => children[k].id), unknown: kids.length && spelled ? null : said, sure: false, said }; known.set(key, { label, who }); byLabel.set(label, who); return label;
   };
   const firsts = children.map(c => norm(cut(c.names[0] ?? '')[0]?.raw ?? ''));
 
@@ -117,7 +117,7 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       return follows(i, PEOPLE_DO) || (big && !starts(i)) || (big && follows(i, AND)) ? hit : null;
     };
     const labels: string[] = [];
-    const swap = (from: number, to: number, kids: number[], sure: boolean, rest = '') => { const label = labelFor(kids, sure, text.slice(from, to)); if (!labels.includes(label)) labels.push(label); swaps.push({ from, to: to + rest.length, put: label + (/^s$/i.test(rest) ? "'s" : rest ? ` ${rest}` : '') }); };
+    const swap = (from: number, to: number, kids: number[], sure: boolean, rest = '', spelled = false) => { const label = labelFor(kids, sure, text.slice(from, to), spelled); if (!labels.includes(label)) labels.push(label); swaps.push({ from, to: to + rest.length, put: label + (/^s$/i.test(rest) ? "'s" : rest ? ` ${rest}` : '') }); };
     const settle = (exact: Set<number>, who: Set<number>): [number[], boolean] => { const kids = [...who].filter(isKid).sort((a, b) => a - b); return [kids, kids.length === 1 && exact.has(kids[0])]; };
     for (const m of text.matchAll(SPACED)) { const raw = m[0].replace(/[^\p{L}\p{M}]/gu, ''), f = raw.length > 2 && !swaps.some(s => m.index < s.to && s.from < m.index + m[0].length) ? look(raw, true) : null; if (f) swap(m.index, m.index + m[0].length, ...settle(f.exact, f.all)); }
     all = all.filter(w => !swaps.some(s => w.from < s.to && s.from < w.to));
@@ -139,7 +139,7 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
           if (text.slice(all[i].to, all[i + 1].from) === ' ' && large(all[i].raw) && large(all[i + 1].raw) && !INDIAN.test(all[i].raw)) { stranger = true; to = more.to; i++; } break; }
         who = both; exact = new Set([...exact].filter(n => more.exact.has(n))); to = more.to; i++;
       }
-      const [kids, sure] = settle(exact, who); swap(from, to, stranger ? [] : kids, sure && !stranger, !INDIAN.test(all[i].raw) ? text.slice(to, all[i].to) : '');
+      const [kids, sure] = settle(exact, who); swap(from, to, stranger ? [] : kids, sure && !stranger, !INDIAN.test(all[i].raw) ? text.slice(to, all[i].to) : '', kids.some(k => exact.has(k)));
     }
     swaps.sort((a, b) => a.from - b.from); let out = '', at = 0; const places: { from: number; to: number; a: number; b: number }[] = [];
     for (const s of swaps) { out += text.slice(at, s.from); places.push({ from: out.length, to: out.length + s.put.length, a: s.from, b: s.to }); out += s.put; at = s.to; }

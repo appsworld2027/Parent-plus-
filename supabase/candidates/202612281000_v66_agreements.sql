@@ -4,17 +4,19 @@
 -- class_media_agreements: yes or no for the children of a class, for whoever may write for that class. The agreements themselves (names, evidence) stay readable for the owner only, as before.
 -- parent_media_choices: the parent's five answers in one step. It calls parent_media_permission, so there is one rule for who may answer and what is taken back.
 -- The coach_private functions v66_* are shared by the files after this one.
--- Additive: one column with a default, one more column at the end of a view, new functions. Main's app is not touched by it. Safe to run twice. Needs 202611160014, 202612070500, 202612070510 and 202612171200.
+-- Additive: one column with a default, one more column at the end of a view, new functions. Main's app is not touched by it. Safe to run twice. Needs 202611160014, 202612070500, 202612070510, 202612171200 and 202612231980.
 -- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin
   if to_regprocedure('coach_private.staff_can_write_feedback(uuid,uuid)') is null or to_regprocedure('coach_private.owned_academy_ids()') is null or to_regprocedure('coach_private.staff_admin_academy_ids()') is null
-    or to_regprocedure('coach_private.consent_identity_current(uuid,uuid,uuid,text)') is null or to_regprocedure('public.parent_media_permission(uuid,boolean,boolean,boolean)') is null then
-    raise exception '202612281000: apply 202611160014, 202612070500, 202612070510 and 202612171200 first; nothing applied'; end if;
+    or not exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.enrolment_pauses') and a.attname = 'away' and not a.attisdropped) or to_regprocedure('coach_private.consent_identity_current(uuid,uuid,uuid,text)') is null or to_regprocedure('public.parent_media_permission(uuid,boolean,boolean,boolean)') is null then
+    raise exception '202612281000: apply 202611160014, 202612070500, 202612070510, 202612171200 and 202612231980 first; nothing applied'; end if;
   if (select string_agg(a.attname, ',' order by a.attnum) from pg_catalog.pg_attribute a where a.attrelid = 'public.coach_media_consents'::regclass and a.attnum > 0 and not a.attisdropped)
     not in ('event_id,academy_id,student_id,guardian_name,evidence_note,allow_photos,allow_videos,allow_parent_sharing,recorded_by,recorded_at,source', 'event_id,academy_id,student_id,guardian_name,evidence_note,allow_photos,allow_videos,allow_parent_sharing,recorded_by,recorded_at,source,allow_ai_notes') then
     raise exception '202612281000: the view coach_media_consents is not the one this file was written for; nothing applied'; end if;
 end $$;
 
+-- main is live: rather give way after half a second than hold it up, or stop a parent's answer in a deadlock (that is noticed after one second). Apply as ONE transaction; at 55P03 nothing is done, run it again.
+do $$ begin perform pg_catalog.set_config('lock_timeout', '500ms', true); end $$;
 alter table public.coach_media_consent_events add column if not exists allow_ai_notes boolean not null default false;
 do $$ begin
   if not exists (select 1 from pg_catalog.pg_constraint where conrelid = 'public.coach_media_consent_events'::regclass and conname = 'ai_notes_only_from_a_parent') then
@@ -35,18 +37,20 @@ create or replace view public.coach_media_consents with(security_invoker=true) a
 create or replace function coach_private.v66_my_academy_ids() returns setof uuid language sql stable security definer set search_path = '' as $$
   select coach_private.owned_academy_ids() union select s.academy_id from public.academy_staff s where s.user_id = (select auth.uid()) and s.revoked_at is null
 $$;
--- The class the caller may write for, or one and the same refusal. Any date and state: a note that was still on the phone belongs to its class, also when that was cancelled or moved meanwhile.
+-- The class the caller may write for, or one and the same refusal. When classes were made one, the dates of the old class belong to whoever teaches the one it was joined into. Any date and state: a note that was still on the phone belongs to its class, also when that was cancelled or moved meanwhile.
 create or replace function coach_private.v66_class(target_session uuid) returns public.class_sessions language plpgsql stable security definer set search_path = '' as $$
 declare c public.class_sessions;
 begin
   select * into c from public.class_sessions s where s.id = target_session;
-  if auth.uid() is null or c.id is null or not coalesce(coach_private.staff_can_write_feedback(c.academy_id, c.batch_id), false) then raise exception 'Not available' using errcode = '42501', hint = 'access'; end if;
+  if auth.uid() is null or c.id is null or not exists (
+      with recursive g(id) as (select c.batch_id union select b.merged_into from public.batches b join g on b.id = g.id where b.academy_id = c.academy_id and b.merged_into is not null) select 1 from g where coach_private.staff_can_write_feedback(c.academy_id, g.id)) then raise exception 'Not available' using errcode = '42501', hint = 'access'; end if;
   return c;
 end $$;
--- The children who were in that class on its date, in the academy's own time. One who left since counts, one who joined later does not.
+-- The children who were in that class on its date, in the academy's own time. One who left since counts; one who joined later, or was away between leaving and coming back, does not.
 create or replace function coach_private.v66_children(c public.class_sessions) returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(e.student_id), '{}') from public.enrolments e join public.academies a on a.id = e.academy_id
    where e.academy_id = c.academy_id and e.batch_id = c.batch_id and e.starts_on <= (c.starts_at at time zone a.timezone)::date and (e.ends_on is null or e.ends_on >= (c.starts_at at time zone a.timezone)::date)
+     and not exists (select 1 from public.enrolment_pauses w where w.enrolment_id = e.id and w.away and w.cancelled_at is null and (c.starts_at at time zone a.timezone)::date between w.paused_from and coalesce(w.paused_until, 'infinity'::date))
 $$;
 create or replace function coach_private.v66_agreed(target_academy uuid, target_student uuid, photos boolean, videos boolean, sharing boolean) returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.coach_media_consents c where c.academy_id = target_academy and c.student_id = target_student and (c.allow_photos or not photos) and (c.allow_videos or not videos) and (c.allow_parent_sharing or not sharing))

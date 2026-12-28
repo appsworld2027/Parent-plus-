@@ -17,5 +17,5 @@ export const createCaptureSender = (save: (data: CaptureData) => Promise<Capture
 /** "Keep only my words", for a photo or video that was refused after it was gone: a new note with the words alone. What was seen in the picture, or heard in it, does not go along. */
 export function onlyWords(d: CaptureData, id: string): CaptureData {
   const lines = d.lines.filter(l => !l.source.startsWith('ai_')), there = new Set(lines.map(l => l.id));
-  return { capture: { ...d.capture, id, mode: 'text', points: [], seconds: null, has_sound: false, from_file: false }, lines, skills: d.skills.filter(s => there.has(s.note)), reflections: d.reflections.filter(r => !r.source.startsWith('ai_')), shown: d.shown };
+  return { capture: { ...d.capture, id, mode: 'text', points: [], seconds: null, has_sound: false, from_file: false, with_ai: false }, lines, skills: d.skills.filter(s => there.has(s.note)), reflections: d.reflections.filter(r => !r.source.startsWith('ai_')), shown: d.shown };
 }

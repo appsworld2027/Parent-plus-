@@ -1,11 +1,14 @@
 // One Save of Check and choose (V6-R-76, 77). The sound goes to this phone first, because it cannot be got back later; then the words to the server, or to the outbox. Refused: the sound is taken out again and everything stays on the screen. Pure.
 import type { AppTextKey } from '../../../library';
 import type { CaptureData, CaptureSaved } from '../../outbox/capture';
+import type { OnePhone } from '../store/store';
 
-/** What lane D's store on the phone does (src/v6/record/store.ts), and the save itself. */
+/** What lane D's store on the phone does (src/v6/record/store), and the save itself. */
 export type SoundStore = {
-  /** Rejects when the phone will not keep it. */ keepSound: (id: string, sound: Blob, about: { seconds: number | null; name?: string }) => Promise<void>; soundOf: (id: string) => Promise<Blob | null>; removeSound: (id: string) => Promise<void>; soundIds: () => Promise<ReadonlySet<string>>;
+  /** Rejects when the phone will not keep it. */ keepSound: (id: string, sound: Blob, about: { seconds: number | null; name?: string }) => Promise<void>; soundOf: (id: string) => Promise<Blob | null>; removeSound: (id: string) => Promise<void>;
 };
+/** One coach's own part of lane D's store. */
+export const soundsOf = (phone: Pick<OnePhone, 'keep' | 'sound' | 'remove'>): SoundStore => ({ keepSound: (id, sound, { seconds, name }) => phone.keep(id, sound, seconds ?? 0, name), soundOf: async id => (await phone.sound(id))?.blob ?? null, removeSound: id => phone.remove(id) });
 /** 'kept': no connection, the words go by themselves later. */
 export type Saved = { how: 'saved'; state: CaptureSaved['state'] } | { how: 'kept' };
 export type SaveIO = Pick<SoundStore, 'keepSound' | 'removeSound'> & { /** Throws the server's refusal. */ save: (data: CaptureData) => Promise<Saved> };

@@ -12,7 +12,7 @@ import { ListView, OneView, type OneViewProps } from '../../src/v6/record/record
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); }); afterEach(() => { act(() => root.unmount()); host.remove(); });
-const out = (more: Partial<CaptureOut> = {}): CaptureOut => ({ id: 'c1', revision: 1, session_id: 's1', batch_id: 'b1', class_name: 'Beginners', starts_at: '2026-12-21T10:30:00Z', students: [], mode: 'video', purpose: 'class', title: 'A drawing moment', words: 'Good', points: [], seconds: 12, activity_key: null, activity_name: null, has_sound: true, from_file: false, share: null, created_at: '2026-12-21T11:40:00Z', ...more });
+const out = (more: Partial<CaptureOut> = {}): CaptureOut => ({ id: 'c1', revision: 1, session_id: 's1', batch_id: 'b1', class_name: 'Beginners', starts_at: '2026-12-21T10:30:00Z', students: [], mode: 'video', purpose: 'class', title: 'A drawing moment', words: 'Good', points: [], seconds: 12, activity_key: null, activity_name: null, has_sound: true, from_file: false, share: null, with_ai: false, created_at: '2026-12-21T11:40:00Z', ...more });
 const all = () => [...host.querySelectorAll<HTMLElement>('button,[role=button]')], named = (n: string) => all().find(e => (e.getAttribute('aria-label') ?? e.textContent) === n), tap = (n: string) => act(async () => { const b = named(n); if (!b) throw new Error(`No "${n}" in ${host.textContent}`); b.click(); }), said = () => host.textContent ?? '';
 const rows = [out(), out({ id: 'c2', mode: 'photo', seconds: null, has_sound: false, title: 'Photo, Beginners' })];
 

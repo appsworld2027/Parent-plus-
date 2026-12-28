@@ -15,7 +15,7 @@ import { lostConnection } from '../../shell/seenStore';
 import { seen, useReturned } from '../../shell/seen';
 import { newId } from '../../students/newId';
 import { download } from '../check/download';
-import { sounds } from '../check/sounds';
+import { useSounds } from '../check/sounds';
 import { recordingsChanged, useRecordingsChanged } from './changed';
 import { listOf, type Recording } from './model';
 import { deleteRecording, loadRecordings, soundRemoved } from './service';
@@ -39,8 +39,8 @@ export function Recordings() {
 }
 export function OneRecording({ params }: { params: Params }) {
   const { t } = useLook(), shell = useShell(), online = useOnline(), { list, queued, failed, again, timezone, owner } = useRecordings(), r = list?.find(x => x.id === params.id) ?? null, id = r?.id ?? '', hasSound = !!r?.hasSound;
-  const [sound, setSound] = useState<Blob | null>(null), [busy, setBusy] = useState(false);
-  useEffect(() => { setSound(null); if (!id || !hasSound) return; let live = true; void sounds.soundOf(id).catch(() => null).then(s => { if (live) setSound(s); }); return () => { live = false; }; }, [id, hasSound]);
+  const sounds = useSounds(), [sound, setSound] = useState<Blob | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => { setSound(null); if (!id || !hasSound) return; let live = true; void sounds.soundOf(id).catch(() => null).then(s => { if (live) setSound(s); }); return () => { live = false; }; }, [id, hasSound, sounds]);
   if (failed) return <Page title={t('rec1.recording')}><ErrorCard onRetry={again} /></Page>; if (!list) return <Page title={t('rec1.recording')}><Loading /></Page>;
   if (!r) return <Page title={t('rec1.recording')}><EmptyCard icon="🎙" title={t('rec1.gone')} message={t('recs.empty-message')} /></Page>;
   const data = queued.find(q => q.capture.id === r.id) ?? null;

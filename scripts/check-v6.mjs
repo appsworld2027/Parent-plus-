@@ -75,7 +75,13 @@ const LIST = 'testing/v6/not-yet-v66.json', list = existsSync(join(root, LIST)) 
 for (const line of list) {
   const name = line.route ?? line.part, row = rows.find((r) => r.id === line.trace);
   if (names.has(name)) problems.push(`${LIST}: "${name}" stands on it twice`); names.add(name);
+  if (lock.before && !(lock.before.listAtTheLock ?? []).includes(name)) problems.push(`${LIST}: "${name}" was not on it when the lock moved: the list only gets shorter`);
   if (!name || !line.not_yet) problems.push(`${LIST}: ${JSON.stringify(line)} needs a route or a part, and not_yet`);
+  if (!line.changes?.length) problems.push(`${LIST}: "${name}" names no change of V6.6`);
+  for (const id of line.changes ?? []) {
+    const change = rows.find((r) => r.id === id);
+    if (change?.kind !== 'change') problems.push(`${LIST}: ${id} is not a change in TRACE.csv`); else if (change.status === 'Done' && id !== line.trace) problems.push(`${LIST}: ${id} is Done, but "${name}" is still on the list`);
+  }
   if (!row) problems.push(`${LIST}: ${line.trace} is not in TRACE.csv`);
   else if (line.route && !(row.kind === 'screen' && row.item.split(':')[0] === line.route)) problems.push(`${LIST}: ${line.trace} is not the row of the screen "${line.route}"`);
   else if (row.status === 'Done') problems.push(`${LIST}: ${line.trace} is Done, but "${name}" is still on the list`);

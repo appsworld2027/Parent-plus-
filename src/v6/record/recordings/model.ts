@@ -6,10 +6,10 @@ import { clock } from '../../memory/rules';
 import type { CaptureData } from '../../outbox/capture';
 import { kindName } from '../check/model';
 
-export type Recording = Omit<CaptureOut, 'class_name' | 'starts_at' | 'created_at' | 'has_sound'> & { className: string | null; startsAt: string | null; at: string; hasSound: boolean; /** On the server, only on this phone, or refused by the server later on. */ state: 'saved' | 'waiting' | 'refused'; hint: string };
+export type Recording = Omit<CaptureOut, 'class_name' | 'starts_at' | 'created_at' | 'has_sound' | 'with_ai'> & { className: string | null; startsAt: string | null; at: string; hasSound: boolean; /** AI wrote a part of the words or points, and the coach checked them. */ withAi: boolean; /** On the server, only on this phone, or refused by the server later on. */ state: 'saved' | 'waiting' | 'refused'; hint: string };
 export function listOf(rows: readonly CaptureOut[], queued: readonly (CaptureData & { state: 'waiting' | 'refused' })[]): Recording[] {
-  const there = new Set(rows.map(r => r.id)), saved = rows.map(({ class_name, starts_at, created_at, has_sound, ...r }): Recording => ({ ...r, className: class_name, startsAt: starts_at, at: created_at, hasSound: has_sound, state: 'saved', hint: '' }));
-  const here = queued.filter(q => !there.has(q.capture.id)).map(({ capture: c, shown, state, hint }): Recording => ({ id: c.id, revision: 0, session_id: c.session ?? null, batch_id: shown.batch, className: shown.className, startsAt: shown.startsAt, students: (c.students ?? []).map(id => ({ id, name: shown.children[id] ?? '' })), mode: c.mode, purpose: c.purpose, title: c.title, words: c.words ?? '', points: c.points ?? [], seconds: c.seconds ?? null, activity_key: c.activity_key ?? null, activity_name: c.activity_name ?? null, hasSound: !!c.has_sound, from_file: !!c.from_file, share: null, at: shown.at, state, hint: hint ?? '' }));
+  const there = new Set(rows.map(r => r.id)), saved = rows.map(({ class_name, starts_at, created_at, has_sound, with_ai, ...r }): Recording => ({ ...r, className: class_name, startsAt: starts_at, at: created_at, hasSound: has_sound, withAi: with_ai, state: 'saved', hint: '' }));
+  const here = queued.filter(q => !there.has(q.capture.id)).map(({ capture: c, shown, state, hint }): Recording => ({ id: c.id, revision: 0, session_id: c.session ?? null, batch_id: shown.batch, className: shown.className, startsAt: shown.startsAt, students: (c.students ?? []).map(id => ({ id, name: shown.children[id] ?? '' })), mode: c.mode, purpose: c.purpose, title: c.title, words: c.words ?? '', points: c.points ?? [], seconds: c.seconds ?? null, activity_key: c.activity_key ?? null, activity_name: c.activity_name ?? null, hasSound: !!c.has_sound, withAi: !!c.with_ai, from_file: !!c.from_file, share: null, at: shown.at, state, hint: hint ?? '' }));
   return [...here, ...saved].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 const ORDER: CaptureMode[] = ['audio', 'video', 'photo', 'file', 'text'];
@@ -23,5 +23,3 @@ export function lineOf(r: Recording, t: Words, timeZone: string): string {
 }
 export const place = (r: Recording, t: Words): string => (r.purpose === 'student' ? r.students.map(s => s.name).join(', ') : t(({ class: 'rec1.the-class', me: 'rec1.me', keep: 'rec1.not-linked', review: 'rec1.review' } as const)[r.purpose]));
 export const original = (r: Recording): AppTextKey => (r.mode === 'text' ? 'rec1.written' : r.mode === 'video' ? (r.hasSound ? 'rec1.sound-kept' : 'rec1.video-gone') : r.mode === 'photo' ? 'rec1.photo-gone' : r.hasSound ? 'rec1.original-kept' : 'rec1.original-gone');
-/** AI wrote what happened: only for a video, and its lines begin with their second (putNotes). The server keeps no mark for it. */
-export const byAi = (r: Recording): boolean => r.mode === 'video' && (/^\d+:\d\d /m.test(r.words) || r.points.some(p => p.source.startsWith('ai_')));

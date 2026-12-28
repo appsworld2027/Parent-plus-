@@ -79,7 +79,7 @@ describe('what is saved', () => {
   });
   it('words about the class are one line of the class, with the activity', () => {
     const r = request(values({ none: true, activity: ACT, words: 'the circle worked at once' }), taken('photo'));
-    expect(r.capture).toEqual({ id: 'c1', academy: 'a1', session: 's1', students: [], mode: 'photo', purpose: 'class', title: 'Shapes to characters', words: 'the circle worked at once', points: [], seconds: null, activity_key: ACT.key, activity_name: ACT.name, has_sound: false, from_file: false });
+    expect(r.capture).toEqual({ id: 'c1', academy: 'a1', session: 's1', students: [], mode: 'photo', purpose: 'class', title: 'Shapes to characters', words: 'the circle worked at once', points: [], seconds: null, activity_key: ACT.key, activity_name: ACT.name, has_sound: false, from_file: false, with_ai: false });
     expect(r.lines).toEqual([{ id: 'id1', section: 'class', student: null, activity_key: ACT.key, activity_name: ACT.name, worked: null, body: 'The circle worked at once', source: 'moment', quote: 'the circle worked at once', at_seconds: null, edited: false, safety: null }]); expect(r.skills).toEqual([]); expect(r.reflections).toEqual([]);
   });
   it('words about two children are a line for each, and never the other one’s name; what was said stays as said', () => {
@@ -99,7 +99,7 @@ describe('what is saved', () => {
     expect(request({ ...v, progress: false }, taken('video')).skills).toEqual([]);
   });
   it('what AI wrote is never saved as the coach’s own words', () => {
-    const ai = '0:02 The easel is set up.\n0:06 The shapes meet.', r = request(values({ none: true, words: `Good start\n${ai}`, aiWords: ai }), taken('video')); expect(r.lines.map(l => [l.source, l.body, l.quote, l.edited])).toEqual([['moment', 'Good start', 'Good start', false], ['ai_saw', 'The easel is set up. The shapes meet.', null, false]]);
+    const ai = '0:02 The easel is set up.\n0:06 The shapes meet.', r = request(values({ none: true, words: `Good start\n${ai}`, aiWords: ai }), taken('video')); expect(r.capture.with_ai).toBe(true); expect(r.lines.map(l => [l.source, l.body, l.quote, l.edited])).toEqual([['moment', 'Good start', 'Good start', false], ['ai_saw', 'The easel is set up. The shapes meet.', null, false]]);
     expect(request(values({ none: true, words: '0:02 The easel is up.', aiWords: ai }), taken('video')).lines.map(l => [l.source, l.edited])).toEqual([['ai_saw', true]]);
   });
   it('what was said in the video is not sent, in no field', () => { const r = request(values({ none: true, words: 'Good', said: 'a secret sentence of the video' }), taken('video')); expect(JSON.stringify(r)).not.toContain('secret'); });
@@ -113,7 +113,7 @@ describe('what is saved', () => {
   it('long words are cut between sentences into lines the database takes; nothing is lost', () => {
     const words = Array.from({ length: 60 }, (_, i) => `Sentence number ${i} about the class.`).join(' '), r = request(values({ none: true, words }), taken('text')); expect(r.lines.length).toBeGreaterThan(3); expect(r.lines.every(l => [...l.body].length <= 500 && [...(l.quote ?? '')].length <= 500)).toBe(true); expect(r.lines.map(l => l.quote).join(' ')).toBe(words); expect(r.capture.words).toBe(words);
   });
-  it('a sentence with a safety word is marked, for the coach only', () => { const r = request(values({ none: true, words: 'He was crying at the end' }), taken('text')); expect(r.lines[0].safety).toBe('distress'); });
+  it('a sentence with a safety word is marked, for the coach only', () => { const r = request(values({ none: true, words: 'He was crying at the end' }), taken('text')); expect(r.lines[0].safety).toBe('distress'); const kick = (words: string) => request(values({ none: true, words }), taken('text')).lines[0].safety; expect(kick('We kicked the ball into the goal')).toBeNull(); expect(kick('Rohan kicked the ball at him')).toBe('harm'); });
   it('a kept sound is only a mark; seconds are whole; a lost video is a note', () => {
     expect(request(values({ purpose: 'keep', agreed: true }), taken('audio', { seconds: 12.7 })).capture).toMatchObject({ has_sound: true, seconds: 12 }); expect(request(values({ words: 'x', who: ['k1'], purpose: 'student' }), taken('video', { blob: null, uri: null, sound: null, lost: true })).capture).toMatchObject({ mode: 'text', has_sound: false, seconds: null });
   });
