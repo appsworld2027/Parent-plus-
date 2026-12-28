@@ -9,7 +9,7 @@ P357, 28 Dec 2026. Four files changed.
 - When the sign-in cannot be read (no connection), nothing is thrown away; a component test holds this.
 
 ## Findings, both LOW, neither holds the merge
-1. `src/auth/AuthProvider.tsx`, `letGo`: a normal sign-out also clears three things that belong to this one tab: the feedback journey, `parentplus.family-child.v1` and the pending location. `letGo` does not. Ownership is checked again before use, so nobody sees another's data. Repair: the same three lines. By reading.
+1. `src/auth/AuthProvider.tsx`, `letGo`: a normal sign-out also clears three things that belong to this one tab: the feedback journey, `parentplus.family-child.v1` and the pending location. `letGo` does not. The first two are checked for their owner before use. The location is not (`src/onboarding/location.ts:36`, `takePendingLocation`): the next person who sets up an account in this same tab could get the rough location of the one before. It needs an unfinished set-up, a reset link in that same tab, and a sign-out elsewhere, so LOW, but please repair it next: the same three lines in `letGo`. By reading, not reproduced.
 2. `saveNewPassword`: whether somebody is signed in is read before the two requests to the server. If somebody signs in in another tab during them, this tab still shows the sign-in form until it is loaded again. Repair: read once more before `letGo`. By reading.
 
 Note: the message stays 2.3 seconds, as every V6 toast does.
