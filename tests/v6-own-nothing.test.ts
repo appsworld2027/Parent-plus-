@@ -39,8 +39,8 @@ describe('V6 screens own nothing', () => {
     expect(Object.fromEntries(files('src/v6').map(f => [f, ownThings(readFileSync(f, 'utf8'), f)]).filter(([, bad]) => bad.length))).toEqual({});
   });
   it('the shared parts take theirs from the library and the ink list too', () => {
-    // ink.ts is the list itself; Sample.tsx is the page of examples; Avatar.tsx is a drawing; Toast.tsx belongs to lane P271; kit.tsx and pictures.tsx are checked by name below.
-    const apart = ['ink.ts', 'Sample.tsx', 'Avatar.tsx', 'Toast.tsx'].map(f => join('src/ui/v6', f));
+    // ink.ts is the list itself; Sample.tsx is the page of examples; Avatar.tsx and tabPictures.tsx are drawings; Toast.tsx belongs to lane P271; kit.tsx and pictures.tsx are checked by name below.
+    const apart = ['ink.ts', 'Sample.tsx', 'Avatar.tsx', 'tabPictures.tsx', 'Toast.tsx'].map(f => join('src/ui/v6', f));
     // The name in the logo, the glow before there is a coach, masks (black is "keep") and the picture's shadow are drawing, not wording or theme.
     const allowed = [/a font/, /"#2b2142"/, /#000|#fff/, /rgba\(255,255,255,0\.(28|045)\)/, /0 6px 20px rgba\(0,0,0,0\.35\)/, /"(Coach Plus|coach|plus\.)"/];
     expect(files('src/ui/v6').filter(f => !apart.includes(f)).flatMap(f => ownThings(readFileSync(f, 'utf8'), f).filter(x => !allowed.some(a => a.test(x))).map(x => `${f} ${x}`))).toEqual([]);
