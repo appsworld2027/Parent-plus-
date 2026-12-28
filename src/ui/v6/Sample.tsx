@@ -43,7 +43,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   rhythm: () => <P.RhythmCard top={0} weeks={4} done={2} planned={5} days={['done', 'done', 'planned', 'free', 'planned', 'free', 'free']} />,
   classCard: () => <P.Card top={0} onPress={none} aria-pressed={false}><P.Between><View style={{ flexShrink: 1 }}><P.Label>4 – 5 PM</P.Label><P.Title style={{ marginTop: 3 }}>Beginners</P.Title><P.Quiet>Indiranagar · 6 students</P.Quiet></View><T size={22}>›</T></P.Between></P.Card>,
   linkCard: () => <P.LinkCard top={0} title="⚙️ Settings" onPress={none} />,
-  empty: () => <P.MessageCard top={0} icon="🔔" title="All caught up" message="Nothing needs you right now." action="Back to Today" onPress={none} />,
+  empty: () => <P.MessageCard top={0} icon="🔔" title="All caught up" message="Nothing needs you right now." action="Back to Home" onPress={none} />,
   error: () => <View style={{ marginTop: -11 }}><ErrorCard onRetry={none} /></View>,
   offline: () => <View style={{ marginTop: -8, marginBottom: -8 }}><OfflineBanner /></View>,
   loading: Loading, toast: () => <ToastCard><T size={13} weight={700}>Saved</T></ToastCard>, confetti: () => <View style={{ height: 200 }}><Confetti /></View>,

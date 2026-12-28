@@ -168,7 +168,7 @@ test('only the question about lessons fails: Classes, Students and Today stay op
   await page.addInitScript(() => { (window as any).__failTeaching = true; }); await open(page);
   await tab('Classes'); await expect(page.getByText('Beginners', { exact: true })).toBeVisible();
   await tab('Students'); await expect(page.getByTestId('v6-students').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
-  await tab('Today'); await expect(page.getByTestId('v6-today').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  await tab('Home'); await expect(page.getByTestId('v6-today').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
   // No lesson, month or course is offered, saved or confirmed from facts that were not read; Try again reads them.
   await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText(/no longer fits/)).toHaveCount(0);
   await fail(false); await press(page, 'Try again'); await expect(page.getByText('Theme', { exact: true })).toBeVisible();

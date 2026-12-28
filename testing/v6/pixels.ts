@@ -97,7 +97,8 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   // The page snapshot draws V6's sample pattern itself (there is no page address yet), so there the pattern is compared.
   await page.evaluate(() => document.querySelectorAll('.qr').forEach(e => e.toggleAttribute('data-real', !e.closest('.qrw'))));
   if (ours) await approvedPictures(page);
-  const held = await page.evaluate(() => document.getAnimations().some(a => a.playState === 'paused'));
+  // The ring around Record never stops (V6.6): on both sides it stands at its start for the picture. How it turns is asked in record-bar.spec.ts.
+  const held = await page.evaluate(() => { const ring = (a: Animation) => /^(aring|v6-ring)$/.test((a as CSSAnimation).animationName ?? ''), all = document.getAnimations(), was = all.some(a => a.playState === 'paused' && !ring(a)); all.filter(ring).forEach(a => { a.pause(); a.currentTime = 0; }); return was; });
   const take = async () => decode(await page.locator(root).screenshot({ animations: held ? 'allow' : 'disabled' }));
   const scrolled = await page.evaluate(sel => { const box = document.querySelector(sel)!; return [...box.querySelectorAll('*')].map(e => (/auto|scroll/.test(getComputedStyle(e).overflowY) ? { over: e.scrollHeight - e.clientHeight, top: e.scrollTop, tall: e.clientHeight } : null)).filter(s => s && s.over > 0 && s.tall > 200) as { over: number; top: number }[]; }, root);
   const photo: Photo = { seen: await take() }, over = Math.max(0, ...scrolled.map(s => s.over)); photo.over = over;

@@ -44,14 +44,14 @@ it('Batches shows a class by the name parents read, as the public page does (QA-
 
 describe('V6.4', () => {
   it('Edit my profile look opens Make it yours, Looks good goes to Today, and the old card and buttons are gone (CHG-09, 18)', async () => {
-    await show(page([sitting('Beginners')])); expect(text()).not.toMatch(/Edit with the full library|Looks good, continue|Studio Peach/); await press('Edit my profile look'); expect(on.edit).toHaveBeenCalledTimes(1); await press('Looks good'); await press('Skip to Today'); expect(on.done).toHaveBeenCalledTimes(2);
+    await show(page([sitting('Beginners')])); expect(text()).not.toMatch(/Edit with the full library|Looks good, continue|Studio Peach/); await press('Edit my profile look'); expect(on.edit).toHaveBeenCalledTimes(1); await press('Looks good'); await press('Skip to Home'); expect(on.done).toHaveBeenCalledTimes(2);
   });
   const all = () => document.body.textContent ?? '', find = (name: string) => [...document.querySelectorAll<HTMLElement>('[role=dialog] [role=button]')].find(e => (e.getAttribute('aria-label') ?? e.textContent) === name)!, tap = (name: string) => act(async () => { find(name).click(); });
   const ask = async (words: string) => { const box = document.querySelector<HTMLInputElement>('[role=dialog] input')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, words); box.dispatchEvent(new Event('input', { bubbles: true })); }); await tap('Ask'); };
   it('Help opens a window with four groups of three questions, answered in place (CHG-08)', async () => {
     await show(page([sitting('Beginners')])); await press('Help'); expect(document.querySelector('[role=dialog]')!.getAttribute('aria-label')).toBe('Help'); expect(all()).toContain('Questions about this screen');
     for (const group of ['Profile', 'WhatsApp', 'QR code', 'Set up']) { await tap(group); expect(find(group).getAttribute('aria-pressed')).toBe('true'); expect(document.querySelectorAll('[role=dialog] [aria-expanded]')).toHaveLength(3); }
-    await tap('Where do enquiries from parents go?'); expect(all()).toContain('Open the menu on Today and choose Enquiries.'); await tap('Where do enquiries from parents go?'); expect(all()).not.toContain('Open the menu on Today and choose Enquiries.');
+    await tap('Where do enquiries from parents go?'); expect(all()).toContain('Open the menu on Home and choose Enquiries.'); await tap('Where do enquiries from parents go?'); expect(all()).not.toContain('Open the menu on Today and choose Enquiries.');
   });
   it('a question gets the answer of the library; one it does not know is never made up (V6-R-64)', async () => {
     await show(page([sitting('Beginners')])); await press('Help'); const said = () => document.querySelector('[role=dialog] [role=status]')!.textContent; await tap('Ask'); expect(said()).toBe('');
@@ -60,9 +60,9 @@ describe('V6.4', () => {
   it('closes with Back and with the cross, and opens empty again', async () => { await show(page([sitting('Beginners')])); for (const name of ['Back', 'Close help']) { await press('Help'); expect(document.querySelector<HTMLInputElement>('[role=dialog] input')!.value).toBe(''); await ask('qr'); await tap(name); expect(document.querySelector('[role=dialog]')).toBeNull(); } expect(button('Help')).toBeTruthy(); });
 });
 describe('V6.5', () => {
-  it('its own title, with Back, Help and Skip at the top; no "Skip to Today" under the buttons (CHG-23)', async () => {
-    await show(page([sitting('Beginners')])); expect(text()).toContain('Your page is ready'); expect(text()).toContain('How parents will see you'); expect(text()).not.toMatch(/coaching page is ready|It grows with/); expect(text()).not.toContain('Skip to Today');
-    expect(document.querySelectorAll('[aria-label="Skip to Today"]')).toHaveLength(1); expect(button('Skip to Today').textContent).toBe('Skip'); on.back.mockClear(); await press('Back'); expect(on.back).toHaveBeenCalledTimes(1);
+  it('its own title, with Back, Help and Skip at the top; no "Skip to Home" under the buttons (CHG-23)', async () => {
+    await show(page([sitting('Beginners')])); expect(text()).toContain('Your page is ready'); expect(text()).toContain('How parents will see you'); expect(text()).not.toMatch(/coaching page is ready|It grows with/); expect(text()).not.toContain('Skip to Home');
+    expect(document.querySelectorAll('[aria-label="Skip to Home"]')).toHaveLength(1); expect(button('Skip to Home').textContent).toBe('Skip'); on.back.mockClear(); await press('Back'); expect(on.back).toHaveBeenCalledTimes(1);
   });
   it('a draft shows V6’s picture of a code; a page that is open shows its real code (QA-DEF-13449)', async () => {
     await show(page([sitting('Beginners')])); expect(document.querySelector('[data-testid=v6-code]')).toBeNull(); expect(document.querySelector('[aria-label="QR code"]')).toBeTruthy();

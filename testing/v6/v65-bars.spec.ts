@@ -39,7 +39,7 @@ for (const [n, id, open] of SCREENS) if (['b_review', 'build', 'profprev', 'pers
 });
 const opener = (id: string) => SCREENS.find(x => x[1] === id)![2];
 test('Make it yours: Continue stands in the bar, the screen scrolls behind it, the button works, and a message stands above it', async ({ page }) => {
-  await opener('personalise')(page, {}); await reached(page, 'personalise'); const bar = page.getByTestId('v6-dock'), go = page.getByRole('button', { name: 'Continue to Today', exact: true });
+  await opener('personalise')(page, {}); await reached(page, 'personalise'); const bar = page.getByTestId('v6-dock'), go = page.getByRole('button', { name: 'Continue to Home', exact: true });
   await expect(go).toHaveCount(1); expect(await bar.evaluate(e => Math.round(e.getBoundingClientRect().height))).toBe(75);
   await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = e.scrollHeight; }); await expect(go).toBeInViewport({ ratio: 1 }); await expect(page.getByText('Reset to the original look')).toBeInViewport({ ratio: 1 });
   await go.click(); await expect(page.getByTestId('v6-today')).toBeVisible();
