@@ -1,0 +1,129 @@
+{
+ "dir": "testing/results/2026-12-28/Q360c-v66-final",
+ "id": "Q360C",
+ "phase": "final joined state v6.6/join-3",
+ "base": "c78f575a",
+ "sources": {
+  "review-ai": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "c78f575a"
+  ],
+  "review-offline": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "c78f575a"
+  ],
+  "review-access": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "c78f575a"
+  ],
+  "review-names": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "c78f575a"
+  ],
+  "review-contrast": [
+   "Bar and class review sheet, 60 pairs of theme and palette",
+   "c78f575a"
+  ],
+  "record-ai": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-offline": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-stops": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-store": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-media": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-sizes": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-access": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "record-contrast": [
+   "Record sheet in Chromium, a pretend camera and microphone",
+   "c78f575a"
+  ],
+  "bars": [
+   "Six screens in Chromium, 320 to 430 wide",
+   "c78f575a"
+  ],
+  "share-ticks": [
+   "Record sheet and Home in Chromium, answers from fixtures",
+   "c78f575a"
+  ],
+  "class-changes": [
+   "The V6.6 SQL with 202612281070, disposable database in memory",
+   "c78f575a"
+  ],
+  "class-race": [
+   "The V6.6 SQL with 202612281070, a real PostgreSQL 16, two phones at once",
+   "c78f575a"
+  ],
+  "first-load": [
+   "The finished web build",
+   "c78f575a"
+  ],
+  "avatars": [
+   "Git comparison with main 8713d7467",
+   "c78f575a"
+  ],
+  "speed": [
+   "Home in Chromium, a processor four times slower, beside main",
+   "c78f575a"
+  ],
+  "v65": [
+   "V6.5 tests in Chromium, development server",
+   "3bb87fc7"
+  ]
+ },
+ "defects": {
+  "review-names A1": [
+   "QA-DEF-15111",
+   "S3",
+   [
+    "pictures/review-names-A1"
+   ]
+  ]
+ },
+ "noted": {
+  "review-contrast J2": [
+   "+ Add a line",
+   "the link \"+ Add a line\" in the palette Purple is below 4.5 to 1, as in the prototype"
+  ]
+ },
+ "others": {
+  "D10": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "G3": [
+   "NOT RUN",
+   "WebKit is not on this machine"
+  ],
+  "G4": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "I7": [
+   "NOT RUN",
+   "needs a person with a real phone"
+  ],
+  "K5": [
+   "NOT RUN",
+   "the train runs check, check:v6 and check:docs on GitHub"
+  ]
+ }
+}

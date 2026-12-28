@@ -1,0 +1,3 @@
+PASS  K3  public/library: the same tree as main
+PASS  K3  assets: the same tree as main
+PASS  K3  no picture of the app differs from main

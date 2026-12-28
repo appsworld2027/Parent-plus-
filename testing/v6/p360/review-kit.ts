@@ -1,7 +1,7 @@
 // @ts-nocheck
 // P360: the class review sheet for the probes: a pretend server that can fail in every way, and the way to each step.
 import { from } from './harness';
-export const ROOT = '[data-testid=v6-review-sheet]', WORDS = 'Aarav was unsure at first but became more confident. The gallery walk worked really well. Diya helped a friend finish.';
+export const ROOT = '[data-testid=v6-review-sheet]', WORDS = 'Aarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.';
 export const S = from('class-review.support');
 /** Between the app and the fixtures. window.__rule[name]: 'never' | 'cut' | 'html' | 'empty' | {status, body} | {ok: body}. __lose[name]: how many answers are lost after the server saved. __stop: the phone says online and nothing answers. */
 export async function wire(page) {

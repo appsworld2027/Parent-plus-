@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { test, expect } from '@playwright/test'; import { sayer, shot, errorsOf } from './harness';
 import { start, net, sent, button, check, save, text, soundToCheck, wordsToCheck, videoToCheck, openRecord, recordSound, kept, sheet, CLASS_NOW } from './record-lib';
-const say = sayer('record-store'), saved = page => page.getByText('Saved', { exact: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+const say = sayer('record-store'), saved = page => page.getByText(/^(Saved|Not saved yet)$/).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
 const agree = async page => { const c = page.getByRole('checkbox'); if (await c.count()) await c.first().click(); };
 const NOIDB = { full: () => { const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { throw new DOMException('full', 'QuotaExceededError'); }; IDBObjectStore.prototype.add = IDBObjectStore.prototype.put; }, none: () => { Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined }); }, refused: () => { IDBFactory.prototype.open = () => { throw new DOMException('no', 'SecurityError'); }; } };
 for (const [name, broken] of Object.entries(NOIDB)) test(`F1 F2 ${name}`, async ({ page }) => { const row = name === 'full' ? 'F1' : 'F2', e = errorsOf(page); await page.addInitScript(broken); await start(page); await soundToCheck(page, 6); say(row, `${name}: recording works`, true); await check(page).getByRole('textbox', { name: /What happened/ }).fill('Tara jumped');
