@@ -13,7 +13,7 @@ vi.mock('../../src/v6/students/service', () => ({ familiesOf: async () => world.
 vi.mock('../../src/v6/picture/service', () => ({ loadAgreements: async () => world.agreements, loadShares: async () => [], sharePicture: async (s: unknown) => { world.shared(s); const r = world.results.shift(); return r ?? { state: 'shared', id: 's1', parents: 1 }; } }));
 vi.mock('../../src/v6/picture/jpeg', () => ({ drawPicture: async (g: unknown) => { world.drawn(g); return world.picture ? { bytes: new Uint8Array([255, 216, 1]), url: 'blob:x' } : null; } }));
 import { sharePart } from '../../src/v6/picture/sharePart';
-import { heldOf } from '../../src/v6/picture/held';
+import { heldOf } from '../../src/v6/picture/inMemory';
 import { shipped } from '../../src/library';
 import type { Around, CheckValues, Taken } from '../../src/v6/record/check/types';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
