@@ -234,7 +234,7 @@ Q361-D05 ok    sort, line put on a child not named in that sentence -> []
 Q361-D05 LIMIT sort, quote over two sentences: A climbed, B waited; "Climbed the rope" put on B -> [[null,"Climbed the rope","Ishaan climbed the rope to the top. Ananya waited near the mat."]] (the quote holds both children and stands beside the line)
 Q361-D05 ok    moment, only Ishaan can be seen, heard "Ananya skipped the last turn.", stand-in puts it on Child A -> dropped
 Q361-D05 ok    moment, only Ishaan can be seen, heard "Kabir skipped the last turn.", stand-in puts it on Child A -> dropped
-Q361-D05 ok    moment, only Ishaan can be seen, heard "We all skipped the last turn.", stand-in puts it on Child A -> point "Skipped the last turn" on Ishaan, quote "We all skipped the last turn."
+Q361-D05 ok    moment, only Ishaan can be seen, heard "We all skipped the last turn.", stand-in puts it on Child A -> point "Skipped the last turn" on null, quote "We all skipped the last turn."
 Q361-D05 ok    link or address: "See https://evil.test now" -> dropped
 Q361-D05 ok    link or address: "See www.evil.test" -> dropped
 Q361-D05 ok    link or address: "See evil.test/pay now" -> dropped

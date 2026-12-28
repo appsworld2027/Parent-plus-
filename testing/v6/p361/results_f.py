@@ -43,3 +43,6 @@ for _k in R:
     _r=list(R[_k])
     if _r[0]!='NOT RUN' and _k[0]!='F': _r[5]=FINAL; R[_k]=tuple(_r)
 R['F03']=R['F03'][:5]+(FINAL,)
+# 28 Dec 2026, 10:05 UTC: the final commit of the train. The AI probes, recording, review, two tabs and "Use as my notes" ran on it again; database, parent's feed and child's page have not changed since 3bb87fc7b.
+LAST='c78f575a8 (v6.6/join-3)'
+for _k in ('A02','A05','A06','A07','A08','A09','A10','A12','A13','C14','D01','D02','D03','D04','D05','D06','D07','D08','D09','D10'): _r=list(R[_k]); _r[5]=LAST; R[_k]=tuple(_r)
