@@ -1,0 +1,60 @@
+PASS  A9  limit: "AI is busy or your limit is reached"
+PASS  A9  limit: own words and video stay  ->  My own words here
+PASS  A10  limit: Save works with own words, once  ->  1
+PASS  A9  limit: no error of the page  ->  []
+PASS  A9  off: "AI isn’t available right now"
+PASS  A9  off: own words and video stay  ->  My own words here
+PASS  A10  off: Save works with own words, once  ->  1
+PASS  A9  off: no error of the page  ->  []
+PASS  A9  403: "AI isn’t available right now"
+PASS  A9  403: own words and video stay  ->  My own words here
+PASS  A9  busy: "AI is busy or your limit is reached"
+PASS  A9  busy: own words and video stay  ->  My own words here
+PASS  A10  403: Save works with own words, once  ->  1
+PASS  A9  403: no error of the page  ->  []
+PASS  A10  busy: Save works with own words, once  ->  1
+PASS  A9  busy: no error of the page  ->  []
+PASS  A9  500 no code: "AI is busy or your limit is reached"
+PASS  A9  500 no code: own words and video stay  ->  My own words here
+PASS  A9  403 no agreement: "agreed to AI notes"
+PASS  A10  500 no code: Save works with own words, once  ->  1
+PASS  A9  500 no code: no error of the page  ->  []
+PASS  A9  403 no agreement: own words and video stay  ->  My own words here
+PASS  A10  403 no agreement: Save works with own words, once  ->  1
+PASS  A9  403 no agreement: no error of the page  ->  []
+PASS  A9  cut: "AI is busy or your limit is reached"
+PASS  A9  cut: own words and video stay  ->  My own words here
+PASS  A10  cut: Save works with own words, once  ->  1
+PASS  A9  cut: no error of the page  ->  []
+PASS  A9  broken 200: "/The notes didn’t come through|AI is busy or your limit/"
+PASS  A9  broken 200: own words and video stay  ->  My own words here
+PASS  A10  broken 200: Save works with own words, once  ->  1
+PASS  A9  broken 200: no error of the page  ->  []
+PASS  A9  empty 200: "/The notes didn’t come through|AI is busy or your limit/"
+PASS  A9  empty 200: own words and video stay  ->  My own words here
+PASS  A10  empty 200: Save works with own words, once  ->  1
+PASS  A9  empty 200: no error of the page  ->  []
+PASS  A9  null: "The notes didn’t come through"
+PASS  A9  null: own words and video stay  ->  My own words here
+PASS  A10  null: Save works with own words, once  ->  1
+PASS  A9  null: no error of the page  ->  []
+PASS  A9  wrong shape: "The notes didn’t come through"
+PASS  A9  wrong shape: own words and video stay  ->  My own words here
+PASS  A10  wrong shape: Save works with own words, once  ->  1
+PASS  A9  wrong shape: no error of the page  ->  []
+PASS  A9  wrong items: "The notes didn’t come through"
+PASS  A9  wrong items: own words and video stay  ->  My own words here
+PASS  A10  wrong items: Save works with own words, once  ->  1
+PASS  A9  wrong items: no error of the page  ->  []
+PASS  A9  200 long lines: own words first, no more than 3000  ->  {"l":1552,"e":[]}
+PASS  A11  Try again works at the first tap
+PASS  A11  the words once  ->  {"said1":"Now stand on one leg.","said":"Now stand on one leg.","v":"My own words here\n0:00 The class balanced on one leg."}
+PASS  A11  the sound is sent to be turned into words once  ->  1
+PASS  A11  Write again: not twice  ->  My own words here
+0:00 The class balanced on one leg.
+PASS  A10  after a failure that is over: one save  ->  1
+PASS  A9  turning into words broken: the pictures are enough  ->  Check and choose | × | Capture | Review | Keep | Discard | 0:01 / 0:02 | Record again | What is it for? | My teaching | A student | Others | Goes to Recordings, not linked to a class or child. | Who can be seen? | Aarav | Mira S | Mira K | Kabir | Diya | Rohan | No child | Notes filled in | Write again | Check every line. AI can be wrong. Tap a time to see that moment. | What was said | What happened? (optional) | Key points | ✓ | Everyone kept steady | ▶ AI saw · 0:01 | Title (optional) | Keep the sound | The video is deleted when you save. Its sound stays on this device only. | Save | Nothing goes to parents.
+PASS  A9  never answers: Stop is there
+PASS  A9  stopped: a late answer changes nothing  ->  My own words here
+PASS  C4  Fill in the notes twice: one request  ->  {"n":1,"e":[]}
+PASS  A9  never answers: ends by itself  ->  45 s
