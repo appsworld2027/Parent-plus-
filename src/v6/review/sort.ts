@@ -60,8 +60,8 @@ export function skillsIn(text: string, skills: readonly string[]): DraftLine['sk
 }
 export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
 
-/** "Kicked the ball" is football, not harm (P314, 28 Dec 2026). Asked again without it, so "kicked the ball at Aarav and hurt him" stays. The same rule belongs in the server's safe.ts; when it stands there this one changes nothing. */
-const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])/giu;
+/** "Kicked the ball" is football, not harm (P314, 28 Dec 2026). Asked again without it, so "kicked the ball at Aarav and hurt him" stays, and so does a ball kicked at somebody. The same rule as the server's safe.ts: tests/support/reviewSafetyWords.ts asks both. */
+const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])(?!\s+(?:\p{L}+\s+)?(?:at|into|onto|in|on)\s+(?:him|her|them|me|his|their|another|someone|somebody|a (?:child|boy|girl|kid|classmate)|the (?:others?|children|kids|coach))(?![\p{L}]))/giu;
 const safetyIn = (s: { text: string; safety: SafetyKind | null }, shownAsHim: string): SafetyKind | null => (s.safety && BALL.test(s.text) ? (BALL.lastIndex = 0, safetyOf(s.text.replace(BALL, 'played')) ?? safetyOf(shownAsHim.replace(BALL, 'played'))) : s.safety);
 
 /* ---------- the sorting ---------- */
