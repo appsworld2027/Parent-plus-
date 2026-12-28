@@ -8,7 +8,7 @@ import { ScreenFailed } from './states';
 import { BAR_HEIGHT, dockShown } from './toastPlace';
 import { Calm, START_FIT, fit, type Fit, type Measured } from './fit';
 
-const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, /** Record stands 20 points over the menu (V6.6). */ OVER = 20, RECORD = 24, OPENS_MS = 1000, AGAIN_MS = 500;
+const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, /** Record stands 20 points over the menu (V6.6). */ RECORD = 24, OPENS_MS = 1000, AGAIN_MS = 500;
 /** How long the app has run: the coach may set the phone's date while it is open. */
 const clock = () => performance.now();
 type Rect = { y: number; height: number };
@@ -21,7 +21,7 @@ function read(box: Box | null, within: Box | null, then: (r: Rect | null) => voi
 }
 export class Fitting implements Fixed {
   actions = new Map<string, Place>(); list: Fixed['list'] = null; docked: string | null = null; high: number | null = null; state: Fit = START_FIT;
-  area = React.createRef<Box>(); content: Box | null = null; bar = 0; under = UNDER; over = 0;
+  area = React.createRef<Box>(); content: Box | null = null; bar = 0; under = UNDER;
   private heard = new Set<() => void>(); private n = 0; private busy = false; private again = false; private calm = new Calm(); private focus = false;
   subscribe = (f: () => void) => { this.heard.add(f); return () => { this.heard.delete(f); }; };
   version = () => this.n;
@@ -44,7 +44,7 @@ export class Fitting implements Fixed {
     if (!area?.height || !content || this.applied !== this.shown()) return;
     for (const [id, p, r] of at) if (id !== this.docked) p.height = r.height;
     const last = at.filter(x => x[1].height > 0).sort((a, b) => a[2].y - b[2].y).pop(), was = this.docked;
-    const m: Measured = { over: this.over, area: area.height, content: content.height, bar: (was && this.bar) || (last ? last[1].height + TOP + this.under : 0),
+    const m: Measured = { area: area.height, content: content.height, bar: (was && this.bar) || (last ? last[1].height + TOP + this.under : 0),
       ...(last && { action: { y: last[2].y, height: last[1].height } }), ...(this.list && own && natural && { list: { own: own.height, natural: natural.height, min: this.list.min, fill: this.list.fill } }) };
     // Another button has become the last one: the old one goes back to its place first.
     const next = was && last?.[0] !== was ? { ...this.state, docked: false } : fit({ ...this.state, docked: !!was }, m, this.reading || clock() < this.until || area.height !== this.size); this.size = area.height;
@@ -67,7 +67,7 @@ function useKeyboard(): number {
 }
 function Dock({ fixed, menu }: { fixed: Fitting; /** The bottom menu follows. */ menu: boolean }) {
   useSyncExternalStore(fixed.subscribe, fixed.version, fixed.version);
-  const { c } = useLook(), bottom = useBottomSpace(), under = menu ? RECORD : Math.max(UNDER, bottom + 8), node = fixed.docked ? fixed.actions.get(fixed.docked)?.node : null; fixed.under = under; fixed.over = menu ? OVER : 0;
+  const { c } = useLook(), bottom = useBottomSpace(), under = menu ? RECORD : Math.max(UNDER, bottom + 8), node = fixed.docked ? fixed.actions.get(fixed.docked)?.node : null; fixed.under = under;
   useLayoutEffect(() => { fixed.refocus(); });
   useEffect(() => { if (!node) { fixed.bar = 0; dockShown.set(0); } }, [node, fixed]); useEffect(() => () => dockShown.set(0), []);
   if (!node) return null;

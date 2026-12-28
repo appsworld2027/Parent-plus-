@@ -7,6 +7,7 @@ import { childNamesOf } from '../../shared/childNames';
 import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
+import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
 
 export type Child = { id: string; name: string };
@@ -39,7 +40,7 @@ const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({
 function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[]; sent: string } {
   const hidden = names.hide(text), out = new Map<string, Ref>(), all = [...ctx.children, ...ctx.everyone], firsts = new Set(all.map(c => clean(first(c.name)))); let sent = '', at = 0;
   for (const m of hidden.text.matchAll(LABEL)) {
-    const who = names.who(m[0]); if (!who) continue; const [from, end] = hidden.back(m.index, m.index + m[0].length); if (from < at) continue; let to = end, said = text.slice(from, to);
+    const who = names.who(m[0]); if (!who) continue; const [from, end] = hidden.back(m.index, m.index + m[0].length); if (from < at || onlyAWord(text, from, end)) continue; let to = end, said = text.slice(from, to);
     // "The Sock Race worked": a thing with a capital, no child.
     if (!who.ids.length && /(?<!\p{L})(?:the|our|an?)\s+(?:\p{Lu}\p{L}*\s+)*$/iu.test(text.slice(0, from))) continue;
     // "Rehan Shah", where Rehan is a Khan: somebody else, or a slip. One question.
