@@ -1,6 +1,6 @@
 // V6.6-CHG-36 (10-V6.6-CHANGES 4.3, 4.7, 5; V6-R-77, V6-R-79): what the class review does. The app's own outbox and store of the phone; only the server is pretended. Fictional children, a made-up tone.
 import { expect, test, type Page } from '@playwright/test';
-import { AFTER, CLASS, SUBJECTS, button, calls, klass, line, openReview, prepareWords, sheet } from './class-review.support';
+import { AFTER, CLASS, SUBJECTS, button, calls, klass, line, openHome, openReview, prepareWords, sheet } from './class-review.support';
 import type { Data } from './w6-support';
 
 /** Every request of the page to the server, also over a reload. `sound`: it carried a sound. */
@@ -128,6 +128,15 @@ test('the class was cancelled meanwhile: saved, and told that the notes stay wit
 
 /** From Home into the review again: the unfinished one is offered first (V6-SHT-42). */
 const resume = async (page: Page) => { await expect(page.getByTestId('v6-today')).toBeVisible(); await button(page, 'Continue').click(); await expect(sheet(page)).toBeVisible(); };
+/** No connection, as a phone has it: the page is told, and every request to the server is lost, also one to the pretend server. */
+const cut = async (page: Page, off: boolean) => { await page.evaluate(o => { const w = window as any; if (!w.__line) { const inner = w.fetch; w.__line = true; w.fetch = (i: any, x: any) => (w.__off && /supabase/.test(String(i?.url ?? i)) ? Promise.reject(new TypeError('Failed to fetch')) : inner(i, x)); } w.__off = o; }, off); await page.context().setOffline(off); };
+for (const back of ['after Save', 'while the lines are checked'] as const) test(`the connection is lost before the review is opened: what Home knows of the class is enough; it returns ${back}: nothing is taken away, and it is saved once (15042)`, async ({ page }) => {
+  await openHome(page, SUBJECTS[0], OFF); await expect(page.getByText('Review Beginners', { exact: true })).toBeVisible(); await cut(page, true); await page.getByText('Review Beginners', { exact: true }).click();
+  await says(page, 'How did it go?'); await prepareWords(page, WORDS); await says(page, AARAV); await expect(sheet(page).getByText('Aarav', { exact: true }).first()).toBeVisible();
+  if (back === 'after Save') { await save(page).click(); await saved(page); expect(await saves(page)).toHaveLength(0); await cut(page, false); } else { await cut(page, false); await page.waitForTimeout(3000); await says(page, AARAV); await says(page, 'Check your review'); await save(page).click(); }
+  await expect.poll(async () => (await saves(page)).length, { timeout: 15_000 }).toBe(1); await page.waitForTimeout(3000); await saved(page); await expect(save(page)).toHaveCount(0); expect(bodies((await saves(page))[0])).toEqual([AARAV, WALK, DIYA]);
+  await button(page, 'Done').click(); await page.waitForTimeout(3000); expect(await saves(page)).toHaveLength(1);
+});
 test('the page is reloaded in the middle of checking: the lines, the ticks and the sound are found again', async ({ page }) => {
   await openReview(page, SUBJECTS[0], { functions: HEARD }); await talk(page); await button(page, 'Prepare my review').click(); await says(page, 'Check your review'); await page.getByRole('checkbox', { name: `Keep: ${WALK}` }).click(); await button(page, 'Yes').click(); await button(page, 'Keep on phone').click(); await page.waitForTimeout(1000);
   const [row] = await kept(page); expect(row.kind).toBe('draft'); expect(row.sounds[0]).toBeGreaterThan(0); expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('became more confident');
