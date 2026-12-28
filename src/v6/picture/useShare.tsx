@@ -82,7 +82,7 @@ export function useShare(moment: MomentForShare | null, /** The photo, or the vi
       {active && <>
         {moment.mode === 'video' && <>{small(t('picture.pause-the-video'), 10)}<Btn small title={t(picture ? 'picture.use-this-instead' : 'picture.use-this')} onPress={() => { void take('picture.pause-first'); }} /></>}
         {small(t('picture.caption'), 10)}
-        <FieldBox showLabel={false} label={t('picture.caption')} placeholder={t('picture.caption-hint')} value={caption} onChangeText={v => setCaption(cutCaption(v))} multiline numberOfLines={2} style={{ marginTop: 4 }} />
+        <FieldBox showLabel={false} label={t('picture.caption')} placeholder={t('picture.caption-hint')} value={caption} onChangeText={v => setCaption(cutCaption(v))} multiline numberOfLines={2} style={{ marginTop: 4, minHeight: 63.2, marginBottom: 3.3 }} />
         {names.stopped && small(names.named ? t('picture.take-out', { word: names.named }) : t('picture.take-out-names'), 8, c.warn, true)}
         <NameQuestion text={caption.trim()} to={child?.id} names={names} answers={answers} />
         {picture && <>{small(t('picture.what-the-parent-sees'), 10)}<View style={{ marginTop: 6 }}><PictureCard line={preview(moment, coach.name, everyone)} caption={caption.trim() || t('picture.your-caption')}><Image source={{ uri: picture.url }} accessibilityLabel={t('picture.picture-to-share')} resizeMode="cover" style={{ width: '100%', height: '100%' }} /></PictureCard></View></>}
