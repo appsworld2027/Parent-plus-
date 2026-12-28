@@ -15,7 +15,7 @@ mount();
 describe('Library', () => {
   it('opens on the avatars of the subject taught', async () => {
     await show(<Library />);
-    for (const words of ['Library', 'Avatars', 'Themes', 'Colours', 'Fonts & tone', 'Illustrated, generic and never a likeness. Pick the one you like.', 'Neutral, beanie', 'The big picture on Today follows your subject.', 'Woman, hijab', 'Man, turban']) expect(text()).toContain(words);
+    for (const words of ['Library', 'Avatars', 'Themes', 'Colours', 'Fonts & tone', 'Illustrated, generic and never a likeness. Pick the one you like.', 'Neutral, beanie', 'The big picture on Home follows your subject.', 'Woman, hijab', 'Man, turban']) expect(text()).toContain(words);
     await press('Man, beard'); expect([on('Man, beard'), saved.at(-1)]).toEqual([true, { avatar: 'm2' }]);
   });
   it('says under the title whose set this is', async () => { await show(<Library />); expect(text()).toContain('Drawing · same set every time'); });
