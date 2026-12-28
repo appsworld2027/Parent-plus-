@@ -4,7 +4,8 @@
 export const DAY_MS = 86_400_000, KEPT_MS = 30 * DAY_MS, UNFINISHED_MS = DAY_MS;
 export type PhoneSound = { id: string; blob: Blob; seconds: number };
 export type KeptSound = { id: string; seconds: number; name: string; type: string; bytes: number; until: number };
-export type DraftSheet = 'record' | 'review';
+/** With the academy behind it (`review <academy id>`) a coach with two academies has one for each. */
+export type DraftSheet = 'record' | 'review' | `record ${string}` | `review ${string}`;
 export type Draft<T> = { data: T; sounds: PhoneSound[]; /** When it was begun. */ at: number };
 type Part = { id: string; seconds: number; type: string; bytes: number };
 /** `at`: when it was kept, the draft was begun, or the coach left ('left': an id and a time, nothing else; it keeps late saves out, also those of another window). `words`: the draft as JSON. */
