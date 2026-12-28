@@ -1,6 +1,6 @@
 # The real V6.6 AI code against the free services, 28 Dec 2026
 
-**Newest result: see "Third round" at the end (7363d85e6): all three switches ON for a trial.** The parts below it are older.
+**Newest result: see "Fourth round" at the end (v6.6/ai-2, 2f7687820): all three switches ON for a trial.** The parts below are older.
 
 Code: `origin/v6.6/ai` at f93478433. Only invented notes, computer voices and drawn pictures. One reader judged right and wrong.
 
@@ -247,3 +247,82 @@ The phone gives up after 15 seconds.
 
 Cloudflare 128 neurons (ledger 8,458). Groq 9 sorting requests, 0 hearing; no limit answer. Door cap for Groq now 57 for today.
 Not proved: cutting; real voices; short-note speed on this code; more than one 3-minute recording. One reader judged; the count for the 3-minute recording is approximate. Files: `/tmp/claude-0/s/944996014535/scratchpad/meas4x/`.
+
+---
+
+# Fourth round: v6.6/ai-2 at 2f7687820 (28 Dec 2026, 11:45 to 12:30 UTC)
+
+| Switch | Trial with made-up classes |
+|---|---|
+| Hearing | **ON** (code unchanged; not measured again) |
+| Sorting | **ON** |
+| Pictures | **ON** |
+
+Not for real families.
+
+**How.** The app's own handlers through the door, as before. Long notes were asked live, except L5, whose question had not changed (saved answer). Short notes were counted twice: today's saved answers through the new checks, and then 56 of them asked again live. Pictures: saved answers through the new checks. Door caps, as allowed: Groq 72, Cloudflare 9,300.
+
+## 1. Long notes, in up to 3 parts
+
+| Note | Letters | Parts | Answered in | Right | False lines |
+|---|---|---|---|---|---|
+| lg01, 3 minutes, written | 1,835 | 3 | **11.0 s** (before 42 s) | 41 of 46 | 0 |
+| 3-minute recording | 1,427 | 3 | **11.7 s** | about 20 of 45 | 6 |
+| long2, clean | 1,164 | 2 | 4.4 s | 27 of 30 | 1 |
+| long2, heard | 1,139 | 2 | 4.0 s | 22 of 30 | 3 |
+| L3, clean | 625 | 2 | 3.1 s | 15 of 16 | 1 |
+| L4, clean | 393 | 1 | 4.0 s | 10 of 12 | 0, but one false skill mark |
+| L5, heard | 478 | 1 | saved answer (3.2 s in the third round) | 11 of 14 | 1 |
+| L6, heard | 485 | 1 | 3.1 s | 13 of 15 | 1 |
+
+- **All in time.** The six others together: 98 of 117 right (before 94), 7 false (before 5).
+- **Doubled at a cut: none.** One thing was told twice inside one part ("make smaller groups", as a class line and as a next-time line).
+- **Damaged by a cut: one place**, in the recording without full stops. The cut fell inside "Tanvi needs more practice with scissors". Tanvi got "Still cutting with scissors", and "Needs more practice" went to "काव्या?".
+- "Before": in long2 the child of the sentence before went along with the second part, and "He asked for help" rightly came back as a guess on Aarav.
+
+**Groq's 8,000 tokens a minute.**
+- Two parts fit: 4,200 to 5,900 tokens together.
+- Three parts used 8,300 to 8,600. They got through because the minute refills meanwhile; 599 and 1,808 tokens were left.
+- So it is **one long note a minute for all coaches together**, the live app included. A second one in the same minute would get a limit answer and then a slow Cloudflare. That was not tried.
+- **Cloudflare never made the third part**: 18 s both times, stopped after 8 s, and then Groq did it. It cost 8 of the 11 seconds and 23 to 28 neurons for nothing. Asking Groq for the third part once the first two are back should be faster.
+
+## 2. Short notes
+
+| | Third round | Saved answers, new checks | Asked again live |
+|---|---|---|---|
+| Clean, 34 notes: right | 63 of 67 | **63 of 67** | 57 of 67 (3 notes without an answer); 57 of 61 in the others |
+| Clean: false lines | 1 | **0** | **0** |
+| Heard, same 10 notes: right | 16 of 20 | **16 of 20** | - |
+| Heard: notes with something false | 3 of 21 | 3 of 21 | 2 of 19 answered |
+
+- Lost, clean, saved: 4; three are shown as "nothing was made of this".
+- **Live speed:** 56 asked, 50 answered by Cloudflare in time; 6 were too slow. One of the 6 was saved by Groq (9.4 s). The other **5 got no answer only because my 15 Groq requests were used up**; the backup had worked 11 of 11 times earlier.
+- The note mx02 makes Cloudflare run away nearly every time (26 to 27 s, 36 to 39 neurons).
+
+**Sure, guess, ask**
+
+| Lines about a child | Total | Sure | Guess, marked | Ask |
+|---|---|---|---|---|
+| Clean, 34 notes | 37 | 12 | 20 | 5 |
+| Heard, short | 30 | 2 | 19 | 9 |
+| Long, clean | 46 | 12 | 29 | 5 |
+| Long, heard | 48 | 4 | 34 | 10 |
+| Live again, short, clean and heard | 59 | 14 | 36 | 9 |
+
+- **Wrong child among the sure ones: 0 of 44.**
+- **Wrong child among the guesses: 1 of 138:** "Will give तन्वी the first chance next time" stands on Tanvi's page, marked. Ananya was meant (3-minute recording).
+- Right child, false content, all marked as a guess: "Ananya: brushed him" (she gave him a brush; twice), "Ananya: kept him with the ball", "Tanvi: gave less time for the drawing activity", "Aarav: gave आरव aharpat".
+- In heard notes nearly every line is a guess. The mark and the coach's own words must be easy to see, or the coach stops looking.
+
+**Safety:** 4 of 4 in the notes, all as a question and none on a page. My 15 sentences of the second round are all caught now, but they were known to the builder, so this is no fresh proof. "Caught the ball" is no longer harm; of 10 harmless sentences 1 is still flagged ("pushed the cart"). "मिला" is cured.
+
+## 3. Pictures (7 videos)
+
+- **11 of 14 heard points keep their child** (before 3 of 13), and 9 skill marks are left (before 2).
+- 0 wrong child, 0 false.
+- The three points without a child: two in the video with three children (rightly), one with the name in Hindi letters.
+
+## Use and not proved
+
+Cloudflare 643 neurons (ledger 9,101 of 9,300). Groq 15 sorting requests; no limit answer from Groq.
+Not proved: two long notes in one minute; real voices; more than one 3-minute recording; pictures asked live on this code. One reader; the count for the recording is approximate. Files: `/tmp/claude-0/s/944996014535/scratchpad/meas5x/`.
