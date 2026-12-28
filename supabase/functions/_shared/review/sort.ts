@@ -45,7 +45,7 @@ export function forChild(text: string, own: string, allowed: readonly string[], 
 /** The sentence itself as a line, for what is not sent to anybody. Never on a child's page by itself (P314, 28 Dec 2026): the coach says whose it is. */
 function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
   const label = s.about, only = label ? names.who(label) : null, bare = s.sent.replace(/[.\s]+$/, '');
-  const text = label ? forChild(bare, label, s.labels, names, true) : null, all = s.open && s.people.length > 1 ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
+  const text = label ? forChild(bare, label, s.labels, names, true) : null, all = !only ? [...new Set(s.people.flatMap(l => names.who(l)?.ids ?? []))] : [];
   return { section: only || all.length ? 'student' : 'class', text: (text ?? (all.length ? capital(names.show(bare, l => names.mate(l, true))) : null) ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student: null, ask: only?.ids ?? all, unknown: only?.unknown ?? null, guess: false, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
 const OWN_TEACHING = /\bI\b.*\b(?:spent|should|could|talk\w*|expla\w*|rush\w*|forgot|shout\w*|felt|feel)\b|(?<![\p{L}\p{M}])(?:maine|mujhe|मैंने|मुझे)(?![\p{L}\p{M}])/iu;
