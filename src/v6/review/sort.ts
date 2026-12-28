@@ -4,9 +4,9 @@ import { ownActivityKey, type NoteSource, type SafetyKind, type SkillValue } fro
 import { THEMES, type SortAnswer } from '../../contracts/reviewAi';
 import { shipped, type Words } from '../../library';
 import { childNamesOf } from '../../shared/childNames';
-import { disguise, type Disguise } from '../../../supabase/functions/_shared/review/names';
+import { disguise, labelOf, type Disguise } from '../../../supabase/functions/_shared/review/names';
 import { readMaterial } from '../../../supabase/functions/_shared/review/material';
-import { safetyOf } from '../../../supabase/functions/_shared/review/safe';
+import { onlyAWord } from '../memory/names';
 import { newId } from '../students/newId';
 
 export type Child = { id: string; name: string };
@@ -35,46 +35,71 @@ export const callOf = (c: Child, children: readonly Child[]): string => (childre
 /* ---------- who is meant ---------- */
 type Ref = { label: string; said: string; child: Child | null; ask: string[]; unknown: boolean; key: string };
 const bookOf = (ctx: SortContext): Disguise => disguise(ctx.children.map(c => ({ id: c.id, names: namesOf(c) })), ctx.everyone.map(c => c.name), ctx.activities.map(a => a.name));
-function refsIn(text: string, names: Disguise, ctx: SortContext): Ref[] {
-  const hidden = names.hide(text), out = new Map<string, Ref>();
+/** Whoever stands in these words, each spelling for itself, and the words with "Child A" in the place of each. Two children whose names sound alike are two questions, each as it was said. */
+function refsIn(text: string, names: Disguise, ctx: SortContext): { refs: Ref[]; sent: string } {
+  const hidden = names.hide(text), out = new Map<string, Ref>(), all = [...ctx.children, ...ctx.everyone], firsts = new Set(all.map(c => clean(first(c.name)))); let sent = '', at = 0;
   for (const m of hidden.text.matchAll(LABEL)) {
-    const who = names.who(m[0]); if (!who || out.has(m[0])) continue; const [from, to] = hidden.back(m.index, m.index + m[0].length), said = text.slice(from, to);
+    const who = names.who(m[0]); if (!who) continue; const [from, end] = hidden.back(m.index, m.index + m[0].length); if (from < at || onlyAWord(text, from, end)) continue; let to = end, said = text.slice(from, to);
     // "The Sock Race worked": a thing with a capital, no child.
-    if (!who.ids.length && /(?<!\p{L})(?:the|our|an?)\s+(?:\p{Lu}\p{L}*\s+)*$/iu.test(text.slice(0, from))) continue; const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && writtenAs(said, one);
-    out.set(m[0], { label: m[0], said, child: sure ? one : null, ask: sure ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` });
+    if (!who.ids.length && /(?<!\p{L})(?:the|our|an?)\s+(?:\p{Lu}\p{L}*\s+)*$/iu.test(text.slice(0, from))) continue;
+    // "Rehan Shah", where Rehan is a Khan: somebody else, or a slip. One question.
+    const more = who.ids.length ? /^ (\p{Lu}[\p{L}\p{M}]+)/u.exec(text.slice(to)) : null, stranger = !!more && !firsts.has(clean(more[1])) && !who.ids.some(i => { const c = all.find(x => x.id === i); return !!c && writtenAs(more[1], c); }); if (stranger) { to += more![0].length; said = text.slice(from, to); }
+    const one = who.ids.length === 1 ? ctx.children.find(c => c.id === who.ids[0]) ?? null : null, sure = !!one && who.sure && !stranger && writtenAs(said, one), id = `${m[0]} ${clean(said)}${who.ids.length > 1 ? ` ${from}` : ''}`; // of two Miras each may be the other
+    const ref = out.get(id) ?? { label: labelOf(out.size), said, child: sure ? one : null, ask: sure ? [] : who.ids, unknown: !who.ids.length, key: who.ids.length > 1 ? `one:${newId()}` : `said:${clean(said)}` }; out.set(id, ref);
+    sent += text.slice(at, from) + ref.label; at = to;
   }
-  return [...out.values()];
+  return { refs: [...out.values()], sent: (sent + text.slice(at)).replace(/\s+/g, ' ') };
+}
+/** The part of a sentence that is about each child: from their name to the next one who does something. One who is only mentioned gets the whole clause, and no skill from it. */
+function partsIn(bare: string, refs: readonly Ref[]): Map<string, { text: string; about: string | null }> {
+  const has = (text: string, l: string) => new RegExp(`${l}(?![A-Za-z])`).test(text), out = new Map<string, { text: string; about: string | null }>();
+  const both = new RegExp(`^(?:${LABEL.source}(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+))+${LABEL.source}\\s+(?:(?:both\\s+)?(?:were|are|seemed)\\s+)?(.+)$`).exec(bare)?.[1];
+  if (both && !refs.some(r => has(both, r.label))) { refs.forEach(r => out.set(r.label, { text: both, about: both })); return out; }
+  const cuts = [0, ...[...bare.matchAll(/\s*[,;]\s*(?:(?:and|but)\s+)?|\s+(?:and|but)\s+/gi)].map(m => m.index + m[0].length)], clauses = cuts.map((from, i) => ({ from, to: cuts[i + 1] ?? bare.length })), said = (c: { from: number; to: number }) => bare.slice(c.from, c.to).replace(/\s*(?:[,;]|\b(?:and|but))*\s*(?:and|but)?\s*$/i, '');
+  const LEAD = /^(?:(?:today|yesterday|then|also|later|first|again|while|when|so|now|I think)\s+)*(Child [A-Z]{1,2})(?![A-Za-z])/i; const owned: { label: string; from: number; to: number }[] = [];
+  for (const c of clauses) { const lead = LEAD.exec(bare.slice(c.from, c.to))?.[1]; const owner = owned[owned.length - 1]; if (lead && lead !== owner?.label) owned.push({ label: lead, from: c.from, to: c.to }); else if (owner) owner.to = c.to; }
+  for (const r of refs) {
+    const text = owned.filter(o => o.label === r.label).map(said).filter(x => x.replace(r.label, '').trim()).join(', '), inside = clauses.find(c => has(bare.slice(c.from, c.to), r.label))!;
+    out.set(r.label, text ? { text, about: text } : { text: said(inside), about: null });
+  }
+  return out;
 }
 type Asked = Pick<DraftLine, 'ask' | 'unknown' | 'said' | 'key' | 'on' | 'student'>;
 const asked = (r: Ref | null): Asked => (r && !r.child ? { ask: r.ask, unknown: r.unknown, said: r.said, key: r.key, on: false, student: null } : { ask: [], unknown: false, said: null, key: null, on: true, student: r?.child?.id ?? null });
 
 /* ---------- what is said about a skill ---------- */
-const NEG = /\b(not|never|hardly|less|struggl\w*|(?<!\b(?:work|tr|practi[cs])\w*\s(?:really |very |so )?)hard|difficult\w*|needs?|practice|unsure|hesitant|shy|nervous|distracted|lost|tired|upset|still)\b|n[’']t\b/i, POS = /\b(more confident|confident|better|improv\w*|great|good|well|engaged|enjoy\w*|proud|brave|strong|excited|focused|focus)\b/i, UNN = /\bno longer\b|\bless (shy|hesitant|nervous|distracted|unsure)\b/i;
+const HARD = String.raw`(?:struggl\w*|difficult\w*|need(?:s|ed)?|trouble|problems?|practi[cs]e|unsure|hesitant|shy|nervous|distracted|lost|lose|losing|tired|upset|still)`, GOOD = String.raw`(?:confident|better|improv\w*|great|good|well|engaged|enjoy\w*|proud|brave|strong|excited|focused)`, SMOOTH = 'no (?:trouble|problems?|difficult\\w*)', NOT = String.raw`(?:not|never|no longer|hardly|\p{L}+n[’']t)`;
+const rule = (s: string) => new RegExp(String.raw`(?<![\p{L}])(?:${s})(?![\p{L}])`, 'iu');
+/** Going well, needs practice, or nothing where the words do not say: "was not shy" is no praise and no worry, and the coach taps it. A wrong direction would be worse than none. */
+const EASIER = rule(String.raw`(?:no longer|less|not (?:so|as)) (?:shy|hesitant|nervous|distracted|unsure|tired|upset)`), UNSAID = rule(String.raw`${SMOOTH}|${NOT} (?:\p{L}+ ){0,2}?${HARD}`), LESS = rule(String.raw`${NOT} (?:\p{L}+ ){0,2}?${GOOD}|(?:no|little|less|without|lacks?|lacked) (?:\p{L}+ )?(?:focus|confidence|balance|control|attention|strength|interest)`), HARDER = rule(String.raw`${HARD}|not|never|hardly|(?<!\b(?:work|tr|practi[cs])\w*\s(?:really |very |so )?)hard`), WELL = rule(GOOD);
+const wayOf = (clause: string): SkillValue | null => (EASIER.test(clause) ? 'up' : UNSAID.test(clause) ? null : LESS.test(clause) || HARDER.test(clause) ? 'work' : WELL.test(clause) ? 'up' : null);
 const KNOWN: Record<string, RegExp> = { confidence: /confiden|hesitan|\bshy\b|unsure|nervous|brave/i, focus: /focus|concentrat|distract/i, engagement: /engag|enjoy|excited|joined in|took part/i, 'colour mixing': /colou?r/i, 'fine motor': /fine motor|grip|cutting/i, 'safe landing': /landing/i, 'first touch': /first touch|ball control/i, fitness: /fitness|stamina/i, teamwork: /team|sharing|passing/i };
 /** The skill is named: each of its longer words, whatever its ending. Never more than that: the coach adds what is missing. */
 const speaksOf = (skill: string, clause: string): boolean => { const known = KNOWN[skill.toLowerCase()]; if (known) return known.test(clause); const stems = skill.toLowerCase().split(/[^\p{L}]+/u).filter(w => w.length > 3).map(w => w.slice(0, 5)); return stems.length > 0 && stems.every(s => new RegExp(`(?<!\\p{L})${escaped(s)}`, 'iu').test(clause)); };
 export function skillsIn(text: string, skills: readonly string[]): DraftLine['skills'] {
   const found = new Map<string, SkillValue>(), all = [...new Map([...ALWAYS, ...skills].map(s => [s.toLowerCase(), s])).values()];
-  for (const clause of text.split(/\bbut\b|[,;]|\band\b/i)) { const value = UNN.test(clause) ? 'up' : NEG.test(clause) ? 'work' : POS.test(clause) ? 'up' : null; if (value) for (const s of all) if (speaksOf(s, clause)) { found.delete(s); found.set(s, value); } }
+  for (const clause of text.split(/\bbut\b|[,;]|\band\b/i)) { const value = wayOf(clause); if (value) for (const s of all) if (speaksOf(s, clause)) { found.delete(s); found.set(s, value); } }
   return [...found].map(([skill, value]) => ({ skill, value })).slice(0, 8);
 }
-export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
-
-/** "Kicked the ball" is football, not harm (P314, 28 Dec 2026). Asked again without it, so "kicked the ball at Aarav and hurt him" stays, and so does a ball kicked at somebody. The same rule as the server's safe.ts: tests/support/reviewSafetyWords.ts asks both. */
-const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])(?!\s+(?:\p{L}+\s+)?(?:at|into|onto|in|on)\s+(?:him|her|them|me|his|their|another|someone|somebody|a (?:child|boy|girl|kid|classmate)|the (?:others?|children|kids|coach))(?![\p{L}]))/giu;
-const safetyIn = (s: { text: string; safety: SafetyKind | null }, shownAsHim: string): SafetyKind | null => (s.safety && BALL.test(s.text) ? (BALL.lastIndex = 0, safetyOf(s.text.replace(BALL, 'played')) ?? safetyOf(shownAsHim.replace(BALL, 'played'))) : s.safety);
+export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) && !/\bnot\b|n[’']t\b/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
 
 /* ---------- the sorting ---------- */
-const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i;
-const WORKED = /^(?:the |our )?(.+?)\s+(worked|went|did not work|didn[’']t work|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;
+const ABOUT_ME = /\b(spent|should|could|talk\w*|expla\w*|rush\w*|forgot|gave|give|felt|feel|need|start\w*|let|kept|shout\w*|helped|time)\b/i, HE = /^(he|she)\b/i, SAYING = /^(?:(?:I (?:think|feel|felt)(?: that)?|maybe|overall|today),?\s+)+/i;
+const WORKED = /^(?:the |our )?(.+?)\s+(worked|works|went|did not work|didn[’']t work|never worked|was a hit)\b(.*)$/i, NO_ACTIVITY = /\b(we|class|session|it|everything|lesson|children|kids|they|all|everyone|everybody)\b/i;
 const actNamed = (name: string, ctx: SortContext): Act | null => { const key = ownActivityKey(name); return key ? ctx.activities.find(a => ownActivityKey(a.name) === key) ?? { key, name: capital(name.trim()) } : null; };
 const actIn = (text: string, ctx: SortContext): Act | null => { const words = ` ${partsOf(text).join(' ')} `; return [...ctx.activities].sort((a, b) => b.name.length - a.name.length).find(a => partsOf(a.name).length && words.includes(` ${partsOf(a.name).join(' ')} `)) ?? null; };
 
+const PIECE = 480; // the database takes 500 letters a line
+/** Dictation without a stop: cut between words, so that nothing is cut off later. */
+function inPieces<S extends { text: string; from: number; to: number }>(s: S): S[] {
+  if (s.text.length <= PIECE) return [s]; const out: S[] = [];
+  for (let at = 0; at < s.text.length;) { let end = Math.min(s.text.length, at + PIECE); if (end < s.text.length) { const space = s.text.lastIndexOf(' ', end); if (space > at) end = space; } const text = s.text.slice(at, end).trim(); if (text) { const from = s.from + s.text.indexOf(text, at); out.push({ ...s, text, from, to: from + text.length }); } at = end; if (s.text[at] === ' ') at++; }
+  return out;
+}
 export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   const names = bookOf(ctx), mate = shipped('memory.a-classmate'), source: NoteSource = ctx.way, out: DraftLine[] = []; let before: Ref | null = null;
-  for (const read of readMaterial(words, names).sentences) {
-    BALL.lastIndex = 0; const s = { ...read, safety: safetyIn(read, names.show(read.sent, () => 'him')) };
-    const refs = refsIn(s.text, names, ctx), bare = s.sent.replace(/[.।\s]+$/, ''), called = (l: string) => refs.find(r => r.label === l)?.said ?? names.who(l)?.said ?? null, shown = (text: string) => names.show(text, called);
+  for (const s of readMaterial(words, names).sentences.flatMap(inPieces)) {
+    const { refs, sent } = refsIn(s.text, names, ctx), bare = sent.replace(/[.।\s]+$/, ''), called = (l: string) => refs.find(r => r.label === l)?.said ?? null, shown = (text: string) => names.show(text, called);
     const base: DraftLine = { id: newId(), section: 'class', student: null, text: capital(shown(bare)), quote: s.text.slice(0, 500), from: s.from, at: ctx.second?.(s.from) ?? null, source, on: true, edited: false, guess: false, ask: [], unknown: false, said: null, key: null, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
     const forOne = (text: string, own: string) => { const mine = text.replace(new RegExp(`^${own}(?:[’']s)?\\s+(?:(?:was|is|seemed)\\s+)?`), ''); return capital(names.show(mine, l => (l === own ? called(l) : mate)).replace(/a classmate(?:,| and) a classmate/g, 'classmates').trim()) || capital(shown(text)); };
     const guess: boolean = !refs.length && !!before && (s.guess || HE.test(s.text));
@@ -83,21 +108,16 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
       out.push(one ? { ...base, ...asked(one), section: 'student', guess, text: guess ? capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')) : forOne(bare, one.label) } : base); continue;
     }
     if (refs.length) {
-      const has = (text: string, l: string) => new RegExp(`${l}(?![A-Za-z])`).test(text), others = (r: Ref) => refs.filter(x => x !== r), clauses = bare.split(/\s*(?:,|;|\bbut\b|\band\b)\s*/i).filter(c => c.trim());
-      const both = new RegExp(`^(?:${LABEL.source}(?:\\s*,\\s*|\\s+and\\s+))+${LABEL.source}\\s+(?:(?:both\\s+)?(?:were|are|seemed)\\s+)?(.+)$`).exec(bare)?.[1], together = both && !refs.some(r => has(both, r.label)) ? both : null;
-      for (const r of refs) {
-        let part = bare, about: string | null = bare;
-        if (refs.length > 1) { const own = clauses.find(c => has(c, r.label) && !others(r).some(o => has(c, o.label)) && c.trim().split(/\s+/).length > 3); part = together ?? own ?? clauses.find(c => has(c, r.label)) ?? bare; about = together ?? own ?? null; }
-        const text = forOne(part, r.label); out.push({ ...base, ...asked(r), id: newId(), section: 'student', text, skills: about ? skillsIn(shown(about), ctx.skills) : [], activity: actIn(shown(part), ctx) });
-      }
+      const parts = refs.length > 1 ? partsIn(bare, refs) : null;
+      for (const r of refs) { const { text, about } = parts?.get(r.label) ?? { text: bare, about: bare }; out.push({ ...base, ...asked(r), id: newId(), section: 'student', text: forOne(text, r.label), skills: about ? skillsIn(shown(about), ctx.skills) : [], activity: actIn(shown(text), ctx) }); }
       before = refs.length === 1 ? refs[0] : null; continue;
     }
     if (guess) { out.push({ ...base, ...asked(before), section: 'student', guess: true, text: capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')), skills: skillsIn(s.text, ctx.skills), activity: actIn(s.text, ctx) }); continue; }
     before = null;
     if (/\bnext (time|class|session|week)\b/i.test(s.text)) { out.push({ ...base, section: 'next' }); continue; }
-    if (/\bI\b/.test(s.text) && ABOUT_ME.test(s.text)) { out.push({ ...base, section: 'you', text: capital(base.text.replace(/^(I think|I feel|I felt|Maybe)\s+(that\s+)?/i, '')), theme: themeOf(s.text) }); continue; }
-    const w = WORKED.exec(shown(bare));
-    if (w && w[1].length < 40 && !NO_ACTIVITY.test(w[1])) { const activity = actNamed(w[1], ctx); out.push({ ...base, activity, worked: activity ? !(/n[’']t|not/i.test(w[2]) || /\b(badly|poorly|slowly)\b/i.test(w[3])) : null, text: capital(base.text.replace(/^the /i, '')) }); continue; }
+    if (/(?<![\p{L}])i(?![\p{L}.])/iu.test(s.text) && ABOUT_ME.test(s.text)) { out.push({ ...base, section: 'you', text: capital(base.text.replace(/^(I think|I feel|I felt|Maybe)\s+(that\s+)?/i, '')), theme: themeOf(s.text) }); continue; }
+    const w = WORKED.exec(shown(bare).replace(SAYING, ''));
+    if (w && w[1].length < 40 && !NO_ACTIVITY.test(w[1])) { const activity = actIn(w[1], ctx) ?? actNamed(w[1], ctx); out.push({ ...base, activity, worked: activity ? !(/n[’']t|not|never/i.test(w[2]) || /\b(badly|poorly|slowly|wrong|nowhere|too (?:long|slow|fast))\b/i.test(w[3])) : null, text: capital(base.text.replace(SAYING, '').replace(/^the /i, '')) }); continue; }
     out.push({ ...base, activity: actIn(s.text, ctx), text: capital(base.text.replace(/^today,?\s+/i, '').replace(/^we\s+(?=worked)/i, '')) });
   }
   return out;
@@ -113,7 +133,7 @@ export type Idea = { key: string; text: string; /** The line it follows from. */
 export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext): { lines: DraftLine[]; ideas: Idea[] } {
   const names = bookOf(ctx), book = new Map(ctx.skills.concat(ALWAYS).map(s => [s.toLowerCase(), s])), ids = new Map<string, string>(), out: DraftLine[] = [];
   for (const l of [...answer.lines].sort((a, b) => a.from - b.from)) {
-    const refs = refsIn(l.quote, names, ctx), child = l.student && ctx.children.some(c => c.id === l.student) ? l.student : null; let who = asked(null);
+    const { refs } = refsIn(l.quote, names, ctx), child = l.student && ctx.children.some(c => c.id === l.student) ? l.student : null; let who = asked(null);
     if (l.section === 'student') {
       const named = refs.find(r => r.child?.id === child && child) ?? null, meant = child ? refs.find(r => r.ask.length === 1 && r.ask[0] === child) : refs.find(r => !r.child && (l.unknown ? r.unknown : r.ask.length > 0));
       const last = !named && !meant && child ? [...out].reverse().find(x => x.student === child || x.ask.includes(child)) : undefined;

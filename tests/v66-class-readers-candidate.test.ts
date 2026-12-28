@@ -67,6 +67,17 @@ describe('the functions', () => {
   it('a visitor is refused by every read', async () => { await w.as(null); for (const f of [klass, child, teaching, recordings]) expect(await f()).toMatch(/^42501:/); });
 });
 
+describe('deleting by someone who is no staff', () => {
+  it.each([['a parent', parent], ['a coach who left', gone]])('%s gets one answer, whether the number exists or not, and leaves nothing behind', async (_, u) => {
+    const kept = async () => { await w.root(); return Number((await w.rows('select count(*) n from coach_private.kept_requests'))[0].n); }, before = await kept(); await w.as(u);
+    for (const n of [201, 401, 9901]) { expect(await w.fn('delete_class_review', { p_review: id(n) })).toBe('42501:access'); expect(await w.fn('delete_capture', { p_capture: id(n) })).toBe('42501:access'); }
+    expect(await kept()).toBe(before);
+  });
+  it('also a coach whose access ends today cannot delete their own any more', async () => {
+    await w.root(); await w.db.exec(`update public.academy_staff set revoked_at=now() where user_id='${coach}'`); await w.as(coach); expect(await w.fn('delete_class_review', { p_review: id(201) })).toBe('42501:access'); expect(await w.fn('delete_capture', { p_capture: id(9901) })).toBe('42501:access');
+  });
+});
+
 describe('class_memory', () => {
   it('one row for a class date and coach, newest first, with waiting moments, skills, ticks and the coach\u2019s own lines', async () => {
     await w.as(coach); const r = await klass() as ClassMemoryRow[]; expect(r.map(x => [Number(x.session_id.slice(-2)), x.review?.id ? Number(x.review.id.slice(-3)) : null, x.mine])).toEqual([[41, null, true], [42, 202, true], [43, 201, true]]);

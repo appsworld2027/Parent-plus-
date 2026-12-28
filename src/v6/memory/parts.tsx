@@ -14,7 +14,7 @@ const row: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, tag: 
 /** "Mon, 21 Dec" and "21 Dec", in the academy's day. */
 export const dayName = (at: string, timeZone: string) => v6Date(at, { timeZone, year: false }), dayShort = (at: string, timeZone: string) => v6Date(at, { timeZone, year: false, weekday: false });
 export function SkillTag({ skill, value }: { skill: string; value: SkillValue }) {
-  const { c, t } = useLook(), up = value === 'up'; return <View style={[tag, { backgroundColor: up ? c.goodSoft : c.warnSoft }]}><T size={11.5} weight={600} line={1.2} color={up ? c.good : c.warn}>{t(up ? 'memory.skill-up' : 'memory.skill-work', { skill })}</T></View>;
+  const { c, t } = useLook(), up = value === 'up'; return <View style={[tag, { backgroundColor: up ? c.goodSoft : c.warnSoft }]}><T size={11.5} weight={600} line={1.2} color={up ? c.good : c.warn}>{`${up ? '▲' : '○'} ${skill}`}</T></View>;
 }
 /** Where a line came from; an idea has a broken line around it. */
 export function SourceTag({ note, opens = false }: { note: Pick<MemoryNote, 'source' | 'edited' | 'at'> & { mine?: boolean }; opens?: boolean }) {
@@ -28,7 +28,7 @@ export function NoteLine({ note, last = false }: { note: MemoryNote; last?: bool
   const { c, t } = useLook(), [open, setOpen] = useState(false), words = note.source !== 'tapped' ? note.quote : null, tags = note.skills.map(s => <SkillTag key={s.skill} skill={s.skill} value={s.value} />);
   return <View style={{ paddingTop: 9, paddingBottom: last ? 0 : 9, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}><T>{note.body}</T>
     {words ? <Tap reach={{ ...NO_REACH, top: 6, bottom: 8 }} aria-expanded={open} accessibilityLabel={t(open ? 'memory.hide-words' : 'memory.show-words', { source: sourceOf(note, t) })} onPress={() => setOpen(!open)} style={[row, { marginTop: 4, paddingVertical: 3 }]}><SourceTag note={note} opens />{tags}</Tap> : <View style={[row, { marginTop: 4 }]}><SourceTag note={note} />{tags}</View>}
-    {open && !!words && <Quote idea={note.source === 'ai_idea'}>{t(note.source === 'ai_idea' ? 'memory.because' : 'memory.quoted', { words })}</Quote>}</View>;
+    {open && !!words && <Quote idea={note.source === 'ai_idea'}>{note.source === 'ai_idea' ? t('memory.because', { words }) : `“${words}”`}</Quote>}</View>;
 }
 /** The last five classes: going well, needs practice, not noted. */
 export function Dots({ values }: { values: readonly (SkillValue | null)[] }) {
@@ -62,7 +62,7 @@ export const aimWords = (aim: Aim | null, t: Words) => t(aim === 'yes' ? 'review
 export const countNotes = (n: number, t: Words) => (n === 1 ? t('review.one-note') : t('review.count-notes', { count: n }));
 /** One class in a list: the aim, the day, how much was kept. */
 export function ReviewRow({ day, timeZone, onPress }: { day: ClassDay; timeZone: string; onPress: () => void }) {
-  const { c, t } = useLook(), aim = day.reviews[0]?.aim ?? null, title = dayName(day.startsAt, timeZone), sub = t('review.row-line', { aim: day.reviewed ? aimWords(aim, t) : t('memory.not-reviewed-yet'), notes: countNotes(day.notes.length, t) });
+  const { c, t } = useLook(), aim = day.reviews[0]?.aim ?? null, title = dayName(day.startsAt, timeZone), sub = `${day.reviewed ? aimWords(aim, t) : t('memory.not-reviewed-yet')} · ${countNotes(day.notes.length, t)}`;
   return <Tap reach={NO_REACH} accessibilityLabel={`${title}. ${sub}`} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line }}><Mark tone="number">{aim ? AIM[aim] : '–'}</Mark><View style={{ flex: 1 }}><T weight={700}>{title}</T><Quiet>{sub}</Quiet></View><T>›</T></Tap>;
 }
 /** The round button with the microphone. */
@@ -70,9 +70,9 @@ export function TalkButton({ label, onPress, size = 64, sign = 25 }: { label: st
 /** Home and Feedback once a class is over: to review, or reviewed. */
 export function ReviewCard({ name, startsAt, timeZone, notes, moments, onReview, onTalk, onOpen }: { name: string; startsAt: string; timeZone: string; /** How many were saved; null: not reviewed yet. */ notes: number | null; moments: number; onReview: () => void; onTalk: () => void; onOpen: () => void }) {
   const { c, t } = useLook(), date = dayName(startsAt, timeZone);
-  if (notes !== null) return <Card onPress={onOpen}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><View style={{ flex: 1 }}><Label color={c.good}>{t('review.class-reviewed')}</Label><Title>{t('review.class-date', { name, date })}</Title><Quiet>{notes === 1 ? t('review.note-saved') : t('review.notes-saved', { count: notes })}</Quiet></View><T>›</T></View></Card>;
+  if (notes !== null) return <Card onPress={onOpen}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><View style={{ flex: 1 }}><Label color={c.good}>{t('review.class-reviewed')}</Label><Title>{`${name}, ${date}`}</Title><Quiet>{notes === 1 ? t('review.note-saved') : t('review.notes-saved', { count: notes })}</Quiet></View><T>›</T></View></Card>;
   return <Card next><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Tap reach={NO_REACH} onPress={onReview} style={{ flex: 1, minWidth: 0 }}><Label color={c.main}>{date}</Label><Title size={21}>{t('review.review-class', { name })}</Title><Quiet>{t('review.talk-line')}</Quiet>{moments > 0 && <Quiet>{moments === 1 ? t('review.moment-kept') : t('review.moments-kept', { count: moments })}</Quiet>}</Tap><TalkButton label={t('review.start-talking')} onPress={onTalk} /></View></Card>;
 }
 export function DraftCard({ name, startsAt, timeZone, onContinue, onDiscard }: { name: string; startsAt: string; timeZone: string; onContinue: () => void; onDiscard: () => void }) {
-  const { c, t } = useLook(); return <Card><Label color={c.warn}>{t('review.unfinished')}</Label><Title>{t('review.class-date', { name, date: dayName(startsAt, timeZone) })}</Title><Quiet>{t('review.private-draft')}</Quiet><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}><Btn kind="main" small title={t('review.continue')} onPress={onContinue} /><Btn kind="ghost" small title={t('review.discard')} onPress={onDiscard} /></View></Card>;
+  const { c, t } = useLook(); return <Card><Label color={c.warn}>{t('review.unfinished')}</Label><Title>{`${name}, ${dayName(startsAt, timeZone)}`}</Title><Quiet>{t('review.private-draft')}</Quiet><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}><Btn kind="main" small title={t('review.continue')} onPress={onContinue} /><Btn kind="ghost" small title={t('review.discard')} onPress={onDiscard} /></View></Card>;
 }

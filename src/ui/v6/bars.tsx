@@ -53,8 +53,9 @@ export function BottomBar({ tab, onTab }: { tab: BarTab | null; onTab: (tab: Bar
 /** White, in the middle, 20 points above the bar, with the turning ring. An action: never the page the coach is on. */
 function RecordButton({ tall, onPress }: { tall: boolean; onPress: () => void }) {
   const { c, t } = useLook();
-  return <Pressable testID="v6-record" accessibilityRole="button" accessibilityLabel={t('rec.button-label')} aria-haspopup="dialog" onPress={onPress} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 78, alignItems: 'center', justifyContent: 'flex-end', gap: 5, paddingBottom: 6, marginTop: tall ? 6 : -20, zIndex: 0, ...(Platform.OS === 'web' && { isolation: 'isolate' }) as object }}>
+  // Only what is seen can be tapped: V6's button has an empty top above its ring, which would take the taps of a main button that ends there (Feedback at 430).
+  return <Pressable testID="v6-record" pointerEvents="box-none" accessibilityRole="button" accessibilityLabel={t('rec.button-label')} aria-haspopup="dialog" onPress={onPress} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 78, justifyContent: 'flex-end', marginTop: tall ? 6 : -20, zIndex: 0, ...(Platform.OS === 'web' && { isolation: 'isolate' }) as object }}><View style={{ alignItems: 'center', gap: 5, paddingBottom: 6 }}>
     <RingGlow style={{ left: 0, right: 0, bottom: 24 }} />
     <RingFace style={{ height: 50, gap: 4, paddingHorizontal: 7 }}><Icon name={CAMERA} size={22} color={c.recordInk} stroke={2} /><View style={{ width: 1, height: 20, backgroundColor: c.recordInk, opacity: 0.27 }} /><Icon name={MICROPHONE} size={20} color={c.recordInk} stroke={2} /></RingFace>
-    <T aria-hidden size={11} weight={800} color={c.accent}>{t('rec.record')}</T></Pressable>;
+    <T aria-hidden size={11} weight={800} color={c.accent}>{t('rec.record')}</T></View></Pressable>;
 }
