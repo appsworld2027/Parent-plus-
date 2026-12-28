@@ -1,3 +1,4 @@
+// UNFINISHED (P361): left by an agent that was stopped; P314 runs these rows. No result rests on it.
 import { test, type Page } from '@playwright/test'; import { b, into, make, menu, PASS, phone, tab } from '../accept3/a-kit'; import { dump } from '../w7/real';
 test('look', async ({ browser }) => { const p = await phone(browser); const d = (n: string, w = 1500, q: Page = p) => dump(q, n, w); const st = async (f: () => Promise<unknown>) => { try { await f(); } catch (e) { console.log('!!', String(e).slice(0, 200)); } };
   const s: any = make('look', "o=coach('look','Ananya Rao'); a=batch(o,'Beginners'); one(o,a,'-10 minutes'); weekly(o,a,[1,2,3,4,5,6,7],'23:30',25); kid(o,'Mira Shah',[a]); kid(o,'Om Patel',[a]); out(OUT,o=o)");

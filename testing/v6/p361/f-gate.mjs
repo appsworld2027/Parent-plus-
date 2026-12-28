@@ -1,3 +1,4 @@
+// UNFINISHED (P361): left by an agent that was stopped; P314 runs these rows. No result rests on it.
 // P361 F01: the storage service does not run in the local stack. This stands in for it, in front of testing/v6/w7/stack/gate.mjs (moved to port 54331): each upload, link and deletion is asked of the REAL row rules of storage.objects as the signed-in person. Fictional files only.
 //   node testing/v6/p361/f-gate.mjs <folder for the files>   (listens on 54321)
 import { createServer, request } from 'node:http'; import { execFileSync } from 'node:child_process'; import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
@@ -16,6 +17,6 @@ createServer((r, a) => { if (r.method === 'OPTIONS') { a.writeHead(204, H); retu
       if (r.method === 'POST' && sign) { const { paths } = JSON.parse(body), ok = new Set(see(paths)); return out(200, paths.map(p => ok.has(p) ? { path: p, error: null, signedURL: url(p) } : { path: p, error: 'Either the object does not exist or you do not have access to it', signedURL: null })); }
       if (r.method === 'DELETE') { const p = JSON.parse(body).prefixes; return out(200, asked(who, `delete from storage.objects where bucket_id=${q(bucket)} and name in (${p.map(q).join(',')}) returning name`).map(n => ({ name: n }))); }
       const t = r.headers['content-type'] ?? 'application/octet-stream', size = body.length, sub = `coalesce(auth.uid()::text,'')`;
-      const id = asked(who, `insert into storage.objects(bucket_id,name,owner_id,metadata) values(${q(bucket)},${q(name)},${sub},${q(JSON.stringify({ mimetype: t, size }))}) returning id`)[0]; writeFileSync(at(bucket + '/' + name), body); writeFileSync(at(bucket + '/' + name) + '.t', t); return out(200, { Id: id, Key: `${bucket}/${name}` });
+      asked(who, `insert into storage.objects(bucket_id,name,owner_id,metadata) values(${q(bucket)},${q(name)},${sub},${q(JSON.stringify({ mimetype: t, size }))})`); /* the service needs no right to read what it puts in */ writeFileSync(at(bucket + '/' + name), body); writeFileSync(at(bucket + '/' + name) + '.t', t); return out(200, { Id: name, Key: `${bucket}/${name}` });
     } catch (e) { const s = String(e.stderr ?? e).trim(); appendFileSync(`${DIR}/log.txt`, `   ${s.slice(0, 200)}\n`); return /duplicate/.test(s) ? no(409, 'Duplicate') : no(403, 'Unauthorized'); }
   }); }).listen(54321, '127.0.0.1');

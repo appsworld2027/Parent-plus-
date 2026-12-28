@@ -1,7 +1,9 @@
 // P361 retest of 15161 on v6.6/check-step e044c49ac: what a video's words become when saved.
 import { writeFileSync } from 'node:fs'; import { it } from 'vitest'; import { shipped } from '../../../src/library';
-import { saveRequest, startValues, useSaid } from '../../../src/v6/record/check/model';
-it('15161', () => {
+/** Loaded when it runs: the check step is not in v6.6/join yet, and the type check of this branch must not ask for it. */
+const MODEL = '../../../src/v6/record/check/model';
+it('15161', async () => {
+  const { saveRequest, startValues, useSaid } = await import(/* @vite-ignore */ MODEL) as Record<string, (...a: any[]) => any>;
   const kids = [{ id: 'k1', name: 'Aarav', shown: 'Aarav' }], a: any = { class: { sessionId: 's', batchId: 'b', name: 'X', startsAt: '2026-12-21T10:30:00Z', reviewed: false }, kids, activities: [], skills: [], pack: 'drawing', fromReview: false };
   const t: any = { id: 'c', mode: 'video', blob: new Blob(['x']), uri: 'blob:1', sound: new Blob(['x']), seconds: 9, fromFile: false }; let n = 0; const save = (v: any) => saveRequest(v, t, a, { academy: 'ac', t: shipped as any, everyone: kids as any, newId: () => `n${n++}` });
   const base: any = { ...startValues(t, a, {}), said: 'TELLMARK my mum shouted at me. We ran to the wall.' }, out: string[] = []; const say = (ok: boolean, w: string, s?: unknown) => { const l = `${ok ? 'ok ' : 'BAD'} A02 ${w}${s ? ` -> ${JSON.stringify(s)}` : ''}`; out.push(l); if (!ok) console.log(l); }; const lines = (r: any) => [...r.lines, ...r.reflections].map((l: any) => [l.source, l.edited ?? null, l.body]);
