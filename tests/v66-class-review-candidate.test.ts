@@ -72,9 +72,9 @@ describe('the right child', () => {
     await save({}, { lines: [about(mira, { id: n1, body: 'Mira was brave' }), about(mira2, { id: n2, body: 'Mira was quiet' })] });
     expect((await notes()).map(n => [n.student_id, n.body])).toEqual([[mira, 'Mira was brave'], [mira2, 'Mira was quiet']]);
   });
-  it('a child who left since keeps the note of a class they were in; one who joined later cannot get one', async () => {
-    expect(await save({ session: s9 }, { lines: [about(tara)] })).toMatchObject({ revision: 1 }); expect(await save({ id: r2 }, { lines: [about(tara, { id: n3 })] })).toBe('22023:child');
-    expect(await save({ id: r2 }, { lines: [about(dev, { id: n3 })] })).toBe('22023:child'); expect(await save({ id: r2, session: soon }, { lines: [about(dev, { id: n3 })] })).toMatchObject({ revision: 1 });
+  it('a child who left keeps their notes, also when the last day is before the class (202612281070); one who joined later cannot get one', async () => {
+    expect(await save({ session: s9 }, { lines: [about(tara)] })).toMatchObject({ revision: 1 }); expect(await save({ id: r2 }, { lines: [about(dev, { id: n3 })] })).toBe('22023:child');
+    expect(await save({ id: r2 }, { lines: [about(tara, { id: n3 })] })).toMatchObject({ revision: 1 }); expect(await save({ id: k1, session: soon }, { lines: [about(dev, { id: k2 })] })).toMatchObject({ revision: 1 });
   });
   it.each([['of another class', zoya], ['nobody knows', id(777)]])('a child %s is refused and nothing of the review is kept', async (_, child) => {
     expect(await save({}, { lines: [line(), about(child)] })).toBe('22023:child'); expect(await count('public.class_reviews')).toBe(0); expect(await count('public.class_notes')).toBe(0);
@@ -87,13 +87,13 @@ describe('the right child', () => {
     await save({}, { lines: [about(kabir)] }); await keep({ id: m2, students: [kabir] }); await w.fn('set_activity_done', { p_session: s2, p_activity: 'own:beam', p_name: 'Beam', p_done: true }); await w.root(); expect(await w.call(`update public.class_sessions set batch_id = $1 where id = $2`, [clay, s2])).toBeUndefined(); // what save_class_session does
     for (const t of ['class_reviews', 'class_notes', 'captures', 'class_activity_ticks']) expect([t, await w.rows(`select batch_id from public.${t}`)]).toEqual([t, [{ batch_id: clay }]]);
   });
-  it('one who left and came back was not in the class while they were away', async () => {
+  it('one who left and came back: words about the days away are kept, a photo from them is not', async () => {
     await w.as(owner); expect(await w.call(`select public.add_batch_students($1,$2,$3)`, [academy, art, [tara]])).toBe(1); expect(await w.rows(`select away from public.enrolment_pauses`)).toEqual([{ away: true }]); await w.as(coach);
-    expect(await save({}, { lines: [about(tara)] })).toBe('22023:child'); expect(await save({ session: s9 }, { lines: [about(tara)] })).toMatchObject({ revision: 1 });
+    expect(await keep({ mode: 'photo', students: [tara] })).toBe('22023:child'); expect(await save({}, { lines: [about(tara)] })).toMatchObject({ revision: 1 }); expect(await save({ id: r2, session: s9 }, { lines: [about(tara, { id: n3 })] })).toMatchObject({ revision: 1 });
   });
-  it('a line that is there can be corrected although the child\u2019s last day was put back or the class moved since; a new line for that child cannot be made', async () => {
+  it('a line that is there can be corrected although the child\u2019s last day was put back or the class moved since, and a line can go over to that child', async () => {
     await save({ session: s9 }, { lines: [about(kabir), about(mira, { id: n3 })] }); await w.root(); await w.db.exec(`set session_replication_role = replica; update public.enrolments set ends_on = current_date - 12 where student_id = '${kabir}'; set session_replication_role = origin`); await w.as(coach);
-    expect(await save({ session: s9 }, { lines: [about(kabir, { body: 'Again' }), about(mira, { id: n3, body: 'Better' })], at: 1 })).toMatchObject({ revision: 2 }); expect(await save({ session: s9 }, { lines: [about(kabir, { id: n1 })], at: 2 })).toBe('22023:child'); expect(await save({ session: s9 }, { lines: [about(kabir, { id: n3 })], at: 2 })).toBe('22023:child');
+    expect(await save({ session: s9 }, { lines: [about(kabir, { body: 'Again' }), about(mira, { id: n3, body: 'Better' })], at: 1 })).toMatchObject({ revision: 2 }); expect(await save({ session: s9 }, { lines: [about(kabir, { id: n1 }), about(kabir, { id: n3 })], at: 2 })).toMatchObject({ revision: 3 });
   });
   it('after two classes were made one the coach goes on writing for the dates of the old one; one whose access ended does not', async () => {
     await save({ session: s9 }); await w.root(); await w.db.exec(`update public.batches set merged_into='${clay}', archived_at=now() where id='${art}'; set session_replication_role = replica; update public.academy_staff set batch_ids='{${clay}}' where user_id in ('${coach}','${gone}'); set session_replication_role = origin`); await w.as(coach);
