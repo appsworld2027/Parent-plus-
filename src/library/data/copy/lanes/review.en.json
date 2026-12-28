@@ -34,5 +34,10 @@
  "review.idea-shorter": "Start with a shorter explanation",
  "review.idea-earlier": "Bring in the {activity} earlier",
  "review.idea-change": "Change or swap the {activity}",
- "review.idea-early-win": "Give {name} another early win"
+ "review.idea-early-win": "Give {name} another early win",
+ "rev.review-class": "Review class",
+ "chist.class-history": "Class history",
+ "crec.class-review": "Class review",
+ "actm.activity": "Activity",
+ "teach.my-teaching": "My teaching"
 }
