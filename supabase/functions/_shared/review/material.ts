@@ -1,5 +1,5 @@
 // The coach's words, sentence by sentence: what may be sent, and where in them a quote of the AI stands.
-import { doesIt, unreadable, type Disguise } from './names.ts';
+import { unreadable, type Disguise } from './names.ts';
 import type { SafetyKind } from './contract.ts';
 import { safetyOf, ORDER } from './safe.ts';
 import { around, standing, type Standing } from './doer.ts';
@@ -15,11 +15,11 @@ const ANYBODY = /(?<![\p{L}\p{M}])(?:he|she|his|her|him|they|them|their|usne|usk
 const LONG = 240, /** The database takes 500 letters a line. */ MOST = 460;
 /** Where the coach pauses in words without stops: at a comma, before "and then" or "but", and in Hindi behind the verb that ends a sentence. "Aur" alone may be "more" ("aur practice chahiye"), or stand between two names. */
 const ENDS = 'है|हैं|था|थी|थे|चाहिए|hai|hain|tha|thi|chahiye', PAUSE = new RegExp(`,\\s+|\\s+(?=(?:and then|but|then|phir|lekin|फिर|लेकिन|मगर)\\s)|(?<=(?<![\\p{L}\\p{M}])(?:${ENDS}))\\s+(?!(?:${ENDS}|ki|कि|to|तो|na|ना|jab|जब|hai|है)(?![\\p{L}\\p{M}]))`, 'giu');
-/** "Aur practice chahiye": more of it. */
-const MORE_OF = /^(?:practice|abhyas|thod[aie]|time|samay|mehnat|zyada|jyada|ek|bhi|accha|acchi|अभ्यास|प्रैक्टिस|थोड[\p{L}\p{M}]*|थोड़[ाीे]|समय|टाइम|मेहनत|ज़्यादा|ज्यादा|एक|भी)$/iu;
+/** Behind "and" somebody new begins only with a listed name or one of these (P314, 28 Dec 2026). Everything else goes on about the one before: "and touches her", "aur boli papa maarte hain". */
+const ALL_OF_US = /^(?:we|everybody|everyone|all|sab(?:ne|hi)?|hum(?:ne)?|सब(?:ने|भी)?|हम(?:ने)?)$/iu, OPENS = /^(?:(?:and|but|then|aur|phir|lekin|और|फिर|लेकिन|मगर)\s+)+/iu;
 /** What only goes on about the same child: "and fell", "aur gir gaya", "and he cried". A cut in front of it would take the fall from the child who fell (P358). */
 const FALLS = 'cr(?:ied|ying)|fell|fall(?:ing|s)?|hurt(?:ing|s)?|slipp?(?:ed|ing|s)?|tripp?(?:ed|ing|s)?|land(?:ed|ing|s)?|bump(?:ed|ing)?|bled|bleeding|screamed|scared|gir\\p{L}*|ro|rone|rot[aei]|roya|royi|chot|lag[aie]?|phisal\\p{L}*|takra\\p{L}*|dar\\p{L}*|ghutn\\p{L}*|गिर[\\p{L}\\p{M}]*|रो|रोने|रोत[ाीे]|रोया|रोई|चोट|लग[\\p{L}\\p{M}]*|फिसल[\\p{L}\\p{M}]*|टकरा[\\p{L}\\p{M}]*|डर[\\p{L}\\p{M}]*|घुटन[\\p{L}\\p{M}]*';
-const GOES_ON = new RegExp(`^(?:${FALLS}|he|she|it|his|her|him|himself|herself|they|their|woh|wo|vo|us(?:ne|ko|ka|ki|ke|e)|वह|वो|उस(?:ने|को|का|की|के|े))$`, 'iu'), THEN_FALLS = new RegExp(`^\\s*(?:(?:and|aur|और|phir|फिर|then|and then)\\s+)?(?:${FALLS})(?![\\p{L}\\p{M}])`, 'iu');
+const THEN_FALLS = new RegExp(`^\\s*(?:(?:and|aur|और|phir|फिर|then|and then)\\s+)?(?:${FALLS})(?![\\p{L}\\p{M}])`, 'iu');
 type Piece = { from: number; to: number; /** Cut between two words, for want of a stop. */ torn?: boolean };
 function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
   const out: Piece[] = [];
@@ -28,16 +28,19 @@ function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
   for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
-  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at every "and" and "aur" too, never between two names. Without a joining word nobody can say where one child ends and the next begins: such a note stays whole (P314).
+  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at "and" and "aur" too, where somebody new begins, never between two names. Without a joining word nobody can say where one child ends and the next begins: such a note stays whole (P314).
     const more = (p: Piece): Piece[] => {
       const said = text.slice(p.from, p.to); if (said.length <= 60 || !safetyOf(said)) return [p]; const cut: Piece[] = [], all = [...said.matchAll(/\S+/g)]; let from = p.from;
       all.forEach((m, i) => {
         const w = m[0], was = all[i - 1]?.[0] ?? '', next = all[i + 1]?.[0] ?? '', at = p.from + m.index; if (!was || !next || at - from < 12) return;
-        if (/^(?:and|aur|और)$/iu.test(w) && !(isName(was) && isName(next)) && !MORE_OF.test(next) && !GOES_ON.test(next) && !doesIt(next)) { cut.push({ from, to: at }); from = at; }
+        if (/^(?:and|aur|और)$/iu.test(w) && !(isName(was) && isName(next)) && (isName(next) || ALL_OF_US.test(next))) { cut.push({ from, to: at }); from = at; }
       });
       return [...cut, { from, to: p.to }];
-    }, at_and = parts.flatMap(more);
-    return at_and.map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); }).flatMap(tear);
+    };
+    // A safety word stays with its child: a piece that names nobody belongs to the one before it, also behind "then" or "but" (P314).
+    const nobody = (p: Piece) => { const said = text.slice(p.from, p.to).trim(), bare = said.replace(OPENS, ''); return !!safetyOf(said) && !said.split(/\s+/).some(isName) && (!ALL_OF_US.test(bare.split(/\s+/)[0]) || ANYBODY.test(said)); };
+    const joined = (all: Piece[]) => all.reduce<Piece[]>((l, p) => { const was = l[l.length - 1]; if (was && nobody(p)) was.to = p.to; else l.push({ ...p }); return l; }, []);
+    return joined(joined(parts.flatMap(more)).flatMap(more)).map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); }).flatMap(tear);
   /** Not in front of a capital: "Rehan" and "Khan" stay together. */
   function tear(p: Piece): Piece[] { const parts: Piece[] = []; let { from, torn } = p; while (p.to - from > MOST) { const room = text.slice(from, from + MOST), at = Math.max(...[...room.matchAll(/\s+(?=[^\s\p{Lu}])/gu)].map(m => m.index), room.lastIndexOf(' '), -1); if (at < 1) break; const end = from + at; parts.push({ from, to: end, torn }); from = end + (/^\s+/.exec(text.slice(end))?.[0].length ?? 0); torn = true; } return [...parts, { from, to: p.to, torn }]; }
 }
@@ -50,7 +53,7 @@ export function readMaterial(text: string, names: Disguise): Material {
   let before: { next: string | null } = { next: null }, last: string[] = [];
   /** Without the labels of words that only sound like a name. */
   const clear = (t: string) => names.show(t, l => { const w = names.who(l); return w?.word ? w.said : l; });
-  const pieces = cutUp(text, w => names.hide(w).labels.length > 0), sentences = pieces.map(({ from, to, torn }): Sentence => {
+  const pieces = cutUp(text, w => names.hide(w).labels.some(l => { const who = names.who(l); return !!who?.ids.length && !who.word; })), sentences = pieces.map(({ from, to, torn }): Sentence => {
     const own = text.slice(from, to), h = names.hide(own), people = h.labels.filter(l => !names.who(l)?.word), who = people.length === 1 ? names.who(people[0]) : null, guess = !people.length && !!before.next && SOMEBODY.test(own), sent = h.text.replace(/\s+/g, ' ');
     const s: Sentence = { text: own, from, to, sent, labels: h.labels, people, owners: people.length ? people : ANYBODY.test(own) ? last : [], // The app's words know "hit him", not "hit Aarav".
       safety: safetyOf(own) ?? safetyOf(names.show(h.text, () => 'him')), order: ORDER.test(own) || unreadable(own), about: who ? people[0] : guess ? before.next : null, guess, next: who && standing(clear(sent), people[0]) !== 'ask' ? people[0] : guess && standing(clear(sent), null) !== 'ask' ? before.next : null, ...(torn && { torn }) }; before = s; if (people.length) last = people; return s;
