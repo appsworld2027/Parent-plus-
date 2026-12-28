@@ -250,6 +250,7 @@
  "rev.stays-with-you": "This line stays with you. It is never offered for a parent.",
  "rev.one-tap": "One tap from you. Nothing was added.",
  "rev.written-here": "Written by you on this screen.",
+ "rev.idea": "Idea",
  "rev.ai-idea": "AI idea",
  "rev.because": "Because you said “{words}”",
  "rev.add": "Add",
