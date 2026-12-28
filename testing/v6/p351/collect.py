@@ -1,9 +1,9 @@
-"""P363: puts the output of a round where the report looks for it: collect.py <folder of the round> <mark> <folder of the probes>. Pictures become small JPGs."""
+"""P363: puts the output of a round where the report looks for it: collect.py <folder of the round> <mark> <folder of the probes> <lane folder>. Pictures become small JPGs."""
 import re, shutil, sys
 from pathlib import Path
 from PIL import Image
 S, M, PR = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
-E = Path('testing/results/2026-12-28/Q363a-v66-final/evidence'); E.mkdir(parents=True, exist_ok=True)
+E = Path(sys.argv[4]) / 'evidence'; E.mkdir(parents=True, exist_ok=True)
 def small(a, b): Image.open(a).convert('RGB').save(E / f'{b}.jpg', quality=70)
 for sub in ('gymnastics', 'drawing', 'phonetics', 'football'):
     for k in ('accept', 'voice', 'walk2', 'walk3'): shutil.copy(S / f'{M}-{sub}/{k}.txt', E / f'{sub}-{k}.txt')
