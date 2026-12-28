@@ -15,6 +15,10 @@ r('A08','12 line 4; section 5',"Coach",APP,"Kept sound is only in the IndexedDB 
 r('A09','12 line 4; section 5',"Coach",APP,"Kept sound is there at 29 days and gone when the app opens after 30 days; an unfinished recording is gone after 24 hours","Move the clock")
 r('A10','12 line 4',"Coach",APP,"At sign-out the sound, draft, video and photo are gone; the next person who signs in on that phone finds nothing","Sign out, search; sign in as another coach")
 r('A11','section 5',"Coach",APP,"The app has no offline cache that holds a recording: Cache Storage empty of it, the service worker only shows notifications","Read Cache Storage and public/sw.js")
+# added 28 Dec 2026, 05:10 UTC, before the first run on v6.6/join-next (P314's order)
+r('A12','12 line 4; section 5',"Coach",APP,"Two tabs of one coach: signing out in the one takes sound, draft, video and photo from the other too; nothing open there can be saved or sent afterwards","Record in one tab, sign out in the other")
+r('A13','12 line 5; V6-R-78',"Coach, parent",APP,"A video or photo offers no download, full screen, cast, picture in picture, share or long-press menu, at every place it is shown; only own sound and own files can be downloaded","Read the attributes, press right and long, search the page for links")
+r('C17','4.6 Take back; 12 line 9',"Parent",APP,"The parent's open feed: the picture shows with coach, class, activity and caption; after take back it is gone within half a minute without a reload, with caption; no download button","Parent page open while the coach takes back")
 # (b) who reads what
 r('B01','12 line 8; V6-R-85',"Owner, admin, other coach, removed coach, rival owner, parent, other parent, no sign-in",DB,"coach_reflections, captures, capture_students: each of them reads 0 rows of the coach, directly","select on each table as each person")
 r('B02','12 line 8; V6-R-85',"The same",DB,"my_teaching, my_captures, class_memory, student_memory give none of them a My teaching line or a recording of the coach, also with waiting lines in the same class","Call each with the coach's ids")
