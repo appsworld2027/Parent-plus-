@@ -1,0 +1,335 @@
+PASS  B2  offline, written: sorted on the phone  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. 
+PASS  B2  offline at Prepare: the words of the prototype, Try again, Write it instead  ->  Review class
+×
+Capture
+Review
+Keep
+📡
+You’re offline
+Your words are safe on this phone. Connect, then try again.
+Try again
+Write it instead
+Back to my words
+PASS  B2  back online: Try again works  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU SAID
+See or edit
+Aarav was unsure at first but beca
+PASS  B3  offline at Save: says that it waits  ->  Not saved yet
+×
+Capture
+Review
+Keep
+⏳
+Beginners
+Mon, 21 Dec
+Not saved yet. Keep this page open: it saves by itself when you’re online.
+📅
+Class history
+As soon as it is saved: 1 note
+›
+A
+Aarav
+As soon as it is saved: 1 note
+›
+R
+Rohan
+As soon as it is saved: 1 note
+›
+Nothing else was kept. Parents have not been told anything.
+Done
+PASS  B3  back online: sent once by itself, one review  ->  {"reviews":1,"lines":3,"sends":1,"ids":1,"e":[]}
+PASS  B4  the page closed and opened: still waiting, then sent, one review  ->  {"held":0,"reviews":1,"lines":3,"sends":2,"ids":1,"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\n⏳ Not saved yet. Keep this page open: it’s tried again by itself.\nNice class, Ananya! 🎉\nThat’s 1 this week.\n✓ CLASS REVIEWED\nBeginners, Mon, 21 Dec\n3 notes saved\n›\nTell the parents\nYou approve every message.\n›\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\n"}
+PASS  B9  no answer at Save while the phone is online all the time: sent by itself within a minute after the server is back  ->  {"seconds":2,"t":"Not saved yet\n×\nCapture\nReview\nKeep\n⏳\nBeginners\nMon, 21 Dec\nNot saved yet. Keep this page open: it’s tried again by itself.\n📅\nClass history\nAs soon as it is saved: 1 note\n›\nA\nAarav\nAs soon as it is s"}
+PASS  B9  a fault of the server at Save while the phone is online all the time: sent by itself within a minute after the server is back  ->  {"seconds":2,"t":"Not saved yet\n×\nCapture\nReview\nKeep\n⏳\nBeginners\nMon, 21 Dec\nNot saved yet. Keep this page open: it’s tried again by itself.\n📅\nClass history\nAs soon as it is saved: 1 note\n›\nA\nAarav\nAs soon as it is s"}
+PASS  C1  the answer of Save is lost: asked again with the same id, one review, each line once  ->  {"reviews":1,"lines":3,"sends":2,"ids":1,"t":"Not saved yet\n×\nCapture\nReview\nKeep\n⏳\nBeginners\nMon, 21 Dec\nNot saved yet. Keep this page open: it’s tried again by itself.\n📅\nClass history\nAs soon as it is saved: 1 note\n›\nA\nAarav\nAs soon as it is s"}
+PASS  C3  two quick taps on Save: one request  ->  {"reviews":1,"lines":3,"sends":1,"ids":1}
+PASS  B9  says online, nothing answers: Save does not wait for ever  ->  {"seconds":15,"early":"g in the gallery walk earlier\nIdea\nAdd\n✕\nGive Aarav another early win\nIdea\nAdd\n✕\n+ Add a line\nSave 3 notes\nOnly ticked lines are saved. Nothing goes to parents.","t":"Not saved yet\n×\nCapture\nReview\nKeep\n⏳\nBeginners\nMon, 21 Dec\nNot saved yet. Keep this page open: it’s tried again by itself.\n📅\nClass history\nAs soon as it is saved: 1 note\n›\nA\nAarav\nAs soon as it is saved: 1 note\n›\nR\nRohan\nAs soon as it is saved: 1 note\n›\nNoth"}
+PASS  C4  two quick taps on Record: one recording  ->  {"mics":1,"t":"How did it go?\n×\nCapture\nReview\nKeep\n● Recording on this phone\n0:00\n30 to 60 seconds is plenty. Stop","e":[]}
+PASS  C3  Enter held down on Save: one request, and what comes after Save is not pressed away  ->  {"reviews":1,"lines":3,"sends":1,"ids":1,"t":"Saved\n×\nCapture\nReview\nKeep\n✓\nDone, Coach Ananya\nBeginners · Mon, 21 Dec\n📅\nClas"}
+PASS  C4  two quick taps on Stop: the recording is there  ->  {"t":"Listen back\n×\nCapture\nReview\nKeep\n0:30 recorded\n▶\n0:00 / 0:30\nAdd more\nRecord again\nIf you tap Prepa","e":[]}
+PASS  C4  two quick taps on Prepare: the sound goes once  ->  1
+PASS  C5  a second phone was first: the coach is told  ->  Check your review
+×
+Capture
+Review
+Keep
+SAVED ON YOUR OTHER PHONE
+From the other phone
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.
+The class
+✓
+Gallery walk worked really well
+You wrote
+Aim: Lines t
+PASS  C5  own words are still there
+PASS  E5  Save, the class is gone: a plain sentence, the words are not gone, no error of the page  ->  {"t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.\nThe class\n✓\nGallery walk worked really well\nYou wrote\nAim: Lines that dance. Reached?\nYes\nPartly\nNot yet\nDid these activities work?\nLine game\nW","e":[]}
+PASS  C5  Save adds them to that review: one review with both  ->  [{"id":"other","revision":2,"aim":"yes","lines":["From the other phone","Unsure at first but became more confident","Gallery walk worked really well","Helped a friend finish"]}]
+PASS  E5  Save, not the coach any more: a plain sentence, the words are not gone, no error of the page  ->  {"t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.\nThe class\n✓\nGallery walk worked really well\nYou wrote\nAim: Lines that dance. Reached?\nYes\nPartly\nNot yet\nDid these activities work?\nLine game\nW","e":[]}
+PASS  E5  Save, a fault of the server: a plain sentence, the words are not gone, no error of the page  ->  {"t":"Not saved yet\n×\nCapture\nReview\nKeep\n⏳\nBeginners\nMon, 21 Dec\nNot saved yet. Keep this page open: it’s tried again by itself.\n📅\nClass history\nAs soon as it is saved: 1 note\n›\nA\nAarav\nAs soon as it is saved: 1 note\n›\nR\nRohan\nAs soon as it is saved: 1 note\n›\nNothing else was kept. Parents have not been told anything.\nDone","e":[]}
+PASS  D3  Escape while recording: paused and asked  ->  Stop recording?
+×
+⏸
+Recording is paused
+It is only on this phone.
+Keep recording
+Stop and listen
+Discard
+PASS  D3  Escape: Keep recording goes on
+PASS  E5  Save, a broken answer: a plain sentence, the words are not gone, no error of the page  ->  {"t":"Not saved yet\n×\nCapture\nReview\nKeep\n⏳\nBeginners\nMon, 21 Dec\nNot saved yet. Keep this page open: it’s tried again by itself.\n📅\nClass history\nAs soon as it is saved: 1 note\n›\nA\nAarav\nAs soon as it is saved: 1 note\n›\nR\nRohan\nAs soon as it is saved: 1 note\n›\nNothing else was kept. Parents have not been told anything.\nDone","e":[]}
+PASS  D3  Escape: Discard closes and turns the microphone off  ->  {"off":true,"on":true}
+PASS  D3  Back while recording: paused and asked  ->  Stop recording?
+×
+⏸
+Recording is paused
+It is only on this phone.
+Keep recording
+Stop and listen
+Discard
+PASS  D3  Back: Keep recording goes on
+PASS  D3  Close while recording: paused and asked  ->  Stop recording?
+×
+⏸
+Recording is paused
+It is only on this phone.
+Keep recording
+Stop and listen
+Discard
+PASS  D3  Close: Keep recording goes on
+PASS  B8  the connection goes after Prepare: ends by itself, at most 45 s  ->  {"seconds":45,"t":"Review class\n×\nCapture\nReview\nKeep\n📡\nYou’re offline\nYour words are safe on this phone. Connect, then try again.\nTry aga"}
+PASS  D3  Close: Discard closes and turns the microphone off  ->  {"off":true,"on":true}
+PASS  D3  Back: Discard closes and turns the microphone off  ->  {"off":true,"on":true}
+PASS  D4  Escape while checking: Keep this draft?  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Discard
+PASS  D4  Back while checking: Keep this draft?  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Discard
+PASS  D4  Close while checking: Keep this draft?  ->  Keep this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+Finish later
+Keep reviewing
+Discard
+PASS  D8  microphone refused: the three ways of the master  ->  Review class
+×
+Capture
+Review
+Keep
+🔒
+We can’t use the microphone here
+If you were asked, allow it and try again. Some apps don’t give this page a microphone; a browser tab does.
+Try the microphone again
+Write it instead
+Use a few taps
+PASS  D7  the microphone is taken away: shows Paused with the time, not Recording  ->  How did it go?
+×
+Capture
+Review
+Keep
+❚❚ Paused
+0:20
+30 to 60 seconds is plenty. Stops at 3 minutes.
+How the class went
+A child who stood out
+What you’d change
+Resume
+Start again
+PASS  D7  what was recorded is there  ->  Listen back
+×
+Capture
+Review
+Keep
+0:20 recorded
+▶
+0:00 / 0:20
+Add more
+Record again
+If you tap Prepare my review
+The recording is sent once to be turned into words, and is not kept there. AI sorts you
+PASS  D8  microphone refused: taps open
+PASS  D8  microphone absent: the three ways of the master  ->  Review class
+×
+Capture
+Review
+Keep
+🔒
+We can’t use the microphone here
+If you were asked, allow it and try again. Some apps don’t give this page a microphone; a browser tab does.
+Try the microphone again
+Write it instead
+Use a few taps
+PASS  D8  microphone absent: taps open
+PASS  D8  a browser that cannot record: said plainly, write and taps offered, no error of the page  ->  {"t":"Review class\n×\nCapture\nReview\nKeep\n🔒\nWe can’t use the microphone here\nIf you were asked, allow it and try again. Some apps don’t give this page a microphone; a browser tab does.\nTry the microphone again\nWrite it instead\nUse a few taps","e":[]}
+PASS  F1  F1: talk and Prepare work  ->  {"e":[],"t":""}
+PASS  F2  F2: talk and Prepare work  ->  {"e":[],"t":""}
+PASS  F1  F1: Finish later says that this phone cannot keep it  ->  this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+This phone can’t keep the draft. It is lost when you close the app. Tap Finish later again to close.
+Finish later
+Keep reviewing
+Discard
+PASS  F1  F1: Save works  ->  Saved
+×
+Capture
+Review
+Keep
+✓
+Done, Coach Ananya
+Beginners · Mon, 21 Dec
+📅
+Class history
+1 note
+›
+A
+Aarav
+1 added to Aarav’s page
+›
+R
+Rohan
+1 added to Rohan’s 
+PASS  D9  the page closed while checking: Home offers to go on  ->  {"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\nPlan is ready.\nAdd Students\nAdd a Batch\nSchedule\nYour class calendar\nIdeas\nActivi","before":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",0,[]]],"after":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",0,[]]]}
+PASS  D9  change and ticks are there again  ->  {"off":"false","t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Roh"}
+PASS  F2  F2: Finish later says that this phone cannot keep it  ->  this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+This phone can’t keep the draft. It is lost when you close the app. Tap Finish later again to close.
+Finish later
+Keep reviewing
+Discard
+PASS  F2  F2: Save works  ->  Saved
+×
+Capture
+Review
+Keep
+✓
+Done, Coach Ananya
+Beginners · Mon, 21 Dec
+📅
+Class history
+1 note
+›
+A
+Aarav
+1 added to Aarav’s page
+›
+R
+Rohan
+1 added to Rohan’s 
+PASS  F2  F2b: talk and Prepare work  ->  {"e":[],"t":""}
+PASS  F2  F2c: talk and Prepare work  ->  {"e":[],"t":""}
+PASS  F2  F2b: Finish later says that this phone cannot keep it  ->  this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+This phone can’t keep the draft. It is lost when you close the app. Tap Finish later again to close.
+Finish later
+Keep reviewing
+Discard
+PASS  F3  localStorage full, online: saved, no error of the page  ->  {"n":1,"t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.\nThe class\n✓\nGallery walk worked really well\nYou wrote\nAim: Lines that dan","e":[]}
+PASS  F2  F2b: Save works  ->  Saved
+×
+Capture
+Review
+Keep
+✓
+Done, Coach Ananya
+Beginners · Mon, 21 Dec
+📅
+Class history
+1 note
+›
+A
+Aarav
+1 added to Aarav’s page
+›
+R
+Rohan
+1 added to Rohan’s 
+PASS  F2  F2c: Finish later says that this phone cannot keep it  ->  this draft?
+×
+📝
+Nothing is saved yet
+You can finish it later from Feedback. An unfinished draft is deleted after 24 hours.
+This phone can’t keep the draft. It is lost when you close the app. Tap Finish later again to close.
+Finish later
+Keep reviewing
+Discard
+PASS  F2  F2c: Save works  ->  Saved
+×
+Capture
+Review
+Keep
+✓
+Done, Coach Ananya
+Beginners · Mon, 21 Dec
+📅
+Class history
+1 note
+›
+A
+Aarav
+1 added to Aarav’s page
+›
+R
+Rohan
+1 added to Rohan’s 
+PASS  F4  no sound or address of one in localStorage, sessionStorage or caches at any step  ->  []
+PASS  F4  while checking the sound is in IndexedDB; after Save with "Delete on save" it is gone  ->  {"a":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]],"c":[["coachplus-on-this-phone","rows",0,[]],["coachplus-on-this-phone","sounds",0,[]]]}
+PASS  F3  localStorage full, offline: does not claim that it is kept  ->  {"t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Rohan helped a friend finish.\nThe class\n✓\nGallery walk worked really well\nYou wrote\nAim: Lines that dance. Reached?\nYes\nPartly\nNot yet\nDid these activities work?\nLine game\nW","e":[]}
+PASS  D5  class review, another app first, then the page is gone: the recording is offered with its sound  ->  {"offered":true,"t":"Listen back\n×\nCapture\nReview\nKeep\n1:35 recorded\n▶\n0:00 / 1:35\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into words, and is not kept there. AI sorts you","rows":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]]}
+PASS  D5  class review, the page is loaded again while recording: the unfinished recording is offered with its sound  ->  {"offered":true,"t":"Listen back\n×\nCapture\nReview\nKeep\n1:35 recorded\n▶\n0:00 / 1:35\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into words, and is not kept there. AI sorts you","rows":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]]}
+PASS  D5  class review, loaded again while paused: the unfinished recording is offered with its sound  ->  {"offered":true,"t":"Listen back\n×\nCapture\nReview\nKeep\n1:35 recorded\n▶\n0:00 / 1:35\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into words, and is not kept there. AI sorts you","rows":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]]}
+PASS  D5  class review, loaded again at Listen back: the sound is there  ->  {"offered":true,"t":"Listen back\n×\nCapture\nReview\nKeep\n0:40 recorded\n▶\n0:00 / 0:40\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into words, and is not kept there. AI sorts you","rows":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]]}
+PASS  D5  class review, 3 s recorded, then reload: at most about 5 s lost  ->  {"shown":"0:03","kept":0,"offered":false,"before":[["coachplus-on-this-phone","rows",0,[]],["coachplus-on-this-phone","sounds",0,[]]],"t":"(no sheet)"}
+PASS  D5  class review, 8 s recorded, then reload: at most about 5 s lost  ->  {"shown":"0:08","kept":5,"offered":true,"before":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]],"t":"Listen back\n×\nCapture\nReview\nKeep\n0:05 recorded\n▶\n0:00 / 0:05\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into wo"}
+PASS  D5  class review, 12 s of steady typing, then loaded again: the words are there  ->  {"offered":true,"typed":119,"left":114,"rows":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",0,[]]]}
+PASS  F2  F2c: the store never answers, said: Save comes to an end  ->  {"seconds":2,"saved":1,"t":""}
+PASS  D5  class review, 13 s recorded, then reload: at most about 5 s lost  ->  {"shown":"0:13","kept":10,"offered":true,"before":[["coachplus-on-this-phone","rows",1,[]],["coachplus-on-this-phone","sounds",1,[]]],"t":"Listen back\n×\nCapture\nReview\nKeep\n0:10 recorded\n▶\n0:00 / 0:10\nAdd more\nRecord again\nIf you tap Prepare my review\nThe recording is sent once to be turned into wo"}
+PASS  F2  F2c: the store never answers, wrote: Save comes to an end  ->  {"seconds":2,"saved":1,"t":""}
+PASS  F2  F2c: the store never answers, said: Finish later comes to an end  ->  {"seconds":2,"saved":0,"t":""}
+PASS  F2  F2c: the store never answers, wrote: Finish later comes to an end  ->  {"seconds":2,"saved":0,"t":""}
+PASS  D9  late store, nothing begun: the older unfinished review is offered  ->  {"opened":8451,"t":"You have an unfinished review\n×\n📝\nBeginners, Mon, 21 Dec\nPrivate draft on this phone. Nothing was saved to the class.\nContinue my draft\nDiscard it and start again"}
+PASS  D9  late store: Continue brings its lines  ->  Check your review
+×
+Capture
+Review
+Keep
+WHAT YOU WROTE
+See or edit
+Aarav was unsure at first but became more confident. The gallery walk worked really well. Roh
+PASS  D9  late store, begun, then saved: what is being written stays in sight  ->  {"opened":8238,"v":"The class was calm and tidy."}
+PASS  D9  late store, begun, then discarded: what is being written stays in sight  ->  {"opened":8120,"v":"The class was calm and tidy."}
+PASS  D9  late store, begun, then saved: then the older one is offered with its lines  ->  {"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\nPlan is ready.\nAdd Students\nAdd a Batch\nS","t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Roh"}
+PASS  D9  late store, begun, then discarded: then the older one is offered with its lines  ->  {"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nUNFINISHED REVIEW\nBeginners, Mon, 21 Dec\nPrivate draft on this phone.\nContinue\nDiscard\nNEXT CLASS\nWed, 4 – 5 PM · From shapes to characters\nPlan is ready.\nAdd Students\nAdd a Batch\nS","t":"Check your review\n×\nCapture\nReview\nKeep\nWHAT YOU WROTE\nSee or edit\nAarav was unsure at first but became more confident. The gallery walk worked really well. Roh"}
+FAIL  D9  a store that is silent for 16 s: the older unfinished review is not lost, it is offered when the app is opened again  ->  {"db":[["coachplus-on-this-phone","rows",0,[]],["coachplus-on-this-phone","sounds",0,[]]],"home":"coachplus.\n📅 Mon, 21 Dec 2026\n🔔\n☰\nNice class, Ananya! 🎉\nThat’s 1 this week.\nMON, 21 DEC\nReview Beginners\nTalk for 30 to 60 seconds. We sort it, you check it.\n🎙\nNEXT CLASS\nWed, 4 – 5 PM · From shap"}

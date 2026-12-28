@@ -1,0 +1,60 @@
+PASS  J2  NOTED drawing.studio-peach with drawing.mint: less than 4.5 also in the prototype  ->  hints 4.21
+PASS  J2  drawing.studio-peach with drawing.mint: 156 words of the sheet
+PASS  J2  drawing.studio-peach with drawing.mint: page and bar behind
+PASS  J2  NOTED drawing.sketchbook with drawing.peach: less than 4.5 also in the prototype  ->  hints 3.94
+PASS  J2  drawing.sketchbook with drawing.peach: 156 words of the sheet
+PASS  J2  drawing.sketchbook with drawing.peach: page and bar behind
+PASS  J2  NOTED drawing.ink-night with drawing.rose: less than 4.5 also in the prototype  ->  hints 4.28
+PASS  J2  drawing.ink-night with drawing.rose: 156 words of the sheet
+PASS  J2  drawing.ink-night with drawing.rose: page and bar behind
+PASS  J2  NOTED drawing.studio-peach with drawing.sky: less than 4.5 also in the prototype  ->  hints 4.21
+PASS  J2  drawing.studio-peach with drawing.sky: 156 words of the sheet
+PASS  J2  drawing.studio-peach with drawing.sky: page and bar behind
+PASS  J2  NOTED drawing.sketchbook with drawing.gold: less than 4.5 also in the prototype  ->  hints 3.94
+PASS  J2  drawing.sketchbook with drawing.gold: 156 words of the sheet
+PASS  J2  drawing.sketchbook with drawing.gold: page and bar behind
+PASS  J2  NOTED phonetics.lavender-playroom with phonetics.lavender: less than 4.5 also in the prototype  ->  hints 3.95
+PASS  J2  phonetics.lavender-playroom with phonetics.lavender: 160 words of the sheet
+PASS  J2  phonetics.lavender-playroom with phonetics.lavender: page and bar behind
+PASS  J2  NOTED phonetics.story-corner with phonetics.violet: less than 4.5 also in the prototype  ->  hints 3.94
+PASS  J2  phonetics.story-corner with phonetics.violet: 160 words of the sheet
+PASS  J2  phonetics.story-corner with phonetics.violet: page and bar behind
+PASS  J2  NOTED phonetics.sound-lab with phonetics.pink: less than 4.5 also in the prototype  ->  hints 3.91
+PASS  J2  phonetics.sound-lab with phonetics.pink: 160 words of the sheet
+PASS  J2  phonetics.sound-lab with phonetics.pink: page and bar behind
+PASS  J2  NOTED phonetics.lavender-playroom with phonetics.aqua: less than 4.5 also in the prototype  ->  hints 3.95
+PASS  J2  phonetics.lavender-playroom with phonetics.aqua: 160 words of the sheet
+PASS  J2  phonetics.lavender-playroom with phonetics.aqua: page and bar behind
+PASS  J2  NOTED phonetics.story-corner with phonetics.gold: less than 4.5 also in the prototype  ->  hints 3.94
+PASS  J2  phonetics.story-corner with phonetics.gold: 160 words of the sheet
+PASS  J2  phonetics.story-corner with phonetics.gold: page and bar behind
+PASS  J2  NOTED gymnastics.mint-arena with gymnastics.gold: less than 4.5 also in the prototype  ->  hints 3.36
+PASS  J2  gymnastics.mint-arena with gymnastics.gold: 159 words of the sheet
+PASS  J2  gymnastics.mint-arena with gymnastics.gold: page and bar behind
+PASS  J2  NOTED gymnastics.sunrise-hall with gymnastics.mint: less than 4.5 also in the prototype  ->  hints 3.73
+PASS  J2  gymnastics.sunrise-hall with gymnastics.mint: 159 words of the sheet
+PASS  J2  gymnastics.sunrise-hall with gymnastics.mint: page and bar behind
+PASS  J2  NOTED gymnastics.mint-arena with gymnastics.sky: less than 4.5 also in the prototype  ->  hints 3.36
+PASS  J2  gymnastics.mint-arena with gymnastics.sky: 159 words of the sheet
+PASS  J2  gymnastics.mint-arena with gymnastics.sky: page and bar behind
+PASS  J2  NOTED gymnastics.night-court with gymnastics.coral: less than 4.5 also in the prototype  ->  hints 4.38
+PASS  J2  gymnastics.night-court with gymnastics.coral: 159 words of the sheet
+PASS  J2  gymnastics.night-court with gymnastics.coral: page and bar behind
+PASS  J2  NOTED gymnastics.sunrise-hall with gymnastics.lilac: less than 4.5 also in the prototype  ->  hints 3.73
+PASS  J2  gymnastics.sunrise-hall with gymnastics.lilac: 159 words of the sheet
+PASS  J2  gymnastics.sunrise-hall with gymnastics.lilac: page and bar behind
+PASS  J2  NOTED football.pitch-purple with football.lime: less than 4.5 also in the prototype  ->  hints 4.02
+PASS  J2  football.pitch-purple with football.lime: 159 words of the sheet
+PASS  J2  football.pitch-purple with football.lime: page and bar behind
+PASS  J2  NOTED football.floodlight with football.green: less than 4.5 also in the prototype  ->  hints 4.22
+PASS  J2  football.floodlight with football.green: 159 words of the sheet
+PASS  J2  football.floodlight with football.green: page and bar behind
+PASS  J2  NOTED football.stadium-green with football.purple: less than 4.5 also in the prototype  ->  "● Class in progress" 3.85, hints 3.7
+PASS  J2  football.stadium-green with football.purple: 159 words of the sheet
+PASS  J2  football.stadium-green with football.purple: page and bar behind
+PASS  J2  NOTED football.pitch-purple with football.orange: less than 4.5 also in the prototype  ->  hints 4.02
+PASS  J2  football.pitch-purple with football.orange: 159 words of the sheet
+PASS  J2  football.pitch-purple with football.orange: page and bar behind
+PASS  J2  NOTED football.stadium-green with football.gold: less than 4.5 also in the prototype  ->  hints 3.7
+PASS  J2  football.stadium-green with football.gold: 159 words of the sheet
+PASS  J2  football.stadium-green with football.gold: page and bar behind
