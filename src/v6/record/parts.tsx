@@ -29,7 +29,7 @@ export const clock = (seconds: number) => { const s = Math.max(0, Math.floor(sec
 
 export function Steps({ at, half = false }: { at: 0 | 1 | 2; half?: boolean }) {
   const { t, c } = useLook();
-  return <View role="list" style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: half ? 6 : 10 }}>{(['rec.step-capture', 'rec.step-review', 'rec.step-keep'] as const).map((name, i) => <View key={name} role="listitem" {...(i === at ? { 'aria-current': 'step' } as object : {})} style={{ flex: 1, borderTopWidth: 3, borderColor: i === at ? c.main : i < at ? c.accent : c.line, paddingTop: 6 }}><T size={11.5} weight={700} color={i === at ? c.ink : c.muted}>{t(name)}</T></View>)}</View>;
+  return <View role="list" style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: half ? 6 : 10 }}>{(['rec.step-capture', 'rec.step-review', 'rec.step-keep'] as const).map((name, i) => <View key={name} role="listitem" {...(i === at ? { 'aria-current': 'step' } as object : {})} style={{ flex: 1, ...(WEB && { minWidth: 'min-content' as unknown as number }) /* no word is broken */, borderTopWidth: 3, borderColor: i === at ? c.main : i < at ? c.accent : c.line, paddingTop: 6 }}><T size={11.5} weight={700} color={i === at ? c.ink : c.muted}>{t(name)}</T></View>)}</View>;
 }
 const Half = React.createContext(false);
 /** When a sheet of several pages was opened. It comes up once: the pages after the first stand still, and a page that takes the place of another while the sheet still rises goes on from there. */

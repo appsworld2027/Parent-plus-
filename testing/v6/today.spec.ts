@@ -159,7 +159,7 @@ for (const [why, answer] of [['refused', { refuse: '42501' }], ['a server that d
 });
 test('Moment, Quick note and the button of an activity open Record over the class; the activity itself opens what it remembers', async ({ page }) => {
   const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F');
-  for (const name of ['📷 Moment', '✎ Quick note', `Record a moment in ${a.name}`]) { await button(page, name).click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); await page.getByTestId('v6-record-sheet').getByRole('button', { name: /^Close/ }).first().click(); await expect(page.getByTestId('v6-record-sheet')).toHaveCount(0); }
+  for (const name of ['📷 Moment', '✎ Quick note', `Record a moment in ${a.name}`]) { const sheet = page.getByTestId(name === '✎ Quick note' ? 'v6-check' : 'v6-record-sheet') /* a note is written at once, on the page where it is checked */; await button(page, name).click(); await expect(sheet).toBeVisible(); await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await expect(sheet).toHaveCount(0); }
   await page.getByText(a.name, { exact: true }).click(); await expect(page.getByTestId('v6-actm')).toBeVisible();
 });
 test('a plan that is only the coach’s own words has no activities: the plan itself stands there', async ({ page }) => {
