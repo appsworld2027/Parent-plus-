@@ -3,8 +3,7 @@
 -- Refusals: 42501 access (not signed in, not yours, not there: one answer), 42501 agreement, 22023 form / limit / child / empty, P0409 changed / deleted / different / shared.
 -- Order of locks: class and coach, then the recording, then rows. Two calls of one coach for one class wait for each other.
 -- Additive: new functions only. Safe to run twice. After 202612281010.
--- ROLLBACK: drop function public.save_class_review(jsonb,jsonb,jsonb,jsonb,integer), public.save_capture(jsonb,jsonb,jsonb,jsonb), public.change_capture(uuid,text,text,boolean,integer), public.delete_class_review(uuid), public.delete_capture(uuid), public.set_activity_done(uuid,text,text,boolean);
---   and coach_private.v66_put_lines, v66_only, v66_text, v66_word, v66_int, v66_id, v66_flag, v66_list, v66_activity, v66_refuse, v66_lock.
+-- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin if to_regclass('coach_private.kept_requests') is null then raise exception '202612281020: apply 202612281010 first; nothing applied'; end if; end $$;
 
 -- ---- Reading a request: every value is looked at before it is turned into an id, a number or a word ----

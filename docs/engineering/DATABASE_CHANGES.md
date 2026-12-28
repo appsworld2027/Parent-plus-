@@ -880,25 +880,25 @@ Indexes: every foreign key; (academy, batch, session) and (academy, student, ses
 | Saving a review of 200 lines | 69 |
 
 ### 10. Way back
-Files 1000 to 1040: in the head of each. File 1050: `202612281050_v66_moment_pictures.down.txt`, tried by a test: every function, check, right and policy is as before. What coaches wrote in V6.6 is then lost, so after the first real use the way back is the app, not the database. It stops while a shared picture is still there.
+First `202612281050_v66_moment_pictures.down.txt`, then `202612281000_v66_class_notes.down.txt` for the five files before it. Tried by a test: afterwards every function, right, table, check and policy is as before. What coaches wrote in V6.6 is then lost, so after the first real use the way back is the app, not the database. It stops while a shared picture is still there.
 
 ### 11. Tested
-- **New tests,** `tests/v66-*.test.ts`: 149, on a database with every live SQL file (`tests/v66-database.ts`). Written before the SQL and seen failing. Owner, admin, coach, another coach, a coach who left, another academy's owner, parent and visitor on every table and function.
+- **New tests,** `tests/v66-*.test.ts`: 150, on a database with every live SQL file (`tests/v66-database.ts`). Written before the SQL and seen failing. Owner, admin, coach, another coach, a coach who left, another academy's owner, parent and visitor on every table and function.
 - **Mutations:** 40 faults put into the SQL one at a time (My teaching open to the owner, no revision asked, a late retry, no agreement, and so on): 39 noticed, two of them only after a new test. The one left over is harmless: `v66_drop_picture` asks a second time whether it is a shared picture.
 - **Main's app, line 13 of section 12:** `tests/v66-existing-objects-candidate.test.ts` writes down every function, right, table, column, check, index, policy, trigger and bucket before and after: only what section 7 names differs, and applying twice changes nothing.
 - **The older tests on the changed functions:** all 256 test files that open a database, unchanged, with V6.6 inside (`testing/v6/p342/with-v66.sh`): 3,262 tests, 3,261 passed. The one that failed found a fault of that script, not of the SQL (rights missing in its shortened copy); passes since. Honest limit: these tests build only a part of the schema, so 243 of their databases got the changed objects of today (columns, checks, triggers, the four functions), not the new tables.
 - **Real connections,** `testing/v6/p342/race.mts`, PostgreSQL 17.11 and 16: 30 times the same review, 30 phones at once, moments while the review is saved, 12 taps on "share", families leaving, taking back, the parent's no and the server's run at one moment, 25 rounds each: 12 of 12, no deadlock. With two locks taken out on purpose 4 of 12 fail.
 - **NOT RUN:** anything hosted; real storage (here only its table); the Edge Function `picture-cleanup` (not written); a real phone.
 
-Files as reviewed, in the order to apply:
+Files, in the order to apply:
 
 | Blob | File |
 |---|---|
-| 275d0fc5f | `202612281000_v66_agreements.sql` |
-| 488e6d694 | `202612281010_v66_class_notes_tables.sql` |
-| 3fa60dd5d | `202612281020_v66_class_notes_writes.sql` |
-| 8ab23752a | `202612281030_v66_class_notes_reads.sql` |
-| 5a7ca0743 | `202612281040_v66_ai_uses.sql` |
+| 77783ea58 | `202612281000_v66_agreements.sql` |
+| 44b01183b | `202612281010_v66_class_notes_tables.sql` |
+| af4e1c569 | `202612281020_v66_class_notes_writes.sql` |
+| a215c06a9 | `202612281030_v66_class_notes_reads.sql` |
+| 2ea311f6e | `202612281040_v66_ai_uses.sql` |
 | 21167a23b | `202612281050_v66_moment_pictures.sql` |
 | 76dc421f9 | `202612281060_v66_moment_pictures_schedule.sql` (after picture-cleanup is deployed) |
 | 0a972af72 | `202612281900_v66_close_old_ways.sql` (NOT before V6.6 is in main) |

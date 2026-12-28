@@ -3,7 +3,7 @@
 --   My teaching and Recordings by the coach alone, in tables of their own, so that no rule for owners can open them by mistake (V6-R-85). No sound, no video, no path, address or file name has a place here (V6-R-77).
 -- Every row goes with its academy and its class, so these tables never hold a removal back. When a coach's account goes, the class notes stay with the academy without a name; their private lines go.
 -- Additive: new tables, indexes and row rules only. Safe to run twice. After 202612281000.
--- ROLLBACK: drop table public.class_note_skills, public.class_activity_ticks, public.moment_shares, public.class_notes, public.coach_reflections, public.capture_students, public.captures, public.class_reviews, coach_private.kept_requests; drop function coach_private.v66_child_deleted(); (what coaches wrote is lost with them)
+-- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin
   if to_regprocedure('coach_private.v66_my_academy_ids()') is null then raise exception '202612281010: apply 202612281000 first; nothing applied'; end if;
 end $$;

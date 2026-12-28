@@ -1,0 +1,24 @@
+-- WAY BACK of 202612281000 to 202612281040, as one transaction, after 202612281050_v66_moment_pictures.down.txt. NOT a file to apply. What coaches wrote in V6.6 is lost with it: export the tables first.
+begin;
+do $$ begin if to_regprocedure('public.share_moment_picture(uuid,uuid,uuid,uuid,text)') is not null then raise exception 'Run 202612281050_v66_moment_pictures.down.txt first; nothing changed'; end if; end $$;
+drop function public.reserve_ai_use(uuid,uuid,text); drop table public.ai_uses;
+drop function public.class_memory(uuid,uuid,timestamptz,integer), public.student_memory(uuid,uuid,timestamptz,integer), public.my_teaching(uuid,timestamptz,integer), public.my_captures(uuid,timestamptz,integer),
+  public.save_class_review(jsonb,jsonb,jsonb,jsonb,integer), public.save_capture(jsonb,jsonb,jsonb,jsonb), public.change_capture(uuid,text,text,boolean,integer), public.delete_class_review(uuid), public.delete_capture(uuid), public.set_activity_done(uuid,text,text,boolean),
+  public.class_media_agreements(uuid,uuid), public.parent_media_choices(uuid,boolean,boolean,boolean,boolean), public.get_parent_media_choices();
+drop table public.class_note_skills, public.class_activity_ticks, public.moment_shares, public.class_notes, public.coach_reflections, public.capture_students, public.captures, public.class_reviews, coach_private.kept_requests;
+do $$ declare f text; begin for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace = 'coach_private'::regnamespace and p.proname like 'v66\_%' loop execute 'drop function ' || f; end loop; end $$;
+-- A view cannot lose a column in place: the text of 202611160014 and the rights it had.
+create temp table view_rights on commit drop as select a.grantee::regrole::text who, a.privilege_type what from pg_catalog.pg_class c, pg_catalog.aclexplode(c.relacl) a where c.oid = 'public.coach_media_consents'::regclass and a.grantee <> 0 and a.grantee <> c.relowner;
+drop view public.coach_media_consents;
+alter table public.coach_media_consent_events drop constraint ai_notes_only_from_a_parent, drop column allow_ai_notes; -- before the view: its inner "select *" would hold on to the column
+create view public.coach_media_consents with(security_invoker=true) as
+  select c.event_id,c.academy_id,c.student_id,c.guardian_name,c.evidence_note,
+    c.allow_photos and coach_private.consent_identity_current(c.academy_id,c.student_id,c.recorded_by,c.source) as allow_photos,
+    c.allow_videos and coach_private.consent_identity_current(c.academy_id,c.student_id,c.recorded_by,c.source) as allow_videos,
+    c.allow_parent_sharing and coach_private.consent_identity_current(c.academy_id,c.student_id,c.recorded_by,c.source) as allow_parent_sharing,
+    c.recorded_by,c.recorded_at,c.source
+  from (select distinct on(academy_id,student_id) * from public.coach_media_consent_events order by academy_id,student_id,event_id desc) c;
+revoke all on public.coach_media_consents from public, anon, authenticated, service_role;
+do $$ declare r record; begin for r in select * from view_rights loop execute format('grant %s on public.coach_media_consents to %s', r.what, r.who); end loop; end $$;
+notify pgrst, 'reload schema';
+commit;

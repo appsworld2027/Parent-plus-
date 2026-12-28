@@ -1,7 +1,7 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V6.6 (P342, 28 Dec 2026), file 5 of 6: how often a coach may use AI (10-V6.6-CHANGES.md 6.3, 6.4). In 24 hours for one person: words 20, sort 20, moment 10. Claude's default, not separately approved.
 -- Who and when, never what. Only the server counts and nobody reads it; review-words, review-sort and moment-notes call it after they have checked who asks. Over the limit: P0409, hint "limit"; the coach is not stopped, the fixed rules and their own words go on.
 -- Additive: one table, one function. Safe to run twice. After 202612281020 (it uses its refusal).
--- ROLLBACK: drop function public.reserve_ai_use(uuid,uuid,text); drop table public.ai_uses;
+-- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin if to_regprocedure('coach_private.v66_refuse(text,text)') is null then raise exception '202612281040: apply 202612281020 first; nothing applied'; end if; end $$;
 create table if not exists public.ai_uses (
   id bigint generated always as identity primary key,

@@ -46,4 +46,8 @@ describe('what the files of V6.6 do to what is live', () => {
     const down = readFileSync('supabase/candidates/202612281050_v66_moment_pictures.down.txt', 'utf8'); await db.exec(`insert into coach_private.picture_deletions(path) values ('x')`); await expect(db.exec(down)).rejects.toThrow(/still there/); await db.exec(`rollback; delete from coach_private.picture_deletions`); await db.exec(down); const back = await look();
     expect([...before].filter(([k, v]) => back.get(k) !== v).map(([k]) => k)).toEqual(['relation coach_media_consents']); await db.exec(sqlOf('202612281050_v66_moment_pictures')); expect(await look()).toEqual(after);
   }, 60_000);
+  it('the way back of everything leaves the database exactly as it was, and wants the pictures first', async () => {
+    const down = (f: string) => readFileSync(`supabase/candidates/${f}.down.txt`, 'utf8'), all = '202612281000_v66_class_notes'; await expect(db.exec(down(all))).rejects.toThrow(/first; nothing changed/); await db.exec('rollback'); expect(await look()).toEqual(after);
+    await db.exec(down('202612281050_v66_moment_pictures')); await db.exec(down(all)); expect(await look()).toEqual(before);
+  }, 60_000);
 });

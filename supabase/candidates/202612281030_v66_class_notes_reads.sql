@@ -2,7 +2,7 @@
 -- Rows only, at most 200 a page (20 when nothing is said). The sentences ("Needed practice in 3 classes") are made in the app. Newest first by the start of the class; rows with the same start always come together, so p_before never skips one.
 -- Who sees what is the rule of the tables: the coach their own lines, while they belong to the academy; the owner every coach's class notes; My teaching lines only the coach who wrote them.
 -- Additive: new functions only, nothing is written. Safe to run twice. After 202612281020.
--- ROLLBACK: drop function public.class_memory(uuid,uuid,timestamptz,integer), public.student_memory(uuid,uuid,timestamptz,integer), public.my_teaching(uuid,timestamptz,integer), public.my_captures(uuid,timestamptz,integer); drop function coach_private.v66_page(uuid,integer), coach_private.v66_skills(uuid);
+-- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin if to_regprocedure('coach_private.v66_refuse(text,text)') is null then raise exception '202612281030: apply 202612281020 first; nothing applied'; end if; end $$;
 
 -- The number of rows, or a refusal: not a member of this academy, or a page that is too big.

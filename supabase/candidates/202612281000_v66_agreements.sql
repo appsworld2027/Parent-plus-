@@ -5,8 +5,7 @@
 -- parent_media_choices: the parent's five answers in one step. It calls parent_media_permission, so there is one rule for who may answer and what is taken back.
 -- The coach_private functions v66_* are shared by the files after this one.
 -- Additive: one column with a default, one more column at the end of a view, new functions. Main's app is not touched by it. Safe to run twice. Needs 202611160014, 202612070500, 202612070510 and 202612171200.
--- ROLLBACK: drop function public.class_media_agreements(uuid,uuid); drop function public.parent_media_choices(uuid,boolean,boolean,boolean,boolean); drop function public.get_parent_media_choices(); drop the coach_private.v66_* functions;
---   drop view public.coach_media_consents and make it again with the text and rights of 202611160014 (a view cannot lose a column in place); alter table public.coach_media_consent_events drop column allow_ai_notes.
+-- ROLLBACK: supabase/candidates/202612281000_v66_class_notes.down.txt (files 1000 to 1040 together, after the way back of 1050).
 do $$ begin
   if to_regprocedure('coach_private.staff_can_write_feedback(uuid,uuid)') is null or to_regprocedure('coach_private.owned_academy_ids()') is null or to_regprocedure('coach_private.staff_admin_academy_ids()') is null
     or to_regprocedure('coach_private.consent_identity_current(uuid,uuid,uuid,text)') is null or to_regprocedure('public.parent_media_permission(uuid,boolean,boolean,boolean)') is null then
