@@ -41,7 +41,7 @@ test('13350: with nothing put off, Notifications is V6’s own', async ({ page }
 });
 test('13350: on a phone where the app stays open, the next day asks again', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } });
-  await button(page, /Remind me later/).click(); await page.getByRole('button', { name: 'Today', exact: true }).first().click(); await expect(button(page, /Remind me later/)).toHaveCount(0); await expect(page.getByText('Next class', { exact: true })).toBeVisible();
+  await button(page, /Remind me later/).click(); await page.getByRole('button', { name: 'Home', exact: true }).first().click(); await expect(button(page, /Remind me later/)).toHaveCount(0); await expect(page.getByText('Next class', { exact: true })).toBeVisible();
   await page.clock.setFixedTime(new Date(at('2026-12-22', '09:00'))); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(button(page, /Remind me later/)).toBeVisible();
 });

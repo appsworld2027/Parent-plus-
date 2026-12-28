@@ -146,7 +146,7 @@ for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(
 // P280 finding 6: an admin may confirm fees, and may not add students.
 test('no fees yet, admin: no "Add students", which the database would refuse', async ({ page }) => {
   await open(page, SUBJECTS[0], { role: 'admin', tables: { students: [], enrolments: [] } }); await expect(page.getByText('When the owner adds students, their fees appear here.', { exact: true })).toBeVisible();
-  await expect(button(page, 'Add students')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await expect(button(page, 'Add students')).toHaveCount(0); await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 // QA-DEF-13328: offline, the answer and the list fail together.
 test('Confirm paid offline says it is not known, holds the other buttons, and Try again finishes it', async ({ page }) => {

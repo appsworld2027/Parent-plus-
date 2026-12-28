@@ -42,6 +42,6 @@ describe('Library', () => {
     expect(text()).toContain(`The quick brown fox teaches ${said}.`); expect(text()).toContain(`Your ${said} classes, organised.`);
   });
   it('Back goes back', async () => { await show(<Library />); await press('Back'); expect(shell.back).toHaveBeenCalled(); });
-  it('Profile goes to the coach’s page and Skip to Today (CHG-07, V6-R-65)', async () => { await show(<Library />); await press('Back to your profile'); await press('Skip to Today'); expect([shell.to.mock.calls, shell.tab.mock.calls]).toEqual([[['profprev']], [['today']]]); });
+  it('Profile goes to the coach’s page and Skip to Home (CHG-07, V6-R-65)', async () => { await show(<Library />); await press('Back to your profile'); await press('Skip to Home'); expect([shell.to.mock.calls, shell.tab.mock.calls]).toEqual([[['profprev']], [['today']]]); });
   it('a tap keeps the place on the screen (CHG-10)', async () => { await show(<Library />); await press('Themes'); const body = document.querySelector<HTMLElement>('[data-testid="v6-body"]')!; body.scrollTop = 120; await press('Ink Night'); expect(document.querySelector('[data-testid="v6-body"]')).toBe(body); expect(body.scrollTop).toBe(120); });
 });

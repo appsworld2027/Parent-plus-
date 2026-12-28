@@ -81,7 +81,7 @@ test('an invited coach is told plainly that the words wait for the owner, never 
   await preview(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, 'Approve and send')).toHaveCount(0);
   await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
   await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByText(/^Sent/)).toHaveCount(0); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
-  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 test('an invited coach with voice drafts of their own: one by one, saved for the owner; Today offers no "send all" (QA-DEF-14206)', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Showed real focus today.')]), draft(702, [note(721, KID(2), 'Tried a new brush.')])] }) });
