@@ -1,0 +1,11 @@
+ok  A06 while recording: the sound so far is on the phone and in no request -> [["idb rows","text",793],["idb sounds","bytes",80456]]
+ok  A06 while recording: the sound so far is on the phone and in no request -> [["idb rows","text",793],["idb sounds","bytes",80456]]
+ok  A07 discarded in the middle of a recording: nothing is left -> [[],[]]
+ok  A06 and nothing was sent
+ok  A07 after Save, "Delete on save": neither the whole sound nor a piece is left -> [[],[]]
+ok  A06 while recording: the sound so far is on the phone and in no request -> [["idb rows","text",793],["idb sounds","bytes",80456]]
+ok  A06 while recording: the sound so far is on the phone and in no request -> [["idb rows","text",793],["idb sounds","bytes",80456]]
+ok  A09 the page died in the middle: the sound so far can be finished -> [["idb rows","text",793],["idb sounds","bytes",80456]]
+ok  A06 opening again sends nothing
+ok  A10 an unfinished recording is gone at sign-out -> [[],[]]
+ok  A09 after 24 hours it is gone when the app opens -> [[],[]]

@@ -19,3 +19,9 @@ G='testing/v6/p314/v66-database-live-proof.md on v6.6/records 5a3cd6337 (run by 
 R['F01']=(P,'Report of P314: 81 REST answers and the browser journeys of main are the same before and after the six files. Limit: photo upload in the browser, voice, AI and push were NOT RUN there; three older probes fail before and after alike','',G,'',D6)
 R['F02']=(P,'Report of P314: 253 files, 3,262 tests the same with and without; one ran out of time without the files and passes alone. Limit: these tests build a part of the schema','',G,'',D6)
 R['F04']=(P,'Report of P314: 1,096 existing objects compared, no right, policy or row security changed','',G,'',D6)
+# Round four, 28 Dec 2026, 09:10 UTC: P356's repair of 15165, and the sound that is written while the coach still speaks (15100).
+UI='7c6518263 (v6.6/review-ui)'; un=E+'app-unfinished.txt'
+R['D01']=(P,'For all four buttons: from opening to the tap no request carries words, sound or pictures, and the text says what is sent. Round one: "Prepare my review" did not say that the sound leaves the phone (15165); now: "The recording is sent once to be turned into words, and is not kept there."'+LIM,'',q+'; '+v,'',UI+'; other buttons '+J)
+R['A09']=(P,'Kept sound: there after 29 days, gone when the app opens after 30. An unfinished class review, written to the phone every five seconds: found again after the page died, gone when the app opens after 24 hours.'+LIM,'',q+'; '+un,'',UI+'; kept sound '+J)
+R['A10']=(P,'The coach is asked first; after sign-out neither a kept sound nor an unfinished recording nor an address is left. In a second tab it is different: row A12.'+LIM,'',q+'; '+un,'',UI+'; kept sound '+J)
+R['A07']=(P,R['A07'][1]+' The pieces of a class review that is still being recorded are gone after Discard and after Save too.','',R['A07'][4]+'; '+un if False else q+'; '+v+'; '+un,'',J+'; pieces '+UI)

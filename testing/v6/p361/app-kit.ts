@@ -2,28 +2,28 @@
 import type { Page } from '@playwright/test';
 export type Call = { how: string; method: string; url: string; phase: string; parts: { name: string; type: string; size: number; head: string; text: string }[] };
 export const spy = (page: Page) => page.addInitScript(() => {
-  const w = window as any; w.__calls = []; w.__phase = 'open'; w.__made = []; w.__down = [];
+  const w = window as any; w.__p361calls = []; w.__p361phase = 'open'; w.__p361made = []; w.__down = [];
   const kind = (b: Uint8Array) => [...b.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join('');
   const part = async (name: string, v: any): Promise<any[]> => {
     if (v == null) return []; if (typeof v === 'string') return [{ name, type: 'text', size: v.length, head: '', text: v }]; if (v instanceof URLSearchParams) return [{ name, type: 'text', size: 0, head: '', text: String(v) }];
     if (v instanceof FormData) return (await Promise.all([...v.entries()].map(([k, x]) => part(k, x)))).flat();
     const type = v instanceof Blob ? `blob ${v.type}` : 'bytes', b = new Uint8Array(v instanceof Blob ? await v.arrayBuffer() : ArrayBuffer.isView(v) ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v); return [{ name, type, size: b.length, head: kind(b), text: new TextDecoder('latin1').decode(b.slice(0, 4000)) + new TextDecoder('latin1').decode(b.slice(-2000)) }];
   };
-  const note = (how: string, method: string, url: string, body: unknown) => { const c = { how, method, url, phase: w.__phase, parts: [] as any[] }; w.__calls.push(c); void part('body', body).then(p => { c.parts = p; }, () => { c.parts = [{ name: 'unread', type: '?', size: -1, head: '', text: '' }]; }); };
+  const note = (how: string, method: string, url: string, body: unknown) => { const c = { how, method, url, phase: w.__p361phase, parts: [] as any[] }; w.__p361calls.push(c); void part('body', body).then(p => { c.parts = p; }, () => { c.parts = [{ name: 'unread', type: '?', size: -1, head: '', text: '' }]; }); };
   /** Each reader of window.fetch gets a recorder round the one that stood there then: a stand-in that calls the one before it does not come back to itself. */
   let now: any = window.fetch; const round = (f: any) => (i: any, o?: any) => { note('fetch', o?.method ?? i?.method ?? 'GET', String(i?.url ?? i), o?.body); return f.call(window, i, o); };
   Object.defineProperty(window, 'fetch', { configurable: true, get: () => round(now), set: f => { now = f; } });
   const send = XMLHttpRequest.prototype.send, open = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (this: any, m: string, u: string, ...r: any[]) { this.__at = [m, String(u)]; return (open as any).call(this, m, u, ...r); }; XMLHttpRequest.prototype.send = function (this: any, b: any) { note('xhr', this.__at?.[0], this.__at?.[1], b); return send.call(this, b); };
   const beacon = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = (u, b) => { note('beacon', 'POST', String(u), b); return beacon(u, b); }; const ws = WebSocket.prototype.send; WebSocket.prototype.send = function (b: any) { if (!/^ws:\/\/(127|localhost)/.test(this.url)) note('socket', 'SEND', this.url, b); return ws.call(this, b); };
-  const make = URL.createObjectURL; URL.createObjectURL = (o: any) => { const u = make(o); w.__made.push([u, o.type ?? 'stream', o.size ?? 0]); return u; };
+  const make = URL.createObjectURL; URL.createObjectURL = (o: any) => { const u = make(o); w.__p361made.push([u, o.type ?? 'stream', o.size ?? 0]); return u; };
   const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) { if (this.hasAttribute('download')) w.__down.push([this.download, this.href]); return click.call(this); };
 });
-export const phase = (page: Page, name: string) => page.evaluate(n => { (window as any).__phase = n; }, name);
-export const calls = async (page: Page): Promise<Call[]> => { await page.waitForTimeout(150); return page.evaluate(() => (window as any).__calls); };
+export const phase = (page: Page, name: string) => page.evaluate(n => { (window as any).__p361phase = n; }, name);
+export const calls = async (page: Page): Promise<Call[]> => { await page.waitForTimeout(150); return page.evaluate(() => (window as any).__p361calls); };
 export const files = (c: Call[]) => c.flatMap(x => x.parts.filter(p => p.type !== 'text').map(p => ({ to: x.url.replace(/^https?:\/\/[^/]+/, '').slice(0, 90), phase: x.phase, name: p.name, type: p.type, size: p.size, head: p.head })));
 export const what = (h: string) => (h.startsWith('ffd8') ? 'jpeg' : h.startsWith('1a45dfa3') ? 'webm' : h.slice(8, 16) === '66747970' ? 'mp4' : h.startsWith('52494646') ? 'wav' : h.startsWith('89504e47') ? 'png' : 'other');
 /** Object addresses that still answer. */
-export const alive = (page: Page) => page.evaluate(async () => { const out: any[] = []; for (const [u, t, n] of (window as any).__made) try { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); if (x.status === 200) out.push([t, n]); } catch { /* gone */ } return out; });
+export const alive = (page: Page) => page.evaluate(async () => { const out: any[] = []; for (const [u, t, n] of (window as any).__p361made) try { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); if (x.status === 200) out.push([t, n]); } catch { /* gone */ } return out; });
 /** Everything this browser holds for the site: every row and byte of every IndexedDB store, both storages, the caches, cookies. */
 export const holds = (page: Page): Promise<{ where: string; type: string; size: number; head: string; text: string }[]> => page.evaluate(async () => {
   const out: any[] = [], add = async (where: string, v: any): Promise<void> => { if (v == null) return; if (v instanceof Blob || v instanceof ArrayBuffer || ArrayBuffer.isView(v)) { const b = new Uint8Array(v instanceof Blob ? await v.arrayBuffer() : ArrayBuffer.isView(v) ? v.buffer as ArrayBuffer : v); out.push({ where, type: v instanceof Blob ? v.type : 'bytes', size: b.length, head: [...b.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join(''), text: '' }); return; } const s = JSON.stringify(v); out.push({ where, type: 'text', size: s?.length ?? 0, head: '', text: s ?? '' }); if (typeof v === 'object') for (const x of Object.values(v)) if (x && typeof x === 'object') { if (x instanceof Blob || x instanceof ArrayBuffer || ArrayBuffer.isView(x)) await add(where, x); } };
