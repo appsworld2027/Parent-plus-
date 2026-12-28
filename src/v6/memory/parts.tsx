@@ -17,7 +17,7 @@ export function SkillTag({ skill, value }: { skill: string; value: SkillValue })
   const { c, t } = useLook(), up = value === 'up'; return <View style={[tag, { backgroundColor: up ? c.goodSoft : c.warnSoft }]}><T size={11.5} weight={600} line={1.2} color={up ? c.good : c.warn}>{t(up ? 'memory.skill-up' : 'memory.skill-work', { skill })}</T></View>;
 }
 /** Where a line came from; an idea has a broken line around it. */
-export function SourceTag({ note, opens = false }: { note: Pick<MemoryNote, 'source' | 'edited' | 'at'>; opens?: boolean }) {
+export function SourceTag({ note, opens = false }: { note: Pick<MemoryNote, 'source' | 'edited' | 'at'> & { mine?: boolean }; opens?: boolean }) {
   const { c, t } = useLook(), idea = note.source === 'ai_idea', reg = note.source === 'ai_saw' || note.source === 'moment';
   return <View style={idea ? { ...tag, paddingVertical: 3, paddingHorizontal: 7, borderWidth: 1, borderStyle: 'dashed', borderColor: c.warn } : { ...tag, backgroundColor: reg ? c.source : c.number }}><T size={11.5} weight={600} line={1.2} color={idea ? c.warn : reg ? c.date : c.saidInk}>{`${sourceOf(note, t)}${opens ? ' ⌄' : ''}`}</T></View>;
 }
