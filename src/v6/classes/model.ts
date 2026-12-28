@@ -72,6 +72,8 @@ export function actionsFor(c: OneClass, manages: boolean): ClassAction[] {
   const fixed = c.over || c.begun || !!c.startedAt || c.session.attendance_revision > 0; // OD-7
   return [...tell, 'feedback', 'broadcast', ...(fixed || !manages ? [] : ['cancel' as const, 'move' as const])];
 }
+/** Whose review "Provide feedback" opens (V6.6-CHG-51): this class, or, when it has not begun, the last one this group had. null: it had none yet. */
+export const reviewedBy = (all: readonly OneClass[], c: OneClass): OneClass | null => (c.begun || c.over ? c : [...all].reverse().find(x => x.batchId === c.batchId && x.over && !x.cancelled) ?? null);
 /** Another class of the coach's at that time, or null. */
 export function clashAt(all: OneClass[], self: string, startsAt: string, endsAt: string): OneClass | null {
   const a = Date.parse(startsAt), b = Date.parse(endsAt);

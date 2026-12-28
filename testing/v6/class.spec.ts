@@ -1,6 +1,7 @@
 // V6-SCR-22, route `class`: compared with the locked prototype in all four subjects; V6-ACT-40 (start), the way to every teaching screen.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, at, calls, draftNotice, fits, lesson, open, press, rewrite, same, sent, toClass, v6At, week } from './classesFixture';
+import { klass, line } from './memoryRows';
+import { SIZES, SUBJECTS, at, calls, kept, draftNotice, fits, lesson, open, press, rewrite, same, sent, toClass, toClasses, v6At, week } from './classesFixture';
 
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
   await open(page, { subject }); await toClass(page);
@@ -33,4 +34,36 @@ test('starting never replaces what the coach saved: not when it is known, not wh
   const known = await browser.newPage(); await open(known, { now, data: { ...week(), session_plans: saved } }); await toClass(known); await press(known, '▶ Start class', 'today'); expect(await saving(known)).toEqual([]); expect(await kept(known)).toEqual([[3, 'Bring the blue rope']]); await known.close();
   const slow = await browser.newPage(); await open(slow, { now, data: { ...week(), session_plans: saved } }); await slow.evaluate(() => { (window as any).__slowPlans = 6000; }); await toClass(slow, 'Beginners'); await press(slow, '▶ Start class', 'today'); await slow.waitForTimeout(7000); expect(await kept(slow)).toEqual([[3, 'Bring the blue rope']]); expect((await saving(slow)).filter(c => c.name === 'save_session_plan')).toEqual([]); await slow.close();
   const other = await browser.newPage(); await open(other, { now }); await toClass(other); await other.evaluate(s => { (window as any).__data.session_plans = s; }, saved); await press(other, '▶ Start class', 'today'); await expect.poll(async () => (await saving(other)).length).toBe(1); expect(await kept(other)).toEqual([[3, 'Bring the blue rope']]); await other.close();
+});
+
+// What was kept, the history and the review (V6.6-CHG-46).
+const HISTORY = /^Class history/, REVIEW = { name: 'Review this class', exact: true }, MON = { id: 'mon1', batch_id: 'b1', starts_at: at('2026-12-21', '16:00'), ends_at: at('2026-12-21', '17:00') }, AFTER = at('2026-12-21', '17:30');
+const one = (v6: Page) => v6.evaluate(() => { const h = [...document.querySelectorAll('#p1 .scr h3')].find(x => x.textContent === '1 reviews')!; h.textContent = '1 review'; }); // V6's samples are always several
+for (const [subject, key] of SUBJECTS) test(`what was kept stands above the plan, as V6 draws it, before the class and once it is over, ${subject}`, async ({ page, browser }, info) => {
+  const was = kept(subject), { plan } = await lesson(subject), words: [string, number, string][] = [['.scr h3', 0, plan.title], ['.scr .m', 1, '60 minutes · ready']];
+  await open(page, { subject, data: was.data }); await toClass(page); const v6 = await v6At(browser, 'class', key, was.v6); await rewrite(v6, words); await one(v6); await draftNotice(v6, subject, '.scr>button:nth-of-type(1)'); await same(page, v6, 'class', info);
+  const late = await browser.newPage({ viewport: { width: 390, height: 812 } }); await open(late, { subject, data: was.data, now: AFTER }); await toClass(late); const over = await v6At(browser, 'class', key, `${was.v6}S.f.done=true;`); await rewrite(over, words); await one(over); await draftNotice(over, subject, '.scr>button:nth-of-type(1)');
+  await over.evaluate(() => { const b = [...document.querySelectorAll('#p1 .scr button')].find(x => x.textContent!.includes('Start class'))!; b.remove(); }); // V6 still offers to start a class that is over (V6-GAP-24)
+  await same(late, over, 'class', info); await late.close();
+});
+for (const [size, width] of SIZES) test(`nothing is cut or overlaps with what was kept, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'gymnastics', size, data: kept('gymnastics').data, now: AFTER }); await toClass(page); await expect(page.getByText('Remember for this class', { exact: true })).toBeVisible(); await fits(page, 'class', width); });
+test('Class history and the child open their own screens; Review this class opens the review', async ({ page }) => {
+  await open(page, { data: kept('drawing').data, now: AFTER }); await toClass(page); await expect(page.getByText('1 review', { exact: true })).toBeVisible(); await press(page, 'Review this class'); await expect(page.getByTestId('v6-review-sheet')).toBeVisible();
+  await page.getByTestId('v6-review-sheet').getByRole('button', { name: /^Close/ }).first().click(); await expect(page.getByTestId('v6-review-sheet')).toHaveCount(0); await press(page, /^Mira S, colour mixing/); await expect(page.getByTestId('v6-student')).toBeVisible(); await press(page, /^Back$/, 'class'); await press(page, HISTORY); await expect(page.getByTestId('v6-chist')).toBeVisible();
+});
+test('Review this class: not before the end, not for a cancelled class, not once it is reviewed; moments alone still wait for it', async ({ browser }) => {
+  const shows = async (n: number, o: Parameters<typeof open>[1]) => { const page = await browser.newPage(); await open(page, o); await toClass(page); await expect(page.getByRole('button', { name: HISTORY })).toBeVisible(); await expect(page.getByRole('button', REVIEW)).toHaveCount(n); await expect(page.getByRole('button', { name: '▶ Start class' })).toHaveCount(o!.now === AFTER ? 0 : 1); await page.close(); };
+  const off = week(); off.class_sessions[0].status = 'cancelled';
+  await Promise.all([shows(0, { now: at('2026-12-21', '16:20') }), shows(1, { now: AFTER }), shows(0, { now: AFTER, data: off }), shows(0, { now: AFTER, data: { ...week(), class_memory: [klass(MON)] } }), shows(1, { now: AFTER, data: { ...week(), class_memory: [klass(MON, { reviewed: false, notes: [line({ section: 'class', body: 'Good energy' })] })] } })]);
+});
+test('ended by the coach before its time: it is over, and can be reviewed', async ({ page }) => {
+  await open(page, { now: at('2026-12-21', '16:20'), data: { ...week(), class_runs: [{ session_id: 'mon1', started_at: at('2026-12-21', '16:00'), ended_at: at('2026-12-21', '16:15') }] } }); await toClass(page); await expect(page.getByRole('button', REVIEW)).toBeVisible(); await expect(page.getByText('No reviews yet', { exact: true })).toBeVisible();
+});
+test('only what was kept before this class, and only children who are in it', async ({ page }) => {
+  const was = kept('drawing').data; was.enrolments = was.enrolments.filter(e => e.student_id !== 'k1'); was.class_memory.push(klass(MON, { notes: [line({ section: 'next', body: 'Kept for Wednesday' })] })); await open(page, { data: was, now: AFTER }); await toClass(page);
+  await expect(page.getByText('Start with a shorter explanation', { exact: true })).toBeVisible(); await expect(page.getByText(/Colour mixing|colour mixing/)).toHaveCount(0); await expect(page.getByText('Kept for Wednesday')).toHaveCount(0); await expect(page.getByText('2 reviews', { exact: true })).toBeVisible();
+});
+for (const how of ['missing', 'fails', 'slow'] as const) test(`the memory is ${how === 'missing' ? 'not in the database yet' : how === 'fails' ? 'refused' : 'slow'}: the class opens as before, and can be reviewed`, async ({ page }) => {
+  await open(page, { data: kept('drawing').data, now: AFTER }); await page.evaluate(h => { (window as any).__memory = h; }, how); await toClasses(page); await page.getByRole('button', { name: 'Open Beginners', exact: true }).click(); await expect(page.getByText('Make it your own', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-class').getByTestId('v6-error')).toHaveCount(0); await expect(page.getByRole('button', REVIEW)).toBeVisible(); await expect(page.getByText('Remember for this class')).toHaveCount(0);
+  if (how === 'slow') { await page.evaluate(() => (window as any).__remember()); await expect(page.getByText('Remember for this class', { exact: true })).toBeVisible(); }
 });

@@ -441,3 +441,10 @@ for (const [what, go, yes, saved] of [['cancelled', /^Cancel the class/, 'Cancel
   await open(page, { refuse: { send_batch_announcement: FULL } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, go); if (what === 'cancelled') await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); else await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await press(page, yes);
   await expect(page.getByText('Saved, but parents have not been told: this class has had too many messages in a short time. Tap the class later to tell them, or call them now', { exact: true })).toBeVisible(); expect(await sent(page, saved)).toHaveLength(1);
 });
+
+// V6.6-CHG-51.
+test('Provide feedback opens the review of that class; before it has begun, of the last one this group had; with none yet, Feedback as before', async ({ page, browser }) => {
+  const review = async (p: Page, name: RegExp) => { await toClasses(p); await press(p, name); await p.getByText('Provide feedback', { exact: true }).click(); };
+  await open(page, { now: at('2026-12-21', '17:30') }); await review(page, /, Beginners,/); await expect(page.getByTestId('v6-review-sheet')).toBeVisible(); await expect(page.getByTestId('v6-classes')).toBeVisible();
+  const early = await browser.newPage(); await open(early); await review(early, /, Beginners,/); await expect(early.getByTestId('v6-feedback')).toBeVisible(); await expect(early.getByTestId('v6-review-sheet')).toHaveCount(0); await early.close();
+});

@@ -1,6 +1,6 @@
 // V6-SCR-16, route `plan`: compared with the locked prototype in all four subjects, with the real lesson's words; the coach's own plan is shown too.
 import { expect, test, type Page } from '@playwright/test';
-import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
+import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, kept, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
 import { shownIn } from './picks';
 import { loadPack } from '../../src/curriculum';
 import { addActivityToPlan as withIdea, buildPlan } from '../../src/teaching';
@@ -163,4 +163,20 @@ for (const why of ['the course file comes last', 'the first try finds no connect
   if (why === 'the first try finds no connection') await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (o?.method === 'PATCH' && String(i?.url ?? i).includes('/session_plans') && !w.__lost) { w.__lost = true; throw new TypeError('Failed to fetch'); } return inner(i, o); }; });
   arrives(); if (why === 'the first try finds no connection') { await expect.poll(() => page.evaluate(() => (window as any).__lost)).toBe(true); expect((await kept())[0][1]).toBe(old.id); await toClass(page); }
   await expect.poll(async () => (await kept())[0][1], { timeout: 8000 }).not.toBe(old.id); const [[version, , own]] = await kept(); expect([version, own]).toEqual([1, 'Bring the blue rope']);
+});
+
+// It opens with what was kept (V6.6-CHG-47).
+const v6Lesson = async (v6: Page, subject: string) => { const { plan, idea, ages } = await lesson(subject); await v6.evaluate(({ plan, idea, ages }) => {
+  const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], rows = q('.scr>.li'), chips = q('.scr .chip'); q('.hero h1')[0].textContent = plan.title; q('.hero .m')[0].textContent = `${plan.minutes} minutes · ages ${ages}`;
+  plan.stages.forEach((s, i) => { rows[i].querySelector('.ic')!.textContent = `${s.minutes}′`; rows[i].querySelector('b')!.textContent = s.title; rows[i].querySelector('.m')!.textContent = s.steps.join(' '); }); chips[0].parentElement!.innerHTML = plan.materials.map(m => `<span class="chip">${m}</span>`).join(''); q('.scr button.c h3')[0].textContent = idea.title; }, { plan, idea, ages }); };
+for (const [subject, key] of SUBJECTS) test(`the plan opens with what was kept, as V6 draws it, ${subject}`, async ({ page, browser }, info) => {
+  const was = kept(subject); await open(page, { subject, data: was.data }); await toPlan(page); await expect(page.getByText('Remember for this class', { exact: true })).toBeVisible(); const v6 = await v6At(browser, 'plan', key, was.v6); await v6Lesson(v6, subject); await draftNotice(v6, subject, '.scr>.c:not(button)'); await same(page, v6, 'plan', info);
+});
+for (const [size, width] of SIZES) test(`nothing is cut or overlaps with what was kept, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'gymnastics', size, data: kept('gymnastics').data }); await toPlan(page); await fits(page, 'plan', width); });
+test('a plan of the coach’s own words opens with what was kept too, and shows no activities', async ({ page }) => {
+  const was = kept('drawing').data; was.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, plan: { pack: 'other', templateId: '', title: '', stages: [], materials: [], observe: [], own: 'We paint outside.' }, source_plan_id: null }]; await open(page, { data: was }); await toPlan(page);
+  await expect(page.getByText('We paint outside.', { exact: true })).toBeVisible(); await expect(page.getByText('Start with a shorter explanation', { exact: true })).toBeVisible(); await fits(page, 'plan', 390);
+});
+for (const how of ['missing', 'fails', 'slow'] as const) test(`the plan opens although the memory ${how === 'missing' ? 'is not in the database yet' : how === 'fails' ? 'is refused' : 'is slow'}`, async ({ page }) => {
+  await open(page, { data: kept('drawing').data }); await page.evaluate(h => { (window as any).__memory = h; }, how); await toPlan(page); await expect(page.getByText('Theme', { exact: true })).toBeVisible(); await expect(page.getByText('Remember for this class')).toHaveCount(0); await expect(page.getByTestId('v6-plan').getByTestId('v6-error')).toHaveCount(0);
 });
