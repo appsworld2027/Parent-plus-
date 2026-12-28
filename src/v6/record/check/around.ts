@@ -12,6 +12,8 @@ export function defaultClass<C extends OneOf>(classes: readonly C[], rows: reado
   return begun.find(c => !c.over) ?? ended.find(c => localParts(c.session.ends_at, timezone).date === today) ?? ended.find(c => c.id === open) ?? ended.find(c => now.getTime() - Date.parse(c.session.ends_at) <= 7 * 86_400_000) ?? null;
 }
 /** Those who were there, or came late, stand first. */
+/** undefined: not said, so the class is found; null: there is none, and it stays so when an unfinished recording is taken up again. */
+export const askedClass = (ask: { class?: { sessionId: string; batchId: string } | null }): string | null | undefined => (ask.class === null ? null : ask.class?.sessionId);
 export function inOrder<K extends { id: string }>(kids: readonly K[], marks: Marks): K[] { const there = (k: K) => marks[k.id] === 'present' || marks[k.id] === 'late'; return [...kids.filter(there), ...kids.filter(k => !there(k))]; }
 /** `rows` null: the answers could not be read, which is no yes. */
 export const agreementOf = (rows: readonly MediaAgreementRow[] | null, mode: 'photo' | 'video', student: string): Agreement => { if (!rows) return 'unknown'; const r = rows.find(x => x.student_id === student); return r && (mode === 'photo' ? r.photos : r.videos) ? 'yes' : 'no'; };

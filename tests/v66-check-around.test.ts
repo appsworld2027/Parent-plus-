@@ -1,7 +1,7 @@
 // 10-V6.6-CHANGES 4.1 and V6-GAP-29: which class a recording belongs to before the coach says anything, and who is offered first. Fictional names only.
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow } from '../src/contracts/classReview';
-import { agreementOf, defaultClass, inOrder } from '../src/v6/record/check/around';
+import { agreementOf, askedClass, defaultClass, inOrder } from '../src/v6/record/check/around';
 
 const NOW = new Date('2026-12-23T11:50:00Z'), H = 3_600_000;
 const cls = (id: string, startsIn: number, more: object = {}) => { const s = NOW.getTime() + startsIn * H, e = s + H; return { id, cancelled: false, begun: s <= NOW.getTime(), over: e <= NOW.getTime(), session: { starts_at: new Date(s).toISOString(), ends_at: new Date(e).toISOString() }, ...more }; };
@@ -16,6 +16,7 @@ describe('the class of a recording', () => {
   it('all of them reviewed: the newest', () => { expect(pick([cls('a', -72), cls('b', -48)], [reviewed('a'), reviewed('b')])).toBe('b'); });
   it('never a cancelled one, and none is none', () => { expect(pick([cls('a', -0.5, { cancelled: true }), cls('b', -2, { cancelled: true })])).toBeNull(); expect(pick([])).toBeNull(); expect(pick([cls('n', 2)])).toBeNull(); });
 });
+it('a class that was named stays, "no class" stays no class, and only a recording that says nothing gets one', () => { expect(askedClass({ class: { sessionId: 's', batchId: 'b' } })).toBe('s'); expect(askedClass({ class: null })).toBeNull(); expect(askedClass({})).toBeUndefined(); });
 it('who is offered: those who were there or came late, then the others; nobody marked yet: as they are', () => {
   const kids = ['a', 'b', 'c', 'd'].map(id => ({ id })); expect(inOrder(kids, { a: 'absent', b: 'present', c: 'excused', d: 'late' }).map(k => k.id)).toEqual(['b', 'd', 'a', 'c']); expect(inOrder(kids, {}).map(k => k.id)).toEqual(['a', 'b', 'c', 'd']);
 });

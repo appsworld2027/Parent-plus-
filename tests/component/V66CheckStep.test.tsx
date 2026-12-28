@@ -50,6 +50,13 @@ describe('nothing is saved before Save, and Save says what is missing', () => {
   it('refused or failed: everything stays, with the reason, and Save works again', async () => {
     const save = vi.fn<CheckViewProps['save']>(async () => ({ problem: 'check.not-saved' as const })), p = await show(taken('photo'), { save, start: { none: true, words: 'x' } }); await tap('Save'); expect(said()).toContain('Not saved. Everything is still here.'); expect(p.onForget).not.toHaveBeenCalled(); expect(field('What happened?').value).toBe('x'); expect(document.querySelector('[data-testid=v6-film]')).not.toBeNull(); expect(off('Save')).toBe(false);
   });
+  it('while it saves nothing else can be touched, not even Close: the words that go are the words on the screen', async () => {
+    let end!: (v: { problem: 'check.not-saved' }) => void; const p = await show(taken('photo'), { save: vi.fn(() => new Promise<{ problem: 'check.not-saved' }>(ok => { end = ok; })), start: { none: true, words: 'x' } }); await tap('Save');
+    for (const name of ['Close', 'Discard', 'Take again', 'No child', 'Others']) await tap(name); await type('What happened?', 'changed'); await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    for (const f of [p.onClose, p.onDiscard, p.onAgain, p.onForget]) expect(f).not.toHaveBeenCalled(); expect(last).toMatchObject({ none: true, words: 'x', purpose: 'class' }); expect(field('What happened?').closest('[inert]')).not.toBeNull();
+    await act(async () => { end({ problem: 'check.not-saved' }); }); expect(field('What happened?').closest('[inert]')).toBeNull(); await type('What happened?', 'changed'); expect(last.words).toBe('changed'); await tap('Close'); expect(p.onClose).toHaveBeenCalledTimes(1);
+  });
+  it('the way back from the words of a voice recording is off too while it saves', async () => { const p = await show(taken('audio'), { save: vi.fn(() => new Promise<never>(() => undefined)), start: { words: 'x', agreed: true, purpose: 'class' } }); await tap('Save'); await tap('Record again'); expect(p.onChangeWay).not.toHaveBeenCalled(); });
   it('without a connection it says that it is kept and goes later', async () => { await show(taken('photo'), { save: vi.fn(async () => ({ how: 'kept' as const })), start: { none: true, words: 'x' } }); await tap('Save'); expect(said()).toMatch(/Saved/); expect(said()).toMatch(/keep this page open|on this phone|tried again/i); });
 });
 describe('a child whose parent has not agreed', () => {
