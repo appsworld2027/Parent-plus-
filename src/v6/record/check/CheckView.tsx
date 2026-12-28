@@ -15,6 +15,7 @@ import { CaptureSheet, FilmBox, SoundBar, SwitchRow } from '../parts';
 import { SavedView } from './SavedView';
 import { download } from './download';
 import { asksHeard, canReview, choosePurpose, keepsSound, missing, nameOf, purposesFor, refusedFor, saveRequest, showsSkills, tapSkill, toggleNone, toggleWho, useSaid, visible, wordsAlone } from './model';
+import { showGuess, useLookFirst, useSeen } from '../../review/inSight';
 import { changePoint, cyclePointSkill, notThisChild, putNotes, writeNotes, type NotesIO } from './notes';
 import { AiButton, AiCard, Box, ChoiceRow, Confirm, Heading, LinkProgress, Points, SkillChips, Warn, Words, type AiState } from './parts';
 import type { Later, Problem, Saved } from './save';
@@ -68,6 +69,9 @@ export function CheckView(p: CheckViewProps) {
   /** A child is chosen or taken away while AI writes: what it was asked is no longer true. */
   const about = (change: (v: CheckValues) => CheckValues) => { if (asking.current) stop(); put(change); };
   const wordsOnly = () => { if (saving.current) return; stop(); setOnlyWords(true); put(wordsAlone); p.onForget(); };
+  // A point on a guessed child is saved only when its mark was in sight, as in the class review. "Keep" and "My teaching" name no child.
+  const guesses = v.purpose === 'keep' || v.purpose === 'me' || review ? [] : v.points.filter(q => q.guess && q.on && !!q.student), lookFirst = useLookFirst(), sawGuess = (ids: ReadonlySet<string>) => put(x => ({ ...x, points: x.points.map(q => (ids.has(q.id) ? { ...q, seen: true } : q)) })); useSeen(guesses, sawGuess);
+  const press = () => { if (saving.current || why) return; if (lookFirst(guesses, id => { sawGuess(new Set([id])); showGuess(id, `v6-point-${id}`); })) void save(); };
   async function save() {
     if (saving.current || why) return;
     if (review) { stop(); p.onReview({ ...(around.class && { class: { sessionId: around.class.sessionId, batchId: around.class.batchId } }), start: 'prepare', words: v.words.trim(), sounds: taken.sound ? [{ id: taken.id, sound: taken.sound, seconds: Math.floor(taken.seconds ?? 0), fromFile: taken.fromFile }] : [] }); return; }
@@ -84,7 +88,7 @@ export function CheckView(p: CheckViewProps) {
   const again = t(taken.fromFile ? 'check.choose-another' : taken.mode === 'photo' ? 'check.take-again' : 'check.record-again'), one = v.who.length === 1 ? around.kids.find(k => k.id === v.who[0]) : null, gallery = taken.fromFile ? ` ${t('check.gallery')}` : '';
   const purposes = purposesFor(around).map(id => ({ id, name: t(`check.${id}`) })), chosen = (id: string) => v.purpose === id || (id === 'class' && review);
   return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={leave(p.onClose)} message={problem ? t(problem) : note || undefined}
-    foot={<><View accessibilityLiveRegion="polite"><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : share && v.share ? 'picture.save-and-share' : 'check.save'))} onPress={() => { void save(); }} /></View><Quiet center>{share && v.share ? t('picture.only-these-go-to', { who: share.to(v, around, t) }) : t('check.nothing-to-parents')}</Quiet></>}>
+    foot={<><View accessibilityLiveRegion="polite"><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : share && v.share ? 'picture.save-and-share' : 'check.save'))} onPress={press} /></View><Quiet center>{share && v.share ? t('picture.only-these-go-to', { who: share.to(v, around, t) }) : t('check.nothing-to-parents')}</Quiet></>}>
     <View ref={all} pointerEvents={busy ? 'none' : 'auto'}>{taken.lost ? <Warn>{t('check.lost')}</Warn> : sees && taken.uri ? <View ref={box}><FilmBox kind={video ? 'video' : 'photo'} uri={taken.uri} seconds={taken.seconds ?? 0} onDiscard={leave(p.onDiscard)} again={again} onAgain={leave(p.onAgain)} seek={seek} onEnded={() => { setSeen(true); setEnded(true); }}>{video && ended && !!p.notes && !refused.length && ai.at !== 'done' && ai.at !== 'run' && <AiButton onPress={() => { void fill(); }} />}</FilmBox></View>
       : taken.mode === 'audio' ? <SoundBar sound={taken.blob} seconds={taken.seconds ?? 0} /> : taken.mode === 'file' ? <FileBox name={taken.fileName ?? t('check.your-file')} /> : null}
     {taken.fromFile && !!taken.fileName && taken.mode !== 'file' && <Quiet size={12} style={{ marginTop: 4 }}>{taken.fileName}</Quiet>}

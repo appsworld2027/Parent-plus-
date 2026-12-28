@@ -8,6 +8,7 @@ import { Chips, Quiet, Title } from '../../ui/v6/parts';
 import { sourceOf } from '../memory';
 import { Quote } from '../memory/parts';
 import { activitiesToAsk, addLine, editLine, moveLine, nextIdeas, nextSkill, tapActivity, tapChild, tick, type DraftFacts, type ReviewDraft } from './draft';
+import { guessId, showGuess, useSeen } from './inSight';
 import { answerAsk, callOf, kindOf, notThem, oneOfTwo, saidHe, type DraftLine } from './sort';
 
 type Props = { draft: ReviewDraft; facts: DraftFacts; away: ReadonlySet<string>; editing: string; onEditing: (id: string) => void; onChange: (d: ReviewDraft) => void; onSortAgain: (words: string) => void; /** Another number: go to the first question. */ look?: number; /** Go to this line: a guess that was not in sight yet. */ show?: { id: string } | null };
@@ -21,31 +22,17 @@ const Heading = ({ children, sub }: { children: string; sub?: string }) => <View
 
 /** A chip without the space it keeps to the next one: these stand in a row of their own. */
 const bare: ViewStyle = { marginTop: -3, marginRight: -4 };
-const lineId = (l: DraftLine) => `v6-line-${l.id}`, guessId = (l: DraftLine) => `v6-guess-${l.id}`;
-/** Its top and its end lie on the screen, and nothing covers them. */
-function inSight(id: string): boolean {
-  const e = document.getElementById(id), r = e?.getBoundingClientRect(); if (!e || !r || !r.height || !document.elementFromPoint) return false;
-  return [r.top + 4, r.bottom - 4].every(y => { const at = document.elementFromPoint(r.left + r.width / 2, y); return !!at && e.contains(at); });
-}
-/** The first guess that would be saved and never was in sight. In the phone's app nothing can be measured: there the coach's Save counts as before. */
-export function unseenGuess(all: readonly DraftLine[]): DraftLine | null {
-  if (Platform.OS !== 'web') return null; const open = all.filter(l => l.guess && l.on && !l.seen && kindOf(l) === 'line' && !!l.text.trim() && !inSight(guessId(l)));
-  const order = [...document.querySelectorAll('[data-testid=v6-guess]')].map(e => e.id); return open.sort((a, b) => order.indexOf(guessId(a)) - order.indexOf(guessId(b)))[0] ?? null;
-}
+const lineId = (l: DraftLine) => `v6-line-${l.id}`;
+/** Marked guesses that would be saved. */
+export const openGuesses = (all: readonly DraftLine[]) => all.filter(l => l.guess && l.on && kindOf(l) === 'line' && !!l.text.trim());
 const PLACES = [['class', 'rev.the-class'], ['student', 'rev.students'], ['you', 'rev.you'], ['next', 'rev.next-class']] as const;
 
 export function CheckLines({ draft: d, facts, away, editing, onEditing, onChange, onSortAgain, look = 0, show = null }: Props) {
   const words = d.box ?? null, setWords = (box: string | null) => onChange({ ...d, box });
   const { c, t, scale } = useLook(), [open, setOpen] = useState(''), [kid, setKid] = useState(''), [moving, setMoving] = useState<'' | 'where' | 'who'>(''), question = useRef<React.ComponentRef<typeof View>>(null), /** The line as it was before the coach began to change it. */ was = useRef<DraftLine | null>(null), [goTo, setGoTo] = useState<{ at: string } | null>(null);
   useEffect(() => { if (!look || Platform.OS !== 'web') return; const at = question.current as unknown as HTMLElement | null; at?.scrollIntoView?.({ block: 'center' }); at?.querySelector<HTMLElement>('[role=button],button')?.focus({ preventScroll: true }); }, [look]);
-  // Which guesses the coach has had in sight, whole and with nothing over them. Save asks for that (ReviewSheet.tsx).
-  const now = useRef({ d, onChange }); now.current = { d, onChange };
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const mark = () => { const { d: at, onChange: tell } = now.current, seen = new Set(at.lines.filter(l => l.guess && l.on && !l.seen && inSight(guessId(l))).map(l => l.id)); if (seen.size) tell({ ...at, lines: at.lines.map(l => (seen.has(l.id) ? { ...l, seen: true } : l)) }); };
-    const soon = setTimeout(mark, 300); document.addEventListener('scroll', mark, true); window.addEventListener('resize', mark); return () => { clearTimeout(soon); document.removeEventListener('scroll', mark, true); window.removeEventListener('resize', mark); };
-  }, [d.lines.length]);
-  useEffect(() => { if (!show || Platform.OS !== 'web') return; const l = d.lines.find(x => x.id === show.id), to = l && document.getElementById(lineId(l)); to?.focus({ preventScroll: true }); (l && document.getElementById(guessId(l)))?.scrollIntoView?.({ block: 'center' }); }, [show]); // eslint-disable-line react-hooks/exhaustive-deps -- once for each press on Save
+  useSeen(openGuesses(d.lines), ids => onChange({ ...d, lines: d.lines.map(l => (ids.has(l.id) ? { ...l, seen: true } : l)) }));
+  useEffect(() => { if (show && Platform.OS === 'web') showGuess(show.id, `v6-line-${show.id}`); }, [show]);
   const lines = (next: DraftLine[], more: Partial<ReviewDraft> = {}) => onChange({ ...d, ...more, lines: next }), of = (id: string | null) => facts.children.find(k => k.id === id) ?? facts.everyone.find(k => k.id === id), called = (id: string | null) => { const k = of(id); return k ? callOf(k, facts.children) : ''; };
   // The keyboard goes on where the coach was: at the line that was changed, else at the title.
   useEffect(() => { if (!goTo || Platform.OS !== 'web') return; const all = [...document.querySelectorAll<HTMLElement>('[data-testid=v6-review-sheet] [aria-label], [data-testid=v6-review-sheet] [tabindex="-1"]')], to = all.find(e => !!goTo.at && e.id === goTo.at) ?? all.find(e => e.tabIndex === -1 && !!e.querySelector('[role=heading]')); to?.focus({ preventScroll: true }); if (goTo.at) to?.scrollIntoView?.({ block: 'nearest' }); }, [goTo]);

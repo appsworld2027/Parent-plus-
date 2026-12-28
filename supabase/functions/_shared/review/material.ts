@@ -14,7 +14,7 @@ const SOMEBODY = /^(?:(?:and|but|then|so|also|now|later|today|aur|phir|और|�
 const ANYBODY = /(?<![\p{L}\p{M}])(?:he|she|his|her|him|they|them|their|usne|uska|uski|usko|use|isne|iska|iski|isko|inko|unko|unka|unki|unhe|unhen|woh|wo|vo|unhone|उसने|उसका|उसकी|उसको|उसे|इसने|इसका|इसकी|इसको|इसे|उनको|उनका|उनकी|उन्हें|वह|वो|उन्होंने)(?![\p{L}\p{M}])/iu;
 const LONG = 240, /** The database takes 500 letters a line. */ MOST = 460;
 /** Where the coach pauses in words without stops: at a comma, before "and then" or "but", and in Hindi behind the verb that ends a sentence. "Aur" alone may be "more" ("aur practice chahiye"), or stand between two names. */
-const ENDS = 'है|हैं|था|थी|थे|चाहिए|hai|hain|tha|thi|chahiye', PAUSE = new RegExp(`,\\s+|\\s+(?=(?:and then|but|then|phir|lekin|फिर|लेकिन|मगर)\\s)|\\s+(?=and\\s(?!\\p{Lu}))|(?<=(?<![\\p{L}\\p{M}])(?:${ENDS}))\\s+(?!(?:${ENDS}|ki|कि|to|तो|na|ना|jab|जब|hai|है)(?![\\p{L}\\p{M}]))`, 'giu');
+const ENDS = 'है|हैं|था|थी|थे|चाहिए|hai|hain|tha|thi|chahiye', PAUSE = new RegExp(`,\\s+|\\s+(?=(?:and then|but|then|phir|lekin|फिर|लेकिन|मगर)\\s)|(?<=(?<![\\p{L}\\p{M}])(?:${ENDS}))\\s+(?!(?:${ENDS}|ki|कि|to|तो|na|ना|jab|जब|hai|है)(?![\\p{L}\\p{M}]))`, 'giu');
 type Piece = { from: number; to: number; /** Cut between two words, for want of a stop. */ torn?: boolean };
 function cutUp(text: string): Piece[] {
   const out: Piece[] = [];
@@ -23,7 +23,9 @@ function cutUp(text: string): Piece[] {
   for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
-  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); return parts.map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); }).flatMap(tear);
+  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops: only then it is cut at every "and" as well (P358).
+    const at_and = parts.flatMap(p => { const said = text.slice(p.from, p.to); if (p.to - p.from <= LONG || !safetyOf(said)) return [p]; const cut: Piece[] = []; let from = p.from; for (const m of said.matchAll(/\s+(?=and\s)/giu)) { const end = p.from + m.index + m[0].length; if (end - from > 20) { cut.push({ from, to: end }); from = end; } } return [...cut, { from, to: p.to }]; });
+    return at_and.map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); }).flatMap(tear);
   /** Not in front of a capital: "Rehan" and "Khan" stay together. */
   function tear(p: Piece): Piece[] { const parts: Piece[] = []; let { from, torn } = p; while (p.to - from > MOST) { const room = text.slice(from, from + MOST), at = Math.max(...[...room.matchAll(/\s+(?=[^\s\p{Lu}])/gu)].map(m => m.index), room.lastIndexOf(' '), -1); if (at < 1) break; const end = from + at; parts.push({ from, to: end, torn }); from = end + (/^\s+/.exec(text.slice(end))?.[0].length ?? 0); torn = true; } return [...parts, { from, to: p.to, torn }]; }
 }

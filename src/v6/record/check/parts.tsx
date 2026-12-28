@@ -5,6 +5,7 @@ import { INK } from '../../../ui/v6/ink';
 import { Btn, FieldBox, T, Tap } from '../../../ui/v6/kit';
 import { useLook } from '../../../ui/v6/look';
 import { Quiet, Together } from '../../../ui/v6/parts';
+import { guessId } from '../../review/inSight';
 import { SwitchRow, clock } from '../parts';
 import type { Problem } from './notes';
 import type { CheckValues, Kid, Point, Skill } from './types';
@@ -68,13 +69,13 @@ function PointRow({ p, onChanging, onKeep, onRemove, onSkill, onShow, kids, onNo
     {p.on ? <Btn small kind="accent" title={t('check.idea-added')} onPress={() => onKeep(p.id)} style={{ alignSelf: 'center' }} /> : <><Btn small title={t('check.idea-add')} label={t('check.idea-add-label', { text: p.body })} onPress={() => onKeep(p.id)} style={{ alignSelf: 'center' }} /><Tap reach={{ top: 5, right: 5, bottom: 5, left: 5 }} accessibilityRole="button" accessibilityLabel={t('check.idea-no', { text: p.body })} onPress={() => onRemove(p.id)} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }}><T color={c.muted}>✕</T></Tap></>}</View>;
   const heard = [...p.quote].length > 38 ? `${[...p.quote].slice(0, 36).join('')}…` : p.quote;
   return <View style={row}><Tap role="checkbox" aria-checked={p.on} reach={{ top: 9, right: 9, bottom: 9, left: 9 }} accessibilityLabel={t('check.point-keep', { text: p.body })} onPress={() => onKeep(p.id)} style={{ width: 26, height: 26, marginVertical: 1, borderRadius: 9, borderWidth: 1.5, borderColor: p.on ? c.good : c.muted, backgroundColor: p.on ? c.good : 'transparent', alignItems: 'center', justifyContent: 'center' }}><T weight={800} color={c.onGood}>{p.on ? '✓' : ''}</T></Tap>
-    <View style={{ flex: 1 }}><Tap reach={{ ...NONE, top: 9 }} accessibilityRole="button" accessibilityLabel={t('check.point-edit', { text: p.body })} onPress={() => onChanging(p.id)} style={{ width: '100%', paddingVertical: 3 }}><T size={14.5} color={p.on ? c.ink : c.muted} style={!p.on && { textDecorationLine: 'line-through' }}>{p.body}</T></Tap>
+    <View style={{ flex: 1 }}><Tap nativeID={`v6-point-${p.id}`} reach={{ ...NONE, top: 9 }} accessibilityRole="button" accessibilityLabel={t('check.point-edit', { text: p.body })} onPress={() => onChanging(p.id)} style={{ width: '100%', paddingVertical: 3 }}><T size={14.5} color={p.on ? c.ink : c.muted} style={!p.on && { textDecorationLine: 'line-through' }}>{p.body}</T></Tap>
       <Together style={{ gap: 6, marginTop: 4, opacity: p.on ? 1 : 0.55 }}>
         {p.source === 'ai_saw' && p.at !== null ? <Tap under reach={{ top: 10, right: 2, bottom: 10, left: 2 }} accessibilityRole="button" accessibilityLabel={t('check.point-saw-label', { time: clock(p.at) })} onPress={() => onShow(p.at!)} style={[label, { backgroundColor: c.source }]}><T size={11.5} weight={600} line={1.2} color={c.date}>{t('check.point-saw', { time: clock(p.at) })}</T></Tap> : small(t('check.point-heard', { words: heard }), c.said, c.saidInk)}
         {p.edited && small(t('check.point-edited'), c.said, c.saidInk)}
         {p.skills.map(s => { const up = s.value === 'up'; return <Tap key={s.skill} under reach={{ top: 10, right: 2, bottom: 10, left: 2 }} accessibilityRole="button" accessibilityLabel={t(up ? 'check.point-skill-up' : 'check.point-skill-work', { skill: s.skill })} onPress={() => onSkill(p.id, s.skill)} style={[label, { backgroundColor: up ? c.goodSoft : c.warnSoft }]}><T size={11.5} weight={600} line={1.2} color={up ? c.good : c.warn}>{`${up ? '▲' : '○'} ${s.skill}`}</T></Tap>; })}
       </Together>
-      {!!p.guess && p.on && !!p.student && <><Quiet style={{ marginTop: 4 }} color={c.warn}>{t('check.point-guess', { name: kids.find(k => k.id === p.student)?.name ?? t('check.point-guess-child'), words: p.quote })}</Quiet><Btn small kind="ghost" title={t('check.point-not-them', { name: kids.find(k => k.id === p.student)?.shown ?? t('check.point-guess-child') })} onPress={() => onNotThem(p.id)} style={{ alignSelf: 'flex-start' }} /></>}</View></View>;
+      {!!p.guess && p.on && !!p.student && <View testID="v6-guess" nativeID={guessId(p)}><Quiet style={{ marginTop: 4 }} color={c.warn}>{t('check.point-guess', { name: kids.find(k => k.id === p.student)?.name ?? t('check.point-guess-child'), words: p.quote })}</Quiet><Btn small kind="ghost" title={t('check.point-not-them', { name: kids.find(k => k.id === p.student)?.shown ?? t('check.point-guess-child') })} onPress={() => onNotThem(p.id)} style={{ alignSelf: 'flex-start' }} /></View>}</View></View>;
 }
 /** The skills of the ticked points count over time only when the coach says so. */
 export function LinkProgress({ v, kids, onChange }: { v: CheckValues; kids: readonly Kid[]; onChange: (on: boolean) => void }) {
