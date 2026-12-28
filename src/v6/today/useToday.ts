@@ -19,7 +19,7 @@ import { movedOn, putOff } from './putOff';
 import { askedSince } from './asked';
 import { LONG_AWAY_DAYS, SHORT_AWAY_DAYS, awayDays } from './stage';
 import { createVisit } from './visit';
-import { buildToday, type TodayRows, type TodayView } from './model';
+import { buildToday, todayKey, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
 import { startTicker } from './ticker';
 
@@ -48,7 +48,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    Promise.all([seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
+    Promise.all([seen.read(todayKey(academyId, timezone), async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
       if (!live) return; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {

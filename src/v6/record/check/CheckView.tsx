@@ -90,6 +90,7 @@ export function CheckView(p: CheckViewProps) {
     {taken.fromFile && !!taken.fileName && taken.mode !== 'file' && <Quiet size={12} style={{ marginTop: 4 }}>{taken.fileName}</Quiet>}
     <Heading>{t('check.what-for')}</Heading>
     <ChoiceRow items={purposes} label={t('check.what-for')} on={chosen} onPick={id => put(x => choosePurpose(x, id, taken, around))} />
+    {around.unread && <Quiet style={{ marginTop: 6 }}>{t('check.class-unread')}</Quiet>}
     {around.class && (chosen('class') || v.purpose === 'student') ? <Quiet style={{ marginTop: 6 }}>{`${around.class.name}, ${v6Date(around.class.startsAt, { timeZone: p.timezone, year: false })}`}</Quiet> : v.purpose === 'keep' && <Quiet style={{ marginTop: 6 }}>{t('check.others-line')}</Quiet>}
     {chosen('class') && canReview(taken, around) && <Box><SwitchRow title={t('check.make-review')} sub={t('check.make-review-sub')} on={review} onChange={on => set({ purpose: on ? 'review' : 'class' })} /></Box>}
     {(v.purpose === 'class' || v.purpose === 'student') && around.class && around.activities.length > 0 && <><Quiet style={{ marginTop: 14 }}>{t('check.which-activity')}</Quiet><ChoiceRow items={around.activities.map(a => ({ id: a.key, name: a.name }))} label={t('check.which-activity')} on={id => v.activity?.key === id} onPick={id => set({ activity: v.activity?.key === id ? null : around.activities.find(a => a.key === id) ?? null })} /></>}

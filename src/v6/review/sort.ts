@@ -135,7 +135,7 @@ export function answerAsk(lines: readonly DraftLine[], at: number, student: stri
 }
 
 /* ---------- what review-sort answered ---------- */
-export type Idea = { key: string; text: string; /** The line it follows from. */ line: string };
+export type Idea = { key: string; text: string; /** The line it follows from. */ line: string; /** The AI service gave it. Left out: a fixed rule of the app, which is not called AI. */ ai?: true };
 export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext): { lines: DraftLine[]; ideas: Idea[] } {
   const names = bookOf(ctx), book = new Map(ctx.skills.concat(ALWAYS).map(s => [s.toLowerCase(), s])), ids = new Map<string, string>(), out: DraftLine[] = [];
   for (const l of [...answer.lines].sort((a, b) => a.from - b.from)) {
@@ -156,7 +156,7 @@ export function fromAnswer(answer: SortAnswer, words: string, ctx: SortContext):
 /** At most four, each from a ticked line, never ticked in advance, never from a safety word or a question. `given`: those of review-sort, where it answered. */
 export function ideasFor(lines: readonly DraftLine[], ctx: Pick<SortContext, 'children'>, t: Words, given?: readonly Idea[]): Idea[] {
   const on = lines.filter(l => l.on && !l.safety && kindOf(l) === 'line' && l.text.trim()), out: Idea[] = [], add = (key: string, text: string, line: string) => { if (out.length < 4 && !out.some(x => x.key === key)) out.push({ key, text, line }); };
-  if (given?.length) return given.filter(i => on.some(l => l.id === i.line)).slice(0, 4);
+  if (given?.length) return given.filter(i => on.some(l => l.id === i.line)).slice(0, 4).map(i => ({ ...i, ai: true as const }));
   const name = (id: string | null) => { const c = ctx.children.find(x => x.id === id); return c ? callOf(c, ctx.children) : null; };
   for (const l of on) if (l.section === 'student') { const who = name(l.student); if (who) for (const s of l.skills) if (s.value === 'work' && s.skill !== 'Engagement') add(`w${l.student}${s.skill}`, t('review.idea-more-time', { name: who, skill: s.skill.toLowerCase() }), l.id); }
   for (const l of on) if (l.section === 'you' && l.theme === THEMES[0]) add('ex', t('review.idea-shorter'), l.id);
