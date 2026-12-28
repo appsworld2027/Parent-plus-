@@ -4,7 +4,7 @@ vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { captionNames, preview, standing, suggestCaption, type MomentForShare } from '../src/v6/picture/model';
 
 const meera = { id: 'k1', name: 'Meera Shah' }, rehan = { id: 'k2', name: 'Rehan Iyer' }, kids = [meera, rehan];
-const m = (more: Partial<MomentForShare> = {}): MomentForShare => ({ id: 'c1', mode: 'photo', academy: 'a1', session: 's1', className: 'Little Artists', activity: 'Colour table', who: [meera], nobody: false, words: '', points: [], ...more });
+const m = (more: Partial<MomentForShare> = {}): MomentForShare => ({ id: 'c1', mode: 'photo', academy: 'a1', session: 's1', className: 'Little Artists', activity: 'Colour table', who: [meera], nobody: false, words: '', good: true, points: [], ...more });
 const yes = { photos: true, videos: true, sharing: true, ai_notes: false }, agreed = [{ student_id: 'k1', ...yes }, { student_id: 'k2', ...yes }], facts = { owner: true, agreements: agreed, connected: ['k1', 'k2'] };
 
 describe('whether a picture may be shared at all', () => {
@@ -30,6 +30,7 @@ describe('the suggested caption', () => {
     expect(suggestCaption(m({ points }), kids)).toBe('Mixed green all alone');
   });
   it('else the first sentence the coach wrote, without the time in front', () => expect(suggestCaption(m({ words: '0:04 Balanced for ten seconds. Then she sat down.' }), kids)).toBe('Balanced for ten seconds.'));
+  it('words without a "going well" are not known to be good: nothing is suggested, the coach writes', () => { for (const words of ['A classmate was unkind to her.', 'His mother has not paid the fee.']) expect(suggestCaption(m({ words, good: false }), kids)).toBe(''); });
   it('another child becomes a classmate; for the whole class every child becomes a child', () => { expect(suggestCaption(m({ words: 'Meera helped Rehan' }), kids)).toBe('Meera helped a classmate'); expect(suggestCaption(m({ words: 'Meera mixed green', who: [], nobody: true }), kids)).toBe('A child mixed green'); });
   it('words about somebody who got hurt are never suggested, nor a name the rule still finds', () => { expect(suggestCaption(m({ words: 'She got hurt on the beam' }), kids)).toBe(''); expect(suggestCaption(m({ words: 'With Rehanbhai at the table' }), kids)).toBe(''); });
   it('at most 140 letters, also when the last one takes two places', () => { const long = suggestCaption(m({ words: `${'x'.repeat(139)}😀😀` }), kids); expect([...long]).toHaveLength(140); expect(long.endsWith('😀')).toBe(true); });

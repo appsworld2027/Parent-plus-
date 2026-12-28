@@ -2,5 +2,5 @@
 export { CheckStep, type CheckStepProps } from './CheckStep';
 export type { SharePart } from './CheckView';
 export { defaultClass } from './around';
-export type { Saved, SoundStore } from './save';
+export { soundsOf, type Saved, type SoundStore } from './save';
 export type { Around, CheckValues, Kid, Point, Taken } from './types';

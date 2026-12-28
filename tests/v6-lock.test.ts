@@ -44,7 +44,7 @@ describe('the list of what is not V6.6 yet', () => {
   /** A version before of our own, so these tests also hold when the last screen of V6.6 is built and the real one is gone. */
   const OLD = 'coach-plus-old.html', old = (root: string) => join(root, DIR, 'prototype', OLD), lockOf = (root: string) => join(root, DIR, 'prototype/LOCK.json');
   const only = (root: string, ...lines: Line[]) => {
-    list(root, () => lines); status(root, plan.trace, 'In progress'); writeFileSync(old(root), 'V6.5');
+    list(root, () => lines); status(root, plan.trace, 'In progress'); status(root, 'V6.6-CHG-47', 'To do'); /* also once Plan is built */ writeFileSync(old(root), 'V6.5');
     writeFileSync(lockOf(root), JSON.stringify({ ...JSON.parse(readFileSync(lockOf(root), 'utf8')), before: { version: 'V6.5', file: OLD, sha256: createHash('sha256').update('V6.5').digest('hex'), listAtTheLock: ['plan', 'today'] } }));
   };
   it('one screen being built, with the old prototype beside the new one, is no problem', () => { const root = copy(); only(root, plan); expect(run(root).out).not.toMatch(/coach-plus-old|not-yet-v66/); });

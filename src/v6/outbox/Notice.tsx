@@ -17,6 +17,7 @@ import type { RouteName } from '../shell/routes';
 import type { CaptureData } from './capture';
 import { outbox, perTab } from './live';
 import type { Item } from './outbox';
+import { refusedReview, type ReviewData } from './review';
 import type { StudentsData } from './students';
 import { useOutbox } from './useOutbox';
 
@@ -40,10 +41,13 @@ export function WaitsLine() {
   return <View style={{ marginBottom: 8 }}>{online ? <OfflineBanner>{t(perTab ? 'outbox.waits-open' : 'outbox.waits')}</OfflineBanner> : perTab ? <OfflineBanner>{t('outbox.offline-open')}</OfflineBanner> : <OfflineBanner />}</View>;
 }
 function Refused({ item }: { item: Item }) {
-  const { t } = useLook(), { go, route, params } = useShell(), here = route === 'prep' && params.session === item.key;
+  const { t } = useLook(), shell = useShell(), { go, route, params } = shell, here = route === 'prep' && params.session === item.key;
   const card = (title: string, message: string, action: string, onPress: () => void) => <MessageCard alert icon="⚠️" title={title} message={message} action={action} onPress={onPress} />;
   if (item.kind === 'plan') return card(t('outbox.plan-refused'), t('outbox.plan-refused-message'), t(here ? 'outbox.ok' : 'outbox.open-my-plan'), () => { if (here) void outbox.told(item.id); else go('prep', { session: item.key }); });
-  if (item.kind === 'review') return card(t('review.refused'), t('review.refused-message'), t('review.open-feedback'), () => { void outbox.told(item.id); go('feedback'); });
+  if (item.kind === 'review') {
+    // The sheet brings the words back, on top of what is saved now; saving or discarding them there takes them out of the queue.
+    const { review, shown } = item.data as ReviewData; return card(t('review.refused'), t(refusedReview(item.why)), t('review.open-review'), () => shell.review({ class: { sessionId: review.session, batchId: shown.batch } }));
+  }
   // The words of a recording are still here; its own page says why and what can be done (V6.6-CHG-41).
   if (item.kind === 'capture') return card(t('rec1.refused'), t(refusal((item.data as CaptureData).hint ?? '')), t('rec1.open'), () => go('rec1', { id: item.key }));
   if (item.kind === 'students') {

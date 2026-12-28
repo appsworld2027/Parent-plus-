@@ -1,0 +1,58 @@
+PASS  06-1  ○  ->  Noted in 1 class. Too early to see a pattern
+PASS  06-1  ○○  ->  Noted in 2 classes. Too early to see a pattern
+PASS  06-1  ▲▲  ->  Noted in 2 classes. Too early to see a pattern
+PASS  06-2  ○○○  ->  Needed practice in 3 classes
+PASS  06-2  ○○○○  ->  Needed practice in 4 classes
+PASS  06-3  ○▲▲  ->  Was hard at first, going better in the last 2 classes
+PASS  06-3  ○○·▲·▲  ->  Was hard at first, going better in the last 2 classes
+PASS  06-4  ▲▲▲  ->  Going well in 3 classes
+PASS  06-4  ▲▲▲▲▲▲  ->  Going well in 6 classes
+PASS  06-5  ○▲○  ->  Up and down so far
+PASS  06-5  ▲○○  ->  Up and down so far
+PASS  06-5  ○○▲  ->  Up and down so far
+PASS  06-5  ▲▲○  ->  Up and down so far
+PASS  06-6  ▲○○○  ->  Needed practice in 3 classes
+PASS  06-6  ○▲○○○  ->  Needed practice in 4 classes
+PASS  06-3  ▲○▲▲  ->  Was hard at first, going better in the last 2 classes
+PASS  06-2  needs attention for work,work  ->  []
+PASS  06-2  needs attention for work,work,work  ->  [{"student":"00000000-0000-4000-8000-000000000007","name":"Mira Shah","skill":"Balance","sentence":"Needed practice in 3 classes"}]
+PASS  06-2  needs attention for work,up,work  ->  []
+PASS  06-2  needs attention for up,work,work  ->  []
+PASS  06-2  needs attention for up,up,up  ->  []
+PASS  06-7  three notes on one date are one class  ->  Noted in 1 class. Too early to see a pattern
+PASS  06-2  the same skill in other capitals is one skill
+PASS  06-7  two coaches on one date are one class  ->  Noted in 2 classes. Too early to see a pattern
+PASS  06-8  7 dates, the one without the skill is a date with no note at all  ->  days counted 7
+PASS  06-8  last 5 of 7, oldest first  ->  [null,"up","work",null,"up"]
+PASS  06-9  two notes in one class: no card
+PASS  06-9  two classes: first and newest  ->  Balance
+PASS  06-9  prefers ○ to ▲ over the more often noted  ->  Balance
+PASS  06-9  Engagement comes last, also when only it went from ○ to ▲ (the master does not say which wins; the prototype gives +10 and -5, so Engagement)  ->  Engagement
+PASS  44-4  a safety line is not "then"
+PASS  06-10  theme in 2
+PASS  06-10  theme in 3  ->  ["You said this after 3 of your last 3 classes"]
+PASS  06-10  praise in 4
+PASS  06-10  three times in one class is one class
+PASS  06-11  worked once
+PASS  06-11  worked twice
+PASS  06-11  once worked, twice only mentioned
+PASS  06-12  week 2 of month 1: yes and partly  ->  2
+PASS  06-12  month 2
+PASS  R88  a class without an answer
+PASS  06-12  one and many  ->  ["In 1 class where you said the aim was reached or partly reached","In 4 classes where you said the aim was reached or partly reached"]
+PASS  06-13  a child nobody mentioned has 0, in the count only  ->  {"classes":1,"children":[{"id":"00000000-0000-4000-8000-000000000007","name":"Mira Shah","count":1},{"id":"00000000-0000-4000-8000-000000000008","name":"Kabir Sen","count":0}]}
+PASS  06-13  a class with nothing kept is no class
+PASS  06-14  no percentage, score, rank or mastered in the texts of this lane  ->  7186 letters read
+PASS  07-8  Mira helped Kabir on the beam  ->  Mira helped a classmate on the beam
+PASS  07-8  Mira and kabir ran  ->  Mira and a classmate ran
+PASS  07-8  Mira held Kabir’s hand  ->  Mira held a classmate’s hand
+PASS  07-8  Mira was next to Kabeer  ->  Mira was next to a classmate
+PASS  07-8  Mira ne Kabir ko help kiya  ->  Mira ne a classmate ko help kiya
+PASS  07-8  मीरा ने कबीर की मदद की  ->  मीरा ने a classmate की मदद की
+PASS  07-8  Mira sat with Rose  ->  Mira sat with a classmate
+PASS  07-8  Mira ran with KABIR SEN  ->  Mira ran with a classmate
+PASS  07-8  Mira played with arav  ->  Mira played with a classmate
+PASS  07-8 (remark: a nickname nobody told the app is not found, known limit)  Mira played with Aaru  ->  Mira played with Aaru
+PASS  07-8  Mira found it a joy  ->  Mira found it a joy
+PASS  07-8  Mira drew Rose  ->  Mira drew a classmate
+PASS  07-8  an ordinary word stays  ->  {"body":"Drew a rose","quote":"Mira drew a rose and will try again"}
