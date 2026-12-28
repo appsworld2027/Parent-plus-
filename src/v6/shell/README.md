@@ -2,13 +2,14 @@
 
 Owner: lane W1 (`src/v6/shell/**`, `src/ui/v6/**`, `App.tsx`). Lanes edit only their own folder.
 
-1. **Add your screen** in `src/v6/<lane>/index.ts`, under the prototype's own route name (`routes.ts` lists all 56 and which lane owns each):
+1. **Add your screen** in `src/v6/<lane>/index.ts`, under the prototype's own route name (`routes.ts` lists all 63 and which lane owns each):
    ```ts
    export const lane: LaneModule = { screens: { classes: ClassesScreen, class: ClassScreen } };
    ```
    Until then the app shows the earlier screen named in `routes.ts`. `EXPO_PUBLIC_COACH_V6=off` switches every V6 screen off.
 2. **Move** with `useShell()`: `go(route, params)`, `replace(route, params)` after a finished form, `back()`, `tab('today')`, `earlier('Support')` for a screen V6 has no place for, `toast(text)`, `setWaiting(true)` for the bell's red dot. `useUnsaved(dirty)` asks before unsaved work is lost. A step back inside one screen goes through `leave(then)`; a form in a sheet says `<Sheet unsaved={dirty}>`.
    **Back** is one list for the browser and the phone (`src/ui/v6/back.ts`). `TitleBar`, `Sheet` and the shell are already in it: a screen that gives `TitleBar` its own `onBack` for an inner step gets the browser's Back with it. Only a Back you draw yourself needs `useBack(STEP, close)`. `useShell().behind` says whether another screen is behind this one.
+   **The two sheets of V6.6** open over any screen, which stays as it is under them: `record({ way, class, activity, studentIds, purpose, back })` is Record anything, `review({ class, start, words, sounds })` the class review. Everything is optional; `sheets.ts` says what each one means. Record in the bottom bar is `record()`; `BottomBar` finds it by itself. What both sheets are drawn with is in `src/v6/record/parts.tsx`, its interface at the top of the file.
 3. **Look** with `useLook()`: `t('today.next-class', {…})` for words, `lib.toneText`, `lib.themeText`, `lib.picture`, `c.main`, `c.accent`, `c.panelFrom` … for colours, `coach` for name, subject and gender, `chosen` and `change()` for the saved look. No screen holds a colour, a font or a sentence: `tests/v6-own-nothing.test.ts` fails if it does.
 4. **New words** go in your own file `src/library/data/copy/lanes/<lane>.en.json` as `"<screen>.<short-name>": "…"`, then run `node scripts/build-copy-seed.mjs`. Never edit another lane's file.
 5. **Start somewhere else than Today** (unfinished setup, an invitation): add `start` for the lanes week, invited or look in `registry.ts`, from a small file of its own (`week/start.ts`): it is asked before any of their screens is fetched. Asked once per sign-in, in the order invited, week, look.
