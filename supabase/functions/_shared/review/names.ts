@@ -97,6 +97,8 @@ const IS_DOING = new Set([...PEOPLE_DO].filter(w => !/^(?:ka|ki|ke|se|का|क
 const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman');
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** "Taught", "climbed", "was": behind a name it says what somebody does. */
+/** A word that is somebody's name as well: with a capital inside a sentence it is most likely the name. */
+export const alsoAName = (raw: string): boolean => EVERYDAY.has(norm(raw));
 export const doesIt = (raw: string): boolean => { const k = norm(raw); return IS_DOING.has(k) || DID.has(k) || /^[a-z]{2,}ed$/.test(k); };
 /** Letters this rule cannot read (Urdu, Cyrillic and others): a name in them would not be found, so the sentence is not sent. */
 export const unreadable = (text: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}\u0900-\u0D7F]/u.test(text.replace(UNSEEN, ''));

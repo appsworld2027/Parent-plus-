@@ -3,7 +3,7 @@
 import type { Words } from '../../library';
 import { ENDINGS, PLAIN_ENGLISH, SMALL_WORDS, childNamesOf, namesIn } from '../../shared/childNames';
 import { isThing } from '../../../supabase/functions/_shared/review/doer';
-import { disguise, doesIt, nobodysName, soundsLike } from '../../../supabase/functions/_shared/review/names';
+import { alsoAName, disguise, doesIt, nobodysName, soundsLike } from '../../../supabase/functions/_shared/review/names';
 
 export type KnownChild = { id: string; name: string; /** Left the academy: their name still does not belong on another child's page. */ left?: boolean };
 export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? '';
@@ -76,9 +76,9 @@ const capitalLike = (from: string, to: string) => (/^\p{Lu}/u.test(from) ? to.ch
 /* ---------- for a parent: a proof that nobody else is named ---------- */
 const set = (s: string): ReadonlySet<string> => new Set(s.split(' ').map(w => w.normalize('NFC')));
 /** Words that are names as well: a name with a capital, and wherever a person stands. */
-const NAME_WORDS = set('prince princess king queen raj khushi diya joy hope grace faith angel lucky rose ruby pearl lily iris jade dawn summer sunny star tara chand asha shanti jaya mark rob bill will may june april august');
+const NAME_WORDS = set('prince princess king queen raj khushi joy hope grace faith angel lucky rose ruby pearl lily iris jade dawn summer sunny star chand asha shanti jaya mark rob bill will may june april august');
 /** Capitals inside a sentence that are nobody's. */
-const CAPITALS = set('english hindi marathi gujarati tamil telugu kannada punjabi bengali urdu sanskrit french maths math january february march july september october november december');
+const CAPITALS = set('monday tuesday wednesday thursday friday saturday sunday english hindi marathi gujarati tamil telugu kannada punjabi bengali urdu sanskrit french maths math january february march july september october november december');
 /** Things of a class that stand where a person can ("with clay", "to music"). */
 const THINGS = set('classmate classmates partner friend friends teacher coach left right respect steady slow quick deep loud quiet proper correct regular daily extra full simple difficult hard clay glue chalk paint paper tape string rope cloth sand water music rhythm sound wool cardboard foam wood wire thread ribbon tissue cotton foil mud dough beam floor wall mat cone hoop net ball bat racket stick ladder bench chair table board screen drum piano guitar tabla keyboard violin flute scissors tweezers chopsticks crayon pencil pen brush marker care pride pleasure delight courage enthusiasm support guidance encouragement reminders prompting assistance gend rassi kagaz rang sangeet कैंची पेंसिल गेंद रस्सी कागज रंग संगीत ब्रश किताब कॉपी');
 /** Behind these a new somebody begins: "while zubin watched". */
@@ -91,7 +91,7 @@ export function maybeSomebody(text: string, own: string): boolean {
   return all.some(({ w, from }, i) => {
     const k = w.toLocaleLowerCase(); if (mine.has(k) || (INDIAN.test(w) !== INDIAN.test(own) && sounds.has(bones(w))) || [...w].length < 2 || (/['’]$/.test(text.slice(0, from)) && k.length < 3)) return false;
     const beside = (n: number) => { const x = all[n]; return x && /^[\s'’-]*$/.test(n < i ? text.slice(x.to, from) : text.slice(from + w.length, x.from).replace(/^['’]s(?!\p{L})/u, '')) ? x.w : ''; }, before = beside(i - 1), next = beside(i + 1), starts = i === 0 || /[.!?।\n]\s*$/.test(text.slice(all[i - 1].to, from));
-    const name = NAME_WORDS.has(k), known = !name && (nobodysName(w) || THINGS.has(k) || isThing(w) || doesIt(w) || CAPITALS.has(k)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
+    const inside = /^\p{Lu}/u.test(w) && !starts && [...w].length > 2 && !CAPITALS.has(k), name = NAME_WORDS.has(k) || (inside && alsoAName(w)), known = !name && (nobodysName(w) || THINGS.has(k) || isThing(w) || doesIt(w) || CAPITALS.has(k)), does = doesIt(next) || HE_DOES.test(next) || (WITH_HIM.test(next) && SAATH.test(all[i + 2]?.w ?? ''));
     if (/^\p{Lu}/u.test(w) && !starts && !known && w !== w.toLocaleUpperCase() && !/(?<!\p{L})(?:the|our)\s+(?:\p{Lu}[\p{L}\p{M}]*\s+)*$/iu.test(text.slice(0, from))) return true;
     if (known) return false; if (does && (name || HE_DOES.test(next) || WITH_HIM.test(next) || (!starts && (!before || AND_THEN.test(before))))) return true;
     return (NEXT_TO.test(before) || (TO.test(before) && HANDS.test(text.slice(0, from)))) && (name || !NO_PERSON.test(w));
