@@ -80,5 +80,8 @@
  "today.part-close": "Close",
  "today.tell-the-parents": "Tell the parents",
  "today.you-approve-every-message": "You approve every message.",
+ "today.asked-timings-once": "A parent asked about timings",
+ "today.asked-timings": "Parents asked about timings {count} times",
+ "today.asked-on-your-page": "On your page",
  "today.tick-not-saved": "Not saved. Tap it again in a moment."
 }

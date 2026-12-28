@@ -9,6 +9,7 @@
 //   await phone.remove(id)                             "Remove the sound", "Delete". Throws when it is still there.
 //   await phone.saveDraft('record' | 'review', data, [{ id, blob, seconds }])     words (anything JSON can hold) and sounds, never a picture. 24 hours from when it was begun. A sound that is there already in the same length is not written again. Throws PhoneError.
 //   await phone.draft<T>('record' | 'review')          { data, sounds, at } or null.  phone.dropDraft(...) after Save and Discard. To keep the sound of a draft: keep() first, then dropDraft().
+//                                                      A last argument, when it was begun, for a draft that moves to another place: it keeps its own 24 hours, the older time wins, and one that is over throws.
 //                                                      A coach with two academies: `review ${academy}`, `record ${academy}` is one draft for each. The plain name is another draft.
 //   PhoneError.why: 'full' no space left · 'blocked' this browser keeps nothing (private window, the phone's app) · 'kind' a video, a photo or anything else that may not stay (a chosen sound without a type: give the Blob its type first) · 'signed-out' the coach left meanwhile · 'failed'.
 //

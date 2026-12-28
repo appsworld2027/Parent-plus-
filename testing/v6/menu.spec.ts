@@ -39,3 +39,6 @@ for (const [role, titles] of [['coach', ['🌱 My teaching', '🎙 Recordings', 
 test('My teaching and Recordings open from the menu, and Back returns to it', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { rpcs: { my_captures: [], my_teaching: [], class_memory: [] } }); await openMenu(page); for (const [name, route] of [['🌱 My teaching', 'teach'], ['🎙 Recordings', 'recs']] as const) { await button(page, new RegExp(name)).click(); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); }
 });
+test('a coach whose subject is not known is given no subject’s name', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { expertise: [] }); await openMenu(page); await expect(page.getByTestId('v6-menu').getByText('Ananya', { exact: true }).first()).toBeVisible(); await expect(page.getByTestId('v6-menu').getByText(/Drawing|Activity/)).toHaveCount(0);
+});

@@ -1,0 +1,70 @@
+  25 failed
+    testing/v6/more-student.spec.ts:52:3 › safety: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › safety, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › quarrel: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › quarrel, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › both lines: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › both lines, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › families: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › families, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › family: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › family, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › enrolments: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › enrolments, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › pause: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › pause, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › leaving: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › leaving, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:52:3 › transfer: the V6 frame, with the shared buttons, fields and Back 
+    testing/v6/more-student.spec.ts:66:38 › transfer, M text at 320, 390 and 430: nothing is cut off or on top of something else, and every button answers in 44 points 
+    testing/v6/more-student.spec.ts:79:1 › safety card: saved for this child only, and nothing of it is in a toast, the address or the device 
+    testing/v6/more-student.spec.ts:85:1 › safety card changed on another phone: both are shown, nothing is saved until the owner has chosen, and then over the card that was shown 
+    testing/v6/more-student.spec.ts:93:1 › an invited coach: the safety card is not asked for and warns, families only tell and have no Invite 
+    testing/v6/more-student.spec.ts:98:1 › families: Invite goes to that student in V6, Back returns; a list that fails can be tried again 
+    testing/v6/more-student.spec.ts:103:1 › families: disconnecting asks first, and a failure keeps the family 
+    testing/v6/more-student.spec.ts:108:1 › enrolments: a pause, then a transfer that only half worked, say exactly what is true 
+    testing/v6/opening.spec.ts:50:1 › a coach’s public page, opened while the font is on its way: the dark ground only, never the coach app’s opening; then the page (QA-DEF-13509) 
+  424 passed (16.1m)
+  4 failed
+    testing/v6/verify.spec.ts:6:42 › Verify your number matches V6 (drawing) ───────────────────────
+    testing/v6/verify.spec.ts:6:42 › Verify your number matches V6 (phonetics) ─────────────────────
+    testing/v6/verify.spec.ts:6:42 › Verify your number matches V6 (gymnastics) ────────────────────
+    testing/v6/verify.spec.ts:6:42 › Verify your number matches V6 (football) ──────────────────────
+  335 passed (12.8m)
+  25 failed
+    testing/v6/class.spec.ts:42:40 › what was kept stands above the plan, as V6 draws it, before the class and once it is over, drawing 
+    testing/v6/class.spec.ts:42:40 › what was kept stands above the plan, as V6 draws it, before the class and once it is over, phonetics 
+    testing/v6/class.spec.ts:50:1 › Class history and the child open their own screens; Review this class opens the review 
+    testing/v6/growth.spec.ts:40:118 › an invited coach is told growth is the owner’s, growth ──────
+    testing/v6/growth.spec.ts:40:118 › an invited coach is told growth is the owner’s, glance ──────
+    testing/v6/growth.spec.ts:40:118 › an invited coach is told growth is the owner’s, sim ─────────
+    testing/v6/growth.spec.ts:40:118 › an invited coach is told growth is the owner’s, opps ────────
+    testing/v6/looks.spec.ts:11:3 › Sketchbook with Peach matches V6, drawing ──────────────────────
+    testing/v6/looks.spec.ts:11:3 › Ink Night with Rose matches V6, drawing ────────────────────────
+    testing/v6/looks.spec.ts:11:3 › Sketchbook with Sky matches V6, drawing ────────────────────────
+    testing/v6/looks.spec.ts:11:3 › Ink Night with Gold matches V6, drawing ────────────────────────
+    testing/v6/looks.spec.ts:11:3 › Story Corner with Violet matches V6, phonetics ─────────────────
+    testing/v6/looks.spec.ts:11:3 › Sound Lab with Pink matches V6, phonetics ──────────────────────
+    testing/v6/looks.spec.ts:11:3 › Story Corner with Aqua matches V6, phonetics ───────────────────
+    testing/v6/looks.spec.ts:11:3 › Sound Lab with Gold matches V6, phonetics ──────────────────────
+    testing/v6/looks.spec.ts:11:3 › Sunrise Hall with Mint matches V6, gymnastics ──────────────────
+    testing/v6/looks.spec.ts:11:3 › Night Court with Coral matches V6, gymnastics ──────────────────
+    testing/v6/looks.spec.ts:11:3 › Sunrise Hall with Sky matches V6, gymnastics ───────────────────
+    testing/v6/looks.spec.ts:11:3 › Night Court with Lilac matches V6, gymnastics ──────────────────
+    testing/v6/looks.spec.ts:11:3 › Stadium Green with Purple matches V6, football ─────────────────
+    testing/v6/looks.spec.ts:11:3 › Floodlight with Green matches V6, football ─────────────────────
+    testing/v6/looks.spec.ts:11:3 › Stadium Green with Orange matches V6, football ─────────────────
+    testing/v6/looks.spec.ts:11:3 › Floodlight with Gold matches V6, football ──────────────────────
+    testing/v6/pixels.spec.ts:30:24 › passes: everything one point further down ────────────────────
+    testing/v6/seen-offline.spec.ts:75:1 › never read: the screen says so, and reads by itself when the connection returns 
+  292 passed (9.8m)
+  1 failed
+    testing/v6/plan.spec.ts:89:1 › "no mats" and then the line is lost: the lesson with mats is on no screen any more, and the right one comes back by itself 
+  746 passed (27.4m)
+  4 failed
+    testing/v6/parts.spec.ts:86:1 › every part matches V6 in words, place, size, colour and shape ──
+    testing/v6/parts.spec.ts:90:64 › the parts that change with the subject match V6 for phonetics ─
+    testing/v6/parts.spec.ts:90:64 › the parts that change with the subject match V6 for gymnastics 
+    testing/v6/parts.spec.ts:90:64 › the parts that change with the subject match V6 for football ──
+  398 passed (10.7m)
+  9 passed (1.2m)

@@ -1,0 +1,5 @@
+PASS  A1  "Diya helped a friend finish.": Diya, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  the prototype’s own words: only Mira is asked about  ->  {"q":["Which Mira?"],"b":["Answer 1 question to save"]}
+PASS  A1  "Rohan was brave and Diya drew a tree.": Diya, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  "Aarav helped a friend finish.": Aarav, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  "Kabir drew a tree.": Kabir, one child of that name in the class, a capital letter: not asked  ->  []

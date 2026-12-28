@@ -22,7 +22,7 @@ import { activitiesOf, type ClassActivity } from '../classes/activities';
 import type { RecordAsk } from '../shell/sheets';
 
 export type TodayBodyProps = { /** Reads Today again. */ reload?: () => void;
-  view: TodayView; /** Classes ended here that Today still shows as running. */ ended: readonly string[]; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
+  view: TodayView; /** Questions about timings on their page while they were away. */ asked: number; /** Classes ended here that Today still shows as running. */ ended: readonly string[]; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
   /** What the coach did and said in the running class (V6.6-CHG-43). */ during: { done: ReadonlySet<string>; lastTime: (a: ClassActivity) => string | null; onDone: (a: ClassActivity, done: boolean) => void };
   record: (ask: RecordAsk) => void; /** The review of the class that just ended: its card, and whether it is saved (V6.6-CHG-44). */ review: { card: React.ReactNode; saved: boolean };
@@ -133,7 +133,8 @@ export function TodayBody(p: TodayBodyProps) {
     return <>
       <P.Hero minHeight={190} top={6} over={hi(t('today.welcome-back-name'))} title={a} accentTitle={b} />
       <P.Card top={12}><P.Label>{t('today.while-you-were-away')}</P.Label>
-        <P.ListRow lead={<P.Mark>✓</P.Mark>} title={t('today.everything-is-safe')} sub={t('today.classes-students-notes')} last={!idea} />
+        <P.ListRow lead={<P.Mark>✓</P.Mark>} title={t('today.everything-is-safe')} sub={t('today.classes-students-notes')} last={!idea && !p.asked} />
+        {p.asked > 0 && <P.ListRow lead={<P.Mark>💬</P.Mark>} title={p.asked === 1 ? t('today.asked-timings-once') : t('today.asked-timings', { count: p.asked })} sub={t('today.asked-on-your-page')} last={!idea} />}
         {idea && <P.ListRow lead={<P.Mark>💡</P.Mark>} title={t('today.a-new-idea-for-your-next-class')} sub={idea} last />}
       </P.Card>
       {idea && <DraftNotice pack={course.pack} pull={8} />}
