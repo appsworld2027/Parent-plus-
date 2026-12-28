@@ -2,7 +2,7 @@
 // Disposable in-memory database with every live file, fictional data. Storage is only its table here: deleting the file itself is the Edge Function's.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SharedPictureCard } from '../src/contracts/classReview';
-import { academy, admin, art, coach, dev, id, kabirLink, mira, mira2, miraLink, other, owner, parent, parent2, rival, s2, tara, v66World, type World } from './v66-database';
+import { academy, admin, art, coach, dev, id, kabir, kabirLink, mira, mira2, miraLink, other, owner, parent, parent2, rival, s2, tara, v66World, type World } from './v66-database';
 
 let w: World;
 const [cap, media, share, cap2, media2, share2] = [1, 2, 3, 4, 5, 6].map(id), BUCKET = 'parentplus-class-media', BYTES = 1234;
@@ -34,23 +34,27 @@ describe('a picture for one parent', () => {
     const r = await shared(); expect(await send()).toEqual(r); expect(await send(mira, 'Another caption')).toBe('P0409:different'); expect(await send(mira, 'Again', { s: share2 })).toBe('P0409:different'); expect(await prepare(mira, cap, media2)).toBe('P0409:different'); expect(await w.rows('select 1 from public.parent_feedback_handoffs')).toHaveLength(1);
   });
   it('needs the parent\u2019s yes to photos and to sharing, and for a still of a video also to videos, at both steps', async () => {
-    await keep(); expect(await prepare()).toBe('42501:agreement'); await agree(true, true, false); expect(await prepare()).toBe('42501:agreement'); await agree(false, true, true); expect(await prepare()).toBe('42501:agreement'); await agree(true, false, true); expect(await prepare()).toMatch(/\.jpg$/);
+    await agree(); await keep(cap, { students: [mira] }); await agree(false, false, false); expect(await prepare()).toBe('42501:agreement'); await agree(true, true, false); expect(await prepare()).toBe('42501:agreement'); await agree(false, true, true); expect(await prepare()).toBe('42501:agreement'); await agree(true, false, true); expect(await prepare()).toMatch(/\.jpg$/);
     await agree(true, true, true); await keep(cap2, { mode: 'video', students: [mira] }); await agree(true, false, true); expect(await prepare(mira, cap2, media2)).toBe('42501:agreement');
     await upload(`${academy}/${s2}/${media}.jpg`); await agree(true, true, false); expect(await send()).toBe('42501:agreement'); expect(await feed(parent)).toEqual([]);
   });
   it('a child of another class date, two children or a caption that names another child do not go', async () => {
-    await agree(); await keep(); for (const x of [dev, tara]) expect(await prepare(x)).toBe('22023:child'); await upload(await prepare()); for (const caption of ['Mira and Kabir mixed green', 'Better than kabir', 'Next to Kabir Sen']) expect(await send(mira, caption)).toMatch(/^(22023|P0409):/);
+    await agree(); await keep(cap, { students: [mira] }); for (const x of [dev, tara]) expect(await prepare(x)).toBe('22023:child'); await upload(await prepare()); for (const caption of ['Mira and Kabir mixed green', 'Better than kabir', 'Next to Kabir Sen']) expect(await send(mira, caption)).toMatch(/^(22023|P0409):/);
     for (const caption of ['', ' ', 'x'.repeat(141), null]) expect(await send(mira, caption as string)).toBe('22023:form'); expect(await w.rows('select 1 from public.observations')).toHaveLength(0); expect(await send(mira, 'Mira mixed green')).toMatchObject({ parents: 1 });
   });
-  it('is refused when no parent of the child is connected: nothing waits in the cloud', async () => { await w.fn('record_coach_media_consent', { target_academy: academy, target_student: mira2, guardian_name: 'P', evidence_note: 'On paper', allow_photos: true, allow_videos: true, allow_parent_sharing: true }); await keep(); expect(await prepare(mira2)).toBe('P0409:not_connected'); expect(await w.rows('select 1 from public.class_media')).toHaveLength(0); });
+  it('two children who can be seen, or a child the coach did not name, do not go: exactly the one of the recording, or nobody', async () => {
+    await agree(); await agree(true, true, true, parent2, kabirLink); await keep(cap, { students: [mira, kabir] }); for (const x of [mira, kabir, null]) expect(await prepare(x)).toBe('22023:child'); await keep(cap2, { students: [mira] }); for (const x of [kabir, null]) expect(await prepare(x, cap2)).toBe('22023:child');
+    await keep(id(7)); expect(await prepare(mira, id(7))).toBe('22023:child'); expect(await prepare(null, id(7))).toMatch(/jpg$/); expect(await w.rows('select 1 from public.class_media')).toHaveLength(1);
+  });
+  it('is refused when no parent of the child is connected: nothing waits in the cloud', async () => { await w.fn('record_coach_media_consent', { target_academy: academy, target_student: mira2, guardian_name: 'P', evidence_note: 'On paper', allow_photos: true, allow_videos: true, allow_parent_sharing: true }); await keep(cap, { students: [mira2] }); expect(await prepare(mira2)).toBe('P0409:not_connected'); expect(await w.rows('select 1 from public.class_media')).toHaveLength(0); });
   it('comes only from a photo or a video of a class, not from a sound, a PDF or a recording without a class', async () => { await agree(); for (const [i, more] of [{ mode: 'audio' }, { mode: 'file' }, { mode: 'text' }, { session: null, purpose: 'keep' }].entries()) { await keep(id(70 + i), more); expect(await prepare(mira, id(70 + i), id(80 + i))).toBe('22023:form'); } });
   it('is a JPEG of at most 5 MB, uploaded once to its own place, and must have arrived', async () => {
-    await agree(); await keep(); for (const b of [0, 5_242_881, null]) expect(await prepare(mira, cap, media, b)).toBe('22023:form'); const path = await prepare(); expect(path).toBe(`${academy}/${s2}/${media}.jpg`); expect(await prepare()).toBe(path); expect(await send()).toBe('P0409:upload'); expect(await upload(path.replace(media, media2))).toBe('42501:');
+    await agree(); await keep(cap, { students: [mira] }); for (const b of [0, 5_242_881, null]) expect(await prepare(mira, cap, media, b)).toBe('22023:form'); const path = await prepare(); expect(path).toBe(`${academy}/${s2}/${media}.jpg`); expect(await prepare()).toBe(path); expect(await send()).toBe('P0409:upload'); expect(await upload(path.replace(media, media2))).toBe('42501:');
     await w.as(coach); expect(await upload(path)).toBe('42501:'); await w.as(owner); expect(await upload(path, { size: 99 })).toBe(path); expect(await send()).toBe('P0409:upload');
   });
-  it('a name of an activity that names another child stays away from the card', async () => { await agree(); await keep(cap, { activity_name: 'Kabir\u2019s game', activity_key: 'own:kabir s game' }); await upload(await prepare()); await send(); expect((await feed(parent))[0].snapshot.moment).toMatchObject({ activity: null }); });
+  it('a name of an activity that names another child stays away from the card', async () => { await agree(); await keep(cap, { students: [mira], activity_name: 'Kabir\u2019s game', activity_key: 'own:kabir s game' }); await upload(await prepare()); await send(); expect((await feed(parent))[0].snapshot.moment).toMatchObject({ activity: null }); });
   it('only the owner shares, for now (V6-GAP-26)', async () => {
-    await agree(); for (const u of [coach, admin]) { await w.as(u); const c = id(u === coach ? 91 : 92); await keep(c, { students: [mira] }); expect(await prepare(mira, c)).toBe('42501:owner'); } await w.as(owner); await keep(); await upload(await prepare()); for (const u of [coach, other, rival, parent]) { await w.as(u); expect(await send()).toBe('42501:access'); expect(await take()).toBe('42501:access'); expect(await prepare()).toBe('42501:access'); } await w.as(null); expect(await send()).toBe('42501:');
+    await agree(); for (const u of [coach, admin]) { await w.as(u); const c = id(u === coach ? 91 : 92); await keep(c, { students: [mira] }); expect(await prepare(mira, c)).toBe('42501:owner'); } await w.as(owner); await keep(cap, { students: [mira] }); await upload(await prepare()); for (const u of [coach, other, rival, parent]) { await w.as(u); expect(await send()).toBe('42501:access'); expect(await take()).toBe('42501:access'); expect(await prepare()).toBe('42501:access'); } await w.as(null); expect(await send()).toBe('42501:');
   });
 });
 
@@ -73,7 +77,7 @@ describe('gone again', () => {
   });
   it.each([['photos', [false, true, true]], ['sharing', [true, true, false]]] as const)('the yes to %s withdrawn', async (_, a) => { await shared(); await agree(...a); await closed(); });
   it('the yes to videos withdrawn: only a still of a video goes', async () => {
-    await agree(); await keep(); await upload(await prepare()); await send(); await keep(cap2, { mode: 'video', students: [mira] }); await upload(await prepare(mira, cap2, media2)); await send(mira, 'From the film', { c: cap2, m: media2, s: share2 }); await agree(true, false, true);
+    await agree(); await keep(cap, { students: [mira] }); await upload(await prepare()); await send(); await keep(cap2, { mode: 'video', students: [mira] }); await upload(await prepare(mira, cap2, media2)); await send(mira, 'From the film', { c: cap2, m: media2, s: share2 }); await agree(true, false, true);
     expect((await feed(parent)).map(f => f.snapshot.note)).toEqual(['Mixed green all alone']); expect(await due()).toEqual([`${academy}/${s2}/${media2}.jpg`]);
   });
   it('withdrawn through the older screen of parent or coach', async () => { await shared(); await w.as(parent); await w.call('select public.parent_media_permission($1, true, true, false)', [miraLink]); await closed(); });
@@ -85,7 +89,7 @@ describe('gone again', () => {
   it('a recording cannot be deleted while its picture is out, and can afterwards', async () => { await shared(); await w.as(owner); expect(await w.fn('delete_capture', { p_capture: cap })).toBe('P0409:shared'); await take(); expect(await w.fn('delete_capture', { p_capture: cap })).toEqual({ id: cap }); expect(await w.rows('select capture_id from public.moment_shares')).toEqual([{ capture_id: null }]); });
   it('deleting the review says how many pictures of the class are out, and leaves them', async () => { await shared(); await w.as(owner); await w.fn('save_class_review', { p_review: { id: id(50), session: s2, mode: 'taps', aim: 'yes' }, p_lines: [], p_skills: [], p_reflections: [], p_expected_revision: 0 }); expect(await w.fn('delete_class_review', { p_review: id(50) })).toEqual({ id: id(50), pictures: 1 }); expect(await sees(parent)).toEqual([1, 1]); });
   it('uploaded and never shared: on the list after an hour, not before; the same for one that never arrived', async () => {
-    await agree(); await keep(); await upload(await prepare()); await keep(cap2); await prepare(mira, cap2, media2); expect(await due()).toEqual([]); await w.root(); await w.db.exec(`update public.class_media set created_at = now() - interval '61 minutes'`); expect((await due()).sort()).toEqual([media, media2].map(m => `${academy}/${s2}/${m}.jpg`)); await w.as(owner); expect(await send()).toBe('P0409:upload');
+    await agree(); await keep(cap, { students: [mira] }); await upload(await prepare()); await keep(cap2, { students: [mira] }); await prepare(mira, cap2, media2); expect(await due()).toEqual([]); await w.root(); await w.db.exec(`update public.class_media set created_at = now() - interval '61 minutes'`); expect((await due()).sort()).toEqual([media, media2].map(m => `${academy}/${s2}/${m}.jpg`)); await w.as(owner); expect(await send()).toBe('P0409:upload');
   });
   it('a removed child or share leaves no file behind', async () => { await shared(); await w.root(); await w.db.exec(`delete from public.moment_shares`); expect(await due()).toEqual([`${academy}/${s2}/${media}.jpg`]); });
 });

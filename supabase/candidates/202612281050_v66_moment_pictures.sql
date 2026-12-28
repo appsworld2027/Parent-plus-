@@ -152,6 +152,8 @@ create or replace function coach_private.v66_receivers(cap public.captures, c pu
 declare kids uuid[]; got uuid[]; today date;
 begin
   if cap.mode not in ('photo', 'video') or c.id is null then perform coach_private.v66_refuse('form'); end if;
+  -- Exactly the one child the coach said can be seen, or nobody (V6-R-87, OPEN-1).
+  if array(select x.student_id from public.capture_students x where x.capture_id = cap.id) <> array_remove(array[child], null) then perform coach_private.v66_refuse('child', child::text); end if;
   kids := coach_private.v66_children(c);
   if child is not null then
     if child <> all(kids) then perform coach_private.v66_refuse('child', child::text); end if;
