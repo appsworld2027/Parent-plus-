@@ -154,5 +154,10 @@
  "memory.coach-ai-saw": "AI saw, the coach checked",
  "review.refused": "Your class review was not saved",
  "review.refused-message": "This class was reviewed on another phone meanwhile. Your words are still on this phone.",
- "review.open-feedback": "Open Feedback"
+ "review.open-feedback": "Open Feedback",
+ "review.tap-joined": "Joined in well",
+ "review.tap-help": "Needed more help",
+ "review.tap-quiet": "Quiet today",
+ "review.act-worked": "{activity} worked well",
+ "review.act-not": "{activity} did not work for most of the group"
 }
