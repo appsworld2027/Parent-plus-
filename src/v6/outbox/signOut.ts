@@ -5,7 +5,9 @@ import { onThisPhone } from '../record/store/here';
 import { feedbackForms } from '../students/forms';
 import { outbox } from './live';
 
-export const hasUnsentWork = async (owner?: string) => (await Promise.all([outbox.unsent(owner), classDrafts.any(owner), feedbackForms.any(), onThisPhone.any(owner) /* a kept sound or an unfinished recording (V6.6) */])).some(Boolean);
+export const hasUnsentWork = async (owner?: string) => (await Promise.all([outbox.unsent(owner), classDrafts.any(owner), feedbackForms.any()])).some(Boolean);
+/** A kept sound or an unfinished recording (V6.6). Asked apart: the phone's store takes a moment longer, and a question that is due anyway does not wait for it. */
+export const hasSoundHere = (owner?: string) => onThisPhone.any(owner);
 export const removeUnsentWork = (owner?: string) => Promise.all([outbox.wipe(owner), classDrafts.wipe(owner), feedbackForms.wipe(), onThisPhone.wipe(owner)]);
 const again = async (work: () => Promise<unknown>) => { try { return await work(); } catch { await new Promise(r => setTimeout(r, 2_000)); return work(); } };
 /** The service ended the session, or no sign-in is stored at all: nobody was asked, so marks (ids only) wait for the same coach, and everything that can hold a name goes.

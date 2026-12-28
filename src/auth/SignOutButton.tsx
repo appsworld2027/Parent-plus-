@@ -5,7 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { attendanceDrafts } from '../classes/localDrafts';
 import { observationDrafts } from '../observations/localDrafts';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { hasUnsentWork } from '../v6/outbox/signOut';
+import { hasSoundHere, hasUnsentWork } from '../v6/outbox/signOut';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useLook } from '../ui/v6/look';
 import { useAuth } from './AuthProvider';
@@ -32,7 +32,8 @@ export function useSignOut({ loadVoiceDrafts }: Props) {
     let summary = unsentSummary({ attendance: 0, observation: 0, unreadable: true }, t);
     try {
       const [att, obs, voice, waits] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now()), hasUnsentWork(session?.user.id)]);
-      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, other: waits, unreadable: voice === null }, t);
+      const said = (other: boolean) => unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, other, unreadable: voice === null }, t);
+      const known = said(waits); summary = known.warn || !await hasSoundHere(session?.user.id) ? known : said(true);
     } catch { /* Warn before deleting an unreadable draft too. */ }
     setBusy(false);
     setItems(summary.lines);
