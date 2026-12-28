@@ -21,7 +21,7 @@ const BODY = '[data-testid=v6-review-sheet] > div:last-child';
 const roll = (page: Page, root: string, to: number) => page.evaluate(([sel, n]) => { const e = [...document.querySelectorAll<HTMLElement>(`${sel}, ${sel} *`)].find(x => x.tagName !== 'TEXTAREA' && /auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 20); if (!e) return 0; const way = e.scrollHeight - e.clientHeight; e.scrollTop = Math.round(way * Number(n)); return way; }, [root, to] as const);
 async function beside(page: Page, browser: Browser, who: Subject, info: Info, name: string, script: string, edit?: () => void) {
   for (const [where, to] of [['top', 0], ['middle', 0.5], ['end', 1]] as const) {
-    const v6 = await v6Review(browser, who, script, { edit }), theirs = await roll(v6, '#p1 .hov .hsh', to);
+    const v6 = await v6Review(browser, who, script, { edit }); await v6.evaluate(() => { document.querySelectorAll('#p1 .rvs.idea').forEach(e => { e.textContent = 'Idea'; }); }) /* only what the AI service gave is called AI (15039); these are the fixed rules */; const theirs = await roll(v6, '#p1 .hov .hsh', to);
     await expect.poll(async () => Math.abs(theirs - await roll(page, BODY, to)), { message: `the length of the page is V6's ${theirs}` }).toBeLessThanOrEqual(2); await sameSheet(page, v6, info, `${name}-${who.id}-${where}`);
   }
 }
@@ -91,8 +91,8 @@ test('every line shows its source, and one tap opens its exact words', async ({ 
 test('ideas: at most four, never on in advance, saved only when added, gone with their line', async ({ page }) => {
   await wrote(page, 'Aarav needs practice with colour mixing. Kabir needs practice with focus. Diya needs practice with following steps. I spent too much time explaining. The gallery walk worked well.'); const adds = button(page, /^Add: /); await expect(adds).toHaveCount(4); await expect(button(page, '✓ Added')).toHaveCount(0); await expect(button(page, 'Save 5 notes')).toBeVisible();
   await button(page, 'Add: Give Aarav more time on colour mixing').click(); await expect(button(page, 'Save 6 notes')).toBeVisible(); await line(page, 'Needs practice with colour mixing').click(); await expect(sheet(page).getByText('Give Aarav more time on colour mixing')).toHaveCount(0); await expect(button(page, 'Save 4 notes')).toBeVisible(); await expect(button(page, 'Add: Bring in the gallery walk earlier')).toBeVisible();
-  await button(page, 'AI idea').first().click(); await expect(sheet(page).getByText('Because you said “Kabir needs practice with focus.”')).toBeVisible(); await button(page, 'No thanks: Start with a shorter explanation').click(); await expect(sheet(page).getByText('Start with a shorter explanation')).toHaveCount(0); await button(page, 'Add: Give Kabir more time on focus').click();
-  expect((await save(page, 'Save 5 notes')).p_lines.filter((l: any) => l.section === 'next')).toEqual([expect.objectContaining({ source: 'ai_idea', body: 'Give Kabir more time on focus' })]);
+  await button(page, 'Idea').first().click(); await expect(sheet(page).getByText('Because you said “Kabir needs practice with focus.”')).toBeVisible(); await button(page, 'No thanks: Start with a shorter explanation').click(); await expect(sheet(page).getByText('Start with a shorter explanation')).toHaveCount(0); await button(page, 'Add: Give Kabir more time on focus').click();
+  expect((await save(page, 'Save 5 notes')).p_lines.filter((l: any) => l.section === 'next')).toEqual([expect.objectContaining({ source: 'added', body: 'Give Kabir more time on focus' })]);
 });
 test('a sentence with a safety word is marked and makes no idea', async ({ page }) => {
   await wrote(page, 'Aarav needs practice with focus and hurt his knee. Diya was brave.'); await expect(sheet(page).getByText('This line stays with you. It is never offered for a parent.')).toHaveCount(1); await expect(button(page, 'AI idea')).toHaveCount(0);
