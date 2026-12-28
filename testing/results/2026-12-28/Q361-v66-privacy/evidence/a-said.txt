@@ -1,0 +1,17 @@
+ok  A02 class: not taken over, nothing of it is sent
+ok  A02 class: taken over is "said", typed is "moment" -> [["moment",false,"Good energy today."],["said",false,"TELLMARK my mum shouted at me. We ran to the wall."]]
+ok  A02 class: taken over and changed stays "said" -> [["moment",false,"Good energy today."],["said",true,"TELLMARK her mum shouted at me loudly. We ran to the wall."]]
+ok  A02 class: tapped twice -> [["moment",false,"Good energy today."],["said",false,"TELLMARK my mum shouted at me. We ran to the wall. TELLMARK my mum shouted at me. We ran to the wall."]]
+ok  A02 class: only a piece is left -> [["said",true,"My mum shouted"]]
+ok  A02 student: not taken over, nothing of it is sent
+ok  A02 student: taken over is "said", typed is "moment" -> [["moment",false,"Good energy today."],["said",false,"TELLMARK my mum shouted at me. We ran to the wall."]]
+ok  A02 student: taken over and changed stays "said" -> [["moment",false,"Good energy today."],["said",true,"TELLMARK her mum shouted at me loudly. We ran to the wall."]]
+ok  A02 student: tapped twice -> [["moment",false,"Good energy today."],["said",false,"TELLMARK my mum shouted at me. We ran to the wall. TELLMARK my mum shouted at me. We ran to the wall."]]
+ok  A02 student: only a piece is left -> [["said",true,"My mum shouted"]]
+ok  A02 me: not taken over, nothing of it is sent
+ok  A02 me: taken over is "said", typed is "moment" -> [["moment",null,"Good energy today."],["said",null,"TELLMARK my mum shouted at me. We ran to the wall."]]
+ok  A02 me: taken over and changed stays "said" -> [["moment",null,"Good energy today."],["said",null,"TELLMARK her mum shouted at me loudly. We ran to the wall."]]
+ok  A02 me: tapped twice -> [["moment",null,"Good energy today."],["said",null,"TELLMARK my mum shouted at me. We ran to the wall. TELLMARK my mum shouted at me. We ran to the wall."]]
+ok  A02 me: only a piece is left -> [["said",null,"My mum shouted"]]
+ok  A02 keep: not taken over, nothing of it is sent
+ok  A02 keep: taken over is "said", typed is "moment" -> []

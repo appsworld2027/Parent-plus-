@@ -2,8 +2,10 @@
 // While the card is in view the server is asked again whether this parent may still see it: every half minute, when the card comes back into view and when the app comes back to the front. A clear no takes picture and caption away at once; no answer does not.
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
+import { loadAsync } from 'expo-font';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { shipped as t } from '../library';
+import { v6Fonts } from '../start/fonts';
 import { Text } from '../ui/Typography';
 import { PictureCard } from '../ui/v6/PictureCard';
 import { pictureLine } from '../ui/v6/pictureLine';
@@ -15,6 +17,9 @@ import { PrivateMedia } from './PrivateMedia';
 /** The feed scrolls in a box of its own; a margin counts only from the edge of that box. */
 function scrollBox(e: Element): Element | null { for (let up = e.parentElement; up; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY)) return up; return null; }
 const WEB = Platform.OS === 'web', eyes = () => WEB && typeof IntersectionObserver !== 'undefined';
+/** The card is set in V6's letters. The parent's app has its own, so they are fetched with the first card, once; without them the card is still readable. */
+let letters: Promise<void> | null = null;
+const cardLetters = () => (letters ??= (async () => { await loadAsync([v6Fonts()] as never); })().catch(() => { letters = null; }));
 const ASK_AGAIN_MS = 30_000, BUCKET = 'parentplus-class-media';
 /** `turn`: goes up with every new try, so that the picture is asked for afresh. */
 type State = 'opening' | 'failed' | 'gone' | { path: string; turn: number };
@@ -24,6 +29,7 @@ export function SharedPicture({ item, client, onGone }: { item: ParentFeedback; 
     if (!eyes()) return; const card = here.current as unknown as Element;
     const eye = new IntersectionObserver(all => setNear(all[all.length - 1].isIntersecting), { root: scrollBox(card), rootMargin: '200px' }); eye.observe(card); return () => eye.disconnect();
   }, []);
+  const [, drawAgain] = useState(false); useEffect(() => { if (!near) return; let on = true; void cardLetters().then(() => { if (on) drawAgain(true); }); return () => { on = false; }; }, [near]);
   const gone = state === 'gone', shown = useRef(false);
   useEffect(() => {
     if (!near || gone) return; let on = true;

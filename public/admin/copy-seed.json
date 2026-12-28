@@ -3540,7 +3540,7 @@
 {"id":"app|crec.reviewed-by","place":"Saved class review","label":"","vars":["coach"],"max":30,"options":["Reviewed by {coach}"],"sort":190003},
 {"id":"app|crec.reviewed-by-coach","place":"Saved class review","label":"","vars":[],"max":50,"options":["Reviewed by the coach of this class"],"sort":190004},
 {"id":"app|crec.about-safety","place":"Saved class review","label":"","vars":[],"max":70,"options":["About a child’s safety. Never sent to parents."],"sort":190005},
-{"id":"app|actm.minutes","place":"Activity memory","label":"","vars":["minutes"],"max":30,"options":["{minutes} minutes"],"sort":190006},
+{"id":"app|actm.minutes","place":"Activity memory","label":"","vars":["part","minutes"],"max":40,"options":["{part} · {minutes} minutes"],"sort":190006},
 {"id":"app|crec.refused","place":"Saved class review","label":"","vars":[],"max":60,"options":["Not deleted. Please try again in a moment."],"sort":190007},
 {"id":"app|chist.their-covered-one","place":"Class history","label":"","vars":["count"],"max":110,"options":["In {count} class where the coach said the aim was reached or partly reached"],"sort":190008},
 {"id":"app|chist.their-covered","place":"Class history","label":"","vars":["count"],"max":110,"options":["In {count} classes where the coach said the aim was reached or partly reached"],"sort":190009},

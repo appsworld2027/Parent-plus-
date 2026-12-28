@@ -27,10 +27,10 @@ export function createDrafts(store: DraftStore, now: () => number = Date.now) {
     b.there = { main: first ? rootOf(first.draft) : '', aside: second ? rootOf(second.draft) : '' };
     for (const k of [first, second]) if (k && alive(k) && !b.gone.has(rootOf(k.draft)) && ![b.kept, b.older].some(x => x && rootOf(x.draft) === rootOf(k.draft))) { if (!b.kept) b.kept = k; else b.older ??= k; } tell();
   };
-  const put = (b: Box, sheet: DraftSheet, k: KeptDraft) => store.saveDraft(b.owner, sheet, { academy: b.academy, draft: k.draft, since: k.since } satisfies Data, k.draft.sounds.flatMap(s => { const blob = k.sounds.get(s.id); return blob ? [{ id: s.id, blob, seconds: s.seconds }] : []; }));
+  const put = (b: Box, sheet: DraftSheet, k: KeptDraft) => store.saveDraft(b.owner, sheet, { academy: b.academy, draft: k.draft, since: k.since } satisfies Data, k.draft.sounds.flatMap(s => { const blob = k.sounds.get(s.id); return blob ? [{ id: s.id, blob, seconds: s.seconds }] : []; }), k.since);
   /** Makes the phone hold what this box holds. The one put aside is written before its place is taken, and its place is emptied last, so that it is always somewhere. */
   const write = (b: Box) => { const at = ++b.turn; return queue(async () => {
-    if (!stands(b)) return; await learn(b); if (at !== b.turn || !stands(b)) return; /* something newer is behind it */ const { kept, older, there } = b, root = kept ? rootOf(kept.draft) : '', old = older ? rootOf(older.draft) : '';
+    if (!stands(b)) return; await learn(b); if (at !== b.turn || !stands(b)) return; /* something newer is behind it */ mine(b); /* what ran out meanwhile is not written */ const { kept, older, there } = b, root = kept ? rootOf(kept.draft) : '', old = older ? rootOf(older.draft) : '';
     if (older && old !== there.aside) { if (there.aside) await store.dropDraft(b.owner, aside(b)); await put(b, aside(b), older); there.aside = old; }
     if (!kept || root !== there.main) { await store.dropDraft(b.owner, main(b)); there.main = ''; } if (kept) { await put(b, main(b), kept); there.main = root; }
     if (!older && there.aside) { await store.dropDraft(b.owner, aside(b)); there.aside = ''; }
