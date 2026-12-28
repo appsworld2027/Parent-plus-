@@ -8,7 +8,7 @@ import { ScreenFailed } from './states';
 import { BAR_HEIGHT, dockShown } from './toastPlace';
 import { Calm, START_FIT, fit, type Fit, type Measured } from './fit';
 
-const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, OPENS_MS = 1000, AGAIN_MS = 500;
+const WEB = Platform.OS === 'web', TOP = 11, UNDER = 20, /** Record stands 20 points over the menu (V6.6). */ RECORD = 24, OPENS_MS = 1000, AGAIN_MS = 500;
 /** How long the app has run: the coach may set the phone's date while it is open. */
 const clock = () => performance.now();
 type Rect = { y: number; height: number };
@@ -67,7 +67,7 @@ function useKeyboard(): number {
 }
 function Dock({ fixed, menu }: { fixed: Fitting; /** The bottom menu follows. */ menu: boolean }) {
   useSyncExternalStore(fixed.subscribe, fixed.version, fixed.version);
-  const { c } = useLook(), bottom = useBottomSpace(), under = menu ? TOP : Math.max(UNDER, bottom + 8), node = fixed.docked ? fixed.actions.get(fixed.docked)?.node : null; fixed.under = under;
+  const { c } = useLook(), bottom = useBottomSpace(), under = menu ? RECORD : Math.max(UNDER, bottom + 8), node = fixed.docked ? fixed.actions.get(fixed.docked)?.node : null; fixed.under = under;
   useLayoutEffect(() => { fixed.refocus(); });
   useEffect(() => { if (!node) { fixed.bar = 0; dockShown.set(0); } }, [node, fixed]); useEffect(() => () => dockShown.set(0), []);
   if (!node) return null;
