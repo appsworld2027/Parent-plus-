@@ -34,14 +34,14 @@ const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with
 
 type Part = 'over' | 'moments' | 'next';
 /** The part a moment was opened from, so Back returns to it. Opening the child afresh starts at Overview, as in V6.6. */
-let left: { child: string; part: Part } | null = null;
+let left: { /** This very place in the app: Back finds it, another way in does not. */ at: Params; part: Part } | null = null;
 seen.onForget(() => { left = null; });
 /** The page does not wait longer than this for the notes: everything else on it works without them. */
 const WAIT_MS = 2500;
 export function StudentScreen({ params }: { params: Params }) {
   const { t } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, missed, reload } = usePeople(true, true), owner = appRole(role) === 'Owner';
   const spelt = useSpellings(academy), today = dayIn(timezone), id = params.student ?? '';
-  const memory = useMemory(null), agreement = useAgreement(academy, id), { shares } = useShares({ student: id }), [part, setPart] = useState<Part>(() => { const was = left; left = null; return was?.child === id ? was.part : 'over'; }), [late, setLate] = useState(false);
+  const memory = useMemory(null), agreement = useAgreement(academy, id), { shares } = useShares({ student: id }), [part, setPart] = useState<Part>(() => { const was = left; left = null; return was?.at === params ? was.part : 'over'; }), [late, setLate] = useState(false);
   const [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [familyFailed, setFamilyFailed] = useState(false), [again, setAgain] = useState(0);
   const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false), returned = useReturned();
   const [behind, setBehind] = useState<'safety' | 'classes' | 'families' | null>(null);
@@ -85,7 +85,7 @@ export function StudentScreen({ params }: { params: Params }) {
   // Asked at the tap: a class may have begun since this page was drawn.
   const record = () => { const begun = lastBegun(people.sessions, people.roster.enrolments.filter(e => e.student_id === kid.id), Date.now(), iso => dayIn(timezone, new Date(iso))); shell.record({ studentIds: [kid.id], purpose: 'student', ...(begun && { class: { sessionId: begun.id, batchId: begun.batch_id } }) }); };
   const shareOf = (n: MemoryNote) => (n.capture && shares?.find(s => s.capture_id === n.capture)) || null;
-  const open = (m: Moment) => { left = { child: kid.id, part }; const share = shareOf(m.note); if (share) shell.go('shr1', { share: share.id }); else if (m.note.capture && m.note.mine) shell.go('rec1', { id: m.note.capture }); else shell.go('crec', { session: m.day.session }); };
+  const open = (m: Moment) => { left = { at: params, part }; const share = shareOf(m.note); if (share) shell.go('shr1', { share: share.id }); else if (m.note.capture && m.note.mine) shell.go('rec1', { id: m.note.capture }); else shell.go('crec', { session: m.day.session }); };
   const all = { days, child, children, timeZone: timezone };
   return <Page title={kid.name} sub={kid.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}>
     <Segments label={t('student.parts', { student: kid.name })} items={[{ id: 'over' as const, name: t('student.overview') }, { id: 'moments' as const, name: moments.length ? t('student.moments-count', { count: moments.length }) : t('student.moments') }, { id: 'next' as const, name: t('student.next-steps') }]} value={part} onChange={setPart} />

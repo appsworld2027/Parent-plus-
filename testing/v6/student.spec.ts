@@ -52,6 +52,7 @@ test('two classes are too early for a pattern, three are enough (V6-R-82)', asyn
 });
 test('an owner reads whose line a staff coach’s is', async ({ page }) => {
   await openChild(page, SUBJECTS[0], 'Aarav', memory([klass(SESSIONS[3], { mine: false, coach_id: 'other', coach_name: 'Neha', notes: [say('Joined in well')] })])); await expect(page.getByText(/^The coach said/)).toBeVisible(); await expect(page.getByText(/^You said/)).toHaveCount(0);
+  await expect(page.getByText('Noticed last · Mon, 21 Dec', { exact: true })).toBeVisible(); await expect(page.getByText(/\byou\b/i)).toHaveCount(0);
 });
 test('a line kept while they were in another class stays with the child', async ({ page }) => {
   await openChild(page, SUBJECTS[0], 'Aarav', memory([{ ...klass(SESSIONS[0], { notes: [say('Loved the clay')] }), batch_id: uuid(77), class_name: 'Clay' }])); await expect(page.getByText('Loved the clay', { exact: true })).toBeVisible();
@@ -59,6 +60,7 @@ test('a line kept while they were in another class stays with the child', async 
 test('a moment opens where it is kept, and Back returns to Moments; the child opened afresh starts at Overview', async ({ page }) => {
   await openChild(page, SUBJECTS[0], 'Aarav', memory([klass(SESSIONS[3], { notes: [say('Joined in well')] })])); await button(page, /^Moments/).click(); await page.getByText('Joined in well', { exact: true }).click(); await expect(page.getByTestId('v6-crec')).toBeVisible();
   await button(page, 'Back').click(); await expect(button(page, /^Moments/)).toHaveAttribute('aria-pressed', 'true'); await button(page, 'Back').click(); await page.getByText('Aarav', { exact: true }).click(); await expect(button(page, 'Overview')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, /^Moments/).click(); await page.getByText('Joined in well', { exact: true }).click(); await expect(page.getByTestId('v6-crec')).toBeVisible(); await tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await expect(button(page, 'Overview')).toHaveAttribute('aria-pressed', 'true');
 });
 test('Record a moment opens Record over this page', async ({ page }) => { await open(page); await button(page, 'Record a moment with Aarav').click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); });
 test('the notes could not be read: the page says so, claims nothing about the child, and everything else on it works', async ({ page }) => {
