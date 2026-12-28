@@ -19,34 +19,39 @@ async function call<K extends keyof ClassReviewFunctions>(client: Client, name: 
 export async function loadAgreements(academy: string, session: string, client = usual()): Promise<MediaAgreementRow[] | null> { try { return await call(client, 'class_media_agreements', { p_academy: academy, p_session: session }) ?? []; } catch (e) { if (unknown(e)) return null; throw e; } }
 
 /** `ordinary`: words of the caption the coach said are no names. `ids`: made once for a recording, so the same try again changes nothing. */
-export type Sending = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: readonly string[]; ids: { media: string; share: string } };
-export type ShareResult = { state: 'shared'; id: string; parents: number } | { state: 'failed'; /** The sentence for the coach. */ why: AppTextKey; /** The same may go well another time. */ again: boolean };
+export type Sending = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: readonly string[]; ids: { media: string; share: string }; /** false: the coach has signed out, so no further step is asked. */ still?: () => boolean };
+/** unknown: the last answer was lost. The parent may have the picture, so neither is said. */
+export type ShareResult = { state: 'shared'; id: string; parents: number } | { state: 'unknown' } | { state: 'failed'; /** The sentence for the coach. */ why: AppTextKey; /** The same may go well another time. */ again: boolean };
 const REASONS: Partial<Record<ClassReviewHint, AppTextKey>> = { agreement: 'picture.not-shared-agreement', not_connected: 'picture.not-shared-connected', owner: 'picture.not-shared-owner', child: 'picture.not-shared-child', one_child: 'picture.not-shared-child', cancelled: 'picture.not-shared-cancelled' };
+class SignedOut extends Error {}
 function whyNot(e: unknown): ShareResult {
   const reason = REASONS[hintOf(e) as ClassReviewHint]; if (reason) return { state: 'failed', why: reason, again: false };
   if (['deleted', 'different'].includes(hintOf(e))) return { state: 'failed', why: 'picture.not-shared', again: false };
-  // "access" for an owner: the recording itself has not arrived yet, it waits on this phone. Then the same may go well later.
+  if (e instanceof SignedOut) return { state: 'failed', why: 'picture.not-shared', again: false };
+  // For an owner: the recording itself has not arrived yet, it waits on this phone. The same may go well later.
+  if (hintOf(e) === 'access') return { state: 'failed', why: 'picture.not-shared-waiting', again: true };
   if (noAnswer(e)) return { state: 'failed', why: 'picture.not-shared-connection', again: true };
   // The older rule about names answers without a hint (contract, CLASS_REVIEW_HINTS).
   if (!hintOf(e) && ['22023', 'P0409', '40001'].includes(codeOf(e))) return { state: 'failed', why: 'picture.not-shared-name', again: false };
   return { state: 'failed', why: 'picture.not-shared', again: true };
 }
-export async function sharePicture({ moment: m, bytes, caption, ordinary, ids }: Sending, client = usual()): Promise<ShareResult> {
-  const child = m.who[0]?.id ?? null, said = caption.trim();
+export async function sharePicture({ moment: m, bytes, caption, ordinary, ids, still = () => true }: Sending, client = usual()): Promise<ShareResult> {
+  const child = m.who[0]?.id ?? null, said = caption.trim(), go = () => { if (!still()) throw new SignedOut(); }; let last = false;
   try {
     if (m.who.length > 1 || (!child && !m.nobody)) return { state: 'failed', why: 'picture.not-shared-child', again: false };
     // "different" here: this recording has its picture already, as after a lost answer. Step 2 then gives the answer of the first time, or refuses.
     const path = await call(client, 'prepare_moment_picture', { p_capture: m.id, p_media: ids.media, p_student: child, p_bytes: bytes.length }).catch(e => { if (hintOf(e) === 'different') return null; throw e; });
+    go();
     if (path !== null) {
       if (!path.startsWith(`${m.academy}/${m.session}/${ids.media}.`)) throw new Error('Picture path not confirmed');
       const put = await client.storage.from(CLASS_PICTURE_BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
       // After a lost answer the file is there already. The database looks at it itself.
       if (put.error && !['409', 'Duplicate'].includes(String((put.error as { statusCode?: unknown }).statusCode))) throw put.error;
     }
-    await sayOrdinary(client, child ?? m.academy, said, ordinary);
+    go(); await sayOrdinary(client, child ?? m.academy, said, ordinary); go(); last = true;
     const r = await call(client, 'share_moment_picture', { p_request: ids.share, p_capture: m.id, p_media: ids.media, p_student: child, p_caption: said });
     return { state: 'shared', id: r.id, parents: r.parents };
-  } catch (e) { return whyNot(e); }
+  } catch (e) { return last && noAnswer(e) ? { state: 'unknown' } : whyNot(e); }
 }
 
 const COLUMNS = 'id,academy_id,batch_id,session_id,coach_id,capture_id,student_id,media_id,observation_id,activity_name,caption,from_video,shared_at,withdrawn_at,file_deleted_at';
