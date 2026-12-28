@@ -38,6 +38,9 @@ export const lastFive = (days: readonly ClassDay[]): ClassDay[] => days.slice(-5
 export const childNotes = (days: readonly ClassDay[], student: string): ChildNote[] => days.flatMap(d => d.notes.filter(n => n.section === 'student' && n.student === student).map(n => ({ ...n, session: d.session, batch: d.batch, className: d.className, startsAt: d.startsAt, reviewed: d.reviewed })));
 export const childClasses = (notes: readonly ChildNote[]): number => new Set(notes.map(n => n.session)).size;
 
+/** The children the academy lists for this coach, and everybody a line was kept about: an invited coach's list has no child who left their classes. */
+export function everyone(children: readonly KnownChild[], days: readonly ClassDay[]): KnownChild[] { const known = new Set(children.map(c => c.id)); return [...children, ...childrenIn(days).filter(c => c.name && !known.has(c.id)).map(c => ({ ...c, left: true }))]; }
+
 /* ---------- a skill of a child ---------- */
 export type SkillKind = 'early' | 'work' | 'up' | 'mixed';
 export type SkillMemory = { skill: string; kind: SkillKind; sentence: string; /** One for each class that noted it, oldest first. */ seen: { session: string; startsAt: string; value: SkillValue }[] };
@@ -101,7 +104,8 @@ export const activityLine = (a: ActivityMemory, t: Words): string => [times(t, a
 export const neededPracticeAt = (a: ActivityMemory, here?: Here): string[] => { const newest = new Map<string, MemoryNote>(); a.notes.forEach(n => { if (n.student && n.skills.length && (!here || here.has(n.student))) newest.set(n.student, n); }); return [...newest.values()].filter(n => n.skills.some(s => s.value === 'work')).map(n => n.studentName ?? '').filter(Boolean); };
 /** Classes of one week of a course with the aim reached or partly reached, in the coach's own answer (V6-R-88). `month`: 1 is the first month of the class. */
 export const covered = (days: readonly ClassDay[], at: { course: string; month: number; week: number }): number => days.filter(d => d.reviews.some(r => r.course === at.course && (r.course_month ?? 1) === at.month && r.course_week === at.week && (r.aim === 'yes' || r.aim === 'part'))).length;
-export const coveredLine = (count: number, t: Words): string => (count ? times(t, count, 'memory.covered-one', 'memory.covered') : t('memory.not-covered'));
+/** `mine` false: the answers of a staff coach, read by the owner. */
+export const coveredLine = (count: number, t: Words, mine = true): string => (count ? times(t, count, mine ? 'memory.covered-one' : 'memory.coach-covered-one', mine ? 'memory.covered' : 'memory.coach-covered') : t('memory.not-covered'));
 
 /* ---------- my teaching: only the caller's own lines ---------- */
 export type ComingUp = { theme: string; sentence: string; days: ClassDay[] };

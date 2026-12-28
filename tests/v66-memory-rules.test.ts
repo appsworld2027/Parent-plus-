@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassMemoryRow, NoteLineOut, ReflectionOut, SkillValue } from '../src/contracts/classReview';
 import { shipped as t } from '../src/library';
-import { actsOf, childClasses, childNotes, classDays, covered, dotsOf, forChildPage, keepsComingUp, lastTime, mentions, needsAttention, newAcross, nextFor, ownRow, rememberFor, skillsOf, sourceOf, thenAndNow, toParent, waitingReviews, whatWorks, type ClassDay } from '../src/v6/memory/rules';
+import { actsOf, childClasses, childNotes, classDays, covered, coveredLine, dotsOf, everyone, forChildPage, keepsComingUp, lastTime, mentions, needsAttention, newAcross, nextFor, ownRow, rememberFor, skillsOf, sourceOf, thenAndNow, toParent, waitingReviews, whatWorks, type ClassDay } from '../src/v6/memory/rules';
 
 const RIA = 'ria', DEV = 'dev';
 let n = 0;
@@ -193,4 +193,17 @@ describe('names found on a child’s page by a fresh reader (P355)', () => {
     expect([says('Give Aarav Shah more paper', a, [a, b]), says('Give Aarav Shah more paper', b, [a, b]), says('Give Aarav more paper', a, [a, b])]).toEqual([0, 1, 0]); expect([says('Give Mira more paper', m, [m, n]), says('Give Mira more paper', n, [m, n])]).toEqual([0, 0]);
     expect([says('We will draw', w, [w, j]), says('More joy', j, [w, j]), says('Give Will a turn', w, [w, j])]).toEqual([0, 0, 1]); expect([says('Give Arav a turn', a, [a, m]), says('आरव को और समय दो', a, [a, m])]).toEqual([1, 1]);
   });
+});
+
+describe('names in Hindi letters, and children this phone does not list (P358)', () => {
+  const kids = [{ id: 'rehan', name: 'Rehan' }, { id: 'neil', name: 'Neil' }, { id: 'myra', name: 'Myra' }], lines = ['Helped नील today', 'मायरा ने रेहान को मारा', 'Joined in with Zoya', 'Helped Neil', 'नील के साथ खेला', 'Played with zoya'];
+  it.each(lines)('never to another parent: %s', body => expect(toParent([note({ body })], everyone(kids, classDays([row(1, { notes: [note({ student: 'zoya', student_name: 'Zoya' })] })])), 'rehan')).toEqual([]));
+  it.each(lines)('nor on the child’s page: %s', quote => { const shown = forChildPage(note({ body: 'x', quote }), everyone(kids, classDays([row(1, { notes: [note({ student: 'zoya', student_name: 'Zoya' })] })])), 'rehan', t).quote ?? ''; expect(shown).not.toMatch(/नील|मायरा|Zoya|Neil/i); });
+  it('the child’s own name in Hindi stays', () => { expect(forChildPage(note({ body: 'x', quote: 'रेहान ने अच्छा खेला' }), kids, 'rehan', t).quote).toBe('रेहान ने अच्छा खेला'); expect(toParent([note({ body: 'आज अच्छा खेला' }), note({ body: 'Kept his balance' })], kids, 'rehan')).toHaveLength(2); });
+  it('everybody a line was kept about is known, once, as one who may have left', () => expect(everyone(kids, classDays([row(1, { notes: [note({ student: 'zoya', student_name: 'Zoya' }), note({ student: 'neil', student_name: 'Neil' })] })])).map(k => [k.id, !!k.left])).toEqual([['rehan', false], ['neil', false], ['myra', false], ['zoya', true]]));
+  it('next class: "I will" is nobody; "Dev S" is "Dev S."', () => {
+    const d = (body: string) => classDays([row(1, { notes: [note({ section: 'next', student: null, body })] })]), list = [{ id: 'will', name: 'Will' }, { id: 'd1', name: 'Dev S.' }, { id: 'd2', name: 'Dev K.' }];
+    expect(nextFor(d('Next time I will start with music'), list[0], list)).toEqual([]); expect(nextFor(d('Give Dev S more time'), list[1], list)).toHaveLength(1); expect(nextFor(d('Give Dev S more time'), list[2], list)).toEqual([]);
+  });
+  it('an owner reads what the coach said', () => { expect(coveredLine(2, t)).toContain('you said'); expect(coveredLine(2, t, false)).toBe('In 2 classes where the coach said the aim was reached or partly reached'); });
 });
