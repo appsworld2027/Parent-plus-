@@ -17,7 +17,7 @@ import { download } from './download';
 import { asksHeard, canReview, choosePurpose, keepsSound, missing, nameOf, purposesFor, refusedFor, saveRequest, showsSkills, tapSkill, toggleNone, toggleWho, useSaid, visible, wordsAlone } from './model';
 import { changePoint, cyclePointSkill, putNotes, writeNotes, type NotesIO } from './notes';
 import { AiButton, AiCard, Box, ChoiceRow, Confirm, Heading, LinkProgress, Points, SkillChips, Warn, Words, type AiState } from './parts';
-import type { Problem, Saved } from './save';
+import type { Later, Problem, Saved } from './save';
 import type { Agreement, Around, CheckValues, Taken } from './types';
 
 /** Lane G's part of this step: the box "Share a picture with parents", what it still asks for, and its line under Saved. `film`: the video as it stands on the screen. */
@@ -29,7 +29,7 @@ export type SharePart = {
 export type CheckViewProps = {
   taken: Taken; around: Around; values: CheckValues; onValues: (v: CheckValues) => void;
   agreement: (student: string) => Agreement; /** The parent agreed to AI notes. */ aiAgreed: (student: string) => boolean; everyone: readonly KnownChild[]; academy: string; timezone: string; course: { subject: string; theme: string; coach: string };
-  save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | Problem>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null; /** The picture of this recording is with the parent now. */ pictureShared?: 'shared' | 'unknown'; /** What the memory says of this child and these skills now, after the save. */ progress?: (child: string, skills: string[]) => React.ReactNode;
+  save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | Problem>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null; /** The picture of this recording is with the parent now. */ pictureShared?: 'shared' | 'unknown'; /** The words waited, and this became of them. */ later?: Later | null; /** What the memory says of this child and these skills now, after the save. */ progress?: (child: string, skills: string[]) => React.ReactNode;
   /** The words are saved, or wait on this phone: the unfinished draft can go. Before the page Saved. */ onSaved?: () => void; /** Why the recording ended by itself, said once at the start. */ notice?: string;
   /** Lets go of the video, photo and sound in memory. */ onForget: () => void; onDiscard: () => void; onAgain: () => void; onChangeWay: () => void; onClose: () => void; onReview: (ask: ReviewAsk) => void; onDone: (capture: string) => void; onSee: (capture: string) => void;
 };
@@ -79,7 +79,7 @@ export function CheckView(p: CheckViewProps) {
     saving.current = false; p.onSaved?.(); if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!data.capture.with_ai, sent }); }
   }
   const original = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob ? () => download(taken.blob!, taken.fileName ?? nameOf(v, taken, around, t)) : undefined;
-  if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={done.sent ? <done.sent.part.Line share={done.sent.share} values={done.sent.values} around={around} /> : undefined} pictureShared={p.pictureShared} progress={progressOf(done.data, p.progress)} />; }
+  if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={(done.saved.how === 'kept' && p.later) || done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={done.sent ? <done.sent.part.Line share={done.sent.share} values={done.sent.values} around={around} /> : undefined} pictureShared={p.pictureShared} progress={progressOf(done.data, p.progress)} />; }
 
   const again = t(taken.fromFile ? 'check.choose-another' : taken.mode === 'photo' ? 'check.take-again' : 'check.record-again'), one = v.who.length === 1 ? around.kids.find(k => k.id === v.who[0]) : null, gallery = taken.fromFile ? ` ${t('check.gallery')}` : '';
   const purposes = purposesFor(around).map(id => ({ id, name: t(`check.${id}`) })), chosen = (id: string) => v.purpose === id || (id === 'class' && review);
