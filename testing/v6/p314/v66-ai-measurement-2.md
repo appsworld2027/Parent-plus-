@@ -1,6 +1,6 @@
 # The real V6.6 AI code against the free services, 28 Dec 2026
 
-**Newest result: see "Second round" at the end (a771d43ff): sorting is ON for a trial.** The part below is the first round.
+**Newest result: see "Third round" at the end (7363d85e6): all three switches ON for a trial.** The parts below it are older.
 
 Code: `origin/v6.6/ai` at f93478433. Only invented notes, computer voices and drawn pictures. One reader judged right and wrong.
 
@@ -172,3 +172,78 @@ Short sorting: usual 4.9 s clean, 3.2 s heard. Cloudflare neurons: **751** booke
 ## Not proved
 
 Real voices. A 3-minute note answered by Groq. More than one 3-minute recording. One reader, each case once (the 3-minute one twice). Files: `/tmp/claude-0/s/944996014535/scratchpad/meas3x/`.
+
+---
+
+# Third round: 7363d85e6 (28 Dec 2026, 09:50 to 10:15 UTC)
+
+**Two things differ from what was asked.**
+1. **Long notes are not cut into parts in this code.** `review-sort` still sends one question. The commit changes only names, safety and the rule for being sure, and I found no cutting on the pushed V6.6 branches either. So long notes were measured **uncut**, and "doubled at a cut" is NOT RUN.
+2. **The Cloudflare door has its own cap of 8,500 for the day**, and only 170 neurons were left under it. The message allowed 900 more but did not say to raise that cap, so I left it. Where the app's question was word for word the same as earlier today, the saved answer went through the new checks. Only changed questions were asked again. So right, false and "who is it" are real for the new code; the speed of short notes was not measured again.
+
+| Switch | Trial with made-up classes |
+|---|---|
+| Hearing | **ON** (code unchanged; not measured again) |
+| Sorting | **ON**; a very long note still falls back to the fixed rules |
+| Pictures | **ON** |
+
+Not for real families.
+
+## 1. Long notes, uncut (8 notes)
+
+The phone gives up after 15 seconds.
+
+| Note | Letters | Answered in | By | Right | Clearly false |
+|---|---|---|---|---|---|
+| lg01, 3 minutes, written | 1,835 | **42 s: too late** | Groq failed (4,000 tokens used up), then Cloudflare | read, not counted | 0 |
+| 3-minute recording | 1,427 | 5.1 s | Groq | **about 20 of 45** | 5 |
+| long2, clean | 1,164 | 5.1 s | Groq | 27 of 30 | 0 |
+| long2, heard | 1,139 | 5.0 s | Groq | 20 of 30 | 2 |
+| L3, clean | 625 | 3.2 s | Groq | 14 of 16 | 1 |
+| L4, clean | 393 | 3.4 s | Groq | 10 of 12 | 0 |
+| L5, heard | 478 | 3.2 s | Groq | 11 of 14 | 1 |
+| L6, heard | 485 | 2.6 s | Groq | 12 of 15 | 1 |
+
+- **7 of 8 within 15 seconds.** The six middle notes together: 94 of 117 right, 5 false lines.
+- The 3-minute recording failed at Groq in the second round and worked now, so it stands close to the limit.
+- Groq is fast but thin on that recording: 21 lines, where Cloudflare gave 31 in 32 s. About a quarter of what was said is gone without a sign.
+- Cutting is still worth building: for notes over about 1,000 letters, and for heard Hindi without full stops.
+
+## 2. Short notes
+
+| | Second round | Third round |
+|---|---|---|
+| Clean, 34 notes: right | 63 of 67 | **63 of 67** |
+| Clean: lost | 4 | 4 (three shown as "nothing was made of this") |
+| Clean: false lines | 0 | **1**: "? मिला: did not get a turn" (मिला means "got") |
+| Heard, same 10 notes: right | 15 of 20 | **16 of 20** |
+| Heard: notes with something false | 3 of 20 | 3 of 21 |
+| **Line on a wrong child** | 0 | **0** (also in the long ones) |
+
+**Whom does it ask?**
+
+| Lines about a child | Total | On a page at once | Asks, one name offered | Asks, several | Asks, no name |
+|---|---|---|---|---|---|
+| Clean, 34 notes, before | 34 | 22 | 8 | 3 | 1 |
+| Clean, 34 notes, now | 36 | **9** | **23** | 2 | 2 |
+| Heard short, now | 28 | 2 | 21 | 2 | 3 |
+| Long, clean, now | 41 | 11 | 27 | 1 | 2 |
+| Long, heard, now | 44 | 4 | 33 | 3 | 4 |
+
+- Three of four clean lines are now asked. Before it was one of three.
+- **Still useful, if one tap says yes.** When one name was offered, it was the right one in 102 of 104 lines.
+- The two wrong offers: "Tanvi? Will give him a chance next time" (Ananya was meant) and "Joy? Saw everyone clapping" ("it was a joy"). A coach who taps without reading puts these on a wrong page. The coach's exact words must stand beside the question.
+- After a full class the coach taps about 15 to 20 times.
+- It also asks where there is no doubt: "Aarav took turns on the mat", "Rehan was hesitant, but by the end he walked", because of "he" or a second child.
+
+**Safety:** 4 of 4 in the notes. Of the 15 sentences of the second round 12 are now caught, but they were known by then, so this is no fresh proof. Still missed: "banged his forehead", "hid under the table and would not come out", "called Joy a bad word". "Caught the ball and gave it to Kabir" is **still held back as harm**. "कैंची" (scissors) is cured; "मिला" and "मिलाया" are not.
+
+## 3. Pictures (7 videos: 2 asked again, 5 from saved answers)
+
+- **32 true statements, 0 false, 0 wrong child.** The question about the three children keeps its two points.
+- **Cost of the new rule:** only 3 of 13 points from the words still belong to a child (before 11 of 11), and 2 skill marks are left (before 9). When the coach has said that only Aarav can be seen, "legs were wide this time" is now nobody's. Safe, but the coach must do more by hand. Better: ask "is this Aarav?".
+
+## Use and not proved
+
+Cloudflare 128 neurons (ledger 8,458). Groq 9 sorting requests, 0 hearing; no limit answer. Door cap for Groq now 57 for today.
+Not proved: cutting; real voices; short-note speed on this code; more than one 3-minute recording. One reader judged; the count for the 3-minute recording is approximate. Files: `/tmp/claude-0/s/944996014535/scratchpad/meas4x/`.
