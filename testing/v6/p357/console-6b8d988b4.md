@@ -23,3 +23,19 @@ P357, 28 Dec 2026, against d46792e97 (QA-DEF-15043 to 15046).
 ## Ran
 On 6b8d988b4: typecheck clean; 696 unit and 180 component tests around the change pass; browser 22 pass (shared), 50 pass and 1 fails (per tab: `password`, `look-signout`, `class-review-flow`).
 NOT RUN: any test on 272dd512a, the hosted database and sign-in service, the rewrite on Vercel, Safari, a real phone, the full suites.
+
+---
+
+# Second reading, dea2c3575: CHANGES NEEDED, one finding left
+
+**HIGH: every signed-in coach still downloads the old font, before Today is there, and the branch's own new test is red.** `src/start/Coach.tsx`, `Ahead`, fetches `EARLIER` ahead with the V6 parts, and `EARLIER` still carries `withLetters` (`src/start/parts.ts:28`). No V6 screen waits any more, but the 408 KB come at the start, beside Today's own data.
+- Seen in the browser: the font is asked for 1.9 seconds after the start, Today is there at 2.2 seconds.
+- Red: `testing/v6/console.spec.ts:21` "a coach: signed out, signed in, every tab and the menu", 7 of 7 runs.
+- Repair: fetch `EARLIER` ahead without its letters, and ask for them when a screen of the earlier app is really opened. Do not loosen the test.
+
+**Repaired: "Try again".** The coach's tap asks at once, in the review and in the video's notes, and the returning connection wakes the services. `class-review-flow.spec.ts` passes unchanged. **Repaired: the wait.** P350's test "no first V6 screen waits for the font" passes here with the font held back.
+
+LOW, may stay: after two lost tries the first tap in another recording or class still gets the old answer, and only Try again asks; sorting falls back to the fixed rules for up to 10 minutes without saying so. By reading.
+
+Ran on dea2c3575: typecheck clean; 749 unit and 138 component tests around the change pass; browser: 37 pass and 1 fails (`console`, `class-review-flow`), then the failing one 6 of 6 red.
+NOT RUN: the full suites, the hosted services, Safari, a real phone.
