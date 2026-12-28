@@ -12,6 +12,10 @@ export function listOf(rows: readonly CaptureOut[], queued: readonly (CaptureDat
   const here = queued.filter(q => !there.has(q.capture.id)).map(({ capture: c, shown, state, hint }): Recording => ({ id: c.id, revision: 0, session_id: c.session ?? null, batch_id: shown.batch, className: shown.className, startsAt: shown.startsAt, students: (c.students ?? []).map(id => ({ id, name: shown.children[id] ?? '' })), mode: c.mode, purpose: c.purpose, title: c.title, words: c.words ?? '', points: c.points ?? [], seconds: c.seconds ?? null, activity_key: c.activity_key ?? null, activity_name: c.activity_name ?? null, hasSound: !!c.has_sound, withAi: !!c.with_ai, from_file: !!c.from_file, share: null, at: shown.at, state, hint: hint ?? '' }));
   return [...here, ...saved].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
+/** `rows` null: the server did not answer; `before`: what it said last time. `part`: only what waits on this phone, and that is said. null: there is nothing to show. */
+export function shownNow(rows: readonly CaptureOut[] | null, queued: Parameters<typeof listOf>[1], before: readonly CaptureOut[] | null): { list: Recording[]; rows: readonly CaptureOut[] | null; part: boolean } | null {
+  const known = rows ?? before; return !known && !queued.length ? null : { list: listOf(known ?? [], queued), rows: known, part: !known };
+}
 const ORDER: CaptureMode[] = ['audio', 'video', 'photo', 'file', 'text'];
 /** What is left of a video whose sound was kept is a sound. */
 export const shownKind = (r: Pick<Recording, 'mode' | 'hasSound'>): CaptureMode => (r.mode === 'video' && r.hasSound ? 'audio' : r.mode);
