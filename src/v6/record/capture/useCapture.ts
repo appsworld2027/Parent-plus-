@@ -25,7 +25,7 @@ export type CaptureState = {
 };
 const START: Omit<CaptureState, 'ask'> = { page: 'look', way: 'audio', step: 'ready', fail: null, asking: false, taken: null, values: null, draft: null, gone: null, stream: null, say: null, opening: false, early: false };
 const free = (t: Taken | null | undefined) => { if (t?.uri) URL.revokeObjectURL(t.uri); };
-const about = ({ class: c, activity, studentIds, purpose }: RecordAsk): Unfinished['ask'] => ({ ...(c && { class: c }), ...(activity && { activity }), ...(studentIds && { studentIds }), ...(purpose && { purpose }) });
+const about = ({ class: c, activity, studentIds, purpose }: RecordAsk): Unfinished['ask'] => ({ ...(c !== undefined && { class: c }), ...(activity && { activity }), ...(studentIds && { studentIds }), ...(purpose && { purpose }) });
 
 export function useCapture(ask: RecordAsk, onClose: () => void) {
   const auth = useAuth(), owner = auth.session?.user.id ?? '';
@@ -122,7 +122,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       saved(id: string) { void unfinished.drop(owner, id); if (closed.current || now.current.taken?.id !== id) return; saved.current = true; if (now.current.asking) finish(id); /* it arrived behind the question */ },
       /** To the class review. The draft stays on the phone until the review says that it has it. */
       handOver() { write(); now.current = { ...now.current, taken: null }; finish(); },
-      knowClass(c: (NonNullable<RecordAsk['class']> & { name?: string }) | null) { if (!c) return; className.current = c.name; set({ ask: { ...now.current.ask, class: { sessionId: c.sessionId, batchId: c.batchId } } }); },
+      knowClass(c: (NonNullable<RecordAsk['class']> & { name?: string }) | null) { if (!c) { set({ ask: { ...now.current.ask, class: null } }); return; } className.current = c.name; set({ ask: { ...now.current.ask, class: { sessionId: c.sessionId, batchId: c.batchId } } }); },
       close() {
         const { page, step, way, asking, opening, taken, values } = now.current;
         if (asking) { set({ asking: false }); go_on(); return; }

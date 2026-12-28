@@ -11,7 +11,7 @@ export function OutboxHost() {
   useEffect(() => (userId ? startOutbox(userId) : undefined), [userId]);
   useEffect(() => outbox.onSent(i => {
     const count = i.kind === 'students' ? (i.data as StudentsData).kids.length : 0;
-    const message = i.kind === 'attendance' ? t('attendance.saved') : i.kind === 'plan' ? t('prep.plan-saved') : count === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count });
+    const message = i.kind === 'attendance' ? t('attendance.saved') : i.kind === 'plan' ? t('prep.plan-saved') : i.kind === 'review' ? t('review.saved-later') : count === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count });
     show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 });
   }), [t, show]);
   return null;

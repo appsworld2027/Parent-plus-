@@ -79,3 +79,25 @@ describe('the answer of review-sort', () => {
     expect(ideasFor(r.lines, ctx, t, r.ideas)).toHaveLength(1); r.lines[0].on = false; expect(ideasFor(r.lines, ctx, t, r.ideas)).toEqual([]);
   });
 });
+
+describe('found by the reviewer (P358) and the tester (P351)', () => {
+  const kids = (...names: string[]) => ({ children: names.map(n => ({ id: n, name: n })), everyone: [] });
+  it.each(['Rehan kicked Aarav during football.', 'Rehan kicked him after football.', 'Rehan kicked the ball at Aarav’s face.'])('H3 marked: %s', w => expect(sort(w)[0].safety).toBe('harm'));
+  it('H6 two names that sound alike: one question for each, each as it was said', () => {
+    const l = sort('Meera was shy but Mira was confident.', kids('Mira Shah', 'Meera Joshi')); expect(l.map(x => [x.said, x.text, x.on])).toEqual([['Meera', 'Shy', false], ['Mira', 'Confident', false]]);
+    const a = answerAsk(l, 0, 'Meera Joshi'); expect(a.map(x => x.student)).toEqual(['Meera Joshi', null]); expect(sort('Mira hit Meera.', kids('Mira Shah', 'Meera Joshi'))[0].text).toBe('Mira hit Meera');
+  });
+  it('H7 a first name of the list with another surname is one question', () => { const l = sort('Rehan Shah was shy.', kids('Rehan Khan')); expect(l).toHaveLength(1); expect(l[0]).toMatchObject({ student: null, on: false, said: 'Rehan Shah', text: 'Shy' }); });
+  it('H8 each child keeps all of their part', () => {
+    const l = sort('Rehan was shy at first but became confident and Aarav was tired.'); expect(l.map(short)).toEqual([['student', 'rehan', 'Shy at first but became confident'], ['student', 'aarav', 'Tired']]); expect(l[0].skills).toEqual([{ skill: 'Confidence', value: 'up' }]); expect(ideasFor(l, ctx, t).map(i => i.text)).toEqual(['Give Rehan another early win']);
+  });
+  it('M10 a skill only for whom the clause is about', () => { const l = sort('Rehan was shy with Aarav but confident with Zoya.', { ...kids('Rehan', 'Aarav', 'Zoya') }); expect(l.map(x => [x.student, x.skills.length])).toEqual([['Rehan', 1], ['Aarav', 0], ['Zoya', 0]]); });
+  it.each([['no longer confident', 'work'], ['has no focus', 'work'], ['needed help with focus', 'work'], ['needed more focus', 'work'], ['had trouble with focus', 'work'], ['was not confident', 'work'], ['is no longer shy', 'up'], ['was less nervous', 'up'], ['was more confident', 'up'],
+    ['was not shy today', null], ['was not nervous at all', null], ['never lost focus', null], ['was not distracted', null], ['didn’t struggle with focus', null], ['did not need help with focus', null], ['had no trouble with focus', null]] as const)('M8, 15026 "Rehan %s" → %s', (w, v) => expect(sort(`Rehan ${w}.`)[0].skills[0]?.value ?? null).toBe(v));
+  it.each([['I think the beam walk did not work.', false], ['The beam walk never worked.', false], ['The beam walk went on too long.', false], ['The beam walk went wrong.', false], ['I think the beam walk worked well.', true]])('M9 %s', (w, worked) => expect(sort(w)[0]).toMatchObject({ activity: { name: 'Beam walk' }, worked }));
+  it('M11 dictation without a stop is cut to what the database takes', () => { const w = 'we ran and jumped around the hall '.repeat(60).trim().replaceAll(' and ', ' '), l = sort(w); expect(l.length).toBeGreaterThan(3); for (const x of l) expect(x.quote!.length).toBeLessThanOrEqual(500); expect(l.map(x => x.quote).join(' ')).toBe(w); });
+  it('M12 a small i is the coach', () => expect(sort('i spent too much time explaining.')[0].section).toBe('you'));
+  it('"I did not talk too long" gives no theme', () => expect(sort('I did not talk too long.')[0].theme).toBeNull());
+  it('one of two Miras twice in a sentence: asked each time', () => { const l = sort('Mira was brave and Mira was shy.'); expect(l.map(x => [x.said, x.text])).toEqual([['Mira', 'Brave'], ['Mira', 'Shy']]); expect(answerAsk(l, 0, 'mira1').map(x => x.student)).toEqual(['mira1', null]); });
+  it('an ordinary word asks nothing (P351); where a person stands it does or is the child', () => { const joy = { children: [{ id: 'joy', name: 'Joy' }, { id: 'rose', name: 'Rose' }], everyone: [] }; expect(sort('We had joy today and drew a rose.', joy).map(l => [l.section, l.ask.length, l.unknown])).toEqual([['class', 0, false]]); expect(sort('Joy was brave.', joy)[0].student).toBe('joy'); expect(sort('We sang with rose.', joy)[0].section).toBe('student'); });
+});

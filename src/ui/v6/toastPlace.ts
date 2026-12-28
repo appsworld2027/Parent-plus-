@@ -1,7 +1,8 @@
 // How far above the bottom a short message stands: over the bottom menu, and over the fixed button bar where there is one (V6: 84 above the menu's top or the page's end; V6.5: 88 and 148 with the bar).
 import { useSyncExternalStore } from 'react';
 
-export const BAR_HEIGHT = 76;
+/** The menu with Record and its larger pictures (V6.6; 76 in V6.5). */
+export const BAR_HEIGHT = 81;
 let high = 0; const heard = new Set<() => void>();
 /** The fixed bar's own height, 0 without one. */
 export const dockShown = { set: (h: number) => { if (h !== high) { high = h; heard.forEach(f => f()); } }, get: () => high };

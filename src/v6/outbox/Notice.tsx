@@ -43,7 +43,7 @@ function Refused({ item }: { item: Item }) {
   const { t } = useLook(), { go, route, params } = useShell(), here = route === 'prep' && params.session === item.key;
   const card = (title: string, message: string, action: string, onPress: () => void) => <MessageCard alert icon="⚠️" title={title} message={message} action={action} onPress={onPress} />;
   if (item.kind === 'plan') return card(t('outbox.plan-refused'), t('outbox.plan-refused-message'), t(here ? 'outbox.ok' : 'outbox.open-my-plan'), () => { if (here) void outbox.told(item.id); else go('prep', { session: item.key }); });
-  if (item.kind === 'review') return card(t('review.refused'), t('review.refused-message'), t('review.open-feedback'), () => { void outbox.told(item.id); go('feedback'); });
+  if (item.kind === 'review') return card(t('review.refused'), t(item.why === 'changed' ? 'review.refused-message' : 'review.refused-other'), t('review.open-feedback'), () => { void outbox.told(item.id); go('feedback'); });
   // The words of a recording are still here; its own page says why and what can be done (V6.6-CHG-41).
   if (item.kind === 'capture') return card(t('rec1.refused'), t(refusal((item.data as CaptureData).hint ?? '')), t('rec1.open'), () => go('rec1', { id: item.key }));
   if (item.kind === 'students') {
