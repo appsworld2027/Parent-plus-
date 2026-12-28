@@ -9,7 +9,8 @@ import { alone, openTabs, type Tabs } from './oneTab';
 /** One draft for each academy of a coach: a recording begun in one never takes the place of the other's. */
 export type Whose = { owner: string; academy: string };
 export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'>; /** The class as it was called, for the question next time. */ className?: string };
-type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'dropDraft'>;
+type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'readDraft' | 'dropDraft'>;
+const idIn = (kept: { data: unknown } | null): string | undefined => (kept?.data as Unfinished | null | undefined)?.taken?.id;
 export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs: Tabs = alone) {
   let here: { whose: Whose; at: number; what: Unfinished } | null = null, queue: Promise<unknown> = Promise.resolve(), left = 0;
   /** Dropped here, though the phone may not have answered: never offered again. */ const gone = new Set<string>(); let written = '';
@@ -17,10 +18,10 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
   /** What this page has: no other tab offers it, drops it or writes over it until it is let go. */
   const mine = new Map<string, () => unknown>(), named = (w: Whose) => `coachplus unfinished ${w.owner} ${w.academy}`, letGo = async (name: string) => { const free = mine.get(name); mine.delete(name); await free?.(); };
   const theirs = async (w: Whose) => !mine.has(named(w)) && await tabs.elsewhere(named(w));
-  /** Before the first write. What another tab put aside meanwhile is not written over either. */
+  /** Before the first write. What another tab put aside meanwhile is not written over either, nor what may lie in a store that gives no answer: then this one is not kept yet, and the next write asks again (QA-DEF-15112). */
   const claim = async (w: Whose, id: string) => {
     const name = named(w); if (mine.has(name)) return; const free = await tabs.take(name); if (!free) throw new Error('another tab has it'); mine.set(name, free);
-    const there = (await phone.draft<Unfinished>(w.owner, sheet(w)).catch(() => null))?.data?.taken?.id; if (there && there !== id && !gone.has(there)) { await letGo(name); throw new Error('another recording waits'); }
+    let there: string | undefined; try { there = idIn(await phone.readDraft(w.owner, sheet(w))); } catch (e) { await letGo(name); throw e; } if (there && there !== id && !gone.has(there)) { await letGo(name); throw new Error('another recording waits'); }
   };
   const hold = async (w: Whose, id: string, was: number) => { const stays = () => { if (was !== left) throw new Error('signed out'); }; stays(); await claim(w, id); if (was !== left) await letGo(named(w)); stays(); };
   /** One after the other, so that an older draft never arrives after it was dropped. */
@@ -48,7 +49,7 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
     /** `id`: only when it is this recording; another one that was begun since stays. */
     drop(whose: Whose, id?: string) {
       gone.add(id ?? written); if (id === undefined || here?.what.taken.id === id) forget();
-      const work = async () => { if (await theirs(whose)) return; if (id !== undefined) { const now_ = await phone.draft<Unfinished>(whose.owner, sheet(whose)); if (now_?.data?.taken && now_.data.taken.id !== id) return; } await phone.dropDraft(whose.owner, sheet(whose)); await letGo(named(whose)); }; return next(() => work().catch(work));
+      const work = async () => { if (await theirs(whose)) return; if (id !== undefined) { const there = idIn(await phone.readDraft(whose.owner, sheet(whose))); if (there && there !== id) return; } await phone.dropDraft(whose.owner, sheet(whose)); await letGo(named(whose)); }; return next(() => work().catch(work));
     },
     /** The sheet is closed: what was put aside may be taken up in any tab. */
     release(whose: Whose) { return next(() => letGo(named(whose))); },
