@@ -28,17 +28,17 @@ function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
   for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
-  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at "and" and "aur" too, where somebody new begins, never between two names. Without a joining word nobody can say where one child ends and the next begins: such a note stays whole (P314).
+  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40 && !THEN_FALLS.test(text.slice(end, s.to))) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at "and" and "aur" too, where somebody new begins, and at a comma before a listed name, never between two names. Without a joining word nobody can say where one child ends and the next begins: such a note stays whole (P314).
     const more = (p: Piece): Piece[] => {
-      const said = text.slice(p.from, p.to); if (said.length <= 60 || !safetyOf(said)) return [p]; const cut: Piece[] = [], all = [...said.matchAll(/\S+/g)]; let from = p.from;
+      const said = text.slice(p.from, p.to); if (!safetyOf(said)) return [p]; const cut: Piece[] = [], all = [...said.matchAll(/\S+/g)]; let from = p.from;
       all.forEach((m, i) => {
         const w = m[0], was = all[i - 1]?.[0] ?? '', next = all[i + 1]?.[0] ?? '', at = p.from + m.index; if (!was || !next || at - from < 12) return;
-        if (/^(?:and|aur|और)$/iu.test(w) && !(isName(was) && isName(next)) && (isName(next) || ALL_OF_US.test(next))) { cut.push({ from, to: at }); from = at; }
+        if (/^(?:and|aur|और)$/iu.test(w) ? !(isName(was) && isName(next)) && (isName(next) || ALL_OF_US.test(next)) : was.endsWith(',') && isName(w) && !isName(was)) { cut.push({ from, to: at }); from = at; }
       });
       return [...cut, { from, to: p.to }];
     };
-    // A safety word stays with its child: a piece that names nobody belongs to the one before it, also behind "then" or "but" (P314).
-    const nobody = (p: Piece) => { const said = text.slice(p.from, p.to).trim(), bare = said.replace(OPENS, ''); return !!safetyOf(said) && !said.split(/\s+/).some(isName) && (!ALL_OF_US.test(bare.split(/\s+/)[0]) || ANYBODY.test(said)); };
+    // A safety word stays with its child: what stands before the first listed name of a piece belongs to the one before it, also behind "then", "but" or a comma, and however short the piece (P314).
+    const nobody = (p: Piece) => { const all = text.slice(p.from, p.to).trim().split(/\s+/), name = all.findIndex(isName), said = (name < 0 ? all : all.slice(0, name)).join(' '); return !!safetyOf(said) && (!ALL_OF_US.test(said.replace(OPENS, '').split(' ')[0]) || ANYBODY.test(said)); };
     const joined = (all: Piece[]) => all.reduce<Piece[]>((l, p) => { const was = l[l.length - 1]; if (was && nobody(p)) was.to = p.to; else l.push({ ...p }); return l; }, []);
     return joined(joined(parts.flatMap(more)).flatMap(more)).map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); }).flatMap(tear);
   /** Not in front of a capital: "Rehan" and "Khan" stay together. */

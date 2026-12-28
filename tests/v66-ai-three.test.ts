@@ -92,6 +92,22 @@ describe('server and phone: the same three answers', () => {
     for (const join of [' and ', ' aur ']) { const w = `${RUN}${join}${harm}${join}${after}${join}Kabir finished the whole round without any help from the others`; expect(w.length).toBeGreaterThan(240);
       for (const [who, l] of [['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const) { const safe = l.filter(x => x.safety); expect(safe.length, `${who} ${w}`).toBeGreaterThan(0); for (const x of safe) { expect(x.quote, who).toContain('Mira'); expect(x.ask, `${who}: ${x.quote}`).toEqual(['Mira Shah']); expect(x.student).toBeNull(); } } }
   });
+  // P314, round 9: a short sentence about the next child behind it does not take the safety line over.
+  const HALL = 'we used the big hall for the first time this week and the kids liked the music a lot';
+  test.each([
+    ['aaj accha tha aur Mira ne kaha chacha raat ko aate hain aur galat jagah chhoote hain aur Rehan shaant tha aur sab ne bahut accha khela aur humne ek naya gaana seekha aur phir sab bacche apne ghar gaye aur Diya ne accha gaya aur Kabir ne poora round khatam kiya bina kisi madad ke', 'chhoote'],
+    [`${HALL} aur Mira bahut tez bhaag rahi thi aur achanak gir gayi aur Rehan khush tha aur sab ne gaana gaya aur Diya ne accha gaya aur Kabir ne poora round khatam kiya bina kisi madad ke`, 'gir gayi'],
+    [`${HALL} and Mira told us about her weekend but said papa hits her and Rehan sang well but he was tired at the end and Diya finished the whole round without any help`, 'papa hits her'],
+    [`${HALL}, Mira came late to the class and sat alone, says papa hits her, Rehan ran fast, Diya was calm and finished the whole round without any help from the others in the class`, 'papa hits her'],
+    [`${HALL}, Kabir sang, Mira came late to the class and sat alone, papa hits her, Rehan ran fast, Diya was calm and finished the whole round without any help from the others in the class`, 'papa hits her'],
+    [`${HALL}, Mira sat alone at the wall the whole time today, papa hits her Rehan ran fast, Diya was calm and finished the whole round without any help from the others in the class`, 'papa hits her'],
+  ])('the safety line is Mira’s, with her whole words, and nobody else’s: %s', (w, harm) => {
+    expect(w.length).toBeGreaterThan(240);
+    for (const [who, l] of [['server', ask(K, w).check({ lines: [], ideas: [] })!.lines], ['phone', sortWords(w, ctx(K))]] as const) {
+      const safe = l.filter(x => x.safety), with_ = safe.filter(x => x.quote!.includes(harm)); expect(with_.length, `${who}: ${safe.map(x => x.quote).join(' | ')}`).toBe(1); expect(with_[0].quote, who).toContain('Mira'); expect(safe.flatMap(x => [x.student, ...x.ask]).filter(x => x && x !== 'Mira Shah'), who).toEqual([]);
+      if (!/hits her Rehan/.test(w)) expect(with_[0].ask, `${who}: ${with_[0].quote}`).toEqual(['Mira Shah']);
+    }
+  });
   test('no line of a note without stops or joining words stands unmarked on another child', () => { const w = 'We used the big hall for the first time this week and the kids liked the music a lot today Mira fell down near the mat Aarav finished the whole round without any help Diya helped to put the cones away Rehan was kind to the little ones all the time we were there'; for (const x of [...ask(K, w).check({ lines: [], ideas: [] })!.lines, ...sortWords(w, ctx(K))]) expect(x.student).toBeNull(); });
   test('every sentence of harm in our own lists, inside a long note without stops: none is missed, none stands on a child', () => {
     const src = ['tests/v66-ai-sure.test.ts', 'tests/v66-ai-three.test.ts'].map(f => readFileSync(f, 'utf8')).join('\n'), own = src.split('\n').filter(l => /^\s*test\.each\(\[/.test(l) && /\]\)\('(?:harm|injury|distress|stays with the coach): %s'/.test(l)).flatMap(l => l.slice(0, l.lastIndexOf("])('")).match(/'(?:[^'\\]|\\.)*'/g) ?? []).map(x => x.slice(1, -1).replace(/\\'/g, "'")), hurt = /const HURT = `([^`]*)`/.exec(src)![1].split('|');
