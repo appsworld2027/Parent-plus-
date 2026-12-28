@@ -43,8 +43,8 @@ export function forChild(text: string, own: string, allowed: readonly string[], 
   const out = names.show(bare, l => (l === own ? mine : names.who(l)?.word ? names.name(l) : 'a classmate')).replace(/a classmate(?:,| and) a classmate/g, 'classmates'); return out.trim() ? capital(out.trim()) : null;
 }
 /** The sentence itself as a line, for what is not sent to anybody. */
-function safetyLine(s: Sentence, names: Disguise): Omit<SortLine, 'id'> {
-  const only = s.people.length === 1 ? names.who(s.people[0]) : null, label = s.about, student = label ? names.who(label)?.ids[0] ?? null : null, bare = s.sent.replace(/[.\s]+$/, '');
+function safetyLine(s: Sentence, names: Disguise, sure: boolean): Omit<SortLine, 'id'> {
+  const label = s.about, only = label ? names.who(label) : null, student = sure ? only?.ids[0] ?? null : null, bare = s.sent.replace(/[.\s]+$/, '');
   const text = label ? forChild(bare, label, s.labels, names) : null;
   return { section: only || student ? 'student' : 'class', text: (text ?? capital(names.show(bare, l => names.name(l)))).slice(0, LIMITS.line), quote: s.text.slice(0, LIMITS.quote), from: s.from, to: Math.min(s.to, s.from + LIMITS.quote), student, ask: student || !only ? [] : only.ids, unknown: student || !only ? null : only.unknown, guess: s.guess, activity: null, worked: null, skills: [], theme: null, safety: s.safety };
 }
@@ -72,8 +72,8 @@ export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
         const named = labels.includes(label), guess = !named && at.length === 1 && at[0].guess && at[0].about === label; if (!named && !guess) return;
         const shown = forChild(text, label, labels, names); if (!shown || !/\p{L}{2}/u.test(shown)) return;
         const own: AiSkill[] = []; for (const k of list(l.skills)) { const skill = skills.find(k.skill), value = k.going === 'well' ? 'up' : k.going === 'practice' ? 'work' : null; if (skill && value && own.length < LIMITS.skillsOfLine && !own.some(o => o.skill === skill)) own.push({ skill, value }); }
-        const several = named && inQuote.length > 1 && inQuote.some(x => !picked.get(`${from}`)?.has(x)), sure = who.sure && !guess && !several && inQuote.length > 0;
-        // Never on the wrong page: "he" and "she", and one picked out of several, are asked.
+        const several = named && inQuote.length > 1 && inQuote.some(x => !picked.get(`${from}`)?.has(x)), sure = inQuote.includes(label) && said.certain(at, label);
+        // Never on the wrong page: everything that is not certain is asked.
         line = { ...base, section: 'student', text: shown, student: sure ? who.ids[0] : null, ask: sure ? [] : several ? [...new Set(inQuote.flatMap(x => names.who(x)?.ids ?? []))] : who.ids, unknown: who.unknown, guess, skills: own };
       } else if (l.section === 'class' || l.section === 'you' || l.section === 'next') {
         // It may name a child only when the words it comes from name that one, or all of them.
@@ -83,7 +83,7 @@ export function prepareSort(r: SortRequest): Prepared<SortAnswer> {
       }
       if (!line) return; at.forEach(s => used.add(s)); if (!kept.some(k => k.line.section === line.section && k.line.student === line.student && k.line.ask.join() === line.ask.join() && k.line.unknown === line.unknown && k.line.text.toLowerCase() === line.text.toLowerCase())) kept.push({ line, raw: i });
     });
-    const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names), raw: -1 }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
+    const all = [...kept, ...said.sentences.filter(s => s.safety).map(s => ({ line: safetyLine(s, names, !!s.about && said.certain([s], s.about)), raw: -1 }))].sort((a, b) => a.line.from - b.line.from).map((k, i) => ({ raw: k.raw, line: { id: `l${i}`, ...k.line } }));
     const ideas: SortAnswer['ideas'] = [];
     if (question) for (const d of list(answer!.ideas)) {
       const of = all.find(k => k.raw >= 0 && k.raw === d.line)?.line, text = cleanLine(d.text, 140); if (!of || of.safety || !text || names.strays(text, given) || ideas.length === LIMITS.ideas || (of.section === 'student' && !of.student)) continue;
