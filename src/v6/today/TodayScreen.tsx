@@ -20,7 +20,8 @@ import { putOffBare } from './putOff';
 import { TodayBody } from './TodayBody';
 import { useDuring } from './useDuring';
 import { ownRow } from '../memory';
-import { ReviewCard } from '../memory/parts';
+import { DraftCard, ReviewCard } from '../memory/parts';
+import { drafts, useDraftReview } from '../review/drafts';
 import { buildToday } from './model';
 import { useToday } from './useToday';
 
@@ -29,8 +30,10 @@ export function TodayScreen() {
   const academy = auth.academy, role = appRole(academy), userId = auth.session?.user.id ?? '';
   const { view: plain, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata', role === 'Owner');
   const during = useDuring(plain, userId, academy?.id ?? '', useCallback(() => shell.toast(t('today.tick-not-saved')), [shell, t])), ended = plain?.lately ? plain.ended!.id : null, saved = !!ended && !!during.rows && !!ownRow(during.rows, ended)?.review;
-  /** The card of the class that just ended: to review, or reviewed. */
+  const draft = useDraftReview(userId, academy?.id ?? '');
+  /** The card of the class that just ended: to review, begun, or reviewed. */
   const reviewCard = () => {
+    if (draft) return <DraftCard top={12} name={draft.class.name} startsAt={draft.class.startsAt} timeZone={rows!.timezone} onContinue={() => shell.review({ class: { sessionId: draft.class.session, batchId: draft.class.batch }, start: 'resume' })} onDiscard={() => void drafts.discard(userId)} />;
     const c = plain!.ended!, at = { class: { sessionId: c.id, batchId: c.batch_id } }, row = during.rows ? ownRow(during.rows, c.id) : null;
     return <ReviewCard top={12} name={rows!.batches.find(b => b.id === c.batch_id)?.name ?? ''} startsAt={c.starts_at} timeZone={rows!.timezone} notes={row?.review ? row.notes.length + row.reflections.length : null} moments={new Set(row?.notes.map(n => n.capture ?? n.id)).size}
       onReview={() => shell.review(at)} onTalk={() => shell.review({ ...at, start: 'talk' })} onOpen={() => shell.go('crec', { session: c.id })} />;
