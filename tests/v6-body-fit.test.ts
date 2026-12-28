@@ -44,3 +44,7 @@ describe('a button that would go to and fro for ever', () => {
     c.keep(false, true, '600 620', 0); c.keep(true, false, '600 560', 5); c.keep(false, true, '600 700', 10); expect(c.keep(true, false, '600 560', 15)).toBe(false);
     c.keep(false, true, '600 620', 2000); c.keep(true, false, '600 560', 2005); c.keep(false, true, '600 620', 4000); expect(c.keep(true, false, '600 560', 4005)).toBe(false); });
 });
+it('V6.6: a main button that would end under Record goes into the bar, although it is still on the screen', () => {
+  const m = (y: number, over?: number): Measured => ({ area: 600, content: 700, bar: 79, over, action: { y, height: 44 } });
+  expect([fit(START_FIT, m(535, 20)).docked, fit(START_FIT, m(545, 20)).docked, fit(START_FIT, m(545)).docked]).toEqual([false, true, false]);
+});
