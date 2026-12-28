@@ -49,6 +49,9 @@ const sound = (w: string) => FOLD.reduce((s, [re, to]) => s.replace(re, to), IND
 export const soundsLike = sound;
 /** Hindi does not write which short a is spoken ("सलमान" is Salman): between the scripts long words are compared without any a, and without e, which Latin writes for it ("वर्मा" is Verma). */
 const bones = (s: string) => s.replace(/[ae]/g, '');
+const TAMIL = /[\u0B80-\u0BFF]/;
+/** Tamil has one letter for several sounds, and adds vowels: only the consonants are compared, k with g and h, t with d, p with b and f, ch with j, s and sh. Whether a word begins with a vowel counts too. */
+const forTamil = (s: string) => s.replace(/[gh]/g, 'k').replace(/d/g, 't').replace(/[bf]/g, 'p').replace(/[12j]/g, 's').replace(/(.)\1+/g, '$1').replace(/^[aeiou]/, '_').replace(/[aeiouy]/g, '');
 const sounds = (w: string): string[] => { const s = sound(w); return BENGALI.test(w) ? [s, s.replace(/b/g, 'v')] : [s]; };
 /** Written onto a name: in Indian scripts the app's own list, longest first; in Latin letters what coaches type. */
 const JOINED = [...new Set([...ENDINGS, ...TAILS].map(e => e.normalize('NFC')))].sort((a, b) => b.length - a.length), JOINED_LATIN = ['bhai', 'didi', 'jee', 'ben', 'ji', 'ne', 'ko', 'ka', 'ki', 'ke', 'se'];
@@ -81,11 +84,11 @@ export type Disguise = { hide(text: string): Hidden; who(label: string): Who | n
 
 /** `plain`: words of the class that are nobody's name, such as its activities. */
 export function disguise(children: readonly AiChild[], others: readonly string[] = [], plain: readonly string[] = []): Disguise {
-  const spelling = new Map<string, Set<number>>(), heard = new Map<string, Set<number>>(), bareLatin = new Map<string, Set<number>>(), bareIndian = new Map<string, Set<number>>(), parts = new Set<string>();
+  const spelling = new Map<string, Set<number>>(), heard = new Map<string, Set<number>>(), bareLatin = new Map<string, Set<number>>(), bareIndian = new Map<string, Set<number>>(), tamil = new Map<string, Set<number>>(), parts = new Set<string>();
   const add = (m: Map<string, Set<number>>, key: string, who: number) => { if (!key) return; const l = m.get(key); if (l) l.add(who); else m.set(key, new Set([who])); };
   const learn = (name: string, who: number) => {
     const own = cut(name).map(w => w.raw).filter(w => [...w].length > 1);
-    for (const w of [...own, ...(own.length > 1 ? [own.join('')] : [])]) { add(spelling, norm(w), who); parts.add(norm(w)); for (const s of sounds(w)) if (s.length > 1) { add(heard, s, who); if (bones(s).length > 2) add(INDIAN.test(w) ? bareIndian : bareLatin, bones(s), who); } }
+    for (const w of [...own, ...(own.length > 1 ? [own.join('')] : [])]) { add(spelling, norm(w), who); parts.add(norm(w)); for (const s of sounds(w)) if (s.length > 1) { add(heard, s, who); if (forTamil(s).length > 1) add(tamil, forTamil(s), who); if (bones(s).length > 2) add(INDIAN.test(w) ? bareIndian : bareLatin, bones(s), who); } }
   };
   children.forEach((c, i) => c.names.forEach(n => learn(n, i))); others.forEach((n, i) => learn(n, children.length + i));
   const byLength = new Map<number, string[]>(); for (const p of parts) if (p.length > 3 && !INDIAN.test(p)) byLength.set(p.length, [...(byLength.get(p.length) ?? []), p]);
@@ -112,6 +115,8 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
     const look = (said: string): Omit<Found, 'to'> | null => {
       const raw = /\p{L}/u.test(said) ? said.replace(/\p{N}+/gu, '') : said, exact = new Set(spelling.get(norm(raw))), all = new Set(exact), indian = INDIAN.test(raw);
       for (const s of sounds(raw)) if (s.length > 1 && (indian || raw.length > 2)) { heard.get(s)?.forEach(n => all.add(n)); if (!all.size && bones(s).length > 2) (indian ? bareLatin : bareIndian).get(bones(s))?.forEach(n => all.add(n)); }
+      // An ending may stand behind the name: "கபீருக்கு", for Kabir.
+      if (TAMIL.test(raw)) { const t = forTamil(sound(raw)); for (let n = t.length; n > 1 && !all.size; n--) if (n === t.length || n > 2) tamil.get(t.slice(0, n))?.forEach(k => all.add(k)); }
       return all.size ? { exact, all } : null;
     };
     const ownersOf = (i: number, inName = false): Found | null => {
