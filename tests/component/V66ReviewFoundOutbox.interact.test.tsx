@@ -49,7 +49,7 @@ const left = () => [localStorage.getItem(OUTBOX_KEY), sessionStorage.getItem(OUT
 it('D1 a draft and a refused save together: discarded unseen, its words stay; going on shows them', async () => {
   const here = { class: { sessionId: 's1', batchId: 'b1' } }; refuse(); await drafts.keep('u1', 'a1', { ...newDraft(cls), step: 'review', mode: 'taps', aim: 'yes' } as any, new Map());
   await open(here); expect(text()).not.toContain('Refused words'); await press('Continue my draft'); expect(text()).toContain('Refused words'); await press('Close'); await press('Finish later');
-  refuse(); await drafts.keep('u1', 'a1', { ...newDraft(cls), step: 'review', mode: 'taps', aim: 'yes' } as any, new Map()); await open(here); await press('Discard it and start again'); expect(left()).toBe('there'); expect(text()).toContain('Refused words');
+  await drafts.discard('u1', 'a1'); /* a draft that was not discarded would be offered again */ refuse(); await drafts.keep('u1', 'a1', { ...newDraft(cls), step: 'review', mode: 'taps', aim: 'yes' } as any, new Map()); await open(here); await press('Discard it and start again'); expect(left()).toBe('there'); expect(text()).toContain('Refused words');
 });
 it('D2 refused words, seen and finished later, then "Discard it and start again": they are gone', async () => {
   refuse(); await open({ class: { sessionId: 's1', batchId: 'b1' } }); expect(text()).toContain('Refused words'); await press('Close'); await press('Finish later'); await open({ class: { sessionId: 's1', batchId: 'b1' } }); await press('Discard it and start again'); expect(text()).not.toContain('Refused words');

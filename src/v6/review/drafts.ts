@@ -4,40 +4,52 @@ import { useSyncExternalStore } from 'react';
 import { onThisPhone } from '../record/store/here';
 import { UNFINISHED_MS, type DraftSheet, type PhoneSound } from '../record/store/store';
 import { seen } from '../shell/seen';
-import type { ReviewDraft } from './draft';
+import { rootOf, type ReviewDraft } from './draft';
 
 export type KeptDraft = { owner: string; academy: string; draft: ReviewDraft; sounds: Map<string, Blob>; /** When it was begun. */ since: number };
-type Data = { academy: string; draft: ReviewDraft };
-const sheetOf = (academy: string): DraftSheet => `review ${academy}`;
+type Data = { academy: string; draft: ReviewDraft; since?: number };
 export type DraftStore = Pick<typeof onThisPhone, 'saveDraft' | 'dropDraft'> & { draft: (owner: string, sheet: DraftSheet) => Promise<{ data: unknown; sounds: PhoneSound[]; at: number } | null> };
+/** One coach in one academy. A draft goes only when that very draft was saved or discarded: one the coach has not seen, because the phone's store answered late, is put aside as `older` and offered when the newer one is done. */
+type Box = { owner: string; academy: string; kept: KeptDraft | null; older: KeptDraft | null; /** Saved or discarded here. */ gone: Set<string>; /** The store has answered. */ read: boolean; turn: number; /** What lies in its two places on the phone, by root. */ there: { main: string; aside: string } };
 
 export function createDrafts(store: DraftStore, now: () => number = Date.now) {
-  let kept: KeptDraft | null = null, /** Whose store was read. */ read = '', turn = 0, line: Promise<unknown> = Promise.resolve(); const listeners = new Set<() => void>(), tell = () => listeners.forEach(l => l());
+  const boxes = new Map<string, Box>(), listeners = new Set<() => void>(), tell = () => listeners.forEach(l => l()); let last = '', line: Promise<unknown> = Promise.resolve();
+  const name = (owner: string, academy: string) => `${owner} ${academy}`, main = (b: Box): DraftSheet => `review ${b.academy}`, aside = (b: Box): DraftSheet => `review ${b.academy} aside`;
+  const boxOf = (owner: string, academy: string): Box => { const who = name(owner, academy); let b = boxes.get(who); if (!b) boxes.set(who, b = { owner, academy, kept: null, older: null, gone: new Set(), read: false, turn: 0, there: { main: '', aside: '' } }); return b; };
+  const stands = (b: Box) => boxes.get(name(b.owner, b.academy)) === b, alive = (k: KeptDraft | null) => (k && now() - k.since < UNFINISHED_MS ? k : null);
+  const mine = (b: Box | undefined) => { if (!b) return null; b.older = alive(b.older); if (!alive(b.kept)) { b.kept = b.older; b.older = null; } return b.kept; };
   /** One after the other, so that a late write never brings back what was discarded. */
   const queue = <T,>(work: () => Promise<T>): Promise<T> => { const run = line.then(work, work); line = run.catch(() => undefined); return run; };
-  const now24 = () => { if (kept && now() - kept.since >= UNFINISHED_MS) kept = null; return kept; }, mine = (owner: string, academy: string) => { const k = now24(); return k && k.owner === owner && k.academy === academy ? k : null; };
-  const load = async (owner: string, academy: string): Promise<KeptDraft | null> => {
-    if (!owner) return null; const who = `${owner} ${academy}`; if (read !== who && !mine(owner, academy)) {
-      const at = turn, got = await queue(() => store.draft(owner, sheetOf(academy))); if (at !== turn) return mine(owner, academy); read = who;
-      const d = got?.data as Data | undefined; if (got && d?.draft?.class && !mine(owner, academy)) { kept = { owner, academy: d.academy, draft: d.draft, since: got.at, sounds: new Map(got.sounds.map(s => [s.id, s.blob])) }; tell(); }
-    }
-    return mine(owner, academy);
+  /** What the phone holds, once. What is newer in memory stays in front. */
+  const learn = async (b: Box) => {
+    if (b.read) return; const got = [await store.draft(b.owner, main(b)), await store.draft(b.owner, aside(b))]; if (b.read || !stands(b)) return; b.read = true; mine(b);
+    const [first, second] = got.map((g): KeptDraft | null => { const d = g?.data as Data | undefined; return g && d?.draft?.class ? { owner: b.owner, academy: b.academy, draft: d.draft, since: Math.min(g.at, d.since ?? g.at), sounds: new Map(g.sounds.map(s => [s.id, s.blob])) } : null; });
+    b.there = { main: first ? rootOf(first.draft) : '', aside: second ? rootOf(second.draft) : '' };
+    for (const k of [first, second]) if (k && alive(k) && !b.gone.has(rootOf(k.draft)) && ![b.kept, b.older].some(x => x && rootOf(x.draft) === rootOf(k.draft))) { if (!b.kept) b.kept = k; else b.older ??= k; } tell();
   };
+  const put = (b: Box, sheet: DraftSheet, k: KeptDraft) => store.saveDraft(b.owner, sheet, { academy: b.academy, draft: k.draft, since: k.since } satisfies Data, k.draft.sounds.flatMap(s => { const blob = k.sounds.get(s.id); return blob ? [{ id: s.id, blob, seconds: s.seconds }] : []; }));
+  /** Makes the phone hold what this box holds. The one put aside is written before its place is taken, and its place is emptied last, so that it is always somewhere. */
+  const write = (b: Box) => { const at = ++b.turn; return queue(async () => {
+    if (!stands(b)) return; await learn(b); if (at !== b.turn || !stands(b)) return; /* something newer is behind it */ const { kept, older, there } = b, root = kept ? rootOf(kept.draft) : '', old = older ? rootOf(older.draft) : '';
+    if (older && old !== there.aside) { if (there.aside) await store.dropDraft(b.owner, aside(b)); await put(b, aside(b), older); there.aside = old; }
+    if (!kept || root !== there.main) { await store.dropDraft(b.owner, main(b)); there.main = ''; } if (kept) { await put(b, main(b), kept); there.main = root; }
+    if (!older && there.aside) { await store.dropDraft(b.owner, aside(b)); there.aside = ''; }
+  }); };
   return {
     /** False: this phone could not store it, and it lives only as long as the page is open. */
-    async keep(owner: string, academy: string, draft: ReviewDraft, sounds: ReadonlyMap<string, Blob>): Promise<boolean> {
-      const same = now24()?.draft.id === draft.id && kept?.owner === owner && kept.academy === academy, at = ++turn; kept = { owner, academy, draft, since: same ? kept!.since : now(), sounds: new Map(sounds) }; read = `${owner} ${academy}`; tell();
-      const parts = draft.sounds.flatMap(s => { const blob = sounds.get(s.id); return blob ? [{ id: s.id, blob, seconds: s.seconds }] : []; });
-      return queue(async () => { if (at !== turn) return true; /* something newer is behind it */ if (!same) await store.dropDraft(owner, sheetOf(academy)); await store.saveDraft(owner, sheetOf(academy), { academy, draft } satisfies Data, parts); }).then(() => true, () => false);
+    keep(owner: string, academy: string, draft: ReviewDraft, sounds: ReadonlyMap<string, Blob>): Promise<boolean> {
+      const b = boxOf(owner, academy), was = mine(b), root = rootOf(draft), same = !!was && rootOf(was.draft) === root; if (was && !same) b.older ??= was; b.gone.delete(root); last = name(owner, academy);
+      b.kept = { owner, academy, draft, since: same ? was.since : now(), sounds: new Map(sounds) }; tell(); return write(b).then(() => true, () => false);
     },
-    load, /** As far as it is known already. */ of: (owner: string, academy: string) => mine(owner, academy),
-    /** Whoever is signed in: at the tap on Continue, before the screen has read who it is. */ known: () => now24(),
-/** The one of this academy; without it, the one that is known here. */
-    discard(owner?: string, academy?: string): Promise<void> {
-      const who = owner ?? kept?.owner, where = academy ?? (kept?.owner === who ? kept?.academy : undefined); turn++; if (kept && kept.owner === who && kept.academy === where) { kept = null; tell(); } if (!who || !where) return Promise.resolve();
-      read = `${who} ${where}`; return queue(() => store.dropDraft(who, sheetOf(where))).catch(() => undefined);
+    async load(owner: string, academy: string): Promise<KeptDraft | null> { if (!owner) return null; const b = boxOf(owner, academy); if (!mine(b) && !b.read) await queue(() => learn(b)); if (!stands(b)) return null; if (mine(b)) last = name(owner, academy); return b.kept; },
+    /** As far as it is known already. */ of: (owner: string, academy: string) => mine(boxes.get(name(owner, academy))),
+    /** Whoever is signed in: at the tap on Continue, before the screen has read who it is. */ known: () => mine(boxes.get(last)),
+    /** `root`: only this very draft (rootOf); without it, the one that is offered here. */
+    discard(owner?: string, academy?: string, root?: string): Promise<void> {
+      const here = boxes.get(last), who = owner ?? here?.owner, where = academy ?? (here?.owner === who ? here?.academy : undefined); if (!who || !where) return Promise.resolve();
+      const b = boxOf(who, where), k = mine(b), out = root ?? (k ? rootOf(k.draft) : ''); if (out) b.gone.add(out); if (b.older && rootOf(b.older.draft) === out) b.older = null; if (k && rootOf(k.draft) === out) { b.kept = b.older; b.older = null; } tell(); return write(b).catch(() => undefined);
     },
-    /** Signed out: the store is wiped by src/v6/outbox/signOut.ts. */ forget() { turn++; read = ''; if (kept) { kept = null; tell(); } },
+    /** Signed out: the store is wiped by src/v6/outbox/signOut.ts. */ forget() { boxes.clear(); last = ''; tell(); },
     subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
   };
 }
