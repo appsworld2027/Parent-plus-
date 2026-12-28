@@ -6,8 +6,10 @@ import type { ClassSession, Marks } from '../../classes/model';
 import { appConfig } from '../../config';
 import { isOnline } from '../../ui/useOnline';
 import { attendanceItem, createAttendanceSender, type AttendanceData } from './attendance';
+import { captureItem, createCaptureSender, type CaptureData, type CaptureSaved } from './capture';
 import { createOutbox, type Item, type Sender, type Store } from './outbox';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
+import { createReviewSender, joinReviews, reviewItem, type ReviewData, type ReviewIO } from './review';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
 
 export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
@@ -42,9 +44,19 @@ const plans: PlanIO = {
   read: async session => { const r = await client().from('session_plans').select('version,plan').eq('session_id', session).maybeSingle(); if (r.error) throw r.error; return r.data as { version: number; plan: unknown } | null; },
   save: async (d, read) => (await teaching()).savePlanOver(client(), { ...d.plan, batchId: d.batch, sessionId: d.session }, read),
 };
+const reviews: ReviewIO = {
+  save: async (d, revision) => { const r = await client().rpc('save_class_review', { p_review: d.review, p_lines: d.lines, p_skills: d.skills, p_reflections: d.reflections, p_expected_revision: revision }); if (r.error) throw r.error; return r.data as { id: string; revision: number }; },
+  read: async session => {
+    const me = (await client().auth.getSession()).data.session?.user.id, r = await client().from('class_reviews').select('id,revision,class_notes(id)').eq('session_id', session).eq('coach_id', me ?? '').maybeSingle(); if (r.error) throw r.error;
+    const now = r.data as { id: string; revision: number; class_notes: { id: string }[] } | null; return now && { id: now.id, revision: now.revision, lines: now.class_notes.map(n => n.id) };
+  },
+};
+/** What became of a recording whose Save is still waiting for the answer. */
+const captured = new Map<string, CaptureSaved>();
+const saveCapture = async (d: CaptureData) => { const r = await client().rpc('save_capture', { p_capture: d.capture, p_lines: d.lines, p_skills: d.skills, p_reflections: d.reflections }); if (r.error) throw r.error; return r.data as CaptureSaved; };
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
-  senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender },
+  senders: { attendance: createAttendanceSender({ first: async (...a) => (await classes()).saveAttendance(...a), correct: async (...a) => (await classes()).correctAttendance(...a), read: async (...a) => (await classes()).loadAttendance(...a) }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender, review: createReviewSender(reviews) as Sender, capture: createCaptureSender(saveCapture, (id, how) => captured.set(id, how)) as Sender },
 });
 
 const WAITS = [5_000, 15_000, 30_000, 60_000];
@@ -90,3 +102,22 @@ export async function queuedPlan(owner: string, academy: string, session: string
   const i = await outbox.find('plan', session, owner) as Item<PlanData> | null; return i && i.academy === academy ? { ...i.data, state: i.refused ? 'refused' : 'waiting' } : null;
 }
 export async function dropPlan(owner: string, session: string) { const i = await outbox.find('plan', session, owner); if (i?.refused) await outbox.drop(i.id); }
+
+/** Saves a class review, or keeps it on the phone until it can be. What still waits for the same class is joined with it. Throws the server's refusal, with its hint. */
+export async function keepReview({ owner, academy, ...data }: { owner: string; academy: string } & ReviewData): Promise<'saved' | 'kept'> {
+  const i = await outbox.find('review', data.review.session, owner) as Item<ReviewData> | null; return outbox.keep(reviewItem({ owner, academy, ...(i && !i.refused && i.academy === academy ? joinReviews(i.data, data) : data) }));
+}
+/** A review that is on this phone and not on the server. Refused: another phone saved first, or the class is no longer this coach's. */
+export async function queuedReview(owner: string, academy: string, session: string): Promise<(ReviewData & { state: 'waiting' | 'refused' }) | null> { return (await queuedReviews(owner, academy)).find(r => r.review.session === session) ?? null; }
+export async function queuedReviews(owner: string, academy: string): Promise<(ReviewData & { state: 'waiting' | 'refused' })[]> { return (await outbox.all('review', owner) as Item<ReviewData>[]).filter(i => i.academy === academy).map(i => ({ ...i.data, state: i.refused ? 'refused' as const : 'waiting' as const })); }
+export async function dropReview(owner: string, session: string) { const i = await outbox.find('review', session, owner); if (i?.refused) await outbox.drop(i.id); }
+
+/** Saves one recording of Record anything, or keeps its words on the phone until it can be. Throws the server's refusal, with its hint; nothing is kept then. */
+export async function keepCapture(a: { owner: string; academy: string } & CaptureData): Promise<{ how: 'saved'; state: CaptureSaved['state'] } | { how: 'kept' }> {
+  const id = a.capture.id; try { return (await outbox.keep(captureItem(a))) === 'saved' ? { how: 'saved', state: captured.get(id)?.state ?? 'alone' } : { how: 'kept' }; } finally { captured.delete(id); }
+}
+/** Recordings that are on this phone and not on the server, oldest first. Refused: the coach is asked what to do with the words. */
+export async function queuedCaptures(owner: string, academy: string): Promise<(CaptureData & { state: 'waiting' | 'refused' })[]> { return (await outbox.all('capture', owner) as Item<CaptureData>[]).filter(i => i.academy === academy).map(i => ({ ...i.data, state: i.refused ? 'refused' as const : 'waiting' as const })); }
+export async function dropCapture(owner: string, id: string) { const i = await outbox.find('capture', id, owner); if (i) await outbox.drop(i.id); }
+/** A recording the server refused, sent once more, as it was or with the words alone. Only when that is saved does the refused one leave this phone. Needs a connection; throws otherwise. */
+export async function resendCapture(owner: string, id: string, data: CaptureData): Promise<void> { await saveCapture(data); await dropCapture(owner, id); }

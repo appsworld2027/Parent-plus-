@@ -16,6 +16,7 @@ import moreBCopy from './data/copy/lanes/more-b.en.json';
 import outboxCopy from './data/copy/lanes/outbox.en.json';
 import helpCopy from './data/copy/lanes/help.en.json';
 import recordCopy from './data/copy/lanes/record.en.json';
+import checkCopy from './data/copy/lanes/check.en.json';
 import reviewCopy from './data/copy/lanes/review.en.json';
 import pictureCopy from './data/copy/lanes/picture.en.json';
 import tones from './data/copy/tones.en.json';
@@ -30,7 +31,7 @@ import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
 
 // Shared wording first, then one file per lane so two lanes never edit the same file.
-const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy, ...helpCopy, ...recordCopy, ...reviewCopy, ...pictureCopy };
+const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy, ...moreACopy, ...moreBCopy, ...outboxCopy, ...helpCopy, ...recordCopy, ...checkCopy, ...reviewCopy, ...pictureCopy };
 export { linkPicture } from './link';
 export type AppTextKey = keyof typeof app;
 export const LOOK = look as LookData;
