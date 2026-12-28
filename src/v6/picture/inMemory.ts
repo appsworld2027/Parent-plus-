@@ -4,9 +4,10 @@ import { newId } from '../students/newId';
 import type { Picture } from './jpeg';
 import type { MomentForShare } from './model';
 import { sharePicture, type ShareResult } from './service';
+import { seen } from '../shell/seen';
 import { sharesChanged } from './shares';
 
-type Job = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: string[]; ids: { media: string; share: string } };
+type Job = { moment: MomentForShare; bytes: Uint8Array; caption: string; ordinary: string[]; ids: { media: string; share: string }; still: () => boolean; /** An answer of the last step was lost once: the parent may have it. */ perhaps?: boolean };
 type Held = { picture?: Picture; job?: Job; going?: Promise<ShareResult>; result?: ShareResult | 'sending' };
 const all = new Map<string, Held>(), hearing = new Set<() => void>();
 const put = (id: string, more: Partial<Held>) => { all.set(id, { ...all.get(id), ...more }); hearing.forEach(h => h()); };
@@ -17,11 +18,15 @@ export function drop(id: string) { const was = all.get(id); if (!was) return; al
 /** The check step closed: what is being sent, or was, stays for the line under "Saved". */
 export const dropUnsent = (id: string) => { if (!all.get(id)?.job) drop(id); };
 
+/** Signed out, or another coach. */
+let turn = 0; seen.onForget(() => { turn++; [...all.keys()].forEach(drop); });
+
 /** Sends it once, also when asked twice. Tried again, it is the very same picture, words and numbers. */
 export async function sendHeld(moment: MomentForShare, caption: string, ordinary: string[]): Promise<ShareResult | null> {
   const id = moment.id, held = all.get(id); if (held?.going) return held.going; const bytes = held?.picture?.bytes; if (!held || (!held.job && !bytes)) return null;
-  const job = held.job ?? { moment, bytes: bytes!, caption, ordinary, ids: { media: newId(), share: newId() } }, going = sharePicture(job); put(id, { job, going, result: 'sending' });
-  const result = await going; if (result.state === 'shared') sharesChanged();
+  const mine = turn, job: Job = held.job ?? { moment, bytes: bytes!, caption, ordinary, ids: { media: newId(), share: newId() }, still: () => turn === mine }, going = sharePicture(job); put(id, { job, going, result: 'sending' });
+  let result = await going; if (result.state === 'unknown') job.perhaps = true; else if (result.state === 'failed' && result.again && job.perhaps) result = { state: 'unknown' };
+  if (result.state !== 'failed' && turn === mine) sharesChanged();
   if (all.get(id)?.job === job) put(id, { result, going: result.state === 'shared' ? going : undefined }); return result;
 }
 export const sendAgain = (id: string) => { const job = all.get(id)?.job; if (job) void sendHeld(job.moment, job.caption, job.ordinary); };
