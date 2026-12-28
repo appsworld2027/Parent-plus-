@@ -24,3 +24,11 @@
 | Tabs with a sign-in of their own (production) | Nothing is taken away | Tried before, 3 of 3 |
 
 Run here: 52 component tests of the sign-in; `password`, `look-signout` and `two-tabs` in the browser with a sign-in for each tab. **NOT RUN:** the same with the shared sign-in, Safari, a real e-mail link.
+
+# 5f614443a, the two lines
+
+**Verdict: YES, MERGE**, together with the train's `takeOver` (d914c4f0a, read as the text P359 sent; the commit was not pushed yet).
+- The same way again in Chromium, with the **shared** sign-in: ravi's link saved, asha's profile half typed, two returns to the tab and two messages: the page and the words stay. The password and link specs around it and both two-tabs tests pass there; 54 component tests.
+- Cancel instead of Save: by the lane's component test and by reading.
+- `takeOver` is needed: with `lastUser` set early, nothing else would empty what the last account's screens had read (`seen`, kept without an account in the name). With 5f614443a alone that could show asha what ravi had read.
+- To check on the final commit: both places call `takeOver(here)`, and only these places set another account by hand.
