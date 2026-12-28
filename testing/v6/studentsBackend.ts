@@ -43,6 +43,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
       if (w.__broken.includes(name)) { w.__sent.push([`failed ${name}`, body]); return reply({ message: 'Fictional failure' }, 500); }
       if (path.includes('/functions/v1/voice-draft')) { w.__sent.push([name, body]); return heard ? reply(heard) : reply({ code: 'SETUP' }, 503); }
       if (path.includes('/functions/v1/scan-roster')) return heard ? reply(heard) : reply({ code: 'SETUP' }, 503);
+      if (path.includes('/functions/v1/') && data[`fn ${name}`]) { w.__sent.push([name, body]); const a = data[`fn ${name}`][0]; if (a.wait) await new Promise(() => undefined); return reply(a.body ?? a, a.status ?? 200); } // an answer of an Edge Function a spec gives itself
       if (path.includes('/functions/v1/')) { w.__sent.push([name, body]); return reply({}); }
       if (path.includes('/storage/v1/')) { w.__sent.push(['upload', {}]); return reply({ Key: 'x', Id: 'x' }); }
       if (path.includes('/rpc/')) {

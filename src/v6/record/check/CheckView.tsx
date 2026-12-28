@@ -2,7 +2,7 @@
 // It reads and sends nothing by itself: CheckStep.tsx gives it the class, the parents' answers and the services.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import type { AppTextKey } from '../../../library';
+import type { AppTextKey, Words as Say } from '../../../library';
 import { v6Date } from '../../../ui/v6/dates';
 import { Btn, Chip, FieldBox, T } from '../../../ui/v6/kit';
 import { useLook } from '../../../ui/v6/look';
@@ -24,7 +24,7 @@ import type { Agreement, Around, CheckValues, Taken } from './types';
 export type SharePart = {
   Box: React.ComponentType<{ taken: Taken; values: CheckValues; around: Around; film: () => HTMLVideoElement | null; onChange: (share: unknown) => void }>;
   missing: (share: unknown, values: CheckValues, around: Around) => AppTextKey | null; /** After the words were saved. */ send: (capture: string, share: unknown, values: CheckValues, around: Around) => Promise<void>; Line: React.ComponentType<{ share: unknown; values: CheckValues; around: Around }>;
-  /** Who gets it: "Aarav’s parent". */ to: (values: CheckValues, around: Around) => string;
+  /** Who gets it: "Aarav’s parent". */ to: (values: CheckValues, around: Around, t: Say) => string;
 };
 export type CheckViewProps = {
   taken: Taken; around: Around; values: CheckValues; onValues: (v: CheckValues) => void;
@@ -53,7 +53,7 @@ export function CheckView(p: CheckViewProps) {
   const share = p.share && sees && !refused.length ? p.share : null, why = missing(v, taken, around, { writing: ai.at === 'run', changing: !!changing && v.points.some(x => x.id === changing), agreement, share: share && v.share ? share.missing(v.share, v, around) : null });
 
   async function fill() {
-    if (!p.notes || !taken.uri || asking.current) return; const stop = asking.current = new AbortController(), a = around, at = now.current; film()?.pause(); setAi({ at: 'run', step: 0 });
+    if (!p.notes || !taken.uri || asking.current) return; const stop = asking.current = new AbortController(), a = around, at = now.current; film()?.pause(); setEnded(false); setAi({ at: 'run', step: 0 });
     const end = await writeNotes({ video: taken.uri, sound: taken.sound, seconds: taken.seconds ?? 0, academy: p.academy, who: at.who.map(id => ({ id, agreed: p.aiAgreed(id) })), none: at.none, said: at.said, wrote: at.words, subject: p.course.subject, theme: p.course.theme, activity: at.activity, skills: a.skills, children: a.kids.map(k => ({ id: k.id, names: [k.name] })), others: p.course.coach ? [p.course.coach] : [] },
       p.notes, stop.signal, step => { if (live.current && asking.current === stop) setAi({ at: 'run', step }); });
     if (!live.current || asking.current !== stop) return; asking.current = null; if (!end) { setAi({ at: 'ask' }); return; }
@@ -81,7 +81,7 @@ export function CheckView(p: CheckViewProps) {
   const again = t(taken.fromFile ? 'check.choose-another' : taken.mode === 'photo' ? 'check.take-again' : 'check.record-again'), one = v.who.length === 1 ? around.kids.find(k => k.id === v.who[0]) : null, gallery = taken.fromFile ? ` ${t('check.gallery')}` : '';
   const purposes = purposesFor(around).map(id => ({ id, name: t(`check.${id}`) })), chosen = (id: string) => v.purpose === id || (id === 'class' && review);
   return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={leave(p.onClose)} message={problem ? t(problem) : note || undefined}
-    foot={<><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : 'check.save'))} onPress={() => { void save(); }} /><Quiet center>{t('check.nothing-to-parents')}</Quiet></>}>
+    foot={<><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : share && v.share ? 'picture.save-and-share' : 'check.save'))} onPress={() => { void save(); }} /><Quiet center>{share && v.share ? t('picture.only-these-go-to', { who: share.to(v, around, t) }) : t('check.nothing-to-parents')}</Quiet></>}>
     {taken.lost ? <Warn>{t('check.lost')}</Warn> : sees && taken.uri ? <View ref={box}><FilmBox kind={video ? 'video' : 'photo'} uri={taken.uri} seconds={taken.seconds ?? 0} onDiscard={leave(p.onDiscard)} again={again} onAgain={leave(p.onAgain)} seek={seek} onEnded={() => { setSeen(true); setEnded(true); }}>{video && ended && !!p.notes && !refused.length && ai.at !== 'done' && ai.at !== 'run' && <AiButton onPress={() => { void fill(); }} />}</FilmBox></View>
       : taken.mode === 'audio' ? <SoundBar sound={taken.blob} seconds={taken.seconds ?? 0} /> : taken.mode === 'file' ? <FileBox name={taken.fileName ?? t('check.your-file')} /> : null}
     {taken.fromFile && !!taken.fileName && taken.mode !== 'file' && <Quiet size={12} style={{ marginTop: 4 }}>{taken.fileName}</Quiet>}

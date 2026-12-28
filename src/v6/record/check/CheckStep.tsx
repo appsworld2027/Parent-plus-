@@ -5,6 +5,7 @@ import { useLook } from '../../../ui/v6/look';
 import { childNotes, forChildPage, memoryChanged, thenAndNow } from '../../memory';
 import { ThenNowCard } from '../../memory/parts';
 import { keepCapture } from '../../outbox';
+import { sharePart } from '../../picture/sharePart';
 import { recordingsChanged } from '../recordings/changed';
 import type { RecordAsk } from '../../shell/sheets';
 import { CaptureSheet } from '../parts';
@@ -17,10 +18,10 @@ import type { CheckValues, Taken } from './types';
 import { useAround, useOwns } from './useAround';
 
 export type CheckStepProps = Pick<CheckViewProps, 'onForget' | 'onDiscard' | 'onAgain' | 'onChangeWay' | 'onClose' | 'onReview' | 'onDone' | 'onSee' | 'onSaved' | 'notice'> & {
-  taken: Taken; ask: RecordAsk; /** null: nothing chosen yet. Kept by whoever keeps the unfinished draft. */ values: CheckValues | null; onValues: (v: CheckValues) => void; store?: Pick<SoundStore, 'keepSound' | 'removeSound'>; /** The class this recording belongs to, told once: a draft that is finished tomorrow stays with it. */ onClass?: (c: { sessionId: string; batchId: string } | null) => void; /** Lane G. */ share?: SharePart | null;
+  taken: Taken; ask: RecordAsk; /** null: nothing chosen yet. Kept by whoever keeps the unfinished draft. */ values: CheckValues | null; onValues: (v: CheckValues) => void; store?: Pick<SoundStore, 'keepSound' | 'removeSound'>; /** The class this recording belongs to, told once: a draft that is finished tomorrow stays with it. */ onClass?: (c: { sessionId: string; batchId: string } | null) => void; /** Lane G's box; null: none here. */ share?: SharePart | null;
 };
 /** Give it `key={taken.id}`: another recording is another check. */
-export function CheckStep({ taken, ask, values, onValues, store, share = null, onClass, ...on }: CheckStepProps) {
+export function CheckStep({ taken, ask, values, onValues, store, share = sharePart, onClass, ...on }: CheckStepProps) {
   const { t } = useLook(), read = useAround(ask), { around } = read, owns = useOwns(), own = useSounds(), sounds = store ?? own;
   useEffect(() => { if (around && !values) onValues(startValues(taken, around, ask)); }, [around, !values]); // eslint-disable-line react-hooks/exhaustive-deps -- filled in once, when the class is known
   useEffect(() => { if (around) onClass?.(around.class && { sessionId: around.class.sessionId, batchId: around.class.batchId }); }, [!around]); // eslint-disable-line react-hooks/exhaustive-deps -- once
