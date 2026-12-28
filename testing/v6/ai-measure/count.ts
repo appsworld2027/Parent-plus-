@@ -17,9 +17,10 @@ function align(a: string[], b: string[], same: Same): [number | null, number | n
 export function countWords(text: string, heard: string, same: Same): { words: number; wrong: number; pairs: string[] } {
   const a = words(text), b = words(heard), bad = align(a, b, same).filter(([i, j]) => i === null || j === null || !equal(a[i], b[j], same)); return { words: a.length, wrong: bad.length, pairs: bad.map(([i, j]) => `${i === null ? '(nothing)' : a[i]} → ${j === null ? '(nothing)' : b[j]}`) };
 }
-/** A name counts as heard when the app would know the child by it: the same rule as in review-sort. */
-export function countNames(names: readonly string[], heard: string): { names: number; lost: string[] } {
-  return { names: names.length, lost: names.filter(n => { const d = disguise([{ id: 'x', names: [n] }]); return !d.hide(heard).labels.some(l => d.who(l)?.ids.includes('x')); }) };
+/** A name counts as heard when the app would know the child by it: the same rule as in review-sort. `asked`: heard in another spelling ("Arav" for Aarav), so the coach is asked who it is. */
+export function countNames(names: readonly string[], heard: string): { names: number; lost: string[]; asked: string[] } {
+  const found = (n: string) => { const d = disguise([{ id: 'x', names: [n] }]), who = d.hide(heard).labels.map(l => d.who(l)).filter(w => w?.ids.includes('x')); return who.some(w => w!.sure) ? 'sure' : who.length ? 'asked' : 'lost'; };
+  return { names: names.length, lost: names.filter(n => found(n) === 'lost'), asked: names.filter(n => found(n) === 'asked') };
 }
 /** Sentences of which at most a third was in the text. */
 export function inventedSentences(text: string, heard: string, same: Same): string[] {

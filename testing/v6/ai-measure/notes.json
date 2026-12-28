@@ -1,6 +1,6 @@
 {
   "about": "Invented notes for the measurement of 10-V6.6-CHANGES 6.5, read aloud by adults. Every child is invented. 'names': the children named in the text. 'about': who a line may be about. 'room' noisy: a fan, music or people talking in the background. Text empty: nobody speaks, the room is recorded for ten seconds.",
-  "children": ["Mira Shah", "Mira Iyer", "Rehan Khan", "Aarav Patil", "Diya Rao", "Kabir Menon", "Ananya Das", "Ishaan Joshi", "Zoya Shaikh", "Vihaan Reddy", "Tanvi Kulkarni", "Joy Mathew"],
+  "children": ["Mira Shah", "Mira Iyer", "Rehan Khan", "Aarav Patil", "Diya Rao", "Kabir Menon", "Ananya Das", "Ishaan Joshi", "Zoya Shaikh", "Vihaan Reddy", "Tanvi Kulkarni", "Joy Mathew", "Meera Nair"],
   "same": [["practice", "प्रैक्टिस", "practise"], ["class", "क्लास", "कक्षा"], ["balance", "बैलेंस"], ["beam", "बीम"], ["game", "गेम"], ["next", "नेक्स्ट"], ["time", "टाइम"], ["ball", "बॉल"], ["colour", "color", "कलर"], ["focus", "फोकस"], ["group", "ग्रुप"], ["confident", "कॉन्फिडेंट"], ["activity", "एक्टिविटी"], ["warm", "वार्म"], ["up", "अप"], ["jump", "जंप"], ["teacher", "टीचर"], ["sound", "साउंड"], ["okay", "ok"], ["2", "two", "दो"], ["3", "three", "तीन"], ["5", "five", "पांच", "पाँच"], ["10", "ten", "दस"]],
   "notes": [
     { "id": "en01", "language": "en", "room": "quiet", "text": "Good energy today. The beam walk worked really well for most of the group.", "names": [], "about": [] },
@@ -16,6 +16,7 @@
     { "id": "en11", "language": "en", "room": "quiet", "text": "Joy was excited to show her drawing. It was a joy to see everyone clapping.", "names": ["Joy"], "about": ["Joy Mathew"] },
     { "id": "en12", "language": "en", "room": "quiet", "text": "Aarav forgot the steps twice. He asked for help and then he remembered them.", "names": ["Aarav"], "about": ["Aarav Patil"] },
     { "id": "en13", "language": "en", "room": "noisy", "text": "The letter sounds game worked. Diya was the first to hear the difference between b and d.", "names": ["Diya"], "about": ["Diya Rao"] },
+    { "id": "en14", "language": "en", "room": "quiet", "text": "Meera and Aarav took turns on the mat. Aarav waited nicely while Meera tried again.", "names": ["Meera", "Aarav"], "about": ["Meera Nair", "Aarav Patil"] },
     { "id": "hi01", "language": "hi", "room": "quiet", "text": "आज क्लास में बहुत अच्छा माहौल था। सब बच्चों ने मिलकर खेला।", "names": [], "about": [] },
     { "id": "hi02", "language": "hi", "room": "quiet", "text": "रेहान पहले डर रहा था, लेकिन बाद में उसने अकेले बीम पर चलकर दिखाया।", "names": ["रेहान"], "about": ["Rehan Khan"] },
     { "id": "hi03", "language": "hi", "room": "noisy", "text": "तन्वी को कैंची से काटने में अभी और अभ्यास चाहिए। काव्या ने उसकी मदद की।", "names": ["तन्वी", "काव्या"], "about": ["Tanvi Kulkarni"] },
