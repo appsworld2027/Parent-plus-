@@ -1,10 +1,10 @@
 // @ts-nocheck -- reads the fixtures of the checkout under test (run.sh copies this folder into it), so that a probe always speaks to the app it tests
 // P360: what the probes share. A failed check is written down and does not stop the others.
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs'; import { test } from '@playwright/test';
 const OUT = process.env.P360_OUT, SHOTS = `${OUT}/shots`; mkdirSync(SHOTS, { recursive: true });
 export const from = (file: string) => require(`../${file}`);
 /** One line for each check: PASS or FAIL, the row of EXPECTED.md, what was done, what was seen. */
-export const sayer = (probe: string) => (row: string, what: string, ok: boolean, seen: unknown = '') => { const s = typeof seen === 'string' ? seen : JSON.stringify(seen); appendFileSync(`${OUT}/${probe}.txt`, `${ok ? 'PASS' : 'FAIL'}  ${row}  ${what}${s ? `  ->  ${s.slice(0, 700)}` : ''}\n`); };
+export const sayer = (probe: string) => (row: string, what: string, ok: boolean, seen: unknown = '') => { const s = typeof seen === 'string' ? seen : JSON.stringify(seen); appendFileSync(`${OUT}/${probe}.txt`, `${ok ? 'PASS' : 'FAIL'}  ${row}  ${what}${s ? `  ->  ${s.slice(0, 700)}` : ''}\n`); appendFileSync(`${OUT}/${probe}.pictures`, `${row}\t${ok ? 'PASS' : 'FAIL'}\t${test.info().outputDir}/test-finished-1.png\n`); /* which picture belongs to which row: pictures.py */ };
 export const shot = (page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png` });
 /** Errors of the page itself, from now on. */
 export const errorsOf = page => { const e: string[] = []; page.on('pageerror', x => e.push(String(x).slice(0, 200))); return e; };
