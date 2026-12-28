@@ -1975,3 +1975,5 @@ Against 4.4, which no line of section 12 names: FAIL, 15033.
 - **NOT RUN, needs a person or a hosted step:** a real phone and voice, Safari, Android, TalkBack and VoiceOver, the real AI and speech through the app, withdrawing the agreement on the real database, a review the server refuses later on the real services.
 - **Next step, if a new commit comes:** `testing/v6/p351/last.sh <commit> <work folder> <lane folder> <round letter>` (a new letter in rows.py); between 23:00 and 01:15 in India with `TZONE=Europe/Berlin`.
 - **Branch:** `qa/v66`, draft #939, parent `v6.6/development`; P359 joins it, P314 merges. IN PROGRESS until then.
+
+**#949, c3bc8aa89, the last piece before `main`** (P363; `testing/results/2026-12-28/Q363g-v66-names`, 10 rows, all PASS): names, sorting, safety, the review walks in four subjects and the faults of the hosted walk again. The final list of section 12 stands on 8bed5a8ce with this on top. GitHub on this commit was not read as finished here.
