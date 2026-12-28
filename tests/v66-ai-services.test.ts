@@ -57,7 +57,7 @@ describe('how they are asked', () => {
 
 describe('when one is full, slow or wrong', () => {
   const both = ['cloudflare', 'groq'] as const;
-  test.each([['full', () => json({ errors: [{ code: 3036 }] }, 429)], ['at fault', () => json({}, 500)], ['refusing', () => json({}, 403)], ['not reachable', () => { throw new TypeError('network'); }], ['without words', () => chat('sorry')], ['cut off', () => chat('{"lines":[', 'length')], ['unsuccessful', () => json({ success: false, errors: [{ message: 'JSON Mode couldn’t be met' }] })]])('the first is %s: the second is asked, once', async (_w, first) => {
+  test.each([['full', () => json({ errors: [{ code: 3036 }] }, 429)], ['at fault', () => json({}, 500)], ['refusing', () => json({}, 403)], ['not reachable', () => { throw new TypeError('network'); }], ['without words', () => chat('sorry')], ['cut off', () => chat({ lines: [1] }, 'length')], ['unsuccessful', () => json({ success: false, errors: [{ message: 'JSON Mode couldn’t be met' }] })]])('the first is %s: the second is asked, once', async (_w, first) => {
     const f = fake(first as () => Response, () => chat({ lines: [] })); expect(await think(FULL, both, question, [], never(), 5000, f)).toEqual({ lines: [] }); expect(f.mock.calls.map(c => new URL(String(c[0])).host)).toEqual(['api.cloudflare.com', 'api.groq.com']);
   });
   test('both full is "full"; otherwise a fault. Neither says why', async () => {

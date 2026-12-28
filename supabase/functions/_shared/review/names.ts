@@ -16,7 +16,11 @@ const BEFORE_PEOPLE = words('and with for to by from asked told gave helped help
 const MONTHS = words('may june april august sunday monday friday'), BEFORE_TIME = words('in on by until till since this next last from of');
 /** Written large at the start of a sentence, or anywhere, and nobody's name. */
 const NOBODY = words('today tomorrow yesterday everyone everybody nobody someone somebody anyone children child kids kid girls boys class classes some most many few both they this that these those the there then here it we he she you i all one two three four five time energy warm parents parent overall pace attendance our my your his her their group team what next last first when while where who how why if but and so because also only just maybe nothing everything something each every another other others more less much half very not no yes okay ok well good great nice '
-  + 'practice practise landing balance jumping running drawing colour color colouring painting singing reading reciting listening blending dribbling passing shooting stretching music game games activity activities lesson beam ball mat mats cone cones floor paper room noise phonics football gymnastics dance art skating karate chess yoga english hindi marathi tamil telugu diwali holi christmas eid lego youtube zoom google whatsapp india mumbai pune delhi monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december coach teacher sir madam mam maam didi bhaiya mummy papa mother father');
+  + 'practice practise landing balance jumping running drawing colour color colouring painting singing reading reciting listening blending dribbling passing shooting stretching music game games activity activities lesson beam ball mat mats cone cones floor paper room noise phonics football gymnastics dance art skating karate chess yoga english hindi marathi tamil telugu diwali holi christmas eid lego youtube zoom google whatsapp india mumbai pune delhi monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december purple red blue green yellow orange pink black white brown grey reading writing cutting pasting clapping coach teacher sir madam mam maam didi bhaiya mummy papa mother father');
+
+/** Before "ने" (and "ne") stands whoever did something: mostly a name. These are the others. */
+const DOERS = words('सब सबने बच्चों बच्चे बच्ची बच्चियों दोनों तीनों चारों लड़कों लड़कियों लड़के लड़की किसी हर एक सभी कुछ लोगों ग्रुप टीम क्लास टीचर कोच मैडम सर मम्मी पापा माँ पिता पेरेंट्स दूसरे दूसरों बाकी जिस उस इस उन इन मैं हम आप तुम खुद भी ही sab sabhi bachchon bachon bachche bachhe bache dono teeno kisi har ek kuch logon group team class teacher coach madam sir mummy papa dusre dusron baaki jis us is un in main hum aap tum khud bhi hi ladkon ladkiyon ladke ladki unho inho'), DOER = new Set([...DOERS].map(w => w.normalize('NFC')));
+const TITLES = words('mr mrs ms miss dr sir madam shri smt');
 
 /* ---------- how a word sounds, in Latin or an Indian script ---------- */
 // The Indian blocks of Unicode run side by side: a letter is moved to its place in Devanagari first.
@@ -30,8 +34,10 @@ function spelled(w: string): string {
   return out;
 }
 const norm = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLocaleLowerCase();
-const FOLD: [RegExp, string][] = [[/ee|ie(?=.)/g, 'i'], [/oo/g, 'u'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/ch/g, '1'], [/sh/g, '2'], [/c(?=[eiy])/g, 's'], [/[cq]/g, 'k'], [/w/g, 'v'], [/z/g, 'j'], [/([tdbgkj])h/g, '$1'], [/m(?=[pb])/g, 'n'], [/(?<=[aeiou])y(?=[aeiou])/g, ''], [/(?<=[aeiou])h$/, ''], [/y$/, 'i'], [/(.)\1+/g, '$1']];
+const FOLD: [RegExp, string][] = [[/^(?:ayy|aiy|iyy|iy)[ae]r$/, 'iyer'], [/ee|ie(?=.)/g, 'i'], [/oo/g, 'u'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/ch/g, '1'], [/sh/g, '2'], [/c(?=[eiy])/g, 's'], [/[cq]/g, 'k'], [/w/g, 'v'], [/z/g, 'j'], [/([tdbgkj])h/g, '$1'], [/m(?=[pb])/g, 'n'], [/(?<=[aeiou])y(?=[aeiou])/g, ''], [/(?<=[aeiou])h$/, ''], [/y$/, 'i'], [/(.)\1+/g, '$1']];
 const sound = (w: string) => FOLD.reduce((s, [re, to]) => s.replace(re, to), INDIAN.test(w) ? spelled(w) : norm(w));
+/** How a word sounds, in one way of writing for all scripts: "Meera", "Mira" and "मीरा" are one. */
+export const soundsLike = sound;
 /** Hindi does not write which short a is spoken ("सलमान" is Salman): between the scripts long words are compared without any a. */
 const bones = (s: string) => s.replace(/a/g, '');
 const sounds = (w: string): string[] => { const s = sound(w); return BENGALI.test(w) ? [s, s.replace(/b/g, 'v')] : [s]; };
@@ -94,23 +100,24 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
       return follows(i, PEOPLE_DO) || (big && !starts(i)) || (big && follows(i, AND)) ? { who, to } : null;
     };
     const labels: string[] = [];
-    const swap = (from: number, to: number, owners: number[]) => { const put = labelFor(owners, text.slice(from, to)); if (!labels.includes(put)) labels.push(put); swaps.push({ from, to, put }); };
+    const swap = (from: number, to: number, owners: number[], glued = false) => { const label = labelFor(owners, text.slice(from, to)), put = glued ? `${label}'s` : label; if (!labels.includes(label)) labels.push(label); swaps.push({ from, to: glued ? to + 1 : to, put }); };
     for (let i = 0; i < all.length; i++) {
       const w = all[i], found = ownersOf(i);
       if (!found) {
-        const key = norm(w.raw); if (INDIAN.test(w.raw) || !large(w.raw) || [...w.raw].length < 3 || NOBODY.has(key) || nobody.has(key) || EVERYDAY.has(key)) continue;
+        const key = norm(w.raw); if (/^(?:ने|ne)$/i.test(all[i + 1]?.raw ?? '') && beside(i + 1) && [...w.raw].length > 2 && !DOER.has(w.raw.normalize('NFC').toLowerCase()) && !nobody.has(key) && !EVERYDAY.has(key)) { swap(w.from, w.to, []); continue; }
+        if (INDIAN.test(w.raw) || !large(w.raw) || [...w.raw].length < 3 || NOBODY.has(key) || nobody.has(key) || EVERYDAY.has(key)) continue;
         // Reads like a name that is not on the list.
-        const mid = !starts(i); if (follows(i, PEOPLE_DO) || (mid && (after(i, BEFORE_PEOPLE) || parts.some(p => p.length > 3 && apartByOne(p, key))))) swap(w.from, w.to, []);
+        const mid = !starts(i), pair = i + 2 < all.length && follows(i, AND) && large(all[i + 2].raw), row = mid && /^,\s*$/.test(text.slice(all[i - 1].to, w.from)) && (follows(i, AND) || text[w.to] === ','); if (follows(i, PEOPLE_DO) || pair || row || (mid && (after(i, BEFORE_PEOPLE) || parts.some(p => p.length > 3 && apartByOne(p, key))))) swap(w.from, w.to, []);
         continue;
       }
-      let { who, to } = found, stranger = false; const from = w.from;
+      let { who, to } = found, stranger = i > 0 && TITLES.has(norm(all[i - 1].raw)) && /^\.? $/.test(text.slice(all[i - 1].to, w.from)); const from = w.from;
       while (to === all[i].to && beside(i + 1)) {
         const more = ownersOf(i + 1, true); if (!more) break; const both = new Set([...who].filter(n => more.who.has(n)));
         if (!both.size) { // "Rehan Shah", where Rehan is a Khan: somebody else.
           if (text.slice(all[i].to, all[i + 1].from) === ' ' && large(all[i].raw) && large(all[i + 1].raw) && !INDIAN.test(all[i].raw)) { stranger = true; to = more.to; i++; } break; }
         who = both; to = more.to; i++;
       }
-      swap(from, to, stranger ? [] : [...who].sort((a, b) => a - b));
+      swap(from, to, stranger ? [] : [...who].sort((a, b) => a - b), !INDIAN.test(all[i].raw) && to === all[i].to - 1);
     }
     swaps.sort((a, b) => a.from - b.from); let out = '', at = 0; const places: { from: number; to: number; a: number; b: number }[] = [];
     for (const s of swaps) { out += text.slice(at, s.from); places.push({ from: out.length, to: out.length + s.put.length, a: s.from, b: s.to }); out += s.put; at = s.to; }

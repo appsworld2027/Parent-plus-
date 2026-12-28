@@ -11,7 +11,7 @@ function cutUp(text: string): { from: number; to: number }[] {
   const out: { from: number; to: number }[] = [];
   const put = (from: number, to: number) => { while (from < to && /\s/.test(text[from])) from++; while (to > from && /\s/.test(text[to - 1])) to--; if (/[\p{L}\p{N}]{2}|[\p{L}]\p{M}/u.test(text.slice(from, to))) out.push({ from, to }); };
   let from = 0;
-  for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])\p{L}$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
+  for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
   return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(/,\s+|\s+(?=(?:and then|and|but|then|aur|phir|lekin|और|फिर|लेकिन)\s)/giu)) { const end = s.from + m.index + m[0].length; if (end - at > 60) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); return parts.map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); });

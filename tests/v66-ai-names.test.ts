@@ -36,6 +36,11 @@ describe('names become labels', () => {
     const r = hidden('Kiyan was unsure. We asked Zoya to help.'); expect(r.text).not.toMatch(/kiyan|zoya/i); expect(r.h.labels.map(l => r.d.who(l)?.unknown)).toEqual(['Kiyan', 'Zoya']);
     expect(hidden('Everyone was calm. Today was good. Balance was hard. On Monday we play Football.').text).toBe('Everyone was calm. Today was good. Balance was hard. On Monday we play Football.');
   });
+  test.each([['in Hindi, before ने', 'काव्या ने मदद की', /काव्या/], ['the same in Latin letters', 'kavya ne madad ki', /kavya/], ['beside a child', 'Sam and Rehan paired up', /Sam/], ['in a list', 'Rehan, Priya and Aarav built a tower', /Priya/]])('a name that is not on the list, %s', (_w, said, name) => { const r = hidden(said); expect(r.text).not.toMatch(name); expect(r.h.labels.some(l => r.d.who(l)?.unknown)).toBe(true); });
+  test.each(['बच्चों ने मिलकर खेला', 'सब ने गाया', 'दोनों ने इंतज़ार किया', 'bachchon ne khela', 'Purple was the favourite', 'Jumping and clapping was fun', 'किसी ने नहीं सुना'])('ordinary words stay: %s', said => { expect(hidden(said).text).toBe(said); });
+  test('a grown-up with a child’s family name is not the child', () => { for (const t of ['Mr. Rao', 'Mrs Rao', 'Dr. Rao']) { const r = hidden(`${t} came by`); expect(r.text).not.toMatch(/Rao/); expect(r.ids).toEqual([[]]); } });
+  test('an s written straight onto the name', () => { const r = hidden('Aaravs handstand improved'); expect(r.text).toBe('Child D\'s handstand improved'); expect(r.d.show(r.text, l => r.d.name(l))).toBe('Aarav\'s handstand improved'); });
+  test('मीरा अय्यर is Mira Iyer', () => { expect(hidden('मीरा अय्यर ने सुना').ids).toEqual([['mira2']]); });
   test('one letter away from a child is not that child: asked', () => { const r = hidden('Rohan was fast.'); expect(r.ids).toEqual([[]]); expect(r.d.who(r.h.labels[0])?.unknown).toBe('Rohan'); });
   test('other people the app names are hidden as well', () => { expect(hidden('then priya and kunal came', CLASS, ['Priya Nair', 'Kunal']).text).not.toMatch(/priya|kunal/i); });
   test('telephone numbers and mail addresses stay here', () => { expect(hidden('Call +91 90000 12345 or a.b@example.test about 12 cones').text).toBe('Call a number or an address about 12 cones'); });

@@ -17,7 +17,7 @@ export const SETTINGS = {
 export const MODELS = { cloudflare: { hear: '@cf/openai/whisper-large-v3-turbo', think: '@cf/google/gemma-4-26b-a4b-it' }, groq: { hear: 'whisper-large-v3-turbo', think: 'openai/gpt-oss-120b' } } as const;
 
 /** Nothing of the service's own text is in it: that text may repeat the coach's words. */
-export class ServiceFault extends Error { constructor(public kind: 'full' | 'fault') { super(kind); } }
+export class ServiceFault extends Error { kind: 'full' | 'fault'; constructor(kind: 'full' | 'fault') { super(kind); this.kind = kind; } }
 
 /** The one door. Asked again right before anything is sent. */
 export function mayAsk(env: Env, service: Service): boolean {

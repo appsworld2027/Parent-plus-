@@ -20,7 +20,7 @@ export function agreements(ok: boolean, code: string, rows: unknown): Set<string
 /** What reserve_ai_use said. */
 export function reserved(ok: boolean, code: string): Reserved { if (ok) return 'ok'; if (code === 'P0409') return 'limit'; if (code === '42501') return 'not-yours'; throw new Error('reserve'); }
 /** An answer to the app that is a code. */
-export class Refusal extends Error { constructor(public code: ReviewAiError) { super(code); } }
+export class Refusal extends Error { code: ReviewAiError; constructor(code: ReviewAiError) { super(code); this.code = code; } }
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isId = (v: unknown): v is string => typeof v === 'string' && uuid.test(v);
