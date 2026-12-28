@@ -53,6 +53,8 @@ export function VoicePanel({ academy, batch, kids, shown, chosen, voice, onVoice
   return <Card top={10}>
     <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
     <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : 'feedback.tap-and-talk')}</Quiet>
+    {/* Stop sends the sound, so it is said before the first tap (V6-R-79, QA-DEF-15048); V6 does not draw it. */}
+    <Quiet center>{t('feedback.sound-goes')}</Quiet>
     <Quiet center>{t('feedback.names-are-matched')}</Quiet>
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
     {voice && ask && <View style={{ marginTop: tight ? 0 : 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}

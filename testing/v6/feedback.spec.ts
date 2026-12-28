@@ -8,9 +8,11 @@ const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { 
 const heard = 'Mira did really well today. Aarav needs to keep going with focus.';
 /** The words service answers with these words. */
 const spoken = (who: Who, more: object = {}) => ({ data: people(who, { 'fn review-words': [{ text: heard, parts: [{ at: 0, text: heard }], ...more }] }) });
+/** Said by the app before the first tap, not drawn by V6 (V6-R-79). */
+const GOES = 'The recording is sent once to be turned into words, and is not kept there.';
 /** Nothing of a voice note reaches the server: no sound in the store, no note, no draft (V6-R-77, QA-DEF-15048). */
 const nothingKept = async (page: Page) => expect((await sent(page)).map(x => x[0]).filter(n => /upload|voice/.test(n))).toEqual([]);
-const record = async (page: Page) => { await button(page, 'Record feedback').click(); await expect(button(page, 'Stop recording')).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Stop recording').click(); };
+const record = async (page: Page) => { await expect(page.getByText(GOES, { exact: true })).toBeVisible(); await button(page, 'Record feedback').click(); await expect(button(page, 'Stop recording')).toBeVisible(); await page.waitForTimeout(400); expect(await sent(page, 'review-words')).toEqual([]); await button(page, 'Stop recording').click(); };
 
 for (const who of SUBJECTS) {
   test(`Quick matches V6, ${who.id}`, async ({ page, browser }, info) => {
@@ -24,7 +26,7 @@ for (const who of SUBJECTS) {
   });
   test(`Voice matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await open(page, who); await button(page, '🎙 Voice').click();
-    expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.mode='voice'`), 'feedback', n => info.outputPath(n))).toEqual([]);
+    expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.mode='voice'`), 'feedback', n => info.outputPath(n), [new RegExp(`^${GOES}`)])).toEqual([]);
   });
 }
 test('during a class started early, Feedback is about that class, and Quick note opens Record', async ({ page }) => {
@@ -47,7 +49,7 @@ test('Quick with choices made matches V6', async ({ page, browser }, info) => {
 });
 test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], spoken(SUBJECTS[0])); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible();
-  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.f.fbq=1;S.fb.mode='voice';S.fb.amb=true;S.fb.tr=${JSON.stringify(heard)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
+  expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.f.fbq=1;S.fb.mode='voice';S.fb.amb=true;S.fb.tr=${JSON.stringify(heard)}`), 'feedback', n => info.outputPath(n), [new RegExp(`^${GOES}`)])).toEqual([]);
   await nothingKept(page); expect(await sent(page, 'review-words')).toHaveLength(1);
   await button(page, 'Mira K').last().click(); await expect(page.getByText('Which Mira?', { exact: true })).toHaveCount(0);
   await button(page, 'Preview message').click(); await expect(page.getByText('Private to Mira K’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText('Private to Aarav’s parent.', { exact: false })).toBeVisible();
