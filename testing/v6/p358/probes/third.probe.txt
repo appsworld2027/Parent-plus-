@@ -1,0 +1,17 @@
+import { it, vi } from 'vitest';
+import { writeSync } from 'node:fs';
+import { createDrafts } from '../src/v6/review/drafts';
+import { newDraft } from '../src/v6/review/draft';
+import { phoneStore } from '../src/v6/record/store/store';
+import { memoryShelf } from '../src/v6/record/store/memory';
+vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
+const log = (...a: any[]) => writeSync(2, 'P ' + JSON.stringify(a) + '\n');
+const about: any = { session: 's', batch: 'b', name: 'B', startsAt: '2026-12-28T10:00:00Z', endsAt: '2026-12-28T11:00:00Z' };
+const words = (shelf: any) => [...shelf.all.values()].filter((r: any) => r.kind === 'draft').map((r: any) => [r.key, JSON.parse(r.words ?? 'null')?.draft?.words]);
+it('third and expiry', async () => {
+  let t = 1e12, n = 0; const shelf = memoryShelf(); const rows = shelf.rows; shelf.rows = async () => { if (++n < 40) log('rows', new Error().stack!.split('\n').slice(2, 5).map(x => x.trim().slice(0, 90))); if (n > 500) throw new Error('loop'); return rows(); };
+  const ps = phoneStore(shelf, () => t);
+  const D = (w: string) => ({ ...newDraft(about), words: w }), open = () => createDrafts(ps as any, () => t);
+  for (const w of ['ONE', 'TWO', 'THREE']) { log('start', w); const ok = await open().keep('u', 'a', D(w), new Map()); log('after', w, ok, words(shelf)); }
+  t += 25 * 3600e3; const x = open(); log('25h offered', (await x.load('u', 'a'))?.draft.words, words(shelf).length); await ps.sweep(); log('swept', words(shelf).length);
+}, 10000);
