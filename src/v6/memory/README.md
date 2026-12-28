@@ -13,7 +13,7 @@ Start with `const days = classDays(rows)`: the rows of `class_memory`, in any or
 | Last time at an activity (Home) | `lastTime(days, activityKey, t, thisSession)` | "Last time: Rehan, unsure at first", or null |
 | Covered in N classes (Roadmap) | `covered(days, { course, month, week })` | a number; 0 shows nothing |
 | A line on a child's page | `forChildPage(note, children, id, t)` **always, before showing it** | the line with "a classmate" for every other child |
-| A message to a parent from kept notes | `toParent(notes, children, id)` | without safety lines and lines that name another child |
+| A message to a parent from kept notes | `toParent(notes, children, id)` | without safety lines, lines that name another child, and lines where a word may be somebody's name (`maybeSomebody`: a proof is asked, not a match) |
 | Where a line came from | `sourceOf(note, t)` | "You said · 0:42" |
 
 `children` is everybody the academy has today, also those who left (`left: true`). Never show `quote` or `body` of a child's line on a child's page without `forChildPage`.
