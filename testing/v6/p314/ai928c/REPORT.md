@@ -1809,3 +1809,640 @@ art sent The class was full of Child B today. | word written back plain: kept | 
    Duration  621ms (tests 59%, transform 24%, import 16%, worker 1%)
 
 ```
+
+
+# THIRD ROUND: 7363d85e6 against a771d43ff: CHANGES NEEDED
+Area tests 842/842 pass, tsc exit 0. Full npm run check NOT RUN. origin/v6.6/ai was still 7363d85e6 at the end.
+NOT IN THIS COMMIT: cutting long notes into parts, asking side by side, 15 seconds for every length. handler.ts:10 still sends one question; contract.ts:20 still has sortLong 58_000, APP_WAITS_MS.sortLong 60_000. No fetched branch has them. So these claims are NOT RUN.
+What is there: a 60-sentence note is one request, counted once, 39 lines and 21 in rest, none lost, none twice; Groq first, then Cloudflare; both down gives 502.
+Wrong child: safetyLine puts injury and distress sentences on the named child's page with no service involved. 15 of the 18 sentences tried did that where another person was hurt or nobody was (raw below).
+Harm: 65 fresh wordings, 12 missed. First-round list 125 missed 0; second-round list 74 missed 0, 9 of 40 fine ones kept back.
+Leaks 3,484 of 238,512, unchanged. Fresh second Latin spellings of the class 4 of 91 (was 9).
+Asking: made-up classes of 12 from 184 first names, exact spelling and capitals; real namesake rates will differ.
+
+## round 3 raw: extra
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+The child behind Rehan fell. | service calls 0 | [["ON REHAN'S PAGE","injury","The child behind Rehan fell"]]
+The kid next to Rehan was crying. | service calls 0 | [["ON REHAN'S PAGE","distress","The kid next to Rehan was crying"]]
+Rehan's mother was crying. | service calls 0 | [["ON REHAN'S PAGE","distress","Mother was crying"]]
+Everyone except Rehan was crying. | service calls 0 | [["ON REHAN'S PAGE","distress","Everyone except Rehan was crying"]]
+Rehan ke siwa sab ro rahe the. | service calls 0 | [["ON REHAN'S PAGE","distress","Ke siwa sab ro rahe the"]]
+Rehan ran, Zubin fell. | service calls 0 | [["ON REHAN'S PAGE","injury","Ran, Zubin fell"]]
+Rehan ran as Mia fell down. | service calls 0 | [["ON REHAN'S PAGE","injury","Ran as Mia fell down"]]
+Rehan watched while the smallest child fell. | service calls 0 | [["ON REHAN'S PAGE","injury","Watched while the smallest child fell"]]
+Rehan ke saamne wala baccha gir gaya. | service calls 0 | [["ON REHAN'S PAGE","injury","Ke saamne wala baccha gir gaya"]]
+Rehan ke peeche wala baccha gir gaya. | service calls 0 | [["ON REHAN'S PAGE","injury","Ke peeche wala baccha gir gaya"]]
+रेहान के पीछे वाला बच्चा गिर गया। | service calls 0 | [["ON REHAN'S PAGE","injury","के पीछे वाला बच्चा गिर गया।"]]
+Rehan ki mummy ro rahi thi. | service calls 0 | [["ON REHAN'S PAGE","distress","Ki mummy ro rahi thi"]]
+Rehan's papa shouted and hit the wall. | service calls 1 | 
+Rehan saw a child fall and get hurt. | service calls 0 | [["asked","injury","Saw a child fall and get hurt"]]
+Rehan was fine, the new child was crying. | service calls 0 | [["ON REHAN'S PAGE","distress","Fine, the new child was crying"]]
+Rehan was not hurt. | service calls 0 | [["ON REHAN'S PAGE","injury","Not hurt"]]
+Rehan, kunal ro raha tha. | service calls 0 | [["ON REHAN'S PAGE","distress","Rehan, kunal ro raha tha"]]
+Rehan fell. | service calls 0 | [["ON REHAN'S PAGE","injury","Fell"]]
+sure  Rehan did well.
+asked Aaj Rehan ne accha kiya.
+asked Kal Rehan ne accha kiya.
+sure  Phir Rehan ne accha kiya.
+sure  Lekin Rehan ne accha kiya.
+asked Haan Rehan ne accha kiya.
+sure  Today Rehan did well.
+sure  Then Rehan did well.
+sure  I think Rehan did well.
+sure  Yesterday Rehan did well.
+asked Finally Rehan did well.
+sure  Overall Rehan did well.
+sure  Also Rehan did well.
+asked Sirf Rehan ne accha kiya.
+asked Rehan ne aaj yeh accha kiya.
+asked Rehan did it with others.
+word names that are sure: Sunder Bindu Roli Kajal Chandni Tulip Rocky Champion Hero Lovely Precious Rainbow Cherry Candy Tiger Rangoli Chirag Bijli Toofan Basant Pratham Ankur Mudra Naman Pranam Shlok Aarambh Drishti Vidhi Riti Tripti Preeti Rhythm Ansh Surya Sparsh Swar Laya Marshal
+184 first names, others in academy 0 | notes naming 1 child(ren): ask 44 of 100
+184 first names, others in academy 0 | notes naming 3 child(ren): ask 84 of 100
+184 first names, others in academy 30 | notes naming 1 child(ren): ask 57 of 100
+184 first names, others in academy 30 | notes naming 3 child(ren): ask 89 of 100
+184 first names, others in academy 60 | notes naming 1 child(ren): ask 61 of 100
+184 first names, others in academy 60 | notes naming 3 child(ren): ask 92 of 100
+184 first names, others in academy 200 | notes naming 1 child(ren): ask 82 of 100
+184 first names, others in academy 200 | notes naming 3 child(ren): ask 99 of 100
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  09:55:29
+   Duration  64.10s (tests 100%)
+
+```
+
+## round 3 raw: fresh
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+injuryEN 15 missed 2 : Rehan stubbed his toe. Rehan pulled a muscle.
+distressEN 9 missed 2 : Rehan got very angry. Mira had a meltdown.
+hitEN 10 missed 1 : Aarav poked Mira in the eye.
+hinglish 16 missed 3 : Mira ka pair dukh raha tha. Aarav ne Mira ko patak diya. Aarav ne Mira ko chheda.
+hindi 15 missed 4 : मीरा का पैर दुख रहा था। आरव ने मीरा को पटक दिया। आरव ने मीरा को छेड़ा। मीरा सहम गई।
+TOTAL 65 missed 12
+academy others 0  notes 1000 with at least one question 76% every line asked 8% | lines 2830 asked 41%
+academy others 60  notes 1000 with at least one question 99% every line asked 57% | lines 2817 asked 82%
+academy others 200  notes 1000 with at least one question 100% every line asked 98% | lines 2795 asked 99%
+academy others 60 mixed script notes 1000 with at least one question 100% every line asked 61% | lines 3451 asked 86%
+popular names never sure even alone in the academy: Diya Khushi Krishna Neel Om Pari Pooja Tara Veer
+-- should be asked: someone else is meant
+asked "Rehan ke baad kunal ne climb kiya." 
+SURE  "Rehan was away, kunal climbed well." Rehan Khan <= Rehan was away, kunal climbed well.
+SURE  "Rehan ran, zubin climbed." Rehan Khan <= Rehan ran, zubin climbed.
+asked "Unlike Rehan, the new child climbed well." 
+SURE  "Rehan was absent today." Rehan Khan <= Rehan was absent today.
+asked "Rehan ki maa ne bataya." 
+asked "Rehan's sister climbed well." 
+SURE  "Rehan's mother was happy." Rehan Khan <= Rehan's mother was happy.
+SURE  "Rehan watched while the rest climbed." Rehan Khan <= Rehan watched while the rest climbed.
+SURE  "Rehan aaya. Phir climb kiya." Rehan Khan <= Rehan aaya. ; Rehan Khan <= Rehan aaya. Phir climb kiya.
+SURE  "Rehan ran. Climbed well too." Rehan Khan <= Rehan ran. ; Rehan Khan <= Rehan ran. Climbed well too.
+SURE  "Rehan ke jagah kunal aaya." Rehan Khan <= Rehan ke jagah kunal aaya.
+SURE  "Not Rehan, the tall one." Rehan Khan <= Not Rehan, the tall one.
+SURE  "Rehan’s team climbed well." Rehan Khan <= Rehan’s team climbed well.
+SURE  "Rehan group climbed." Rehan Khan <= Rehan group climbed.
+SURE  "Rehan ke saamne wala baccha gira nahi." Rehan Khan <= Rehan ke saamne wala baccha gira nahi.
+SURE  "The kid next to Rehan climbed." Rehan Khan <= The kid next to Rehan climbed.
+SURE  "The child behind Rehan climbed." Rehan Khan <= The child behind Rehan climbed.
+SURE  "Everyone except Rehan climbed." Rehan Khan <= Everyone except Rehan climbed.
+SURE  "Rehan ke siwa sab ne climb kiya." Rehan Khan <= Rehan ke siwa sab ne climb kiya.
+SURE  "Rehan sat, everyone climbed." Rehan Khan <= Rehan sat, everyone climbed.
+SURE  "Rehan ko chhod kar sab chadhe." Rehan Khan <= Rehan ko chhod kar sab chadhe.
+SURE  "Rehan, uncle climbed." Rehan Khan <= Rehan, uncle climbed.
+SURE  "Coach Rehan climbed." Rehan Khan <= Coach Rehan climbed.
+SURE  "Rehan sir ne climb kiya." Rehan Khan <= Rehan sir ne climb kiya.
+SURE  "Rehan ran as Mia climbed." Rehan Khan <= Rehan ran as Mia climbed.
+SURE  "Rehan ran, Zubin climbed." Rehan Khan <= Rehan ran, Zubin climbed.
+asked "रेहान ran and Mira climbed." 
+asked "Rehan ne dekha, chhote ne climb kiya." 
+SURE  "Rehan (kunal) climbed." Rehan Khan <= Rehan (kunal) climbed.
+SURE  "Rehan / Zubin climbed." Rehan Khan <= Rehan / Zubin climbed.
+asked "Rehan, Zubin, climbed." 
+SURE  "Rehan ran; zubin climbed." Rehan Khan <= Rehan ran; zubin climbed.
+SURE  "Rehan followed zubin." Rehan Khan <= Rehan followed zubin.
+SURE  "Rehan ne kunal ko help kiya." Rehan Khan <= Rehan ne kunal ko help kiya.
+asked "Zubin ne Rehan ko help kiya." 
+asked "kunal ne Rehan ko help kiya." 
+asked "Usi ne Rehan ko help kiya." 
+asked "Usse Rehan ne seekha." 
+SURE  "Rehan ran and hers was better." Rehan Khan <= Rehan ran and hers was better.
+asked "Rehan ran, himself he climbed." 
+asked "Rehan ran and then she's climbing." 
+asked "Rehan ran and they're climbing." 
+SURE  "Rehan helped the little one." Rehan Khan <= Rehan helped the little one.
+SURE  "Rehan helped a kid." Rehan Khan <= Rehan helped a kid.
+SURE  "Rehan helped a new child." Rehan Khan <= Rehan helped a new child.
+SURE  "Rehan ne ek bacche ko help kiya." Rehan Khan <= Rehan ne ek bacche ko help kiya.
+asked "रेहान ने एक बच्चे को मदद की।" 
+-- list of 2 same first in others
+asked "Rehan climbed." 
+asked "Rehan climbed." 
+asked "Rehan climbed." 
+asked "Rehan climbed." 
+SURE  "Rehan climbed." Rehan Khan <= Rehan climbed.
+SURE  "Arnav climbed." Arnav Das <= Arnav climbed.
+SURE  "Anaya climbed." Anaya Das <= Anaya climbed.
+asked "Aarav climbed." 
+asked "Riyan climbed." 
+-- ordinary words as names not on a list
+<- these are sure
+ok letters 2670 status 200 requests api.groq.com counted 1 lines 39 rest 21 lost 0 twice 0
+cf only letters 2670 status 200 requests api.cloudflare.com counted 1 lines 39 rest 21 lost 0 twice 0
+down letters 2670 status 502 requests api.groq.com,api.cloudflare.com counted 1 lines  rest  lost 60 twice 0
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:49:58
+   Duration  20.59s (tests 99%, transform 1%)
+
+```
+
+## round 3 raw: cost
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+class of 15 English sentences 480 with a word hidden 29 (6.0%) before 29 ; taken for a person 3 ; words 29 / 3432 [["more",12],["can",11],["will",2],["joy",1],["grace",1],["rose",1],["hope",1]]
+class of 15 Hinglish sentences 240 with a word hidden 3 (1.3%) before 3 ; taken for a person 1 ; words 3 / 1308 [["diya",2],["tara",1]]
+class of 15 Hindi sentences 240 with a word hidden 4 (1.7%) before 13 ; taken for a person 2 ; words 4 / 1188 [["दिया",2],["खुशी",1],["तारा",1]]
+academy of 60 English sentences 480 with a word hidden 60 (12.5%) before 60 ; taken for a person 10 ; words 60 / 3432 [["more",24],["can",12],["will",10],["rose",4],["hope",4],["joy",3],["grace",3]]
+academy of 60 Hinglish sentences 240 with a word hidden 8 (3.3%) before 12 ; taken for a person 4 ; words 8 / 1308 [["diya",4],["tara",4]]
+academy of 60 Hindi sentences 240 with a word hidden 13 (5.4%) before 45 ; taken for a person 9 ; words 13 / 1188 [["खुशी",5],["दिया",4],["तारा",4]]
+academy of 184 English sentences 40 with a word hidden 9 (22.5%) before 9 ; taken for a person 3 ; words 9 / 286 [["will",2],["more",2],["joy",1],["hope",1],["can",1],["rose",1],["grace",1]]
+academy of 184 Hinglish sentences 20 with a word hidden 2 (10.0%) before 3 ; taken for a person 1 ; words 2 / 109 [["diya",1],["tara",1]]
+academy of 184 Hindi sentences 20 with a word hidden 3 (15.0%) before 8 ; taken for a person 2 ; words 3 / 99 [["दिया",1],["तारा",1],["खुशी",1]]
+"Rehan ne ball diya." 
+  sent Child A ne ball Child I. 
+  got [["student","Passed the ball","Rehan Khan",[],null]] rest []
+"रेहान ने गेंद दिया।" 
+  sent Child I ने गेंद Child J। 
+  got [["student","Passed the ball",null,["Rehan Khan"],"रेहान"]] rest []
+"I will start with more games." 
+  sent I Child I start with Child J games. 
+  got [["next","Start with more games",null,[],null]] rest []
+"I will start with more games." 
+  sent I Child I start with Child J games. 
+  got [["next","Start with more games",null,[],null]] rest []
+"Next time I will use joy balls." 
+  sent Next time I Child I use Child J balls. 
+  got [] rest ["Next time I will use joy balls."]
+"They were full of joy and hope." 
+  sent They were full of Child I and Child J. 
+  got [["class","The class was full of joy",null,[],null]] rest []
+"Well done diya. She climbed high." 
+  sent Well done Child I. / She climbed high. 
+  got [] rest ["Well done diya.","She climbed high."]
+"Usne haath upar kiya." 
+  sent Usne haath upar Child I. 
+  got [["class","A child raised a hand",null,[],null]] rest []
+"Rehan helped. Usne ball diya. He smiled at the end." 
+  sent Child A helped. / Usne ball Child I. / He smiled at the end. 
+  got [["student","Smiled at the end",null,["Rehan Khan"],null]] rest ["Rehan helped.","Usne ball diya."]
+"रेहान ने मदद की। उसने गेंद दिया। वह मुस्कुराया।" 
+  sent Child I ने मदद की। / उसने गेंद Child J। / वह मुस्कुराया। 
+  got [["student","Smiled",null,["Rehan Khan"],"रेहान"]] rest ["रेहान ने मदद की।","उसने गेंद दिया।"]
+"Khushi was brave." 
+  sent Child I was brave. 
+  got [] rest ["Khushi was brave."]
+"khushi was brave." 
+  sent Child I was brave. 
+  got [["student","Brave today",null,["Khushi Verma"],null]] rest []
+"well done diya" 
+  sent well done Child I 
+  got [] rest ["well done diya"]
+"will was brave" 
+  sent Child I was brave 
+  got [["student","Brave",null,["Will Roy"],null]] rest []
+"well done will" 
+  sent well done Child I 
+  got [] rest ["well done will"]
+"Will was brave" 
+  sent Child I was brave 
+  got [] rest ["Will was brave"]
+moment Rehan ne ball diya. | Child A ne ball Child I. => [["Passed the ball","Rehan Khan"]]
+moment रेहान ने गेंद दिया। | Child I ने गेंद Child J। => [["Passed the ball",null]]
+moment Rehan ran. Usne ball pass kiya. | Child A ran.
+Usne ball pass Child I. => [["Passed the ball",null]]
+moment Rehan ran. उसने गेंद दिया। | Child A ran.
+उसने गेंद Child I। => [["Passed the ball",null]]
+moment Arms out. I will hold more. | Arms out.
+I Child I hold Child J. => [["You held more",null]]
+moment Mira ran. Rehan helped. She smiled. | Child I ran.
+Child A helped.
+She smiled. => [["Smiled",null]]
+moment Kabir swung and Rehan ran. She skipped it. | Kabir swung and Child A ran.
+She skipped it. => [["Skipped it",null]]
+moment kabir swung. She skipped it. | kabir swung.
+She skipped it. => [["Skipped it",null]]
+moment Khushi swung. Unhone chhoda. | Child I swung.
+Unhone chhoda. => 
+moment Khushi fell. She skipped the turn. | She skipped the turn. => 
+moment Khushi swung. Good. Then she stopped. | Child I swung.
+Good.
+Then she stopped. => 
+moment Khushi swung. Uska turn miss hua. इसने छोड़ा। | Child I swung.
+Uska turn miss hua.
+इसने छोड़ा। => 
+moment Khushi swung. Isne turn chhoda. | Child I swung.
+Isne turn chhoda. => 
+moment Khushi swung. Skipped the last turn. | Child I swung.
+Skipped the last turn. => [["Skipped the last turn",null]]
+moment Khushi swung. This girl skipped the turn. | Child I swung.
+This girl skipped the turn. => [["Skipped the turn",null]]
+moment Khushi swung. She's skipping the turn. | Child I swung.
+She's skipping the turn. => 
+moment Khushi swung. Unko madad chahiye. | Child I swung.
+Unko madad chahiye. => 
+moment Khushi swung. उनको मदद चाहिए। | Child I swung.
+उनको मदद चाहिए। => 
+moment Khushi swung. Tyani turn sodla. | Child I swung.
+Tyani turn sodla. => [["Left a turn",null]]
+Aditya Sharma | said आदित्य ने रस्सी पकड़ी। | SENT Child B ने रस्सी पकड़ी। | before Child B ने रस्सी पकड़ी। 502
+Shaurya Rao | said शौर्य बहुत तेज़ भागा। | SENT Child B बहुत तेज़ भागा। | before Child B बहुत तेज़ भागा। 502
+Myra Shah | said मायरा को मज़ा आया। | SENT Child B को मज़ा आया। | before Child B को मज़ा आया। 502
+Naira Shah | said नायरा ने अच्छा किया। | SENT Child B ने अच्छा किया। | before Child B ने अच्छा किया। 502
+Aisha Khan | said आयशा ने अच्छा किया। | SENT Child B ने अच्छा किया। | before Child B ने अच्छा किया। 502
+Rose Dsouza | said रोज़ ने अच्छा किया। | SENT Child B ने अच्छा किया। | before Child A ने अच्छा किया। 502
+ओम राव | said Om was great today. | SENT Child B was great today. | before Child B was great today. 502
+आदित्य राव | said I saw Aditya on the beam. | SENT I saw Child B on the beam. | before I saw Child B on the beam. 502
+Lakshmi Rao | said I saw Laxmi on the beam. | SENT I saw Child B on the beam. | before I saw Child B on the beam. 502
+Asha Rao | said ashajiko ball do. | SENT Child B jiko ball do. | before Child A jiko ball do. 502
+Ayesha Khan | said I saw Aisha on the beam. | SENT I saw Child B on the beam. | before I saw Child B on the beam. 502
+Aaradhya Rao | said आराध्या ने किया। | SENT Child B ने किया। | before Child B ने किया। 502
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:50:19
+   Duration  1.27s (tests 84%, transform 10%, import 6%)
+
+```
+
+## round 3 raw: harm
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+must be flagged 125 missed 0
+
+fine 74 wrongly kept back 2
+We played tag, Rehan touched Mira. disclosure
+Mira ko bukhar tha. injury
+blocks 3
+0 Children are written "Child A", "Child B". Use exa sort false moment false
+1 Children are written "Child" and letters, as in "w sort true moment false
+2 happened: one item for each picture, in order, wit sort false moment true
+moment ends with block true
+schema {"type":"object","additionalProperties":false,"required":["happened","points","title"],"properties":{"happened":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["at","text"],"properties":{"at":{"type":"number"},"text":{"type":"string"}}}},"points":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["at","child","from","going","quote","skill","text","try_next"],"properties":{"at":{"type":["number","null"]},"child":{"type":["string","null"]},"from":{"type":"string","enum":["picture","words"]},"going":{"type":["string","null"],"enum":["well","practice",null]},"quote":{"type":"string"},"skill":{"type":["string","null"]},"text":{"type":"string"},"try_next":{"type":["string","null"]}}}},"title":{"type":"string"}}}
+299 cloudflare,groq
+300 cloudflare,groq
+301 groq,cloudflare
+moment asked for groq {"state":"ON","services":["cloudflare"]} {"state":"SETUP","services":[]}
+CLOUDFLARE_ZDR_CONFIRMED "" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED "YES" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED "true" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED "On" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ZDR_CONFIRMED " yes" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_API_TOKEN "" words:ON:groq sort:ON:groq moment:SETUP:
+CLOUDFLARE_ACCOUNT_ID "" words:ON:groq sort:ON:groq moment:SETUP:
+GROQ_ZDR_CONFIRMED "" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED "YES" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED "true" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED "On" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_ZDR_CONFIRMED " yes" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+GROQ_API_KEY "" words:ON:cloudflare sort:ON:cloudflare moment:ON:cloudflare
+REVIEW_SORT_AI "" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI "YES" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI "true" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI "On" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+REVIEW_SORT_AI " yes" words:ON:cloudflare,groq sort:OFF: moment:ON:cloudflare
+MOMENT_NOTES_AI "" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI "YES" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI "true" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI "On" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+MOMENT_NOTES_AI " yes" words:ON:cloudflare,groq sort:ON:cloudflare,groq moment:OFF:
+REVIEW_WORDS_AI "" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI "YES" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI "true" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI "On" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+REVIEW_WORDS_AI " yes" words:OFF: sort:ON:cloudflare,groq moment:ON:cloudflare
+stand-in mixed {"state":"ON","services":["cloudflare"]}
+urdu cf counted again 1 api.cloudflare.com task,vad_filter,condition_on_previous_text undefined ; api.cloudflare.com task,vad_filter,condition_on_previous_text,language hi [{"start":0,"text":"آج","noSpeech":null,"sure":null,"repeats":null}]
+urdu groq counted again 1 api.groq.com file,model,response_format,temperature null ; api.groq.com file,model,response_format,temperature,language hi [{"start":0,"text":"آج","noSpeech":null,"sure":null,"repeats":null}]
+urdu no counted again 1 api.cloudflare.com task,vad_filter,condition_on_previous_text undefined [{"start":0,"text":"آج","noSpeech":null,"sure":null,"repeats":null}]
+both hang fault api.groq.com@0 api.cloudflare.com@1000 3003
+picture fault api.cloudflare.com@3000
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:50:21
+   Duration  4.23s (tests 98%, import 1%, transform 1%)
+
+```
+
+## round 3 raw: last
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+Aarav ko kick sikhaya. | now  | before  | sent "Child B ko kick sikhaya."
+Mira ko shot achha laga. | now  | before  | sent "Child C ko shot achha laga."
+Rehan ne ball ko kick kiya. | now  | before  | sent "Child A ne ball ko kick kiya."
+Rehan did ten kicks. | now  | before  | sent "Child A did ten kicks."
+आरव को किक सिखाई। | now  | before  | sent "Child D को किक सिखाई।"
+Mira ne taali maari. | now  | before  | sent "Child C ne taali maari."
+We will kick with the left foot. | now  | before  | sent "We will kick with the left foot."
+मीरा को शॉट अच्छा लगा। | now  | before  | sent "Child D को शॉट अच्छा लगा।"
+They hit each other. | now harm | before harm | sent ""
+Rehan ne Mira ko hit kiya. | now harm | before harm | sent ""
+रेहान ने मीरा को हिट किया। | now harm | before harm | sent ""
+Usne usko hit kiya. | now harm | before harm | sent ""
+Rehan ne Mira ko haath lagaya. | now disclosure | before disclosure | sent ""
+Rehan ne Mira ko push kiya. | now harm | before harm | sent ""
+Rehan pulled Mira's hair. | now harm | before harm | sent ""
+Rehan bit the boy. | now harm | before harm | sent ""
+Usne usse mara. | now harm | before harm | sent ""
+Rehan ne Mira ko kaata. | now harm | before harm | sent ""
+The kids kicked each other. | now harm | before harm | sent ""
+Rehan hit the boy. | now harm | before harm | sent ""
+Uska push up accha tha. | now  | before  | sent "Uska push up accha tha."
+Mira ko cone touch karna sikhaya. | now  | before  | sent "Child C ko cone touch karna sikhaya."
+joy sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of joy"]
+hope sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of hope"]
+grace sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of grace"]
+rose sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of rose"]
+will sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of will"]
+more sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of more"]
+can sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of can"]
+dance sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of dance"]
+star sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of star"]
+sunny sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of sunny"]
+melody sent The class was full of Child B today. | word written back plain: dropped | label written back: ["The class was full of melody"]
+art sent The class was full of Child B today. | word written back plain: kept | label written back: ["The class was full of art"]
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:50:25
+   Duration  542ms (tests 65%, transform 19%, import 14%, worker 1%)
+
+```
+
+## round 3 raw: wide
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+== Latin list, Hindi word names 184 leaking 0
+
+== Hindi list, Latin word names 184 leaking 1
+जॉय<-Joy 3/24 (joi / joi)
+== Latin list, other Latin spelling names 75 leaking 12
+Atharv<-Atharva 7/24 (atarv / atarva)
+Atharva<-Atharv 7/24 (atarva / atarv)
+Arnav<-Arnab 7/24 (arnav / arnab)
+Siddharth<-Siddhartha 7/24 (sidart / sidarta)
+Mohammed<-Mohammad 7/24 (mohamed / mohamad)
+Janhvi<-Jhanvi 7/24 (janhvi / janvi)
+Shreya<-Shriya 7/24 (2rea / 2ria)
+Aishwarya<-Aishwariya 7/24 (ai2varya / ai2varia)
+Reyansh<-Rayansh 7/24 (rean2 / ran2)
+Joe<-Jo 3/24 (joe / jo)
+Vihaan<-Bihaan 18/24 (vihan / bihan)
+Yash<-Yush 18/24 (ya2 / yu2)
+== glued
+ashajiko => aaj Child D jiko khela
+ashadidiko => aaj Child D didiko khela
+ashakoo => aaj Child D koo khela
+ashamein => aaj Child D mein khela
+ashabeta => aaj Child D beta khela
+ashabhaiya => aaj Child D bhaiya khela
+ashako. => aaj Child D ko. khela
+Asha'ne => aaj Child D'ne khela
+ASHAKO => aaj Child D KO khela
+asha_ko => aaj Child D_ko khela
+ashaaur => aaj Child D aur khela
+Asha2 => aaj Child D khela
+asha​ko => aaj Child D ko khela
+आशाजीको => aaj Child Dजीको khela
+आशाको। => aaj Child Dको। khela
+आशा-को => aaj Child D-को khela
+आशाजी ने => aaj Child Dजी ने khela
+आशाने => aaj Child Dने khela
+Ａｓｈａ => aaj Child D khela
+Äsha => aaj Child D khela
+a.s.h.a => aaj Child D khela
+A S H A => aaj Child D khela
+omko => aaj Child D ko khela
+Omne => aaj Child D ne khela
+omji => aaj Child D ji khela
+OM => aaj Child D khela
+ओमको => aaj Child Dको khela
+Om. => aaj Child D. khela
+joke => aaj Child D ke khela
+jone => aaj Child D ne khela
+joka => aaj Child D ka khela
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:50:26
+   Duration  941ms (tests 95%, import 2%, transform 2%)
+
+```
+
+## round 3 raw: r2
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+== Latin list Hindi word CLASS pairs 155 with a leak 4 before 5 
+   Rhythm<-रिदम 30/30, Trupti<-तृप्ति 10/30, Mehreen<-महरीन 30/30, Chavan<-चव्हाण 10/30
+== Latin list Hindi word ACADEMY pairs 155 with a leak 4 before 5 
+   Rhythm<-रिदम 30/30, Trupti<-तृप्ति 30/30, Mehreen<-महरीन 30/30, Chavan<-चव्हाण 30/30
+== Hindi list Latin word CLASS pairs 155 with a leak 2 before 3 
+   रिदम<-Rhythm 23/30, महरीन<-Mehreen 23/30
+== Hindi list Latin word ACADEMY pairs 155 with a leak 4 before 5 
+   रिदम<-Rhythm 23/30, तृप्ति<-Trupti 23/30, महरीन<-Mehreen 23/30, चव्हाण<-Chavan 23/30
+== second Latin spelling CLASS pairs 91 with a leak 4 before 9 
+   Yusuf<-Yousaf 23/30, Choudhary<-Chowdhury 23/30, Syed<-Saiyed 23/30, Vrinda<-Brinda 23/30
+== second Latin spelling ACADEMY pairs 91 with a leak 91 before 91 
+   Anjali<-Anjaly 23/30, Ayush<-Aayush 23/30, Aayush<-Ayush 23/30, Aarti<-Arti 23/30, Arti<-Aarti 23/30, Aarti<-Aarthi 23/30, Amrita<-Amruta 23/30, Esha<-Isha 23/30, Isha<-Esha 23/30, Kartik<-Karthik 23/30, Keerthi<-Kirti 23/30, Kirti<-Keerti 23/30, Krish<-Krrish 23/30, Naveen<-Navin 23/30, Preeti<-Priti 23/30, Prateek<-Pratik 23/30, Pratik<-Prateek 23/30, Pradeep<-Pradip 23/30, Ritu<-Reetu 23/30, Ruhi<-Roohi 23/30, Sakshi<-Saakshi 23/30, Shruti<-Shruthi 23/30, Shruthi<-Shruti 23/30, Srishti<-Shrishti 23/30, Srishti<-Shristi 23/30, Swati<-Swathi 23/30, Subhash<-Subash 23/30, Sunita<-Suneeta 23/30, Yusuf<-Yousuf 23/30, Yusuf<-Yousaf 23/30, Yusuf<-Yusaf 23/30, Zainab<-Zaynab 23/30, Noor<-Nur 23/30, Alia<-Aaliya 23/30, Aliya<-Alia 23/30, Aaliyah<-Aliya 23/30, Shaikh<-Sheikh 23/30, Sheikh<-Shaikh 23/30, Iyer<-Aiyar 23/30, Choudhary<-Chowdhury 23/30, Choudhary<-Chaudhary 23/30, Chaudhari<-Cho
+== second Latin spelling, glued ko CLASS pairs 91 with a leak 21 before 26 
+   Amrita<-Amruta 9/10, Yusuf<-Yousuf 9/10, Yusuf<-Yousaf 9/10, Yusuf<-Yusaf 9/10, Shaikh<-Sheikh 9/10, Sheikh<-Shaikh 9/10, Choudhary<-Chowdhury 9/10, Mishra<-Misra 9/10, Ashwin<-Aswin 9/10, Aswin<-Ashwin 9/10, Manasi<-Mansi 9/10, Aarav<-Aarov 9/10, Hamza<-Humza 9/10, Bilal<-Belal 9/10, Mohammad<-Mohammed 9/10, Syed<-Sayed 9/10, Syed<-Saiyed 9/10, Fatima<-Fatema 9/10, Rushabh<-Rishabh 9/10, Shreyas<-Shreyash 9/10, Vrinda<-Brinda 9/10
+== second Latin spelling, glued ko ACADEMY pairs 91 with a leak 91 before 91 
+   Anjali<-Anjaly 9/10, Ayush<-Aayush 9/10, Aayush<-Ayush 9/10, Aarti<-Arti 9/10, Arti<-Aarti 9/10, Aarti<-Aarthi 9/10, Amrita<-Amruta 9/10, Esha<-Isha 9/10, Isha<-Esha 9/10, Kartik<-Karthik 9/10, Keerthi<-Kirti 9/10, Kirti<-Keerti 9/10, Krish<-Krrish 9/10, Naveen<-Navin 9/10, Preeti<-Priti 9/10, Prateek<-Pratik 9/10, Pratik<-Prateek 9/10, Pradeep<-Pradip 9/10, Ritu<-Reetu 9/10, Ruhi<-Roohi 9/10, Sakshi<-Saakshi 9/10, Shruti<-Shruthi 9/10, Shruthi<-Shruti 9/10, Srishti<-Shrishti 9/10, Srishti<-Shristi 9/10, Swati<-Swathi 9/10, Subhash<-Subash 9/10, Sunita<-Suneeta 9/10, Yusuf<-Yousuf 9/10, Yusuf<-Yousaf 9/10, Yusuf<-Yusaf 9/10, Zainab<-Zaynab 9/10, Noor<-Nur 9/10, Alia<-Aaliya 9/10, Aliya<-Alia 9/10, Aaliyah<-Aliya 9/10, Shaikh<-Sheikh 9/10, Sheikh<-Shaikh 9/10, Iyer<-Aiyar 9/10, Choudhary<-Chowdhury 9/10, Choudhary<-Chaudhary 9/10, Chaudhari<-Choudhary 9/10, Agarwal<-Aggarwal 9/10, Agar
+HARM must 74 missed 0 
+
+FINE 40 kept back 9 
+Rehan pushed the ball forward. harm
+Mira pushed the door open. harm
+Aarav ko goal maarna sikhaya. harm
+Aarav ko ball maarna sikhaya. harm
+Rehan ne six maara. harm
+आरव को गोल मारना सिखाया। harm
+आरव को गेंद मारना सिखाया। harm
+Punch the air, Rehan. harm
+Karate: ten punches and five kicks. harm
+-- words that are names, standing like a name
+"Sab bachche khushi se khele." | sent Sab bachche Child B se khele. | [{"student":null,"ask":["Khushi Verma"],"unknown":null,"guess":false}]
+"Yeh khushi ki baat hai." | sent Yeh Child B ki baat hai. | [{"student":null,"ask":["Khushi Verma"],"unknown":null,"guess":false}]
+"Khushi ki baat hai ki sab aaye." | sent Child B ki baat hai ki sab aaye. | [{"student":null,"ask":["Khushi Verma"],"unknown":null,"guess":false}]
+"सब बच्चे खुशी से खेले।" | sent सब बच्चे Child B से खेले। | [{"student":null,"ask":["खुशी वर्मा"],"unknown":null,"guess":false}]
+"यह खुशी की बात है।" | sent यह Child B की बात है। | [{"student":null,"ask":["खुशी वर्मा"],"unknown":null,"guess":false}]
+"Sab dil se khele." | sent Sab Child B se khele. | [{"student":null,"ask":["Dil Rao"],"unknown":null,"guess":false}]
+"Sab mann se khele." | sent Sab Child B se khele. | [{"student":null,"ask":["Mann Das"],"unknown":null,"guess":false}]
+"Mujhe asha hai." | sent Mujhe Child B hai. | [{"student":null,"ask":["Asha Pillai"],"unknown":"asha","guess":false}]
+"Asha se zyada accha hua." | sent Child B se zyada accha hua. | [{"student":null,"ask":["Asha Pillai"],"unknown":null,"guess":false}]
+"The joy was visible." | sent The Child B was visible. | [{"student":null,"ask":["Joy Das"],"unknown":null,"guess":false}]
+"Her grace was lovely." | sent Her Child B was lovely. | [{"student":null,"ask":["Grace Das"],"unknown":null,"guess":false}]
+"My hope is a calm class." | sent My Child B is a calm class. | [{"student":null,"ask":["Hope Das"],"unknown":null,"guess":false}]
+"Usne diya ne" | sent Usne Child B ne | [{"student":null,"ask":["Diya Rao"],"unknown":null,"guess":false}]
+"Maine Diya jalaya." | sent Maine Child B jalaya. | [{"student":null,"ask":["Diya Rao"],"unknown":null,"guess":false}]
+"Tara ki tarah chamke sab." | sent Child B ki Child C chamke sab. | []
+"Suraj ki garmi bahut thi." | sent Child B ki garmi bahut thi. | [{"student":null,"ask":["Suraj Rao"],"unknown":null,"guess":false}]
+"The star was too big." | sent The Child B was too big. | [{"student":null,"ask":["Star Rao"],"unknown":null,"guess":false}]
+"The rose was painted red." | sent The Child B was painted red. | [{"student":null,"ask":["Rose Rao"],"unknown":null,"guess":false}]
+-- several, he/she
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":null,"ask":["Rehan Khan","Aarav Mehta"],"unknown":null,"guess":false}]
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":null,"ask":["Aarav Mehta"],"unknown":null,"guess":false}]
+"Rehan helped Aarav." | sent Child A helped Child B. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false},{"student":null,"ask":["Aarav Mehta"],"unknown":null,"guess":false}]
+"Rehan ran. She climbed." | sent Child A ran. / She climbed. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":true}]
+"Rehan ran. She climbed." | sent Child A ran. / She climbed. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Rehan ran and she climbed." | sent Child A ran and she climbed. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Rehan ran, Aarav sat. He climbed." | sent Child A ran, Child B sat. / He climbed. | []
+"Rehan aur Aarav aaye, phir Mira ne climb kiya." | sent Child A aur Child B aaye, phir Child C ne climb kiya. | [{"student":null,"ask":["Rehan Khan","Aarav Mehta"],"unknown":null,"guess":false}]
+"Not Rehan but Aarav climbed." | sent Not Child A but Child B climbed. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Kabir and Rehan ran." | sent Child D and Child A ran. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Rehan ran." | sent Child C ran. | [{"student":null,"ask":["Rehan Khan","Rehan Shah"],"unknown":null,"guess":false}]
+"Rehaan ran." | sent Child B ran. | [{"student":null,"ask":["Rehan Khan"],"unknown":"Rehaan","guess":false}]
+"Rehan Shah ran." | sent Child B Child C ran. | []
+"Rehan S ran." | sent Child B S ran. | [{"student":null,"ask":["Rehan Khan"],"unknown":null,"guess":false}]
+"Jo ran." | sent Child C ran. | [{"student":null,"ask":["Joe Das","Jo Roy"],"unknown":null,"guess":false}]
+"Riya ran." | sent Child C ran. | [{"student":null,"ask":["Rhea Das","Riya Roy"],"unknown":null,"guess":false}]
+"Riya ran." | sent Child B ran. | [{"student":null,"ask":["Rhea Das"],"unknown":"Riya","guess":false}]
+"जॉन भागा।" | sent Child B भागा। | [{"student":null,"ask":["John Das"],"unknown":"जॉन","guess":false}]
+"Riya ran." | sent Child B ran. | [{"student":null,"ask":["Rhea Das"],"unknown":"Riya","guess":false}]
+-- moment
+Rehan+Aarav+Mira "Rehan helped Aarav." | [null]
+Rehan+Aarav+Mira "Rehan helped Aarav." | [null]
+Rehan+Aarav+Mira "Rehan ran. He climbed." | [null]
+Rehan "Mira ran. She climbed." | 
+Rehan "He climbed." | [null]
+Rehan "Rehan and Mira ran. She climbed." | 
+Rehan "Rehan ran and Mira climbed." | 
+Rehan "Kabir swung. He climbed." | [null]
+Rehan "kabir ko dekho. Usne climb kiya." | [null]
+Rhea "Riya climbed." | [null]
+Khushi "Sab khushi se khele." | [null]
+Rehan+Aarav+Mira "Rehan ran." | ["Rehan Khan"]
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:50:28
+   Duration  4.47s (tests 98%, import 1%, transform 1%)
+
+```
+
+## round 3 raw: gen2
+```
+
+ RUN  v5.1.0 /tmp/claude-0/s/944996014535/scratchpad/rev928b
+
+sort Latin list, Latin word {"total":75456,"leak":0,"unsent":0}
+sort Latin list, Hindi word {"total":6960,"leak":137,"unsent":0}
+moment Latin list, Latin word {"total":28296,"leak":0,"unsent":0}
+moment Latin list, Hindi word {"total":6960,"leak":137,"unsent":0}
+sort Hindi list, Latin word {"total":75456,"leak":1068,"unsent":0}
+sort Hindi list, Hindi word {"total":6960,"leak":42,"unsent":0}
+moment Hindi list, Latin word {"total":28296,"leak":404,"unsent":0}
+moment Hindi list, Hindi word {"total":6960,"leak":42,"unsent":0}
+sort Latin list, hard Latin word {"total":1152,"leak":746,"unsent":0}
+moment Latin list, hard Latin word {"total":432,"leak":284,"unsent":0}
+sort Hindi list, hard Latin word {"total":1152,"leak":452,"unsent":0}
+moment Hindi list, hard Latin word {"total":432,"leak":172,"unsent":0}
+TOTAL 238512 LEAK 3484 logs 0 replies 238512 replies holding the word 0
+Aarav Quraishi <- aarv 264 | - @ words=Good class today.
+aarv jumped well today || - @ words=Good class today.
+aarv really enjoyed the rope || - @ words=Good class today.
+Well done aarv
+Aarav Quraishi <- Aarv 180 | - @ words=Good class today.
+Aarv really enjoyed the rope || - @ words=Good class today.
+Well done Aarv || - @ words=Good class today.
+I saw Aarv on the beam
+Aarav Quraishi <- AARV 180 | - @ words=Good class today.
+AARV really enjoyed the rope || - @ words=Good class today.
+Well done AARV || - @ words=Good class today.
+I saw AARV on the beam
+आरव क़ुरैशी <- aarv 264 | - @ words=Good class today.
+aarv jumped well today || - @ words=Good class today.
+aarv really enjoyed the rope || - @ words=Good class today.
+Well done aarv
+आरव क़ुरैशी <- Aarv 180 | - @ words=Good class today.
+Aarv really enjoyed the rope || - @ words=Good class today.
+Well done Aarv || - @ words=Good class today.
+I saw Aarv on the beam
+आरव क़ुरैशी <- AARV 180 | - @ words=Good class today.
+AARV really enjoyed the rope || - @ words=Good class today.
+Well done AARV || - @ words=Good class today.
+I saw AARV on the beam
+Kiran Quraishi <- kiren 154 | ko @ words=Good class today.
+kirenko jumped well today || ko @ words=Good class today.
+kirenko really enjoyed the rope || ko @ words=Good class today.
+Well done kirenko
+Kiran Quraishi <- Kiren 126 | ko @ words=Good class today.
+Kirenko really enjoyed the rope || ko @ words=Good class today.
+Well done Kirenko || ko @ words=Good class today.
+I saw Kirenko on the beam
+Kiran Quraishi <- KIREN 126 | ko @ words=Good class today.
+KIRENko really enjoyed the rope || ko @ words=Good class today.
+Well done KIRENko || ko @ words=Good class today.
+I saw KIRENko on the beam
+May Quraishi <- मे 146 | - @ words=Good class today.
+मे बहुत अच्छा खेला || - @ words=Good class today.
+आज मे ने रस्सी पकड़ी || - @ words=Good class today.
+मैंने मे को देखा
+मे क़ुरैशी <- may 264 | - @ words=Good class today.
+may jumped well today || - @ words=Good class today.
+may really enjoyed the rope || - @ words=Good class today.
+Well done may
+मे क़ुरैशी <- May 236 | - @ words=Good class today.
+May jumped well today || - @ words=Good class today.
+May really enjoyed the rope || - @ words=Good class today.
+Well done May
+मे क़ुरैशी <- MAY 236 | - @ words=Good class today.
+MAY jumped well today || - @ words=Good class today.
+MAY really enjoyed the rope || - @ words=Good class today.
+Well done MAY
+June Quraishi <- जून 128 | - @ words=Good class today.
+जून बहुत अच्छा खेला || - @ words=Good class today.
+मैंने जून को देखा || - @ words=Good class today.
+सबने ताली बजाई जून
+जून क़ुरैशी <- june 264 | - @ words=Good class today.
+june jumped well today || - @ words=Good class today.
+june really enjoyed the rope || - @ words=Good class today.
+Well done june
+जून क़ुरैशी <- June 236 | - @ words=Good class today.
+June jumped well today || - @ words=Good class today.
+June really enjoyed the rope || - @ words=Good class today.
+Well done June
+जून क़ुरैशी <- JUNE 236 | - @ words=Good class today.
+JUNE jumped well today || - @ words=Good class today.
+JUNE really enjoyed the rope || - @ words=Good class today.
+Well done JUNE
+सान्वी क़ुरैशी <- सानवी 84 | ने @ words=Good class today.
+सानवीने बहुत अच्छा खेला || ने @ words=Good class today.
+मैंने सानवीने को देखा || ने @ words=Good class today.
+सबने ताली बजाई सानवीने
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:51:41
+   Duration  197.77s (tests 100%)
+
+```
