@@ -24,6 +24,7 @@ test('a coach: signed out, signed in, every tab and the menu', async ({ page }) 
   await expect(page.getByTestId('v6-today')).toBeVisible(); const bar = page.getByTestId('v6-bottombar');
   for (const tab of ['Classes', 'Students', 'Feedback', 'Home']) { await bar.getByRole('button', { name: tab, exact: true }).click(); await expect(page.getByTestId(`v6-${tab === 'Home' ? 'today' : tab.toLowerCase()}`)).toBeVisible(); }
   await tap(page, 'Menu'); await expect(page.getByTestId('v6-menu')).toBeVisible();
+  await expect(page.locator('html[data-parts=here]')).toBeAttached({ timeout: 20_000 }); await page.waitForTimeout(500); // everything fetched ahead is here
   expect([...heard.families], 'only the letters of V6 (P314: no V6 screen asks for the earlier ones)').toEqual(['PlusJakartaSans']); await heard.clean();
 });
 for (const noLeftOffColumn of [true, false]) test(`the coach's own page, ${noLeftOffColumn ? 'before' : 'after'} candidate 202612232000: no request is refused`, async ({ page }) => {

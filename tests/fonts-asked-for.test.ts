@@ -5,9 +5,9 @@ vi.mock('expo-font', () => ({ loadAsync: load }));
 vi.mock('../src/start/fonts', () => ({ earlierFont: () => ({ fontFamily: 'Bricolage', fontDefinitions: [{ path: 7, weight: '200 800' }] }) }));
 vi.mock('../src/start/files', () => ({ filesOnTheirWay: () => undefined }));
 vi.mock('../src/start/part', () => ({ part: () => ({}) }));
-import { withLetters } from '../src/start/parts';
+import { earlierLetters } from '../src/start/parts';
 
-it('a part of the app before V6 comes with its letters, asked for by file and never by name', async () => {
-  expect(await withLetters(async () => 'part')()).toBe('part');
-  expect(load).toHaveBeenCalledExactlyOnceWith([{ fontFamily: 'Bricolage', fontDefinitions: [{ path: 7, weight: '200 800' }] }]);
+it('asked for by file and never by name; nothing breaks when they do not come', async () => {
+  await earlierLetters(); expect(load).toHaveBeenCalledExactlyOnceWith([{ fontFamily: 'Bricolage', fontDefinitions: [{ path: 7, weight: '200 800' }] }]);
+  load.mockRejectedValueOnce(new Error('no connection')); await expect(earlierLetters()).resolves.toBeUndefined();
 });

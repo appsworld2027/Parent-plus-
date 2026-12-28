@@ -6,11 +6,8 @@ import { filesOnTheirWay } from './files';
 import { part as made } from './part';
 
 export function part<M>(name: string, get: () => Promise<M>) { return made(name, get, filesOnTheirWay); }
-const LETTERS_MS = 10_000;
-/** Without them the part is still readable, so it does not wait for them for ever. */
-const letters = () => Promise.race([(async () => { await loadAsync([earlierFont()]); })(), new Promise<void>(r => { setTimeout(r, LETTERS_MS); })]);
-/** Only the app before V6 comes with its letters. No V6 screen asks for them: it would wait for 400 KB (P314, 28 Dec 2026). */
-export function withLetters<M>(get: () => Promise<M>) { return async (): Promise<M> => (await Promise.all([get(), letters().catch(() => undefined)]))[0]; }
+/** The letters of the app before V6 (400 KB): asked for when one of its screens is opened, never ahead and never by a V6 screen, and nothing waits for them (P314, 28 Dec 2026). A list: a bare object makes expo-font take the name for an address (QA-DEF-15043). */
+export const earlierLetters = (): Promise<void> => (async () => { await loadAsync([earlierFont()]); })().catch(() => undefined);
 
 /** A coach's way in: Welcome, account, sign-in. */
 export const COACH = part('coach', () => import('./Coach'));
@@ -24,7 +21,7 @@ export const INSIDE = part('inside', () => import('../auth/inside'));
 /** The app itself, with Today. Its other screens are parts of their own (src/v6/shell/registry.ts). */
 export const HOME = part('home', () => import('../v6/shell/V6Shell'));
 export const PARENT_HOME = part('parent-home', () => import('../parent/ParentApp'));
-/** The app before V6, in its own letters. Without them it is still readable (src/ui/Typography.tsx). */
-export const EARLIER = part('earlier', withLetters(() => import('../earlier/EarlierApp')));
+/** The app before V6. Its letters come after it (earlierLetters); without them it is still readable (src/ui/Typography.tsx). */
+export const EARLIER = part('earlier', () => import('../earlier/EarlierApp'));
 /** Every V6 part on one page, only outside production: ?v6parts */
 export const SAMPLE = part('sample', () => import('../ui/v6/Sample'));
