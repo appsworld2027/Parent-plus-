@@ -15,20 +15,27 @@ export type CaptureEngine = Omit<RecorderEngine, 'stop'> & {
   pause(): void; resume(): void; /** Recorded so far, without the pauses. */ seconds(): number;
 };
 /** off: refused, or in use elsewhere. none: this device has none. */
-export const whyNot = (e: unknown): 'off' | 'none' => ((e as Error)?.name === 'NotFoundError' ? 'none' : 'off');
+export const whyNot = (e: unknown): 'off' | 'none' => (/^(?:NotFound|DevicesNotFound|Overconstrained)Error$/.test((e as Error)?.name) ? 'none' : 'off');
+/** A microphone that stays silenced this long was taken by a call: phones do not end it, they only mute it. */
+const MUTED_MS = 2000;
+/** Two minutes stay small enough for a phone's memory. */
+const SIZE = { width: { ideal: 1280 } };
 const SOUND_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'], VIDEO_TYPES = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 
 // Web records with MediaRecorder, sound and video alike. Native returns null for now (expo-audio is installed;
 // the native engine needs a device to verify), so native tutors use the upload fallback.
 export function createWebEngine(kind: 'audio' | 'video' | 'photo' = 'audio'): CaptureEngine | null {
   const g = globalThis as any, film = kind !== 'audio';
-  if (Platform.OS !== 'web' || !g.navigator?.mediaDevices?.getUserMedia || typeof g.MediaRecorder === 'undefined') return null;
+  if (Platform.OS !== 'web' || !g.navigator?.mediaDevices?.getUserMedia) return null;
+  if (kind !== 'photo' && typeof g.MediaRecorder === 'undefined') return null; // an older Safari still takes a photo
+  if (kind === 'video' && g.MediaRecorder.isTypeSupported && !VIDEO_TYPES.some(t => g.MediaRecorder.isTypeSupported(t))) return null;
   let rec: any = null, beside: any = null, stream: any = null, chunks: Blob[] = [], sounds: Blob[] = [], startedAt = 0, endedAt = 0, heldAt = 0, held = 0, turn = 0, asked = false, over: Promise<void> = Promise.resolve(), besideOver: Promise<void> = Promise.resolve();
   const giveBack = (s: any) => s?.getTracks?.().forEach((t: any) => t.stop()), release = () => { giveBack(stream); stream = null; };
   const now = () => (startedAt ? Math.max(0, (heldAt || endedAt || Date.now()) - startedAt - held) / 1000 : 0);
   const make = (from: any, types: string[]) => { const mimeType = g.MediaRecorder.isTypeSupported ? types.find(t => g.MediaRecorder.isTypeSupported(t)) : undefined; return mimeType && film ? new g.MediaRecorder(from, { mimeType, ...(from === stream && { videoBitsPerSecond: 2_500_000 }) }) : new g.MediaRecorder(from); };
   async function open(facing: Facing, lost?: () => void) {
-    release(); const mine = ++turn, given = await g.navigator.mediaDevices.getUserMedia(!film ? { audio: true } : { video: { facingMode: facing }, ...(kind === 'video' && { audio: true }) });
+    release(); const mine = ++turn, ask = (want: object) => g.navigator.mediaDevices.getUserMedia(want), picture = { video: { facingMode: facing, ...SIZE } };
+    const given = await (!film ? ask({ audio: true }) : kind === 'photo' ? ask(picture) : ask({ ...picture, audio: true }).catch((e: unknown) => { if (mine !== turn || whyNot(e) !== 'none') throw e; return ask(picture); /* a camera without a microphone still films */ }));
     // Left while the browser was asking: the microphone or camera is given back at once and never records.
     if (mine !== turn) { giveBack(given); throw new Error('Cancelled'); }
     stream = given; if (lost) given.getTracks().forEach((t: any) => t.addEventListener?.('ended', () => { if (mine === turn && stream === given && !startedAt) lost(); }));
@@ -46,6 +53,9 @@ export function createWebEngine(kind: 'audio' | 'video' | 'photo' = 'audio'): Ca
         const end = () => { if (mine !== turn || endedAt) return; endedAt = heldAt || Date.now(); heldAt = 0; if (beside && beside.state !== 'inactive') try { beside.stop(); } catch { /* it has ended too */ } release(); if (!asked) ended?.(); };
         rec.onerror = end; /* what was said is handed over after it, and then "stop" (QA-DEF-14997) */ rec.onstop = () => { done(); end(); };
       });
+      // Only the camera, or only the microphone, may be taken: the recorder itself would go on with a still picture or in silence.
+      stream.getTracks().forEach((t: any) => { let quiet: ReturnType<typeof setTimeout> | undefined; const own = rec, gone = () => { clearTimeout(quiet); if (rec === own && mine === turn && !endedAt && own.state !== 'inactive') try { own.stop(); } catch { /* it has ended */ } };
+        const silent = () => { clearTimeout(quiet); quiet = setTimeout(gone, MUTED_MS); }; t.addEventListener?.('ended', gone); t.addEventListener?.('mute', silent); t.addEventListener?.('unmute', () => clearTimeout(quiet)); if (t.muted) silent(); /* taken before Start already */ });
       beside = null; besideOver = Promise.resolve();
       if (kind === 'video' && stream.getAudioTracks?.().length) try {
         const b = make(new g.MediaStream(stream.getAudioTracks()), SOUND_TYPES); b.ondataavailable = (e: any) => { if (e.data?.size) heard.push(e.data); }; besideOver = new Promise<void>(done => { b.onstop = b.onerror = () => done(); }); b.start(); beside = b;

@@ -9,10 +9,12 @@ import { MessageCard } from '../../ui/v6/parts';
 import { OfflineBanner, ScreenFailed } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { problem } from '../classes/problem';
+import { refusal } from '../record/recordings/refusal';
 import { useShell } from '../shell/context';
 import { useMoves } from '../shell/moved';
 import { useLostRead } from '../shell/seen';
 import type { RouteName } from '../shell/routes';
+import type { CaptureData } from './capture';
 import { outbox, perTab } from './live';
 import type { Item } from './outbox';
 import type { StudentsData } from './students';
@@ -22,7 +24,7 @@ const TO_PARENTS: readonly (RouteName | null)[] = ['review', 'cancel', 'fees', '
 export function OutboxNotice() {
   const { t } = useLook(), online = useOnline(), empty = !!useContext(ScreenFailed).state, before = useLostRead(), lost = before && !empty /* a screen that loads or could not load shows nothing from before */, { waiting, stuck, refused } = useOutbox(), shell = useShell(), academy = useAuth().academy?.id, waits = waiting > 0 && (!online || stuck), parents = TO_PARENTS.includes(shell.route);
   // Only for the academy that is open: another one's class cannot be shown here. The screen that puts it right shows it itself; it counts as told there, not on the tap that leads to it.
-  const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key);
+  const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : (i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key) || (i.kind === 'capture' && shell.route === 'rec1' && shell.params.id === i.key));
   const no = refused.find(i => i.academy === academy && !at(i));
   useMoves(`${online ? (!waits && !lost ? '' : waits ? 'waits' : 'lost') : waits ? 'offline waits' : 'offline'} ${no ? `${no.kind} ${no.key}` : ''}`);
   return <>
@@ -42,6 +44,8 @@ function Refused({ item }: { item: Item }) {
   const card = (title: string, message: string, action: string, onPress: () => void) => <MessageCard alert icon="⚠️" title={title} message={message} action={action} onPress={onPress} />;
   if (item.kind === 'plan') return card(t('outbox.plan-refused'), t('outbox.plan-refused-message'), t(here ? 'outbox.ok' : 'outbox.open-my-plan'), () => { if (here) void outbox.told(item.id); else go('prep', { session: item.key }); });
   if (item.kind === 'review') return card(t('review.refused'), t(item.why === 'changed' ? 'review.refused-message' : 'review.refused-other'), t('review.open-feedback'), () => { void outbox.told(item.id); go('feedback'); });
+  // The words of a recording are still here; its own page says why and what can be done (V6.6-CHG-41).
+  if (item.kind === 'capture') return card(t('rec1.refused'), t(refusal((item.data as CaptureData).hint ?? '')), t('rec1.open'), () => go('rec1', { id: item.key }));
   if (item.kind === 'students') {
     const { kids, batch } = item.data as StudentsData;
     if (!kids.length) return card(t('addstudents.owner-adds'), t('addstudents.owner-adds-message'), t('outbox.ok'), () => { void outbox.drop(item.id); });

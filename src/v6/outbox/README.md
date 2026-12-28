@@ -12,6 +12,7 @@ Lane W7 offline (P285). Fixes QA-DEF-13303 and QA-DEF-13304. V6's sentence "Chan
 | `queuedAttendance(…)`, `queuedPlan(…)` | What this phone has and the server does not, `waiting` or `refused`; else null |
 | `refusedStudents(owner, academy)` | Names refused later, handed back to the box in Add students; they leave the phone here |
 | `seenAttendance`, `dropAttendance`, `dropPlan` | The coach has that class open, so the refusal is told; nothing differs any more, or the class is gone |
+| `keepCapture(…)`, `queuedCaptures(…)`, `resendCapture(…)`, `dropCapture(…)` | One recording of Record anything (V6.6): the words only, never a picture, a sound, an address or what was said in a video. Refused later, the words stay and One recording asks what to do |
 | `KEPT()` | The line to show after `'kept'` |
 | `useKept(kind, key?)` | Changes when that was kept, sent or refused: read again |
 | `useOutbox()` | How many wait, whether the last try got no answer, what was refused |
