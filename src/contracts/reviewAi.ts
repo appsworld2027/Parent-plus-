@@ -78,7 +78,7 @@ export type SortLine = {
   /** What the screen shows. On a child's line no other child is named: "a classmate". */ text: string;
   /** The coach's exact words: words.slice(from, to). May hold another child's name (V6-GAP-22). */ quote: string; from: number; to: number;
   /** One child, only on section student. */ student: string | null;
-  /** Section student without `student`: ask who it is and offer these ids. One id alone: heard in another spelling ("Arav" for Aarav), so it is asked as well. With `unknown` (the word as said) the name is not on the list, also when it is a child of another class, and all are offered. */ ask: string[]; unknown: string | null;
+  /** Section student without `student`: ask who it is and offer these ids: two Miras. With `unknown`, the word as said ("Who is Arav?"), nobody on the list is spelled so: `ask` holds whom it sounds like, also one child alone, or nobody, and then all are offered. A child of another class comes back as unknown too. */ ask: string[]; unknown: string | null;
   /** "He" or "she" right after a child's sentence: say that it is a guess. */ guess: boolean;
   activity: string | null; worked: boolean | null; skills: AiSkill[]; theme: Theme | null;
   /** A safety word: only for the coach. Never an idea, never in a message to a parent. Such a sentence is not sent to the service. */ safety: SafetyKind | null;

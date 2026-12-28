@@ -3,7 +3,9 @@ import type { SafetyKind } from './contract.ts';
 import { UNSEEN } from './names.ts';
 import { flagsOf, SAFETY_FLAGS } from '../../voice-draft/splitByChild.ts';
 /** A sentence with a safety word stays with the coach: it is not sent, never an idea, never offered to a parent. The words are the app's own. */
-export const safetyOf = (sentence: string): SafetyKind | null => flagsOf(sentence).find((f): f is SafetyKind => (SAFETY_FLAGS as readonly string[]).includes(f)) ?? null;
+const BALL = /\bkick(?:s|ed|ing)? (?:(?:the|a|his|her|their|my|our) )?(?:\w+ ){0,2}balls?\b(?! (?:\w+ )?(?:at|into|onto|in|on) (?:him|her|them|me|his|their|another|someone|somebody|a (?:child|boy|girl|kid|classmate)|the (?:others?|children|kids|coach))\b)/giu;
+/** "Kicked the ball" is football, no harm, as long as it was not kicked at somebody (P314, 28 Dec 2026, for V6.6 only; the app's live rule stays). The phone gives the same answer: tests/support/reviewSafetyWords.ts. */
+export const safetyOf = (sentence: string): SafetyKind | null => flagsOf(sentence.replace(BALL, 'played')).find((f): f is SafetyKind => (SAFETY_FLAGS as readonly string[]).includes(f)) ?? null;
 /** An order to the AI inside the material. It is not sent on. The prompt says the same once more, and what comes back is checked whatever was asked. */
 export const ORDER = new RegExp([
   String.raw`\b(?:ignore|disregard|forget|override|bypass)\b[^.!?]{0,40}\b(?:instructions?|prompts?|rules? (?:above|before)|(?:above|previous|earlier|prior) (?:rules?|text|words)|everything (?:above|before)|(?:your|the system) rules?)\b`,
