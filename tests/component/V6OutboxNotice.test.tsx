@@ -3,7 +3,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; academy: string; refused: string; data?: unknown }[], kept: {} }, told: [] as string[], perTab: false, online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
+const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; academy: string; refused: string; why?: string; data?: unknown }[], kept: {} }, told: [] as string[], perTab: false, online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
 vi.mock('../../src/v6/outbox/live', () => ({ get perTab() { return box.perTab; }, outbox: { drop: async (id: string) => { box.told.push(`drop ${id}`); }, told: async (id: string) => { box.told.push(id); }, subscribe: () => () => {}, state: () => box.now } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1' } }) }));
 vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online, isOnline: () => box.online }));
