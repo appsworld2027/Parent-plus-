@@ -1,0 +1,21 @@
+PASS  B7  the connection goes with sharing on: said plainly, the picture stays in the sheet  ->  On: one picture and your caption go to Mira S’s parent.
+Caption
+What the parent sees
+Ananya · Beginners
+Tried it alone and smiled
+Only this picture and caption leave your phone. The original never does.
+Title (optional)
+The photo is deleted when you save. Your notes and the shared picture stay.
+A picture is shared only with a connection. Turn sharing off to save now
+Only the picture and caption go to Mira S’s parent.
+PASS  B7  nothing sent, no picture in the outbox
+PASS  B7  back online: saved and shared once  ->  {"n":1,"e":[],"t":""}
+PASS  C7  prepare_moment_picture, the request is lost: ends as shared, the request to share is always the same one, saved once  ->  {"again":true,"claims":false,"keys":1,"saves":1,"e":[],"t":""}
+PASS  C7  prepare_moment_picture, the answer is lost: ends as shared, the request to share is always the same one, saved once  ->  {"again":true,"claims":false,"keys":1,"saves":1,"e":[],"t":""}
+PASS  C7  upload, the request is lost: ends as shared, the request to share is always the same one, saved once  ->  {"again":true,"claims":false,"keys":1,"saves":1,"e":[],"t":""}
+PASS  C7  upload, the answer is lost: ends as shared, the request to share is always the same one, saved once  ->  {"again":true,"claims":false,"keys":1,"saves":1,"e":[],"t":""}
+PASS  C7  share_moment_picture, the request is lost: ends as shared, the request to share is always the same one, saved once  ->  {"again":true,"claims":false,"keys":1,"saves":1,"e":[],"t":""}
+PASS  C7  share_moment_picture, the answer is lost: ends as shared, the request to share is always the same one, saved once  ->  {"again":true,"claims":false,"keys":1,"saves":1,"e":[],"t":""}
+PASS  C7  two quick taps on Save and share: one save, one picture, one share  ->  ["save_capture","prepare_moment_picture","upload","share_moment_picture"]
+PASS  B6  offline: tick, untick, tick are seen at once, nothing sent  ->  {"a":"true","b":"false","c":"true","calls":[]}
+PASS  B6  back online: the server ends with the last state, the tick stays  ->  {"l":[true],"e":[]}

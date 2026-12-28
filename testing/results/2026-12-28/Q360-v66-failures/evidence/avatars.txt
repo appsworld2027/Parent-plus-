@@ -1,0 +1,4 @@
+PASS  K3  public/library: the same tree as main  ->  b07b0ee92458e68778c4ca6e303a001ad7a6a9d1
+PASS  K3  assets: the same tree as main  ->  8be3a3cac3be12c0101d2a341167e780c960e5e0
+PASS  K3  no picture of the app differs from main
+NOTE  src/ui/v6/tabPictures.tsx

@@ -1,0 +1,2 @@
+PASS  K2  main 8713d7467  ->  {"firstPage":1387,"signInToHome":2325,"scripts":110,"all":[[1534,1504,1378,1387,1207],[2325,3297,1857,2142,2520]]}
+PASS  K2  v6.6/review-ui c3a6c78aa  ->  {"firstPage":1336,"signInToHome":2603,"scripts":114,"all":[[1283,1481,1129,1336,1833],[1945,2248,3620,2603,2858]]}

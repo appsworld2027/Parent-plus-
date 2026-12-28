@@ -37,8 +37,8 @@ export function Confirm({ on, onChange, children }: { on: boolean; onChange: (on
 
 /* ---------- Fill in the notes ---------- */
 export type AiState = { at: 'ask' } | { at: 'run'; step: 0 | 1 } | { at: 'done' } | { at: 'fail'; problem: Problem; names: string };
-/** The ring of colours is a box around the card: the two-part background of V6 does not come through on the web. */
-const RING = { marginTop: 14, padding: 1.5, borderRadius: 20, backgroundColor: INK.ring[0], ...(WEB && { backgroundImage: `conic-gradient(from 90deg,${INK.ring.join(',')})` }) } as ViewStyle;
+/** The ring of colours is a line around the card, with the colours behind it: the two-part background of V6 does not come through on the web. A line, not a space: browsers round 1.5 down for the one and up for the other. */
+const RING = { marginTop: 14, borderRadius: 20, borderWidth: 1.5, ...(WEB ? { borderColor: 'transparent', backgroundImage: `conic-gradient(from 90deg,${INK.ring.join(',')})`, backgroundOrigin: 'border-box' } : { borderColor: INK.ring[0] }) } as ViewStyle;
 const FAILED = { who: ['check.ai-who', 'check.ai-who-sub'], agree: ['check.ai-agree', 'check.ai-agree-sub'], none: ['check.ai-none', 'check.ai-none-sub'], busy: ['check.ai-busy', 'check.ai-busy-sub'], pic: ['check.ai-pic', 'check.ai-pic-sub'], bad: ['check.ai-bad', 'check.ai-bad-sub'] } as const;
 export function AiCard({ state, onStart, onStop }: { state: AiState; onStart: () => void; onStop: () => void }) {
   const { t, c } = useLook(), step = (done: boolean, words: string, first = false) => <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, marginTop: first ? 8 : 0, marginBottom: 8 }}><View aria-hidden style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T weight={800} color={c.onGood}>{done ? '✓' : '…'}</T></View><T style={{ flex: 1 }}>{words}</T></View>;

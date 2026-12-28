@@ -55,8 +55,9 @@ export function phoneStore(shelf: Shelf, now: () => number = Date.now) {
     sound: (owner: string, id: string) => read(async () => { const r = await find(soundKey(owner, id), owner), s = r && (await blobs(r))[0]; return r && s ? { blob: s.blob, seconds: s.seconds, name: r.name ?? '', until: until(r) } : null; }, null),
     kept: (owner: string) => read(async (): Promise<KeptSound[]> => (await shelf.rows()).filter(r => r.kind === 'sound' && r.owner === owner && now() < until(r)).sort((a, b) => b.at - a.at).map(r => ({ ...r.parts[0]!, name: r.name ?? '', until: until(r) })), []),
     remove: (owner: string, id: string) => drop(soundKey(owner, id)),
-    async saveDraft(owner: string, sheet: DraftSheet, data: unknown, sounds: PhoneSound[]) {
-      const key = draftKey(owner, sheet); still(owner, []); sounds.forEach(s => refuse(s.blob)); const words = wordsOf(data);
+    /** `begun`: a draft that moves to another place keeps its own 24 hours. It can never make them longer. */
+    async saveDraft(owner: string, sheet: DraftSheet, data: unknown, sounds: PhoneSound[], begun = Infinity) {
+      const key = draftKey(owner, sheet); still(owner, []); if (now() - begun >= UNFINISHED_MS) throw new PhoneError('failed', 'Its 24 hours are over'); sounds.forEach(s => refuse(s.blob)); const words = wordsOf(data);
       await inLine(async () => {
         // A recording that went on under the same id is longer, so it is written again.
         const was = await find(key, owner), there = new Set(was?.parts.filter(p => sounds.some(s => s.id === p.id && s.blob.size === p.bytes)).map(p => p.id)), fresh = new Map(await Promise.all(sounds.filter(s => !there.has(s.id)).map(async s => [s.id, await bytesOf(s.blob)] as const)));
@@ -64,7 +65,7 @@ export function phoneStore(shelf: Shelf, now: () => number = Date.now) {
           still(owner, rows); const old = rows.find(r => r.key === key), alive = old && now() < until(old) ? old : null, held = new Map(alive?.parts.map(p => [p.id, p]));
           // Another window dropped the draft between: its sounds are gone with it, so this save cannot stand on them.
           const parts = sounds.map(s => { const bytes = fresh.get(s.id); if (!bytes && !held.has(s.id)) throw new PhoneError('failed', 'The draft changed meanwhile'); return { id: s.id, seconds: s.seconds, type: s.blob.type, bytes: bytes?.byteLength ?? held.get(s.id)!.bytes }; });
-          return { put: [{ key, owner, kind: 'draft', at: alive?.at ?? now(), words, parts }], sounds: [...fresh].map(([id, b]) => [place(key, id), b]), dropSounds: old?.parts.filter(p => !sounds.some(s => s.id === p.id)).map(p => place(key, p.id)) ?? [] };
+          return { put: [{ key, owner, kind: 'draft', at: Math.min(alive?.at ?? now(), begun, now()), words, parts }], sounds: [...fresh].map(([id, b]) => [place(key, id), b]), dropSounds: old?.parts.filter(p => !sounds.some(s => s.id === p.id)).map(p => place(key, p.id)) ?? [] };
         });
       });
     },
@@ -89,7 +90,7 @@ export function phoneStore(shelf: Shelf, now: () => number = Date.now) {
     }, null),
     of: (owner: string) => ({
       keep: (id: string, blob: Blob, seconds: number, name?: string) => store.keep(owner, id, blob, seconds, name), sound: (id: string) => store.sound(owner, id), kept: () => store.kept(owner), remove: (id: string) => store.remove(owner, id),
-      saveDraft: (sheet: DraftSheet, data: unknown, sounds: PhoneSound[]) => store.saveDraft(owner, sheet, data, sounds), draft: <T,>(sheet: DraftSheet) => store.draft<T>(owner, sheet), dropDraft: (sheet: DraftSheet) => store.dropDraft(owner, sheet), can: store.can,
+      saveDraft: (sheet: DraftSheet, data: unknown, sounds: PhoneSound[], begun?: number) => store.saveDraft(owner, sheet, data, sounds, begun), draft: <T,>(sheet: DraftSheet) => store.draft<T>(owner, sheet), dropDraft: (sheet: DraftSheet) => store.dropDraft(owner, sheet), can: store.can,
     }),
   };
   return store;

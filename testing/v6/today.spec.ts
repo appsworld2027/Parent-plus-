@@ -85,7 +85,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
 
 const PART = (kind: string) => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text(`today.part-${kind}` as never);
 /** The prototype at `stage`, with only its sample words replaced by what this data makes true. */
-async function v6At(browser: Browser, stage: number, subject: string, key: string, state = '') {
+async function v6At(browser: Browser, stage: number, subject: string, key: string, state = '', askedLine = '') {
   await loadPack(subject as never); // so the expected words are the subject's own course, never the general one
   // What the app teaches in that class, from the rows it reads.
   const D = dataFor(stage, subject) as Record<string, any[]>, shown = (id: string) => shownIn({ timezone: 'Asia/Kolkata', batches: D.batches, students: D.students, enrolments: D.enrolments, sessions: D.class_sessions, started: Object.fromEntries(D.batch_teaching_paths.map(p => [p.batch_id, p.created_at])) } as never, subject, D.class_sessions.find(s => s.id === id), '00000000-0000-0000-0000-000000000001', new Date(at('2026-12-23', NOW[stage] ?? '13:50')));
@@ -106,10 +106,10 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
     rows[0].querySelector('.m')!.textContent = 'Today the group worked well together.';
     rows[1].querySelector('b')!.textContent = second; rows[1].querySelector('.m')!.textContent = 'Showed real focus today.';
   }, KIDS[subject][1]);
-  if (stage === 11) await v6.evaluate(idea => {
-    // Nothing records that a page answered a parent, so that line is not claimed.
-    const rows = [...document.querySelectorAll('#p1 .li')]; rows[1].remove(); rows[2].querySelector('.m')!.textContent = idea;
-  }, (await shown('wed')).idea!.title);
+  if (stage === 11) await v6.evaluate(([idea, asked]) => {
+    // The page counts questions, not parents, and not whether it had the answer (V6-GAP-31): the line says that, and is not there when nobody asked.
+    const rows = [...document.querySelectorAll('#p1 .li')]; if (asked) { rows[1].querySelector('b')!.textContent = asked; rows[1].querySelector('.m')!.textContent = 'On your page'; } else rows[1].remove(); rows[2].querySelector('.m')!.textContent = idea;
+  }, [(await shown('wed')).idea!.title, askedLine] as const);
   if (['gymnastics', 'football'].includes(subject) && [8, 9, 11].includes(stage)) await v6.evaluate(([stage, words]) => { // the founder's notice of 16 Dec, wherever a sport lesson or idea is named
     const cards = [...document.querySelectorAll('#p1 .scr>.c')], at = stage === 8 ? cards.pop()! : stage === 9 ? cards.find(x => x.textContent!.includes('Plan is ready'))! : cards.find(x => x.querySelector('.li'))!; at.insertAdjacentHTML('afterend', `<div class="banner">${words}</div>`);
   }, [stage, DRAFT_NOTICE_EN] as const);
@@ -262,4 +262,10 @@ test('welcome back: no idea is named while what was said about kit and ages coul
   const idea = page.getByText('A new idea for your next class', { exact: true }), safe = page.getByText('Everything is safe', { exact: true });
   await open(page, 11, 'drawing', 'Meera', 'F'); await expect(idea).toBeVisible();
   await page.addInitScript(() => { (window as any).__failTeaching = true; }); await page.reload(); await expect(safe).toBeVisible(); await page.waitForTimeout(1500); await expect(idea).toHaveCount(0);
+});
+// What parents asked on the public page while the coach was away (V6-GAP-31).
+const PAGE_DAYS = [{ day: '2026-12-20', views: 9, requests: 0, questions: { timings: 2, fees: 4 } }, { day: '2026-12-16', views: 1, requests: 0, questions: { timings: 1 } }, { day: '2026-12-14', views: 1, requests: 0, questions: { timings: 7 } }];
+for (const [subject, key, name, gender] of SUBJECTS) test(`back after a break: how often parents asked about timings stands where V6 has it, ${subject}`, async ({ page, browser }) => {
+  await open(page, 11, subject, name, gender, 'M', { coach_page_daily_stats: PAGE_DAYS }); await expect(page.getByText('Parents asked about timings 3 times', { exact: true })).toBeVisible();
+  expect(differences(await measure(await v6At(browser, 11, subject, key, '', 'Parents asked about timings 3 times'), '#p1'), await measure(page, '[data-testid=v6-today]'), PHONE_OWN)).toEqual([]);
 });

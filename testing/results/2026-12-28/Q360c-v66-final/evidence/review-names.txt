@@ -1,0 +1,5 @@
+FAIL  A1  "Diya helped a friend finish.": Diya, one child of that name in the class, a capital letter: not asked  ->  ["You said Diya. Who is it?"]
+FAIL  A1  the prototype’s own words: only Mira is asked about  ->  {"q":["You said Diya. Who is it?","Which Mira?"],"b":["Answer 2 questions to save"]}
+FAIL  A1  "Rohan was brave and Diya drew a tree.": Diya, one child of that name in the class, a capital letter: not asked  ->  ["You said Diya. Who is it?"]
+PASS  A1  "Aarav helped a friend finish.": Aarav, one child of that name in the class, a capital letter: not asked  ->  []
+PASS  A1  "Kabir drew a tree.": Kabir, one child of that name in the class, a capital letter: not asked  ->  []

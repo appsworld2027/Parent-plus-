@@ -1,0 +1,13 @@
+P361, Chromium 159.0.8154.112, modules of v6.6/phone-store 17ea2eeb8 and v6.6/picture-coach a70c30515
+ok  A07 video, photo and unknown files are refused by the store -> {"video/webm":"kind","video/mp4":"kind","image/jpeg":"kind","image/png":"kind","none":"kind","application/octet-stream":"kind","text/html":"kind"}
+ok  A07 a draft refuses files; NOTE pictures as plain base64 text it cannot know -> {"blob":"kind","bytes":"kind","data":"kind","address":"kind","data inside words":"done","base64 alone":"done"}
+ok  A08 another coach on the same phone finds nothing through the store -> [[null,[],null],[true,1,true]]
+ok  A09 an unfinished recording is gone after 24 hours, bytes too -> {"rows":["sound|A|s1"],"sounds":["sound|A|s1|s1"]}
+ok  A09 kept sound: there at 29 days, gone after 30, bytes too -> [true,null,{"rows":[],"sounds":[]}]
+ok  A10 the next coach who signs in: nothing of the first is left -> {"rows":[],"sounds":[]}
+ok  A10 sign-out takes the own part -> {"rows":["sound|B|s4"],"sounds":["sound|B|s4|s4"]}
+ok  A10 a save that was on its way at sign-out does not bring it back -> ["signed-out",{"rows":[],"sounds":[]}]
+ok  A11 localStorage, sessionStorage, Cache Storage empty, also with the service worker -> [[0,0,0],0]
+ok  A08 a second phone, same coach: no sound
+ok  C14 the shared picture (drawPicture,smallSize): place, time, comment, tail are gone, 1080, JPEG -> {"had":true,"bytes":8050,"start":[255,216],"left":false,"markers":["e0","e2","db","db","c0","c4","c4","c4","c4"],"size":[1080,810]}
+0 BAD

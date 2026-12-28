@@ -27,10 +27,12 @@ export async function keptIn(v6: Page, subject: string): Promise<{ kept: Kept; d
     data.attendance.push(...r.here.map(k => ({ session_id: sessionOf(r.n), student_id: `k${kids.indexOf(k)}`, status: 'present' })), ...r.away.map(k => ({ session_id: sessionOf(r.n), student_id: `k${kids.indexOf(k)}`, status: 'absent' }))); }
   return { kept: { rows, teaching: rows.flatMap(r => r.reflections.map(x => ({ ...x, at: r.starts_at, session_id: r.session_id, batch_id: r.batch_id, class_name: r.class_name, reviewed: !!r.review }))) }, data };
 }
+/** The four parts of a lesson in their order, with the words the app has for them; V6's sample calls them differently in each subject ("Skill", "Game"). */
+export const PARTS = [['warmup', 'Warm-up'], ['main', 'Main part'], ['explore', 'Explore'], ['close', 'Close']] as const;
 /** The lesson of Monday's class holds the prototype's own activities, so that its names and minutes can be compared. `observe`: what the lesson looks for. */
 export async function lessonOf(v6: Page, subject: string, observe: string[] = []) {
   const acts: [string, string, number, string[]][] = JSON.parse(await v6.evaluate('JSON.stringify(acts())') as string);
-  return { id: 'plan1', version: 1, source_plan_id: null, batch_id: 'b1', session_id: 'mon1', pack: subject, status: 'approved', plan: { pack: subject, curriculumVersion: 1, templateId: 'own', title: 'Own', objective: '', minutes: 60, stages: acts.map(a => ({ kind: 'main', title: a[0], minutes: a[2], steps: [] })), materials: [], observe, batchId: 'b1', sessionId: 'mon1' } };
+  return { id: 'plan1', version: 1, source_plan_id: null, batch_id: 'b1', session_id: 'mon1', pack: subject, status: 'approved', plan: { pack: subject, curriculumVersion: 1, templateId: 'own', title: 'Own', objective: '', minutes: 60, stages: acts.map((a, i) => ({ kind: PARTS[i][0], title: a[0], minutes: a[2], steps: [] })), materials: [], observe, batchId: 'b1', sessionId: 'mon1' } };
 }
 /** Signs in with this memory behind the app and opens a screen. */
 export async function openMemory(page: Page, route: string, params: Record<string, string>, { kept, ...rest }: Open & { kept: Kept }) {

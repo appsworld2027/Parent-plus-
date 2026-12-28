@@ -16,7 +16,8 @@ import { savedForOwner } from '../students/ownerReview';
 import { loadTodayRows } from './load';
 import { loadTeam } from './team';
 import { movedOn, putOff } from './putOff';
-import { awayDays } from './stage';
+import { askedSince } from './asked';
+import { LONG_AWAY_DAYS, SHORT_AWAY_DAYS, awayDays } from './stage';
 import { createVisit } from './visit';
 import { buildToday, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
@@ -36,7 +37,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
   const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) }));
-  const before = useRef<{ user: string; academy: string; day: string; at: string | null } | null>(null);
+  const before = useRef<{ user: string; academy: string; day: string; at: string | null; asked: Promise<number> | null } | null>(null);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => { if (s === 'active') setAgain(n => n + 1); });
@@ -47,13 +48,15 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    Promise.all([seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(([kept, away, waiting]) => {
+    Promise.all([seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(async ([kept, away, waiting]) => {
       if (!live) return; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
-        const now = new Date(); before.current = { user: userId, academy: academyId, day, at: visit.open({ user: userId, academy: academyId, day }, rows.lastSeenAt, awayDays(rows.lastSeenAt, now, timezone), now) };
+        const now = new Date(); before.current = { user: userId, academy: academyId, day, at: visit.open({ user: userId, academy: academyId, day }, rows.lastSeenAt, awayDays(rows.lastSeenAt, now, timezone), now), asked: null };
+        const { at } = before.current, days = awayDays(at, now, timezone); if (at && days !== null && days >= SHORT_AWAY_DAYS && days < LONG_AWAY_DAYS) before.current.asked = askedSince(supabase as never, userId, at); // asked once for a visit
       }
-      setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at, away, waiting } });
+      const { at } = before.current, asked = (await before.current.asked) ?? 0; if (!live) return;
+      setRead({ academy: academyId, rows: { ...rows, lastSeenAt: at, asked, away, waiting } });
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [academyId, userId, timezone, again, returned, asks, waits, adds, went, visit]);
