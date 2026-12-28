@@ -9,6 +9,7 @@ import { shownIn } from './picks';
 import { activitiesOf } from '../../src/v6/classes/activities';
 import { themeOf } from '../../src/v6/classes/picked';
 import { createLibrary } from '../../src/library';
+import '../../src/library/late'; // all words: the library alone has only those of the first screens (V6.6, size)
 import { differences, measure, prototype } from './compare';
 import { klass, line } from './memoryRows';
 import { test as published } from './productionSite'; // where a course or its words are a file of their own
