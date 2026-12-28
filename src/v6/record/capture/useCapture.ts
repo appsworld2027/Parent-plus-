@@ -31,7 +31,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
   const auth = useAuth(), owner = auth.session?.user.id ?? '';
   const [state, setState] = useState<CaptureState>(() => ({ ...START, ask })), now = useRef(state), [seconds, setSeconds] = useState(0), pref = useRecordPrefs(owner);
   const engine = useRef<CaptureEngine | null>(null), turn = useRef(0), live = useRef(true), facing = useRef<Facing>('environment'), listening = useRef<Listening | null>(null), film = useRef<HTMLVideoElement | null>(null), undo = useRef<ReturnType<typeof setTimeout>>(undefined), told = useRef<ReturnType<typeof setTimeout>>(undefined), unpick = useRef<(() => void) | null>(null);
-  /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }), forgotten = useRef(false), closed = useRef(false), saved = useRef(false);
+  /** The words of a discarded recording go along to the next one, as in V6. */ const carried = useRef({ words: '', title: '' }), forgotten = useRef(false), className = useRef<string | undefined>(undefined), closed = useRef(false), saved = useRef(false);
 
   const do_ = useMemo(() => {
     const set = (more: Partial<CaptureState>) => { now.current = { ...now.current, ...more }; if (live.current) setState(now.current); };
@@ -104,7 +104,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
     /** The sheet goes. `id`: what was kept, for whoever opened it. */
     const finish = (id: string | null = null) => { if (closed.current) return; closed.current = true; off(); noFile(); goneNow(); onClose(); now.current.ask.back?.(id); };
     /** What is there to come back to: after "Keep only my words" the words, without the picture that is gone. */
-    function left(): Unfinished | null { const { page, taken, values, ask: a } = now.current; if (page !== 'check' || !taken || saved.current || (taken.mode === 'text' && !values?.words.trim())) return null; return { taken: forgotten.current ? { ...taken, mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false, fileName: undefined } : taken, values, ask: about(a) }; }
+    function left(): Unfinished | null { const { page, taken, values, ask: a } = now.current; if (page !== 'check' || !taken || saved.current || (taken.mode === 'text' && !values?.words.trim())) return null; return { taken: forgotten.current ? { ...taken, mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false, fileName: undefined } : taken, values, ask: about(a), className: className.current }; }
     function write() { const l = left(); if (l) void unfinished.write(owner, l); }
     return {
       set, off, camera, go, stop, hold, resume: go_on, shoot, pick, choose, start, change, again, finish, left, write, goneNow,
@@ -118,7 +118,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       /** The first answer of the check brings the title of the discarded one along. */
       values(v: CheckValues) { const first = !now.current.values, { title } = carried.current; set({ values: first && title && !v.title ? { ...v, title } : v }); if (first) carried.current = { words: '', title: '' }; },
       forget() { forgotten.current = true; free(now.current.taken); }, saved() { saved.current = true; void unfinished.drop(owner); },
-      knowClass(c: RecordAsk['class'] | null) { if (c) set({ ask: { ...now.current.ask, class: c } }); },
+      knowClass(c: (NonNullable<RecordAsk['class']> & { name?: string }) | null) { if (!c) return; className.current = c.name; set({ ask: { ...now.current.ask, class: { sessionId: c.sessionId, batchId: c.batchId } } }); },
       close() {
         const { page, step, asking, taken, values } = now.current;
         if (asking) { set({ asking: false }); go_on(); return; }

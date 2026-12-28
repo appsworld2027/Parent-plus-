@@ -35,7 +35,8 @@ export async function drawn(browser: Browser, who: Subject, act: string) {
   await v6.addStyleTag({ content: '.cr,.cr *{animation:none!important}' });
   return v6;
 }
+let shots = 0; // the pictures of one test, in the order they were taken
 export async function asDrawn(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, who: Subject, act: string, { skip = [], root = 'v6-record-sheet', edit }: { skip?: string[]; root?: string; edit?: () => void } = {}) {
-  const v6 = await drawn(browser, who, act); if (edit) await v6.evaluate(edit); await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.mouse.move(0, 0); await page.screenshot({ path: info.outputPath('app.png') });
+  const v6 = await drawn(browser, who, act), n = ++shots; if (edit) await v6.evaluate(edit); await v6.locator('#p1').screenshot({ path: info.outputPath(`v6-${n}.png`) }); await page.mouse.move(0, 0); await page.screenshot({ path: info.outputPath(`app-${n}.png`) });
   expect(differences(await measure(v6, '#p1 .cr'), await measure(page, `[data-testid=${root}]`), [...PHONE_OWN, ...skip])).toEqual([]); await v6.close();
 }

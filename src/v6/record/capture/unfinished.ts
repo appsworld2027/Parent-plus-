@@ -5,7 +5,7 @@ import type { CheckValues, Taken } from '../check/types';
 import { onThisPhone } from '../store/here';
 import { UNFINISHED_MS, mayStay, type PhoneSound } from '../store/store'; // not its index: that one brings the screens' sign-in along
 
-export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'> };
+export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'>; /** The class as it was called, for the question next time. */ className?: string };
 type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'dropDraft'>;
 export function unfinishedStore(phone: Store, now: () => number = Date.now) {
   let here: { owner: string; at: number; what: Unfinished } | null = null, queue: Promise<unknown> = Promise.resolve();
@@ -14,9 +14,9 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now) {
   const forget = () => { if (here?.what.taken.uri) URL.revokeObjectURL(here.what.taken.uri); here = null; };
   const store = {
     /** Goes to the phone's store: a page that closes loses the picture, not the words. */
-    write: (owner: string, { taken, values, ask }: Unfinished) => next(() => {
+    write: (owner: string, { taken, values, ask, className }: Unfinished) => next(() => {
       const sounds: PhoneSound[] = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob && mayStay(taken.blob) ? [{ id: taken.id, blob: taken.blob, seconds: taken.seconds ?? 0 }] : [];
-      return phone.saveDraft(owner, 'record', { taken: { ...taken, blob: null, uri: null, sound: null }, values: values && { ...values, share: null }, ask }, sounds);
+      return phone.saveDraft(owner, 'record', { taken: { ...taken, blob: null, uri: null, sound: null }, values: values && { ...values, share: null }, ask, className }, sounds);
     }),
     /** "Finish later": the original waits in memory too. */
     hold(owner: string, what: Unfinished) { if (here && here.what.taken.uri !== what.taken.uri) forget(); here = { owner, at: now(), what }; return store.write(owner, what); },
