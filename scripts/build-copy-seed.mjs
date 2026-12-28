@@ -23,11 +23,12 @@ export function buildSeed(dir, before = '') {
     for (const [tone, slots] of Object.entries(byTone)) for (const [slot, options] of Object.entries(slots)) add(`theme|${slot}|${theme}|${tone}`, theme, SLOT[slot], ['name', 'subject'], LIMITS[slot], options);
   for (const [slot, byTone] of Object.entries(json('copy/tones.en.json'))) { const vars = [...new Set(['name', ...varsOf(Object.values(byTone).flat())])];
     for (const [tone, options] of Object.entries(byTone)) add(`tone|${slot}|${tone}`, 'Greetings and messages', TONE_LABEL[slot] ?? slot, vars, LIMITS.tone, options); }
-  const appLine = (key, text) => { const screen = key.split('.')[0];
+  // A line of placeholders and signs only ("{one} · {two}") is a frame, not wording: the database refuses it (library_text_problem), so the Admin page does not offer it.
+  const appLine = (key, text) => { if (!/[\p{L}\p{N}]/u.test(text.replace(/\{[^{}]*\}/g, ''))) return; const screen = key.split('.')[0];
     add(`app|${key}`, screen === 'common' ? 'Used in several places' : places[screen] ?? screen, '', varsOf([text]), Math.min(400, Math.max(20, Math.ceil(text.length * 1.4 / 10) * 10)), [text]); };
   for (const [key, text] of Object.entries(json('copy/app.en.json'))) appLine(key, text);
   // One file per lane. Each lane's lines have their own block of sort numbers, so a new line in one lane never changes another lane's lines here.
-  LANE_FILES.forEach((lane, i) => Object.entries(json(`copy/lanes/${lane}.en.json`)).forEach(([key, text], n) => { appLine(key, text); rows[rows.length - 1].sort = 10000 * (i + 1) + n; }));
+  LANE_FILES.forEach((lane, i) => Object.entries(json(`copy/lanes/${lane}.en.json`)).forEach(([key, text], n) => { const had = rows.length; appLine(key, text); if (rows.length > had) rows[had].sort = 10000 * (i + 1) + n; }));
   const look = json('look.json'); const pics = json('media.json'); const at = (id) => pics.find((p) => p.id === id)?.files[0].path; const subjects = [...new Set(look.themes.map((t) => t.subject))];
   const preview = { themes: look.themes, accents: Object.fromEntries(subjects.map((s) => [s, look.palettes.find((p) => p.subject === s && p.default)])), bands: look.roadmapBand,
     people: Object.fromEntries(subjects.map((s) => [s, at(`character/${s}-female`)])), weeks: Object.fromEntries(subjects.map((s) => [s, at(`week/${s}-1`)])) };
