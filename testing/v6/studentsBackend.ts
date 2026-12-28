@@ -43,6 +43,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
       if (w.__broken.includes(name)) { w.__sent.push([`failed ${name}`, body]); return reply({ message: 'Fictional failure' }, 500); }
       if (path.includes('/functions/v1/voice-draft')) { w.__sent.push([name, body]); return heard ? reply(heard) : reply({ code: 'SETUP' }, 503); }
       if (path.includes('/functions/v1/scan-roster')) return heard ? reply(heard) : reply({ code: 'SETUP' }, 503);
+      if (path.includes('/functions/v1/') && data[`fn ${name}`]) { w.__sent.push([name, body]); const a = data[`fn ${name}`][0]; if (a.wait) await new Promise(() => undefined); return reply(a.body ?? a, a.status ?? 200); } // an answer of an Edge Function a spec gives itself
       if (path.includes('/functions/v1/')) { w.__sent.push([name, body]); return reply({}); }
       if (path.includes('/storage/v1/')) { w.__sent.push(['upload', {}]); return reply({ Key: 'x', Id: 'x' }); }
       if (path.includes('/rpc/')) {
@@ -52,6 +53,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
         if (name === 'send_family_message' || name === 'mark_family_thread_read') { w.__sent.push([name, body]); return reply(name === 'send_family_message' ? 'm9' : true); }
         if (/^v6_(waiting_for_owner|given_back)$/.test(name)) return data[name] ? reply(data[name]) : reply({ code: 'PGRST202', message: 'no function' }, 404);
         if (/^v6_(ask_owner|give_back|give_back_seen)$/.test(name)) { w.__sent.push([name, body]); if (!data.marker) return reply({ code: 'PGRST202', message: 'no function' }, 404); for (const l of ['v6_waiting_for_owner', 'v6_given_back']) if (data[l]) data[l] = data[l].filter(n => n.id !== body.target_observation); return reply(null); }
+        if (name === 'prepare_moment_picture') { w.__sent.push([name, body]); const c = w.__sent.find((x: any) => x[0] === 'save_capture')?.[1]; return reply(`${c.p_capture.academy}/${c.p_capture.session}/${body.p_media}.jpg`); }
         if (data[`rpc ${name}`]) { w.__sent.push([name, body]); return reply(data[`rpc ${name}`][0]); } // an answer a spec gives itself, as `rpc <name>`: [answer]
         if (name === 'v6_rename_student') { w.__sent.push([name, body]); const kid = data.students.find(k => k.id === body.target_student); if (kid.name !== body.was) return reply({ code: 'P0409', message: 'changed' }, 409); kid.name = body.new_name; return reply(null); }
         if (name === 'get_coach_parent_requests') return reply(data.requests ?? []);

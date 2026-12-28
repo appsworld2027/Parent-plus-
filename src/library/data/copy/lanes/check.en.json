@@ -144,6 +144,7 @@
  "saved.original": "Original kept",
  "saved.no-original": "Original not kept",
  "saved.on-device": "On this device only, for up to 30 days. Remove it any time.",
+ "saved.notes-and-picture": "Your notes and the shared picture stay.",
  "saved.only-notes": "Only the notes were saved.",
  "saved.gone-on-close": "It is gone when you close this. Download it if you want it.",
  "saved.done": "Done",
