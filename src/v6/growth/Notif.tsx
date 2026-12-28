@@ -41,7 +41,7 @@ export function Notif() {
     {failed || (stale && !lines) ? <ErrorCard onRetry={reload} /> : !w ? <Loading /> : lines || (later && (!bare || owns)) ? <>
       {w.urgent.map(n => row(n.id, t('notif.urgent-case', { reference: n.reference }), () => { void markOwnerNoticeRead(undefined, n.id); shell.go('settings', { part: 'support' }); }))}
       {w.messages.map(m => row(m.link_id, t('notif.new-message-from', { name: m.student_name }), () => setThread(m)))}
-      {w.connects.map(q => row(q.id, t('notif.parent-asks-to-connect', { name: q.name }), () => shell.go('student', { student: q.student })))}
+      {w.connects.map(q => row(q.id, t('notif.parent-asks-to-connect', { name: q.name }), () => shell.go('student', { student: q.student, to: 'parent' })))}
       {w.saved.length > 0 && row('saved', w.saved.length === 1 ? t('notif.one-message-to-approve') : t('notif.count-messages-to-approve', { count: w.saved.length }), () => shell.go('review', { saved: w.saved[0].id }))}
       {w.returned.length > 0 && row('returned', w.returned.length === 1 ? t('notif.one-message-not-sent') : t('notif.count-messages-not-sent', { count: w.returned.length }), () => shell.go('review', { returned: w.returned[0].id }))}
       {([['off', off.filter(c => !c.on), 'notif.one-class-cancelled', 'notif.count-classes-cancelled'], ['on', off.filter(c => c.on), 'notif.one-class-changed', 'notif.count-classes-changed']] as const).map(([key, all, one, many]) => all.length > 0 && row(key, all.length === 1 ? t(one, { name: all[0].name, when: classWhen(all[0].at, academy?.timezone ?? 'Asia/Kolkata') }) : t(many, { count: all.length }), () => shell.tab('classes')))}
