@@ -26,3 +26,13 @@ Read by P357, 28 Dec 2026. Only the four files that changed. fd605694c before it
 Typecheck clean. `first-letters` and `ParentSharedPicture`: 13 component tests pass. `parent-shared-picture.spec.ts`: 5 browser tests pass. My own timing test: 3 cases on each commit (temporary, not kept).
 
 NOT RUN: a real slow phone line, Safari, a real phone, the full suites.
+
+---
+
+# Second reading, 6844e7a60: MERGE
+
+The HIGH is gone. `src/start` equals fd605694c, so no V6 part waits for the old font. Against the head of #946 (0980bdac9) only four files differ: `SharedPicture.tsx` as I passed it, two test files and one backlog row, which states the old font fault correctly.
+The new browser test holds the font back for ever and opens Record, Classes, Students, Feedback, Menu and Recordings. I put fc9855013's `parts.ts` back for one run: the test fails. On 6844e7a60 it passes.
+Ran on 6844e7a60: typecheck clean, 12 component tests, 34 browser tests (`check-step`, `parent-shared-picture`), all pass.
+NOT RUN: a real slow phone line, Safari, a real phone, the full suites.
+Known and left (P314): inside the coach's app the older pieces stand in the phone's own letters.
