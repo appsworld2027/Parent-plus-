@@ -27,8 +27,11 @@ Status: live. Owner: **P314 (`session_01GSzEdgGytndVUBMNRyfZmc`), the only orche
 | P346 (`session_01GSzEddSczh46cpEhgN37E3`) | E: class review, memory rules, class history, activity memory, my teaching | `v6.6/review` | `src/v6/review/`, `src/v6/memory/` | Active |
 | P347 (`session_01GSzEdi3suFdgbADcNKDSTQ`) | F: changed screens | `v6.6/screens` | existing screens of `src/v6/today`, `classes`, `students` | Active |
 | P348 (`session_01GSzEdeCsHDLDsJER3MxZzX`) | G: picture for parents, agreements | `v6.6/picture` | `src/v6/moment-picture/`, the parent's feed and permission parts | Active |
+| P349 (`session_01GSzEdh2PaZtMcLCEoSyuPa`) | E2: Class history, Saved class review, Activity memory, My teaching | `v6.6/history` (from `v6.6/review`) | `src/v6/memory/screens/` | Active |
+| P350 (`session_01GSzEdegpJbyfBQb7QwijHL`) | D2: check step, Fill in the notes, Keep, Recordings | `v6.6/check-step` (from `v6.6/record`) | `src/v6/record/check/`, `src/v6/record/recordings/` | Active |
+| P351 (`session_01GSzEdgrVGkf2janQejtKG9`) | Q: independent acceptance tester, section 12 | `qa/v66` | `testing/results/`, `testing/v6/p351/` | Active |
 
-  Next free index P349; next free defect 15025. Lane Q (tester) opens with the first screens. **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
+  Next free index P352; next free defect 15025. **Merged into `v6.6/development`:** #927 records; #929 lock on V6.6 and documents (503898e1b, P344 MERGE).
 
 **Below: V6.5 and before, history.** **V6.5 AND ITS FOLLOW-UP ARE MERGED (P314, the only orchestrator, 26 Dec 2026, 22:49 UTC).** This block is the present; everything below it is the log.
 
