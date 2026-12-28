@@ -18,13 +18,13 @@ import type { CheckValues, Taken } from './types';
 import { useAround, useOwns } from './useAround';
 
 export type CheckStepProps = Pick<CheckViewProps, 'onForget' | 'onDiscard' | 'onAgain' | 'onChangeWay' | 'onClose' | 'onReview' | 'onDone' | 'onSee' | 'onSaved' | 'notice'> & {
-  taken: Taken; ask: RecordAsk; /** null: nothing chosen yet. Kept by whoever keeps the unfinished draft. */ values: CheckValues | null; onValues: (v: CheckValues) => void; store?: Pick<SoundStore, 'keepSound' | 'removeSound'>; /** The class this recording belongs to, told once: a draft that is finished tomorrow stays with it. */ onClass?: (c: { sessionId: string; batchId: string } | null) => void; /** Lane G's box; null: none here. */ share?: SharePart | null;
+  taken: Taken; ask: Omit<RecordAsk, 'class'> & { /** null: no class, and none is looked for. */ class?: RecordAsk['class'] | null }; /** null: nothing chosen yet. Kept by whoever keeps the unfinished draft. */ values: CheckValues | null; onValues: (v: CheckValues) => void; store?: Pick<SoundStore, 'keepSound' | 'removeSound'>; /** The class this recording belongs to, told once: a draft that is finished tomorrow stays with it. */ onClass?: (c: { sessionId: string; batchId: string; name: string } | null) => void; /** Lane G's box; null: none here. */ share?: SharePart | null;
 };
 /** Give it `key={taken.id}`: another recording is another check. */
 export function CheckStep({ taken, ask, values, onValues, store, share = sharePart, onClass, ...on }: CheckStepProps) {
   const { t } = useLook(), read = useAround(ask), { around } = read, owns = useOwns(), own = useSounds(), sounds = store ?? own;
   useEffect(() => { if (around && !values) onValues(startValues(taken, around, ask)); }, [around, !values]); // eslint-disable-line react-hooks/exhaustive-deps -- filled in once, when the class is known
-  useEffect(() => { if (around) onClass?.(around.class && { sessionId: around.class.sessionId, batchId: around.class.batchId }); }, [!around]); // eslint-disable-line react-hooks/exhaustive-deps -- once
+  useEffect(() => { if (around) onClass?.(around.class && { sessionId: around.class.sessionId, batchId: around.class.batchId, name: around.class.name }); }, [!around]); // eslint-disable-line react-hooks/exhaustive-deps -- once
   if (!around || !values) return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={on.onClose}><Quiet center style={{ marginTop: 40 }}>{t('check.finding-class')}</Quiet></CaptureSheet>;
   const save: CheckViewProps['save'] = async (data, sound, name) => {
     const end = await saveCheck(data, sound, { keepSound: sounds.keepSound, removeSound: sounds.removeSound, save: d => keepCapture({ owner: read.owner, academy: read.academy, ...d }) }, name);

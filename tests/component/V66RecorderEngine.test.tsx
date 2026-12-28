@@ -45,6 +45,7 @@ describe('something is taken away in the middle', () => {
     given[0].all[0].say('mute'); await vi.advanceTimersByTimeAsync(2100); expect(ended).toHaveBeenCalledTimes(1); expect((await e.stop()).blob.size).toBeGreaterThan(0);
   });
 });
+it('a camera that was taken before Start already ends two seconds later instead of filming black', async () => { const ended = vi.fn(), e = createWebEngine('video')!; await e.open('environment'); (given[0].all[0] as unknown as { muted: boolean }).muted = true; await e.start(ended); await vi.advanceTimersByTimeAsync(2100); expect(ended).toHaveBeenCalledTimes(1); });
 describe('what a browser cannot do', () => {
   it('no recorder at all (older Safari): no sound and no video, a photo still', () => { vi.stubGlobal('MediaRecorder', undefined); expect([createWebEngine(), createWebEngine('video'), createWebEngine('photo')].map(Boolean)).toEqual([false, false, true]); });
   it('a recorder that knows no video kind: no video, sound still', () => { const was = Rec.isTypeSupported; Rec.isTypeSupported = t => /audio/.test(t); try { expect([createWebEngine('video'), createWebEngine()].map(Boolean)).toEqual([false, true]); } finally { Rec.isTypeSupported = was; } });

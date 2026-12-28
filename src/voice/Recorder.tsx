@@ -55,7 +55,7 @@ export function createWebEngine(kind: 'audio' | 'video' | 'photo' = 'audio'): Ca
       });
       // Only the camera, or only the microphone, may be taken: the recorder itself would go on with a still picture or in silence.
       stream.getTracks().forEach((t: any) => { let quiet: ReturnType<typeof setTimeout> | undefined; const own = rec, gone = () => { clearTimeout(quiet); if (rec === own && mine === turn && !endedAt && own.state !== 'inactive') try { own.stop(); } catch { /* it has ended */ } };
-        t.addEventListener?.('ended', gone); t.addEventListener?.('mute', () => { clearTimeout(quiet); quiet = setTimeout(gone, MUTED_MS); }); t.addEventListener?.('unmute', () => clearTimeout(quiet)); });
+        const silent = () => { clearTimeout(quiet); quiet = setTimeout(gone, MUTED_MS); }; t.addEventListener?.('ended', gone); t.addEventListener?.('mute', silent); t.addEventListener?.('unmute', () => clearTimeout(quiet)); if (t.muted) silent(); /* taken before Start already */ });
       beside = null; besideOver = Promise.resolve();
       if (kind === 'video' && stream.getAudioTracks?.().length) try {
         const b = make(new g.MediaStream(stream.getAudioTracks()), SOUND_TYPES); b.ondataavailable = (e: any) => { if (e.data?.size) heard.push(e.data); }; besideOver = new Promise<void>(done => { b.onstop = b.onerror = () => done(); }); b.start(); beside = b;

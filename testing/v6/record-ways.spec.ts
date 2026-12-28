@@ -1,6 +1,6 @@
 // Record anything from end to end and on every size: the way it starts next time, a sound that is saved and kept, "Write down my words", 320 to 430 wide, 200 percent text, the keyboard and a screen reader. Fictional data only.
 import { expect, test, type Page } from '@playwright/test';
-import { SUBJECTS, button, calls, openToday } from './w6-support';
+import { SUBJECTS, at, button, calls, openToday } from './w6-support';
 import { PHONE, allOff, kept, later, openRecord, refuse, sheet, watch } from './record-support';
 
 test.use(PHONE);
@@ -48,4 +48,25 @@ test('Write down my words: off at first; on, the browser’s words stand in the 
   await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /^Record audio/).click(); const line = page.getByRole('switch', { name: /^Write down my words as I talk/ }); await expect(line).toHaveAttribute('aria-checked', 'false'); expect(await page.evaluate(() => (window as any).__heard ?? 0)).toBe(0);
   await page.evaluate(() => { (window as any).__speech = 'no'; }); await line.click(); await expect(page.getByText('Speech isn’t available here. You can type what was said')).toBeVisible(); await expect(line).toHaveAttribute('aria-checked', 'false');
   await page.evaluate(() => { (window as any).__speech = 'yes'; }); await line.click(); await expect(line).toHaveAttribute('aria-checked', 'true'); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.evaluate(() => (window as any).__say('diya balanced alone')); await page.waitForTimeout(300); await button(page, 'Stop and review').click(); await expect(check(page).getByRole('textbox').first()).toHaveValue('Diya balanced alone.');
+});
+
+/** A phone that needs a while to put a recording together. */
+const slow = (page: Page) => page.addInitScript(() => { const stop = MediaRecorder.prototype.stop; MediaRecorder.prototype.stop = function () { setTimeout(() => stop.call(this), 1200); }; });
+test('tapped again while a recording is put together: nothing is lost; Close then asks', async ({ page }) => {
+  await slow(page); await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await later(page, 4); await page.waitForTimeout(400);
+  await button(page, 'Stop and review').click(); await expect(button(page, 'Change')).toHaveCount(0); await expect(button(page, 'Write')).toHaveCount(0); await expect(button(page, 'Pause').or(button(page, 'Resume'))).toBeDisabled(); await button(page, 'Close').click(); await expect(page.getByText('Nothing is saved yet')).toBeVisible(); await button(page, 'Keep reviewing').click(); await expect(check(page).getByText('0:00 / 0:04')).toBeVisible(); await button(page, 'Close').click(); await button(page, 'Discard').click();
+  await openRecord(page); await button(page, /^Record video/).click(); await expect(button(page, 'Flip')).toBeVisible(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Discard').dblclick({ delay: 20 }); await expect(page.getByText('Video discarded')).toBeVisible(); await button(page, 'Undo').click(); await expect(check(page).locator('video')).toBeVisible();
+});
+test('the phone answers late: the old draft is still offered and not written over', async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await later(page, 5); await page.waitForTimeout(400); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible(); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0);
+  await page.waitForTimeout(500); await page.goto('/'); await expect(page.getByTestId('v6-today')).toBeVisible(); /* the page is loaded again: nothing is left in memory */ await page.evaluate(() => { const open = IDBFactory.prototype.open; IDBFactory.prototype.open = function (...a: [string, number?]) { const r = open.apply(this, a); let f: any; Object.defineProperty(r, 'onsuccess', { set(v) { f = v; r.addEventListener('success', e => setTimeout(() => f?.call(r, e), 3000)); } }); return r; }; }); await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible({ timeout: 12_000 });
+});
+test('a phone that keeps nothing: Finish later says so before the sheet goes', async ({ page }) => {
+  await page.addInitScript(() => { IDBFactory.prototype.open = () => { throw new DOMException('no', 'SecurityError'); }; }); await watch(page); await openToday(page, SUBJECTS[0]); await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible(); await button(page, 'Close').click();
+  await button(page, 'Finish later').click(); await expect(page.getByText('This phone can’t keep it. If you leave now, it is gone when this page closes')).toBeVisible(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await openRecord(page); await expect(page.getByText('You have an unfinished recording')).toBeVisible();
+});
+test('Prepare my review: the recording waits on the phone until the review has it', async ({ page }) => {
+  await watch(page); await openToday(page, SUBJECTS[0], { now: at('2026-12-21', '16:30') }); // the class with children is running
+  await openRecord(page); await button(page, /^Record audio/).click(); await button(page, 'Start recording').click(); await expect(recording(page)).toBeVisible(); await page.waitForTimeout(400); await button(page, 'Stop and review').click(); await expect(check(page)).toBeVisible();
+  await button(page, /^Prepare my review/).click(); await expect(check(page)).toHaveCount(0); expect((await kept(page)).map(r => [r.kind, r.types.length])).toContainEqual(['draft', 1]);
 });
