@@ -1,0 +1,2 @@
+FAIL  K4  more-student, growth, verify, class, plan, opening, pixels, seen-offline, looks, parts on the development server at ccd90c83: 217 passed, 20 failed  ->  looks 16 and parts 4 compare Home with a sample without the theme line of CHG-45; tests to update, no fault of the app
+PASS  K4  the other files of V6.5 on review-ui c3a6c78aa, finished build: no failure that is not one of the ten files above

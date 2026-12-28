@@ -1,0 +1,7 @@
+PASS  K2  sign in to Home, median of three alternating pairs on an idle machine: main 8713d7467 1.97 s, join-3 c78f575a 2.22 s, 13 percent slower (limit a fifth); one single measurement right after a heavy run gave 2.56 s against 2.05 s
+RAW   main "firstPage":1120,"signInToHome":2096,"scripts":110,"all":[[1244,1236,1094,1120,1113],[2435,2031,1958,2096,2287]]}
+RAW   next "firstPage":1289,"signInToHome":2219,"scripts":123,"all":[[1308,1110,1289,1227,1443],[2296,2123,2219,2064,2651]]}
+RAW   main "firstPage":1128,"signInToHome":1971,"scripts":110,"all":[[1062,1128,1242,1113,1230],[2581,1971,1893,1972,1930]]}
+RAW   next "firstPage":1132,"signInToHome":2210,"scripts":122,"all":[[1102,1132,1227,1447,1106],[2084,2609,2210,2576,2048]]}
+RAW   main "firstPage":1255,"signInToHome":1955,"scripts":110,"all":[[1390,1214,1139,1448,1255],[2501,1955,2078,1921,1823]]}
+RAW   next "firstPage":1196,"signInToHome":2220,"scripts":123,"all":[[1057,1137,1224,1196,1296],[2106,2278,2454,2220,2128]]}

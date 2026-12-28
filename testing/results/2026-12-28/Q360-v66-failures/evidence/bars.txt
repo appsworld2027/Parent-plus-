@@ -1,0 +1,60 @@
+PASS  H1  Home: opened, not an error page
+PASS  H1  Home: opened, not an error page
+PASS  H1  Home, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+FAIL  H2  Home, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  ["\"Personalize your Profile\" outside sideways -1 to 167","\"View Your Profile\" outside sideways -17 to 184"]
+PASS  H1  Home, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Home, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Home, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Home, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Home, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Home, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Classes: opened, not an error page
+PASS  H1  Classes: opened, not an error page
+PASS  H1  Classes, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Classes, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Classes, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Classes, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Classes, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Classes, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Classes, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Classes, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Students: opened, not an error page
+PASS  H1  Students: opened, not an error page
+PASS  H1  Students, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Students, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Students, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Students, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Students, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Students, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Students, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Students, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Feedback: opened, not an error page
+PASS  H1  Feedback: opened, not an error page
+PASS  H1  Feedback, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Feedback, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Feedback, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Feedback, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Feedback, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Feedback, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Feedback, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Feedback, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class: opened, not an error page
+PASS  H1  Class: opened, not an error page
+PASS  H1  Class, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student: opened, not an error page
+PASS  H1  Student: opened, not an error page
+PASS  H1  Student, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []

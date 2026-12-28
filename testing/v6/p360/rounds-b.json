@@ -1,0 +1,31 @@
+{
+ "dir": "testing/results/2026-12-28/Q360b-v66-failures-retest",
+ "id": "Q360B",
+ "phase": "retest of the class review, v6.6/review-ui",
+ "base": "7c651826",
+ "sources": {
+  "review-ai": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "7c651826"
+  ],
+  "review-offline": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "7c651826"
+  ],
+  "review-access": [
+   "Class review sheet in Chromium, answers from fixtures",
+   "7c651826"
+  ]
+ },
+ "defects": {
+  "review-offline F2": [
+   "QA-DEF-15107, half repaired: the sheet opens, Save and Finish later never end",
+   "S4",
+   [
+    "review-F2c-save"
+   ]
+  ]
+ },
+ "noted": {},
+ "others": {}
+}
