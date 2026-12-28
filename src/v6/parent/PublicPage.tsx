@@ -1,5 +1,5 @@
 // The page behind /c/<ref> (V6-R-32): no account, no app around it. Unknown, switched off and never published look the same.
-import '../../words/guest'; // its words, before anything that shows them
+import '../../library/guest'; // its words, before anything that shows them
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

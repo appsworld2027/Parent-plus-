@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Which words come with the first download (QA-DEF-1101). All words together weigh some 55 KB compressed; the sign-in shows a tenth of the lines. So the first file holds only the words that the code before the app can show, a visitor's page adds its own,
-// and all of them arrive with the app itself (src/words/late.ts). The words stay in their lanes' files; this writes copies of the few: src/library/data/copy/first.en.json and guest.en.json.
+// and all of them arrive with the app itself (src/library/late.ts). The words stay in their lanes' files; this writes copies of the few: src/library/data/copy/first.en.json and guest.en.json.
 //   node scripts/first-words.mjs          (scripts/build-copy-seed.mjs runs it too; `npm run check:library` and tests/first-words.test.ts fail when the copies are old)
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
-export const LATE = 'src/words/late.ts', GUEST = ['src/v6/parent/PublicPage.tsx', 'src/coachpage/PublicCoachPage.tsx'];
+export const LATE = 'src/library/late.ts', GUEST = ['src/v6/parent/PublicPage.tsx', 'src/coachpage/PublicCoachPage.tsx'];
 const COPY = 'src/library/data/copy', ENDS = ['.web.tsx', '.web.ts', '.tsx', '.ts', '/index.ts', '/index.tsx', ''];
 
 export function firstWords(root = '.', guests = GUEST) {

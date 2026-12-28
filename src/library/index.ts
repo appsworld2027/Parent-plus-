@@ -26,14 +26,14 @@ import courseHeadlines from './data/copy/courses.en.json'; // the courses' own f
 import look from './data/look.json';
 import media from './data/media.json';
 import specialisations from './data/specialisations.json';
-import { words } from '../words/here';
+import { words } from './arrived';
 import { TONES, appId, fill, live, themeText, toneText } from './copy';
 import { resolveLook } from './look';
 import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
 
 export { linkPicture } from './link';
-/** Every line of the app. The lines themselves are in src/words: the few of the first screens at once, all of them with the app. */
+/** Every line of the app. The lines themselves are in arrived.ts: the few of the first screens at once, all of them with the app. */
 export type AppTextKey = keyof typeof shared | keyof typeof shellCopy | keyof typeof lookCopy | keyof typeof weekCopy | keyof typeof invitedCopy | keyof typeof todayCopy | keyof typeof classesCopy | keyof typeof studentsCopy | keyof typeof identityCopy | keyof typeof growthCopy | keyof typeof parentCopy | keyof typeof moreACopy | keyof typeof moreBCopy | keyof typeof outboxCopy | keyof typeof helpCopy | keyof typeof recordCopy | keyof typeof checkCopy | keyof typeof reviewCopy | keyof typeof pictureCopy | keyof typeof historyCopy;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];

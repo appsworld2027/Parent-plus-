@@ -1,5 +1,6 @@
 // The unfinished review on the phone (10-V6.6-CHANGES 5): 24 hours, one coach, one academy; a late write never brings back what was discarded. And a long sound in parts (6.4).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
