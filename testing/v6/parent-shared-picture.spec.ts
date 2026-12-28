@@ -32,6 +32,9 @@ test('the card is the one V6.6 draws: same frame, same words in the same places'
     return { radius: s.borderTopLeftRadius, back: s.backgroundColor, tall: r.height, out }; }, root);
   await v6.evaluate(() => { document.querySelector('#p1 .pcb small')!.textContent = 'Ananya · Little Artists · Colour table'; }); const near = (v: unknown): unknown => (typeof v === 'number' ? expect.closeTo(v, -0.6 /* within 2 points, as compare.ts: machines round a line of words differently */) : Array.isArray(v) ? v.map(near) : v), is = await (async () => { await expect.poll(() => page.getByText('Mixed green all alone', { exact: true }).evaluate(e => getComputedStyle(e).fontFamily)).toContain('Jakarta'); await page.evaluate(() => document.fonts.ready); return shape(page, '[data-testid=v6-picture-card]'); })(), want = await shape(v6, '#p1 .pcard'); expect(want.out).toHaveLength(2); expect(is).toEqual({ ...want, tall: near(want.tall), out: near(want.out) });
 });
+test('the letters of the card are fetched after its picture, never beside it', async ({ page }) => {
+  const seen: string[] = []; page.on('request', r => { if (/PlusJakartaSans/.test(r.url())) seen.push('letters'); else if (/object\/sign\/.*token=/.test(r.url())) seen.push('picture'); }); await open(page); seen.length = 0; await page.reload(); await card(page).scrollIntoViewIfNeeded(); await expect.poll(() => seen.filter(x => x === 'letters').length).toBe(5); expect(seen[0]).toBe('picture');
+});
 test('taken back while the parent looks at it: picture and caption are gone when the app comes back to the front', async ({ page }) => {
   await open(page); await card(page).scrollIntoViewIfNeeded(); await expect(picture(page)).toBeVisible(); await page.evaluate(() => { (window as any).__withdrawn = true; document.dispatchEvent(new Event('visibilitychange')); }); await expect(picture(page)).toHaveCount(0); await expect(page.getByText('Mixed green all alone')).toHaveCount(0);
 });
