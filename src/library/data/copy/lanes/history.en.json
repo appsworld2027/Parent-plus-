@@ -5,7 +5,7 @@
  "crec.reviewed-by": "Reviewed by {coach}",
  "crec.reviewed-by-coach": "Reviewed by the coach of this class",
  "crec.about-safety": "About a child’s safety. Never sent to parents.",
- "actm.minutes": "{minutes} minutes",
+ "actm.minutes": "{part} · {minutes} minutes",
  "crec.refused": "Not deleted. Please try again in a moment.",
  "chist.their-covered-one": "In {count} class where the coach said the aim was reached or partly reached",
  "chist.their-covered": "In {count} classes where the coach said the aim was reached or partly reached",

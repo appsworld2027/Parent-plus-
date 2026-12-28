@@ -38,6 +38,7 @@ const swipe = async (page: Page, at: ReturnType<Page['locator']>) => {
 const scrolled = (page: Page) => page.getByTestId('v6-page-panel').evaluate(e => { let sum = 0; for (let h: Element | null = e; h; h = h.parentElement) sum += h.scrollTop; return sum; });
 for (const big of [false, true]) test(`a finger scrolls Your page, ${big ? 'very large' : 'normal'} text: over the page and over the enquiry card`, async ({ browser }) => {
   const page = await (await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: big ? 812 : 560 } })).newPage(); await open(page, SUBJECTS[0]); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  await expect(page.getByTestId('v6-correct-row')).toBeVisible(); // the screen has measured itself: words that grow in that very moment leave the page a lower window, and 'About' lies under its edge
   if (big) { await twice(page); await page.waitForTimeout(400); }
   await swipe(page, button(page, 'About')); const one = await scrolled(page); expect(one).toBeGreaterThan(20); await page.getByTestId('v6-enquire-card').scrollIntoViewIfNeeded();
   await page.getByTestId('v6-body').last().evaluate(e => { e.scrollTop = 0; }); const two = await scrolled(page); for (let i = 0; i < 2; i++) await swipe(page, page.getByTestId('v6-enquire-card')); /* a browser keeps one gesture on the part it began with, even for a last point */ expect(await scrolled(page), 'the screen goes on under a finger on the card').toBeGreaterThan(two + 20); await page.context().close();

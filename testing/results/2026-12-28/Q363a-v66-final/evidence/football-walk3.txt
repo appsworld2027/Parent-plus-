@@ -1,0 +1,2 @@
+PASS  02-1  the tick is in the database  ->  ["Moving warm-up\tlib:football:fb-passing:0"]
+PASS  02-1  and still there after a reload

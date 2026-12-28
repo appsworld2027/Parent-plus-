@@ -1,7 +1,7 @@
 """P351: RESULTS.csv of one round of probes, from their output and from EXPECTED.md. From the repository root: python3 testing/v6/p351/rows.py <a, b ...>"""
 import csv, re, collections, sys
 ROUND = sys.argv[1]
-A, L = 'testing/results/2026-12-28/Q351-v66-acceptance/EXPECTED.md', {'a': 'testing/results/2026-12-28/Q351a-v66-early-probes', 'b': 'testing/results/2026-12-28/Q351b-v66-join-1', 'c': 'testing/results/2026-12-28/Q351c-v66-join-2', 'd': 'testing/results/2026-12-28/Q351d-v66-join-3', 'e': 'testing/results/2026-12-28/Q351e-v66-accept-1'}[ROUND]
+A, L = 'testing/results/2026-12-28/Q351-v66-acceptance/EXPECTED.md', {'g': 'testing/results/2026-12-28/Q363a-v66-final', 'h': 'testing/results/2026-12-28/Q363b-v66-945', 'a': 'testing/results/2026-12-28/Q351a-v66-early-probes', 'b': 'testing/results/2026-12-28/Q351b-v66-join-1', 'c': 'testing/results/2026-12-28/Q351c-v66-join-2', 'd': 'testing/results/2026-12-28/Q351d-v66-join-3', 'e': 'testing/results/2026-12-28/Q351e-v66-accept-1', 'f': 'testing/results/2026-12-28/Q351f-v66-subjects'}[ROUND]
 exp = {m[0]: m[1:] for m in re.findall(r'^\| ([0-9R][\w-]*) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| (.+) \| (?:M|D|P|M\+P) \|$', open(A).read(), re.M)}
 SRC = {'back': ('Way-back files of v6.6/database, disposable database in memory', '607ce1c5'), 'db': ('Database files of v6.6/database, disposable database in memory', '607ce1c5'), 'memory': ('Rules of v6.6/review (src/v6/memory)', '50ee7e09'), 'sorting': ('Rules of v6.6/review and v6.6/ai, no service asked', '50ee7e09'), 'safety': ('Safety words as v6.6/ai and v6.6/review use them', '13e931bb'), 'race': ('Database files of v6.6/database, real PostgreSQL 16', '607ce1c5')}
 if ROUND == 'b':  # v6.6/join a15b9f9f3, the first joined state
@@ -16,10 +16,30 @@ if ROUND == 'e':  # v6.6/join-next 6fac2f9f4, all screens
     REAL = 'The built app in Chromium on real local sign-in, API and database; '
     SRC = {k: (w, '6fac2f9f') for k, w in {'accept': REAL + 'test camera and microphone; the file store is a stand-in', 'voice': REAL + 'speech and AI service are stand-ins', 'walk2': REAL + 'AI switched off', 'walk3': REAL + 'a class that is running', 'kept': REAL + 'what stays of a video', 'bar': 'The built app in Chromium, answers from fixtures', 'db': 'Database files, disposable database in memory', 'back': 'Way-back files, disposable database in memory', 'memory': 'Rules (src/v6/memory)', 'sorting': 'Rules, no service asked', 'safety': 'Safety words'}.items()}
     UI = ('accept', 'voice', 'walk2', 'walk3', 'kept', 'bar')
+if ROUND == 'f':  # v6.6/join-next 6aac27212, three more subjects
+    SRC = {f'{sub}-{k}': (f'{sub}: the built app in Chromium on real local sign-in, API and database; stand-ins for speech, AI and the file store', '6aac2721') for sub in ('drawing', 'phonetics', 'football') for k in ('accept', 'voice', 'walk2', 'walk3')}
+    UI = tuple(SRC)
 if ROUND == 'd': DEF[('sorting', '10-2')] = DEF[('memory', '07-8')] = ('QA-DEF-15032', 'S3')
-SHOTS = {'accept': ('a1-last-time', 'video-check', 'b1-share', 'b1-rehans-parent', 'b1-shared', 'c1-rehan', 'c1-history', 'c1-teaching'), 'voice': ('v1-check', 'v1-saved', 'v1-plan', 'v6-class', 'v6-road'), 'walk2': ('w2-ready', 'w2-saved', 'w2-rehan'), 'walk3': ('w4-home',), 'kept': ('k1-saved',), 'bar': ('bar-320', 'bar-320-large')} if ROUND == 'e' else {}
+if ROUND in 'gh':  # P363: the finished commit, four subjects and everything else; g: c78f575a8, given up; h: b0fc7a2e0; python3 rows.py <g|h> <sha>
+    SHA, SUBS = sys.argv[2], ('gymnastics', 'drawing', 'phonetics', 'football')
+    SRC = {f'{sub}-{k}': (f'{sub}: the built app in Chromium on real local sign-in, API and database; stand-ins for speech, AI and the file store', SHA) for sub in SUBS for k in ('accept', 'voice', 'walk2', 'walk3')}
+    SRC |= {'kept': ('The built app in Chromium on real local sign-in, API and database; what stays of a video', SHA), 'bar': ('The built app in Chromium, answers from fixtures', SHA)}; UI = tuple(SRC)
+    SRC |= {'db': ('Database files, disposable database in memory', SHA), 'race': ('Database files, a real PostgreSQL 16', SHA), 'back': ('Way-back files, disposable database in memory', SHA), 'memory': ('Rules (src/v6/memory)', SHA), 'sorting': ('Rules, no service asked', SHA), 'safety': ('Safety words', SHA)}
+    DEF = {('safety', '44-4'): ('QA-DEF-15033', 'S2')}
+SHOTS = {'accept': ('a1-last-time', 'video-check', 'b1-share', 'b1-rehans-parent', 'b1-shared', 'c1-rehan', 'c1-history', 'c1-teaching'), 'voice': ('v1-check', 'v1-saved', 'v1-plan', 'v6-class', 'v6-road'), 'walk2': ('w2-ready', 'w2-saved', 'w2-rehan'), 'walk3': ('w4-home',), 'kept': ('k1-saved',), 'bar': ('bar-320', 'bar-320-large')} if ROUND == 'e' else {f'{x}-accept': (f'{x}-video-check', f'{x}-b1-rehans-parent', f'{x}-c1-history') for x in ('drawing', 'phonetics', 'football')} | {f'{x}-voice': (f'{x}-v1-check', f'{x}-v6-class') for x in ('drawing', 'phonetics', 'football')} | {f'{x}-walk2': (f'{x}-w2-saved',) for x in ('drawing', 'phonetics', 'football')} | {f'{x}-walk3': (f'{x}-w4-home',) for x in ('drawing', 'phonetics', 'football')} if ROUND == 'f' else {}
+EXT, MORE, PRE = 'png', [], {'h': 'Q363B'}.get(ROUND, 'Q363')
+if ROUND in 'gh':
+    EXT, PIC = 'jpg', {'accept': ('video-check', 'b1-rehans-parent', 'c1-history'), 'voice': ('v1-check', 'v6-class'), 'walk2': ('w2-saved',), 'walk3': ('w4-home',)}
+    SHOTS = {f'{x}-{k}': tuple(f'{x}-{n}' for n in v) for x in SUBS for k, v in PIC.items()} | {'kept': ('k1-saved',), 'bar': ('bar-320', 'bar-320-large', 'bar-430-large')}
+    PHONE = 'Needs a person with a real phone'
+    MORE = [('1', '12.1', 'Coach', 'A real phone', 'Talk after class, prepare, check, save; the lines stand on the class, the child, My teaching and the next plan', PHONE + ', its microphone and the real speech service'),
+            ('5', '12.5', 'Coach', 'Safari and an Android phone', 'No download, full screen, casting or long-press menu for a video or photo', PHONE + '; WebKit is not on this machine. In Chromium it passed'),
+            ('9', '12.9', 'Parent', 'The real file store', 'After taking back, the file is deleted by the job and its address answers nothing', 'Hosted only (SQL 202612281060 and the function picture-cleanup): a step of P314'),
+            ('10', '12.10', 'Coach', 'The real AI and speech service, through the app', 'The same as with the stand-in', 'Testers do not call an AI service; P343 measures it'),
+            ('15', '12.15', 'Build', 'npm run check and test:v6, whole', 'All pass', 'Run on GitHub for #945 on the finished commit, not by the tester; typecheck, check:v6, check:docs, check:library and check:scenarios pass here'),
+            ('14', '12.14', 'Coach', 'TalkBack and VoiceOver', 'The recording state is read aloud', PHONE)]
 MARK = {'a': 'E', 'e': 'ACC'}.get(ROUND, ROUND.upper())
-out = []
+out = [[f'{PRE}-L{n}-open', f'10-V6.6-CHANGES {ref}', who, 'V6.6, acceptance, finished commit', where, want, 'Not run', 'Not run', 'NOT RUN', why, '', '', SHA] for n, ref, who, where, want, why in MORE]
 for src, (where, sha) in SRC.items():
     got = collections.OrderedDict()
     for line in open(f'{L}/evidence/{src}.txt'):
@@ -29,7 +49,11 @@ for src, (where, sha) in SRC.items():
         if row not in exp: print('no such row', src, row); continue
         ref, persona, steps, expected = exp[row]; bad = [c for s, c in checks if s == 'FAIL']; d = DEF.get((src, row))
         assert not bad or d, (src, row, bad)
-        out.append([f'Q351{MARK}-{row}-{src}', f'10-V6.6-CHANGES {ref.strip()}; row {row}', persona.strip(), 'V6.6, before the screens' if ROUND == 'a' else {'b': 'V6.6, first joined state', 'c': 'V6.6, second joined state', 'd': 'V6.6, third joined state', 'e': 'V6.6, acceptance, all screens'}[ROUND], where + ('' if src in UI else '; not the screen'), expected.strip(), ('In the browser: ' if src in UI else 'Asked the rules or the database directly for: ') + steps.strip(), f'{len(checks) - len(bad)} of {len(checks)} checks as expected' + ('. Not: ' + ' / '.join(re.sub(r'\s+', ' ', b).strip()[:160] for b in bad[:6]) if bad else ''), 'FAIL' if bad else 'PASS', d[0] if bad else '', f'{L}/evidence/{src}.txt' + (''.join(f'; {L}/evidence/{x}.png' for x in SHOTS.get(src, ('bar-320', 'bar-320-large', 'bar-430-Feedback', 'record-pressed'))) if src in UI else ''), d[1] if bad else '', sha])
+        out.append([f'{PRE}-{row}-{src}' if ROUND in 'gh' else f'Q351{MARK}-{row}-{src}', f'10-V6.6-CHANGES {ref.strip()}; row {row}', persona.strip(), 'V6.6, before the screens' if ROUND == 'a' else {'b': 'V6.6, first joined state', 'c': 'V6.6, second joined state', 'd': 'V6.6, third joined state', 'e': 'V6.6, acceptance, all screens', 'f': 'V6.6, acceptance, other subjects', 'g': 'V6.6, acceptance, finished commit', 'h': 'V6.6, acceptance, head of #945'}[ROUND], where + ('' if src in UI else '; not the screen'), expected.strip(), ('In the browser: ' if src in UI else 'Asked the rules or the database directly for: ') + steps.strip(), f'{len(checks) - len(bad)} of {len(checks)} checks as expected' + ('. Not: ' + ' / '.join(re.sub(r'\s+', ' ', b).strip()[:160] for b in bad[:6]) if bad else ''), 'FAIL' if bad else 'PASS', d[0] if bad else '', f'{L}/evidence/{src}.txt' + (''.join(f'; {L}/evidence/{x}.{EXT}' for x in SHOTS.get(src, ('bar-320', 'bar-320-large', 'bar-430-Feedback', 'record-pressed'))) if src in UI else ''), d[1] if bad else '', sha])
+if ROUND == 'h':
+    P = 'V6.6, acceptance, head of #945'
+    out += [['Q363B-password', '10-V6.6-CHANGES 12.15; testing/v6/password.spec.ts:68', 'Coach', P, 'The app in Chromium, answers from fixtures', 'The page of the link and its save stay with the link', 'Open the reset link, type, somebody else signs in to this browser, come back to the tab', 'The tab opens again as the other person; the page is gone, 6 of 6 times', 'FAIL', 'QA-DEF-15034', f'{L}/evidence/password.txt', 'S3', SHA],
+            ['Q363B-names', '10-V6.6-CHANGES 12.7; V6-SHT-34', 'Coach', P, 'Rules through the class review; not the screen', 'A child called Diya is asked about only where the word is unclear', 'P360, review-names: five sentences', '5 of 5 checks as expected', 'PASS', '', f'{L}/evidence/review-names.txt', '', SHA]]
 with open(f'{L}/RESULTS.csv', 'w', newline='') as f:
     w = csv.writer(f); w.writerow('row_id plan_ref persona phase surface expected_before_run steps actual status reason_if_not_pass evidence severity_guess build_sha'.split()); w.writerows(out)
 print(len(out), collections.Counter(r[8] for r in out)); print([r[0] for r in out if r[8] == 'FAIL'])

@@ -3,8 +3,15 @@ import { b, home, into, make, phone, sql, tab } from '../accept3/a-kit';
 import { sayer } from './say';
 export { b, home, into, make, phone, sql, tab, sayer };
 export const OUT = process.env.P351_OUT;
+/** The subject of this run (SUB) and what the app calls things there: the running class's first activity, a skill, the four weeks. */
+export const SUB = process.env.SUB ?? 'gymnastics', { act: ACT, skill: SKILL, weeks: WEEKS } = {
+  gymnastics: { act: 'Feet first', skill: 'Balance', weeks: ['Balance on lines', 'Strong, still shapes', 'Scarves and flow', 'Calm and flexible'] },
+  drawing: { act: 'Quick recap', skill: 'Line control', weeks: ['Discover shapes and lines', 'Explore colour and expression', 'Create characters and stories', 'Bring it all together'] },
+  phonetics: { act: 'Sound effects', skill: 'Blending', weeks: ['Listen and discover sounds', 'Letter sounds: s, a, t, p', 'Blend sounds into words', 'Bring it all together'] },
+  football: { act: 'Moving warm-up', skill: 'Ball control', weeks: ['Getting to know the ball', 'Moving with the ball', 'Passing and aiming', 'Play together'] },
+}[SUB];
 /** One coach, classes 21, 14 and 7 days ago and one that ended five minutes ago; children with names that are easily mixed up. */
-export const world = (tag, more = '', subject = 'gymnastics') => make(tag, `o=coach('${tag}','Ananya Rao',subjects=('${subject}',)); a=batch(o,'Beginners')
+export const world = (tag, more = '', subject = SUB) => make(tag, `o=coach('${tag}','Ananya Rao',subjects=('${subject}',)); a=batch(o,'Beginners')
 for d in (21,14,7): one(o,a,'-%d days'%d)
 one(o,a,'-65 minutes'); one(o,a,'1 day')
 kids={n:kid(o,n,[a]) for n in ('Aarav Mehta','Meera Iyer','Rehan Khan','Mira Shah','Mira Das')}
