@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createDrafts } from '../src/v6/review/drafts';
 import { newDraft } from '../src/v6/review/draft';
 import { cuts, partsOf, wav } from '../src/v6/review/sound';
-import { memoryShelf } from '../src/v6/record/store/memory';
-import { phoneStore } from '../src/v6/record/store/store';
+import { memoryShelf, phoneStore } from '../src/v6/record/store';
 import { prepare } from '../src/v6/review/prepare';
 
 vi.mock('../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: null }) }));
