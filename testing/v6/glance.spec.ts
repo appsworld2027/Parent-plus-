@@ -24,7 +24,7 @@ for (const [size, width] of [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as 
 // P280 finding 6: only the owner may plan classes, so nobody else is sent to do it.
 for (const role of ['admin'] as const) test(`nothing planned, ${role}: no "Add my schedule", which the database would refuse`, async ({ page }) => {
   await open(page, SUBJECTS[0], { role, tables: { class_sessions: [] } }); await expect(page.getByText('When the owner adds classes, these numbers appear.', { exact: true })).toBeVisible();
-  await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Home').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 for (const who of SUBJECTS) test(`a coach who has just set up is not praised for a record they do not have: V6’s card carries a tip of their course, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who); const screen = page.getByTestId('v6-glance'); await expect(screen.getByText(/^⚡/)).toBeVisible(); await expect(screen.getByText(/structured, consistent/)).toHaveCount(0);

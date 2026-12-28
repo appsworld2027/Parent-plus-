@@ -44,7 +44,7 @@ it('a double tap on Save receipt sends one request, and the entries are no longe
 });
 it('while a receipt is being saved nobody leaves: not by Back, the bottom bar or the phone’s own Back', async () => {
   let done = (_: string) => {}; w.execute.mockReturnValue(new Promise<string>(r => { done = r; })); await mount(); await receipt(); await press('Save receipt');
-  await press('Back'); await act(async () => { ([...host.querySelectorAll('[role="tab"],[role="button"]')].find(b => b.textContent?.includes('Today')) as HTMLElement).click(); }); expect(w.hardware.at(-1)!()).toBe(true);
+  await press('Back'); await act(async () => { ([...host.querySelectorAll('[role="tab"],[role="button"]')].find(b => b.textContent?.includes('Home')) as HTMLElement).click(); }); expect(w.hardware.at(-1)!()).toBe(true);
   expect(shell.back).not.toHaveBeenCalled(); expect(shell.tab).not.toHaveBeenCalled(); expect(shell.toast.mock.calls).toEqual([[SAVE_WAIT_MESSAGE], [SAVE_WAIT_MESSAGE], [SAVE_WAIT_MESSAGE]]);
   await act(async () => { done('i1'); }); await tick(); await press('Back'); expect(shell.back).toHaveBeenCalledTimes(1); expect(w.hardware).toEqual([]);
 });

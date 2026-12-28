@@ -11,7 +11,7 @@ const DATA: Data = {
 };
 /** From now on a request really fails while the browser is offline. */
 const real = (page: Page) => page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__asked = 0; window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) { if (!navigator.onLine || w.__cut) throw new TypeError('Failed to fetch'); w.__asked++; } return inner(i, o); }; });
-const today = async (page: Page) => { await button(page, /^Today|Today$/).last().click(); await expect(page.getByTestId('v6-today')).toBeVisible(); };
+const today = async (page: Page) => { await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Home', exact: true }).click(); await expect(page.getByTestId('v6-today')).toBeVisible(); };
 const read = async (page: Page, id: string, words: string | RegExp) => { await expect(page.getByTestId(`v6-${id}`).getByText(words).first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const SCREENS: [string, string | RegExp, (page: Page) => Promise<unknown>][] = [
   ['glance', 'Hours / year', async p => { await button(p, /^Growth/).click(); await button(p, /at a glance/i).click(); }],

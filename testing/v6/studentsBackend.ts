@@ -90,7 +90,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
   await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0);
 }
 export const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
-export const tab = async (page: Page, name: 'Students' | 'Feedback') => { await page.getByTestId('v6-bottombar').getByRole('button', { name }).click(); await expect(page.getByTestId(`v6-${name.toLowerCase()}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+export const tab = async (page: Page, name: 'Home' | 'Students' | 'Feedback') => { await page.getByTestId('v6-bottombar').getByRole('button', { name }).click(); await expect(page.getByTestId(name === 'Home' ? 'v6-today' : `v6-${name.toLowerCase()}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 export const sent = (page: Page, name?: string): Promise<[string, any][]> => page.evaluate(n => (window as any).__sent.filter((x: [string, unknown]) => !n || x[0] === n), name);
 
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
