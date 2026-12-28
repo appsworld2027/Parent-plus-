@@ -95,5 +95,5 @@ test('matches V6, the sound kept on this phone; Delete originals now removes it 
   expect(await asked(page, 'delete_capture')).toEqual([{ p_capture: 'snd1' }]); expect(await soundsHere(page)).toBe(0); await expect(page.getByRole('button', { name: 'Delete this review' })).toBeVisible();
 });
 test('the sound is on another phone: it says so, and never "Not kept"', async ({ page, browser }) => {
-  await withSound(page, browser); await goTo(page, 'crec', at(21)); await expect(page.getByText('The sound is on the phone you recorded with, or its 30 days are over.')).toBeVisible(); await expect(page.getByText('Not kept.', { exact: false })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Delete originals now' })).toHaveCount(0);
+  await withSound(page, browser); await goTo(page, 'crec', at(21)); await expect(page.getByText('The sound is not on this phone. It stays only on the phone you recorded with, for up to 30 days, and its browser may clear it sooner.')).toBeVisible(); await expect(page.getByText('Not kept.', { exact: false })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Delete originals now' })).toHaveCount(0);
 });

@@ -93,13 +93,17 @@ function HeroTile({ icon, title, onPress, alone = false, onCrowded }: { icon: Ic
 export function HeroMain({ onPersonalize, onPage, items }: { onPersonalize: () => void; onPage?: () => void; items: React.ComponentProps<typeof HeroTiles>['items'] }) {
   const { scale } = useLook(), { width } = useWindowDimensions(), big = useBigText(), at = `${scale}-${width}`, [full, setFull] = React.useState(''), crowd = React.useCallback(() => setFull(at), [at]), crowded = big || full === at;
   const beside = !crowded && (Math.min(width, 430) - 186) / 2 - 22 >= 62 * scale;
-  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} crowded={crowded} onCrowded={crowd} /></View></View>;
+  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} onCrowded={crowd} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} crowded={crowded} onCrowded={crowd} /></View></View>;
 }
-function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => void; onPage?: () => void; beside: boolean }) {
+/** How wide the column of the character is beside the tiles. */
+const PERSON = 104;
+function HeroPerson({ onPersonalize, onPage, beside, onCrowded }: { onPersonalize: () => void; onPage?: () => void; beside: boolean; /** The words of a button are wider than the column. */ onCrowded: () => void }) {
   const { c, t } = useLook();
-  return <View style={beside ? { width: 104, alignItems: 'center', gap: 8 } : { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, columnGap: 14 }}><CharacterRing size={beside ? 96 : 72} onPress={onPersonalize} label={t('today.personalize-your-profile')} />
-    <Tap reach={{ top: 22, right: 0, bottom: 1, left: 0 }} accessibilityLabel={t('today.personalize-your-profile')} onPress={onPersonalize} style={{ padding: 4 }}><T size={11.5} weight={700} line={1.2} color={c.accent} numberOfLines={1}>{t('today.personalize')}</T></Tap>
-    {onPage && <Tap reach={{ top: 7, right: 0, bottom: 9, left: 0 }} onPress={onPage} style={{ marginHorizontal: beside ? -10 : 0, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.heroButton }}><T size={11} weight={700} numberOfLines={1}>{t('today.view-your-profile')}</T></Tap>}</View>;
+  // On a wide phone the tiles still have room when these two have none any more (QA-DEF-15109).
+  const measure = (e: { nativeEvent: object }) => { const word = (e.nativeEvent as { target?: HTMLElement }).target; if (beside && Platform.OS === 'web' && word && word.offsetWidth > PERSON) onCrowded(); };
+  return <View style={beside ? { width: PERSON, alignItems: 'center', gap: 8 } : { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, columnGap: 14 }}><CharacterRing size={beside ? 96 : 72} onPress={onPersonalize} label={t('today.personalize-your-profile')} />
+    <Tap reach={{ top: 22, right: 0, bottom: 1, left: 0 }} accessibilityLabel={t('today.personalize-your-profile')} onPress={onPersonalize} style={{ padding: 4 }}><T onLayout={measure} size={11.5} weight={700} line={1.2} color={c.accent} numberOfLines={1}>{t('today.personalize')}</T></Tap>
+    {onPage && <Tap reach={{ top: 7, right: 0, bottom: 9, left: 0 }} onPress={onPage} style={{ marginHorizontal: beside ? -10 : 0, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.heroButton }}><T onLayout={measure} size={11} weight={700} numberOfLines={1}>{t('today.view-your-profile')}</T></Tap>}</View>;
 }
 /** The dark panel with the subject's activity picture (Try this today). */
 export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Touch & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
