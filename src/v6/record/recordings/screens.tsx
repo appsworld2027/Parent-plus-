@@ -18,6 +18,7 @@ import { download } from '../check/download';
 import { useSounds } from '../check/sounds';
 import { recordingsChanged, useRecordingsChanged } from './changed';
 import { shownNow, type Recording } from './model';
+import { takeAway, takeSound } from './remove';
 import { deleteRecording, loadRecordings, soundRemoved } from './service';
 import { ListView, OneView } from './views';
 
@@ -35,10 +36,10 @@ export function useRecordings() {
   }, [academy, owner, key, changed, kept, returned, turn]);
   const mine = read?.key === key ? read : null; return { list: mine?.list ?? null, queued: mine?.queued ?? [], part: !!mine?.part, failed: failed && !mine, again: useCallback(() => setTurn(n => n + 1), []), timezone, owner, academy };
 }
-/** Takes a recording away everywhere: the server's row, what still waits here, and the sound on this phone. */
-export async function removeRecording(r: Pick<Recording, 'id' | 'state'>, { owner, online, sounds }: { owner: string; online: boolean; sounds: Pick<ReturnType<typeof useSounds>, 'removeSound'> }): Promise<void> {
-  if (r.state === 'saved') await deleteRecording(r.id); else { await dropCapture(owner, r.id); if (online) await deleteRecording(r.id).catch(() => undefined); /* it may have arrived without us hearing */ } await sounds.removeSound(r.id);
-}
+type Around = { owner: string; online: boolean; sounds: Pick<ReturnType<typeof useSounds>, 'removeSound'> };
+const taking = (id: string, { owner, online, sounds }: Around) => ({ online, phone: () => sounds.removeSound(id), server: () => deleteRecording(id), queue: () => dropCapture(owner, id), flag: () => soundRemoved(id) });
+/** Takes a recording away everywhere: the sound on this phone, what still waits here, and the server's row. */
+export const removeRecording = (r: Pick<Recording, 'id' | 'state' | 'hasSound' | 'share'>, around: Around): Promise<void> => takeAway(r, taking(r.id, around));
 export function Recordings() {
   const { t } = useLook(), shell = useShell(), { list, part, failed, again, timezone } = useRecordings();
   return <Page title={t('recs.recordings')} sub={t('recs.only-you')}>{failed ? <ErrorCard onRetry={again} /> : !list ? <Loading /> : <ListView list={list} onRest={part ? again : undefined} timezone={timezone} onOpen={id => shell.go('rec1', { id })} onRecord={() => shell.record()} />}</Page>;
@@ -57,7 +58,7 @@ export function OneRecording({ params }: { params: Params }) {
   };
   const remove = () => removeRecording(r, { owner, online, sounds });
   return <Page title={r.title} sub={v6Date(r.at, { timeZone: timezone, year: false })}><OneView r={r} sound={sound} timezone={timezone} busy={busy} onDownload={() => { if (sound && r.mode !== 'video') download(sound, r.title); }}
-    onRemoveSound={() => { void change(async () => { await soundRemoved(r.id); await sounds.removeSound(r.id); }, () => shell.toast(t('rec1.removed'))); }} onDelete={() => { void change(remove, () => { shell.toast(t('rec1.deleted')); shell.back(); }); }}
-    onOnlyWords={words && (words.capture.words || words.lines.length || words.reflections.length) ? () => { void change(async () => { await resendCapture(owner, r.id, words); await sounds.removeSound(r.id); }, shell.back); } : undefined}
+    onRemoveSound={() => { void change(async () => { await takeSound(taking(r.id, { owner, online, sounds })); }, () => shell.toast(t('rec1.removed'))); }} onDelete={() => { void change(remove, () => { shell.toast(t('rec1.deleted')); shell.back(); }); }}
+    onOnlyWords={words && (words.capture.words || words.lines.length || words.reflections.length) ? () => { void change(async () => { await sounds.removeSound(r.id).catch(e => { if (hasSound) throw e; }); await resendCapture(owner, r.id, words); }, shell.back); } : undefined}
     onWithoutChild={() => { if (data) void change(() => resendCapture(owner, r.id, withoutChild(data)), () => shell.toast(t('saved.title'))); }} onAgain={() => { if (data) void change(() => resendCapture(owner, r.id, data), () => shell.toast(t('saved.title'))); }} /></Page>;
 }

@@ -16,10 +16,11 @@ import { NothingYet, useDay } from './parts';
 import { useTeaching } from './service';
 
 export const MyTeaching: V6Screen = () => {
-  const { t, c } = useLook(), shell = useShell(), data = useClasses(), memory = useMemory(null), all = useTeaching(data.userId, data.academyId, memory.days), date = useDay(), mine = useRecordings().list?.filter(r => r.purpose === 'me') ?? [], title = t('teach.my-teaching'), sub = t('teach.only-you');
+  const { t, c } = useLook(), shell = useShell(), data = useClasses(), memory = useMemory(null), all = useTeaching(data.userId, data.academyId, memory.days), date = useDay(), recordings = useRecordings(), mine = recordings.list?.filter(r => r.purpose === 'me') ?? [], title = t('teach.my-teaching'), sub = t('teach.only-you');
   if (data.failed || memory.failed || all.failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); memory.again(); }} /></Page>;
   if (!data.rows || !memory.days || !all.rows) return <Page title={title} sub={sub}><Loading /></Page>;
   const days = taughtBy(memory.days), told = reflectionsOf(days, all.rows), again = keepsComingUp(days, t), works = whatWorks(days), named = mentions(days, namedIn(days, memory.children, data.rows.enrolments, new Set(data.rows.batches.filter(b => !b.archived_at).map(b => b.id)), data.today));
+  if (!days.length && !told.length && !mine.length && !recordings.list) return <Page title={title} sub={sub}>{recordings.failed ? <ErrorCard onRetry={recordings.again} /> : <Loading />}</Page>; // never "start here" before that is known
   if (!days.length && !told.length && !mine.length) return <Page title={title} sub={sub}><NothingYet title={t('teach.start-here')} message={t('teach.start-message')} /></Page>;
   const wide = named.children.some(k => k.name.split(/\s+/).some(w => [...w].length > 9)) ? 108 : 74; // V6's 74, unless a word would break
   return <Page title={title} sub={sub}>
