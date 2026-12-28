@@ -22,6 +22,15 @@ export function startValues(t: Taken, a: Around, ask: Pick<RecordAsk, 'activity'
   const asked = ask.purpose && purposesFor(a).includes(ask.purpose) ? (ask.purpose === 'class' ? classPurpose(t, a) : ask.purpose) : null;
   return { purpose: asked ?? (a.class ? classPurpose(t, a) : a.fromReview ? 'class' : 'keep'), activity: ask.activity ?? null, who: (ask.studentIds ?? []).filter(id => a.kids.some(k => k.id === id)), none: false, words: t.words ?? '', said: t.said ?? '', title: '', aiWords: '', aiTitle: '', points: [], skills: [], progress: false, keep: null, agreed: false, share: null };
 }
+/** The class was read again behind the page. Nothing touched yet (`started`: how it began): as if it had been known from the start. Else what the coach chose and wrote stays, but for what is not there: a child on a break, another class's activity and skills. `was`: the class it began with. */
+export function renewed(v: CheckValues, started: string | null, t: Taken, a: Around, ask: Parameters<typeof startValues>[2], was: string | null): CheckValues {
+  const first = startValues(t, a, ask); if (JSON.stringify({ ...v, share: null }) === started) return JSON.stringify({ ...first, share: null }) === started ? v : first;
+  const here = (id: string) => a.kids.some(k => k.id === id), moved = (a.class?.sessionId ?? null) !== was, fits = !v.purpose || (v.purpose === 'review' ? canReview(t, a) : purposesFor(a).includes(v.purpose)); let next = v;
+  if (!fits) next = { ...next, purpose: first.purpose };
+  for (const id of v.who) if (!here(id)) next = toggleWho(next, id);
+  if (moved && (v.activity || v.skills.length)) next = { ...next, activity: a.activities.find(x => x.key === v.activity?.key) ?? null, skills: next.skills.filter(s => a.skills.includes(s.skill)) };
+  return v.points.some(p => p.student && !here(p.student)) ? { ...next, points: next.points.map(p => (p.student && !here(p.student) ? { ...p, student: null, skills: [] } : p)) } : next;
+}
 export function choosePurpose(v: CheckValues, to: Exclude<Purpose, 'review'>, t: Taken, a: Around): CheckValues {
   return { ...v, purpose: to !== 'class' ? to : v.purpose === 'class' || v.purpose === 'review' ? v.purpose : classPurpose(t, a), none: to === 'student' && !visible(t) ? false : v.none };
 }
@@ -47,10 +56,10 @@ export function missing(v: CheckValues, t: Taken, a: Around, { writing, changing
   if (writing) return 'check.why-writing'; if (changing) return 'check.why-changing';
   if (v.purpose === 'review') return text(v.words) || t.sound ? null : 'check.why-your-words';
   if (!v.purpose) return 'check.why-purpose'; if (v.purpose === 'student' && !v.who.length) return 'check.why-student';
-  const sees = visible(t); if (sees && !v.who.length && !v.none) return 'check.why-seen'; if (refusedFor(v, t, agreement).length) return 'check.why-not-agreed';
+  const sees = visible(t); if (sees && !v.who.length && !v.none) return 'check.why-seen'; const refused = refusedFor(v, t, agreement); if (refused.some(id => agreement(id) !== 'asking')) return 'check.why-not-agreed';
   const said = !!text(v.words) || kept(v).length > 0 || (showsSkills(v, a) && v.skills.length > 0), stays = keepsSound(v, t);
   if (!said && !stays) return sees || t.mode === 'text' || t.lost ? 'check.why-words' : 'check.why-words-or-original';
-  if (asksHeard(v, t) && !v.agreed) return 'check.why-heard'; return share;
+  if (asksHeard(v, t) && !v.agreed) return 'check.why-heard'; return share ?? (refused.length ? 'check.finding-class' : null);
 }
 
 const shown = (a: Around, id: string) => a.kids.find(k => k.id === id)?.shown ?? '', letters = (s: string, n: number) => [...s].slice(0, n).join('').trim(), capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { shipped } from '../src/library';
 import type { Around, CheckValues, Point, Taken } from '../src/v6/record/check/types';
-import { choosePurpose, keepsSound, missing, nameOf, purposesFor, saveRequest, startValues, tapSkill, toggleNone, toggleWho, useSaid, visible } from '../src/v6/record/check/model';
+import { choosePurpose, keepsSound, missing, nameOf, purposesFor, renewed, saveRequest, startValues, tapSkill, toggleNone, toggleWho, useSaid, visible } from '../src/v6/record/check/model';
 
 const KIDS = [{ id: 'k1', name: 'Aarav', shown: 'Aarav' }, { id: 'k2', name: 'Mira S', shown: 'Mira S' }, { id: 'k3', name: 'Mira K', shown: 'Mira K' }];
 const ROHAN = { id: 'k4', name: 'Rohan', shown: 'Rohan' };
@@ -126,4 +126,19 @@ describe('what is saved', () => {
   it('a kept sound is only a mark; seconds are whole; a lost video is a note', () => {
     expect(request(values({ purpose: 'keep', agreed: true }), taken('audio', { seconds: 12.7 })).capture).toMatchObject({ has_sound: true, seconds: 12 }); expect(request(values({ words: 'x', who: ['k1'], purpose: 'student' }), taken('video', { blob: null, uri: null, sound: null, lost: true })).capture).toMatchObject({ mode: 'text', has_sound: false, seconds: null });
   });
+});
+
+describe('the server’s answer comes after the page was opened with what Home knows', () => {
+  const v0 = startValues(taken('audio'), around(), {}), was = JSON.stringify(v0), again = (v: CheckValues, a: Around, t = taken('audio'), started: string | null = was) => renewed(v, started, t, a, {}, 's1');
+  it('nothing touched yet: as if it had been known from the start', () => { expect(again(v0, around({ class: { ...around().class!, reviewed: true } })).purpose).toBe('class'); expect(again(v0, around({ class: null })).purpose).toBe('keep'); });
+  it('nothing changed for what the coach chose: the very same answers', () => { const v = { ...v0, words: 'Mine', who: ['k1'], activity: ACT }; expect(again(v, around({ activities: [] }))).toBe(v); expect(again(v, around({ class: { ...around().class!, reviewed: true } }))).toBe(v); });
+  it('a child on a break is taken off, with what was said of that child alone; the words stay', () => {
+    const v = { ...v0, purpose: 'student' as const, words: 'Mine', who: ['k1'], skills: [{ skill: 'Confidence', value: 'up' as const }], share: { on: 1 }, points: [point({ student: 'k1', skills: [{ skill: 'Confidence', value: 'up' }] })] }, next = again(v, around({ kids: KIDS.slice(1) }));
+    expect(next).toMatchObject({ purpose: 'student', words: 'Mine', who: [], skills: [], share: null, points: [{ student: null, skills: [] }] }); expect(why(next, taken('text'), around({ kids: KIDS.slice(1) }))).toBe('check.why-student'); expect(again({ ...v, who: ['k1', 'k2'] }, around({ kids: KIDS.slice(1) })).who).toEqual(['k2']);
+  });
+  it('the class is another one, or none: its activity, skills and children go, the words and the title stay', () => {
+    const v = { ...v0, purpose: 'class' as const, words: 'Mine', title: 'T', activity: ACT, who: ['k1', 'k2'], skills: [{ skill: 'Confidence', value: 'up' as const }] }; expect(again(v, around({ class: { ...around().class!, sessionId: 's2' }, kids: [ROHAN], activities: [], skills: [] }))).toMatchObject({ purpose: 'class', words: 'Mine', title: 'T', activity: null, who: [], skills: [] });
+    expect(again(v, around({ class: null, activities: [], skills: [] }))).toMatchObject({ purpose: 'keep', words: 'Mine', activity: null });
+  });
+  it('a parent’s answer that is still on its way is neither yes nor no: Save waits for it last', () => { const more = { agreement: () => 'asking' as const }; expect(why(values({ who: ['k1'] }), taken('photo'), around(), more)).toBe('check.why-words'); expect(why(values({ who: ['k1'], words: 'x' }), taken('photo'), around(), more)).toBe('check.finding-class'); });
 });
