@@ -31,7 +31,7 @@ function momentOf(id: string, mode: Taken['mode'], academy: string, v: CheckValu
 }
 async function grab(taken: Taken, film: () => HTMLVideoElement | null): Promise<Grabbed | null> {
   if (taken.mode === 'photo') { if (!taken.blob || typeof createImageBitmap !== 'function') return null; const image = await createImageBitmap(taken.blob, { imageOrientation: 'from-image' }); return { image, width: image.width, height: image.height }; }
-  const v = film(); if (!v?.videoWidth) return null; v.pause(); return { image: v, width: v.videoWidth, height: v.videoHeight };
+  const v = film(); if (!v?.videoWidth || v.readyState < 2 /* no picture of it is there yet: it would come out black */) return null; v.pause(); return { image: v, width: v.videoWidth, height: v.videoHeight };
 }
 
 type Read = { key: string; agreements: Facts['agreements']; connected: Facts['connected'] };
