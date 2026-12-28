@@ -1,4 +1,6 @@
-# #935 `v6.6/review`, commit 0d004db66: MERGE
+# #935 `v6.6/review`, commit 0d004db66: CHANGES NEEDED (first MERGE, taken back)
+
+**Taken back, 28 Dec 2026, 03:45 UTC.** Reviewing the student's page showed one more HIGH in this lane's `src/v6/memory/names.ts`, which I had missed: a classmate's name in Hindi letters stays when nobody saved that spelling, and `toParent` offers it to another child's parent. Run on this commit: "Helped नील today" and "मायरा ने रेहान को मारा" both reach Rehan's parent, with Neil and Myra on the list. See `screens-student-32c423b12.md`, H2. Everything below stands.
 
 P358, 28 Dec 2026. Only what changed since ca668b7a5 was read again. My own probes were run again on this commit: 17 sentences and the outbox (28 cases on the real SQL in a disposable database). The probe of the outbox was corrected first: its stand-in for the server did not give back the fields the repair reads.
 
