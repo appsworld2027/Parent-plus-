@@ -8,15 +8,17 @@ const html = readFileSync('docs/product/coach-v6/prototype/coach-plus-v6.html', 
 const one = (re: RegExp) => { const m = re.exec(html); if (!m) throw new Error(`not in the prototype: ${re}`); return m[1]; };
 
 describe('V6 routes', () => {
-  it('are exactly the screens of the locked prototype', () => {
-    expect([...ROUTE_NAMES].sort()).toEqual([...new Set([...html.matchAll(/\bSC\.(\w+)\s*=/g)].map(m => m[1]))].sort());
-    expect(ROUTE_NAMES).toHaveLength(56);
+  // While V6.6 is built: a screen the app does not have yet has a row that says "To do" in TRACE.csv. A new screen gets its route and "In progress" in the same change; then nothing is "To do" and the two lists are the same again.
+  const notBuilt = [...readFileSync('docs/product/coach-v6/TRACE.csv', 'utf8').matchAll(/^V6-SCR-\d+,screen,"?(\w+):.*?,V6\.6,To do,/gm)].map(m => m[1]);
+  it('are exactly the screens of the locked prototype, without those still "To do"', () => {
+    const drawn = [...new Set([...html.matchAll(/\bSC\.(\w+)\s*=/g)].map(m => m[1]))]; expect(drawn).toHaveLength(63);
+    expect([...ROUTE_NAMES, ...notBuilt].sort()).toEqual(drawn.sort());
   });
   it('hide the bottom bar and mark a tab exactly where the prototype does (V6-R-01)', () => {
     const keeps = new RegExp(one(/NOTAB\.includes\(r\)&&!\/(.*?)\/\.test\(r\)/)); // V6.5: the coach's own look at the parent screens has the menu
     const none = [...one(/const NOTAB=\[(.*?)\]/).matchAll(/'(\w+)'/g)].map(m => m[1]).filter(r => !keeps.test(r)).sort();
     expect(ROUTE_NAMES.filter(r => !ROUTES[r].bottomBar).sort()).toEqual(none);
-    const tabs = Object.fromEntries([...one(/const TAB=\{(.*?)\}/).matchAll(/(\w+):'(\w+)'/g)].map(m => [m[1], m[2]]));
+    const tabs = Object.fromEntries([...one(/const TAB=\{(.*?)\}/).matchAll(/(\w+):'(\w+)'/g)].map(m => [m[1], m[2]]).filter(([r]) => !notBuilt.includes(r)));
     expect(Object.fromEntries(ROUTE_NAMES.filter(r => ROUTES[r].tab).map(r => [r, ROUTES[r].tab]))).toEqual(tabs);
     expect(TABS).toEqual([...one(/const NAV=\[(.*?)\];/).matchAll(/\['(\w+)'/g)].map(m => m[1]));
   });
