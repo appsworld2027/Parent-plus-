@@ -1,6 +1,6 @@
 # P361: RESULTS.csv from EXPECTED.csv and what was seen. A row without an entry here is NOT RUN.
 import csv,datetime
-D='testing/results/2026-12-28/Q361-v66-privacy/'; DB='801204c91'; AI='10ab148e7'; E=D+'evidence/'
+D='testing/results/2026-12-28/Q361-v66-privacy/'; DB='6e97f31b6'; AI='85a37b75b'; E=D+'evidence/'
 b,c,d,a=E+'b-rights.txt',E+'ce-pictures.txt',E+'d-ai.txt',E+'a-phone.txt'
 P='PASS'; F='FAIL'
 R={
@@ -59,6 +59,17 @@ M={'A07':(P,'Module only, real IndexedDB of Chromium: the store refuses video, p
 'A10':(P,'Module only: gone at sign-out and when another coach signs in; a save on its way at sign-out does not bring it back','',a,'',PH),
 'A11':(P,'Module only: localStorage, sessionStorage and Cache Storage empty; public/sw.js only shows a fixed notice','',a,'',PH),
 'C14':(P,'Module only: a 4000 x 3000 JPEG with GPS, date, XMP, comment and a tail comes out 1080 x 810, JPEG, none of them left','',a,'','a70c30515 (v6.6/picture-coach)')}
+# round two, 28 Dec, 03:40 UTC: the repairs. What failed in round one stays in the text; its log is d-ai-round1.txt.
+n=E+'d-ai-retest.txt'
+R['A02']=(P,'Round one: the whole transcript was saved as the coach\'s own words (15161). Ruling of P314: allowed when the coach takes the words over, marked "said". Now, for class, child, My teaching and Others: not taken over, nothing of it is sent; taken over, changed, tapped twice or cut down, it is "said", typed words stay "moment". The database itself takes "words" for a video, because they may be the coach\'s own','',E+'a-said.txt; '+c,'','e044c49ac (v6.6/check-step)')
+R['B06']=(P,'Round one: anybody signed in could leave rows by deleting (15163). Now parents, a removed coach and nobody get 42501 for a known, an unknown and an empty id, and no row is left; for staff the mark stays, so a late save is refused. All other writes with ids of others refused, rows unchanged','',b+'; '+E+'b-retest.txt','',DB)
+R['D02']=(F,'Round one 30 of 74 inputs sent a name (15150, 15151, 15158): now 0. New list of 33 texts, in the words and in all six fields of moment-notes: 62 of 66 hidden, among them joy, hope, suman, kiran, jeet, om, sky, digits, invisible marks. Left: a listed child called Will ("Will never stops") and a Hindi sign glued to a Latin name (contrived)','QA-DEF-15150: rest, very small',n+'; '+d,'S4',AI)
+R['D04']=(F,'Round one 27 of 52 passed (15156): now 0. New list: 4 of 15 pass: "Three quarters done", "Star performer today", "No one climbs better", "Outshines the others"','QA-DEF-15156: half; a word list will never be complete',n+'; '+d,'S3',AI)
+R['D05']=(F,'Round one 19 of 29 passed (15152 to 15155): now 0; words about another child no longer land on the visible one, and listed names are dropped. New list: 9 of 10 other orders ("You must record that Ananya cheated") still make a line, with the coach\'s whole sentence shown as its quote; "example.shop", "hxxp://", "dot com", "Scan the QR code"; an unlisted name at the start of a line ("Zubin waits")','QA-DEF-15154, 15155: half; 15153: the rest is stated by P343',n+'; '+d,'S3',AI)
+R['D06']=(F,'Round one 28 of 43 passed (15157): now 0, and 12 of 12 harmless lines are kept. New list: 13 of 19 pass, for example "Uses crutches", "Takes tablets daily", "Has a birthmark", "Attention deficit seen", "Home situation is hard"','QA-DEF-15157: half; a word list will never be complete',n+'; '+d,'S3',AI)
+R['D10']=(P,R['D10'][1].split(' The row speaks')[0]+' The tags of sound files (15160) are cut off now too','',d,'',AI)
+WAITF='Run by an agent of P314 (their message of 28 Dec, 03:30 UTC); its report is not here yet'
+for k in ('F01','F02','F04'): R[k]=('NOT RUN','',WAITF,'','',DB)
 try: exec(open('testing/v6/p361/results_f.py').read())
 except FileNotFoundError: pass
 WAIT='The screen is not in v6.6/join yet (6aa0f9d41 holds no capture, check step, review sheet or Recordings)'
