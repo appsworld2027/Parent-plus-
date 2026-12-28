@@ -44,10 +44,17 @@ const end = () => act(async () => { document.querySelector('video')!.dispatchEve
 describe('nothing is saved before Save, and Save says what is missing', () => {
   it('a photo: who, then words, then Save; one tap saves once and the photo is let go after it', async () => {
     let done!: (v: { how: 'saved'; state: 'waiting' }) => void; const p = await show(taken('photo'), { save: vi.fn((_: CaptureData, __: Blob | null) => new Promise<{ how: 'saved'; state: 'waiting' }>(ok => { done = ok; })) });
-    expect(off('Say who can be seen')).toBe(true); await tap('No child'); expect(off('Add a few words first')).toBe(true); await type('What happened?', 'The circle worked'); expect(p.save).not.toHaveBeenCalled(); expect(p.onForget).not.toHaveBeenCalled();
+    expect(off('Say who can be seen')).toBe(true); await tap('No child'); expect(has('Add a few words first')).toBe(true); await type('What happened?', 'The circle worked'); expect(p.save).not.toHaveBeenCalled(); expect(p.onForget).not.toHaveBeenCalled();
     await tap('Save'); await act(async () => { all('[role=button],button').find(b => /Saving/.test(b.textContent ?? ''))?.click(); }); expect(p.save).toHaveBeenCalledTimes(1); expect(p.onForget).not.toHaveBeenCalled(); await act(async () => { done({ how: 'saved', state: 'waiting' }); });
     expect(p.onForget).toHaveBeenCalledTimes(1); expect(document.querySelector('[data-testid=v6-film]')).toBeNull(); expect(said()).toContain('Photo deleted'); expect(said()).toContain('Also waiting in the Mon, 21 Dec review'); await tap('Done'); expect(p.onDone).toHaveBeenCalledWith('c1');
   });
+  it('"Add a few words first" is a button that brings the empty box: into sight, with the cursor in it, and it says so to a screen reader; nothing is saved by it', async () => {
+    const looked = vi.fn(), was = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = looked; try {
+      const p = await show(taken('photo'), { start: { none: true } }); expect(off('Add a few words first')).toBe(false); await tap('Add a few words first'); expect(document.activeElement).toBe(field('What happened?')); expect(looked.mock.contexts).toContain(field('What happened?')); expect(p.save).not.toHaveBeenCalled();
+      await type('What happened?', 'x'); expect(off('Save')).toBe(false); } finally { Element.prototype.scrollIntoView = was; }
+  });
+  it('Save waits for the server’s word on the class, and says so only when nothing else is missing', async () => { const p = await show(taken('photo'), { settling: true, start: { none: true } }); expect(has('Add a few words first')).toBe(true); await type('What happened?', 'x'); expect(off('Finding your class…')).toBe(true); await tap('Finding your class…'); expect(p.save).not.toHaveBeenCalled(); });
+  it('a parent’s answer on its way: no warning, no AI, no Save', async () => { await show(taken('photo'), { agreement: () => 'asking', start: { who: ['k1'], words: 'x' } }); expect(document.querySelector('[role=alert]')).toBeNull(); expect(off('Finding your class…')).toBe(true); });
   it('refused or failed: everything stays, with the reason, and Save works again', async () => {
     const save = vi.fn<CheckViewProps['save']>(async () => ({ problem: 'check.not-saved' as const })), p = await show(taken('photo'), { save, start: { none: true, words: 'x' } }); await tap('Save'); expect(said()).toContain('Not saved. Everything is still here.'); expect(p.onForget).not.toHaveBeenCalled(); expect(field('What happened?').value).toBe('x'); expect(document.querySelector('[data-testid=v6-film]')).not.toBeNull(); expect(off('Save')).toBe(false);
   });
