@@ -13,6 +13,7 @@ import type { FactRows } from '../classes/picked';
 import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { NewChild } from './send';
 import type { Session } from './model';
+import { seen } from '../shell/seen';
 
 const DAY = 86_400_000;
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
@@ -73,4 +74,11 @@ export async function sentWords(academy: string, id?: string): Promise<string | 
   if (r.error) throw r.error; return ((r.data ?? [])[0] as { snapshot?: { note?: string } } | undefined)?.snapshot?.note ?? null;
 }
 /** Of these children, how many families are not connected yet, so that what was sent to them waits. 0 when it cannot be read: nothing is claimed. */
-export const waitingFor = async (academy: string, kids: string[]) => { const all = await familiesOf(academy); return all ? all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length : 0; };
+/** Only for what a screen says; a picture is never shared on it (familiesOf asks each time). */
+const familiesShown = (academy: string) => seen.read(`families ${academy}`, () => loadFamilies(academy)).catch(() => null);
+const unconnected = (all: FamilyRow[] | null | undefined, kids: string[]) => (all ?? []).filter(f => kids.includes(f.student_id) && f.status !== 'connected').length;
+export const waitingFor = async (academy: string, kids: string[]) => unconnected(await familiesShown(academy), kids);
+/** The same from what was read before, so that "Sent to parents" has its line, and its room, from the start. */
+export const waitingKnown = (academy: string, kids: string[]) => unconnected(seen.peek<FamilyRow[]>(`families ${academy}`), kids);
+/** Read while the message goes, for the screen after it. */
+export const foresee = (academy: string) => { void familiesShown(academy); };

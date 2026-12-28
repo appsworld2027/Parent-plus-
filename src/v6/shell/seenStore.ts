@@ -31,6 +31,8 @@ export function createSeen({ online }: { online: () => boolean }) {
         note(() => old.add(key)); return then.value;
       }
     },
+    /** What was read before under `key`, at once, while the screen reads it again behind it. Nothing after a change, or once signed out. */
+    peek: <T,>(key: string): T | undefined => (kept.get(key) as { value: T } | undefined)?.value,
     /** This was changed just now: what was read before is no longer true. */
     drop: (key: string) => { drops.set(key, (drops.get(key) ?? 0) + 1); kept.delete(key); note(() => old.delete(key)); },
     /** The same for every key that begins with `start`. */
