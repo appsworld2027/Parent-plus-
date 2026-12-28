@@ -28,3 +28,12 @@ The last three are read from GitHub's log only.
 
 ## NOT RUN
 A phone's app (there the words come in one file in any case), Safari, a real slow line.
+
+# #943 `v6.6/check-step-2` 6387ed82d, the difference to 8deea5521
+
+**Verdict: MERGE**, on a green `ready-to-merge`.
+- An unknown share says "Your notes stay."; an AI answer of a wrong shape counts as no answer (15103); what waits is headed "Not saved yet" with where it will go (15104); what is missing at Save stands in a part that is read aloud (15106, by reading).
+- Run here: 32 component tests, `check-step.spec` 27 of 27, typecheck. The waiting page was looked at.
+- **LOW, new:** the page stays "Not saved yet … it's tried again by itself" after the connection is back and the words were sent once (4 seconds later still). It says too little, never too much; the coach may wait for nothing. Repair: let it follow the outbox, as Recordings does.
+
+**NOT RUN:** a real screen reader.
