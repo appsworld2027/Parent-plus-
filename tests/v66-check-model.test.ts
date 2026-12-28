@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { shipped } from '../src/library';
 import type { Around, CheckValues, Point, Taken } from '../src/v6/record/check/types';
-import { choosePurpose, keepsSound, missing, nameOf, purposesFor, saveRequest, startValues, tapSkill, toggleNone, toggleWho, visible } from '../src/v6/record/check/model';
+import { choosePurpose, keepsSound, missing, nameOf, purposesFor, saveRequest, startValues, tapSkill, toggleNone, toggleWho, useSaid, visible } from '../src/v6/record/check/model';
 
 const KIDS = [{ id: 'k1', name: 'Aarav', shown: 'Aarav' }, { id: 'k2', name: 'Mira S', shown: 'Mira S' }, { id: 'k3', name: 'Mira K', shown: 'Mira K' }];
 const ROHAN = { id: 'k4', name: 'Rohan', shown: 'Rohan' };
@@ -101,6 +101,15 @@ describe('what is saved', () => {
   it('what AI wrote is never saved as the coach’s own words', () => {
     const ai = '0:02 The easel is set up.\n0:06 The shapes meet.', r = request(values({ none: true, words: `Good start\n${ai}`, aiWords: ai }), taken('video')); expect(r.capture.with_ai).toBe(true); expect(r.lines.map(l => [l.source, l.body, l.quote, l.edited])).toEqual([['moment', 'Good start', 'Good start', false], ['ai_saw', 'The easel is set up. The shapes meet.', null, false]]);
     expect(request(values({ none: true, words: '0:02 The easel is up.', aiWords: ai }), taken('video')).lines.map(l => [l.source, l.edited])).toEqual([['ai_saw', true]]);
+  });
+  it('words taken over from "What was said" are marked said, the coach’s own beside them stay their own (15161)', () => {
+    const said = 'Three shapes, one picture. Good, now add the ground.', of = (v: Partial<CheckValues>) => useSaid(values({ none: true, said, ...v })), marks = (v: CheckValues) => request(v, taken('video')).lines.map(l => [l.source, l.body, l.edited]);
+    expect(of({ words: 'My own thought' }).words).toBe(`My own thought\n${said}`); expect(marks(of({ words: 'My own thought' }))).toEqual([['moment', 'My own thought', false], ['said', said, false]]);
+    const typed = of({}); expect(marks({ ...typed, words: `${typed.words} They all smiled` })).toEqual([['moment', 'They all smiled', false], ['said', said, false]]);
+    // Changed after it was taken over: still not the coach's own observation.
+    expect(marks({ ...typed, words: 'Three shapes, one big picture. They all smiled' })).toEqual([['said', 'Three shapes, one big picture.', true], ['moment', 'They all smiled', false]]);
+    const ai = '0:02 The easel is set up.'; expect(marks({ ...of({ words: ai, aiWords: ai }) }).map(m => m[0])).toEqual(['said', 'ai_saw']);
+    expect(request({ ...of({}), purpose: 'me' }, taken('video')).reflections.map(r => r.source)).toEqual(['said']); expect(request({ ...of({ who: ['k1'], none: false }), purpose: 'student' }, taken('video')).lines.map(l => l.source)).toEqual(['said']);
   });
   it('what was said in the video is not sent, in no field', () => { const r = request(values({ none: true, words: 'Good', said: 'a secret sentence of the video' }), taken('video')); expect(JSON.stringify(r)).not.toContain('secret'); });
   it('My teaching: only the coach’s own lines, no child, and an idea waits for the next class only where there is one', () => {

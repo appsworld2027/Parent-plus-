@@ -22,7 +22,7 @@ export type Purpose = 'class' | 'student' | 'me' | 'keep' | 'review';
 /** Everything the coach chose and wrote. Plain data without the picture or the sound, so an unfinished draft may hold it. */
 export type CheckValues = {
   purpose: Purpose | ''; activity: Act | null; who: string[]; /** No child can be seen. */ none: boolean;
-  words: string; /** What was said in a video: shown to the coach, never saved. */ said: string; title: string; /** The part of `words` and the title that AI wrote. */ aiWords: string; aiTitle: string;
+  words: string; /** What was said in a video: shown to the coach, never saved. */ said: string; title: string; /** The part of `words` and the title that AI wrote. */ aiWords: string; aiTitle: string; /** What the coach took over from `said` into `words`. */ saidWords?: string;
   points: Point[]; skills: Skill[]; /** Count the skills of the key points in progress over time. */ progress: boolean;
   /** Keep the sound on this phone. null: not touched, so the usual answer counts. */ keep: boolean | null; /** The coach confirmed the agreement of everybody who can be heard. */ agreed: boolean;
   /** Lane G's own answers for sharing a picture; null: off. Never the picture itself. */ share: unknown;
