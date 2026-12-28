@@ -9,7 +9,7 @@ export type ReviewClass = { session: string; batch: string; name: string; starts
 export type DraftSound = { id: string; seconds: number; fromFile: boolean };
 export type ReviewDraft = {
   /** The id of the review: made once, so the same save twice is one. */ id: string; class: ReviewClass; step: 'choose' | 'hear' | 'write' | 'review'; mode: ReviewMode | null; words: string; sounds: DraftSound[]; lines: DraftLine[];
-  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; aim: Aim | null; pace: Pace | null; keep: boolean;
+  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; aim: Aim | null; pace: Pace | null; keep: boolean; /** The words of a refused save are among these lines: this is all of it. */ took?: boolean;
   /** The saved revision this stands on, 0: none; and what was answered there. */ base: number; before: { aim: Aim | null; pace: Pace | null } | null; /** When it was last changed, in milliseconds. */ at: number;
 };
 /** What is known about the class while its review is made. */

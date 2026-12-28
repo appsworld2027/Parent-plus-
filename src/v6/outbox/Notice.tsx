@@ -46,7 +46,7 @@ function Refused({ item }: { item: Item }) {
   if (item.kind === 'plan') return card(t('outbox.plan-refused'), t('outbox.plan-refused-message'), t(here ? 'outbox.ok' : 'outbox.open-my-plan'), () => { if (here) void outbox.told(item.id); else go('prep', { session: item.key }); });
   if (item.kind === 'review') {
     // The sheet brings the words back, on top of what is saved now; saving or discarding them there takes them out of the queue.
-    const { hint, review, shown } = item.data as ReviewData; return card(t('review.refused'), t(refusedReview(hint)), t('review.open-review'), () => shell.review({ class: { sessionId: review.session, batchId: shown.batch } }));
+    const { review, shown } = item.data as ReviewData; return card(t('review.refused'), t(refusedReview(item.why)), t('review.open-review'), () => shell.review({ class: { sessionId: review.session, batchId: shown.batch } }));
   }
   // The words of a recording are still here; its own page says why and what can be done (V6.6-CHG-41).
   if (item.kind === 'capture') return card(t('rec1.refused'), t(refusal((item.data as CaptureData).hint ?? '')), t('rec1.open'), () => go('rec1', { id: item.key }));

@@ -1,7 +1,7 @@
 // What the memory of class, activity, child and coach may say (10-V6.6-CHANGES 4.5): the only place that makes these sentences. Pure: no clock, no database, no React.
 // "Class" is a class date with a saved review or a kept moment. No percentage, score, rank, comparison of children or "mastered" (V6-R-83); a pattern needs three classes (V6-R-82).
 import { CLASS_REVIEW_LIMITS, type ClassMemoryRow, type ClassReviewOut, type NoteSection, type NoteSource, type SafetyKind, type SkillOut, type SkillValue } from '../../contracts/classReview';
-import type { Words } from '../../library';
+import { shipped, type Words } from '../../library';
 import { classmates, firstName, namesAnother, type KnownChild } from './names';
 
 export type { KnownChild } from './names';
@@ -74,10 +74,12 @@ export function thenAndNow(notes: readonly ChildNote[], only?: readonly string[]
 }
 
 /* ---------- class history ---------- */
-const childrenIn = (days: readonly ClassDay[]) => { const all = new Map<string, string>(); for (const d of days) for (const n of d.notes) if (n.section === 'student' && n.student) all.set(n.student, n.studentName ?? all.get(n.student) ?? ''); return [...all].map(([id, name]) => ({ id, name })); };
+/** `here`: the children who are in the class now; one who left keeps their notes and takes no place on these lists. */
+type Here = ReadonlySet<string>;
+const childrenIn = (days: readonly ClassDay[], here?: Here) => { const all = new Map<string, string>(); for (const d of days) for (const n of d.notes) if (n.section === 'student' && n.student) all.set(n.student, n.studentName ?? all.get(n.student) ?? ''); return [...all].filter(([id]) => !here || here.has(id)).map(([id, name]) => ({ id, name })); };
 export type ChildSkill = { student: string; name: string; skill: string; sentence: string };
 /** Only skills whose newest three notes are all "needs practice". */
-export const needsAttention = (days: readonly ClassDay[], t: Words): ChildSkill[] => childrenIn(days).flatMap(c => skillsOf(childNotes(days, c.id), t).filter(s => s.kind === 'work').map(s => ({ student: c.id, name: c.name, skill: s.skill, sentence: s.sentence })));
+export const needsAttention = (days: readonly ClassDay[], t: Words, here?: Here): ChildSkill[] => childrenIn(days, here).flatMap(c => skillsOf(childNotes(days, c.id), t).filter(s => s.kind === 'work').map(s => ({ student: c.id, name: c.name, skill: s.skill, sentence: s.sentence })));
 export type ActivityMemory = { key: string; name: string; /** Class dates on which the coach said it worked, or did not. */ worked: number; not: number; classes: number; notes: (MemoryNote & { session: string })[] };
 /** Each activity with a kept line, the one that worked most often first. Told twice on one date it counts once; the newer answer counts. */
 export function actsOf(days: readonly ClassDay[]): ActivityMemory[] {
@@ -96,7 +98,7 @@ export const whatWorks = (days: readonly ClassDay[]): ActivityMemory[] => actsOf
 /** "In 3 classes. Worked well 2 times. Did not work 1 time." */
 export const activityLine = (a: ActivityMemory, t: Words): string => [times(t, a.classes, 'memory.in-one-class', 'memory.in-classes'), ...(a.worked ? [times(t, a.worked, 'memory.worked-once', 'memory.worked-times')] : []), ...(a.not ? [times(t, a.not, 'memory.not-once', 'memory.not-times')] : [])].map(s => `${s}.`).join(' ');
 /** Children whose newest note with a skill at this activity was "needs practice". */
-export const neededPracticeAt = (a: ActivityMemory): string[] => { const newest = new Map<string, MemoryNote>(); a.notes.forEach(n => { if (n.student && n.skills.length) newest.set(n.student, n); }); return [...newest.values()].filter(n => n.skills.some(s => s.value === 'work')).map(n => n.studentName ?? '').filter(Boolean); };
+export const neededPracticeAt = (a: ActivityMemory, here?: Here): string[] => { const newest = new Map<string, MemoryNote>(); a.notes.forEach(n => { if (n.student && n.skills.length && (!here || here.has(n.student))) newest.set(n.student, n); }); return [...newest.values()].filter(n => n.skills.some(s => s.value === 'work')).map(n => n.studentName ?? '').filter(Boolean); };
 /** Classes of one week of a course with the aim reached or partly reached, in the coach's own answer (V6-R-88). `month`: 1 is the first month of the class. */
 export const covered = (days: readonly ClassDay[], at: { course: string; month: number; week: number }): number => days.filter(d => d.reviews.some(r => r.course === at.course && (r.course_month ?? 1) === at.month && r.course_week === at.week && (r.aim === 'yes' || r.aim === 'part'))).length;
 export const coveredLine = (count: number, t: Words): string => (count ? times(t, count, 'memory.covered-one', 'memory.covered') : t('memory.not-covered'));
@@ -117,9 +119,9 @@ export function mentions(days: readonly ClassDay[], children: readonly KnownChil
 /* ---------- before and during a class ---------- */
 export type LookOut = ChildSkill & { note: MemoryNote; startsAt: string };
 /** "Remember for this class": what was kept for next time, and up to three children whose newest note on a skill was "needs practice". `days`: of one class. */
-export function rememberFor(days: readonly ClassDay[], t: Words): { ideas: MemoryNote[]; children: LookOut[] } {
+export function rememberFor(days: readonly ClassDay[], t: Words, here?: Here): { ideas: MemoryNote[]; children: LookOut[] } {
   const ideas = newestFirst(days).map(d => d.notes.filter(n => n.section === 'next')).find(l => l.length)?.slice(0, 4) ?? [];
-  const children = childrenIn(days).flatMap((c): LookOut[] => {
+  const children = childrenIn(days, here).flatMap((c): LookOut[] => {
     const notes = childNotes(days, c.id).filter(n => !n.safety), hard = stillHard(skillsOf(notes, t))[0], note = hard && newestFirst(notes).find(n => n.skills.some(s => small(s.skill) === small(hard.skill)));
     return note ? [{ student: c.id, name: c.name, skill: hard.skill, sentence: hard.sentence, note, startsAt: note.startsAt }] : [];
   });
@@ -138,7 +140,7 @@ export function forChildPage<N extends Pick<MemoryNote, 'body' | 'quote'>>(note:
   return { ...note, body: classmates(note.body, children, own, t) ?? t('memory.line-names-another'), quote: note.quote === null ? null : classmates(note.quote, children, own, t) };
 }
 /** Kept lines a message to this child's parent may start from: no safety word, no other child. */
-export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own));
+export const toParent = <N extends Pick<MemoryNote, 'body' | 'safety'>>(notes: readonly N[], children: readonly KnownChild[], own: string): N[] => notes.filter(n => !n.safety && !namesAnother(n.body, children, own) && classmates(n.body, children, own, shipped) === n.body);
 const SOURCE = { said: 'memory.you-said', wrote: 'memory.you-wrote', added: 'memory.you-added', tapped: 'memory.you-tapped', moment: 'memory.from-record', ai_saw: 'memory.ai-saw', ai_heard: 'memory.heard', ai_idea: 'memory.idea-you-added' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;
 /** The same for an owner who reads the line of a staff coach. */
 const THEIRS = { ...SOURCE, said: 'memory.coach-said', wrote: 'memory.coach-wrote', added: 'memory.coach-added', tapped: 'memory.coach-tapped', ai_saw: 'memory.coach-ai-saw', ai_idea: 'memory.coach-idea' } as const satisfies Record<NoteSource, Parameters<Words>[0]>;

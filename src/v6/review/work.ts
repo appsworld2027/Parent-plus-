@@ -43,12 +43,12 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
       if (!mine || !live.current) return; const row = ownRow(memory.rows, about.session);
       if (old) { if (old.draft.class.session !== about.session) setWanted(refTo(old.draft.class)); sounds.current = new Map(old.sounds); setD({ ...withMoments(old.draft, ownRow(memory.rows, old.draft.class.session)), sounds: old.draft.sounds.filter(s => old.sounds.has(s.id)) }); setPage(ask.start === 'resume' && !begun ? 'work' : 'draft'); return; }
       let fresh: ReviewDraft = { ...onSaved(newDraft(about), row), lines: waitingLines(row) };
-      if (back?.state === 'refused') fresh = { ...fresh, step: 'review', mode: back.review.mode, aim: back.review.aim ?? null, pace: back.review.pace ?? null, lines: [...fresh.lines,
+      if (back?.state === 'refused') fresh = { ...fresh, took: true, step: 'review', mode: back.review.mode, aim: back.review.aim ?? null, pace: back.review.pace ?? null, lines: [...fresh.lines,
         ...back.lines.map(l => plainLine({ id: l.id, section: l.section, student: l.student ?? null, text: l.body, quote: l.quote ?? null, at: l.at_seconds ?? null, source: l.source, edited: !!l.edited, activity: l.activity_key ? { key: l.activity_key, name: l.activity_name ?? '' } : null, worked: l.worked ?? null, skills: back.skills.filter(s => s.note === l.id).map(s => ({ skill: s.skill, value: s.value })), safety: l.safety ?? null })),
         ...back.reflections.map(l => plainLine({ id: l.id, section: 'you', text: l.body, quote: l.quote ?? null, at: l.at_seconds ?? null, source: l.source, theme: l.theme ?? null }))] };
       else if (!begun && ask.start === 'taps') fresh = { ...fresh, step: 'review', mode: 'taps' }; else if (!begun && ask.start === 'write') fresh = { ...fresh, step: 'write', mode: 'write' };
       else if (!begun && ask.start === 'prepare') { ask.sounds?.forEach(s => sounds.current.set(s.id, s.sound)); fresh = { ...fresh, mode: ask.sounds?.length ? (ask.sounds.some(s => s.fromFile) ? 'file' : 'voice') : 'write', step: ask.sounds?.length ? 'hear' : 'write', words: ask.words ?? '', sounds: (ask.sounds ?? []).map(({ id, seconds, fromFile }) => ({ id, seconds, fromFile })) }; }
-      setD(fresh); if (back?.state === 'refused') setMessage(t(back.hint === 'deleted' ? 'rev.was-deleted' : back.hint === 'child' ? 'rev.not-saved-child' : row?.review ? 'rev.changed' : 'rev.not-saved')); if (!begun && ask.start === 'talk') void record(fresh); if (!begun && ask.start === 'prepare') { setAllowed(true); void ready(fresh); }
+      setD(fresh); if (back?.state === 'refused') setMessage(t(back.why === 'deleted' ? 'rev.was-deleted' : back.why === 'child' ? 'rev.not-saved-child' : row?.review ? 'rev.changed' : 'rev.not-saved')); if (!begun && ask.start === 'talk') void record(fresh); if (!begun && ask.start === 'prepare') { setAllowed(true); void ready(fresh); }
     });
     return () => { mine = false; };
   }, [d, about?.session, memory.days, memory.failed, world.ready]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the class is known
@@ -111,7 +111,7 @@ export function useWork({ ask, onClose }: ReviewSheetProps) {
     try {
       // The sound first: it cannot be got back later. A phone that will not keep it says so, and nothing is saved without the coach knowing.
       try { for (const s of stay) await onThisPhone.keep(owner, s.id, sounds.current.get(s.id)!, s.seconds); } catch { await unkeep(); if (live.current) setMessage(t('rev.sound-not-kept')); return; }
-      let how: 'saved' | 'kept'; try { how = await keepReview({ owner, academy, ...data }); } catch (e) { await unkeep(); throw e; }
+      let how: 'saved' | 'kept'; try { how = await keepReview({ owner, academy, took: !!d.took, ...data }); } catch (e) { await unkeep(); throw e; }
       const lostSound = !(await keepSoundRows({ owner, academy, about: d.class, mode: d.mode === 'file' ? 'file' : 'audio', title: t('rev.sound-title', { name: d.class.name }), sounds: stay })); if (lostSound) await unkeep();
       await drafts.discard(owner); await dropReview(owner, d.class.session).catch(() => undefined); sounds.current = new Map(); heard.current = new Map(); memoryChanged();
       const news = newAcross(was, classDays(withWaiting(memory.rows, [{ ...data, state: 'waiting' }], owner)), t);

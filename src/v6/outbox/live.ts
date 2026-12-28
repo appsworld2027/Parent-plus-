@@ -9,7 +9,7 @@ import { attendanceItem, createAttendanceSender, type AttendanceData } from './a
 import { captureItem, createCaptureSender, type CaptureData, type CaptureSaved } from './capture';
 import { createOutbox, type Item, type Sender, type Store } from './outbox';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
-import { createReviewSender, joinReviews, reviewItem, type ReviewData, type ReviewIO } from './review';
+import { createReviewSender, joinReviews, reviewItem, type ReviewData, type ReviewIO, type SavedNow } from './review';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
 import { createTickSender, tickItem, type TickData } from './ticks';
 
@@ -48,8 +48,8 @@ const plans: PlanIO = {
 const reviews: ReviewIO = {
   save: async (d, revision) => { const r = await client().rpc('save_class_review', { p_review: d.review, p_lines: d.lines, p_skills: d.skills, p_reflections: d.reflections, p_expected_revision: revision }); if (r.error) throw r.error; return r.data as { id: string; revision: number }; },
   read: async session => {
-    const me = (await client().auth.getSession()).data.session?.user.id, r = await client().from('class_reviews').select('id,revision,class_notes(id)').eq('session_id', session).eq('coach_id', me ?? '').maybeSingle(); if (r.error) throw r.error;
-    const now = r.data as { id: string; revision: number; class_notes: { id: string }[] } | null; return now && { id: now.id, revision: now.revision, lines: now.class_notes.map(n => n.id) };
+    const me = (await client().auth.getSession()).data.session?.user.id, r = await client().from('class_reviews').select('id,revision,aim,pace,class_notes(id),coach_reflections(id)').eq('session_id', session).eq('coach_id', me ?? '').maybeSingle(); if (r.error) throw r.error;
+    const now = r.data as (Omit<SavedNow, 'lines'> & { class_notes: { id: string }[]; coach_reflections: { id: string }[] }) | null; return now && { id: now.id, revision: now.revision, aim: now.aim, pace: now.pace, lines: [...now.class_notes, ...now.coach_reflections].map(n => n.id) };
   },
 };
 /** What became of a recording whose Save is still waiting for the answer. */
@@ -109,13 +109,14 @@ export async function queuedPlan(owner: string, academy: string, session: string
 }
 export async function dropPlan(owner: string, session: string) { const i = await outbox.find('plan', session, owner); if (i?.refused) await outbox.drop(i.id); }
 
-/** Saves a class review, or keeps it on the phone until it can be. What still waits for the same class is joined with it. Throws the server's refusal, with its hint. */
-export async function keepReview({ owner, academy, ...data }: { owner: string; academy: string } & ReviewData): Promise<'saved' | 'kept'> {
-  const i = await outbox.find('review', data.review.session, owner) as Item<ReviewData> | null; return outbox.keep(reviewItem({ owner, academy, ...(i && !i.refused && i.academy === academy ? joinReviews(i.data, data) : data) }));
-}
+/** Saves a class review, or keeps it on the phone until it can be. What is still here for the same class, waiting or refused, is joined with it and never lost. `took`: the screen has shown the refused words to the coach, so what it gives now is all of it.
+ *  Throws the server's refusal, with its hint. */
+export const keepReview = ({ owner, academy, took = false, ...data }: { owner: string; academy: string; took?: boolean } & ReviewData): Promise<'saved' | 'kept'> => outbox.keep(reviewItem({ owner, academy, ...data }), took ? (old, more, refused) => (refused ? more : joinReviews(old, more)) : joinReviews);
+/** `why`: the hint of the refusal, such as changed, deleted, access. */
+export type QueuedReview = ReviewData & { state: 'waiting' | 'refused'; why?: string | null };
 /** A review that is on this phone and not on the server. Refused: another phone saved first, or the class is no longer this coach's. */
-export async function queuedReview(owner: string, academy: string, session: string): Promise<(ReviewData & { state: 'waiting' | 'refused' }) | null> { return (await queuedReviews(owner, academy)).find(r => r.review.session === session) ?? null; }
-export async function queuedReviews(owner: string, academy: string): Promise<(ReviewData & { state: 'waiting' | 'refused' })[]> { return (await outbox.all('review', owner) as Item<ReviewData>[]).filter(i => i.academy === academy).map(i => ({ ...i.data, state: i.refused ? 'refused' as const : 'waiting' as const })); }
+export async function queuedReview(owner: string, academy: string, session: string): Promise<QueuedReview | null> { return (await queuedReviews(owner, academy)).find(r => r.review.session === session) ?? null; }
+export async function queuedReviews(owner: string, academy: string): Promise<QueuedReview[]> { return (await outbox.all('review', owner) as Item<ReviewData>[]).filter(i => i.academy === academy).map(i => ({ ...i.data, state: i.refused ? 'refused' as const : 'waiting' as const, why: i.why ?? null })); }
 export async function dropReview(owner: string, session: string) { const i = await outbox.find('review', session, owner); if (i?.refused) await outbox.drop(i.id); }
 
 /** Saves one recording of Record anything, or keeps its words on the phone until it can be. Throws the server's refusal, with its hint; nothing is kept then. */
