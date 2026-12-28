@@ -44,7 +44,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
     const background = () => WEB && typeof document !== 'undefined' && document.hidden;
     const goneNow = () => { clearTimeout(undo.current); const g = now.current.gone; if (g) { free(g.taken); set({ gone: null }); } };
     const check = (taken: Taken, early = false) => {
-      saved.current = warned.current = false; const ask_ = leaving.current; leaving.current = false; const w = carried.current.words, own = taken.words?.trim();
+      saved.current = warned.current = false; void unfinished.begin(whose, taken.id); const ask_ = leaving.current; leaving.current = false; const w = carried.current.words, own = taken.words?.trim();
       goneNow(); set({ page: 'check', taken: w ? { ...taken, words: own ? joinWords(w, own) : w } : taken, values: null, step: 'end', asking: ask_, fail: null, say: null, opening: false, early }); if (background()) write(); // the phone may close the page now
     };
 
@@ -54,7 +54,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       try { const stream = await e.open(facing.current, () => { if (mine === turn.current) fail('off'); }); if (mine !== turn.current) return; if (background()) { off(); set({ step: 'away' }); return; } set({ stream, step: 'live' }); } catch (x) { if (mine === turn.current) fail(whyNot(x)); }
     }
     async function go() {
-      const { way, step } = now.current; if (way === 'photo' || step === 'wait' || step === 'rec' || step === 'hold') return; if (way === 'video' && step !== 'live') { void camera(); return; } recordingId.current = newId();
+      const { way, step } = now.current; if (way === 'photo' || step === 'wait' || step === 'rec' || step === 'hold') return; if (way === 'video' && step !== 'live') { void camera(); return; } recordingId.current = newId(); void unfinished.begin(whose, recordingId.current);
       if (way === 'audio') { off(); engine.current = createWebEngine(); if (!engine.current) { fail('cannot'); return; } } set({ step: 'wait', fail: null }); setSeconds(0); const e = engine.current!, mine = turn.current;
       try { await e.start(() => { if (mine === turn.current) void stop(false, true); }); } catch (x) { if (mine === turn.current) fail(whyNot(x)); return; }
       if (mine !== turn.current) return; if (background()) { off(); set({ step: way === 'audio' ? 'ready' : 'away' }); return; }
@@ -117,7 +117,7 @@ export function useCapture(ask: RecordAsk, onClose: () => void) {
       tryAgain() { const { way } = now.current; set({ fail: null }); if (way === 'audio') void go(); else void camera(); },
       flip() { facing.current = facing.current === 'user' ? 'environment' : 'user'; void camera(); },
       begin(draft: Unfinished | null) { if (draft) { set({ page: 'draft', draft }); return; } const p = recordPrefs(owner), want = ask.way ?? p.mode; if (want) choose(want, want === 'audio' && p.mode === 'audio'); else set({ page: 'choose' }); },
-      takeUp() { const d = now.current.draft; if (!d) return; unfinished.take(); saved.current = warned.current = false; const back = ask.back, other = !!ask.class && ask.class.sessionId !== d.ask.class?.sessionId; set({ page: 'check', step: 'end', draft: null, taken: d.taken, values: d.values, ask: { ...d.ask, ...(back && { back: other ? () => back(null) /* it belongs to another class than the one that asked */ : back }) } }); },
+      takeUp() { const d = now.current.draft; if (!d) return; unfinished.take(); void unfinished.begin(whose, d.taken.id); saved.current = warned.current = false; const back = ask.back, other = !!ask.class && ask.class.sessionId !== d.ask.class?.sessionId; set({ page: 'check', step: 'end', draft: null, taken: d.taken, values: d.values, ask: { ...d.ask, ...(back && { back: other ? () => back(null) /* it belongs to another class than the one that asked */ : back }) } }); },
       dropDraft() { void unfinished.drop(whose, now.current.draft?.taken.id); set({ draft: null }); const want = ask.way ?? recordPrefs(owner).mode; if (want) choose(want); else set({ page: 'choose' }); },
       discardFilm() { if (now.current.page === 'check' && now.current.taken) discard(now.current.taken, now.current.values); else void stop(true); },
       bringBack() { const g = now.current.gone; if (!g) return; clearTimeout(undo.current); carried.current = { words: '', title: '' }; set({ page: 'check', step: 'end', gone: null, taken: g.taken, values: g.values, fail: null }); },

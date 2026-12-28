@@ -22,13 +22,16 @@ export function unfinishedStore(phone: Store, now: () => number = Date.now, tabs
     const name = named(w); if (mine.has(name)) return; const free = await tabs.take(name); if (!free) throw new Error('another tab has it'); mine.set(name, free);
     const there = (await phone.draft<Unfinished>(w.owner, sheet(w)).catch(() => null))?.data?.taken?.id; if (there && there !== id && !gone.has(there)) { await letGo(name); throw new Error('another recording waits'); }
   };
+  const hold = async (w: Whose, id: string, was: number) => { const stays = () => { if (was !== left) throw new Error('signed out'); }; stays(); await claim(w, id); if (was !== left) await letGo(named(w)); stays(); };
   /** One after the other, so that an older draft never arrives after it was dropped. */
   const next = (work: () => Promise<unknown>): Promise<boolean> => { const run = queue.then(work).then(() => true, () => false); queue = run; return run; };
   const forget = () => { clearTimeout(over); if (here?.what.taken.uri) URL.revokeObjectURL(here.what.taken.uri); here = null; };
   const store = {
+    /** This page works on it from now on. Said when it begins, so that the first write, perhaps the last thing a page can do, is the write alone. */
+    begin(whose: Whose, id: string) { const was = left; return next(() => hold(whose, id, was)); },
     /** Goes to the phone's store: a page that closes loses the picture, not the words. False: the phone did not keep it. */
     write(whose: Whose, { taken, values, ask, className }: Unfinished) { const was = left; written = taken.id; gone.delete(taken.id); return next(async () => {
-      const stays = () => { if (was !== left) throw new Error('signed out'); }; stays(); await claim(whose, taken.id); if (was !== left) await letGo(named(whose)); stays();
+      await hold(whose, taken.id, was);
       const sounds: PhoneSound[] = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob && mayStay(taken.blob) ? [{ id: taken.id, blob: taken.blob, seconds: taken.seconds ?? 0 }] : [];
       return phone.saveDraft(whose.owner, sheet(whose), { taken: { ...taken, blob: null, uri: null, sound: null }, values: values && { ...values, share: null }, ask, className }, sounds);
     }); },
