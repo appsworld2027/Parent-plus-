@@ -1,0 +1,24 @@
+// 10-V6.6-CHANGES 4.1 and V6-GAP-29: which class a recording belongs to before the coach says anything, and who is offered first. Fictional names only.
+import { describe, expect, it } from 'vitest';
+import type { ClassMemoryRow } from '../src/contracts/classReview';
+import { agreementOf, defaultClass, inOrder } from '../src/v6/record/check/around';
+
+const NOW = new Date('2026-12-23T11:50:00Z'), H = 3_600_000;
+const cls = (id: string, startsIn: number, more: object = {}) => { const s = NOW.getTime() + startsIn * H, e = s + H; return { id, cancelled: false, begun: s <= NOW.getTime(), over: e <= NOW.getTime(), session: { starts_at: new Date(s).toISOString(), ends_at: new Date(e).toISOString() }, ...more }; };
+const reviewed = (id: string) => ({ session_id: id, mine: true, review: { id: 'r' } }) as unknown as ClassMemoryRow;
+const pick = (all: ReturnType<typeof cls>[], rows: ClassMemoryRow[] = []) => defaultClass(all, rows, NOW, 'Asia/Kolkata')?.id ?? null;
+
+describe('the class of a recording', () => {
+  it('the one running now, also when one finished just before', () => { expect(pick([cls('was', -1.2), cls('now', -0.5), cls('next', 1)])).toBe('now'); });
+  it('of two that run, the one that began last; an ended one is not running', () => { expect(pick([cls('a', -0.9), cls('b', -0.2)])).toBe('b'); expect(pick([cls('a', -0.9), cls('b', -0.2, { over: true })])).toBe('a'); });
+  it('else the one just finished today, reviewed or not', () => { expect(pick([cls('old', -48), cls('today', -2)], [reviewed('today')])).toBe('today'); });
+  it('else the last one without a review, ended in the last seven days', () => { expect(pick([cls('a', -72), cls('b', -48), cls('c', 5)], [reviewed('b')])).toBe('a'); expect(pick([cls('a', -8 * 24)])).toBeNull(); });
+  it('all of them reviewed: the newest', () => { expect(pick([cls('a', -72), cls('b', -48)], [reviewed('a'), reviewed('b')])).toBe('b'); });
+  it('never a cancelled one, and none is none', () => { expect(pick([cls('a', -0.5, { cancelled: true }), cls('b', -2, { cancelled: true })])).toBeNull(); expect(pick([])).toBeNull(); expect(pick([cls('n', 2)])).toBeNull(); });
+});
+it('who is offered: those who were there or came late, then the others; nobody marked yet: as they are', () => {
+  const kids = ['a', 'b', 'c', 'd'].map(id => ({ id })); expect(inOrder(kids, { a: 'absent', b: 'present', c: 'excused', d: 'late' }).map(k => k.id)).toEqual(['b', 'd', 'a', 'c']); expect(inOrder(kids, {}).map(k => k.id)).toEqual(['a', 'b', 'c', 'd']);
+});
+it('an agreement that could not be read is not a yes; a photo and a video are asked apart', () => {
+  const rows = [{ student_id: 'a', photos: true, videos: false, sharing: false, ai_notes: false }]; expect(agreementOf(rows, 'photo', 'a')).toBe('yes'); expect(agreementOf(rows, 'video', 'a')).toBe('no'); expect(agreementOf(rows, 'photo', 'b')).toBe('no'); expect(agreementOf(null, 'photo', 'a')).toBe('unknown');
+});

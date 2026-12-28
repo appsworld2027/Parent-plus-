@@ -1,0 +1,31 @@
+// Check and choose, as Record anything shows it: the screen of CheckView.tsx with the class, the parents' answers, the store on this phone and the services behind it. See types.ts for what the capture step hands over.
+import React, { useEffect } from 'react';
+import { Quiet } from '../../../ui/v6/parts';
+import { useLook } from '../../../ui/v6/look';
+import { memoryChanged } from '../../memory';
+import { keepCapture } from '../../outbox';
+import { recordingsChanged } from '../recordings/changed';
+import type { RecordAsk } from '../../shell/sheets';
+import { CaptureSheet } from '../parts';
+import { CheckView, type CheckViewProps, type SharePart } from './CheckView';
+import { notesIO } from './ai';
+import { startValues } from './model';
+import { saveCheck, type SoundStore } from './save';
+import { sounds } from './sounds';
+import type { CheckValues, Taken } from './types';
+import { useAround, useOwns } from './useAround';
+
+export type CheckStepProps = Pick<CheckViewProps, 'onForget' | 'onDiscard' | 'onAgain' | 'onChangeWay' | 'onClose' | 'onReview' | 'onDone' | 'onSee'> & {
+  taken: Taken; ask: RecordAsk; /** null: nothing chosen yet. Kept by whoever keeps the unfinished draft. */ values: CheckValues | null; onValues: (v: CheckValues) => void; store?: Pick<SoundStore, 'keepSound' | 'removeSound'>; /** Lane G. */ share?: SharePart | null;
+};
+/** Give it `key={taken.id}`: another recording is another check. */
+export function CheckStep({ taken, ask, values, onValues, store = sounds, share = null, ...on }: CheckStepProps) {
+  const { t } = useLook(), read = useAround(ask), { around } = read, owns = useOwns();
+  useEffect(() => { if (around && !values) onValues(startValues(taken, around, ask)); }, [around, !values]); // eslint-disable-line react-hooks/exhaustive-deps -- filled in once, when the class is known
+  if (!around || !values) return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={on.onClose}><Quiet center style={{ marginTop: 40 }}>{t('check.finding-class')}</Quiet></CaptureSheet>;
+  const save: CheckViewProps['save'] = async (data, sound, name) => {
+    const end = await saveCheck(data, sound, { ...store, save: d => keepCapture({ owner: read.owner, academy: read.academy, ...d }) }, name);
+    if (!('problem' in end)) { recordingsChanged(); memoryChanged(); } return end;
+  };
+  return <CheckView taken={taken} around={around} values={values} onValues={onValues} agreement={read.agreement(taken.mode === 'photo' ? 'photo' : 'video')} aiAgreed={read.aiAgreed} everyone={read.everyone} academy={read.academy} timezone={read.timezone} course={read.course} save={save} notes={notesIO} share={owns ? share : null} {...on} />;
+}
