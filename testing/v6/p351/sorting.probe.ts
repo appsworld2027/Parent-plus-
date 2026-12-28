@@ -33,6 +33,10 @@ test('4.4', () => {
   for (const [x, skill] of [['Aarav did not need help with focus.', 'Focus'], ['Aarav was not shy today.', 'Confidence'], ['Aarav was not nervous at all.', 'Confidence'], ['Aarav never lost focus.', 'Focus'], ['Aarav was not distracted.', 'Focus'], ['Aarav didn\u2019t struggle with focus.', 'Focus']]) t('44-7', x, l => !l[0].skills.some(s => s.skill === skill && s.value === 'work'));
   t('44-7', 'Aarav was not confident.', l => l[0].skills.some(s => s.skill === 'Confidence' && s.value === 'work')); t('44-7', 'Aarav was confident.', l => l[0].skills.some(s => s.skill === 'Confidence' && s.value === 'up'));
 });
+test('names in Tamil letters', () => {
+  const list = ['Kabir Sen', 'Divya Nair', 'Gopal Rao', 'Rehan Khan', 'Bala Iyer', 'Priya Das'].map((n, i) => ({ id: id(200 + i), names: [n] }));
+  for (const [name, words] of [['Rehan (control)', 'ரெஹான் பாடினான்.'], ['Kabir', 'கபீர் பாடினான்.'], ['Divya', 'திவ்யா பாடினாள்.'], ['Gopal', 'கோபால் பாடினான்.'], ['Bala', 'பாலா ஓடினான்.'], ['Priya (control)', 'பிரியா பாடினாள்.']]) { const q = prepareSort({ academy: id(99), words, way: 'said', children: list, others: [], activities: [], skills: [] }).question, out = q ? JSON.parse(q.user).words : '(nothing is sent)'; say('10-2', `Tamil, ${name}: ${words}`, !out.includes(words.split(' ')[0]), out); }
+});
 test('what the server sends and lets back', () => {
   const list = kids.map(k => ({ id: k.id, names: [k.name] })); list[2].names.push('Aru'); const others = ['Zoya Shaikh', 'Priya Nair'];
   const ask = (words: string, act = 'Beam walk') => prepareSort({ academy: id(99), words, way: 'said', children: list, others, activities: [{ key: 'own:beam', name: act }], skills: ['Balance'] });
