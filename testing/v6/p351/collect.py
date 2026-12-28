@@ -10,6 +10,6 @@ for sub in ('gymnastics', 'drawing', 'phonetics', 'football'):
     for n in ('video-check', 'b1-rehans-parent', 'c1-history', 'v1-check', 'v6-class', 'w2-saved', 'w4-home'): small(S / f'{M}-{sub}/shots/{n}.png', f'{sub}-{n}')
 shutil.copy(S / f'{M}-kept/kept.txt', E); small(S / f'{M}-kept/shots/k1-saved.png', 'k1-saved')
 shutil.copy(S / f'{M}-bar/bar.txt', E); [small(S / f'{M}-bar/shots/{n}.png', n) for n in ('bar-320', 'bar-320-large', 'bar-430-large')]
-if (S / f'{M}-hosted').is_dir(): shutil.copy(S / f'{M}-hosted/hosted.txt', E); [small(S / f'{M}-hosted/shots/{n}.png', n) for n in ('h1-request', 'h2-offline', 'h6-recording')]
+if (S / f'{M}-hosted').is_dir(): shutil.copy(S / f'{M}-hosted/hosted.txt', E); [small(S / f'{M}-hosted/shots/{n}.png', n) for n in ('h1-request', 'h2-offline', 'h6-recording', 'h7-waits')]
 shutil.copy(S / f'{M}-race.txt', E / 'race.txt')
 for k in ('db', 'back', 'memory', 'sorting', 'safety'): shutil.copy(PR / f'{k}.txt', E)
