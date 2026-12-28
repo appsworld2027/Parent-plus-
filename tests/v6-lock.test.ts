@@ -45,7 +45,7 @@ describe('the list of what is not V6.6 yet', () => {
   const OLD = 'coach-plus-old.html', old = (root: string) => join(root, DIR, 'prototype', OLD), lockOf = (root: string) => join(root, DIR, 'prototype/LOCK.json');
   const only = (root: string, ...lines: Line[]) => {
     list(root, () => lines); status(root, plan.trace, 'In progress'); writeFileSync(old(root), 'V6.5');
-    writeFileSync(lockOf(root), JSON.stringify({ ...JSON.parse(readFileSync(lockOf(root), 'utf8')), before: { version: 'V6.5', file: OLD, sha256: createHash('sha256').update('V6.5').digest('hex') } }));
+    writeFileSync(lockOf(root), JSON.stringify({ ...JSON.parse(readFileSync(lockOf(root), 'utf8')), before: { version: 'V6.5', file: OLD, sha256: createHash('sha256').update('V6.5').digest('hex'), listAtTheLock: ['plan', 'today'] } }));
   };
   it('one screen being built, with the old prototype beside the new one, is no problem', () => { const root = copy(); only(root, plan); expect(run(root).out).not.toMatch(/coach-plus-old|not-yet-v66/); });
   it('fails when a line names a row that is Done', () => { const root = copy(); only(root, plan); status(root, plan.trace, 'Done'); const r = run(root); expect(r.status).toBe(1); expect(r.out).toContain('V6-SCR-16 is Done, but "plan" is still on the list'); });
@@ -54,6 +54,10 @@ describe('the list of what is not V6.6 yet', () => {
     expect(r.status).toBe(1); expect(r.out).toContain('V6-SCR-999 is not in TRACE.csv'); expect(r.out).toContain('V6-SCR-17 is not the row of the screen "plan"');
   });
   it('fails when a screen stands on it twice', () => { const root = copy(); only(root, plan, plan); expect(run(root).out).toContain('"plan" stands on it twice'); });
+  it('only gets shorter: a screen that was not on it when the lock moved cannot be added', () => {
+    const root = copy(); only(root, plan, { trace: 'V6-SCR-21', route: 'classes', not_yet: 'later' }); const r = run(root);
+    expect(r.status).toBe(1); expect(r.out).toContain('"classes" was not on it when the lock moved: the list only gets shorter'); expect(r.out).not.toContain('"plan" was not on it');
+  });
   it('fails when the old prototype is edited', () => { const root = copy(); only(root, plan); appendFileSync(old(root), ' '); expect(run(root).out).toContain(`${OLD} changed`); });
   it('empty: the old prototype has to go, and then all is well', () => {
     const root = copy(); only(root); const r = run(root); expect(r.status).toBe(1); expect(r.out).toContain(`the list is empty: take ${OLD} and "before" in LOCK.json away`);
