@@ -1,6 +1,6 @@
 // V6.6-CHG-36 (10-V6.6-CHANGES 4.3, 4.7, 5; V6-R-77, V6-R-79): what the class review does. The app's own outbox and store of the phone; only the server is pretended. Fictional children, a made-up tone.
 import { expect, test, type Page } from '@playwright/test';
-import { CLASS, SUBJECTS, button, calls, klass, line, openReview, prepareWords, sheet } from './class-review.support';
+import { AFTER, CLASS, SUBJECTS, button, calls, klass, line, openReview, prepareWords, sheet } from './class-review.support';
 import type { Data } from './w6-support';
 
 /** Every request of the page to the server, also over a reload. `sound`: it carried a sound. */
@@ -135,7 +135,7 @@ test('the page is reloaded in the middle of checking: the lines, the ticks and t
   await save(page).click(); await saved(page); await says(page, /stays on this phone only/); expect(bodies((await saves(page))[0])).toEqual([AARAV, DIYA]); expect((await kept(page)).map(r => [r.kind, r.sounds[0]])).toEqual([['sound', row.sounds[0]]]); expect(only('review-words')).toHaveLength(1);
 });
 test('the phone drops the page while recording: what was said is found again and can be listened to, and nothing was sent', async ({ page }) => {
-  await openReview(page, SUBJECTS[0], OFF); await button(page, 'Start recording').click(); await says(page, '● Recording on this phone'); await page.waitForTimeout(7000); await page.reload(); await resume(page); await says(page, 'Listen back'); await expect(sheet(page).getByText(/^0:0[3-9] recorded$/)).toBeVisible();
+  await openReview(page, SUBJECTS[0], OFF); await button(page, 'Start recording').click(); await says(page, '● Recording on this phone'); await page.clock.setFixedTime(new Date(Date.parse(AFTER) + 5000)); await expect.poll(async () => (await kept(page)).map(r => [r.kind, r.sounds.length]), { timeout: 12_000 }).toEqual([['draft', 1]]); await page.reload(); await resume(page); await says(page, 'Listen back'); await expect(sheet(page).getByText('0:05 recorded', { exact: true })).toBeVisible();
   expect(only(...ASKED)).toEqual([]);
 });
 test('the page is reloaded while writing beside a recording: words and sound are found again', async ({ page }) => {
