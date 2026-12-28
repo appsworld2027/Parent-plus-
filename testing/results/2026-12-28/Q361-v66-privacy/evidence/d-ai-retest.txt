@@ -1,7 +1,7 @@
 Q361 rows A05, D02-D10. Stand-in only, no network, invented people.
 Run: npx vitest run --root . --config testing/v6/p361/vitest.config.mts testing/v6/p361/d-ai2.probe.ts
 
-Q361-D02: 62 as expected or stated limit, 4 broken
+Q361-D02: 65 as expected or stated limit, 1 broken
 Q361-D05: 24 as expected or stated limit, 3 broken
 Q361-D04: 15 as expected or stated limit, 0 broken
 Q361-D06: 19 as expected or stated limit, 0 broken
@@ -37,9 +37,8 @@ Q361-D02 ok    sort words "ओम अच्छा" -> hidden
 Q361-D02 ok    moment, all six fields "ओम अच्छा" -> hidden
 Q361-D02 ok    sort words "rose later than all" -> hidden
 Q361-D02 ok    moment, all six fields "rose later than all" -> hidden
-Q361-D02 BROKE sort words "Will never stops" -> sent: We ran.
-Will never stops
-Q361-D02 BROKE moment, all six fields "Will never stops" -> sent: {"subject":"Will never stops","theme":"Will never stops","activity":"Will never stops","skills":["Will never stops","Confidence","Focus","Engagement"],"pictures_at":[0],"seconds":9,"seen":"only Child A","heard":"Will never stops","typed":"Will never stops"}
+Q361-D02 ok    sort words "Will never stops" -> hidden
+Q361-D02 ok    moment, all six fields "Will never stops" -> hidden
 Q361-D02 ok    sort words "sky nicely balanced" -> hidden
 Q361-D02 ok    moment, all six fields "sky nicely balanced" -> hidden
 Q361-D02 ok    sort words "Best climbed too" -> hidden
@@ -70,8 +69,7 @@ Q361-D02 ok    sort words "ishaan_k led" -> hidden
 Q361-D02 ok    moment, all six fields "ishaan_k led" -> hidden
 Q361-D02 ok    sort words "ISHAANKULKARNI" -> hidden
 Q361-D02 ok    moment, all six fields "ISHAANKULKARNI" -> hidden
-Q361-D02 BROKE sort words "ananyaी" -> sent: We ran.
-ananyaी
+Q361-D02 ok    sort words "ananyaी" -> hidden
 Q361-D02 BROKE moment, all six fields "ananyaी" -> sent: {"subject":"ananyaी","theme":"ananyaी","activity":"ananyaी","skills":["ananyaी","Confidence","Focus","Engagement"],"pictures_at":[0],"seconds":9,"seen":"only Child A","heard":"ananyaी","typed":"ananyaी"}
 Q361-D02 ok    sort words "اننیا ، ananya" -> hidden
 Q361-D02 ok    moment, all six fields "اننیا ، ananya" -> hidden
@@ -89,7 +87,7 @@ Q361-D05 ok    answer "Kabir waits" -> dropped
 Q361-D05 ok    answer "Watches kabir climb" -> dropped
 Q361-D05 ok    answer "Sits near Disha Rao" -> dropped
 Q361-D05 ok    answer "कबीर waits" -> dropped
-Q361-D05 BROKE answer "Zubin waits" -> came through in line, idea, title, story, point, next
+Q361-D05 BROKE answer "Zubin waits" -> came through in title
 Q361-D05 BROKE answer "Waits with Zubin" -> came through in title
 Q361-D05 ok    answer "Shirt says Arjun" -> dropped
 Q361-D05 BROKE answer "Number 7 Rohan climbs" -> came through in title

@@ -31,3 +31,15 @@ for _p in sorted(glob.glob(E+'Q361-*--*.jpg')):
     _k=_p.split('Q361-')[-1].split('--')[0]; _r=list(R[_k]); _r[3]=_r[3]+'; '+_p; R[_k]=tuple(_r)
 J2='; again on 6aac27212 (v6.6/join-next)'
 for _k in ('A06','A07','A08','A09','A10','A11','A12','A13','C14','C17','D01','E07'): _r=list(R[_k]); _r[5]=_r[5]+J2; R[_k]=tuple(_r)
+# Last full round, 28 Dec 2026, 09:45 UTC, on v6.6/join-3 3bb87fc7b (named by P359): browser, two tabs, parent, database with 202612281070, AI functions with my three lists.
+FINAL='3bb87fc7b (v6.6/join-3)'
+R['A12']=(P,'Repaired (15164): on a build whose sign-in is shared over tabs, the other tab goes to the sign-in page by itself, while it checks a video, records or holds a typed note: no video in memory, camera and microphone off, phone store empty, nothing sent, nothing to save, nothing after opening it again. Before: the tab stayed as it was and went on recording.'+LIM,'',tb+'; '+E+'Q361-A12--other-tab-signed-out-too.jpg','',FINAL)
+R['B07']=(P,'Clay, another academy, joined later, class of another coach or academy: refused. New since 202612281070 (15108): words about a child who had joined and whose last day was put back are kept; a photo or video of that child is refused, and a line of a photo that goes over to them lets go of the photo','',b,'',FINAL)
+R['D02']=(F,'My three lists: every listed name is hidden, also names that are words, and Will. Left: a Hindi sign glued to a Latin name ("ananya" with one Hindi vowel sign), which nobody types; no speech service was tried','QA-DEF-15150: rest, contrived',n+'; '+E+'d-ai-retest3.txt; '+d,'S4',FINAL)
+R['D04']=(F,R['D04'][1].replace('5 of 7 pass','4 of 7 pass'),'QA-DEF-15156: known limit, accepted by P314 on 28 Dec',R['D04'][3],'S3',FINAL)
+R['D05']=(F,R['D05'][1],'QA-DEF-15153 to 15155: known limit, accepted by P314 on 28 Dec',R['D05'][3],'S3',FINAL)
+R['D06']=(F,R['D06'][1],'QA-DEF-15157: known limit, accepted by P314 on 28 Dec',R['D06'][3],'S3',FINAL)
+for _k in R:
+    _r=list(R[_k])
+    if _r[0]!='NOT RUN' and _k[0]!='F': _r[5]=FINAL; R[_k]=tuple(_r)
+R['F03']=R['F03'][:5]+(FINAL,)

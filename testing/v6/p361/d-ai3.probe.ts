@@ -21,7 +21,9 @@ const GROQ = { GROQ_API_KEY: 'gq-key', GROQ_ZDR_CONFIRMED: 'yes' };
 
 type Sent = { url: string; headers: string; body: string; raw: unknown };
 type Got = { status: number; body: any; sent: Sent[]; calls: string[] };
-const chat = (c: unknown) => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(c) } }] }));
+/** The shape of moment-notes since v6.6/ai of 28 Dec, 09:00 UTC: `happened` for `story`, and an idea stands in its point as `try_next`. */
+const shape = (c: any) => (c && typeof c === 'object' && 'story' in c ? { title: c.title, happened: c.story, points: (c.points ?? []).map((p: any, i: number) => ({ ...p, try_next: (c.next ?? []).find((n: any) => n.point === i)?.text ?? null })) } : c);
+const chat = (c0: unknown, c = shape(c0)) => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(c) } }] }));
 const heard = (t: string) => new Response(JSON.stringify({ success: true, result: { text: t, segments: [{ start: 0, text: t, no_speech_prob: 0, avg_logprob: -0.1, compression_ratio: 1 }] } }));
 async function go(kind: 'words' | 'sort' | 'moment', body: BodyInit | null, answer: () => Response | Promise<Response>, over: Partial<Deps> = {}, token = 'good'): Promise<Got> {
   const sent: Sent[] = [], calls: string[] = [];
