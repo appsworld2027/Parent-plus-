@@ -94,7 +94,7 @@ export const nobodysName = (raw: string): boolean => { const k = norm(raw); retu
 /** Behind a name: somebody does something. */
 const IS_DOING = new Set([...PEOPLE_DO].filter(w => !/^(?:ka|ki|ke|se|का|की|के|से)$/.test(w))), TO_PERSON = words('give gave help helped ask asked tell told show showed remind praise encourage encouraged watched saw let paired');
 /** Also names, and nothing one says of a class: typed in small letters they are the child. */
-const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol veer vir jeet aman chetan naina kiran suman');
+const HARDLY_WORDS = words('raj ravi akash aakash gaurav vijay vijaya ajay krishna ganesh lakshmi laxmi durga saraswati shiva hari shyam garima mahima vikas tejas anmol vir jeet aman chetan naina kiran suman');
 const COMMON_WORD = (w: string): boolean => !HARDLY_WORDS.has(norm(w));
 /** Letters this rule cannot read (Urdu, Cyrillic and others): a name in them would not be found, so the sentence is not sent. */
 export const unreadable = (text: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}\u0900-\u0D7F]/u.test(text.replace(UNSEEN, ''));
