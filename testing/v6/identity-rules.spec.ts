@@ -97,11 +97,14 @@ test('publishing says which of the coach’s own words it could not show', async
 });
 // Founder, 26 Dec 2026, "Keep link working" (GAP-12). Coach Ananya, and a child Ananya Iyer who joined later; fictional.
 for (const made of [true, false]) test(`a child with the coach’s first name joins: the address the server made ${made ? 'stays everywhere' : 'closed, without the server’s word: the page’s long link, as before'}`, async ({ page }) => {
-  await likeSafari(page); await page.addInitScript(() => { (window as any).__tabs = []; window.open = (() => { const tab = { opener: 1, location: { href: '' }, close() { /* nothing */ } }; (window as any).__tabs.push(tab); return tab; }) as never; });
+  await likeSafari(page); await page.addInitScript(() => { (window as any).__tabs = []; window.open = (() => { const tab = { opener: 1, location: { href: '' }, close() { /* nothing */ } }; (window as any).__tabs.push(tab); return tab; }) as never;
+    const w = window as any, write = HTMLCanvasElement.prototype.toBlob; w.__drawn = 0; HTMLCanvasElement.prototype.toBlob = function (done, ...more) { write.call(this, b => { done(b); w.__drawn++; }, ...more); }; });
   await open(page, SUBJECTS[0], { live: true, childName: 'Ananya Iyer', addressMade: made }); await go(page, 'pubshare'); const body = page.getByTestId('v6-pubshare'), want = made ? /\/c\/ananya-drawing$/ : /\/c\/[0-9a-f]{64}$/;
   await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 }); if (made) await expect(body).toContainText('/c/ananya-drawing'); else await expect(body).not.toContainText('/c/ananya-drawing');
   await page.getByRole('button', { name: /^Copy page link/ }).click(); await expect.poll(() => page.evaluate(() => (window as any).__did.at(-1))).toMatch(want); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
   for (const app of ['WhatsApp', 'Facebook']) await page.getByRole('button', { name: `Share on ${app}`, exact: true }).click(); await expect.poll(() => page.evaluate(() => (window as any).__tabs.map((t: any) => decodeURIComponent(t.location.href)))).toEqual([expect.stringMatching(want), expect.stringMatching(want)]);
-  await page.getByRole('button', { name: 'Share on Instagram', exact: true }).click(); await expect.poll(() => page.evaluate(() => (window as any).__did.at(-1)), { timeout: 20_000 /* a browser writes the picture when it has a quiet moment: on a busy machine that is seconds */ }).toBe('share coach-plus-story.png');
+  // Safari shares only in the tap, so the picture is made as the screen opens (parts.tsx). A tap before it is ready saves the picture instead: here it is ready, and stays the one.
+  const drawn = () => page.evaluate(() => (window as any).__drawn as number); await expect.poll(async () => { const n = await drawn(); await page.waitForTimeout(500); return n > 0 && n === await drawn(); }, { timeout: 25_000 }).toBe(true);
+  await page.getByRole('button', { name: 'Share on Instagram', exact: true }).click(); await expect.poll(() => page.evaluate(() => (window as any).__did.at(-1))).toBe('share coach-plus-story.png');
   await button(page, 'Back').click(); await button(page, 'Unpublish').click(); await expect(page.getByText(made ? 'Your page is off. Its link opens again when you publish.' : 'Your page is off. The old link no longer works.', { exact: true })).toBeVisible();
 });
