@@ -114,11 +114,11 @@ Parent branch `v6.6/development` (from `main` 8713d7467); each lane has its own 
 
 **The list of what is not V6.6 yet** (`testing/v6/not-yet-v66.json`, read by `testing/v6/notYet.ts` and `check:v6`):
 
-1. One line for each screen V6.6 changes, and one for the bottom bar with its "Home" words, each with its row in TRACE.csv. A new screen needs no line: its row is "To do" until it has a route.
+1. One line for each earlier screen that looks different in V6.6, and one for the bottom bar with its "Home" words, each with its rows in TRACE.csv. What does not show in a screen's look (CHG-51, the message behind Sent) stands only in TRACE.csv. A new screen needs no line: its row is "To do" until it has a route.
 2. A listed screen is compared **in full** with V6.5, so it cannot drift while it waits. Every other screen is compared with V6.6. Nothing is skipped, and no limit is wider.
 3. Whoever builds a screen takes its line out in the same change. If they forget, the comparison with V6.5 turns red and names the list; `testing/v6/not-yet-v66.spec.ts` proves that each listed screen really differs between the two prototypes, so an entry can never pass by accident.
 4. The bar can go before or after any screen: its look, its tabs and its words are put into whichever prototype the screen is compared with.
-5. `check:v6` fails when a listed row is "Done", when a line has no row, when a line is added that was not there when the lock moved (`listAtTheLock` in LOCK.json), or when V6.5 stays although the list is empty.
+5. `check:v6` fails when a listed row or one of its changes (`V6.6-CHG-..`) is "Done", when a line has no row, when a line is added that was not there when the lock moved (`listAtTheLock` in LOCK.json), or when V6.5 stays although the list is empty.
 6. `V6_NOT_YET=off npm run test:v6 -- <spec>` compares with V6.6 whatever the list says: to see what is left, and for the last test. **The list has to be empty before V6.6 is called done.** Then `coach-plus-v6.5.html` and `before` in LOCK.json are removed; Git keeps them.
 
 ## Checks on GitHub (founder, 26 Dec 2026: they must not hold up fast work)

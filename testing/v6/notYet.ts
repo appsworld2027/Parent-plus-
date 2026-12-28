@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-export type NotYet = { trace: string; not_yet: string; /** A screen, by its name in the prototype. */ route?: string; /** What stands on many screens. */ part?: 'bar' };
+export type NotYet = { trace: string; /** The rows of TRACE.csv that say what changes; none may be Done while the line stands. */ changes: string[]; not_yet: string; /** A screen, by its name in the prototype. */ route?: string; /** What stands on many screens. */ part?: 'bar' };
 export const LIST: NotYet[] = JSON.parse(readFileSync(resolve('testing/v6/not-yet-v66.json'), 'utf8'));
 const strict = process.env.V6_NOT_YET === 'off';
 export const listed = (what: { route?: string; part?: string }) => strict ? undefined : LIST.find(l => what.part ? l.part === what.part : l.route === what.route);
