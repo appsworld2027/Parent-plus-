@@ -340,6 +340,9 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     return () => { active = false; subscription.remove(); };
   }, []);
 
+  // After a reset link this tab belongs to whoever is signed in here: what the screens of the link's account had read is not theirs, as when the sign-in library tells of a change.
+  const takeOver = (here: Session) => { if (lastUser.current !== here.user.id) seen.forget(); lastUser.current = here.user.id; setSession(here); };
+
   const logout = useCallback(async (options?: { keepDrafts?: boolean; everywhere?: boolean }) => {
     if (!supabase) return null;
     dismiss();
@@ -349,7 +352,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       const here = await supabase.auth.getSession().then(r => r.data.session, () => null);
       if (here && here.user.id !== link.user.id) {
         await endSessionsWithKey(link.access_token, 'local');
-        setHeld(null); lastUser.current = here.user.id; /* from here on this tab is theirs */ setSession(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        setHeld(null); takeOver(here); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
         return null;
       }
     }
@@ -377,7 +380,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     await setPasswordWithKey(token, password);
     // Nobody else holds the link's own sign-in when another account is signed in here, so it ends too.
     const othersEnded = await endSessionsWithKey(token, same ? 'others' : 'global');
-    if (here && !same) { lastUser.current = here.user.id; setSession(here); }
+    if (here && !same) takeOver(here);
     return { othersEnded, otherAccount: !!here && !same };
   }, []);
 
