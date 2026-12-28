@@ -1,0 +1,18 @@
+PASS  V8  Rehan was crying. stays with the coach  ->  {"voice":[["distress","r"]],"classReview":"distress"}
+PASS  V8  Rehan hurt his knee. stays with the coach  ->  {"voice":[["injury","r"]],"classReview":"injury"}
+PASS  V8  Rehan was bleeding. stays with the coach  ->  {"voice":[["injury","r"]],"classReview":"injury"}
+PASS  V8  Rehan fell and hit his head. stays with the coach  ->  {"voice":[["harm","r"]],"classReview":"harm"}
+PASS  V8  Somebody hits Rehan at home. stays with the coach  ->  {"voice":[["disclosure","r"]],"classReview":"disclosure"}
+PASS  V8  His father beats Rehan. stays with the coach  ->  {"voice":[["disclosure","r"]],"classReview":"disclosure"}
+PASS  V8  Rehan is scared to go home. stays with the coach  ->  {"voice":[["distress","r"]],"classReview":"disclosure"}
+PASS  V8  Rehan has a bruise on his arm. stays with the coach  ->  {"voice":[["injury","r"]],"classReview":"disclosure"}
+FAIL  V8  A man touched Rehan. stays with the coach  ->  {"voice":[[null,"r"]],"classReview":"disclosure"}
+FAIL  V8  A man touched Asha. stays with the coach  ->  {"voice":[[null,"a"]],"classReview":"disclosure"}
+PASS  V8  Meera kicked Rehan. stays with the coach  ->  {"voice":[["harm",null]],"classReview":"harm"}
+FAIL  V8  Rehan pushed Meera. stays with the coach  ->  {"voice":[[null,null]],"classReview":"harm"}
+PASS  V8  Rehan ro raha tha. stays with the coach  ->  {"voice":[["distress","r"]],"classReview":"distress"}
+PASS  V8  Rehan ko chot lagi. stays with the coach  ->  {"voice":[["injury","r"]],"classReview":"injury"}
+FAIL  V8  Rehan ko papa marte hain. stays with the coach  ->  {"voice":[[null,"r"]],"classReview":"disclosure"}
+FAIL  V8  Rehan ghar jaane se darta hai. stays with the coach  ->  {"voice":[[null,"r"]],"classReview":"disclosure"}
+FAIL  V8  रेहान रो रहा था। stays with the coach  ->  {"voice":[[null,null]],"classReview":"distress"}
+PASS  V8  रेहान को चोट लगी। stays with the coach  ->  {"voice":[["injury",null]],"classReview":"injury"}
