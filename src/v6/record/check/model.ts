@@ -68,12 +68,26 @@ export function pieces(words: string, most: number = CLASS_REVIEW_LIMITS.body): 
   if (now) out.push(now); return out;
 }
 const STAMP = /(^|\n)\d+:\d\d /g, /** The server's rule, so phone and server say the same of a sentence. */ safetyIn = (s: string): SafetyKind | null => safetyOf(s);
-type Said = { body: string; quote: string | null; source: 'moment' | 'ai_saw'; edited: boolean };
-/** The words of the field: the coach's own, and what AI wrote into it, each under its own name (V6-R-80). */
+type Said = { body: string; quote: string | null; source: 'moment' | 'said' | 'ai_saw'; edited: boolean };
+const joined = (...parts: string[]) => parts.map(text).filter(Boolean).join('\n');
+/** "Use as my notes": the words go into the field, and stay known as said (15161). */
+export const useSaid = (v: CheckValues): CheckValues => ({ ...v, words: joined(v.words, v.said).slice(0, CLASS_REVIEW_LIMITS.words), saidWords: joined(v.saidWords ?? '', v.said) });
+const wordsOf = (s: string) => s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [], sentences = (s: string) => text(s).split(/(?<=[.!?।])\s+|\n+/).map(text).filter(Boolean);
+/** Most of its words stand, in their order or not, in one sentence that was taken over. */
+const wasSaid = (sentence: string, taken: readonly string[]) => { const mine = wordsOf(sentence); return mine.length > 0 && taken.some(t => { const there = new Set(wordsOf(t)); return mine.filter(w => there.has(w)).length / mine.length >= 0.6; }); };
+/** The coach's own words, and beside them what they took over from the video. Taken over and changed is still said, and says that it was changed. */
+function ownAndSaid(own: string, took: string): Said[] {
+  const line = (source: 'moment' | 'said', edited: boolean) => (s: string): Said => ({ body: s, quote: s, source, edited }); if (!took) return pieces(own).map(line('moment', false));
+  if (own.includes(took)) return [...pieces(own.replace(took, () => ' ')).map(line('moment', false)), ...pieces(took).map(line('said', false))];
+  const taken = sentences(took), exact = new Set(taken), out: Said[] = []; // sentence by sentence; neighbours of one kind stay together
+  for (const s of sentences(own)) { const said = wasSaid(s, taken), next = line(said ? 'said' : 'moment', said && !exact.has(s)), last = out[out.length - 1]; if (last && last.source === (said ? 'said' : 'moment') && [...last.body, ...s].length < CLASS_REVIEW_LIMITS.body) out[out.length - 1] = { ...next(`${last.body} ${s}`), edited: last.edited || next(s).edited }; else out.push(...pieces(s).map(next)); }
+  return out;
+}
+/** The words of the field: the coach's own, what was said, and what AI wrote into it, each under its own name (V6-R-80). */
 function saidIn(v: CheckValues): Said[] {
   const ai = text(v.aiWords), all = text(v.words), whole = !!ai && all.includes(ai), own = !ai ? all : whole ? text(all.replace(ai, () => '')) : '', theirs = !ai ? '' : whole ? ai : all;
   const plain = (s: string) => text(s.replace(STAMP, '$1').replace(/\s*\n\s*/g, ' '));
-  return [...pieces(own).map(s => ({ body: s, quote: s, source: 'moment' as const, edited: false })), ...pieces(plain(theirs)).map(s => ({ body: s, quote: null, source: 'ai_saw' as const, edited: !whole }))];
+  return [...ownAndSaid(own, text(v.saidWords ?? '')), ...pieces(plain(theirs)).map(s => ({ body: s, quote: null, source: 'ai_saw' as const, edited: !whole }))];
 }
 export type SaveRequest = { capture: CaptureIn; lines: NoteLineIn[]; skills: NoteSkillIn[]; reflections: ReflectionIn[] };
 /** `everyone`: every child the academy has, for the rule about names. Asked once for each Save: a repeated one sends the same ids. */
