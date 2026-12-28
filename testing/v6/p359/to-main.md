@@ -16,9 +16,9 @@ P359, 28 Dec 2026, for P314. Prepared only: no pull request is open, and the fou
 | # | What | Who |
 |---|---|---|
 | 1 | The founder's word for `main` | Founder |
-| 2 | **V6-R-77 is not kept in one place.** Feedback, To parents, Voice uploads the sound to the cloud bucket `voice-notes`, for up to 24 hours (`src/v6/students/VoicePanel.tsx:29`, `src/voice/service.ts:43`). Master 6.7, point 3, says it must already use `review-words`. It is what V6.5 does on the public site today, so `main` gets no worse; but V6.6 promises otherwise. Move it before `main`, or go with the rule marked open | P314 |
-| 3 | Are `review-words`, `review-sort` and `moment-notes` deployed, with their three switches off? This repository does not say so. Not deployed is safe by design (the app falls back to the coach's own words) but should be looked at once on the site | P314 |
-| 4 | v6.6/ai-2 e3a40b3d9 (harm between two children of one name and a third asks about all three): after `main`, **before any AI switch is turned on** | P364, P314 |
+| 2 | **Voice under Feedback, To parents, needs `review-words`.** Since #950 (QA-DEF-15048) it keeps no sound in the cloud. The public site turns speech into words today by the old way; with the switch off, V6.6 says "Voice isn’t available right now. Type it instead." Switch it on when V6.6 goes live (P314 has asked the founder), or go without voice there for a while | Founder, P314 |
+| 3 | `review-words`, `review-sort` and `moment-notes` are not deployed (P314, 28 Dec). Safe by design: the app falls back to the coach's own words | P314 |
+| 4 | v6.6/ai-2 (harm between children of one name): after `main`, **before `review-sort` or `moment-notes` is switched on** | P364, P314 |
 | 5 | One look at the Vercel preview of the commit. `vercel.json` changed: the address of a font that does not exist answers 404 instead of the app's page. NOT RUN on a preview by P359 | P314 |
 
 ## 3. Order of the steps
@@ -27,8 +27,8 @@ P359, 28 Dec 2026, for P314. Prepared only: no pull request is open, and the fou
 2. Pull request `v6.6/development` into `main` with the text below, ready at once: one full run, about 25 minutes. Reviewers' yes for that commit.
 3. Merge commit by P314. Wait for Vercel, open the public site: sign in with a fictional coach, Home, Record a sound, Save, Recordings, a class review without AI, Feedback.
 4. Wait for the full run on `main`.
-5. **Not** on the same day: `202612281900`. It closes voice notes for everybody. Point 2 and "Type instead" (`createTypedVoiceNote`) must be moved first, or typed messages stop too (DATABASE_CHANGES.md, section 12). It also takes the voice of the old app away, so it ends the easy way back.
-6. `v6.6/records-join` (records and reports only) and ai-2 as the first small pull requests after it.
+5. **Not** on the same day: `202612281900`. It closes voice notes for everybody. V6 itself no longer needs voice notes since #950; the screens from before V6 still do (DATABASE_CHANGES.md, section 12). It also takes the voice of the old app away, so it ends the easy way back.
+6. `v6.6/records-join` (records and reports only) went in with #950.
 
 ## 4. Way back
 
@@ -63,11 +63,11 @@ P359, 28 Dec 2026, for P314. Prepared only: no pull request is open, and the fou
 > Live on `parentplus-dev` since 28 Dec 2026, all additive: 202612281000, 1010, 1020, 1030, 1040, 1050, 1060, 1070, and the Edge Function `picture-cleanup`. **Not applied, on purpose:** 202612281900. This pull request applies nothing. The public site and the previews use this same database.
 >
 > ### Known gaps
-> - Voice under Feedback, To parents, still uploads the sound for up to 24 hours, as today (V6-R-77 is open for it). *Take this line out if it was moved before.*
-> - v6.6/ai-2 e3a40b3d9 is not in; it must be before an AI switch is turned on.
+> - Voice under Feedback, To parents, gives words only while `review-words` is deployed and switched on; until then the tab says so and asks the coach to type.
+> - v6.6/ai-2 is not in; it must be before the AI that sorts notes is switched on.
 > - NOT RUN: a real phone, its microphone and camera, Safari, a screen reader, a real AI answer inside the app, many users at once. Fictional data only.
 >
 > ### Evidence
-> - #945 to #949, each on a green `ready-to-merge`. On the last commit's files: 14,367 unit and 3,387 component tests, 2 expected failures. First download, measured on 758ad5055: 394 KB for a coach, 388 for a parent, 535 for a visitor (limits 450, 450, 600).
+> - #945 to #950, each on a green `ready-to-merge`. On the last commit's files: 14,367 unit and 3,387 component tests, 2 expected failures. First download, measured on 758ad5055: 394 KB for a coach, 388 for a parent, 535 for a visitor (limits 450, 450, 600).
 > - Testers: P363 323 rows pass, 0 fail, 6 not run on 8bed5a8ce, names repeated on c3bc8aa89 (10 of 10); P360 no blocking fault on 87f1f9d60. Report: `testing/results/reports/2026-12-28/`.
 > - Reviewers: P357 and P358 MERGE for each train; P314's reviewer for the AI rules.
