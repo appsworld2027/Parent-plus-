@@ -2,7 +2,8 @@
 import type { RecordAsk } from '../../shell/sheets';
 import { seen } from '../../shell/seen';
 import type { CheckValues, Taken } from '../check/types';
-import { UNFINISHED_MS, mayStay, onThisPhone, type PhoneSound } from '../store';
+import { onThisPhone } from '../store/here';
+import { UNFINISHED_MS, mayStay, type PhoneSound } from '../store/store'; // not its index: that one brings the screens' sign-in along
 
 export type Unfinished = { taken: Taken; values: CheckValues | null; ask: Omit<RecordAsk, 'back' | 'way'> };
 type Store = Pick<typeof onThisPhone, 'saveDraft' | 'draft' | 'dropDraft'>;
