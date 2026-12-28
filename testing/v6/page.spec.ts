@@ -69,3 +69,12 @@ test('under Safari’s rule: Copy page link, the Instagram story and Web page li
   await button(page, 'Share on Instagram').click(); await expect.poll(did).toEqual([expect.stringMatching(LINK), 'share coach-plus-story.png']);
   await page.getByRole('button', { name: /^More ways to share/ }).click(); await page.getByRole('button', { name: /Web page link/ }).click(); await expect.poll(did).toHaveLength(3); expect((await did())[2]).toMatch(LINK);
 });
+// The title takes more or less room after the page was measured, as when very large letters settle (QA-DEF-15035, reported by P314): the page fills the screen again, and "Correct what parents read" stays under it.
+test('Your page fills the screen again when its title grows or shrinks', async ({ page }) => {
+  await open(page, SUBJECTS[0]); await go(page, 'page'); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 9000 });
+  const left = async () => { const body = (await page.getByTestId('v6-body').last().boundingBox())!, bar = (await page.getByTestId('v6-publish-bar').boundingBox())!; return { under: Math.round(body.y + body.height - bar.y - bar.height), room: Math.round(body.height) }; }, first = await left();
+  /** So many points more for the title bar, as a title in larger letters takes them. */
+  const title = (more: number) => page.getByTestId('v6-body').last().evaluate((e, n) => { let at: Element = e; while (!at.previousElementSibling) at = at.parentElement!; (at.previousElementSibling as HTMLElement).style.marginBottom = `${n}px`; }, more);
+  const fills = async (room: number) => { await expect.poll(async () => (await left()).room).toBe(room); await expect.poll(async () => Math.abs((await left()).under - first.under)).toBeLessThanOrEqual(1); };
+  await title(130); await fills(first.room - 130); await title(0); await fills(first.room); await expect(page.getByTestId('v6-correct-row')).toBeVisible();
+});

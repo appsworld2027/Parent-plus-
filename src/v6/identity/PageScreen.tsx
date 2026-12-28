@@ -1,5 +1,5 @@
 // V6-SCR-39 Your page (CHG-20): the page as a parent reads it, with one bar under it: publish, or unpublish and share. After Publish comes the celebration (V6-R-66).
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useWindowDimensions, View, type ScrollView } from 'react-native';
 import { Btn, T, useRoom } from '../../ui/v6/kit';
 import { Banner, Title } from '../../ui/v6/parts';
@@ -59,14 +59,18 @@ function Bar({ data, facts, reload, settled, onCorrect }: Parts & { /** This ope
     </View></>;
 }
 /** The page and its bar fill the screen exactly, as V6.5 draws them; "Correct what parents read", which V6.5 has no place for, is reached by scrolling on (05-DECISIONS section 23). */
-function Whole({ data, facts, reload, scroll }: Parts & { scroll: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
-  const { coach } = useLook(), { width, height } = useWindowDimensions(), at = `${width} ${height}`, [seen, setSeen] = useState({ at: '', h: 0 }), [needs, setNeeds] = useState(0), whole = seen.at === at ? seen.h : 0, h = whole && Math.max(whole, needs), settled = useRef(false), [open, setOpen] = useState(false);
+function Whole({ data, facts, reload, scroll, room }: Parts & { /** How high the part between the title and the menu is. */ room: number; scroll: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
+  const { coach } = useLook(), { width, height } = useWindowDimensions(), [open, setOpen] = useState(false), [seen, setSeen] = useState({ at: '', h: 0 }), [needs, setNeeds] = useState(0), settled = useRef(false);
+  // Measured again when the title or the menu takes more or less room (QA-DEF-15035).
+  const at = `${width} ${height} ${Math.round(room)}`, whole = seen.at === at ? seen.h : 0, h = whole && Math.max(whole, needs);
+  // Free to fill the screen again it may be exactly as high as before, and then no layout event comes: so it is asked.
+  const box = useRef<React.ComponentRef<typeof View>>(null); useLayoutEffect(() => { if (whole) return; let live = true; box.current?.measure((_x, _y, _w, high) => { if (live && high > 0) setSeen({ at, h: high }); }); return () => { live = false; }; }, [at, whole]);
   const correct = () => { setOpen(true); requestAnimationFrame(() => scroll.current?.scrollTo?.({ y: h, animated: true })); };
-  return <><View style={h ? { height: h } : [FILLS, needs > 420 && { minHeight: needs }]} onLayout={e => { if (!whole) setSeen({ at, h: e.nativeEvent.layout.height }); }}>
+  return <><View ref={box} style={h ? { height: h } : [FILLS, needs > 420 && { minHeight: needs }]} onLayout={e => { if (!whole) setSeen({ at, h: e.nativeEvent.layout.height }); }}>
     <PageInApp page={ownPage(data, coach)} onNeeds={setNeeds}><Bar data={data} facts={facts} reload={reload} settled={settled} onCorrect={correct} /></PageInApp></View>
     {(h > 0 || open) && <Correct data={data} facts={facts} reload={reload} open={open} setOpen={setOpen} onClass={() => { settled.current = true; }} />}</>;
 }
 export function PageScreen() {
-  const { t } = useLook(), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  return <IdentityPage title={t('page.your-page')} sub={live => t(live ? 'page.sub-live' : 'page.sub-draft')} contentStyle={IN_APP} scrollRef={scroll}>{(data, facts, reload) => <Whole data={data} facts={facts} reload={reload} scroll={scroll} />}</IdentityPage>;
+  const { t } = useLook(), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null), [room, setRoom] = useState(0);
+  return <IdentityPage title={t('page.your-page')} sub={live => t(live ? 'page.sub-live' : 'page.sub-draft')} contentStyle={IN_APP} scrollRef={scroll} onRoom={setRoom}>{(data, facts, reload) => <Whole data={data} facts={facts} reload={reload} scroll={scroll} room={room} />}</IdentityPage>;
 }

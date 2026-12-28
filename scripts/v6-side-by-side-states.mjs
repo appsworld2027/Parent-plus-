@@ -38,22 +38,46 @@ export const SCREEN_STATES = [
 
 /** The words of a screen: small letters, no numbers (a recording's time runs), no signs. */
 export const wordsOf = (texts) => new Set(texts.join(' ').toLowerCase().match(/\p{L}+/gu) ?? []);
-/** Which state a comparison shows. The row its test names; else the state whose words are most like it, where a word that few states have counts more. Under half alike it is none. */
-export function pickState({ title, words }, states) {
+/** The step of the record sheet, from what the prototype holds for it (testing/v6/gallery.ts): its words alone are too much alike. */
+const stepOf = ({ step, mode, st, ai, ask, fail, shr }) => [step === 'review' && ask === 'draft' ? '' : step, ask ?? '', ...(ask ? [] : step === 'shoot' ? (fail ? [fail === 'empty' ? 'empty' : 'refused'] : [mode, /^(rec|hold)$/.test(st) ? st : 'ready']) : step === 'review' ? [mode, ai ?? '', shr ? 'shared' : ''] : step === 'kept' ? [shr ? 'shared' : ''] : [])].join(' ');
+/** Which state a comparison shows. The row its test names; else the state whose words are most like it, where a word that few states have counts more. Under half alike it is none. On the record sheet only states of the same step come into question.
+ * @param {{ title: string, words?: string[], held?: object }} shot @param {{ id: string, words: string[], held?: object }[]} states */
+export function pickState({ title, words = [], held }, states) {
   const named = [...new Set(title.match(/V6-SHT-\d+/g) ?? [])]; if (named.length === 1 && states.some((s) => s.id === named[0])) return named[0];
+  if (held) { states = states.filter((s) => s.held && stepOf(s.held) === stepOf(held)); if (states.length < 2) return states[0]?.id; }
   const all = states.map((s) => [s.id, wordsOf(s.words)]), here = wordsOf(words); if (!here.size) return undefined;
   const weight = (w) => { const n = all.filter(([, have]) => have.has(w)).length; return n ? Math.log(1 + states.length / n) : 0.3; };
   const sum = (set) => [...set].reduce((n, w) => n + weight(w), 0);
   const best = all.map(([id, have]) => [id, sum(have.intersection(here)) / sum(have.union(here))]).sort((a, b) => b[1] - a[1])[0];
   return best && best[1] >= 0.5 ? best[0] : undefined;
 }
+/** The tests whose titles say that they compare. Specs of the new screens and sheets come in whole (specsFor). */
+export const TITLES = 'match|V6’s empty card|shows the V6 card|as V6 (does|counts|asks|draws)|sees V6.s page';
+/** Two states with the same words (an activity ticked or not) cannot be told apart by them. */
+export const sameWords = (a, b) => { const [x, y] = [wordsOf(a), wordsOf(b)]; return x.size > 0 && x.size === y.size && x.isSubsetOf(y); };
+/** [what V6 says and the picture does not, what stands in the picture instead]. Held against V6's own untouched state when it is known: a test may have changed the prototype before it opened.
+ * @param {{ words?: string[], sheet?: string[], changed?: string[][] }} shot @param {{ words: string[], sheet: string[] } | undefined} state @returns {string[][]} */
+export function replacedWords({ words = [], sheet = [], changed = [[], []] }, state) {
+  if (!state) return changed;
+  const less = (a, b) => { const left = [...b]; return a.filter((w) => { const i = left.indexOf(w); if (i >= 0) left.splice(i, 1); return i < 0; }); }, [own, now] = sheet.length ? [state.sheet, sheet] : [state.words, words];
+  return [[...new Set([...changed[0], ...less(own, now)])], [...new Set([...changed[1], ...less(now, own)])]];
+}
+/** How light the pictures of a page may become, and the most a page may weigh with a little room left: it is opened on a phone's connection. 540 points is what half a phone's width can show. */
+export const LIGHT = [{ width: 540, quality: 0.52 }, { width: 540, quality: 0.42 }, { width: 480, quality: 0.4 }, { width: 420, quality: 0.36 }];
+const HEAVY = 14_700_000;
+/** The next, lighter step for a page of so many bytes; undefined when it is light enough. */
+export function lighter(bytes, step) {
+  if (bytes <= HEAVY) return undefined;
+  if (step + 1 >= LIGHT.length) throw new Error(`A page of ${(bytes / 1e6).toFixed(1)} MB: more than 15 MB is too heavy, and its pictures cannot be lighter and still be read`);
+  return step + 1;
+}
 const key = (x) => `${x.spec} ${x.title}`;
 /** Playwright tries a failed test again: only its last try counts. */
 export const latest = (shots) => shots.filter((x) => x.retry === Math.max(...shots.filter((y) => key(y) === key(x) && y.subject === x.subject).map((y) => y.retry)));
 /** A comparison is different when its test says so: a test may first put a recorded decision aside. `stopped`: tests that failed before there was a picture. */
 export function tally(shots, failed) {
-  const bad = shots.filter((x) => failed.has(key(x))), seen = new Set(bad.map(key));
-  return { comparisons: shots.length, different: bad.length, differences: bad.reduce((n, x) => n + x.differences.length, 0), stopped: [...failed].filter((f) => !seen.has(f)) };
+  const measured = shots.filter((x) => !x.looked), bad = measured.filter((x) => failed.has(key(x))), seen = new Set(bad.map(key));
+  return { comparisons: measured.length, looked: shots.length - measured.length, different: bad.length, differences: bad.reduce((n, x) => n + x.differences.length, 0), stopped: [...failed].filter((f) => !seen.has(f)) };
 }
 /** The rows of TRACE.csv that the app has: done, or in progress with both code and a test. A row that was only opened again, or only names old code to start from, is not built. */
 export const builtRows = (csv) => new Set(csv.split('\n').map((l) => [...l.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1] ?? m[2])).filter(([, , , , status, , code, tests]) => status === 'Done' || (status === 'In progress' && code && tests)).map(([id]) => id));
