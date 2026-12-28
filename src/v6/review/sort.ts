@@ -18,7 +18,7 @@ export type SortContext = {
 export type DraftLine = {
   id: string; section: 'class' | 'student' | 'you' | 'next'; student: string | null; text: string; quote: string | null; from: number | null; at: number | null; source: NoteSource; on: boolean; edited: boolean; /** Taken from "he" or "she". */ guess: boolean;
   /** A question: these children it may be; none with `unknown`: a name that is not on the list. `key`: lines that one answer settles. */ ask: string[]; unknown: boolean; said: string | null; key: string | null;
-  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; capture?: string | null;
+  activity: Act | null; worked: boolean | null; skills: { skill: string; value: SkillValue }[]; theme: string | null; safety: SafetyKind | null; /** It is saved already, as a moment that waits for this review. */ waiting?: boolean; /** Changed since it was saved. */ touched?: boolean; capture?: string | null;
 };
 export const kindOf = (l: DraftLine): 'ask' | 'line' => (l.ask.length || l.unknown ? 'ask' : 'line');
 export const ALWAYS = ['Confidence', 'Focus', 'Engagement'] as const;
@@ -60,6 +60,8 @@ export function skillsIn(text: string, skills: readonly string[]): DraftLine['sk
 }
 export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
 
+/** The safety kind of words the coach typed. */
+export const safetyOfText = (text: string): SafetyKind | null => safetyIn({ text, safety: safetyOf(text) }, text);
 /** "Kicked the ball" is football, not harm (P314, 28 Dec 2026). Asked again without it, so "kicked the ball at Aarav and hurt him" stays. The same rule belongs in the server's safe.ts; when it stands there this one changes nothing. */
 const BALL = /(?<![\p{L}])kick(?:s|ed|ing)?\s+(?:(?:the|a|his|her|their|my|our)\s+)?(?:\p{L}+\s+){0,2}?(?:foot)?balls?(?![\p{L}])/giu;
 const safetyIn = (s: { text: string; safety: SafetyKind | null }, shownAsHim: string): SafetyKind | null => (s.safety && BALL.test(s.text) ? (BALL.lastIndex = 0, safetyOf(s.text.replace(BALL, 'played')) ?? safetyOf(shownAsHim.replace(BALL, 'played'))) : s.safety);
@@ -103,9 +105,12 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
   return out;
 }
 
-/** The coach says who is meant: a child, or nobody (null). One answer settles every line with that spelling; two children of one name are asked each time. */
+/** One of two children with this name: only they can be meant. Any other question may be about anybody, or no child. */
+export const oneOfTwo = (l: DraftLine): boolean => l.ask.length > 1;
+/** The coach says who is meant: a child, or null: "Not a child", and of two children of one name "Leave it out". One answer settles every line with that spelling; two children of one name are asked each time. */
 export function answerAsk(lines: readonly DraftLine[], at: number, student: string | null): DraftLine[] {
-  const key = lines[at]?.key; return lines.map((l, i) => (i !== at && (!key || l.key !== key) ? l : { ...l, ask: [], unknown: false, key: null, student, ...(student ? { section: 'student' as const, on: true } : { section: 'class' as const, on: false, skills: [] }) }));
+  const key = lines[at]?.key;
+  return lines.flatMap((l, i) => (i !== at && (!key || l.key !== key) ? [l] : student === null && oneOfTwo(l) ? [] : [{ ...l, ask: [], unknown: false, key: null, student, on: true, ...(student ? { section: 'student' as const } : { section: 'class' as const, guess: false, skills: [], text: (l.quote ?? l.text).replace(/[.।\s]+$/, '') }) }]));
 }
 
 /* ---------- what review-sort answered ---------- */
