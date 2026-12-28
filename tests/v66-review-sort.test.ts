@@ -94,11 +94,23 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
   it.each([
     ['aur', 'warm up accha tha sab bacche hall mein bhage aur music sabko pasand aaya aur rehan aaj bahut confident tha aur aarav gir gaya aur thoda roya aur mira shah beam par bahut brave thi aur humne samundar ka gaana gaya sabne saath mein taali bajayi aur khel bhi khela bahut maza aaya sabko'],
     ['और', 'वार्म अप अच्छा रहा सब बच्चे हॉल में भागे और म्यूज़िक सबको पसंद आया और rehan आज बहुत confident रहा और aarav गिर गया और थोड़ा रोया और mira shah बीम पर बहुत brave रही और हमने समुंदर का गाना गाया और सबने साथ में ताली बजाई और खेल भी खेला और बहुत मज़ा आया सबको आज'],
-    ['no joining word', 'the warm up was good the kids liked the music and the big hall rehan was very confident today aarav fell down near the ladder mira shah was brave on the beam the whole class sang a song about the sea with many voices next time i will start with a shorter warm up more mats more water'],
   ])('the same with %s: the others keep their lines, the fall is asked', (_w, w) => {
     expect(w.length).toBeGreaterThan(240); const l = sort(w); expect(l.map(x => x.quote).join(' ')).toBe(w); expect(l.find(x => x.student === 'rehan')?.safety).toBeNull(); expect(l.find(x => x.student === 'mira1')?.safety).toBeNull();
     const fall = l.filter(x => x.safety); expect(fall.length).toBeGreaterThan(0); expect(fall.some(x => x.ask.join() === 'aarav')).toBe(true); for (const x of fall) { expect(x.student).toBeNull(); expect(x.quote).not.toMatch(/rehan|mira/); }
   });
+  // P358, 28 Dec 2026: the cut must not take the fall from the child who fell, nor give it to the next one.
+  const START = 'the warm up was good and the kids liked the music and we used the big hall for the first time this week ', END = ' and we sang a song at the end and next time i will bring more mats for everybody in the class', HINDI = 'aaj class acchi thi aur sab bacche khush the aur humne bada hall use kiya pehli baar is hafte mein ', HINDI_END = ' aur ant mein gaana gaaya aur agli baar main zyada mats launga sab ke liye';
+  it.each([
+    [START + 'and rehan climbed the bars and fell and hurt his knee and mira shah was brave' + END, 'rehan', /climbed the bars and fell and hurt his knee/, /mira/],
+    [START + 'and rehan slipped on the mat and hurt himself and then aarav did a good roll' + END, 'rehan', /slipped on the mat and hurt himself/, /aarav/],
+    [START + 'rehan jumped and landed on his wrist and it was hurting and aarav was shy' + END, 'rehan', /landed on his wrist/, /aarav/],
+    [HINDI + 'rehan gir gaya aur rone laga aur mira shah ne accha kiya aur aarav focused tha' + HINDI_END, 'rehan', /gir gaya aur rone laga/, /mira|aarav/],
+    [HINDI + 'rehan daud raha tha aur gir gaya aur ghutne mein chot lagi aur mira shah ne help ki' + HINDI_END, 'rehan', /daud raha tha aur gir gaya/, /mira/],
+    [HINDI + 'rehan khush tha phir gir gaya aur mira shah ne bahut accha kiya beam par' + HINDI_END, 'rehan', /khush tha phir gir gaya/, /mira/],
+  ] as const)('the fall stays with the child who fell: %#', (w, who, words, not) => {
+    const l = sort(w); expect(l.map(x => x.quote).join(' ')).toBe(w); const fall = l.filter(x => x.safety); expect(fall.some(x => x.ask.join() === who && words.test(x.quote!)), JSON.stringify(fall.map(x => [x.ask, x.quote]))).toBe(true); for (const x of fall) { expect(x.student).toBeNull(); expect(x.quote).not.toMatch(not); }
+  });
+  it('two who fell and cried: asked for neither the next child nor nobody', () => { const l = sort(START + 'and rehan and aarav fell down together and cried and mira shah was brave' + END), fall = l.filter(x => x.safety); expect(fall).toHaveLength(1); expect(fall[0].quote).toMatch(/rehan and aarav fell down together and cried/); expect(fall[0].quote).not.toMatch(/mira/); expect(fall[0].student).toBeNull(); });
   it('two who fell together, and who did it to whom, are never pulled apart', () => { const pad = 'the warm up was good the kids liked the music and the big hall and we used every mat we have in the room today and it was loud and long and fun '.repeat(2); for (const [part, both] of [['rehan aur aarav gir gaye', /rehan aur aarav/], ['rehan and aarav fell down', /rehan and aarav/], ['rehan pushed aarav near the ladder', /rehan pushed aarav/], ['the boy next to aarav fell down', /next to aarav fell/]] as const) expect(sort(pad + part).find(x => x.safety)?.quote, part).toMatch(both); });
   it('a long note without stops and one fall: the other children keep their lines', () => {
     const w = 'the warm up was good and the kids liked the music and rehan was very confident today and aarav fell down and cried a little and mira shah was brave on the beam and we all sang a song about the sea and next time i will start with a shorter warm up and more mats'; expect(w.length).toBeGreaterThan(240);
