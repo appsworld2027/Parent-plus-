@@ -25,6 +25,11 @@ describe('the activities of a class', () => {
     const plan = lesson('drawing'), all = activitiesOf(editStage(plan, 1, { title: ' Beam  walk. ' }), packs.drawing), before = activitiesOf(plan, packs.drawing);
     expect(all[1].key).toBe('own:beam walk'); expect([all[0], all[2]]).toEqual([before[0], before[2]]);
   });
+  it('a title corrected in a newer edition of the course keeps the key of a plan saved before (P358)', () => {
+    const plan = lesson('drawing'), pack = packs.drawing, newer = { ...pack, version: pack.version + 1, sessionTemplates: pack.sessionTemplates.map(x => ({ ...x, stages: x.stages.map(s => ({ ...s, title: `${s.title} again` })) })) };
+    expect(activitiesOf(plan, newer).map(a => a.key)).toEqual(activitiesOf(plan, pack).map(a => a.key));
+  });
+  it('a name longer than the database takes is cut', () => expect(activitiesOf(editStage(lesson('drawing'), 0, { title: 'a'.repeat(300) }), packs.drawing)[0].name).toHaveLength(CLASS_REVIEW_LIMITS.activityName));
   it('twice the same name is one activity; a stage without a letter in its name has none', () => {
     const plan = lesson('drawing'), twice = editStage(editStage(plan, 1, { title: 'Beam walk' }), 2, { title: 'beam walk' }); expect(activitiesOf(twice, packs.drawing).filter(a => a.key === 'own:beam walk')).toHaveLength(1);
     expect(activitiesOf({ ...plan, stages: plan.stages.map((s, i) => (i ? s : { ...s, title: '…' })) }, packs.drawing)).toHaveLength(plan.stages.length - 1);
@@ -33,6 +38,6 @@ describe('the activities of a class', () => {
   it('without the course the names of a saved plan still count, as typed ones', () => expect(activitiesOf(lesson('drawing'), null).every(a => a.key.startsWith('own:'))).toBe(true));
   it('"Builds" is what the whole lesson looks for, at most three words; no stage gets a skill of its own', () => {
     for (const code of CODES) for (let n = 0; n < packs[code].sessionTemplates.length; n++) { const plan = lesson(code, n), b = buildsOf(plan); expect(b.length).toBeLessThanOrEqual(3); expect(b.map(s => s.toLowerCase())).toEqual(plan.observe.map(s => s.toLowerCase())); }
-    expect(buildsOf(null)).toEqual([]); expect(activitiesOf(lesson('drawing'), packs.drawing)[0]).toEqual({ key: expect.any(String), name: expect.any(String), minutes: expect.any(Number) });
+    expect(buildsOf(null)).toEqual([]); expect(activitiesOf(lesson('drawing'), packs.drawing)[0]).toEqual({ key: expect.any(String), name: expect.any(String), kind: 'warmup', minutes: expect.any(Number) });
   });
 });

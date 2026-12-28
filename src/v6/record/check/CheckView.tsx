@@ -2,7 +2,7 @@
 // It reads and sends nothing by itself: CheckStep.tsx gives it the class, the parents' answers and the services.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import type { AppTextKey } from '../../../library';
+import type { AppTextKey, Words as Say } from '../../../library';
 import { v6Date } from '../../../ui/v6/dates';
 import { Btn, Chip, FieldBox, T } from '../../../ui/v6/kit';
 import { useLook } from '../../../ui/v6/look';
@@ -14,22 +14,22 @@ import { newId } from '../../students/newId';
 import { CaptureSheet, FilmBox, SoundBar, SwitchRow } from '../parts';
 import { SavedView } from './SavedView';
 import { download } from './download';
-import { asksHeard, canReview, choosePurpose, keepsSound, missing, nameOf, purposesFor, refusedFor, saveRequest, showsSkills, tapSkill, toggleNone, toggleWho, useSaid, visible } from './model';
+import { asksHeard, canReview, choosePurpose, keepsSound, missing, nameOf, purposesFor, refusedFor, saveRequest, showsSkills, tapSkill, toggleNone, toggleWho, useSaid, visible, wordsAlone } from './model';
 import { changePoint, cyclePointSkill, putNotes, writeNotes, type NotesIO } from './notes';
 import { AiButton, AiCard, Box, ChoiceRow, Confirm, Heading, LinkProgress, Points, SkillChips, Warn, Words, type AiState } from './parts';
-import type { Saved } from './save';
+import type { Problem, Saved } from './save';
 import type { Agreement, Around, CheckValues, Taken } from './types';
 
 /** Lane G's part of this step: the box "Share a picture with parents", what it still asks for, and its line under Saved. `film`: the video as it stands on the screen. */
 export type SharePart = {
   Box: React.ComponentType<{ taken: Taken; values: CheckValues; around: Around; film: () => HTMLVideoElement | null; onChange: (share: unknown) => void }>;
   missing: (share: unknown, values: CheckValues, around: Around) => AppTextKey | null; /** After the words were saved. */ send: (capture: string, share: unknown, values: CheckValues, around: Around) => Promise<void>; Line: React.ComponentType<{ share: unknown; values: CheckValues; around: Around }>;
-  /** Who gets it: "Aarav’s parent". */ to: (values: CheckValues, around: Around) => string;
+  /** Who gets it: "Aarav’s parent". */ to: (values: CheckValues, around: Around, t: Say) => string;
 };
 export type CheckViewProps = {
   taken: Taken; around: Around; values: CheckValues; onValues: (v: CheckValues) => void;
   agreement: (student: string) => Agreement; /** The parent agreed to AI notes. */ aiAgreed: (student: string) => boolean; everyone: readonly KnownChild[]; academy: string; timezone: string; course: { subject: string; theme: string; coach: string };
-  save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | { problem: AppTextKey }>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null; /** What the memory says of this child and these skills now, after the save. */ progress?: (child: string, skills: string[]) => React.ReactNode;
+  save: (data: CaptureData, sound: Blob | null, name?: string) => Promise<Saved | Problem>; /** null: there is no AI here. */ notes: NotesIO | null; share?: SharePart | null; /** The picture of this recording is with the parent now. */ pictureShared?: boolean; /** What the memory says of this child and these skills now, after the save. */ progress?: (child: string, skills: string[]) => React.ReactNode;
   /** The words are saved, or wait on this phone: the unfinished draft can go. Before the page Saved. */ onSaved?: () => void; /** Why the recording ended by itself, said once at the start. */ notice?: string;
   /** Lets go of the video, photo and sound in memory. */ onForget: () => void; onDiscard: () => void; onAgain: () => void; onChangeWay: () => void; onClose: () => void; onReview: (ask: ReviewAsk) => void; onDone: (capture: string) => void; onSee: (capture: string) => void;
 };
@@ -37,7 +37,7 @@ export type CheckViewProps = {
 const progressOf = (d: CaptureData, show: CheckViewProps['progress']) => { const of = [...new Set(d.lines.filter(l => l.student && d.skills.some(s => s.note === l.id)).map(l => l.student!))]; return show && of.length === 1 && (d.capture.students ?? []).length === 1 ? show(of[0], d.skills.map(s => s.skill)) : undefined; };
 const WEB = Platform.OS === 'web', SAY_MS = 6000;
 export function CheckView(p: CheckViewProps) {
-  const { t, c } = useLook(), { around, values: v, onValues, agreement } = p, [onlyWords, setOnlyWords] = useState(false), saving = useRef(false);
+  const { t, c } = useLook(), { around, values: v, onValues } = p, [denied, setDenied] = /* What the server said at Save counts more than what was read before. */ useState<Record<string, Agreement>>({}), agreement = (id: string) => denied[id] ?? p.agreement(id), [onlyWords, setOnlyWords] = useState(false), saving = useRef(false);
   const taken = useMemo<Taken>(() => (onlyWords ? { ...p.taken, mode: 'text', blob: null, uri: null, sound: null, seconds: null, fromFile: false, fileName: undefined } : p.taken), [p.taken, onlyWords]);
   const now = useRef(v); now.current = v; const put = (change: (v: CheckValues) => CheckValues) => { if (saving.current) return; now.current = change(now.current); onValues(now.current); }, set = (more: Partial<CheckValues>) => put(x => ({ ...x, ...more }));
   const [ai, setAi] = useState<AiState>(v.aiWords ? { at: 'done' } : { at: 'ask' }), [seen, setSeen] = useState(false), [ended, setEnded] = useState(false), [changing, setChanging] = useState<string | null>(null), [seek, setSeek] = useState<{ at: number } | null>(null);
@@ -55,7 +55,7 @@ export function CheckView(p: CheckViewProps) {
   const share = p.share && sees && !refused.length ? p.share : null, why = missing(v, taken, around, { writing: ai.at === 'run', changing: !!changing && v.points.some(x => x.id === changing), agreement, share: share && v.share ? share.missing(v.share, v, around) : null });
 
   async function fill() {
-    if (!p.notes || !taken.uri || asking.current) return; const stop = asking.current = new AbortController(), a = around, at = now.current; film()?.pause(); setAi({ at: 'run', step: 0 });
+    if (!p.notes || !taken.uri || asking.current) return; const stop = asking.current = new AbortController(), a = around, at = now.current; film()?.pause(); setEnded(false); setAi({ at: 'run', step: 0 });
     const end = await writeNotes({ video: taken.uri, sound: taken.sound, seconds: taken.seconds ?? 0, academy: p.academy, who: at.who.map(id => ({ id, agreed: p.aiAgreed(id) })), none: at.none, said: at.said, wrote: at.words, subject: p.course.subject, theme: p.course.theme, activity: at.activity, skills: a.skills, children: a.kids.map(k => ({ id: k.id, names: [k.name] })), others: p.course.coach ? [p.course.coach] : [] },
       p.notes, stop.signal, step => { if (live.current && asking.current === stop) setAi({ at: 'run', step }); });
     if (!live.current || asking.current !== stop) return; asking.current = null; if (!end) { setAi({ at: 'ask' }); return; }
@@ -67,23 +67,23 @@ export function CheckView(p: CheckViewProps) {
   const leave = (then: () => void) => () => { if (saving.current) return; stop(); then(); };
   /** A child is chosen or taken away while AI writes: what it was asked is no longer true. */
   const about = (change: (v: CheckValues) => CheckValues) => { if (asking.current) stop(); put(change); };
-  const wordsOnly = () => { if (saving.current) return; stop(); setOnlyWords(true); put(x => ({ ...x, share: null, keep: null })); p.onForget(); };
+  const wordsOnly = () => { if (saving.current) return; stop(); setOnlyWords(true); put(wordsAlone); p.onForget(); };
   async function save() {
     if (saving.current || why) return;
     if (review) { stop(); p.onReview({ ...(around.class && { class: { sessionId: around.class.sessionId, batchId: around.class.batchId } }), start: 'prepare', words: v.words.trim(), sounds: taken.sound ? [{ id: taken.id, sound: taken.sound, seconds: Math.floor(taken.seconds ?? 0), fromFile: taken.fromFile }] : [] }); return; }
-    saving.current = true; setBusy(true); setProblem(null); const data: CaptureData = { ...saveRequest(v, taken, around, { academy: p.academy, t, everyone: p.everyone, newId }), shown: { batch: v.purpose === 'keep' ? null : around.class?.batchId ?? null, className: v.purpose === 'keep' ? null : around.class?.name ?? null, startsAt: v.purpose === 'keep' ? null : around.class?.startsAt ?? null, children: Object.fromEntries(around.kids.filter(k => v.who.includes(k.id)).map(k => [k.id, k.name])), at: new Date().toISOString() } };
-    const end = await p.save(data, stays ? taken.sound : null, taken.fileName).catch(() => ({ problem: 'check.not-saved' as const })); saving.current = false;
-    if ('problem' in end) { if (live.current) { setBusy(false); setProblem(end.problem); } return; }
+    saving.current = true; setBusy(true); setProblem(null); const alone = sees ? wordsAlone(v) : null, data: CaptureData = { ...saveRequest(v, taken, around, { academy: p.academy, t, everyone: p.everyone, newId }), shown: { ...(alone && { mine: { id: newId(), words: alone.words.trim(), title: nameOf(alone, { ...taken, mode: 'text' }, around, t) } }), batch: v.purpose === 'keep' ? null : around.class?.batchId ?? null, className: v.purpose === 'keep' ? null : around.class?.name ?? null, startsAt: v.purpose === 'keep' ? null : around.class?.startsAt ?? null, children: Object.fromEntries(around.kids.filter(k => v.who.includes(k.id)).map(k => [k.id, k.name])), at: new Date().toISOString() } };
+    const end = await p.save(data, stays ? taken.sound : null, taken.fileName).catch((): Problem => ({ problem: 'check.not-saved' })); saving.current = false;
+    if ('problem' in end) { if (live.current) { setBusy(false); setProblem(end.problem); if (sees && end.problem === 'check.not-saved-agreement') setDenied(was => ({ ...was, ...Object.fromEntries(end.who ? [[end.who, 'no']] : v.who.map(id => [id, 'unknown'])) })); } return; }
     if (share && v.share) await share.send(taken.id, v.share, v, around).catch(() => undefined); // its own line under Saved says what became of it
     p.onSaved?.(); if (sees) p.onForget(); if (live.current) { setBusy(false); setDone({ data, saved: end, ai: !!data.capture.with_ai }); }
   }
   const original = (taken.mode === 'audio' || taken.mode === 'file') && taken.blob ? () => download(taken.blob!, taken.fileName ?? nameOf(v, taken, around, t)) : undefined;
-  if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={share && v.share ? <share.Line share={v.share} values={v} around={around} /> : undefined} progress={progressOf(done.data, p.progress)} />; }
+  if (done) { const finish = (then: (id: string) => void) => () => { if (!sees) p.onForget(); then(taken.id); }; return <SavedView data={done.data} saved={done.saved} ai={done.ai} timezone={p.timezone} names={v.who.map(id => around.kids.find(k => k.id === id)?.shown ?? '').filter(Boolean)} onDownload={original} onDone={finish(p.onDone)} onSee={finish(p.onSee)} shared={share && v.share ? <share.Line share={v.share} values={v} around={around} /> : undefined} pictureShared={p.pictureShared} progress={progressOf(done.data, p.progress)} />; }
 
   const again = t(taken.fromFile ? 'check.choose-another' : taken.mode === 'photo' ? 'check.take-again' : 'check.record-again'), one = v.who.length === 1 ? around.kids.find(k => k.id === v.who[0]) : null, gallery = taken.fromFile ? ` ${t('check.gallery')}` : '';
   const purposes = purposesFor(around).map(id => ({ id, name: t(`check.${id}`) })), chosen = (id: string) => v.purpose === id || (id === 'class' && review);
   return <CaptureSheet size="full" title={t('check.title')} step={1} testID="v6-check" onClose={leave(p.onClose)} message={problem ? t(problem) : note || undefined}
-    foot={<><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : 'check.save'))} onPress={() => { void save(); }} /><Quiet center>{t('check.nothing-to-parents')}</Quiet></>}>
+    foot={<><Btn kind="main" wide stays disabled={!!why || busy} title={t(busy ? 'check.saving' : why ?? (review ? 'check.prepare' : share && v.share ? 'picture.save-and-share' : 'check.save'))} onPress={() => { void save(); }} /><Quiet center>{share && v.share ? t('picture.only-these-go-to', { who: share.to(v, around, t) }) : t('check.nothing-to-parents')}</Quiet></>}>
     <View ref={all} pointerEvents={busy ? 'none' : 'auto'}>{taken.lost ? <Warn>{t('check.lost')}</Warn> : sees && taken.uri ? <View ref={box}><FilmBox kind={video ? 'video' : 'photo'} uri={taken.uri} seconds={taken.seconds ?? 0} onDiscard={leave(p.onDiscard)} again={again} onAgain={leave(p.onAgain)} seek={seek} onEnded={() => { setSeen(true); setEnded(true); }}>{video && ended && !!p.notes && !refused.length && ai.at !== 'done' && ai.at !== 'run' && <AiButton onPress={() => { void fill(); }} />}</FilmBox></View>
       : taken.mode === 'audio' ? <SoundBar sound={taken.blob} seconds={taken.seconds ?? 0} /> : taken.mode === 'file' ? <FileBox name={taken.fileName ?? t('check.your-file')} /> : null}
     {taken.fromFile && !!taken.fileName && taken.mode !== 'file' && <Quiet size={12} style={{ marginTop: 4 }}>{taken.fileName}</Quiet>}

@@ -38,15 +38,16 @@ export const useOpened = () => useState(() => performance.now())[0];
 export type CaptureSheetProps = React.PropsWithChildren<{
   size: 'half' | 'full'; /** Left out: Record anything. */ title?: string; step?: 0 | 1 | 2; foot?: React.ReactNode; controls?: boolean; /** The short white message over the foot. */ message?: React.ReactNode; testID?: string;
   /** Close, Back, Escape and a tap beside the sheet. The sheet that uses it asks first where work would be lost. */ onClose: () => void; /** The same, when Back means one step back inside the sheet. */ onBack?: () => void; at?: string;
+  /** False: it takes the place of a sheet that is already up, so it does not slide in again. */ enters?: boolean;
 }>;
-export function CaptureSheet({ size, title: given, step, foot, controls = false, message, testID = 'v6-capture-sheet', onClose, onBack = onClose, at = '', children }: CaptureSheetProps) {
-  const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0);
+export function CaptureSheet({ size, title: given, step, foot, controls = false, message, testID = 'v6-capture-sheet', onClose, onBack = onClose, at = '', enters = true, children }: CaptureSheetProps) {
+  const { t, c } = useLook(), frame = usePrototypeModalStyle(), top = useTopSpace(), bottom = useBottomSpace(), still = useReducedMotion(), half = size === 'half', title = given ?? t('rec.title'), head = useRef<React.ComponentRef<typeof View>>(null), [high, setHigh] = useState(0), [slides] = useState(enters);
   useBack(SHEET, onBack);
   // The second of two quick taps on Record must not press what has just come up under the finger, as in Sheet.tsx (QA-DEF-14201).
   const [settled, setSettled] = useState(false); useEffect(() => { const timer = setTimeout(() => setSettled(true), SECOND_TAP_MS); return () => clearTimeout(timer); }, []);
   useEffect(() => { if (WEB) (head.current as unknown as HTMLElement | null)?.focus(); else AccessibilityInfo.announceForAccessibility(title); }, [at, title]);
-  const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
-  const opened = React.useContext(Opened), [gone] = useState(() => (opened === null ? 0 : performance.now() - opened)), rises = half && !still && gone < RISE_MS;
+  const card: ViewStyle = half ? { height: '54%', minHeight: Math.min(430, high * 0.88), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, boxShadow: `0 -14px 40px ${c.halfShade}` } : { flex: 1, paddingTop: Math.max(26, top - 2.8) };
+  const opened = React.useContext(Opened), [gone] = useState(() => (opened === null ? 0 : performance.now() - opened)), rises = half && !still && slides && gone < RISE_MS;
   // Only the card comes up; what holds off a second tap covers the screen from the start.
   return <Modal visible transparent animationType={!WEB && rises ? 'slide' : 'none'} aria-label={title} onRequestClose={onBack}>
     <View testID={testID} onLayout={e => setHigh(e.nativeEvent.layout.height)} style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: half ? c.halfWindow : c.window }, frame]}>
@@ -72,7 +73,7 @@ export function Head({ children }: React.PropsWithChildren) { const half = React
 export function RoundControl({ kind, size: given, label, onPress, disabled = false, turning = 'slow', film = false }: { film?: boolean; kind: 'record' | 'stop' | 'photo'; size?: number; label: string; onPress: () => void; disabled?: boolean; turning?: 'slow' | 'fast' | 'off' }) {
   const { c } = useLook(), half = React.useContext(Half), size = given ?? (film ? (kind === 'photo' ? 46 : 52) : kind === 'photo' ? (half ? 54 : 68) : half ? 62 : 78), photo = kind === 'photo', stop = kind === 'stop';
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1, backgroundColor: photo || (film && stop) ? c.white : film ? c.filmRecord : stop ? c.bad : c.main, ...(photo && { borderWidth: 5, borderColor: c.glow, boxShadow: `0 0 0 3px ${c.white}` }) }}>
-    <RoundRing size={photo ? size - 10 /* it is measured from inside the shutter's own line */ : size} out={photo ? (film ? 12 : 14) : 8} turning={turning} />{stop ? <View style={film ? { width: 22, height: 22, borderRadius: 6, backgroundColor: c.filmRecord } : { width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : film && !photo ? <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c.white }} /> : kind === 'record' ? <T aria-hidden size={half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
+    <RoundRing size={photo ? size - 10 /* it is measured from inside the shutter's own line */ : size} out={photo ? (film ? 12 : 14) : 8} turning={turning} />{stop ? <View style={film ? { width: 22, height: 22, borderRadius: 6, backgroundColor: c.filmRecord } : { width: 26, height: 26, borderRadius: 6, backgroundColor: c.stop }} /> : film && !photo ? <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c.white }} /> : kind === 'record' ? <T aria-hidden size={given === 72 ? 29 /* the review's first page */ : half ? 25 : 30} color={c.onMain}>🎙</T> : null}</Pressable>;
 }
 
 /** The app went to the background, or the window lost the coach's attention: a picture of a child is covered then. */

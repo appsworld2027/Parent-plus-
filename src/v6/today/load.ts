@@ -69,7 +69,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const drafts = soft(async () => ((await must(own('voice_drafts', 'id,voice_notes(batch_id),voice_draft_items(id,student_id,name_unclear,text,status,scope,flag_category)').eq('status', 'draft').order('created_at').limit(20))).data ?? []) as
     { id: string; voice_notes?: { batch_id: string } | { batch_id: string }[]; voice_draft_items?: { id: string; student_id: string | null; name_unclear: boolean; text: string; status: string; scope: string; flag_category: string | null }[] }[], []);
   const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
-  const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
+  const feedback = soft(async () => ((await must(own('observations', 'batch_id,recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(100))).data ?? []) as { batch_id: string; recorded_at: string }[], null);
   const marked = soft(async () => ((await must(own('attendance', 'session_id,student_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; student_id: string; status: Mark }[], []);
   const visit = soft<{ at: string | null; about?: AboutCoach }>(async () => {
     const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown; weekFrom?: unknown; courseStyle?: unknown } } | null, prefs = row?.prefs ?? {}; if (typeof prefs.courseStyle === 'string') style = prefs.courseStyle;
@@ -79,7 +79,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const others = soft(async () => input.staff?.(), undefined);
   const savedNotes = soft(async () => (await input.forOwner?.()) ?? [], []), who = soft(async () => input.team?.(), undefined);
 
-  const [groups, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff, forOwner, team] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others, savedNotes, who]);
+  const [groups, dates, known, joined, away, waiting, classRuns, sent, { at: lastSeenAt, about }, attended, facts, staff, forOwner, team] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others, savedNotes, who]);
   // A group whose dates were never saved (the server refused them) and where no child ever was is no class yet: the week is still asked for (QA-DEF-15001). One that only begins later is looked up; not known, it stays.
   // A coach who was given a class keeps it: its dates are the owner's to add.
   const held = new Set([...dates, ...joined].map(x => x.batch_id)), bare = team?.joinedAt ? [] : groups.filter(x => !held.has(x.id)).map(x => x.id);
@@ -102,7 +102,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   }));
   const draftKids = Object.fromEntries([...draftRows.map(d => d.batchId), ...forOwner.map(n => n.batch)].map(batch => [batch, [...(inClass.get(batch) ?? [])].map(id => ({ id, name: names.get(id)!, ...(isPaused(batch, id) ? { paused: true } : {}) }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
-    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, ...(facts.unread && !Object.keys(facts.started).length ? { courseUnknown: true } : {}), runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })), lastFeedbackAt, lastSeenAt,
+    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, ...(facts.unread && !Object.keys(facts.started).length ? { courseUnknown: true } : {}), runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })), lastFeedbackAt: sent?.[0]?.recorded_at ?? null, ...(sent ? { feedbackBy: Object.fromEntries([...sent].reverse().map(o => [o.batch_id, o.recorded_at])) } : {}), lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')), saved: perChild(attended),
     teach: { timezone, academy: academyId, since, now: now.toISOString(), ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff, ...(forOwner.length ? { forOwner } : {}), ...(team ? { team } : {}) };
 }

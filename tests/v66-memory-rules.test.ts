@@ -109,6 +109,7 @@ describe('before the next class', () => {
     const d = classDays([row(1, { notes: [next('Old')] }), row(2, { notes: ['a', 'b', 'c', 'd', 'e'].map(x => next(x)) }), row(3, { notes: [note()] })]);
     expect(rememberFor(d, t).ideas.map(i => i.body)).toEqual(['a', 'b', 'c', 'd']);
   });
+  it('an idea with a safety word does not come back here (P354)', () => { const d = classDays([row(1, { notes: [next('Keep the hall door shut')] }), row(2, { notes: [next('He was hurt, watch him', { safety: 'injury' }), next('Start with music')] }), row(3, { notes: [next('She was crying', { safety: 'distress' })] })]); expect(rememberFor(d, t).ideas.map(i => i.body)).toEqual(['Start with music']); });
   it('up to three children whose newest note on a skill was "needs practice", never Engagement, never a safety line', () => {
     const child = (id: string, v: SkillValue, day: number, name = 'Balance', o = {}) => row(day, { notes: [skill(v, name, { student: id, student_name: id, ...o })] });
     const d = classDays([child('a', 'work', 1), child('b', 'work', 2), child('c', 'work', 3), child('d', 'work', 4), child('e', 'up', 5), child('f', 'work', 6, 'Engagement'), child('g', 'work', 7, 'Balance', { safety: 'injury' })]);
