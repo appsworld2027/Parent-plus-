@@ -3,16 +3,17 @@
 import React, { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ online: true, rows: null as any, failed: false, home: undefined as any, memory: { days: null as any, rows: [] as any[], failed: false }, lesson: { pack: { code: 'p' }, plan: null, ready: false, failed: false } as any, marks: () => new Promise<any>(() => undefined), answers: () => new Promise<any>(() => undefined), missed: [] as string[], at: '2026-12-21T11:00:00Z' }));
+const box = vi.hoisted(() => ({ online: true, rows: null as any, failed: false, home: undefined as any, memory: { days: null as any, rows: [] as any[], failed: false }, lesson: { pack: { code: 'p' }, plan: null, ready: false, failed: false } as any, marks: () => new Promise<any>(() => undefined), answers: () => new Promise<any>(() => undefined), missed: [] as string[], store: null as any, at: '2026-12-21T11:00:00Z' }));
 vi.mock('../../src/auth/client', () => ({ supabase: { rpc: () => box.answers() } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1' }, session: { user: { id: 'u1' } } }) }));
 vi.mock('../../src/classes/service', () => ({ loadAttendance: () => box.marks() }));
 vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online, isOnline: () => box.online }));
-vi.mock('../../src/v6/shell/seen', () => ({ seen: { peek: (k: string) => (k.startsWith('today ') ? box.home : undefined), read: (_: string, load: () => Promise<unknown>) => load(), missed: (k: string) => box.missed.push(k), onForget: () => undefined }, useReturned: () => 0 }));
+vi.mock('../../src/v6/shell/seen', () => ({ seen: { peek: (k: string, o?: { outdated?: boolean }) => (box.store ? box.store.peek(k, o) : k.startsWith('today ') ? box.home : undefined), read: (_: string, load: () => Promise<unknown>) => load(), missed: (k: string) => box.missed.push(k), onForget: () => undefined }, useReturned: () => 0 }));
 vi.mock('../../src/v6/classes/useClasses', () => ({ useClasses: () => ({ rows: box.rows, now: new Date(box.at), failed: box.failed, reload: () => undefined, key: 'u1|a1', academyId: 'a1', userId: 'u1', timezone: 'Asia/Kolkata', today: '2026-12-21' }) }));
 vi.mock('../../src/v6/classes/lesson', () => ({ useLesson: () => box.lesson }));
 vi.mock('../../src/v6/classes/activities', () => ({ activitiesOf: (plan: any) => plan?.acts ?? [], buildsOf: (plan: any) => plan?.skills ?? [] }));
 vi.mock('../../src/v6/memory', () => ({ useMemory: () => box.memory, ownRow: (rows: any[], id: string) => rows.find(r => r.session_id === id) ?? null }));
+import { createSeen } from '../../src/v6/shell/seenStore';
 import { useAround, type AroundRead } from '../../src/v6/record/check/useAround';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const NAMES: Record<string, string> = { k1: 'Rehan', k2: 'Tara', k3: 'Uma' };
@@ -23,7 +24,7 @@ const server = (sessions: object[] = [NOW], pauses: object[] = []) => ({ timezon
 let host: HTMLElement, root: Root, now: AroundRead, first: AroundRead | null, held = { touched: false } as { touched: boolean; activity?: string; skills?: string[] };
 const Probe = ({ ask }: { ask: object }) => { useState(0); now = useAround(ask, () => held); first ??= now; return null; };
 const draw = async (ask: object = {}) => { await act(async () => { root.render(<Probe ask={{ ...ask }} />); }); return now; }, kids = () => now.around?.kids.map(k => k.id);
-beforeEach(() => { Object.assign(box, { online: true, rows: null, failed: false, home: undefined, memory: { days: null, rows: [], failed: false }, lesson: { pack: { code: 'p' }, plan: { pack: 'p', acts: [{ key: 'a', name: 'A' }], skills: ['x'] }, ready: false, failed: false }, marks: () => new Promise(() => undefined), answers: () => new Promise(() => undefined), missed: [] }); held = { touched: false }; first = null; host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
+beforeEach(() => { Object.assign(box, { online: true, rows: null, failed: false, home: undefined, memory: { days: null, rows: [], failed: false }, lesson: { pack: { code: 'p' }, plan: { pack: 'p', acts: [{ key: 'a', name: 'A' }], skills: ['x'] }, ready: false, failed: false }, marks: () => new Promise(() => undefined), answers: () => new Promise(() => undefined), missed: [], store: null }); held = { touched: false }; first = null; host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 const all = () => { Object.assign(box, { rows: server(), memory: { days: [], rows: [], failed: false }, lesson: { ...box.lesson, ready: true } }); };
 
@@ -45,3 +46,7 @@ const NEXT = session('s2', '2026-12-21T11:30:00Z', '2026-12-21T12:30:00Z');
 it.each([false, true])('the next class begins while the server is asked: the recording stays with the class it was made in (touched: %s)', async touched => { held = { touched }; box.at = '2026-12-21T11:29:30Z'; box.home = home([NOW, NEXT]); try { await draw(); expect(now.around?.class?.sessionId).toBe('s1'); box.at = '2026-12-21T11:31:00Z'; await draw(); expect(now.around?.class?.sessionId).toBe('s1'); all(); box.rows = server([NOW, NEXT]); await draw(); expect(now.around?.class?.sessionId).toBe('s1'); expect(now.settling).toBe(false); } finally { box.at = '2026-12-21T11:00:00Z'; } });
 it('the same where Home knows nothing and the server answers after the minute', async () => { box.at = '2026-12-21T11:29:30Z'; try { await draw(); box.at = '2026-12-21T11:31:00Z'; all(); box.rows = server([NOW, NEXT]); box.marks = async () => ({ marks: {} }); await draw(); await draw(); expect(now.around?.class?.sessionId).toBe('s1'); } finally { box.at = '2026-12-21T11:00:00Z'; } });
 it('whether the class has its review is known only when the memory has answered', async () => { box.home = home(); await draw(); expect(now.remembered).toBe(false); box.rows = server(); box.lesson = { ...box.lesson, ready: true }; await draw(); expect(now.settling).toBe(false); expect(now.remembered).toBe(false); box.memory = { days: [], rows: [{ session_id: 's1', mine: true, review: { id: 'r' } }], failed: false }; await draw(); expect(now.remembered).toBe(true); expect(now.around?.class?.reviewed).toBe(true); });
+it('something was changed on this phone and then the connection went: Home’s rows are still enough; with a connection they are not shown as they were (15037, on the real store)', async () => {
+  box.store = createSeen({ online: () => box.online }); await box.store.read('today a1 Asia/Kolkata', async () => home()); box.store.outdate('today '); expect((await draw()).around).toBeNull();
+  box.online = false; box.memory = { days: null, rows: [], failed: true }; box.lesson = { ...box.lesson, failed: true }; await draw(); expect(now.failed).toBe(false); expect(now.around).toMatchObject({ class: { sessionId: 's1' } }); expect(now.around?.unread).toBeFalsy(); expect(now.settling).toBe(false);
+});
