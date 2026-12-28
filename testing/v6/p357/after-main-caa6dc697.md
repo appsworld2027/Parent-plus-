@@ -20,3 +20,10 @@ LOW, older: a drop that fails is not tried again in Record, as 298ce2989 now doe
 ## Ran on 298ce2989
 Typecheck clean; 107 unit tests (`v66-record*`, `v66-review-drafts`); 33 browser tests (`record-ways`, `record-tabs.offline`), all pass. My own test is red (temporary, not kept).
 NOT RUN: Safari, a real phone, the full suites.
+
+---
+
+# Second reading, bf892d733: MERGE, no findings
+
+Both points are repaired. `claim` and `drop` ask `readWords`, the row without its sounds, so a recording whose sound cannot be read is deleted again and a new one gets its place. A drop the phone did not answer is tried again after 15 seconds, only for that recording and not after signing out.
+Ran: typecheck clean; 109 unit tests (`v66-record*`, `v66-review-drafts`) pass. NOT RUN by me: browser tests on this commit.
