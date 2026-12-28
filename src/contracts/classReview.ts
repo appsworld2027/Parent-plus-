@@ -108,7 +108,7 @@ export type NoteLineOut = {
 };
 export type ReflectionOut = { id: string; body: string; theme: string | null; source: NoteSource; quote: string | null; at_seconds: number | null; capture: string | null; created_at: string };
 export type ClassReviewOut = { id: string; revision: number; mode: ReviewMode; seconds: number | null; aim: Aim | null; pace: Pace | null; topic: string | null; course: string | null; course_month: number | null; course_week: number | null; lesson: string | null; saved_at: string };
-/** review null: not reviewed yet, only moments. `reflections` holds something only in the caller's own rows. */
+/** review null: not reviewed yet, only moments, or only ticked activities (`notes` and `reflections` empty). `reflections` holds something only in the caller's own rows. */
 export type ClassMemoryRow = {
   session_id: string; batch_id: string; class_name: string; starts_at: string; ends_at: string; cancelled: boolean; coach_id: string | null; coach_name: string | null; mine: boolean;
   review: ClassReviewOut | null; notes: NoteLineOut[]; reflections: ReflectionOut[]; done: { key: string; name: string }[];
