@@ -1,0 +1,107 @@
+import { test } from 'vitest'; import { writeFileSync } from 'node:fs';
+import { createReviewSort } from '../../../supabase/functions/review-sort/handler'; import { createMomentNotes } from '../../../supabase/functions/moment-notes/handler';
+import { jpeg } from '../../../tests/support/reviewMedia';
+const p = (...a: unknown[]) => process.stdout.write(a.join(' ') + '\n'), id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+// list name | latin forms | hindi forms. '~' marks a harder form (schwa or consonant change), counted apart.
+const N = `Diya|diya deeya dia diyah|दिया दीया
+Kiya|kiya keeya kiyah|किया कीया
+Tara|tara taara tarah|तारा
+Asha|asha aasha ashah|आशा अशा
+Aasha|asha aasha|आशा
+Joy|joy|जॉय जोय
+Will|will wil|विल
+Grace|grace|ग्रेस
+Mira|mira meera meerah|मीरा मिरा
+Dev|dev dev|देव
+Jay|jay jai|जय
+Veer|veer vir|वीर विर
+Om|om|ओम
+Rose|rose|रोज़ रोज
+Hope|hope|होप
+Aarav|aarav arav aarv~|आरव अरव
+Vihaan|vihaan vihan|विहान
+Ishaan|ishaan ishan eeshan|ईशान इशान
+Reyansh|reyansh reyaansh|रेयांश रेयान्श
+Ananya|ananya ananyaa|अनन्या
+Khushi|khushi khushee kushi|खुशी ख़ुशी
+Kavya|kavya kaavya cavya|काव्या
+Riya|riya reeya ria|रिया रीया
+Siya|siya seeya sia|सिया
+Jiya|jiya jeeya zia|जिया
+Pari|pari paree|परी
+Raj|raj raaj|राज
+Jeet|jeet jit|जीत
+Mann|mann man maan|मन
+Dil|dil|दिल
+Sona|sona sonaa|सोना
+Shanti|shanti shaanti|शांति शान्ति
+Kiran|kiran kiren~|किरण किरन
+Suman|suman sooman|सुमन
+Chand|chand chaand|चाँद चांद
+Lakshmi|lakshmi laxmi|लक्ष्मी
+Akshay|akshay akshai|अक्षय
+Zoya|zoya joya|ज़ोया जोया
+Faizan|faizan phaizan|फैज़ान फैजान
+Rohit|rohit|रोहित
+Karthik|karthik kartik|कार्तिक
+Sneha|sneha|स्नेहा
+Pooja|pooja puja|पूजा
+Neha|neha|नेहा
+Yash|yash|यश
+Prem|prem|प्रेम
+Pawan|pawan pavan|पवन
+Sagar|sagar saagar|सागर
+Kamal|kamal|कमल
+Jyoti|jyoti jyothi jyotee|ज्योति
+Aman|aman amaan|अमन
+Sahil|sahil saahil|साहिल
+Honey|honey|हनी
+Lucky|lucky|लकी
+Sunny|sunny suny|सनी
+May|may|मे
+June|june|जून
+Ivy|ivy|आइवी
+Mark|mark|मार्क
+Faith|faith|फेथ
+Angel|angel|एंजल
+Roshni|roshni roshnee|रोशनी
+Mahi|mahi maahi|माही
+Tia|tia tiya teeya|टिया
+Ved|ved|वेद
+Arjun|arjun arjoon|अर्जुन
+Aditi|aditi adithi|अदिति
+Saanvi|saanvi sanvi saanwi|सान्वी सानवी
+Myra|myra|मायरा`.split('\n').map(l => { const [n, a, h] = l.split('|'); return { n, latin: a.split(' '), hindi: h.split(' ') }; });
+const EN = ['@ jumped well today', '@ really enjoyed the rope', 'Well done @', 'I saw @ on the beam', 'Good work by @, and then we rested', 'Usne ball @', 'Everyone clapped for one @.', '@', 'Today @ and the group warmed up', 'Next time give @ a longer turn', 'phone @ later', 'the @ team was loud', '"@" said the coach', 'yes @! again', 'main @ ke saath thi', 'aaj @ accha khela'];
+const HI = ['@ बहुत अच्छा खेला', 'आज @ ने रस्सी पकड़ी', 'मैंने @ को देखा', 'सबने ताली बजाई @', 'अगली बार @', '@', 'aaj @ accha khela', 'Well done @'];
+const LS = ['', 'ko', 'ne', 'ka', 'ki', 'ke', 'se', "'s", '’s', ' ko', '-ko', 's'], HS = ['', 'ने', 'को', 'का', 'की', 'के', 'से', ' ने', ' को', '-को'];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1), cases = [(s: string) => s, cap, (s: string) => s.toUpperCase()];
+const env = { REVIEW_SORT_AI: 'on', MOMENT_NOTES_AI: 'on', CLOUDFLARE_ACCOUNT_ID: 'acc00000000000000000', CLOUDFLARE_API_TOKEN: 'k', CLOUDFLARE_ZDR_CONFIRMED: 'yes' };
+const still = new Blob([jpeg(640, 480) as BlobPart], { type: 'image/jpeg' });
+test('generated', async () => {
+  const logs: string[] = []; for (const k of ['log', 'info', 'warn', 'error', 'debug'] as const) console[k] = (...a: unknown[]) => { logs.push(a.join(' ')); };
+  const stat: Record<string, { total: number; leak: number; unsent: number }> = {}, ex = new Map<string, string[]>(), leakRows: string[] = []; let body = '', url = '', replies = 0, badReply = 0;
+  const mk = (names: string[]) => ({ env, verifyUser: async () => ({ id: id(9) }), coach: async () => new Set([id(1)]), names: async () => [{ id: id(1), names }, { id: id(2), names: ['Zubeda Quraishi'] }], reserve: async () => 'ok', fetch: async (u: unknown, i: RequestInit) => { body = String(i.body); url = String(u); return new Response('err ' + body, { status: 500 }); } }) as any;
+  const kept = (s: string) => s.replace(/Child [A-Z]+/g, '·');
+  const run = async (kind: string, listed: string[], word: string, sfx: string, tpl: string, form: string) => {
+    const w = word + sfx, t = tpl.replace('@', w), d = mk(listed), ph = JSON.stringify([{ id: id(1), names: [listed[0]] }]), children = JSON.parse(ph); let r: Response; body = '';
+    const fields = { activities: [{ key: "a", name: "Cone relay" }], skills: ["Balance"] };
+    if (kind === 'sort') r = await createReviewSort(d)(new Request('https://x.test', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify({ academy: id(8), words: 'Good class today. ' + t, way: 'said', children, ...fields }) }));
+    else { const f = new FormData(); f.append('request', JSON.stringify({ academy: id(8), at: [1], seconds: 7, said: t, wrote: 'Note: ' + t, subject: "Gym", theme: "Rolls", activity: fields.activities[0], skills: fields.skills, children, visible: [id(1)], none: false })); f.append('picture', still); r = await createMomentNotes(d)(new Request('https://x.test', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: f })); }
+    const key = `${kind} ${form}`, s = stat[key] ??= { total: 0, leak: 0, unsent: 0 }; s.total++; const rt = await r.text(); replies++; if (new RegExp(`(?<![\\p{L}\\p{M}])${word}`, 'iu').test(rt)) badReply++;
+    if (!body) { s.unsent++; return; }
+    const q = JSON.parse(body), u = q.messages[1].content, user = JSON.parse(typeof u === 'string' ? u : u[0].text), re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${word}(?:s|ko|ne|ka|ki|ke|se|ने|को|का|की|के|से)?(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+    const base = tpl.replace('@', '·'); const where: string[] = []; for (const [k, v] of Object.entries(user)) { const text = kept(Array.isArray(v) ? v.join(' | ') : String(v ?? '')); const parts = text.match(new RegExp(re, 'giu'))?.length ?? 0, own = k === 'words' || k === 'heard' || k === 'typed' ? base.match(new RegExp(re, 'giu'))?.length ?? 0 : 0; if (parts > own) where.push(`${k}=${text.slice(0, 90)}`); }
+    if (re.test(JSON.stringify(q.response_format.json_schema.schema).replace(/Child [A-Z]+/g, ''))) where.push('schema'); if (url.includes(word) && word.length > 3) where.push('url');
+    if (where.length) { s.leak++; const g = `${listed.join('/')} <- ${word}`; const l = ex.get(g) ?? []; l.push(`${sfx || '-'} @ ${where[0]}`); ex.set(g, l); }
+  };
+  for (const { n, latin, hindi } of N) {
+    const lists: [string, string[], string][] = [['Latin list', [`${n} Quraishi`], 'x'], ['Hindi list', [`${hindi[0]} क़ुरैशी`], 'y']];
+    for (const [ln, listed] of lists) for (const kind of ['sort', 'moment']) {
+      for (const f0 of latin) { const hard = f0.endsWith('~'), f = f0.replace('~', ''); for (const c of cases) for (const sfx of LS) for (const [i, tpl] of EN.entries()) { if (kind === 'moment' && i % 3) continue; await run(kind, listed, c(f), sfx, tpl, `${ln}, ${hard ? 'hard ' : ''}Latin word`); } }
+      for (const f of hindi) for (const sfx of HS) for (const tpl of HI) await run(kind, listed, f, sfx, tpl, `${ln}, Hindi word`);
+    }
+  }
+  let T = 0, L = 0; for (const [k, s] of Object.entries(stat)) { T += s.total; L += s.leak; p(k, JSON.stringify(s)); } p('TOTAL', T, 'LEAK', L, 'logs', logs.length, 'replies', replies, 'replies holding the word', badReply);
+  for (const [g, l] of ex) p(g, l.length, '|', l.slice(0, 3).join(' || '));
+});
