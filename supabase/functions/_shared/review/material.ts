@@ -31,6 +31,8 @@ export function readMaterial(text: string, names: Disguise): Material {
   const open = sentences.filter(s => !s.safety && !s.order), sent = open.map(s => s.sent).join('\n'), hay = plain(sent); let start = 0; const spans = open.map(s => { const at = { s, from: start, to: start + s.sent.length }; start += s.sent.length + 1; return at; });
   return { sentences, sent, find(quote) {
     if (typeof quote !== 'string') return null; const needle = plain(quote).s; if (needle.trim().length < 3) return null; const at = hay.s.indexOf(needle); if (at < 0) return null;
-    const from = hay.at[at + 1], to = hay.at[at + needle.length - 2]; const hit = spans.filter(x => x.from <= to && from < x.to).map(x => x.s); return hit.length ? hit : null;
+    const from = hay.at[at + 1], to = hay.at[at + needle.length - 2]; const hit = spans.filter(x => x.from <= to && from < x.to).map(x => x.s);
+    // Sentences side by side only: between two others may stand one that was kept back.
+    const first = sentences.indexOf(hit[0]); return hit.length && hit.every((h, i) => sentences[first + i] === h) ? hit : null;
   } };
 }

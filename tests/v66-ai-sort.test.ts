@@ -49,6 +49,7 @@ describe('what is kept of an answer', () => {
     const a = read('Rehan was calm. Good class.', [line({ section: 'student', child: 'Child C', text: 'Won a prize', quote: 'Child C won a prize' }), line({ text: 'Good class', quote: 'Good class' }), line({ text: 'Nice', quote: '' }), line({ text: 'Nice', quote: 'ood clas' })]);
     expect(a.lines.map(l => l.text)).toEqual(['Good class']); expect(a.rest.map(r => r.quote)).toEqual(['Rehan was calm.']);
   });
+  test('a quote that jumps over a sentence kept back is no quote', () => { const a = read('Good energy. Rehan was crying. We sang.', [line({ text: 'Sang with good energy', quote: 'Good energy We sang' })]); expect(a.lines.map(l => l.safety)).toEqual(['distress']); expect(a.rest).toHaveLength(2); });
   test.each(['Mastered the beam', 'Has mastery of balance', 'Scored 8 out of 10', 'Good score today', 'Improved by 60%', 'Is 60 percent there', 'Best in the class', 'Better than the others', 'Ranked first', 'Looks thin', 'A pretty girl', 'Overweight for the beam', 'May have ADHD', 'Shows signs of autism', 'Has a disorder', 'Her mother is worried', 'Family trouble', 'Was ill last week', 'Needs a doctor', 'Is a slow learner', 'Is lazy', 'Gifted and talented'])('"%s" is dropped', text => {
     expect(NEVER.test(text)).toBe(true); expect(read('Rehan was calm on the beam.', [line({ section: 'student', child: 'Child C', text, quote: 'Child C was calm on the beam' })]).lines).toEqual([]);
   });
