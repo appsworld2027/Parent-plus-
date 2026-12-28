@@ -1,6 +1,6 @@
 // V6.6-CHG-36 (10-V6.6-CHANGES 4.3, 4.7, 5; V6-R-77, V6-R-79): what the class review does. The app's own outbox and store of the phone; only the server is pretended. Fictional children, a made-up tone.
 import { expect, test, type Page } from '@playwright/test';
-import { CLASS, SUBJECTS, button, calls, klass, line, openReview, prepareWords, sheet } from './class-review.support';
+import { AFTER, CLASS, SUBJECTS, button, calls, klass, line, openReview, prepareWords, sheet } from './class-review.support';
 import type { Data } from './w6-support';
 
 /** Every request of the page to the server, also over a reload. `sound`: it carried a sound. */
@@ -45,8 +45,10 @@ const save = (page: Page) => button(page, /^Save \d+ notes?$/), saved = (page: P
 const set = (page: Page, key: string, value: unknown) => page.evaluate(([k, v]) => { (window as any)[k as string] = v; }, [key, value] as const);
 /** What this phone keeps: rows of IndexedDB, with the bytes of their sounds. */
 const kept = (page: Page): Promise<{ key: string; kind: string; sounds: number[]; words: string }[]> => page.evaluate(() => new Promise(done => {
-  const r = indexedDB.open('coachplus-on-this-phone', 1); r.onupgradeneeded = () => r.result.createObjectStore('rows', { keyPath: 'key' });
-  r.onsuccess = () => { const q = r.result.transaction('rows').objectStore('rows').getAll(); q.onsuccess = () => { r.result.close(); done(q.result.map((x: any) => ({ key: x.key, kind: x.kind, sounds: x.blob ? [x.blob.size] : (x.sounds ?? []).map((s: any) => s.blob.size), words: JSON.stringify(x.data ?? '') }))); }; };
+  const r = indexedDB.open('coachplus-on-this-phone', 1); r.onupgradeneeded = () => { r.result.createObjectStore('rows', { keyPath: 'key' }); r.result.createObjectStore('sounds'); };
+  // The sounds lie in a table of their own; one that no row names would be a sound left behind, so it is counted too.
+  r.onsuccess = () => { const db = r.result, t = db.transaction(['rows', 'sounds']), rows = t.objectStore('rows').getAll(), sounds = t.objectStore('sounds').getAll(); t.oncomplete = () => { db.close(); const all = rows.result, named = all.reduce((n: number, x: any) => n + x.parts.length, 0); if (named !== sounds.result.length) throw new Error(`${sounds.result.length} sounds, ${named} named`);
+    done(all.map((x: any) => ({ key: x.key, kind: x.kind, sounds: x.parts.map((p: any) => p.bytes), words: x.words ?? '' }))); }; };
 }));
 const waiting = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => k.startsWith('parentplus.outbox')).map(([, v]) => String(v)).join());
 const talk = async (page: Page) => { await button(page, 'Start recording').click(); await button(page, 'Stop and listen').click(); await says(page, 'Listen back'); };
@@ -132,6 +134,10 @@ test('the page is reloaded in the middle of checking: the lines, the ticks and t
   await page.reload(); await resume(page); await says(page, 'Check your review'); await expect(page.getByRole('checkbox', { name: `Keep: ${WALK}` })).toHaveAttribute('aria-checked', 'false'); await expect(page.getByRole('checkbox', { name: `Keep: ${AARAV}` })).toHaveAttribute('aria-checked', 'true'); await expect(button(page, 'Yes')).toHaveAttribute('aria-pressed', 'true');
   await save(page).click(); await saved(page); await says(page, /stays on this phone only/); expect(bodies((await saves(page))[0])).toEqual([AARAV, DIYA]); expect((await kept(page)).map(r => [r.kind, r.sounds[0]])).toEqual([['sound', row.sounds[0]]]); expect(only('review-words')).toHaveLength(1);
 });
+test('the phone drops the page while recording: what was said is found again and can be listened to, and nothing was sent', async ({ page }) => {
+  await openReview(page, SUBJECTS[0], OFF); await button(page, 'Start recording').click(); await says(page, '● Recording on this phone'); await page.clock.setFixedTime(new Date(Date.parse(AFTER) + 5000)); await expect.poll(async () => (await kept(page)).map(r => [r.kind, r.sounds.length]), { timeout: 12_000 }).toEqual([['draft', 1]]); await page.reload(); await resume(page); await says(page, 'Listen back'); await expect(sheet(page).getByText('0:05 recorded', { exact: true })).toBeVisible();
+  expect(only(...ASKED)).toEqual([]);
+});
 test('the page is reloaded while writing beside a recording: words and sound are found again', async ({ page }) => {
   await openReview(page, SUBJECTS[0], OFF); await talk(page); await button(page, 'Write it myself instead').click(); await page.getByLabel('Your words about the class').fill('Half a sent'); await page.waitForTimeout(1000); await page.reload(); await resume(page); await expect(page.getByLabel('Your words about the class')).toHaveValue('Half a sent'); await expect(button(page, 'Play')).toBeEnabled(); expect(only(...ASKED)).toEqual([]);
 });
@@ -141,7 +147,7 @@ test('Discard leaves nothing on this phone', async ({ page }) => {
 });
 test('Finish later: nothing was sent, and the review goes on where it stood', async ({ page }) => { await openReview(page, SUBJECTS[0], OFF); await prepareWords(page, WORDS); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await resume(page); await says(page, AARAV); expect(await saves(page)).toEqual([]); });
 // V6 `draftCard`, on Home and on Feedback: the unfinished review with Continue and Discard, in the place of "Review Beginners".
-for (const where of ['Home'] /* 'Feedback' joins with the lane that draws it there (P355) */ as string[]) test(`the unfinished review stands on ${where}: Continue goes on, Discard deletes it`, async ({ page }) => {
+for (const where of ['Home', 'Feedback']) test(`the unfinished review stands on ${where}: Continue goes on, Discard deletes it`, async ({ page }) => {
   await openReview(page, SUBJECTS[0], OFF); await prepareWords(page, WORDS); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); if (where !== 'Home') await button(page, where).click(); await expect(page.getByText('Unfinished review')).toBeVisible({ timeout: 5000 });
   await button(page, 'Continue').click(); await says(page, AARAV); await button(page, 'Close').click(); await button(page, 'Finish later').click(); await expect(sheet(page)).toHaveCount(0); await button(page, 'Discard').click(); await expect(page.getByText('Unfinished review')).toHaveCount(0); await expect.poll(() => kept(page)).toEqual([]);
 });

@@ -9,6 +9,7 @@ import { shownIn } from './picks';
 import { activitiesOf } from '../../src/v6/classes/activities';
 import { themeOf } from '../../src/v6/classes/picked';
 import { createLibrary } from '../../src/library';
+import '../../src/library/late'; // all words: the library alone has only those of the first screens (V6.6, size)
 import { differences, measure, prototype } from './compare';
 import { klass, line } from './memoryRows';
 import { test as published } from './productionSite'; // where a course or its words are a file of their own
@@ -159,7 +160,10 @@ for (const [why, answer] of [['refused', { refuse: '42501' }], ['a server that d
 });
 test('Moment, Quick note and the button of an activity open Record over the class; the activity itself opens what it remembers', async ({ page }) => {
   const [a] = await taughtIn('drawing'); await open(page, 8, 'drawing', 'Ananya', 'F');
-  for (const name of ['📷 Moment', '✎ Quick note', `Record a moment in ${a.name}`]) { await button(page, name).click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); await page.getByTestId('v6-record-sheet').getByRole('button', { name: /^Close/ }).first().click(); await expect(page.getByTestId('v6-record-sheet')).toHaveCount(0); }
+  const sheet = page.getByRole('dialog'), close = async () => { await expect(page.getByTestId('v6-sheet-settling')).toHaveCount(0); await sheet.getByRole('button', { name: /^Close/ }).first().click(); await expect(sheet).toHaveCount(0); };
+  await button(page, '📷 Moment').click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); await close();
+  await button(page, '✎ Quick note').click(); await expect(sheet.getByRole('heading', { name: 'Check and choose', exact: true })).toBeVisible(); await expect(sheet.getByRole('textbox').first()).toBeVisible(); await close(); // straight to writing
+  await button(page, `Record a moment in ${a.name}`).click(); await expect(page.getByTestId('v6-record-sheet')).toBeVisible(); await close();
   await page.getByText(a.name, { exact: true }).click(); await expect(page.getByTestId('v6-actm')).toBeVisible();
 });
 test('a plan that is only the coach’s own words has no activities: the plan itself stands there', async ({ page }) => {

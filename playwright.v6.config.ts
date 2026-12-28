@@ -11,6 +11,8 @@ export default defineConfig({
   ...base, testDir: 'testing/v6', testMatch: [process.env.V6_WELCOME_PHOTOS ? 'welcome.photo.ts' : '**/*.spec.ts', ...(process.env.V6_GALLERY ? ['gallery.states.ts'] : [])], testIgnore: [], outputDir: 'test-results/v6',
   // Most of a test is waiting for the screen, so two at a time left the computer idle (load 1.1 of 4 cores), and whole files made the parts uneven (3,083 to 3,966 seconds; 26 Dec 2026).
   // Every test opens its own browser context and prototype and shares nothing with another one of its file; one core is left for the server.
+  // GitHub's machines are 20 to 44 percent slower on some days, and a test that opens the app for several subjects then passed 30 seconds (28 Dec 2026). The whole test gets more time there; each single expectation keeps its 5 seconds.
+  ...(process.env.CI && { timeout: 60_000 }),
   fullyParallel: true, workers: Math.max(2, availableParallelism() - 1),
   globalSetup: resolve(__dirname, 'testing/v6/firstBuild.ts'),
   use: { ...base.use, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? home, viewport: { width: 390, height: 812 }, ...(process.env.V6_GALLERY ? { deviceScaleFactor: 2 } : {}) },

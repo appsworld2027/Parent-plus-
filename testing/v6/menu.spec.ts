@@ -37,5 +37,5 @@ for (const [role, titles] of [['coach', ['🌱 My teaching', '🎙 Recordings', 
 });
 // V6.6-CHG-53
 test('My teaching and Recordings open from the menu, and Back returns to it', async ({ page }) => {
-  await openToday(page, SUBJECTS[0], { rpcs: { my_captures: [], my_teaching: [] } }); await openMenu(page); for (const [name, route] of [['🌱 My teaching', 'teach'], ['🎙 Recordings', 'recs']] as const) { await button(page, new RegExp(name)).click(); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); }
+  await openToday(page, SUBJECTS[0], { rpcs: { my_captures: [], my_teaching: [], class_memory: [] } }); await openMenu(page); for (const [name, route] of [['🌱 My teaching', 'teach'], ['🎙 Recordings', 'recs']] as const) { await button(page, new RegExp(name)).click(); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); }
 });

@@ -6,16 +6,19 @@ import { newId } from '../students/newId';
 import { ideasFor, kindOf, safetyOfText, themeOf, type Act, type Child, type DraftLine, type Idea } from './sort';
 
 export type ReviewClass = { session: string; batch: string; name: string; startsAt: string; endsAt: string };
-export type DraftSound = { id: string; seconds: number; fromFile: boolean; /** Its words are among the lines already. */ done?: boolean };
+export type DraftSound = { id: string; seconds: number; fromFile: boolean; /** Its words are among the lines already. */ done?: boolean; /** What the browser wrote along, where the coach switched that on: used when the words service gives none. */ own?: string };
 export type ReviewDraft = {
-  /** The id of the review: made once, so the same save twice is one. */ id: string; class: ReviewClass; step: 'choose' | 'hear' | 'write' | 'review'; mode: ReviewMode | null; words: string; sounds: DraftSound[]; lines: DraftLine[];
-  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; aim: Aim | null; pace: Pace | null; keep: boolean; /** The words of a refused save are among these lines: this is all of it. */ took?: boolean;
+  /** The id of the review: made once, so the same save twice is one. */ id: string; /** The id it was begun with: a save of another phone may give it another one. */ root?: string; class: ReviewClass; step: 'choose' | 'hear' | 'write' | 'review'; mode: ReviewMode | null; words: string; sounds: DraftSound[]; lines: DraftLine[];
+  /** What review-sort offered; null: the fixed rules offer. */ offered: Idea[] | null; ideas: Record<string, 'on' | 'hidden'>; /** Waiting lines the coach removed. */ gone: string[]; /** The words as they stand in "See or edit", until they are sorted or the box is closed. */ box?: string | null; aim: Aim | null; pace: Pace | null; keep: boolean; /** The words of a refused save are among these lines: this is all of it. */ took?: boolean;
+  /** Another phone saved first: its review is shown beside these lines, also when the coach comes back to them (4.7). */ beside?: boolean;
   /** The saved revision this stands on, 0: none; and what was answered there. */ base: number; before: { aim: Aim | null; pace: Pace | null } | null; /** When it was last changed, in milliseconds. */ at: number;
 };
 /** What is known about the class while its review is made. */
 export type DraftFacts = { children: Child[]; everyone: Child[]; activities: Act[]; /** Keys the coach ticked: "we did it". */ done: string[]; skills: string[]; pack: string; topic: string | null; course: string | null; month: number | null; week: number | null; lesson: string | null };
 
-export const newDraft = (about: ReviewClass): ReviewDraft => ({ id: newId(), class: about, step: 'choose', mode: null, words: '', sounds: [], lines: [], offered: null, ideas: {}, gone: [], aim: null, pace: null, keep: false, base: 0, before: null, at: 0 });
+/** Which unfinished review it is, for the phone's own store. */
+export const rootOf = (d: ReviewDraft): string => d.root ?? d.id;
+export const newDraft = (about: ReviewClass, id = newId()): ReviewDraft => ({ id, root: id, class: about, step: 'choose', mode: null, words: '', sounds: [], lines: [], offered: null, ideas: {}, gone: [], aim: null, pace: null, keep: false, base: 0, before: null, at: 0 });
 /** "Add more to this review": the same review, on the revision that was read. */
 export const onSaved = (d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft => (row?.review ? { ...d, id: row.review.id, base: row.review.revision, before: { aim: row.review.aim, pace: row.review.pace } } : d);
 export const secondsOf = (d: ReviewDraft): number => Math.round(d.sounds.reduce((n, s) => n + s.seconds, 0));
@@ -48,7 +51,7 @@ export function withRefused(d: ReviewDraft, back: ReviewData): ReviewDraft {
 }
 /** Another phone saved first: its review is the one this stands on now. Moments nobody touched are in it already; what the coach took out or changed here still counts. */
 export function onNewer(d: ReviewDraft, row: ClassMemoryRow | null): ReviewDraft {
-  return onSaved({ ...d, gone: [...new Set([...d.gone, ...d.lines.filter(l => l.waiting && !l.on).map(l => l.id)])], lines: d.lines.flatMap(l => (!l.waiting ? [l] : l.on && l.touched ? [{ ...l, waiting: false, own: true }] : [])) }, row);
+  return onSaved({ ...d, beside: !!row?.review, gone: [...new Set([...d.gone, ...d.lines.filter(l => l.waiting && !l.on).map(l => l.id)])], lines: d.lines.flatMap(l => (!l.waiting ? [l] : l.on && l.touched ? [{ ...l, waiting: false, own: true }] : [])) }, row);
 }
 /** The review was deleted, and the moments in it with it: a new one, with everything the coach said or changed here. */
 export const onDeleted = (d: ReviewDraft): ReviewDraft => ({ ...onNewer(d, null), id: newId(), base: 0, before: null });

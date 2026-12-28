@@ -40,7 +40,7 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
 // Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
 const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], space: ['PersonaSettings', 'mount/index'], possibilities: ['ui'], faq: ['ui'], creative: ['ui'], sharing: ['ui'], insights: ['ui'], learning: ['ui'], analytics: ['ui'] }; // insights: lane L12 (W4) CoachingOverview screen
 // Data entries other modules may import directly (services reached by V4 screens); not UI, so rule 6 does not apply.
-const DATA_ENTRIES: Record<string, string[]> = { experience: ['service'], curriculum: ['names', 'lessons'], analytics: ['record'], space: ['flag'] /* subjects without their courses, one counted view without the product events, the switch without the studios: for what opens first (QA-DEF-1101) */ };
+const DATA_ENTRIES: Record<string, string[]> = { experience: ['service'], curriculum: ['names', 'lessons'], analytics: ['record'], space: ['flag'], library: ['late', 'guest'] /* subjects without their courses, one counted view without the product events, the switch without the studios, all words or a visitor's as one import of a part: for what opens first (QA-DEF-1101) */ };
 const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' ||
   [...(UI_ENTRIES[module] ?? []), ...(DATA_ENTRIES[module] ?? [])].some(e => e === rest || e === `${rest}/index`);
 const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };

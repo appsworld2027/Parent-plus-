@@ -1,7 +1,7 @@
 // The phone's own text size at 200 percent (P280, QA-DEF-13530; P125, 24 Dec 2026): on every V6 screen nothing is cut off, nothing lies over something else and nothing is out of reach. A large logo is accepted.
 // The browser cannot take the phone's setting, so every word is made twice as big in the page, as the tester did.
 import { expect, test, type Page } from '@playwright/test';
-import { over, twice } from './bigText';
+import { bigger, over, twice } from './bigText';
 import { SCREENS, layout, reached } from './w7/a11y-kit';
 
 for (const width of [390, 320]) for (const [n, id, open] of SCREENS) if (id !== 'verify') test(`200 percent text, screen ${n} ${id}${width === 390 ? '' : `, ${width} wide (QA-DEF-15005)`}`, async ({ page }) => {
@@ -11,6 +11,13 @@ for (const width of [390, 320]) for (const [n, id, open] of SCREENS) if (id !== 
   expect([...(await layout(page)).filter(l => !/^FIELD-CUT|^OVER|\/c(oach)?\//.test(l)), ...await over(page)]).toEqual([]);
   // Everything can still be reached: what does not fit scrolls, and the bars leave room for it.
   if (await page.getByTestId('v6-body').count()) expect((await page.getByTestId('v6-body').last().boundingBox())!.height).toBeGreaterThan(width === 390 ? 300 : 200); // at 320 the tabs and the bottom menu take two lines each
+});
+// Between V6's own size and 200 percent the words of the four tiles still fit beside the character, but the two buttons under it did not: they ran out of the card and towards the tiles (QA-DEF-15109).
+for (const width of [390, 430]) for (const by of [1.2, 1.4, 1.6]) test(`${by * 100} percent text, Home at ${width}: the buttons under the character stay in the card and clear of the tiles`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 932 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await SCREENS.find(x => x[1] === 'today')![2](page, {}); await reached(page, 'today'); const home = page.getByTestId('v6-today'); await expect(home.getByText('View Your Profile', { exact: true })).toBeVisible(); await bigger(page, by); await page.waitForTimeout(400);
+  const box = async (name: string) => (await home.getByRole('button', { name, exact: true }).last().boundingBox())!, tiles = await Promise.all(['Your week', 'Explore Class Activities'].map(box));
+  for (const name of ['Personalize your Profile', 'View Your Profile']) { const b = await box(name); expect(b.x).toBeGreaterThanOrEqual(20); expect(b.x + b.width).toBeLessThanOrEqual(width - 20); for (const t of tiles) expect(b.x + b.width <= t.x || b.y + b.height <= t.y || t.x + t.width <= b.x).toBe(true); }
+  expect((await over(page))).toEqual([]);
 });
 // Review of #827 (P284): the four tiles on Today stand two by two at V6's own sizes, also when the open screen changes its width (a phone turned, a folding phone opened).
 for (const [from, to] of [[390, 430], [360, 780], [344, 720], [390, 844], [430, 390], [720, 344]] as const) test(`Today opened at ${from}, then ${to} wide: the four tiles stay two by two`, async ({ page }) => {

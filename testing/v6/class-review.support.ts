@@ -31,6 +31,8 @@ export async function v6Review(browser: Browser, who: Subject, script: string, {
   const v6 = await prototype(browser, 'today', { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(9)` });
   await v6.evaluate(s => { (0, eval)(s); }, script); if (wait) await v6.waitForTimeout(wait);
   await v6.evaluate(() => { document.querySelectorAll('#p1 .frb,#p1 .sim').forEach(e => e.remove()); for (let i = 1; i < 90; i++) clearInterval(i); });
+  // V6's review calls the service "ours" and does not say that the sound is sent; V6's own check step does (V6-R-79, 15165).
+  await v6.evaluate(() => document.querySelectorAll('#p1 .hov .rvd p').forEach(e => { if (e.textContent!.startsWith('Our speech service')) e.textContent = 'The recording is sent once to be turned into words, and is not kept there. AI sorts your words into class, students and you. It is deleted when you save, unless you keep it on this phone.'; }));
   if (edit) await v6.evaluate(edit, arg); return v6;
 }
 /** Everything the sheet shows, side by side with V6. Both pictures are kept in the test's own folder: v6-<name>.png and app-<name>.png. */

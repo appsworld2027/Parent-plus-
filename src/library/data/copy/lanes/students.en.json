@@ -227,6 +227,8 @@
  "feedback.add-to-review": "Add more to this review",
  "feedback.count-reviews": "{count} reviews",
  "feedback.one-review": "1 review",
+ "student.without-a-note": "Kept without a note",
+ "feedback.recordings-count": "{count} kept by you",
  "feedback.recordings-line": "Everything you record and keep",
  "feedback.earlier-reviews": "Earlier reviews"
 }

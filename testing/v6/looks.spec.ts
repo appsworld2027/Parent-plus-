@@ -14,6 +14,8 @@ for (const who of SUBJECTS) for (const [theme, palette] of PAIRS) {
     const v6 = await prototype(browser, 'today', { state: `S.exp='${who.proto}';S.teach=null;setStage(7);S.theme=${theme};S.pal=${palette}` });
     // This coach teaches a first week, so there is no rhythm card yet (V6-R-18). Words, dates and the clock are today.spec's subject.
     await v6.evaluate(() => { document.querySelector('#p1 .c:has(.week)')!.remove(); document.querySelectorAll('#p1 .cdn').forEach(e => e.textContent = 'in 6 h 19 m 00 s'); });
+    // The theme is this class's own week, V6's is a sample (V6.6-CHG-45): its value is today.spec's subject, its line stands in both.
+    const themeLine = (await page.getByTestId('v6-today').getByText(/^Theme: ./).textContent())!; await v6.evaluate(words => { const line = [...document.querySelectorAll('#p1 .nxc .m')].find(e => e.textContent!.startsWith('Theme: '))!, b = line.closest('.nxc')!, was = line.textContent!; line.textContent = words; b.setAttribute('aria-label', b.getAttribute('aria-label')!.replace(was, words)); }, themeLine);
     const [want, got] = [await measure(v6, '#p1'), await measure(page, '[data-testid=v6-today]')];
     const colours = (all: typeof want) => new Map(all.filter(i => i.kind === 'button' && /Personalize|Next class|Add Students|Add a Batch/.test(i.text)).map(i => [i.text, i.bg]));
     expect(colours(got)).toEqual(colours(want));

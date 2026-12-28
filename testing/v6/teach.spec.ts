@@ -30,3 +30,8 @@ test('matches V6, with a recording about my teaching; it opens that recording, a
   await openMemory(page, 'teach', {}, { kept: { ...kept, captures: [one, { ...one, id: 'l2', purpose: 'student', title: 'About Aarav' }] }, data }); await ready(page); await expect(page.getByText('Shorter cues work better')).toBeVisible(); await expect(page.getByText('About Aarav')).toHaveCount(0); await same(page, v6, 'teach', info);
   await page.getByRole('button', { name: /Shorter cues/ }).click(); await expect(page.getByTestId('v6-rec1')).toBeVisible(); await expect(page.getByText('One cue at a time')).toBeVisible();
 });
+test('nothing else yet and the recordings cannot be read: no "start here", the error card (P358)', async ({ page }) => {
+  await openMemory(page, 'today', {}, { data: week(), kept: { rows: [], teaching: [] } }); await page.evaluate(() => { const inner = window.fetch.bind(window); (window as any).__bad = true; window.fetch = async (input: any, init?: any) => (/rpc\/my_captures/.test(String(input.url ?? input)) && (window as any).__bad ? new Response(JSON.stringify({ code: '57014', message: 'timeout' }), { status: 500, headers: { 'Content-Type': 'application/json' } }) : inner(input, init)); });
+  await goTo(page, 'teach'); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('Your reflections start here')).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__bad = false; }); await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Your reflections start here')).toBeVisible();
+});

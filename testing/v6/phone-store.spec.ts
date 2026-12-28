@@ -70,7 +70,7 @@ test.describe('in the app', () => {
     const other = await context.newPage(); await other.goto('/'); await none(other); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
     await page.close(); await other.reload(); await expect(button(other, 'I already have an account')).toBeVisible(); await other.waitForTimeout(500); expect(await keys(other)).toHaveLength(2);
     await openToday(other); await other.waitForTimeout(2_500); expect(await keys(other)).toEqual([`draft|${id}|review`, `sound|${id}|r1`]);
-  });;
+  });
   test('signed out: a sheet that saves late, or another window, puts nothing back', async ({ page }) => {
     await openToday(page); const id = await me(page); await put(page, id); await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Sign out').click(); await button(page, 'Remove and sign out').click(); await expect(button(page, 'I already have an account')).toBeVisible();
     expect(await page.evaluate(o => { const w = window as any; return w.why(w.store.keep(o, 'late', w.sound(9), 1)); }, id)).toBe('signed-out'); expect(await inside(page)).toEqual({ rows: [], sounds: [] });
@@ -84,7 +84,7 @@ test.describe('in the app', () => {
     return { today: await page.evaluate(() => Math.round((window as any).__today - (window as any).__in)), asked: (await after())[0] as number };
   };
   for (const [kind, name] of [['none', 'an empty store'], ['full', 'sixty sounds of another coach, 30 MB'], ['silent', 'a store that never answers']] as const) test(`opening the app does not wait for the store: ${name}`, async ({ page }) => {
-    const m = await opening(page, kind); console.log(`${name}: Today ${m.today} ms after Sign in, the store asked ${m.asked} ms after Today`); expect(m.asked).toBeGreaterThan(0); if (kind === 'full') await expect.poll(() => keys(page), { timeout: 10_000 }).toEqual([]);
+    const m = await opening(page, kind); console.log(`${name}: Today ${m.today} ms after Sign in, the store asked ${m.asked} ms after Today`); expect(m.today, 'Home looks for an unfinished review as it opens (V6.6-CHG-44), but does not wait for the answer: the third store never gives one').toBeLessThan(2_000); if (kind === 'full') await expect.poll(() => keys(page), { timeout: 10_000 }).toEqual([]);
     await openMenu(page); await button(page, /Settings/).click(); await expect(page.getByTestId('v6-settings')).toBeVisible();
   });
 });

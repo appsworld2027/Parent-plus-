@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import ts from 'typescript';
 import { LANE_FILES, LIMITS, buildSeed } from './build-copy-seed.mjs';
+import { oldCopies } from './first-words.mjs';
 
 const args = process.argv.slice(2);
 const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] : '.');
@@ -53,6 +54,7 @@ for (const [l, set] of Object.entries(laneCopy)) for (const [k, v] of Object.ent
 for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (k !== 'auth.simulated' && /SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
 const seedFile = join(root, 'public/admin/copy-seed.json');
 if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir, readFileSync(seedFile, 'utf8'))) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
+if (existsSync(join(root, 'App.tsx'))) for (const f of oldCopies(root)) bad(`${f} is not what the first screens show now: run node scripts/first-words.mjs`);
 
 // V6-R-41: a V6 screen (any .tsx that uses the V6 parts, and the parts themselves) takes every word a person sees or hears from the library.
 const V6_KIT = 'src/ui/v6/kit.tsx', BRAND = new Set(['Coach Plus', 'coach', 'plus.']); // the logo is a drawing

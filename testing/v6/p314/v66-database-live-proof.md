@@ -99,3 +99,10 @@ A plain read of main sent while 1050 waited took 51 ms here; it can wait up to t
 4. Afterwards read back read-only: class_media has exactly the four checks of 1050. It drops the old ones by name, so an old one with another name would stay; that would hinder V6.6 only, not main.
 
 Logs: `out/`; scripts: `h/`; my changes to test copies (ports, newer button names): `h/mainwt-test-copies.patch`. Local servers, containers and databases I started are stopped; the worktrees `dbwt` and `mainwt` are still here.
+
+# Addendum: 202612281070_v66_child_left_early (origin/v6.6/database-2 at 9da4dab74): APPLY
+SQL blob `e57151e9e5bc790be79241efe7655f3b03721689`; rollback blob `26a931561f016cadb227d1654775adf922e72b86`. PostgreSQL 17.11, six files first (catalogue equal to the tested state), local only.
+1. Guard: each of the three functions altered in turn: exit 3, catalogue unchanged. Applied: only v66_joined added (search_path empty, no execute for anyone but the owner) and the text of v66_put_lines and save_capture changed; signature, owner, rights, search_path equal. Twice: identical. Rollback: catalogue identical to the live state (md5 c1492362, 984588af), also twice. Whole way back of V6.6 with 1070 in: as before V6.6.
+2. `h/early.mjs`, `out/early-old.txt` against `out/early-new.txt`. Newly kept, words only: last day put back, away, archived, left 600 days ago. Still refused: joined later, other class, other academy, invented; every photo and video, also with a yes on record; sharing; assistant, coach who left, other coach, other owner, parent. A line moved from a photo loses its link; from audio it takes the recording along. Readers: only the writing coach and the owner; nobody else gained a row.
+3. No object of main in the difference. The lane's v66 tests: 207 of 207.
+4. V6CoachRemoved: 6 fail here on v6.6/join-next and on main, Node 22 and 24. With 60 ms waits instead of 12 microtask turns: 8 of 8. The screens arrive by import() (src/auth/AuthGate.tsx 50-51, src/start/parts.ts 23). CI run 52256008270, fast-tests: 0 failed.
