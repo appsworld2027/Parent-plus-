@@ -88,6 +88,8 @@ describe('found by the reviewer (P358) and the tester (P351)', () => {
     const a = answerAsk(l, 0, 'Meera Joshi'); expect(a.map(x => x.student)).toEqual(['Meera Joshi', null]); expect(sort('Mira hit Meera.', kids('Mira Shah', 'Meera Joshi'))[0].text).toBe('Mira hit Meera');
   });
   it('H7 a first name of the list with another surname is one question', () => { const l = sort('Rehan Shah was shy.', kids('Rehan Khan')); expect(l).toHaveLength(1); expect(l[0]).toMatchObject({ student: null, on: false, said: 'Rehan Shah', text: 'Shy' }); });
+  it.each(['Rehan helped a boy who was shy.', 'Rehan helped a boy who was shy and nervous.', 'Rehan calmed a nervous friend.', 'Rehan said Aarav was distracted.', 'Two boys around Rehan were distracted.', 'Rehan kept the others focused.', 'Rehan played with a shy friend.', 'Rehan was calm. He helped a girl who was unsure.'])('another person’s difficulty is no skill of the child: %s', w => { for (const l of sort(w)) expect(l.skills, l.text).toEqual([]); });
+  it.each([['Rehan helped Aarav and was confident.', 'up'], ['Rehan was shy with the other children.', 'work'], ['Rehan helped a boy who was shy, but was distracted himself.', 'work']] as const)('what is said of the child stays: %s', (w, v) => expect(sort(w)[0].skills.map(s => s.value)).toEqual([v]));
   it('H8 each child keeps all of their part', () => {
     const l = sort('Rehan was shy at first but became confident and Aarav was tired.'); expect(l.map(short)).toEqual([['student', 'rehan', 'Shy at first but became confident'], ['student', 'aarav', 'Tired']]); expect(l[0].skills).toEqual([{ skill: 'Confidence', value: 'up' }]); expect(ideasFor(l, ctx, t).map(i => i.text)).toEqual(['Give Rehan another early win']);
   });

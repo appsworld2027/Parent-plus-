@@ -38,8 +38,8 @@ describe('asked or marked as a guess, never taken', () => {
   test.each(['Diya', 'Tara', 'Taara', 'Jai', 'Jay', 'Neel', 'Veer'])('%s is also a word: sure only with a capital, where somebody does something', name => { expect(sure([`${name} Rao`], `${name} climbed well.`)).toEqual([`${name} Rao`]); for (const w of [`${name.toLowerCase()} climbed well.`, `Sab ${name.toLowerCase()} se khele.`, `Sab ${name} se khele.`]) expect(sure([`${name} Rao`], w), w).toEqual([]); });
   test.each(['नील', 'वीर', 'जय'])('%s in Hindi letters is also a word: never sure', name => { expect(sure([`${name} Rao`], `${name} climbed well.`)).toEqual([]); });
   test('somebody nobody knows, joined to the name', () => { for (const w of ['खुशी and Mira ran.', 'Mira aur kunal aaye.', 'Mira played with kunal and Aarav.']) expect(sure(R, w), w).toEqual([]); });
-  test('a child of another class whose name sounds the same; the full name decides', () => {
-    expect(sure(['Rhea Das'], 'Rhea climbed.', ['Riya Roy'])).toEqual([]); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['Rehan Shah'])).toEqual([]); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['रेहान शाह'])).toEqual([]);
+  test('a child of another class changes nothing for the exact name; another spelling is never sure', () => {
+    expect(sure(['Rhea Das'], 'Rhea climbed.', ['Riya Roy'])).toEqual(['Rhea Das']); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['Rehan Shah'])).toEqual(['Rehan Khan']); expect(sure(['Rhea Das'], 'Riya climbed.', ['Riya Roy'])).toEqual([]); expect(sure(['Rehan Khan'], 'Rehan Shah climbed.', ['Rehan Shah'])).toEqual([]);
     expect(sure(['Rehan Khan'], 'Rehan Khan climbed.', ['Rehan Shah'])).toEqual(['Rehan Khan']); expect(sure(['Rehan Khan'], 'Rehan climbed.', ['Priya Nair'])).toEqual(['Rehan Khan']);
   });
   test('another usual form of a name comes back as said: "Who is Riya?"', () => { expect(worst(['Rhea Das'], 'Riya climbed.')[0]).toMatchObject({ student: 'Rhea Das', guess: true, unknown: 'Riya' }); expect(worst(['John Das'], 'जॉन भागा।')[0]).toMatchObject({ student: 'John Das', guess: true, unknown: 'जॉन' }); });

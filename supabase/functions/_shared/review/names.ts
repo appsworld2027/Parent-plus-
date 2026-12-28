@@ -134,13 +134,13 @@ export function disguise(children: readonly AiChild[], others: readonly string[]
   children.forEach((c, i) => c.names.forEach(n => learn(n, i))); others.forEach((n, i) => learn(n, children.length + i));
   const almost = (raw: string) => { const k = sound(raw); return k.length > 3 && [-1, 0, 1].some(d => near.get(k.length + d)?.some(p => p.length > 3 && p[0] === k[0] && apartByOne(p, k))); };
   const tokens = children.map(c => c.names.map(n => cut(n).map(w => w.raw.normalize('NFC')))), capital = (w: string) => w.charAt(0).toLocaleUpperCase() + w.slice(1);
-  /** Whoever of the academy has a name that sounds like this one. */
+  /** Whoever has a name that sounds like this one. */
   const soundAlikes = (raw: string) => new Set([raw, ...(OTHER_FORM.get(norm(raw)) ?? [])].flatMap(w => sounds(w)).flatMap(s => [...(alike.get(s) ?? [])]));
-  /** The one rule for being sure (P314, 28 Dec 2026): the listed name itself, letter for letter and with a capital, from its first word on; a name that is also a word (Diya, Khushi) only with a capital where a person stands (`person`); typed words also in small letters ("raj was shy") when nobody would use the name as a word in a class; and nobody else of the academy has a name that sounds the same. `rest`: what is written onto it. */
+  /** The one rule for being sure (P314, 28 Dec 2026): the listed name itself, letter for letter and with a capital, from its first word on; a name that is also a word (Diya, Khushi) only with a capital where a person stands (`person`); typed words also in small letters ("raj was shy") when nobody would use the name as a word in a class; and no other child of this class has a name that sounds the same: the note is about this class, so a namesake in another one changes nothing (P314). `rest`: what is written onto it. */
   const certain = (kid: number, said: { raw: string; rest: string }[], person: boolean): boolean => {
     const own = said.map(w => w.raw.normalize('NFC')); if (said.some((w, i) => w.rest && (i < said.length - 1 || !SURE_ENDINGS.has(w.rest.normalize('NFC')))) || own.some(w => alsoWord(w) && !(INDIAN.test(w) ? false : large(w) ? person : typed && !COMMON_WORD(w)) || (!INDIAN.test(w) && !large(w) && !typed))) return false;
     if (!tokens[kid].some(name => { let at = -1; return own.every((w, i) => { at = name.findIndex((n, k) => k > at && (n === w || capital(n) === w || (typed && n.toLocaleLowerCase() === w))); return i === 0 ? at === 0 : at > 0; }); })) return false;
-    const [first, ...more] = own.map(soundAlikes); return ![...first].some(n => n !== kid && more.every(m => m.has(n)));
+    const [first, ...more] = own.map(soundAlikes); return ![...first].some(n => n !== kid && isKid(n) && more.every(m => m.has(n)));
   };
   const nobody = new Set(plain.flatMap(p => cut(p).map(w => norm(w.raw)))), isKid = (n: number) => n < children.length;
   const known = new Map<string, { label: string; who: Who }>(), byLabel = new Map<string, Who>(); let next = children.length;

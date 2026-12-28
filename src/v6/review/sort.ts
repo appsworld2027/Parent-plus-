@@ -86,9 +86,16 @@ const wayOf = (clause: string): SkillValue | null => (EASIER.test(clause) ? 'up'
 const KNOWN: Record<string, RegExp> = { confidence: /confiden|hesitan|\bshy\b|unsure|nervous|brave/i, focus: /focus|concentrat|distract/i, engagement: /engag|enjoy|excited|joined in|took part/i, 'colour mixing': /colou?r/i, 'fine motor': /fine motor|grip|cutting/i, 'safe landing': /landing/i, 'first touch': /first touch|ball control/i, fitness: /fitness|stamina/i, teamwork: /team|sharing|passing/i };
 /** The skill is named: each of its longer words, whatever its ending. Never more than that: the coach adds what is missing. */
 const speaksOf = (skill: string, clause: string): boolean => { const known = KNOWN[skill.toLowerCase()]; if (known) return known.test(clause); const stems = skill.toLowerCase().split(/[^\p{L}]+/u).filter(w => w.length > 3).map(w => w.slice(0, 5)); return stems.length > 0 && stems.every(s => new RegExp(`(?<!\\p{L})${escaped(s)}`, 'iu').test(clause)); };
+const PEOPLE = "(?:a classmate|classmates?|boys?|girls?|child|children|kids?|friends?|partners?|brothers?|sisters?|siblings?|babies|baby|others|everyone|everybody|someone|somebody|bacch\\p{L}+|bachch\\p{L}+|bachh\\p{L}+|ladk\\p{L}+|dost\\p{L}*|बच्च[\\p{L}\\p{M}]+|लड़क[\\p{L}\\p{M}]+|दोस्त[\\p{L}\\p{M}]*|दूसर[\\p{L}\\p{M}]+)";
+/** "Shy with the other children": they are only there. */
+const WITH = new RegExp(`(?<!\\p{L})(?:with|near|beside|next to|in front of|around|for|to|from) (?:\\p{L}+ ){0,3}?${PEOPLE}(?![\\p{L}\\p{M}])(?!\\s+(?:who|that)(?!\\p{L}))`, 'giu'), SOMEBODY = rule(`${PEOPLE}|who`), GOES_ON = /^\s*and\s+(?!(?:was|is|did|became|got|seemed|needs?|needed|had|has|then)(?!\p{L}))/iu;
+/** Without what is said of somebody else (P358, 28 Dec 2026): "helped a boy who was shy and nervous", "calmed a nervous friend". A mark less is better than another child's. */
+function ofTheChild(text: string): string[] {
+  let other = false; return [...text.matchAll(/(?:^|\bbut\b|[,;]|\band\b)(?:(?!\bbut\b|[,;]|\band\b)[\s\S])*/gi)].flatMap(([c]) => { other = (other && GOES_ON.test(c)) || SOMEBODY.test(c.replace(WITH, '')); return other ? [] : [c.replace(WITH, '')]; });
+}
 export function skillsIn(text: string, skills: readonly string[]): DraftLine['skills'] {
   const found = new Map<string, SkillValue>(), all = [...new Map([...ALWAYS, ...skills].map(s => [s.toLowerCase(), s])).values()];
-  for (const clause of text.split(/\bbut\b|[,;]|\band\b/i)) { const value = wayOf(clause); if (value) for (const s of all) if (speaksOf(s, clause)) { found.delete(s); found.set(s, value); } }
+  for (const clause of ofTheChild(text)) { const value = wayOf(clause); if (value) for (const s of all) if (speaksOf(s, clause)) { found.delete(s); found.set(s, value); } }
   return [...found].map(([skill, value]) => ({ skill, value })).slice(0, 8);
 }
 export const themeOf = (text: string): string | null => (/expla|talk/i.test(text) && /too (much|long)|long/i.test(text) && !/\bnot\b|n[’']t\b/i.test(text) ? THEMES[0] : /every (child|one)|quiet|attention|turns/i.test(text) ? THEMES[1] : /rush|ran out|late|too (short|fast)|time/i.test(text) ? THEMES[2] : /well|better|good|happy|proud/i.test(text) ? THEMES[3] : null);
@@ -123,7 +130,7 @@ export function sortWords(words: string, ctx: SortContext): DraftLine[] {
     }
     if (refs.length) {
       const parts = refs.length > 1 ? partsIn(bare, refs) : null;
-      for (const r of refs) { const { text, about } = parts?.get(r.label) ?? { text: bare, about: bare }, how = standingIn(about, r.label, bare); out.push({ ...base, ...asked(r, how), id: newId(), section: 'student', text: forOne(text, r.label), skills: about ? skillsIn(shown(about), ctx.skills) : [], activity: actIn(shown(text), ctx) }); }
+      for (const r of refs) { const { text, about } = parts?.get(r.label) ?? { text: bare, about: bare }, how = standingIn(about, r.label, bare); out.push({ ...base, ...asked(r, how), id: newId(), section: 'student', text: forOne(text, r.label), skills: about ? skillsIn(names.show(about, l => (l === r.label ? called(l) : mate)), ctx.skills) : [], activity: actIn(shown(text), ctx) }); }
       before = refs.length === 1 && standingOf(bare, refs[0].label) !== 'ask' ? refs[0] : null; continue;
     }
     if (guess) { const how = standingOf(bare, null); out.push({ ...base, ...later(before!, s.text, how), section: 'student', text: capital(bare.replace(/^(he|she)\s+(?:(?:was|is|seemed)\s+)?/i, '')), skills: skillsIn(s.text, ctx.skills), activity: actIn(s.text, ctx) }); if (how === 'ask') before = null; continue; }
