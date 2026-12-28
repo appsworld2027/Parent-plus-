@@ -2,7 +2,7 @@
 import { unreadable, type Disguise } from './names.ts';
 import type { SafetyKind } from './contract.ts';
 import { safetyOf, ORDER } from './safe.ts';
-import { around, standing, type Standing } from './doer.ts';
+import { around, standing, startsDoing, type Standing } from './doer.ts';
 
 export type Sentence = { text: string; from: number; to: number; /** As it goes out. */ sent: string; labels: string[]; safety: SafetyKind | null; /** An order to an AI, or letters nobody here can read: not sent. */ order: boolean; /** Labels of people: without the words that only sound like a name. */ people: string[]; /** Whom it speaks of: its own people, or those of the last sentence that had any, when it says "he" or "she". */ owners: string[]; /** The one child it is about, by name or by "he" and "she" right after the name. */ about: string | null; guess: boolean; /** Whom "he" or "she" in the next sentence may mean. */ next: string | null; /** Cut from the one before between two words, for want of any pause. */ torn?: boolean };
 /** Where a quote stands: its sentences, and the whole parts of them that it touches, with labels. */
@@ -15,16 +15,25 @@ const ANYBODY = /(?<![\p{L}\p{M}])(?:he|she|his|her|him|they|them|their|usne|usk
 const LONG = 240, /** The database takes 500 letters a line. */ MOST = 460;
 /** Where the coach pauses in words without stops: at a comma, before "and then" or "but", and in Hindi behind the verb that ends a sentence. "Aur" alone may be "more" ("aur practice chahiye"), or stand between two names. */
 const ENDS = 'है|हैं|था|थी|थे|चाहिए|hai|hain|tha|thi|chahiye', PAUSE = new RegExp(`,\\s+|\\s+(?=(?:and then|but|then|phir|lekin|फिर|लेकिन|मगर)\\s)|(?<=(?<![\\p{L}\\p{M}])(?:${ENDS}))\\s+(?!(?:${ENDS}|ki|कि|to|तो|na|ना|jab|जब|hai|है)(?![\\p{L}\\p{M}]))`, 'giu');
+/** "Aur practice chahiye": more of it. */
+const MORE_OF = /^(?:practice|abhyas|thod[aie]|time|samay|mehnat|zyada|jyada|ek|bhi|accha|acchi|अभ्यास|प्रैक्टिस|थोड[\p{L}\p{M}]*|थोड़[ाीे]|समय|टाइम|मेहनत|ज़्यादा|ज्यादा|एक|भी)$/iu;
 type Piece = { from: number; to: number; /** Cut between two words, for want of a stop. */ torn?: boolean };
-function cutUp(text: string): Piece[] {
+function cutUp(text: string, isName: (w: string) => boolean): Piece[] {
   const out: Piece[] = [];
   const put = (from: number, to: number) => { while (from < to && /\s/.test(text[from])) from++; while (to > from && /\s/.test(text[to - 1])) to--; if (/[\p{L}\p{N}]{2}|[\p{L}]\p{M}/u.test(text.slice(from, to))) out.push({ from, to }); };
   let from = 0;
   for (const m of text.matchAll(/[.!?।]+["”’']*(?=\s|$)|\n/g)) { const to = m.index + m[0].length; if (m[0] === '.' && /(?:^|[^\p{L}])(?:\p{L}|Mrs?|Ms|Dr|Smt)$/u.test(text.slice(from, m.index)) && !/\bI$/.test(text.slice(from, m.index))) continue; put(from, to); from = to; }
   put(from, text.length);
   // Speech recognition may give one endless sentence, above all in Hindi: one safety word must not keep all of it back.
-  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops: only then it is cut at every "and" as well (P358).
-    const at_and = parts.flatMap(p => { const said = text.slice(p.from, p.to); if (p.to - p.from <= LONG || !safetyOf(said)) return [p]; const cut: Piece[] = []; let from = p.from; for (const m of said.matchAll(/\s+(?=and\s)/giu)) { const end = p.from + m.index + m[0].length; if (end - from > 20) { cut.push({ from, to: end }); from = end; } } return [...cut, { from, to: p.to }]; });
+  return out.flatMap(s => { if (s.to - s.from <= LONG) return [s]; const parts: { from: number; to: number }[] = []; let at = s.from; for (const m of text.slice(s.from, s.to).matchAll(PAUSE)) { const end = s.from + m.index + m[0].length; if (end - at > 40) { parts.push({ from: at, to: end }); at = end; } } parts.push({ from: at, to: s.to }); // One safety word must not keep a whole note without stops (P358, P314): only then it is cut at every "and" and "aur" too, and before a listed child who does something. Never between two names, nor behind a verb or "to", "with": "Rehan pushed Aarav", "the boy next to Aarav fell".
+    const more = (p: Piece): Piece[] => {
+      const said = text.slice(p.from, p.to); if (said.length <= 60 || !safetyOf(said)) return [p]; const cut: Piece[] = [], all = [...said.matchAll(/\S+/g)]; let from = p.from;
+      all.forEach((m, i) => {
+        const w = m[0], was = all[i - 1]?.[0] ?? '', next = all[i + 1]?.[0] ?? '', at = p.from + m.index; if (!was || !next || at - from < 12) return;
+        if (/^(?:and|aur|और)$/iu.test(w) ? !(isName(was) && isName(next)) && !MORE_OF.test(next) : isName(w) && !isName(was) && startsDoing(all.slice(i + 1, i + 3).map(x => x[0]), was, isName)) { cut.push({ from, to: at }); from = at; }
+      });
+      return [...cut, { from, to: p.to }];
+    }, at_and = parts.flatMap(more);
     return at_and.map(p => ({ from: p.from, to: text.slice(p.from, p.to).trimEnd().length + p.from })); }).flatMap(tear);
   /** Not in front of a capital: "Rehan" and "Khan" stay together. */
   function tear(p: Piece): Piece[] { const parts: Piece[] = []; let { from, torn } = p; while (p.to - from > MOST) { const room = text.slice(from, from + MOST), at = Math.max(...[...room.matchAll(/\s+(?=[^\s\p{Lu}])/gu)].map(m => m.index), room.lastIndexOf(' '), -1); if (at < 1) break; const end = from + at; parts.push({ from, to: end, torn }); from = end + (/^\s+/.exec(text.slice(end))?.[0].length ?? 0); torn = true; } return [...parts, { from, to: p.to, torn }]; }
@@ -38,7 +47,7 @@ export function readMaterial(text: string, names: Disguise): Material {
   let before: { next: string | null } = { next: null }, last: string[] = [];
   /** Without the labels of words that only sound like a name. */
   const clear = (t: string) => names.show(t, l => { const w = names.who(l); return w?.word ? w.said : l; });
-  const pieces = cutUp(text), sentences = pieces.map(({ from, to, torn }): Sentence => {
+  const pieces = cutUp(text, w => names.hide(w).labels.length > 0), sentences = pieces.map(({ from, to, torn }): Sentence => {
     const own = text.slice(from, to), h = names.hide(own), people = h.labels.filter(l => !names.who(l)?.word), who = people.length === 1 ? names.who(people[0]) : null, guess = !people.length && !!before.next && SOMEBODY.test(own), sent = h.text.replace(/\s+/g, ' ');
     const s: Sentence = { text: own, from, to, sent, labels: h.labels, people, owners: people.length ? people : ANYBODY.test(own) ? last : [], // The app's words know "hit him", not "hit Aarav".
       safety: safetyOf(own) ?? safetyOf(names.show(h.text, () => 'him')), order: ORDER.test(own) || unreadable(own), about: who ? people[0] : guess ? before.next : null, guess, next: who && standing(clear(sent), people[0]) !== 'ask' ? people[0] : guess && standing(clear(sent), null) !== 'ask' ? before.next : null, ...(torn && { torn }) }; before = s; if (people.length) last = people; return s;
