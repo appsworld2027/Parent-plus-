@@ -1,0 +1,20 @@
+PASS  H1  Class: opened, not an error page
+PASS  H1  Class, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Class: opened, not an error page
+PASS  H2  Class, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Class, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student: opened, not an error page
+PASS  H1  Student, 430 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student, 390 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student, 360 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student, 320 wide: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H1  Student: opened, not an error page
+PASS  H2  Student, 430 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 390 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 360 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
+PASS  H2  Student, 320 wide, letters twice as large: bar, Record and controls do not cover each other, nothing cut or outside  ->  []
